@@ -140,6 +140,8 @@ internal sealed partial class MainForm
             }
         }
 
+        // A message whose Enter went that Claude Code may not have taken (MainForm.Input.cs, the ninth review of 2026-11-29, M2).
+        WatchDraftAfterEnter();
         OpenDraftsWhenIdle();
         ShowOfferWhenIdle();
         // FR-7.10: the work in the background, signalled once it has stood still (MainForm.Background.cs).

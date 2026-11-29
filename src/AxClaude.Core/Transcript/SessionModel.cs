@@ -535,7 +535,9 @@ public sealed partial class SessionModel : ClaudeModel
     /// must be a blank of the message (the seventh review of 2026-11-27, L3: "a b" is not "ab"; until then every blank
     /// was taken out of both sides); a row join stands for a line end of the message, or for the blank the width broke
     /// the draft at, or for nothing, a word broken in two. The marks of one draft are numbered in order, so that one
-    /// paste drawn twice does not stand for two lines.
+    /// paste drawn twice does not stand for two lines. A mark never stands for a line of a text compared with its
+    /// hidden characters (<paramref name="keepHidden"/>; the ninth review of 2026-11-29, L2): a mark shows none of
+    /// them, and K4 holds such a text only by a row that shows it with them.
     /// </summary>
     private static bool DraftIs(string draft, IReadOnlyList<string> lines, bool keepHidden)
     {
@@ -554,7 +556,7 @@ public sealed partial class SessionModel : ClaudeModel
             for (var i = 0; i < row.Length;)
             {
                 var lineStart = at == 0 || (at <= wanted.Length && wanted[at - 1] == '\n');
-                if (lineStart && ClaudeCodeTexts.PastedMark().Match(row, i) is { Success: true } mark
+                if (lineStart && !keepHidden && ClaudeCodeTexts.PastedMark().Match(row, i) is { Success: true } mark
                     && int.Parse(mark.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) is var number && number > paste)
                 {
                     // The mark stands for one whole line of the message.
@@ -581,11 +583,14 @@ public sealed partial class SessionModel : ClaudeModel
     /// <summary>
     /// A text as a draft is compared: every run of blanks one blank, none at the ends, and every hidden character taken
     /// out (Claude Code takes them out of a prompt) unless <paramref name="keepHidden"/>, for a text that holds one
-    /// (the seventh review of 2026-11-27, K4).
+    /// (the seventh review of 2026-11-27, K4). A tab and a line end are blanks, never taken out (the ninth review of
+    /// 2026-11-29, M1: until then "col1", a tab, "col2" was compared as "col1col2", which no row shows, and its Enter
+    /// never went).
     /// </summary>
     private static string Squeezed(string text, bool keepHidden)
     {
-        var source = keepHidden ? text : AxKit.Core.DisplayText.WithoutHidden(text);
+        var blanks = text.Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' ');
+        var source = keepHidden ? blanks : AxKit.Core.DisplayText.WithoutHidden(blanks);
         var builder = new StringBuilder(source.Length);
         var blank = false;
         foreach (var c in source)

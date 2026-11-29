@@ -40,7 +40,9 @@ Updated 2026-11-28, early morning.
   once a message's Enter has gone, axClaude never gives it back, and a draft left on Claude Code's row is only said.
   The eighth look at axGIT found a linked hook run after trust when its target changed; fixed: what axGIT cannot
   hash is set aside or refuses the opening, and the trust names every git folder. The ninth look at the message
-  path found a draft left unsaid on a stop or an interrupt; its batch is next.
+  path found a draft left unsaid on a stop or an interrupt; fixed: every way a message's flight ends goes through
+  one decision, and a draft left on the row is said. The ninth look at axGIT found a set-aside hook run by a read
+  of the status; its batch is next: no read runs a hook, and a folder axGIT cannot list is never taken as empty.
 - **Fable and Opus**: on 2026-11-28 you said Fable's credits were nearly spent. Every remaining fix batch has
   its written brief with the decisions in it, and the state, the order and the process are in
   `C:\Temp\axkit-tools\HANDOFF.md`, so that Opus can run them; the design work on branches (the graph's
@@ -155,7 +157,16 @@ Each is one line to undo unless it says otherwise.
   remark; Enter in the empty field sends it, the Send key menu clears it, and the conversation notes it was not
   taken yet. A question after the Enter is simply shown. Stops, the interrupt and failures give back only messages
   whose Enter had not gone. Two-line messages get the second Enter again (line ends and tabs are no hidden
-  characters). To turn back: `QueuedWrite.Taken`, `MessageFlight`, the window's `SayDraftLeft`.
+  characters). To turn back: `QueuedWrite.Taken`, `MessageFlight`, the window's `FlightEnded` and `SayDraftLeft`.
+- **Every end of a message's flight goes through one decision** (B2i, `FlightEnded`): taken, left on the row,
+  asked, stopped. An interrupt with the draft still on the row says it and never clears it (the next message then
+  comes back with "holds other text"; an interrupt within a tenth of a second of the Enter can count as this). A stop
+  or restart writes the message out: "Claude stopped before axClaude saw Claude Code take a message whose Enter had
+  gone, so it may not have taken it: ...", for every message in flight, even when the row looked bare. After a
+  question, the first frame that asks nothing and draws the row decides: a bare row is taken, a draft is said. A
+  line an AI offered is said caution first. The reason an AI gives for an offered command is written out
+  character by character where a character is hidden (MC-9.3 no longer keeps an emoji whole there). To turn back:
+  `MessageFlight.CutShort`, `StoppedLine`, `AfterAsked`, the window's `FlightEnded`.
 - **One caution for an offered command written out unsent** (`AiCaution.LineNotSent`), with all of rule 11's
   parts and the care for commands.
 - **A command to approve writes out every hidden joiner and selector, emoji or not**; no-break spaces in
@@ -290,7 +301,8 @@ Kept in `docs/axKit/nvda-test-record.md` and `docs/axKit/owed.md`; here only wha
 - The edge sound on a key pressed within a question's first second (new; see the decision above).
 - The kind not-sent (a message given back) has no sound; before, "Claude asked" gave the refused sound.
 - How a held menu confirmation and a held explanation feel, and the draft notice 3 seconds after Enter (it does not cut in: is it heard?).
-- Whether the long given-back sentences are heard whole, "Not sent: Claude is busy", and the longer caution on an unsent offered line.
+- Whether the long given-back sentences are heard whole, "Not sent: Claude is busy", and the longer caution on an unsent offered line; scripts 78 and 80 (a draft said after a question and after an
+  interrupt), and whether a caution-first sentence for an AI's line left on the row is heard through to its advice.
 - Whether axGIT's trust notice, now heard at every new repository, is too long; by hand, a FAT32 or exFAT stick
   and a repository you trusted before, asked about once more.
 - (More as the passes run.)

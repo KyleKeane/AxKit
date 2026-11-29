@@ -796,6 +796,29 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: every end of a message's flight says a draft left on the row (the ninth review of 2026-11-29)
+
+The ninth review of axClaude's message path, repaired on 2026-11-29 (`docs/axClaude/SPEC.md` D33, point 4, "Every
+way a flight after its Enter can end says a draft left on the row"; FR-2.3a; the table of what is said;
+`docs/axKit/mcp.md` MC-9.3): an interrupt or a failed check after a message's Enter decides at once from the last frame,
+and a draft there is said and never emptied by the next message; a stop, a restart, New session, a folder change or
+Claude Code ending by itself writes the message out in the conversation; a question after the Enter is followed by
+a look at the first frame that asks nothing; a draft of a line an AI offered is said as that line, the caution first;
+the conversation's line names the message by its first words; a message with a tab is held by the row; an Enter of
+the empty field dropped with a message is said; closing asks while a draft Claude Code had not taken is on its row.
+Played on the hidden desktop, without NVDA, on 2026-11-29: the new `tests/scripts/axClaude/80`, the changed `64`,
+`73` and `78`, and the recorded scripts of axClaude. Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): scripts 78 and 80; whether "Claude's prompt row still shows a
+   draft after your Enter: …", said at the interrupt, is heard whole and not cut by the interrupt's own speech;
+   whether "Not sent: Claude's prompt row holds other text; the message is back in the message field. Your Enter in
+   the empty field was not sent" reads as one sentence; whether the conversation's lines with the message's first
+   words in quotation marks, and the stop's line with the message written out, read well; whether a draft of an
+   offered line, said with the whole caution first, is still heard to its advice.
+2. With Claude Code itself (the coordinating session's live runs): whether Claude Code 2.1.33x puts a message back on
+   its row after an interrupt that came before the row was seen bare (then axClaude says it as left and leaves it);
+   whether Escape on an idle row with a draft clears it; a tab typed into the prompt as Claude Code draws it.
+
 ## Owed: axGIT trusts nothing its mark cannot cover (the review's eighth pass of 2026-11-28)
 
 What a read-only review found in axGIT's trust check of the seventh pass, repaired on 2026-11-28 (`docs/axGIT/SPEC.md`

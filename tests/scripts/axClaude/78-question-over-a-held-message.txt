@@ -12,7 +12,7 @@ file home\AxKit\axClaude.json {"replySpeech":"none","interruptForQuestions":true
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir qh
 file claude.cmd @"%AXKIT_STANDIN%" standin "%~dp0scenario.json" %*
-file scenario.json {"version":"2.1.332 (stand-in)","dropEnters":99,"keys":"keys.txt","steps":[{"frame":["claude: started","auto mode on (shift+tab to cycle)","$"],"clear":true},{"waitFile":"go1"},{"frame":["","Permission Required: Create file","alpha.txt","Do you want to create alpha.txt?","1. Yes","2. No","Select with numbers [1-2]. Then Enter to submit or Escape to cancel:"]},{"idle":true}]}
+file scenario.json {"version":"2.1.332 (stand-in)","dropEnters":99,"keys":"keys.txt","steps":[{"frame":["claude: started","auto mode on (shift+tab to cycle)","$"],"clear":true},{"waitFile":"go1"},{"frame":["","Permission Required: Create file","alpha.txt","Do you want to create alpha.txt?","1. Yes","2. No","Select with numbers [1-2]. Then Enter to submit or Escape to cancel:"]},{"waitFile":"go2"},{"frame":["claude: started","auto mode on (shift+tab to cycle)","$  held message"],"clear":true},{"idle":true}]}
 file expected.txt held message<Enter>\n
 start claude {temp}\qh --claude {temp}\claude.cmd -- --model haiku --effort low
 expect said Ready
@@ -35,3 +35,13 @@ run fc /b qh\keys.txt expected.txt
 do Conversation
 expect text # Input 1
 refuse text Not sent
+
+# Check: Once the question is gone, the draft Claude Code kept on its row is said
+# The ninth review of 2026-11-29 (M2): a flight that ended because Claude Code asked is decided at the first frame
+# that asks nothing. Here Claude Code takes the question back and draws its row with the message still on it: that
+# is said once, and the conversation names the message. Until that review it was never said.
+file qh\go2 x
+expect said Claude's prompt row still shows a draft after your Enter: Enter in the empty field sends it, the Send key menu can clear it
+do Conversation
+expect text Claude Code had not taken "held message" yet when axClaude last looked: a draft is still on Claude's prompt row.
+run fc /b qh\keys.txt expected.txt

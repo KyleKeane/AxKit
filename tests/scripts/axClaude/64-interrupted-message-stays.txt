@@ -34,6 +34,10 @@ refuse said Not sent
 type second words
 keys enter
 expect said Sent
+# The interrupt comes once a frame has shown the row bare, as a hand's does: an interrupt read against the frame before
+# it, which still showed the draft, says the draft as left and leaves it on the row (the ninth review of 2026-11-29,
+# H1; script 80). The stand-in empties the row without a frame's brackets, so its frame ends after 100 ms of quiet.
+wait 300
 keys ctrl+i
 file im\go3 x
 wait 3000

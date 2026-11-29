@@ -110,6 +110,25 @@ public sealed class McpOfferTests
         Assert.True(McpOffer.ConcernLine("claude-code", new string('a', 1000), new string('b', 300), new string('c', 300)).Length <= "/feedback ".Length + 1500);
     }
 
+    /// <summary>
+    /// L2 of the ninth review (2026-11-29): the reason and the user's words hold nothing that is neither seen nor heard,
+    /// as an offered command may not (<see cref="DisplayText.HidesInCommand"/>): a format character is written as its
+    /// code as a control character becomes a blank. Until then a zero-width space in the reason went into the
+    /// /feedback line, Claude Code took it out of its prompt, and the line it showed was not the one typed.
+    /// </summary>
+    [Fact]
+    public void A_reason_and_a_concern_hold_no_character_that_is_neither_seen_nor_heard()
+    {
+        Assert.Equal("a‹U+200B›b", McpOffer.Reason("a​b"));
+        Assert.Equal("a b", McpOffer.Reason("a\tb"));
+        Assert.Equal("one‹U+00A0›two", McpOffer.Reason("one two"));
+        var line = McpOffer.ConcernLine("claude-code", "rm -rf build", "safe⁦ really​", "zero​width space");
+        Assert.False(DisplayText.HidesInCommand(line), line);
+        Assert.False(DisplayText.HoldsHidden(line), line);
+        // The cut at 300 never leaves half of a pair, which would hide itself.
+        Assert.Equal(new string('a', 299), McpOffer.Reason(new string('a', 299) + "\U0001F600"));
+    }
+
     [Fact]
     public void The_explanation_has_the_command_the_reason_the_tool_s_breakdown_by_line_and_what_the_answers_do()
     {

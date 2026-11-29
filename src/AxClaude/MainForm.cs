@@ -106,7 +106,7 @@ internal sealed partial class MainForm : ConsoleForm
     /// <summary>A message kept out of a waiting question by the guard (FR-2.10, D33), sent after all when Enter is pressed again with the same text.</summary>
     private string? _keptMessage;
 
-    /// <summary>The last message sent, and whether an interrupt went to Claude since: Claude Code may have put it back on its prompt (FR-2.3a).</summary>
+    /// <summary>The last message Claude Code was seen taking (a bare row after its Enter, MainForm.Input.cs FlightEnded; null after a draft said as left, which axClaude never empties: the ninth review of 2026-11-29, H1), and whether an interrupt went to Claude since: Claude Code may have put it back on its prompt (FR-2.3a).</summary>
     private string? _lastMessage;
     private bool _interruptedSinceSend;
     private bool _readyAnnounced;
@@ -332,6 +332,7 @@ internal sealed partial class MainForm : ConsoleForm
             // to Claude Code, or the field holds one that was given back.
             return new ConsoleQuestion("Close axClaude?",
                 (_unsent.Count > 0 ? "A message you sent is still on its way to Claude, which has not taken it yet."
+                    : DraftAtStake ? "Claude Code had not taken a message you sent when axClaude last looked."
                     : "The message field holds a message that was not sent.")
                 + " If you close now, it is lost.\nWhat is done so far is saved.",
                 "&Keep working");

@@ -458,7 +458,7 @@ internal sealed partial class MainForm
             _model.Clear();
             // A message given back as Claude stopped that is not in the field stays written out (F2, the sixth review of
             // 2026-11-27): the emptied window keeps its line.
-            if (_givenBackOnStop is { } kept)
+            foreach (var kept in _givenBackOnStop)
             {
                 _model.AddSystemLine(kept);
             }

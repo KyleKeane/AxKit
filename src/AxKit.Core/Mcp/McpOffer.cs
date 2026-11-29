@@ -57,12 +57,23 @@ public static class McpOffer
     /// </summary>
     public static string Shown(string command) => DisplayText.VisibleCommand(command.Trim());
 
-    /// <summary>The reason as the question shows it: one line, at most 300 characters, empty when none was given.</summary>
+    /// <summary>
+    /// The reason, or the user's words of a concern, as the question shows it and the /feedback line holds it: one
+    /// line, at most 300 characters, empty when none was given. A control character is a blank, and every other
+    /// character an offered command may not hold (<see cref="DisplayText.HidesInCommand"/>: a format character, a
+    /// space that is not the plain one) is written as its code (the ninth review of 2026-11-29, L2): until then a
+    /// zero-width space went into the /feedback line, which Claude Code took out of its prompt. Cut at 300 before the
+    /// codes are written, never inside a pair (<see cref="Cut"/>), so that no half of a character is left to hide.
+    /// </summary>
     public static string Reason(string? reason)
     {
         var line = new string((reason ?? string.Empty).Select(c => char.IsControl(c) ? ' ' : c).ToArray()).Trim();
-        return line.Length > 300 ? line[..300] : line;
+        return DisplayText.VisibleCommand(Cut(line, 300)).Trim();
     }
+
+    /// <summary>The text cut to <paramref name="length"/> characters at most, one fewer where the cut would split a pair.</summary>
+    private static string Cut(string text, int length) =>
+        text.Length <= length ? text : text[..(char.IsHighSurrogate(text[length - 1]) ? length - 1 : length)];
 
     /// <summary>
     /// The answers of the question, in the control area's list (MC-9.4). The first is the one an Enter pressed by
@@ -96,7 +107,7 @@ public static class McpOffer
         var words = Reason(concern);
         var text = $"Concern about a command {McpRun.Speaker(client)} offered me to run myself (axKit, axkit_offer_command). The command: {command.Trim()} "
             + $"The reason given: {(why.Length > 0 ? why : "none")} My concern: {(words.Length > 0 ? words : "not stated")}";
-        return "/feedback " + (text.Length > 1500 ? text[..1500] : text);
+        return "/feedback " + Cut(text, 1500);
     }
 
     /// <summary>What every offer's name starts with, and no question of Claude's: with the chime of its own, what tells the two apart though they are answered alike.</summary>

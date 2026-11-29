@@ -178,6 +178,48 @@ public sealed partial class WindowLastResortTests
     }
 
     /// <summary>
+    /// The ninth review of 2026-11-29 (H1, the class check): every place that ends a flight goes through the one
+    /// decision. A flight leaves <c>_unsent</c> in two methods alone, the checks' (at its end) and the drop's (cut
+    /// short), and each hands the message whose Enter went to <c>FlightEnded</c>, which reads its end off the last
+    /// frame (<c>MessageFlight.CutShort</c>). Until then the drop removed a flight whose Enter went and said nothing
+    /// of a draft it left. The message an interrupt's restored row is emptied of is set only where a flight was seen
+    /// taken, and a draft said as left takes it away; the words of a draft left and of a stop carry the AI's line as
+    /// it was shown (H2).
+    /// </summary>
+    [Fact]
+    public void Every_end_of_a_flight_goes_through_the_one_decision()
+    {
+        var removals = WindowFiles().SelectMany(file => file.Text.Split('\n').Select((line, index) => (file.Name, Line: line.Trim(), Number: index + 1)))
+            .Where(line => !line.Line.StartsWith("//", StringComparison.Ordinal) && System.Text.RegularExpressions.Regex.IsMatch(line.Line, @"_unsent\.(Remove|RemoveAt|RemoveAll|Clear)\("))
+            .Select(line => $"{line.Name}:{line.Number}")
+            .ToList();
+        Assert.True(removals.Count == 2, $"a flight leaves _unsent in {removals.Count} places ({string.Join(", ", removals)}): only in MessageChecks and WritesDropped");
+
+        var checks = Body("MainForm.Input.cs", "private Func<WriteCheck> MessageChecks(Unsent message, Func<WriteCheck> check, Action sent)");
+        var removed = checks.IndexOf("_unsent.Remove(message);", StringComparison.Ordinal);
+        Assert.True(removed >= 0 && checks.IndexOf("FlightEnded(message, ", removed, StringComparison.Ordinal) > removed, "MessageChecks hands a flight that is over to FlightEnded");
+
+        var dropped = Body("MainForm.Input.cs", "protected override void WritesDropped(bool failed)");
+        var entered = dropped.IndexOf("var entered = _unsent.Where(one => one.Flight.Entered).ToList();", StringComparison.Ordinal);
+        var cleared = dropped.IndexOf("_unsent.Clear();", StringComparison.Ordinal);
+        var decided = dropped.IndexOf("entered.Select(one => FlightEnded(one, why))", StringComparison.Ordinal);
+        Assert.True(entered >= 0 && cleared > entered && decided > cleared, "WritesDropped cuts every flight whose Enter went through FlightEnded");
+        Assert.Contains("_emptyEnterWaits", dropped, StringComparison.Ordinal);
+        Assert.Contains("_emptyEnterWaits = true;", Body("MainForm.Input.cs", "private void EmptyFieldEnter()"), StringComparison.Ordinal);
+
+        var ended = Body("MainForm.Input.cs", "private string? FlightEnded(Unsent message, GivenBack why)");
+        Assert.Contains("message.Flight.CutShort(why)", ended, StringComparison.Ordinal);
+        Assert.Contains("MessageFlight.DraftLeftWords(message.Text, message.Shown, remark)", Body("MainForm.Input.cs", "private string SayDraftLeft(Unsent message, string? remark)"), StringComparison.Ordinal);
+        Assert.Contains("MessageFlight.StoppedLine(message.Text, message.Shown)", Body("MainForm.Input.cs", "private void WriteOutOnStop(Unsent message)"), StringComparison.Ordinal);
+
+        var setters = WindowFiles().SelectMany(file => file.Text.Split('\n').Select((line, index) => (file.Name, Line: line.Trim(), Number: index + 1)))
+            .Where(line => line.Line.StartsWith("_lastMessage = ", StringComparison.Ordinal))
+            .Select(line => line.Line)
+            .ToList();
+        Assert.Equal(["_lastMessage = message.Text;", "_lastMessage = null;", "_lastMessage = marked.Text;"], setters);
+    }
+
+    /// <summary>
     /// Every place of the window that writes to Claude Code's console, by its method, with how many writes it makes
     /// and what stands between a key of the user's and a question that has not been heard, or is held (SPEC.md D33,
     /// "No key goes to a question but through its list"; the third review of 2026-11-27, which found the mode key

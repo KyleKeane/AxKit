@@ -12,7 +12,9 @@ namespace AxClaude.Core.Transcript;
 /// once more after <see cref="AgainMs"/> (<see cref="Again"/>), and the wait until Claude Code has taken it or the
 /// limit has come (<see cref="Taken"/>). Once its Enter went the message is Claude Code's: no check says over any more
 /// (the eighth review of 2026-11-28, M-A), and a draft still on the row at the limit is left there
-/// (<see cref="LeftOnRow"/>) for the window to say. A check that says over, before the Enter, leaves its reason in
+/// (<see cref="LeftOnRow"/>) for the window to say. Every way its flight ends after the Enter is one
+/// <see cref="FlightEnd"/>, at the limit (<see cref="Taken"/>) or cut short by the interrupt, a stop or a failed check
+/// (<see cref="CutShort"/>; the ninth review of 2026-11-29, H1). A check that says over, before the Enter, leaves its reason in
 /// <see cref="Why"/>. What the window does with it (the words, the conversation, the field) stays the window's. The
 /// model is asked as of the last frame's end (K3).
 /// </summary>
@@ -62,10 +64,10 @@ public sealed class MessageFlight
     /// <summary>Whether its Enter went: from then on the window counts it as sent, and it is never given back (M-A).</summary>
     public bool Entered { get; private set; }
 
-    /// <summary>Whether its flight is over: Claude Code has taken it, or the limit after its Enter has come.</summary>
+    /// <summary>Whether its flight is over: Claude Code has taken it, the limit after its Enter has come, or it was cut short after its Enter (<see cref="CutShort"/>).</summary>
     public bool Done { get; private set; }
 
-    /// <summary>Whether the limit after its Enter came while Claude Code's prompt row still showed a draft (any draft), which the window says once (M-A).</summary>
+    /// <summary>Whether its flight ended while Claude Code's prompt row still showed a draft (any draft) and nothing was asked, at the limit after its Enter or cut short, which the window says once (M-A, H1).</summary>
     public bool LeftOnRow { get; private set; }
 
     /// <summary>Claude Code's own line about that draft, as the frame showed it (<see cref="ClaudeModel.PromptRemark"/>); null when none stood.</summary>
@@ -153,11 +155,105 @@ public sealed class MessageFlight
         var asks = _model.PromptPending;
         var draft = _model.PromptDraft;
         var check = QueuedWrite.Taken(_askedThen, asks, draft, _clock() - _enteredAt, WaitMs);
-        Done = check == WriteCheck.Skip;
-        LeftOnRow = Done && !_askedThen && !asks && draft is { Length: > 0 };
-        Remark = LeftOnRow ? _model.PromptRemark : null;
+        if (check == WriteCheck.Skip)
+        {
+            Ended(Read(asks, draft));
+        }
+
         return check;
     }
+
+    /// <summary>How its flight ended (<see cref="FlightEnd"/>), once it is <see cref="Done"/>.</summary>
+    public FlightEnd End { get; private set; }
+
+    /// <summary>
+    /// Its flight cut short after its Enter (the ninth review of 2026-11-29, H1): the queue was dropped before Claude
+    /// Code was seen taking it, by the interrupt, a stop or a check that failed. Decided at once from the last whole
+    /// frame, as at the limit (<see cref="Read"/>), and for a stop whatever the frame shows: Claude Code, gone, may
+    /// not have taken it (<see cref="FlightEnd.Stopped"/>). Never given back: its Enter went. A flight already over
+    /// keeps its end.
+    /// </summary>
+    public FlightEnd CutShort(GivenBack why)
+    {
+        if (!Done)
+        {
+            Ended(why == GivenBack.Stopped ? FlightEnd.Stopped : Read(_model.PromptPending, _model.PromptDraft));
+        }
+
+        return End;
+    }
+
+    /// <summary>
+    /// What a whole frame says of a message whose Enter went: taken for a message sent into a question, which it
+    /// answered; asked when Claude Code asks something; left on the row when the row shows a draft (any draft); taken
+    /// when the row is bare or not drawn.
+    /// </summary>
+    private FlightEnd Read(bool asks, string? draft) =>
+        _askedThen ? FlightEnd.Taken
+        : asks ? FlightEnd.Asked
+        : draft is { Length: > 0 } ? FlightEnd.LeftOnRow
+        : FlightEnd.Taken;
+
+    private void Ended(FlightEnd end)
+    {
+        Done = true;
+        End = end;
+        LeftOnRow = end == FlightEnd.LeftOnRow;
+        Remark = LeftOnRow ? _model.PromptRemark : null;
+    }
+
+    /// <summary>
+    /// The first whole frame after a flight that ended because Claude Code asked (<see cref="FlightEnd.Asked"/>; the
+    /// ninth review of 2026-11-29, M2): null while it still asks or draws no row, so the window looks again at the
+    /// next frame; <see cref="FlightEnd.Taken"/> for a bare row, which ends the watch silently (/permissions, /tasks);
+    /// <see cref="FlightEnd.LeftOnRow"/> for a draft on the row, which the window says once. The window ends the watch
+    /// itself when it types onto the row.
+    /// </summary>
+    public static FlightEnd? AfterAsked(bool asks, string? draft) =>
+        asks || draft is null ? null
+        : draft.Length == 0 ? FlightEnd.Taken
+        : FlightEnd.LeftOnRow;
+
+    /// <summary>The first words of a message as a line of the conversation names it (the ninth review of 2026-11-29, L3): its first line's first six words, with "..." when more follows, every hidden character written out.</summary>
+    public static string FirstWords(string text)
+    {
+        var lines = text.Trim().Replace("\r\n", "\n").Split('\n');
+        var words = lines[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var first = string.Join(' ', words.Take(6));
+        return AxKit.Core.DisplayText.Visible(words.Length > 6 || lines.Length > 1 ? first + "..." : first);
+    }
+
+    /// <summary>
+    /// What the window says, and the line it writes in the conversation, when a draft is left on Claude Code's row
+    /// after a message's Enter (M-A; the ninth review of 2026-11-29, H2 and L3), with Claude Code's own line about it
+    /// (<paramref name="remark"/>) when one stood. For a line an AI offered (<paramref name="shown"/>, which starts
+    /// with <c>AiCaution.LineNotSent</c> and holds the line as <c>McpOffer.Shown</c> makes it) both start with it,
+    /// whole: the advice that Enter in the empty field sends it never comes first (root rule 11).
+    /// </summary>
+    public static (string Said, string Line) DraftLeftWords(string text, string? shown, string? remark)
+    {
+        var claudes = remark is null ? string.Empty : $". Claude Code says: {remark}";
+        if (shown is not null)
+        {
+            var line = Capital(shown);
+            return ($"{line}. Claude's prompt row still shows a draft after its Enter: Enter in the empty field sends it, the Send key menu can clear it{claudes}",
+                $"{line}. Claude Code had not taken it yet when axClaude last looked: a draft is still on Claude's prompt row.");
+        }
+
+        return ($"Claude's prompt row still shows a draft after your Enter: Enter in the empty field sends it, the Send key menu can clear it{claudes}",
+            $"Claude Code had not taken \"{FirstWords(text)}\" yet when axClaude last looked: a draft is still on Claude's prompt row.");
+    }
+
+    /// <summary>
+    /// The conversation's line for a message whose Enter went when Claude stopped before axClaude saw Claude Code take
+    /// it (the ninth review of 2026-11-29, H1): the text written out whole, as a message given back on a stop is, so
+    /// that a restart that empties the conversation writes it again; never "not sent", since its Enter went. A line an
+    /// AI offered as <paramref name="shown"/> makes it, the AI caution first.
+    /// </summary>
+    public static string StoppedLine(string text, string? shown) =>
+        $"Claude stopped before axClaude saw Claude Code take a message whose Enter had gone, so it may not have taken it: {(shown is null ? text.Replace("\n", " / ") : Capital(shown))}.";
+
+    private static string Capital(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 
     private WriteCheck Over(GivenBack why)
     {
@@ -173,3 +269,12 @@ public sealed class MessageFlight
 /// review, L2). A message whose Enter went is never given back (the eighth review, M-A).
 /// </summary>
 public enum GivenBack { Asked, NotShown, NotBare, NotDrawn, Interrupted, Stopped, Failed }
+
+/// <summary>
+/// How the flight of a message whose Enter went ended (the ninth review of 2026-11-29, H1 and M2), read off one whole
+/// frame: taken (the row bare or not drawn, or the message answered a question it was sent into); left on the row (a
+/// draft there, nothing asked), which the window says once; asked (Claude Code asks something), after which the window
+/// looks at the first frame that asks nothing (<see cref="MessageFlight.AfterAsked"/>); stopped (Claude stopped before
+/// it was seen taken), which the window writes out. Never given back.
+/// </summary>
+public enum FlightEnd { Taken, LeftOnRow, Asked, Stopped }

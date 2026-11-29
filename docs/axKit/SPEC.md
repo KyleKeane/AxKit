@@ -1902,7 +1902,10 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   2026-11-28, M4: who offered it, that it can be wrong, that axKit checked none of it, that a command can be offered
   because the AI's own permission or safety checks refused it so every detail is read before it runs, and that
   running it is the user's own choice; until the seventh review the line stood raw, in axKit's voice, and until the
-  eighth the feedback line's sentence said neither that axKit checked none of it nor whose choice running it is). An offered command that holds a character no one sees or hears is refused, so that
+  eighth the feedback line's sentence said neither that axKit checked none of it nor whose choice running it is); the
+  same line, said and written first, when Claude Code's prompt row still shows a draft after its Enter, or written
+  out when Claude stopped before axClaude saw it taken (the ninth review of 2026-11-29, H2: until then such a draft
+  was said in axKit's words alone, "Enter in the empty field sends it" first). An offered command that holds a character no one sees or hears is refused, so that
   what runs is what the user heard (MC-9). With the screen, Claude Code draws
   that question itself, and the window shows it as Claude Code wrote it. axClaude's conversation itself is Claude
   Code's own output, shown as it comes, under the access layer's consent (AX-11.4). These are reminders in plain

@@ -46,5 +46,5 @@ run fc /b nt\keys.txt expected2.txt
 # Check: The message Claude Code kept stays in the conversation, which says it was not taken yet
 do Conversation
 expect text # Input 1
-expect text Claude Code had not taken this yet when axClaude last looked.
+expect text Claude Code had not taken "first message" yet when axClaude last looked: a draft is still on Claude's prompt row.
 refuse text # Input 2

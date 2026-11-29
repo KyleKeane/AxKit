@@ -1,0 +1,50 @@
+# Workflow: Hear that Claude Code kept a message on its row when you interrupt, and keep it when Claude restarts
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code; no Claude Code, no network and no model.
+# axClaude, docs/axClaude/SPEC.md D33 ("One message in flight"; the ninth review of 2026-11-29, H1, L3 and L4). Once a
+# message's Enter has gone it is Claude Code's, and every way its flight can end says a draft left on the row. Until
+# that review an interrupt in the three seconds after the Enter ended the flight silently: the draft Claude Code kept
+# was never said, and the next message emptied the row of it with Ctrl+U as if the interrupt had put it back; a
+# restart lost it. Now the interrupt decides at once from the last frame: the draft is said, the row is never
+# emptied of it, and a restart writes the message out in the conversation. An Enter of the empty field that waited
+# behind a message given back is said too.
+# The stand-in (tools/AxAutomate/StandIn.cs) draws what is typed, drops every Enter ("dropEnters") and writes every
+# key it reads to a file ("keys").
+file home\AxKit\axClaude.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir dl
+file claude.cmd @"%AXKIT_STANDIN%" standin "%~dp0scenario.json" %*
+file scenario.json {"version":"2.1.332 (stand-in)","dropEnters":99,"keys":"keys.txt","steps":[{"frame":["claude: started","auto mode on (shift+tab to cycle)","$"],"clear":true},{"idle":true}]}
+start claude {temp}\dl --claude {temp}\claude.cmd -- --model haiku --effort low
+expect said Ready
+wait 1000
+
+# Check: An interrupt right after the Enter says the draft Claude Code kept
+# The Enter is dropped; the interrupt comes before the Enter would go again, and the last frame shows the draft.
+type first message
+keys enter
+expect said Sent
+keys ctrl+i
+expect said Claude's prompt row still shows a draft after your Enter: Enter in the empty field sends it, the Send key menu can clear it
+do Conversation
+expect text Claude Code had not taken "first message" yet when axClaude last looked: a draft is still on Claude's prompt row.
+expect text # Input 1
+
+# Check: The next message never empties the row of the draft, and an Enter of the empty field behind it is said
+# The message waits for a bare row, which does not come; the empty field's Enter queued behind it goes with it.
+do Message field
+wait 1100
+type second message
+keys enter
+keys enter
+expect said Not sent: Claude's prompt row holds other text; the message is back in the message field. Your Enter in the empty field was not sent
+expect text second message
+run type dl\keys.txt | find /c "<Ctrl+U>" | findstr /x 0
+
+# Check: A restart writes out the message Claude Code had not taken
+keys ctrl+shift+r
+expect state "notice":"Force Claude to restart?"
+keys enter
+expect said Restarting
+expect said Ready
+do Conversation
+expect text Claude stopped before axClaude saw Claude Code take a message whose Enter had gone, so it may not have taken it: first message.

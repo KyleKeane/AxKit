@@ -589,7 +589,10 @@ which overwrote what the user had there. Now it offers the command through a too
   such a character stood in the question unseen. In the command nothing is excepted (the fourth review of
   2026-11-27, bundle AX-6.4, "No hidden character in a command, ever"): an emoji's joiner and picture selector, a
   non-joiner and every variation selector are written out too, since a joiner between two "&gt;" showed an append
-  that bash ran as a truncation; the reason and the breakdown, which are read, keep an emoji whole. A combining mark
+  that bash ran as a truncation; the breakdown, which is only read, keeps an emoji whole. The reason and the user's
+  words of a concern go into the /feedback line typed to Claude Code (MC-9.8), so since the ninth review of 2026-11-29
+  (L2) they hold nothing a command may not either (`McpOffer.Reason`: a control character a blank, every character
+  `DisplayText.HidesInCommand` judges, an emoji's joiner and a no-break space among them, written as its code). A combining mark
   on anything but a letter is written out everywhere, the command, the reason and the breakdown alike (the fifth
   review of that day, E1: "echo added &gt;U+0338&gt; target.txt" showed two signs, one crossed out, and bash ran a
   truncation into a file named by the mark); marks on letters stay. Since the seventh review of that day (K4) a

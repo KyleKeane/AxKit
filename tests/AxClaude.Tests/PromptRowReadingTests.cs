@@ -117,6 +117,45 @@ public sealed class PromptRowReadingTests
     }
 
     /// <summary>
+    /// M1 of the ninth review (2026-11-29): a tab of the message is a blank, never removed. A message with a tab, the
+    /// user's own or not, is on the row Claude Code draws, its tab drawn as a tab or as the blanks to the next stop.
+    /// Until then the comparison without hidden characters took the tab out ("col1col2"), no row ever held the message,
+    /// and its Enter never went: the message came back as not shown.
+    /// </summary>
+    [Theory]
+    [InlineData("col1\tcol2", true)]
+    [InlineData("col1\tcol2", false)]
+    [InlineData("col1    col2", true)]
+    [InlineData("col1    col2", false)]
+    public void A_tab_of_the_message_is_a_blank(string drawn, bool own)
+    {
+        var model = new SessionModel(80, 8);
+        Feed(model, $"{Esc}[?25l{Esc}[2J{Esc}[Hclaude: Hi.\r\n\r\n${ClaudeCodeTexts.DraftSpace} {drawn}{Esc}[?25h");
+        Assert.True(model.PromptHolds("col1\tcol2", hiddenAside: own));
+        Assert.True(model.PromptHolds("col1\tcol2\r\n", hiddenAside: own));
+        Assert.False(model.PromptHolds("col1col2", hiddenAside: own));
+    }
+
+    /// <summary>
+    /// L2 of the ninth review (2026-11-29): a paste mark stands for a line only for a text compared without hidden
+    /// characters. A text that holds one is held only by a row that shows it with the character (K4), and a mark
+    /// shows no character at all; until then "[Pasted text #1]" held a /feedback line with a zero-width space, and
+    /// its Enter went for a row never seen with it. The user's own message is compared without them, and the mark
+    /// still holds it.
+    /// </summary>
+    [Fact]
+    public void A_paste_mark_never_holds_a_text_with_a_hidden_character()
+    {
+        var model = new SessionModel(80, 8);
+        Feed(model, $"{Esc}[?25lclaude: Hi.\r\n\r\n${ClaudeCodeTexts.DraftSpace} [Pasted text #1]{Esc}[?25h");
+        var text = "/feedback reason with a zero​width space";
+        Assert.True(AxKit.Core.DisplayText.HoldsHidden(text));
+        Assert.False(model.PromptHolds(text));
+        Assert.True(model.PromptHolds(text, hiddenAside: true));
+        Assert.True(model.PromptHolds("/feedback reason with a plain space"));
+    }
+
+    /// <summary>
     /// L1 of the eighth review (2026-11-28): a paste mark's number too long for a number is no mark, and reading it
     /// throws nothing. Until then it was read with a parse that threw, the check of the window's queue failed, and
     /// every message in it came back.
