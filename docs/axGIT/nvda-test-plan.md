@@ -123,3 +123,12 @@ The runner's script is `tests/scripts/axGIT/10-trust-shown.txt` (1, 2); the repo
 3. By ear: a repository on a USB stick formatted FAT32 or exFAT: the notice says "Its drive (FAT32) gives a folder no lasting identity, so axGIT keeps no trust of it: …"; trusted, it opens, F5 asks nothing; opened again after another repository: the notice comes again.
 4. By ear: a repository opened through a junction (`mklink /J` to its folder): trusted, it opens (until the seventh pass: "git opens another git folder").
 5. By ear, after the update: a repository trusted in an earlier version is asked about once more, starting "What axGIT finds in this repository differs from what you trusted".
+
+## 13. The review's eighth pass of 2026-11-28 (AG-1.6, AG-1.6a, AG-1.6b)
+
+The runner's script is `tests/scripts/axGIT/10-trust-shown.txt` (1); the repositories of the review are the unit tests' (`GitTrustCoveredTests`).
+
+1. A repository whose `.git/hooks/pre-commit` is a link (`mklink`) to a script it tracks: the notice "This repository runs programs of its own" names "hook pre-commit: a link, set aside" and says "axGIT cannot read some of its hooks or the folder they are in (…), so even trusted, axGIT stages, commits, switches, fetches, pulls and pushes with none of its hooks, and you run those that need them in a terminal."; Enter (Keep it off) says "Not opened".
+2. By ear: the same repository trusted, a change committed with Ctrl+Enter: "Committed", and the linked script did not run (it leaves no mark).
+3. By ear: a repository whose submodule's settings file was spoiled in a console: "Repository not opened", naming "submodule <path>: settings that could not be read".
+4. By ear: a repository opened through a share (`\\localhost\C$\…`): the notice says "Its drive (a share) gives a folder no lasting identity, so axGIT keeps no trust of it: …".

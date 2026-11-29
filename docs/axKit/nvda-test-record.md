@@ -796,6 +796,24 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axGIT trusts nothing its mark cannot cover (the review's eighth pass of 2026-11-28)
+
+What a read-only review found in axGIT's trust check of the seventh pass, repaired on 2026-11-28 (`docs/axGIT/SPEC.md`
+AG-1.6 to AG-1.6b): a hook axGIT cannot hash (a link, wherever it points) is named "set aside" and every changing
+command runs with no hooks; a submodule whose settings cannot be read refuses the opening, and `config.worktree` is read
+only where git reads it; every git folder read is in the mark by its identity, and a repository on a share keeps no
+trust between openings; a file only in the cloud is never opened before trust. Played on the hidden desktop, without
+NVDA, on 2026-11-28: the changed `tests/scripts/axGIT/10-trust-shown.txt` and the recorded scripts of axGIT. Still
+owed, `docs/axGIT/nvda-test-plan.md` section 13:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): script 10's new check; whether "hook pre-commit: a link, set aside"
+   and the sentence "axGIT cannot read some of its hooks or the folder they are in (…), so even trusted, …" are heard
+   whole in the notice, and whether the notice, longer by that sentence, still reads well.
+2. By the maintainer's hands: a linked hook trusted and a commit made (the script does not run); a submodule whose
+   settings file was spoiled ("Repository not opened"); a repository opened through `\\localhost\C$` (the sentence
+   about a drive with no lasting identity, "a share"); a repository in a OneDrive folder whose files are on demand
+   (not opened, "only in the cloud"), which no test could try on a real cloud drive.
+
 ## Owed: a message whose Enter went is never given back, a draft left on the row is said (the eighth review of 2026-11-28)
 
 The eighth review of axClaude's message path, repaired on 2026-11-28 (`docs/axClaude/SPEC.md` D33, point 4, "Once its

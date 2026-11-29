@@ -6,6 +6,13 @@ namespace AxGit.Core;
 public sealed record FileSetting(string Name, string? Value);
 
 /// <summary>
+/// One risk the scan named (<see cref="GitTrustScan"/>): its kind, given by the code that adds it and never read back
+/// from its words (the review's eighth pass, N5), and its words as the notice says them, "hook pre-commit". Every risk
+/// has a kind, so that none is added without saying what marks it (<see cref="GitTrust.Marked"/>).
+/// </summary>
+public sealed record Risk(GitTrust.RiskKind Kind, string Words);
+
+/// <summary>
 /// A repository's own programs (SPEC.md AG-1.6; the security audit of 2026-10-24 S-2). A repository that comes in
 /// an archive, on a USB stick or a share brings its own <c>.git/config</c> and <c>.git/hooks</c>, which git obeys: a
 /// file monitor run by <c>git status</c>, diff and filter programs, hooks on commit and switch, an ssh command on
@@ -141,8 +148,41 @@ public static partial class GitTrust
     /// <summary>What a risk inside a submodule starts with: "submodule libs/zip: core.sshcommand".</summary>
     private const string SubmoduleMark = "submodule ";
 
-    /// <summary>A repository inside whose settings git's parser could not read: nothing of it is known, so it is named as it is.</summary>
+    /// <summary>
+    /// A repository inside whose settings git's parser could not read: nothing of it is known. Until the eighth pass
+    /// (N2) a risk of no mark, which a trust then covered whatever its settings became; now the scan's problem, in
+    /// these words, and the repository is not opened.
+    /// </summary>
     public const string NotRead = "settings that could not be read";
+
+    /// <summary>
+    /// A hook axGIT cannot hash (the review's eighth pass, N1): "hook pre-commit: a link, set aside". It is set aside on
+    /// every command that changes the repository (<see cref="TrustScan.SetAside"/>), wherever it lies and whatever it
+    /// points at, since its content is in no mark. <paramref name="why"/>: <see cref="ALink"/>, <see cref="Unreadable"/>,
+    /// <see cref="OnlyInTheCloud"/>.
+    /// </summary>
+    public static string HookAside(string fileName, string why) => $"{HookMark}{fileName}: {why}, set aside";
+
+    /// <summary>
+    /// A hooks folder axGIT does not read (N1): a link, on another computer, a place axGIT does not read, only in the
+    /// cloud. Every hook git would take from it is set aside: "the hooks in //server/hooks: on another computer, set aside".
+    /// </summary>
+    public static string HooksAside(string folder, string why) => $"the hooks in {folder}: {why}, set aside";
+
+    /// <summary>Why a hook or hooks folder is set aside: it is a link (or another reparse point), which axGIT never reads through.</summary>
+    public const string ALink = "a link";
+
+    /// <summary>Why a hook is set aside: Windows would not let axGIT read it.</summary>
+    public const string Unreadable = "a file axGIT cannot read";
+
+    /// <summary>Why a hook or hooks folder is set aside, or a place not read (N4): Windows marks it as only in the cloud, fetched when opened.</summary>
+    public const string OnlyInTheCloud = "only in the cloud";
+
+    /// <summary>Why a hooks folder is set aside: it lies on another computer.</summary>
+    public const string Elsewhere = "on another computer";
+
+    /// <summary>A file or folder outside the repository's own folder that Windows marks as only in the cloud (N4), never opened: "C:/x/ignore is only in the cloud, a place axGIT does not read".</summary>
+    public static string InTheCloud(string place) => $"{place} is {OnlyInTheCloud}, {RepositoryFiles.NotRead}";
 
     /// <summary>An index whose form axGIT does not read (<see cref="GitIndex"/>; the fifth pass, P4; read strictly since the sixth, G3): which repositories inside git would enter, or which places it looks at, is not known.</summary>
     public const string IndexNotRead = "an index axGIT does not read";
@@ -304,7 +344,7 @@ public static partial class GitTrust
     /// names what it finds, and a reading of git's formats in C# is never complete, so the trust is the line, not the
     /// scan (until the fifth pass a repository with nothing found was trusted without asking).
     /// </summary>
-    public const string TrustLimit = "Until you trust a repository, axGIT runs no git in it and reaches no server: it reads only the repository's own files, where they lie (a repository on a share is read on the share), and the files on this computer its settings name. Once you trust it, git works in it as git does: it runs the programs and hooks the repository's settings name, whatever they run in turn, and axGIT sets aside only those whose path is in the work tree, on the commands that change the repository; and git reads the files and places those settings and its index name, which can be on another computer.";
+    public const string TrustLimit = "Until you trust a repository, axGIT runs no git in it and reaches no server: it reads only the repository's own files, where they lie (a repository on a share is read on the share), and the files on this computer its settings name. Once you trust it, git works in it as git does: it runs the programs and hooks the repository's settings name, whatever they run in turn, and axGIT sets aside only those whose path is in the work tree and the hooks it cannot read, on the commands that change the repository; and git reads the files and places those settings and its index name, which can be on another computer.";
 
     /// <summary>What the notice says of a repository whose scan found nothing (G1): asked about all the same.</summary>
     public const string NothingFound = "axGIT found nothing of concern in it. It reads the repository's files itself and cannot promise that it found everything.";
@@ -319,29 +359,40 @@ public static partial class GitTrust
     private const string HookMark = "hook ";
 
     /// <summary>
-    /// The risks that are a program git would run, for the notice: a hook, or a setting whose name runs one
-    /// (<see cref="RunsAProgram"/>).
+    /// The risks that are a program git would run, for the notice, by their words: a hook (one set aside too), or a
+    /// setting whose name runs one (<see cref="RunsAProgram"/>). Sorted by their kind (the eighth pass, N5), never by
+    /// their words.
     /// </summary>
-    public static IReadOnlyList<string> Programs(IReadOnlyList<string> risks) => [.. risks.Where(IsProgram)];
+    public static IReadOnlyList<string> Programs(IReadOnlyList<Risk> risks) => [.. risks.Where(risk => Sort(risk) == Sorted.Program).Select(risk => risk.Words)];
 
     /// <summary>
-    /// The risks that are a place git would go to that the scan does not read: a link, an object store or a
-    /// settings file elsewhere, a legacy remotes file, a value on another computer, a repository inside that could
-    /// not be read, folders too deep. Each is named in words that are no setting's name (a setting's name has its
-    /// first dot before any space), or as a setting's name followed by what its value names.
+    /// The risks that are a place git would go to that the scan does not read, by their words: a link, an object
+    /// store or a settings file elsewhere, a legacy remotes file, a value on another computer, a place not read, an
+    /// index not read, folders too deep.
     /// </summary>
-    public static IReadOnlyList<string> Places(IReadOnlyList<string> risks) => [.. risks.Where(risk => !IsProgram(risk) && IsPlace(Own(risk)))];
+    public static IReadOnlyList<string> Places(IReadOnlyList<Risk> risks) => [.. risks.Where(risk => Sort(risk) == Sorted.Place).Select(risk => risk.Words)];
 
-    /// <summary>The risks that are neither: settings that are not in <see cref="Inert"/>.</summary>
-    public static IReadOnlyList<string> NotKnown(IReadOnlyList<string> risks) => [.. risks.Where(risk => !IsProgram(risk) && !IsPlace(Own(risk)))];
+    /// <summary>The risks that are neither, by their words: settings that are not in <see cref="Inert"/>, a fetch line outside refs/remotes, a submodule's work tree elsewhere.</summary>
+    public static IReadOnlyList<string> NotKnown(IReadOnlyList<Risk> risks) => [.. risks.Where(risk => Sort(risk) == Sorted.NotKnown).Select(risk => risk.Words)];
 
-    private static bool IsProgram(string risk) =>
-        Own(risk) is var own && (own.StartsWith(HookMark, StringComparison.Ordinal) || RunsAProgram(own));
+    /// <summary>The three parts of the notice a risk is said in.</summary>
+    private enum Sorted
+    {
+        Program,
+        Place,
+        NotKnown,
+    }
 
-    private static bool IsPlace(string own) =>
-        own.IndexOf('.') is var dot && own.IndexOf(' ') is var space && (dot < 0 || (space >= 0 && space < dot)
-            || own.Contains(" names another computer, ", StringComparison.Ordinal) || own.EndsWith(" names a device path", StringComparison.Ordinal)
-            || own.EndsWith(" names " + RepositoryFiles.NotRead, StringComparison.Ordinal));
+    /// <summary>The part of the notice a risk is said in, by its kind; a setting by whether its name runs a program. Every kind is here; <c>GitTrustTests</c> sorts each one, so that a new kind fails until it is.</summary>
+    private static Sorted Sort(Risk risk) => risk.Kind switch
+    {
+        RiskKind.Hook or RiskKind.HookSetAside => Sorted.Program,
+        RiskKind.Setting => RunsAProgram(Own(risk.Words)) ? Sorted.Program : Sorted.NotKnown,
+        RiskKind.FetchOutside or RiskKind.WorkTreeElsewhere => Sorted.NotKnown,
+        RiskKind.OnAnotherComputer or RiskKind.NotReadPlace or RiskKind.Link or RiskKind.Alternates or RiskKind.OutsideTheWorkTree
+            or RiskKind.Legacy or RiskKind.GitFileNotRead or RiskKind.IndexNotRead or RiskKind.TooDeep => Sorted.Place,
+        _ => throw new ArgumentOutOfRangeException(nameof(risk), risk.Kind, "a kind of risk the notice does not sort"),
+    };
 
     /// <summary>
     /// The names of the settings of one repository (<paramref name="settings"/>, from its own files) that are not
@@ -373,24 +424,24 @@ public static partial class GitTrust
     /// <paramref name="own"/>: the computer the repository itself lies on (<see cref="ComputerOf"/>), whose places
     /// are its own; <paramref name="isNetworkDrive"/> says whether a drive letter is a network drive.
     /// </summary>
-    public static IReadOnlyList<string> ValueRisks(IReadOnlyList<FileSetting> settings, string? own, Func<char, bool> isNetworkDrive)
+    public static IReadOnlyList<Risk> ValueRisks(IReadOnlyList<FileSetting> settings, string? own, Func<char, bool> isNetworkDrive)
     {
-        var risks = new List<string>();
+        var risks = new List<Risk>();
         foreach (var setting in settings)
         {
             var name = setting.Name.Trim();
             var value = setting.Value ?? string.Empty;
-            string? risk = null;
+            Risk? risk = null;
             if (Shape(name) == "remote.*.fetch" && !FetchesUnderRemotes(value))
             {
-                risk = $"{name} writes outside refs/remotes";
+                risk = new Risk(RiskKind.FetchOutside, $"{name} writes outside refs/remotes");
             }
             else if (ElsewhereOf(value, own, isNetworkDrive) is { } host)
             {
-                risk = OnAnotherComputer(name, host);
+                risk = new Risk(RiskKind.OnAnotherComputer, OnAnotherComputer(name, host));
             }
 
-            if (risk is not null && !risks.Contains(risk, StringComparer.Ordinal))
+            if (risk is not null && !risks.Contains(risk))
             {
                 risks.Add(risk);
             }
@@ -657,9 +708,11 @@ public static partial class GitTrust
     // ---- The kinds of risk, and what marks each (the seventh pass, T2) ----
 
     /// <summary>
-    /// Every kind of risk the scan names (<see cref="KindOf"/>). A new kind of risk joins this list, its words in
-    /// <see cref="KindOf"/>, and a row in the class test of <c>GitTrustScanTests</c> that changes its source and sees the
-    /// mark change; a risk of no kind here fails the scan closed (<see cref="GitTrustScan"/>).
+    /// Every kind of risk the scan names (<see cref="Risk.Kind"/>), given by the code that adds the risk (the eighth
+    /// pass, N5: until then read back from its words, so that words of another form had no kind or another). A new kind
+    /// of risk joins this list, the notice's part for it (<see cref="Sort"/>), and a row in the class test of
+    /// <c>GitTrustShownTests</c> that changes its source and sees the mark change, or a reason it is not marked
+    /// (<see cref="NotMarked"/>). The scan adds no risk without a kind: its one way to add one takes a <see cref="Risk"/>.
     /// </summary>
     public enum RiskKind
     {
@@ -677,6 +730,9 @@ public static partial class GitTrust
 
         /// <summary>A hook: its content is marked.</summary>
         Hook,
+
+        /// <summary>A hook, or a hooks folder, axGIT cannot hash (N1): set aside on every changing command, so its content never runs through axGIT; not marked (<see cref="NotMarked"/>).</summary>
+        HookSetAside,
 
         /// <summary>A link: its target, as written in the link, is marked.</summary>
         Link,
@@ -696,9 +752,6 @@ public static partial class GitTrust
         /// <summary>A submodule's core.worktree elsewhere: its value is marked.</summary>
         WorkTreeElsewhere,
 
-        /// <summary>A repository inside that could not be read: not marked (<see cref="NotMarked"/>).</summary>
-        NotRead,
-
         /// <summary>An index axGIT does not read: not marked (<see cref="NotMarked"/>).</summary>
         IndexNotRead,
 
@@ -707,41 +760,15 @@ public static partial class GitTrust
     }
 
     /// <summary>
-    /// The kind of a risk the scan named, the submodule's name taken off; null for words of no kind, which the scan
-    /// takes for its problem (a risk it cannot say what marks). Told by the words each kind is written with.
-    /// </summary>
-    public static RiskKind? KindOf(string risk)
-    {
-        var own = Own(risk);
-        return own switch
-        {
-            NotRead => RiskKind.NotRead,
-            IndexNotRead => RiskKind.IndexNotRead,
-            GitFileNotRead => RiskKind.GitFileNotRead,
-            TooDeep => RiskKind.TooDeep,
-            Alternates => RiskKind.Alternates,
-            OutsideTheWorkTree => RiskKind.OutsideTheWorkTree,
-            WorkTreeElsewhere => RiskKind.WorkTreeElsewhere,
-            _ when own.EndsWith(" names " + RepositoryFiles.NotRead, StringComparison.Ordinal) => RiskKind.NotReadPlace,
-            _ when own.Contains(" names another computer, ", StringComparison.Ordinal) || own.EndsWith(" names a device path", StringComparison.Ordinal) => RiskKind.OnAnotherComputer,
-            _ when own.EndsWith(" writes outside refs/remotes", StringComparison.Ordinal) => RiskKind.FetchOutside,
-            _ when own.StartsWith(HookMark, StringComparison.Ordinal) && own.Length > HookMark.Length => RiskKind.Hook,
-            _ when own.StartsWith(LinkMark, StringComparison.Ordinal) && own.Length > LinkMark.Length => RiskKind.Link,
-            _ when own.StartsWith("a legacy remotes file ", StringComparison.Ordinal) || own.StartsWith("a legacy branches file ", StringComparison.Ordinal) => RiskKind.Legacy,
-            _ when own.IndexOf('.') is > 0 and var dot && (own.IndexOf(' ') is var space && (space < 0 || space > dot)) => RiskKind.Setting,
-            _ => null,
-        };
-    }
-
-    /// <summary>
     /// Why a kind of risk is not marked by its source: each says that axGIT did not read what is there, so the trust
-    /// is given for what it cannot know (the notice names it), and git's own behaviour with it. An index changes at
-    /// every command git runs, so marking its content would ask again after every stage and commit. Null for a kind
-    /// that is marked.
+    /// is given for what it cannot know (the notice names it), and git's own behaviour with it; or that what is there
+    /// never runs through axGIT. An index changes at every command git runs, so marking its content would ask again
+    /// after every stage and commit. Null for a kind that is marked. Since the eighth pass (N2) a repository inside that
+    /// could not be read is no risk but the scan's problem.
     /// </summary>
     public static string? NotMarked(RiskKind kind) => kind switch
     {
-        RiskKind.NotRead => "Nothing of that repository could be read: what is there is what the trust was given for, not known.",
+        RiskKind.HookSetAside => "The hook is set aside on every command axGIT runs that changes the repository: whatever it holds never runs through axGIT, so the trust is not given for it.",
         RiskKind.IndexNotRead => "The index changes at every command git runs; the trust is given for an index axGIT does not read.",
         RiskKind.TooDeep => "What lies deeper is not read: the trust is given for folders axGIT does not look into.",
         _ => null,

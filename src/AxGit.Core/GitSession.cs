@@ -16,7 +16,9 @@ namespace AxGit.Core;
 /// after it, whether it succeeded or failed (D8).</item>
 /// <item>A changing command of a trusted repository whose hooks folder or a program lies in its work tree runs
 /// without them (<see cref="TrustScan.InTree"/>, <see cref="GitTrust.Overrides"/>, T4): a switch or a pull can
-/// change them while git runs, and the check after it would come too late.</item>
+/// change them while git runs, and the check after it would come too late. Since the eighth pass (N1) also one with a
+/// hook axGIT cannot hash (<see cref="TrustScan.SetAside"/>: a link, a file it cannot read, a hooks folder it does not
+/// read): such a hook never runs through axGIT.</item>
 /// </list>
 /// Plain and tested against git itself (<c>GitSessionTests</c>, <c>GitBoundsTests</c>); the window holds one and asks it.
 /// </summary>
@@ -220,8 +222,9 @@ public sealed class GitSession
 
         try
         {
-            // The empty hooks folder is made and given back on a task: it is a folder on disk (rule 3, L2).
-            var inTree = Scan.InTree ?? [];
+            // The empty hooks folder is made and given back on a task: it is a folder on disk (rule 3, L2). N1 (the
+            // eighth pass): a hook axGIT cannot hash sets every hook aside, as a hooks folder in the work tree does.
+            IReadOnlyList<string> inTree = Scan.SetAside is { Count: > 0 } ? [.. Scan.InTree ?? [], "core.hookspath"] : Scan.InTree ?? [];
             var aside = await Task.Run(() => GitTrust.Overrides(inTree, []));
             try
             {

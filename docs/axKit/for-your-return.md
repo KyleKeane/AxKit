@@ -38,7 +38,9 @@ Updated 2026-11-28, early morning.
   fixed: a trust covers the git folder you were shown, as it was shown.
   The eighth look at the message path found a slash command given back after its screen took it; fixed:
   once a message's Enter has gone, axClaude never gives it back, and a draft left on Claude Code's row is only said.
-  axGIT's eighth batch is next: what it cannot hash is set aside, and the trust names every git folder.
+  The eighth look at axGIT found a linked hook run after trust when its target changed; fixed: what axGIT cannot
+  hash is set aside or refuses the opening, and the trust names every git folder. The ninth look at the message
+  path found a draft left unsaid on a stop or an interrupt; its batch is next.
 - **Fable and Opus**: on 2026-11-28 you said Fable's credits were nearly spent. Every remaining fix batch has
   its written brief with the decisions in it, and the state, the order and the process are in
   `C:\Temp\axkit-tools\HANDOFF.md`, so that Opus can run them; the design work on branches (the graph's
@@ -194,6 +196,13 @@ Each is one line to undo unless it says otherwise.
   Three kinds are not marked by content, each because axGIT did not read the thing (above all the index, which
   changes with every stage). A risk of no known kind refuses the repository. So every repository you trusted is
   asked about once more after the update.
+- **What axGIT cannot hash is never trusted silently** (B4h): a hook that is a link, unreadable, in a hooks folder
+  axGIT does not read, or only in the cloud is named "set aside", and while one is, every changing command runs with
+  none of the repository's hooks (not only that one). Any other file the mark relies on that cannot be hashed, a
+  settings file that is a link, a submodule whose settings cannot be read, a folder whose identity cannot be read,
+  and a cloud-only file in the repository's own folder refuse the opening. The trust names every git folder read
+  (common, modules) by identity, read again at the scan's end; a share never keeps a trust between openings. So
+  every trust is asked once more. To turn back: `TrustScan.SetAside`, `Reading.Hashed`, `FolderIdentity.IsLasting`.
 - **The trust text says exactly what is read before trust**: "axGIT runs no git in it and reaches no server: it
   reads only the repository's own files, where they lie (a repository on a share is read on the share), and the
   files on this computer its settings name".

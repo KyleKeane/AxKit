@@ -167,6 +167,60 @@ public static class RepositoryFiles
         }
     }
 
+    // ---- Files the cloud may fetch (the review's eighth pass, N4) ----
+
+    /// <summary>
+    /// The marks Windows gives a file or folder that is not wholly on this disk: <c>FILE_ATTRIBUTE_OFFLINE</c>,
+    /// <c>FILE_ATTRIBUTE_RECALL_ON_OPEN</c> (a cloud folder fetches its listing when opened) and
+    /// <c>FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS</c> (a cloud file fetches its content when read).
+    /// </summary>
+    private const FileAttributes Cloudy = FileAttributes.Offline | (FileAttributes)0x40000 | (FileAttributes)0x400000;
+
+    /// <summary>Whether attributes, read from a directory entry or through <see cref="Attributes"/> (neither opens the file), mark an entry the cloud would fetch when it is opened or read: never opened before trust.</summary>
+    public static bool InCloud(FileAttributes attributes) => (attributes & Cloudy) != 0;
+
+    /// <summary>
+    /// Whether <paramref name="path"/>, or a folder on its way from the repository's root (or from its drive's root),
+    /// is marked as only in the cloud (<see cref="InCloud(FileAttributes)"/>): each read by its own attributes, from
+    /// the top down, stopping at the first that is, or at one that is not there. The root itself is looked at too.
+    /// False for a place <see cref="Place"/> refuses, which is never read anyway.
+    /// </summary>
+    public static bool InCloudOnTheWay(string path, string? root)
+    {
+        // A place Place refuses is never touched, not even its attributes (P2).
+        if (Place(path, root, lastMayBeLink: true) is not { } full)
+        {
+            return false;
+        }
+
+        var top = root is not null && Under(root, full) ? Path.GetFullPath(root)
+            : full.Length >= 3 && char.IsAsciiLetter(full[0]) && full[1] == ':' && full[2] == Path.DirectorySeparatorChar ? full[..3] : null;
+        if (top is null)
+        {
+            return false;
+        }
+
+        var at = top;
+        var parts = Path.GetRelativePath(top, full) is var relative && relative != "." ? relative.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries) : [];
+        foreach (var part in parts.Prepend(string.Empty))
+        {
+            at = part.Length == 0 ? at : Path.Combine(at, part);
+            try
+            {
+                if (InCloud(File.GetAttributes(at)))
+                {
+                    return true;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
     // ---- The reads, each through Place ----
 
     /// <summary>An entry's own attributes (a link's, never what it points at); null when there is none or it is a place axGIT does not read.</summary>
@@ -187,10 +241,10 @@ public static class RepositoryFiles
         }
     }
 
-    /// <summary>A folder's entries, each with whether it is a folder and its own attributes; none when it cannot be listed or is a place axGIT does not read.</summary>
+    /// <summary>A folder's entries, each with whether it is a folder and its own attributes; none when it cannot be listed, is a place axGIT does not read, or is only in the cloud (N4: listing it would fetch it; the scan names it first).</summary>
     public static List<(string Name, bool IsFolder, FileAttributes Attributes)> Entries(string folder, string? root)
     {
-        if (Place(folder, root) is not { } full)
+        if (Place(folder, root) is not { } full || Attributes(full, root) is { } kind && InCloud(kind))
         {
             return [];
         }
@@ -245,10 +299,10 @@ public static class RepositoryFiles
         return new StreamReader(full, detectEncodingFromByteOrderMarks: true);
     }
 
-    /// <summary>A file's bytes, whole, up to <paramref name="limit"/>; null when it is not there, is larger, cannot be read or is a place axGIT does not read.</summary>
+    /// <summary>A file's bytes, whole, up to <paramref name="limit"/>; null when it is not there, is larger, cannot be read, is only in the cloud (N4: never opened) or is a place axGIT does not read.</summary>
     public static byte[]? Bytes(string path, string? root, long limit)
     {
-        if (Place(path, root) is not { } full || Attributes(full, root) is not { } kind || kind.HasFlag(FileAttributes.Directory) || kind.HasFlag(FileAttributes.ReparsePoint))
+        if (Place(path, root) is not { } full || Attributes(full, root) is not { } kind || kind.HasFlag(FileAttributes.Directory) || kind.HasFlag(FileAttributes.ReparsePoint) || InCloud(kind))
         {
             return null;
         }
@@ -272,8 +326,10 @@ public static class RepositoryFiles
     }
 
     /// <summary>
-    /// A file's content as its SHA-256: "none" when there is no such file, "link" for a link (never read through),
-    /// "unread" when it cannot be read, "not read" for a place axGIT does not read.
+    /// A file's content as its SHA-256: "none" when there is no such file; and words that are no content, which the
+    /// scan never lets stand for one (<see cref="IsContent"/>; the eighth pass, N1): "link" for a link or another
+    /// reparse point (never read through), "cloud" for a file only in the cloud (N4: never opened), "unread" when it
+    /// cannot be read, "not read" for a place axGIT does not read.
     /// </summary>
     public static string Hash(string path, string? root)
     {
@@ -285,6 +341,11 @@ public static class RepositoryFiles
         if (Attributes(full, root) is not { } kind || kind.HasFlag(FileAttributes.Directory))
         {
             return "none";
+        }
+
+        if (InCloud(kind))
+        {
+            return "cloud";
         }
 
         if (kind.HasFlag(FileAttributes.ReparsePoint))
@@ -302,6 +363,18 @@ public static class RepositoryFiles
             return "unread";
         }
     }
+
+    /// <summary>Whether an answer of <see cref="Hash"/> stands for a file's content: a SHA-256, or "none" where there is no such file (N1 of the eighth pass).</summary>
+    public static bool IsContent(string hash) => hash == "none" || (hash.Length == 64 && hash.All(char.IsAsciiHexDigitUpper));
+
+    /// <summary>Why <see cref="Hash"/> gave no content, in words for the scan's problem: "a link", "only in the cloud".</summary>
+    public static string WhyNotHashed(string hash) => hash switch
+    {
+        "link" => GitTrust.ALink,
+        "cloud" => GitTrust.OnlyInTheCloud,
+        "not read" => NotRead,
+        _ => GitTrust.Unreadable,
+    };
 
     /// <summary>
     /// A link's target as it is written in the link, never followed (the review's seventh pass, T2: a link's risk is
@@ -357,13 +430,25 @@ public static class RepositoryFiles
         var fileSystem = GetVolumeInformationByHandleW(handle, null, 0, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, name, name.Length)
             ? new string(name, 0, Array.IndexOf(name, '\0') is >= 0 and var end ? end : name.Length)
             : string.Empty;
+
+        // N3 (the eighth pass): on another computer, by its path (a share, a network drive) or by the handle itself,
+        // which a link on the way to a share or a drive mapped some other way cannot hide: Windows gives a file's
+        // remote protocol only for a file on another computer.
+        var protocol = new byte[RemoteProtocolInfoSize];
+        var remote = full.StartsWith(@"\\", StringComparison.Ordinal) || IsNetworkDrive(full[0])
+            || GetFileInformationByHandleEx(handle, FileRemoteProtocolInfoClass, protocol, protocol.Length);
         if (!GetFileInformationByHandleEx(handle, FileIdInfoClass, out var id, Marshal.SizeOf<FileIdInfo>()) || (id.Low == 0 && id.High == 0))
         {
-            return new FolderIdentity(fileSystem, string.Empty, string.Empty);
+            return new FolderIdentity(fileSystem, string.Empty, string.Empty, remote);
         }
 
-        return new FolderIdentity(fileSystem, id.Volume.ToString("X16", CultureInfo.InvariantCulture), id.High.ToString("X16", CultureInfo.InvariantCulture) + id.Low.ToString("X16", CultureInfo.InvariantCulture));
+        return new FolderIdentity(fileSystem, id.Volume.ToString("X16", CultureInfo.InvariantCulture), id.High.ToString("X16", CultureInfo.InvariantCulture) + id.Low.ToString("X16", CultureInfo.InvariantCulture), remote);
     }
+
+    /// <summary>FILE_REMOTE_PROTOCOL_INFO's size: eight fields of 20 bytes, then 8 and 16 reserved four-byte words.</summary>
+    private const int RemoteProtocolInfoSize = 116;
+
+    private const int FileRemoteProtocolInfoClass = 13;
 
     private const uint FileReadAttributes = 0x80;
 
@@ -396,4 +481,7 @@ public static class RepositoryFiles
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool GetFileInformationByHandleEx(SafeFileHandle file, int informationClass, out FileIdInfo information, int size);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetFileInformationByHandleEx(SafeFileHandle file, int informationClass, [Out] byte[] information, int size);
 }

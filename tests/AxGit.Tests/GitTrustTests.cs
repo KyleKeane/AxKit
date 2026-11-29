@@ -16,6 +16,11 @@ public sealed class GitTrustTests
 
     private static readonly Func<char, bool> NoNetworkDrive = _ => false;
 
+    /// <summary>Words as risks of one kind, as the scan adds them (N5 of the eighth pass: a risk's kind is given, never read from its words).</summary>
+    private static IReadOnlyList<Risk> Of(GitTrust.RiskKind kind, params string[] words) => [.. words.Select(word => new Risk(kind, word))];
+
+    private static IReadOnlyList<Risk> Settings(IReadOnlyList<string> words) => Of(GitTrust.RiskKind.Setting, [.. words]);
+
     [Fact]
     public void Every_name_that_is_not_known_to_be_harmless_is_a_risk_and_the_harmless_ones_are_left()
     {
@@ -23,9 +28,9 @@ public sealed class GitTrustTests
         IReadOnlyList<string> risks = ["core.fsmonitor", "diff.pdf.textconv", "filter.lfs.clean", "core.sshCommand", "credential.helper", "lfs.extension.x.clean", "gc.recentObjectsHook"];
         Assert.Equal(risks, GitTrust.SettingRisks(settings));
         // The notice says which of them it knows to run a program, and which it does not know.
-        Assert.Equal(["core.fsmonitor", "diff.pdf.textconv", "filter.lfs.clean", "core.sshCommand", "credential.helper"], GitTrust.Programs(risks));
-        Assert.Equal(["lfs.extension.x.clean", "gc.recentObjectsHook"], GitTrust.NotKnown(risks));
-        Assert.Empty(GitTrust.Places(risks));
+        Assert.Equal(["core.fsmonitor", "diff.pdf.textconv", "filter.lfs.clean", "core.sshCommand", "credential.helper"], GitTrust.Programs(Settings(risks)));
+        Assert.Equal(["lfs.extension.x.clean", "gc.recentObjectsHook"], GitTrust.NotKnown(Settings(risks)));
+        Assert.Empty(GitTrust.Places(Settings(risks)));
     }
 
     // ---- The parser of one settings file (T1) ----
@@ -173,7 +178,7 @@ public sealed class GitTrustTests
         Assert.True(GitTrust.IsHook("post-checkout"));
         Assert.False(GitTrust.IsHook("pre-commit.sample"));
         Assert.Equal("hook post-checkout", GitTrust.Hook("post-checkout"));
-        Assert.Equal(["hook post-checkout"], GitTrust.Programs(["hook post-checkout"]));
+        Assert.Equal(["hook post-checkout"], GitTrust.Programs(Of(GitTrust.RiskKind.Hook, "hook post-checkout")));
     }
 
     // ---- What a changing command is run with where a program lies in the work tree (T4) ----
@@ -325,23 +330,26 @@ public sealed class GitTrustTests
     public void A_name_that_is_no_program_by_its_name_is_not_called_one(string name)
     {
         Assert.False(GitTrust.RunsAProgram(name));
-        Assert.Equal([name], GitTrust.NotKnown(GitTrust.SettingRisks(Settings(name))));
+        Assert.Equal([name], GitTrust.NotKnown(Settings(GitTrust.SettingRisks(Settings(name)))));
     }
 
     /// <summary>The places the scan names without reading them are said as places, apart from the programs and the settings, also inside a submodule.</summary>
     [Fact]
     public void A_place_the_scan_does_not_read_is_said_as_a_place()
     {
-        IReadOnlyList<string> places =
+        IReadOnlyList<Risk> places =
         [
-            GitTrust.Link(".git/hooks"), GitTrust.Alternates, GitTrust.OutsideTheWorkTree, GitTrust.Legacy("remotes", "origin"),
-            GitTrust.OnAnotherComputer("core.excludesfile", "server.invalid"), GitTrust.OnAnotherComputer("include.path", "."),
-            GitTrust.NotRead, GitTrust.TooDeep, .. GitTrust.Inside("libs/zip", [GitTrust.Legacy("branches", "old.one")]),
+            new(GitTrust.RiskKind.Link, GitTrust.Link(".git/hooks")), new(GitTrust.RiskKind.Alternates, GitTrust.Alternates),
+            new(GitTrust.RiskKind.OutsideTheWorkTree, GitTrust.OutsideTheWorkTree), new(GitTrust.RiskKind.Legacy, GitTrust.Legacy("remotes", "origin")),
+            new(GitTrust.RiskKind.OnAnotherComputer, GitTrust.OnAnotherComputer("core.excludesfile", "server.invalid")),
+            new(GitTrust.RiskKind.OnAnotherComputer, GitTrust.OnAnotherComputer("include.path", ".")),
+            new(GitTrust.RiskKind.NotReadPlace, GitTrust.InTheCloud("C:/far/ignore")), new(GitTrust.RiskKind.TooDeep, GitTrust.TooDeep),
+            new(GitTrust.RiskKind.Legacy, GitTrust.Inside("libs/zip", [GitTrust.Legacy("branches", "old.one")])[0]),
         ];
-        Assert.Equal(places, GitTrust.Places(places));
+        Assert.Equal(places.Select(risk => risk.Words), GitTrust.Places(places));
         Assert.Empty(GitTrust.Programs(places));
         Assert.Empty(GitTrust.NotKnown(places));
-        Assert.Equal(["remote.origin.fetch writes outside refs/remotes"], GitTrust.NotKnown(["remote.origin.fetch writes outside refs/remotes"]));
+        Assert.Equal(["remote.origin.fetch writes outside refs/remotes"], GitTrust.NotKnown(Of(GitTrust.RiskKind.FetchOutside, "remote.origin.fetch writes outside refs/remotes")));
     }
 
     /// <summary>
@@ -405,7 +413,27 @@ public sealed class GitTrustTests
             Assert.Null(RepositoryFiles.Attributes(form, temp.Path));
             Assert.Null(RepositoryFiles.Text(form, temp.Path));
             Assert.Equal("not read", RepositoryFiles.Hash(form, temp.Path));
+            // N4 (the eighth pass): the look for the cloud's marks touches no such place either.
+            Assert.False(RepositoryFiles.InCloudOnTheWay(form, temp.Path), form);
         }
+
+        // N4: an entry only in the cloud, or a folder on its way, is told; never opened, never listed, never hashed.
+        var cloudy = temp.File(Path.Combine("cloudy", "y.cfg"), "y");
+        var cloudyFolder = Path.GetDirectoryName(cloudy)!;
+        Assert.False(RepositoryFiles.InCloudOnTheWay(cloudy, temp.Path));
+        File.SetAttributes(cloudyFolder, File.GetAttributes(cloudyFolder) | FileAttributes.Offline);
+        Assert.True(RepositoryFiles.InCloudOnTheWay(cloudy, temp.Path));
+        Assert.True(RepositoryFiles.InCloudOnTheWay(cloudy, null));
+        Assert.Empty(RepositoryFiles.Entries(cloudyFolder, temp.Path));
+        File.SetAttributes(cloudyFolder, File.GetAttributes(cloudyFolder) & ~FileAttributes.Offline);
+        File.SetAttributes(cloudy, File.GetAttributes(cloudy) | FileAttributes.Offline);
+        Assert.True(RepositoryFiles.InCloudOnTheWay(cloudy, temp.Path));
+        Assert.Equal("cloud", RepositoryFiles.Hash(cloudy, temp.Path));
+        Assert.False(RepositoryFiles.IsContent("cloud"));
+        Assert.Null(RepositoryFiles.Bytes(cloudy, temp.Path, 1024));
+        File.SetAttributes(cloudy, File.GetAttributes(cloudy) & ~FileAttributes.Offline);
+        Assert.True(RepositoryFiles.IsContent(RepositoryFiles.Hash(cloudy, temp.Path)));
+        Assert.True(RepositoryFiles.IsContent("none"));
 
         // A junction on the way, from the drive's root or from the repository's folder: not read, its own attributes alone told.
         var junction = Path.Combine(temp.Path, "junction");
@@ -449,9 +477,13 @@ public sealed class GitTrustTests
         var plain = Repository("plain");
         // A folder inside a repository that is not its modules folder is not looked into.
         Repository("plain", "objects", "not-one");
-        var (found, tooDeep) = GitTrustScan.ModuleFolders(temp.Path, temp.Path);
+        // N4 (the eighth pass): a folder only in the cloud is not looked into, and is given.
+        var cloudy = Repository("cloudy");
+        File.SetAttributes(cloudy, File.GetAttributes(cloudy) | FileAttributes.Offline);
+        var (found, tooDeep, cloud) = GitTrustScan.ModuleFolders(temp.Path, temp.Path);
         Assert.Equal([zip, inner, plain], found);
         Assert.Empty(tooDeep);
+        Assert.Equal([cloudy], cloud);
         Assert.Empty(GitTrustScan.ModuleFolders(Path.Combine(temp.Path, "no-such-folder"), temp.Path).Found);
     }
 
@@ -468,28 +500,29 @@ public sealed class GitTrustTests
         var deepest = Directory.CreateDirectory(Path.Combine([temp.Path, .. parts])).FullName;
         File.WriteAllText(Path.Combine(deepest, "config"), string.Empty);
         File.WriteAllText(Path.Combine(deepest, "HEAD"), string.Empty);
-        var (found, tooDeep) = GitTrustScan.ModuleFolders(temp.Path, temp.Path);
+        var (found, tooDeep, _) = GitTrustScan.ModuleFolders(temp.Path, temp.Path);
         Assert.Empty(found);
         Assert.Equal([Path.Combine([temp.Path, .. parts.Take(GitTrust.Deep)])], tooDeep);
     }
 
     /// <summary>
     /// A name found in a submodule is set to nothing once for every run, since axGIT's settings reach git's runs
-    /// inside a submodule; a submodule's hook, and one whose settings could not be read, are named with it.
+    /// inside a submodule; a submodule's hook, and a place not read in it, are named with it.
     /// </summary>
     [Fact]
     public void What_a_submodule_would_run_is_named_with_it_and_set_aside_with_the_rest()
     {
         var inside = GitTrust.Inside("libs/zip", ["core.sshCommand", "hook post-checkout"]);
         Assert.Equal(["submodule libs/zip: core.sshCommand", "submodule libs/zip: hook post-checkout"], inside);
-        Assert.Equal(inside, GitTrust.Programs(inside));
+        Assert.Equal(inside, GitTrust.Programs([new Risk(GitTrust.RiskKind.Setting, inside[0]), new Risk(GitTrust.RiskKind.Hook, inside[1])]));
         Assert.Equal(
             [Empty("core.sshcommand"), Empty("filter.x.smudge"), .. Careful],
             GitTrust.Overrides(["core.sshcommand", "submodule libs/zip: core.sshcommand", "submodule libs/zip: filter.x.smudge", "submodule libs/zip: hook post-checkout"], []));
         // A name's middle part is another name in other case, so both are set aside.
         Assert.Equal([Empty("diff.pdf.textconv"), Empty("diff.PDF.textconv"), .. Careful], GitTrust.Overrides(["diff.pdf.textconv", "diff.PDF.textconv"], []));
         Assert.Equal(["diff.pdf.textconv", "diff.PDF.textconv"], GitTrust.SettingRisks(Settings("diff.pdf.textconv", "diff.PDF.textconv", "diff.pdf.textconv")));
-        Assert.Equal(GitTrust.Inside("gone", [GitTrust.NotRead]), GitTrust.Places(GitTrust.Inside("gone", [GitTrust.NotRead])));
+        var place = GitTrust.Inside("gone", [GitTrust.NotReadPlace("include.path")]);
+        Assert.Equal(place, GitTrust.Places(Of(GitTrust.RiskKind.NotReadPlace, [.. place])));
     }
 
     // ---- The review's third pass of 2026-11-27 ----
@@ -584,7 +617,9 @@ public sealed class GitTrustTests
                 "core.excludesfile names another computer, server.invalid", "core.attributesfile names another computer, attributes.invalid", "mailmap.file names another computer, mail.invalid",
                 "commit.template names another computer, drive Z:", "remote.origin.url names another computer, origin.invalid", "core.hookspath names a device path",
             ],
-            GitTrust.ValueRisks(settings, null, letter => letter == 'Z'));
+            GitTrust.ValueRisks(settings, null, letter => letter == 'Z').Select(risk => risk.Words));
+        // N5 (the eighth pass): each with its kind, given where it is found.
+        Assert.Equal(2, GitTrust.ValueRisks(settings, null, letter => letter == 'Z').Count(risk => risk.Kind == GitTrust.RiskKind.FetchOutside));
         Assert.Empty(GitTrust.ValueRisks([], null, NoNetworkDrive));
     }
 

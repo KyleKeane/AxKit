@@ -122,10 +122,11 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   turned off (`GIT_TERMINAL_PROMPT=0`). Every repository is asked about once. Until you trust a repository, axGIT
   runs no git in it and reaches no server: it reads only the repository's own files, where they lie (a repository
   on a share is read on the share), and the files on this computer its settings name, never one on another
-  computer than the repository's own or through a link, and it runs git only as the parser of one settings file,
+  computer than the repository's own or through a link, never a file Windows marks as only in the cloud (which
+  opening would fetch), and it runs git only as the parser of one settings file,
   with no repository, which reads that file and nothing else. Once you trust it, git works in it as git does: it runs the
   programs and hooks the repository's settings name, whatever they run in turn (axGIT sets aside only those whose
-  path is in the work tree, on the commands that change the repository), and it reads the files and places those
+  path is in the work tree and the hooks it cannot read, on the commands that change the repository), and it reads the files and places those
   settings and the repository's index name, which can be on another computer, a share among them.
   Three commands reach a remote (GitHub, or wherever your repository's remotes point, a computer that holds a share
   among them): fetch, pull and push, each only when you choose it, only in a repository you trust, and, the first

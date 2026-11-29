@@ -1,9 +1,9 @@
 namespace AxGit.Core;
 
 /// <summary>
-/// What the reads of <see cref="GitTrustScan"/> gave: what in the repository is a risk (<see cref="GitTrust"/>'s
-/// rules; those of the repositories inside it named with them), or, in <paramref name="Problem"/>, why its files
-/// could not be read, with which nothing may run. <paramref name="Mark"/>: the mark of what it would run
+/// What the reads of <see cref="GitTrustScan"/> gave: what in the repository is a risk, <paramref name="Found"/>, each
+/// with its kind (<see cref="GitTrust"/>'s rules; those of the repositories inside it named with them), or, in
+/// <paramref name="Problem"/>, why its files could not be read, with which nothing may run. <paramref name="Mark"/>: the mark of what it would run
 /// (<see cref="GitTrust.Mark"/>), which a trust is kept with. <paramref name="Hooks"/>: every folder git may take for
 /// the hooks folder of the repository opened (its own or the default one, and each one an included file names), as
 /// full paths. <paramref name="InTree"/>: the settings whose program, or hooks folder, lies in the work tree, where a
@@ -11,13 +11,18 @@ namespace AxGit.Core;
 /// (<see cref="GitTrust.Overrides"/>). <paramref name="GitDir"/>: the git folder that was read for the repository
 /// opened, which every run of git is given (P1). <paramref name="Programs"/>: each setting that names a program, with
 /// its whole value, "core.sshcommand: ssh -v", for the notice (P5). <paramref name="Identity"/>: which folder the git
-/// folder read is (<see cref="FolderIdentity"/>; the seventh pass, T1), null where it could not be read; a trust holds
-/// only for the folder it was given in.
+/// folder read is (<see cref="FolderIdentity"/>; the seventh pass, T1), read before the rest of the scan; a trust holds
+/// only for the folder it was given in. <paramref name="SetAside"/>: the hooks axGIT cannot hash, and the hooks folders
+/// it does not read, each as its risk is said (the eighth pass, N1); while there is one, a changing command runs with
+/// no hooks at all, as with a hooks folder in the work tree.
 /// </summary>
-public sealed record TrustScan(IReadOnlyList<string> Risks, string? Problem, string Mark = "", IReadOnlyList<string>? Hooks = null, IReadOnlyList<string>? InTree = null, string? GitDir = null, IReadOnlyList<string>? Programs = null, FolderIdentity? Identity = null)
+public sealed record TrustScan(IReadOnlyList<Risk> Found, string? Problem, string Mark = "", IReadOnlyList<string>? Hooks = null, IReadOnlyList<string>? InTree = null, string? GitDir = null, IReadOnlyList<string>? Programs = null, FolderIdentity? Identity = null, IReadOnlyList<string>? SetAside = null)
 {
     /// <summary>Whether what the repository would run is known: its files could be read.</summary>
     public bool Known => Problem is null;
+
+    /// <summary>The risks' words, as the notice says them, in the order found.</summary>
+    public IReadOnlyList<string> Risks { get; } = [.. Found.Select(risk => risk.Words)];
 }
 
 /// <summary>
@@ -58,6 +63,12 @@ public sealed record TrustScan(IReadOnlyList<string> Risks, string? Problem, str
 /// is asked: every repository is asked about once. It reads strictly and fails closed (G3): HEAD, commondir and a
 /// <c>.git</c> file as bytes by git's rule, the index by <see cref="GitIndex"/>'s strict rule, every path in a
 /// setting as git reads it or named; what it cannot read so is a risk named, or the repository is not opened.
+///
+/// Since the eighth pass (2026-11-28) what the mark cannot cover is never trusted silently: it is set aside, or the
+/// repository is not opened. A hook it cannot hash is set aside on every changing command (N1); a repository inside
+/// that cannot be read is not opened (N2), and <c>config.worktree</c> is read only where git reads it; every git
+/// folder read is in the mark by its identity, read when its reading begins and compared at the end (N3, L1); an
+/// entry only in the cloud is never opened (N4); and each risk carries the kind its adding code gave it (N5).
 ///
 /// All of it runs off the caller's thread (root CLAUDE.md rule 3), with <see cref="AtOnce"/> repositories inside
 /// read at a time.
@@ -280,7 +291,7 @@ public static class GitTrustScan
 
         public CancellationToken Cancellation { get; } = cancellation;
 
-        public List<string> Risks { get; } = [];
+        public List<Risk> Risks { get; } = [];
 
         public List<string> Lines { get; } = [];
 
@@ -288,15 +299,34 @@ public static class GitTrustScan
 
         public List<string> Programs { get; } = [];
 
-        public string? Problem { get; set; }
+        public List<string> SetAside { get; } = [];
+
+        /// <summary>Why the repository is not opened; the first reason found (<see cref="Fail"/>), null while there is none.</summary>
+        public string? Problem { get; private set; }
 
         public IReadOnlyList<string>? Hooks { get; set; }
 
-        public void Add(string name, IEnumerable<string> risks)
+        /// <summary>The identity of every git folder read (N3), by its full path, as read the first time: compared again at the scan's end (L1).</summary>
+        private readonly Dictionary<string, FolderIdentity> _identities = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>The scan fails closed: the repository is not opened, for this reason (the first one given, whichever repository inside gave it).</summary>
+        public void Fail(string problem)
         {
             lock (_gate)
             {
-                Risks.AddRange(name.Length == 0 ? risks : GitTrust.Inside(name, risks));
+                Problem ??= problem;
+            }
+        }
+
+        /// <summary>A risk found in the repository <paramref name="name"/> (empty for the one opened), its words named with it, its kind kept: the one way a risk is added (N5).</summary>
+        public void Add(string name, Risk risk) => Add(name, [risk]);
+
+        /// <summary>Risks found in the repository <paramref name="name"/>, as <see cref="Add(string, Risk)"/>.</summary>
+        public void Add(string name, IEnumerable<Risk> risks)
+        {
+            lock (_gate)
+            {
+                Risks.AddRange(name.Length == 0 ? risks : risks.Select(risk => risk with { Words = GitTrust.Inside(name, [risk.Words])[0] }));
             }
         }
 
@@ -308,18 +338,127 @@ public static class GitTrustScan
             }
         }
 
-        /// <summary>A file's content for the mark (T2 of the seventh pass): "file &lt;path&gt; &lt;hash&gt;", a risk that names the file then changes the mark with it.</summary>
-        public void Content(string path) => Line($"file {path} {RepositoryFiles.Hash(path, Root)}");
+        /// <summary>
+        /// The hash of a file whose content the mark relies on (N1 of the eighth pass): its SHA-256, or "none" where
+        /// there is no such file. A file <see cref="RepositoryFiles.Hash"/> gives no hash of (a link, a file Windows
+        /// would not let axGIT read, a place not read, a file only in the cloud) makes the scan's problem: no constant
+        /// word stands for content in the mark.
+        /// </summary>
+        public string Hashed(string path)
+        {
+            var hash = RepositoryFiles.Hash(path, Root);
+            if (!RepositoryFiles.IsContent(hash))
+            {
+                Fail($"axGIT cannot read {Shown(path)} ({RepositoryFiles.WhyNotHashed(hash)}), and what git would do depends on it, so it does not open the repository.");
+            }
+
+            return hash;
+        }
+
+        /// <summary>A file's content for the mark (T2 of the seventh pass): "file &lt;path&gt; &lt;hash&gt;", a risk that names the file then changes the mark with it; one with no hash the scan's problem (<see cref="Hashed"/>).</summary>
+        public void Content(string path) => Line($"file {path} {Hashed(path)}");
 
         /// <summary>A setting's value for the mark: "value &lt;repository&gt; &lt;name&gt;=&lt;value&gt;", the name in git's own form and the value as written (T3).</summary>
         public void Value(string name, FileSetting setting) => Line($"value {name} {GitTrust.NameOfSetting(setting.Name)}={setting.Value}");
 
         /// <summary>A link as a risk, with its target as written in it for the mark (T2): another target, another mark.</summary>
-        public string Link(string path)
+        public Risk Link(string path)
         {
-            var risk = GitTrust.Link(Shown(path));
+            var risk = new Risk(GitTrust.RiskKind.Link, GitTrust.Link(Shown(path)));
             Line($"link {path} {RepositoryFiles.LinkTarget(path, Root)}");
             return risk;
+        }
+
+        /// <summary>
+        /// A hook, or every hook of a hooks folder, set aside on every changing command (N1): named as its risk, its
+        /// reason in the mark, and a changing command run with no hooks while there is one.
+        /// </summary>
+        public void Aside(string name, string words, string line)
+        {
+            var risk = new Risk(GitTrust.RiskKind.HookSetAside, words);
+            Add(name, risk);
+            Line(line);
+            lock (_gate)
+            {
+                SetAside.Add(name.Length == 0 ? words : GitTrust.Inside(name, [words])[0]);
+            }
+        }
+
+        /// <summary>
+        /// N3 of the eighth pass: a git folder read (the one opened, its common folder, each repository's inside), in
+        /// the mark by its identity, "identity &lt;path&gt; &lt;file system&gt; &lt;volume&gt; &lt;file ID&gt;", so that a
+        /// copy put in its place (the same content, another folder) is asked about again. One whose identity cannot be
+        /// read makes the scan's problem. Gives the identity, read once per folder.
+        /// </summary>
+        public FolderIdentity? Identity(string path)
+        {
+            var full = Path.GetFullPath(path);
+            lock (_gate)
+            {
+                if (_identities.TryGetValue(full, out var known))
+                {
+                    return known;
+                }
+            }
+
+            if (RepositoryFiles.Identity(full, Root) is not { } identity)
+            {
+                Fail($"axGIT cannot tell which folder {Shown(full)} is, so it does not open the repository.");
+                return null;
+            }
+
+            lock (_gate)
+            {
+                _identities.TryAdd(full, identity);
+            }
+
+            Line($"identity {full} {identity.Text}");
+            return identity;
+        }
+
+        /// <summary>L1 of the eighth pass: every git folder's identity read again at the scan's end; one another folder now (swapped while it was read) makes the scan's problem.</summary>
+        public void SameFolders()
+        {
+            KeyValuePair<string, FolderIdentity>[] read;
+            lock (_gate)
+            {
+                read = [.. _identities];
+            }
+
+            foreach (var (path, identity) in read)
+            {
+                if (RepositoryFiles.Identity(path, Root) != identity)
+                {
+                    Fail($"The git folder {Shown(path)} changed while axGIT read it, so it does not open the repository.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// N4 of the eighth pass: whether <paramref name="path"/>, or a folder on its way, is marked as only in the cloud
+        /// (<see cref="RepositoryFiles.InCloudOnTheWay"/>, read from the attributes alone, nothing opened), so that it
+        /// is not read. Of the repository's own files (under its root, or <paramref name="own"/>: a file of the git
+        /// folder of the repository opened, wherever that lies) that is the scan's problem; elsewhere the caller names
+        /// it as a place not read.
+        /// </summary>
+        public bool InCloud(string path, bool own = false)
+        {
+            if (!RepositoryFiles.InCloudOnTheWay(path, Root))
+            {
+                return false;
+            }
+
+            Cloud(path, own);
+            return true;
+        }
+
+        /// <summary>An entry known to be only in the cloud (N4): of the repository's own files (<see cref="InCloud"/>) the scan's problem.</summary>
+        public void Cloud(string path, bool own)
+        {
+            if (own || RepositoryFiles.Under(Root, Path.GetFullPath(path)))
+            {
+                Fail($"{Shown(path)} is {GitTrust.OnlyInTheCloud}: axGIT fetches nothing before you trust a repository, so it does not open it.");
+            }
         }
 
         public void Tree(string name, string setting)
@@ -367,11 +506,23 @@ public static class GitTrustScan
             return new TrustScan([], $"{root} is not there.");
         }
 
+        if (reading.InCloud(root, own: true))
+        {
+            return new TrustScan([], reading.Problem);
+        }
+
         // The repository opened: its .git entry, which must be a repository by git's rule, then everything of it.
         var gitDir = Entry(reading, root, string.Empty);
         if (reading.Problem is not null || gitDir is null)
         {
             return new TrustScan([], reading.Problem ?? $"{root} holds no repository axGIT can read.");
+        }
+
+        // L1 of the eighth pass: which folder it is, read before anything in it, and compared at the end.
+        var identity = reading.InCloud(gitDir, own: true) ? null : reading.Identity(gitDir);
+        if (reading.Problem is not null)
+        {
+            return new TrustScan([], reading.Problem);
         }
 
         if (!IsGitDirectory(gitDir, root))
@@ -412,30 +563,35 @@ public static class GitTrustScan
         if (common is not null)
         {
             var modules = Path.Combine(common, "modules");
-            if (RepositoryFiles.Attributes(modules, root) is { } kind && !kind.HasFlag(FileAttributes.ReparsePoint))
+            if (RepositoryFiles.Attributes(modules, root) is { } kind && !kind.HasFlag(FileAttributes.ReparsePoint) && !reading.InCloud(modules, own: true))
             {
-                var (found, tooDeep) = ModuleFolders(modules, root);
+                var (found, tooDeep, cloud) = ModuleFolders(modules, root);
+                foreach (var folder in cloud)
+                {
+                    reading.InCloud(folder, own: true);
+                }
+
                 queue = [.. found.Where(seen.Add).Select(folder => new Nested(Path.GetRelativePath(modules, folder).Replace('\\', '/'), folder, null, 1))];
                 foreach (var folder in tooDeep)
                 {
-                    reading.Add(Path.GetRelativePath(modules, folder).Replace('\\', '/'), [GitTrust.NotRead]);
+                    reading.Add(Path.GetRelativePath(modules, folder).Replace('\\', '/'), new Risk(GitTrust.RiskKind.TooDeep, GitTrust.TooDeep));
                 }
 
                 await ReadAllAsync();
             }
         }
 
-        var risks = reading.Risks.Distinct(StringComparer.Ordinal).ToList();
-
-        // T2 (the seventh pass): every risk is of a kind whose source the mark holds; one of no kind is not opened.
-        if (risks.FirstOrDefault(risk => GitTrust.KindOf(risk) is null) is { } unknown)
+        // L1 (the eighth pass): every git folder read is the folder it was when its reading began.
+        reading.SameFolders();
+        if (reading.Problem is not null)
         {
-            return new TrustScan([], $"axGIT found something it cannot mark, {unknown}, so it does not open it.");
+            return new TrustScan([], reading.Problem);
         }
 
-        var lines = reading.Lines.Concat(risks.Select(risk => "risk " + risk));
+        var risks = reading.Risks.Distinct().ToList();
+        var lines = reading.Lines.Concat(risks.Select(risk => $"risk {risk.Kind} {risk.Words}"));
         return new TrustScan(risks, null, GitTrust.Mark(lines), reading.Hooks, [.. reading.InTree.Distinct(StringComparer.Ordinal)], gitDir, [.. reading.Programs.Distinct(StringComparer.Ordinal)],
-            RepositoryFiles.Identity(gitDir, root));
+            identity, [.. reading.SetAside.Distinct(StringComparer.Ordinal)]);
     }
 
     /// <summary>
@@ -447,15 +603,15 @@ public static class GitTrustScan
     private static string? Entry(Reading reading, string worktree, string name)
     {
         var top = name.Length == 0;
-        void Refuse(string risk)
+        void Refuse(Risk risk)
         {
             if (top)
             {
-                reading.Problem = $"{char.ToUpperInvariant(risk[0])}{risk[1..]}, so axGIT does not open it.";
+                reading.Fail($"{char.ToUpperInvariant(risk.Words[0])}{risk.Words[1..]}, so axGIT does not open it.");
             }
             else
             {
-                reading.Add(name, [risk]);
+                reading.Add(name, risk);
             }
         }
 
@@ -464,15 +620,22 @@ public static class GitTrustScan
         {
             if (top)
             {
-                reading.Problem = $"{worktree} holds no .git folder or file.";
+                reading.Fail($"{worktree} holds no .git folder or file.");
             }
 
             return null;
         }
 
+        // N4 (the eighth pass): a .git entry only in the cloud is not read; of the repository's own, the scan's problem.
+        if (reading.InCloud(dot, own: top))
+        {
+            Refuse(new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.InTheCloud(reading.Shown(dot))));
+            return null;
+        }
+
         if (kind.HasFlag(FileAttributes.ReparsePoint))
         {
-            Refuse(top ? "its .git is a link, which axGIT does not follow" : reading.Link(dot));
+            Refuse(top ? new Risk(GitTrust.RiskKind.Link, "its .git is a link, which axGIT does not follow") : reading.Link(dot));
             return null;
         }
 
@@ -490,11 +653,11 @@ public static class GitTrustScan
         {
             if (top)
             {
-                reading.Problem = "Its .git file could not be read.";
+                reading.Fail("Its .git file could not be read.");
             }
             else
             {
-                reading.Add(name, [GitTrust.GitFileNotRead]);
+                reading.Add(name, new Risk(GitTrust.RiskKind.GitFileNotRead, GitTrust.GitFileNotRead));
             }
 
             return null;
@@ -504,11 +667,11 @@ public static class GitTrustScan
         {
             if (top)
             {
-                reading.Problem = "Its .git file is not written as git reads one, so axGIT does not open it.";
+                reading.Fail("Its .git file is not written as git reads one, so axGIT does not open it.");
             }
             else
             {
-                reading.Add(name, [GitTrust.GitFileNotRead]);
+                reading.Add(name, new Risk(GitTrust.RiskKind.GitFileNotRead, GitTrust.GitFileNotRead));
             }
 
             return null;
@@ -516,7 +679,7 @@ public static class GitTrustScan
 
         if (reading.Elsewhere(named) is { } host)
         {
-            Refuse(GitTrust.OnAnotherComputer("its .git file", host));
+            Refuse(new Risk(GitTrust.RiskKind.OnAnotherComputer, GitTrust.OnAnotherComputer("its .git file", host)));
             return null;
         }
 
@@ -532,7 +695,12 @@ public static class GitTrustScan
 
         if (full is null)
         {
-            Refuse(GitTrust.NotReadPlace("its .git file"));
+            Refuse(new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace("its .git file")));
+        }
+        else if (reading.InCloud(full, own: top))
+        {
+            Refuse(new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.InTheCloud(reading.Shown(full))));
+            return null;
         }
 
         return full;
@@ -541,8 +709,9 @@ public static class GitTrustScan
     /// <summary>
     /// One repository's folder read (the list of <see cref="GitTrustScan"/>), its risks named with its name (empty
     /// for the repository opened); gives its common folder, where the modules are, or null when it was not read, and
-    /// the repositories inside it that its index and its <c>.gitmodules</c> name. A failure of the repository opened
-    /// is the scan's problem; one of a repository inside names it with <see cref="GitTrust.NotRead"/>.
+    /// the repositories inside it that its index and its <c>.gitmodules</c> name. A failure is the scan's problem, of
+    /// the repository opened and, since the eighth pass (N2), of a repository inside too, named with it ("submodule
+    /// zip: settings that could not be read"): a trust never covers settings axGIT could not read.
     /// </summary>
     private static async Task<(string? Common, IReadOnlyList<Nested> Inside)> RepositoryAsync(Reading reading, Nested one)
     {
@@ -550,22 +719,15 @@ public static class GitTrustScan
         var inside = name.Length > 0;
         (string?, IReadOnlyList<Nested>) Fail(string problem)
         {
-            if (inside)
-            {
-                reading.Add(name, [GitTrust.NotRead]);
-            }
-            else
-            {
-                reading.Problem = problem;
-            }
-
+            reading.Fail(inside ? $"{GitTrust.Inside(name, [GitTrust.NotRead])[0]} ({problem.TrimEnd('.')}), so axGIT does not open the repository." : problem);
             return (null, []);
         }
 
-        var risks = new List<string>();
+        var risks = new List<Risk>();
+        var outside = new Risk(GitTrust.RiskKind.OutsideTheWorkTree, GitTrust.OutsideTheWorkTree);
         if (!RepositoryFiles.Under(reading.Root, gitDir))
         {
-            risks.Add(GitTrust.OutsideTheWorkTree);
+            risks.Add(outside);
         }
 
         if (RepositoryFiles.Attributes(gitDir, reading.Root) is not { } kind || !kind.HasFlag(FileAttributes.Directory))
@@ -573,6 +735,14 @@ public static class GitTrustScan
             reading.Add(name, risks);
             return Fail($"Its repository folder {gitDir} is not there.");
         }
+
+        // N4 (the eighth pass): a git folder only in the cloud is not read; N3: its identity in the mark.
+        if (reading.InCloud(gitDir, own: !inside))
+        {
+            return Fail($"Its repository folder {gitDir} is {GitTrust.OnlyInTheCloud}.");
+        }
+
+        reading.Identity(gitDir);
 
         // A linked work tree's common folder, named in its commondir file.
         var common = gitDir;
@@ -582,33 +752,40 @@ public static class GitTrustScan
             reading.Content(Path.Combine(gitDir, "commondir"));
             if (CommonText(gitDir, reading.Root) is not { } commonPath)
             {
-                reading.Add(name, [.. risks, GitTrust.NotReadPlace("its commondir file")]);
+                reading.Add(name, [.. risks, new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace("its commondir file"))]);
                 return Fail("Its commondir file is not written as git reads one, so axGIT does not open it.");
             }
 
             if (reading.Elsewhere(commonPath) is { } host)
             {
-                reading.Add(name, [.. risks, GitTrust.OnAnotherComputer("its commondir file", host)]);
+                reading.Add(name, [.. risks, new Risk(GitTrust.RiskKind.OnAnotherComputer, GitTrust.OnAnotherComputer("its commondir file", host))]);
                 return Fail($"Its {GitTrust.OnAnotherComputer("commondir file", host)}, so axGIT does not open it.");
             }
 
             if (CommonOf(gitDir, reading.Root) is not { } commonFolder)
             {
-                reading.Add(name, [.. risks, GitTrust.NotReadPlace("its commondir file")]);
+                reading.Add(name, [.. risks, new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace("its commondir file"))]);
                 return Fail("Its commondir file names no folder axGIT reads, so axGIT does not open it.");
             }
 
             common = commonFolder;
-            if (!RepositoryFiles.Under(reading.Root, common) && !risks.Contains(GitTrust.OutsideTheWorkTree))
+            if (!RepositoryFiles.Under(reading.Root, common) && !risks.Contains(outside))
             {
-                risks.Add(GitTrust.OutsideTheWorkTree);
+                risks.Add(outside);
             }
+
+            if (reading.InCloud(common, own: !inside))
+            {
+                return Fail($"Its common folder {common} is {GitTrust.OnlyInTheCloud}.");
+            }
+
+            reading.Identity(common);
         }
 
         // Links anywhere in the folder, never followed; the repositories under modules are read as their own.
         foreach (var folder in new[] { gitDir, common }.Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            risks.AddRange(LinksIn(reading, folder));
+            risks.AddRange(LinksIn(reading, folder, own: !inside));
         }
 
         // Each with its file's content in the mark (T2 of the seventh pass): another object store, another mark.
@@ -618,7 +795,7 @@ public static class GitTrustScan
             {
                 if (RepositoryFiles.Attributes(alternates, reading.Root) is not null)
                 {
-                    risks.Add(GitTrust.Alternates);
+                    risks.Add(new Risk(GitTrust.RiskKind.Alternates, GitTrust.Alternates));
                     reading.Content(alternates);
                 }
             }
@@ -627,24 +804,35 @@ public static class GitTrustScan
             {
                 foreach (var file in FileNames(reading, Path.Combine(folder, legacy)))
                 {
-                    risks.Add(GitTrust.Legacy(legacy, file));
+                    risks.Add(new Risk(GitTrust.RiskKind.Legacy, GitTrust.Legacy(legacy, file)));
                     reading.Content(Path.Combine(folder, legacy, file));
                 }
             }
         }
 
         // The settings of the repository's own scopes, through git's parser, each file with its includes beside it
-        // (L5: a relative include is resolved from the folder of the file that names it).
-        var files = new[] { Path.Combine(common, "config"), Path.Combine(gitDir, "config.worktree") };
+        // (L5: a relative include is resolved from the folder of the file that names it). config.worktree only where
+        // git reads it (the eighth pass, N2, L3): extensions.worktreeConfig true in the config file itself, which git
+        // reads for the repository's format, includes not followed; a file git ignores neither fails the scan nor
+        // hides what the config holds.
         var settings = new List<FileSetting>();
         var named = new List<FileSetting>();
         var start = workTree ?? gitDir;
-        foreach (var file in files)
+        var files = new List<string> { Path.Combine(common, "config") };
+        for (var at = 0; at < files.Count; at++)
         {
-            if (RepositoryFiles.Attributes(file, reading.Root) is not { } fileKind || fileKind.HasFlag(FileAttributes.ReparsePoint))
+            var file = files[at];
+            if (RepositoryFiles.Attributes(file, reading.Root) is not { } fileKind)
             {
-                // Not there, or a link, named above and never read.
+                // Not there: git reads none either.
                 continue;
+            }
+
+            // A settings file that is a link (named above) or only in the cloud: what git reads there is in no mark (N1, N4).
+            if (fileKind.HasFlag(FileAttributes.ReparsePoint) || RepositoryFiles.InCloud(fileKind))
+            {
+                reading.Add(name, risks);
+                return Fail($"Its settings file {file} is {(fileKind.HasFlag(FileAttributes.ReparsePoint) ? GitTrust.ALink : GitTrust.OnlyInTheCloud)}, which axGIT does not read.");
             }
 
             if (await ParseAsync(reading, file) is not { } parsed)
@@ -656,9 +844,13 @@ public static class GitTrustScan
             settings.AddRange(parsed);
             named.AddRange(parsed);
             named.AddRange(await IncludesAsync(reading, name, parsed, Path.GetDirectoryName(file)!, 0));
+            if (at == 0 && WorktreeConfig(parsed))
+            {
+                files.Add(Path.Combine(gitDir, "config.worktree"));
+            }
         }
 
-        risks.AddRange(GitTrust.SettingRisks(settings, inside));
+        risks.AddRange(GitTrust.SettingRisks(settings, inside).Select(words => new Risk(GitTrust.RiskKind.Setting, words)));
         risks.AddRange(GitTrust.ValueRisks(settings, reading.Computer, RepositoryFiles.IsNetworkDrive));
 
         // T2 (the seventh pass): a risk in a value, of a harmless name too, marks that value.
@@ -674,7 +866,7 @@ public static class GitTrustScan
             && Readable(value, byGit: true) && Resolve(value, gitDir, byGit: true) is { } path
             && string.Equals(Path.TrimEndingDirectorySeparator(path), Path.TrimEndingDirectorySeparator(Path.GetFullPath(workTree)), StringComparison.OrdinalIgnoreCase)))
         {
-            risks.Add(GitTrust.WorkTreeElsewhere);
+            risks.Add(new Risk(GitTrust.RiskKind.WorkTreeElsewhere, GitTrust.WorkTreeElsewhere));
             foreach (var setting in named.Where(IsWorkTree))
             {
                 reading.Value(name, setting);
@@ -695,16 +887,17 @@ public static class GitTrustScan
 
         // The hooks folders: core.hooksPath where the repository's own files or the files they include set it, git's
         // own otherwise (L5: an include may set it, also one whose condition holds only on some branches).
-        // A hooks folder whose path the scan cannot read as git does (M1) is named, and no folder read in its place.
+        // A hooks folder whose path the scan cannot read as git does (M1) is named, and no folder read in its place;
+        // its hooks are set aside (N1 of the eighth pass).
         string? HooksFolder(string value)
         {
-            if (Readable(value, byGit: true))
+            if (Readable(value, byGit: true) && Resolve(value, start, byGit: true) is { } folder)
             {
-                return Resolve(value, start, byGit: true);
+                return folder;
             }
 
-            reading.Add(name, [GitTrust.NotReadPlace("core.hookspath")]);
-            reading.Line($"hooks {value} not read");
+            reading.Add(name, new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace("core.hookspath")));
+            reading.Aside(name, GitTrust.HooksAside(value, RepositoryFiles.NotRead), $"hooks {value} not read, set aside");
             return null;
         }
 
@@ -731,9 +924,10 @@ public static class GitTrustScan
         {
             var words = GitTrust.PathWords(setting.Value!);
             // M1: a value with whitespace at an end, where a file of git's own may be named whole, is not read as git reads it.
+            var notRead = new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace(setting.Name));
             if (words.Count > 0 && (char.IsWhiteSpace(setting.Value![0]) || char.IsWhiteSpace(setting.Value[^1])))
             {
-                reading.Add(name, [GitTrust.NotReadPlace(setting.Name)]);
+                reading.Add(name, notRead);
                 reading.Line($"file {setting.Value} not read");
                 continue;
             }
@@ -747,19 +941,20 @@ public static class GitTrustScan
 
                 if (!Readable(word, byGit: false) || Resolve(word, start, byGit: false) is not { } path)
                 {
-                    reading.Add(name, [GitTrust.NotReadPlace(setting.Name)]);
+                    reading.Add(name, notRead);
                     reading.Line($"file {word} not read");
                     continue;
                 }
 
-                if (RepositoryFiles.Place(path, reading.Root) is null)
+                // N4 (the eighth pass): a file only in the cloud is not opened; under the root the scan's problem.
+                if (RepositoryFiles.Place(path, reading.Root) is null || reading.InCloud(path))
                 {
-                    reading.Add(name, [GitTrust.NotReadPlace(setting.Name)]);
+                    reading.Add(name, notRead);
                     reading.Line($"file {path} not read");
                     continue;
                 }
 
-                reading.Line($"file {path} {RepositoryFiles.Hash(path, reading.Root)}");
+                reading.Line($"file {path} {reading.Hashed(path)}");
                 if (GitTrust.RunsAProgram(setting.Name) && reading.InWorkTree(path))
                 {
                     reading.Tree(name, setting.Name);
@@ -773,7 +968,7 @@ public static class GitTrustScan
         {
             if (one.Depth >= GitTrust.Deep)
             {
-                reading.Add(name, [GitTrust.TooDeep]);
+                reading.Add(name, new Risk(GitTrust.RiskKind.TooDeep, GitTrust.TooDeep));
             }
             else
             {
@@ -782,9 +977,9 @@ public static class GitTrustScan
                 {
                     var folder = Path.Combine(workTree, path.Replace('/', Path.DirectorySeparatorChar));
                     var shown = reading.Shown(folder);
-                    if (RepositoryFiles.Place(folder, reading.Root) is null)
+                    if (RepositoryFiles.Place(folder, reading.Root) is null || reading.InCloud(folder))
                     {
-                        reading.Add(name, [GitTrust.NotReadPlace("submodule " + path)]);
+                        reading.Add(name, new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace("submodule " + path)));
                     }
                     else if (Entry(reading, folder, shown) is { } dir)
                     {
@@ -801,6 +996,31 @@ public static class GitTrustScan
 
     private static bool IsWorkTree(FileSetting setting) => setting.Name.Equals("core.worktree", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Whether git reads a repository's config.worktree (the eighth pass, N2, L3): its config file's last
+    /// <c>extensions.worktreeConfig</c> true by git's rule for a true or false (a name with no value, true, yes, on, a
+    /// number other than 0). A value git would refuse is taken as true, so that the file is read, never missed.
+    /// </summary>
+    public static bool WorktreeConfig(IReadOnlyList<FileSetting> config)
+    {
+        if (config.LastOrDefault(setting => setting.Name.Equals("extensions.worktreeconfig", StringComparison.OrdinalIgnoreCase)) is not { } setting)
+        {
+            return false;
+        }
+
+        if (setting.Value is not { } value)
+        {
+            return true;
+        }
+
+        if (value.Length == 0 || value.Equals("false", StringComparison.OrdinalIgnoreCase) || value.Equals("no", StringComparison.OrdinalIgnoreCase) || value.Equals("off", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        return !long.TryParse(value, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var number) || number != 0;
+    }
+
     /// <summary>The gitlinks of a repository's index, and of the shared index a split index names; an index axGIT does not read is a risk (P4).</summary>
     private static IReadOnlyList<string> Gitlinks(Reading reading, string name, string gitDir, IReadOnlyList<FileSetting> settings)
     {
@@ -812,6 +1032,12 @@ public static class GitTrustScan
             if (RepositoryFiles.Attributes(path, reading.Root) is null)
             {
                 return file == "index" ? null : "missing";
+            }
+
+            // N4: an index only in the cloud is not opened; of the repository's own, the scan's problem.
+            if (reading.InCloud(path))
+            {
+                return "unknown";
             }
 
             if (RepositoryFiles.Bytes(path, reading.Root, GitIndex.Largest) is not { } bytes || GitIndex.Read(bytes, hashLength) is not { Known: true } entries)
@@ -826,7 +1052,7 @@ public static class GitTrustScan
         var shared = IndexOf("index");
         if (shared is "unknown" || (shared is { } hex && IndexOf("sharedindex." + hex) is "unknown" or "missing"))
         {
-            reading.Add(name, [GitTrust.IndexNotRead]);
+            reading.Add(name, new Risk(GitTrust.RiskKind.IndexNotRead, GitTrust.IndexNotRead));
         }
 
         return links;
@@ -841,7 +1067,7 @@ public static class GitTrustScan
     private static async Task<IReadOnlyList<string>> ModulePathsAsync(Reading reading, string name, string workTree)
     {
         var file = Path.Combine(workTree, ".gitmodules");
-        if (RepositoryFiles.Attributes(file, reading.Root) is not { } kind || kind.HasFlag(FileAttributes.Directory) || kind.HasFlag(FileAttributes.ReparsePoint))
+        if (RepositoryFiles.Attributes(file, reading.Root) is not { } kind || kind.HasFlag(FileAttributes.Directory) || kind.HasFlag(FileAttributes.ReparsePoint) || reading.InCloud(file))
         {
             return [];
         }
@@ -855,7 +1081,7 @@ public static class GitTrustScan
             }
             else
             {
-                reading.Add(name, [GitTrust.NotReadPlace(setting.Name)]);
+                reading.Add(name, new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace(setting.Name)));
                 reading.Value(name, setting);
             }
         }
@@ -883,14 +1109,15 @@ public static class GitTrustScan
                 continue;
             }
 
-            if (!Readable(value, byGit: true) || Resolve(value, folder, byGit: true) is not { } path || RepositoryFiles.Place(path, reading.Root) is null)
+            // N4 (the eighth pass): an included file only in the cloud is not opened; under the root the scan's problem.
+            if (!Readable(value, byGit: true) || Resolve(value, folder, byGit: true) is not { } path || RepositoryFiles.Place(path, reading.Root) is null || reading.InCloud(path))
             {
-                reading.Add(name, [GitTrust.NotReadPlace(include.Name)]);
+                reading.Add(name, new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace(include.Name)));
                 reading.Line($"include {value} not read");
                 continue;
             }
 
-            reading.Line($"include {path} {RepositoryFiles.Hash(path, reading.Root)}");
+            reading.Line($"include {path} {reading.Hashed(path)}");
             if (depth < GitTrust.Deep && RepositoryFiles.Attributes(path, reading.Root) is { } kind && !kind.HasFlag(FileAttributes.ReparsePoint) && !kind.HasFlag(FileAttributes.Directory)
                 && await ParseAsync(reading, path) is { } parsed)
             {
@@ -902,12 +1129,25 @@ public static class GitTrustScan
         return more;
     }
 
-    /// <summary>A hooks folder: each hook a risk and hashed, the listing marked; a link there named and not followed, a place axGIT does not read named.</summary>
+    /// <summary>
+    /// A hooks folder: each hook a risk and hashed, the listing marked; a link there named and not followed, a place
+    /// axGIT does not read named. Since the eighth pass (N1) what axGIT cannot hash is set aside on every changing
+    /// command (<see cref="Reading.Aside"/>): a hook that is a link or another reparse point (its target, wherever it
+    /// lies, the work tree among them, is never read), one Windows would not let axGIT read, one only in the cloud (N4;
+    /// of the repository's own files the scan's problem), and every hook of a folder axGIT does not read (on another
+    /// computer, a link, a place not read, the cloud).
+    /// </summary>
     private static void HooksIn(Reading reading, string folder, string name)
     {
         if (reading.Elsewhere(folder) is not null)
         {
-            reading.Line($"hooks {folder} none");
+            reading.Aside(name, GitTrust.HooksAside(folder, GitTrust.Elsewhere), $"hooks {folder} elsewhere, set aside");
+            return;
+        }
+
+        if (RepositoryFiles.Place(folder, reading.Root) is not null && reading.InCloud(folder))
+        {
+            reading.Aside(name, GitTrust.HooksAside(reading.Shown(folder), GitTrust.OnlyInTheCloud), $"hooks {folder} in the cloud, set aside");
             return;
         }
 
@@ -915,14 +1155,15 @@ public static class GitTrustScan
         {
             if (RepositoryFiles.Attributes(folder, reading.Root) is { } link && link.HasFlag(FileAttributes.ReparsePoint))
             {
-                reading.Add(name, [reading.Link(folder)]);
+                reading.Add(name, reading.Link(folder));
+                reading.Aside(name, GitTrust.HooksAside(reading.Shown(folder), GitTrust.ALink), $"hooks {folder} a link, set aside");
             }
             else
             {
-                reading.Add(name, [GitTrust.NotReadPlace("core.hookspath")]);
+                reading.Add(name, new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace("core.hookspath")));
+                reading.Aside(name, GitTrust.HooksAside(reading.Shown(folder), RepositoryFiles.NotRead), $"hooks {folder} not read, set aside");
             }
 
-            reading.Line($"hooks {folder} not read");
             return;
         }
 
@@ -932,22 +1173,42 @@ public static class GitTrustScan
             return;
         }
 
-        var entries = FileNames(reading, folder, files: false);
-        reading.Line($"hooks {folder}: {string.Join("/", entries)}");
-        foreach (var file in FileNames(reading, folder).Where(GitTrust.IsHook))
+        var entries = RepositoryFiles.Entries(folder, reading.Root).OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        reading.Line($"hooks {folder}: {string.Join("/", entries.Select(entry => entry.Name))}");
+        foreach (var (file, _, attributes) in entries.Where(entry => !entry.IsFolder && GitTrust.IsHook(entry.Name)))
         {
-            reading.Add(name, [GitTrust.Hook(file)]);
-            reading.Line($"hook {Path.Combine(folder, file)} {RepositoryFiles.Hash(Path.Combine(folder, file), reading.Root)}");
+            var path = Path.Combine(folder, file);
+            if (RepositoryFiles.InCloud(attributes))
+            {
+                // Of the repository's own files the scan's problem; elsewhere set aside.
+                reading.Cloud(path, own: false);
+                reading.Aside(name, GitTrust.HookAside(file, GitTrust.OnlyInTheCloud), $"hook {path} in the cloud, set aside");
+            }
+            else if (attributes.HasFlag(FileAttributes.ReparsePoint))
+            {
+                reading.Aside(name, GitTrust.HookAside(file, GitTrust.ALink), $"hook {path} a link to {RepositoryFiles.LinkTarget(path, reading.Root)}, set aside");
+            }
+            else if (RepositoryFiles.Hash(path, reading.Root) is var hash && RepositoryFiles.IsContent(hash))
+            {
+                reading.Add(name, new Risk(GitTrust.RiskKind.Hook, GitTrust.Hook(file)));
+                reading.Line($"hook {path} {hash}");
+            }
+            else
+            {
+                reading.Aside(name, GitTrust.HookAside(file, GitTrust.Unreadable), $"hook {path} {hash}, set aside");
+            }
         }
     }
 
     /// <summary>
     /// The links in a repository's folder, each a risk; never followed. The folder is walked <see cref="GitTrust.TreeDeep"/>
-    /// levels down, and <c>modules</c> at its top is left to the repositories under it, each read as its own.
+    /// levels down, and <c>modules</c> at its top is left to the repositories under it, each read as its own. An entry
+    /// only in the cloud (N4 of the eighth pass) is not looked into: of the repository's own files (<paramref name="own"/>:
+    /// the git folder of the one opened, wherever it lies) the scan's problem, elsewhere a place not read.
     /// </summary>
-    private static List<string> LinksIn(Reading reading, string folder)
+    private static List<Risk> LinksIn(Reading reading, string folder, bool own)
     {
-        var risks = new List<string>();
+        var risks = new List<Risk>();
         var stack = new Stack<(string Folder, int Depth)>();
         stack.Push((folder, 0));
         while (stack.Count > 0)
@@ -957,7 +1218,12 @@ public static class GitTrustScan
             foreach (var (entry, isFolder, attributes) in RepositoryFiles.Entries(at, reading.Root))
             {
                 var path = Path.Combine(at, entry);
-                if (attributes.HasFlag(FileAttributes.ReparsePoint))
+                if (RepositoryFiles.InCloud(attributes))
+                {
+                    reading.Cloud(path, own);
+                    risks.Add(new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.InTheCloud(reading.Shown(path))));
+                }
+                else if (attributes.HasFlag(FileAttributes.ReparsePoint))
                 {
                     risks.Add(reading.Link(path));
                 }
@@ -965,7 +1231,7 @@ public static class GitTrustScan
                 {
                     if (depth + 1 > GitTrust.TreeDeep)
                     {
-                        risks.Add(GitTrust.TooDeep);
+                        risks.Add(new Risk(GitTrust.RiskKind.TooDeep, GitTrust.TooDeep));
                     }
                     else
                     {
@@ -984,13 +1250,15 @@ public static class GitTrustScan
     /// <c>modules</c> folder is looked into. A link to another folder is not followed. The folders are followed
     /// <see cref="GitTrust.Deep"/> levels down and no further (a submodule's name with slashes is as many folders, and
     /// a repository's own <c>modules</c> folder one more); a folder at that depth that holds folders still is given
-    /// in <c>TooDeep</c>, so that it is named and never taken as holding nothing. Read through
-    /// <see cref="RepositoryFiles"/>, from <paramref name="root"/>.
+    /// in <c>TooDeep</c>, so that it is named and never taken as holding nothing; a folder only in the cloud (the eighth
+    /// pass, N4) is not looked into and is given in <c>Cloud</c>. Read through <see cref="RepositoryFiles"/>, from
+    /// <paramref name="root"/>.
     /// </summary>
-    public static (IReadOnlyList<string> Found, IReadOnlyList<string> TooDeep) ModuleFolders(string modules, string root)
+    public static (IReadOnlyList<string> Found, IReadOnlyList<string> TooDeep, IReadOnlyList<string> Cloud) ModuleFolders(string modules, string root)
     {
         var found = new List<string>();
         var tooDeep = new List<string>();
+        var cloud = new List<string>();
         void Look(string folder, int depth)
         {
             var inside = RepositoryFiles.Entries(folder, root).Where(entry => entry.IsFolder).OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList();
@@ -1007,6 +1275,12 @@ public static class GitTrustScan
             foreach (var (name, _, attributes) in inside)
             {
                 var one = Path.Combine(folder, name);
+                if (RepositoryFiles.InCloud(attributes))
+                {
+                    cloud.Add(Path.GetFullPath(one));
+                    continue;
+                }
+
                 if (attributes.HasFlag(FileAttributes.ReparsePoint))
                 {
                     continue;
@@ -1032,12 +1306,12 @@ public static class GitTrustScan
             Look(modules, 1);
         }
 
-        return (found, tooDeep);
+        return (found, tooDeep, cloud);
     }
 
-    /// <summary>The names of a folder's files (or, <paramref name="files"/> false, of every entry), in order; none when there is no such folder.</summary>
-    private static List<string> FileNames(Reading reading, string folder, bool files = true) =>
-        [.. RepositoryFiles.Entries(folder, reading.Root).Where(entry => !files || !entry.IsFolder).Select(entry => entry.Name).Order(StringComparer.OrdinalIgnoreCase)];
+    /// <summary>The names of a folder's files, in order; none when there is no such folder.</summary>
+    private static List<string> FileNames(Reading reading, string folder) =>
+        [.. RepositoryFiles.Entries(folder, reading.Root).Where(entry => !entry.IsFolder).Select(entry => entry.Name).Order(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>
     /// A path of a setting as git reads it, as it is (the sixth pass, M1: untrimmed; <see cref="Readable"/> says first
@@ -1094,7 +1368,8 @@ public static class GitTrustScan
     /// </summary>
     private static async Task<IReadOnlyList<FileSetting>?> ParseAsync(Reading reading, string file)
     {
-        if (RepositoryFiles.Place(file, reading.Root) is not { } full)
+        // N4 (the eighth pass): git would fetch a file only in the cloud; never given to it.
+        if (RepositoryFiles.Place(file, reading.Root) is not { } full || RepositoryFiles.InCloudOnTheWay(full, reading.Root))
         {
             return null;
         }

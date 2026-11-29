@@ -94,12 +94,17 @@ public sealed class GitSealTests
         // The rule of the file systems: NTFS and ReFS last; every other, or none read, does not.
         foreach (var lasting in new[] { "NTFS", "ReFS", "ntfs" })
         {
-            Assert.True(FolderIdentity.IsLasting(lasting), lasting);
+            Assert.True(FolderIdentity.IsLasting(lasting, remote: false), lasting);
+            // N3 (the eighth pass): on a share, whatever file system it reports, nothing lasts.
+            Assert.False(FolderIdentity.IsLasting(lasting, remote: true), lasting);
+            var shared = new FolderIdentity(lasting, "0000000000000001", "00000000000000000000000000000002", Remote: true);
+            Assert.False(shared.Lasting);
+            Assert.False(settings.Trust(@"\\server\share\repo", Hook, shared));
         }
 
         foreach (var passing in new[] { "FAT", "FAT32", "exFAT", "UDF", "CDFS", string.Empty })
         {
-            Assert.False(FolderIdentity.IsLasting(passing), passing);
+            Assert.False(FolderIdentity.IsLasting(passing, remote: false), passing);
             var there = new FolderIdentity(passing, "0000000000000001", "00000000000000000000000000000002");
             Assert.False(there.Lasting);
             Assert.False(settings.Trust(@"C:\stick", Hook, there));
