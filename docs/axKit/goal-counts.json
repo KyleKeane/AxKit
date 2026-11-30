@@ -470,7 +470,7 @@
     {"workflow": "Read the history and switch branches", "goal": "Read a commit of the log", "script": "tests/scripts/axGIT/04-log-branches.txt", "actions": 4},
     {"workflow": "Read the history and switch branches", "goal": "Switch branches", "script": "tests/scripts/axGIT/04-log-branches.txt", "actions": 3},
     {"workflow": "Read the history and switch branches", "goal": "Make a new branch", "script": "tests/scripts/axGIT/04-log-branches.txt", "actions": 2},
-    {"workflow": "Read the history and switch branches", "goal": "Fetch, pull and push", "script": "tests/scripts/axGIT/04-log-branches.txt", "actions": 2},
+    {"workflow": "Read the history and switch branches", "goal": "Fetch and pull from a folder in a terminal", "script": "tests/scripts/axGIT/04-log-branches.txt", "actions": 2},
     {"workflow": "Read the history and switch branches", "goal": "Push a commit to a folder in a terminal", "script": "tests/scripts/axGIT/04-log-branches.txt", "actions": 3},
     {"workflow": "Use axGIT's text, notices and axKit menu", "goal": "Find a word in a diff", "script": "tests/scripts/axGIT/05-text-notices.txt", "actions": 3},
     {"workflow": "Use axGIT's text, notices and axKit menu", "goal": "Move down the details by page", "script": "tests/scripts/axGIT/05-text-notices.txt", "actions": 1},

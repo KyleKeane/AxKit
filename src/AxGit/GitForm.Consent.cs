@@ -54,6 +54,14 @@ public sealed partial class GitForm
             return;
         }
 
+        // M2 (the one look at the allow-list): a fetch and a pull come from a server alone too.
+        if (!push && GitReach.FetchRefused(reach) is { } fromFolder)
+        {
+            Log.Info($"{what} not started: the remote is a folder");
+            ShowNotice(Notice.Plain($"{what} not started", $"{fromFolder} Nothing was fetched."));
+            return;
+        }
+
         foreach (var host in reach.Hosts.Concat(reach.Proxies))
         {
             // Connect comes through here again, so that the first connection gets the sign-in line below (review, 2026-11-02).

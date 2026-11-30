@@ -501,14 +501,15 @@ function Build-AxGit([string]$d) {
     $mail = 'tester' + '@' + 'example.invalid'
     git init -q --bare -b main $remote
     git init -q -b main $repo
-    git -C $repo config user.name 'axKit tester'
-    git -C $repo config user.email $mail
+    # The scratch commits' identity on their own command lines: a name or address in the repository's own settings
+    # stops axGIT (SPEC AG-1.6b, the one look at the allow-list), and a commit made in axGIT is the user's own.
+    $identity = @('-c', 'user.name=axKit tester', '-c', "user.email=$mail")
     Write-Text (Join-Path $repo 'README.md') "# Scratch repository`n`nFor the axGIT tests."
     Write-Text (Join-Path $repo 'settings.json') $settingsJson
     Write-Text (Join-Path $repo 'tracked-change-me.txt') "Line 1.`nLine 2."
     Write-Text (Join-Path $repo 'tracked-discard-my-change.txt') 'The original text.'
     git -C $repo add -A
-    git -C $repo commit -q -m 'First commit: the readme and three files'
+    git -C $repo @identity commit -q -m 'First commit: the readme and three files'
 
     # AG-1.6: a repository with a hook of its own, which axGIT sets aside until it is trusted. The hook does nothing.
     $hooked = Join-Path $d 'scratch-repository-with-a-hook'
@@ -517,7 +518,7 @@ function Build-AxGit([string]$d) {
     Write-Text (Join-Path $hooked '.git\hooks\post-checkout') "#!/bin/sh`nexit 0"
     for ($n = 2; $n -le 5; $n++) {
         Add-Content -Path (Join-Path $repo 'README.md') -Value "Line added by commit $n."
-        git -C $repo commit -q -am "Commit $n of the history"
+        git -C $repo @identity commit -q -am "Commit $n of the history"
     }
     git -C $repo remote add origin $remote
     git -C $repo push -q -u origin main 2>$null

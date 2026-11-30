@@ -80,6 +80,14 @@ opens in the editor for its type (AG-1.4, AG-D1).
   (a new axClaude on the repository's folder), ▸ **axTerminal** (a shell there, docs/axTerminal/SPEC.md AT-1.5) and
   ▸ **axFile** (the folder listed, docs/axFile/SPEC.md AF-1.3), and Changes → **Open file in editor** (Ctrl+E) opens
   the selected file in axJSON for `.json` and axDown otherwise.
+- AG-1.5b **Git 2.44 or later** (the one look at the allow-list, 2026-11-30, H3; `GitRunner.Oldest`,
+  `GitRunner.VersionOf`). Before the first command in a window axGIT asks git its version (`git --version`, once,
+  kept for the program once it runs; an older one is asked again at the next command, so that an update takes at
+  once), and with an older git, or one that names no version, no command runs, the opening first:
+  "axGIT needs Git 2.44 or later, and this one says git version 2.43.0: an older git fetches what a partial clone
+  left out by itself, without asking. Update Git, or use the repository in axTerminal." (`GitTrust.TooOld`, after
+  git's own line), in the notice "Repository not opened". 2.44 is the first git that knows `GIT_NO_LAZY_FETCH`
+  (AG-5.4a): an older one fetched a missing object of a partial clone from the remote on a status or a diff.
 - AG-1.5a When git is missing (neither on the PATH nor in Program Files, `GitRunner.Program`), its notice offers
   Install Git now (bundle AX-2.9) and, once git is there, opens the repository.
 - AG-1.5 Git itself: `git.exe` in Git for Windows' install folder (`Git\cmd` under Program Files or Program Files
@@ -95,7 +103,10 @@ opens in the editor for its type (AG-1.4, AG-D1).
   `GIT_TERMINAL_PROMPT=0`, `GIT_CEILING_DIRECTORIES` the folder above the repository, none of git's variables that
   name a repository's folders (`GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`, `GIT_INDEX_FILE`,
   `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_NAMESPACE`) from the environment axKit was started
-  with, and UTF-8 output; one command at a time, on a background task, never on the UI thread
+  with, nor `GIT_CONFIG` (the one look at the allow-list, 2026-11-30, H1: with it git's list of settings, the
+  question before each command, held that one file and none of the repository's, while every other command read
+  them all; `GIT_CONFIG_GLOBAL` and `GIT_CONFIG_SYSTEM` stay, the user's own files, and a file they name inside the
+  repository counts as the repository's, AG-1.6b), and UTF-8 output; one command at a time, on a background task, never on the UI thread
   (AX-7.5), with a timeout (60 seconds, 10 minutes for fetch, pull and push). A command stopped at its timeout
   failed, whatever it had printed until then (the review of 2026-11-27: until then what it had printed was thrown
   away, and a run that git had finished, with a program it started still holding its output open, was a success
@@ -126,17 +137,19 @@ opens in the editor for its type (AG-1.4, AG-D1).
   - **What is kept.** The answer is kept by the repository's path and the identity of its `.git` entry
     (`FolderIdentity`: the file system, the volume's serial number and the 128-bit file ID, and whether it lies on
     another computer; `GitSettings.Trust`, under the seal of AG-8.1a), and nothing else: asked again when either
-    changes (another clone at the same path). A share, a network drive or a drive whose identities do not last
-    (anything but NTFS and ReFS on this computer) keeps no answer: such a repository is asked about at every
-    opening. A file of before the prune, whose trusts were kept with a mark of what axGIT's own reading found, keeps
+    changes (another clone at the same path). A drive whose identities do not last (anything but NTFS and ReFS on
+    this computer) keeps no answer: such a repository is asked about at every opening. A repository on another
+    computer is not opened at all, and nothing is asked (AG-1.6f). A file of before the prune, whose trusts were kept with a mark of what axGIT's own reading found, keeps
     its seal and its trusts are dropped: each repository is asked once more.
   - **The guarantee**, for the next look: before the question axGIT runs no git in the repository; after it, every
     git process axGIT starts runs no hook, and none starts but git's own questions (its settings, its git folder,
     its hooks folder) while a setting of the repository's own scopes, as git itself reports them, is not on the list
     of settings known to be harmless (AG-1.6b); the user uses the repository otherwise only by their own action in
-    axTerminal, after seeing what it holds. What it does not promise: what git reaches while it reads the settings and
-    the places they and its index name (an include or a work tree on a share); that is what the question says, and
-    what the user answers.
+    axTerminal, after seeing what it holds; and no command runs in a repository whose folder, git folder, common
+    folder or settings file of its own lies on another computer (AG-1.6f), nor with a git older than 2.44 (AG-1.5b).
+    What it does not promise: what git reaches while it reads the settings and the places they and its index name
+    (an include or a work tree on a share) at the opening, before it is refused; that is what the question says,
+    and what the user answers.
 - AG-1.6a **Before the question** (`GitSession.RootOf`, `GitSession.IdentityOf`). The repository is the first folder
   going up from the path that holds a `.git` entry (a folder, a file or a link, by its own attributes alone); none for a
   path inside a `.git` folder. The identity of that entry is read through `RepositoryFiles.Identity` (a handle opened
@@ -146,32 +159,43 @@ opens in the editor for its type (AG-1.4, AG-D1).
 - AG-1.6b **Every git process after it** (`GitSession`; `GitTrust`). One place starts git, `GitSession.GitAsync`
   (`RepositoryFilesTests` holds that nothing else in axGIT starts a process of git's).
   - The first, at the answer (`GitSession.OpenAsync`): git, finding the repository from the root alone (so that its
-    check of who owns a repository, `safe.directory`, holds), is asked for its settings and then which git folder it
-    opens (`rev-parse --absolute-git-dir`); when it does not open the repository, git's own words say why ("Repository
+    check of who owns a repository, `safe.directory`, holds), is asked for its settings and then which git folder and
+    common folder it opens (`rev-parse --absolute-git-dir --path-format=absolute --git-common-dir`); when it does not
+    open the repository, git's own words say why ("Repository
     not opened") and nothing more runs in it. Every later run names that folder and the root as the work tree.
   - Before each command axGIT asks git for its settings, `git config --list --show-scope --show-origin -z`
     (`GitRemote.SettingsArguments`; it runs no program and no hook). When git cannot list them (a settings file it
     cannot parse), the command does not run, and its failure is git's words.
   - **The allow-list** (`GitTrust.Known`, `GitTrust.Unknown`; the one look at the prune, 2026-11-30). Every setting
     of that answer whose scope is not the user's or the command's (`GitTrust.UserScopes`: system, global, command; so
-    local, worktree, what their includes bring, and any scope git may name later) must be on the list of settings
+    local, worktree, what their includes bring, and any scope git may name later), and every setting read from a file
+    inside the repository's work tree, git folder or common folder whatever its scope (`GitTrust.OfRepository`; the
+    one look at the allow-list, H1: a global or system file the user's `GIT_CONFIG_GLOBAL` or `GIT_CONFIG_SYSTEM`
+    names there is the repository's, whose content a pull can change), must be on the list of settings
     known to be harmless, each with its reason; otherwise the command does not run, and the window says, the words of
     the one table (`GitTrust.NotOpenedFor`): "axGIT does not open this repository: its settings hold include.path
     that axGIT does not know. Repository hooks shows them; you can use the repository in axTerminal." The same check
     runs right after git opened the repository, so that the opening itself says it: the window holds the repository
     (its title, Repository hooks, Show current repository in axTerminal), reads none of its lists, shows that notice,
     "Repository not opened", and every command is refused with the same words until the setting is gone. On the list,
-    63 entries (a star for a middle part): what `git init`, `git clone` (a partial one among them), a branch that
+    58 entries (a star for a middle part): what `git init`, `git clone` (a partial one among them), a branch that
     follows a remote, `git remote add`, `git submodule add`, `git worktree add` and `git lfs install --local` write
-    (each tried with git 2.53 and Git LFS 3.7.1), the line ends and the caches, the user's name and address, the
-    notes of GitHub's gh and Visual Studio Code; the settings whose effect every run overrides (`core.hooksPath` and
-    `hook.*.command`, `hook.*.event`, `hook.*.enabled`, since every hook is off; `core.worktree`, since every run names
-    the work tree; `core.fsmonitor`, `core.unsetenvvars`, `core.quotepath`, `color.ui`, `maintenance.auto`,
-    `gc.auto`, `http.followRedirects`, `submodule.recurse`); and Git LFS's own filter, `filter.lfs.clean`,
-    `smudge`, `process` and `required`, only with the values Git LFS itself writes (`git-lfs clean -- %f` and the
-    rest): the program the user installed. Nothing else that names a program, no address but a remote's own (which
-    the reminder names before it is reached, AG-5.4a), no file outside the repository; never `include.path` or
-    `includeIf.*.path`, since what an include brings can change between the question and the command.
+    (each tried with git 2.53 and Git LFS 3.7.1), the line ends and the caches, the notes of GitHub's gh and Visual
+    Studio Code; `core.symlinks` only as `false`, as `git init` writes it on Windows (a link checked out as a link
+    can lead git to another computer); the settings whose effect every run overrides (`core.hooksPath`, since every
+    run's hooks folder is empty; `core.worktree`, since every run names the work tree; `core.fsmonitor`,
+    `core.unsetenvvars`, `core.quotepath`, `color.ui`, `maintenance.auto`, `gc.auto`, `http.followRedirects`,
+    `submodule.recurse`); and Git LFS's own filter, `filter.lfs.clean`, `smudge`, `process` and `required`, only
+    with the values Git LFS itself writes (`git-lfs clean -- %f` and the rest): the program the user installed. An
+    entry with a value is compared as git compares names, the section and the variable in any case and the middle
+    part exactly (`filter.LFS.clean` is another filter's). Nothing else that names a program, no address but a
+    remote's own (which the reminder names before it is reached, AG-5.4a), no file outside the repository; never
+    `include.path` or `includeIf.*.path`, since what an include brings can change between the question and the
+    command. The one look at the allow-list (2026-11-30) took out the repository's own hooks of the settings
+    (`hook.*.command`, `hook.*.event`, `hook.*.enabled`: no everyday tool writes them, and their safety rested on a
+    git that knows the switch turning them off) and the user's name and address (`user.name`, `user.email`: what a
+    commit carries is the user's own setting): a repository that sets them is not opened, and Repository hooks shows
+    them. The defence of every run below still turns off a hook of the user's own settings.
   - From that answer every git process carries, through the environment (`GIT_CONFIG_COUNT`, which a name with an
     equals sign cannot defeat), no hook (`GitTrust.NoHooks`): the hooks folder an empty folder of axKit's own
     (`%LOCALAPPDATA%\AxKit\axGIT-no-hooks`, emptied before each run), every event of git's list (`GitTrust.HookNames`,
@@ -237,8 +261,8 @@ opens in the editor for its type (AG-1.4, AG-D1).
 - AG-1.6e **Tests** (`GitSessionTests`, `GitTrustTests`, `GitRepositoryHooksTests`, `GitSealTests`, `GitTextsTests`,
   `RepositoryFilesTests`; against git itself, each with a control that runs the same as a console does and leaves its
   mark): before the answer every command axGIT has is refused and no git process starts, in a repository with a
-  marker in every hook and program and an include naming a file on this computer's own share, and after it every
-  command is refused for the settings axGIT does not know; the class test, a clone with a submodule and a remote
+  marker in every hook and program and an include naming a file on this computer's own share, and after it the
+  repository is not opened, since that file lies on another computer; the class test, a clone with a submodule and a remote
   whose settings are all known, the ones every run overrides set to markers (its hooks folder in its work tree, a hook
   of the settings, a file monitor in the work tree's own settings file, its own `core.unsetenvvars`), and a submodule
   with settings of its own: every command axGIT has runs no marker, and every git process carries the empty hooks
@@ -254,7 +278,25 @@ opens in the editor for its type (AG-1.4, AG-D1).
   submodule and the submodule itself, a work tree, `git lfs install --local`) opens; the defence for the user's own
   bundle server and submodule diff; the table's form (each entry a reason, the form of a name, no include, no key of
   git-config's program keys) and each a name `git help --config` or another program reads; the text of Repository
-  hooks, its save and what Open in axTerminal hands over.
+  hooks, its save and what Open in axTerminal hands over. The one look at the allow-list (2026-11-30): `GIT_CONFIG`
+  in the environment hides no setting (a repository with one axGIT does not know is refused with it set), a global
+  file inside the repository is the repository's; a git folder on this computer's own share, and a repository
+  opened through it, are not opened (said as a warning where the share cannot be reached); a git that says 2.43
+  (a fake git, so that no test depends on the git installed) runs nothing, and each form of git's version is read;
+  `core.symlinks` known only as `false`, no hook of the settings and no name or address known, a value entry's
+  middle part compared exactly; a fetch and a pull from every folder form refused, the look's folder whose
+  alternates name a share among them, and its control fetching through the share.
+- AG-1.6f **A repository on another computer** (the one look at the allow-list, 2026-11-30, H2;
+  `GitSession.OnAnotherComputer`, `RepositoryFiles.OnAnotherComputer`, `GitTrust.OnAnotherComputer`). When the
+  repository's folder, its `.git` entry, the git folder or the common folder git names, or a file git names as the
+  origin of a setting of the repository's own (AG-1.6b) lies on another computer (a share in any spelling, a network
+  drive, or by the handle of an entry that is there), the repository is not opened: its files can change between
+  git's answer and the command. The window looks at the folder and its `.git` before the question, off its thread,
+  and asks nothing for such a repository; the opening looks at the git folder, the common folder and the settings'
+  files, and every command again at the settings' files. The notice "Repository not opened" says, from the one
+  table: "axGIT does not open a repository on another computer: its files can change between axGIT's check and
+  git's command. Use it in axTerminal." Until the look such a repository was asked about at every opening and
+  opened.
 
 ### AG-2 The window
 
@@ -401,7 +443,9 @@ opens in the editor for its type (AG-1.4, AG-D1).
     remote get-url --push --all -- <remote>` for a push, every address a push goes to (each `pushurl` the remote
     has, else its `url`), each as git rewrites it (`url.<base>.insteadOf`, `pushInsteadOf`). The consent is asked
     for the host of each, one after the other; a share's is the computer it lies on (M1: until the review's third
-    pass a share counted as this computer and asked nothing); an address on this computer asks nothing. The
+    pass a share counted as this computer and asked nothing; since the one look at the allow-list no fetch, pull or
+    push reaches a share or a folder, AG-5.4c, so this is the second line behind that); an address on this
+    computer asks nothing. The
     reminder says the port when the address gives one: "Connecting to host.example, port 2222; …".
   - *An address is read by a strict form, and anything else is not read* (the review's third pass, D4;
     `GitRemote.Read`, tested against a table of hard addresses). Accepted are exactly: `https://host[:port]/path`
@@ -459,11 +503,18 @@ opens in the editor for its type (AG-1.4, AG-D1).
   the repository above, which held nothing, while the push entered `vendor/mirror.git` and ran its receive hook
   (H2, tried with git 2.53); a share can change between such a read and the push (M4). So a push whose remote is
   a folder, a share or the repository itself does not start, before any consent is asked: **Push not started**,
-  "This remote is a folder; push to it in a terminal. Nothing was sent." A fetch and a pull from a folder run
-  nothing of the other repository's (tried: its hooks, `uploadpack.packObjectsHook`, `core.fsmonitor`,
-  `core.alternateRefsCommand`, with the upload program named on the command line) and stay allowed; a share's
-  computer is asked about first, as a server is. Until the fourth pass (D3) the repository of a folder was read
-  before a push and the push refused when anything was found.
+  "This remote is a folder; push to it in a terminal. Nothing was sent." Until the fourth pass (D3) the repository
+  of a folder was read before a push and the push refused when anything was found.
+  **A fetch and a pull come from a server alone** (the one look at the allow-list, 2026-11-30, M2;
+  `GitReach.FetchRefused`). A fetch from a folder runs nothing of the other repository's (tried: its hooks,
+  `uploadpack.packObjectsHook`, `core.fsmonitor`, `core.alternateRefsCommand`, with the upload program named on the
+  command line), but git reads that repository with its own transport, and what it reads can lie on another
+  computer: its `objects/info/alternates` named a share, which git's fetch read and none of the questions before it
+  saw. So a fetch or a pull whose remote is a folder or a share does not start, before any consent is asked:
+  **Fetch not started** (Pull), "axGIT fetches only from a server: fetch from a folder in axTerminal. Nothing was
+  fetched." The repository itself, the remote `.` of a branch that follows another branch of it, is no other
+  repository: its fetch and pull run as before. Until the look a fetch and a pull from a folder were allowed, and a
+  share's computer was asked about as a server is.
 
 ### AG-6 Menus, keys, texts
 

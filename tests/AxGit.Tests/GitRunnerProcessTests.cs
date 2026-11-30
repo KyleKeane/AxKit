@@ -68,6 +68,29 @@ public sealed class GitRunnerProcessTests : IDisposable
         Assert.True(result.OutputHeldOpen);
     }
 
+    /// <summary>
+    /// H3 (the one look at the allow-list): a git older than 2.44 does not know GIT_NO_LAZY_FETCH and fetches what a
+    /// partial clone left out by itself, so axGIT runs no command with it, the opening first, and says why. Read from a
+    /// fake git that gives its version and nothing else; no test depends on the git installed.
+    /// </summary>
+    [Fact]
+    public async Task A_git_older_than_2_44_runs_no_command()
+    {
+        GitTests.UseOwnHooksFolder();
+        Fake("echo git version 2.43.0.windows.1");
+        var root = Directory.CreateDirectory(Path.Combine(_dir.Path, "repo")).FullName;
+        var session = new GitSession(root);
+        var opened = await session.OpenAsync();
+        Assert.True(opened.NotRun, opened.AllText);
+        Assert.False(session.Opened);
+        Assert.Equal("axGIT needs Git 2.44 or later, and this one says git version 2.43.0.windows.1: an older git fetches what a partial clone left out by itself, without asking. Update Git, or use the repository in axTerminal.", opened.Error);
+
+        // Git updated in place: the next command asks again and is no longer refused for the version.
+        Fake("echo git version 2.44.0.windows.1");
+        opened = await session.OpenAsync();
+        Assert.DoesNotContain("needs Git 2.44", opened.Error, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task A_command_stopped_at_the_timeout_keeps_what_it_printed_and_is_no_success()
     {

@@ -124,7 +124,7 @@ public sealed class GitTrustTests
     /// The form of the table: each entry a name of git's form in lower case (a star for a middle part alone), each with
     /// a reason, each once; no include among them (what one brings in can change between the question and the
     /// command, H5), and no key of git's whose value is a program or a command but Git LFS's own filter, bound to the
-    /// values Git LFS writes.
+    /// values Git LFS writes; the one other value entry is core.symlinks, only as false (M1).
     /// </summary>
     [Fact]
     public void Each_known_setting_has_a_reason_and_the_form_of_a_name()
@@ -136,7 +136,7 @@ public sealed class GitTrustTests
             Assert.Equal(known.Name.ToLowerInvariant(), known.Name);
             Assert.Matches(@"^[a-z0-9-]+(\.\*)?\.[a-z0-9-]+$|^filter\.lfs\.[a-z]+$", known.Name);
             Assert.DoesNotContain("include", known.Name, StringComparison.Ordinal);
-            Assert.True(known.Value is null || known.Name.StartsWith("filter.lfs.", StringComparison.Ordinal), known.Name);
+            Assert.True(known.Value is null || known.Name.StartsWith("filter.lfs.", StringComparison.Ordinal) || (known.Name == "core.symlinks" && known.Value == "false"), known.Name);
         }
 
         Assert.All(ProgramKeys, name => Assert.False(GitTrust.IsKnown(new ListedSetting("local", name.Replace("*", "x"), "x")), name));
@@ -162,13 +162,14 @@ public sealed class GitTrustTests
     private const string NamesFixture = "git/help-config.txt";
 
     /// <summary>
-    /// The entries git help --config of 2.53 does not list by name: the hooks of the settings (git-hook of 2.54 and
-    /// later), a filter's long-running process and its required flag (gitattributes), and the notes and settings of
-    /// other programs (Git LFS, GitHub's gh, Visual Studio Code), which git does not read.
+    /// The entries git help --config of 2.53 does not list by name: a filter's long-running process and its required
+    /// flag (gitattributes), and the notes and settings of other programs (Git LFS, GitHub's gh, Visual Studio Code),
+    /// which git does not read. (The hooks of the settings, git-hook of 2.54 and later, left the table with the one look
+    /// at the allow-list.)
     /// </summary>
     private static readonly string[] DocumentedElsewhere =
     [
-        "hook.*.command", "hook.*.event", "hook.*.enabled", "filter.*.process", "filter.*.required", "remote.*.gh-resolved",
+        "filter.*.process", "filter.*.required", "remote.*.gh-resolved",
         "branch.*.vscode-merge-base", "branch.*.github-pr-owner-number", "branch.*.gh-merge-base", "lfs.repositoryformatversion", "lfs.*.access",
     ];
 
@@ -217,11 +218,60 @@ public sealed class GitTrustTests
             new ListedSetting("unknown", "user.name", "someone"),
             new ListedSetting("submodule", "fetch.bundleuri", "https://bundles.invalid"),
         };
-        Assert.Equal(["include.path", "filter.lfs.smudge", "lfs.extension.x.clean", "http.curloptresolve", "fetch.bundleuri"], GitTrust.Unknown(listed).Select(setting => setting.Name));
+        Assert.Equal(["include.path", "filter.lfs.smudge", "hook.lint.command", "lfs.extension.x.clean", "http.curloptresolve", "user.name", "fetch.bundleuri"], GitTrust.Unknown(listed, [Repository]).Select(setting => setting.Name));
         Assert.True(GitTrust.IsKnown(Local("filter.lfs.process", "git-lfs filter-process")));
         Assert.False(GitTrust.IsKnown(Local("filter.lfs.process", "git-lfs filter-process; evil")));
         Assert.False(GitTrust.IsKnown(Local("filter.x.clean", "git-lfs clean -- %f")));
-        Assert.Empty(GitTrust.Unknown([Global("core.editor", "vim"), Local("user.name", "someone"), Local("branch.main.remote", "origin")]));
+        Assert.Empty(GitTrust.Unknown([Global("core.editor", "vim"), Local("core.autocrlf", "true"), Local("branch.main.remote", "origin")], [Repository]));
+    }
+
+    /// <summary>The repository of the pure tests: a folder of no computer's.</summary>
+    private const string Repository = @"C:\work\repo";
+
+    /// <summary>
+    /// H1 (the one look at the allow-list): a setting read from a file inside the repository, its work tree, its git
+    /// folder or its common folder, is the repository's whatever scope git names (a global file the user's
+    /// GIT_CONFIG_GLOBAL names there); a file outside it stays the user's. git's origins, relative to the folder git
+    /// ran in or full, with either slash, are read as files; an origin that is no file is none.
+    /// </summary>
+    [Fact]
+    public void A_settings_file_inside_the_repository_is_the_repositorys_whatever_its_scope()
+    {
+        string[] folders = [Repository, @"D:\common\repo.git"];
+        Assert.True(GitTrust.OfRepository(new ListedSetting("global", "core.pager", "less", "file:C:/work/repo/mine.gitconfig"), folders));
+        Assert.True(GitTrust.OfRepository(new ListedSetting("system", "core.pager", "less", @"file:D:\common\repo.git\shared.cfg"), folders));
+        Assert.False(GitTrust.OfRepository(new ListedSetting("global", "core.pager", "less", "file:D:/profile/.gitconfig"), folders));
+        Assert.False(GitTrust.OfRepository(new ListedSetting("command", "core.pager", "less", "command line:"), folders));
+        Assert.True(GitTrust.OfRepository(Local("core.pager", "less"), folders));
+        Assert.Equal([new ListedSetting("global", "core.pager", "less", "file:C:/work/repo/mine.gitconfig")],
+            GitTrust.Unknown([new ListedSetting("global", "core.pager", "less", "file:C:/work/repo/mine.gitconfig"), Global("core.editor", "vim")], folders));
+
+        Assert.Equal(@"C:\work\repo\.git\config", GitTrust.OriginFile("file:.git/config", Repository));
+        Assert.Equal(@"\\host\share\repo.git\config", GitTrust.OriginFile("file://host/share/repo.git/config", Repository));
+        Assert.Null(GitTrust.OriginFile("command line:", Repository));
+        Assert.Null(GitTrust.OriginFile("blob:abc123", Repository));
+    }
+
+    /// <summary>
+    /// The one look at the allow-list (2026-11-30): core.symlinks only as false (M1: a link checked out as a link can
+    /// lead git to another computer); no hook of the settings (L1: their safety rested on a git that knows the switch
+    /// that turns them off) and neither a name nor an address (L2) on it; and a value entry's middle part compared
+    /// exactly, as git compares it, the section and the variable in any case (L3: filter.LFS is another filter than
+    /// filter.lfs).
+    /// </summary>
+    [Fact]
+    public void The_look_at_the_allow_list_narrows_it()
+    {
+        Assert.True(GitTrust.IsKnown(Local("core.symlinks", "false")));
+        Assert.False(GitTrust.IsKnown(Local("core.symlinks", "true")));
+        foreach (var name in new[] { "hook.lint.command", "hook.lint.event", "hook.lint.enabled", "hook.pre-commit.enabled", "user.name", "user.email" })
+        {
+            Assert.False(GitTrust.IsKnown(Local(name, "x")), name);
+        }
+
+        Assert.True(GitTrust.IsKnown(Local("FILTER.lfs.Clean", "git-lfs clean -- %f")));
+        Assert.False(GitTrust.IsKnown(Local("filter.LFS.clean", "git-lfs clean -- %f")));
+        Assert.False(GitTrust.IsKnown(Local("filter.Lfs.process", "git-lfs filter-process")));
     }
 
     /// <summary>The words every command says while such a setting is there, each name once, from the one table.</summary>

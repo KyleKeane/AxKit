@@ -189,10 +189,39 @@ public static class GitRunner
     /// git's own variables that name a repository's folders, its index, its object stores or a namespace in it
     /// (the review's fifth pass, P1): taken out of every run in a repository, whatever the environment axKit was
     /// started with or the caller holds, so that git works on the folders axGIT read and no other. With GIT_DIR
-    /// naming another repository, Stage all ran that repository's hook.
+    /// naming another repository, Stage all ran that repository's hook. And <c>GIT_CONFIG</c> (the one look at the
+    /// allow-list, H1): with it, <c>git config --list</c> lists that one file alone, so that the question before each
+    /// command saw none of the repository's settings while every other command read them. <c>GIT_CONFIG_GLOBAL</c>
+    /// and <c>GIT_CONFIG_SYSTEM</c> stay: they name the user's own files, which every command reads and the question
+    /// lists as the user's; a file of theirs that lies inside the repository counts as the repository's
+    /// (<see cref="GitTrust.OfRepository"/>).
     /// </summary>
     public static readonly IReadOnlyList<string> RepositoryVariables =
-        ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE"];
+        ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE", "GIT_CONFIG"];
+
+    /// <summary>What asks git for its version: <c>git --version</c>, which reads no repository and runs nothing.</summary>
+    public static readonly IReadOnlyList<string> VersionArguments = ["--version"];
+
+    /// <summary>
+    /// The oldest git axGIT runs (the one look at the allow-list, H3): 2.44, the first that knows
+    /// <c>GIT_NO_LAZY_FETCH</c> (<see cref="FixedEnvironment"/>); an older one fetches what a partial clone left out by
+    /// itself, reaching the remote on a status or a diff.
+    /// </summary>
+    public static readonly Version Oldest = new(2, 44);
+
+    /// <summary>
+    /// git's version from what <c>git --version</c> printed: the first two numbers after "git version", in every form
+    /// git prints ("git version 2.53.0.windows.2", "git version 2.39.5 (Apple Git-154)", "git version 2.45.0.rc1");
+    /// null when there is none. Pure, tested.
+    /// </summary>
+    public static Version? VersionOf(string printed)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(printed, @"^\s*git version (\d{1,9})\.(\d{1,9})(\D|$)");
+        return match.Success ? new Version(int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), int.Parse(match.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture)) : null;
+    }
+
+    /// <summary>Whether what <c>git --version</c> printed names a git axGIT runs (<see cref="Oldest"/> or later); false when it names no version.</summary>
+    public static bool RunsWith(string printed) => VersionOf(printed) is { } version && version >= Oldest;
 
     /// <summary>
     /// A run's environment (pure, tested): the process's own, then <paramref name="caller"/>'s, then
@@ -267,10 +296,12 @@ public static class GitRunner
             // and reads only whether the folder holds a .git; after it, before each command git lists its settings,
             // and the command runs no hook, and runs at all only while every setting of the repository's own is one
             // axGIT knows to be harmless (GitTrust.Known), as git lists them; git reads the files and places those
-            // settings and its index name, which can be on another computer; fetch, pull and push alone reach the
-            // repository's remotes and no bundle server (fetch.bundleURI empty, Command), a push only a server and
-            // never a folder or a share, and every other command reaches no remote: git fetches no missing object by
-            // itself and Git LFS neither fetches nor sends a file (FixedEnvironment; AX-11.11).
+            // settings and its index name, which can be on another computer; no command runs in a repository whose
+            // folders or settings files lie on another computer, nor with a git older than 2.44 (GitSession); fetch,
+            // pull and push alone reach the repository's remotes and no bundle server (fetch.bundleURI empty,
+            // Command), each only a server and never a folder or a share, and every other command reaches no remote:
+            // git fetches no missing object by itself and Git LFS neither fetches nor sends a file (FixedEnvironment;
+            // AX-11.11).
             result = await ProcessRun.RunAsync(info, [], timeout, cancellation);
         }
         catch (Win32Exception ex)

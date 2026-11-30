@@ -118,9 +118,10 @@ public sealed class RepositoryHooks
 
     /// <summary>
     /// The text of Repository hooks for the repository at <paramref name="root"/>: <paramref name="folder"/> the hooks
-    /// folder git named (null where it named none), <paramref name="listed"/> the settings git listed.
+    /// folder git named (null where it named none), <paramref name="listed"/> the settings git listed,
+    /// <paramref name="folders"/> the repository's folders (<see cref="GitTrust.OfRepository"/>).
     /// </summary>
-    public static RepositoryHooks Make(string root, string? folder, IReadOnlyList<ListedSetting> listed)
+    public static RepositoryHooks Make(string root, string? folder, IReadOnlyList<ListedSetting> listed, IReadOnlyList<string> folders)
     {
         var lines = new List<string> { $"Repository hooks of {root}", GitTrust.ReportHead, string.Empty };
         var ranges = new List<(int, int, HookItem)>();
@@ -168,7 +169,7 @@ public sealed class RepositoryHooks
         }
 
         // M1, L1: every setting of the repository's own that axGIT does not know, which stops every command; shown with its value, and no command, since how git uses one depends on its name.
-        foreach (var setting in GitTrust.Unknown(listed))
+        foreach (var setting in GitTrust.Unknown(listed, folders))
         {
             Add(new HookItem(HookSource.Setting, setting.Name, []), [
                 $"Setting {setting.Name}, which axGIT does not know",

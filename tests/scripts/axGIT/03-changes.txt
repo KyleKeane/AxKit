@@ -6,9 +6,9 @@
 # The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"},{"app":"axGIT","target":"Git","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"},{"app":"axPass","target":"KeePassXC","version":"0","when":"2026-10-31T00:00:00"}]}
 run git init -q -b main repo
-# The scratch repository's own identity, for the commit axGIT makes (the user's configuration is never read or changed).
-run git -C repo config user.name Test
-run git -C repo config user.email none
+# No identity in the scratch repository's own settings: a name or address there stops axGIT (SPEC AG-1.6b, the one
+# look at the allow-list, L2). The first commit names its own; the commit axGIT makes carries the computer's own
+# identity, as a user's does, and the log's check reads its subject alone. The user's configuration is never changed.
 file repo\a.txt hello\nworld
 run git -C repo add .
 run git -C repo -c user.name=Test -c user.email=none commit -q -m first
@@ -143,7 +143,7 @@ expect list "Untracked new.txt"
 # Check: The log shows the new commit
 keys alt+2
 expect said ! Log, 2 commits.
-expect focus Test: Test commit
+expect focus : Test commit
 keys alt+1
 expect said ! Changes, 1 file.
 

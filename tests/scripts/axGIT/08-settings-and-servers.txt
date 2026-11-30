@@ -83,6 +83,8 @@ run git -C mirror.git rev-parse --verify --quiet refs/heads/main && exit 1 || ex
 
 # Check: A pull of a branch that follows none is not started
 # AG-5.4 (T3): a pull names the branch it brings; this one follows no branch of the remote, so nothing is named.
+# The remote is the repository itself: a folder's would be refused before (AG-5.4c, the one look at the allow-list).
+run git -C repo config branch.main.remote .
 keys ctrl+l
 expect state "notice":"Pull not started"
 expect state This branch follows no branch of a remote, so there is nothing named to pull. Nothing was fetched.

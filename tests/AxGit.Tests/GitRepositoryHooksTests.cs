@@ -62,7 +62,8 @@ public sealed class GitRepositoryHooksTests : IDisposable
         var session = new GitSession(root, _env);
         var opened = await session.OpenAsync();
         Assert.True(opened.NotRun && session.Opened, opened.AllText);
-        Assert.Equal(GitTrust.NotOpenedFor([new("local", "include.path", string.Empty), new("local", "filter.x.clean", string.Empty)]), opened.Error);
+        // Since the one look at the allow-list the repository's own hook of the settings (L1) and its name (L2) stop it too.
+        Assert.Equal(GitTrust.NotOpenedFor([new("local", "include.path", string.Empty), new("local", "filter.x.clean", string.Empty), new("local", "hook.lint.command", string.Empty), new("local", "hook.lint.event", string.Empty), new("local", "user.name", string.Empty)]), opened.Error);
         var (read, failed) = await session.HooksAsync();
         Assert.Null(failed);
         var text = read!.Text;
@@ -82,10 +83,10 @@ public sealed class GitRepositoryHooksTests : IDisposable
         Assert.Contains("Value: sh ./tools/clean.sh", lines);
         Assert.Contains(lines, line => line.StartsWith("From: ", StringComparison.Ordinal) && line.EndsWith("programs.cfg", StringComparison.Ordinal));
         Assert.DoesNotContain("core.pager", text);
-        Assert.DoesNotContain("user.name", text);
+        Assert.Contains("Setting user.name, which axGIT does not know", lines);
         Assert.DoesNotContain(GitTrust.ReportEmpty, text);
 
-        Assert.Equal(["pre-commit", "post-checkout", "lint", "include.path", "filter.x.clean"], read.Items.Select(item => item.Name));
+        Assert.Equal(["pre-commit", "post-checkout", "lint", "include.path", "filter.x.clean", "hook.lint.command", "hook.lint.event", "user.name"], read.Items.Select(item => item.Name));
         Assert.Null(read.ItemAt(1));
         var at = Array.IndexOf(lines, "echo checking");
         Assert.Equal("pre-commit", read.ItemAt(at)!.Name);
@@ -97,7 +98,7 @@ public sealed class GitRepositoryHooksTests : IDisposable
         Assert.Equal(["git", "hook", "run", "pre-commit"], read.Items[0].Command);
         Assert.Equal(["git", "hook", "run", "pre-commit"], read.Items[2].Command);
         Assert.All(read.Items.Where(item => item.Source == HookSource.Setting), item => Assert.Empty(item.Command));
-        Assert.Equal(2, read.Items.Count(item => item.Source == HookSource.Setting));
+        Assert.Equal(5, read.Items.Count(item => item.Source == HookSource.Setting));
         Assert.Equal([root, "--command", "git", "hook", "run", "pre-commit"], RepositoryHooks.TerminalArguments(root, read.Items[0]));
         Assert.Equal("git hook run pre-commit", read.Items[0].CommandText);
     }
@@ -127,11 +128,11 @@ public sealed class GitRepositoryHooksTests : IDisposable
     public void A_hooks_folder_elsewhere_or_through_a_link_is_not_listed()
     {
         var root = _dir.Path;
-        var elsewhere = RepositoryHooks.Make(root, @"\\server.invalid\share\hooks", []);
+        var elsewhere = RepositoryHooks.Make(root, @"\\server.invalid\share\hooks", [], [root]);
         Assert.Contains(RepositoryFiles.NotRead, elsewhere.Text);
         Assert.Empty(RepositoryHooks.FolderHooks(@"\\server.invalid\share\hooks", root));
         Assert.Empty(RepositoryHooks.FolderHooks(@"\\?\C:\Windows", root));
-        var none = RepositoryHooks.Make(root, null, []);
+        var none = RepositoryHooks.Make(root, null, [], [root]);
         Assert.Contains("git named no hooks folder.", none.Text);
     }
 
@@ -139,7 +140,7 @@ public sealed class GitRepositoryHooksTests : IDisposable
     [Fact]
     public void The_save_writes_the_same_text_as_a_text_file()
     {
-        var hooks = RepositoryHooks.Make(Path.Combine(_dir.Path, "my-repo"), null, [new ListedSetting("local", "core.sshcommand", "ssh -v", "file:.git/config")]);
+        var hooks = RepositoryHooks.Make(Path.Combine(_dir.Path, "my-repo"), null, [new ListedSetting("local", "core.sshcommand", "ssh -v", "file:.git/config")], [Path.Combine(_dir.Path, "my-repo")]);
         var folder = Path.Combine(_dir.Path, "Documents", "axKit", "axGIT");
         var file = hooks.Save(Path.Combine(_dir.Path, "my-repo"), folder, new DateTime(2026, 11, 30, 9, 5, 7));
         Assert.Equal(Path.Combine(folder, "my-repo repository hooks 2026-11-30 090507.txt"), file);

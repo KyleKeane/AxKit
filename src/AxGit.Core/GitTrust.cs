@@ -43,6 +43,24 @@ public static partial class GitTrust
         return $"axGIT does not open this repository: its settings hold {listed} that axGIT does not know. Repository hooks shows them; you can use the repository in axTerminal.";
     }
 
+    /// <summary>
+    /// What the opening and every command say when the repository, its git folder, its common folder or a settings
+    /// file of its own lies on another computer (the one look at the allow-list, H2; <see cref="GitSession"/>); the
+    /// window says it before the question for a repository on a share, and asks nothing.
+    /// </summary>
+    public const string OnAnotherComputer = "axGIT does not open a repository on another computer: its files can change between axGIT's check and git's command. Use it in axTerminal.";
+
+    /// <summary>
+    /// What the opening and every command say with a git older than 2.44 (<see cref="GitRunner.Oldest"/>; the one look
+    /// at the allow-list, H3), after git's own words for its version: "axGIT needs Git 2.44 or later, and this one says
+    /// git version 2.43.0: ...".
+    /// </summary>
+    public static string TooOld(string printed)
+    {
+        var line = printed.Split('\n').Select(part => part.Trim()).FirstOrDefault(part => part.Length > 0) ?? "nothing";
+        return $"axGIT needs Git {GitRunner.Oldest} or later, and this one says {line}: an older git fetches what a partial clone left out by itself, without asking. Update Git, or use the repository in axTerminal.";
+    }
+
     /// <summary>The first line of Repository hooks, before the hooks and the settings.</summary>
     public const string ReportHead = "This is the repository's own code and the settings axGIT does not know. axGIT checked none of it and runs none of it.";
 
@@ -206,8 +224,40 @@ public static partial class GitTrust
     /// </summary>
     public static readonly IReadOnlyList<string> UserScopes = ["system", "global", "command"];
 
-    /// <summary>Whether a setting comes from the repository's own settings (any scope but <see cref="UserScopes"/>), what they include among them.</summary>
-    public static bool OfRepository(ListedSetting setting) => !UserScopes.Contains(setting.Scope, StringComparer.OrdinalIgnoreCase);
+    /// <summary>
+    /// Whether a setting comes from the repository's own settings: any scope but <see cref="UserScopes"/>, what they
+    /// include among them; and, whatever scope git names, a setting read from a file inside the repository's folders
+    /// (<paramref name="folders"/>: the work tree, the git folder and the common folder; the one look at the allow-list,
+    /// H1: the user's own global or system file named by <c>GIT_CONFIG_GLOBAL</c> or <c>GIT_CONFIG_SYSTEM</c> is the
+    /// user's only while it lies outside the repository, whose content a pull can change).
+    /// </summary>
+    public static bool OfRepository(ListedSetting setting, IReadOnlyList<string> folders) =>
+        !UserScopes.Contains(setting.Scope, StringComparer.OrdinalIgnoreCase)
+        || (OriginFile(setting.Origin, folders.FirstOrDefault()) is { } file && folders.Any(folder => RepositoryFiles.Under(folder, file)));
+
+    /// <summary>
+    /// The file a setting was read from, as a full path, from git's origin (<c>file:.git/config</c>, a path relative to
+    /// the folder git ran in, <paramref name="root"/>, or a full one, with either slash); null for an origin that is no
+    /// file (<c>command line:</c>, a blob, standard input) or a path that cannot be read. Pure.
+    /// </summary>
+    public static string? OriginFile(string origin, string? root)
+    {
+        const string FromAFile = "file:";
+        if (!origin.StartsWith(FromAFile, StringComparison.Ordinal) || origin.Length == FromAFile.Length)
+        {
+            return null;
+        }
+
+        try
+        {
+            var path = origin[FromAFile.Length..];
+            return Path.GetFullPath(Path.IsPathRooted(path) || root is null ? path : Path.Combine(root, path));
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>
     /// A setting known to be harmless: its name as git lists it, in lower case, with a star for a middle part of any
@@ -227,8 +277,13 @@ public static partial class GitTrust
     /// <see cref="NoHooks"/>). Nothing here names a program (but Git LFS's own filter with its own values, the program
     /// the user installed), an address other than a remote's own, which the reminder names before it is reached
     /// (AG-5.4a), or a file outside the repository; <c>include.path</c> and <c>includeIf.*.path</c> are never here:
-    /// what they bring in can change between the question and the command. A new entry needs a reason that shows it
-    /// runs no program, reaches no server and moves no file's place; <c>GitTrustTests</c> holds the form.
+    /// what they bring in can change between the question and the command. The one look at the allow-list
+    /// (2026-11-30) took out the hooks of the settings, <c>hook.*.command</c>, <c>event</c> and <c>enabled</c> (L1: no
+    /// everyday tool writes them, and their safety rested on a git that knows the switch turning them off), and the
+    /// user's name and address (L2: what a commit carries is the user's own setting, never the repository's), and
+    /// keeps <c>core.symlinks</c> only as <c>false</c> (M1: a link checked out as a link can lead git to another
+    /// computer). A new entry needs a reason that shows it runs no program, reaches no server and moves no file's
+    /// place; <c>GitTrustTests</c> holds the form.
     /// </summary>
     public static readonly IReadOnlyList<KnownSetting> Known =
     [
@@ -236,7 +291,7 @@ public static partial class GitTrust
         new("core.filemode", "whether the executable bit counts"),
         new("core.bare", "whether there is a work tree"),
         new("core.logallrefupdates", "whether branch moves are logged"),
-        new("core.symlinks", "links checked out as links or files"),
+        new("core.symlinks", "links checked out as files, which lead nowhere", "false"),
         new("core.ignorecase", "whether names differ by case"),
         new("core.autocrlf", "line ends converted by git itself"),
         new("core.eol", "which line ends git writes"),
@@ -250,9 +305,6 @@ public static partial class GitTrust
         new("core.sparsecheckoutcone", "the form of that list"),
         new("core.worktree", "overridden: every run names the work tree"),
         new("core.hookspath", "overridden: every run's hooks folder is empty"),
-        new("hook.*.command", "overridden: every hook is off"),
-        new("hook.*.event", "overridden: every hook is off"),
-        new("hook.*.enabled", "overridden: every hook is off"),
         new("core.fsmonitor", "overridden: every run sets it off"),
         new("core.unsetenvvars", "overridden: every run sets git's default"),
         new("core.quotepath", "overridden: every run sets it"),
@@ -281,8 +333,6 @@ public static partial class GitTrust
         new("push.default", "which branches a push sends"),
         new("pull.rebase", "how a pull joins; axGIT only moves forward"),
         new("pull.ff", "whether a pull may merge; axGIT only moves forward"),
-        new("user.name", "the name written into a commit"),
-        new("user.email", "the address written into a commit"),
         new("init.defaultbranch", "the first branch's name"),
         new("submodule.*.url", "a submodule's address; axGIT enters no submodule"),
         new("submodule.*.active", "whether a submodule is used; axGIT enters none"),
@@ -315,15 +365,38 @@ public static partial class GitTrust
         return $"{name[..first].ToLowerInvariant()}.*.{name[(last + 1)..].ToLowerInvariant()}";
     }
 
-    /// <summary>Whether a setting is one of <see cref="Known"/>: by its shape, or, for an entry with a value, by its whole name and that value exactly.</summary>
+    /// <summary>
+    /// Whether a setting is one of <see cref="Known"/>: by its shape, or, for an entry with a value, by its whole name
+    /// and that value exactly. The whole name is compared as git compares it (the one look at the allow-list, L3): the
+    /// section and the variable in any case, the middle part exactly (<c>filter.LFS.clean</c> is another filter's).
+    /// </summary>
     public static bool IsKnown(ListedSetting setting) =>
         Known.Any(known => known.Value is null
             ? known.Name == Shape(setting.Name)
-            : known.Name.Equals(setting.Name.Trim(), StringComparison.OrdinalIgnoreCase) && known.Value == setting.Value);
+            : SameName(known.Name, setting.Name.Trim()) && known.Value == setting.Value);
 
-    /// <summary>The settings of the repository's own scopes that git listed and that are not <see cref="Known"/>, in git's order: what stops every command, and what Repository hooks shows.</summary>
-    public static IReadOnlyList<ListedSetting> Unknown(IReadOnlyList<ListedSetting> listed) =>
-        [.. listed.Where(setting => OfRepository(setting) && !IsKnown(setting))];
+    /// <summary>Whether two names of settings are one for git: the section and the variable in any case, the middle part, between the first dot and the last, exactly.</summary>
+    private static bool SameName(string one, string other)
+    {
+        var (first, last) = (one.IndexOf('.'), one.LastIndexOf('.'));
+        var (otherFirst, otherLast) = (other.IndexOf('.'), other.LastIndexOf('.'));
+        if (first == last || otherFirst == otherLast)
+        {
+            return first == last && otherFirst == otherLast && one.Equals(other, StringComparison.OrdinalIgnoreCase);
+        }
+
+        return one[..first].Equals(other[..otherFirst], StringComparison.OrdinalIgnoreCase)
+            && one[(first + 1)..last].Equals(other[(otherFirst + 1)..otherLast], StringComparison.Ordinal)
+            && one[(last + 1)..].Equals(other[(otherLast + 1)..], StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// The settings of the repository's own (<see cref="OfRepository"/>, with the repository's <paramref name="folders"/>)
+    /// that git listed and that are not <see cref="Known"/>, in git's order: what stops every command, and what
+    /// Repository hooks shows.
+    /// </summary>
+    public static IReadOnlyList<ListedSetting> Unknown(IReadOnlyList<ListedSetting> listed, IReadOnlyList<string> folders) =>
+        [.. listed.Where(setting => OfRepository(setting, folders) && !IsKnown(setting))];
 
     /// <summary>Whether a configuration name sends git's connection through a proxy (AG-5.4b).</summary>
     public static bool NamesAProxy(string name) => ProxyNames().IsMatch(name.Trim());

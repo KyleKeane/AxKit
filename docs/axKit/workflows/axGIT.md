@@ -183,12 +183,10 @@ Starts with: Open axGIT with the folder repo.
 3. Press Enter.
     You hear: Switched to scratch-test.
 
-### Fetch, pull and push
+### Fetch and pull from a folder in a terminal
 
 1. Press Ctrl+R (Fetch; Actions menu).
-    You hear: Fetched.
-2. Press Ctrl+L (Pull; Actions menu).
-    You hear: Pulled.
+2. Press Enter.
 
 ### Push a commit to a folder in a terminal
 

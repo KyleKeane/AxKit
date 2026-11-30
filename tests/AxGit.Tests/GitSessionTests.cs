@@ -186,9 +186,9 @@ public sealed class GitSessionTests : IDisposable
     /// a repository with a marker in every hook and every program setting, and an include naming a file on a share
     /// (this computer's own, //localhost/C$), whose settings would set the hooks folder to more markers. Every command
     /// axGIT has, Repository hooks among them, is refused with the reason and starts no git process; the root is found
-    /// and the .git's identity read without one. After the answer git opens it and reads the include, and every
-    /// command is refused for the settings axGIT does not know (the one look at the prune), with the opening's own
-    /// words; no marker runs.
+    /// and the .git's identity read without one. After the answer git reads the include, whose file lies on another
+    /// computer, so the repository is not opened (the one look at the allow-list), and every command is refused; no
+    /// marker runs.
     /// </summary>
     [GitFact]
     public async Task Before_the_answer_nothing_runs_and_nothing_but_the_folder_is_read()
@@ -216,17 +216,20 @@ public sealed class GitSessionTests : IDisposable
         Assert.Empty(session.Record);
         Assert.Empty(Ran(marks));
 
-        // After the answer: git opens it, and every command is refused with the opening's words; no marker.
+        // After the answer: git reads the include, whose file lies on the share, so the repository is not opened (the one
+        // look at the allow-list, H2), and every command is refused; where the share cannot be reached git reads no
+        // include file, and git opens it, refused for the include itself with the opening's words. No marker either way.
         var opened = await session.OpenAsync();
-        Assert.True(opened.NotRun && session.Opened, opened.AllText);
-        Assert.Contains("include.path", opened.Error);
+        var away = ThroughShare(far) is not null;
+        Assert.True(opened.NotRun && session.Opened != away, opened.AllText);
+        Assert.Contains(away ? GitTrust.OnAnotherComputer : "include.path", opened.Error);
         Git(root, "remote", "add", "origin", Path.Combine(_dir.Path, "unanswered-remote.git"));
         Git(_dir.Path, "init", "-q", "--bare", "unanswered-remote.git");
         Git(root, "push", "-q", "origin", "main");
         Git(root, "branch", "--set-upstream-to=origin/main");
         Ran(marks);
         results = await GitTests.EveryCommandAsync(root, "origin", (arguments, change) => change ? session.ChangeAsync(arguments, GitRunner.Short) : session.RunAsync(arguments, GitRunner.Short));
-        Assert.All(results, one => Assert.True(one.Result.NotRun && one.Result.Error == opened.Error, string.Join(' ', one.Arguments)));
+        Assert.All(results, one => Assert.True(one.Result.NotRun && one.Result.Error == (away ? GitSession.NotOpened : opened.Error), string.Join(' ', one.Arguments)));
         Assert.NotEmpty(session.Record);
         Assert.Empty(Ran(marks));
 
@@ -268,8 +271,9 @@ public sealed class GitSessionTests : IDisposable
             Git(root, "config", "extensions.worktreeConfig", "true");
             MarkerHooks(Path.Combine(root, "tools", "hooks"), marks, "hook");
             Git(root, "config", "core.hooksPath", "tools/hooks");
-            Git(root, "config", "hook.x.command", Marker(marks, "hook.x.command"));
-            Git(root, "config", "hook.x.event", "pre-commit");
+            // A hook of the settings, of the user's own since the one look at the allow-list (L1: one of the
+            // repository's stops it): off all the same for axGIT's runs.
+            File.AppendAllText(_env["GIT_CONFIG_GLOBAL"], $"[hook \"x\"]\n\tcommand = {Marker(marks, "hook.x.command").Replace("\\", "\\\\").Replace("\"", "\\\"")}\n\tevent = pre-commit\n");
             File.WriteAllText(Path.Combine(root, ".git", "config.worktree"), $"[core]\n\tfsmonitor = {Marker(marks, "core.fsmonitor").Replace("\\", "\\\\").Replace("\"", "\\\"")}\n");
             Git(root, "config", "core.unsetenvvars", "GIT_CONFIG_COUNT,GIT_CONFIG_PARAMETERS");
             var module = Path.Combine(root, ".git", "modules", "libs", "zip");
@@ -571,7 +575,8 @@ public sealed class GitSessionTests : IDisposable
                 "filter.x.clean"));
         }
 
-        // A hook of the settings whose command names a file with a .exe beside it (git 2.54 and later run it; 2.53 knows no such hooks).
+        // A hook of the settings whose command names a file with a .exe beside it (git 2.54 and later run it; 2.53 knows
+        // no such hooks). Since the one look at the allow-list (L1) the repository's own hook settings stop it.
         {
             var root = Origin("p3-exe");
             var marks = MarksOf(root);
@@ -586,7 +591,8 @@ public sealed class GitSessionTests : IDisposable
                     await session.ChangeAsync(GitTexts.StageAllArguments, GitRunner.Short);
                     await session.ChangeAsync(GitTexts.CommitArguments("through axGIT"), GitRunner.Short);
                 },
-                () => Plain(root, null, "commit", "-q", "--allow-empty", "-m", "plainly")));
+                () => Plain(root, null, "commit", "-q", "--allow-empty", "-m", "plainly"),
+                "hook.lint.command"));
         }
 
         var ran = new List<string>();
@@ -1016,7 +1022,8 @@ public sealed class GitSessionTests : IDisposable
 
     /// <summary>
     /// H2, T2: a push to any folder is refused before it starts: a bare repository in the work tree, the repository
-    /// itself, a path elsewhere on this computer and a share. A fetch from a folder stays.
+    /// itself, a path elsewhere on this computer and a share. A fetch from a folder: since the one look at the
+    /// allow-list it is refused too (<see cref="A_fetch_and_a_pull_from_a_folder_are_refused"/>).
     /// </summary>
     [GitFact]
     public async Task A_push_to_a_folder_is_refused()
@@ -1056,7 +1063,7 @@ public sealed class GitSessionTests : IDisposable
         Assert.Equal(["target-hook"], Ran(marks));
     }
 
-    /// <summary>D3: a fetch and a pull from a folder whose repository holds hooks and programs of its own run nothing of it, with git's upload program named on the command line.</summary>
+    /// <summary>D3: a fetch and a pull from a folder whose repository holds hooks and programs of its own run nothing of it, with git's upload program named on the command line. Since the one look at the allow-list (M2) the window starts neither (<see cref="A_fetch_and_a_pull_from_a_folder_are_refused"/>); the session's own runs still hold this.</summary>
     [GitFact]
     public async Task A_fetch_and_a_pull_from_a_folder_run_nothing_of_its_repository()
     {
@@ -1213,5 +1220,148 @@ public sealed class GitSessionTests : IDisposable
         Assert.False((await garbage.OpenAsync()).Ok);
         Assert.False(garbage.Opened);
         Assert.Empty(Ran(marks));
+    }
+
+    // ---- The one look at the allow-list (2026-11-30) ----
+
+    /// <summary>
+    /// H1: GIT_CONFIG in the environment axKit was started with made git's list of settings that one file alone, so that
+    /// the question before each command saw none of the repository's, while every other command read them all. axGIT
+    /// takes it out of every run: a repository with a setting axGIT does not know is refused with it set. The user's own
+    /// global file stays theirs, unless it lies inside the repository, where it is the repository's.
+    /// </summary>
+    [GitFact]
+    public async Task Git_config_in_the_environment_hides_no_setting_of_the_repository()
+    {
+        var root = Origin("config-variable");
+        Git(root, "config", "core.editor", "vim");
+        var empty = _dir.File("empty.gitconfig", string.Empty);
+        var withVariable = new Dictionary<string, string>(_env) { ["GIT_CONFIG"] = empty };
+        var opened = await new GitSession(root, withVariable).OpenAsync();
+        Assert.True(opened.NotRun, opened.AllText);
+        Assert.Contains("core.editor", opened.Error);
+
+        // The way it ran: with the variable, git's list holds nothing of the repository's.
+        Assert.DoesNotContain("core.editor", Plain(root, withVariable, "config", "--list").Output);
+
+        // A global file the user named inside the repository is the repository's; one outside it is the user's.
+        var inside = Path.Combine(root, "mine.gitconfig");
+        File.WriteAllText(inside, "[core]\n\tpager = less\n");
+        Git(root, "config", "--unset", "core.editor");
+        opened = await new GitSession(root, new Dictionary<string, string>(_env) { ["GIT_CONFIG_GLOBAL"] = inside }).OpenAsync();
+        Assert.True(opened.NotRun, opened.AllText);
+        Assert.Contains("core.pager", opened.Error);
+        var outside = _dir.File("mine-outside.gitconfig", "[core]\n\tpager = less\n");
+        opened = await new GitSession(root, new Dictionary<string, string>(_env) { ["GIT_CONFIG_GLOBAL"] = outside }).OpenAsync();
+        Assert.True(opened.Ok, opened.AllText);
+    }
+
+    /// <summary>The words of a repository on another computer, from the one table.</summary>
+    private const string AwayWords = "axGIT does not open a repository on another computer: its files can change between axGIT's check and git's command. Use it in axTerminal.";
+
+    /// <summary>A folder of this computer through its share, \\localhost\C$\...; null, said as a warning, where the share cannot be reached.</summary>
+    private static string? ThroughShare(string path)
+    {
+        var share = @"\\localhost\" + path[0] + "$" + path[2..];
+        if (Directory.Exists(share))
+        {
+            return share;
+        }
+
+        Console.WriteLine($"::warning title=axGIT's share test::{share} cannot be reached on this computer: the case of a repository on another computer was not run.");
+        return null;
+    }
+
+    /// <summary>
+    /// H2: a repository whose git folder lies on another computer (here this computer's own share, \\localhost\C$), or
+    /// that lies there itself, is not opened: its files can change between git's answer and the command. Nothing is
+    /// opened and every command is refused with the reason.
+    /// </summary>
+    [GitFact]
+    public async Task A_repository_on_another_computer_is_not_opened()
+    {
+        var far = Directory.CreateDirectory(Path.Combine(_dir.Path, "far")).FullName;
+        if (ThroughShare(far) is not { } share)
+        {
+            return;
+        }
+
+        var root = Path.Combine(_dir.Path, "near");
+        Git(_dir.Path, "init", "-q", "--separate-git-dir=" + Path.Combine(share, "near.git"), root);
+        var session = new GitSession(root, _env);
+        var opened = await session.OpenAsync();
+        Assert.True(opened.NotRun, opened.AllText);
+        Assert.Equal(AwayWords, opened.Error);
+        Assert.False(session.Opened);
+        Assert.True((await session.RunAsync(GitStatus.Arguments, GitRunner.Short)).NotRun);
+
+        var local = Origin("on-a-share");
+        var shared = new GitSession(ThroughShare(local)!, _env);
+        opened = await shared.OpenAsync();
+        Assert.True(opened.NotRun, opened.AllText);
+        Assert.Equal(AwayWords, opened.Error);
+        Assert.False(shared.Opened);
+        Assert.Equal(AwayWords, GitTrust.OnAnotherComputer);
+
+        // Before the question, by the folder alone: the window asks nothing for it.
+        Assert.True(GitSession.OnAnotherComputer(ThroughShare(local)!));
+        Assert.True(GitSession.OnAnotherComputer(@"\\server.invalid\share\repo"));
+        Assert.False(GitSession.OnAnotherComputer(local));
+        Assert.False(GitSession.OnAnotherComputer(root));
+
+        // The way it ran: git opens both, through the share.
+        Assert.StartsWith("//localhost/", Git(root, "rev-parse", "--absolute-git-dir"), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// M2 (the one look at the allow-list): a fetch and a pull come from a server alone, as a push goes to one. The
+    /// look's case: the remote a folder whose objects/info/alternates names a share, which git's fetch reads and which
+    /// none of the questions before it sees. Every folder form is refused; a server is not, nor the repository itself.
+    /// </summary>
+    [GitFact]
+    public async Task A_fetch_and_a_pull_from_a_folder_are_refused()
+    {
+        var store = Origin("alt-store");
+        var target = Path.Combine(_dir.Path, "alt-target");
+        Git(_dir.Path, "clone", "-q", "--shared", store, target);
+        var objects = Path.Combine(store, ".git", "objects");
+        var share = ThroughShare(objects);
+        if (share is not null)
+        {
+            File.WriteAllText(Path.Combine(target, ".git", "objects", "info", "alternates"), share + "\n");
+        }
+
+        var root = Path.Combine(_dir.Path, "alt-fetcher");
+        Git(_dir.Path, "init", "-q", root);
+        Git(root, "remote", "add", "origin", target);
+        Git(root, "config", "branch.main.remote", "origin");
+        Git(root, "config", "branch.main.merge", "refs/heads/main");
+        var session = await OpenedAsync(root);
+        var fetch = await ReachAsync(session, push: false);
+        Assert.Null(fetch.Problem);
+        Assert.Equal("axGIT fetches only from a server: fetch from a folder in axTerminal.", GitReach.FetchRefused(fetch));
+        Assert.Equal(GitReach.FetchFromFolder, GitReach.FetchRefused(fetch));
+
+        foreach (var address in new[] { "./vendor/mirror", "//localhost/C$/repo.git", @"\\server.invalid\share\repo.git", "file:///C:/repo.git" })
+        {
+            Git(root, "remote", "set-url", "origin", address);
+            Assert.NotNull(GitReach.FetchRefused(await ReachAsync(session, push: false)));
+        }
+
+        // A server is fetched from, and the repository itself (a branch that follows another branch of it).
+        Git(root, "remote", "set-url", "origin", "https://server.example.invalid/a.git");
+        Assert.Null(GitReach.FetchRefused(await ReachAsync(session, push: false)));
+        Git(root, "config", "branch.main.remote", ".");
+        Assert.Null(GitReach.FetchRefused(await ReachAsync(session, push: false)));
+
+        // The way it ran: a fetch from the folder reads the objects the share holds; it has none of its own.
+        if (share is not null)
+        {
+            Git(root, "config", "branch.main.remote", "origin");
+            Git(root, "remote", "set-url", "origin", target);
+            Assert.DoesNotContain(Directory.EnumerateFiles(Path.Combine(target, ".git", "objects"), "*", SearchOption.AllDirectories), file => !file.Contains(Path.Combine("objects", "info"), StringComparison.Ordinal));
+            Git(root, "fetch", "-q", "origin");
+            Assert.Equal(Git(store, "rev-parse", "main").Trim(), Git(root, "rev-parse", "origin/main").Trim());
+        }
     }
 }

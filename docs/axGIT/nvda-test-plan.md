@@ -42,8 +42,8 @@ Run with NVDA before a release, on a repository with a remote (the axKit reposit
 1. Alt+2, Enter on the first commit: "Commit <hash>, N lines", the focus in the details on "commit <full hash>"; Down Arrow reads the author, the date, the message and the files. Ctrl+Tab: the list.
 2. Alt+3: the branches; the current one reads "…, current". Enter on it: "Already on <name>". Enter on another: "Switched to <name>"; NVDA+End: the status bar names it; Alt+1: the Changes of that branch. Switch back.
 3. Ctrl+N: the notice "New branch" with the field "Name"; type "scratch-test", Enter: "Switched to scratch-test"; Alt+3 lists it as current. Switch back to the branch you had (Enter on it) and delete the test branch in a terminal (`git branch -d scratch-test`).
-4. Ctrl+R: the status bar says "Working: fetch…" (F9), then "Fetched". Ctrl+L: "Pulled" or "Already up to date". Ctrl+P, by ear with a remote on a server (the scripts' remote is a folder, to which axGIT pushes nothing since the fourth pass, section 9): a commit to push, "Pushed"; nothing to push, "Pushed" too. With the network off, Ctrl+R: the notice "Fetch failed" with git's message.
-5. Press Ctrl+R and at once Ctrl+L: "Working…" for the second; the first finishes on its own.
+4. By ear with a remote on a server (the scripts' remote is a folder, from which axGIT fetches nothing and to which it pushes nothing since the one look at the allow-list, section 9; the script checks those refusals): Ctrl+R: the status bar says "Working: fetch…" (F9), then "Fetched". Ctrl+L: "Pulled" or "Already up to date". Ctrl+P: a commit to push, "Pushed"; nothing to push, "Pushed" too. With the network off, Ctrl+R: the notice "Fetch failed" with git's message.
+5. By ear with a remote on a server: press Ctrl+R and at once Ctrl+L: "Working…" for the second; the first finishes on its own.
 
 ## 5. Text, notices, the Window, axKit and Help menus (AG-2.4, AG-6)
 
@@ -66,7 +66,7 @@ The runner's scripts are `tests/scripts/axGIT/07-the-question.txt` (1 to 4, 6) a
 5. The repository moved aside in a console and a new one made at the same path: the question comes again.
 6. A settings file of axGIT's written over by hand (`trusted` changed in `%APPDATA%\AxKit\axGIT.json`): opened without a repository, the Settings notice says "… were changed outside axKit and are not used: axGIT asks again before it runs git in any of them."
 7. A folder whose `.git` has a HEAD that is no reference (`garbage`), inside a repository with a hook: the question comes; Trust: the notice "Repository not opened" with git's words ("not a git repository"); the repository above is not opened and its hook does not run.
-8. By ear: a repository on a USB stick formatted FAT32 or exFAT, or on a share: trusted, it opens; closed and opened again: the question comes again.
+8. By ear: a repository on a USB stick formatted FAT32 or exFAT: trusted, it opens; closed and opened again: the question comes again. A repository opened through a share (`\\localhost\C$\...`): no question, the notice "Repository not opened", "axGIT does not open a repository on another computer: its files can change between axGIT's check and git's command. Use it in axTerminal."
 9. By ear, after the update: a repository trusted in an earlier version of axGIT is asked once more, with no "changed outside axKit" notice.
 
 ## 7. No hook runs; a setting axGIT does not know stops it; Repository hooks (AG-1.6b to AG-1.6d)
@@ -96,6 +96,6 @@ The runner's script is `tests/scripts/axGIT/08-settings-and-servers.txt` (1 to 6
 1. With HEAD on no branch (`git checkout --detach`): Ctrl+P: "Push not started", "HEAD is on no branch (detached), and axGIT pushes a branch."
 2. With `git config branch.<branch>.remote https://example.invalid/x.git`: Ctrl+R shows the notice "Fetch not started", which says Git could not say where the remote leads, and ends "Nothing was sent and nothing was fetched."; Enter closes it.
 3. A remote whose address is `c:nul` (`git remote add origin c:nul`): Ctrl+R shows "Fetch not started", "The remote origin has an address axGIT does not read: c:nul.", and which forms it reads.
-4. A remote that is a folder (`git init --bare ../mirror.git`, the remote set to `../mirror.git`): Ctrl+P shows "Push not started", "This remote is a folder; push to it in a terminal. Nothing was sent."; nothing arrives there. A fetch from it works.
-5. A branch with a remote and no branch to follow: Ctrl+L shows "Pull not started", "This branch follows no branch of a remote, so there is nothing named to pull."
+4. A remote that is a folder (`git init --bare ../mirror.git`, the remote set to `../mirror.git`): Ctrl+P shows "Push not started", "This remote is a folder; push to it in a terminal. Nothing was sent."; nothing arrives there. Ctrl+R and Ctrl+L show "Fetch not started" and "Pull not started", "axGIT fetches only from a server: fetch from a folder in axTerminal. Nothing was fetched." (section 4's script, `04-log-branches.txt`).
+5. A branch that follows the repository itself (`git config branch.main.remote .`) with no branch to follow: Ctrl+L shows "Pull not started", "This branch follows no branch of a remote, so there is nothing named to pull."
 6. A branch that follows a branch of another name (`git config branch.main.merge refs/heads/other` with an upstream): Ctrl+P shows "Push not started", "This branch follows a branch of another name, other".

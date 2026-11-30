@@ -126,13 +126,14 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   another computer, a share among them (on Windows reaching one can hand that computer your sign-in hash; the
   question says so). No git command axGIT runs runs the repository's hooks, and none runs at all while the
   repository's own settings hold one axGIT does not know to be harmless (an include, a program, an address other than
-  a remote's own); your own settings, your credential helper among them, stay in force, and a fetch reaches no bundle
+  a remote's own), while the repository, its git folder or a settings file of its own lies on another computer, or
+  with a git older than 2.44; your own settings, your credential helper among them, stay in force, and a fetch reaches no bundle
   server they name. Repository hooks shows the repository's hooks and those settings; a hook runs only if you open it
   in axTerminal and press Enter there.
-  Three commands reach a remote (GitHub, or wherever your repository's remotes point, a computer that holds a share
-  among them): fetch, pull and push, each only when you choose it, only in a repository you said git may run in, and, the first
-  time axKit reaches that server, after your consent; a push goes only to a server, never into a folder or a share,
-  and none follows a redirect to another server. git's credential helper may then ask you to sign in, in its own
+  Three commands reach a remote (GitHub, or wherever your repository's remotes point): fetch, pull and push, each
+  only when you choose it, only in a repository you said git may run in, and, the first time axKit reaches that
+  server, after your consent; each goes only to a server, never to a folder or a share, and none follows a redirect
+  to another server. git's credential helper may then ask you to sign in, in its own
   window, and that account is between you and the server. Every other command reaches no remote and reads or
   changes the repository's files where they lie; git is run so that it fetches no missing object of a partial clone by
   itself (`GIT_NO_LAZY_FETCH`), and Git LFS neither fetches nor sends a file through axGIT (`GIT_LFS_SKIP_SMUDGE`,

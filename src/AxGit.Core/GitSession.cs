@@ -19,6 +19,10 @@ namespace AxGit.Core;
 /// <item>The first git process asks git which git folder it opens itself (<c>rev-parse --absolute-git-dir</c>, the
 /// repository found by git from the root alone, so that git's own check of who owns a repository,
 /// <c>safe.directory</c>, holds); every later run names that folder and the root as the work tree.</item>
+/// <item>The one look at the allow-list (2026-11-30): no command with a git older than 2.44, whose version is asked
+/// once (H3, <see cref="TooOldAsync"/>); and none in a repository that lies on another computer, its folder, its git
+/// folder, its common folder or a settings file of its own (H2, <see cref="GitTrust.OnAnotherComputer"/>): its files
+/// can change between git's answer and the command.</item>
 /// </list>
 /// Plain and tested against git itself (<c>GitSessionTests</c>); the window holds one and asks it.
 /// </summary>
@@ -40,6 +44,12 @@ public sealed class GitSession
 
     /// <summary>The git folder git opened (<see cref="OpenAsync"/>), which every later run names; null before.</summary>
     public string? GitDir { get; private set; }
+
+    /// <summary>The common folder git named with it, where a work tree of <c>git worktree add</c> keeps what it shares (the same as <see cref="GitDir"/> otherwise); null before.</summary>
+    public string? CommonDir { get; private set; }
+
+    /// <summary>The repository's folders, for what is the repository's own (<see cref="GitTrust.OfRepository"/>): the root first, then the git folder and the common folder once opened.</summary>
+    private IReadOnlyList<string> Folders => [Root, .. GitDir is { } git ? [git] : Array.Empty<string>(), .. CommonDir is { } common ? [common] : Array.Empty<string>()];
 
     /// <summary>What a command refused before the answer says.</summary>
     public const string NotOpened = "axGIT runs no git in this repository until you say it may.";
@@ -94,6 +104,15 @@ public sealed class GitSession
     /// <summary>The identity of the root's <c>.git</c> entry, which the answer is kept with (<see cref="FolderIdentity"/>); read off the caller's thread by the caller, since it may lie on a share.</summary>
     public static FolderIdentity? IdentityOf(string root) => RepositoryFiles.Identity(Path.Combine(root, ".git"), root);
 
+    /// <summary>
+    /// Whether the repository at <paramref name="root"/> lies on another computer, it or its <c>.git</c> entry
+    /// (<see cref="RepositoryFiles.OnAnotherComputer"/>; the one look at the allow-list, H2): such a repository is not
+    /// opened (<see cref="GitTrust.OnAnotherComputer"/>), and the window asks no question for it. Read off the window's
+    /// thread, before the question; the git folder and the common folder git names are looked at again at the opening.
+    /// </summary>
+    public static bool OnAnotherComputer(string root) =>
+        RepositoryFiles.OnAnotherComputer(root) || RepositoryFiles.OnAnotherComputer(Path.Combine(root, ".git"));
+
     // ---- After the answer ----
 
     /// <summary>
@@ -102,7 +121,9 @@ public sealed class GitSession
     /// for one, an owner it refuses, a settings file it cannot read). When git opened it but the repository's own
     /// settings hold one axGIT does not know, the session is <see cref="Opened"/>, so that Repository hooks shows
     /// them, and the result is refused (<see cref="GitResult.NotRun"/>) with <see cref="GitTrust.NotOpenedFor"/>, as
-    /// every command after it is while they are there.
+    /// every command after it is while they are there. When the git folder, the common folder or a settings file of
+    /// the repository's own lies on another computer (H2), nothing is opened and the result is refused with
+    /// <see cref="GitTrust.OnAnotherComputer"/>.
     /// </summary>
     public async Task<GitResult> OpenAsync(CancellationToken cancellation = default)
     {
@@ -112,20 +133,45 @@ public sealed class GitSession
             return failed;
         }
 
-        var asked = await GitAsync(["rev-parse", "--absolute-git-dir"], GitRunner.Short, cancellation, () => GitTrust.NoHooks(listed), findRepository: true);
-        var folder = asked.Output.TrimEnd('\r', '\n');
-        if (!asked.Ok || folder.Length == 0 || folder.Contains('\n'))
+        var asked = await GitAsync(FoldersArguments, GitRunner.Short, cancellation, () => GitTrust.NoHooks(listed), findRepository: true);
+        var folders = asked.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (!asked.Ok || folders.Length != 2)
         {
             return asked.Ok ? new GitResult(-1, string.Empty, "git named no git folder.") : asked;
         }
 
-        GitDir = Path.GetFullPath(folder);
-        return Refused(listed) ?? asked;
+        string[] named = [Root, Path.GetFullPath(folders[0]), Path.GetFullPath(folders[1])];
+        if (await Task.Run(() => Away(named, listed), cancellation))
+        {
+            return NotRun(GitTrust.OnAnotherComputer);
+        }
+
+        (GitDir, CommonDir) = (named[1], named[2]);
+        return await RefusedAsync(listed, cancellation) ?? asked;
     }
 
-    /// <summary>The refusal of every command while the repository's own settings hold one axGIT does not know (<see cref="GitTrust.Unknown"/>); null when every one is known.</summary>
-    private static GitResult? Refused(IReadOnlyList<ListedSetting> listed) =>
-        GitTrust.Unknown(listed) is { Count: > 0 } unknown ? NotRun(GitTrust.NotOpenedFor(unknown)) : null;
+    /// <summary>What asks git which folders it opens: the git folder, then the common folder, each a full path on a line of its own.</summary>
+    private static readonly IReadOnlyList<string> FoldersArguments = ["rev-parse", "--absolute-git-dir", "--path-format=absolute", "--git-common-dir"];
+
+    /// <summary>Whether any of the repository's <paramref name="folders"/>, or a file a setting of its own was read from, lies on another computer (H2). Reads the disk: off the caller's thread.</summary>
+    private static bool Away(IReadOnlyList<string> folders, IReadOnlyList<ListedSetting> listed) =>
+        folders.Concat(listed.Where(setting => GitTrust.OfRepository(setting, folders)).Select(setting => GitTrust.OriginFile(setting.Origin, folders[0])).OfType<string>())
+            .Distinct(StringComparer.OrdinalIgnoreCase).Any(RepositoryFiles.OnAnotherComputer);
+
+    /// <summary>
+    /// The refusal of every command while the repository or a settings file of its own lies on another computer (H2),
+    /// or while its own settings hold one axGIT does not know (<see cref="GitTrust.Unknown"/>); null otherwise.
+    /// </summary>
+    private async Task<GitResult?> RefusedAsync(IReadOnlyList<ListedSetting> listed, CancellationToken cancellation)
+    {
+        var folders = Folders;
+        if (await Task.Run(() => Away(folders, listed), cancellation))
+        {
+            return NotRun(GitTrust.OnAnotherComputer);
+        }
+
+        return GitTrust.Unknown(listed, folders) is { Count: > 0 } unknown ? NotRun(GitTrust.NotOpenedFor(unknown)) : null;
+    }
 
     /// <summary>A result for a command that did not run, with the reason.</summary>
     private static GitResult NotRun(string reason) => new(-1, string.Empty, reason) { NotRun = true };
@@ -149,7 +195,7 @@ public sealed class GitSession
         }
 
         var (listed, failed) = await SettingsAsync(findRepository: false, cancellation);
-        return failed ?? Refused(listed) ?? await GitAsync(arguments, timeout, cancellation, () => GitTrust.NoHooks(listed));
+        return failed ?? await RefusedAsync(listed, cancellation) ?? await GitAsync(arguments, timeout, cancellation, () => GitTrust.NoHooks(listed));
     }
 
     /// <summary>
@@ -166,7 +212,7 @@ public sealed class GitSession
         }
 
         var (listed, failed) = await SettingsAsync(findRepository: false, cancellation);
-        if ((failed ?? Refused(listed)) is { } refused)
+        if ((failed ?? await RefusedAsync(listed, cancellation)) is { } refused)
         {
             return refused;
         }
@@ -226,7 +272,8 @@ public sealed class GitSession
         }
 
         var folder = await HooksFolderAsync(cancellation);
-        return (await Task.Run(() => RepositoryHooks.Make(Root, folder, listed), cancellation), null);
+        var folders = Folders;
+        return (await Task.Run(() => RepositoryHooks.Make(Root, folder, listed, folders), cancellation), null);
     }
 
     /// <summary>
@@ -248,6 +295,50 @@ public sealed class GitSession
             : null;
     }
 
+    /// <summary>What <c>git --version</c> printed, by the program that printed it, read once for the process (the window and every repository in it), kept only for a git that runs.</summary>
+    private static readonly Dictionary<string, string> Versions = new(StringComparer.OrdinalIgnoreCase);
+
+    private static readonly object VersionsGate = new();
+
+    /// <summary>
+    /// Why no command runs with this git (the one look at the allow-list, H3): <see cref="GitTrust.TooOld"/> when its
+    /// version is older than <see cref="GitRunner.Oldest"/> or names none; null when it runs. The version is asked once,
+    /// with no hook, the first time a command would run (<see cref="GitRunner.VersionArguments"/>), and kept by program
+    /// once it names a git that runs; an older one is asked again at the next command, so that an update takes at once.
+    /// </summary>
+    private async Task<string?> TooOldAsync(CancellationToken cancellation)
+    {
+        var program = GitRunner.Program;
+        string? printed;
+        lock (VersionsGate)
+        {
+            Versions.TryGetValue(program, out printed);
+        }
+
+        if (printed is null)
+        {
+            var asked = await GitAsync(GitRunner.VersionArguments, GitRunner.Short, cancellation, () => GitTrust.NoHooks([]), findRepository: true);
+            if (!asked.Ok)
+            {
+                return GitTrust.TooOld(asked.FirstLine);
+            }
+
+            printed = asked.Output;
+            if (!GitRunner.RunsWith(printed))
+            {
+                // Not kept: once Git is updated, the next command asks again and runs.
+                return GitTrust.TooOld(printed);
+            }
+
+            lock (VersionsGate)
+            {
+                Versions[program] = printed;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>
     /// The one place a git process of the session starts: <paramref name="arguments"/> with <paramref name="settings"/>,
     /// the command's own, and what <paramref name="overrides"/> gives, made on a task (the empty hooks folder is a
@@ -257,6 +348,12 @@ public sealed class GitSession
     /// </summary>
     private async Task<GitResult> GitAsync(IReadOnlyList<string> arguments, TimeSpan timeout, CancellationToken cancellation, Func<IReadOnlyList<GitSetting>> overrides, IReadOnlyList<GitSetting>? settings = null, bool findRepository = false)
     {
+        // H3: no command with a git older than 2.44, the opening's first question among them; its version is asked once.
+        if (!ReferenceEquals(arguments, GitRunner.VersionArguments) && await TooOldAsync(cancellation) is { } old)
+        {
+            return NotRun(old);
+        }
+
         var given = await Task.Run(overrides, cancellation);
         IReadOnlyList<GitSetting> all = [.. settings ?? [], .. given];
         lock (_recordGate)

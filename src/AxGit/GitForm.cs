@@ -412,13 +412,20 @@ public sealed partial class GitForm : ItemForm
     /// AG-1.6 (the maintainer's decision of 2026-11-30): a repository the user has not said to run git in is asked
     /// about once, before any git runs in it (<see cref="AskToRun"/>); one whose answer was kept, by its path and the
     /// identity of its .git (<see cref="GitSettings.Trusts"/>), opens at once. The identity is read off the window's
-    /// thread: the repository may lie on a share (rule 3).
+    /// thread: the repository may lie on a share (rule 3). One on another computer is not opened and nothing is asked
+    /// (the one look at the allow-list, H2: <see cref="GitSession.OnAnotherComputer"/>).
     /// </summary>
     private async Task OpenRepositoryAsync(string root)
     {
-        var identity = await Task.Run(() => GitSession.IdentityOf(root));
+        var (identity, away) = await Task.Run(() => (GitSession.IdentityOf(root), GitSession.OnAnotherComputer(root)));
         if (IsDisposed)
         {
+            return;
+        }
+
+        if (away || identity is { Remote: true })
+        {
+            NotOpened($"{root}\n{GitTrust.OnAnotherComputer}", "it lies on another computer");
             return;
         }
 
@@ -505,13 +512,16 @@ public sealed partial class GitForm : ItemForm
 
         if (!session.Opened)
         {
-            if (_root is null)
+            // The session's own refusal (H2, H3: on another computer, a git older than 2.44) in its words; else git's.
+            if (opened.NotRun)
             {
-                SetNoRepository();
+                NotOpened($"{root}\n{opened.Error}", "the session refused it");
+            }
+            else
+            {
+                NotOpened($"git does not open {root}. Git said: {opened.FirstLine}", "git did not open it");
             }
 
-            Log.Info("A repository was not opened: git did not open it");
-            ShowNotice(Notice.Plain("Repository not opened", $"git does not open {root}. Git said: {opened.FirstLine}").ByItself());
             return;
         }
 
@@ -527,6 +537,18 @@ public sealed partial class GitForm : ItemForm
         }
 
         await BecomeAsync(root, session);
+    }
+
+    /// <summary>"Repository not opened" with <paramref name="text"/>, the repository open before kept; <paramref name="why"/> for the log, without the path.</summary>
+    private void NotOpened(string text, string why)
+    {
+        if (_root is null)
+        {
+            SetNoRepository();
+        }
+
+        Log.Info("A repository was not opened: " + why);
+        ShowNotice(Notice.Plain("Repository not opened", text).ByItself());
     }
 
     /// <summary>The repository the window's, with the session git opened it in, and its lists read unless <paramref name="read"/> is false (a repository whose settings axGIT does not know).</summary>

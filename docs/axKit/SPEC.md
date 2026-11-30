@@ -1825,7 +1825,8 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   whether the folder holds a `.git`; docs/axGIT/SPEC.md AG-1.6), then runs there with none of the repository's hooks,
   and not at all while a setting of the repository's own, as git lists them, is not one axGIT knows to be harmless
   (AG-1.6b), reading the files and places those settings and its index name, which can be on another computer, and
-  reaches a remote on fetch, pull and push alone, a push only a server and no bundle server, never by
+  reaches a remote on fetch, pull and push alone, each only a server and no bundle server, in no repository on
+  another computer, never by
   itself for a missing object, and Git LFS through it never (docs/axGIT/SPEC.md AG-5.4, AG-5.4c; AX-11.5 asks the server's consent first; its credential helper may ask for a
   sign-in in its own window, AX-11.6); a shell's commands reach what they reach; KeePassXC's tool has no network feature. axKit does not see, record or change that
   traffic; it reads what the program prints and passes on what the user types. axKit's own code makes network requests

@@ -34,9 +34,15 @@ public sealed class GitRunnerTests
         {
             ["GIT_DIR"] = @"C:\other\.git", ["GIT_WORK_TREE"] = @"C:\other", ["GIT_COMMON_DIR"] = "x", ["GIT_INDEX_FILE"] = "x",
             ["GIT_OBJECT_DIRECTORY"] = "x", ["GIT_ALTERNATE_OBJECT_DIRECTORIES"] = "x", ["GIT_NAMESPACE"] = "x", ["PATH"] = @"C:\Windows",
+            ["GIT_CONFIG"] = @"C:\other\empty.cfg", ["GIT_CONFIG_GLOBAL"] = @"C:\mine\.gitconfig", ["GIT_CONFIG_SYSTEM"] = @"C:\mine\system.cfg",
         };
         GitRunner.SetEnvironment(environment, @"C:\work\repo", new Dictionary<string, string> { ["GIT_INDEX_FILE"] = "y" });
         Assert.All(GitRunner.RepositoryVariables, name => Assert.False(environment.ContainsKey(name), name));
+        // H1 (the one look at the allow-list): GIT_CONFIG made git's list of settings that file alone, so that the question
+        // saw none of the repository's while every other command read them. The user's own global and system files stay.
+        Assert.False(environment.ContainsKey("GIT_CONFIG"));
+        Assert.Equal(@"C:\mine\.gitconfig", environment["GIT_CONFIG_GLOBAL"]);
+        Assert.Equal(@"C:\mine\system.cfg", environment["GIT_CONFIG_SYSTEM"]);
         Assert.Equal(@"C:\work", environment["GIT_CEILING_DIRECTORIES"]);
         Assert.Equal(@"C:\Windows", environment["PATH"]);
         Assert.Equal("1", environment["GIT_NO_LAZY_FETCH"]);
@@ -45,6 +51,35 @@ public sealed class GitRunnerTests
         GitRunner.SetEnvironment(parser, null, new Dictionary<string, string> { ["GIT_DIR"] = @"C:\none" });
         Assert.Equal(@"C:\none", parser["GIT_DIR"]);
         Assert.False(parser.ContainsKey("GIT_CEILING_DIRECTORIES"));
+    }
+
+    /// <summary>H3 (the one look at the allow-list): git's version read from each form git prints, Git for Windows' among them; 2.44 and later run, older and none do not.</summary>
+    [Theory]
+    [InlineData("git version 2.53.0.windows.2\n", 2, 53, true)]
+    [InlineData("git version 2.44.0.windows.1", 2, 44, true)]
+    [InlineData("git version 2.44.0", 2, 44, true)]
+    [InlineData("git version 2.43.7", 2, 43, false)]
+    [InlineData("git version 2.39.5 (Apple Git-154)", 2, 39, false)]
+    [InlineData("git version 2.45.0.rc1.windows.1", 2, 45, true)]
+    [InlineData("git version 2.6.4", 2, 6, false)]
+    [InlineData("git version 3.0.0", 3, 0, true)]
+    [InlineData("  git version 2.56.1\r\n", 2, 56, true)]
+    public void Gits_version_is_read_in_every_form(string printed, int major, int minor, bool runs)
+    {
+        Assert.Equal(new Version(major, minor), GitRunner.VersionOf(printed));
+        Assert.Equal(runs, GitRunner.RunsWith(printed));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("git version")]
+    [InlineData("git version x.y")]
+    [InlineData("hello\ngit version 2.53.0")]
+    [InlineData("git version 2")]
+    public void No_version_is_read_from_what_names_none(string printed)
+    {
+        Assert.Null(GitRunner.VersionOf(printed));
+        Assert.False(GitRunner.RunsWith(printed));
     }
 
     [Fact]

@@ -156,12 +156,24 @@ public static class GitReach
     /// environment, and which repository it enters is git's to decide: with the address ./vendor/mirror it
     /// entered vendor/mirror.git, while the reads before it, made with git -C there, read the repository above
     /// (H2, tried with git 2.53); a share can change between a read and the push (M4). So axGIT pushes only to a
-    /// server (T2), and a folder is pushed to in a terminal. A fetch or pull from a folder runs nothing of the
-    /// other repository's (tried: its hooks, uploadpack.packObjectsHook, core.fsmonitor and
-    /// core.alternateRefsCommand, with the upload program named on the command line) and stays allowed.
+    /// server (T2), and a folder is pushed to in a terminal. A fetch or a pull from a folder: <see cref="FetchRefused"/>.
     /// </summary>
     public static string? PushRefused(Reach reach) =>
         reach.Folders is { Count: > 0 } ? "This remote is a folder; push to it in a terminal." : null;
+
+    /// <summary>What a fetch or a pull from a folder says (<see cref="FetchRefused"/>).</summary>
+    public const string FetchFromFolder = "axGIT fetches only from a server: fetch from a folder in axTerminal.";
+
+    /// <summary>
+    /// Why a fetch or a pull does not start (the one look at the allow-list, M2): the remote is a folder or a share
+    /// (<see cref="Reach.Folders"/>), whose repository git reads with its own transport, objects of another computer
+    /// among them (its <c>objects/info/alternates</c> may name a share, which none of the questions before the command
+    /// sees); null for servers alone and for the repository itself (<c>.</c>, a branch that follows another branch of
+    /// it, whose files every command reads anyway). A fetch from a folder runs nothing of the other repository's (tried:
+    /// its hooks, uploadpack.packObjectsHook, core.fsmonitor and core.alternateRefsCommand), and was allowed until then.
+    /// </summary>
+    public static string? FetchRefused(Reach reach) =>
+        reach.Folders is { } folders && folders.Any(folder => folder != GitRemote.Here) ? FetchFromFolder : null;
 
     /// <summary>
     /// L1 (the review's fifth pass): what a fetch, pull or push is run with so that it follows no redirect from any

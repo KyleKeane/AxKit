@@ -56,7 +56,10 @@ Updated 2026-11-28, early morning.
   of a repository's hooks or programs, shows them in Repository hooks, and hands one to axTerminal only at your
   request; one short question stays before git runs at all. Done (B4l): about 9,000 lines of the scan, the marks and
   the forms removed. axGIT is now parked: no more review rounds; anything found later becomes an item. This week's
-  work is axChat on your local model (its design record: `docs/axChat/local-system.md`).
+  work is axChat on your local model (its design record: `docs/axChat/local-system.md`). The message path's review
+  chain ended on 2026-11-30: its fifteenth look found no High and no Medium (four wording Lows are an item). The
+  one look at the prune found five Highs, regressions of its deny-list: axGIT now opens a repository only when it
+  knows every setting it holds (B4m), and a last small round (B4n) closes four conditional cases.
 - **Fable and Opus**: on 2026-11-28 you said Fable's credits were nearly spent. Every remaining fix batch has
   its written brief with the decisions in it, and the state, the order and the process are in
   `C:\Temp\axkit-tools\HANDOFF.md`, so that Opus can run them; the design work on branches (the graph's
@@ -243,6 +246,14 @@ Each is one line to undo unless it says otherwise.
   repository: `commit.gpgsign`, `user.signingkey`, `http.sslVerify`, `core.editor`, a local `credential.helper`;
   each addition is your decision. Your axkit and axkit-management repositories hold only listed settings (checked by
   name, 2026-11-30). The reset table of the prune is gone. To turn back: `GitTrust.Known`.
+- **The last small axGIT round** (B4n): `GIT_CONFIG` is cleared from git's environment; a repository on another
+  computer is not opened (a share's files could change between axGIT's check and git's command); git older than
+  2.44 runs nothing; `core.symlinks` is known only as `false`; fetch and pull from a folder remote are refused (a
+  folder can lead git to a share). Dropped from the list: `hook.*` and `user.name`, `user.email`, so a repository
+  with its own identity is not opened (yours have none). For you to decide: whether every run carries
+  `-c core.symlinks=false` (it would change how links check out in your own work trees). Fetch and pull with a
+  server are now owed a hearing by ear (script 04 lost its folder remote). To turn back: `GitTrust.Known`,
+  `GitReach.FetchRefused`, `GitRunner.Oldest`.
 - **axGIT passes over only settings it knows to be harmless** (`GitTrust.Inert`, 44 names, each with its reason).
   A list of the settings that run a program can never be complete, as the second look showed four times. So any
   other setting of a repository's own is named in the notice until you trust the repository: likely once each in

@@ -832,6 +832,31 @@ Still owed:
 3. By ear, on the maintainer's own repositories: which of them are not opened now, and whether a setting they hold
    belongs on the list (each a decision of his: a new entry needs its reason in `GitTrust.Known`).
 
+## Owed: axGIT fetches only from a server and opens no repository on another computer (the one look at the allow-list, 2026-11-30)
+
+The one look at the allow-list (`docs/axGIT/SPEC.md` AG-1.5, AG-1.5b, AG-1.6b, AG-1.6f, AG-5.4c): `GIT_CONFIG` taken
+out of every run; a repository on another computer, or whose git folder, common folder or settings file is there, is
+not opened ("axGIT does not open a repository on another computer: its files can change between axGIT's check and
+git's command. Use it in axTerminal."), with no question for one on a share; no command with a git older than 2.44;
+`core.symlinks` known only as false, the hooks of the settings and `user.name`, `user.email` off the list; a fetch and
+a pull from a folder or a share refused ("Fetch not started", "axGIT fetches only from a server: fetch from a folder
+in axTerminal. Nothing was fetched."). Held by `GitSessionTests`, `GitTrustTests`, `GitRunnerTests` and
+`GitRunnerProcessTests`; played on the hidden desktop, without NVDA, on 2026-11-30: every script of
+`tests/scripts/axGIT`, the changed `03-changes`, `04-log-branches` and `08-settings-and-servers` among them. The
+script 04 no longer fetches or pulls (its remote is a folder): its checks of "Fetched", "Pulled", a second pull, a
+pull asked while a fetch runs and a failed fetch moved to the test plan's 4.4 and 4.5, by ear with a server. Still
+owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): script 04, the two refusals of a fetch and a pull from a folder
+   heard whole.
+2. By ear with a remote on a server (`docs/axGIT/nvda-test-plan.md` 4.4, 4.5): Fetched, Pulled, Already up to date,
+   Working for a pull asked during a fetch, and Fetch failed with the network off.
+3. By ear: a repository opened through a share (test plan 6.8): no question, the notice "Repository not opened"
+   with the words above.
+4. By ear, on the maintainer's own repositories: any that sets `user.name` or `user.email` in its own settings, or a
+   hook of the settings, is not opened now; move the name to the global settings (`git config --global`), or say
+   whether the list should take them back.
+
 ## Owed: the words of a message given back count it, and Ctrl+C's words say only what the row showed (the thirteenth review of 2026-11-30)
 
 The thirteenth review of axClaude's message path, repaired on 2026-11-30 (`docs/axClaude/SPEC.md` D33 and FR-2.3a):

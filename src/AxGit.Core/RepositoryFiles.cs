@@ -79,6 +79,27 @@ public static class RepositoryFiles
         }
     }
 
+    /// <summary>
+    /// Whether <paramref name="path"/> lies on another computer (the one look at the allow-list, H2): written as a share
+    /// or a device path (it starts with two slashes, either way), on a network drive, or, for an entry that is there,
+    /// on another computer by its handle (<see cref="Identity"/>, which a link on the way cannot hide). A path that
+    /// cannot be read counts as away. Not on the window's thread: it may wait on the network.
+    /// </summary>
+    public static bool OnAnotherComputer(string path)
+    {
+        string full;
+        try
+        {
+            full = Path.GetFullPath(path);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return true;
+        }
+
+        return full.Length < 3 || full[0] is '\\' or '/' || IsNetworkDrive(full[0]) || Identity(full, full) is { Remote: true };
+    }
+
     /// <summary>Whether a full path is <paramref name="root"/> or lies under it.</summary>
     public static bool Under(string root, string path)
     {

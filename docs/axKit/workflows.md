@@ -625,7 +625,7 @@ Steps and keys: `docs/axKit/workflows/axGIT.md` (in Claude's working folder: `wo
     - Read a commit of the log
     - Switch branches
     - Make a new branch
-    - Fetch, pull and push
+    - Fetch and pull from a folder in a terminal
     - Push a commit to a folder in a terminal
 4. **Use axGIT's text, notices and axKit menu**
     - Find a word in a diff
