@@ -139,6 +139,20 @@ The user runs an added converter through axKit's own tools, never a second inter
 intake that names the converter (axAutomate or axTask runs it; axTerminal shows the exact command for one file), with
 the safe options fixed by axKit's one place for that program.
 
+**Converters are one modular family, never one tool locked in** (the maintainer, 2026-11-30: text from images and
+OCR "should be a clear modular add on that can have other tools as options, since we do not want to lock in on a
+particular functionality; there will be many options for this operation and we just want a seamless tool with options
+for methods that a user can use"; it lives beside the document conversion, still to be decided). So axKit knows a few
+**operations** (text from a document, text from an image, later others), and each operation has **methods** the user
+chooses among: for text from an image, Windows' own reader (`Windows.Media.Ocr`, what axPreview uses today), a local
+OCR program the user adds, or a local vision model through the llama.cpp server; for text from a document, axKit's own
+readers, Windows' text readers, pandoc. Each method is one place of axKit's own (root rule 12: its program, its safe
+options, its approval by fingerprint as section 4's server has, its run in a child process with a time limit and in a
+job), and every method of an operation gives the same result shape (text, with where each part came from), so the
+intake, axPreview and axChat use any of them alike. The user picks a method per operation in one setting, axKit-wide;
+a method missing on the computer is said, never a silent fallback to another. The design of this family is part of
+S1's specification (`build-plan.md`); axPreview's OCR moves onto it when it is built.
+
 ## 6. The chain of custody and the watchdog
 
 - **The custody record.** One append-only file per collection (encrypted), each entry sealed to the one before it by a
