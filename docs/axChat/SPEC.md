@@ -257,7 +257,7 @@ hands its `ChatEvent`s to a model of the shared kind, and the window reads the m
 
 ## 8. Status
 
-Specified 2026-11-25; nothing built. The local system around it (model management, collections of records, the intake check, the custody record, the watchdog), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`. The build, in stages, each with its tests and checks: (1) `AxChat.Core` with the
+Specified 2026-11-25; nothing built. The local system around it (model management, collections of records, the intake check, the custody record, the watchdog), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`; the order of the build, batch by batch, is `build-plan.md`. The build, in stages, each with its tests and checks: (1) `AxChat.Core` with the
 openai-chat protocol and its recordings from a real llama.cpp server; (2) the window with one connection made in the
 form, a reply heard and stopped, the rule-8 documents changed in the same commit; (3) the kept connections, the
 model list and the presets; (4) the kept conversations and the context's shortening; (5) the Anthropic and Ollama

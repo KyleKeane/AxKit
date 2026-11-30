@@ -1,0 +1,38 @@
+# axChat: the build plan
+
+The order in which axChat is built, each batch with what it delivers and when it is done, so that the work follows
+the specification (`SPEC.md`) and the design record (`local-system.md`) and never wanders. Written on 2026-11-30, when
+the maintainer asked for axChat on his local model at work, "with care and intentionality", following the existing
+frameworks. Each batch is one builder's work in the shared checkout, then the coordinating session's own test run, a
+commit, and a read-only second look; a High or a Medium from that look is fixed before the next batch starts.
+
+## What every batch keeps
+
+- The window is `ConversationForm` (docs/axKit/framework.md); no window of axChat's own; keys from axChat's key table;
+  every list an `AxKitList`; every announcement through the form's `Announce` (root rules 1, 2, 5).
+- Everything that does not need a window is in `AxChat.Core`, pure and unit tested from recordings (root rule 12:
+  one place per outside program: the protocol for the server's HTTP, the launcher for `llama-server.exe`).
+- The data rules D1 to D6 of `local-system.md` section 2, and root rules 8 (network) and 11 (what an AI wrote).
+- Window checks are scripts under `tests/scripts/axChat`, run hidden against a replay stand-in that serves recorded
+  bytes on 127.0.0.1; no script reaches a real server or the network.
+- The NVDA hearings each batch owes go into `docs/axKit/nvda-test-record.md`; the full NVDA pass comes with the 6.0.0
+  preparation.
+
+## The batches
+
+| Batch | Delivers | Done when |
+| --- | --- | --- |
+| C1 | The app (`AxKit.exe chat`, adding-an-app.md); `AxChat.Core` with the openai-chat protocol, `StreamLines`, `ChatEvent`, `Conversation`, `AddressRule`; recordings from llama-server b12810; the window: the connection form, Go, the model list, a reply streamed and spoken, stopped, errors in the server's words; the `ai:` label and the caution; the rule-8 documents (SPEC stages 1 and 2) | a reply from the local server is heard and stopped in the window, every piece tested from recordings, the scripts pass, the documents say the new network contact |
+| C2 | The llama.cpp launcher (`local-system.md` section 4: the safe options, the DPAPI key file, the clean environment, the option check against `--help`); model management through the router (Session, Models: list, load, unload; the INI preset written by axKit); kept connections (CH-2.4) and choosing the model (CH-2.5) | axChat starts and stops the user's server itself with only the options of section 4, lists and loads his models, and keeps his connections |
+| C3 | The data-flow file (`docs/axChat/data-flow.json`), its generated page and the test that holds the code to it (`local-system.md` section 3); the watchdog's first checks for the server: listening on 127.0.0.1 alone, no connection but loopback, the executable's approved hash (section 6) | the page is generated and tested, and the watchdog stops the server and says why when a check fails (tested with a stand-in) |
+| C4 | Kept conversations, off until turned on (CH-5, D4), encrypted (D1); the context's shortening | a conversation turned on is kept encrypted and reopened |
+| S1 | Specification sections, not code: collections (the readers, the index on Windows' SQLite with FTS5 and vectors, answers with sources), the intake check and the two review lists in axTask, the custody record (`local-system.md` sections 6 to 8) | written for the maintainer's review; built only after he has read them |
+
+The batches after S1 (collections, the intake check, the custody record, the converters he adds, the Anthropic and
+Ollama protocols) wait for his review of S1, and the parts the design sitting with Fable is to weigh (`spin-out.md`:
+Claude Code's stream as a source of axChat) wait for that sitting.
+
+## Where it stands
+
+- 2026-11-30: the design record and this plan written; C1 briefed (`C:\Temp\axkit-tools\brief-axchat1.md` on the
+  development computer); nothing built.
