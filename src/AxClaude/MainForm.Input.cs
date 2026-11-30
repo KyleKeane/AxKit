@@ -315,8 +315,9 @@ internal sealed partial class MainForm
 
     /// <summary>
     /// A flight whose end waits on a later frame (<see cref="MessageFlight.Undecided"/>): Claude Code asked something
-    /// after its Enter (the ninth review of 2026-11-29, M2), or the interrupt came before a whole frame after its Enter
-    /// (the tenth review, M1). Each whole frame asks Core's <see cref="MessageFlight.Decide"/> (<see cref="WatchDraftAfterEnter"/>).
+    /// after its Enter (the ninth review of 2026-11-29, M2), or the interrupt came before a frame with output after its
+    /// Enter, or nothing after its Enter showed what became of it (the tenth review, M1; the eleventh, M1). Each frame's
+    /// end asks Core's <see cref="MessageFlight.Decide"/> (<see cref="WatchDraftAfterEnter"/>).
     /// Null when none waits; ended when axClaude types onto the row, and on every stop.
     /// </summary>
     private MessageFlight? _mark;
@@ -342,7 +343,8 @@ internal sealed partial class MainForm
     /// once, and the user decides. The message counts as sent only when its Enter's check says it goes
     /// (<paramref name="sent"/>, from inside that check and nowhere else). Its first write going ends the watch of a
     /// flight whose end waited on a later frame (<see cref="_mark"/>): from then on a draft on the row is this one's.
-    /// Its flight's end is handled once, when it turns over (a command that ends Claude Code is over at its Enter).
+    /// Its flight's end is handled once, when it turns over. A message typed into a question keeps that watch (L3 of
+    /// the eleventh review of 2026-11-30): a draft on the row under the question is not its own.
     /// </summary>
     private Func<WriteCheck> MessageChecks(MessageFlight flight, Func<WriteCheck> check, Action sent) => () =>
     {
@@ -353,7 +355,9 @@ internal sealed partial class MainForm
         var answer = check();
         if (!typed && flight.Typed)
         {
-            _mark = null;
+            // From then on a draft on the row is this one's; one typed into a question keeps the watch of a draft under
+            // the question (the eleventh review of 2026-11-30, L3, as the empty field's Enter does).
+            _mark = flight.IntoQuestion ? _mark : null;
         }
 
         if (!entered && flight.Entered)
@@ -397,20 +401,23 @@ internal sealed partial class MainForm
     /// <summary>
     /// What the window does with a flight's end, Core's decision (<see cref="MessageFlight"/>): Taken, it is the message
     /// an interrupt may put back on the row, which the next message empties first (<see cref="_lastMessage"/>,
-    /// FR-2.3a), and no other is. Left on the row: said once (<see cref="SayDraftLeft"/>), never emptied by axClaude.
-    /// Asked or interrupted before a whole frame after its Enter: a later frame decides (<see cref="_mark"/>). Stopped:
-    /// written out in the conversation, kept by a restart that empties it. Returns the words to say, or null.
+    /// FR-2.3a), only when it was seen taken (<see cref="MessageFlight.Restorable"/>; the eleventh review of
+    /// 2026-11-30), and no other is. Left on the row: said once (<see cref="SayDraftLeft"/>), never emptied by axClaude.
+    /// Asked, interrupted or unseen before a frame with output after the event: a later frame decides
+    /// (<see cref="_mark"/>), and meanwhile no message is one to empty the row of (L1). Stopped: written out in the
+    /// conversation, kept by a restart that empties it. Returns the words to say, or null.
     /// </summary>
     private string? Settled(MessageFlight flight, FlightEnd end)
     {
         switch (end)
         {
             case FlightEnd.Taken:
-                _lastMessage = flight.Text;
+                _lastMessage = flight.Restorable;
                 return null;
             case FlightEnd.LeftOnRow:
                 return SayDraftLeft(flight);
-            case FlightEnd.Asked or FlightEnd.Interrupted:
+            case FlightEnd.Asked or FlightEnd.Interrupted or FlightEnd.Unseen:
+                _lastMessage = null;
                 _mark = flight;
                 return null;
             default:
@@ -541,7 +548,7 @@ internal sealed partial class MainForm
         var all = cut.Append(said).Append(enters > 0 ? MessageFlight.EmptyEntersLost(enters) : null).OfType<string>().ToList();
         if (!stopped && all.Count > 0)
         {
-            Announce(EventKind.NotSent, string.Join(". ", all), dropped.Count > 0 || why == GivenBack.Interrupted);
+            Announce(EventKind.NotSent, string.Join(". ", all), dropped.Count > 0 || why is GivenBack.Interrupted or GivenBack.Cleared);
         }
     }
 
@@ -573,7 +580,7 @@ internal sealed partial class MainForm
             GivenBack.NotShown => "A message's Enter was never written: Claude's prompt row did not show the message",
             GivenBack.NotBare => "A message was not typed: Claude's prompt row held other text",
             GivenBack.NotDrawn => "A message was not typed: Claude's prompt row was not shown",
-            GivenBack.Interrupted => "A message was not taken: interrupted before its Enter",
+            GivenBack.Interrupted or GivenBack.Cleared => "A message was not taken: interrupted before its Enter",
             GivenBack.Failed => "A message was not taken: a check of the write queue failed",
             _ => "A message was not taken: Claude stopped",
         } + $"; {dropped.Count} message(s) given back, {(restored ? "into the message field" : "not into the field")}");
@@ -592,7 +599,7 @@ internal sealed partial class MainForm
             GivenBack.NotBare => $"Not sent: Claude's prompt row holds other text, so {what} was not typed. The Send key menu can empty the row." + field + after + kept,
             GivenBack.NotDrawn => $"Not sent: Claude's prompt row is not shown, so {what} was not typed." + field + after + kept,
             GivenBack.Failed => $"Not sent: axClaude could not check Claude's prompt row, an error that is in its log." + field + after + kept,
-            GivenBack.Interrupted => $"Not sent: you interrupted before Claude took {what}." + field + after + kept,
+            GivenBack.Interrupted or GivenBack.Cleared => $"Not sent: you interrupted before Claude took {what}." + field + after + kept,
             GivenBack.Stopped or GivenBack.Ended => $"Not sent: Claude stopped before it took {what}." + field + after + kept,
             _ => $"Not sent: Claude asked something while {what} was being typed to it." + field + after + kept,
         };
@@ -616,7 +623,7 @@ internal sealed partial class MainForm
             GivenBack.NotBare => restored ? $"Not sent: Claude's prompt row holds other text; {back}" : "Not sent: Claude's prompt row holds other text",
             GivenBack.NotDrawn => restored ? $"Not sent: Claude's prompt row is not shown; {back}" : "Not sent: Claude's prompt row is not shown",
             GivenBack.Failed => restored ? $"Not sent: an error in axClaude; {back}" : "Not sent: an error in axClaude",
-            GivenBack.Interrupted => restored ? "Not sent: the message is back in the message field" : "Not sent",
+            GivenBack.Interrupted or GivenBack.Cleared => restored ? "Not sent: the message is back in the message field" : "Not sent",
             _ => NotSentWords(),
         };
         return dropped.Count > 1 ? $"{said}; the one after it was not typed either" : said;
@@ -671,13 +678,16 @@ internal sealed partial class MainForm
     /// review of 2026-11-27, L6): queued behind a message, a row with nothing on it by its turn skips this Enter
     /// alone, said as "Nothing to send", and what waits behind it goes on; a question drawn in between drops it and
     /// what waits behind it, which come back with that reason, Claude asked. Until then it dropped everything behind
-    /// it in both cases, and the messages behind it said that Claude had asked.
+    /// it in both cases, and the messages behind it said that Claude had asked. The eleventh review of 2026-11-30
+    /// (L1): while the end of a message before it waits on a later frame (<see cref="_mark"/>), the last frame may still
+    /// show that message from before the interrupt, so the Enter waits for its end, three seconds at most, then is
+    /// said as not sent (Core's <see cref="MessageFlight.UndecidedWait"/>).
     /// </summary>
     private void EmptyFieldEnter()
     {
         var askedThen = _model.PromptPending;
         var waitedFor = WaitIdentity();
-        if (!askedThen && _model.PromptDraft is not { Length: > 0 })
+        if (!askedThen && _mark is not { Undecided: true } && _model.PromptDraft is not { Length: > 0 })
         {
             Refuse("Nothing to send");
             return;
@@ -688,10 +698,28 @@ internal sealed partial class MainForm
         // review, L1): it was pressed before that was said, and for a text with a hidden character it would be the
         // second Enter that is never sent.
         var ahead = _unsent.ToList();
+        var firstAsked = -1L;
         _emptyEntersWaiting++;
         Enqueue(ClaudeCodeKeys.Enter, 50, () =>
         {
+            // While the end of the message before it waits on a later frame, the last frame may still show that
+            // message from before the interrupt: the Enter waits for its end (Core's MessageFlight.UndecidedWait; the
+            // eleventh review of 2026-11-30, L1).
+            var now = Environment.TickCount64;
+            firstAsked = firstAsked < 0 ? now : firstAsked;
+            var wait = askedThen ? WriteCheck.Goes : MessageFlight.UndecidedWait(_mark, now - firstAsked);
+            if (wait == WriteCheck.NotYet)
+            {
+                return wait;
+            }
+
             _emptyEntersWaiting--;
+            if (wait == WriteCheck.Skip)
+            {
+                Announce(EventKind.NotSent, MessageFlight.EmptyEnterUndecidedSaid, false);
+                return WriteCheck.Skip;
+            }
+
             if (!askedThen && MessageFlight.DropsEmptyEnter(ahead))
             {
                 Announce(EventKind.NotSent, MessageFlight.EmptyEnterBeforeDraftSaid, false);
@@ -729,7 +757,11 @@ internal sealed partial class MainForm
     /// is cleared, and the next message waits for a bare row (<see cref="QueuedWrite.MessageFirst"/>), which says so
     /// when it does not come. Nothing is said here; the stream has no prompt row. Only a message whose Enter had not
     /// gone is ever given back (the eighth review of 2026-11-28, M-A), so its row was never seen holding it, and the
-    /// row as last seen (the seventh review's L3, until then) has nothing to compare.
+    /// row as last seen (the seventh review's L3, until then) has nothing to compare. The eleventh review of 2026-11-30
+    /// (L1, FR-2.3a): an interrupted message is emptied only when it was seen taken (<see cref="MessageFlight.Restorable"/>);
+    /// while the end of the message the interrupt cut still waits on a later frame (<see cref="_mark"/>), the first
+    /// check waits for it (<see cref="MessageFlight.UndecidedWait"/>), since the last frame may be one from before the
+    /// interrupt, and then empties the row only of that message, if it was seen taken.
     /// </summary>
     private void ClearRestoredMessage(Func<bool> messageGoes)
     {
@@ -737,18 +769,32 @@ internal sealed partial class MainForm
         var given = _rowHoldsUnsent;
         _interruptedSinceSend = false;
         _rowHoldsUnsent = null;
-        var last = given ?? (interrupted ? _lastMessage : null);
-        if (Streams || last is null)
+        var waiting = given is null && interrupted && _mark is { Undecided: true } ? _mark : null;
+        var known = given ?? (interrupted ? _lastMessage : null);
+        var lines = (waiting?.Text ?? known)?.Split('\n').Length ?? 0;
+        if (Streams || lines == 0)
         {
             return;
         }
 
         bool? clears = null;
+        var firstAsked = -1L;
         WriteCheck Clear()
         {
             if (clears is null)
             {
-                var check = QueuedWrite.ClearGivenBack(messageGoes(), _model.PromptHolds(last));
+                if (waiting is not null)
+                {
+                    var now = Environment.TickCount64;
+                    firstAsked = firstAsked < 0 ? now : firstAsked;
+                    if (MessageFlight.UndecidedWait(_mark == waiting ? waiting : null, now - firstAsked) == WriteCheck.NotYet)
+                    {
+                        return messageGoes() ? WriteCheck.NotYet : Over();
+                    }
+                }
+
+                var last = waiting is null ? known : waiting.Restorable;
+                var check = last is null ? (messageGoes() ? WriteCheck.Skip : WriteCheck.Over) : QueuedWrite.ClearGivenBack(messageGoes(), _model.PromptHolds(last));
                 if (check == WriteCheck.Over)
                 {
                     _givenBack = GivenBack.Asked;
@@ -757,7 +803,7 @@ internal sealed partial class MainForm
 
                 clears = check == WriteCheck.Goes;
                 Log.Info(clears.Value
-                    ? $"Claude's prompt held the message again ({last.Split('\n').Length} lines): emptied before the next one"
+                    ? $"Claude's prompt held the message again ({lines} lines): emptied before the next one"
                     : "Claude's prompt row does not hold the message given back: nothing emptied");
             }
 
@@ -770,7 +816,6 @@ internal sealed partial class MainForm
             return WriteCheck.Over;
         }
 
-        var lines = last.Split('\n').Length;
         for (var i = 0; i < lines; i++)
         {
             if (i > 0)
@@ -856,16 +901,17 @@ internal sealed partial class MainForm
     /// The queue dropped as by the interrupt (<see cref="GivenBack.Interrupted"/>): a message whose Enter had not gone
     /// is given back, and a flight whose Enter went is cut short as interrupted (<see cref="WritesDropped"/>,
     /// <see cref="MessageFlight.CutShort"/>), a draft said before anything more is written (the tenth review of
-    /// 2026-11-29, M4).
+    /// 2026-11-29, M4). <paramref name="why"/> is <see cref="GivenBack.Cleared"/> for the Send key menu's Ctrl+C, which
+    /// clears Claude Code's row (the eleventh review of 2026-11-30, M4).
     /// </summary>
-    private void InterruptWrites()
+    private void InterruptWrites(GivenBack why = GivenBack.Interrupted)
     {
-        _givenBack = GivenBack.Interrupted;
+        _givenBack = why;
         ClearWrites();
         _givenBack = GivenBack.Asked;
     }
 
-    /// <summary>An end the interrupt left to a later frame (<see cref="FlightEnd.Interrupted"/>) is decided by a whole frame after it, also when Claude Code draws nothing then (the tenth review of 2026-11-29, M1): one ends when the output has been quiet for a tenth of a second.</summary>
+    /// <summary>An end the interrupt left to a later frame (<see cref="FlightEnd.Interrupted"/>) is decided by a frame with output after the interrupt (the eleventh review of 2026-11-30, M1): output Claude Code writes without the cursor's brackets makes such a frame once it has been quiet for a tenth of a second.</summary>
     private void FrameAfterInterrupt()
     {
         if (_mark is not null)
@@ -933,19 +979,16 @@ internal sealed partial class MainForm
 
         // With the list off, a key of Claude Code's own can answer the question its screen shows (MarkWaitAnswered).
         MarkWaitAnswered();
-        // Ctrl+C (or Escape) during a flight whose Enter went interrupts it, as the interrupt does: its end is decided
-        // and a draft said before the key goes (the tenth review of 2026-11-29, M4: until then the key cleared the row
-        // under a flight still in the queue, and its end was read off the row the key had emptied).
+        // Ctrl+C (or Escape) during a flight whose Enter went interrupts it, as the interrupt does, before the key goes
+        // (the tenth review of 2026-11-29, M4: until then the key cleared the row under a flight still in the queue, and
+        // its end was read off the row the key had emptied). The eleventh review of 2026-11-30 (M4): no frame is ended
+        // here, which cut one in the middle of Claude Code's drawing. A frame with output after the Enter decides now,
+        // and a draft it shows is said with Core's words that Ctrl+C clears it; else a frame with output after the key
+        // decides (M1), and a bare row then is not counted as seen taken (MessageFlight.SeenTaken).
         var interrupts = (key == ClaudeCodeKeys.CtrlC || key == ClaudeCodeKeys.Escape) && _unsent.Any(one => one.Entered);
         if (interrupts)
         {
-            InterruptWrites();
-            // The key may empty the row, so its decision waits for no later frame: the frame is ended now, with what
-            // Claude Code has drawn since the Enter, and a draft it shows is said before the key goes.
-            if (_mark is { End: FlightEnd.Interrupted })
-            {
-                _model.EndFrame();
-            }
+            InterruptWrites(key == ClaudeCodeKeys.CtrlC ? GivenBack.Cleared : GivenBack.Interrupted);
         }
 
         Write(key, still: null);

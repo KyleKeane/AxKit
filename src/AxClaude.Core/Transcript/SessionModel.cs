@@ -627,15 +627,18 @@ public sealed partial class SessionModel : ClaudeModel
 
     private int _frameCursor = -1;
 
-    /// <summary>Every frame's end kept so far (<see cref="KeepFrame"/>), the cursor's brackets and the quiet alike (the tenth review of 2026-11-29, M1).</summary>
-    public override int FramesKept => _framesKept;
+    /// <summary>The chunks of output taken so far (<see cref="LineStore.Fed"/>; the eleventh review of 2026-11-30, M1).</summary>
+    public override long Output => Fed;
 
-    private int _framesKept;
+    /// <summary>The chunks of output taken when the last frame ended (<see cref="KeepFrame"/>), the cursor's brackets and the quiet alike: a frame holds output after an event only when this is larger than <see cref="Output"/> was at the event (M1).</summary>
+    public override long FrameOutput => _frameOutput;
 
-    /// <summary>The frame's rows and cursor kept, right after the row text is pulled (<see cref="CompleteFrame"/>).</summary>
+    private long _frameOutput;
+
+    /// <summary>The frame's rows and cursor kept, right after the row text is pulled (<see cref="CompleteFrame"/>), stamped with the output taken by then.</summary>
     private void KeepFrame()
     {
-        _framesKept++;
+        _frameOutput = Fed;
         if (_frameRows.Length != Rows)
         {
             _frameRows = new string?[Rows];

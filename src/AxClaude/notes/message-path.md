@@ -44,3 +44,14 @@ The checks of a message's writes are Core's `MessageFlight` (`Writes`, which `Qu
 - L1, L8: `_emptyEntersWaiting` counts the empty field's Enters queued; each captures the flights ahead of it and is skipped, said, behind one that ended with a draft left; the drop says those still queued, with or without a message.
 - L7: `WritesDropped` gives back first (`GiveBack`, which writes out and returns the words), then decides each flight whose Enter went inside a catch that writes the message out whole (`UndecidedLine`).
 - L2, L6: the closing question's sentence about such a flight is Core's `AtStake`; the window holds no word about a flight (`WindowLastResortTests` fails on "after your Enter" or "had not taken" in its code).
+
+## The eleventh review (2026-11-30)
+
+**"Taken" and "after" are read only from output: a frame counts as after an event only when it holds output written after it; only a command's own screen means it was taken.** The rules are Core's (`src/AxClaude.Core/notes/message-path.md`); the window:
+
+- M4: `SendKey` ends no frame (the forced end cut one in the middle of Claude Code's drawing and decided from it, the probe P3); Ctrl+C cuts with `GivenBack.Cleared` (`InterruptWrites(why)`), whose words say that the key clears the row. `_model.EndFrame()` stands in `MainForm.Background.cs` alone (the progress rows' option; `WindowLastResortTests`). `FrameAfterInterrupt` stays: output written after the interrupt without the cursor's brackets makes a frame after a tenth of a second of quiet.
+- `Settled`: `Taken` sets `_lastMessage` to `flight.Restorable`, the message only when it was seen taken (FR-2.3a); `Asked`, `Interrupted` and `Unseen` set it to null while `_mark` waits (L1).
+- L1: `EmptyFieldEnter`'s check and `ClearRestoredMessage`'s first check wait while `_mark` is undecided (Core's `UndecidedWait`, three seconds at most; the empty field's Enter then says `EmptyEnterUndecidedSaid`); `ClearRestoredMessage` queues the Ctrl+U for the interrupted message the mark holds and, once it is decided, empties the row of it only when it was seen taken. Ctrl+U is written in that method alone (`WindowLastResortTests`, the class check).
+- L3: a message typed into a question keeps `_mark` (`MessageFlight.IntoQuestion`).
+- L4: the closing question's sentence of a message on its way is Core's `OnItsWay`; `WindowLastResortTests` looks for every flight word in the window's code.
+- Scripts 64 and 80 run the stand-in with `answerKeys` (`tools/AxAutomate/StandIn.cs`): the Enter it drops, the Escape and Ctrl+C are each answered with a frame, so that a frame with output after the key comes as Claude Code draws one; script 80's last check hears "Claude's prompt row shows your message. Your Ctrl+C clears it."

@@ -149,7 +149,7 @@ public sealed partial class WindowLastResortTests
     {
         var interrupt = Body("MainForm.Input.cs", "private void Interrupt()");
         var dropped = interrupt.IndexOf("InterruptWrites();", StringComparison.Ordinal);
-        Assert.Contains("ClearWrites();", Body("MainForm.Input.cs", "private void InterruptWrites()"), StringComparison.Ordinal);
+        Assert.Contains("ClearWrites();", Body("MainForm.Input.cs", "private void InterruptWrites(GivenBack why = GivenBack.Interrupted)"), StringComparison.Ordinal);
         var stamped = interrupt.IndexOf("UserActedNow();", StringComparison.Ordinal);
         Assert.True(dropped >= 0 && stamped > dropped, "Interrupt stamps the user's act as ending now, after the queued keys were dropped");
         Assert.Contains("Area.Hold(UserActionMs);", interrupt, StringComparison.Ordinal);
@@ -221,18 +221,51 @@ public sealed partial class WindowLastResortTests
         Assert.Contains("flight.DraftLeftWords(fieldEmpty: Input.TextLength == 0)", Body("MainForm.Input.cs", "private string SayDraftLeft(MessageFlight flight)"), StringComparison.Ordinal);
         Assert.Contains("flight.StoppedLine()", Body("MainForm.Input.cs", "private void WriteOutOnStop(MessageFlight flight)"), StringComparison.Ordinal);
         Assert.Contains("flight.FailedWords()", dropped, StringComparison.Ordinal);
+        // The eleventh review of 2026-11-30 (L4): every flight word, not only "had not taken"; the closing question's
+        // sentence of a message on its way is Core's too.
+        string[] flightWords =
+        [
+            "after your Enter", "had not taken", "has not taken", "on its way to Claude", "prompt row shows", "prompt row still shows",
+            "after the interrupt", "saw it take", "seen Claude Code take", "it may be lost", "Ctrl+C clears", "what became of the message",
+        ];
         var worded = WindowFiles().SelectMany(file => file.Text.Split('\n').Select((line, index) => (file.Name, Line: line.Trim(), Number: index + 1)))
-            .Where(line => !line.Line.StartsWith("//", StringComparison.Ordinal)
-                && (line.Line.Contains("after your Enter", StringComparison.Ordinal) || line.Line.Contains("had not taken", StringComparison.Ordinal)))
+            .Where(line => !line.Line.StartsWith("//", StringComparison.Ordinal) && !line.Line.StartsWith("///", StringComparison.Ordinal)
+                && flightWords.Any(words => line.Line.Contains(words, StringComparison.Ordinal)))
             .Select(line => $"{line.Name}:{line.Number}")
             .ToList();
         Assert.True(worded.Count == 0, $"words about a flight in the window's code: {string.Join(", ", worded)}");
+        Assert.Contains("MessageFlight.OnItsWay(_unsent[0])", Body("MainForm.cs", "protected override ConsoleQuestion? ClosingQuestion()"), StringComparison.Ordinal);
 
+        // FR-2.3a's message is only one seen taken (Core's Restorable), and none while an end waits on a later frame (L1).
         var setters = WindowFiles().SelectMany(file => file.Text.Split('\n').Select((line, index) => (file.Name, Line: line.Trim(), Number: index + 1)))
             .Where(line => line.Line.StartsWith("_lastMessage = ", StringComparison.Ordinal))
             .Select(line => line.Line)
             .ToList();
-        Assert.Equal(["_lastMessage = flight.Text;", "_lastMessage = null;"], setters);
+        Assert.Equal(["_lastMessage = flight.Restorable;", "_lastMessage = null;", "_lastMessage = null;"], setters);
+        Assert.Contains("case FlightEnd.Asked or FlightEnd.Interrupted or FlightEnd.Unseen:", settled, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// FR-2.3a after the eleventh review of 2026-11-30 (the class check): the silent Ctrl+U is written to Claude Code's
+    /// row in one method alone, which empties the row only of a message given back before its Enter, of the last one
+    /// seen taken, or of the interrupted one once it is seen taken; and the two writes that go by what the row shows of
+    /// an earlier message wait while that message's end is undecided (L1).
+    /// </summary>
+    [Fact]
+    public void Only_the_restored_message_is_ever_emptied_from_the_row()
+    {
+        var ctrlU = WindowFiles().SelectMany(file => file.Text.Split('\n').Select((line, index) => (file.Name, Line: line.Trim(), Number: index + 1)))
+            .Where(line => !line.Line.StartsWith("//", StringComparison.Ordinal) && line.Line.Contains("ClaudeCodeKeys.CtrlU", StringComparison.Ordinal))
+            .Select(line => $"{line.Name}:{line.Number}")
+            .ToList();
+        var clear = Body("MainForm.Input.cs", "private void ClearRestoredMessage(Func<bool> messageGoes)");
+        Assert.True(ctrlU.Count == 1 && clear.Contains("Enqueue(ClaudeCodeKeys.CtrlU, 30, Clear);", StringComparison.Ordinal), $"Ctrl+U is written in {ctrlU.Count} places ({string.Join(", ", ctrlU)}): only in ClearRestoredMessage");
+        Assert.Contains("var known = given ?? (interrupted ? _lastMessage : null);", clear, StringComparison.Ordinal);
+        Assert.Contains("var last = waiting is null ? known : waiting.Restorable;", clear, StringComparison.Ordinal);
+        Assert.Contains("MessageFlight.UndecidedWait(", clear, StringComparison.Ordinal);
+        Assert.Contains("MessageFlight.UndecidedWait(_mark, now - firstAsked)", Body("MainForm.Input.cs", "private void EmptyFieldEnter()"), StringComparison.Ordinal);
+        var given = WindowFiles().SelectMany(file => file.Text.Split('\n')).Count(line => line.Trim().StartsWith("_rowHoldsUnsent = dropped[0].Typed", StringComparison.Ordinal));
+        Assert.Equal(1, given);
     }
 
     /// <summary>
@@ -276,17 +309,25 @@ public sealed partial class WindowLastResortTests
 
     /// <summary>
     /// M4 of the tenth review (2026-11-29): Ctrl+C or Escape from the Send key menu during a flight whose Enter went
-    /// cuts the flight as the interrupt does, before the key is written, so that a draft is said first.
+    /// cuts the flight as the interrupt does, before the key is written, so that a draft is said first. The eleventh
+    /// review of 2026-11-30 (M4): no frame is ended there (it cut one in the middle of Claude Code's drawing), Ctrl+C
+    /// cuts as the key that clears the row, and nothing in the window ends a frame of Claude Code's but the quiet rule
+    /// and the progress rows' option.
     /// </summary>
     [Fact]
     public void A_key_that_clears_the_row_interrupts_a_flight_first()
     {
         var send = Body("MainForm.Input.cs", "private void SendKey(string key)");
-        var cut = send.IndexOf("InterruptWrites();", StringComparison.Ordinal);
+        var cut = send.IndexOf("InterruptWrites(key == ClaudeCodeKeys.CtrlC ? GivenBack.Cleared : GivenBack.Interrupted);", StringComparison.Ordinal);
         var written = send.IndexOf("Write(key, still: null);", StringComparison.Ordinal);
-        var ended = send.IndexOf("_model.EndFrame();", StringComparison.Ordinal);
-        Assert.True(cut >= 0 && ended > cut && written > ended, "SendKey cuts a flight whose Enter went, and ends the frame that decides it, before the key is written");
+        Assert.True(cut >= 0 && written > cut, "SendKey cuts a flight whose Enter went before the key is written");
+        Assert.DoesNotContain("EndFrame()", send, StringComparison.Ordinal);
         Assert.Contains("(key == ClaudeCodeKeys.CtrlC || key == ClaudeCodeKeys.Escape) && _unsent.Any(one => one.Entered)", send, StringComparison.Ordinal);
+        var ends = WindowFiles().SelectMany(file => file.Text.Split('\n').Select((line, index) => (file.Name, Line: line.Trim(), Number: index + 1)))
+            .Where(line => !line.Line.StartsWith("//", StringComparison.Ordinal) && line.Line.Contains("_model.EndFrame()", StringComparison.Ordinal))
+            .Select(line => line.Name)
+            .ToList();
+        Assert.Equal(["MainForm.Background.cs"], ends);
     }
 
     /// <summary>

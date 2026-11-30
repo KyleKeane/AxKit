@@ -18,7 +18,9 @@ namespace AxClaude.Core.Transcript;
 /// the frame that settles it (<see cref="Decide"/>; the tenth review of 2026-11-29). A check that says over, before the
 /// Enter, leaves its reason in <see cref="Why"/>. The window only calls these and says or writes what they return (the
 /// tenth review: "move, don't add"); the rules review by review are notes/message-path.md. The model is asked as of
-/// the last frame's end (K3).
+/// the last frame's end (K3). The eleventh review of 2026-11-30: "taken" and "after" are read only from output, never
+/// from a clock, a name or a guess; a frame counts as after the Enter, or after an interrupt, only when it holds output
+/// taken after it (<see cref="ClaudeModel.FrameOutput"/> against <see cref="ClaudeModel.Output"/> at the event, M1).
 /// </summary>
 public sealed class MessageFlight
 {
@@ -36,9 +38,11 @@ public sealed class MessageFlight
     private long _firstAsked = -1;
     private long _enterAsked = -1;
     private long _enteredAt;
-    private int _framesAtEnter;
-    private int _framesAtCut;
+    private long _outputAtEnter;
+    private long _outputAtCut;
     private bool _interrupted;
+    private bool _clears;
+    private bool _decidedAtCut;
     private bool _rowHoldsIt;
 
     /// <summary>
@@ -85,8 +89,22 @@ public sealed class MessageFlight
     /// <summary>How its flight ended (<see cref="FlightEnd"/>), once it is <see cref="Done"/>.</summary>
     public FlightEnd End { get; private set; }
 
-    /// <summary>Whether its end waits on a later frame (<see cref="FlightEnd.Asked"/>, <see cref="FlightEnd.Interrupted"/>), which <see cref="Decide"/> reads.</summary>
-    public bool Undecided => Done && End is FlightEnd.Asked or FlightEnd.Interrupted;
+    /// <summary>Whether its end waits on a later frame (<see cref="FlightEnd.Asked"/>, <see cref="FlightEnd.Interrupted"/>, <see cref="FlightEnd.Unseen"/>), which <see cref="Decide"/> reads.</summary>
+    public bool Undecided => Done && End is FlightEnd.Asked or FlightEnd.Interrupted or FlightEnd.Unseen;
+
+    /// <summary>Whether it was sent into a question, which it answers: a draft on the row under that question is not its own (L3 of the eleventh review).</summary>
+    public bool IntoQuestion => _askedThen;
+
+    /// <summary>
+    /// Whether Claude Code was seen taking it: a frame with output after its Enter showed the prompt row bare, nothing
+    /// asked, and, after the user's Ctrl+C (<see cref="GivenBack.Cleared"/>), a frame from before the key, whose bare
+    /// row may be the key's own (the eleventh review of 2026-11-30, FR-2.3a). Only such a message is one an interrupt
+    /// may put back on the row (<see cref="Restorable"/>).
+    /// </summary>
+    public bool SeenTaken { get; private set; }
+
+    /// <summary>The text that FR-2.3a's silent Ctrl+U may empty the row of after a later interrupt: this one's when it was <see cref="SeenTaken"/>, else null.</summary>
+    public string? Restorable => SeenTaken ? Text : null;
 
     /// <summary>Claude Code's own line about the draft left on its row, as the frame showed it (<see cref="ClaudeModel.PromptRemark"/>); null when none stood.</summary>
     public string? Remark { get; private set; }
@@ -141,9 +159,11 @@ public sealed class MessageFlight
     public WriteCheck Rest() => Goes() ? WriteCheck.Goes : Over(GivenBack.Asked);
 
     /// <summary>
-    /// Its Enter: once the frame shows it whole on the row (<see cref="QueuedWrite.MessageEnter"/>). The frame it went
-    /// on is remembered (M1 of the tenth review). A command that ends Claude Code (<see cref="ClaudeCodeTexts.EndsClaudeCode"/>)
-    /// is taken at its Enter: nothing is drawn again to show it (M2).
+    /// Its Enter: once the frame shows it whole on the row (<see cref="QueuedWrite.MessageEnter"/>). The output taken
+    /// by then is noted: only a frame with output after it counts as after the Enter (M1 of the eleventh review). A
+    /// command that ends Claude Code (<see cref="ClaudeCodeTexts.EndsClaudeCode"/>) flies as any message does, its
+    /// Enter sent again when the row still holds it and a draft said (M2); it counts as taken only when Claude Code
+    /// has really ended (<see cref="CutShort"/> with <see cref="GivenBack.Ended"/>).
     /// </summary>
     public WriteCheck Enter()
     {
@@ -153,12 +173,8 @@ public sealed class MessageFlight
         if (check == WriteCheck.Goes)
         {
             _enteredAt = now;
-            _framesAtEnter = _model.FramesKept;
+            _outputAtEnter = _model.Output;
             Entered = true;
-            if (ClaudeCodeTexts.EndsClaudeCode(Text))
-            {
-                Ended(FlightEnd.Taken);
-            }
         }
 
         return check == WriteCheck.Over ? Over(Goes() ? GivenBack.NotShown : GivenBack.Asked) : check;
@@ -178,8 +194,9 @@ public sealed class MessageFlight
     }
 
     /// <summary>
-    /// Whether Claude Code has taken it (<see cref="QueuedWrite.Taken"/>): not yet while the row is not bare, until the
-    /// limit; then skipped, whatever the row shows, and the flight is over, its end read off the frame (<see cref="Read"/>).
+    /// Whether Claude Code has taken it (<see cref="QueuedWrite.Taken"/>): not yet while the row is not bare in a frame
+    /// with output after the Enter (M1), until the limit; then skipped, whatever the row shows, and the flight is
+    /// over, its end read off the frame (<see cref="Read"/>).
     /// </summary>
     public WriteCheck Taken()
     {
@@ -188,7 +205,7 @@ public sealed class MessageFlight
             return WriteCheck.Skip;
         }
 
-        var check = QueuedWrite.Taken(_askedThen, _model.PromptPending, _model.PromptDraft, _clock() - _enteredAt, WaitMs);
+        var check = QueuedWrite.Taken(_askedThen, _model.PromptPending, AfterEnter ? _model.PromptDraft : null, _clock() - _enteredAt, WaitMs);
         if (check == WriteCheck.Skip)
         {
             Ended(Read());
@@ -202,10 +219,12 @@ public sealed class MessageFlight
     /// Code was seen taking it. Never given back: its Enter went. A flight already over keeps its end.
     /// <list type="bullet">
     /// <item>A stop (<see cref="GivenBack.Stopped"/>): <see cref="FlightEnd.Stopped"/> whatever the frame shows, since Claude Code, gone, may not have taken it.</item>
-    /// <item>Claude Code's own end (<see cref="GivenBack.Ended"/>; the tenth review, M2): its final frame decides, as the limit would; taken stays taken, and anything else is <see cref="FlightEnd.Stopped"/>, since no row is left to hold it.</item>
-    /// <item>The interrupt (M1): decided from the last frame only when a whole frame has ended since the Enter; otherwise <see cref="FlightEnd.Interrupted"/>, which the first whole frame after the interrupt decides (<see cref="Decide"/>). A draft found after an interrupt is said in words that never claim Claude Code had not taken it: never taken, or put back by Claude Code (FR-2.3a), the frames cannot tell.</item>
-    /// <item>A check that failed: from the last whole frame.</item>
+    /// <item>Claude Code's own end (<see cref="GivenBack.Ended"/>; the tenth review, M2): a command that ends Claude Code is taken, its end being its answer (the eleventh review, M2); otherwise only a bare row in a frame with output after the Enter is taken, and anything else, a row not drawn among them, is <see cref="FlightEnd.Stopped"/> and written out (L2), since no row is left to hold it.</item>
+    /// <item>The interrupt, and the user's Ctrl+C from the Send key menu (<see cref="GivenBack.Cleared"/>; M1, M4): decided from the last frame only when it holds output after the Enter; otherwise <see cref="FlightEnd.Interrupted"/>, which the first frame with output after the interrupt decides (<see cref="Decide"/>). A draft found after an interrupt is said in words that never claim Claude Code had not taken it: never taken, or put back by Claude Code (FR-2.3a), the frames cannot tell.</item>
+    /// <item>A check that failed: from the last frame (<see cref="Read"/>).</item>
     /// </list>
+    /// The output taken at the cut is noted: the window writes the interrupt's key right after, so only output taken
+    /// later is after the key.
     /// </summary>
     public FlightEnd CutShort(GivenBack why)
     {
@@ -214,28 +233,31 @@ public sealed class MessageFlight
             return End;
         }
 
-        _interrupted = why == GivenBack.Interrupted;
-        _framesAtCut = _model.FramesKept;
+        _interrupted = why is GivenBack.Interrupted or GivenBack.Cleared;
+        _clears = why == GivenBack.Cleared;
+        _outputAtCut = _model.Output;
         Ended(why switch
         {
             GivenBack.Stopped => FlightEnd.Stopped,
-            GivenBack.Ended => Read() == FlightEnd.Taken ? FlightEnd.Taken : FlightEnd.Stopped,
-            GivenBack.Interrupted when _model.FramesKept == _framesAtEnter => FlightEnd.Interrupted,
+            GivenBack.Ended => ClaudeCodeTexts.EndsClaudeCode(Text) || AfterEnter && !_model.PromptPending && _model.PromptDraft is { Length: 0 } ? FlightEnd.Taken : FlightEnd.Stopped,
+            GivenBack.Interrupted or GivenBack.Cleared when !AfterEnter => FlightEnd.Interrupted,
             _ => Read(),
         });
+        _decidedAtCut = !Undecided;
         return End;
     }
 
     /// <summary>
-    /// For an end that waits on a later frame (<see cref="Undecided"/>), asked by the window at every whole frame: the
-    /// end this frame settles, or null while it settles nothing. An interrupt's end waits for the first whole frame
-    /// after the interrupt. Then a command's own screen is taken (M2); a question keeps it waiting, as asked; a frame
-    /// that asks nothing and draws the row decides by <see cref="AfterAsked"/>: a bare row taken, a draft left on the
-    /// row, which the window says once. The window ends the watch itself when it types onto the row.
+    /// For an end that waits on a later frame (<see cref="Undecided"/>), asked by the window at every frame's end: the
+    /// end this frame settles, or null while it settles nothing. Only a frame with output after the event counts (M1 of
+    /// the eleventh review): after the interrupt, output after the interrupt; else output after the Enter. Then a
+    /// command's own screen is taken (<see cref="ClaudeCodeTexts.IsCommandScreen"/>, M3); a question keeps it waiting,
+    /// as asked; a frame that asks nothing and draws the row decides by <see cref="AfterAsked"/>: a bare row taken, a
+    /// draft left on the row, which the window says once. The window ends the watch itself when it types onto the row.
     /// </summary>
     public FlightEnd? Decide()
     {
-        if (!Undecided || End == FlightEnd.Interrupted && _model.FramesKept <= _framesAtCut)
+        if (!Undecided || !(_interrupted ? AfterCut : AfterEnter))
         {
             return null;
         }
@@ -256,19 +278,28 @@ public sealed class MessageFlight
     }
 
     /// <summary>
-    /// What a whole frame says of a message whose Enter went: taken for a message sent into a question, which it
-    /// answered, and for a slash command whose own screen the frame draws after its Enter (M2 of the tenth review:
-    /// /permissions and /tasks draw it in the row's place); asked when Claude Code asks something else; left on the
-    /// row when the row shows a draft (any draft); taken when the row is bare or not drawn.
+    /// What the last frame says of a message whose Enter went: taken for a message sent into a question, which it
+    /// answered, and for a slash command whose own screen a frame with output after its Enter draws
+    /// (<see cref="CommandScreen"/>; /permissions and /tasks draw it in the row's place); asked when Claude Code asks
+    /// anything else; left on the row when the row shows a draft (any draft); taken when the row is bare or not drawn
+    /// in a frame with output after the Enter; unseen when a frame with no output after the Enter shows no draft
+    /// (<see cref="FlightEnd.Unseen"/>, M1 of the eleventh review), which the first frame with output after it decides.
     /// </summary>
     private FlightEnd Read() =>
         _askedThen ? FlightEnd.Taken
         : _model.PromptPending ? (CommandScreen ? FlightEnd.Taken : FlightEnd.Asked)
         : _model.PromptDraft is { Length: > 0 } ? FlightEnd.LeftOnRow
-        : FlightEnd.Taken;
+        : AfterEnter ? FlightEnd.Taken
+        : FlightEnd.Unseen;
 
-    /// <summary>Whether the frame shows a screen drawn after the Enter of a slash command: the command's own.</summary>
-    private bool CommandScreen => Text.StartsWith('/') && _model.PendingScreen is not null && _model.FramesKept > _framesAtEnter;
+    /// <summary>Whether the last frame holds output taken after the Enter (M1 of the eleventh review): an empty quiet frame never does.</summary>
+    private bool AfterEnter => _model.FrameOutput > _outputAtEnter;
+
+    /// <summary>Whether the last frame holds output taken after the cut, which the window writes the interrupt's key right after.</summary>
+    private bool AfterCut => _model.FrameOutput > _outputAtCut;
+
+    /// <summary>Whether a frame with output after the Enter shows the command's own screen or question (<see cref="ClaudeCodeTexts.IsCommandScreen"/>, M3 of the eleventh review): no other screen means it was taken.</summary>
+    private bool CommandScreen => AfterEnter && ClaudeCodeTexts.IsCommandScreen(Text, _model.PendingScreen?.Title ?? _model.PendingQuestion?.Title);
 
     private void Ended(FlightEnd end)
     {
@@ -276,6 +307,8 @@ public sealed class MessageFlight
         End = end;
         Remark = end == FlightEnd.LeftOnRow ? _model.PromptRemark : null;
         _rowHoldsIt = end == FlightEnd.LeftOnRow && _model.PromptHolds(Text, hiddenAside: Own);
+        SeenTaken = end == FlightEnd.Taken && !_askedThen && AfterEnter && !(_clears && AfterCut)
+            && !_model.PromptPending && _model.PromptDraft is { Length: 0 };
     }
 
     /// <summary>
@@ -294,6 +327,22 @@ public sealed class MessageFlight
     /// for a text with a hidden character it would be the second Enter K4 never sends.
     /// </summary>
     public static bool DropsEmptyEnter(IEnumerable<MessageFlight> ahead) => ahead.Any(one => one.Done && one.End == FlightEnd.LeftOnRow);
+
+    /// <summary>
+    /// What a write that goes by what Claude Code's row shows of an earlier message asks first, while that message's
+    /// end waits on a later frame (<paramref name="mark"/>, the window's watch; L1 of the eleventh review of
+    /// 2026-11-30): the empty field's Enter, and the row emptied after an interrupt (FR-2.3a). The last frame may be
+    /// one from before the event, which still shows the message: not yet while the end is undecided, for
+    /// <see cref="WaitMs"/> after <paramref name="waitedMs"/> began; then skipped, and nothing is written by it. Goes
+    /// at once while no end waits, and the write's own check decides.
+    /// </summary>
+    public static WriteCheck UndecidedWait(MessageFlight? mark, long waitedMs) =>
+        mark is not { Undecided: true } ? WriteCheck.Goes
+        : waitedMs < WaitMs ? WriteCheck.NotYet
+        : WriteCheck.Skip;
+
+    /// <summary>Said when an Enter of the empty field waited for an earlier message's end and none came (<see cref="UndecidedWait"/>, L1).</summary>
+    public const string EmptyEnterUndecidedSaid = "Your Enter in the empty field was not sent: Claude Code has not yet shown what became of the message before it";
 
     // ---- The words: every word the window says or writes about a flight (the tenth review, H1 and L6) ----
 
@@ -318,6 +367,9 @@ public sealed class MessageFlight
     /// <summary>The message whole, as a line written out holds it: a line an AI offered as <see cref="Shown"/>.</summary>
     private string Whole => Shown is null ? Text.Replace("\n", " / ") : Capital(Shown);
 
+    /// <summary>Whose message it is, as the closing question names it (L4 of the eleventh review, the one place of it): the user's own, a line an AI offered as "it", after the line itself (<see cref="Lead"/>), or a command axClaude typed by its first words.</summary>
+    private string Whose => Own ? "a message you sent" : Shown is not null ? "it" : $"\"{FirstWords(Text)}\", which axClaude sent";
+
     /// <summary>
     /// What the window says, and the line it writes in the conversation, when its flight ended with a draft left on
     /// Claude Code's row (M-A; the ninth review, H2 and L3), with Claude Code's own line about it (<see cref="Remark"/>)
@@ -325,7 +377,10 @@ public sealed class MessageFlight
     /// sends it never comes first (root rule 11). After an interrupt (M1 of the tenth review) the words never say
     /// Claude Code had not taken it: it may have kept it or put it back. <paramref name="fieldEmpty"/>: the advice to
     /// press Enter in the empty field is given as such only while the field is empty (L6: an interrupt can have put a
-    /// second message back into it).
+    /// second message back into it). The row holding other text than the message is said as "a draft", never as the
+    /// message not taken (M5 of the eleventh review). Decided at the user's Ctrl+C from the Send key menu
+    /// (<see cref="GivenBack.Cleared"/>, M4), from a frame with output after the Enter, before the key: what the row
+    /// shows, then that the key clears it, and no advice to press Enter.
     /// </summary>
     public (string Said, string Line) DraftLeftWords(bool fieldEmpty)
     {
@@ -333,9 +388,17 @@ public sealed class MessageFlight
             ? "Enter in the empty field sends it, the Send key menu can clear it"
             : "the Send key menu can clear it, and Enter sends it once the message field is empty";
         var claudes = Remark is null ? string.Empty : $". Claude Code says: {Remark}";
+        var what = !_rowHoldsIt ? "a draft" : Own ? "your message" : Named;
+        if (_clears && _decidedAtCut)
+        {
+            return ($"{Lead}Claude's prompt row shows {what}{claudes}. {CtrlCClears}",
+                _rowHoldsIt
+                    ? $"{Lead}Claude's prompt row showed {Named} when you pressed {ClaudeCodeKeys.CtrlCName}, which clears it."
+                    : $"{Lead}Claude's prompt row showed a draft after {Named} when you pressed {ClaudeCodeKeys.CtrlCName}, which clears it.");
+        }
+
         if (_interrupted)
         {
-            var what = !_rowHoldsIt ? "a draft" : Own ? "your message" : Named;
             return ($"{Lead}Claude's prompt row shows {what} after the interrupt: {advice}{claudes}",
                 _rowHoldsIt
                     ? $"{Lead}After the interrupt Claude's prompt row shows {Named}: Claude Code may have kept it or put it back."
@@ -343,8 +406,13 @@ public sealed class MessageFlight
         }
 
         return ($"{Lead}Claude's prompt row still shows a draft after {EnterOf}: {advice}{claudes}",
-            $"{Lead}Claude Code had not taken {Named} yet when axClaude last looked: a draft is still on Claude's prompt row.");
+            _rowHoldsIt
+                ? $"{Lead}Claude Code had not taken {Named} yet when axClaude last looked: a draft is still on Claude's prompt row."
+                : $"{Lead}Claude's prompt row shows a draft after {(Own ? "your Enter of " + Named : EnterOf)}.");
     }
+
+    /// <summary>What follows the row's words when the user's Ctrl+C from the Send key menu cut the flight (M4 of the eleventh review): the key clears the row.</summary>
+    public const string CtrlCClears = $"Your {ClaudeCodeKeys.CtrlCName} clears it.";
 
     /// <summary>
     /// The conversation's line when Claude stopped before axClaude saw Claude Code take it (the ninth review, H1): the
@@ -369,14 +437,30 @@ public sealed class MessageFlight
     /// What the closing question says while this flight's message may be lost by closing (L2 of the tenth review),
     /// claiming no more than the frames showed; null when nothing is at stake: a draft said as left while the row still
     /// shows a draft, or an end still undecided while Claude Code asks. An undecided end with no row drawn and nothing
-    /// asked is not at stake.
+    /// asked is not at stake. Whose message it is comes from <see cref="Whose"/> (L4 of the eleventh review), a line an
+    /// AI offered after the line itself; a row that holds other text is "a draft", never the message not taken (M5).
     /// </summary>
     public string? AtStake() =>
         End == FlightEnd.LeftOnRow && _model.PromptDraft is { Length: > 0 }
-            ? (_interrupted ? "Claude's prompt row shows a draft after you interrupted a message you sent." : "Claude Code had not taken a message you sent when axClaude last looked.") + " If you close now, it is lost."
+            ? Lead + (_interrupted ? $"Claude's prompt row shows a draft after you interrupted {Whose}."
+                : _rowHoldsIt ? $"When axClaude last looked, Claude Code had not taken {Whose}."
+                : $"Claude's prompt row shows a draft after {Whose}.") + " If you close now, it is lost."
         : Undecided && _model.PromptPending
-            ? "Claude Code asked something right after a message you sent, before axClaude saw it take the message. If you close now, it may be lost."
+            ? $"{Lead}Claude Code asked something right after {Whose}, before axClaude saw it take {(Shown is null ? "the message" : "the line")}. If you close now, it may be lost."
         : null;
+
+    /// <summary>
+    /// What the closing question says while a message is still on its way (L4 of the eleventh review: until then the
+    /// window's own words): whose it is, and, once its Enter went, no more than that axClaude has not yet seen Claude
+    /// Code take it. <paramref name="first"/> is the oldest flight not over.
+    /// </summary>
+    public static string OnItsWay(MessageFlight first)
+    {
+        var subject = first.Own ? "A message you sent" : first.Shown is not null ? "It" : $"The command \"{FirstWords(first.Text)}\" axClaude sent";
+        return first.Lead + (first.Entered
+            ? $"{subject} is still on its way to Claude: axClaude has not yet seen Claude Code take it. If you close now, it may be lost."
+            : $"{subject} is still on its way to Claude, which has not taken it yet. If you close now, it is lost.");
+    }
 
     /// <summary>Said when Enters of the empty field queued behind a message went with it (the ninth review, L4; the tenth, L8: also with no message queued).</summary>
     public static string EmptyEntersLost(int count) =>
@@ -399,17 +483,21 @@ public sealed class MessageFlight
 /// did not show the message; its row held other text, so nothing was typed; its row was not drawn, so nothing was
 /// typed (the eighth review of 2026-11-28, M3); the user interrupted; Claude stopped; Claude Code ended by itself (the
 /// tenth review of 2026-11-29, M2; given back as for a stop, and a flight whose Enter went is decided from its final
-/// frame); a check failed (the seventh review, L2). A message whose Enter went is never given back (the eighth review, M-A).
+/// frame); a check failed (the seventh review, L2); the user's Ctrl+C from the Send key menu, which clears Claude Code's
+/// row, cut the queue as the interrupt does (the eleventh review of 2026-11-30, M4; given back as for the interrupt). A
+/// message whose Enter went is never given back (the eighth review, M-A).
 /// </summary>
-public enum GivenBack { Asked, NotShown, NotBare, NotDrawn, Interrupted, Stopped, Ended, Failed }
+public enum GivenBack { Asked, NotShown, NotBare, NotDrawn, Interrupted, Stopped, Ended, Failed, Cleared }
 
 /// <summary>
 /// How the flight of a message whose Enter went ended (the ninth review of 2026-11-29, H1 and M2; the tenth, M1), read
 /// off one whole frame: taken (the row bare or not drawn, the message answered a question it was sent into, a command
 /// ended Claude Code or drew its own screen); left on the row (a draft there, nothing asked), which the window says
 /// once; asked (Claude Code asks something), after which the window looks at the first frame that asks nothing;
-/// interrupted (cut by the interrupt before a whole frame after its Enter), which the first whole frame after the
-/// interrupt decides (<see cref="MessageFlight.Decide"/>); stopped (Claude stopped before it was seen taken), which the
-/// window writes out. Never given back.
+/// interrupted (cut by the interrupt before a frame with output after its Enter), which the first frame with output
+/// after the interrupt decides (<see cref="MessageFlight.Decide"/>); stopped (Claude stopped before it was seen taken),
+/// which the window writes out; unseen (the last frame holds no output after its Enter and shows no draft: nothing yet
+/// shows what Claude Code did with it; the eleventh review of 2026-11-30, M1), which the first frame with output after
+/// the Enter decides. Never given back.
 /// </summary>
-public enum FlightEnd { Taken, LeftOnRow, Asked, Interrupted, Stopped }
+public enum FlightEnd { Taken, LeftOnRow, Asked, Interrupted, Stopped, Unseen }

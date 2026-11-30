@@ -170,8 +170,10 @@ public abstract partial class ConsoleForm
 
     /// <summary>
     /// A frame is ended once the output has been quiet for the quiet timer's tenth of a second, counted from now, as
-    /// after output (axClaude: after an interrupt, so that a message in flight is decided by a whole frame after it
-    /// even when the program draws nothing, D33, the tenth review of 2026-11-29, M1). Output meanwhile counts it again.
+    /// after output (axClaude: after an interrupt, so that output the program writes then without the cursor's
+    /// brackets makes a frame, by which a message in flight is decided, D33, the tenth review of 2026-11-29, M1; since
+    /// the eleventh review of 2026-11-30 a frame with no output after the interrupt decides nothing). Output meanwhile
+    /// counts it again.
     /// </summary>
     protected void EndFrameWhenQuiet()
     {

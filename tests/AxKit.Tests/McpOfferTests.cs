@@ -154,6 +154,26 @@ public sealed class McpOfferTests
         }
     }
 
+    /// <summary>
+    /// L5 of the eleventh review (2026-11-30), the reviewer's probe: only a code's mark that opens within one code's
+    /// length in front of the cut and closes past it cuts the text back. Until then a person's own "‹U+" early in a long
+    /// reason, which never closed, cut the reason back to it, to nothing, and the concern line back to its command.
+    /// </summary>
+    [Fact]
+    public void A_mark_written_early_in_a_long_text_keeps_the_text()
+    {
+        var reason = McpOffer.Reason("‹U+ is how axKit writes a code. " + new string('a', 400));
+        Assert.Equal(300, reason.Length);
+        Assert.StartsWith("‹U+ is how axKit writes a code.", reason);
+
+        var line = McpOffer.ConcernLine("claude-code", "echo ‹U+ " + new string('x', 1400), "the reason", "my own concern words");
+        Assert.Equal("/feedback ".Length + 1500, line.Length);
+        Assert.Contains("The command: echo ‹U+ xxx", line);
+
+        // A code the cut splits is still cut back to its mark.
+        Assert.Equal(new string('a', 295), McpOffer.Reason(new string('a', 295) + "​"));
+    }
+
     [Fact]
     public void The_explanation_has_the_command_the_reason_the_tool_s_breakdown_by_line_and_what_the_answers_do()
     {

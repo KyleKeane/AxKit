@@ -41,6 +41,9 @@ public static class ClaudeCodeKeys
     public const string CtrlC = "\x03";
     public const string CtrlD = "\x04";
 
+    /// <summary>The name of <see cref="CtrlC"/> as the words about a message's flight say it when the Send key menu's Ctrl+C cut it (D33, the eleventh review of 2026-11-30, M4).</summary>
+    public const string CtrlCName = "Ctrl+C";
+
     /// <summary>
     /// Ctrl+U: deletes the prompt's line from the cursor back to its start; Backspace then joins the line above, for
     /// the next Ctrl+U. Together they empty a draft Claude Code put back after an interrupt (2.1.331, SPEC.md FR-2.3a;

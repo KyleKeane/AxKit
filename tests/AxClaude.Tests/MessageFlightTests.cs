@@ -33,9 +33,12 @@ public sealed class MessageFlightTests
     /// a draft in four of the eight runs, an outcome no window meets. The tenth review of 2026-11-29 (M2, L5): each
     /// flight's end is asserted by its name, in forty runs of each recording, with the window's watch of an end that
     /// waits on a later frame replayed at every frame's end (<see cref="MessageFlight.Decide"/>); the recording's end
-    /// is Claude Code ending by itself, which decides from its final frame; /exit is taken at its Enter and writes no
-    /// line; /permissions and /tasks are taken once their own screen is drawn. Until that review /exit ended stopped,
-    /// written out in every run, and /tasks was never decided by the recording's end (the probe of that review).
+    /// is Claude Code ending by itself, which decides from its final frame; /permissions and /tasks are taken once their
+    /// own screen is drawn. Until that review /exit ended stopped, written out in every run, and /tasks was never
+    /// decided by the recording's end (the probe of that review). The eleventh review of 2026-11-30 (M1 to M3): a frame
+    /// counts as after the Enter only with output after it, a screen means taken only when it is the command's own
+    /// (<c>ClaudeCodeTexts.CommandScreens</c>), and /exit, no longer taken at its Enter, is taken by Claude Code's own
+    /// end and still writes no line, its Enter never sent again.
     /// </summary>
     [Theory]
     [InlineData("clear-claude2.1.319-240x50.vt", "clear.script", new[] { "Reply with the single word again." })]
@@ -160,9 +163,15 @@ public sealed class MessageFlightTests
         Assert.True(flight.Undecided);
         Assert.Null(flight.Decide());
         Assert.Null(flight.AtStake());
+        // The take's frame ends after the interrupt, but its output came before it (the eleventh review of 2026-11-30,
+        // M1): it decides nothing; the first frame with output after the interrupt does.
         model.EndFrame();
+        Assert.Null(flight.Decide());
+        Feed(model, Bare());
         Assert.Equal(FlightEnd.Taken, flight.Decide());
         Assert.False(flight.Undecided);
+        Assert.True(flight.SeenTaken);
+        Assert.Equal(Hello, flight.Restorable);
 
         // A whole frame after the interrupt still shows the message: left on the row, said without "had not taken".
         var held = new SessionModel(80, 20);
@@ -173,6 +182,8 @@ public sealed class MessageFlightTests
         Assert.Equal(WriteCheck.Goes, kept.Enter());
         Assert.Equal(FlightEnd.Interrupted, kept.CutShort(GivenBack.Interrupted));
         held.EndFrame();
+        Assert.Null(kept.Decide());
+        Feed(held, Held(Hello));
         Assert.Equal(FlightEnd.LeftOnRow, kept.Decide());
         var (said, line) = kept.DraftLeftWords(fieldEmpty: true);
         Assert.Equal("Claude's prompt row shows your message after the interrupt: Enter in the empty field sends it, the Send key menu can clear it", said);
@@ -191,12 +202,255 @@ public sealed class MessageFlightTests
         Assert.Equal(FlightEnd.Taken, taken.CutShort(GivenBack.Interrupted));
     }
 
+    /// <summary>A flight whose Enter went on a row that showed it, with the clock to move.</summary>
+    private static (SessionModel Model, MessageFlight Flight, Action<long> Set) Entered(string text, bool own = false, int columns = 80)
+    {
+        var now = 0L;
+        var model = new SessionModel(columns, 20);
+        Feed(model, Bare());
+        var flight = new MessageFlight(model, text, () => null, () => now, own: own);
+        Assert.Equal(WriteCheck.Goes, flight.First());
+        Feed(model, Held(text));
+        Assert.Equal(WriteCheck.Goes, flight.Enter());
+        return (model, flight, value => now = value);
+    }
+
     /// <summary>
-    /// M2 of the tenth review (2026-11-29): a flight Claude Code plainly took is never written out on a stop. The
-    /// command that ends Claude Code is taken at its Enter, and gets no Enter again; a slash command whose own screen
-    /// a frame draws after its Enter is taken; when Claude Code ends by itself its final frame decides, a bare row
-    /// taken, anything else written out, since no row is left to hold it. A stop of the window's writes it out
-    /// whatever the frame shows.
+    /// M1 of the eleventh review (2026-11-30), the probes P8 and P9: a frame counts as after the Enter only when it
+    /// holds output taken after it. The echo's burst ended its frame at the cursor's brackets, the Enter's check read
+    /// it, and the quiet timer of the same burst then ended a frame with no byte after the Enter. Until that review the
+    /// interrupt counted that empty frame as a whole frame after the Enter and decided from it: the message's row, as
+    /// it stood before the Enter, was said as a draft left (P8), and so was it when the take was drawn but its frame not
+    /// yet ended (P9). Now neither decides, and the flight stays interrupted until a frame with output after the
+    /// interrupt.
+    /// </summary>
+    [Fact]
+    public void An_empty_quiet_frame_after_the_Enter_decides_nothing()
+    {
+        var (model, flight, _) = Entered(Hello, own: true);
+        model.EndFrame();
+        Assert.Equal(FlightEnd.Interrupted, flight.CutShort(GivenBack.Interrupted));
+        model.EndFrame();
+        Assert.Null(flight.Decide());
+
+        var (taken, take, _) = Entered(Hello, own: true);
+        taken.EndFrame();
+        taken.Feed(Encoding.UTF8.GetBytes($"{Esc}[2J{Esc}[Hclaude: Hi.\r\n\r\nyou: {Hello}\r\n\r\n${ClaudeCodeTexts.DraftSpace}"));
+        Assert.Equal(FlightEnd.Interrupted, take.CutShort(GivenBack.Interrupted));
+        taken.EndFrame();
+        Assert.Null(take.Decide());
+        Assert.True(take.Undecided);
+        Feed(taken, Bare());
+        Assert.Equal(FlightEnd.Taken, take.Decide());
+
+        // The limit, with no output at all after the Enter and the row bare in the last frame (which only output in
+        // front of the Enter could have drawn): unseen, never taken, until a frame with output after the Enter.
+        var now = 0L;
+        var quiet = new SessionModel(80, 20);
+        Feed(quiet, Bare());
+        var unseen = new MessageFlight(quiet, Hello, () => null, () => now);
+        Assert.Equal(WriteCheck.Goes, unseen.First());
+        Feed(quiet, Held(Hello));
+        quiet.Feed(Encoding.UTF8.GetBytes(Bare()[..^6]));
+        Assert.Equal(WriteCheck.Goes, unseen.Enter());
+        quiet.EndFrame();
+        now = 3000;
+        Assert.Equal(WriteCheck.Skip, unseen.Taken());
+        Assert.Equal(FlightEnd.Unseen, unseen.End);
+        Assert.True(unseen.Undecided);
+        Assert.Null(unseen.Decide());
+        Feed(quiet, Bare());
+        Assert.Equal(FlightEnd.Taken, unseen.Decide());
+    }
+
+    /// <summary>
+    /// M3 of the eleventh review (2026-11-30), the probe P2: only a command's own screen means it was taken
+    /// (<see cref="ClaudeCodeTexts.CommandScreens"/>). Until that review any screen drawn after a slash command's Enter
+    /// did: /compact under the Background screen of /tasks was taken, and the draft the screen left on the row when it
+    /// went was never said. Any other screen is asked, as for a plain message, and so is a screen after a command the
+    /// table does not hold.
+    /// </summary>
+    [Theory]
+    [InlineData("/tasks", "background", FlightEnd.Taken)]
+    [InlineData("/compact", "background", FlightEnd.Asked)]
+    [InlineData("/permissions", "permissions", FlightEnd.Taken)]
+    [InlineData("/tasks", "permissions", FlightEnd.Asked)]
+    [InlineData("/model", "model", FlightEnd.Taken)]
+    [InlineData("/no-such-command", "background", FlightEnd.Asked)]
+    [InlineData("Show the background", "background", FlightEnd.Asked)]
+    public void Only_a_commands_own_screen_means_it_was_taken(string command, string screen, FlightEnd end)
+    {
+        var (model, flight, set) = Entered(command);
+        Feed(model, screen switch
+        {
+            "background" => $"{Esc}[?25l{Esc}[2J{Esc}[HBackground\r\n↑/↓ to select · Enter to view · Esc to close{Esc}[?25h",
+            "permissions" => $"{Esc}[?25l{Esc}[2J{Esc}[Hyou: /permissions\r\nPermissions  Recently blocked   Allow   Ask   Deny   Auto mode   Workspace\r\nClaude Code won't ask for these.\r\n1. Add a new rule…\r\n↓ to navigate · ←/→ to switch · / to search · Esc to close{Esc}[2;1H{Esc}[?25h",
+            _ => $"{Esc}[?25l{Esc}[2J{Esc}[HSelect model\r\n1. Default (recommended)\r\n2. Opus\r\nSelect with numbers [1-2]. Then Enter to submit or Escape to cancel:{Esc}[?25h",
+        });
+        Assert.True(model.PromptPending, "the screen waits");
+        set(200);
+        Assert.Equal(WriteCheck.Skip, flight.Taken());
+        Assert.Equal(end, flight.End);
+
+        // The screen goes and the row still holds the command: a command not taken is said as a draft left.
+        Feed(model, Held(command));
+        Assert.Equal(end == FlightEnd.Asked ? (FlightEnd?)FlightEnd.LeftOnRow : null, flight.Decide());
+    }
+
+    /// <summary>
+    /// M4 of the eleventh review (2026-11-30), the probe P3: the Send key menu's Ctrl+C during a flight ends no frame
+    /// of its own. Until that review the window ended the frame at once, in the middle of Claude Code's drawing of the
+    /// take (the row rewritten from its start, its old text not yet erased), and said the message as a draft left on a
+    /// row the very frame was emptying. Now the decision waits for a frame with output after the key; a bare row then
+    /// may be the key's own doing, so it ends the flight without counting it as seen taken. A frame with output after
+    /// the Enter at the key decides at once, and a draft it shows is said with the key's words: no advice to press
+    /// Enter, since the key clears it.
+    /// </summary>
+    [Fact]
+    public void The_Ctrl_C_of_the_Send_key_menu_waits_for_output_after_it()
+    {
+        var (model, flight, _) = Entered(Hello, own: true);
+        model.Feed(Encoding.UTF8.GetBytes($"{Esc}[?25l{Esc}[1;1Hyou: {Hello}{Esc}[K"));
+        Assert.Equal(FlightEnd.Interrupted, flight.CutShort(GivenBack.Cleared));
+        Assert.Null(flight.Decide());
+        // The rest of the very frame, and the frame's end: the row erased.
+        model.Feed(Encoding.UTF8.GetBytes($"{Esc}[3;1H${ClaudeCodeTexts.DraftSpace}{Esc}[K{Esc}[3;3H{Esc}[?25h"));
+        Assert.Equal(FlightEnd.Taken, flight.Decide());
+        Assert.False(flight.SeenTaken, "a bare row after the Ctrl+C may be the key's");
+        Assert.Null(flight.Restorable);
+
+        // A chunk cut inside the row's own redraw, the cursor after its first letters, then the quiet's frame end: its
+        // output came before the key, and "Repl" is never said as a draft left (until that review the window's own
+        // frame end at the key said it).
+        var (split, cut, _) = Entered(Hello, own: true);
+        split.Feed(Encoding.UTF8.GetBytes($"{Esc}[?25l{Esc}[2J{Esc}[Hclaude: Hi.\r\n\r\n${ClaudeCodeTexts.DraftSpace} Repl"));
+        Assert.Equal(FlightEnd.Interrupted, cut.CutShort(GivenBack.Cleared));
+        split.EndFrame();
+        Assert.Equal("Repl", split.PromptDraft);
+        Assert.Null(cut.Decide());
+
+        // The interrupt's Escape clears nothing: the same frame counts as seen taken.
+        var (escaped, interrupted, _) = Entered(Hello, own: true);
+        escaped.Feed(Encoding.UTF8.GetBytes($"{Esc}[?25l{Esc}[1;1Hyou: {Hello}{Esc}[K"));
+        Assert.Equal(FlightEnd.Interrupted, interrupted.CutShort(GivenBack.Interrupted));
+        escaped.Feed(Encoding.UTF8.GetBytes($"{Esc}[3;1H${ClaudeCodeTexts.DraftSpace}{Esc}[K{Esc}[3;3H{Esc}[?25h"));
+        Assert.Equal(FlightEnd.Taken, interrupted.Decide());
+        Assert.True(interrupted.SeenTaken);
+
+        // A frame with output after the Enter, before the key, shows the message: said at once, the key clearing it.
+        var (shown, kept, _) = Entered(Hello, own: true);
+        Feed(shown, Held(Hello));
+        Assert.Equal(FlightEnd.LeftOnRow, kept.CutShort(GivenBack.Cleared));
+        var (said, line) = kept.DraftLeftWords(fieldEmpty: true);
+        Assert.Equal("Claude's prompt row shows your message. Your Ctrl+C clears it.", said);
+        Assert.Equal($"Claude's prompt row showed \"{MessageFlight.FirstWords(Hello)}\" when you pressed Ctrl+C, which clears it.", line);
+        Assert.DoesNotContain("Enter", said, StringComparison.Ordinal);
+
+        // Decided only by a frame after the key, which still shows the message: the interrupt's words, the key having
+        // cleared nothing.
+        var (late, after, _) = Entered(Hello, own: true);
+        Assert.Equal(FlightEnd.Interrupted, after.CutShort(GivenBack.Cleared));
+        Feed(late, Held(Hello));
+        Assert.Equal(FlightEnd.LeftOnRow, after.Decide());
+        Assert.StartsWith("Claude's prompt row shows your message after the interrupt: Enter in the empty field sends it", after.DraftLeftWords(fieldEmpty: true).Said);
+    }
+
+    /// <summary>
+    /// L1 of the eleventh review (2026-11-30), the probe P4: while an end waits on a later frame, the last frame may
+    /// still show the message from before the interrupt. The empty field's Enter and the row emptied after an interrupt
+    /// wait for the end (<see cref="MessageFlight.UndecidedWait"/>), three seconds at most, then write nothing; they go
+    /// at once when nothing waits.
+    /// </summary>
+    [Fact]
+    public void A_write_that_reads_the_row_waits_while_an_end_is_undecided()
+    {
+        var (model, flight, _) = Entered(Hello, own: true);
+        Assert.Equal(FlightEnd.Interrupted, flight.CutShort(GivenBack.Interrupted));
+        Assert.True(model.PromptHolds(Hello), "the last frame still shows the message from before the interrupt");
+        Assert.Equal(WriteCheck.NotYet, MessageFlight.UndecidedWait(flight, 0));
+        Assert.Equal(WriteCheck.NotYet, MessageFlight.UndecidedWait(flight, MessageFlight.WaitMs - 1));
+        Assert.Equal(WriteCheck.Skip, MessageFlight.UndecidedWait(flight, MessageFlight.WaitMs));
+        Assert.Equal(WriteCheck.Goes, MessageFlight.UndecidedWait(null, 0));
+        Feed(model, Bare());
+        Assert.Equal(FlightEnd.Taken, flight.Decide());
+        Assert.Equal(WriteCheck.Goes, MessageFlight.UndecidedWait(flight, 0));
+    }
+
+    /// <summary>
+    /// M5 and L4 of the eleventh review (2026-11-30), the probe P5: a row that holds other text than the message is
+    /// said as a draft, never as the message not taken (until then "Claude Code had not taken" it, which no frame
+    /// showed); the closing question names whose message it is, and a line an AI offered after the line itself; the
+    /// sentence of a message still on its way is Core's.
+    /// </summary>
+    [Fact]
+    public void A_draft_of_other_text_is_said_as_a_draft()
+    {
+        var (model, flight, set) = Entered(Hello, own: true);
+        Feed(model, Held("something else entirely"));
+        set(3000);
+        Assert.Equal(WriteCheck.Skip, flight.Taken());
+        Assert.Equal(FlightEnd.LeftOnRow, flight.End);
+        var (said, line) = flight.DraftLeftWords(fieldEmpty: true);
+        Assert.Equal("Claude's prompt row still shows a draft after your Enter: Enter in the empty field sends it, the Send key menu can clear it", said);
+        Assert.Equal($"Claude's prompt row shows a draft after your Enter of \"{MessageFlight.FirstWords(Hello)}\".", line);
+        Assert.Equal("Claude's prompt row shows a draft after a message you sent. If you close now, it is lost.", flight.AtStake());
+        Assert.DoesNotContain("had not taken", said + line + flight.AtStake(), StringComparison.Ordinal);
+
+        var (_, held, setHeld) = Entered(Hello, own: true);
+        setHeld(3000);
+        held.Taken();
+        Assert.Equal("When axClaude last looked, Claude Code had not taken a message you sent. If you close now, it is lost.", held.AtStake());
+
+        var (_, command, setCommand) = Entered("/feedback");
+        setCommand(3000);
+        command.Taken();
+        Assert.Equal("When axClaude last looked, Claude Code had not taken \"/feedback\", which axClaude sent. If you close now, it is lost.", command.AtStake());
+        Assert.Equal("The command \"/feedback\" axClaude sent is still on its way to Claude: axClaude has not yet seen Claude Code take it. If you close now, it may be lost.", MessageFlight.OnItsWay(command));
+
+        var shown = $"{AxKit.Core.AiCaution.LineNotSent("Claude")}: {AxKit.Core.Mcp.McpOffer.Shown("! gcloud auth login")}";
+        var offered = LeftOnTheRow("! gcloud auth login", own: false, shown);
+        Assert.StartsWith("A" + shown[1..] + ". When axClaude last looked, Claude Code had not taken it.", offered.AtStake());
+        Assert.StartsWith("A" + shown[1..] + ". It is still on its way to Claude", MessageFlight.OnItsWay(offered));
+
+        var waiting = new MessageFlight(new SessionModel(80, 20), Hello, () => null, () => 0, own: true);
+        Assert.Equal("A message you sent is still on its way to Claude, which has not taken it yet. If you close now, it is lost.", MessageFlight.OnItsWay(waiting));
+    }
+
+    /// <summary>
+    /// FR-2.3a after the eleventh review (2026-11-30): only a message seen taken, a frame with output after its Enter
+    /// showing the row bare, is one an interrupt may put back and the next message empties the row of. A command taken
+    /// by its own screen, a message sent into a question and a row not drawn are none.
+    /// </summary>
+    [Fact]
+    public void Only_a_message_seen_taken_may_be_emptied_from_the_row()
+    {
+        var (bare, seen, _) = Entered(Hello);
+        Feed(bare, Bare());
+        Assert.Equal(WriteCheck.Skip, seen.Taken());
+        Assert.True(seen.SeenTaken);
+        Assert.Equal(Hello, seen.Restorable);
+
+        var (gone, notDrawn, set) = Entered(Hello);
+        Feed(gone, Gone());
+        set(3000);
+        Assert.Equal(WriteCheck.Skip, notDrawn.Taken());
+        Assert.Equal(FlightEnd.Taken, notDrawn.End);
+        Assert.Null(notDrawn.Restorable);
+
+        var (screen, command, _) = Entered("/tasks");
+        Feed(screen, $"{Esc}[?25l{Esc}[2J{Esc}[HBackground\r\n↑/↓ to select · Enter to view · Esc to close{Esc}[?25h");
+        Assert.Equal(WriteCheck.Skip, command.Taken());
+        Assert.Equal(FlightEnd.Taken, command.End);
+        Assert.Null(command.Restorable);
+    }
+
+    /// <summary>
+    /// M2 of the tenth review (2026-11-29): a flight Claude Code plainly took is never written out on a stop. When
+    /// Claude Code ends by itself its final frame decides: a bare row in a frame with output after the Enter is taken,
+    /// anything else is written out, a row not drawn among them (the eleventh review of 2026-11-30, L2: until then a
+    /// final frame with no row, a crash's, counted as taken). A stop of the window's writes it out whatever the frame
+    /// shows. The eleventh review, M2: the command that ends Claude Code is no longer taken at its Enter, which a frame
+    /// showed nothing of: it flies as any message (below), and counts as taken in Claude Code's own end alone.
     /// </summary>
     [Fact]
     public void A_flight_Claude_Code_plainly_took_is_never_written_out_on_a_stop()
@@ -208,14 +462,20 @@ public sealed class MessageFlightTests
         Assert.Equal(WriteCheck.Goes, exit.First());
         Feed(model, Held("/exit"));
         Assert.Equal(WriteCheck.Goes, exit.Enter());
-        Assert.True(exit.Done);
-        Assert.Equal(FlightEnd.Taken, exit.End);
-        now = 1500;
-        Assert.Equal(WriteCheck.Skip, exit.Again());
-        Assert.Equal(WriteCheck.Skip, exit.Taken());
-        Assert.Equal(FlightEnd.Taken, exit.CutShort(GivenBack.Stopped));
+        Assert.False(exit.Done);
+        Assert.Equal(FlightEnd.Taken, exit.CutShort(GivenBack.Ended));
+        Assert.False(exit.SeenTaken);
         Assert.True(ClaudeCodeTexts.EndsClaudeCode(" /quit "));
         Assert.False(ClaudeCodeTexts.EndsClaudeCode("/exit now"));
+
+        // A stop of the window's writes /exit out as any message.
+        var stopped = new SessionModel(80, 20);
+        Feed(stopped, Bare());
+        var cut = new MessageFlight(stopped, "/exit", () => null, () => now);
+        Assert.Equal(WriteCheck.Goes, cut.First());
+        Feed(stopped, Held("/exit"));
+        Assert.Equal(WriteCheck.Goes, cut.Enter());
+        Assert.Equal(FlightEnd.Stopped, cut.CutShort(GivenBack.Stopped));
 
         FlightEnd Ended(string final)
         {
@@ -230,9 +490,29 @@ public sealed class MessageFlightTests
         }
 
         Assert.Equal(FlightEnd.Taken, Ended(Bare()));
-        Assert.Equal(FlightEnd.Taken, Ended(Gone()));
+        Assert.Equal(FlightEnd.Stopped, Ended(Gone()));
         Assert.Equal(FlightEnd.Stopped, Ended(Held(Hello)));
         Assert.Equal(FlightEnd.Stopped, Ended(Question()));
+        // The probe's crash (P7): a final frame of an error and no row at all is written out.
+        Assert.Equal(FlightEnd.Stopped, Ended($"{Esc}[?25l{Esc}[2J{Esc}[HError: something crashed\r\n    at foo (bar.js:1:1){Esc}[?25h"));
+
+        // The probe's case (P1): Claude Code dropped the Enter of /exit. Until the eleventh review it was taken at its
+        // Enter: no second Enter went, and no word said the draft left on the row. Now the Enter goes again while the
+        // row still holds it, and the draft is said at the limit.
+        var dropped = new SessionModel(80, 20);
+        Feed(dropped, Bare());
+        var again = new MessageFlight(dropped, "/exit", () => null, () => now);
+        Assert.Equal(WriteCheck.Goes, again.First());
+        Feed(dropped, Held("/exit"));
+        Assert.Equal(WriteCheck.Goes, again.Enter());
+        now = 1500;
+        Feed(dropped, Held("/exit"));
+        Assert.Equal(WriteCheck.Goes, again.Again());
+        Assert.True(again.EnteredAgain);
+        now = 3000;
+        Assert.Equal(WriteCheck.Skip, again.Taken());
+        Assert.Equal(FlightEnd.LeftOnRow, again.End);
+        Assert.StartsWith("Claude's prompt row still shows a draft after the Enter axClaude sent for \"/exit\"", again.DraftLeftWords(fieldEmpty: true).Said);
     }
 
     /// <summary>

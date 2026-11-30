@@ -630,12 +630,37 @@ public static partial class ClaudeCodeTexts
 
     /// <summary>
     /// The commands that end Claude Code (code.claude.com/docs/en/commands: <c>/exit</c>, with <c>/quit</c> as its
-    /// alias): a message of one of them counts as taken at its Enter, since the end of the program is its answer and
-    /// no row is drawn again (D33, the tenth review of 2026-11-29, M2; the clear, steering, long-message and
-    /// permissions recordings end with <c>/exit</c>).
+    /// alias): a message of one of them counts as taken only when Claude Code has really ended, in the cut of its own
+    /// end (D33; the eleventh review of 2026-11-30, M2: until then it counted as taken at its Enter, and an Enter
+    /// Claude Code dropped got no second Enter and no word; the clear, steering, long-message and permissions
+    /// recordings end with <c>/exit</c>).
     /// </summary>
     public static readonly IReadOnlyList<string> EndCommands = ["/exit", "/quit"];
 
     /// <summary>Whether the text is one of <see cref="EndCommands"/>, blanks around it aside.</summary>
     public static bool EndsClaudeCode(string text) => EndCommands.Contains(text.Trim(), StringComparer.Ordinal);
+
+    /// <summary>
+    /// The screen each slash command draws after its Enter, as the recordings show it (D33; the eleventh review of
+    /// 2026-11-30, M3): the command as typed, what the title of its screen or question starts with as the window reads
+    /// it (<c>ClaudeScreen.Title</c>, a tab row as "Tabs: " and its tabs; <c>Question.Title</c>), and the recording that
+    /// shows it, which names the version. A screen drawn after a command's Enter means the command was taken only when
+    /// it is the command's own; any other screen, and any screen after a command not listed here, is asked, as for a
+    /// plain message. A new command's screen joins with its recording; <c>ClaudeCodeTextsTests</c> finds every entry in
+    /// its recording.
+    /// </summary>
+    public static readonly IReadOnlyList<(string Command, string Title, string Recording)> CommandScreens =
+    [
+        ("/permissions", "Tabs: Permissions", "permissions-claude2.1.327-240x50.vt"),
+        ("/permissions", "Tabs: Permissions", "permissions-search-claude2.1.332-240x50.vt"),
+        ("/tasks", "Background", "tasks-screen-claude2.1.281-240x50.vt"),
+        ("/model", "Select model", "model-picker-claude2.1.281-240x50.vt"),
+    ];
+
+    /// <summary>Whether a screen or question of <paramref name="title"/> is the own screen of the slash command <paramref name="text"/> (<see cref="CommandScreens"/>): the command's first word, blanks around it aside, and the title's start.</summary>
+    public static bool IsCommandScreen(string text, string? title)
+    {
+        var command = text.Trim().Split(' ', 2)[0];
+        return title is not null && CommandScreens.Any(entry => entry.Command == command && title.StartsWith(entry.Title, StringComparison.Ordinal));
+    }
 }

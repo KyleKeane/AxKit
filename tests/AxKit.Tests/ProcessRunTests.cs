@@ -71,8 +71,9 @@ public class ProcessRunTests
         var start = new ProcessStartInfo(SystemPrograms.Cmd);
         start.ArgumentList.Add("/d");
         start.ArgumentList.Add("/c");
-        start.ArgumentList.Add("echo so far& echo oops 1>&2& ping -n 30 127.0.0.1 >nul");
-        var result = await ProcessRun.RunAsync(start, [], TimeSpan.FromSeconds(2));
+        start.ArgumentList.Add("echo so far& echo oops 1>&2& ping -n 40 127.0.0.1 >nul");
+        // The limit leaves cmd time to start and print under a loaded test run (2 s failed so on 2026-11-29).
+        var result = await ProcessRun.RunAsync(start, [], TimeSpan.FromSeconds(6));
         Assert.True(result.TimedOut);
         Assert.False(result.Finished);
         Assert.Null(result.Output);
@@ -87,14 +88,16 @@ public class ProcessRunTests
         var start = new ProcessStartInfo(SystemPrograms.Cmd);
         start.ArgumentList.Add("/d");
         start.ArgumentList.Add("/c");
-        start.ArgumentList.Add("echo early& start /b ping -n 20 127.0.0.1 >nul& exit 4");
+        start.ArgumentList.Add("echo early& start /b ping -n 60 127.0.0.1 >nul& exit 4");
         var watch = Stopwatch.StartNew();
-        var result = await ProcessRun.RunAsync(start, [], TimeSpan.FromSeconds(2));
+        // The limit leaves cmd time to start, print and end under a loaded test run (2 s failed so on 2026-11-30);
+        // the ping holds the pipe well past it, so the run still ends at the limit, not at the ping's end.
+        var result = await ProcessRun.RunAsync(start, [], TimeSpan.FromSeconds(6));
         Assert.True(result.TimedOut);
         Assert.True(result.Finished);
         Assert.Equal(4, result.ExitCode);
         Assert.Equal("early", result.Output?.Trim());
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(15));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(40));
         Assert.False(result.Stopped);
     }
 

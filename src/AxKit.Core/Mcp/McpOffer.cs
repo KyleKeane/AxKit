@@ -75,7 +75,10 @@ public static class McpOffer
 
     /// <summary>
     /// The text cut to <paramref name="length"/> characters at most: one fewer where the cut would split a pair, and in
-    /// front of a code <see cref="DisplayText"/> wrote ("‹U+200B›") that the cut would split.
+    /// front of a code <see cref="DisplayText"/> wrote ("‹U+200B›") that the cut would split: one whose mark opens
+    /// within one code's length in front of the cut and closes past it (the eleventh review of 2026-11-30, L5: until
+    /// then any mark in front of the cut that never closed, "‹U+ is how" written by a person early in a long text, cut
+    /// the text back to it).
     /// </summary>
     private static string Cut(string text, int length)
     {
@@ -87,13 +90,16 @@ public static class McpOffer
         var end = char.IsHighSurrogate(text[length - 1]) ? length - 1 : length;
         // The mark is looked for alone: a code the cut splits may keep only its first characters in front of the cut.
         var open = text.LastIndexOf('‹', end - 1);
-        if (open >= 0 && text.AsSpan(open).StartsWith("‹U+", StringComparison.Ordinal) && text.IndexOf('›', open) is var close && (close < 0 || close >= end))
+        if (open >= 0 && end - open < LongestCode && text.AsSpan(open).StartsWith("‹U+", StringComparison.Ordinal) && text.IndexOf('›', open) is var close && (close < 0 || close >= end))
         {
             end = open;
         }
 
         return text[..end];
     }
+
+    /// <summary>The length of the longest code <see cref="DisplayText"/> writes, "‹U+10FFFF›".</summary>
+    private const int LongestCode = 10;
 
     /// <summary>
     /// The answers of the question, in the control area's list (MC-9.4). The first is the one an Enter pressed by

@@ -814,6 +814,25 @@ Still owed, `docs/axGIT/nvda-test-plan.md` section 15:
    sentence of the hooks set aside.
 3. By ear: a clone whose `.gitmodules` is a link: "a link at .gitmodules" among the places.
 
+## Owed: "taken" and "after" are read only from output (the eleventh review of 2026-11-30)
+
+The eleventh review of axClaude's message path, repaired on 2026-11-30 (`docs/axClaude/SPEC.md` D33, point 4,
+""Taken" and "after" are read only from output"): a frame counts as after the Enter or the interrupt only when it
+holds output written after it; /exit flies as any message until Claude Code has ended; only a command's own screen
+means it was taken; Ctrl+C from the Send key menu ends no frame and says "Claude's prompt row shows your message.
+Your Ctrl+C clears it."; a draft of other text is said as a draft; the empty field's Enter waits while an interrupted
+message's end is undecided. Played on the hidden desktop, without NVDA, on 2026-11-30: the changed
+`tests/scripts/axClaude/64` and `80` (the stand-in's new `answerKeys`), with every other script of axClaude and of the
+AI tools. Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): scripts 64 and 80; whether "Claude's prompt row shows your
+   message. Your Ctrl+C clears it." is heard whole before the Send key menu's own closing.
+2. With Claude Code itself (the coordinating session's live runs): what Claude Code draws after an Escape and after
+   Ctrl+C on a row that holds a draft, and after an Enter it drops (the stand-in's `answerKeys` stands for it): with
+   nothing drawn, an interrupted message's end stays undecided, the empty field's Enter waits three seconds and is said
+   as not sent, and the row is not emptied of it before the next message; the screen of /model and /permissions in a
+   newer version against `ClaudeCodeTexts.CommandScreens`.
+
 ## Owed: the words about a message's flight are true, and all of them are Core's (the tenth review of 2026-11-29)
 
 The tenth review of axClaude's message path, repaired on 2026-11-29 (`docs/axClaude/SPEC.md` D33, point 4, "The

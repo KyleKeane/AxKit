@@ -61,9 +61,21 @@ public abstract class LineStore
     /// <summary>The program rang the bell.</summary>
     public event Action? Bell;
 
+    /// <summary>
+    /// How many chunks of output <see cref="Feed"/> has taken so far, an empty one aside: counted before the chunk is
+    /// parsed, so that a frame ending inside a chunk counts it (axClaude's D33, the eleventh review of 2026-11-30, M1:
+    /// a frame counts as after an event only when it holds output fed after that event).
+    /// </summary>
+    public long Fed { get; private set; }
+
     /// <summary>The raw console bytes: decoded as UTF-8 across chunk boundaries and parsed onto the screen. After <see cref="NewScreen"/>.</summary>
     public void Feed(ReadOnlySpan<byte> bytes)
     {
+        if (bytes.Length > 0)
+        {
+            Fed++;
+        }
+
         if (_chars.Length < bytes.Length + 4)
         {
             _chars = new char[Math.Max(bytes.Length + 4, _chars.Length * 2)];

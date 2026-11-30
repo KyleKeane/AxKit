@@ -47,7 +47,10 @@ Updated 2026-11-28, early morning.
   taken it"); fixed: every decision and word about a message comes from the tested core. The tenth look at axGIT found an
   include axGIT cannot read setting the hooks folder, so a hook it never read ran on commit; fixed: no hook runs
   unless axGIT read where it comes from. The eleventh look at the message path found no High for the first time;
-  its five Mediums (taken and after read from output only, a command's own screen) are the next batch.
+  its five Mediums are fixed: "taken" and "after" are read only from what Claude Code drew. The eleventh look at
+  axGIT found three more forms git accepts that the scan misread (a short name without a tilde, HOME, shell
+  syntax in a settings hook); its batch changes the shape: axGIT accepts only plain forms on a list, and sets
+  aside everything else. Each chain stops when a look finds no High and no Medium.
 - **Fable and Opus**: on 2026-11-28 you said Fable's credits were nearly spent. Every remaining fix batch has
   its written brief with the decisions in it, and the state, the order and the process are in
   `C:\Temp\axkit-tools\HANDOFF.md`, so that Opus can run them; the design work on branches (the graph's
@@ -182,6 +185,14 @@ Each is one line to undo unless it says otherwise.
 - **A live window script never starts without `--live`, also when named by its file** (11f6091c): a builder agent
   named two axClaude scripts that need a signed-in Claude Code and they started it, with Haiku, on your account (no
   /status, /usage or /cost; their record entries were put back). The tool now refuses such a script.
+- **"Taken" and "after" are read only from output** (B2k): a frame counts as after the Enter or an interrupt only
+  when it holds output written after it. /exit flies like any message. Only a command's own screen means it was
+  taken (`ClaudeCodeTexts.CommandScreens`: /permissions "Tabs: Permissions", /tasks "Background", /model "Select
+  model"; any other command ends asked and is decided by the next frame that asks nothing). Ctrl+C from Send key:
+  "Claude's prompt row shows your message. Your Ctrl+C clears it." While an end is undecided, an Enter in the empty
+  field waits up to 3 seconds and is then said as not sent. Owed a live check: what Claude Code draws after
+  Escape and after Ctrl+C on a draft; if nothing, interrupts stay undecided. To turn back: `MessageFlight`,
+  `ClaudeCodeTexts.CommandScreens`.
 - **One caution for an offered command written out unsent** (`AiCaution.LineNotSent`), with all of rule 11's
   parts and the care for commands.
 - **A command to approve writes out every hidden joiner and selector, emoji or not**; no-break spaces in

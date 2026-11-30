@@ -46,7 +46,12 @@
 // Enter takes a typed draft the row is emptied, its mark drawn again this long later, unless a frame came meanwhile,
 // as Claude Code leaves its row during /clear), and "takeFrame" (a frame step, {"frame": rows, "clear": ...}: the
 // first Enter that takes a typed draft draws it in the same write as the emptied row, so that no frame shows the row
-// bare, as /permissions draws its screen in the row's place; the eighth review, L4). A frame step without "clear" is
+// bare, as /permissions draws its screen in the row's place; the eighth review, L4), and "answerKeys" (true: an
+// Escape, a Ctrl+C and every Enter dropped are each answered at the prompt with a frame, a row under the prompt row that
+// names the key and how many it has read, the cursor put back, as Claude Code draws something after each; Ctrl+C
+// empties the row first, as Claude Code clears its prompt: so that a frame with output after the key comes, which a
+// window waits for since the eleventh review of 2026-11-30, M1; nothing is answered while no frame ends on a prompt
+// row). A frame step without "clear" is
 // drawn where the cursor stands, so a question drawn by one after a held draft stands under the draft. The session
 // file is
 //   <the scenario's folder>\<home>\.claude\projects\<the working folder's full path, every character not an ASCII
@@ -199,6 +204,20 @@ internal static class StandIn
         _dropEnters = root.TryGetProperty("dropEnters", out _) ? Number(root, "dropEnters") : 0;
         _hideAfterTakeMs = root.TryGetProperty("hideAfterTake", out _) ? Number(root, "hideAfterTake") : 0;
         _takeFrame = root.TryGetProperty("takeFrame", out var take) && take.ValueKind == JsonValueKind.Object ? take.Clone() : null;
+        _answerKeys = Flag(root, "answerKeys");
+        if (_answerKeys)
+        {
+            try
+            {
+                // Ctrl+C read as a key, as Claude Code reads it, and not the console's signal that would end the stand-in.
+                Console.TreatControlCAsInput = true;
+            }
+            catch (IOException)
+            {
+                // No console to read (a test from a pipe).
+            }
+        }
+
         new Thread(() => EchoTyped(output)) { IsBackground = true, Name = "typed" }.Start();
         for (var i = 0; i < steps.Count; i++)
         {
@@ -454,6 +473,7 @@ internal static class StandIn
                         if (_dropEnters > 0)
                         {
                             _dropEnters--;
+                            AnswerKey(output, "Enter");
                             continue;
                         }
 
@@ -496,11 +516,19 @@ internal static class StandIn
                             _draftBreaks++;
                         }
                     }
-                    else if (typed == (char)21)
+                    else if (typed == (char)21 || typed == (char)3 && _answerKeys)
                     {
-                        // Ctrl+U: the row emptied back to its mark.
+                        // Ctrl+U: the row emptied back to its mark; with "answerKeys" Ctrl+C too, and answered.
                         Write(output, $"\r{Escape}[2K{_promptMark}");
                         _drafting = false;
+                        if (typed == (char)3)
+                        {
+                            AnswerKey(output, "Ctrl+C");
+                        }
+                    }
+                    else if (typed == '\x1b')
+                    {
+                        AnswerKey(output, "Escape");
                     }
                     else if (!char.IsControl(typed) && typed != '\0')
                     {
@@ -549,6 +577,25 @@ internal static class StandIn
 
     /// <summary>The scenario's "takeFrame": a frame step drawn by the first Enter that takes a typed draft, in place of the emptied row; null when there is none, or once drawn.</summary>
     private static JsonElement? _takeFrame;
+
+    /// <summary>The scenario's "answerKeys": an Escape, a Ctrl+C and an Enter dropped are each answered with a frame.</summary>
+    private static bool _answerKeys;
+
+    /// <summary>How many keys <see cref="AnswerKey"/> has answered: each answer's row differs from the one before, so that the console draws it.</summary>
+    private static int _answered;
+
+    /// <summary>
+    /// A key answered with a frame, with "answerKeys" alone: a row under the prompt row naming the key and the count,
+    /// the cursor put back where it stood, so that the row's draft is as it was and a frame with output after the key
+    /// comes (the eleventh review of 2026-11-30, M1). The caller holds <see cref="Writing"/>.
+    /// </summary>
+    private static void AnswerKey(Stream output, string key)
+    {
+        if (_answerKeys)
+        {
+            Write(output, $"{Escape}[?25l{Escape}7{Escape}[1B\r{Escape}[2Kstand-in read {key} {++_answered}{Escape}8{Escape}[?25h");
+        }
+    }
 
     /// <summary>How many frames the steps have drawn: a mark drawn later is drawn only while no frame came since.</summary>
     private static int _frames;

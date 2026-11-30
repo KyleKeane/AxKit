@@ -131,6 +131,46 @@ public sealed class ClaudeCodeTextsTests
         Assert.All(Watched, text => Assert.Contains(text, plain));
     }
 
+    /// <summary>
+    /// Every entry of the table of slash commands' screens (D33; the eleventh review of 2026-11-30, M3) is found in its
+    /// recording: a frame, cut as the window cuts them, after the chunk that holds the command, whose screen or
+    /// question title starts with the entry's, and which the rule counts as the command's own.
+    /// </summary>
+    [Fact]
+    public void Every_command_screen_is_found_in_its_recording()
+    {
+        foreach (var (command, title, recording) in AxClaude.Core.Transcript.ClaudeCodeTexts.CommandScreens)
+        {
+            var (columns, rows) = TestHelpers.FixtureSize(recording);
+            var bytes = TestHelpers.Fixture(recording);
+            var model = new AxClaude.Core.Transcript.SessionModel(columns, rows);
+            var typed = System.Text.Encoding.UTF8.GetBytes(command);
+            var sent = false;
+            string? found = null;
+            long previous = -1;
+            foreach (var (offset, length, ms) in TestHelpers.Chunks(recording))
+            {
+                if (previous >= 0 && ms - previous >= 100)
+                {
+                    model.EndFrame();
+                }
+
+                model.Feed(bytes.AsSpan(offset, length));
+                sent |= bytes.AsSpan(offset, length).IndexOf(typed) >= 0;
+                previous = ms;
+                var shown = model.PendingScreen?.Title ?? model.PendingQuestion?.Title;
+                if (sent && shown is not null && AxClaude.Core.Transcript.ClaudeCodeTexts.IsCommandScreen(command, shown))
+                {
+                    found = shown;
+                    break;
+                }
+            }
+
+            Assert.True(found is not null && found.StartsWith(title, StringComparison.Ordinal), $"{command}'s screen \"{title}\" is in {recording}");
+            Assert.False(AxClaude.Core.Transcript.ClaudeCodeTexts.IsCommandScreen("/compact", found));
+        }
+    }
+
     [Theory]
     [InlineData("var a = \"claude:\"; // \"tool:\"", "claude:")]
     [InlineData("    // text.StartsWith(\"claude:\")", "")]
