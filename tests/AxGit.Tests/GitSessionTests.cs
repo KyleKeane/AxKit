@@ -1309,8 +1309,9 @@ public sealed class GitSessionTests : IDisposable
         Assert.False(GitSession.OnAnotherComputer(local));
         Assert.False(GitSession.OnAnotherComputer(root));
 
-        // The way it ran: git opens both, through the share.
-        Assert.StartsWith("//localhost/", Git(root, "rev-parse", "--absolute-git-dir"), StringComparison.OrdinalIgnoreCase);
+        // The way it ran: git opens both, through the share. On the build computer git takes the share's folder for
+        // one of another owner ("dubious ownership", 2026-11-30), so the control says it is safe for its own run alone.
+        Assert.StartsWith("//localhost/", Git(root, "-c", "safe.directory=*", "rev-parse", "--absolute-git-dir"), StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
