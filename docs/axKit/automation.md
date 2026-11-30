@@ -213,7 +213,7 @@ including while the user works, because nothing takes the foreground.
     `keys` takes, lower case, the modifiers in the order ctrl, shift, alt; empty for none), `also` (further chords of
     the same command: axDown's Redo is `ctrl+y`, also `ctrl+shift+z`), `keyText` (the key as the menu shows it),
     `mark` (read, open, change, act), `checked` (null for an item that is no check item), `keyOnly`, `ai` (whether
-    the AI tools may see and run it: never a key alone, never a row of axPass or axClip) and `now`, the chord that
+    the AI tools may see and run it: never a key alone, never a row of axPass, axClip or axChat) and `now`, the chord that
     would run the command if pressed at this moment, empty when none would (the focus is elsewhere, a notice
     shows). The key is the one its menu item was given where it was made (`CommandPalette.Keyed`), never read out of
     the text the menu shows: an item whose text describes a place ("Alt+F4", "Enter in the message field"), and the

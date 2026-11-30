@@ -29,6 +29,15 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 1. Start the server with `--api-key <a test key>`; connect without the key: "The key was not accepted. The server said: Invalid API Key". Type the key, Go: connected. Close and start axChat: the key field says a key is kept.
 2. Type `http://example.com:9931` and Go: the refusal said, the focus in the address field.
 3. Stop the server while a reply arrives: "Failed: The server closed the reply before its end".
+4. Send a message, type a few words in the field at once, and stop the reply with Ctrl+I before its first words: "Stopped. The field held other text: the message is written out at the end of the conversation"; the words typed stay in the field; Alt+2, Control+End: the message under the line that says why (CH-4.6).
+5. With a key kept, restart the server with another key and send a message: "Failed: The key was not accepted ..."; Session, Connect to: the key field no longer says a key is kept (CH-2.3).
+
+## 4a. Nothing leaves the window (CH-2.4a, CH-7.5)
+
+1. With a conversation, Session, Connect to, another address (the same server under `http://localhost:9931`), Go: "Start a new conversation?, form" with its text, the list on New conversation. Escape: "Still connected as before", the conversation as it was. Again with Enter: "Connected to ...", the conversation empty but for the connection's line and the caution.
+2. Shift+F1: the refusal's sound and "AI help is not offered in axChat: what this window holds stays on this computer". Nothing else opens.
+3. F4: the report form's text said as it opens, with "Nothing of the conversation is in this report: axChat adds its commands and the titles of its notices alone." Tab to the check box, check it, Tab: what is sent holds no line of the reply. Escape.
+4. Ctrl+N and Enter: "New conversation"; Alt+2: the caution stands in the new conversation.
 
 ## 5. Options
 

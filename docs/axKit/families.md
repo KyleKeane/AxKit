@@ -359,7 +359,7 @@ Something wants an answer or your attention, and you did not start it at that mo
   - Started by: `ai-tool`.
   - Heard: sound `Offer`.
   - Said: 'Command offer. Claude asks to run this window's command Delete on a.txt', with the caution; No is the default.
-  - In: Every window but axPass and axClip.
+  - In: Every window but axPass, axClip and axChat.
   - Note: The same sound as command-offer; docs/axKit/earcons.md proposes a variant of its own.
 - `pairing`: A new AI client asks to use axKit.
   - Started by: `ai-tool`.
@@ -414,7 +414,7 @@ Work that runs while you do something else, and what is done on your behalf with
   - Started by: `ai-tool`.
   - Heard: sound `Notice`.
   - Said: 'Claude ran Word wrap', joined to what the command itself says; 'Claude added Buy milk to Home'.
-  - In: Every window but axPass and axClip.
+  - In: Every window but axPass, axClip and axChat.
   - Note: The sound and a flash of the taskbar only when the window is not in front, once for a burst, since NVDA does not speak for a window behind. This is the one use of the notice sound that no switch turns off.
 - `locked-itself`: axPass locked the database: the idle minutes ran out, or Windows was locked.
   - Started by: `timer`, `system`.

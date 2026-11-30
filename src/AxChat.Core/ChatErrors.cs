@@ -31,4 +31,13 @@ public static class ChatErrors
 
     /// <summary>The reply's stream broke off before its end, the user not having stopped it.</summary>
     public const string BrokeOff = "The server closed the reply before its end";
+
+    /// <summary>The model list's answer broke off while it was read (CH-2.3).</summary>
+    public const string AnswerBrokeOff = "The server closed its answer before its end";
+
+    /// <summary>The model list was cancelled: the window closed before the server answered.</summary>
+    public const string Cancelled = "Cancelled before the server answered";
+
+    /// <summary>The answer could not be read at all: the last guard of a reply (CH-4.6), which always ends.</summary>
+    public const string Unreadable = "The server's answer could not be read";
 }

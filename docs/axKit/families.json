@@ -485,7 +485,7 @@
           "starts": ["ai-tool"],
           "sounds": ["Offer"],
           "words": "'Command offer. Claude asks to run this window's command Delete on a.txt', with the caution; No is the default.",
-          "apps": "Every window but axPass and axClip.",
+          "apps": "Every window but axPass, axClip and axChat.",
           "note": "The same sound as command-offer; docs/axKit/earcons.md proposes a variant of its own."
         },
         {
@@ -569,7 +569,7 @@
           "starts": ["ai-tool"],
           "sounds": ["Notice"],
           "words": "'Claude ran Word wrap', joined to what the command itself says; 'Claude added Buy milk to Home'.",
-          "apps": "Every window but axPass and axClip.",
+          "apps": "Every window but axPass, axClip and axChat.",
           "note": "The sound and a flash of the taskbar only when the window is not in front, once for a burst, since NVDA does not speak for a window behind. This is the one use of the notice sound that no switch turns off."
         },
         {

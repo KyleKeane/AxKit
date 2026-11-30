@@ -96,7 +96,7 @@ public static class CommandListing
 
     /// <summary>
     /// Whether an AI tool may see and run a menu item (WF-2.3): never in a window of an app the tools never read
-    /// (<see cref="McpTools.NeverRead"/>, axPass and axClip, whose commands they never run either), whatever the item
+    /// (<see cref="McpTools.NeverRead"/>, axPass, axClip and axChat, whose commands they never run either), whatever the item
     /// says; in every other app the item's own answer, <paramref name="forAiTools"/>.
     /// </summary>
     public static bool Ai(bool forAiTools, string appVerb) =>

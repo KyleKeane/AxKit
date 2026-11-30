@@ -40,3 +40,10 @@ Claude Code's stream as a source of axChat) wait for that sitting.
   from the recordings of llama-server b12810 (`tests/fixtures/chat`, recorded with `tools/ChatRecord`), the window,
   the runner's stand-in of a chat server and the scripts `tests/scripts/axChat` 01 to 04 (passed on the hidden
   desktop), the rule-8 documents. Owed: its NVDA hearing (`docs/axKit/nvda-test-record.md`) and the second look.
+- 2026-11-30: C1 committed (3369a5e2); its second look found one High (H1: the replies reached the window's recent
+  actions, and so a report's fuller form and AI help's context) and three Mediums (M1 a malformed chunk left a reply
+  without its end, M2 another address received the conversation unasked, M3 a finish followed by a dropped
+  connection was a failure), with Lows. Batch C1b (`C:\Temp\axkit-tools\brief-axchat1b.md`) fixed them, not yet
+  committed: axChat is a row of `McpTools.NeverReadApps` (no announcement recorded, no pipe, no AI help, the report
+  says so), `PrivateWindowsTests` for the class, `SecondLookTests` for the rest, scripts 02 and 04 extended. L7 (a
+  `.local` name and an internal https name) is the maintainer's to decide. C2 may start once C1b is committed.

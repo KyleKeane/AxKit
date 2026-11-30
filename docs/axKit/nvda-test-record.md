@@ -796,6 +796,25 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axChat's conversation stays in its window, and every reply ends (batch C1b, 2026-11-30)
+
+What the second look at axChat's first batch found, fixed (`docs/axChat/SPEC.md` CH-2.3, CH-2.4a, CH-3.1a, CH-4.6,
+CH-6.1, CH-7.3, CH-7.5): axChat is a row of `McpTools.NeverReadApps`, so its window records no announcement for a
+report, serves no pipe and refuses AI help; its report form says that nothing of the conversation is in it; another
+address asks "Start a new conversation?" first; the caution is written again after a new conversation; a reply
+always ends; a message taken back is said wherever it went; a key a reply's 401 refused is forgotten. Held by
+`tests/AxChat.Tests/SecondLookTests` and `tests/AxKit.Tests/PrivateWindowsTests`; played on the hidden desktop,
+without NVDA, on 2026-11-30: `tests/scripts/axChat` 02 (the report, AI help, another address, the caution) and 04
+(the key refused at a reply). Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 02 and 04; whether the report form's text is heard whole
+   with axChat's sentence in it, and whether "AI help is not offered in axChat: ..." is heard after the refusal's
+   sound without being cut.
+2. By ear, against a real llama.cpp server (docs/axChat/nvda-test-plan.md sections 4 and 4a): the question before
+   another address, read as a form with its list on New conversation; a message written out at the end of the
+   conversation when the field held other text, and the words that say so; a second Go while one is on its way,
+   "Already connecting" (no script can reach that moment: the stand-in answers at once).
+
 ## Owed: axChat, a reply from a local model heard and stopped (batch C1, 2026-11-30)
 
 axChat's first build (`docs/axChat/SPEC.md` stages 1 and 2, batch C1 of `docs/axChat/build-plan.md`): the connection

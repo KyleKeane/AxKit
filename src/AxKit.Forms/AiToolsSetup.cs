@@ -43,7 +43,7 @@ internal sealed class AiToolsSetup
             ? "Let AI tools run commands is on, so they may also run a window's commands and add items to your axTask lists, each said as it happens, a command that acts outside its window asked of you first"
             : "They run a window's commands and add items to your axTask lists only after you also turn on Let AI tools run commands, which is off";
         var text = "AI tools such as Claude Code may then ask to read what the axKit windows show (their text, lists and status) "
-            + $"and to open apps. {runs}; and they never read axPass or axClip. Each tool asks you "
+            + $"and to open apps. {runs}; and they never read {McpTools.NeverReadNames("or")}. Each tool asks you "
             + "once, in an axKit window, before it reads anything, and every call is written in the log (AI tools, Read the log).\n\n"
             + (claude is null
                 ? "Claude Code was not found here, so Turn on only; then add axKit to your AI tool with this command line:\n\n" + McpClaudeCode.AddCommandLine(PackageIdentity.ProgramPath!)
@@ -253,7 +253,7 @@ internal sealed class AiToolsSetup
 
         var target = ConsentTarget.AiTool(name);
         var text = McpAccess.PairingAsks(name, program) + "\n\n"
-            + "It can read what the axKit windows show (their text, lists and status) and open apps. It runs a window's commands and adds items to your axTask lists only while AI tools, Let AI tools run commands is on, each said as it happens, and it never reads axPass or axClip.\n\n"
+            + "It can read what the axKit windows show (their text, lists and status) and open apps. It runs a window's commands and adds items to your axTask lists only while AI tools, Let AI tools run commands is on, each said as it happens, and it never reads " + McpTools.NeverReadNames("or") + ".\n\n"
             + $"A reminder: axKit is only an access layer here. {target.Work}\n\n"
             + "To allow it, check the box, then Allow. The axKit menu's AI tools, Forget AI tools, takes this back, and turns Let AI tools run commands off.";
         _form.ShowNotice(new Notice($"{name} asks to use axKit", text,

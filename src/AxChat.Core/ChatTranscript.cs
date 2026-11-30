@@ -39,6 +39,9 @@ public sealed class ChatTranscript : LineStore
     private readonly List<Line> _thinkingLines = [];
     private bool _showThinking;
 
+    /// <summary>The model the caution in the conversation names; null while it holds none (<see cref="AddCaution"/>).</summary>
+    private string? _cautionFor;
+
     /// <summary>A request runs: from <see cref="Send"/> until its end or failure.</summary>
     public bool Working { get; private set; }
 
@@ -158,9 +161,46 @@ public sealed class ChatTranscript : LineStore
         RaiseChanged();
     }
 
-    /// <summary>A new conversation (CH-4.8): the lines gone, the numbers from 1 again.</summary>
+    /// <summary>
+    /// The caution over the replies (CH-6.1, root rule 11; <see cref="AiCaution.Replies"/>) for <paramref name="who"/>,
+    /// written when the conversation since its start holds none for that model: at the first connection, at a
+    /// connection to another model, and again after <see cref="Clear"/>, so that the conversation and its saved text
+    /// always carry it. True when it was written.
+    /// </summary>
+    public bool AddCaution(string who)
+    {
+        if (_cautionFor == who)
+        {
+            return false;
+        }
+
+        AddSystemLine(AiCaution.Replies(who));
+        _cautionFor = who;
+        return true;
+    }
+
+    /// <summary>
+    /// A message taken back that could not go back into the field, since the field held other text (CH-4.6): written
+    /// out whole at the end of the conversation, after the words that say why, so that nothing typed is lost.
+    /// </summary>
+    public void AddTakenBack(string message)
+    {
+        AddSystemLine(TakenBackLine);
+        foreach (var text in message.Replace("\r\n", "\n").Split('\n'))
+        {
+            _lines.Add(Final(LineKind.UserMessage, text.TrimEnd()));
+        }
+
+        RaiseChanged();
+    }
+
+    /// <summary>The line over a message written out by <see cref="AddTakenBack"/>.</summary>
+    public const string TakenBackLine = "The message got no reply and is not in the conversation; the field held other text, so it is written out here:";
+
+    /// <summary>A new conversation (CH-4.8): the lines gone, the numbers from 1 again, the caution due again.</summary>
     public void Clear()
     {
+        _cautionFor = null;
         _lines.Clear();
         _replyLines.Clear();
         _thinkingLines.Clear();

@@ -1288,8 +1288,9 @@ public abstract partial class AxKitForm : Form
     }
 
     /// <summary>
-    /// Whether what the window says goes into <see cref="Recent"/> (RP-4.2). Not for axPass and axClip, whose
-    /// announcements may be a field's value or a clipboard entry (the MCP's never-read apps), and not for the console
+    /// Whether what the window says goes into <see cref="Recent"/> (RP-4.2). Not for axPass, axClip and axChat, whose
+    /// announcements may be a field's value, a clipboard entry or a model's reply (the MCP's never-read apps,
+    /// <see cref="McpTools.NeverReadApps"/>), and not for the console
     /// windows, whose spoken replies and output are the user's conversation (<c>ConsoleForm</c>): those record their
     /// commands and notices alone.
     /// </summary>

@@ -90,6 +90,11 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   "Claude is off; asking turns it on" while it is off. Until 5.6.0 every item said "AI help is off: axKit menu, AI help,
   Let Claude help in the apps" and did nothing, which sent the user to a menu to find a switch to find a notice.
 - AH-1.4 Claude Code missing: the item says so and offers Install it now, as axClaude does (AX-2.9).
+- AH-1.5 **Not offered in axChat** (2026-11-30, the second look at axChat's first batch; `docs/axChat/local-system.md`
+  D1, D2): an app whose row of `McpTools.NeverReadApps` carries a refusal of AI help refuses every ask in its windows
+  with those words, before anything is asked or turned on: "AI help is not offered in axChat: what this window holds
+  stays on this computer" (`AiHelpFlow.Refused`). The item stays in the menu, as every AI item does (AH-1.3). axPass
+  and axClip keep AI help: what it gets of their windows is their commands and notices alone (RP-4.2).
 
 ### AH-2 How the service reaches Claude
 
@@ -381,7 +386,7 @@ file of the working folder.
      three lines written by hand (`AiToolsRule.Tools`): when to use it, when not, what to say;
   4. the caution of an offered command, quoted from `AiCaution.Short` and `AiCaution.Command` (bundle AX-11.12,
      root rule 11: never written afresh), and that a No is the answer;
-  5. the limits: axPass and axClip never readable (`McpTools.NeverRead`), nothing answers a question a window asks
+  5. the limits: axPass, axClip and axChat never readable (`McpTools.NeverRead`), nothing answers a question a window asks
      the user, a command that acts outside its window asks first, a refused call is not retried another way, no
      keys and no typing;
   6. when the tools are not there: say so, and where the user turns them on (axKit menu, AI tools, Let AI tools read

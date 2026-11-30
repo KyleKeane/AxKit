@@ -309,10 +309,11 @@ public sealed class CommandListingTests
     [Fact]
     public void A_row_of_an_app_the_tools_never_read_is_never_for_the_tools()
     {
-        // axPass and axClip: whatever the item says.
+        // axPass, axClip and axChat: whatever the item says.
         Assert.False(CommandListing.Ai(true, Dispatch.AxPass));
         Assert.False(CommandListing.Ai(false, Dispatch.AxPass));
         Assert.False(CommandListing.Ai(true, Dispatch.AxClip));
+        Assert.False(CommandListing.Ai(true, Dispatch.AxChat));
         Assert.False(CommandListing.Ai(true, "PASS"));
 
         // Every other app: the item's own answer.
@@ -322,6 +323,6 @@ public sealed class CommandListingTests
             Assert.False(CommandListing.Ai(false, app.Verb), app.Name);
         }
 
-        Assert.Equal(2, Dispatch.Apps.Count(app => !CommandListing.Ai(true, app.Verb)));
+        Assert.Equal(3, Dispatch.Apps.Count(app => !CommandListing.Ai(true, app.Verb)));
     }
 }

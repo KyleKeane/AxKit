@@ -81,15 +81,27 @@ Non-goals:
   taken as it is, several are offered as a list in the control area with the dialect's default or the first
   selected; on a server without a model list (some llama.cpp builds serve one model and list none) the model is
   the dialect's default or none. Then "Connected to <dialect>, model <model>" and the focus in the message field.
+  One Go at a time: a Go while the model list of the one before is on its way is refused, "Already connecting"
+  (2026-11-30, the second look at C1, L8).
 - CH-2.3 A failure says what happened in the server's own words where it gave some, in one notice: the address
   unreachable, the key refused (401 or 403: "The key was not accepted"), not a chat API at that address (404), a
   timeout. The form comes back with what was typed, the key emptied. Built (2026-11-30): the form itself is the
-  notice, titled "Not connected", its text the failure, said with it; a kept key the server refused is forgotten.
+  notice, titled "Not connected", its text the failure, said with it; a kept key the server refused is forgotten, at
+  Go and, since the second look at C1 (L3), at a reply refused with 401 or 403 as well (`ChatKeys.Refused`). The
+  model list's own failures: no answer in ten seconds, the server unreachable, its answer broken off ("The server
+  closed its answer before its end"), and the window closing before the answer ("Cancelled before the server
+  answered"); none throws out of the request (L5).
 - CH-2.4 The connection is kept by a name, the dialect's and the address's host at first ("llama.cpp server,
   localhost"), changeable in Session, Connections. A kept connection opens with no form. Session, Connect to... lists
   them; Session, Connections edits and removes them. Built in stage 2, the small part: the last connection that
   answered (its dialect, address and model, never its key) is in the settings and fills the form at the next start;
   named connections, Session, Connections and an opening with no form wait for stage 3.
+- CH-2.4a **Another address never receives the conversation silently** (2026-11-30, the second look at C1, M2):
+  Go to an address other than the one the conversation was held with (`AddressRule.Same`: scheme, host, port and
+  path, a last slash aside), while the conversation holds a turn, asks "Start a new conversation?" as Ctrl+N does,
+  the list on its confirming answer, New conversation: the conversation gone, then connected to the new address with
+  the caution written again. No keeps the connection and the conversation as they were, "Still connected as before".
+  A connection to the same address, or with no conversation yet, is taken at once.
 - CH-2.5 The model is changed in a conversation with Session, Choose the model (the list of CH-2.2); the change holds
   from the next message.
 
@@ -116,6 +128,9 @@ Non-goals:
   in `Documents\axKit\axChat\dialects` (AX-5.11), made and changed in Session, Connections, New dialect, or in axJSON.
 - CH-3.3 A dialect that does not read, or names a protocol axChat does not have, is listed with why and cannot be
   chosen; nothing in a dialect is ever run, and a dialect names no program.
+- CH-3.1a The stream's lines as the standard ends them (2026-11-30, the second look at C1, L2): a CRLF, a line feed
+  or a carriage return alone, a CRLF split across two reads one end; a byte order mark at the start dropped; nothing
+  after `data: [DONE]` read, also in the same read (`StreamLines`).
 - CH-3.4 **axChat's own events**: every protocol's stream becomes the same few: `TextDelta`, `ThinkingDelta`,
   `ToolCallAsked` (the tool's name and its input as text), `Finished` (why: the model ended, the length limit, the
   user stopped it, a refusal), `Usage` (tokens in and out), `Failed` (the error's words). The window knows these and
@@ -151,7 +166,14 @@ Non-goals:
   takes the message back out of the conversation and into the empty field.
 - CH-4.6 The end said when it is not the model's own: "Cut off at the length limit", "The model refused", "Failed:
   <the server's words>". A limit of requests (429) says how long the server asks to wait, and nothing is sent
-  again by itself.
+  again by itself. A reply that brought no words, whatever its end, takes its message back out of the conversation,
+  and the words of the end say where it went (2026-11-30, the second look at C1, L6): "The message is back in the
+  field" when the field was empty, and when it held other text, which stays, "The field held other text: the
+  message is written out at the end of the conversation", under the line `ChatTranscript.TakenBackLine`. Every reply
+  ends, said once (M1): a chunk of another shape gives nothing and never stops the reading; an answer that cannot be
+  read at all is "Failed: The server's answer could not be read" (`ChatErrors.Unreadable`, the request's last
+  guard, and the window's own when a request ends without an end); a reply whose finish came is finished when the
+  connection drops before `[DONE]` (M3).
 - CH-4.7 On demand, never spoken by itself: the model, the tokens of the last reply and of the conversation (the
   status key, F8 as in axClaude), how long the reply took.
 - CH-4.8 A new conversation (Ctrl+N in Session) starts empty on the same connection; Save conversation as text
@@ -172,7 +194,10 @@ Non-goals:
 ### CH-6 What the model wrote says so (AX-11.12, root rule 11)
 
 - CH-6.1 The first time a connection is used, and in the F1 text, the caution of `AxKit.Core/AiCaution.Written`: the
-  replies are a model's, can be wrong, and axKit checked nothing of them.
+  replies are a model's, can be wrong, and axKit checked nothing of them. Built as `AiCaution.Replies`, written by
+  `ChatTranscript.AddCaution` at every connection to a model the conversation has no caution for, and again after
+  Ctrl+N's new conversation and CH-2.4a's, so that the conversation and its saved text always carry it (2026-11-30,
+  the second look at C1, L1; until then it was written once a window).
 - CH-6.2 A reply's code is text: nothing in a reply is run, opened or sent anywhere by axChat; copying it is the
   user's act.
 - CH-6.3 A tool call the model asks for (`ToolCallAsked`) is shown as a line, "The model asked to use <tool>; axChat
@@ -197,9 +222,21 @@ Non-goals:
   (`AxKitHttp.ChatRemote`); neither follows a redirect, so that no request goes to an address the user did not give.
 - CH-7.3 The key is kept for the Windows account alone (`AxKit.Core/UserSecret`, DPAPI), in a file of its own per
   connection, never in a settings file, never written to the log, never shown again (the form shows "a key is kept;
-  type a new one to change it"), and never in a report (F4) or Copy diagnostics.
+  type a new one to change it"), and never in a report (F4) or Copy diagnostics. The kept keys are read once, as the
+  form opens, off the window's thread (`ChatKeys.KeptNames`, the files this account can read), and the Key field's
+  name follows the address typed from them without a read at each key press; Go reads the key, keeps a new one and
+  forgets a refused one off the window's thread, as Forget the kept key does (root rule 3; the second look at C1, L4).
 - CH-7.4 The log holds numbers and fixed words only (a status code, a duration, a count of tokens), never a message,
   a reply, an address's path or query, or a key.
+- CH-7.5 **Nothing of the conversation leaves the window by axKit's own means** (`local-system.md` D1, D2; 2026-11-30,
+  the second look at C1, H1, which found its replies in the recent actions and so in a report's fuller form and in
+  AI help's context): axChat is a row of `McpTools.NeverReadApps`, as axPass and axClip are. Its window records no
+  announcement in its recent actions, only its commands and the titles of its notices (RP-4.2); serves no pipe to
+  the AI tools, which never list, read or run anything in it (docs/axKit/mcp.md MC-4.6); refuses AI help, Shift+F1
+  and every other ask, with "AI help is not offered in axChat: what this window holds stays on this computer"
+  (ai-help.md AH-1.5); and its report form says "Nothing of the conversation is in this report: axChat adds its
+  commands and the titles of its notices alone." as it opens. `PrivateWindowsTests` keeps the next app of the kind
+  from being missed.
 
 ### CH-8 Menus, keys, texts, settings
 

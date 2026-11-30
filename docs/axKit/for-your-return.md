@@ -237,6 +237,15 @@ Each is one line to undo unless it says otherwise.
   as `> `. Replies reuse axClaude's Responding and Done sounds. The Markdown rules moved to `AxKit.Core/MarkdownPlain`,
   shared with axClaude unchanged. Root CLAUDE.md rule 8 names axChat as the third place; a GitHub app moved to
   plan.md to keep the notes under their limit. To turn back: `AddressRule`, `ChatKeys`, `AxChatKeys`.
+- **axChat keeps everything in its window** (C1b, after its second look found replies entering the record of recent
+  actions, from where a report, AI help or an AI tool could carry them off): axChat joins axPass and axClip on the
+  never-read list (`McpTools.NeverReadApps`, one table), AI help refuses in it, and F4 says the conversation is not in
+  the report. **Two network questions for you (L7, not changed):** (a) a `.local` name is taken as this network by its
+  name alone, so plain http with no proxy goes to it; if a network's DNS gave it an internet address, the
+  conversation would cross the internet unencrypted. My recommendation: take `.local` only over https, or resolve it
+  and check the address. (b) An https server on your work network named by a DNS name (`https://llm.corp.example`) is
+  reached through the system proxy, which sees the host name, and a proxy that inspects TLS would see the
+  conversation. My recommendation: resolve the name and treat a private address as local (no proxy).
 - **axGIT pruned to the simplest form** (B4l, your decisions of 2026-11-30; this entry replaces every axGIT trust
   entry below it, which stay as history). One short question before git runs in a repository the first time, kept
   by the path and the `.git` entry's identity (asked at every opening on a share or a FAT drive). Before each

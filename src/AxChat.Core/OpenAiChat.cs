@@ -90,9 +90,12 @@ public static class OpenAiChat
             }
 
             var events = new List<ChatEvent>();
-            if (root.TryGetProperty("choices", out var choices) && choices.ValueKind == JsonValueKind.Array && choices.GetArrayLength() > 0)
+            // Every element is looked at for its kind before a property of it is asked for: a chunk of another shape
+            // ("choices":[1], a tool call that is a string) gives nothing of that part, never an exception (the second
+            // look at C1, M1: one such chunk ended the reading and left the reply without its end).
+            if (root.TryGetProperty("choices", out var choices) && choices.ValueKind == JsonValueKind.Array && choices.GetArrayLength() > 0
+                && choices[0] is { ValueKind: JsonValueKind.Object } choice)
             {
-                var choice = choices[0];
                 if (choice.TryGetProperty("delta", out var delta) && delta.ValueKind == JsonValueKind.Object)
                 {
                     if (Text(delta, "reasoning_content") is { Length: > 0 } thought)
@@ -109,7 +112,7 @@ public static class OpenAiChat
                     {
                         foreach (var call in calls.EnumerateArray())
                         {
-                            if (call.TryGetProperty("function", out var function) && Text(function, "name") is { Length: > 0 } name)
+                            if (call.ValueKind == JsonValueKind.Object && call.TryGetProperty("function", out var function) && Text(function, "name") is { Length: > 0 } name)
                             {
                                 events.Add(new ChatEvent(ChatEventKind.ToolCallAsked, name, Text(function, "arguments") ?? string.Empty));
                             }
@@ -143,7 +146,8 @@ public static class OpenAiChat
             using var document = JsonDocument.Parse(json);
             var root = document.RootElement;
             if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("choices", out var choices) && choices.ValueKind == JsonValueKind.Array
-                && choices.GetArrayLength() > 0 && choices[0].TryGetProperty("message", out var message))
+                && choices.GetArrayLength() > 0 && choices[0].ValueKind == JsonValueKind.Object && choices[0].TryGetProperty("message", out var message)
+                && message.ValueKind == JsonValueKind.Object)
             {
                 // The message read as a delta, so that one rule reads both.
                 var asChunk = $"{{\"choices\":[{{\"delta\":{message.GetRawText()},\"finish_reason\":{(choices[0].TryGetProperty("finish_reason", out var finish) ? finish.GetRawText() : "null")}}}]{(root.TryGetProperty("usage", out var usage) ? ",\"usage\":" + usage.GetRawText() : "")}}}";

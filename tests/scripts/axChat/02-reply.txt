@@ -59,6 +59,49 @@ expect said 15 tokens; the conversation 45 tokens
 keys escape
 expect said Enter sends the message; Ctrl+I stops a reply
 
+# Check: A report from axChat carries nothing of the conversation
+# CH-7.5, docs/axKit/reports.md RP-4.2 (the second look at C1, H1): axChat's window records no announcement, so the
+# reply and its Done are in no report, not even in the fuller form; the form says so as it opens.
+keys f4
+expect state "notice":"Report to axKit"
+expect said Nothing of the conversation is in this report
+keys tab tab
+expect focus Add detail that may name your files
+keys space
+expect said checked
+keys tab
+expect focus "name":"What is sent with your report"
+expect text Last actions:
+refuse text Red, orange
+refuse text Name three colours
+keys escape
+expect said Cancelled
+expect state "notice":null
+
+# Check: AI help is not offered in axChat
+# CH-7.5, docs/axKit/ai-help.md AH-1.5: Shift+F1 is refused with the reason, before anything is asked or turned on.
+keys shift+f1
+expect said AI help is not offered in axChat: what this window holds stays on this computer
+expect state "notice":null
+
+# Check: Another address asks first, and No keeps the connection and the conversation
+# CH-2.4a: the conversation never goes to another server unasked.
+do Connect to...
+expect state "notice":"Connect"
+keys tab
+keys ctrl+a
+type http://127.0.0.1:39932/models/reply-lines
+wait 1100
+keys enter
+expect state "notice":"Start a new conversation?"
+wait 1100
+keys escape
+expect said Still connected as before
+expect state "notice":null
+keys alt+2
+expect text you: Name three colours of the rainbow in one short sentence.
+keys alt+1
+
 # Goal: Start a new conversation
 # CH-4.8: Ctrl+N asks first, since the conversation is kept nowhere.
 keys ctrl+n
@@ -68,3 +111,30 @@ keys enter
 expect said New conversation
 keys alt+2
 refuse text you: Name three colours
+
+# Check: The new conversation carries the caution again
+# CH-6.1: the conversation and its saved text always carry AiCaution's words (the second look at C1, L1).
+expect text Every reply under ai: is written by qwen2.5-0.5b-instruct-q4_k_m, an AI model.
+
+# Check: Another address with a conversation, and Yes starts a new one there
+# CH-2.4a: a message and its reply, then Connect to another address: the question, Enter on its confirming answer,
+# the conversation gone and the caution written for the new connection.
+keys alt+1
+type Name one colour.
+keys enter
+expect said Done
+do Connect to...
+expect state "notice":"Connect"
+keys tab
+keys ctrl+a
+type http://127.0.0.1:39932/models/reply-lines
+wait 1100
+keys enter
+expect state "notice":"Start a new conversation?"
+wait 1100
+keys enter
+expect said Connected to llama.cpp server
+keys alt+2
+refuse text you: Name one colour.
+expect text System: Connected to llama.cpp server at 127.0.0.1:39932, model qwen2.5-0.5b-instruct-q4_k_m
+expect text Every reply under ai: is written by qwen2.5-0.5b-instruct-q4_k_m, an AI model.

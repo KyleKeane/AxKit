@@ -266,7 +266,7 @@ Calls (1):
 
 - **What**: the paired AI tool, Claude Code as an MCP client, which starts `AxKit.exe mcp` as its server once the user has turned the AI tools on and paired it (axKit menu, AI tools).
 - **How**: MCP's JSON-RPC, one line per message, on the server process's standard input and output; the server asks the open windows over their named pipes (`AxKit-mcp-<user>-<random>`, this Windows account only, each connection answering a challenge with the paired key, HMAC-SHA256); every call is written to `mcp-audit.log` with its arguments hashed.
-- **What it reaches**: nothing on the network: pipes on this computer. What the AI tool does with what it read is under its own terms. axPass and axClip are never read; axClaude and axTerminal are never opened.
+- **What it reaches**: nothing on the network: pipes on this computer. What the AI tool does with what it read is under its own terms. axPass, axClip and axChat are never read; axClaude and axTerminal are never opened.
 - **Documentation**: https://modelcontextprotocol.io/specification; docs/axKit/mcp.md.
 - **Apps**: every window.
 

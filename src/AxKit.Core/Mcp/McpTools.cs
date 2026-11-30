@@ -3,6 +3,15 @@ using System.Text.Json.Nodes;
 namespace AxKit.Core.Mcp;
 
 /// <summary>
+/// An app whose windows are never read (<see cref="McpTools.NeverReadApps"/>) and its words: <paramref name="Holds"/>,
+/// what its window holds, said after a colon in a refusal ("axPass's commands are never run by AI tools: its windows
+/// hold passwords"); <paramref name="NoAiHelp"/>, AI help's refusal where AI help is not offered in the app's windows
+/// (null where it is: what AI help gets of such a window is its commands alone); <paramref name="Report"/>, the
+/// sentence the report form adds in its windows (null for none).
+/// </summary>
+public sealed record NeverReadApp(string Verb, string Holds, string? NoAiHelp = null, string? Report = null);
+
+/// <summary>
 /// The tools of the first stage (docs/axKit/mcp.md MC-6.5): what they are called, what they say of themselves, and the
 /// check of <c>axkit_open</c>'s arguments, which is pure and tested. Reading a window is the window's own work
 /// (<c>AxKit.Forms/McpChannel</c>); listing and opening are the broker's (<c>AxKit.Forms/McpBroker</c>).
@@ -25,8 +34,36 @@ public static class McpTools
     public const string Field = "axkit_window_field";
     public const string DraftReport = "axkit_draft_report";
 
-    /// <summary>The apps that serve no pipe and so cannot be read (MC-4.1, MC-4.2): the password database and the clipboard history.</summary>
-    public static readonly IReadOnlyList<string> NeverRead = [Dispatch.AxPass, Dispatch.AxClip];
+    /// <summary>
+    /// The apps whose windows hold what never leaves them by axKit's own means (MC-4.1, MC-4.2; docs/axKit/reports.md
+    /// RP-4.2; docs/axChat/local-system.md D1, D2), one row each with its words, the one table of them: the password
+    /// database, the clipboard's history, and a conversation with a language model on this computer or the local
+    /// network. From these rows alone come <see cref="NeverRead"/> (no pipe, no AI tool, no announcement in the
+    /// recent actions), <see cref="McpRun.AppRefusal"/>, AI help's refusal and the report's sentence. A new app whose
+    /// window shows a secret or a model's words that must stay on the computer gets its row here (PrivateWindowsTests).
+    /// </summary>
+    public static readonly IReadOnlyList<NeverReadApp> NeverReadApps =
+    [
+        new(Dispatch.AxPass, "its windows hold passwords"),
+        new(Dispatch.AxClip, "its window holds the clipboard's history"),
+        new(Dispatch.AxChat, "what its window holds stays on this computer",
+            NoAiHelp: "AI help is not offered in axChat: what this window holds stays on this computer",
+            Report: "Nothing of the conversation is in this report: axChat adds its commands and the titles of its notices alone."),
+    ];
+
+    /// <summary>The apps that serve no pipe and so cannot be read (MC-4.1, MC-4.2): the verbs of <see cref="NeverReadApps"/>.</summary>
+    public static readonly IReadOnlyList<string> NeverRead = [.. NeverReadApps.Select(app => app.Verb)];
+
+    /// <summary>The row of an app that is never read, by its verb in any case; null for every other app.</summary>
+    public static NeverReadApp? NeverReadOf(string appVerb) =>
+        NeverReadApps.FirstOrDefault(app => app.Verb.Equals(appVerb, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The names of the apps that are never read, for a sentence: "axPass, axClip and axChat" with <paramref name="last"/> "and".</summary>
+    public static string NeverReadNames(string last)
+    {
+        var names = NeverRead.Select(verb => Dispatch.Of(verb).Name).ToList();
+        return names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + $" {last} " + names[^1];
+    }
 
     /// <summary>The apps that start a program as they open (Claude Code, a shell), which is an act (MC-3.1): <c>axkit_open</c> asks the user first (MC-6.5a).</summary>
     public static readonly IReadOnlyList<string> StartsAProgram = [Dispatch.AxClaude, Dispatch.AxTerminal];
@@ -157,7 +194,7 @@ public static class McpTools
     public static IReadOnlyList<McpTool> All { get; } =
     [
         new(Apps, "The axKit apps: each one's verb for axkit_open, its name, and whether it opens files, folders or nothing.", Schema()),
-        new(Windows, "The open axKit windows that can be read: an id for the window tools, the app, the title. axPass and axClip are never listed.", Schema()),
+        new(Windows, "The open axKit windows that can be read: an id for the window tools, the app, the title. " + NeverReadNames("and") + " are never listed.", Schema()),
         new(State, "One window's state: its title, its status bar, the notice it shows with its text, and the focused control with its value. A password field reads as protected.", Schema(("window", "The window's id from axkit_windows."))),
         new(List, "The items of the window's focused list, or of its first list, with the selected one.", Schema(("window", "The window's id from axkit_windows."))),
         new(Text, "The lines of the window's main text, at most 1 MB: an editor's file, a viewer's, the text field the focus is in, and in axClaude and axTerminal the conversation or the terminal wherever the focus is. When the focus is in another text field (axClaude's message field), its name and caret line are given beside it, never its text.", Schema(("window", "The window's id from axkit_windows."))),

@@ -46,9 +46,19 @@ public static class ChatRun
         {
             return new ModelsAnswer(null, ChatErrors.NoAnswerIn(ModelsSeconds), 0);
         }
+        catch (OperationCanceledException)
+        {
+            // The window closing (its cancellation): an answer of its own, never an exception out of the request.
+            return new ModelsAnswer(null, ChatErrors.Cancelled, 0);
+        }
         catch (HttpRequestException ex)
         {
             return new ModelsAnswer(null, ChatErrors.Unreachable(address.Host, Why(ex)), 0);
+        }
+        catch (IOException)
+        {
+            // The connection broke while the answer's body was read.
+            return new ModelsAnswer(null, ChatErrors.AnswerBrokeOff, 0);
         }
     }
 
@@ -125,12 +135,20 @@ public static class ChatRun
             take(ChatEvent.Failure(ChatErrors.BrokeOff));
             return status;
         }
+        catch (Exception)
+        {
+            // The last guard (the second look at C1, M1): whatever else the answer threw, the reply still gets its one
+            // end, so the window never waits for it. Only the kind is handed on, never the exception's words.
+            take(ChatEvent.Failure(ChatErrors.Unreadable));
+            return status;
+        }
     }
 
     /// <summary>
     /// A reply's stream read to its end: its events in order, then the end the server gave; a stream that ended with
     /// no finish and no <c>[DONE]</c> broke off. After a finish the usage that follows is still taken; the end goes
-    /// out once, after it. Public for the tests, which feed a recording in its recorded pieces.
+    /// out once, after it, also when the connection drops after the finish and before <c>[DONE]</c>. Public for the
+    /// tests, which feed a recording in its recorded pieces.
     /// </summary>
     public static async Task ReadStream(Stream stream, Action<ChatEvent> take, CancellationToken stop)
     {
@@ -139,7 +157,18 @@ public static class ChatRun
         ChatEvent? end = null;
         while (true)
         {
-            var read = await stream.ReadAsync(buffer, stop).ConfigureAwait(false);
+            int read;
+            try
+            {
+                read = await stream.ReadAsync(buffer, stop).ConfigureAwait(false);
+            }
+            catch (Exception ex) when ((ex is IOException or HttpRequestException) && end is not null && !stop.IsCancellationRequested)
+            {
+                // The server's finish was read and the connection dropped before its [DONE] (the second look at C1,
+                // M3): the reply is whole, and it ends as the server said.
+                break;
+            }
+
             if (read == 0)
             {
                 break;

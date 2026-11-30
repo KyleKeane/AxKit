@@ -26,6 +26,8 @@ public sealed class ChatForm : ConversationForm
 
     private const string NotConnectedWords = "Not connected: Session, Connect to opens the form";
 
+    private const string StillConnectedWords = "Still connected as before";
+
     /// <summary>A server the window talks to, after Go: its dialect, its address as checked, the key (null for none), whether it is on this computer or the local network, the model (empty for none).</summary>
     private sealed record Connection(ChatDialect Dialect, Uri Address, string? Key, bool Local, string Model);
 
@@ -45,7 +47,9 @@ public sealed class ChatForm : ConversationForm
     private int _batchDue;
 
     private bool _responded;
-    private bool _cautionWritten;
+
+    /// <summary>A Go's model list is on its way (CH-2.2): a second Go is refused until it answers.</summary>
+    private bool _connecting;
     private readonly Stopwatch _replyClock = new();
     private TimeSpan? _lastReplyTook;
 
@@ -189,8 +193,19 @@ public sealed class ChatForm : ConversationForm
         var controls = new FormControls();
         var dialects = controls.AddList("Choose the kind of server", [.. Dialects.Presets.Select(dialect => dialect.Name)], Dialects.Presets.ToList().IndexOf(start));
         var address = controls.AddText("Type the server's address", addressTyped ?? (_settings.Address.Length > 0 && dialectTyped is null && Dialects.Find(_settings.Dialect) == start ? _settings.Address : start.DefaultAddress));
-        var key = controls.AddText(KeyFieldName(address.Text));
+        var key = controls.AddText(KeyFieldName(address.Text, null));
         key.UseSystemPasswordChar = true;
+        // CH-7.3, root rule 3: the kept keys read once, off the window's thread, as the form opens; the field's name
+        // then follows the address typed without a read at each key press.
+        IReadOnlySet<string>? kept = null;
+        Do(async () =>
+        {
+            kept = await Task.Run(() => ChatKeys.KeptNames(AppPaths.ChatKeysFolder));
+            if (!key.IsDisposed)
+            {
+                key.AccessibleName = KeyFieldName(address.Text, kept);
+            }
+        });
         var shownDialect = start;
         dialects.SelectedIndexChanged += (_, _) =>
         {
@@ -203,7 +218,7 @@ public sealed class ChatForm : ConversationForm
 
             shownDialect = chosen;
         };
-        address.TextChanged += (_, _) => key.AccessibleName = KeyFieldName(address.Text);
+        address.TextChanged += (_, _) => key.AccessibleName = KeyFieldName(address.Text, kept);
 
         var text = failure is null
             ? "Connect to a chat server. Choose the kind of server, check its address, type its key if it needs one, and press Go: axChat asks the server for its models. Nothing is sent before Go."
@@ -216,13 +231,13 @@ public sealed class ChatForm : ConversationForm
         ShowForm(failure is null ? "Connect" : "Not connected", text, controls, "&Go",
             () => Go(Dialects.Presets[Math.Max(0, dialects.SelectedIndex)], address.Text, key.Text),
             missing: () => AddressRule.Check(address.Text) is { Refusal: { } why } ? (address, why) : null,
-            cancelled: () => Announce(_connection is null ? NotConnectedWords : "Still connected as before", false),
+            cancelled: () => Announce(_connection is null ? NotConnectedWords : StillConnectedWords, false),
             sayText: failure is not null);
     }
 
-    /// <summary>The Key field's name, an instruction that says whether a key is kept for the address typed (CH-7.3).</summary>
-    private static string KeyFieldName(string addressText) =>
-        AddressRule.Check(addressText).Address is { } address && ChatKeys.Read(AppPaths.ChatKeysFolder, address) is not null
+    /// <summary>The Key field's name, an instruction that says whether a key is kept for the address typed (CH-7.3): <paramref name="kept"/> the names of the kept keys, null until they are read.</summary>
+    private static string KeyFieldName(string addressText, IReadOnlySet<string>? kept) =>
+        kept is not null && AddressRule.Check(addressText).Address is { } address && kept.Contains(ChatKeys.NameFor(address))
             ? "A key is kept for this address: type a new one to change it, or leave it empty to use it"
             : "Type the server's key, or leave it empty for a server without one";
 
@@ -238,15 +253,33 @@ public sealed class ChatForm : ConversationForm
             return;
         }
 
-        var kept = ChatKeys.Read(AppPaths.ChatKeysFolder, address);
-        var key = typedKey.Length > 0 ? typedKey : kept;
-        var local = AddressRule.IsLocal(address.Host);
+        if (_connecting)
+        {
+            // CH-2.2: one Go at a time; the first one's answer decides.
+            Refuse("Already connecting");
+            return;
+        }
 
+        var local = AddressRule.IsLocal(address.Host);
+        _connecting = true;
         Announce(EventKind.Busy, "Connecting", false);
         Do(async () =>
         {
+            ModelsAnswer answer;
+            string? kept;
             var clock = Stopwatch.StartNew();
-            var answer = await Task.Run(() => ChatRun.ModelsAsync(AxKitHttp.ForChat(local), address, key, _closing.Token));
+            try
+            {
+                // Root rule 3: the kept key is read off the window's thread, as the request runs.
+                kept = await Task.Run(() => ChatKeys.Read(AppPaths.ChatKeysFolder, address));
+                var key = typedKey.Length > 0 ? typedKey : kept;
+                answer = await Task.Run(() => ChatRun.ModelsAsync(AxKitHttp.ForChat(local), address, key, _closing.Token));
+            }
+            finally
+            {
+                _connecting = false;
+            }
+
             if (IsDisposed)
             {
                 return;
@@ -256,27 +289,28 @@ public sealed class ChatForm : ConversationForm
             Log.Info($"axChat: the model list answered {answer.Status} in {clock.ElapsedMilliseconds} ms, {answer.Models?.Count ?? 0} models");
             if (answer.Failure is { } failure)
             {
-                if (answer.Status is 401 or 403 && typedKey.Length == 0 && kept is not null)
+                if (ChatKeys.Refused(answer.Status) && typedKey.Length == 0 && kept is not null)
                 {
                     // CH-2.3: a kept key the server refused is forgotten.
-                    ChatKeys.Forget(AppPaths.ChatKeysFolder, address);
+                    await Task.Run(() => ChatKeys.Forget(AppPaths.ChatKeysFolder, address));
                 }
 
                 ShowConnectForm(failure, dialect, addressText);
                 return;
             }
 
+            var used = typedKey.Length > 0 ? typedKey : kept;
             if (typedKey.Length > 0)
             {
                 // CH-7.3: kept for this Windows account once the server took it.
-                ChatKeys.Keep(AppPaths.ChatKeysFolder, address, typedKey);
+                await Task.Run(() => ChatKeys.Keep(AppPaths.ChatKeysFolder, address, typedKey));
             }
 
             var preferred = address.AbsoluteUri == AddressRule.Check(_settings.Address).Address?.AbsoluteUri && _settings.Model.Length > 0 ? _settings.Model : dialect.DefaultModel;
             var (taken, offered, start) = ModelChoice.Of(answer.Models ?? [], preferred);
             if (taken is not null)
             {
-                Connected(new Connection(dialect, address, key, local, taken));
+                Connect(new Connection(dialect, address, used, local, taken));
                 return;
             }
 
@@ -286,17 +320,40 @@ public sealed class ChatForm : ConversationForm
                 (index, _) =>
                 {
                     CloseArea();
-                    Connected(new Connection(dialect, address, key, local, offered[index]));
+                    Connect(new Connection(dialect, address, used, local, offered[index]));
                 },
                 () =>
                 {
                     CloseArea();
-                    Announce(EventKind.Cancelled, _connection is null ? NotConnectedWords : "Still connected as before", true);
+                    Announce(EventKind.Cancelled, _connection is null ? NotConnectedWords : StillConnectedWords, true);
                 });
         });
     }
 
-    /// <summary>Connected (CH-2.2): the connection kept for the next start (CH-2.4, without a key), the caution written the first time (CH-6.1), the words said, the focus in the field.</summary>
+    /// <summary>
+    /// The connection taken (CH-2.4a): to the server the conversation was held with, or with no conversation yet, at
+    /// once; to another address, only after the question Ctrl+N asks, which starts on its confirming answer, so that a
+    /// conversation never goes to another server unasked. No keeps the connection as it was.
+    /// </summary>
+    private void Connect(Connection next)
+    {
+        if (_connection is not { } current || _conversation.Turns.Count == 0 || AddressRule.Same(current.Address, next.Address))
+        {
+            Connected(next);
+            return;
+        }
+
+        ShowNotice(Notice.Ask("Start a new conversation?",
+            $"This conversation was held with the server at {current.Address.Authority}. A connection to {next.Address.Authority} starts a new one, so that nothing of it is sent to another server. The conversation is kept nowhere: save it as text first (Session) to keep it. No stays connected as before.",
+            "&New conversation", () =>
+            {
+                ClearConversation();
+                Connected(next);
+            },
+            "&No", () => Announce(EventKind.Cancelled, StillConnectedWords, true)));
+    }
+
+    /// <summary>Connected (CH-2.2): the connection kept for the next start (CH-2.4, without a key), the caution written for a model the conversation has none for (CH-6.1), the words said, the focus in the field.</summary>
     private void Connected(Connection connection)
     {
         _connection = connection;
@@ -307,13 +364,8 @@ public sealed class ChatForm : ConversationForm
         SaveSettings();
         var model = ModelChoice.Shown(connection.Model);
         _transcript.AddSystemLine($"Connected to {connection.Dialect.Name} at {connection.Address.Authority}, model {model}");
-        if (!_cautionWritten)
-        {
-            // CH-6.1, root rule 11: the words are AiCaution's, never written afresh.
-            _transcript.AddSystemLine(AiCaution.Replies(model == "none" ? "the server's model" : model));
-            _cautionWritten = true;
-        }
-
+        // CH-6.1, root rule 11: the words are AiCaution's, never written afresh.
+        _transcript.AddCaution(CautionWho(connection));
         SetTitle(new Opened(model));
         UpdateStatus();
         EventDoor.Raise(EventKind.Ready);
@@ -360,9 +412,33 @@ public sealed class ChatForm : ConversationForm
         var http = AxKitHttp.ForChat(connection.Local);
         Do(async () =>
         {
-            var status = await Task.Run(() => ChatRun.ReplyAsync(http, connection.Address, connection.Key, body, Arrive, stop));
+            // The second guard (the second look at C1, M1): a request that ends without its end event, whatever the
+            // reason, still ends the reply, so that the window never waits for it.
+            var ended = false;
+            var status = 0;
+            try
+            {
+                status = await Task.Run(() => ChatRun.ReplyAsync(http, connection.Address, connection.Key, body, one =>
+                {
+                    ended |= one.Kind is ChatEventKind.Finished or ChatEventKind.Failed;
+                    Arrive(one);
+                }, stop));
+            }
+            finally
+            {
+                if (!ended)
+                {
+                    Arrive(ChatEvent.Failure(ChatErrors.Unreadable));
+                }
+            }
+
             // CH-7.4: numbers and fixed words only.
             Log.Info($"axChat: the reply's request answered {status} in {_replyClock.ElapsedMilliseconds} ms");
+            if (ChatKeys.Refused(status) && connection.Key is not null)
+            {
+                // CH-2.3: a kept key the server refused is forgotten, at a reply as at Go.
+                await Task.Run(() => ChatKeys.Forget(AppPaths.ChatKeysFolder, connection.Address));
+            }
         });
     }
 
@@ -443,17 +519,26 @@ public sealed class ChatForm : ConversationForm
         _run = null;
         var reply = _transcript.ReplySource;
         // A reply that brought no words leaves no turn: the message is taken back, so that two messages never stand
-        // in a row, and put back into an empty field to be sent again.
+        // in a row, and put back into an empty field to be sent again; a field that holds other text keeps it, and
+        // the message is written out at the end of the conversation (CH-4.6). Either is said, whatever the end.
         var backInField = string.Empty;
         if (reply.Trim().Length > 0)
         {
             _conversation.AddReply(reply);
         }
-        else if (_conversation.TakeBackMessage() is { } message && Input.TextLength == 0)
+        else if (_conversation.TakeBackMessage() is { } message)
         {
-            Input.Text = message;
-            Input.Select(Input.TextLength, 0);
-            backInField = ". The message is back in the field";
+            if (Input.TextLength == 0)
+            {
+                Input.Text = message;
+                Input.Select(Input.TextLength, 0);
+                backInField = ". The message is back in the field";
+            }
+            else
+            {
+                _transcript.AddTakenBack(message);
+                backInField = ". The field held other text: the message is written out at the end of the conversation";
+            }
         }
 
         Log.Info($"axChat: the reply ended, {(end.Kind == ChatEventKind.Failed ? "failed" : end.Why.ToString())}, {_lastReplyTook.Value.TotalMilliseconds:0} ms, {_transcript.TokensOut} tokens");
@@ -477,10 +562,10 @@ public sealed class ChatForm : ConversationForm
             FinishReason.Length => ChatTranscript.LengthLine,
             FinishReason.Refused => ChatTranscript.RefusedLine,
             FinishReason.ToolCall => "The model asked to use a tool; axChat runs no tools",
-            _ => reply.Trim().Length == 0 ? ChatTranscript.NoReplyLine + backInField : "Done",
+            _ => reply.Trim().Length == 0 ? ChatTranscript.NoReplyLine : "Done",
         };
         EventDoor.Raise(EventKind.TurnDone);
-        Announce(EventKind.TurnDone, before + said, false);
+        Announce(EventKind.TurnDone, before + said + backInField, false);
     }
 
     /// <summary>Ctrl+I (CH-4.5): the request cancelled at once; the batch that follows says "Stopped".</summary>
@@ -544,16 +629,31 @@ public sealed class ChatForm : ConversationForm
 
         ShowNotice(Notice.Ask("Start a new conversation?", "This conversation is kept nowhere: once it is gone it cannot be brought back. Save it as text first (Session) to keep it.", "&New conversation", () =>
         {
-            _conversation.Clear();
-            _transcript.Clear();
+            ClearConversation();
             if (_connection is { } connection)
             {
                 _transcript.AddSystemLine($"New conversation with {connection.Dialect.Name}, model {ModelChoice.Shown(connection.Model)}");
+                // CH-6.1: the new conversation, and its saved text, carry the caution as the first one did.
+                _transcript.AddCaution(CautionWho(connection));
             }
 
             UpdateStatus();
             Announce(EventKind.Done, "New conversation", true);
         }));
+    }
+
+    /// <summary>The conversation and its lines gone (CH-4.8, CH-2.4a); the connection stays.</summary>
+    private void ClearConversation()
+    {
+        _conversation.Clear();
+        _transcript.Clear();
+    }
+
+    /// <summary>Who the caution names (CH-6.1): the model as said, or the server's model when none is named.</summary>
+    private static string CautionWho(Connection connection)
+    {
+        var model = ModelChoice.Shown(connection.Model);
+        return model == "none" ? "the server's model" : model;
     }
 
     /// <summary>Enter on a line of the conversation: the line quoted into the message field, on a line of its own, the caret after it.</summary>
@@ -576,13 +676,18 @@ public sealed class ChatForm : ConversationForm
     private void ForgetKey()
     {
         var address = _connection?.Address ?? AddressRule.Check(_settings.Address).Address;
-        if (address is null || !ChatKeys.Forget(AppPaths.ChatKeysFolder, address))
+        if (address is null)
         {
             Announce(EventKind.NothingFound, "No key is kept for this server", true);
             return;
         }
 
-        Announce(EventKind.Done, "The key is forgotten", true);
+        // Root rule 3: the file is removed off the window's thread.
+        Do(async () =>
+        {
+            var forgotten = await Task.Run(() => ChatKeys.Forget(AppPaths.ChatKeysFolder, address));
+            Announce(forgotten ? EventKind.Done : EventKind.NothingFound, forgotten ? "The key is forgotten" : "No key is kept for this server", true);
+        });
     }
 
     /// <summary>Ctrl+S (CH-4.8): the conversation as the view shows it, through the Windows save dialog; the user's own act, the one way it is written to disk.</summary>

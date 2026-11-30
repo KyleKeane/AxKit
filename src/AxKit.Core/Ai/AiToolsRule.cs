@@ -115,7 +115,7 @@ public static class AiToolsRule
 
     private static string Build()
     {
-        var neverRead = string.Join(" and ", McpTools.NeverRead.Select(verb => Dispatch.Of(verb).Name));
+        var neverRead = McpTools.NeverReadNames("and");
         var asksFirst = string.Join(" and ", McpTools.StartsAProgram.Select(verb => Dispatch.Of(verb).Name));
         var text = new StringBuilder();
         text.Append($"""
@@ -191,8 +191,8 @@ public static class AiToolsRule
 
             ## Limits
 
-            - {neverRead} are never readable: no tool lists, reads or runs anything in them. Say so; do not look
-              for another way.
+            - {neverRead} are never readable: no tool lists, reads or runs anything in
+              them. Say so; do not look for another way.
             - Nothing answers a question a window asks the user. When a window shows a notice or asks something,
               say what it asks and leave the answer to the user.
             - A command that acts outside its window (marked act) asks the user first, in that window.

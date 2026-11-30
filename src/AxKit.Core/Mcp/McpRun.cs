@@ -24,18 +24,16 @@ public sealed record RunTarget(string Shown, string Identity)
 /// </summary>
 public static class McpRun
 {
-    /// <summary>The apps whose commands an AI tool never runs (MC-7.4): the password database, and the clipboard history, which serves no pipe at all.</summary>
-    public static readonly IReadOnlyList<string> NeverRun = [Dispatch.AxPass, Dispatch.AxClip];
+    /// <summary>The apps whose commands an AI tool never runs (MC-7.4): the apps that are never read (<see cref="McpTools.NeverReadApps"/>), which serve no pipe at all.</summary>
+    public static readonly IReadOnlyList<string> NeverRun = McpTools.NeverRead;
 
     /// <summary>What the tool answers while the switch is off (MC-7.2), the way to allow it included.</summary>
     public const string SwitchOff = "The user has not allowed AI tools to run commands in axKit. The user allows it in any axKit window: axKit menu, AI tools, Let AI tools run commands.";
 
-    /// <summary>The refusal for an app that never runs a command for an AI tool, or null when it may.</summary>
+    /// <summary>The refusal for an app that never runs a command for an AI tool, in its row's words ("axPass's commands are never run by AI tools: its windows hold passwords. The user runs them."), or null when it may.</summary>
     public static string? AppRefusal(string appVerb) =>
-        NeverRun.Contains(appVerb, StringComparer.OrdinalIgnoreCase)
-            ? appVerb.Equals(Dispatch.AxPass, StringComparison.OrdinalIgnoreCase)
-                ? "axPass's commands are never run by AI tools: its windows hold passwords. The user runs them."
-                : "axClip's commands are never run by AI tools: its window holds the clipboard's history. The user runs them."
+        McpTools.NeverReadOf(appVerb) is { } app
+            ? $"{Dispatch.Of(app.Verb).Name}'s commands are never run by AI tools: {app.Holds}. The user runs them."
             : null;
 
     /// <summary>What the tool answers while the window shows a Windows dialog (MC-7.3).</summary>

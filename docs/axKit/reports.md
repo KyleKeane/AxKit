@@ -135,14 +135,18 @@ part sent leaves the box unchecked, or cancels.
   numbered list of the user's own things (a recent file, a window, a folder, a template of the user's) by its menus
   and its number alone, "Session, Open recent file, entry 2", since its name may name a file (RP-4.2a). Until
   2026-11-25 only a command of the list was written. The title of each notice shown is written too, and a window
-  whose announcements may carry the user's content (axPass, axClip, the console windows) writes its commands and
-  notices alone (RP-4.2).
+  whose announcements may carry the user's content (axPass, axClip, axChat, the console windows) writes its commands
+  and notices alone (RP-4.2).
 - **RP-4.2 Never the user's text.** The content of an edit field (the message to Claude, a document, a password), a
-  conversation line of axClaude, a clipboard entry of axClip or a field value of axPass is never in a report. The
-  focus line names the control and its place only. axPass's and axClip's windows (the MCP's never-read apps, `McpTools.NeverRead`,
-  docs/axKit/mcp.md section 5) and the console windows, axClaude and axTerminal, whose spoken replies and output are
-  the user's conversation (the first real report, 2026-11-08, carried a spoken reply of Claude's), put only their
-  commands and notices in the ring, not their announcements (`AxKitForm.RecordsAnnouncements`).
+  conversation line of axClaude, a clipboard entry of axClip, a field value of axPass or a message or reply of axChat
+  is never in a report. The focus line names the control and its place only. axPass's, axClip's and axChat's windows
+  (the MCP's never-read apps, `McpTools.NeverReadApps`, docs/axKit/mcp.md section 5, MC-4.6) and the console windows,
+  axClaude and axTerminal, whose spoken replies and output are the user's conversation (the first real report,
+  2026-11-08, carried a spoken reply of Claude's), put only their commands and notices in the ring, not their
+  announcements (`AxKitForm.RecordsAnnouncements`). axChat's report form says so as it opens, in its row's words:
+  "Nothing of the conversation is in this report: axChat adds its commands and the titles of its notices alone."
+  (2026-11-30, the second look at axChat's first batch: until then its replies, its errors and its ends went into
+  the ring and so into the fuller form; `docs/axChat/local-system.md` D1.)
 - **RP-4.2a The plain form names nothing of the user's** (the user, 2026-11-14, after his own first two reports from
   a second computer showed a file's name and a folder's in public issues; both were deleted from GitHub). A report
   was public then; since the same day it is sealed for the maintainer alone (RP-4.4), who has no need of such names

@@ -15,7 +15,7 @@ namespace AxKit.Forms;
 /// setting is on, sends a fresh challenge, takes the HMAC answer under the key, then reads one line and answers it on
 /// its own thread: <c>hello</c> (the app and the title), <c>state</c>, <c>list</c>, <c>text</c>, <c>commands</c>,
 /// <c>said</c>, <c>pair</c>, which asks the user, or <c>run</c>, a command of the window's list run as its menu item would while the user allows it (MC-7), or <c>app</c>, a typed data tool of the window's app answered by its own code (MC-8); nothing here types a key or answers a notice. The
-/// window of an app that is never read (axPass, axClip, <see cref="McpTools.NeverRead"/>) serves no pipe.
+/// window of an app that is never read (axPass, axClip, axChat, <see cref="McpTools.NeverRead"/>) serves no pipe.
 /// </summary>
 internal sealed class McpChannel
 {

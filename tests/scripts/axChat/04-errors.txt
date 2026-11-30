@@ -60,3 +60,23 @@ expect said Connected to llama.cpp server
 wait 1100
 keys enter
 expect said Failed: Loading model (the server's answer, code 503)
+
+# Check: A key refused at a reply is forgotten
+# CH-2.3 (the second look at C1, L3): a key typed at Go is kept once the model list took it; when a reply's request
+# is refused with 401, the kept key is forgotten as at Go, so that the form no longer offers it.
+do Connect to...
+expect state "notice":"Connect"
+keys tab
+keys ctrl+a
+type http://127.0.0.1:39934/models/wrong-key
+keys tab
+type fixture-key-not-secret
+wait 1100
+keys enter
+expect said Connected to llama.cpp server
+wait 1100
+keys enter
+expect said Failed: The key was not accepted. The server said: Invalid API Key
+wait 500
+do Forget the kept key
+expect said No key is kept for this server

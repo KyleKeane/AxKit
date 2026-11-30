@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using AxKit.Core;
 using AxKit.Core.Ai;
+using AxKit.Core.Mcp;
 
 namespace AxKit.Forms;
 
@@ -233,10 +234,26 @@ internal sealed class AiHelpFlow
         return _form.HasConsent(ConsentTarget.AiHelp, "Before Claude helps in axKit", "&Connect", retry, () => _form.Announce("Not now: nothing was asked", true), AiApp);
     }
 
+    /// <summary>
+    /// Whether AI help is not offered in this window (AH-1.5; docs/axChat/local-system.md D1, D2): an app whose row of
+    /// <see cref="McpTools.NeverReadApps"/> has its refusal (axChat), refused with those words before anything is asked
+    /// or turned on.
+    /// </summary>
+    private bool Refused()
+    {
+        if (McpTools.NeverReadOf(_form.AppVerb)?.NoAiHelp is not { } refusal)
+        {
+            return false;
+        }
+
+        _form.Refuse(refusal);
+        return true;
+    }
+
     /// <summary>Shift+F1 and axKit, AI help, Ask about this window (AH-6): one field for the question, then the answer.</summary>
     public void AskAboutThisWindow()
     {
-        if (!AiReady(AskAboutThisWindow, out _, out _))
+        if (Refused() || !AiReady(AskAboutThisWindow, out _, out _))
         {
             return;
         }
@@ -255,7 +272,7 @@ internal sealed class AiHelpFlow
     /// </summary>
     public void AskClaude(string prompt, IReadOnlyList<string> extraFolders, string? resume, Action<AiAnswer> then)
     {
-        if (!AiReady(() => AskClaude(prompt, extraFolders, resume, then), out var settings, out var claude) || !AiWorkingFolder(out var workingFolder))
+        if (Refused() || !AiReady(() => AskClaude(prompt, extraFolders, resume, then), out var settings, out var claude) || !AiWorkingFolder(out var workingFolder))
         {
             return;
         }

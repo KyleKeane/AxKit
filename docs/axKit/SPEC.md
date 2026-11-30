@@ -1917,7 +1917,9 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   out when Claude stopped before axClaude saw it taken (the ninth review of 2026-11-29, H2: until then such a draft
   was said in axKit's words alone, "Enter in the empty field sends it" first); axChat's conversation with a language
   model (`docs/axChat/SPEC.md` CH-6, 2026-11-30): every reply stands under the label `ai:`, the same for every model
-  and server, and the first connection of a window, and the F1 text, give `AiCaution.Replies`: who writes the replies,
+  and server, and every connection to a model the conversation has no caution for, the conversation a new
+  conversation starts, and the F1 text, give `AiCaution.Replies` (CH-6.1; every connection and new conversation since
+  the second look of 2026-11-30, so that a saved conversation always carries it): who writes the replies,
   that they can be wrong, that axKit checked none of them, that axChat runs nothing a reply holds, and that acting on
   one is the user's own choice; a tool call a model asks for is shown as a line and never carried out (CH-D6). An offered command that holds a character no one sees or hears is refused, so that
   what runs is what the user heard (MC-9). With the screen, Claude Code draws
@@ -1936,7 +1938,7 @@ The design is `docs/axKit/reports.md` (RP-n, 2026-11-07); this section fixes wha
   run, the kind of control in focus and its place and the log's errors of the last day masked: by itself
   the window adds nothing that can name the user's files, folders, lists or items (`ReportPrivacy`, reports.md
   RP-4.2a); the check box, not checked, adds the window's title, the names, what the window said (`RecentActions`;
-  never in axClaude, axTerminal, axPass and axClip) and the log's last lines, redacted (`Redaction`). The report's
+  never in axClaude, axTerminal, axPass, axClip and axChat) and the log's last lines, redacted (`Redaction`). The report's
   title is the first line of the words. Send, or Ctrl+Enter in any control, sends; Escape cancels the form and keeps
   nothing (RP-D13). Your reports opens the
   Reports list in axTask.

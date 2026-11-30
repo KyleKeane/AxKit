@@ -92,6 +92,13 @@ public static class AddressRule
     }
 
     /// <summary>
+    /// Whether two checked addresses name the same server (CH-2.4a): the same scheme, host, port and path, a last
+    /// slash aside. A conversation goes on only with the server it was held with; another asks first.
+    /// </summary>
+    public static bool Same(Uri one, Uri other) =>
+        string.Equals(one.AbsoluteUri.TrimEnd('/'), other.AbsoluteUri.TrimEnd('/'), StringComparison.Ordinal);
+
+    /// <summary>
     /// The full address of an endpoint under a checked address: <c>/v1/models</c> under <c>http://127.0.0.1:9931</c>.
     /// An address that already ends in the endpoint's first part (<c>https://host/v1</c>, as services give it) does
     /// not get it twice.

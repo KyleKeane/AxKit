@@ -61,7 +61,7 @@ public static class AiToolsMode
     /// WF-9.2: whether the mode plays the script: it holds at least one <c>do</c> line (an <c>iffound do</c> counts),
     /// no line whose step word is <c>mcp</c>, <c>launch</c>, <c>adopt</c> or <c>use</c>, and exactly one
     /// <c>start</c>, whose first word is a verb of <see cref="Dispatch.Apps"/> that is not among
-    /// <see cref="McpTools.NeverRead"/> (an axPass or axClip window gives the tools nothing, so the pairing would
+    /// <see cref="McpTools.NeverRead"/> (an axPass, axClip or axChat window gives the tools nothing, so the pairing would
     /// never end). Every other script is the keyboard run's.
     /// </summary>
     public static bool Covers(IReadOnlyList<string> fileLines)

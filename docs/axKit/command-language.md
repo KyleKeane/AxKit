@@ -148,8 +148,9 @@ The conditions:
 6. **In the AI tools mode** (`--ai-tools`, `user-workflows.md` WF-9) a `do` step whose command the tools may run
    without asking goes through the AI tool's row instead, as the paired client the runner is; an act command stays
    on the keyboard, since nothing answers the question for the user.
-7. **axPass and axClip answer no AI tool.** Their windows serve no pipe; should one be reached, it refuses: "axPass's
-   commands are never run by AI tools: its windows hold passwords. The user runs them." (`McpRun.NeverRun`.)
+7. **axPass, axClip and axChat answer no AI tool.** Their windows serve no pipe; should one be reached, it refuses in
+   its row's words of `McpTools.NeverReadApps`: "axPass's commands are never run by AI tools: its windows hold
+   passwords. The user runs them." (`McpRun.NeverRun`.)
 8. **Never for AI tools: the switches that decide what an AI may do.** The whole axKit, AI tools submenu (Let AI
    tools read and open axKit, Let AI tools run commands, Add axKit to Claude Code, Forget AI tools, Read the log) and
    AI help's Use Claude in axKit and Folders Claude may read are not listed to an AI tool and cannot be named by one:

@@ -28,10 +28,11 @@ Plain `http://` addresses are taken only for your computer and your local networ
 - Type a message in the **message field** and press **Enter** (or Ctrl+Enter); Shift+Enter makes a new line. The message is sent with the whole conversation before it, since the servers remember nothing between requests, and the field empties.
 - While the model reads your message the working music plays; the reply's sound comes with its first words. The reply arrives into the conversation as it is written, under `ai:`, and is spoken a sentence at a time; **Done** is said when it ends.
 - **Ctrl+I** stops the reply at once: what came stays, with the line `stopped` under it, and "Stopped" is said.
-- When the end is not the model's own, a line says so: "Cut off at the length limit", "The model refused", or "Failed:" and the server's words. A message that got no reply goes back into the empty field, to send again.
+- When the end is not the model's own, a line says so: "Cut off at the length limit", "The model refused", or "Failed:" and the server's words. A message that got no reply goes back into the empty field, to send again; when you have typed something else in the field meanwhile, that stays, and the message is written out at the end of the conversation instead. Either is said.
 - **F8** says the model, how long the last reply took and its tokens, and the tokens of the conversation.
 - **Escape** in the field sends nothing; it says which keys do.
-- **Ctrl+N** starts a new conversation with the same server, after a question: the old one is kept nowhere.
+- **Ctrl+N** starts a new conversation with the same server, after a question: the old one is kept nowhere. The new conversation starts with the caution about the model's replies, as the first one did.
+- Session, Connect to another server's address while a conversation is going asks the same question first, so that your conversation is never sent to another server without your word: New conversation (Enter) connects there with an empty conversation; No (Escape) stays connected as before, the conversation kept.
 - **Ctrl+S** (Session, Save conversation as text) saves the conversation as the window shows it. axChat keeps no conversation by itself: it lives in the window until you close it.
 
 In the conversation (Alt+2, or Tab), the letters are axClaude's: **i** and **o** go to the next message and reply, **c** to the next reply's first line, **h** to the next heading (a reply's headings are headings), **p** to the next paragraph, **e** to the next error, **d** to the next line that ends a reply the model did not end, **s** to the next line of axChat's own; Shift with the letter goes back. **l** says the line number, **m** bookmarks the line, **Enter** quotes the line into the message field, **Escape** goes back to the field. Alt+1 is the message field and Alt+3 the latest reply.
@@ -56,7 +57,9 @@ Options, Speak replies turns the spoken replies off and on (on at first). Option
 
 ## Privacy
 
-axChat sends nothing before you press Go, and nothing while the window is idle. It talks only to the address you typed: on Go, the server's list of models; for each message, the conversation so far. A server on your computer or local network is reached directly, never through a proxy; a server on the internet receives your words under its own terms. Your key goes only to that server and is kept for your Windows account alone, never in a settings file. axChat's log holds numbers only, never a message, a reply, an address or a key. Help, About, Privacy says all of axKit's.
+axChat sends nothing before you press Go, and nothing while the window is idle. It talks only to the address you typed: on Go, the server's list of models; for each message, the conversation so far. A server on your computer or local network is reached directly, never through a proxy; a server on the internet receives your words under its own terms. Your key goes only to that server and is kept for your Windows account alone, never in a settings file; a key the server refuses is forgotten. axChat's log holds numbers only, never a message, a reply, an address or a key.
+
+Nothing of the conversation leaves the window by axKit's own means. AI tools such as Claude Code cannot see an axChat window or run its commands; AI help (Shift+F1) is not offered in it and says so; and a report (F4) from it carries its commands and the titles of its notices alone, never a message or a reply, as its form says when it opens. Help, About, Privacy says all of axKit's.
 
 ## Updates
 
