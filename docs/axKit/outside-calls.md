@@ -139,10 +139,10 @@ Calls (2):
 
 Calls (3):
 
-- **axChat**, `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.HelpAsync`, by `ProcessRun.RunAsync`: the user's llama-server.exe with --help alone, before each start, so that a start with an option the build does not know is refused with the reason (CH-10.2); it starts no server.
-  Code: `var result = await ProcessRun.RunAsync(start, [], HelpTime, stop).ConfigureAwait(false);`
-- **axChat**, `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.Launch`, by `new Process`: the user's llama-server.exe started by Session, Start the server, as the router of the model folder on 127.0.0.1 alone with the options of local-system.md section 4 and nothing else, its key and the allowed names alone in its environment, in a job that ends it and its model processes with axChat (CH-10).
-  Code: `var process = new Process { StartInfo = start };`
+- **axChat**, `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.HelpAsync`, by `ProcessRun.RunAsync`: the user's llama-server.exe with --help alone, before each start, so that a start with an option the build does not know is refused with the reason (CH-10.2); it starts no server, gets no key, and runs in a job of its own, its image checked to be the approved file at once (C3b, L1).
+  Code: `var result = await ProcessRun.RunAsync(start, [], HelpTime, stop, process =>`
+- **axChat**, `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.StartApproved`, by `CreateProcess (Windows)`: the user's llama-server.exe started by Session, Start the server, as the router of the model folder on 127.0.0.1 alone with the options of local-system.md section 4 and nothing else, its key and the allowed names alone in its environment; suspended until it is checked to be the approved file and is in the job that ends it and its model processes with axChat (CH-10, CH-10.6).
+  Code: `if (!CreateProcessW(path, commandLine, 0, 0, false, CreateSuspended | CreateNoWindow | CreateUnicodeEnvironment, EnvironmentBlock(environment),`
 - **shared by every app**, `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, by `new Process`: the one place a program is started without a window and run to its end with both outputs read; which program and why is said at each call of Run and RunAsync, in its own comment.
   Code: `using var process = new Process { StartInfo = start };`
 
@@ -419,9 +419,8 @@ Used in 20 places:
 
 Defined in .NET, System.Diagnostics: a process object, whose Start method starts the program of its start info.
 
-Used in 3 places:
+Used in 2 places:
 
-- `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.Launch`, for llama-server.
 - `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, for Claude Code and Git and KeePassXC and llama-server and Windows.
 - `src/AxMCP.Core/StdioServer.cs`, in `StdioServer.Start`, for MCP servers.
 
@@ -458,9 +457,10 @@ Used in 1 place:
 
 Defined in Windows' `kernel32.dll`, declared for axKit in `src/AxAutomate.Core/Native.cs` (`public static extern bool CreateProcessW(string? application, StringBuilder commandLine, nint processAttributes, nint threadAttributes,`).
 
-Used in 2 places:
+Used in 3 places:
 
 - `src/AxAutomate.Core/Window.cs`, in `Window.Create`, for axKit.
+- `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.StartApproved`, for llama-server.
 - `src/AxKit.Core/Pty/PtyHost.cs`, in `PtyHost.Start`, for Claude Code and Shells.
 
 ### ShellExecuteEx (Windows), program

@@ -245,3 +245,4 @@ Starts with: Open axChat.
 
 1. Press F7 (Safety; Session menu).
     You hear something with "The watchdog is off" in it.
+    You hear something with "the watchdog stopped llama.cpp's server: one of its processes held a connection" in it.

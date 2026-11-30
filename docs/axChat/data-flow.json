@@ -13,9 +13,9 @@
       "id": "window",
       "name": "axChat's window (src/AxChat)",
       "reads": ["your keys and commands", "the settings", "the replies as axChat's own events (ChatEvent)", "the watchdog's state"],
-      "writes": ["the settings", "the models' preset", "a saved conversation", "the log"],
+      "writes": ["the settings", "the models' preset", "a saved conversation", "the log", "the log of events"],
       "reaches": ["Chat servers", "llama-server"],
-      "never": ["records an announcement for a report, serves a pipe to the AI tools, or answers AI help (McpTools.NeverReadApps, CH-7.5)", "writes a message, a reply, an address or a key into the log or the diagnostics (CH-7.4)"]
+      "never": ["records an announcement for a report, serves a pipe to the AI tools, or answers AI help (McpTools.NeverReadApps, CH-7.5)", "writes a message, a reply, an address or a key into the log or the diagnostics (CH-7.4)", "writes a word of what it says into the log of events, which the bundle's shared code keeps for every window only when you turn it on (Options, Keep a log of events), with the time and the kind of each event alone"]
     },
     {
       "id": "requests",
@@ -31,7 +31,7 @@
       "reads": ["axChat's requests, with the start's key", "the model files of your model folder", "the models' preset", "its environment: the allowed names and the key alone"],
       "writes": [],
       "reaches": ["its model processes, on 127.0.0.1"],
-      "never": ["has what it prints read or kept by axChat", "downloads (--offline; axChat never asks POST /models)", "serves the web UI (--no-ui)", "takes a request without the key", "listens outside 127.0.0.1 or connects outside this computer (the watchdog stops it, CH-10.6)", "loads a library from the model folder (its working folder is its own)", "runs as a program other than the one you approved (CH-10.6)"]
+      "never": ["has what it prints read or kept by axChat", "downloads (--offline; axChat never asks POST /models)", "serves the web UI (--no-ui)", "answers anything but its health without the key", "listens outside 127.0.0.1 or ::1, or connects outside this computer, at the watchdog's checks every 2 seconds without being stopped (a connection that opens and closes between checks, a name looked up through Windows or a process started outside its job is not seen; the firewall rule, the maintainer's decision, would cover those, CH-10.6)", "loads a library from the model folder (its working folder is its own)", "starts from a file other than the one you approved: it is started suspended from the approved file, checked to be that file before it runs, and the file is held unchanged while it runs (CH-10.6)"]
     },
     {
       "id": "models",
@@ -44,7 +44,7 @@
     {
       "id": "watchdog",
       "name": "The watchdog (AxChat.Core's Watchdog, ServerWatch, SocketTable)",
-      "reads": ["Windows' tables of sockets", "the processes of the server's job and the program of each", "the server program's SHA-256, before each start"],
+      "reads": ["Windows' tables of sockets", "the processes of the server's job and the file each runs, by its identity", "the server program's SHA-256, before each start"],
       "writes": ["the log"],
       "reaches": [],
       "never": ["makes a request", "reads the conversation", "speaks on a quiet check"]
@@ -122,6 +122,14 @@
       "protection": "none: it holds nothing of a conversation",
       "kept": "as axKit's log is kept",
       "by": "AxKit.Core's Log, for every app"
+    },
+    {
+      "key": "the log of events",
+      "where": "%LOCALAPPDATA%\\AxKit\\logs\\events.log",
+      "holds": "the time and the kind of each event a window raised at the bundle's door (a sound's moment: Done, Failed, ProgramEnded), never a word of what was said or shown; nothing while it is off",
+      "protection": "none: it holds nothing of a conversation",
+      "kept": "off until you turn it on (Options, Keep a log of events); past a megabyte it replaces its older file",
+      "by": "AxKit.Core's EventLogger, through AxKit.Forms' EventDoor, for every window"
     }
   ],
   "destinations": [
@@ -155,11 +163,11 @@
     },
     {
       "data": "The server program's SHA-256",
-      "path": ["taken when you choose the program", "said in short, written into the conversation in full, kept in the settings", "compared before each start, the program's file held unchanged until it has started; a change is asked about again"]
+      "path": ["taken when you choose the program", "said in short, written into the conversation in full, kept in the settings", "compared before each start, the program's file held unchanged from then until the server has ended; the program Windows starts checked to be that file before it runs; a change is asked about again"]
     },
     {
       "data": "What the watchdog finds",
-      "path": ["Windows' tables of sockets and the server's processes, read every two seconds", "its decision, in memory", "on a violation: the server and its job stopped, a line of axChat's own in the conversation, the words said, the log in fixed words with numbers"]
+      "path": ["Windows' tables of sockets, the server's processes and the file each runs, read every two seconds", "its decision, in memory; what it could not read is a violation too", "on a violation: the server and its job stopped, a line of axChat's own in the conversation, the words said, the log in fixed words with numbers"]
     }
   ]
 }

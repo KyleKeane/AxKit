@@ -97,7 +97,12 @@ which the file takes each row as it is built.
   that they too refuse a caller without it (the second look at batch C2, 2026-11-30, H1 to H3 and M1: with the key in
   `--api-key-file` the model processes took any caller of this computer, and their prompt cache let a conversation be
   guessed back; a library in the model folder was loaded; `GGML_BACKEND_PATH` or a proxy came in by the environment).
-  It never passes `-hf`, `-mu`, `-dr`, a `--*-default` preset, `--connect`, `--tools`, `--agent`, any MCP option,
+  The program started is the file approved (the second look at C3, H1 and H2): started suspended from the path
+  Windows gives for the held, hashed file, checked by its file identity before it runs, put into its job, then let
+  run; the file held unchanged for the server's life. The key in the environment is never on disk, but a program of
+  the same Windows account can read a process's environment, so it keeps out other accounts, not this one (L4); the
+  help runs without it (L1); the profile's folders of settings stay out of the environment, `USERPROFILE` stays
+  (b12810's router needs it, L8). It never passes `-hf`, `-mu`, `-dr`, a `--*-default` preset, `--connect`, `--tools`, `--agent`, any MCP option,
   `--api-key` or `--api-key-file`, and axKit never calls the router's `POST /models` or `DELETE /models` (by a reading
   of b12810's source, `POST /models` starts a download that does not honour `--offline`; open point 9.1). The model
   processes take an `image_url` of a request and may fetch a public picture (the second look at C2, L3): axChat sends
@@ -151,8 +156,19 @@ the safe options fixed by axKit's one place for that program.
   start, a changed file asked about again; once the server answered, its port its own and a request without the key
   refused before the key is sent. On a violation the server and its job are stopped, the reason said, written into the
   conversation and logged in fixed words with numbers; the custody record waits for S1, the firewall rule and the
-  converters' children for their stages. What it cannot see: a connection between two checks, a library beside the
-  program (the program file alone is hashed).
+  converters' children for their stages. Since the second look at C3 (batch C3b, the same day): the server started
+  suspended from the held file and checked by its file identity before it runs and before it is in its job (H1); the
+  file held for the server's whole life and every process of the job compared by file identity, never by path (H2);
+  whatever the watchdog cannot read is a violation, never a pass: a process of the job whose file Windows will not
+  say at two checks in a row (H5), no full list of the job's processes or an empty one while the server runs (M4), any
+  error in a check (L5); a stop at the start said as the start's (L6). Every word says exactly what is checked (M2,
+  M3): "no listener but 127.0.0.1 or ::1, and no outside connection seen at its checks, every 2 seconds".
+  **What it cannot see** (the coordinating session's frame, 2026-11-30): a watchdog that watches a hostile program
+  from outside never sees everything: a connection that opens and closes between two checks, a name looked up through
+  Windows' DNS service (made by Windows' own service, not the server's process), a process started through Windows
+  outside the job (a WMI call), a library beside the program (the program file alone is identified and hashed). Only
+  the operating system covers the first three, by a firewall rule or a sandbox: the maintainer's decision, written on
+  his return page.
 - **The firewall as backstop.** An outbound block rule for `llama-server.exe` and each converter needs administrator
   rights, so axKit shows the exact command and the user runs it; the watchdog checks the rule is there and says so
   when it is not.

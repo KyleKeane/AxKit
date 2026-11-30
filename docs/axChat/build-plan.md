@@ -67,3 +67,17 @@ Claude Code's stream as a source of axChat) wait for that sitting.
   allow-list, the program's own working folder, a job required, `--models-max` 1 to 16, the question at a plain start
   and axChat among `McpTools.StartsAProgram`; script 09 and script 05 extended. Owed: its NVDA hearing and the second
   look.
+- 2026-11-30: C3 committed (f4f3ed40); its second look found Highs (H1 a junction turned after the hash started
+  another program; H2 the approved file free to be renamed and replaced once the server ran; H5 a process of the job
+  that refused to be asked was passed over as ended), Mediums (M2, M3 words that claimed more than the watchdog checks;
+  M4 an empty process list taken as an end) and Lows. The frame: a watchdog from outside never sees everything (a
+  connection between checks, a name looked up through Windows, a process started outside the job); the operating
+  system's firewall rule or sandbox is the maintainer's decision. C3b built in the shared checkout, not yet committed
+  (`C:\Temp\axkit-tools\brief-axchat3b.md`): the server started suspended from the held file's final path and checked
+  by its file identity before it runs and before it is in its job (`ProgramFile`, `ServerProcess.StartApproved`); the
+  file held for the server's life and the job's programs compared by file identity; whatever the watchdog cannot read
+  a violation (`ChildJob.ProcessIds` null, `CheckList`, `CheckPrograms` with one check's grace, `Guarded`); a stop at
+  the start said as the start's; every word saying exactly what is checked, held by `WatchdogTests` over every text
+  of axChat's; the help without the key in a job of its own; `APPDATA` and `LOCALAPPDATA` out (`USERPROFILE` stays:
+  b12810's router needs it, tried by hand); `DataFlowTests` with the forms the look listed; the log of events in
+  `data-flow.json`. Owed: its NVDA hearing and the second look.

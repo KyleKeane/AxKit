@@ -49,8 +49,10 @@ public static class LlamaServer
         "--tools", "--tools-runtime", "-ag", "--agent", "--ui-agent",
         "--ui-mcp-proxy", "--webui-mcp-proxy", "--ui-mcp-proxy-allow-private-urls", "--mcp-servers-config", "--mcp-servers-json",
         "--ui", "--webui",
-        // The key on the command line, where every program of this computer can read it, or in a file left on disk:
-        // it goes in the environment (KeyVariable), the second look at C2, H2 and H3.
+        // The key never on the command line or in a file: it goes in the environment (KeyVariable), the second look at C2,
+        // H2 and H3. The gain is that the key is never on disk; a program of the same Windows account can read a
+        // process's environment as it can its command line, so the key keeps out programs of other accounts and
+        // callers that cannot read the server's process, not a program of this account (the second look at C3, L4).
         "--api-key", "--api-key-file",
     ];
 
@@ -61,9 +63,13 @@ public static class LlamaServer
     /// The names of the environment the server is given, and no other (the second look at C2, M1): what Windows and a
     /// program need to run. Every other name stays out: Hugging Face's and llama.cpp's own (<c>HF_*</c>,
     /// <c>LLAMA_ARG_*</c>), ggml's (<c>GGML_BACKEND_PATH</c> loads a library from anywhere), the proxies', the
-    /// certificates', OpenMP's. <c>PROCESSOR_*</c> is allowed by its prefix (<see cref="ProcessorPrefix"/>).
+    /// certificates', OpenMP's, and the profile's folders of settings (<c>APPDATA</c>, <c>LOCALAPPDATA</c>, the second
+    /// look at C3, L8). <c>USERPROFILE</c> stays: b12810's router does not start without it ("Failed to determine HF
+    /// cache directory", tried by hand on 2026-11-30), though with <c>--offline</c> it downloads nothing. <c>PATH</c>
+    /// stays for the builds that load a GPU's libraries from it. <c>PROCESSOR_*</c> is allowed by its prefix
+    /// (<see cref="ProcessorPrefix"/>).
     /// </summary>
-    public static readonly IReadOnlyList<string> AllowedNames = ["APPDATA", "LOCALAPPDATA", "NUMBER_OF_PROCESSORS", "PATH", "SystemDrive", "SystemRoot", "TEMP", "TMP", "USERPROFILE", "windir"];
+    public static readonly IReadOnlyList<string> AllowedNames = ["NUMBER_OF_PROCESSORS", "PATH", "SystemDrive", "SystemRoot", "TEMP", "TMP", "USERPROFILE", "windir"];
 
     /// <summary>The prefix of the processor's names Windows sets (<c>PROCESSOR_ARCHITECTURE</c> and its kin), allowed in the environment.</summary>
     public const string ProcessorPrefix = "PROCESSOR_";
@@ -150,6 +156,14 @@ public static class LlamaServer
     /// </summary>
     public static Dictionary<string, string> Environment(IEnumerable<KeyValuePair<string, string?>> parent, string key)
     {
+        var clean = CleanEnvironment(parent);
+        clean[KeyVariable] = key;
+        return clean;
+    }
+
+    /// <summary>Of the parent's environment, the names <see cref="IsAllowed"/> alone, and no key: the environment of the build's <c>--help</c>, which needs none (the second look at C3, L1).</summary>
+    public static Dictionary<string, string> CleanEnvironment(IEnumerable<KeyValuePair<string, string?>> parent)
+    {
         var clean = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (name, value) in parent)
         {
@@ -159,7 +173,6 @@ public static class LlamaServer
             }
         }
 
-        clean[KeyVariable] = key;
         return clean;
     }
 

@@ -98,14 +98,20 @@ when you send a report; axChat's last below:
   folder, axChat's preset of models (`%APPDATA%\AxKit\axChat-models.ini`, written by axChat) and how many models it may
   load; never an option that downloads, opens a tunnel, or runs tools or an agent. Its environment holds a short list of
   Windows' own settings and its key alone: a new random key for each start, kept in axChat's memory and never on disk,
-  in `LLAMA_API_KEY`, which it hands to the processes it starts for its models, so that neither it nor they answer a
-  program of your computer without the key. axChat then talks to it on 127.0.0.1 as to any chat server: its health
+  in `LLAMA_API_KEY`, which it hands to the processes it starts for its models, so that neither it nor they answer
+  anything but their health without the key (a program of your own Windows account can read a process's environment,
+  so the key keeps out other accounts, not your own programs). Only the program file you approved is started: it is
+  started paused, checked to be that very file, put into its job and only then let run, and the file is held
+  unchanged while it runs. axChat then talks to it on 127.0.0.1 as to any chat server: its health
   while it starts, once its models without the key (which it must refuse), its models, a load and an unload on
   Session, Models, and your conversation; never its request that downloads a model or the one that removes one. Its
-  output is not read or kept. While it runs, axChat's watchdog reads Windows' tables of connections every two seconds
-  (no request) and stops it and its processes, and says why, if one of them listens anywhere but 127.0.0.1 or connects
-  anywhere but your computer's loopback (`docs/axChat/SPEC.md` CH-10.6; every part and what it touches,
-  `docs/axChat/data-flow.md`). It and the processes it starts for its models end when the window closes, at Session,
+  output is not read or kept. While it runs, axChat's watchdog reads Windows' tables of sockets and the server's
+  processes every two seconds (no request) and stops it and its processes, and says why, if at a check one of them
+  listens anywhere but 127.0.0.1 or ::1, connects anywhere outside your computer, or runs another file, or if
+  anything cannot be checked. It sees no listener but 127.0.0.1 or ::1 and no outside connection at its checks, every
+  2 seconds; a connection that opens and closes between checks, a name looked up through Windows, or a process started
+  outside its job is not seen: a firewall rule (your decision) covers those (`docs/axChat/SPEC.md` CH-10.6; every part
+  and what it touches, `docs/axChat/data-flow.md`). It and the processes it starts for its models end when the window closes, at Session,
   Stop the server, and when axKit ends.
 
 axTask is local only and makes no network request. A list can keep a history of its changes, off until you turn it

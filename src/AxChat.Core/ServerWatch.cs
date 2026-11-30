@@ -25,30 +25,64 @@ public enum WatchProblem
 
     /// <summary>Once it answered, the server answered a request without its key (asked once, at the start).</summary>
     TakesNoKey,
+
+    /// <summary>Windows gave no full list of the processes of the server's job, or an empty one while the server ran (the second look at C3, M4).</summary>
+    ProcessesUnreadable,
+
+    /// <summary>Windows would not say, at two checks in a row, which file a process of the job runs: a process the job lists is alive, and one that hides its program is no process of the approved one (the second look at C3, H5).</summary>
+    ProgramUnreadable,
+
+    /// <summary>A check failed with an error, so nothing could be checked (the second look at C3, L5).</summary>
+    CheckFailed,
 }
 
 /// <summary>
-/// One violation the watchdog found: its kind, the process, the port and the address where they belong to it. The
-/// words said to the user (<see cref="Words"/>) name the address, which is the user's own computer's; the words of the
-/// log (<see cref="LogWords"/>) are fixed words with numbers only (SPEC.md CH-7.4).
+/// One violation the watchdog found: its kind, the process, the port and the address where they belong to it; for a
+/// socket that waits, whether it was TCP or UDP (<see cref="Protocol"/>); whether the check at the start found it,
+/// before the key was sent (<see cref="AtStart"/>), or the watchdog afterwards. The words said to the user
+/// (<see cref="Words"/>, <see cref="Said"/>) name the address, which is the user's own computer's, and say exactly what
+/// was seen, no more; the words of the log (<see cref="LogWords"/>) are fixed words with numbers only (SPEC.md CH-7.4).
 /// </summary>
 public sealed record WatchViolation(WatchProblem Problem, int ProcessId, int Port, string Address)
 {
+    /// <summary>For <see cref="WatchProblem.WaitsOutside"/>: a TCP listener, or a UDP socket, which takes what is sent to it but takes no connection.</summary>
+    public SocketProtocol Protocol { get; init; } = SocketProtocol.Tcp;
+
+    /// <summary>Found by the check at the start, before the server was sent its key (the second look at C3, L6); else by the watchdog while it ran.</summary>
+    public bool AtStart { get; init; }
+
     /// <summary>What was wrong, after "llama.cpp's server was stopped: ".</summary>
     public string Words => Problem switch
     {
-        WatchProblem.WaitsOutside => $"one of its processes took connections on {Address}, port {Port}, where other computers could reach it; it may listen on 127.0.0.1 alone",
+        WatchProblem.WaitsOutside when Protocol == SocketProtocol.Udp => $"one of its processes had a UDP socket on {Address}, port {Port}, {Where}; it may use 127.0.0.1 or ::1 alone",
+        WatchProblem.WaitsOutside => $"one of its processes listened on {Address}, port {Port}, {Where}; it may listen on 127.0.0.1 or ::1 alone",
         WatchProblem.ConnectsOutside => $"one of its processes held a connection to {Address}, port {Port}, an address outside this computer's loopback",
         WatchProblem.ForeignClient => $"a program outside axChat, process {ProcessId}, connected to one of its model processes, port {Port}",
-        WatchProblem.OtherProgram => $"its job held a program other than the llama-server you approved, process {ProcessId}",
-        WatchProblem.PortTaken when ProcessId != 0 => $"another program, process {ProcessId}, listens on its port {Port}; nothing was sent to it",
-        WatchProblem.PortTaken => $"none of its processes listens on its port {Port}, so what answered there may be another program; nothing was sent to it",
-        WatchProblem.TakesNoKey => $"it answered a request without its key on port {Port}, so any program on this computer could have used it; nothing was sent to it",
-        _ => "Windows did not give its table of connections, so the watchdog could not check it",
+        WatchProblem.OtherProgram => $"process {ProcessId} of its job runs a file other than the llama-server you approved",
+        WatchProblem.PortTaken when ProcessId != 0 => $"another program, process {ProcessId}, listens on its port {Port}{(AtStart ? "; its key was not sent to it" : string.Empty)}",
+        WatchProblem.PortTaken => $"none of its processes listens on its port {Port}, so what answered there may be another program; its key was not sent to it",
+        WatchProblem.TakesNoKey => $"it answered a request without its key on port {Port}, so any program on this computer could have used it; its key was not sent to it",
+        WatchProblem.ProcessesUnreadable => "Windows gave no full list of the processes of its job while it ran, so they could not be checked",
+        WatchProblem.ProgramUnreadable => $"Windows would not say which file process {ProcessId} of its job runs, so it could not be checked",
+        WatchProblem.CheckFailed => "a check failed with an error, so it could not be checked",
+        _ => "Windows did not give its tables of sockets, so it could not be checked",
     };
 
+    /// <summary>The whole sentence said and written into the conversation: the stop, by the start's check or the watchdog, and why.</summary>
+    public string Said => (AtStart ? "llama.cpp's server was stopped before its key was sent: " : "llama.cpp's server was stopped: ") + Words;
+
+    /// <summary>Who stopped it, as Session, Safety says it: "the check at its start" or "the watchdog".</summary>
+    public string StoppedBy => AtStart ? "the check at its start" : "the watchdog";
+
     /// <summary>The log's line: fixed words and numbers.</summary>
-    public string LogWords => $"{Problem}, process {ProcessId}, port {Port}";
+    public string LogWords => $"{Problem}, process {ProcessId}, port {Port}{(AtStart ? ", at the start" : string.Empty)}";
+
+    /// <summary>Where a waiting socket was, in words: another address of the loopback, every address, or one other computers reach.</summary>
+    private string Where =>
+        !IPAddress.TryParse(Address, out var address) ? "an address other than 127.0.0.1 or ::1"
+        : ServerWatch.IsLoopback(address) ? "an address other than 127.0.0.1 or ::1"
+        : address.Equals(IPAddress.Any) || address.Equals(IPAddress.IPv6Any) ? "every address of this computer, where other computers could reach it"
+        : "where other computers could reach it";
 }
 
 /// <summary>
@@ -57,8 +91,12 @@ public sealed record WatchViolation(WatchProblem Problem, int ProcessId, int Por
 /// process of the job waits (a TCP listener, a UDP socket) on 127.0.0.1 or ::1 alone, and holds a connection to this
 /// computer's loopback alone; no process outside the job holds a connection to a port a model process listens on (only
 /// the router talks to them; a second guard behind their key, the second look at C2, H2), nor listens on the server's
-/// port; every process of the job runs the approved program
-/// (<see cref="CheckPrograms"/>). The rows of other processes are read only for that third rule.
+/// port; every process of the job runs the approved file, by its identity (<see cref="CheckPrograms"/>); the job's list
+/// of processes is there whole while the server runs (<see cref="CheckList"/>). The rows of other processes are read
+/// only for the rules about the model processes and the port. What it cannot see, since it looks every two seconds
+/// from outside: a connection that opens and closes between two checks, a name looked up through Windows' own DNS
+/// service, a process started through Windows outside the job; only the operating system (a firewall rule, the
+/// maintainer's decision) covers those.
 /// </summary>
 public static class ServerWatch
 {
@@ -82,7 +120,7 @@ public static class ServerWatch
             {
                 if (!IsOwnAddress(row.Local))
                 {
-                    return new WatchViolation(WatchProblem.WaitsOutside, row.ProcessId, row.LocalPort, Said(row.Local));
+                    return new WatchViolation(WatchProblem.WaitsOutside, row.ProcessId, row.LocalPort, Said(row.Local)) { Protocol = row.Protocol };
                 }
 
                 if (row.Protocol == SocketProtocol.Tcp && row.ProcessId != server)
@@ -129,21 +167,43 @@ public static class ServerWatch
             : new WatchViolation(WatchProblem.PortTaken, 0, port, LlamaServer.Host);
 
     /// <summary>
-    /// The first process of the job whose program is not <paramref name="approved"/> (any case), or null; a process
-    /// whose program could not be read (null: it has ended) is passed over, and so is Windows' console host
-    /// (<paramref name="consoleHost"/>), which Windows starts for a console program without a window.
+    /// The list of the job's processes (the second look at C3, M4): no list, or an empty one while the server has not
+    /// ended (<paramref name="serverEnded"/>), is the violation <see cref="WatchProblem.ProcessesUnreadable"/>, never a
+    /// server that has ended; null otherwise.
     /// </summary>
-    public static WatchViolation? CheckPrograms(IReadOnlyDictionary<int, string?> programs, string approved, string consoleHost)
+    public static WatchViolation? CheckList(IReadOnlyList<int>? ids, bool serverEnded) =>
+        ids is null || (ids.Count == 0 && !serverEnded) ? new WatchViolation(WatchProblem.ProcessesUnreadable, 0, 0, string.Empty) : null;
+
+    /// <summary>
+    /// The files the processes of the job run, by their identity, never by a path (the second look at C3, H2): the
+    /// first process, by its id, whose file is neither <paramref name="approved"/> nor Windows' console host
+    /// (<paramref name="consoleHost"/>, which Windows starts for a console program without a window) is
+    /// <see cref="WatchProblem.OtherProgram"/>. A process whose file Windows would not say (null) is alive, since the job
+    /// lists it: it is <see cref="WatchProblem.ProgramUnreadable"/> when it was so at the check before too
+    /// (<paramref name="unreadBefore"/>; one check's grace for a process that ended between the list and the asking,
+    /// H5). Also the processes unread now, for the next check.
+    /// </summary>
+    public static (WatchViolation? Violation, IReadOnlySet<int> Unread) CheckPrograms(IReadOnlyDictionary<int, FileIdentity?> programs, FileIdentity approved, FileIdentity? consoleHost, IReadOnlySet<int> unreadBefore)
     {
+        var unread = new HashSet<int>();
+        WatchViolation? violation = null;
         foreach (var (id, program) in programs.OrderBy(pair => pair.Key))
         {
-            if (program is not null && !Same(program, approved) && !Same(program, consoleHost))
+            if (program is null)
             {
-                return new WatchViolation(WatchProblem.OtherProgram, id, 0, string.Empty);
+                unread.Add(id);
+                if (unreadBefore.Contains(id))
+                {
+                    violation ??= new WatchViolation(WatchProblem.ProgramUnreadable, id, 0, string.Empty);
+                }
+            }
+            else if (program != approved && program != consoleHost)
+            {
+                violation ??= new WatchViolation(WatchProblem.OtherProgram, id, 0, string.Empty);
             }
         }
 
-        return null;
+        return (violation, unread);
     }
 
     /// <summary>Whether a waiting socket's address is this computer's own alone: 127.0.0.1 or ::1, as the server is started.</summary>
@@ -159,9 +219,6 @@ public static class ServerWatch
 
     private static bool IsUnspecified(IPAddress address) =>
         address.Equals(IPAddress.Any) || address.Equals(IPAddress.IPv6Any);
-
-    private static bool Same(string one, string other) =>
-        string.Equals(Path.GetFullPath(one), Path.GetFullPath(other), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>An address as said, an IPv4 address mapped into IPv6 as IPv4 (the tables hold no scope).</summary>
     private static string Said(IPAddress address) =>

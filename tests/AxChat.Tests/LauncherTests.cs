@@ -169,6 +169,24 @@ public sealed class LauncherTests
         Assert.Equal("the-starts-key", clean[LlamaServer.KeyVariable]);
     }
 
+    [Fact]
+    public void The_profiles_folders_of_settings_stay_out_and_the_help_gets_no_key()
+    {
+        // The second look at C3, L8 (USERPROFILE stays: b12810's router does not start without it, tried by hand) and
+        // L1 (the help needs no key).
+        var parent = new Dictionary<string, string?>
+        {
+            ["APPDATA"] = @"C:\profile\AppData\Roaming",
+            ["LOCALAPPDATA"] = @"C:\profile\AppData\Local",
+            ["USERPROFILE"] = @"C:\profile",
+            ["SystemRoot"] = @"C:\Windows",
+            ["LLAMA_API_KEY"] = "not-the-key",
+        };
+
+        Assert.Equal(["SystemRoot", "USERPROFILE"], LlamaServer.CleanEnvironment(parent).Keys.Order(StringComparer.OrdinalIgnoreCase));
+        Assert.Equal(["LLAMA_API_KEY", "SystemRoot", "USERPROFILE"], LlamaServer.Environment(parent, "k").Keys.Order(StringComparer.OrdinalIgnoreCase));
+    }
+
     [Theory]
     [InlineData(@"C:\llama\llama-server.cmd")]
     [InlineData(@"C:\llama\llama-server.bat")]

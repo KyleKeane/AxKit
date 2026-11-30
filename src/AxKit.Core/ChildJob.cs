@@ -57,9 +57,11 @@ public sealed class ChildJob : IDisposable
 
     /// <summary>
     /// The ids of the processes in the job now (<c>JobObjectBasicProcessIdList</c>): the program put into it and every
-    /// process it started that is still running. Empty when the job is closed or Windows gives no list.
+    /// process it started that is still running. Empty when the job is closed; null when Windows gives no list, or one
+    /// that does not hold every process of the job, or the job holds more than <see cref="MaxListed"/> (axChat's
+    /// watchdog takes that as a violation, never as a job that has ended: the second look at axChat's C3, M4).
     /// </summary>
-    public IReadOnlyList<int> ProcessIds()
+    public IReadOnlyList<int>? ProcessIds()
     {
         lock (_gate)
         {
@@ -72,9 +74,12 @@ public sealed class ChildJob : IDisposable
                 var buffer = Marshal.AllocHGlobal(size);
                 try
                 {
-                    if (QueryInformationJobObject(_handle, BasicProcessIdList, buffer, size, 0))
+                    var listed = QueryInformationJobObject(_handle, BasicProcessIdList, buffer, size, 0);
+                    var error = Marshal.GetLastPInvokeError();
+                    var assigned = listed ? Marshal.ReadInt32(buffer, 0) : 0;
+                    var count = listed ? Marshal.ReadInt32(buffer, 4) : 0;
+                    if (listed && count == assigned && count <= capacity)
                     {
-                        var count = Math.Min(Marshal.ReadInt32(buffer, 4), capacity);
                         var ids = new int[count];
                         for (var i = 0; i < count; i++)
                         {
@@ -84,9 +89,10 @@ public sealed class ChildJob : IDisposable
                         return ids;
                     }
 
-                    if (Marshal.GetLastPInvokeError() != MoreData || capacity >= MaxListed)
+                    // A list too short for the job: asked again with room for more, up to the most axKit ever lists.
+                    if ((!listed && error != MoreData) || capacity >= MaxListed)
                     {
-                        return [];
+                        return null;
                     }
 
                     capacity *= 4;

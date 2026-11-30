@@ -14,7 +14,7 @@ public sealed class ChildJobTests
     {
         using var job = ChildJob.TryCreate();
         Assert.NotNull(job);
-        Assert.Empty(job!.ProcessIds());
+        Assert.Equal([], job!.ProcessIds() ?? [-1]);
         var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/d /c pause")
         {
             UseShellExecute = false,
@@ -26,11 +26,11 @@ public sealed class ChildJobTests
         {
             Assert.True(job.Add(process));
 
-            Assert.Contains(process.Id, job.ProcessIds());
+            Assert.Contains(process.Id, job.ProcessIds() ?? []);
 
             job.Terminate();
             Assert.True(process.WaitForExit(10_000));
-            Assert.Empty(job.ProcessIds());
+            Assert.Equal([], job.ProcessIds() ?? [-1]);
         }
         finally
         {
@@ -47,6 +47,44 @@ public sealed class ChildJobTests
         var job = ChildJob.TryCreate()!;
         job.Dispose();
 
-        Assert.Empty(job.ProcessIds());
+        // Closed: empty, never null, which the watchdog would take as a list Windows did not give.
+        Assert.Equal([], job.ProcessIds() ?? [-1]);
+    }
+
+    [Fact]
+    public void A_job_of_more_processes_than_the_first_list_holds_is_listed_whole()
+    {
+        // The list starts with room for 16 ids and is asked again with more: a job of 20 is listed whole, never cut
+        // short (the second look at axChat's C3, M4).
+        using var job = ChildJob.TryCreate()!;
+        var processes = new List<Process>();
+        try
+        {
+            for (var i = 0; i < 20; i++)
+            {
+                var process = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/d /c pause")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardInput = true,
+                })!;
+                processes.Add(process);
+                Assert.True(job.Add(process));
+            }
+
+            var ids = job.ProcessIds();
+
+            Assert.NotNull(ids);
+            Assert.Subset(ids!.ToHashSet(), processes.Select(process => process.Id).ToHashSet());
+        }
+        finally
+        {
+            job.Terminate();
+            foreach (var process in processes)
+            {
+                process.WaitForExit(10_000);
+                process.Dispose();
+            }
+        }
     }
 }

@@ -155,7 +155,7 @@ public sealed class ConnectionsTests : IDisposable
         // though nobody waited for it when it came (Ended is a task), and not a stop (the window says it, CH-10.1).
         var plan = new LaunchPlan(Path.Combine(Environment.SystemDirectory, "whoami.exe"), 50123, _temp.Path, Path.Combine(_temp.Path, "none.ini"), 1);
         var violations = new List<WatchViolation>();
-        var server = ServerProcess.Launch(plan, LlamaServer.Environment(Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>().Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string)), "fixture-key-not-secret"), violations.Add);
+        var server = ServerProcess.Launch(plan, ProgramFile.Hold(plan.Program), LlamaServer.Environment(Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>().Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string)), "fixture-key-not-secret"), violations.Add);
         await Task.Delay(500);
 
         var code = await server.Ended.WaitAsync(TimeSpan.FromSeconds(10));
@@ -163,7 +163,7 @@ public sealed class ConnectionsTests : IDisposable
         Assert.NotEqual(0, code);
         Assert.False(server.StopAsked);
         Assert.True(server.HasExited);
-        Assert.Empty(server.ProcessIds());
+        Assert.Equal([], server.ProcessIds() ?? [-1]);
         // A program that ended before its first check was never found wrong: whoami holds no socket.
         Assert.Empty(violations);
         server.Dispose();

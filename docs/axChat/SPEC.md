@@ -317,10 +317,16 @@ Non-goals:
   `--api-key` or `--api-key-file` (`LlamaServer.Forbidden`). Its working folder is the program's own folder, for its
   help and its start alike: ggml loads its backend libraries from the working folder, and a library put into the model
   folder was loaded into the server and its model processes when that folder was the working folder (the second look
-  at C2, H1). Its environment is a fixed list of the window's names alone, `APPDATA`, `LOCALAPPDATA`,
-  `NUMBER_OF_PROCESSORS`, `PATH`, `SystemDrive`, `SystemRoot`, `TEMP`, `TMP`, `USERPROFILE`, `windir` and
-  `PROCESSOR_*`, so that no token, download address, library path (`GGML_BACKEND_PATH`), proxy, certificate or option
-  of llama.cpp's comes in by it (M1), and the key (`LlamaServer.Environment`). The port is free in Windows' tables, of
+  at C2, H1). Its environment is a fixed list of the window's names alone, `NUMBER_OF_PROCESSORS`, `PATH` (kept for
+  the builds that load a GPU's libraries from it), `SystemDrive`, `SystemRoot`, `TEMP`, `TMP`, `USERPROFILE` (b12810's
+  router does not start without it: "Failed to determine HF cache directory", tried by hand on 2026-11-30), `windir`
+  and `PROCESSOR_*`, so that no token, download address, library path (`GGML_BACKEND_PATH`), proxy, certificate,
+  profile folder of settings (`APPDATA` and `LOCALAPPDATA`, dropped in the second look at C3, L8) or option of
+  llama.cpp's comes in by it (M1), and the key (`LlamaServer.Environment`); its `--help` gets the same names without
+  the key, and runs in a Windows job of its own under its time limit (`LlamaServer.CleanEnvironment`, C3b L1). The
+  key in the environment is never on disk; a program of the same Windows account can read a process's environment as
+  it can its command line, so the key keeps out other accounts and what cannot read the server's process, not a
+  program of this account (C3b L4). The port is free in Windows' tables, of
   the dynamic range 49152 to 65535. The key is a new random one for each start, kept in the window's memory alone and
   handed to the server in its environment as `LLAMA_API_KEY` (in b12810's help, `--api-key`'s variable), never on its
   command line and never in a file (H2, H3): the router hands its environment to the model processes it starts, which
@@ -369,32 +375,54 @@ Non-goals:
   takes the file's SHA-256 off the window's thread, keeps it in the settings (`serverProgramSha256`), writes it in
   full into the conversation as a line of axChat's own ("The server program llama-server.exe is approved: SHA-256
   ...") and says it in short ("its SHA-256 begins 1a2b 3c4d"). Before each start the file is opened for reading alone,
-  its SHA-256 taken and the file held so until the server has started, so that it cannot change between the check and
-  the start (its `--help` among them); a program never approved, or changed since, is asked about before anything of
-  it runs, "Approve the server program?" or "The server program has changed", with both hashes in short and the new one
-  in full, on "Approve and start" (which keeps the new hash and starts) or "No" ("Not started: the server program is
-  not approved"). *The watchdog*, from the start to the end of the server, every two seconds (`Watchdog.Interval`) on a
-  timer's thread: the processes of the server's job (`ChildJob.ProcessIds`: the router, its model processes, the
-  console host Windows gives it) and Windows' socket tables (`GetExtendedTcpTable` and `GetExtendedUdpTable`, IPv4 and
-  IPv6, by process); a violation is a process of the job that waits (a TCP listener, a UDP socket) on an address other
-  than 127.0.0.1 or ::1, a process of the job with a connection to an address outside the loopback (also while it is
-  being made), a program outside the job connected to a port a model process listens on, a program outside the job
-  listening on the server's port, a process of the job whose program is neither the approved one nor Windows' console
-  host, or tables Windows did not give. Once the server answered its health and before its key is sent: the same
-  checks and that a process of its job listens on its port (the second look at C2, M3), then one request without the
-  key, which it must refuse (401 or 403). On a violation the server and every process of its job are stopped at once,
-  from the watchdog's thread; the reason is said, "llama.cpp's server was stopped: one of its processes held a
-  connection to 192.0.2.10, port 9, an address outside this computer's loopback" (ProgramEnded), written into the
-  conversation as a line of axChat's own, and logged in fixed words with numbers ("axChat: the watchdog stopped the
-  server: ConnectsOutside, process 1064, port 9"); a connection to it is gone. A quiet check says nothing. *Session,
-  Safety* (F7, the bundle's read in full, a key of `AxChatKeys`) says on demand: "The watchdog is watching llama.cpp's
-  server: 12 checks, the last 1 seconds ago, 2 processes, each listening on 127.0.0.1 alone and connected to nothing
-  outside this computer", or what stopped it last and when, or that no server runs; then the approved program and its
-  SHA-256 in short, or that it is not approved yet. *Its limits*, for the maintainer: a connection that opens and closes
-  between two checks is not seen (the firewall rule of section 6 is the backstop, not built); only the program file is
-  hashed, not the libraries beside it in its folder; the approval is kept in the settings file, which another program
-  of the same Windows account could change together with the program (the settings seal, AX-5.6, is not on these
-  fields yet).
+  others allowed to read it alone (`ProgramFile.Hold`), its SHA-256 taken, and the file held so for the server's whole
+  life, so that it can be neither written, renamed nor replaced from the check to the server's end (the second look at
+  C3, H2); a program never approved, or changed since, is asked about before anything of it runs, "Approve the server
+  program?" or "The server program has changed", with both hashes in short and the new one in full, on "Approve and
+  start" (which keeps the new hash and starts) or "No" ("Not started: the server program is not approved"). *The
+  start is the approved file* (C3b, H1): the program is started from the path Windows gives for the held file
+  (`GetFinalPathNameByHandle`, every junction and link resolved), suspended (`CreateProcess` with `CREATE_SUSPENDED`,
+  no handle inherited); the file its process is about to run, asked by Windows' own device path of the image under its
+  global root, must have the held file's identity (`FILE_ID_INFO`: the volume and the file's id); then it is put into
+  its job, and only then let run, so that nothing of another program runs and the server is in its job from its first
+  instruction. Else it is ended before it ran and the start refused in the notice "Not started": "The program Windows
+  started was not the file you approved, so it was ended before it ran" (or "Windows did not say which file the
+  server program is, ..."). The `--help` run starts from the same path, without the key, in a job of its own, its image
+  checked at once. *The watchdog*, from the start to the end of the server, every two seconds (`Watchdog.Interval`) on
+  a timer's thread: the processes of the server's job (`ChildJob.ProcessIds`: the router, its model processes, the
+  console host Windows gives it), Windows' socket tables (`GetExtendedTcpTable` and `GetExtendedUdpTable`, IPv4 and
+  IPv6, by process) and the file each process of the job runs, by its identity, never by a path; a violation is a
+  process of the job that waits (a TCP listener, a UDP socket) on an address other than 127.0.0.1 or ::1, a process of
+  the job with a connection to an address outside the loopback (also while it is being made), a program outside the
+  job connected to a port a model process listens on, a program outside the job listening on the server's port, a
+  process of the job whose file is neither the approved one nor Windows' console host, and whatever it cannot read: a
+  process of the job whose file Windows will not say at two checks in a row (a process the job lists is alive, H5), no
+  full list of the job's processes or an empty one while the server runs (M4), tables Windows did not give, or any
+  error in a check (L5). Once the server answered its health and before its key is sent: the same checks and that a
+  process of its job listens on its port (the second look at C2, M3), then one request without the key, which it must
+  refuse (401 or 403); a stop found there is the start's: "llama.cpp's server was stopped before its key was sent:
+  ..." (L6), and a check there that could not be made stops it too ("... its check at the start could not be made").
+  On a violation the server and every process of its job are stopped at once, from the watchdog's thread; the reason
+  is said, "llama.cpp's server was stopped: one of its processes held a connection to 192.0.2.10, port 9, an address
+  outside this computer's loopback" (ProgramEnded), written into the conversation as a line of axChat's own, and
+  logged in fixed words with numbers ("axChat: the watchdog stopped the server: ConnectsOutside, process 1064, port
+  9", or "the check at its start stopped the server: ..., at the start"); a connection to it is gone. The words say
+  exactly what was seen (M2, M3): a listener on another loopback address "an address other than 127.0.0.1 or ::1",
+  one on another address "where other computers could reach it", a UDP socket as a socket and never as connections
+  taken, and "its key was not sent to it" only where that is so (at the start), never a claim that nothing at all
+  reached the program; a test holds every word of axChat's to that (`WatchdogTests`). A quiet check says nothing. *Session, Safety* (F7, the bundle's read in full,
+  a key of `AxChatKeys`) says on demand: "The watchdog is watching llama.cpp's server: 12 checks, the last 1 seconds
+  ago, 2 processes; at its checks, every 2 seconds, it saw no listener but 127.0.0.1 or ::1 and no connection outside
+  this computer. A connection that opens and closes between two checks, a name looked up through Windows, or a
+  process started outside its job is not seen: the firewall rule, your decision, covers those", or what stopped it
+  last, by whom (the watchdog, or the check at its start) and when, or that no server runs; then the approved program
+  and its SHA-256 in short, or that it is not approved yet. *Its limits*, for the maintainer: a watchdog that looks
+  from outside every two seconds cannot see a connection that opens and closes between two checks, a name looked up
+  through Windows' DNS service (the lookup is made by Windows' own service, not by the server's process), or a process
+  started through Windows outside the job (a WMI call, a service); only the operating system covers those, by a
+  firewall rule or a sandbox, which is the maintainer's decision; only the program file is identified and hashed, not
+  the libraries beside it in its folder; the approval is kept in the settings file, which another program of the same
+  Windows account could change together with the program (the settings seal, AX-5.6, is not on these fields yet).
 
 ## 5. Architecture
 
@@ -475,7 +503,11 @@ by name and the start on one (CH-1.3, CH-2.4), Session, Choose the model (CH-2.5
 starts with its model management (CH-10), with scripts 05 to 08. Batch C3 (2026-11-30): the data-flow file and its
 page (`data-flow.json`, `data-flow.md`, `DataFlowTests`), the approved program and the watchdog (CH-10.6) with script
 09, and the second look at C2's findings (the key in the environment, the allow-list, the working folder, the
-question at a plain start, the job required, `--models-max` never 0). Left: Ctrl+Up and Ctrl+Down for the messages sent
+question at a plain start, the job required, `--models-max` never 0). Batch C3b (2026-11-30), the second look at
+C3: the start is the approved file (suspended, checked by its identity, in its job before it runs), the file held for
+the server's life, whatever the watchdog cannot read a violation, every word saying exactly what is checked, the help
+without the key in a job of its own, `APPDATA` and `LOCALAPPDATA` out of the environment, the data-flow test's wider
+patterns (`ApprovedStartTests`, `WatchdogTests`, `DataFlowTests`). Left: Ctrl+Up and Ctrl+Down for the messages sent
 (CH-4.1), the user's own dialects (CH-3.2), the entry of llama.cpp in `tools/upstream.ps1`. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`. The local system around it (model management, collections of records, the intake check, the custody record, the watchdog), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`; the order of the build, batch by batch, is `build-plan.md`. The build, in stages, each with its tests and checks: (1) `AxChat.Core` with the
 openai-chat protocol and its recordings from a real llama.cpp server; (2) the window with one connection made in the
 form, a reply heard and stopped, the rule-8 documents changed in the same commit; (3) the kept connections, the

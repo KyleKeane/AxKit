@@ -796,6 +796,22 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axChat starts only the approved file, and its watchdog says exactly what it checks (batch C3b, 2026-11-30)
+
+What the second look at axChat's third batch found, fixed (`docs/axChat/SPEC.md` CH-10.1, CH-10.6): the server
+started suspended from the held file and checked by its file identity before it runs, the file held for the server's
+life, whatever the watchdog cannot read a violation, a stop at the start said as "stopped before its key was sent",
+F7's words saying what the checks saw and what they cannot see, the help without the key. Held by
+`tests/AxChat.Tests` (`ApprovedStartTests`, `WatchdogTests`, `DataFlowTests`, `LauncherTests`) and
+`tests/AxKit.Tests/ChildJobTests`; played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChat`
+05 (F7's longer words) and 09 (F7 says who stopped the server) against the runner's stand-in. Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 05 and 09; whether F7's longer words (what the checks saw,
+   then what they cannot see) are heard whole and are not too long to listen to.
+2. By ear, against the real llama-server b12810 (docs/axChat/nvda-test-plan.md section 10, step 4): the approved file
+   refused a rename while the server runs; a long conversation with a model loaded and unloaded without a false stop
+   (a model process the watchdog cannot ask, the console host, the router's children, all by file identity).
+
 ## Owed: axChat's watchdog stops the server and says why; the approved program (batch C3, 2026-11-30)
 
 axChat's third batch (`docs/axChat/SPEC.md` CH-10.6, CH-1.3; the second look at C2's findings): the server program

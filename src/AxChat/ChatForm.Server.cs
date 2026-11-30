@@ -138,8 +138,27 @@ public sealed partial class ChatForm
                 Log.Info($"axChat: the server axChat started answered in {clock.ElapsedMilliseconds} ms");
                 // CH-10.6 (the second look at C2, M3): before its key goes to it, the port is the job's, and a request
                 // without the key is refused; else it is stopped and that is said (Violated).
-                if (!await Task.Run(() => server.Watchdog!.Serving()) || IsDisposed || !ReferenceEquals(_server, server))
+                var serving = await Task.Run(() => server.Watchdog!.Serving());
+                if (IsDisposed || !ReferenceEquals(_server, server))
                 {
+                    return;
+                }
+
+                if (!serving)
+                {
+                    // A violation was said (Violated), or the server ended by itself (WatchServer says it); else it is
+                    // stopped here and that is said, never left running unchecked (the second look at C3, M4).
+                    if (server.Watchdog!.Violation is null && !server.HasExited)
+                    {
+                        _server = null;
+                        server.Stop();
+                        var words = $"{ServerName} was stopped before its key was sent: its check at the start could not be made";
+                        Log.Info("axChat: the server was stopped: its check at the start was not made");
+                        _transcript.AddSystemLine(words);
+                        UpdateStatus();
+                        Announce(EventKind.Failed, words, true);
+                    }
+
                     return;
                 }
 
@@ -152,7 +171,7 @@ public sealed partial class ChatForm
                 if (!ChatKeys.Refused(open.Status))
                 {
                     server.Stop();
-                    Violated(new WatchViolation(WatchProblem.TakesNoKey, server.Id, started.Port, LlamaServer.Host));
+                    Violated(new WatchViolation(WatchProblem.TakesNoKey, server.Id, started.Port, LlamaServer.Host) { AtStart = true });
                     return;
                 }
 
@@ -171,9 +190,10 @@ public sealed partial class ChatForm
     /// <summary>
     /// The start itself, off the window's thread (root rule 3): the program and the folder checked; the program's
     /// SHA-256 against the one approved (CH-10.6), its file held open for reading alone from then until the server has
-    /// started, so that it cannot change between the check and the start, its help among them; a new key for this start
-    /// in the environment alone; the build's options read from its help, a free port, the preset, then the server,
-    /// watched from its start; every refusal in words.
+    /// ended (or the start was refused), so that it can be neither changed nor replaced; its help, without the key; a
+    /// new key for this start in the environment alone; the build's options read from its help, a free port, the
+    /// preset, then the server started from the held file and checked to be it, watched from its start; every refusal
+    /// in words.
     /// </summary>
     private static Launched Launch(string program, string approved, string folder, string chatModel, int modelsMax, Action<WatchViolation> violated)
     {
@@ -182,38 +202,55 @@ public sealed partial class ChatForm
             return new Launched(null, 0, null, problem);
         }
 
-        FileStream held;
+        FileStream? held;
         try
         {
-            held = new FileStream(program, FileMode.Open, FileAccess.Read, FileShare.Read);
+            held = ProgramFile.Hold(program);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return new Launched(null, 0, null, "The server program could not be read, so axChat cannot check that it is the one you approved");
         }
 
-        using (held)
+        try
         {
             var hash = ProgramApproval.Of(held);
-            return ProgramApproval.State(approved, hash) == ApprovalState.Approved
-                ? LaunchApproved(program, folder, chatModel, modelsMax, violated)
-                : new Launched(null, 0, null, null, hash);
+            if (ProgramApproval.State(approved, hash) != ApprovalState.Approved)
+            {
+                return new Launched(null, 0, null, null, hash);
+            }
+
+            var launched = LaunchApproved(program, held, folder, chatModel, modelsMax, violated);
+            if (launched.Server is not null)
+            {
+                // The server holds the approved file now, for its whole life (the second look at C3, H2).
+                held = null;
+            }
+
+            return launched;
+        }
+        finally
+        {
+            held?.Dispose();
         }
     }
 
-    /// <summary>The start of an approved program, while its file is held (<see cref="Launch"/>).</summary>
-    private static Launched LaunchApproved(string program, string folder, string chatModel, int modelsMax, Action<WatchViolation> violated)
+    /// <summary>The start of an approved program, from its held file (<see cref="Launch"/>), which the server keeps once started.</summary>
+    private static Launched LaunchApproved(string program, FileStream held, string folder, string chatModel, int modelsMax, Action<WatchViolation> violated)
     {
+        var parent = Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>()
+            .Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string)).ToList();
+        // The help gets the environment without the key (the second look at C3, L1).
+        var (help, helpProblem) = ServerProcess.HelpAsync(held, LlamaServer.CleanEnvironment(parent), CancellationToken.None).GetAwaiter().GetResult();
+        if (help is null)
+        {
+            return new Launched(null, 0, null, helpProblem);
+        }
+
         // CH-10.1 (the second look at C2, H2, H3): a new key for each start, in the server's environment and in this
         // window's memory alone.
         var key = LlamaServer.NewKey();
-        var environment = LlamaServer.Environment(Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>()
-            .Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string)), key);
-        var help = ServerProcess.HelpAsync(program, environment, CancellationToken.None).GetAwaiter().GetResult();
-        if (help is null)
-        {
-            return new Launched(null, 0, null, $"The server program did not answer its --help within {ServerProcess.HelpTime.TotalSeconds:0} seconds, so axChat cannot check its options");
-        }
+        var environment = LlamaServer.Environment(parent, key);
 
         if (!LlamaServer.TakesKeyFromEnvironment(help))
         {
@@ -255,11 +292,11 @@ public sealed partial class ChatForm
 
         try
         {
-            return new Launched(ServerProcess.Launch(plan, environment, violated), port, key, null);
+            return new Launched(ServerProcess.Launch(plan, held, environment, violated), port, key, null);
         }
-        catch (InvalidOperationException ex) when (ex.Message == ServerProcess.NoJobWords)
+        catch (InvalidOperationException ex) when (ex.Message is ServerProcess.NoJobWords or ServerProcess.NotTheApprovedWords or ServerProcess.NoIdentityWords)
         {
-            return new Launched(null, 0, null, ServerProcess.NoJobWords);
+            return new Launched(null, 0, null, ex.Message);
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
@@ -361,9 +398,10 @@ public sealed partial class ChatForm
             return;
         }
 
-        var words = ServerName + " was stopped: " + violation.Words;
+        var words = violation.Said;
         _lastViolation = (violation, DateTime.Now);
-        Log.Info("axChat: the watchdog stopped the server: " + violation.LogWords);
+        // CH-7.4: fixed words and numbers; the start's check and the watchdog told apart (the second look at C3, L6).
+        Log.Info($"axChat: {violation.StoppedBy} stopped the server: {violation.LogWords}");
         var replying = _transcript.Working && _run is not null;
         if (replying)
         {
@@ -421,7 +459,7 @@ public sealed partial class ChatForm
     private void SaySafety()
     {
         var watch = _server is { HasExited: false, Watchdog: { } watchdog } ? watchdog.StateWords(DateTime.Now)
-            : _lastViolation is { } last ? $"The watchdog is off. At {last.At:HH:mm} it stopped llama.cpp's server: {last.Violation.Words}"
+            : _lastViolation is { } last ? $"The watchdog is off. At {last.At:HH:mm} {last.Violation.StoppedBy} stopped llama.cpp's server: {last.Violation.Words}"
             : "The watchdog is off: no server started by axChat is running";
         var program = _settings.ServerProgram.Length == 0 ? "No server program is chosen"
             : ProgramApproval.IsHash(_settings.ServerProgramSha256) ? $"The approved server program is {Path.GetFileName(_settings.ServerProgram)}, its SHA-256 begins {ProgramApproval.Short(_settings.ServerProgramSha256)}"

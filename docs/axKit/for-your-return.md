@@ -237,6 +237,16 @@ Each is one line to undo unless it says otherwise.
   as `> `. Replies reuse axClaude's Responding and Done sounds. The Markdown rules moved to `AxKit.Core/MarkdownPlain`,
   shared with axClaude unchanged. Root CLAUDE.md rule 8 names axChat as the third place; a GitHub app moved to
   plan.md to keep the notes under their limit. To turn back: `AddressRule`, `ChatKeys`, `AxChatKeys`.
+- **A decision for you: the operating system's boundary for llama.cpp's server.** The second look at C3 showed what
+  a watchdog that watches from outside can never see: a process the server starts through Windows outside its job, a
+  connection that opens and closes between two checks (8 of 8 short connections and 6 of 6 datagrams went unseen),
+  and a name looked up through Windows' DNS service. Only the operating system covers those. C3b fixes everything code
+  can fix and makes the words say exactly what is checked. **My recommendation:** axChat refuses to start the server
+  until a Windows Firewall rule blocks that program from all outbound traffic; it shows you the exact command to run
+  once as administrator (`New-NetFirewallRule` for the approved path, outbound, block), and checks the rule before
+  every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
+  server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
+  not covered.
 - **axChat watches the server it starts** (C3, with the second look at C2 folded in): the watchdog reads Windows'
   socket tables every 2 seconds and stops the server and its job at any listener off 127.0.0.1 or ::1, any connection
   off the loopback, a foreign program connected to a model process or listening on its port, or tables Windows does

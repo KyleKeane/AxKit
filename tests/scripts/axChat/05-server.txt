@@ -56,6 +56,9 @@ keys alt+1
 wait 2500
 keys f7
 expect said The watchdog is watching llama.cpp's server
+# The second look at C3, M2: exactly what it checks, and what it cannot see.
+expect said it saw no listener but 127.0.0.1 or ::1 and no connection outside this computer
+expect said is not seen: the firewall rule, your decision, covers those
 
 # Check: The kept connection is the server axChat starts
 do Connections...
