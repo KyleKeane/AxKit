@@ -679,63 +679,99 @@ public sealed class MessageFlight
     };
 
     /// <summary>
-    /// The line the conversation gets, and what is said, when messages whose Enter had not gone are given back
-    /// (<c>GiveBack</c>, from the window; L4 of the twelfth review of 2026-11-30): why, where the field's own message
-    /// went (<paramref name="restored"/>: back into the field), the messages after the first, and every text not put
-    /// into the field (<paramref name="elsewhere"/>, a line an AI offered as it was shown). The user's Ctrl+C is named
-    /// as such (<see cref="GivenBack.Cleared"/>), never as an interrupt; none of the words says what Claude Code did
-    /// with a message, only that its Enter had not gone. <paramref name="askedWords"/>: what the window says when Claude
-    /// asked something meanwhile. Every count is the list's (M1 of the thirteenth review of 2026-11-30): how many came
-    /// after the first, how many of those are in the field (the user's own alone), and "your messages" when more than
-    /// one is back.
+    /// The texts of messages given back that do not go into the message field (F2): all of them when the field held
+    /// other text (<paramref name="restored"/> false), else every one that is not the user's own; a line an AI offered
+    /// as it was shown (K5). The window writes them out on a stop when there are any.
     /// </summary>
-    public static (string Line, string Said) GivenBackWords(GivenBack why, IReadOnlyList<MessageFlight> dropped, bool restored, IReadOnlyList<string> elsewhere, string askedWords)
+    public static List<string> NotIntoField(IReadOnlyList<MessageFlight> dropped, bool restored) =>
+        dropped.Where(one => !(restored && one.Own)).Select(TextOf).ToList();
+
+    /// <summary>
+    /// The line the conversation gets, and what is said, when messages whose Enter had not gone are given back
+    /// (<c>GiveBack</c>, from the window; L4 of the twelfth review of 2026-11-30): why, where the user's own messages
+    /// went (<paramref name="restored"/>: back into the field, one after another), the messages after the first, and
+    /// every text not put into the field (<see cref="NotIntoField"/>): the user's own "here" when the field held other
+    /// text, a line an AI offered only as "not put into the field" (L5 of the fourteenth review of 2026-11-30). The
+    /// user's Ctrl+C is named as such (<see cref="GivenBack.Cleared"/>), never as an interrupt; none of the words says
+    /// what Claude Code did with a message, only that its Enter had not gone, and a word about what the row held says
+    /// when axClaude looked (L4 of the fourteenth). <paramref name="askedWords"/>: what the window says when Claude
+    /// asked something meanwhile. Every count is the list's (M1 of the thirteenth review): how many came after the
+    /// first, how many of those are in the field (the user's own alone), and "your 3 messages" when more than one is
+    /// back. Enter's advice says what Enter will do (M1 of the fourteenth): "sends it again" only for one message back
+    /// that is the first, "sends it" for the user's message behind a line an AI offered, which is named once ("your
+    /// message after the line", L2), and "sends the field as one message" when several are back.
+    /// </summary>
+    public static (string Line, string Said) GivenBackWords(GivenBack why, IReadOnlyList<MessageFlight> dropped, bool restored, string askedWords)
     {
         // M1 of the thirteenth review of 2026-11-30: every count is read from the list itself. The messages after the
         // first are counted; those of them in the field are only the user's own (a line an AI offered is never put
         // into the field, and is named among the texts not put into it).
-        var own = dropped.Count(one => one.Own);
-        var back = restored ? own : 0;
+        var first = dropped[0].Own;
+        var back = restored ? dropped.Count(one => one.Own) : 0;
         var later = dropped.Count - 1;
         var laterBack = restored ? dropped.Skip(1).Count(one => one.Own) : 0;
-        var inField = !dropped[0].Own || laterBack == 0 ? string.Empty
-            : laterBack == later ? (later == 1 ? " and is" : " and are") + " in the field after it"
-            : $"; {laterBack} of them {(laterBack == 1 ? "is" : "are")} in the field after it";
-        var after = later > 0
-            ? $" The {(later == 1 ? "message" : $"{later} messages")} sent after it {(later == 1 ? "was" : "were")} not typed either{inField}."
-            : string.Empty;
-        var field = back == 0 ? string.Empty
-            : dropped[0].Own ? " The message is back in the message field."
-            : back > 1 ? " Your messages are back in the message field."
-            : " Your message is back in the message field.";
-        var kept = elsewhere.Count == 0 ? string.Empty
-            : (own > 0 && !restored ? $" The message field held other text, so {(elsewhere.Count == 1 ? "it is" : "they are")} here: " : " Not put into the field: ") + string.Join(" / ", elsewhere) + ".";
-        var what = dropped[0].Own ? "your message" : "the line";
+        var what = first ? "your message" : "the line";
+
+        // The line: the field's part and the messages after the first. A line an AI offered first: the user's messages
+        // after it are named once, in one sentence (L2 of the fourteenth review).
+        var field = first && back > 0 ? " The message is back in the message field." : string.Empty;
+        var after = later == 0 ? string.Empty
+            : laterBack == 0 ? $" The {Counted(later)} sent after it {(later == 1 ? "was" : "were")} not typed either."
+            : first && laterBack == later ? $" The {Counted(later)} sent after it {(later == 1 ? "was not typed either and is" : "were not typed either and are")} in the field after it."
+            : first ? $" The {later} messages sent after it were not typed either; {laterBack} of them {(laterBack == 1 ? "is" : "are")} in the field after it."
+            : laterBack == later ? (later == 1 ? " Your message sent after it was not typed either and is back in the message field." : $" Your {later} messages sent after it were not typed either and are back in the message field, one after another.")
+            : $" The {later} messages sent after it were not typed either; {laterBack} of them {(laterBack == 1 ? "is back in the message field" : "are back in the message field, one after another")}.";
+
+        // Enter's advice (M1 of the fourteenth review), only where the row did not show the message: Enter sends the
+        // field as it stands. Right after what is in the field, before any text not put into it.
+        var advice = why != GivenBack.NotShown || back == 0 ? null
+            : back > 1 ? "Enter sends the field as one message, or edit it first"
+            : first ? "Enter sends it again"
+            : "Enter sends it";
+        var early = first && back == 1;
+        var told = field + (early && advice is not null ? $" {advice}." : string.Empty) + after + (!early && advice is not null ? $" {advice}." : string.Empty);
+
+        var mine = restored ? new List<string>() : dropped.Where(one => one.Own).Select(TextOf).ToList();
+        var others = dropped.Where(one => !one.Own).Select(TextOf).ToList();
+        var kept = (mine.Count == 0 ? string.Empty : $" The message field held other text, so {(mine.Count == 1 ? "it is" : "they are")} here: {string.Join(" / ", mine)}.")
+            + (others.Count == 0 ? string.Empty : $" Not put into the field: {string.Join(" / ", others)}.");
         var line = why switch
         {
-            GivenBack.NotShown => $"Not sent yet: Claude's prompt row did not show {what}, so its Enter was not sent." + field + after + kept + (restored ? " Enter sends it again." : string.Empty),
-            GivenBack.NotBare => $"Not sent: Claude's prompt row holds other text, so {what} was not typed. The Send key menu can empty the row." + field + after + kept,
-            GivenBack.NotDrawn => $"Not sent: Claude's prompt row is not shown, so {what} was not typed." + field + after + kept,
-            GivenBack.Failed => $"Not sent: axClaude could not check Claude's prompt row, an error that is in its log." + field + after + kept,
-            GivenBack.Interrupted => $"Not sent: you interrupted before the Enter of {what}." + field + after + kept,
-            GivenBack.Cleared => $"Not sent: your {ClaudeCodeKeys.CtrlCName} came before the Enter of {what}." + field + after + kept,
-            GivenBack.Stopped or GivenBack.Ended => $"Not sent: Claude stopped before the Enter of {what}." + field + after + kept,
-            _ => $"Not sent: Claude asked something while {what} was being typed to it." + field + after + kept,
-        };
-        var isBack = back > 1 ? "your messages are back in the message field"
-            : dropped[0].Own ? "the message is back in the message field"
-            : "your message is back in the message field";
+            GivenBack.NotShown => $"Not sent yet: Claude's prompt row did not show {what}, so its Enter was not sent.",
+            GivenBack.NotBare => $"Not sent: Claude's prompt row held other text when axClaude looked before typing {what}, so it was not typed. The Send key menu can empty the row.",
+            GivenBack.NotDrawn => $"Not sent: Claude's prompt row was not shown when axClaude looked before typing {what}, so it was not typed.",
+            GivenBack.Failed => "Not sent: axClaude could not check Claude's prompt row, an error that is in its log.",
+            GivenBack.Interrupted => $"Not sent: you interrupted before the Enter of {what}.",
+            GivenBack.Cleared => $"Not sent: your {ClaudeCodeKeys.CtrlCName} came before the Enter of {what}.",
+            GivenBack.Stopped or GivenBack.Ended => $"Not sent: Claude stopped before the Enter of {what}.",
+            _ => $"Not sent: Claude asked something while {what} was being typed to it.",
+        } + told + kept;
+
+        // What is said: the same counts, short. A line an AI offered first: the user's messages after it (L2).
+        var isBack = first
+            ? back == 1 ? "the message is back in the message field" : $"your {back} messages are back in the message field, one after another"
+            : back == 1 ? "your message after the line was not typed and is back in the message field" : $"your {back} messages after the line were not typed and are back in the message field, one after another";
         var said = why switch
         {
-            GivenBack.NotShown => restored ? $"Not sent yet: {isBack}; Enter sends it again" : "Not sent yet: Claude's prompt row did not show it",
-            GivenBack.NotBare => restored ? $"Not sent: Claude's prompt row holds other text; {isBack}" : "Not sent: Claude's prompt row holds other text",
-            GivenBack.NotDrawn => restored ? $"Not sent: Claude's prompt row is not shown; {isBack}" : "Not sent: Claude's prompt row is not shown",
+            GivenBack.NotShown => restored ? $"Not sent yet: {isBack}; {advice}" : "Not sent yet: Claude's prompt row did not show it",
+            GivenBack.NotBare => restored ? $"Not sent: Claude's prompt row held other text when axClaude looked; {isBack}" : "Not sent: Claude's prompt row held other text when axClaude looked",
+            GivenBack.NotDrawn => restored ? $"Not sent: Claude's prompt row was not shown when axClaude looked; {isBack}" : "Not sent: Claude's prompt row was not shown when axClaude looked",
             GivenBack.Failed => restored ? $"Not sent: an error in axClaude; {isBack}" : "Not sent: an error in axClaude",
             GivenBack.Interrupted or GivenBack.Cleared => restored ? $"Not sent: {isBack}" : "Not sent",
             _ => askedWords,
         };
-        return (line, later == 0 ? said : later == 1 ? $"{said}; the one after it was not typed either" : $"{said}; the {later} after it were not typed either");
+
+        // The messages after the first not yet named: those back in the field are named by isBack where it is said.
+        var named = restored && why is not (GivenBack.Asked or GivenBack.Stopped or GivenBack.Ended) ? laterBack : 0;
+        var rest = later - named;
+        return (line, rest == 0 ? said
+            : named == 0 ? rest == 1 ? $"{said}; the one after it was not typed either" : $"{said}; the {rest} after it were not typed either"
+            : rest == 1 ? $"{said}; one more was not typed either" : $"{said}; {rest} more were not typed either");
     }
+
+    private static string Counted(int count) => count == 1 ? "message" : $"{count} messages";
+
+    private static string TextOf(MessageFlight one) => one.Shown ?? one.Text.Replace("\n", " / ");
 
     /// <summary>Said when Enters of the empty field queued behind a message went with it (the ninth review, L4; the tenth, L8: also with no message queued).</summary>
     public static string EmptyEntersLost(int count) =>

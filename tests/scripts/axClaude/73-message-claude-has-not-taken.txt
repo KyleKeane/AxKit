@@ -33,7 +33,7 @@ expect said Sent
 type second message
 keys enter
 expect said Claude's prompt row last showed your message when axClaude looked after your Enter: Enter in the empty field sends it, the Send key menu can empty the row
-expect said Not sent: Claude's prompt row holds other text; the message is back in the message field
+expect said Not sent: Claude's prompt row held other text when axClaude looked; the message is back in the message field
 expect focus "name":"Message to Claude"
 expect text second message
 run fc /b nt\keys.txt expected1.txt

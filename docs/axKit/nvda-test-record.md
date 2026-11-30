@@ -796,6 +796,22 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: Enter's advice says what Enter sends when messages come back (the fourteenth review of 2026-11-30)
+
+The fourteenth review of axClaude's message path, repaired on 2026-11-30 (`docs/axClaude/SPEC.md` D33): when several
+of the user's messages come back the words count them and say that Enter sends the field as one message ("Not sent
+yet: your 2 messages are back in the message field, one after another; Enter sends the field as one message, or edit
+it first"); a message behind a line an AI offered is named once ("your message after the line was not typed and is
+back in the message field"); a row that held other text, or was not drawn, is said with when axClaude looked ("Not
+sent: Claude's prompt row held other text when axClaude looked; …"); with the field holding other text, the user's
+own texts are "here" and an AI's line only "Not put into the field". Held by `MessageFlightTests`; played on the
+hidden desktop, without NVDA, on 2026-11-30: the changed `tests/scripts/axClaude/71`, `73`, `75` and `80`, with every
+other script of axClaude. Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): scripts 71, 73, 75 and 80; whether the longer words ("held
+   other text when axClaude looked", "one after another; Enter sends the field as one message, or edit it first") are
+   heard whole, and whether they read well enough or want shortening.
+
 ## Owed: axGIT opens a repository only when it knows every setting of its own (the one look at the prune, 2026-11-30)
 
 The one look at the prune (`docs/axGIT/SPEC.md` AG-1.6b, AG-1.6d): the prune's table of program keys turned around
@@ -832,7 +848,8 @@ question is taken at the interrupt; closing says "may be lost" while an interrup
    your Ctrl+C." is heard whole before the Send key menu's own closing.
 2. With Claude Code itself (the coordinating session's live runs): Ctrl+C from the Send key menu while Claude works,
    right after a message's Enter: whether Claude Code puts the message back on its row, and that the next message
-   then comes back with "Claude's prompt row holds other text" (FR-2.3a, the trade-off kept, L3).
+   then comes back with "Claude's prompt row held other text when axClaude looked" ("holds other text" until the
+   fourteenth review; FR-2.3a, the trade-off kept, L3).
 
 ## Owed: axGIT asks git, runs no hook or program of the repository's, and shows them (the prune of 2026-11-30)
 

@@ -68,3 +68,7 @@ The checks of a message's writes are Core's `MessageFlight` (`Writes`, which `Qu
 ## The thirteenth review (2026-11-30)
 
 Words only; the window is unchanged (the rules are Core's, `src/AxClaude.Core/notes/message-path.md`). The trade-off kept (L3): after the Send key menu's Ctrl+C, `_lastMessage` is null (`Restorable`, never seen taken), so `ClearRestoredMessage` empties nothing; a message Claude Code puts back on its row then sends the next message back with "holds other text" (SPEC.md FR-2.3a). The advice after a draft is "the Send key menu can empty the row" (scripts 73, 78, 81); script 80 hears the Ctrl+C row without "which clears the row".
+
+## The fourteenth review (2026-11-30)
+
+Words only; `GiveBack` asks Core's `MessageFlight.NotIntoField` whether a stop writes a line, in place of the list it built itself. Scripts 71 ("Enter sends the field as one message, or edit it first" for two messages back), 73 and 80 ("held other text when axClaude looked") and 75 ("your message after the line …") hear the new words.

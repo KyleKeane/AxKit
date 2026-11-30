@@ -44,7 +44,7 @@ wait 1100
 type second message
 keys enter
 keys enter
-expect said Not sent: Claude's prompt row holds other text; the message is back in the message field. Your Enter in the empty field was not sent
+expect said Not sent: Claude's prompt row held other text when axClaude looked; the message is back in the message field. Your Enter in the empty field was not sent
 expect text second message
 run type dl\keys.txt | find /c "<Ctrl+U>" | findstr /x 0
 

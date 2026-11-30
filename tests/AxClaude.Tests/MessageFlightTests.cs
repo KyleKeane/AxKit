@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using AxClaude.Core.Transcript;
 using AxKit.Core.Pty;
 using static AxClaude.Tests.TestHelpers;
@@ -545,12 +546,12 @@ public sealed class MessageFlightTests
         Assert.Equal(WriteCheck.Skip, MessageFlight.ClearCheck(null, entered, null, 0, messageGoes: true, model));
         Assert.Equal(WriteCheck.Goes, MessageFlight.ClearCheck(Hello, null, null, 0, messageGoes: true, model));
 
-        var (ctrlC, _) = MessageFlight.GivenBackWords(GivenBack.Cleared, [typed], restored: true, [], "asked");
+        var (ctrlC, _) = MessageFlight.GivenBackWords(GivenBack.Cleared, [typed], restored: true, "asked");
         Assert.Equal("Not sent: your Ctrl+C came before the Enter of your message. The message is back in the message field.", ctrlC);
         Assert.DoesNotContain("interrupted", ctrlC, StringComparison.Ordinal);
-        Assert.Equal("Not sent: you interrupted before the Enter of your message. The message is back in the message field.", MessageFlight.GivenBackWords(GivenBack.Interrupted, [typed], restored: true, [], "asked").Line);
+        Assert.Equal("Not sent: you interrupted before the Enter of your message. The message is back in the message field.", MessageFlight.GivenBackWords(GivenBack.Interrupted, [typed], restored: true, "asked").Line);
         Assert.Equal(("Not sent: Claude asked something while your message was being typed to it.", "asked; the one after it was not typed either"),
-            (MessageFlight.GivenBackWords(GivenBack.Asked, [typed, typed], restored: false, [], "asked").Line.Split(" The ")[0], MessageFlight.GivenBackWords(GivenBack.Asked, [typed, typed], restored: false, [], "asked").Said));
+            (MessageFlight.GivenBackWords(GivenBack.Asked, [typed, typed], restored: false, "asked").Line.Split(" The ")[0], MessageFlight.GivenBackWords(GivenBack.Asked, [typed, typed], restored: false, "asked").Said));
     }
 
     /// <summary>
@@ -569,6 +570,20 @@ public sealed class MessageFlightTests
         string[] when = ["when axClaude looked", "when axClaude last looked", "before your Ctrl+C", "before the interrupt"];
         var shown = $"{AxKit.Core.AiCaution.LineNotSent("Claude")}: {AxKit.Core.Mcp.McpOffer.Shown("! echo hi")}";
         var words = new List<string>();
+        // L3 of the fourteenth review of 2026-11-30: the closing question's words are read while the end still waits
+        // too, not only once it is decided.
+        var readWhileWaiting = 0;
+        void AddAtStake(MessageFlight flight)
+        {
+            if (flight.AtStake() is { } atStake)
+            {
+                Assert.Contains("When axClaude last looked", atStake, StringComparison.Ordinal);
+                words.Add(atStake);
+                readWhileWaiting++;
+            }
+        }
+
+
         foreach (var (text, own, line) in new[] { ("first message", true, (string?)null), ("! echo hi", false, shown), ("/feedback", false, null) })
         {
             foreach (var other in new[] { false, true })
@@ -593,6 +608,7 @@ public sealed class MessageFlightTests
                         case "interrupt":
                             flight.CutShort(GivenBack.Interrupted);
                             Feed(model, row);
+                            AddAtStake(flight);
                             flight.Decide();
                             break;
                         case "at the interrupt":
@@ -607,7 +623,9 @@ public sealed class MessageFlightTests
 
                             flight.CutShort(GivenBack.Interrupted);
                             model.EndFrame();
+                            AddAtStake(flight);
                             now = MessageFlight.WaitMs;
+                            AddAtStake(flight);
                             flight.Decide();
                             break;
                         case "ctrl+c":
@@ -649,28 +667,56 @@ public sealed class MessageFlightTests
         words.Add(MessageFlight.OnItsWay(new MessageFlight(new SessionModel(80, 20), Hello, () => null, () => 0, own: true)));
         words.Add(MessageFlight.EmptyEnterUndecidedSaid);
         words.Add(MessageFlight.EmptyEnterBeforeDraftSaid);
-        // Messages given back, one and several, of every kind (M1 of the thirteenth review): own, offered, own; offered, own, own.
+        Assert.True(readWhileWaiting > 0, "no closing question was read while an end waited");
+
+        // Messages given back, one and several, of every kind (M1 of the thirteenth review): own, offered, own; offered,
+        // own, own; offered, own (L2 of the fourteenth).
         var given = new SessionModel(80, 20);
         MessageFlight OwnOne(string text) => new(given, text, () => null, () => 0, own: true);
         MessageFlight OfferedOne() => new(given, "! echo hi", () => null, () => 0, shown: shown);
+        var givenBack = new List<string>();
         foreach (var why in Enum.GetValues<GivenBack>())
         {
-            foreach (var (dropped, restored, elsewhere) in new (MessageFlight[], bool, string[])[]
+            foreach (var (dropped, restored) in new (MessageFlight[], bool)[]
             {
-                ([OwnOne(Hello)], true, []),
-                ([OwnOne("one"), OwnOne("two"), OwnOne("three")], true, []),
-                ([OwnOne("one"), OfferedOne(), OwnOne("three")], true, [shown]),
-                ([OfferedOne(), OwnOne("two"), OwnOne("three")], true, [shown]),
-                ([OwnOne("one"), OfferedOne(), OwnOne("three")], false, ["one", shown, "three"]),
+                ([OwnOne(Hello)], true),
+                ([OwnOne(Hello)], false),
+                ([OwnOne("one"), OwnOne("two"), OwnOne("three")], true),
+                ([OwnOne("one"), OfferedOne(), OwnOne("three")], true),
+                ([OfferedOne(), OwnOne("two"), OwnOne("three")], true),
+                ([OfferedOne(), OwnOne("two")], true),
+                ([OfferedOne(), OwnOne("two"), OfferedOne()], true),
+                ([OwnOne("one"), OfferedOne(), OwnOne("three")], false),
+                ([OfferedOne()], false),
             })
             {
-                var (line, said) = MessageFlight.GivenBackWords(why, dropped, restored, elsewhere, "Not sent");
-                words.Add(line);
-                words.Add(said);
+                var (line, said) = GivenBackWordsOf(why, dropped, restored);
+                givenBack.Add(line);
+                givenBack.Add(said);
             }
 
             words.Add(MessageFlight.GivenBackLog(why));
         }
+
+        words.AddRange(givenBack);
+        // L4 of the fourteenth review: a word of messages given back about what Claude Code's prompt row held says when
+        // axClaude looked. Exempt, with the reason: "did not show" is said only once the whole wait for the row to show
+        // the message is over, about that wait; "could not check" says nothing of what the row held.
+        var rowWithoutWhen = givenBack
+            .SelectMany(one => one.Split(". "))
+            .Where(one => one.Contains("prompt row", StringComparison.Ordinal) && !when.Any(one.Contains))
+            .Where(one => !one.Contains("prompt row did not show", StringComparison.Ordinal) && !one.Contains("could not check", StringComparison.Ordinal))
+            .ToList();
+        Assert.True(rowWithoutWhen.Count == 0, $"words about the row without when axClaude looked: {string.Join(" | ", rowWithoutWhen)}");
+
+        // L3 of the fourteenth review: Enter sends the field as it stands, so no sentence that names several messages
+        // back or counts those after the first also says Enter sends "it again".
+        var counted = new Regex(@"messages are back|\d+ (messages (sent )?)?after it", RegexOptions.CultureInvariant);
+        var again = givenBack
+            .SelectMany(one => one.Split(". "))
+            .Where(one => counted.IsMatch(one) && one.Contains("it again", StringComparison.Ordinal))
+            .ToList();
+        Assert.True(again.Count == 0, $"several messages and \"it again\" in one sentence: {string.Join(" | ", again)}");
 
         // The caution's own words (AiCaution) are the AI's line, not axClaude's about the row.
         var named = words.Select(one => one.Replace(shown, string.Empty, StringComparison.Ordinal).Replace("A" + shown[1..], string.Empty, StringComparison.Ordinal)).ToList();
@@ -876,38 +922,109 @@ public sealed class MessageFlightTests
     /// when two of the user's own were back behind an offered line, and the line counted an offered line among those in
     /// the field (own, offered, own: "the 2 messages ... are in the field after it").
     /// </summary>
-    [Fact]
-    public void Given_back_words_count_what_was_given_back()
+    /// <remarks>
+    /// The fourteenth review of 2026-11-30 (M1, L2, L3, L5), over a row that held other text, one that did not show
+    /// the message and the interrupt: "Enter sends it again" only when one message is back and it is the first; several
+    /// of the user's messages stand in the field one after another and Enter sends the field as one message; a line an
+    /// AI offered first, the user's message after it is named once ("your message after the line"), never again as "the
+    /// one after it"; with the field holding other text the user's own texts are "here" and an AI's line only "not put
+    /// into the field".
+    /// </remarks>
+    [Theory]
+    [InlineData(GivenBack.NotBare)]
+    [InlineData(GivenBack.NotShown)]
+    [InlineData(GivenBack.Interrupted)]
+    public void Given_back_words_count_what_was_given_back(GivenBack why)
     {
         var model = new SessionModel(80, 20);
         MessageFlight Own(string text) => new(model, text, () => null, () => 0, own: true);
         MessageFlight Offered() => new(model, "! echo hi", () => null, () => 0, shown: "Offered line");
-        const string Head = "Not sent: Claude's prompt row holds other text";
+        (string Line, string Said) Words(MessageFlight[] dropped, bool restored) => GivenBackWordsOf(why, dropped, restored);
+        string Cause(string what) => why switch
+        {
+            GivenBack.NotBare => $"Not sent: Claude's prompt row held other text when axClaude looked before typing {what}, so it was not typed. The Send key menu can empty the row.",
+            GivenBack.NotShown => $"Not sent yet: Claude's prompt row did not show {what}, so its Enter was not sent.",
+            _ => $"Not sent: you interrupted before the Enter of {what}.",
+        };
+        var head = why switch
+        {
+            GivenBack.NotBare => "Not sent: Claude's prompt row held other text when axClaude looked",
+            GivenBack.NotShown => "Not sent yet",
+            _ => "Not sent",
+        };
+        var notBack = why switch
+        {
+            GivenBack.NotShown => "Not sent yet: Claude's prompt row did not show it",
+            _ => head,
+        };
+        string Advice(string words) => why == GivenBack.NotShown ? $" {words}." : string.Empty;
+        string Said(string words) => why == GivenBack.NotShown ? $"; {words}" : string.Empty;
+        string Back(string words) => why == GivenBack.NotBare ? $"{head}; {words}" : $"{head}: {words}";
+        const string AsOne = "Enter sends the field as one message, or edit it first";
 
-        var three = MessageFlight.GivenBackWords(GivenBack.NotBare, [Own("one"), Own("two"), Own("three")], restored: true, [], "asked");
-        Assert.Equal($"{Head}, so your message was not typed. The Send key menu can empty the row. The message is back in the message field. The 2 messages sent after it were not typed either and are in the field after it.", three.Line);
-        Assert.Equal($"{Head}; your messages are back in the message field; the 2 after it were not typed either", three.Said);
+        var one = Words([Own("one")], restored: true);
+        Assert.Equal(Cause("your message") + " The message is back in the message field." + Advice("Enter sends it again"), one.Line);
+        Assert.Equal(Back("the message is back in the message field") + Said("Enter sends it again"), one.Said);
 
-        var mixed = MessageFlight.GivenBackWords(GivenBack.NotBare, [Own("one"), Offered(), Own("three")], restored: true, ["Offered line"], "asked");
-        Assert.Equal($"{Head}, so your message was not typed. The Send key menu can empty the row. The message is back in the message field. The 2 messages sent after it were not typed either; 1 of them is in the field after it. Not put into the field: Offered line.", mixed.Line);
-        Assert.Equal($"{Head}; your messages are back in the message field; the 2 after it were not typed either", mixed.Said);
+        var three = Words([Own("one"), Own("two"), Own("three")], restored: true);
+        Assert.Equal(Cause("your message") + " The message is back in the message field. The 2 messages sent after it were not typed either and are in the field after it." + Advice(AsOne), three.Line);
+        Assert.Equal(Back("your 3 messages are back in the message field, one after another") + Said(AsOne), three.Said);
 
-        var offeredFirst = MessageFlight.GivenBackWords(GivenBack.NotBare, [Offered(), Own("two"), Own("three")], restored: true, ["Offered line"], "asked");
-        Assert.Equal($"{Head}, so the line was not typed. The Send key menu can empty the row. Your messages are back in the message field. The 2 messages sent after it were not typed either. Not put into the field: Offered line.", offeredFirst.Line);
-        Assert.Equal($"{Head}; your messages are back in the message field; the 2 after it were not typed either", offeredFirst.Said);
+        var mixed = Words([Own("one"), Offered(), Own("three")], restored: true);
+        Assert.Equal(Cause("your message") + " The message is back in the message field. The 2 messages sent after it were not typed either; 1 of them is in the field after it." + Advice(AsOne) + " Not put into the field: Offered line.", mixed.Line);
+        Assert.Equal(Back("your 2 messages are back in the message field, one after another") + Said(AsOne) + "; one more was not typed either", mixed.Said);
 
-        // Two, as before (scripts 71 and 75): the one after it, in the field only when it is the user's own.
-        var two = MessageFlight.GivenBackWords(GivenBack.NotBare, [Own("one"), Offered()], restored: true, ["Offered line"], "asked");
-        Assert.Equal($"{Head}, so your message was not typed. The Send key menu can empty the row. The message is back in the message field. The message sent after it was not typed either. Not put into the field: Offered line.", two.Line);
-        Assert.Equal($"{Head}; the message is back in the message field; the one after it was not typed either", two.Said);
-        var lineFirst = MessageFlight.GivenBackWords(GivenBack.NotBare, [Offered(), Own("two")], restored: true, ["Offered line"], "asked");
-        Assert.Equal($"{Head}; your message is back in the message field; the one after it was not typed either", lineFirst.Said);
+        var offeredFirst = Words([Offered(), Own("two"), Own("three")], restored: true);
+        Assert.Equal(Cause("the line") + " Your 2 messages sent after it were not typed either and are back in the message field, one after another." + Advice(AsOne) + " Not put into the field: Offered line.", offeredFirst.Line);
+        Assert.Equal(Back("your 2 messages after the line were not typed and are back in the message field, one after another") + Said(AsOne), offeredFirst.Said);
 
-        // None back in the field: every text is written out, and none is said to be in the field.
-        var none = MessageFlight.GivenBackWords(GivenBack.NotBare, [Own("one"), Own("two"), Own("three")], restored: false, ["one", "two", "three"], "asked");
-        Assert.Equal($"{Head}, so your message was not typed. The Send key menu can empty the row. The 2 messages sent after it were not typed either. The message field held other text, so they are here: one / two / three.", none.Line);
-        Assert.Equal($"{Head}; the 2 after it were not typed either", none.Said);
+        // Two (scripts 71 and 75): the one after it, in the field only when it is the user's own, and named once.
+        var two = Words([Own("one"), Offered()], restored: true);
+        Assert.Equal(Cause("your message") + " The message is back in the message field." + Advice("Enter sends it again") + " The message sent after it was not typed either. Not put into the field: Offered line.", two.Line);
+        Assert.Equal(Back("the message is back in the message field") + Said("Enter sends it again") + "; the one after it was not typed either", two.Said);
+        var lineFirst = Words([Offered(), Own("two")], restored: true);
+        Assert.Equal(Cause("the line") + " Your message sent after it was not typed either and is back in the message field." + Advice("Enter sends it") + " Not put into the field: Offered line.", lineFirst.Line);
+        Assert.Equal(Back("your message after the line was not typed and is back in the message field") + Said("Enter sends it"), lineFirst.Said);
+        var lineOwnLine = Words([Offered(), Own("two"), Offered()], restored: true);
+        Assert.Equal(Cause("the line") + " The 2 messages sent after it were not typed either; 1 of them is back in the message field." + Advice("Enter sends it") + " Not put into the field: Offered line / Offered line.", lineOwnLine.Line);
+        Assert.Equal(Back("your message after the line was not typed and is back in the message field") + Said("Enter sends it") + "; one more was not typed either", lineOwnLine.Said);
+
+        // None back in the field: every text is written out, and none is said to be in the field; the user's own are
+        // "here", an AI's line only "not put into the field" (L5).
+        var none = Words([Own("one"), Own("two"), Own("three")], restored: false);
+        Assert.Equal(Cause("your message") + " The 2 messages sent after it were not typed either. The message field held other text, so they are here: one / two / three.", none.Line);
+        Assert.Equal($"{notBack}; the 2 after it were not typed either", none.Said);
+        var noneMixed = Words([Own("one"), Offered(), Own("three")], restored: false);
+        Assert.Equal(["one", "Offered line", "three"], MessageFlight.NotIntoField([Own("one"), Offered(), Own("three")], restored: false));
+        Assert.Equal(["Offered line"], MessageFlight.NotIntoField([Own("one"), Offered(), Own("three")], restored: true));
+        Assert.Equal(Cause("your message") + " The 2 messages sent after it were not typed either. The message field held other text, so they are here: one / three. Not put into the field: Offered line.", noneMixed.Line);
+        var noneLineFirst = Words([Offered(), Own("two")], restored: false);
+        Assert.Equal(Cause("the line") + " The message sent after it was not typed either. The message field held other text, so it is here: two. Not put into the field: Offered line.", noneLineFirst.Line);
+        Assert.Equal($"{notBack}; the one after it was not typed either", noneLineFirst.Said);
     }
+
+    /// <summary>
+    /// M1 of the fourteenth review of 2026-11-30, the probe's two outputs: Enter in the field sends what the field
+    /// holds. Until that review three messages back were followed by "Enter sends it again", which sent the three as one
+    /// message, and a message back behind a line an AI offered (never sent, so not "again") was counted twice.
+    /// </summary>
+    [Fact]
+    public void The_Enter_advice_says_what_Enter_will_do()
+    {
+        var model = new SessionModel(80, 20);
+        MessageFlight Own(string text) => new(model, text, () => null, () => 0, own: true);
+        var three = GivenBackWordsOf(GivenBack.NotShown, [Own("one"), Own("two"), Own("three")], restored: true);
+        Assert.Equal("Not sent yet: Claude's prompt row did not show your message, so its Enter was not sent. The message is back in the message field. The 2 messages sent after it were not typed either and are in the field after it. Enter sends the field as one message, or edit it first.", three.Line);
+        Assert.Equal("Not sent yet: your 3 messages are back in the message field, one after another; Enter sends the field as one message, or edit it first", three.Said);
+
+        var lineFirst = GivenBackWordsOf(GivenBack.NotShown, [new(model, "! echo hi", () => null, () => 0, shown: "Offered line"), Own("two")], restored: true);
+        Assert.Equal("Not sent yet: Claude's prompt row did not show the line, so its Enter was not sent. Your message sent after it was not typed either and is back in the message field. Enter sends it. Not put into the field: Offered line.", lineFirst.Line);
+        Assert.Equal("Not sent yet: your message after the line was not typed and is back in the message field; Enter sends it", lineFirst.Said);
+    }
+
+    /// <summary>The words of messages given back, with "asked" for what the window says when Claude asked meanwhile.</summary>
+    private static (string Line, string Said) GivenBackWordsOf(GivenBack why, MessageFlight[] dropped, bool restored) =>
+        MessageFlight.GivenBackWords(why, dropped, restored, "asked");
 
     /// <summary>
     /// L1 of the thirteenth review (2026-11-30), the probe P1: the words at the Send key menu's Ctrl+C say only what the

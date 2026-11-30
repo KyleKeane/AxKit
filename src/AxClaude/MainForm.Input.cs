@@ -571,15 +571,15 @@ internal sealed partial class MainForm
             _fieldGivenBack = Input.Text;
         }
 
-        // Every text that is not back in the field (F2): written out here, so that nothing typed is lost; a line an AI
-        // offered as it was shown, under the AI caution's words (K5), never raw in axKit's voice.
-        var elsewhere = dropped.Where(one => !(restored && one.Own)).Select(one => one.Shown ?? one.Text.Replace("\n", " / ")).ToList();
+        // Every text that is not back in the field (F2) is written out in the line, so that nothing typed is lost; a line
+        // an AI offered as it was shown, under the AI caution's words (K5), never raw in axKit's voice (Core's
+        // NotIntoField and GivenBackWords).
         Log.Info(MessageFlight.GivenBackLog(why) + $"; {dropped.Count} message(s) given back, {(restored ? "into the message field" : "not into the field")}");
-        var (line, said) = MessageFlight.GivenBackWords(why, dropped, restored, elsewhere, NotSentWords());
+        var (line, said) = MessageFlight.GivenBackWords(why, dropped, restored, NotSentWords());
         if (stopped)
         {
             // Nothing is said, but nothing is lost: a text not back in the field is written out.
-            if (elsewhere.Count > 0)
+            if (MessageFlight.NotIntoField(dropped, restored).Count > 0)
             {
                 WriteOut(line);
             }

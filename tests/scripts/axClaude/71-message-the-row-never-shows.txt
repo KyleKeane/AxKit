@@ -27,7 +27,7 @@ type first message
 keys enter
 type second message
 keys enter
-expect said Not sent yet
+expect said Not sent yet: your 2 messages are back in the message field, one after another; Enter sends the field as one message, or edit it first
 refuse said Sent
 expect focus "name":"Message to Claude"
 expect text first message
@@ -36,7 +36,7 @@ run fc /b nv\keys.txt expected1.txt
 
 # Check: A message that came back leaves no block in the conversation
 do Conversation
-expect text Not sent yet: Claude's prompt row did not show your message, so its Enter was not sent. The message is back in the message field. The message sent after it was not typed either and is in the field after it. Enter sends it again.
+expect text Not sent yet: Claude's prompt row did not show your message, so its Enter was not sent. The message is back in the message field. The message sent after it was not typed either and is in the field after it. Enter sends the field as one message, or edit it first.
 refuse text # Input 1
 
 # Check: The next send empties Claude Code's prompt row only of exactly the message given back

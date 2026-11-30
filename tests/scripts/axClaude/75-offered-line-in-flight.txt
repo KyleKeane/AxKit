@@ -63,12 +63,12 @@ expect focus "name":"Message to Claude"
 type a message
 wait 1100
 keys enter
-expect said Not sent: Claude's prompt row holds other text; your message is back in the message field; the one after it was not typed either
+expect said Not sent: Claude's prompt row held other text when axClaude looked; your message after the line was not typed and is back in the message field
 expect focus "name":"Message to Claude"
 expect text a message
 run fc /b ol\keys.txt expected.txt
 
 # Check: The offered command that did not go is written out in the conversation under the AI caution
 do Conversation
-expect text Not sent: Claude's prompt row holds other text, so the line was not typed. The Send key menu can empty the row. Your message is back in the message field. The message sent after it was not typed either. Not put into the field: a line with a command axAutomate, an AI model, offered: axAutomate wrote the command, it can be wrong, and axKit has checked none of it. A command can be offered because axAutomate's own permission or safety checks refused it, so read every detail before you run it; running it is your own choice: ! echo offered.
+expect text Not sent: Claude's prompt row held other text when axClaude looked before typing the line, so it was not typed. The Send key menu can empty the row. Your message sent after it was not typed either and is back in the message field. Not put into the field: a line with a command axAutomate, an AI model, offered: axAutomate wrote the command, it can be wrong, and axKit has checked none of it. A command can be offered because axAutomate's own permission or safety checks refused it, so read every detail before you run it; running it is your own choice: ! echo offered.
 expect text # Input 1

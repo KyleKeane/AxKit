@@ -8,14 +8,15 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 60 owed in all.
-- Owed a hearing with NVDA: 44.
+- 61 owed in all.
+- Owed a hearing with NVDA: 45.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
 
 ## Owed a hearing with NVDA
 
+- The NVDA test record: Enter's advice says what Enter sends when messages come back (the fourteenth review of 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axGIT opens a repository only when it knows every setting of its own (the one look at the prune, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the words of a message given back count it, and Ctrl+C's words say only what the row showed (the thirteenth review of 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axGIT asks git, runs no hook or program of the repository's, and shows them (the prune of 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
