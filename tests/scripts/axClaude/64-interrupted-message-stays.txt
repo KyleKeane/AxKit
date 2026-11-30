@@ -34,11 +34,13 @@ refuse said Not sent
 type second words
 keys enter
 expect said Sent
-# The interrupt comes once a frame has shown the row bare, as a hand's does: an interrupt read against the frame before
-# it, which still showed the draft, says the draft as left and leaves it on the row (the ninth review of 2026-11-29,
-# H1; script 80). The stand-in empties the row without a frame's brackets, so its frame ends after 100 ms of quiet.
-wait 300
+# The interrupt comes at once, before the frame that shows the row bare has ended: the stand-in empties the row without
+# a frame's brackets, so its frame ends after 100 ms of quiet. No whole frame has ended since the Enter, so the
+# interrupt decides nothing yet, and the first whole frame after it shows the message taken (the tenth review of
+# 2026-11-29, M1: until then the interrupt read the frame of the Enter, said the draft as left and kept the row as it
+# was, and this script waited 300 ms before its interrupt, as a hand does).
 keys ctrl+i
+refuse said after the interrupt
 file im\go3 x
 wait 3000
 run findstr /c:"Enter sent again" home\AxKit\logs\axClaude.log | find /c /v "" | findstr /x 1

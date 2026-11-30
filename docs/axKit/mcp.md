@@ -643,7 +643,7 @@ which overwrote what the user had there. Now it offers the command through a too
 - MC-9.8 **Report a concern** (the user's ask of 2026-11-13): the list gives way to a field, named with what to type
   and what Enter and Escape do; the words are optional. Enter sends nothing of the command and sends Claude Code its
   own `/feedback` with one line: the command, the reason given and the user's words (`McpOffer.ConcernLine`, 1500
-  characters at most). Claude Code then opens its feedback dialog, where the user chooses how much of the session to
+  characters at most, never cut inside a character's written code). Claude Code then opens its feedback dialog, where the user chooses how much of the session to
   include and confirms on its consent screen before anything goes to Anthropic (Claude Code's commands reference,
   `/feedback [report]`); axKit sends nothing itself. Escape goes back to the list, on the same answer.
 - MC-9.9 **Claude's own question comes first.** If Claude asks something of its own while an offer shows (a queued

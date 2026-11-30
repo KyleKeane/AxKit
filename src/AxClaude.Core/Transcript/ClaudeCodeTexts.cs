@@ -627,4 +627,15 @@ public static partial class ClaudeCodeTexts
 
     /// <summary>The name of the command that signs in, after which the window says where signing in goes.</summary>
     public const string LoginCommandName = "login";
+
+    /// <summary>
+    /// The commands that end Claude Code (code.claude.com/docs/en/commands: <c>/exit</c>, with <c>/quit</c> as its
+    /// alias): a message of one of them counts as taken at its Enter, since the end of the program is its answer and
+    /// no row is drawn again (D33, the tenth review of 2026-11-29, M2; the clear, steering, long-message and
+    /// permissions recordings end with <c>/exit</c>).
+    /// </summary>
+    public static readonly IReadOnlyList<string> EndCommands = ["/exit", "/quit"];
+
+    /// <summary>Whether the text is one of <see cref="EndCommands"/>, blanks around it aside.</summary>
+    public static bool EndsClaudeCode(string text) => EndCommands.Contains(text.Trim(), StringComparer.Ordinal);
 }

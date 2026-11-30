@@ -796,6 +796,28 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: the words about a message's flight are true, and all of them are Core's (the tenth review of 2026-11-29)
+
+The tenth review of axClaude's message path, repaired on 2026-11-29 (`docs/axClaude/SPEC.md` D33, point 4, "The
+words are true, and every word about a flight comes from Core"; FR-2.3a): an interrupt decides only from a whole frame
+drawn after the Enter, else from the first whole frame after the interrupt, and a draft found then is said as
+"Claude's prompt row shows your message after the interrupt: …", never as one Claude Code had not taken; Ctrl+C from
+the Send key menu during a flight is such an interrupt; /exit, /permissions and /tasks end taken, and Claude Code ending
+by itself decides from its final frame; a line written out on a stop survives later stops until something is sent;
+the words say whose Enter it was; an Enter of the empty field behind a draft then said is dropped and said. Played on
+the hidden desktop, without NVDA, on 2026-11-29: the changed `tests/scripts/axClaude/64` (the interrupt at once) and
+`80` (the interrupt's words, Ctrl+C from the Send key menu), with 05, 08, 70, 71 and 73 to 79. Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): scripts 64 and 80; whether "Claude's prompt row shows your
+   message after the interrupt: Enter in the empty field sends it, the Send key menu can clear it", said a tenth of a
+   second after the interrupt, is heard whole after the interrupt's own speech; whether the same words said before
+   Ctrl+C from the Send key menu goes are heard before the menu's own closing; whether "Your Enter in the empty field
+   was not sent: it was pressed before axClaude said the draft. Enter again sends it" reads clearly after the draft's
+   words.
+2. With Claude Code itself (the coordinating session's live runs, not recorded here): an interrupt while Claude Code
+   holds messages it queued while working; whether Claude Code draws anything after an Escape on an idle row with a
+   draft (axClaude now ends a frame itself a tenth of a second after the interrupt).
+
 ## Owed: every end of a message's flight says a draft left on the row (the ninth review of 2026-11-29)
 
 The ninth review of axClaude's message path, repaired on 2026-11-29 (`docs/axClaude/SPEC.md` D33, point 4, "Every

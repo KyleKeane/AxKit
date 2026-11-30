@@ -331,10 +331,9 @@ internal sealed partial class MainForm : ConsoleForm
             // Nothing runs, but a message would be lost (L1, the seventh review of 2026-11-27): one is still on its way
             // to Claude Code, or the field holds one that was given back.
             return new ConsoleQuestion("Close axClaude?",
-                (_unsent.Count > 0 ? "A message you sent is still on its way to Claude, which has not taken it yet."
-                    : DraftAtStake ? "Claude Code had not taken a message you sent when axClaude last looked."
-                    : "The message field holds a message that was not sent.")
-                + " If you close now, it is lost.\nWhat is done so far is saved.",
+                (_unsent.Count > 0 ? "A message you sent is still on its way to Claude, which has not taken it yet. If you close now, it is lost."
+                    : DraftAtStake ?? "The message field holds a message that was not sent. If you close now, it is lost.")
+                + "\nWhat is done so far is saved.",
                 "&Keep working");
         }
 

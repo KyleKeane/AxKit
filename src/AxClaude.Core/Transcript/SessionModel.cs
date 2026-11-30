@@ -627,9 +627,15 @@ public sealed partial class SessionModel : ClaudeModel
 
     private int _frameCursor = -1;
 
+    /// <summary>Every frame's end kept so far (<see cref="KeepFrame"/>), the cursor's brackets and the quiet alike (the tenth review of 2026-11-29, M1).</summary>
+    public override int FramesKept => _framesKept;
+
+    private int _framesKept;
+
     /// <summary>The frame's rows and cursor kept, right after the row text is pulled (<see cref="CompleteFrame"/>).</summary>
     private void KeepFrame()
     {
+        _framesKept++;
         if (_frameRows.Length != Rows)
         {
             _frameRows = new string?[Rows];

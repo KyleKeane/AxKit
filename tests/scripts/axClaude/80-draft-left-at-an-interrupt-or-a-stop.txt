@@ -4,7 +4,8 @@
 # message's Enter has gone it is Claude Code's, and every way its flight can end says a draft left on the row. Until
 # that review an interrupt in the three seconds after the Enter ended the flight silently: the draft Claude Code kept
 # was never said, and the next message emptied the row of it with Ctrl+U as if the interrupt had put it back; a
-# restart lost it. Now the interrupt decides at once from the last frame: the draft is said, the row is never
+# restart lost it. Now the interrupt decides from a whole frame drawn after the Enter, or, before one has ended, from
+# the first whole frame after the interrupt (the tenth review of 2026-11-29, M1): the draft is said, the row is never
 # emptied of it, and a restart writes the message out in the conversation. An Enter of the empty field that waited
 # behind a message given back is said too.
 # The stand-in (tools/AxAutomate/StandIn.cs) draws what is typed, drops every Enter ("dropEnters") and writes every
@@ -19,14 +20,17 @@ expect said Ready
 wait 1000
 
 # Check: An interrupt right after the Enter says the draft Claude Code kept
-# The Enter is dropped; the interrupt comes before the Enter would go again, and the last frame shows the draft.
+# The Enter is dropped; the interrupt comes before the Enter would go again. The stand-in draws nothing after it, and
+# the first whole frame after the interrupt (the window ends one after a tenth of a second of quiet) shows the draft.
+# A draft found after an interrupt may be one Claude Code never took or one it put back (FR-2.3a): the words never
+# say it had not taken it (the tenth review of 2026-11-29, M1).
 type first message
 keys enter
 expect said Sent
 keys ctrl+i
-expect said Claude's prompt row still shows a draft after your Enter: Enter in the empty field sends it, the Send key menu can clear it
+expect said Claude's prompt row shows your message after the interrupt: Enter in the empty field sends it, the Send key menu can clear it
 do Conversation
-expect text Claude Code had not taken "first message" yet when axClaude last looked: a draft is still on Claude's prompt row.
+expect text After the interrupt Claude's prompt row shows "first message": Claude Code may have kept it or put it back.
 expect text # Input 1
 
 # Check: The next message never empties the row of the draft, and an Enter of the empty field behind it is said
@@ -48,3 +52,15 @@ expect said Restarting
 expect said Ready
 do Conversation
 expect text Claude stopped before axClaude saw Claude Code take a message whose Enter had gone, so it may not have taken it: first message.
+
+# Check: Ctrl+C from the Send key menu during a message's flight says the draft first
+# The tenth review of 2026-11-29 (M4): the key that clears Claude Code's row interrupts the flight as the interrupt
+# does, before it is written. Until then it was written under the flight, whose end was then read off a row the key
+# had emptied, and the draft was never said.
+do Message field
+wait 1100
+type third message
+keys enter
+expect said Sent
+menu Ctrl+C
+expect said Claude's prompt row shows your message after the interrupt

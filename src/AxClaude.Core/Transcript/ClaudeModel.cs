@@ -66,6 +66,9 @@ public abstract class ClaudeModel : LineStore
     /// <summary>The text a draft on Claude Code's prompt row holds, empty for a bare prompt, null when no prompt row is drawn there; null without a screen.</summary>
     public virtual string? PromptDraft => null;
 
+    /// <summary>How many frames' ends the model has kept so far, so that a message in flight can tell a whole frame drawn after its Enter or an interrupt from the one before (D33, the tenth review of 2026-11-29, M1); 0 without a screen.</summary>
+    public virtual int FramesKept => 0;
+
     /// <summary>The feedback drafts Claude Code's mode line counts; zero without a screen.</summary>
     public virtual int FeedbackDrafts { get; protected set; }
 

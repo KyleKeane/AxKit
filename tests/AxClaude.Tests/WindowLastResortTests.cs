@@ -148,16 +148,17 @@ public sealed partial class WindowLastResortTests
     public void An_interrupt_ends_the_users_act_and_every_message_empties_a_restored_one_first()
     {
         var interrupt = Body("MainForm.Input.cs", "private void Interrupt()");
-        var dropped = interrupt.IndexOf("ClearWrites();", StringComparison.Ordinal);
+        var dropped = interrupt.IndexOf("InterruptWrites();", StringComparison.Ordinal);
+        Assert.Contains("ClearWrites();", Body("MainForm.Input.cs", "private void InterruptWrites()"), StringComparison.Ordinal);
         var stamped = interrupt.IndexOf("UserActedNow();", StringComparison.Ordinal);
         Assert.True(dropped >= 0 && stamped > dropped, "Interrupt stamps the user's act as ending now, after the queued keys were dropped");
         Assert.Contains("Area.Hold(UserActionMs);", interrupt, StringComparison.Ordinal);
 
         var queue = Body("MainForm.Input.cs", "private void QueueWrites(string text, bool fromField = false, Action? sent = null, string? shown = null)");
-        var cleared = queue.IndexOf("ClearRestoredMessage(message.Flight.Goes);", StringComparison.Ordinal);
+        var cleared = queue.IndexOf("ClearRestoredMessage(flight.Goes);", StringComparison.Ordinal);
         var typed = queue.IndexOf("Enqueue(", StringComparison.Ordinal);
         Assert.True(cleared >= 0 && typed > cleared, "QueueWrites empties a restored message before it types the next one");
-        var elsewhere = WindowFiles().Where(file => file.Text.Split("ClearRestoredMessage(message.Flight.Goes);").Length - 1 > (file.Name == "MainForm.Input.cs" ? 1 : 0)).Select(file => file.Name);
+        var elsewhere = WindowFiles().Where(file => file.Text.Split("ClearRestoredMessage(flight.Goes);").Length - 1 > (file.Name == "MainForm.Input.cs" ? 1 : 0)).Select(file => file.Name);
         Assert.Empty(elsewhere);
     }
 
@@ -170,9 +171,11 @@ public sealed partial class WindowLastResortTests
     public void Only_a_message_whose_Enter_had_not_gone_is_given_back()
     {
         var dropped = Body("MainForm.Input.cs", "protected override void WritesDropped(bool failed)");
-        var chosen = dropped.IndexOf("var dropped = _unsent.Where(one => !one.Flight.Entered).ToList();", StringComparison.Ordinal);
-        var taken = dropped.IndexOf("_model.TakeBackAll([.. dropped.Select(one => one.Text)]);", StringComparison.Ordinal);
-        Assert.True(chosen >= 0 && taken > chosen, "WritesDropped gives back the messages whose Enter had not gone, and no other");
+        var chosen = dropped.IndexOf("var dropped = _unsent.Where(one => !one.Entered).ToList();", StringComparison.Ordinal);
+        var given = dropped.IndexOf("GiveBack(dropped, why)", StringComparison.Ordinal);
+        Assert.True(chosen >= 0 && given > chosen, "WritesDropped gives back the messages whose Enter had not gone, and no other");
+        Assert.Contains("_model.TakeBackAll([.. dropped.Select(one => one.Text)]);", Body("MainForm.Input.cs", "private string? GiveBack(List<MessageFlight> dropped, GivenBack why)"), StringComparison.Ordinal);
+        Assert.Single(WindowFiles().SelectMany(file => file.Text.Split('\n')), line => line.Contains("GiveBack(dropped, why)", StringComparison.Ordinal));
         var elsewhere = WindowFiles().Where(file => file.Text.Split("_model.TakeBack").Length - 1 > (file.Name == "MainForm.Input.cs" ? 1 : 0)).Select(file => file.Name);
         Assert.Empty(elsewhere);
     }
@@ -195,28 +198,95 @@ public sealed partial class WindowLastResortTests
             .ToList();
         Assert.True(removals.Count == 2, $"a flight leaves _unsent in {removals.Count} places ({string.Join(", ", removals)}): only in MessageChecks and WritesDropped");
 
-        var checks = Body("MainForm.Input.cs", "private Func<WriteCheck> MessageChecks(Unsent message, Func<WriteCheck> check, Action sent)");
-        var removed = checks.IndexOf("_unsent.Remove(message);", StringComparison.Ordinal);
-        Assert.True(removed >= 0 && checks.IndexOf("FlightEnded(message, ", removed, StringComparison.Ordinal) > removed, "MessageChecks hands a flight that is over to FlightEnded");
+        var checks = Body("MainForm.Input.cs", "private Func<WriteCheck> MessageChecks(MessageFlight flight, Func<WriteCheck> check, Action sent)");
+        var removed = checks.IndexOf("_unsent.Remove(flight);", StringComparison.Ordinal);
+        Assert.True(removed >= 0 && checks.IndexOf("FlightEnded(flight, ", removed, StringComparison.Ordinal) > removed, "MessageChecks hands a flight that is over to FlightEnded");
+        Assert.Contains("if (!done && flight.Done)", checks, StringComparison.Ordinal);
 
         var dropped = Body("MainForm.Input.cs", "protected override void WritesDropped(bool failed)");
-        var entered = dropped.IndexOf("var entered = _unsent.Where(one => one.Flight.Entered).ToList();", StringComparison.Ordinal);
+        var entered = dropped.IndexOf("var entered = _unsent.Where(one => one.Entered).ToList();", StringComparison.Ordinal);
         var cleared = dropped.IndexOf("_unsent.Clear();", StringComparison.Ordinal);
-        var decided = dropped.IndexOf("entered.Select(one => FlightEnded(one, why))", StringComparison.Ordinal);
+        var decided = dropped.IndexOf("FlightEnded(flight, why)", StringComparison.Ordinal);
         Assert.True(entered >= 0 && cleared > entered && decided > cleared, "WritesDropped cuts every flight whose Enter went through FlightEnded");
-        Assert.Contains("_emptyEnterWaits", dropped, StringComparison.Ordinal);
-        Assert.Contains("_emptyEnterWaits = true;", Body("MainForm.Input.cs", "private void EmptyFieldEnter()"), StringComparison.Ordinal);
+        Assert.Contains("_emptyEntersWaiting", dropped, StringComparison.Ordinal);
+        Assert.Contains("_emptyEntersWaiting++;", Body("MainForm.Input.cs", "private void EmptyFieldEnter()"), StringComparison.Ordinal);
 
-        var ended = Body("MainForm.Input.cs", "private string? FlightEnded(Unsent message, GivenBack why)");
-        Assert.Contains("message.Flight.CutShort(why)", ended, StringComparison.Ordinal);
-        Assert.Contains("MessageFlight.DraftLeftWords(message.Text, message.Shown, remark)", Body("MainForm.Input.cs", "private string SayDraftLeft(Unsent message, string? remark)"), StringComparison.Ordinal);
-        Assert.Contains("MessageFlight.StoppedLine(message.Text, message.Shown)", Body("MainForm.Input.cs", "private void WriteOutOnStop(Unsent message)"), StringComparison.Ordinal);
+        // The one decision: CutShort's end and Decide's both go to Settled, the window's one switch over FlightEnd.
+        Assert.Contains("Settled(flight, flight.CutShort(why))", Body("MainForm.Input.cs", "private string? FlightEnded(MessageFlight flight, GivenBack why)"), StringComparison.Ordinal);
+        Assert.Contains("Settled(marked, end)", Body("MainForm.Input.cs", "private void WatchDraftAfterEnter()"), StringComparison.Ordinal);
+        var switches = WindowFiles().Sum(file => file.Text.Split("case FlightEnd.").Length - 1);
+        var settled = Body("MainForm.Input.cs", "private string? Settled(MessageFlight flight, FlightEnd end)");
+        Assert.Equal(switches, settled.Split("case FlightEnd.").Length - 1);
+        // Every word about a flight is Core's (the tenth review of 2026-11-29): the window writes none of its own.
+        Assert.Contains("flight.DraftLeftWords(fieldEmpty: Input.TextLength == 0)", Body("MainForm.Input.cs", "private string SayDraftLeft(MessageFlight flight)"), StringComparison.Ordinal);
+        Assert.Contains("flight.StoppedLine()", Body("MainForm.Input.cs", "private void WriteOutOnStop(MessageFlight flight)"), StringComparison.Ordinal);
+        Assert.Contains("flight.FailedWords()", dropped, StringComparison.Ordinal);
+        var worded = WindowFiles().SelectMany(file => file.Text.Split('\n').Select((line, index) => (file.Name, Line: line.Trim(), Number: index + 1)))
+            .Where(line => !line.Line.StartsWith("//", StringComparison.Ordinal)
+                && (line.Line.Contains("after your Enter", StringComparison.Ordinal) || line.Line.Contains("had not taken", StringComparison.Ordinal)))
+            .Select(line => $"{line.Name}:{line.Number}")
+            .ToList();
+        Assert.True(worded.Count == 0, $"words about a flight in the window's code: {string.Join(", ", worded)}");
 
         var setters = WindowFiles().SelectMany(file => file.Text.Split('\n').Select((line, index) => (file.Name, Line: line.Trim(), Number: index + 1)))
             .Where(line => line.Line.StartsWith("_lastMessage = ", StringComparison.Ordinal))
             .Select(line => line.Line)
             .ToList();
-        Assert.Equal(["_lastMessage = message.Text;", "_lastMessage = null;", "_lastMessage = marked.Text;"], setters);
+        Assert.Equal(["_lastMessage = flight.Text;", "_lastMessage = null;"], setters);
+    }
+
+    /// <summary>
+    /// L7 of the tenth review (2026-11-29): the drop gives back and writes out the messages whose Enter had not gone
+    /// first, and only then decides a flight whose Enter went, inside a catch that writes the message out whole when
+    /// the decision throws, so that a throw loses nothing. Until then the flight was decided first, outside any catch,
+    /// and a throw there left the messages behind it neither given back nor written out.
+    /// </summary>
+    [Fact]
+    public void The_drop_gives_back_first_and_a_throw_in_a_decision_writes_the_message_out()
+    {
+        var dropped = Body("MainForm.Input.cs", "protected override void WritesDropped(bool failed)");
+        var given = dropped.IndexOf("GiveBack(dropped, why)", StringComparison.Ordinal);
+        var tried = dropped.IndexOf("try", given < 0 ? 0 : given, StringComparison.Ordinal);
+        var decided = dropped.IndexOf("FlightEnded(flight, why)", StringComparison.Ordinal);
+        var caught = dropped.IndexOf("catch (Exception e) when (e is not OutOfMemoryException)", StringComparison.Ordinal);
+        var written = dropped.IndexOf("WriteOut(flight.UndecidedLine());", StringComparison.Ordinal);
+        Assert.True(given >= 0 && tried > given && decided > tried && caught > decided && written > caught, "WritesDropped gives back first, then decides inside a catch that writes the message out");
+    }
+
+    /// <summary>
+    /// M3 of the tenth review (2026-11-29): a line written out on a stop survives every later stop until something is
+    /// sent in the new run. The list is emptied in one place, where a message is queued, and never where Claude stops,
+    /// and a restart that empties the conversation writes every line of it again. Until then the next stop emptied it,
+    /// and a stop, then New session, lost the line the stop had written.
+    /// </summary>
+    [Fact]
+    public void A_line_written_out_on_a_stop_survives_every_later_stop()
+    {
+        var clears = WindowFiles().SelectMany(file => file.Text.Split('\n').Select((line, index) => (file.Name, Line: line.Trim(), Number: index + 1)))
+            .Where(line => !line.Line.StartsWith("//", StringComparison.Ordinal) && line.Line.Contains("_givenBackOnStop.Clear()", StringComparison.Ordinal))
+            .Select(line => $"{line.Name}:{line.Number}")
+            .ToList();
+        Assert.True(clears.Count == 1, $"the lines written out on a stop are emptied in {clears.Count} places ({string.Join(", ", clears)}): only in QueueWrites");
+        Assert.Contains("_givenBackOnStop.Clear();", Body("MainForm.Input.cs", "private void QueueWrites(string text, bool fromField = false, Action? sent = null, string? shown = null)"), StringComparison.Ordinal);
+        var relaunch = Body("MainForm.Process.cs", "private void Relaunch(string systemLine, bool clearConversation = false)");
+        var emptied = relaunch.IndexOf("_model.Clear();", StringComparison.Ordinal);
+        var again = relaunch.IndexOf("foreach (var kept in _givenBackOnStop)", StringComparison.Ordinal);
+        Assert.True(emptied >= 0 && again > emptied, "a restart that empties the conversation writes the kept lines again");
+    }
+
+    /// <summary>
+    /// M4 of the tenth review (2026-11-29): Ctrl+C or Escape from the Send key menu during a flight whose Enter went
+    /// cuts the flight as the interrupt does, before the key is written, so that a draft is said first.
+    /// </summary>
+    [Fact]
+    public void A_key_that_clears_the_row_interrupts_a_flight_first()
+    {
+        var send = Body("MainForm.Input.cs", "private void SendKey(string key)");
+        var cut = send.IndexOf("InterruptWrites();", StringComparison.Ordinal);
+        var written = send.IndexOf("Write(key, still: null);", StringComparison.Ordinal);
+        var ended = send.IndexOf("_model.EndFrame();", StringComparison.Ordinal);
+        Assert.True(cut >= 0 && ended > cut && written > ended, "SendKey cuts a flight whose Enter went, and ends the frame that decides it, before the key is written");
+        Assert.Contains("(key == ClaudeCodeKeys.CtrlC || key == ClaudeCodeKeys.Escape) && _unsent.Any(one => one.Entered)", send, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -237,7 +307,7 @@ public sealed partial class WindowLastResortTests
         { "MainForm.Input.cs", "private void EmptyFieldEnter()", 1, "QueuedWrite.MessageGoes(true, waitedFor, _model.PromptPending, WaitIdentity()) : !_model.PromptPending && _model.PromptDraft is { Length: > 0 }" },
         // A message's writes, each bound: over when Claude Code has begun to ask since it was queued; its first only onto a bare row, its Enter only on a
         // positive check, the message on Claude Code's prompt row (QueuedWrite.MessageEnter), not yet while it waits; the Enter again and the wait until it is taken (the sixth review of 2026-11-27, F1). The row emptied only while it holds exactly the message given back.
-        { "MainForm.Input.cs", "private void QueueWrites(string text, bool fromField = false, Action? sent = null, string? shown = null)", 1, "Enqueue(write, delay, MessageChecks(message, check, () =>" },
+        { "MainForm.Input.cs", "private void QueueWrites(string text, bool fromField = false, Action? sent = null, string? shown = null)", 1, "Enqueue(write, delay, MessageChecks(flight, check, () =>" },
         { "MainForm.Input.cs", "private void ClearRestoredMessage(Func<bool> messageGoes)", 2, "Enqueue(ClaudeCodeKeys.CtrlU, 30, Clear);" },
         { "MainForm.Input.cs", "private void SendNow()", 2, "if (!KeyMayGoToClaude())" },
         // The stop key: the one command that sends a key whatever Claude Code asks; its Escape is a no, never a yes.

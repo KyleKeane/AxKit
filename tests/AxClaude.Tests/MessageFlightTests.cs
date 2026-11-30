@@ -30,35 +30,39 @@ public sealed class MessageFlightTests
     /// Enter, never after it. The window sends no Enter but its own, so it meets no such case. The ninth review of
     /// 2026-11-29 (L1): the replay ends at the recording's exit as the window's stop does, and no message leaves a
     /// draft on the row or gets its Enter again; pumped on for ten seconds past the exit, as until then, /exit left
-    /// a draft in four of the eight runs, an outcome no window meets.
+    /// a draft in four of the eight runs, an outcome no window meets. The tenth review of 2026-11-29 (M2, L5): each
+    /// flight's end is asserted by its name, in forty runs of each recording, with the window's watch of an end that
+    /// waits on a later frame replayed at every frame's end (<see cref="MessageFlight.Decide"/>); the recording's end
+    /// is Claude Code ending by itself, which decides from its final frame; /exit is taken at its Enter and writes no
+    /// line; /permissions and /tasks are taken once their own screen is drawn. Until that review /exit ended stopped,
+    /// written out in every run, and /tasks was never decided by the recording's end (the probe of that review).
     /// </summary>
     [Theory]
-    [InlineData("clear-claude2.1.319-240x50.vt", "clear.script", 1, new[] { "Reply with the single word again." })]
-    [InlineData("clear-claude2.1.319-240x50.vt", "clear.script", 11, new[] { "Reply with the single word again." })]
-    [InlineData("steering-claude2.1.278-240x50.vt", "steering.script", 2, new string[0])]
-    [InlineData("long-message-claude2.1.278-240x50.vt", "long-message.script", 14, new[] { "Please reply", "Second message" })]
-    [InlineData("permissions-claude2.1.327-240x50.vt", "permissions.script", 1, new string[0])]
-    [InlineData("permissions-claude2.1.327-240x50.vt", "permissions.script", 9, new string[0])]
-    [InlineData("tasks-screen-claude2.1.281-240x50.vt", "tasks-screen.script", 3, new string[0])]
-    [InlineData("tasks-screen-claude2.1.281-240x50.vt", "tasks-screen.script", 17, new string[0])]
-    public void Every_recorded_message_is_taken_and_none_given_back(string name, string script, int seed, string[] enteredByTheRecording)
+    [InlineData("clear-claude2.1.319-240x50.vt", "clear.script", new[] { "Reply with the single word again." })]
+    [InlineData("steering-claude2.1.278-240x50.vt", "steering.script", new string[0])]
+    [InlineData("long-message-claude2.1.278-240x50.vt", "long-message.script", new[] { "Please reply", "Second message" })]
+    [InlineData("permissions-claude2.1.327-240x50.vt", "permissions.script", new string[0])]
+    [InlineData("tasks-screen-claude2.1.281-240x50.vt", "tasks-screen.script", new string[0])]
+    public void Every_recorded_message_is_taken_and_none_given_back(string name, string script, string[] enteredByTheRecording)
     {
         var messages = Messages(script);
         Assert.NotEmpty(messages);
-        foreach (var (flight, outcome) in Fly(name, messages, seed))
+        for (var seed = 1; seed <= 40; seed++)
         {
-            if (enteredByTheRecording.Any(start => flight.Text.StartsWith(start, StringComparison.Ordinal)))
+            foreach (var (flight, outcome) in Fly(name, messages, seed))
             {
-                Assert.False(flight.Entered, $"{Shown(flight.Text)}: the window's Enter never went");
-                Assert.True(outcome.StartsWith("given back", StringComparison.Ordinal) && flight.Why == GivenBack.NotShown, $"{Shown(flight.Text)}: {outcome}");
-                continue;
-            }
+                if (enteredByTheRecording.Any(start => flight.Text.StartsWith(start, StringComparison.Ordinal)))
+                {
+                    Assert.False(flight.Entered, $"{Shown(flight.Text)}, seed {seed}: the window's Enter never went");
+                    Assert.True(outcome.StartsWith("given back", StringComparison.Ordinal) && flight.Why == GivenBack.NotShown, $"{Shown(flight.Text)}, seed {seed}: {outcome}");
+                    continue;
+                }
 
-            // The ninth review of 2026-11-29 (L1): taken by its own frames, no draft left and no Enter sent again;
-            // the command that ends the recording is cut by the stop at its exit.
-            Assert.True(outcome == "taken" || (flight.Text == "/exit" && outcome == "stopped: Stopped"), $"{Shown(flight.Text)}: {outcome}");
-            Assert.False(flight.LeftOnRow, $"{Shown(flight.Text)}: a draft was left on the row");
-            Assert.False(flight.EnteredAgain, $"{Shown(flight.Text)}: its Enter was sent again");
+                // Taken by its own frames, by name: no draft left, no question left undecided, no line written on the
+                // exit, and no Enter sent again.
+                Assert.True(outcome == "taken" && flight.Done && flight.End == FlightEnd.Taken, $"{Shown(flight.Text)}, seed {seed}: {outcome}, end {flight.End}");
+                Assert.False(flight.EnteredAgain, $"{Shown(flight.Text)}, seed {seed}: its Enter was sent again");
+            }
         }
     }
 
@@ -91,14 +95,14 @@ public sealed class MessageFlightTests
     /// text, or is not drawn, or is bare, ends the flight as taken, and so does a question drawn over the held draft.
     /// Until that review the row that still showed the message gave it back (K1), and so did a question drawn over it
     /// (K2): a guess, which a screen drawn in the row's place in one frame made wrong, and the message was sent twice.
-    /// A draft still on the row at the limit, the message or any other, is left there (<see cref="MessageFlight.LeftOnRow"/>):
+    /// A draft still on the row at the limit, the message or any other, is left there (<see cref="FlightEnd.LeftOnRow"/>):
     /// the window says so once, and the user decides. A question drawn over it ends the flight as asked (the ninth
-    /// review of 2026-11-29, M2): the window looks at the first frame that asks nothing (<see cref="MessageFlight.AfterAsked"/>).
+    /// review of 2026-11-29, M2): the window looks at the first frame that asks nothing (<see cref="MessageFlight.Decide"/>).
     /// </summary>
     [Fact]
     public void A_flight_whose_Enter_went_is_never_given_back()
     {
-        (WriteCheck Check, bool Left, FlightEnd End) Run(string after, bool questionNext)
+        (WriteCheck Check, FlightEnd End) Run(string after, bool questionNext)
         {
             var now = 0L;
             var model = new SessionModel(80, 20);
@@ -120,15 +124,165 @@ public sealed class MessageFlightTests
             var check = flight.Taken();
             Assert.True(flight.Done, "the flight is over");
             Assert.Null(flight.Remark);
-            return (check, flight.LeftOnRow, flight.End);
+            return (check, flight.End);
         }
 
-        Assert.Equal((WriteCheck.Skip, true, FlightEnd.LeftOnRow), Run(Held(Hello), questionNext: false));
-        Assert.Equal((WriteCheck.Skip, true, FlightEnd.LeftOnRow), Run(Held("something else"), questionNext: false));
-        Assert.Equal((WriteCheck.Skip, false, FlightEnd.Taken), Run(Gone(), questionNext: false));
-        Assert.Equal((WriteCheck.Skip, false, FlightEnd.Taken), Run(Bare(), questionNext: false));
-        Assert.Equal((WriteCheck.Skip, false, FlightEnd.Asked), Run(Held(Hello), questionNext: true));
-        Assert.Equal((WriteCheck.Skip, false, FlightEnd.Asked), Run(Bare(), questionNext: true));
+        Assert.Equal((WriteCheck.Skip, FlightEnd.LeftOnRow), Run(Held(Hello), questionNext: false));
+        Assert.Equal((WriteCheck.Skip, FlightEnd.LeftOnRow), Run(Held("something else"), questionNext: false));
+        Assert.Equal((WriteCheck.Skip, FlightEnd.Taken), Run(Gone(), questionNext: false));
+        Assert.Equal((WriteCheck.Skip, FlightEnd.Taken), Run(Bare(), questionNext: false));
+        Assert.Equal((WriteCheck.Skip, FlightEnd.Asked), Run(Held(Hello), questionNext: true));
+        Assert.Equal((WriteCheck.Skip, FlightEnd.Asked), Run(Bare(), questionNext: true));
+    }
+
+    /// <summary>
+    /// M1 of the tenth review (2026-11-29), the probe's case: the interrupt comes after Claude Code drew the row bare
+    /// but before that frame ended (no cursor brackets, so it ends after 100 ms of quiet). No whole frame has ended since
+    /// the Enter, so the interrupt decides nothing yet; the first whole frame after it does, and the message was seen
+    /// taken. Until that review the interrupt read the frame of the Enter itself and said the draft as left, which the
+    /// take had already emptied (the reviewer's probe on 2bdd16ee: "end LeftOnRow; after the frame ends the row reads
+    /// empty"). A whole frame after the interrupt that shows the draft leaves it on the row in words that never say
+    /// Claude Code had not taken it (it may have put it back, FR-2.3a).
+    /// </summary>
+    [Fact]
+    public void An_interrupt_decides_only_from_a_whole_frame_after_the_Enter()
+    {
+        var now = 0L;
+        var model = new SessionModel(80, 20);
+        Feed(model, Bare());
+        var flight = new MessageFlight(model, Hello, () => null, () => now, own: true);
+        Assert.Equal(WriteCheck.Goes, flight.First());
+        Feed(model, Held(Hello));
+        Assert.Equal(WriteCheck.Goes, flight.Enter());
+        now += 50;
+        Feed(model, $"{Esc}[2J{Esc}[Hclaude: Hi.\r\n\r\nyou: {Hello}\r\n\r\n${ClaudeCodeTexts.DraftSpace}");
+        Assert.Equal(FlightEnd.Interrupted, flight.CutShort(GivenBack.Interrupted));
+        Assert.True(flight.Undecided);
+        Assert.Null(flight.Decide());
+        Assert.Null(flight.AtStake());
+        model.EndFrame();
+        Assert.Equal(FlightEnd.Taken, flight.Decide());
+        Assert.False(flight.Undecided);
+
+        // A whole frame after the interrupt still shows the message: left on the row, said without "had not taken".
+        var held = new SessionModel(80, 20);
+        Feed(held, Bare());
+        var kept = new MessageFlight(held, Hello, () => null, () => now, own: true);
+        Assert.Equal(WriteCheck.Goes, kept.First());
+        Feed(held, Held(Hello));
+        Assert.Equal(WriteCheck.Goes, kept.Enter());
+        Assert.Equal(FlightEnd.Interrupted, kept.CutShort(GivenBack.Interrupted));
+        held.EndFrame();
+        Assert.Equal(FlightEnd.LeftOnRow, kept.Decide());
+        var (said, line) = kept.DraftLeftWords(fieldEmpty: true);
+        Assert.Equal("Claude's prompt row shows your message after the interrupt: Enter in the empty field sends it, the Send key menu can clear it", said);
+        Assert.Equal($"After the interrupt Claude's prompt row shows \"{MessageFlight.FirstWords(Hello)}\": Claude Code may have kept it or put it back.", line);
+        Assert.DoesNotContain("had not taken", said + line, StringComparison.Ordinal);
+        Assert.StartsWith("Claude's prompt row shows a draft after you interrupted", kept.AtStake());
+
+        // A whole frame ended between the Enter and the interrupt: that frame decides at once.
+        var seen = new SessionModel(80, 20);
+        Feed(seen, Bare());
+        var taken = new MessageFlight(seen, Hello, () => null, () => now, own: true);
+        Assert.Equal(WriteCheck.Goes, taken.First());
+        Feed(seen, Held(Hello));
+        Assert.Equal(WriteCheck.Goes, taken.Enter());
+        Feed(seen, Bare());
+        Assert.Equal(FlightEnd.Taken, taken.CutShort(GivenBack.Interrupted));
+    }
+
+    /// <summary>
+    /// M2 of the tenth review (2026-11-29): a flight Claude Code plainly took is never written out on a stop. The
+    /// command that ends Claude Code is taken at its Enter, and gets no Enter again; a slash command whose own screen
+    /// a frame draws after its Enter is taken; when Claude Code ends by itself its final frame decides, a bare row
+    /// taken, anything else written out, since no row is left to hold it. A stop of the window's writes it out
+    /// whatever the frame shows.
+    /// </summary>
+    [Fact]
+    public void A_flight_Claude_Code_plainly_took_is_never_written_out_on_a_stop()
+    {
+        var now = 0L;
+        var model = new SessionModel(80, 20);
+        Feed(model, Bare());
+        var exit = new MessageFlight(model, "/exit", () => null, () => now);
+        Assert.Equal(WriteCheck.Goes, exit.First());
+        Feed(model, Held("/exit"));
+        Assert.Equal(WriteCheck.Goes, exit.Enter());
+        Assert.True(exit.Done);
+        Assert.Equal(FlightEnd.Taken, exit.End);
+        now = 1500;
+        Assert.Equal(WriteCheck.Skip, exit.Again());
+        Assert.Equal(WriteCheck.Skip, exit.Taken());
+        Assert.Equal(FlightEnd.Taken, exit.CutShort(GivenBack.Stopped));
+        Assert.True(ClaudeCodeTexts.EndsClaudeCode(" /quit "));
+        Assert.False(ClaudeCodeTexts.EndsClaudeCode("/exit now"));
+
+        FlightEnd Ended(string final)
+        {
+            var at = new SessionModel(80, 20);
+            Feed(at, Bare());
+            var flight = new MessageFlight(at, Hello, () => null, () => now);
+            Assert.Equal(WriteCheck.Goes, flight.First());
+            Feed(at, Held(Hello));
+            Assert.Equal(WriteCheck.Goes, flight.Enter());
+            Feed(at, final);
+            return flight.CutShort(GivenBack.Ended);
+        }
+
+        Assert.Equal(FlightEnd.Taken, Ended(Bare()));
+        Assert.Equal(FlightEnd.Taken, Ended(Gone()));
+        Assert.Equal(FlightEnd.Stopped, Ended(Held(Hello)));
+        Assert.Equal(FlightEnd.Stopped, Ended(Question()));
+    }
+
+    /// <summary>
+    /// L2 of the tenth review (2026-11-29): an end that waits on a later frame puts no message at stake while no row is
+    /// drawn and nothing is asked, and the closing question says only what the frames showed.
+    /// </summary>
+    [Fact]
+    public void An_undecided_end_with_no_row_and_nothing_asked_is_not_at_stake()
+    {
+        var now = 0L;
+        var model = new SessionModel(80, 20);
+        Feed(model, Bare());
+        var flight = new MessageFlight(model, Hello, () => null, () => now, own: true);
+        Assert.Equal(WriteCheck.Goes, flight.First());
+        Feed(model, Held(Hello));
+        Assert.Equal(WriteCheck.Goes, flight.Enter());
+        Feed(model, Question());
+        Assert.Equal(FlightEnd.Asked, flight.CutShort(GivenBack.Interrupted));
+        Assert.Equal("Claude Code asked something right after a message you sent, before axClaude saw it take the message. If you close now, it may be lost.", flight.AtStake());
+        Feed(model, Gone());
+        Assert.Null(flight.Decide());
+        Assert.True(flight.Undecided);
+        Assert.Null(flight.AtStake());
+    }
+
+    /// <summary>
+    /// L1 of the tenth review (2026-11-29), the probe's case: an Enter of the empty field pressed while the message's
+    /// draft stood on the row (the window's own check let it queue) is dropped once that flight ends with the draft left
+    /// on the row: for a text with a hidden character it would be the second Enter K4 never sends.
+    /// </summary>
+    [Fact]
+    public void An_empty_fields_Enter_behind_a_draft_left_on_the_row_is_dropped()
+    {
+        var now = 0L;
+        var model = new SessionModel(80, 20);
+        Feed(model, Bare());
+        var flight = new MessageFlight(model, "hello​world", () => null, () => now, own: true);
+        Assert.Equal(WriteCheck.Goes, flight.First());
+        Feed(model, Held("helloworld"));
+        var ahead = new[] { flight };
+        Assert.False(MessageFlight.DropsEmptyEnter(ahead));
+        Assert.Equal(WriteCheck.Goes, flight.Enter());
+        now += 50;
+        Assert.Equal(WriteCheck.Skip, flight.Again());
+        now += 3000;
+        Assert.Equal(WriteCheck.Skip, flight.Taken());
+        Assert.Equal(FlightEnd.LeftOnRow, flight.End);
+        Assert.True(MessageFlight.DropsEmptyEnter(ahead));
+        Assert.Equal("Your Enter in the empty field was not sent", MessageFlight.EmptyEntersLost(1));
+        Assert.Equal("Your 2 Enters in the empty field were not sent", MessageFlight.EmptyEntersLost(2));
     }
 
     /// <summary>
@@ -165,6 +319,9 @@ public sealed class MessageFlightTests
     [InlineData(GivenBack.Stopped, "draft", FlightEnd.Stopped)]
     [InlineData(GivenBack.Stopped, "bare", FlightEnd.Stopped)]
     [InlineData(GivenBack.Stopped, "question", FlightEnd.Stopped)]
+    [InlineData(GivenBack.Ended, "draft", FlightEnd.Stopped)]
+    [InlineData(GivenBack.Ended, "bare", FlightEnd.Taken)]
+    [InlineData(GivenBack.Ended, "question", FlightEnd.Stopped)]
     public void A_flight_cut_short_after_its_Enter_is_decided_from_the_last_frame(GivenBack why, string frame, FlightEnd end)
     {
         var now = 0L;
@@ -183,7 +340,7 @@ public sealed class MessageFlightTests
         Assert.False(flight.Done);
         Assert.Equal(end, flight.CutShort(why));
         Assert.True(flight.Done);
-        Assert.Equal(end == FlightEnd.LeftOnRow, flight.LeftOnRow);
+        Assert.Equal(end == FlightEnd.Asked, flight.Undecided);
         // A flight already over keeps its end.
         Assert.Equal(end, flight.CutShort(GivenBack.Stopped));
     }
@@ -194,7 +351,10 @@ public sealed class MessageFlightTests
     /// paths (an offered command's ! line, the /feedback line of a concern; their <c>shown</c> is pinned by
     /// <c>WindowLastResortTests</c>); the advice that Enter in the empty field sends it never comes first. The user's
     /// own message is named in the conversation by its first words. A stop writes the message out whole, never as not
-    /// sent.
+    /// sent. The tenth review of 2026-11-29: a check that failed after the Enter names an offered line as it was shown,
+    /// the caution first (H1); whose Enter it was comes from one table (L6: "your Enter" only for the user's own
+    /// message, never for the window's /feedback or a menu's command); the advice to press Enter in the empty field
+    /// only while the field is empty (L6).
     /// </summary>
     [Theory]
     [InlineData("! gcloud auth login")]
@@ -202,22 +362,52 @@ public sealed class MessageFlightTests
     public void A_draft_left_of_a_line_an_AI_offered_is_said_as_that_line(string line)
     {
         var shown = $"{AxKit.Core.AiCaution.LineNotSent("Claude")}: {AxKit.Core.Mcp.McpOffer.Shown(line)}";
-        var (said, written) = MessageFlight.DraftLeftWords(line, shown, remark: null);
+        var offered = LeftOnTheRow(line, own: false, shown);
+        var (said, written) = offered.DraftLeftWords(fieldEmpty: true);
         var caution = "A" + shown[1..];
         Assert.StartsWith(caution + ".", said);
         Assert.StartsWith(caution + ".", written);
         Assert.Contains("Enter in the empty field sends it", said);
         Assert.Contains(AxKit.Core.Mcp.McpOffer.Shown(line), written);
-        Assert.StartsWith(caution, MessageFlight.StoppedLine(line, shown)[(MessageFlight.StoppedLine(line, shown).IndexOf(": ", StringComparison.Ordinal) + 2)..]);
+        Assert.StartsWith(caution, offered.StoppedLine()[(offered.StoppedLine().IndexOf(": ", StringComparison.Ordinal) + 2)..]);
+        var (failedSaid, failedLine) = offered.FailedWords();
+        Assert.StartsWith(caution + ".", failedLine);
+        Assert.DoesNotContain("your Enter", failedSaid + failedLine, StringComparison.Ordinal);
+        Assert.Contains(caution, offered.UndecidedLine());
 
-        var (ownSaid, ownWritten) = MessageFlight.DraftLeftWords("Please reply with the single word hello, nothing else", null, "Removed 1 invisible character from your prompt");
-        Assert.StartsWith("Claude's prompt row still shows a draft after your Enter", ownSaid);
-        Assert.EndsWith(". Claude Code says: Removed 1 invisible character from your prompt", ownSaid);
+        var own = LeftOnTheRow("Please reply with the single word hello, nothing else", own: true, shown: null);
+        var (ownSaid, ownWritten) = own.DraftLeftWords(fieldEmpty: true);
+        Assert.Equal("Claude's prompt row still shows a draft after your Enter: Enter in the empty field sends it, the Send key menu can clear it", ownSaid);
         Assert.Equal("Claude Code had not taken \"Please reply with the single word...\" yet when axClaude last looked: a draft is still on Claude's prompt row.", ownWritten);
-        Assert.DoesNotContain("not sent", MessageFlight.StoppedLine("first\nsecond", null), StringComparison.OrdinalIgnoreCase);
-        Assert.EndsWith("first / second.", MessageFlight.StoppedLine("first\nsecond", null));
+        Assert.Equal("Claude's prompt row still shows a draft after your Enter: the Send key menu can clear it, and Enter sends it once the message field is empty", own.DraftLeftWords(fieldEmpty: false).Said);
+        Assert.Equal(("An error in axClaude after your Enter, in its log", "axClaude could not check Claude's prompt row after your Enter of \"Please reply with the single word...\", an error that is in its log."), own.FailedWords());
+
+        var window = LeftOnTheRow("/feedback", own: false, shown: null);
+        Assert.StartsWith("Claude's prompt row still shows a draft after the Enter axClaude sent for \"/feedback\":", window.DraftLeftWords(fieldEmpty: true).Said);
+        Assert.DoesNotContain("your Enter", window.FailedWords().Said + window.FailedWords().Line, StringComparison.Ordinal);
+
+        var lines = LeftOnTheRow("first\nsecond", own: true, shown: null);
+        Assert.DoesNotContain("not sent", lines.StoppedLine(), StringComparison.OrdinalIgnoreCase);
+        Assert.EndsWith("first / second.", lines.StoppedLine());
+        Assert.EndsWith("first / second.", lines.UndecidedLine());
         Assert.Equal("Two lines...", MessageFlight.FirstWords("Two lines\nhere"));
         Assert.Equal("a‹U+200B›b", MessageFlight.FirstWords("a​b"));
+    }
+
+    /// <summary>A flight whose Enter went and that ended at the limit with its text still on the row.</summary>
+    private static MessageFlight LeftOnTheRow(string text, bool own, string? shown)
+    {
+        var now = 0L;
+        var model = new SessionModel(240, 20);
+        Feed(model, Bare());
+        var flight = new MessageFlight(model, text, () => null, () => now, own, shown);
+        Assert.Equal(WriteCheck.Goes, flight.First());
+        Feed(model, Held(text));
+        Assert.Equal(WriteCheck.Goes, flight.Enter());
+        now = 3000;
+        Assert.Equal(WriteCheck.Skip, flight.Taken());
+        Assert.Equal(FlightEnd.LeftOnRow, flight.End);
+        return flight;
     }
 
     /// <summary>
@@ -245,8 +435,9 @@ public sealed class MessageFlightTests
         now = 3000;
         flight.Again();
         Assert.Equal(WriteCheck.Skip, flight.Taken());
-        Assert.True(flight.LeftOnRow);
+        Assert.Equal(FlightEnd.LeftOnRow, flight.End);
         Assert.Equal(remark, flight.Remark);
+        Assert.EndsWith($". Claude Code says: {remark}", flight.DraftLeftWords(fieldEmpty: true).Said);
     }
 
     /// <summary>
@@ -439,6 +630,16 @@ public sealed class MessageFlightTests
             from = found + 1;
         }
 
+        // The window's watch of an end that waits on a later frame, at every frame's end (WatchDraftAfterEnter; the
+        // tenth review of 2026-11-29, L5).
+        model.Changed += () =>
+        {
+            foreach (var flown in flights)
+            {
+                flown.Flight?.Decide();
+            }
+        };
+
         void Pump(long until)
         {
             while (flights.Where(one => one.NextAsk <= until).MinBy(one => one.NextAsk) is { } flown)
@@ -510,14 +711,16 @@ public sealed class MessageFlightTests
             previous = ms;
         }
 
-        // The recording's end is Claude Code's exit: the window's queue is pumped no further, and the stop cuts what is
-        // still in flight (StopProcess, MessageFlight.CutShort; the ninth review of 2026-11-29, L1: until then the replay
-        // pumped ten seconds past the exit, which no window does).
+        // The recording's end is Claude Code's exit: the window's queue is pumped no further, and Claude Code's own end
+        // cuts what is still in flight, decided from the final frame (StopProcess, MessageFlight.CutShort; the ninth
+        // review of 2026-11-29, L1: until then the replay pumped ten seconds past the exit, which no window does; the
+        // tenth, M2: until then the exit cut it as a stop of the window's, written out whatever the frame showed).
         model.EndFrame();
         Pump(previous);
         foreach (var flown in flights.Where(one => one.Flight is { Entered: true, Done: false }))
         {
-            flown.Outcome = $"stopped: {flown.Flight!.CutShort(GivenBack.Stopped)}";
+            var end = flown.Flight!.CutShort(GivenBack.Ended);
+            flown.Outcome = end == FlightEnd.Taken ? "taken" : $"stopped: {end}";
         }
 
         Assert.True(flights.All(one => one.Flight is not null), "every message was queued");

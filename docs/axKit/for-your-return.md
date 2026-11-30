@@ -44,7 +44,9 @@ Updated 2026-11-28, early morning.
   one decision, and a draft left on the row is said. The ninth look at axGIT found a set-aside hook run by a read
   of the status; fixed: no read runs a hook, and a folder axGIT cannot list is never taken as empty. The tenth
   look at the message path found words claiming more than the frames showed (/exit written out as "may not have
-  taken it"); its batch is next, moving every decision and word about a message into the tested core.
+  taken it"); fixed: every decision and word about a message comes from the tested core. The tenth look at axGIT found an
+  include axGIT cannot read setting the hooks folder, so a hook it never read ran on commit; its batch is next:
+  no hook runs unless axGIT read where it comes from.
 - **Fable and Opus**: on 2026-11-28 you said Fable's credits were nearly spent. Every remaining fix batch has
   its written brief with the decisions in it, and the state, the order and the process are in
   `C:\Temp\axkit-tools\HANDOFF.md`, so that Opus can run them; the design work on branches (the graph's
@@ -169,6 +171,16 @@ Each is one line to undo unless it says otherwise.
   line an AI offered is said caution first. The reason an AI gives for an offered command is written out
   character by character where a character is hidden (MC-9.3 no longer keeps an emoji whole there). To turn back:
   `MessageFlight.CutShort`, `StoppedLine`, `AfterAsked`, the window's `FlightEnded`.
+- **The words about a message never claim more than the frames showed** (B2j). An interrupt decides only from a
+  whole frame drawn after the Enter (the window ends one itself after a tenth of a second of quiet); a message on
+  the row after an interrupt is "shown after the interrupt" ("Claude Code may have kept it or put it back"), never
+  "not taken". A slash command whose screen is drawn after its Enter counts as taken, also one outside the table;
+  /exit and /quit count as taken at their Enter. When Claude Code ends by itself, its final frame decides, and what
+  is left on the row is written out. Closing with an undecided message says it "may be lost". Every word about a
+  message is in `MessageFlight`. To turn back: `MessageFlight.Decide`, `ClaudeCodeTexts.EndCommands`.
+- **A live window script never starts without `--live`, also when named by its file** (11f6091c): a builder agent
+  named two axClaude scripts that need a signed-in Claude Code and they started it, with Haiku, on your account (no
+  /status, /usage or /cost; their record entries were put back). The tool now refuses such a script.
 - **One caution for an offered command written out unsent** (`AiCaution.LineNotSent`), with all of rule 11's
   parts and the care for commands.
 - **A command to approve writes out every hidden joiner and selector, emoji or not**; no-break spaces in

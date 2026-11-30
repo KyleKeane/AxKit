@@ -147,9 +147,39 @@ public abstract partial class ConsoleForm
     {
         _quiet.Stop();
         Model.EndFrame();
-        StopProcess();
+        ProgramEnded = true;
+        try
+        {
+            StopProcess();
+        }
+        finally
+        {
+            ProgramEnded = false;
+        }
+
         Log.Info($"{AppName}'s program exited with code {_exitCode}");
         OnProcessExited(_exitCode);
+    }
+
+    /// <summary>
+    /// True while <see cref="StopProcess"/> runs because the program ended by itself, its last output in and its
+    /// final frame ended (axClaude: a message in flight is then decided from that frame, D33, the tenth review of
+    /// 2026-11-29, M2); false for every stop the window makes.
+    /// </summary>
+    protected bool ProgramEnded { get; private set; }
+
+    /// <summary>
+    /// A frame is ended once the output has been quiet for the quiet timer's tenth of a second, counted from now, as
+    /// after output (axClaude: after an interrupt, so that a message in flight is decided by a whole frame after it
+    /// even when the program draws nothing, D33, the tenth review of 2026-11-29, M1). Output meanwhile counts it again.
+    /// </summary>
+    protected void EndFrameWhenQuiet()
+    {
+        if (_host is not null)
+        {
+            _quiet.Stop();
+            _quiet.Start();
+        }
     }
 
     /// <summary>

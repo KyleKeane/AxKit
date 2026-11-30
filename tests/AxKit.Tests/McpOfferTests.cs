@@ -129,6 +129,31 @@ public sealed class McpOfferTests
         Assert.Equal(new string('a', 299), McpOffer.Reason(new string('a', 299) + "\U0001F600"));
     }
 
+    /// <summary>
+    /// L4 of the tenth review (2026-11-29): the reason is cut after its codes are written, at a code's boundary, and the
+    /// concern line's cut at 1500 never splits a code. Until then the cut came before the codes: 300 zero-width spaces
+    /// made a reason of 2400 characters (the reviewer's probe).
+    /// </summary>
+    [Fact]
+    public void A_reason_is_cut_after_its_codes_at_a_codes_boundary()
+    {
+        var reason = McpOffer.Reason(new string('​', 300));
+        Assert.True(reason.Length <= 300, $"{reason.Length} characters");
+        Assert.Equal(0, reason.Length % "‹U+200B›".Length);
+        Assert.EndsWith("‹U+200B›", reason);
+        Assert.Equal("ab‹U+200B›", McpOffer.Reason("ab​"));
+        for (var pad = 0; pad < 12; pad++)
+        {
+            // The command is long enough that the cut at 1500 falls among the concern's codes.
+            var line = McpOffer.ConcernLine("claude-code", new string('x', 1100 + pad), "r", new string('​', 300));
+            Assert.Contains("‹U+200B›", line);
+            Assert.True(line.Length <= "/feedback ".Length + 1500, $"{line.Length} characters");
+            var open = line.LastIndexOf('‹');
+            Assert.True(open < 0 || line.IndexOf('›', open) > open, $"a code split at the end: {line[^12..]}");
+            Assert.False(DisplayText.HoldsHidden(line), line);
+        }
+    }
+
     [Fact]
     public void The_explanation_has_the_command_the_reason_the_tool_s_breakdown_by_line_and_what_the_answers_do()
     {

@@ -62,18 +62,38 @@ public static class McpOffer
     /// line, at most 300 characters, empty when none was given. A control character is a blank, and every other
     /// character an offered command may not hold (<see cref="DisplayText.HidesInCommand"/>: a format character, a
     /// space that is not the plain one) is written as its code (the ninth review of 2026-11-29, L2): until then a
-    /// zero-width space went into the /feedback line, which Claude Code took out of its prompt. Cut at 300 before the
-    /// codes are written, never inside a pair (<see cref="Cut"/>), so that no half of a character is left to hide.
+    /// zero-width space went into the /feedback line, which Claude Code took out of its prompt. Cut at 300 characters
+    /// after the codes are written (the tenth review of 2026-11-29, L4: until then the cut came first, and 300
+    /// zero-width spaces made 2400 characters), at a code's boundary and never inside a pair (<see cref="Cut"/>), so
+    /// that no half of a character is left to hide and no code is left half written.
     /// </summary>
     public static string Reason(string? reason)
     {
         var line = new string((reason ?? string.Empty).Select(c => char.IsControl(c) ? ' ' : c).ToArray()).Trim();
-        return DisplayText.VisibleCommand(Cut(line, 300)).Trim();
+        return Cut(DisplayText.VisibleCommand(line), 300).Trim();
     }
 
-    /// <summary>The text cut to <paramref name="length"/> characters at most, one fewer where the cut would split a pair.</summary>
-    private static string Cut(string text, int length) =>
-        text.Length <= length ? text : text[..(char.IsHighSurrogate(text[length - 1]) ? length - 1 : length)];
+    /// <summary>
+    /// The text cut to <paramref name="length"/> characters at most: one fewer where the cut would split a pair, and in
+    /// front of a code <see cref="DisplayText"/> wrote ("‹U+200B›") that the cut would split.
+    /// </summary>
+    private static string Cut(string text, int length)
+    {
+        if (text.Length <= length)
+        {
+            return text;
+        }
+
+        var end = char.IsHighSurrogate(text[length - 1]) ? length - 1 : length;
+        // The mark is looked for alone: a code the cut splits may keep only its first characters in front of the cut.
+        var open = text.LastIndexOf('‹', end - 1);
+        if (open >= 0 && text.AsSpan(open).StartsWith("‹U+", StringComparison.Ordinal) && text.IndexOf('›', open) is var close && (close < 0 || close >= end))
+        {
+            end = open;
+        }
+
+        return text[..end];
+    }
 
     /// <summary>
     /// The answers of the question, in the control area's list (MC-9.4). The first is the one an Enter pressed by
@@ -99,7 +119,8 @@ public static class McpOffer
 
     /// <summary>
     /// The line that opens Claude Code's own feedback with the concern (MC-9.8): the command, the reason given and the
-    /// user's words on one line, 1500 characters at most. Claude Code shows it for review; nothing here sends it.
+    /// user's words on one line, 1500 characters at most, the cut never inside a pair or a written code (the tenth
+    /// review of 2026-11-29, L4). Claude Code shows it for review; nothing here sends it.
     /// </summary>
     public static string ConcernLine(string client, string command, string? reason, string? concern)
     {

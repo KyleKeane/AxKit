@@ -31,3 +31,16 @@ The checks of a message's writes are Core's `MessageFlight` (`Writes`, which `Qu
 - A stop (`GiveBackUnsentOnStop`) writes out `_askedMark` and a `_draftLeft` the row still shows, and `WritesDropped` the flight in flight; a check that failed after the Enter says "An error in axClaude after your Enter, in its log" and writes a line naming the message. Closing asks first while `DraftAtStake` (L3).
 - `_emptyEnterWaits`: an Enter of the empty field queued and not yet asked; dropped with a message, "Your Enter in the empty field was not sent" (L4).
 - A known limit: an interrupt read against the frame before the take's frame has ended (the first tenth of a second after the Enter, the frame ended by the quiet timer) says the draft as left and keeps the row as it is; script 64 waits 300 ms before its interrupt, as a hand does. Scripts 78 (a draft after a question) and 80 (the interrupt, the next message that never empties it, the empty field's Enter, a restart).
+
+## The tenth review (2026-11-29)
+
+**Move, don't add: the window only calls Core's `MessageFlight` and says or writes what it returns.** The `Unsent` wrapper is gone: `_unsent` holds the flights, which know whose they are (`Own`, `Shown`) and every word about them.
+
+- One switch over `FlightEnd`, `Settled(flight, end)`, for `CutShort`'s end (`FlightEnded`) and for `Decide`'s (`WatchDraftAfterEnter`); `WindowLastResortTests` counts the switch's cases in the window. `_mark` (was `_askedMark`) holds a flight whose end waits on a later frame: asked, or interrupted before a whole frame after its Enter (M1).
+- M1: after the interrupt, and after M4's key when no row was drawn, `FrameAfterInterrupt` asks the console window to end a frame after a tenth of a second of quiet (`ConsoleForm.EndFrameWhenQuiet`), so that the mark is decided even when Claude Code draws nothing. Script 64 interrupts at once (its `wait 300` removed) and holds that nothing is said; script 80 hears the interrupt's words.
+- M2: `GiveBackUnsentOnStop` cuts with `GivenBack.Ended` while `ConsoleForm.ProgramEnded` (Claude Code ended by itself, its final frame ended first), else `Stopped`; `WritesDropped` treats both as a stop for what it gives back.
+- M3: `_givenBackOnStop` is emptied in `QueueWrites` alone, so a stop, then New session, keeps the line (`WindowLastResortTests`).
+- M4: `SendKey` with Ctrl+C or Escape while a flight whose Enter went is in `_unsent` drops the queue as the interrupt does (`InterruptWrites`) and, when that left the end to a later frame, ends the frame at once (`_model.EndFrame()`, as Options' progress rows do), so that a draft is said before it writes the key, which may empty the row (script 80).
+- L1, L8: `_emptyEntersWaiting` counts the empty field's Enters queued; each captures the flights ahead of it and is skipped, said, behind one that ended with a draft left; the drop says those still queued, with or without a message.
+- L7: `WritesDropped` gives back first (`GiveBack`, which writes out and returns the words), then decides each flight whose Enter went inside a catch that writes the message out whole (`UndecidedLine`).
+- L2, L6: the closing question's sentence about such a flight is Core's `AtStake`; the window holds no word about a flight (`WindowLastResortTests` fails on "after your Enter" or "had not taken" in its code).
