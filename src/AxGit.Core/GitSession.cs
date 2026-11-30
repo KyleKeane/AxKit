@@ -10,9 +10,11 @@ namespace AxGit.Core;
 /// repository but whether a folder holds a <c>.git</c> (<see cref="RootOf"/>) and that entry's identity
 /// (<see cref="IdentityOf"/>).</item>
 /// <item>Ask git, never imitate it: before each command git is asked what it reads
-/// (<see cref="GitRemote.SettingsArguments"/>), and the command runs with no hook and none of the programs of the
-/// repository's own settings, as git listed them (<see cref="GitTrust.Overrides"/>). A command whose question fails
-/// does not run: its result is the question's, git's own words.</item>
+/// (<see cref="GitRemote.SettingsArguments"/>). The command runs only when every setting of the repository's own
+/// scopes is one axGIT knows to be harmless (<see cref="GitTrust.Unknown"/>; otherwise it is refused with
+/// <see cref="GitTrust.NotOpenedFor"/>, and the opening says the same), and then with no hook
+/// (<see cref="GitTrust.NoHooks"/>). A command whose question fails does not run: its result is the question's,
+/// git's own words. Repository hooks (<see cref="HooksAsync"/>) is read whatever the settings hold.</item>
 /// <item>One place starts git: <see cref="GitAsync"/> (<c>RepositoryFilesTests</c> holds that there is no other).</item>
 /// <item>The first git process asks git which git folder it opens itself (<c>rev-parse --absolute-git-dir</c>, the
 /// repository found by git from the root alone, so that git's own check of who owns a repository,
@@ -97,7 +99,10 @@ public sealed class GitSession
     /// <summary>
     /// The user said to run git here: git is asked, from the root alone, what it reads and which git folder it opens.
     /// The result is git's; when it is not <see cref="GitResult.Ok"/> nothing is opened (not a repository git takes
-    /// for one, an owner it refuses, a settings file it cannot read).
+    /// for one, an owner it refuses, a settings file it cannot read). When git opened it but the repository's own
+    /// settings hold one axGIT does not know, the session is <see cref="Opened"/>, so that Repository hooks shows
+    /// them, and the result is refused (<see cref="GitResult.NotRun"/>) with <see cref="GitTrust.NotOpenedFor"/>, as
+    /// every command after it is while they are there.
     /// </summary>
     public async Task<GitResult> OpenAsync(CancellationToken cancellation = default)
     {
@@ -107,7 +112,7 @@ public sealed class GitSession
             return failed;
         }
 
-        var asked = await GitAsync(["rev-parse", "--absolute-git-dir"], GitRunner.Short, cancellation, () => GitTrust.Overrides(listed), findRepository: true);
+        var asked = await GitAsync(["rev-parse", "--absolute-git-dir"], GitRunner.Short, cancellation, () => GitTrust.NoHooks(listed), findRepository: true);
         var folder = asked.Output.TrimEnd('\r', '\n');
         if (!asked.Ok || folder.Length == 0 || folder.Contains('\n'))
         {
@@ -115,8 +120,12 @@ public sealed class GitSession
         }
 
         GitDir = Path.GetFullPath(folder);
-        return asked;
+        return Refused(listed) ?? asked;
     }
+
+    /// <summary>The refusal of every command while the repository's own settings hold one axGIT does not know (<see cref="GitTrust.Unknown"/>); null when every one is known.</summary>
+    private static GitResult? Refused(IReadOnlyList<ListedSetting> listed) =>
+        GitTrust.Unknown(listed) is { Count: > 0 } unknown ? NotRun(GitTrust.NotOpenedFor(unknown)) : null;
 
     /// <summary>A result for a command that did not run, with the reason.</summary>
     private static GitResult NotRun(string reason) => new(-1, string.Empty, reason) { NotRun = true };
@@ -131,7 +140,7 @@ public sealed class GitSession
         return result.Ok ? (GitRemote.Settings(result.Output), null) : ([], result);
     }
 
-    /// <summary>One git command that reads the repository: refused before <see cref="OpenAsync"/>; run with no hook and no program of the repository's settings.</summary>
+    /// <summary>One git command that reads the repository: refused before <see cref="OpenAsync"/> and while the repository's settings hold one axGIT does not know; run with no hook.</summary>
     public async Task<GitResult> RunAsync(IReadOnlyList<string> arguments, TimeSpan timeout, CancellationToken cancellation = default)
     {
         if (!Opened)
@@ -140,14 +149,14 @@ public sealed class GitSession
         }
 
         var (listed, failed) = await SettingsAsync(findRepository: false, cancellation);
-        return failed ?? await GitAsync(arguments, timeout, cancellation, () => GitTrust.Overrides(listed));
+        return failed ?? Refused(listed) ?? await GitAsync(arguments, timeout, cancellation, () => GitTrust.NoHooks(listed));
     }
 
     /// <summary>
     /// A command that changes the repository, as <see cref="RunAsync"/> runs one, with <paramref name="settings"/>, the
-    /// command's own (a fetch's addresses with no redirect); its result names what it did not run of what git listed
-    /// for it (<see cref="GitResult.Skipped"/>, <see cref="GitTrust.NotRun"/>): a hook of the hooks folder or of the
-    /// settings for one of its events, a program setting of the repository it would use.
+    /// command's own (a fetch's addresses with no redirect); its result names the hooks it did not run of what git
+    /// listed for it (<see cref="GitResult.Skipped"/>, <see cref="GitTrust.NotRun"/>): a hook of the hooks folder or of
+    /// the settings for one of its events.
     /// </summary>
     public async Task<GitResult> ChangeAsync(IReadOnlyList<string> arguments, TimeSpan timeout, CancellationToken cancellation = default, IReadOnlyList<GitSetting>? settings = null)
     {
@@ -157,15 +166,15 @@ public sealed class GitSession
         }
 
         var (listed, failed) = await SettingsAsync(findRepository: false, cancellation);
-        if (failed is not null)
+        if ((failed ?? Refused(listed)) is { } refused)
         {
-            return failed;
+            return refused;
         }
 
         // A stage leaves every submodule out (GitTexts.WithoutSubmodules): git add looks into each with its own settings.
         if (arguments.FirstOrDefault() == "add")
         {
-            var index = await GitAsync(GitTexts.IndexArguments, GitRunner.Short, cancellation, () => GitTrust.Overrides(listed));
+            var index = await GitAsync(GitTexts.IndexArguments, GitRunner.Short, cancellation, () => GitTrust.NoHooks(listed));
             if (!index.Ok)
             {
                 return index;
@@ -179,28 +188,29 @@ public sealed class GitSession
             arguments = staged;
         }
 
-        var folder = await HooksFolderAsync(listed, cancellation);
+        var folder = await HooksFolderAsync(cancellation);
         var hooks = await Task.Run(() => RepositoryHooks.FolderHooks(folder, Root).Select(hook => hook.Event).ToList(), cancellation);
-        var result = await GitAsync(arguments, timeout, cancellation, () => GitTrust.Overrides(listed), settings);
+        var result = await GitAsync(arguments, timeout, cancellation, () => GitTrust.NoHooks(listed), settings);
         return result with { Skipped = GitTrust.NotRun(arguments, listed, hooks) };
     }
 
     /// <summary>
     /// The hooks folder git names for the repository, asked as it is (<c>rev-parse --git-path hooks</c>, which runs
-    /// nothing), with the repository's programs set to nothing but without the run's own empty hooks folder, which
-    /// would be the answer; null when git names none.
+    /// nothing), with every event off but without the run's own empty hooks folder, which would be the answer; null
+    /// when git names none.
     /// </summary>
-    private async Task<string?> HooksFolderAsync(IReadOnlyList<ListedSetting> listed, CancellationToken cancellation)
+    private async Task<string?> HooksFolderAsync(CancellationToken cancellation)
     {
-        var asked = await GitAsync(["rev-parse", "--path-format=absolute", "--git-path", "hooks"], GitRunner.Short, cancellation, () => [.. GitTrust.EveryEventOff, .. GitTrust.Resets(listed)]);
+        var asked = await GitAsync(["rev-parse", "--path-format=absolute", "--git-path", "hooks"], GitRunner.Short, cancellation, () => GitTrust.EveryEventOff);
         var folder = asked.Output.TrimEnd('\r', '\n');
         return asked.Ok && folder.Length > 0 && !folder.Contains('\n') ? folder : null;
     }
 
     /// <summary>
-    /// Repository hooks (SPEC.md AG-1.6d): what the repository has that axGIT never runs, from git's own answers and
-    /// the files of the hooks folder git names, read off the caller's thread; the failed result of git's question
-    /// instead when git could not list its settings.
+    /// Repository hooks (SPEC.md AG-1.6d): the hooks the repository has, which axGIT never runs, and the settings of
+    /// its own that axGIT does not know, from git's own answers and the files of the hooks folder git names, read off
+    /// the caller's thread, whatever the settings hold; the failed result of git's question instead when git could not
+    /// list its settings.
     /// </summary>
     public async Task<(RepositoryHooks? Hooks, GitResult? Failed)> HooksAsync(CancellationToken cancellation = default)
     {
@@ -215,9 +225,8 @@ public sealed class GitSession
             return (null, failed);
         }
 
-        var folder = await HooksFolderAsync(listed, cancellation);
-        var shell = RepositoryHooks.Shell;
-        return (await Task.Run(() => RepositoryHooks.Make(Root, folder, listed, shell), cancellation), null);
+        var folder = await HooksFolderAsync(cancellation);
+        return (await Task.Run(() => RepositoryHooks.Make(Root, folder, listed), cancellation), null);
     }
 
     /// <summary>

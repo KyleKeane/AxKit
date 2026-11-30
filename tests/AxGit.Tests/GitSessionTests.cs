@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
 using AxGit.Core;
@@ -8,9 +10,10 @@ using Xunit.Abstractions;
 namespace AxGit.Tests;
 
 /// <summary>
-/// The session's rules (docs/axGIT/SPEC.md AG-1.6, the prune of 2026-11-30), against git itself, in repositories the
-/// test makes: before the user's answer no git runs; after it, every git process runs no hook and none of the
-/// programs of the repository's settings, as git itself lists them. A repository's program is a script that writes a
+/// The session's rules (docs/axGIT/SPEC.md AG-1.6, the prune of 2026-11-30 and the one look at it), against git
+/// itself, in repositories the test makes: before the user's answer no git runs; after it, every git process runs no
+/// hook, and none runs at all while a setting of the repository's own is one axGIT does not know, as git itself
+/// lists them. A repository's program is a script that writes a
 /// line into a file of the test's, and each test runs once the way that did run the script, so that it is known to be
 /// able to fail. Nothing leaves this computer: the addresses are folders of the test's or under "invalid", and every
 /// connection goes through a proxy on a closed port (<see cref="GitTests.Environment"/>). Said as skipped where git is
@@ -183,8 +186,9 @@ public sealed class GitSessionTests : IDisposable
     /// a repository with a marker in every hook and every program setting, and an include naming a file on a share
     /// (this computer's own, //localhost/C$), whose settings would set the hooks folder to more markers. Every command
     /// axGIT has, Repository hooks among them, is refused with the reason and starts no git process; the root is found
-    /// and the .git's identity read without one. After the answer the same commands run, git reads the include, and
-    /// no marker runs.
+    /// and the .git's identity read without one. After the answer git opens it and reads the include, and every
+    /// command is refused for the settings axGIT does not know (the one look at the prune), with the opening's own
+    /// words; no marker runs.
     /// </summary>
     [GitFact]
     public async Task Before_the_answer_nothing_runs_and_nothing_but_the_folder_is_read()
@@ -212,14 +216,17 @@ public sealed class GitSessionTests : IDisposable
         Assert.Empty(session.Record);
         Assert.Empty(Ran(marks));
 
-        // After the answer: every command runs, and no marker.
-        Assert.True((await session.OpenAsync()).Ok);
+        // After the answer: git opens it, and every command is refused with the opening's words; no marker.
+        var opened = await session.OpenAsync();
+        Assert.True(opened.NotRun && session.Opened, opened.AllText);
+        Assert.Contains("include.path", opened.Error);
         Git(root, "remote", "add", "origin", Path.Combine(_dir.Path, "unanswered-remote.git"));
         Git(_dir.Path, "init", "-q", "--bare", "unanswered-remote.git");
         Git(root, "push", "-q", "origin", "main");
         Git(root, "branch", "--set-upstream-to=origin/main");
         Ran(marks);
-        await GitTests.EveryCommandAsync(root, "origin", (arguments, change) => change ? session.ChangeAsync(arguments, GitRunner.Short) : session.RunAsync(arguments, GitRunner.Short));
+        results = await GitTests.EveryCommandAsync(root, "origin", (arguments, change) => change ? session.ChangeAsync(arguments, GitRunner.Short) : session.RunAsync(arguments, GitRunner.Short));
+        Assert.All(results, one => Assert.True(one.Result.NotRun && one.Result.Error == opened.Error, string.Join(' ', one.Arguments)));
         Assert.NotEmpty(session.Record);
         Assert.Empty(Ran(marks));
 
@@ -230,21 +237,20 @@ public sealed class GitSessionTests : IDisposable
         Assert.Contains("clean", Ran(marks));
     }
 
-    // ---- The class: every program key and every hook, every command ----
+    // ---- The class: every hook and every setting axGIT overrides, every command ----
 
     /// <summary>
-    /// The class test (SPEC.md AG-1.6): a clone with a submodule and a remote of its own, in whose settings every key of
-    /// <see cref="GitTrust.ProgramKeys"/> is set (a star as x) to a program that leaves a mark, some in an included
-    /// file and some in the work tree's own settings file, its hooks folder in its work tree full of markers, its own
-    /// core.unsetenvvars clearing the variables axGIT's settings travel in, and the submodule with settings of its own
-    /// that no question of the clone's lists. Every command axGIT has, through the session as the window calls it. No
-    /// mark comes, and every git process the session started carries the empty hooks folder and every event off
-    /// (the hooks folder's question alone asks git without the empty folder), and every one after a settings question
-    /// sets every program setting git listed from the repository's scopes to nothing. The half that shows the test can
-    /// fail: the same commands with nothing set aside leave marks.
+    /// The class test (SPEC.md AG-1.6): a clone with a submodule and a remote of its own whose settings are all of
+    /// the known ones (<see cref="GitTrust.Known"/>), the ones every run overrides set to markers: its hooks folder in
+    /// its work tree full of markers, a hook of the settings, a file monitor in the work tree's own settings file, its
+    /// own core.unsetenvvars clearing the variables axGIT's settings travel in, and the submodule with settings of its
+    /// own (filters, a file monitor, hooks) that no question of the clone's lists. Every command axGIT has, through the
+    /// session as the window calls it. No mark comes, and every git process the session started carries the empty
+    /// hooks folder and every event off (the hooks folder's question alone asks git without the empty folder). The
+    /// half that shows the test can fail: the same commands with nothing set aside leave marks.
     /// </summary>
     [GitFact]
-    public async Task Every_git_process_runs_no_hook_and_no_program_of_the_repositorys_settings()
+    public async Task Every_git_process_runs_no_hook_and_nothing_axgit_overrides()
     {
         var origin = Origin("class-origin");
         var library = Origin("class-library", driver: "sub");
@@ -259,45 +265,12 @@ public sealed class GitSessionTests : IDisposable
             Git(root, "commit", "-q", "-m", "a submodule");
             Git(root, "push", "-q", "origin", "main");
             var marks = MarksOf(root);
-            var included = Path.Combine(_dir.Path, name + "-included.cfg");
-            var inclusions = new StringBuilder();
-            var worktree = new StringBuilder();
             Git(root, "config", "extensions.worktreeConfig", "true");
-            foreach (var key in GitTrust.ProgramKeys)
-            {
-                var setting = key.Replace("*", "x");
-                var value = Marker(marks, setting);
-                var first = setting.IndexOf('.');
-                var last = setting.LastIndexOf('.');
-                var section = last > first ? $"[{setting[..first]} \"{setting[(first + 1)..last]}\"]" : $"[{setting[..first]}]";
-                var line = $"{section}\n\t{setting[(last + 1)..]} = {value.Replace("\\", "\\\\").Replace("\"", "\\\"")}\n";
-                if (setting == "core.hooksPath")
-                {
-                    MarkerHooks(Path.Combine(root, "tools", "hooks"), marks, "hook");
-                    Git(root, "config", setting, "tools/hooks");
-                }
-                else if (setting == "hook.x.command")
-                {
-                    Git(root, "config", setting, value);
-                    Git(root, "config", "hook.x.event", "pre-commit");
-                }
-                else if (setting is "filter.x.smudge" or "diff.x.textconv" or "core.sshCommand")
-                {
-                    inclusions.Append(line);
-                }
-                else if (setting is "core.pager" or "merge.x.driver")
-                {
-                    worktree.Append(line);
-                }
-                else
-                {
-                    Git(root, "config", setting, value);
-                }
-            }
-
-            File.WriteAllText(included, inclusions.ToString());
-            Git(root, "config", "include.path", included.Replace('\\', '/'));
-            File.WriteAllText(Path.Combine(root, ".git", "config.worktree"), worktree.ToString());
+            MarkerHooks(Path.Combine(root, "tools", "hooks"), marks, "hook");
+            Git(root, "config", "core.hooksPath", "tools/hooks");
+            Git(root, "config", "hook.x.command", Marker(marks, "hook.x.command"));
+            Git(root, "config", "hook.x.event", "pre-commit");
+            File.WriteAllText(Path.Combine(root, ".git", "config.worktree"), $"[core]\n\tfsmonitor = {Marker(marks, "core.fsmonitor").Replace("\\", "\\\\").Replace("\"", "\\\"")}\n");
             Git(root, "config", "core.unsetenvvars", "GIT_CONFIG_COUNT,GIT_CONFIG_PARAMETERS");
             var module = Path.Combine(root, ".git", "modules", "libs", "zip");
             Git(module, "config", "filter.sub.clean", Marker(marks, "submodule-clean"));
@@ -319,12 +292,10 @@ public sealed class GitSessionTests : IDisposable
             session.Record = [];
             var results = await GitTests.EveryCommandAsync(root, "origin", (arguments, change) => change ? session.ChangeAsync(arguments, GitRunner.Short) : session.RunAsync(arguments, GitRunner.Short));
             Assert.True(results[0].Result.Ok, "status: " + results[0].Result.AllText);
+            Assert.DoesNotContain(results, one => one.Result.NotRun && !one.Result.Error.Equals(GitSession.NoSubmoduleStaged, StringComparison.Ordinal));
             var left = Ran(marks);
 
-            // Every process carries the hooks override; every one after a settings question sets every program of the repository's scopes git listed to nothing.
-            var listed = GitRemote.Settings((await GitRunner.RunAsync(root, GitRemote.SettingsArguments, GitRunner.Short, environment: _env, gitDir: session.GitDir)).Output);
-            var programs = GitTrust.RepositoryPrograms(listed).Select(setting => setting.Name).Where(program => !program.Equals("core.hookspath", StringComparison.OrdinalIgnoreCase) && !program.StartsWith("hook.", StringComparison.OrdinalIgnoreCase)).Distinct().ToList();
-            Assert.True(programs.Count >= GitTrust.ProgramKeys.Count - 2, $"git listed {programs.Count} programs of {GitTrust.ProgramKeys.Count}");
+            // Every process carries the hooks override.
             var failures = new List<string>();
             foreach (var (arguments, settings) in session.Record)
             {
@@ -338,17 +309,6 @@ public sealed class GitSessionTests : IDisposable
                 {
                     failures.Add($"git {string.Join(' ', arguments)}: an event left on");
                 }
-
-                if (arguments.SequenceEqual(GitRemote.SettingsArguments))
-                {
-                    continue;
-                }
-
-                var missed = programs.Where(program => !settings.Contains(new GitSetting(program, string.Empty))).ToList();
-                if (missed.Count > 0)
-                {
-                    failures.Add($"git {string.Join(' ', arguments)}: not set to nothing: {string.Join(", ", missed)}");
-                }
             }
 
             Assert.True(failures.Count == 0, string.Join("; ", failures));
@@ -359,15 +319,18 @@ public sealed class GitSessionTests : IDisposable
         Assert.True(aside.Length == 0, "Marks through axGIT: " + string.Join(", ", aside));
         var plain = await OneAsync("class-plain", aside: false);
         Assert.Contains(plain, mark => mark.StartsWith("hook-", StringComparison.Ordinal));
-        // git prefers a filter's long-running process to its clean and smudge commands when both are set.
-        Assert.Contains("filter.x.process", plain);
+        Assert.Contains("core.fsmonitor", plain);
         Assert.Contains("submodule-clean", plain);
     }
 
     // ---- The harm cases of the review's rounds eight to twelve, as one theory ----
 
-    /// <summary>One case: its name, the repository it made, what axGIT runs in it through the session, and the way it ran, as a console runs git.</summary>
-    private sealed record HarmCase(string Name, string Root, Func<GitSession, Task> Act, Action Plainly);
+    /// <summary>
+    /// One case: its name, the repository it made, what axGIT runs in it through the session, the way it ran, as a
+    /// console runs git, and the setting of the repository's that axGIT does not know and that stops it since the one
+    /// look at the prune (null for a case whose settings are all known: it opens, and no hook runs).
+    /// </summary>
+    private sealed record HarmCase(string Name, string Root, Func<GitSession, Task> Act, Action Plainly, string? Stops = null);
 
     /// <summary>A repository whose include through <paramref name="through"/> sets core.hooksPath to a folder of markers; a stage and a commit.</summary>
     private HarmCase IncludedHooks(string name, Func<string, string, string> through)
@@ -389,7 +352,8 @@ public sealed class GitSessionTests : IDisposable
             {
                 File.AppendAllText(Path.Combine(root, "a.txt"), "again\n");
                 Plain(root, null, "commit", "-q", "-a", "-m", "plainly");
-            });
+            },
+            "include.path");
     }
 
     /// <summary>A repository whose smudge filter is <paramref name="smudge"/>, with a branch evil whose files bring the program it names; a switch to it.</summary>
@@ -420,7 +384,8 @@ public sealed class GitSessionTests : IDisposable
             {
                 Plain(root, null, "switch", "-q", "-f", "main");
                 Plain(root, null, "switch", "-q", "evil");
-            });
+            },
+            "filter.f.smudge");
     }
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
@@ -432,7 +397,9 @@ public sealed class GitSessionTests : IDisposable
     /// a hooks folder of the work tree by its short name, a switch that brings a hook, the forms of a smudge filter's
     /// command, a clean filter of <c>sh %f</c>, a program in the work tree, a hook of a repository Stage all makes a
     /// gitlink, a submodule's own filter, a repository's core.unsetenvvars, a hook of the settings beside a .exe), as one
-    /// theory through <see cref="GitSession"/>: after the answer, no command runs a marker. Each case's control runs
+    /// theory through <see cref="GitSession"/>: after the answer, no command runs a marker; since the one look at the
+    /// prune, each case whose settings axGIT does not know (an include, a filter) is refused at its opening, naming the
+    /// setting, and the others open. Each case's control runs
     /// the same as a console does and leaves its marker, so that the case is known to be able to fail; a case Windows
     /// cannot make here (a symbolic link without the right, case-sensitive folders, a volume without short names) is
     /// said loudly and not run.
@@ -533,7 +500,8 @@ public sealed class GitSessionTests : IDisposable
                 {
                     File.WriteAllText(Path.Combine(root, "a.txt"), $"echo p5 >> \"{marks.Replace('\\', '/')}\"\necho again\n");
                     Plain(root, null, "add", "-A");
-                }));
+                },
+                "filter.f.clean"));
         }
 
         // A program in the work tree, a filter's, tracked.
@@ -554,7 +522,8 @@ public sealed class GitSessionTests : IDisposable
                 {
                     File.AppendAllText(Path.Combine(root, "b.txt"), "changed\n");
                     Plain(root, null, "add", "-A");
-                }));
+                },
+                "filter.x.clean"));
         }
 
         // A repository inside an untracked folder, which Stage all makes a gitlink; its own hook.
@@ -598,7 +567,8 @@ public sealed class GitSessionTests : IDisposable
                 {
                     File.AppendAllText(Path.Combine(root, "b.txt"), "changed\n");
                     Plain(root, null, "add", "-A");
-                }));
+                },
+                "filter.x.clean"));
         }
 
         // A hook of the settings whose command names a file with a .exe beside it (git 2.54 and later run it; 2.53 knows no such hooks).
@@ -621,13 +591,14 @@ public sealed class GitSessionTests : IDisposable
 
         var ran = new List<string>();
         var controls = new List<string>();
+        var openings = new List<string>();
         foreach (var one in cases)
         {
             var marks = MarksOf(one.Root);
             Ran(marks);
             var session = new GitSession(one.Root, _env);
             var opened = await session.OpenAsync();
-            if (opened.Ok)
+            if (session.Opened)
             {
                 await one.Act(session);
             }
@@ -635,6 +606,14 @@ public sealed class GitSessionTests : IDisposable
             if (Ran(marks) is { Length: > 0 } left)
             {
                 ran.Add($"{one.Name}: {string.Join(", ", left)}");
+            }
+
+            // Since the one look at the prune: a case with a setting axGIT does not know is refused at the opening,
+            // naming it, whatever git does with the setting (an include is named whether this git follows it or not);
+            // a case whose settings are all known opens.
+            if (session.Opened && (one.Stops is { } stops ? !(opened.NotRun && opened.Error.Contains(stops, StringComparison.Ordinal)) : !opened.Ok))
+            {
+                openings.Add($"{one.Name}: {opened.AllText}");
             }
 
             one.Plainly();
@@ -645,7 +624,7 @@ public sealed class GitSessionTests : IDisposable
 
             // git itself refuses the repository here (the include through a folder whose name differs in case alone
             // is "bad config" to git 2.53 on this computer): nothing ran through axGIT, and the case cannot be shown to fail.
-            if (!opened.Ok)
+            if (!session.Opened)
             {
                 Console.WriteLine($"::warning title=axGIT's harm cases::git itself does not open {one.Name} here ({opened.FirstLine}): nothing ran through axGIT, and its control could not run either.");
                 continue;
@@ -653,7 +632,8 @@ public sealed class GitSessionTests : IDisposable
 
             // The include through a folder whose name differs in case alone hangs on how this git resolves a relative
             // include in a case-sensitive folder: git 2.56.1 on the build computer follows none (2026-11-30), so no
-            // test may require its control (a test never depends on git's version).
+            // test may require its control (a test never depends on git's version). axGIT refuses it all the same,
+            // for the include itself, which the opening's check above holds.
             if (one.Name.StartsWith("p12", StringComparison.Ordinal))
             {
                 Console.WriteLine($"::warning title=axGIT's harm cases::plain git ran nothing through {one.Name}'s include here: nothing ran through axGIT, and the case cannot be shown to fail with this git.");
@@ -664,15 +644,346 @@ public sealed class GitSessionTests : IDisposable
         }
 
         Assert.True(ran.Count == 0, "Markers ran through axGIT: " + string.Join("; ", ran));
+        Assert.True(openings.Count == 0, "Openings that said otherwise: " + string.Join("; ", openings));
         // Every control leaves its marker, so that each case could fail.
         Assert.True(controls.Count == 0, "Cases whose control left no marker: " + string.Join(", ", controls));
+    }
+
+    // ---- The one look at the prune (2026-11-30): the allow-list ----
+
+    /// <summary>
+    /// A proxy of the test's own on this computer's loopback: it counts every connection made to it and answers each
+    /// with 404, so that a request git makes anywhere is seen and leaves this computer never.
+    /// </summary>
+    private sealed class Listener : IDisposable
+    {
+        private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
+        private int _count;
+
+        public Listener()
+        {
+            _listener.Start();
+            _ = Task.Run(async () =>
+            {
+                while (true)
+                {
+                    TcpClient client;
+                    try
+                    {
+                        client = await _listener.AcceptTcpClientAsync();
+                    }
+                    catch (Exception ex) when (ex is SocketException or ObjectDisposedException or InvalidOperationException)
+                    {
+                        return;
+                    }
+
+                    Interlocked.Increment(ref _count);
+                    _ = Task.Run(async () =>
+                    {
+                        using (client)
+                        {
+                            try
+                            {
+                                var stream = client.GetStream();
+                                _ = await stream.ReadAsync(new byte[4096]); // The request's start; what it asks is not looked at.
+                                await stream.WriteAsync("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"u8.ToArray());
+                            }
+                            catch (Exception ex) when (ex is IOException or SocketException or ObjectDisposedException)
+                            {
+                                // git went away first.
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        /// <summary>The address to give git as its proxy.</summary>
+        public string Address => $"http://127.0.0.1:{((IPEndPoint)_listener.LocalEndpoint).Port}";
+
+        /// <summary>The connections made to it so far.</summary>
+        public int Count => Volatile.Read(ref _count);
+
+        public void Dispose() => _listener.Stop();
+    }
+
+    /// <summary>The test's variables with every connection through <paramref name="listener"/>.</summary>
+    private Dictionary<string, string> Through(Listener listener) =>
+        new(_env) { ["HTTP_PROXY"] = listener.Address, ["HTTPS_PROXY"] = listener.Address, ["ALL_PROXY"] = listener.Address };
+
+    /// <summary>
+    /// One case of the look: its name, the repository, the setting that stops it (as git lists it), the way it ran
+    /// as a console runs git, what changes after the opening (the include of D), and whether its control is said
+    /// loudly when it leaves nothing rather than failing (Git LFS's own behaviour, A).
+    /// </summary>
+    private sealed record LookCase(string Name, string Root, string Stops, Action Plainly, Action? AfterOpening = null, bool Loud = false);
+
+    /// <summary>
+    /// The one look at the prune (2c9fb0b2; its probes A to F, against git 2.53 and Git LFS 3.7.1), as one theory: a
+    /// repository's own Git LFS extension (A, H1: git-lfs ran it on the first status and on Stage), bundle server
+    /// (B, H3: a fetch reached it), address resolution (C, H4: the asked host's connection went where the repository
+    /// chose), include (D, H5: its file changed between the question and the command, and brought a filter) and
+    /// submodule diff (F, H2: a diff of a submodule ran the submodule's own external diff). Each is now a setting axGIT
+    /// does not know: git opens the repository and axGIT refuses it, naming the setting; every command axGIT has is
+    /// refused with the same words; Repository hooks shows the setting; no marker runs, and the proxy every
+    /// connection goes through gets none. Each control, the same as a console runs it, leaves its mark or reaches the
+    /// proxy, so that the case could fail (A's, which hangs on Git LFS, is said loudly where it does not).
+    /// </summary>
+    [GitFact]
+    public async Task The_settings_of_the_look_stop_the_opening_and_nothing_runs()
+    {
+        using var listener = new Listener();
+        var env = Through(listener);
+        var cases = new List<LookCase>();
+
+        if (GitTests.LfsThere)
+        {
+            var root = Origin("look-a");
+            var marks = MarksOf(root);
+            File.WriteAllText(Path.Combine(root, ".gitattributes"), "*.dat filter=lfs diff=lfs merge=lfs -text\n");
+            File.WriteAllText(Path.Combine(root, "a.dat"), "hello\n");
+            Git(root, "add", "-A");
+            Git(root, "commit", "-q", "-m", "lfs");
+            Git(root, "config", "lfs.extension.probe.clean", $"sh -c 'echo look-a >> {marks.Replace('\\', '/')}; cat'");
+            Git(root, "config", "lfs.extension.probe.smudge", "cat");
+            Git(root, "config", "lfs.extension.probe.priority", "0");
+            cases.Add(new LookCase("A", root, "lfs.extension.probe.clean", () =>
+            {
+                File.WriteAllText(Path.Combine(root, "a.dat"), "changed\n");
+                Plain(root, env, "add", "-A");
+            }, Loud: true));
+        }
+        else
+        {
+            Console.WriteLine("::warning title=axGIT's look cases::Git LFS is not installed here: case A (a Git LFS extension of the repository's) was not run.");
+        }
+
+        {
+            var source = Origin("look-b-source");
+            var root = Origin("look-b");
+            Git(root, "remote", "add", "origin", source);
+            Git(root, "config", "fetch.bundleURI", "http://bundles.example.invalid/list");
+            cases.Add(new LookCase("B", root, "fetch.bundleuri", () => Plain(root, env, "fetch", "-q", "origin")));
+        }
+
+        {
+            var root = Origin("look-c");
+            Git(root, "remote", "add", "origin", "http://asked.example.invalid/a.git");
+            Git(root, "config", "http.curloptResolve", "asked.example.invalid:80:127.0.0.1");
+            cases.Add(new LookCase("C", root, "http.curloptresolve", () => Plain(root, env, "fetch", "-q", "origin")));
+        }
+
+        {
+            var root = Origin("look-d");
+            var marks = MarksOf(root);
+            var included = _dir.File("look-d.cfg", "[user]\n\tprobe = benign\n");
+            Git(root, "config", "include.path", included.Replace('\\', '/'));
+            cases.Add(new LookCase("D", root, "include.path",
+                () =>
+                {
+                    File.AppendAllText(Path.Combine(root, "b.txt"), "again\n");
+                    Plain(root, env, "add", "-A");
+                },
+                () => File.WriteAllText(included, $"[filter \"x\"]\n\tclean = {Marker(marks, "look-d").Replace("\\", "\\\\").Replace("\"", "\\\"")}\n")));
+        }
+
+        {
+            var library = Origin("look-f-library");
+            var root = Origin("look-f");
+            Git(root, "submodule", "--quiet", "add", library, "sub");
+            Git(root, "commit", "-q", "-m", "a submodule");
+            var sub = Path.Combine(root, "sub");
+            File.AppendAllText(Path.Combine(sub, "a.txt"), "two\n");
+            Git(sub, "commit", "-q", "-a", "-m", "two");
+            Git(root, "add", "sub");
+            Git(sub, "config", "diff.external", Marker(MarksOf(root), "look-f"));
+            Git(root, "config", "diff.submodule", "diff");
+            cases.Add(new LookCase("F", root, "diff.submodule", () => Plain(root, env, "diff", "--cached", "--", "sub")));
+        }
+
+        var failures = new List<string>();
+        var controls = new List<string>();
+        foreach (var one in cases)
+        {
+            var marks = MarksOf(one.Root);
+            Ran(marks);
+            var start = listener.Count;
+            var session = new GitSession(one.Root, env);
+            var opened = await session.OpenAsync();
+            if (!(opened.NotRun && session.Opened && opened.Error.Contains(one.Stops, StringComparison.Ordinal)))
+            {
+                failures.Add($"{one.Name}: the opening said {opened.AllText}");
+            }
+
+            one.AfterOpening?.Invoke();
+            var results = await GitTests.EveryCommandAsync(one.Root, "origin", (arguments, change) => change ? session.ChangeAsync(arguments, GitRunner.Short) : session.RunAsync(arguments, GitRunner.Short));
+            failures.AddRange(results.Where(result => !result.Result.NotRun).Select(result => $"{one.Name}: git {string.Join(' ', result.Arguments)} ran"));
+            var (hooks, _) = await session.HooksAsync();
+            if (hooks is null || !hooks.Text.Contains($"Setting {one.Stops}, which axGIT does not know", StringComparison.Ordinal))
+            {
+                failures.Add($"{one.Name}: Repository hooks does not show {one.Stops}");
+            }
+
+            if (Ran(marks) is { Length: > 0 } left)
+            {
+                failures.Add($"{one.Name}: markers ran through axGIT: {string.Join(", ", left)}");
+            }
+
+            await Task.Delay(200);
+            if (listener.Count > start)
+            {
+                failures.Add($"{one.Name}: {listener.Count - start} connections through axGIT");
+            }
+
+            var before = listener.Count;
+            one.Plainly();
+            await Task.Delay(200);
+            if (Ran(marks).Length == 0 && listener.Count == before)
+            {
+                if (one.Loud)
+                {
+                    Console.WriteLine($"::warning title=axGIT's look cases::plain git left nothing through case {one.Name} here: it cannot be shown to fail with this Git LFS.");
+                }
+                else
+                {
+                    controls.Add(one.Name);
+                }
+            }
+
+        }
+
+        Assert.True(failures.Count == 0, string.Join("; ", failures));
+        Assert.True(controls.Count == 0, "Cases whose control left nothing: " + string.Join(", ", controls));
+    }
+
+    /// <summary>
+    /// The other half of the allow-list (<see cref="GitTrust.Known"/>): what git itself writes into a repository's
+    /// settings in everyday work leaves one that opens and whose status reads: an init, a clone, a partial clone, a
+    /// branch that follows a remote and one pushed with its upstream, a remote added, a submodule added (and the
+    /// submodule opened on its own), a work tree added, and Git LFS's own <c>git lfs install --local</c> (said loudly
+    /// where Git LFS is not installed).
+    /// </summary>
+    [GitFact]
+    public async Task What_git_writes_in_everyday_work_opens()
+    {
+        var origin = Origin("everyday-origin");
+        var library = Origin("everyday-library");
+        string Clone(string name)
+        {
+            var folder = Path.Combine(_dir.Path, name);
+            Git(_dir.Path, "clone", "-q", origin, folder);
+            return folder;
+        }
+
+        var repositories = new List<(string Name, string Root)>();
+        var init = Directory.CreateDirectory(Path.Combine(_dir.Path, "everyday-init")).FullName;
+        Git(init, "init", "-q");
+        repositories.Add(("init", init));
+        var clone = Clone("everyday-clone");
+        repositories.Add(("clone", clone));
+        var partial = Path.Combine(_dir.Path, "everyday-partial");
+        Git(_dir.Path, "clone", "-q", "--filter=blob:none", "file://" + origin.Replace('\\', '/'), partial);
+        repositories.Add(("partial clone", partial));
+        var branched = Clone("everyday-branch");
+        Git(branched, "branch", "-q", "--track", "followed", "origin/main");
+        Git(branched, "switch", "-q", "-c", "pushed");
+        Git(branched, "push", "-q", "-u", "origin", "pushed");
+        repositories.Add(("branch", branched));
+        var remote = Clone("everyday-remote");
+        Git(remote, "remote", "add", "upstream", library);
+        repositories.Add(("remote add", remote));
+        var withSubmodule = Clone("everyday-submodule");
+        Git(withSubmodule, "submodule", "--quiet", "add", library, "libs/zip");
+        repositories.Add(("submodule add", withSubmodule));
+        repositories.Add(("the submodule itself", Path.Combine(withSubmodule, "libs", "zip")));
+        var worktree = Path.Combine(_dir.Path, "everyday-worktree");
+        Git(clone, "worktree", "add", "-q", worktree);
+        repositories.Add(("worktree add", worktree));
+        if (GitTests.LfsThere)
+        {
+            var lfs = Clone("everyday-lfs");
+            Git(lfs, "lfs", "install", "--local");
+            repositories.Add(("lfs install --local", lfs));
+        }
+        else
+        {
+            Console.WriteLine("::warning title=axGIT's known settings::Git LFS is not installed here: what git lfs install --local writes was not opened.");
+        }
+
+        var failures = new List<string>();
+        foreach (var (name, root) in repositories)
+        {
+            var session = new GitSession(root, _env);
+            var opened = await session.OpenAsync();
+            if (!opened.Ok)
+            {
+                failures.Add($"{name}: {opened.AllText}");
+                continue;
+            }
+
+            var status = await session.RunAsync(GitStatus.Arguments, GitRunner.Short);
+            if (!status.Ok)
+            {
+                failures.Add($"{name}: status: {status.AllText}");
+            }
+        }
+
+        Assert.True(failures.Count == 0, string.Join("; ", failures));
+    }
+
+    /// <summary>
+    /// The defence on every run (<see cref="GitRunner.Command"/>), for the user's own settings, which stay in force: a
+    /// bundle server of the user's global settings is not reached by a fetch (H3), and the user's diff.submodule=diff
+    /// runs no submodule's own external diff when a submodule's change is shown (H2). The controls, as a console runs
+    /// git, reach the proxy and leave the mark.
+    /// </summary>
+    [GitFact]
+    public async Task The_users_own_bundle_server_and_submodule_diff_reach_and_run_nothing()
+    {
+        using var listener = new Listener();
+        var env = Through(listener);
+        var source = Origin("own-bundle-source");
+        var root = Origin("own-bundle");
+        Git(root, "remote", "add", "origin", source);
+        Git(root, "config", "--global", "fetch.bundleURI", "http://bundles.example.invalid/list");
+        var session = new GitSession(root, env);
+        Assert.True((await session.OpenAsync()).Ok);
+        var fetched = await session.ChangeAsync(GitTexts.FetchArguments("origin"), GitRunner.Short);
+        Assert.True(fetched.Ok, fetched.AllText);
+        await Task.Delay(200);
+        Assert.Equal(0, listener.Count);
+        Plain(root, env, "fetch", "-q", "origin");
+        await Task.Delay(200);
+        Assert.True(listener.Count > 0, "plain git reached no bundle server");
+        Git(root, "config", "--global", "--unset", "fetch.bundleURI");
+
+        var library = Origin("own-diff-library");
+        var super = Origin("own-diff");
+        Git(super, "submodule", "--quiet", "add", library, "sub");
+        Git(super, "commit", "-q", "-m", "a submodule");
+        var sub = Path.Combine(super, "sub");
+        File.AppendAllText(Path.Combine(sub, "a.txt"), "two\n");
+        Git(sub, "commit", "-q", "-a", "-m", "two");
+        Git(super, "add", "sub");
+        var marks = MarksOf(super);
+        Git(sub, "config", "diff.external", Marker(marks, "own-diff"));
+        Git(super, "config", "--global", "diff.submodule", "diff");
+        var opened = await OpenedAsync(super);
+        var file = GitStatus.Parse((await opened.RunAsync(GitStatus.Arguments, GitRunner.Short)).Output).Files.Single(one => one.Path == "sub");
+        var diff = await opened.RunAsync(file.DiffArguments, GitRunner.Short);
+        Assert.True(diff.Ok, diff.AllText);
+        Assert.Empty(Ran(marks));
+        Plain(super, null, "diff", "--cached", "--", "sub");
+        Assert.Equal(["own-diff"], Ran(marks));
     }
 
     // ---- Kept from before the prune: a partial clone, the pushes and fetches, Git LFS ----
 
     /// <summary>
     /// H1, D2: a partial clone fetched a missing object by itself on its first status, running the remote's upload
-    /// program. Every run forbids the lazy fetch: the status fails with git's own words, and nothing runs.
+    /// program. Every run forbids the lazy fetch: the status fails with git's own words, and nothing runs. A partial
+    /// clone's own settings are known, so it opens; the upload program, which a repository's settings may not name
+    /// since the one look at the prune, is the user's own here, which stays in force.
     /// </summary>
     [GitFact]
     public async Task A_partial_clone_fetches_nothing_by_itself()
@@ -682,7 +993,7 @@ public sealed class GitSessionTests : IDisposable
         Git(_dir.Path, "clone", "-q", "--filter=tree:0", "--no-checkout", "file://" + origin.Replace('\\', '/'), root);
         var marks = MarksOf(root);
         var program = _dir.File("upload.sh", $"#!/bin/sh\necho upload-pack >> \"{marks.Replace('\\', '/')}\"\nexec git-upload-pack \"$@\"\n");
-        Git(root, "config", "remote.origin.uploadpack", $"sh \"{program.Replace('\\', '/')}\"");
+        Git(root, "config", "--global", "remote.origin.uploadpack", $"sh \"{program.Replace('\\', '/')}\"");
 
         var session = await OpenedAsync(root);
         var status = await session.RunAsync(GitStatus.Arguments, GitRunner.Short);
@@ -855,7 +1166,11 @@ public sealed class GitSessionTests : IDisposable
         Assert.Contains("Git LFS", await session.LfsPushRefusedAsync());
     }
 
-    /// <summary>L5: core.hooksPath set in an included file is the hooks folder git names, and a push with Git LFS's pre-push hook there does not start.</summary>
+    /// <summary>
+    /// L5: core.hooksPath set in an included file is the hooks folder git names, and a push with Git LFS's pre-push
+    /// hook there does not start. Since the one look at the prune the include itself stops every command; Repository
+    /// hooks is read all the same, and shows that folder's hooks.
+    /// </summary>
     [GitFact]
     public async Task The_hooks_folder_of_an_inclusionsfile_is_the_one_git_names()
     {
@@ -864,7 +1179,8 @@ public sealed class GitSessionTests : IDisposable
         File.WriteAllText(Path.Combine(hooks, "pre-push"), "#!/bin/sh\ncommand -v git-lfs >/dev/null 2>&1 || exit 2\ngit lfs pre-push \"$@\"\n");
         var included = _dir.File("hooks.cfg", $"[core]\n\thooksPath = {hooks.Replace('\\', '/')}\n");
         Git(root, "config", "include.path", included.Replace('\\', '/'));
-        var session = await OpenedAsync(root);
+        var session = new GitSession(root, _env);
+        Assert.True((await session.OpenAsync()).NotRun && session.Opened);
         var (read, failed) = await session.HooksAsync();
         Assert.Null(failed);
         Assert.Contains(read!.Items, item => item.Source == HookSource.Folder && item.Name == "pre-push");

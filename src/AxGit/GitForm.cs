@@ -300,6 +300,8 @@ public sealed partial class GitForm : ItemForm
         Working is { } work ? work
         : _gitMissing ? "git was not found"
         : _root is null ? "No repository"
+        // A repository whose status was never read (its settings hold one axGIT does not know, AG-1.6b; or git failed): no counts that were not read.
+        : !_loaded[(int)View.Changes] ? "Status not read"
         : _repo.StatusText;
 
     // ---- what the window base asks for ----
@@ -513,11 +515,22 @@ public sealed partial class GitForm : ItemForm
             return;
         }
 
+        // AG-1.6b: git opened it, but its settings hold one axGIT does not know. The window holds it, so that
+        // Repository hooks shows them and Show current repository in axTerminal takes it there, and reads nothing:
+        // every command says the same words until those settings are gone.
+        if (opened.NotRun)
+        {
+            await BecomeAsync(root, session, read: false);
+            Log.Info("A repository was not opened: its settings hold one axGIT does not know");
+            ShowNotice(Notice.Plain("Repository not opened", opened.Error).ByItself());
+            return;
+        }
+
         await BecomeAsync(root, session);
     }
 
-    /// <summary>The repository the window's, with the session git opened it in, and its lists read.</summary>
-    private async Task BecomeAsync(string root, GitSession session)
+    /// <summary>The repository the window's, with the session git opened it in, and its lists read unless <paramref name="read"/> is false (a repository whose settings axGIT does not know).</summary>
+    private async Task BecomeAsync(string root, GitSession session, bool read = true)
     {
         _session = session;
         _root = root;
@@ -537,7 +550,17 @@ public sealed partial class GitForm : ItemForm
         _settings.RememberRepository(root);
         SaveSettings();
         Log.Info($"Opened {root}");
-        await RefreshAsync(announce: false);
+        if (read)
+        {
+            await RefreshAsync(announce: false);
+        }
+        else
+        {
+            // The repository's level, its three lists without counts: none was read, and going into one says why.
+            _level = null;
+            Fill(select: null);
+            UpdateStatusBar();
+        }
     }
 
     private void SetNoRepository()

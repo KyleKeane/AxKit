@@ -5,9 +5,9 @@ using AxKit.Core;
 namespace AxGit.Tests;
 
 /// <summary>
-/// What every git process axGIT starts runs with (SPEC.md AG-1.6, the prune of 2026-11-30), pure: no hook, none of
-/// the programs of the repository's own settings, the user's own given back; the tables held to git's documentation
-/// by their fixtures; the words. In the collection of the tests that run git: <see cref="GitTrust.NoHooksFolder"/> is
+/// What every git process axGIT starts runs with (SPEC.md AG-1.6, the prune of 2026-11-30, and the one look at it),
+/// pure: no hook; the table of settings known to be harmless, and every other setting of the repository's own stops;
+/// the tables held to git's documentation by their fixtures; the words. In the collection of the tests that run git: <see cref="GitTrust.NoHooksFolder"/> is
 /// one setting for the process.
 /// </summary>
 [Collection(GitProgram.Collection)]
@@ -23,8 +23,10 @@ public sealed class GitTrustTests
 
     /// <summary>
     /// Every command keeps the file monitor and the ext transport off, git's automatic maintenance, a repository's own
-    /// core.unsetenvvars and http redirects, and since the prune git goes into no submodule by itself. What sets the
-    /// hooks and programs aside is no argument: it is in the environment.
+    /// core.unsetenvvars and http redirects, and since the prune git goes into no submodule by itself; since the one
+    /// look at it, for the user's own settings too, a submodule's diff is its two commits (H2), a status shows no
+    /// summary of one, and a fetch reaches no bundle server (H3). What turns the hooks off is no argument: it is in
+    /// the environment.
     /// </summary>
     [Fact]
     public void Every_command_has_its_fixed_settings_on_the_command_line()
@@ -32,7 +34,8 @@ public sealed class GitTrustTests
         var command = GitRunner.Command(@"C:\repo", null, ["status"]);
         Assert.Equal(
             ["-C", @"C:\repo", @"--git-dir=C:\repo\.git", @"--work-tree=C:\repo", "-c", "core.quotepath=false", "-c", "color.ui=never", "-c", "core.fsmonitor=false", "-c", "protocol.ext.allow=never", "-c", "maintenance.auto=false", "-c", "gc.auto=0",
-                "-c", "core.unsetenvvars=PERL5LIB", "-c", "http.followRedirects=false", "-c", "submodule.recurse=false", "status"],
+                "-c", "core.unsetenvvars=PERL5LIB", "-c", "http.followRedirects=false", "-c", "submodule.recurse=false",
+                "-c", "diff.submodule=short", "-c", "status.submoduleSummary=false", "-c", "fetch.bundleURI=", "status"],
             command);
         Assert.Contains("--ignore-submodules=dirty", GitStatus.Arguments);
     }
@@ -115,126 +118,122 @@ public sealed class GitTrustTests
         Assert.DoesNotContain(settings, setting => setting.Name == "core.editor");
     }
 
-    // ---- No program of the repository's settings; the user's own given back ----
+    // ---- The settings known to be harmless (the one look at the prune, 2026-11-30) ----
 
     /// <summary>
-    /// Every program setting of the repository's scopes (local, worktree, and what they include, which git reports
-    /// with their scope) set to nothing; the user's own value of the same name given back after it, so that it is in
-    /// force; a name of the user's alone untouched; a setting that is no program untouched.
+    /// The form of the table: each entry a name of git's form in lower case (a star for a middle part alone), each with
+    /// a reason, each once; no include among them (what one brings in can change between the question and the
+    /// command, H5), and no key of git's whose value is a program or a command but Git LFS's own filter, bound to the
+    /// values Git LFS writes.
     /// </summary>
     [Fact]
-    public void The_repositorys_programs_are_set_to_nothing_and_the_users_own_given_back()
+    public void Each_known_setting_has_a_reason_and_the_form_of_a_name()
     {
-        var listed = new[]
+        Assert.Equal(GitTrust.Known.Count, GitTrust.Known.Select(known => (known.Name, known.Value)).Distinct().Count());
+        foreach (var known in GitTrust.Known)
         {
-            Global("core.pager", "less"),
-            Global("diff.tool", "meld"),
-            Global("core.sshcommand", "ssh"),
-            Local("core.pager", "evil"),
-            new ListedSetting("worktree", "filter.x.clean", "evil", "file:.git/config.worktree"),
-            new ListedSetting("local", "diff.x.textconv", "evil", "file:.git/../inc.cfg"),
-            Local("user.name", "someone"),
-        };
-        Assert.Equal(
-            [new GitSetting("core.pager", string.Empty), new GitSetting("filter.x.clean", string.Empty), new GitSetting("diff.x.textconv", string.Empty),
-                new GitSetting("core.pager", "less"), new GitSetting("filter.x.required", "false")],
-            GitTrust.Resets(listed));
+            Assert.False(string.IsNullOrWhiteSpace(known.Reason), known.Name);
+            Assert.Equal(known.Name.ToLowerInvariant(), known.Name);
+            Assert.Matches(@"^[a-z0-9-]+(\.\*)?\.[a-z0-9-]+$|^filter\.lfs\.[a-z]+$", known.Name);
+            Assert.DoesNotContain("include", known.Name, StringComparison.Ordinal);
+            Assert.True(known.Value is null || known.Name.StartsWith("filter.lfs.", StringComparison.Ordinal), known.Name);
+        }
+
+        Assert.All(ProgramKeys, name => Assert.False(GitTrust.IsKnown(new ListedSetting("local", name.Replace("*", "x"), "x")), name));
     }
 
     /// <summary>
-    /// A credential helper of the repository's: an empty value empties git's list of helpers, so every helper of the
-    /// user's own is given back after it, in git's order, a reset of the user's own among them; the user's sign-in keeps
-    /// working and the repository's helper is not in the list.
+    /// The keys of git's settings whose value is a program or a command git runs, as git-config's documentation of
+    /// 2.53 names them (the prune's table, which was the rule from 2026-11-30 until the one look at it): none is known,
+    /// whatever the value; core.fsmonitor and core.hooksPath alone are, since every run overrides them.
     /// </summary>
-    [Fact]
-    public void A_credential_helper_of_the_users_settings_is_still_given()
-    {
-        var listed = new[]
-        {
-            new ListedSetting("system", "credential.helper", "manager"),
-            Global("credential.https://github.com.helper", string.Empty),
-            Global("credential.https://github.com.helper", "!gh auth git-credential"),
-            Local("credential.https://github.com.helper", "!evil"),
-        };
-        Assert.Equal(
-            [new GitSetting("credential.https://github.com.helper", string.Empty), new GitSetting("credential.helper", "manager"),
-                new GitSetting("credential.https://github.com.helper", string.Empty), new GitSetting("credential.https://github.com.helper", "!gh auth git-credential")],
-            GitTrust.Resets(listed));
-        // With no helper of the repository's, the user's are left as they are.
-        Assert.Empty(GitTrust.Resets([.. listed.SkipLast(1)]));
-    }
+    private static readonly string[] ProgramKeys =
+    [
+        "core.sshCommand", "core.gitProxy", "core.askPass", "core.editor", "core.pager", "core.alternateRefsCommand", "diff.external",
+        "diff.*.command", "diff.*.textconv", "difftool.*.cmd", "difftool.*.path", "merge.*.driver", "mergetool.*.cmd", "mergetool.*.path",
+        "filter.*.clean", "filter.*.smudge", "filter.*.process", "pager.*", "sequence.editor", "interactive.diffFilter", "credential.helper",
+        "credential.*.helper", "gpg.program", "gpg.*.program", "gpg.ssh.defaultKeyCommand", "trailer.*.command", "trailer.*.cmd",
+        "remote.*.uploadpack", "remote.*.receivepack", "remote.*.vcs", "uploadpack.packObjectsHook", "gc.recentObjectsHook", "browser.*.cmd",
+        "browser.*.path", "man.*.cmd", "man.*.path", "guitool.*.cmd", "web.browser", "help.browser", "instaweb.browser", "sendemail.toCmd",
+        "sendemail.ccCmd", "sendemail.headerCmd", "sendemail.smtpServer",
+    ];
 
-    /// <summary>core.gitProxy of the repository's: git takes the first proxy command it reads, so the git transport is off; a filter the user's settings give programs keeps its required flag.</summary>
-    [Fact]
-    public void A_proxy_command_turns_the_git_transport_off_and_a_users_filter_stays_required()
-    {
-        var resets = GitTrust.Resets([Global("filter.lfs.smudge", "git-lfs smudge -- %f"), Local("core.gitproxy", "evil"), Local("filter.lfs.smudge", "evil")]);
-        Assert.Contains(new GitSetting("protocol.git.allow", "never"), resets);
-        Assert.Contains(new GitSetting("filter.lfs.smudge", "git-lfs smudge -- %f"), resets);
-        Assert.DoesNotContain(resets, setting => setting.Name == "filter.lfs.required");
-    }
-
-    /// <summary>The hooks folder and the hooks of the settings are no resets: <see cref="GitTrust.NoHooks"/> turns them off, and Repository hooks asks git for the folder without the empty one.</summary>
-    [Fact]
-    public void The_hooks_are_turned_off_by_the_hooks_override_alone()
-    {
-        Assert.Empty(GitTrust.Resets([Local("core.hookspath", "tools/hooks"), Local("hook.lint.command", "x")]));
-        Assert.Equal(2, GitTrust.RepositoryPrograms([Local("core.hookspath", "tools/hooks"), Local("hook.lint.command", "x")]).Count);
-    }
-
-    [Theory]
-    [InlineData("core.fsmonitor")]
-    [InlineData("core.sshcommand")]
-    [InlineData("diff.word.command")]
-    [InlineData("filter.a.b.process")]
-    [InlineData("filter.a=b.clean")]
-    [InlineData("pager.log")]
-    [InlineData("credential.https://example.org.helper")]
-    [InlineData("gpg.ssh.program")]
-    [InlineData("remote.origin.uploadpack")]
-    [InlineData("mergetool.x.path")]
-    [InlineData("sendemail.smtpserver")]
-    public void A_program_key_is_one_whatever_its_middle_part(string name) => Assert.True(GitTrust.IsProgramKey(name), name);
-
-    [Theory]
-    [InlineData("core.bare")]
-    [InlineData("diff.tool")]
-    [InlineData("filter.x.required")]
-    [InlineData("remote.origin.url")]
-    [InlineData("user.name")]
-    [InlineData("credential.helperx")]
-    public void A_setting_that_names_no_program_is_none(string name) => Assert.False(GitTrust.IsProgramKey(name), name);
-
-    // ---- The tables held to git's documentation ----
-
-    /// <summary>The fixture of git's program keys, read from git-config's documentation, with the version of git on its first line.</summary>
-    private const string ProgramKeysFixture = "git/program-keys.txt";
-
-    /// <summary>The keys git help --config lists, the fixture of the names git knows; a placeholder for a middle part (&lt;name&gt;) as a star.</summary>
+    /// <summary>The fixture of the names git help --config lists, a placeholder for a middle part (&lt;name&gt;) as a star, with the version of git on its first line.</summary>
     private const string NamesFixture = "git/help-config.txt";
 
-    /// <summary>The keys of the table that git help --config of 2.53 does not list by name: gitattributes documents the filter's long-running process, and git-hook of 2.54 and later the hooks of the settings, which 2.53 does not know.</summary>
-    private static readonly string[] DocumentedElsewhere = ["filter.*.process", "hook.*.command"];
+    /// <summary>
+    /// The entries git help --config of 2.53 does not list by name: the hooks of the settings (git-hook of 2.54 and
+    /// later), a filter's long-running process and its required flag (gitattributes), and the notes and settings of
+    /// other programs (Git LFS, GitHub's gh, Visual Studio Code), which git does not read.
+    /// </summary>
+    private static readonly string[] DocumentedElsewhere =
+    [
+        "hook.*.command", "hook.*.event", "hook.*.enabled", "filter.*.process", "filter.*.required", "remote.*.gh-resolved",
+        "branch.*.vscode-merge-base", "branch.*.github-pr-owner-number", "branch.*.gh-merge-base", "lfs.repositoryformatversion", "lfs.*.access",
+    ];
+
+    /// <summary>Each entry of the table is a name git's own list knows (the fixture of <c>git help --config</c>), or one documented elsewhere, so that no entry is a name nobody reads by mistake.</summary>
+    [Fact]
+    public void Each_known_setting_is_a_name_git_or_another_program_reads()
+    {
+        var names = File.ReadAllLines(Path.Combine(Fixtures.Folder(), NamesFixture.Replace('/', Path.DirectorySeparatorChar)));
+        Assert.StartsWith("git version ", names[0], StringComparison.Ordinal);
+        var known = names.Skip(1).Select(line => System.Text.RegularExpressions.Regex.Replace(line.Trim(), "<[^>]+>", "*")).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var unknown = GitTrust.Known.Select(entry => GitTrust.Shape(entry.Name)).Distinct()
+            .Where(name => !known.Contains(name) && !DocumentedElsewhere.Contains(name) && !known.Contains(name[..(name.IndexOf('.') + 1)] + "*")).ToList();
+        Assert.True(unknown.Count == 0, "Known settings git's list does not know: " + string.Join(", ", unknown));
+    }
+
+    [Theory]
+    [InlineData("remote.Origin.URL", "remote.*.url")]
+    [InlineData("hook.my.own.command", "hook.*.command")]
+    [InlineData("core.hooksPath", "core.hookspath")]
+    [InlineData("remote..url", "remote..url")]
+    [InlineData("include.path", "include.path")]
+    public void A_name_takes_the_form_of_the_table(string name, string shape) => Assert.Equal(shape, GitTrust.Shape(name));
 
     /// <summary>
-    /// The program-key table (<see cref="GitTrust.ProgramKeys"/>) is the fixture, read by hand from git-config's
-    /// documentation of the version on its first line; each key is a name git's own list knows (the fixture of
-    /// <c>git help --config</c> of the same version, a middle part as a star), or one documented elsewhere. Renewed by
-    /// hand with a newer git: read git-config's page for every setting whose value is a program or a command.
+    /// What stops: every setting of a scope that is not the user's or the command's (local, worktree, and any scope git
+    /// may name later) that is not known, in git's order, each with its value; an include first of all; Git LFS's own
+    /// filter only with its own values; the user's own settings, whatever they name, never.
     /// </summary>
     [Fact]
-    public void The_program_keys_are_the_fixture_and_each_is_a_name_git_knows()
+    public void A_setting_of_the_repositorys_that_is_not_known_stops()
     {
-        var fixture = File.ReadAllLines(Path.Combine(Fixtures.Folder(), ProgramKeysFixture.Replace('/', Path.DirectorySeparatorChar)));
-        Assert.StartsWith("git version ", fixture[0], StringComparison.Ordinal);
-        Assert.Equal(fixture.Skip(1).Select(line => line.Trim()).Where(line => line.Length > 0), GitTrust.ProgramKeys);
+        var listed = new[]
+        {
+            Global("core.editor", "vim"),
+            new ListedSetting("system", "filter.lfs.clean", "anything"),
+            new ListedSetting("command", "core.hooksPath", "C:/empty"),
+            Local("core.repositoryformatversion", "0"),
+            Local("remote.origin.url", "https://example.invalid/a.git"),
+            Local("include.path", "../shared.cfg"),
+            Local("filter.lfs.clean", "git-lfs clean -- %f"),
+            Local("filter.lfs.smudge", "evil"),
+            Local("hook.lint.command", "lint"),
+            Local("core.hooksPath", ".husky"),
+            Local("lfs.extension.x.clean", "evil"),
+            new ListedSetting("worktree", "http.curloptresolve", "host:443:10.0.0.1", "file:.git/config.worktree"),
+            new ListedSetting("unknown", "user.name", "someone"),
+            new ListedSetting("submodule", "fetch.bundleuri", "https://bundles.invalid"),
+        };
+        Assert.Equal(["include.path", "filter.lfs.smudge", "lfs.extension.x.clean", "http.curloptresolve", "fetch.bundleuri"], GitTrust.Unknown(listed).Select(setting => setting.Name));
+        Assert.True(GitTrust.IsKnown(Local("filter.lfs.process", "git-lfs filter-process")));
+        Assert.False(GitTrust.IsKnown(Local("filter.lfs.process", "git-lfs filter-process; evil")));
+        Assert.False(GitTrust.IsKnown(Local("filter.x.clean", "git-lfs clean -- %f")));
+        Assert.Empty(GitTrust.Unknown([Global("core.editor", "vim"), Local("user.name", "someone"), Local("branch.main.remote", "origin")]));
+    }
 
-        var names = File.ReadAllLines(Path.Combine(Fixtures.Folder(), NamesFixture.Replace('/', Path.DirectorySeparatorChar)));
-        Assert.Equal(fixture[0].Trim(), names[0].Trim());
-        var known = names.Skip(1).Select(line => System.Text.RegularExpressions.Regex.Replace(line.Trim(), "<[^>]+>", "*")).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var unknown = GitTrust.ProgramKeys.Where(key => !known.Contains(key) && !DocumentedElsewhere.Contains(key)
-            && !known.Contains(key[..(key.LastIndexOf('.') + 1)] + "*")).ToList();
-        Assert.True(unknown.Count == 0, "Program keys git's list does not know: " + string.Join(", ", unknown));
+    /// <summary>The words every command says while such a setting is there, each name once, from the one table.</summary>
+    [Fact]
+    public void The_refusal_names_each_setting_once()
+    {
+        Assert.Equal(
+            "axGIT does not open this repository: its settings hold include.path that axGIT does not know. Repository hooks shows them; you can use the repository in axTerminal.",
+            GitTrust.NotOpenedFor([Local("include.path", "a"), Local("include.path", "b")]));
+        Assert.Equal(
+            "axGIT does not open this repository: its settings hold include.path, core.editor and diff.external that axGIT does not know. Repository hooks shows them; you can use the repository in axTerminal.",
+            GitTrust.NotOpenedFor([Local("include.path", "a"), Local("core.editor", "b"), Local("diff.external", "c")]));
     }
 
     /// <summary>The fixture of git's githooks list, with the version of git it was read from on its first line.</summary>
@@ -293,21 +292,22 @@ public sealed class GitTrustTests
     // ---- What a changing command did not run, said once ----
 
     /// <summary>
-    /// A commit names the hooks of the hooks folder and of the settings for its events and the signing program of the
-    /// repository's settings; a stage the clean filter; an unstage nothing of the checkout; a read nothing at all.
+    /// A commit names the hooks of the hooks folder and of the settings for its events; a stage its index hook; a
+    /// pull the merge hook of the settings; a read nothing at all. Settings that are no hooks are never named: a
+    /// repository with one axGIT does not know runs nothing (the prune's program names went with the one look).
     /// </summary>
     [Fact]
-    public void A_changing_command_names_what_it_did_not_run_of_what_git_listed_for_it()
+    public void A_changing_command_names_the_hooks_it_did_not_run_of_what_git_listed_for_it()
     {
         var listed = new[]
         {
             Local("hook.lint.command", "lint"), Local("hook.lint.event", "pre-commit"), Local("hook.late.command", "x"), Local("hook.late.event", "post-merge"),
-            Local("gpg.program", "evil"), Local("filter.x.clean", "evil"), Local("filter.x.smudge", "evil"), Global("core.pager", "less"),
+            Local("gpg.program", "evil"), Global("core.pager", "less"),
         };
-        Assert.Equal(["the pre-commit hook", "the commit-msg hook", "the hook lint", "gpg.program"], GitTrust.NotRun(GitTexts.CommitArguments("m"), listed, ["commit-msg", "pre-commit", "pre-push"]));
-        Assert.Equal(["filter.x.clean"], GitTrust.NotRun(GitTexts.StageAllArguments, listed, ["pre-commit"]));
+        Assert.Equal(["the pre-commit hook", "the commit-msg hook", "the hook lint"], GitTrust.NotRun(GitTexts.CommitArguments("m"), listed, ["commit-msg", "pre-commit", "pre-push"]));
+        Assert.Equal(["the post-index-change hook"], GitTrust.NotRun(GitTexts.StageAllArguments, listed, ["pre-commit", "post-index-change"]));
+        Assert.Equal(["the hook late"], GitTrust.NotRun(GitTexts.PullArguments("origin", "refs/heads/main")!, listed, []));
         Assert.Empty(GitTrust.NotRun(GitTexts.UnstageAllArguments, listed, []));
-        Assert.Equal(["filter.x.smudge"], GitTrust.NotRun(GitTexts.DiscardArguments(["a.txt"]), listed, []));
         Assert.Empty(GitTrust.NotRun(GitStatus.Arguments, listed, ["pre-commit"]));
     }
 
@@ -324,7 +324,7 @@ public sealed class GitTrustTests
     public void The_question_is_one_short_question_of_the_one_table()
     {
         Assert.Equal(
-            "Run git in this repository? Its settings can point git at files on other computers, and on Windows reaching one can hand that computer your sign-in hash. axGIT never runs this repository's hooks or the programs its settings name; Repository hooks shows them, and you can run one yourself in axTerminal.",
+            "Run git in this repository? Its settings can point git at files on other computers, and on Windows reaching one can hand that computer your sign-in hash. axGIT never runs this repository's hooks, and opens it only when every setting it holds is one axGIT knows to be harmless; Repository hooks shows any other.",
             GitTrust.Question);
         foreach (var document in new[] { "docs/axGIT/SPEC.md", "docs/axGIT/user-guide.md", "SECURITY.md" })
         {

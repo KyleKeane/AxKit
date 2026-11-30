@@ -295,7 +295,7 @@ You hear: Before axGIT connects to Git.
 
 ## Start no fetch, pull or push git cannot name a server for
 
-### Open a repository with a setting that names no program
+### Open a repository with a setting axGIT knows
 
 1. Open axGIT with the folder repo.
 2. Press Alt+T.
@@ -303,7 +303,12 @@ You hear: Before axGIT connects to Git.
 
 ## Read a repository's hooks and hand one to axTerminal
 
-Starts with: Open axGIT with the folder repo.
+### Hear why a repository is not opened
+
+1. Open axGIT with the folder repo.
+2. Press Alt+T.
+    You hear: Trusted.
+3. Press Enter.
 
 ### Read the repository's hooks
 

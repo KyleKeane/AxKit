@@ -5,9 +5,10 @@ using AxKit.Forms;
 namespace AxGit;
 
 /// <summary>
-/// axGIT's window, Repository hooks (SPEC.md AG-1.6d, 2026-11-30): what the repository would run and axGIT never runs,
-/// shown in the details as one plain text, saved as a text file, and any one of it handed to axTerminal, typed and
-/// not sent, after one question. The text is the Core's (<see cref="RepositoryHooks"/>), from git's own answers.
+/// axGIT's window, Repository hooks (SPEC.md AG-1.6d, 2026-11-30): the repository's hooks, which axGIT never runs, and
+/// the settings of its own axGIT does not know, shown in the details as one plain text, saved as a text file, and a
+/// hook handed to axTerminal, typed and not sent, after one question. The text is the Core's
+/// (<see cref="RepositoryHooks"/>), from git's own answers.
 /// </summary>
 public sealed partial class GitForm
 {
@@ -17,7 +18,7 @@ public sealed partial class GitForm
     /// <summary>The details' text as it stood when Repository hooks was shown, so that Open in axTerminal acts only while that text is still there.</summary>
     private string? _hooksShown;
 
-    /// <summary>The hooks and programs whose "did not run" was said in this window for the repository open: each is said once (AG-1.6c).</summary>
+    /// <summary>The hooks whose "did not run" was said in this window for the repository open: each is said once (AG-1.6c).</summary>
     private readonly HashSet<string> _said = new(StringComparer.Ordinal);
 
     /// <summary>Session → Repository hooks (Ctrl+K): read through git off the window's thread, then shown in the details, the focus there.</summary>
@@ -114,9 +115,9 @@ public sealed partial class GitForm
     }
 
     /// <summary>
-    /// Session → Open in axTerminal (Ctrl+T): the hook or program of Repository hooks whose part of the details the
-    /// caret is in, after one question that shows its command whole, says whose code it is and that it was not checked;
-    /// on yes a new axTerminal window in the repository's folder with the command in its field, each part an argument
+    /// Session → Open in axTerminal (Ctrl+T): the hook of Repository hooks whose part of the details the caret is in
+    /// (a setting has no command: how git uses it depends on its name), after one question that shows its command
+    /// whole, says whose code it is and that it was not checked; on yes a new axTerminal window in the repository's folder with the command in its field, each part an argument
     /// of its own, which axTerminal quotes for its shell and never sends (its SPEC AT-1.5a). Only in a folder on a
     /// drive of this computer, as axTask's terminal actions (S-5).
     /// </summary>
@@ -124,7 +125,7 @@ public sealed partial class GitForm
     {
         if (_root is not { } root || _hooks is not { } hooks || _hooksShown is null || TextPane.Text != _hooksShown)
         {
-            Refuse($"Nothing to open here: {BundleKeys.Text(AxGitKeys.RepositoryHooks).TrimEnd('.')} shows the repository's hooks and programs");
+            Refuse($"Nothing to open here: {BundleKeys.Text(AxGitKeys.RepositoryHooks).TrimEnd('.')} shows the repository's hooks and settings");
             return;
         }
 
@@ -138,13 +139,13 @@ public sealed partial class GitForm
 
         if (hooks.ItemAt(line) is not { } item)
         {
-            Refuse("The caret is on no hook or program: move to one in the details first");
+            Refuse("The caret is on no hook or setting: move to one in the details first");
             return;
         }
 
         if (item.Command.Count == 0)
         {
-            Refuse($"{item.Name} has no command to type");
+            Refuse(item.Source == HookSource.Setting ? $"{item.Name} is a setting: axGIT types no command for it" : $"{item.Name} has no command to type");
             return;
         }
 
@@ -159,7 +160,7 @@ public sealed partial class GitForm
             // A new axTerminal window with the command's parts as its arguments; the start itself, of axKit's own
             // program file, is WindowMenu's, where its outside-call comment is.
             WindowMenu.StartWith(Dispatch.AxTerminal, RepositoryHooks.TerminalArguments(root, item));
-            Log.Info("A hook or program was handed to axTerminal");
+            Log.Info("A hook was handed to axTerminal");
             Announce($"{item.Name} is in axTerminal's command field, not sent", true);
         }).ByUser());
     }

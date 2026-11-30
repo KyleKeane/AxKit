@@ -33,7 +33,8 @@ public sealed partial class GitTextsTests
         // The variables a run in a repository is given none of (P1).
         ("GIT_DIR", ["GitRunner.cs"]),
         ("GIT_TERMINAL_PROMPT", ["GitRunner.cs"]),
-        ("core.quotepath", ["GitRunner.cs"]),
+        // Set on every run in the runner; named, as a setting a repository may hold since every run overrides it, in the table of known settings (GitTrust.Known).
+        ("core.quotepath", ["GitRunner.cs", "GitTrust.cs"]),
         ("--no-ext-diff", ["GitStatus.cs", "GitLog.cs"]),
         ("--ff-only", ["GitTexts.cs"]),
         ("--prune", ["GitTexts.cs"]),

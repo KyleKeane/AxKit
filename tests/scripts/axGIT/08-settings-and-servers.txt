@@ -12,11 +12,13 @@ run git init -q -b main repo
 file repo\a.txt hello
 run git -C repo add .
 run git -C repo -c user.name=Test -c user.email=none commit -q -m first
-# A setting that runs no program.
-run git -C repo config http.sslVerify false
+# A setting axGIT knows to be harmless (AG-1.6b, the one look at the prune: a setting it does not know stops it,
+# 09-repository-hooks.txt).
+run git -C repo config core.autocrlf false
 
-# Goal: Open a repository with a setting that names no program
-# AG-1.6: a setting that runs no program changes nothing: the one question, and Trust opens the repository.
+# Goal: Open a repository with a setting axGIT knows
+# AG-1.6: a setting on the list of those known to be harmless changes nothing: the one question, and Trust opens the
+# repository.
 start git {temp}\repo
 expect state "notice":"Run git in this repository?"
 wait 1200

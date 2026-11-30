@@ -28,7 +28,7 @@ expect state "notice":"Run git in this repository?"
 # Then the window is named after the repository, the Changes list focused on its first item.
 # The runner matches "state" against the raw JSON, where an apostrophe is written as a code, so the parts are matched apart.
 expect state \repo\nIts settings can point git at files on other computers, and on Windows reaching one can hand that computer your sign-in hash. axGIT never runs this repository
-expect state hooks or the programs its settings name; Repository hooks shows them, and you can run one yourself in axTerminal.
+expect state hooks, and opens it only when every setting it holds is one axGIT knows to be harmless; Repository hooks shows any other.
 wait 1200
 keys alt+t
 expect said ! Trusted

@@ -3,18 +3,19 @@ using AxKit.Core;
 
 namespace AxGit.Core;
 
-/// <summary>Where a hook or a program of Repository hooks comes from: a file of the hooks folder, a hook of the settings, a program setting.</summary>
+/// <summary>Where an item of Repository hooks comes from: a file of the hooks folder, a hook of the settings, a setting of the repository's that axGIT does not know.</summary>
 public enum HookSource
 {
     Folder,
     Settings,
-    Program,
+    Setting,
 }
 
 /// <summary>
-/// One hook or program of Repository hooks (SPEC.md AG-1.6d): where it comes from, its name ("pre-commit",
-/// "lint", "filter.x.clean") and the command Open in axTerminal hands over, its program and then its arguments,
-/// one each (empty where there is none to hand: a hook of the settings without a command).
+/// One item of Repository hooks (SPEC.md AG-1.6d): where it comes from, its name ("pre-commit", "lint",
+/// "include.path") and the command Open in axTerminal hands over, its program and then its arguments, one each: git's
+/// own run of a hook, <c>git hook run &lt;event&gt;</c>; empty for a setting, whose use by git depends on its name,
+/// and for a hook of the settings with no event.
 /// </summary>
 public sealed record HookItem(HookSource Source, string Name, IReadOnlyList<string> Command)
 {
@@ -23,13 +24,14 @@ public sealed record HookItem(HookSource Source, string Name, IReadOnlyList<stri
 }
 
 /// <summary>
-/// Repository hooks (SPEC.md AG-1.6d): one plain text of what the repository would run and axGIT never runs, built
+/// Repository hooks (SPEC.md AG-1.6d): one plain text of the repository's hooks, which axGIT never runs, and of the
+/// settings of its own that axGIT does not know, which stop every command (<see cref="GitTrust.Unknown"/>), built
 /// from git's own answers (the hooks folder git names, the settings git listed) and the files of that folder, read by
 /// axGIT only as text to show: a line at the top that this is the repository's code (<see cref="GitTrust.ReportHead"/>),
 /// then each hook of the hooks folder with its event, path and whole text (a file that is not text named with its
-/// size, never shown), each hook of the settings with its events and command, and each program setting of the
-/// repository's own settings with its value and the file git says it came from. <see cref="ItemAt"/> gives the hook
-/// or program a line of the text belongs to, for Open in axTerminal. Pure but for the reads of the hooks folder.
+/// size, never shown), each hook of the settings with its events and command, and each setting axGIT does not know
+/// with its value and the file git says it came from. <see cref="ItemAt"/> gives the item a line of the text belongs
+/// to, for Open in axTerminal. Pure but for the reads of the hooks folder.
 /// </summary>
 public sealed class RepositoryHooks
 {
@@ -48,10 +50,10 @@ public sealed class RepositoryHooks
     /// <summary>The whole text, its lines ended by line feeds.</summary>
     public string Text { get; }
 
-    /// <summary>Every hook and program the text names, in its order.</summary>
+    /// <summary>Every hook and setting the text names, in its order.</summary>
     public IReadOnlyList<HookItem> Items { get; }
 
-    /// <summary>The hook or program whose part of the text holds the line <paramref name="line"/> (from 0, counted by the line feeds of <see cref="Text"/>); null for a line of no item's.</summary>
+    /// <summary>The item whose part of the text holds the line <paramref name="line"/> (from 0, counted by the line feeds of <see cref="Text"/>); null for a line of no item's.</summary>
     public HookItem? ItemAt(int line) => _ranges.FirstOrDefault(range => line >= range.First && line <= range.Last).Item;
 
     /// <summary>The part of the text that is <paramref name="item"/>'s, its lines joined by line feeds.</summary>
@@ -59,20 +61,6 @@ public sealed class RepositoryHooks
         _ranges.FirstOrDefault(range => range.Item == item) is { Item: not null } range
             ? string.Join('\n', Text.Split('\n')[range.First..(range.Last + 1)])
             : string.Empty;
-
-    /// <summary>
-    /// The shell git runs a program setting with on Windows: Git for Windows' own <c>bin\sh.exe</c> beside its
-    /// <c>cmd</c> folder, where <see cref="GitRunner.Program"/> is found; <c>sh</c> where there is none.
-    /// </summary>
-    public static string Shell
-    {
-        get
-        {
-            var folder = Path.GetDirectoryName(Path.GetDirectoryName(GitRunner.Program));
-            var shell = folder is null ? null : Path.Combine(folder, "bin", "sh.exe");
-            return shell is not null && File.Exists(shell) ? shell : "sh"; // Not a path of the repository's: Git for Windows' own shell.
-        }
-    }
 
     /// <summary>
     /// The events of the hooks in <paramref name="folder"/>, the hooks folder git named: each name of
@@ -130,10 +118,9 @@ public sealed class RepositoryHooks
 
     /// <summary>
     /// The text of Repository hooks for the repository at <paramref name="root"/>: <paramref name="folder"/> the hooks
-    /// folder git named (null where it named none), <paramref name="listed"/> the settings git listed, and
-    /// <paramref name="shell"/> the shell a program setting is handed to axTerminal with (<see cref="Shell"/>).
+    /// folder git named (null where it named none), <paramref name="listed"/> the settings git listed.
     /// </summary>
-    public static RepositoryHooks Make(string root, string? folder, IReadOnlyList<ListedSetting> listed, string shell)
+    public static RepositoryHooks Make(string root, string? folder, IReadOnlyList<ListedSetting> listed)
     {
         var lines = new List<string> { $"Repository hooks of {root}", GitTrust.ReportHead, string.Empty };
         var ranges = new List<(int, int, HookItem)>();
@@ -169,24 +156,25 @@ public sealed class RepositoryHooks
                 && !setting.Name[(name.Length + 6)..].Contains('.')).ToList();
             var command = own.LastOrDefault(setting => setting.Name.EndsWith(".command", StringComparison.OrdinalIgnoreCase))?.Value;
             var events = own.Where(setting => setting.Name.EndsWith(".event", StringComparison.OrdinalIgnoreCase) && setting.Value.Length > 0).Select(setting => setting.Value).Distinct(StringComparer.Ordinal).ToList();
-            var item = new HookItem(HookSource.Settings, name, command is null ? [] : [shell, "-c", command]);
+            // git's own run of a hook, for its first event: what git runs for that event, this hook among them.
+            var item = new HookItem(HookSource.Settings, name, events.Count == 0 ? [] : ["git", "hook", "run", events[0]]);
             Add(item, [
                 $"Hook {name}, of the settings",
                 $"Events: {(events.Count == 0 ? "none" : string.Join(", ", events))}",
                 $"Command: {(command is null ? "none" : DisplayText.VisibleCommand(command))}",
                 .. own.Select(setting => setting.Origin).Distinct(StringComparer.Ordinal).Select(origin => $"From: {Origin(origin)}"),
-                command is null ? "Open in axTerminal has no command to type for it." : $"Open in axTerminal types: {item.CommandText}",
+                events.Count == 0 ? "Open in axTerminal has no command to type for it: it has no event." : $"Open in axTerminal types: {item.CommandText}",
             ]);
         }
 
-        foreach (var setting in GitTrust.RepositoryPrograms(listed).Where(setting => !setting.Name.Equals("core.hookspath", StringComparison.OrdinalIgnoreCase) && !setting.Name.StartsWith("hook.", StringComparison.OrdinalIgnoreCase)))
+        // M1, L1: every setting of the repository's own that axGIT does not know, which stops every command; shown with its value, and no command, since how git uses one depends on its name.
+        foreach (var setting in GitTrust.Unknown(listed))
         {
-            var item = new HookItem(HookSource.Program, setting.Name, setting.Value.Length == 0 ? [] : [shell, "-c", setting.Value]);
-            Add(item, [
-                $"Program {setting.Name}, of the repository's settings",
+            Add(new HookItem(HookSource.Setting, setting.Name, []), [
+                $"Setting {setting.Name}, which axGIT does not know",
                 $"Value: {(setting.Value.Length == 0 ? "empty" : DisplayText.VisibleCommand(setting.Value))}",
                 $"From: {Origin(setting.Origin)}",
-                setting.Value.Length == 0 ? "Open in axTerminal has no command to type for it." : $"Open in axTerminal types: {item.CommandText}",
+                "Open in axTerminal has no command for a setting: how git uses it depends on its name.",
             ]);
         }
 

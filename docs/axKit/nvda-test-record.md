@@ -796,6 +796,26 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axGIT opens a repository only when it knows every setting of its own (the one look at the prune, 2026-11-30)
+
+The one look at the prune (`docs/axGIT/SPEC.md` AG-1.6b, AG-1.6d): the prune's table of program keys turned around
+into a list of the settings known to be harmless (`GitTrust.Known`). A repository with any other setting of its own
+is held by the window with no list read, and the notice "Repository not opened" says "axGIT does not open this
+repository: its settings hold <names> that axGIT does not know. Repository hooks shows them; you can use the
+repository in axTerminal."; every command says the same; the status bar says "Status not read"; Repository hooks
+shows the settings with their values, and Open in axTerminal types a hook alone. Held by `GitSessionTests`,
+`GitTrustTests` and `GitRepositoryHooksTests` against git; played on the hidden desktop, without NVDA, on 2026-11-30:
+every script of `tests/scripts/axGIT`, the changed `08-settings-and-servers` and `09-repository-hooks` among them.
+Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): script 09; whether the notice is heard whole after "Trusted",
+   with a long list of names, and whether the refusal on F5 or an arrow into a list is the right length to hear each
+   time.
+2. With NVDA listening: in Repository hooks, a setting's part ("Setting include.path, which axGIT does not know",
+   its value, its file) and Ctrl+T on it, "<name> is a setting: axGIT types no command for it".
+3. By ear, on the maintainer's own repositories: which of them are not opened now, and whether a setting they hold
+   belongs on the list (each a decision of his: a new entry needs its reason in `GitTrust.Known`).
+
 ## Owed: the words of a message given back count it, and Ctrl+C's words say only what the row showed (the thirteenth review of 2026-11-30)
 
 The thirteenth review of axClaude's message path, repaired on 2026-11-30 (`docs/axClaude/SPEC.md` D33 and FR-2.3a):
@@ -834,8 +854,8 @@ owed hearings of the trust notices of the review's fourth to eleventh passes wen
 3. With NVDA listening: Repository hooks in the details, a long hook's text read line by line, and the question of
    Open in axTerminal read whole before its buttons.
 4. By ear: Open in axTerminal's Open, an axTerminal window whose field says "Command, put here by another program and
-   not sent…" with `git hook run pre-commit`, and with a program's `sh.exe -c …` (a command with a double quote in it
-   is refused by PowerShell's rule and said in axTerminal).
+   not sent…" with `git hook run pre-commit` (a program's `sh.exe -c …` went with the one look at the prune: a
+   setting has no command now).
 5. Live, with a git of 2.54 or later (not installed here): that `hook.<event>.enabled=false` turns off every hook of the
    event, a hook of the settings among them.
 6. Carried from the fourth pass: "Push not started: This remote is a folder; push to it in a terminal. Nothing was

@@ -642,8 +642,9 @@ Steps and keys: `docs/axKit/workflows/axGIT.md` (in Claude's working folder: `wo
     - Cancel the question
     - Trust a repository at its question
 7. **Start no fetch, pull or push git cannot name a server for**
-    - Open a repository with a setting that names no program
+    - Open a repository with a setting axGIT knows
 8. **Read a repository's hooks and hand one to axTerminal**
+    - Hear why a repository is not opened
     - Read the repository's hooks
     - Ask to open a hook in axTerminal
     - Save the repository's hooks as text

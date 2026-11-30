@@ -59,7 +59,7 @@ Run with NVDA before a release, on a repository with a remote (the axKit reposit
 
 The runner's scripts are `tests/scripts/axGIT/07-the-question.txt` (1 to 4, 6) and `10-trust-shown.txt` (5, 7). The trust notices of the reviews of 2026-11-27 to 2026-11-30, and their steps here, went with the prune of 2026-11-30 (SPEC AG-1.6).
 
-1. A repository opened for the first time: the notice "Run git in this repository?" comes before anything else, and NVDA reads its text: the folder, then "Its settings can point git at files on other computers, and on Windows reaching one can hand that computer your sign-in hash. axGIT never runs this repository's hooks or the programs its settings name; Repository hooks shows them, and you can run one yourself in axTerminal." Tab: "Trust"; Tab: "Cancel".
+1. A repository opened for the first time: the notice "Run git in this repository?" comes before anything else, and NVDA reads its text: the folder, then "Its settings can point git at files on other computers, and on Windows reaching one can hand that computer your sign-in hash. axGIT never runs this repository's hooks, and opens it only when every setting it holds is one axGIT knows to be harmless; Repository hooks shows any other." Tab: "Trust"; Tab: "Cancel".
 2. Escape (Cancel): "Not opened"; the status bar says "No repository", and no list comes.
 3. Opened again, Enter (after the second of the hold), Trust, the answer the list starts on: "Trusted", then the Changes list.
 4. Closed and opened again: no question, the Changes list at once.
@@ -69,13 +69,13 @@ The runner's scripts are `tests/scripts/axGIT/07-the-question.txt` (1 to 4, 6) a
 8. By ear: a repository on a USB stick formatted FAT32 or exFAT, or on a share: trusted, it opens; closed and opened again: the question comes again.
 9. By ear, after the update: a repository trusted in an earlier version of axGIT is asked once more, with no "changed outside axKit" notice.
 
-## 7. No hook or program runs; Repository hooks (AG-1.6b to AG-1.6d)
+## 7. No hook runs; a setting axGIT does not know stops it; Repository hooks (AG-1.6b to AG-1.6d)
 
 The runner's scripts are `tests/scripts/axGIT/07-the-question.txt` (1) and `09-repository-hooks.txt` (2 to 6).
 
 1. A repository whose `.git/hooks/pre-commit` would stop every commit (`exit 1`): trusted, a file staged and committed with Ctrl+Enter: "Committed <hash>. axGIT did not run the pre-commit hook; Repository hooks shows it."; the next commit says "Committed <hash>" alone.
-2. Ctrl+K: "Repository hooks, N lines", the focus in the details on "Repository hooks of <path>"; Down: "This is the repository's own code. axGIT checked none of it and runs none of it."; further down the hooks folder, each hook with its event, path and text, and each program setting (`git config filter.x.clean "sh ./tools/clean.sh"`) with its value and the file it came from.
-3. On the first line, Ctrl+T: "The caret is on no hook or program: move to one in the details first".
+2. A repository with a setting axGIT does not know (`git config filter.x.clean "sh ./tools/clean.sh"`): trusted, the notice "Repository not opened" reads "axGIT does not open this repository: its settings hold filter.x.clean that axGIT does not know. Repository hooks shows them; you can use the repository in axTerminal."; Enter closes it; the status bar says "Status not read"; F5 says the same words. Ctrl+K: "Repository hooks, N lines", the focus in the details on "Repository hooks of <path>"; Down: "This is the repository's own code and the settings axGIT does not know. axGIT checked none of it and runs none of it."; further down the hooks folder, each hook with its event, path and text, and the setting, "Setting filter.x.clean, which axGIT does not know", with its value and the file it came from; Ctrl+T on its value: "filter.x.clean is a setting: axGIT types no command for it".
+3. On the first line, Ctrl+T: "The caret is on no hook or setting: move to one in the details first".
 4. Ctrl+F, a word of the hook's text, Enter; Ctrl+T: the notice "Open it in axTerminal?" reads the command, "git hook run pre-commit", that it is the repository's code, not axKit's, that axKit checked nothing of it, and that axTerminal types it and does not send it; Escape closes it and nothing opens.
 5. By ear: the same, Enter (Open in axTerminal): "pre-commit is in axTerminal's command field, not sent"; an axTerminal window opens in the repository's folder, its command field named "Command, put here by another program and not sent…" with `git hook run pre-commit` in it; nothing runs until Enter there.
 6. Session, Save repository hooks as text: "Saved to <path>"; the file in Documents\axKit\axGIT holds the same text.

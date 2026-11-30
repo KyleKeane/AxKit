@@ -23,10 +23,10 @@ public sealed record GitResult(int ExitCode, string Output, string Error, bool T
     /// <summary>What git complained, without the sign-in of any address in it.</summary>
     public string Error { get; init; } = GitRemote.WithoutSignIn(Error);
 
-    /// <summary>Nothing ran: the session refused the command (<see cref="GitSession.NotOpened"/>), and <see cref="Error"/> says why.</summary>
+    /// <summary>Nothing ran: the session refused the command (<see cref="GitSession.NotOpened"/>, <see cref="GitTrust.NotOpenedFor"/>), and <see cref="Error"/> says why.</summary>
     public bool NotRun { get; init; }
 
-    /// <summary>What a changing command did not run of what git listed for it, in words (<see cref="GitTrust.NotRun"/>): "the pre-commit hook", "filter.x.clean". Empty for a read.</summary>
+    /// <summary>The hooks a changing command did not run of what git listed for it, in words (<see cref="GitTrust.NotRun"/>): "the pre-commit hook", "the hook lint". Empty for a read.</summary>
     public IReadOnlyList<string> Skipped { get; init; } = [];
 
     /// <summary>git ran to its own end and gave exit code 0; never true for a run stopped at the time limit.</summary>
@@ -57,7 +57,7 @@ public sealed record GitResult(int ExitCode, string Output, string Error, bool T
     public string AllText => string.Join("\n", new[] { Error.Trim(), GitRemote.WithoutSignIn(Output.Trim()) }.Where(text => text.Length > 0));
 }
 
-/// <summary>One setting git is run with: its name as git lists it, and the value; an empty value sets most programs to nothing.</summary>
+/// <summary>One setting git is run with: its name as git lists it, and the value (an empty one for none, <c>fetch.bundleURI=</c>).</summary>
 public sealed record GitSetting(string Name, string Value);
 
 /// <summary>git is not on the PATH (SPEC.md AG-1.5).</summary>
@@ -107,8 +107,12 @@ public static class GitRunner
     /// the one the reminder named (L1). Since the prune of 2026-11-30 git goes into no submodule by itself
     /// (<c>submodule.recurse=false</c>; the status and a diff are told <c>--ignore-submodules=dirty</c>, fetch, pull and
     /// push <c>--no-recurse-submodules</c>): a submodule's settings are its own, which the question before each command
-    /// does not list, so git never runs in one for axGIT. What sets the hooks and programs aside is no argument: it goes
-    /// through the environment (<see cref="SetOverrides"/>). Pure, tested.
+    /// does not list, so git never runs in one for axGIT. Since the one look at the prune (2026-11-30), for the user's
+    /// own settings too, which stay in force: a diff of a submodule is its two commits alone (<c>diff.submodule=short</c>;
+    /// <c>diff</c> started git inside the submodule, with its own <c>diff.external</c>, H2), a status lists no summary of
+    /// one (<c>status.submoduleSummary=false</c>), and a fetch reaches no bundle server besides the remote
+    /// (<c>fetch.bundleURI=</c>, empty: none; H3). What turns the hooks off is no argument: it goes through the
+    /// environment (<see cref="SetOverrides"/>). Pure, tested.
     /// </summary>
     public static IReadOnlyList<string> Command(string? repository, string? gitDir, IReadOnlyList<string> arguments, bool findRepository = false)
     {
@@ -125,7 +129,8 @@ public static class GitRunner
         }
 
         list.AddRange(["-c", "core.quotepath=false", "-c", "color.ui=never", "-c", "core.fsmonitor=false", "-c", "protocol.ext.allow=never", "-c", "maintenance.auto=false", "-c", "gc.auto=0",
-            "-c", "core.unsetenvvars=PERL5LIB", "-c", "http.followRedirects=false", "-c", "submodule.recurse=false"]);
+            "-c", "core.unsetenvvars=PERL5LIB", "-c", "http.followRedirects=false", "-c", "submodule.recurse=false",
+            "-c", "diff.submodule=short", "-c", "status.submoduleSummary=false", "-c", "fetch.bundleURI="]);
         list.AddRange(arguments);
         return list;
     }
@@ -260,11 +265,12 @@ public static class GitRunner
             // process per command, its terminal prompts off; in a repository only once the user has said git may run
             // there, every repository asked once (AG-1.6): before that axGIT runs no git in it and reaches no server,
             // and reads only whether the folder holds a .git; after it, before each command git lists its settings,
-            // and the command runs no hook and none of the programs the repository's settings name, as git lists
-            // them; git reads the files and places those settings and its index name, which can be on another
-            // computer; fetch, pull and push alone reach the repository's remotes, a push only a server and never a
-            // folder or a share, and every other command reaches no remote: git fetches no missing object by itself
-            // and Git LFS neither fetches nor sends a file (FixedEnvironment; AX-11.11).
+            // and the command runs no hook, and runs at all only while every setting of the repository's own is one
+            // axGIT knows to be harmless (GitTrust.Known), as git lists them; git reads the files and places those
+            // settings and its index name, which can be on another computer; fetch, pull and push alone reach the
+            // repository's remotes and no bundle server (fetch.bundleURI empty, Command), a push only a server and
+            // never a folder or a share, and every other command reaches no remote: git fetches no missing object by
+            // itself and Git LFS neither fetches nor sends a file (FixedEnvironment; AX-11.11).
             result = await ProcessRun.RunAsync(info, [], timeout, cancellation);
         }
         catch (Win32Exception ex)

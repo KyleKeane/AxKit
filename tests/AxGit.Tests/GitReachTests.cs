@@ -158,19 +158,24 @@ public sealed partial class GitReachTests : IDisposable
     }
 
     /// <summary>
-    /// The second pass's finding 3 (<see cref="GitTrust.Resets"/>): core.gitProxy. git takes the first proxy command
-    /// it reads, the repository's, so an empty one given after it set nothing aside; without the git transport none
-    /// is started.
+    /// The second pass's finding 3: core.gitProxy. git takes the first proxy command it reads, the repository's, so
+    /// an empty one given after it set nothing aside (the prune's reset turned the git transport off for it). Since
+    /// the one look at the prune the repository is not opened at all: the setting is not one axGIT knows, and the
+    /// fetch, through the session, is refused and starts nothing.
     /// </summary>
     [GitFact]
-    public async Task A_proxy_command_set_aside_runs_nothing()
+    public async Task A_proxy_command_of_the_repositorys_stops_every_command()
     {
         var root = Repository("proxy-command");
         Git(root, "config", "core.gitProxy", MarkerFile(Path.Combine(_dir.Path, "proxy-program"), "git-proxy"));
         Git(root, "remote", "add", "origin", "git://host.example.invalid/x.git");
 
-        var fetched = await AxGit(root, GitTexts.FetchArguments("origin"), GitTrust.Resets([new ListedSetting("local", "core.gitproxy", "x")]));
-        Assert.False(fetched.Ok);
+        var session = new GitSession(root, _env);
+        var opened = await session.OpenAsync();
+        Assert.True(opened.NotRun && session.Opened, opened.AllText);
+        Assert.Contains("core.gitproxy", opened.Error);
+        var fetched = await session.ChangeAsync(GitTexts.FetchArguments("origin"), GitRunner.Short);
+        Assert.True(fetched.NotRun);
         Assert.Empty(Ran());
 
         // The way it ran: the empty proxy command alone.

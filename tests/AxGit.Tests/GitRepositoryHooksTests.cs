@@ -5,8 +5,8 @@ using AxKit.Core;
 namespace AxGit.Tests;
 
 /// <summary>
-/// Repository hooks (docs/axGIT/SPEC.md AG-1.6d, 2026-11-30): the text of a throwaway repository's hooks and
-/// programs, built from git's own answers through the session; its save; and what Open in axTerminal hands over, the
+/// Repository hooks (docs/axGIT/SPEC.md AG-1.6d, 2026-11-30): the text of a throwaway repository's hooks and the
+/// settings axGIT does not know, built from git's own answers through the session; its save; and what Open in axTerminal hands over, the
 /// command's parts as axTerminal's arguments, typed into its field and never sent (axTerminal's AT-1.5a).
 /// </summary>
 [Collection(GitProgram.Collection)]
@@ -35,14 +35,17 @@ public sealed class GitRepositoryHooksTests : IDisposable
 
     /// <summary>
     /// A repository with a pre-commit hook of text, a post-checkout hook that is no text, a sample (no hook), a hook of
-    /// the settings and a program setting in an included file: the text says first that this is the repository's own
-    /// code, then each hook with its event, path and whole text (the one that is no text named with its size), the
-    /// hook of the settings with its events and command, the program with its value and the file git read it from;
-    /// a setting of the user's own and one that names no program are not in it. Each line of an item's part gives
-    /// that item; the head gives none.
+    /// the settings, and an include whose file names a program: git opens it, and axGIT refuses it for the include and
+    /// the program, which it does not know, and Repository hooks is read all the same (M1: until the one look at the
+    /// prune it said "nothing" for such settings). The text says first that this is the repository's own code, then
+    /// each hook with its event, path and whole text (the one that is no text named with its size), the hook of the
+    /// settings with its events and command, and each setting axGIT does not know with its value and the file git
+    /// read it from; a setting of the user's own and a known one are not in it. Each line of an item's part gives that
+    /// item; the head gives none. Open in axTerminal has git's own run of a hook for each hook, and no command for a
+    /// setting (L1: it typed sh -c with the value, which git does not run so for most keys).
     /// </summary>
     [GitFact]
-    public async Task The_text_names_every_hook_and_program_from_gits_answers()
+    public async Task The_text_names_every_hook_and_unknown_setting_from_gits_answers()
     {
         var root = Directory.CreateDirectory(Path.Combine(_dir.Path, "repo")).FullName;
         Git(root, "init", "-q");
@@ -57,7 +60,9 @@ public sealed class GitRepositoryHooksTests : IDisposable
         File.AppendAllText(_env["GIT_CONFIG_GLOBAL"], "[core]\n\tpager = less\n");
 
         var session = new GitSession(root, _env);
-        Assert.True((await session.OpenAsync()).Ok);
+        var opened = await session.OpenAsync();
+        Assert.True(opened.NotRun && session.Opened, opened.AllText);
+        Assert.Equal(GitTrust.NotOpenedFor([new("local", "include.path", string.Empty), new("local", "filter.x.clean", string.Empty)]), opened.Error);
         var (read, failed) = await session.HooksAsync();
         Assert.Null(failed);
         var text = read!.Text;
@@ -72,13 +77,15 @@ public sealed class GitRepositoryHooksTests : IDisposable
         Assert.Contains("Hook lint, of the settings", lines);
         Assert.Contains("Events: pre-commit", lines);
         Assert.Contains("Command: lint --all", lines);
-        Assert.Contains("Program filter.x.clean, of the repository's settings", lines);
+        Assert.Contains("Setting include.path, which axGIT does not know", lines);
+        Assert.Contains("Setting filter.x.clean, which axGIT does not know", lines);
         Assert.Contains("Value: sh ./tools/clean.sh", lines);
         Assert.Contains(lines, line => line.StartsWith("From: ", StringComparison.Ordinal) && line.EndsWith("programs.cfg", StringComparison.Ordinal));
         Assert.DoesNotContain("core.pager", text);
         Assert.DoesNotContain("user.name", text);
+        Assert.DoesNotContain(GitTrust.ReportEmpty, text);
 
-        Assert.Equal(["pre-commit", "post-checkout", "lint", "filter.x.clean"], read.Items.Select(item => item.Name));
+        Assert.Equal(["pre-commit", "post-checkout", "lint", "include.path", "filter.x.clean"], read.Items.Select(item => item.Name));
         Assert.Null(read.ItemAt(1));
         var at = Array.IndexOf(lines, "echo checking");
         Assert.Equal("pre-commit", read.ItemAt(at)!.Name);
@@ -86,10 +93,11 @@ public sealed class GitRepositoryHooksTests : IDisposable
         Assert.Contains("echo checking", read.PartOf(read.Items[0]));
         Assert.DoesNotContain("lint --all", read.PartOf(read.Items[0]));
 
-        // The commands Open in axTerminal hands over: git's own run of a hook of the folder, and a program through git's shell, as git runs it.
+        // The commands Open in axTerminal hands over: git's own run of a hook, for the folder's and the settings' alike; none for a setting.
         Assert.Equal(["git", "hook", "run", "pre-commit"], read.Items[0].Command);
-        Assert.Equal([RepositoryHooks.Shell, "-c", "lint --all"], read.Items[2].Command);
-        Assert.Equal([RepositoryHooks.Shell, "-c", "sh ./tools/clean.sh"], read.Items[3].Command);
+        Assert.Equal(["git", "hook", "run", "pre-commit"], read.Items[2].Command);
+        Assert.All(read.Items.Where(item => item.Source == HookSource.Setting), item => Assert.Empty(item.Command));
+        Assert.Equal(2, read.Items.Count(item => item.Source == HookSource.Setting));
         Assert.Equal([root, "--command", "git", "hook", "run", "pre-commit"], RepositoryHooks.TerminalArguments(root, read.Items[0]));
         Assert.Equal("git hook run pre-commit", read.Items[0].CommandText);
     }
@@ -119,11 +127,11 @@ public sealed class GitRepositoryHooksTests : IDisposable
     public void A_hooks_folder_elsewhere_or_through_a_link_is_not_listed()
     {
         var root = _dir.Path;
-        var elsewhere = RepositoryHooks.Make(root, @"\\server.invalid\share\hooks", [], "sh");
+        var elsewhere = RepositoryHooks.Make(root, @"\\server.invalid\share\hooks", []);
         Assert.Contains(RepositoryFiles.NotRead, elsewhere.Text);
         Assert.Empty(RepositoryHooks.FolderHooks(@"\\server.invalid\share\hooks", root));
         Assert.Empty(RepositoryHooks.FolderHooks(@"\\?\C:\Windows", root));
-        var none = RepositoryHooks.Make(root, null, [], "sh");
+        var none = RepositoryHooks.Make(root, null, []);
         Assert.Contains("git named no hooks folder.", none.Text);
     }
 
@@ -131,11 +139,11 @@ public sealed class GitRepositoryHooksTests : IDisposable
     [Fact]
     public void The_save_writes_the_same_text_as_a_text_file()
     {
-        var hooks = RepositoryHooks.Make(Path.Combine(_dir.Path, "my-repo"), null, [new ListedSetting("local", "core.sshcommand", "ssh -v", "file:.git/config")], "sh");
+        var hooks = RepositoryHooks.Make(Path.Combine(_dir.Path, "my-repo"), null, [new ListedSetting("local", "core.sshcommand", "ssh -v", "file:.git/config")]);
         var folder = Path.Combine(_dir.Path, "Documents", "axKit", "axGIT");
         var file = hooks.Save(Path.Combine(_dir.Path, "my-repo"), folder, new DateTime(2026, 11, 30, 9, 5, 7));
         Assert.Equal(Path.Combine(folder, "my-repo repository hooks 2026-11-30 090507.txt"), file);
         Assert.Equal(hooks.Text.Replace("\n", "\r\n") + "\r\n", File.ReadAllText(file));
-        Assert.Contains("Program core.sshcommand, of the repository's settings", File.ReadAllText(file));
+        Assert.Contains("Setting core.sshcommand, which axGIT does not know", File.ReadAllText(file));
     }
 }

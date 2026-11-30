@@ -25,7 +25,7 @@ public static class HelpText
           Open file in editor opens the file in axDown, or in axJSON for a .json file.
           Commit asks for the message in a notice and commits what is staged.
           New branch asks for its name, and axGIT switches to it.
-          axGIT runs none of the repository's hooks and none of the programs its settings name. Repository hooks shows them in the details; Open in axTerminal, with the caret on one, puts its command into a new axTerminal window, typed and not sent, after one question.
+          axGIT runs none of the repository's hooks, and opens a repository only when every setting of its own is one axGIT knows to be harmless. Repository hooks shows the hooks and any other setting in the details; Open in axTerminal, with the caret on a hook, puts its command into a new axTerminal window, typed and not sent, after one question.
           {BundleKeys.Text(BundleKeys.Save)} has nothing to save here, and axGIT says so.
 
         ## The details

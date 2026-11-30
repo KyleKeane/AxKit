@@ -6,11 +6,13 @@ namespace AxGit.Core;
 /// What git runs with in a repository the user said to run git in (SPEC.md AG-1.6; the maintainer's decision of
 /// 2026-11-30, which pruned twelve review rounds of axGIT's own reading of git's files back to this): ask git, never
 /// imitate it. axGIT reads none of git's settings files, paths or shell syntax itself. Before each command it asks
-/// git what git resolved (<see cref="GitRemote.SettingsArguments"/>), and from that answer every git process it
-/// starts runs no hook (<see cref="NoHooks"/>) and none of the programs the repository's own settings name
-/// (<see cref="Resets"/>, by the table of git's program keys, <see cref="ProgramKeys"/>). The user's own global and
-/// system settings are theirs and stay in force. What the repository has is shown to the user (Repository hooks,
-/// <see cref="RepositoryHooks"/>), who runs any of it only by their own action, in axTerminal.
+/// git what git resolved (<see cref="GitRemote.SettingsArguments"/>); every git process it starts runs no hook
+/// (<see cref="NoHooks"/>), and it works on the repository only while every setting of the repository's own scopes
+/// is one of the table of settings known to be harmless (<see cref="Known"/>, <see cref="Unknown"/>; the one look at
+/// the prune, 2026-11-30: a table of what is forbidden, git's program keys, is never complete, so the table is of what
+/// is allowed, and anything else stops). The user's own global and system settings are theirs and stay in force.
+/// What the repository has is shown to the user (Repository hooks, <see cref="RepositoryHooks"/>), who uses it only
+/// by their own action, in axTerminal.
 ///
 /// This class is the one table of the words of it (<see cref="QuestionTitle"/>, <see cref="QuestionText"/> and the
 /// rest; the spec, the guide and SECURITY.md quote them whole) and of its rules. Pure but for the empty hooks folder.
@@ -23,20 +25,33 @@ public static partial class GitTrust
     public const string QuestionTitle = "Run git in this repository?";
 
     /// <summary>The question's text after its title.</summary>
-    public const string QuestionText = "Its settings can point git at files on other computers, and on Windows reaching one can hand that computer your sign-in hash. axGIT never runs this repository's hooks or the programs its settings name; Repository hooks shows them, and you can run one yourself in axTerminal.";
+    public const string QuestionText = "Its settings can point git at files on other computers, and on Windows reaching one can hand that computer your sign-in hash. axGIT never runs this repository's hooks, and opens it only when every setting it holds is one axGIT knows to be harmless; Repository hooks shows any other.";
 
     /// <summary>The whole question, as the documents quote it.</summary>
     public const string Question = QuestionTitle + " " + QuestionText;
 
-    /// <summary>The first line of Repository hooks, before the hooks and the programs.</summary>
-    public const string ReportHead = "This is the repository's own code. axGIT checked none of it and runs none of it.";
+    /// <summary>
+    /// What every command says, the opening first, while the repository's own settings hold any that is not
+    /// <see cref="Known"/> (<see cref="Unknown"/>): "axGIT does not open this repository: its settings hold
+    /// include.path and core.editor that axGIT does not know. Repository hooks shows them; you can use the repository
+    /// in axTerminal." Each name once, as git listed it.
+    /// </summary>
+    public static string NotOpenedFor(IReadOnlyList<ListedSetting> unknown)
+    {
+        var names = unknown.Select(setting => setting.Name).Distinct(StringComparer.Ordinal).ToList();
+        var listed = names.Count < 2 ? string.Join(string.Empty, names) : $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}";
+        return $"axGIT does not open this repository: its settings hold {listed} that axGIT does not know. Repository hooks shows them; you can use the repository in axTerminal.";
+    }
 
-    /// <summary>Repository hooks when git listed nothing and the hooks folder holds no hook.</summary>
-    public const string ReportEmpty = "No hooks and no programs: the hooks folder holds no hook, and the repository's settings name no program.";
+    /// <summary>The first line of Repository hooks, before the hooks and the settings.</summary>
+    public const string ReportHead = "This is the repository's own code and the settings axGIT does not know. axGIT checked none of it and runs none of it.";
+
+    /// <summary>Repository hooks when there is neither a hook nor a setting axGIT does not know.</summary>
+    public const string ReportEmpty = "Nothing: the hooks folder holds no hook, the settings hold no hook, and every setting of the repository's is one axGIT knows.";
 
     /// <summary>
-    /// The sentence said once after a changing command, for what it did not run (<see cref="GitResult.Skipped"/>):
-    /// "axGIT did not run the pre-commit hook and filter.x.clean; Repository hooks shows them." Empty for none.
+    /// The sentence said once after a changing command, for the hooks it did not run (<see cref="GitResult.Skipped"/>):
+    /// "axGIT did not run the pre-commit hook and the hook lint; Repository hooks shows them." Empty for none.
     /// </summary>
     public static string Skipped(IReadOnlyList<string> names) => names.Count switch
     {
@@ -45,7 +60,7 @@ public static partial class GitTrust
         _ => $"axGIT did not run {string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}; Repository hooks shows them.",
     };
 
-    /// <summary>The title of the question before a hook or a program is handed to axTerminal.</summary>
+    /// <summary>The title of the question before a hook is handed to axTerminal.</summary>
     public const string OpenTitle = "Open it in axTerminal?";
 
     /// <summary>The question's text: the command whole, whose code it is, that nothing of it was checked, and that it is not sent.</summary>
@@ -181,108 +196,134 @@ public static partial class GitTrust
     [GeneratedRegex(@"^hook\.(.+)\.[^.]+$", RegexOptions.IgnoreCase)]
     private static partial Regex SettingsHookPart();
 
-    // ---- The programs of the repository's settings ----
-
-    /// <summary>The scopes git names for the repository's own settings files and what they include: its <c>config</c> and its <c>config.worktree</c>.</summary>
-    public static readonly IReadOnlyList<string> RepositoryScopes = ["local", "worktree"];
-
-    /// <summary>The scopes of the user's own settings, which stay in force: the computer's and the user's.</summary>
-    public static readonly IReadOnlyList<string> UserScopes = ["system", "global"];
+    // ---- The settings known to be harmless (AG-1.6b) ----
 
     /// <summary>
-    /// The keys of git's settings whose value is a program or a command git runs, from git-config's documentation
-    /// (and gitattributes' for <c>filter.*.process</c>) of git 2.53.0.windows.2: the fixture
-    /// <c>tests/fixtures/git/program-keys.txt</c>, that version on its first line and these patterns after it, which
-    /// <c>GitTrustTests</c> holds this table to; renewed by hand like <c>githooks.txt</c>, by reading the
-    /// documentation of a newer git. A star is the middle part of a name, which may hold dots. The hooks folder and the
-    /// hooks of the settings are here too, for Repository hooks; a run turns them off by <see cref="NoHooks"/>, not by
-    /// <see cref="Resets"/>.
+    /// The scopes git names for the user's own settings and for the command's, which stay in force and are not asked
+    /// about: the computer's, the user's, and the command's (axGIT's own settings and any the user's environment gives).
+    /// Every other scope git names is the repository's (its <c>config</c> and its <c>config.worktree</c>, what they
+    /// include among them, and any scope git may name later): closed, so that a scope nobody listed stops too.
     /// </summary>
-    public static readonly IReadOnlyList<string> ProgramKeys =
+    public static readonly IReadOnlyList<string> UserScopes = ["system", "global", "command"];
+
+    /// <summary>Whether a setting comes from the repository's own settings (any scope but <see cref="UserScopes"/>), what they include among them.</summary>
+    public static bool OfRepository(ListedSetting setting) => !UserScopes.Contains(setting.Scope, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// A setting known to be harmless: its name as git lists it, in lower case, with a star for a middle part of any
+    /// text (<c>remote.*.url</c>), and why, in a few words. <paramref name="Value"/>: known only with this value
+    /// exactly (Git LFS's own filter, as <c>git lfs install --local</c> writes it).
+    /// </summary>
+    public sealed record KnownSetting(string Name, string Reason, string? Value = null);
+
+    /// <summary>
+    /// The settings a repository's own scopes may hold for axGIT to work on it (the one look at the prune, 2026-11-30;
+    /// the review's second pass of 2026-11-27 had the same rule as <c>Inert</c>, which the prune took away): every
+    /// other setting stops every command, the opening first (<see cref="Unknown"/>, <see cref="NotOpenedFor"/>). Here
+    /// is what <c>git init</c>, <c>git clone</c> (a partial one among them), a branch that follows a remote,
+    /// <c>git remote add</c>, <c>git submodule add</c>, <c>git worktree add</c> and <c>git lfs install --local</c>
+    /// write, and what Git for Windows, GitHub's gh and Visual Studio Code note, each checked against git-config's
+    /// documentation; and the settings whose effect every run of axGIT's overrides (<see cref="GitRunner.Command"/>,
+    /// <see cref="NoHooks"/>). Nothing here names a program (but Git LFS's own filter with its own values, the program
+    /// the user installed), an address other than a remote's own, which the reminder names before it is reached
+    /// (AG-5.4a), or a file outside the repository; <c>include.path</c> and <c>includeIf.*.path</c> are never here:
+    /// what they bring in can change between the question and the command. A new entry needs a reason that shows it
+    /// runs no program, reaches no server and moves no file's place; <c>GitTrustTests</c> holds the form.
+    /// </summary>
+    public static readonly IReadOnlyList<KnownSetting> Known =
     [
-        "core.fsmonitor", "core.hooksPath", "core.sshCommand", "core.gitProxy", "core.askPass", "core.editor", "core.pager",
-        "core.alternateRefsCommand", "diff.external", "diff.*.command", "diff.*.textconv", "difftool.*.cmd", "difftool.*.path",
-        "merge.*.driver", "mergetool.*.cmd", "mergetool.*.path", "filter.*.clean", "filter.*.smudge", "filter.*.process",
-        "pager.*", "sequence.editor", "interactive.diffFilter", "credential.helper", "credential.*.helper", "gpg.program",
-        "gpg.*.program", "gpg.ssh.defaultKeyCommand", "trailer.*.command", "trailer.*.cmd", "hook.*.command",
-        "remote.*.uploadpack", "remote.*.receivepack", "remote.*.vcs", "uploadpack.packObjectsHook", "gc.recentObjectsHook",
-        "browser.*.cmd", "browser.*.path", "man.*.cmd", "man.*.path", "guitool.*.cmd", "web.browser", "help.browser",
-        "instaweb.browser", "sendemail.toCmd", "sendemail.ccCmd", "sendemail.headerCmd", "sendemail.smtpServer",
+        new("core.repositoryformatversion", "the format of the repository's files"),
+        new("core.filemode", "whether the executable bit counts"),
+        new("core.bare", "whether there is a work tree"),
+        new("core.logallrefupdates", "whether branch moves are logged"),
+        new("core.symlinks", "links checked out as links or files"),
+        new("core.ignorecase", "whether names differ by case"),
+        new("core.autocrlf", "line ends converted by git itself"),
+        new("core.eol", "which line ends git writes"),
+        new("core.safecrlf", "whether git refuses a lossy line end"),
+        new("core.precomposeunicode", "how accented names compare"),
+        new("core.longpaths", "long paths in Git for Windows"),
+        new("core.fscache", "a cache inside Git for Windows"),
+        new("core.untrackedcache", "a cache kept in the index"),
+        new("core.preloadindex", "the index read on several threads"),
+        new("core.sparsecheckout", "only some files in the work tree"),
+        new("core.sparsecheckoutcone", "the form of that list"),
+        new("core.worktree", "overridden: every run names the work tree"),
+        new("core.hookspath", "overridden: every run's hooks folder is empty"),
+        new("hook.*.command", "overridden: every hook is off"),
+        new("hook.*.event", "overridden: every hook is off"),
+        new("hook.*.enabled", "overridden: every hook is off"),
+        new("core.fsmonitor", "overridden: every run sets it off"),
+        new("core.unsetenvvars", "overridden: every run sets git's default"),
+        new("core.quotepath", "overridden: every run sets it"),
+        new("color.ui", "overridden: every run sets it"),
+        new("maintenance.auto", "overridden: every run turns it off"),
+        new("gc.auto", "overridden: every run turns it off"),
+        new("http.followredirects", "overridden: every run follows none"),
+        new("submodule.recurse", "overridden: every run enters no submodule"),
+        new("remote.*.url", "a remote's address, named before it is reached"),
+        new("remote.*.pushurl", "a remote's push address, named before it is reached"),
+        new("remote.*.fetch", "which branches a fetch brings; axGIT names its own"),
+        new("remote.*.tagopt", "whether a fetch brings tags"),
+        new("remote.*.promisor", "a partial clone's remote; no object is fetched by itself"),
+        new("remote.*.partialclonefilter", "what a partial clone left out"),
+        new("extensions.partialclone", "the remote of a partial clone, of older git"),
+        new("remote.*.gh-resolved", "a note of GitHub's gh; git does not read it"),
+        new("remote.pushdefault", "which remote a push goes to, named before it is reached"),
+        new("branch.*.remote", "which remote a branch follows, named before it is reached"),
+        new("branch.*.merge", "which branch of the remote it follows"),
+        new("branch.*.rebase", "how a pull joins; axGIT only moves forward"),
+        new("branch.*.pushremote", "which remote a branch is pushed to, named before it is reached"),
+        new("branch.*.description", "a text about the branch"),
+        new("branch.*.vscode-merge-base", "a note of Visual Studio Code; git does not read it"),
+        new("branch.*.github-pr-owner-number", "a note of Visual Studio Code; git does not read it"),
+        new("branch.*.gh-merge-base", "a note of GitHub's gh; git does not read it"),
+        new("push.default", "which branches a push sends"),
+        new("pull.rebase", "how a pull joins; axGIT only moves forward"),
+        new("pull.ff", "whether a pull may merge; axGIT only moves forward"),
+        new("user.name", "the name written into a commit"),
+        new("user.email", "the address written into a commit"),
+        new("init.defaultbranch", "the first branch's name"),
+        new("submodule.*.url", "a submodule's address; axGIT enters no submodule"),
+        new("submodule.*.active", "whether a submodule is used; axGIT enters none"),
+        new("extensions.worktreeconfig", "the work tree's own settings file, read like the rest"),
+        new("extensions.objectformat", "the hash of the objects"),
+        new("extensions.refstorage", "how branches are stored"),
+        new("lfs.repositoryformatversion", "the format of Git LFS's folder"),
+        new("lfs.*.access", "how Git LFS signs in to the server named in the key"),
+        new("filter.lfs.clean", "Git LFS's own filter, the program the user installed", "git-lfs clean -- %f"),
+        new("filter.lfs.smudge", "Git LFS's own filter, the program the user installed", "git-lfs smudge -- %f"),
+        new("filter.lfs.process", "Git LFS's own filter, the program the user installed", "git-lfs filter-process"),
+        new("filter.lfs.required", "Git LFS's own filter, the program the user installed", "true"),
     ];
 
-    /// <summary>The program keys as one expression over the whole name, without case.</summary>
-    private static readonly Regex ProgramKey = new(
-        "^(" + string.Join('|', ProgramKeys.Select(key => Regex.Escape(key).Replace(@"\*", ".+"))) + ")$",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
-    /// <summary>Whether a setting's name is a key of <see cref="ProgramKeys"/>.</summary>
-    public static bool IsProgramKey(string name) => ProgramKey.IsMatch(name);
-
-    /// <summary>Whether a name is one the hooks override turns off (<see cref="NoHooks"/>): the hooks folder, a hook of the settings.</summary>
-    private static bool IsHookKey(string name) =>
-        name.Equals("core.hookspath", StringComparison.OrdinalIgnoreCase) || SettingsHookPart().IsMatch(name);
-
-    /// <summary>Whether a name is a credential helper's, whose values make one list.</summary>
-    private static bool IsCredentialHelper(string name) => CredentialHelper().IsMatch(name);
-
-    [GeneratedRegex(@"^credential(\..+)?\.helper$", RegexOptions.IgnoreCase)]
-    private static partial Regex CredentialHelper();
-
-    /// <summary>Whether a setting comes from the repository's own settings files (<see cref="RepositoryScopes"/>), what they include among them.</summary>
-    public static bool OfRepository(ListedSetting setting) => RepositoryScopes.Contains(setting.Scope, StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>The program settings of the repository's own settings that git listed, in git's order: what Repository hooks shows, and what <see cref="Resets"/> sets to nothing.</summary>
-    public static IReadOnlyList<ListedSetting> RepositoryPrograms(IReadOnlyList<ListedSetting> listed) =>
-        [.. listed.Where(setting => OfRepository(setting) && IsProgramKey(setting.Name))];
-
     /// <summary>
-    /// The settings that set every program of the repository's own settings to nothing (SPEC.md AG-1.6), given
-    /// through the environment, after every file's (<see cref="GitRunner.SetOverrides"/>):
-    /// <list type="bullet">
-    /// <item>each name of <see cref="RepositoryPrograms"/> but the hooks' (<see cref="NoHooks"/> has them) set to
-    /// nothing, once;</item>
-    /// <item>then the user's own values of those names given back, in git's order, from the computer's and the
-    /// user's settings (<see cref="UserScopes"/>): the last value of a name is the one git uses, so the user's own
-    /// pager or ssh command stays in force; and when a credential helper was set to nothing (an empty value empties
-    /// git's list of helpers), every credential helper of the user's own given back, so that the user's sign-in
-    /// keeps working;</item>
-    /// <item><c>protocol.git.allow=never</c> where the repository names <c>core.gitProxy</c>: git takes the first
-    /// proxy command it reads, the repository's, so an empty one after it sets nothing aside;</item>
-    /// <item><c>filter.&lt;name&gt;.required=false</c> for a filter whose programs were set to nothing and that the
-    /// user's own settings give none, so that a stage or a switch does not stop at a filter that cannot run.</item>
-    /// </list>
+    /// A setting's name in the form of the table: the section and the variable in lower case, and a star for a
+    /// middle part ("remote.*.url" from remote.Origin.URL). The middle part is what lies between the first dot and
+    /// the last, as git reads a name, and may hold dots itself; an empty one is no name of the table's.
     /// </summary>
-    public static IReadOnlyList<GitSetting> Resets(IReadOnlyList<ListedSetting> listed)
+    public static string Shape(string name)
     {
-        var names = RepositoryPrograms(listed).Select(setting => setting.Name).Where(name => !IsHookKey(name)).Distinct(StringComparer.Ordinal).ToList();
-        var list = names.Select(name => new GitSetting(name, string.Empty)).ToList();
-        var credentials = names.Any(IsCredentialHelper);
-        var users = listed.Where(setting => UserScopes.Contains(setting.Scope, StringComparer.OrdinalIgnoreCase)).ToList();
-        list.AddRange(users
-            .Where(setting => names.Contains(setting.Name, StringComparer.Ordinal) || (credentials && IsCredentialHelper(setting.Name)))
-            .Select(setting => new GitSetting(setting.Name, setting.Value)));
-        if (names.Any(name => name.Equals("core.gitproxy", StringComparison.OrdinalIgnoreCase)))
+        name = name.Trim();
+        var first = name.IndexOf('.');
+        var last = name.LastIndexOf('.');
+        if (first < 0 || first == last || last == first + 1)
         {
-            list.Add(new GitSetting("protocol.git.allow", "never"));
+            return name.ToLowerInvariant();
         }
 
-        foreach (var filter in names.Select(name => FilterProgram().Match(name)).Where(match => match.Success).Select(match => match.Groups[1].Value).Distinct(StringComparer.Ordinal))
-        {
-            if (!users.Any(setting => FilterProgram().Match(setting.Name) is { Success: true } match && match.Groups[1].Value == filter))
-            {
-                list.Add(new GitSetting($"filter.{filter}.required", "false"));
-            }
-        }
-
-        return list;
+        return $"{name[..first].ToLowerInvariant()}.*.{name[(last + 1)..].ToLowerInvariant()}";
     }
 
-    /// <summary>A filter's program, with the filter's name.</summary>
-    [GeneratedRegex(@"^filter\.(.+)\.(clean|smudge|process)$", RegexOptions.IgnoreCase)]
-    private static partial Regex FilterProgram();
+    /// <summary>Whether a setting is one of <see cref="Known"/>: by its shape, or, for an entry with a value, by its whole name and that value exactly.</summary>
+    public static bool IsKnown(ListedSetting setting) =>
+        Known.Any(known => known.Value is null
+            ? known.Name == Shape(setting.Name)
+            : known.Name.Equals(setting.Name.Trim(), StringComparison.OrdinalIgnoreCase) && known.Value == setting.Value);
 
-    /// <summary>What every git process of a session runs with, from git's answer <paramref name="listed"/>: no hook (<see cref="NoHooks"/>) and no program of the repository's settings (<see cref="Resets"/>).</summary>
-    public static IReadOnlyList<GitSetting> Overrides(IReadOnlyList<ListedSetting> listed) => [.. NoHooks(listed), .. Resets(listed)];
+    /// <summary>The settings of the repository's own scopes that git listed and that are not <see cref="Known"/>, in git's order: what stops every command, and what Repository hooks shows.</summary>
+    public static IReadOnlyList<ListedSetting> Unknown(IReadOnlyList<ListedSetting> listed) =>
+        [.. listed.Where(setting => OfRepository(setting) && !IsKnown(setting))];
 
     /// <summary>Whether a configuration name sends git's connection through a proxy (AG-5.4b).</summary>
     public static bool NamesAProxy(string name) => ProxyNames().IsMatch(name.Trim());
@@ -294,37 +335,28 @@ public static partial class GitTrust
     // ---- What a changing command would have run ----
 
     /// <summary>
-    /// The hook events and the program keys a command of axGIT's that changes the repository would use, by its git
-    /// subcommand (the first argument), for the sentence after it (<see cref="Skipped(IReadOnlyList{string})"/>): a
-    /// stage cleans, a discard and a switch check files out, a commit signs, a fetch, a pull and a push reach a
-    /// remote. A restore of the index alone (an unstage) checks nothing out.
+    /// The hook events a command of axGIT's that changes the repository would fire, by its git subcommand (the first
+    /// argument), for the sentence after it (<see cref="Skipped(IReadOnlyList{string})"/>).
     /// </summary>
-    public static (IReadOnlyList<string> Events, IReadOnlyList<string> Keys) UsedBy(IReadOnlyList<string> arguments)
+    public static IReadOnlyList<string> UsedBy(IReadOnlyList<string> arguments) => arguments.FirstOrDefault() switch
     {
-        string[] remote = ["core.sshCommand", "core.gitProxy", "credential.helper", "credential.*.helper", "remote.*.vcs"];
-        string[] checkout = ["filter.*.smudge", "filter.*.process"];
-        return arguments.FirstOrDefault() switch
-        {
-            "add" => (["post-index-change"], ["filter.*.clean", "filter.*.process"]),
-            "restore" => (["post-index-change"], arguments.Contains("--worktree") ? checkout : []),
-            "commit" => (["pre-commit", "prepare-commit-msg", "commit-msg", "post-commit", "post-index-change", "reference-transaction"], ["gpg.program", "gpg.*.program", "gpg.ssh.defaultKeyCommand"]),
-            "switch" => (["post-checkout", "post-index-change", "reference-transaction"], checkout),
-            "fetch" => (["reference-transaction"], [.. remote, "remote.*.uploadpack"]),
-            "pull" => (["post-merge", "post-checkout", "post-index-change", "reference-transaction"], [.. remote, "remote.*.uploadpack", .. checkout, "merge.*.driver"]),
-            "push" => (["pre-push", "reference-transaction"], [.. remote, "remote.*.receivepack"]),
-            _ => ([], []),
-        };
-    }
+        "add" or "restore" => ["post-index-change"],
+        "commit" => ["pre-commit", "prepare-commit-msg", "commit-msg", "post-commit", "post-index-change", "reference-transaction"],
+        "switch" => ["post-checkout", "post-index-change", "reference-transaction"],
+        "fetch" => ["reference-transaction"],
+        "pull" => ["post-merge", "post-checkout", "post-index-change", "reference-transaction"],
+        "push" => ["pre-push", "reference-transaction"],
+        _ => [],
+    };
 
     /// <summary>
     /// What a changing command (<paramref name="arguments"/>) did not run, in words for <see cref="Skipped(IReadOnlyList{string})"/>:
     /// each hook of the hooks folder (<paramref name="folderHooks"/>, the events of its files) and of the settings
-    /// for one of its events ("the pre-commit hook", "the hook lint"), then each program setting of the repository
-    /// it would use (its name as git listed it), each once.
+    /// for one of its events ("the pre-commit hook", "the hook lint"), each once.
     /// </summary>
     public static IReadOnlyList<string> NotRun(IReadOnlyList<string> arguments, IReadOnlyList<ListedSetting> listed, IReadOnlyList<string> folderHooks)
     {
-        var (events, keys) = UsedBy(arguments);
+        var events = UsedBy(arguments);
         var names = new List<string>();
         names.AddRange(events.Where(folderHooks.Contains).Select(hook => $"the {hook} hook"));
         foreach (var hook in SettingsHookNames(listed))
@@ -336,8 +368,6 @@ public static partial class GitTrust
             }
         }
 
-        var used = new Regex("^(" + string.Join('|', keys.Select(key => Regex.Escape(key).Replace(@"\*", ".+"))) + ")$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        names.AddRange(keys.Count == 0 ? [] : RepositoryPrograms(listed).Select(setting => setting.Name).Where(name => used.IsMatch(name)));
         return [.. names.Distinct(StringComparer.Ordinal)];
     }
 }

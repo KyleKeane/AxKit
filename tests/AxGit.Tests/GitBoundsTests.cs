@@ -189,9 +189,11 @@ public sealed class GitBoundsTests : IDisposable
     }
 
     /// <summary>
-    /// L1: a repository's setting for one address (http.&lt;address&gt;.followRedirects=true) is more particular
-    /// than axGIT's general one, and git took it. A fetch, pull or push now names every address it reaches with
-    /// redirects off. Read with git config --get-urlmatch under the same settings.
+    /// L1: a setting for one address (http.&lt;address&gt;.followRedirects=true) is more particular than axGIT's
+    /// general one, and git took it. A fetch, pull or push now names every address it reaches with redirects off.
+    /// Read with git config --get-urlmatch under the same settings. Since the one look at the prune (2026-11-30) a
+    /// repository's own such setting stops every command (it is not one axGIT knows), so the setting here is the
+    /// user's own, which stays in force.
     /// </summary>
     [GitFact]
     public async Task A_setting_for_one_address_does_not_turn_redirects_on()
@@ -199,10 +201,10 @@ public sealed class GitBoundsTests : IDisposable
         var root = Repository("redirects");
         const string Address = "https://server.example.invalid/a/b.git";
         Git(root, "remote", "add", "origin", Address);
-        Git(root, "config", $"http.{Address}.followRedirects", "true");
+        Git(root, "config", "--global", $"http.{Address}.followRedirects", "true");
         // An address with a user, written in two pieces so that it is no mail address to the privacy check.
         var withUser = "https://user" + "@" + "server.example.invalid";
-        Git(root, "config", $"http.{withUser}/.followRedirects", "true");
+        Git(root, "config", "--global", $"http.{withUser}/.followRedirects", "true");
         var session = new GitSession(root, _env);
         Assert.True((await session.OpenAsync()).Ok);
         var reach = await GitReach.ReadAsync(async arguments => await session.RunAsync(arguments, GitRunner.Short), push: false, "main", null);

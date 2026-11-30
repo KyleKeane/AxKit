@@ -12,30 +12,21 @@ public sealed partial class GitForm
 
     /// <summary>
     /// One git command in the repository: the status bar says what runs, the git items are disabled meanwhile, and
-    /// the result comes back for the caller to announce. Null when nothing ran: no repository, git missing, or a
-    /// command still running ("Working…").
+    /// the result comes back for the caller to announce. Null when nothing ran: no repository, git missing, a
+    /// command still running ("Working…"), or a command the session refused, said with its reason (a stage of
+    /// submodules alone; a setting of the repository's that axGIT does not know, AG-1.6b).
     /// </summary>
     private Task<GitResult?> RunGitAsync(IReadOnlyList<string> arguments, TimeSpan timeout, string verb) =>
         RunGitAsync(arguments, timeout, verb, changes: false);
 
     /// <summary>
     /// A command that changes the repository (stage, unstage, discard, commit, switch, a new branch, fetch, pull,
-    /// push): run through the session's one way for it, with no hook and no program of the repository's settings
-    /// (AG-1.6), its result naming what it did not run (<see cref="GitResult.Skipped"/>, said by
-    /// <see cref="SkippedWords"/>). Null when nothing ran. <paramref name="settings"/>: the command's own (a fetch's
-    /// addresses with no redirect, L1).
+    /// push): run through the session's one way for it, with no hook (AG-1.6), its result naming the hooks it did
+    /// not run (<see cref="GitResult.Skipped"/>, said by <see cref="SkippedWords"/>). Null when nothing ran.
+    /// <paramref name="settings"/>: the command's own (a fetch's addresses with no redirect, L1).
     /// </summary>
-    private async Task<GitResult?> ChangeGitAsync(IReadOnlyList<string> arguments, TimeSpan timeout, string verb, IReadOnlyList<GitSetting>? settings = null)
-    {
-        var result = await RunGitAsync(arguments, timeout, verb, changes: true, settings);
-        if (result is { NotRun: true })
-        {
-            Refuse(result.Error);
-            return null;
-        }
-
-        return result;
-    }
+    private Task<GitResult?> ChangeGitAsync(IReadOnlyList<string> arguments, TimeSpan timeout, string verb, IReadOnlyList<GitSetting>? settings = null) =>
+        RunGitAsync(arguments, timeout, verb, changes: true, settings);
 
     private async Task<GitResult?> RunGitAsync(IReadOnlyList<string> arguments, TimeSpan timeout, string verb, bool changes, IReadOnlyList<GitSetting>? settings = null)
     {
@@ -60,12 +51,15 @@ public sealed partial class GitForm
         SetGitItems(false);
         UpdateStatusBar();
         var watch = Stopwatch.StartNew();
+        GitResult result;
         try
         {
-            var result = changes ? await session.ChangeAsync(arguments, timeout, default, settings) : await session.RunAsync(arguments, timeout);
+            result = changes ? await session.ChangeAsync(arguments, timeout, default, settings) : await session.RunAsync(arguments, timeout);
             // The subcommand alone (AG-8.2): the arguments hold the commit message and the paths; git's own options before it (a status's --no-optional-locks) left out.
-            Log.Info($"git {arguments.FirstOrDefault(argument => !argument.StartsWith('-')) ?? arguments[0]}: exit {result.ExitCode} in {watch.ElapsedMilliseconds} ms{(result.Ok ? string.Empty : ", " + result.FirstLine)}");
-            return result;
+            var subcommand = arguments.FirstOrDefault(argument => !argument.StartsWith('-')) ?? arguments[0];
+            Log.Info(result.NotRun
+                ? $"git {subcommand}: not run, refused by the session"
+                : $"git {subcommand}: exit {result.ExitCode} in {watch.ElapsedMilliseconds} ms{(result.Ok ? string.Empty : ", " + result.FirstLine)}");
         }
         catch (GitNotFoundException)
         {
@@ -81,6 +75,18 @@ public sealed partial class GitForm
                 UpdateStatusBar();
             }
         }
+
+        if (result.NotRun)
+        {
+            if (!IsDisposed)
+            {
+                Refuse(result.Error);
+            }
+
+            return null;
+        }
+
+        return result;
     }
 
     private void SetGitItems(bool enabled)

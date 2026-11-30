@@ -235,6 +235,14 @@ Each is one line to undo unless it says otherwise.
   types one there unsent (`git hook run <event>`, or `sh.exe -c <value>` for a program). git is kept out of
   submodules (a submodule's own changes are not shown; stage it in axTerminal), since `git add` and a switch ran a
   submodule's own filter. To turn back: `GitTrust.Overrides`, `GitTrust.ProgramKeys`, `RepositoryHooks`.
+- **axGIT opens a repository only when it knows every setting it holds** (B4m, after the one look at the prune found
+  five Highs, four of them regressions of its deny-list): `GitTrust.Known`, 63 entries each with its reason (what
+  init, clone, a partial clone, branches, remotes, submodules, worktrees and `git lfs install --local` write; settings
+  every run overrides, such as `core.hookspath`). Anything else keeps the repository closed, named, and shown in
+  Repository hooks. Git LFS's filter is allowed with its exact values. Common settings not on the list stop a
+  repository: `commit.gpgsign`, `user.signingkey`, `http.sslVerify`, `core.editor`, a local `credential.helper`;
+  each addition is your decision. Your axkit and axkit-management repositories hold only listed settings (checked by
+  name, 2026-11-30). The reset table of the prune is gone. To turn back: `GitTrust.Known`.
 - **axGIT passes over only settings it knows to be harmless** (`GitTrust.Inert`, 44 names, each with its reason).
   A list of the settings that run a program can never be complete, as the second look showed four times. So any
   other setting of a repository's own is named in the notice until you trust the repository: likely once each in

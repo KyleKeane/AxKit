@@ -124,9 +124,11 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   git may reach a computer the repository's settings name: before each command axGIT asks git for the repository's
   settings, and git reads the files and places those settings and the repository's index name, which can be on
   another computer, a share among them (on Windows reaching one can hand that computer your sign-in hash; the
-  question says so). No git command axGIT runs runs the repository's hooks or the programs its settings name; your
-  own settings, your credential helper among them, stay in force. Repository hooks shows the repository's hooks and
-  programs; one runs only if you open it in axTerminal and press Enter there.
+  question says so). No git command axGIT runs runs the repository's hooks, and none runs at all while the
+  repository's own settings hold one axGIT does not know to be harmless (an include, a program, an address other than
+  a remote's own); your own settings, your credential helper among them, stay in force, and a fetch reaches no bundle
+  server they name. Repository hooks shows the repository's hooks and those settings; a hook runs only if you open it
+  in axTerminal and press Enter there.
   Three commands reach a remote (GitHub, or wherever your repository's remotes point, a computer that holds a share
   among them): fetch, pull and push, each only when you choose it, only in a repository you said git may run in, and, the first
   time axKit reaches that server, after your consent; a push goes only to a server, never into a folder or a share,
