@@ -28,9 +28,9 @@ Starts with: Open axChat.
 ### Connect again from the menu
 
 1. Choose Connect to in the Session menu.
-2. Press Tab.
-3. Press Escape.
-    You hear: Still connected as before.
+2. Press Enter.
+    You hear: Opening llama.cpp server, 127.0.0.1.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
 
 ## Ask the model and hear its reply
 
@@ -119,3 +119,106 @@ Starts with: Open axChat.
 
 1. Press Enter.
     You hear: Failed: Loading model (the server's answer, code 503).
+
+## Start llama.cpp's server from axChat and stop it
+
+Starts with: Open axChat.
+
+### Start the server
+
+1. Choose Start the server in the Session menu.
+    You hear: Starting llama.cpp's server.
+2. Press End.
+3. Press Enter.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Stop the server
+
+1. Choose Stop the server in the Session menu.
+    You hear: llama.cpp's server is stopped.
+
+### Start it again with the chat model loaded at its start
+
+1. Choose Start the server in the Session menu.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Open the server at the next start
+
+1. Close the window.
+2. Open axChat.
+    You hear: Opening llama.cpp server, started by axChat.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+## List the server's models and load one
+
+Starts with: Open axChat.
+
+### List the models and load one
+
+1. Choose Models in the Session menu.
+2. Press Enter twice.
+    You hear: Loading qwen2.5-0.5b-instruct-q4_k_m.
+    You hear: qwen2.5-0.5b-instruct-q4_k_m is loaded.
+
+### Unload a model
+
+1. Choose Models in the Session menu.
+2. Press Enter twice.
+    You hear: qwen2.5-0.5b-instruct-q4_k_m is unloaded.
+
+## Open a kept connection by its name
+
+### Open a kept connection by its name
+
+1. Open axChat with "Work model".
+    You hear: Opening Work model.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Connect to another kept connection from the menu
+
+1. Choose Connect to in the Session menu.
+2. Press Down.
+3. Press Enter.
+    You hear: Opening Second server.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Rename a kept connection
+
+1. Choose Connections in the Session menu.
+2. Press Enter.
+3. Type "Lab model".
+4. Press Enter.
+    You hear: Renamed Lab model.
+
+### Open the connection used last at the next start
+
+1. Close the window.
+2. Open axChat.
+    You hear: Opening Second server.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Remove a kept connection
+
+1. Choose Connections in the Session menu.
+2. Press Enter.
+3. Press Alt+R.
+    You hear: Removed Lab model.
+
+## Choose the model of the conversation
+
+Starts with: Open axChat.
+
+### Choose another model
+
+1. Choose Choose the model in the Session menu.
+2. Press Up.
+3. Press Enter.
+    You hear: The model is now qwen-copy, from the next message.
+4. Press F8 (Say the details; Actions menu).
+    You hear: llama.cpp server, model qwen-copy.
+
+### Ask the model chosen
+
+1. Type "Name one colour of the rainbow in one short sentence.".
+2. Press Enter.
+    You hear: The color of the rainbow is red. Done.

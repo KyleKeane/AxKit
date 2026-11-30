@@ -5,9 +5,10 @@ namespace AxChat.Core;
 /// <summary>
 /// Everything axChat remembers between runs (SPEC.md CH-8.3), in <c>%APPDATA%\AxKit\axChat.json</c> through the
 /// bundle's <see cref="SettingsFile"/>: the window base's settings; the last connection that answered, its dialect's
-/// name, its address and its model, which the connection form starts with (the small part of CH-2.4 in this version;
-/// named connections come later); and the options. Never a key (CH-7.3: <see cref="ChatKeys"/>) and never a
-/// message or a reply: conversations are not kept in this version (CH-5.3, off until turned on).
+/// name, its address and its model, which the connection form starts with; the kept connections by name (CH-2.4) and
+/// the one used last (CH-1.3); the server axChat starts, its program, its model folder, its chat model and how many
+/// models it may hold (CH-10); and the options. Never a key (CH-7.3: <see cref="ChatKeys"/>) and never a message or
+/// a reply: conversations are not kept in this version (CH-5.3, off until turned on).
 /// </summary>
 public sealed class ChatSettings : WindowSettings
 {
@@ -30,6 +31,24 @@ public sealed class ChatSettings : WindowSettings
 
     /// <summary>Options, Show the model's thinking (CH-4.3). Off at first.</summary>
     public bool ShowThinking { get; set; }
+
+    /// <summary>The kept connections (CH-2.4), each a name, a dialect, an address and a model; never a key.</summary>
+    public List<KeptConnection> Connections { get; set; } = [];
+
+    /// <summary>The name of the kept connection used last, which a start with no argument opens (CH-1.3); empty for none.</summary>
+    public string LastConnection { get; set; } = string.Empty;
+
+    /// <summary>The user's llama-server.exe (Session, Choose the server program; CH-10.1); empty until chosen.</summary>
+    public string ServerProgram { get; set; } = string.Empty;
+
+    /// <summary>The user's model folder, which the server axChat starts serves (Session, Choose the model folder; CH-10.1); empty until chosen.</summary>
+    public string ModelsFolder { get; set; } = string.Empty;
+
+    /// <summary>The chat model of the preset (CH-10.4): the name of a file of the model folder, loaded at the server's start; the model last chosen on the server axChat started.</summary>
+    public string ChatModel { get; set; } = string.Empty;
+
+    /// <summary>How many models the server axChat starts may have loaded at once (<c>--models-max</c>; CH-10.1).</summary>
+    public int ModelsMax { get; set; } = LlamaServer.DefaultModelsMax;
 
     public static ChatSettings Load(string path, out string? error)
     {
@@ -56,5 +75,12 @@ public sealed class ChatSettings : WindowSettings
         {
             Model = string.Empty;
         }
+
+        Connections = AxChat.Core.Connections.Sound(Connections);
+        LastConnection = LastConnection is { } last && AxChat.Core.Connections.Find(Connections, last) is not null ? last : string.Empty;
+        ServerProgram = ServerProgram is { Length: <= MaxAddressLength } program ? program : string.Empty;
+        ModelsFolder = ModelsFolder is { Length: <= MaxAddressLength } folder ? folder : string.Empty;
+        ChatModel = ChatModel is { Length: <= MaxAddressLength } chat ? chat : string.Empty;
+        ModelsMax = Math.Clamp(ModelsMax, 0, 16);
     }
 }

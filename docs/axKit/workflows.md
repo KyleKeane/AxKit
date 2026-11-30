@@ -113,6 +113,23 @@ Steps and keys: `docs/axKit/workflows/axChat.md` (in Claude's working folder: `w
     - Hear that the key was not accepted
     - Hear a request the server refused
     - Hear that the model is still loading
+5. **Start llama.cpp's server from axChat and stop it**
+    - Start the server
+    - Stop the server
+    - Start it again with the chat model loaded at its start
+    - Open the server at the next start
+6. **List the server's models and load one**
+    - List the models and load one
+    - Unload a model
+7. **Open a kept connection by its name**
+    - Open a kept connection by its name
+    - Connect to another kept connection from the menu
+    - Rename a kept connection
+    - Open the connection used last at the next start
+    - Remove a kept connection
+8. **Choose the model of the conversation**
+    - Choose another model
+    - Ask the model chosen
 
 ## axClaude
 

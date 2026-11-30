@@ -12,6 +12,9 @@
   <ItemGroup>
     <!-- The engine (docs/axAutomate/SPEC.md AU-5.1): this program is the command line over it. -->
     <ProjectReference Include="..\..\src\AxAutomate.Core\AxAutomate.Core.csproj" />
+    <!-- The stand-in of llama-server for axChat's scripts (LlamaStandIn.cs): built beside the runner, which hands its
+         path to the windows, and whose RouterState the chat stand-in plays as well. -->
+    <ProjectReference Include="..\LlamaStandIn\LlamaStandIn.csproj" />
   </ItemGroup>
 
 </Project>

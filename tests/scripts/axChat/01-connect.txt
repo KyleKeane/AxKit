@@ -42,8 +42,23 @@ keys f8
 expect said llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
 
 # Goal: Connect again from the menu
-# Session, Connect to: the form starts with the last connection's address.
+# Session, Connect to (CH-2.4): the connection that answered is kept by its name and listed, selected; Enter opens it.
 do Connect to...
+expect focus Connect to
+expect focus llama.cpp server, 127.0.0.1
+wait 1100
+keys enter
+expect said Opening llama.cpp server, 127.0.0.1
+expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
+
+# Check: The form of a new connection starts with the last connection's address
+# The last row of Session, Connect to is the form.
+do Connect to...
+expect focus Connect to
+keys end
+expect focus A new connection: the form
+wait 1100
+keys enter
 expect state "notice":"Connect"
 keys tab
 expect focus "value":"http://127.0.0.1:39931/models/reply-short"

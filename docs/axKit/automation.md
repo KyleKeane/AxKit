@@ -507,6 +507,31 @@ for a key refused at Go, `models/bad-request` for a refused message). Any other 
 own. Nothing leaves the computer, so the script's `# Needs:` line names no network and the script is not live; the
 listener is in the runner's process and goes with the script, so nothing outlives it.
 
+An address under `/router` (`http://127.0.0.1:<port>/router`) is llama.cpp's router (docs/axChat/SPEC.md CH-10.3):
+answered with `tests/fixtures/chat/llama-router`, with the little state a load and an unload change
+(`tools/LlamaStandIn/RouterState.cs`): the model list, a load that is "loading" and then "loaded", a load of the model
+"broken" that fails, an unload, the chat list and a reply.
+
+### The stand-in of llama-server (2026-11-30)
+
+axChat starts the user's llama-server itself (CH-10), and no script starts the real one. `tools/LlamaStandIn` is a
+small program built beside the runner (a project reference), whose path the runner puts into `AXKIT_LLAMA_STANDIN`
+for its windows and run steps; a script writes it into axChat's settings as the server program, beside a model folder
+of its own run folder:
+
+    mkdir models
+    mkdir home\AxKit
+    run echo {"serverProgram": "%AXKIT_LLAMA_STANDIN:\=\\%", "modelsFolder": "%CD:\=\\%\\models"}> home\AxKit\axChat.json
+
+Started with `--help` it prints the help of b12810; started as axChat starts the server, it writes
+`<model folder>\llama-stand-in.txt` (the arguments, the port, key file, folder and preset as `<port>`, `<key file>`,
+`<models folder>` and `<preset>`; the `HF_` and `LLAMA_` names of its environment; whether the key file held one key
+and was removed after the server answered; the preset's lines), which the script compares with `run fc`, and answers
+as the router does from the same recordings, with the key of the key file. A file `stand-in-end` in the model folder
+ends it with code 3, a server that ended by itself. A script with the header line `# Llama stand-in` also gets, while
+it plays, an `HF_TOKEN` and a `LLAMA_ARG_HOST` of no worth in the runner's environment, which the windows inherit and
+the launcher must leave out (`tools/AxAutomate/LlamaStandInRun.cs`).
+
 ## 3. NVDA in the loop
 
 For what only NVDA can show: what it reads on a focus change, whether a notification cut it off, the order of

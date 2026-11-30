@@ -216,11 +216,18 @@ every window" or under a heading that names the windows without it; under an app
 - Edit theme file. Menu: Options, Theme. Key: none. Mark: open. Never run by AI tools.
 - Reload theme. Menu: Options, Theme. Key: none. Mark: change. Never run by AI tools.
 - Theme on. Menu: Options, Theme. Key: none. Mark: change. Never run by AI tools.
+- Choose the model. Menu: Session. Key: none. Mark: open. Never run by AI tools.
+- Choose the model folder. Menu: Session. Key: none. Mark: change. Never run by AI tools.
+- Choose the server program. Menu: Session. Key: none. Mark: change. Never run by AI tools.
 - Connect to. Menu: Session. Key: none. Mark: open. Never run by AI tools.
+- Connections. Menu: Session. Key: none. Mark: open. Never run by AI tools.
 - Exit. Menu: Session. Key: Alt+F4. Mark: act. Never run by AI tools.
 - Forget the kept key. Menu: Session. Key: none. Mark: change. Never run by AI tools.
+- Models. Menu: Session. Key: none. Mark: open. Never run by AI tools.
 - New conversation. Menu: Session. Key: Ctrl+N. Mark: change. Never run by AI tools.
 - Save conversation as text. Menu: Session. Key: Ctrl+S. Mark: change. Never run by AI tools.
+- Start the server. Menu: Session. Key: none. Mark: act. Never run by AI tools.
+- Stop the server. Menu: Session. Key: none. Mark: change. Never run by AI tools.
 - Close all windows. Menu: Window. Key: none. Mark: act. Never run by AI tools.
 - Say the status. Menu: Window. Key: F9. Mark: read. Never run by AI tools.
 - Send: Enter in the message field. Menu: none, a key alone. Key: Enter. Mark: act. Never run by AI tools.

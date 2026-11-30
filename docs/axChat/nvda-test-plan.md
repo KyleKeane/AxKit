@@ -4,11 +4,11 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 
 ## 1. Start and connect (CH-1, CH-2)
 
-1. Start axChat: NVDA reads "axChat window", then the connection form's first field, "Choose the kind of server, list, llama.cpp server", then "Connect, form". Nothing else.
+1. Start axChat with no connection kept (a fresh settings file): NVDA reads "axChat window", then the connection form's first field, "Choose the kind of server, list, llama.cpp server", then "Connect, form". Nothing else. (With a connection kept, the start opens it with no form: section 8.)
 2. Tab: "Type the server's address, edit, http://127.0.0.1:9931". Tab: the key field, read as protected, its name an instruction.
 3. Enter: "Connecting", then "Connected to llama.cpp server, model <the model file's name>"; the focus in "Message, edit". The title reads "<model>, axChat".
 4. F1: the command palette; Help, Keyboard shortcuts: the text starts axChat's part with who writes the replies and that they can be wrong.
-5. Session, Connect to, with the server stopped: Go: "Not connected, form. Not connected. The server at 127.0.0.1 could not be reached: ...". Escape: "Still connected as before".
+5. Session, Connect to, End, Enter ("A new connection: the form"), with the server stopped: Go: "Not connected, form. Not connected. The server at 127.0.0.1 could not be reached: ...". Escape: "Still connected as before".
 
 ## 2. A reply heard (CH-4.1 to CH-4.4, CH-6)
 
@@ -43,3 +43,34 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 
 1. Options, Speak replies off: a reply arrives silent but for its sound and Done. On again: "Replies spoken".
 2. Options, Show the model's thinking, with a model that thinks (Qwen3, DeepSeek R1): the thinking stands under `thinking:` before the reply.
+
+## 6. The server axChat starts (CH-10.1, CH-10.2, CH-10.5)
+
+1. With no server program chosen, Session, Start the server: the Windows file picker titled "Choose llama.cpp's server, llama-server.exe", then the folder picker; choose llama-server.exe of b12810 and a folder with one or more GGUF files. "Starting llama.cpp's server", then the list "Choose the model" (or, with one model, "Connected" at once): Enter. "Connected to llama.cpp server, model ...", the focus in the message field. Send a message: the reply as in section 2.
+2. Task Manager or `Get-Process llama-server`: the server runs; `netstat -ano` shows it listening on 127.0.0.1 alone. The key file named in its command line is gone from the temporary folder.
+3. Session, Stop the server: "llama.cpp's server is stopped"; the status bar says Not connected; no llama-server process is left.
+4. Session, Start the server again: no picker; "Connected ..." with the model chosen before, no list. End the server's process from Task Manager: "llama.cpp's server ended by itself, code ...".
+5. Close axChat while the server runs: no llama-server process is left. Start axChat: "Opening llama.cpp server, started by axChat", the server started again and connected.
+6. Choose a program that is not llama-server (any other .exe): Start the server says in a notice "Not started" why (its help lacks the options).
+
+## 7. Models (CH-10.3)
+
+1. Connected to the server axChat started, Session, Models: the list "Models on the server", each row "name, state", the model of the conversation selected. Arrow keys say each row and nothing more.
+2. Enter on a model not loaded: "What to do with ...", "Load it" first. Enter: "Loading ..." at once, then "... is loaded" when it is ready; meanwhile the field takes a message.
+3. Session, Models, Enter on the loaded model: "Unload it". Enter: "... is unloaded".
+4. Put a file that is no model into the folder under a name ending .gguf, start the server again and load it: "... could not be loaded: the server's process for it ended with an error"; Session, Models says "failed to load" for it.
+5. Connected to a server started with `-m <file>` by hand, Session, Models: "Failed: This server has no model management ...".
+
+## 8. Kept connections (CH-1.3, CH-2.4)
+
+1. After a connection, close and start axChat: "Opening <name>", "Connected ...", no form.
+2. Session, Connect to: the list "Connect to", the connection used last selected, "A new connection: the form" last. Enter on the last: the connection form.
+3. Session, Connections, Enter on one: the form "Connection" with its text said; change the name, Enter: "Renamed ...". Again with another connection's name: the refusal said, the focus in the name field.
+4. Run `axChat "<a kept name>"` from a console: that connection opens with no form. `axChat "no such name"`: the form titled "Not connected", "No connection is kept by the name no such name".
+5. Session, Connections, a connection's form: the name read selected; Tab: "Remove this connection, button, Alt+R"; Space (or Alt+R from the name): "Removed ...", the form closed.
+
+## 9. Choose the model (CH-2.5)
+
+1. Connected to a server of several models, Session, Choose the model: the list with the model in use selected; Escape: "The model stays ...".
+2. Choose another: "The model is now ..., from the next message"; the title and F8 say it; Alt+2: the line and the caution for that model in the conversation. Send a message: the reply is that model's (F8 after it).
+3. Close and start axChat: connected to the model chosen, no list.

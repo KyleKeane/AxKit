@@ -122,6 +122,8 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxKit.Forms", "AxKitForm.cs"), "CommandPalette.Marked(_checkItem, CommandMark.Act)", "reaches GitHub"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "(_, _) => _editor.Copy()) { ShortcutKeyDisplayString = \"Ctrl+C\" }, CommandMark.Act)", "writes the user's clipboard"),
         (Path.Combine("src", "AxTask", "TaskForm.Actions.cs"), "(_, _) => RunActionNamed(named)), CommandMark.Act)", "an action of a list may open the browser, start an app or run a program"),
+        // axChat's server (docs/axChat/SPEC.md CH-10, 2026-11-30): the user's llama-server started as a program.
+        (Path.Combine("src", "AxChat", "ChatForm.cs"), "(_, _) => StartServer(null)), CommandMark.Act)", "starts the user's llama-server, a program"),
         (Path.Combine("src", "AxTask", "TaskForm.Actions.cs"), "() => RunActionKey(k)) { When = NotRenaming, Mark = CommandMark.Act }", "an action key may open the browser, start an app or run a program"),
         (Path.Combine("src", "AxFile", "FileForm.cs"), "Item(\"De&lete\", () => OnMarks(Delete), AxFileKeys.Delete, CommandMark.Act)", "deletes the marked entries"),
         (Path.Combine("src", "AxFile", "FileForm.Programs.cs"), "(_, _) => RunProgram(program)), CommandMark.Act)", "starts a program"),

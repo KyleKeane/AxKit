@@ -1,0 +1,9 @@
+POST /models/load HTTP/1.1
+Host: 127.0.0.1:9952
+Accept: */*
+Content-Type: application/json
+Content-Length: 25
+Connection: close
+Authorization: Bearer <key>
+
+{"model":"no-such-model"}

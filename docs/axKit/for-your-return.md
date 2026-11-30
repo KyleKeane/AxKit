@@ -237,6 +237,13 @@ Each is one line to undo unless it says otherwise.
   as `> `. Replies reuse axClaude's Responding and Done sounds. The Markdown rules moved to `AxKit.Core/MarkdownPlain`,
   shared with axClaude unchanged. Root CLAUDE.md rule 8 names axChat as the third place; a GitHub app moved to
   plan.md to keep the notes under their limit. To turn back: `AddressRule`, `ChatKeys`, `AxChatKeys`.
+- **axChat starts your llama.cpp server and manages its models** (C2): exactly the options of
+  `docs/axChat/local-system.md` section 4, checked against the server's own `--help` before each start, a clean
+  environment, a DPAPI key file removed once the server answers; Session, Models (list, load, unload); connections
+  kept by name. Decisions you can turn back: a start with no argument opens the last connection without the form (and
+  starts the server if that was the one axChat starts); one model loaded at a time (`--models-max 1`); choosing a model
+  makes it the one loaded at the next start; Remove removes at once; the router's sleeping state is said "idle".
+  Found for the watchdog batch: the model processes the server starts listen on 127.0.0.1 without the key.
 - **axChat keeps everything in its window** (C1b, after its second look found replies entering the record of recent
   actions, from where a report, AI help or an AI tool could carry them off): axChat joins axPass and axClip on the
   never-read list (`McpTools.NeverReadApps`, one table), AI help refuses in it, and F4 says the conversation is not in

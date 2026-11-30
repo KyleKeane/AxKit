@@ -36,3 +36,34 @@ before committing it.
 
 Not recorded: `delta.reasoning_content` (Qwen2.5 has no thinking; the tests give one line of the documented shape and
 say so), and a tool call (CH-D6).
+
+## llama-router (llama.cpp server b12810 as the router of a model folder, docs/axChat/SPEC.md CH-10)
+
+Recorded with `tools/ChatRecord` on 2026-11-30 from the same build, started as axChat's launcher starts it
+(`--host 127.0.0.1 --port 9952 --api-key-file <file> --cors-origins localhost --no-ui --offline --models-dir
+C:\Temp\axkit-tools\models --models-preset <file> --models-max 1`, the key `fixture-key-not-secret`), with a preset of
+two sections: `qwen-copy` (the same model file again) and `broken` (a file of eleven bytes that is no model, in
+`C:\Temp\axkit-tools\rec-c2`); then once more with a preset of one section named as the model's file, with
+`load-on-startup = true` (`models-startup.http`). Stopped by its process id after the last one. The models' entries hold
+their files' paths in `C:\Temp` and the arguments the router gives the model processes, nothing of the user's. In the
+order they were made:
+
+| Recording | Request | Shows |
+| :-- | :-- | :-- |
+| `help.txt` | `llama-server.exe --help`, its standard output | The options of b12810, one line each with its aliases; the launcher's option check is tested against it. |
+| `health.http` | GET `/health` without a key | 200 `{"status":"ok"}`: the health is answered without the key, once the server listens. |
+| `models.http` | GET `/models` | 200: `data[]` of `id`, `status.value` (`unloaded`), `status.args` (a model process gets `--host 127.0.0.1 --port 0` and no key), `status.preset`, `source` (`preset` or `models_dir`). A file of the folder is named by its name without `.gguf`; a preset's section by its name. |
+| `models-no-key.http` | GET `/models` without a key | 401, "Invalid API Key". |
+| `v1-models.http` | GET `/v1/models` | The same list as `/models`. |
+| `load.http` | POST `/models/load` `{"model":"qwen2.5-0.5b-instruct-q4_k_m"}` | 200 `{"success":true}` at once; the load goes on. |
+| `models-loading.http` | GET `/models` right after | The model `loading`. |
+| `models-loaded.http` | GET `/models` a moment later | The model `loaded`, with its `meta`. |
+| `load-unknown.http` | POST `/models/load` of a name the router has not | 404 "File Not Found". |
+| `load-again.http` | POST `/models/load` of the model loaded | 400 "model is already running". |
+| `reply.http` | POST `/v1/chat/completions` with `"model"` | The reply of that model, as `reply-short.http` of the server of one model. |
+| `load-broken.http` | POST `/models/load` `{"model":"broken"}` | 200 `{"success":true}`: the failure comes later. |
+| `models-failed.http` | GET `/models` after it | `broken` `unloaded` with `"failed": true` and `exit_code` 1; the loaded model unloaded to make room (`--models-max 1`). |
+| `unload-not-loaded.http` | POST `/models/unload` of a model not loaded | 400 "model is not running". |
+| `unload.http` | POST `/models/unload` of the model, loaded again before | 200 `{"success":true}`. |
+| `models-unloaded.http` | GET `/models` until the model was `unloaded` | All unloaded, `broken` still failed. |
+| `models-startup.http` | GET `/models` of the second server | One model: the preset's section named as the file is that model, listed once, `loaded` at the start. |

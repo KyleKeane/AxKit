@@ -13,7 +13,11 @@
 //
 // so that GET <that address>/v1/models is answered with <models recording>.http and POST
 // <that address>/v1/chat/completions with <reply recording>.http ("models/reply-lines", "models-no-key/reply-short",
-// "models/bad-request"). Any other request gets a 404 of the stand-in's own. It needs no server, no model and no
+// "models/bad-request"). An address of llama.cpp's router, http://127.0.0.1:<port>/router (docs/axChat/SPEC.md
+// CH-10.3), is answered with tests/fixtures/chat/llama-router as the router answered: its model list, a load, an
+// unload, a load that fails, its chat list and a reply, with the little state a load and an unload change
+// (tools/LlamaStandIn/RouterState.cs, which the stand-in of llama-server plays too). Any other request gets a 404 of
+// the stand-in's own. It needs no server, no model and no
 // network: nothing leaves the computer, and nothing listens but on the loopback address, for the script's time
 // alone. The fixtures are found as the stream stand-in finds its recordings: in the repository the runner names
 // (StreamStandIn.RepositoryVariable), else the one above this program. It logs nothing of a request but its method
@@ -35,9 +39,19 @@ internal sealed class ChatStandIn : IDisposable
     private readonly string _folder;
     private readonly Action<string> _say;
 
+    /// <summary>The path an address of llama.cpp's router starts with (<c>http://127.0.0.1:&lt;port&gt;/router</c>).</summary>
+    private const string RouterPrefix = "/router";
+
+    /// <summary>The router's recordings, tests/fixtures/chat/llama-router.</summary>
+    private readonly string _routerFolder;
+
+    /// <summary>The router's state for this script: what a load and an unload changed.</summary>
+    private readonly LlamaStandIn.RouterState _router = new();
+
     private ChatStandIn(int port, string folder, Action<string> say)
     {
         _folder = folder;
+        _routerFolder = Path.Combine(Path.GetDirectoryName(folder)!, "llama-router");
         _say = say;
         // Outside call, network, 127.0.0.1: the stand-in of a chat server for one window script, on the loopback address alone.
         _listener = new TcpListener(IPAddress.Loopback, port);
@@ -102,9 +116,13 @@ internal sealed class ChatStandIn : IDisposable
             try
             {
                 var stream = client.GetStream();
-                var (method, path) = await ReadRequest(stream);
-                var name = Recording(method, path);
-                var file = name is null ? null : Path.Combine(_folder, name + ".http");
+                var request = await LlamaStandIn.Request.Read(stream);
+                var method = request.Method;
+                // An address under /router is llama.cpp's router (CH-10.3): its recordings, with the state a load and
+                // an unload change (LlamaStandIn's RouterState, which the stand-in of llama-server plays too).
+                var routed = request.Path == RouterPrefix || request.Path.StartsWith(RouterPrefix + "/", StringComparison.Ordinal);
+                var name = routed ? _router.Recording(method, request.Path[RouterPrefix.Length..], request.Body) : Recording(method, request.Path);
+                var file = name is null ? null : Path.Combine(routed ? _routerFolder : _folder, name + ".http");
                 if (file is null || !File.Exists(file))
                 {
                     _say($"   chat stand-in: {method} answered 404, no recording");
@@ -140,40 +158,6 @@ internal sealed class ChatStandIn : IDisposable
                 // The window closed the connection (its stop key) or the script ended: nothing more to send.
             }
         }
-    }
-
-    /// <summary>The request's method and path; its headers and body read and left.</summary>
-    private static async Task<(string Method, string Path)> ReadRequest(NetworkStream stream)
-    {
-        var head = new List<byte>();
-        var one = new byte[1];
-        while (head.Count < 65536 && await stream.ReadAsync(one) == 1)
-        {
-            head.Add(one[0]);
-            if (head.Count >= 4 && head[^4] == '\r' && head[^3] == '\n' && head[^2] == '\r' && head[^1] == '\n')
-            {
-                break;
-            }
-        }
-
-        var lines = Encoding.ASCII.GetString([.. head]).Split("\r\n");
-        var first = lines[0].Split(' ');
-        var length = lines.Select(line => line.Split(':', 2)).Where(parts => parts.Length == 2 && parts[0].Trim().Equals("Content-Length", StringComparison.OrdinalIgnoreCase))
-            .Select(parts => int.TryParse(parts[1].Trim(), out var n) ? n : 0).FirstOrDefault();
-        var body = new byte[Math.Min(length, 16 * 1024 * 1024)];
-        var read = 0;
-        while (read < body.Length)
-        {
-            var n = await stream.ReadAsync(body.AsMemory(read));
-            if (n == 0)
-            {
-                break;
-            }
-
-            read += n;
-        }
-
-        return (first[0], first.Length > 1 ? first[1] : "/");
     }
 
     /// <summary>The recording a request is answered with: <c>/&lt;models&gt;/&lt;reply&gt;/v1/models</c> the first, <c>.../v1/chat/completions</c> the second; null for any other.</summary>

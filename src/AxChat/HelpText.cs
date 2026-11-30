@@ -16,7 +16,9 @@ public static class HelpText
     public static readonly string Shortcuts = BundleHelp.Section("axChat", []) + $"""
         ## axChat
           {AiCaution.Replies("the model of the server you connected to")}
-          The window has the conversation above and the message field under it, as axClaude's. At the start, the connection form asks for the kind of server, its address and a key when it needs one; Go asks the server for its models, and with several the list of them stands in the field's place.
+          The window has the conversation above and the message field under it, as axClaude's. At the start the connection used last opens by itself; with none kept, the connection form asks for the kind of server, its address and a key when it needs one; Go asks the server for its models, and with several the list of them stands in the field's place.
+          Session, Connect to lists the kept connections and the form; Session, Connections renames and removes them; Session, Choose the model changes the model from the next message.
+          Session, Start the server starts llama.cpp's server on this computer alone, with your program and model folder, and connects to it; Stop the server ends it, as closing the window does. Session, Models lists its models: Enter on one loads it, unloads it, or uses it in this conversation.
           In the message field, Enter sends the message and {BundleKeys.Text(Keys.Shift | AxChatKeys.Enter)} makes a new line. The reply arrives into the conversation as it is written, under ai:, and is spoken a sentence at a time; Done is said when it ends. {BundleKeys.Text(AxChatKeys.Stop)} stops it: what came stays, with the line stopped. Escape in the field only says this.
           {BundleKeys.Text(AxChatKeys.Details)} says the model, the tokens of the last reply and of the conversation, and how long the reply took.
           In the conversation

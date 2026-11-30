@@ -30,15 +30,18 @@ internal sealed class Recording
 
     public string BodyText => Encoding.UTF8.GetString(Body);
 
-    public static Recording Read(string name)
+    /// <summary>A recording of <paramref name="folder"/>: <c>openai-chat</c> (the server of one model) or <c>llama-router</c> (the router, CH-10).</summary>
+    public static Recording Read(string name, string folder = "openai-chat")
     {
-        var fixture = Path.Combine("chat", "openai-chat", name + ".http");
+        var fixture = Path.Combine("chat", folder, name + ".http");
         var raw = Fixtures.Bytes(fixture);
         var reads = Fixtures.Chunks(fixture);
         var headEnd = IndexOf(raw, "\r\n\r\n"u8.ToArray(), 0);
         var head = Encoding.ASCII.GetString(raw, 0, headEnd).Split("\r\n");
         var status = int.Parse(head[0].Split(' ')[1]);
-        var headers = head.Skip(1).Select(line => line.Split(':', 2)).ToDictionary(parts => parts[0].Trim().ToLowerInvariant(), parts => parts.Length > 1 ? parts[1].Trim() : "");
+        // A header may come twice: the router's reply (llama-router/reply.http) says "Connection: close" twice; the first counts.
+        var headers = head.Skip(1).Select(line => line.Split(':', 2)).GroupBy(parts => parts[0].Trim().ToLowerInvariant())
+            .ToDictionary(group => group.Key, group => group.First() is { Length: > 1 } parts ? parts[1].Trim() : "");
         var at = headEnd + 4;
 
         // The body's segments in the raw bytes: the data of each chunk, or the rest after the head.
@@ -181,9 +184,17 @@ internal sealed class PlayingHandler(Func<HttpRequestMessage, CancellationToken,
     }
 
     /// <summary>A client over a handler that answers with a recording.</summary>
-    public static (HttpClient Client, PlayingHandler Handler) Playing(string recording)
+    public static (HttpClient Client, PlayingHandler Handler) Playing(string recording, string folder = "openai-chat")
     {
-        var handler = new PlayingHandler((_, _) => Task.FromResult(Recording.Read(recording).Answer()));
+        var handler = new PlayingHandler((_, _) => Task.FromResult(Recording.Read(recording, folder).Answer()));
+        return (new HttpClient(handler), handler);
+    }
+
+    /// <summary>A client over a handler that answers each request with the next recording of the router's (<c>llama-router</c>), the last one again once they are used up.</summary>
+    public static (HttpClient Client, PlayingHandler Handler) Router(params string[] recordings)
+    {
+        var next = 0;
+        var handler = new PlayingHandler((_, _) => Task.FromResult(Recording.Read(recordings[Math.Min(next++, recordings.Length - 1)], "llama-router").Answer()));
         return (new HttpClient(handler), handler);
     }
 }

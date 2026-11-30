@@ -1,0 +1,152 @@
+namespace AxChat.Core;
+
+/// <summary>
+/// A connection kept by its name (SPEC.md CH-2.4), in the settings: the dialect's name, the address and the model,
+/// never a key (CH-7.3: <see cref="ChatKeys"/>) and never a message. <see cref="Started"/> marks the connection to
+/// the llama.cpp server axChat itself starts (CH-10), whose address is a new port at every start and so is not kept.
+/// </summary>
+public sealed class KeptConnection
+{
+    public string Name { get; set; } = string.Empty;
+
+    public string Dialect { get; set; } = string.Empty;
+
+    /// <summary>The address as <see cref="AddressRule"/> made it plain; empty for the server axChat starts.</summary>
+    public string Address { get; set; } = string.Empty;
+
+    /// <summary>The model, its id as the server gave it; empty for none.</summary>
+    public string Model { get; set; } = string.Empty;
+
+    /// <summary>The connection to the llama.cpp server axChat starts itself.</summary>
+    public bool Started { get; set; }
+}
+
+/// <summary>
+/// The kept connections (SPEC.md CH-2.4, CH-2.5, CH-1.3), pure: the name a connection gets at first (the dialect's and
+/// the address's host, "llama.cpp server, 127.0.0.1"; "llama.cpp server, started by axChat" for the server axChat
+/// starts), a connection kept or brought up to date after it answered, renamed, removed and found by its name, and a
+/// list read from a settings file made sound. The list is the settings' own (<see cref="ChatSettings.Connections"/>).
+/// </summary>
+public static class Connections
+{
+    /// <summary>The name of the connection to the server axChat starts.</summary>
+    public const string StartedName = "llama.cpp server, started by axChat";
+
+    /// <summary>The longest name kept.</summary>
+    public const int MaxNameLength = 200;
+
+    /// <summary>The name a connection gets at first: the dialect's and the address's host.</summary>
+    public static string FirstName(string dialect, Uri address) => $"{dialect}, {address.Host}";
+
+    /// <summary>The kept connection of that name (any case), or null.</summary>
+    public static KeptConnection? Find(IReadOnlyList<KeptConnection> kept, string name) =>
+        kept.FirstOrDefault(connection => string.Equals(connection.Name, name.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// A connection that answered, kept (CH-2.4): one to the same dialect and address (to the server axChat starts, when
+    /// <paramref name="started"/>) is brought up to date with the model and keeps its name; another is added under its
+    /// first name, a number after it when the name is taken. Returns the kept connection's name.
+    /// </summary>
+    public static string Keep(List<KeptConnection> kept, string dialect, string address, string model, bool started)
+    {
+        var same = started
+            ? kept.FirstOrDefault(connection => connection.Started)
+            : kept.FirstOrDefault(connection => !connection.Started && string.Equals(connection.Dialect, dialect, StringComparison.OrdinalIgnoreCase)
+                && AddressRule.Check(connection.Address).Address is { } one && AddressRule.Check(address).Address is { } other && AddressRule.Same(one, other));
+        if (same is not null)
+        {
+            same.Model = model;
+            same.Dialect = dialect;
+            return same.Name;
+        }
+
+        var first = started ? StartedName : AddressRule.Check(address).Address is { } checkedAddress ? FirstName(dialect, checkedAddress) : dialect;
+        var name = first;
+        for (var number = 2; Find(kept, name) is not null; number++)
+        {
+            name = $"{first} {number}";
+        }
+
+        kept.Add(new KeptConnection { Name = name, Dialect = dialect, Address = started ? string.Empty : address, Model = model, Started = started });
+        return name;
+    }
+
+    /// <summary>Renames a kept connection (Session, Connections): null when done, else why not (an empty name, one too long, one another connection has).</summary>
+    public static string? Rename(List<KeptConnection> kept, string name, string newName)
+    {
+        if (RenameProblem(kept, name, newName) is { } problem)
+        {
+            return problem;
+        }
+
+        Find(kept, name)!.Name = newName.Trim();
+        return null;
+    }
+
+    /// <summary>Why a kept connection cannot take the new name, or null; nothing is changed.</summary>
+    public static string? RenameProblem(IReadOnlyList<KeptConnection> kept, string name, string newName)
+    {
+        newName = newName.Trim();
+        if (Find(kept, name) is not { } connection)
+        {
+            return $"No connection is kept by the name {name}";
+        }
+
+        if (newName.Length == 0)
+        {
+            return "Type a name for the connection";
+        }
+
+        if (newName.Length > MaxNameLength || newName.Any(char.IsControl))
+        {
+            return "The name is too long or holds a character a name cannot have";
+        }
+
+        if (Find(kept, newName) is { } other && !ReferenceEquals(other, connection))
+        {
+            return $"Another connection is named {newName}";
+        }
+
+        return null;
+    }
+
+    /// <summary>Removes a kept connection; true when one had that name.</summary>
+    public static bool Remove(List<KeptConnection> kept, string name) =>
+        Find(kept, name) is { } connection && kept.Remove(connection);
+
+    /// <summary>
+    /// The list of a settings file made sound: an entry without a name, with a name taken before it, a name too long, an
+    /// address the form would refuse, or a second connection to the server axChat starts, is left out.
+    /// </summary>
+    public static List<KeptConnection> Sound(IEnumerable<KeptConnection?>? kept)
+    {
+        var sound = new List<KeptConnection>();
+        foreach (var connection in kept ?? [])
+        {
+            if (connection is null)
+            {
+                continue;
+            }
+
+            connection.Name = (connection.Name ?? string.Empty).Trim();
+            connection.Dialect ??= string.Empty;
+            connection.Address ??= string.Empty;
+            connection.Model ??= string.Empty;
+            var bad = connection.Name.Length == 0 || connection.Name.Length > MaxNameLength || connection.Name.Any(char.IsControl)
+                || Find(sound, connection.Name) is not null
+                || connection.Model.Length > ChatSettings.MaxAddressLength
+                || (connection.Started ? sound.Any(other => other.Started) : AddressRule.Check(connection.Address).Address is null || connection.Address.Length > ChatSettings.MaxAddressLength);
+            if (!bad)
+            {
+                if (connection.Started)
+                {
+                    connection.Address = string.Empty;
+                }
+
+                sound.Add(connection);
+            }
+        }
+
+        return sound;
+    }
+}

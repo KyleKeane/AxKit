@@ -167,7 +167,8 @@ the safe options fixed by axKit's one place for that program.
 
 1. axChat on the llama.cpp server (`SPEC.md` stages 1 and 2; batch C1): the openai-chat protocol from recordings, the
    window, a reply heard and stopped, the rule-8 documents.
-2. The launcher and model management (section 4), the data-flow file and its page and test (section 3).
+2. The launcher and model management (section 4), the data-flow file and its page and test (section 3). The launcher
+   and model management built on 2026-11-30 (batch C2, `SPEC.md` CH-10); the data-flow file is batch C3.
 3. Collections: the readers, the index on SQLite with FTS5 and vectors, answers with sources (D6).
 4. The intake check, the two lists in axTask, the custody record and the watchdog (sections 6 and 7).
 5. The converters the user adds (pandoc first), each with its one place and its approved hash.

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The stand-in of llama.cpp's llama-server.exe for axChat's window scripts (docs/axChat/SPEC.md CH-9.2, CH-10;
+       docs/axKit/automation.md section 2): started by axChat as its server, it writes the arguments, the environment
+       and the preset it was given to a file and answers with the recordings of tests/fixtures/chat/llama-router. The
+       runner (tools/AxAutomate) references it, so that it is built beside the runner and shares its RouterState.
+       Plain code with no reference. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(AxKitDotNet)</TargetFramework>
+    <RootNamespace>LlamaStandIn</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+</Project>

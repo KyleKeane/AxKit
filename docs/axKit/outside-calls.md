@@ -6,7 +6,7 @@ Everything axKit reaches outside its own process: the network requests its own c
 
 The three kinds: **network**, a request over the network from axKit's own code; **program**, another program started on this computer, Windows' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axClaude, axGIT, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.
 
-Today: 8 network requests, 36 program starts and 11 pipes, in 40 files, under the 17 headings below.
+Today: 9 network requests, 38 program starts and 11 pipes, in 42 files, under the 18 headings below.
 
 ## What axKit reaches
 
@@ -39,19 +39,21 @@ Calls (6):
 #### Chat servers
 
 - **What**: the chat server the user names in axChat's connection form: llama.cpp's `llama-server` on this computer (`http://127.0.0.1:9931` at first, its default port in build b12810), or any server of the OpenAI-compatible chat API at the address the user types. The third place axKit's own code reaches over the network (docs/axChat/SPEC.md CH-7).
-- **Where**: `GET <address>/v1/models` (the server's models, on Go, within ten seconds) and `POST <address>/v1/chat/completions` (the conversation of that window so far, `stream: true`, on each message the user sends), at the address the user typed and no other: plain `http://` only to this computer and the local network (localhost, a loopback, private or link-local address, a `.local` name), any other address over `https://` (CH-7.2).
+- **Where**: `GET <address>/v1/models` (the server's models, on Go, at the opening of a kept connection and on Session, Choose the model, within ten seconds) and `POST <address>/v1/chat/completions` (the conversation of that window so far, `stream: true`, on each message the user sends); of llama.cpp's router, on Session, Models alone, `GET <address>/models`, `POST <address>/models/load` and `POST <address>/models/unload` with the model's name, never `POST /models` or `DELETE /models`; of the server axChat started on 127.0.0.1, `GET /health` every half second until it answers. At the address the user typed or of the server axChat started, and no other: plain `http://` only to this computer and the local network (localhost, a loopback, private or link-local address, a `.local` name), any other address over `https://` (CH-7.2).
 - **How**: .NET's HttpClient through `AxKitHttp.ChatLocal` (a server on this computer or the local network: no proxy) or `AxKitHttp.ChatRemote` (one on the internet: the system's proxy), neither following a redirect; the headers `User-Agent: AxKit/<version>` and, when the user gave one, `Authorization: Bearer <key>`; the reply read as Server-Sent Events as it is written, stopped by closing the connection. The key is kept with DPAPI for the Windows account alone, never in a settings file or the log (CH-7.3).
-- **When**: only when the user presses Go in the connection form, and each time the user sends a message; nothing before Go and nothing while the window is idle (CH-7.1).
+- **When**: only when the user presses Go in the connection form, opens a kept connection (at the start, the one used last, CH-1.3), chooses a command of the Session menu that asks the server, or sends a message; nothing while the window is idle but the watch of a load the user asked for (CH-7.1).
 - **What it reaches**: whatever the server is: a server on this computer keeps the words on it; a service on the internet receives them under its own terms. axChat runs nothing a reply holds and no tool a model asks for (CH-6, CH-D6).
 - **Documentation**: https://github.com/ggml-org/llama.cpp/tree/master/tools/server; docs/axChat/SPEC.md; docs/axChat/local-system.md.
 - **Apps**: axChat, access layer for language model servers.
 
-Calls (3):
+Calls (4):
 
 - **axChat**, `src/AxChat.Core/ChatRun.cs`, in `ChatRun.ModelsAsync`, by `HttpClient.SendAsync`: the model list of the server at the address the user gave, after Go (CH-2.2).
   Code: `using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);`
 - **axChat**, `src/AxChat.Core/ChatRun.cs`, in `ChatRun.ReplyAsync`, by `HttpClient.SendAsync`: the conversation sent to the server at the address the user gave, on the user's Enter, the reply read as it comes (CH-4).
   Code: `using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stop).ConfigureAwait(false);`
+- **axChat**, `src/AxChat.Core/RouterRun.cs`, in `RouterRun.SendAsync`, by `HttpClient.SendAsync`: the model management of llama.cpp's router at the connection's address (its model list, a load, an unload, Session, Models) or the health of the server axChat started, on the user's command (CH-10).
+  Code: `using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);`
 - **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, by `new HttpClient`: the HTTP clients of axKit, for the update check, the two downloads and the reports, and for axChat's requests to the server the user gave; no other code makes a network request (AX-11.11).
   Code: `var client = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(10) };`
 
@@ -126,6 +128,23 @@ Calls (2):
   Code: `using var process = new Process { StartInfo = start };`
 - **axPass**, `src/AxPass.Core/KeePassCli.cs`, in `KeePassCli.Run`, by `ProcessRun.Run`: runs the user's installed keepassxc-cli.exe for one command on the database, the master password on its standard input, and reads what it prints; the tool has no network feature.
   Code: `return Result(ProcessRun.Run(info, input, TimeSpan.FromMilliseconds(TimeoutMs)));`
+
+#### llama-server
+
+- **What**: llama.cpp's server, `llama-server.exe`, from the user's own installation of a build of llama.cpp (the ggml-org project, MIT); its path and the folder of model files are the user's choices in axChat (Session, Choose the server program and Choose the model folder). Tested with build b12810.
+- **How**: first `llama-server.exe --help` without a window, its output read under 15 seconds to check that the build knows every option axChat passes; then the server as a child process without a window, in a Windows job that ends it and its model processes with axChat, with exactly `--host 127.0.0.1 --port <a free port> --api-key-file <file> --cors-origins localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChat's preset> --models-max <n>`, never a download, tunnel, tool, agent or MCP option, and an environment without any `HF_` or `LLAMA_` name; the key is axChat's own, kept with DPAPI, handed over in a file that is removed once the server answers (docs/axChat/SPEC.md CH-10, docs/axChat/local-system.md section 4). Its output is not read.
+- **What it reaches**: nothing on the network by these options: it listens on 127.0.0.1 alone, with the key, and `--offline` keeps it from downloading; axKit never asks its router for `POST /models` or `DELETE /models`, which download or remove. axChat's requests to it are those of Chat servers, above.
+- **Documentation**: https://github.com/ggml-org/llama.cpp/tree/master/tools/server; docs/axChat/local-system.md and its sources file.
+- **Apps**: axChat, access layer for language model servers: Session, Start the server, and the start on the kept connection "llama.cpp server, started by axChat".
+
+Calls (3):
+
+- **axChat**, `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.HelpAsync`, by `ProcessRun.RunAsync`: the user's llama-server.exe with --help alone, before each start, so that a start with an option the build does not know is refused with the reason (CH-10.2); it starts no server.
+  Code: `var result = await ProcessRun.RunAsync(start, [], HelpTime, stop).ConfigureAwait(false);`
+- **axChat**, `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.Launch`, by `new Process`: the user's llama-server.exe started by Session, Start the server, as the router of the model folder on 127.0.0.1 alone with the options of local-system.md section 4 and nothing else, the environment without HF_ or LLAMA_ names, in a job that ends it and its model processes with axChat (CH-10).
+  Code: `var process = new Process { StartInfo = start };`
+- **shared by every app**, `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, by `new Process`: the one place a program is started without a window and run to its end with both outputs read; which program and why is said at each call of Run and RunAsync, in its own comment.
+  Code: `using var process = new Process { StartInfo = start };`
 
 #### MCP servers
 
@@ -336,10 +355,11 @@ The script finds every call by these functions, by name, in every `.cs` file und
 
 Defined in .NET, System.Net.Http: the framework's HTTP client.
 
-Used in 5 places:
+Used in 6 places:
 
 - `src/AxChat.Core/ChatRun.cs`, in `ChatRun.ModelsAsync`, for Chat servers.
 - `src/AxChat.Core/ChatRun.cs`, in `ChatRun.ReplyAsync`, for Chat servers.
+- `src/AxChat.Core/RouterRun.cs`, in `RouterRun.SendAsync`, for Chat servers.
 - `src/AxKit.Core/Reports/GitHubIssues.cs`, in `GitHubIssues.CreateAsync`, for GitHub.
 - `src/AxKit.Core/Reports/GitHubIssues.cs`, in `GitHubIssues.ReadBlocklistAsync`, for GitHub.
 - `src/AxKit.Core/Updates/UpdateCheck.cs`, in `UpdateCheck.FetchLatestAsync`, for GitHub.
@@ -399,9 +419,10 @@ Used in 20 places:
 
 Defined in .NET, System.Diagnostics: a process object, whose Start method starts the program of its start info.
 
-Used in 2 places:
+Used in 3 places:
 
-- `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, for Claude Code and Git and KeePassXC and Windows.
+- `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.Launch`, for llama-server.
+- `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, for Claude Code and Git and KeePassXC and llama-server and Windows.
 - `src/AxMCP.Core/StdioServer.cs`, in `StdioServer.Start`, for MCP servers.
 
 ### ProcessRun.Run, program
@@ -416,8 +437,9 @@ Used in 1 place:
 
 Defined in this repository, `src/AxKit.Core/ProcessRun.cs` (`public static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, TimeSpan timeout, CancellationToken cancellation = default, Action<Process>? started = null)`).
 
-Used in 5 places:
+Used in 6 places:
 
+- `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.HelpAsync`, for llama-server.
 - `src/AxClaude.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.VersionAsync`, for Claude Code.
 - `src/AxGit.Core/GitRunner.cs`, in `GitRunner.RunAsync`, for Git.
 - `src/AxKit.Core/Ai/AiRequest.cs`, in `AiRequest.AskAsync`, for Claude Code.

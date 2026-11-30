@@ -19,7 +19,7 @@ namespace AxChat;
 /// lines the view shows; the reply is spoken a sentence at a time (<see cref="ReplySpeech"/>). The window reads the
 /// model and the events and nothing of the API, and raises what reaches the user at the door (root rule 13).
 /// </summary>
-public sealed class ChatForm : ConversationForm
+public sealed partial class ChatForm : ConversationForm
 {
     /// <summary>How long the events of a reply gather before the window takes them, in milliseconds.</summary>
     private const int BatchMs = 100;
@@ -28,8 +28,8 @@ public sealed class ChatForm : ConversationForm
 
     private const string StillConnectedWords = "Still connected as before";
 
-    /// <summary>A server the window talks to, after Go: its dialect, its address as checked, the key (null for none), whether it is on this computer or the local network, the model (empty for none).</summary>
-    private sealed record Connection(ChatDialect Dialect, Uri Address, string? Key, bool Local, string Model);
+    /// <summary>A server the window talks to, after Go: its dialect, its address as checked, the key (null for none), whether it is on this computer or the local network, the model (empty for none), and whether it is the server axChat started (CH-10).</summary>
+    private sealed record Connection(ChatDialect Dialect, Uri Address, string? Key, bool Local, string Model, bool Started = false);
 
     private readonly ChatSettings _settings;
     private readonly ChatTranscript _transcript;
@@ -53,25 +53,38 @@ public sealed class ChatForm : ConversationForm
     private readonly Stopwatch _replyClock = new();
     private TimeSpan? _lastReplyTook;
 
-    public ChatForm(ChatSettings settings, string? settingsError)
-        : this(settings, settingsError, new ChatTranscript())
+    /// <summary>The kept connection a start names (<c>AxKit.exe chat &lt;name&gt;</c>, CH-1.3); null for none.</summary>
+    private readonly string? _openName;
+
+    public ChatForm(ChatSettings settings, string? settingsError, string? openName = null)
+        : this(settings, settingsError, new ChatTranscript(), openName)
     {
     }
 
-    private ChatForm(ChatSettings settings, string? settingsError, ChatTranscript transcript)
+    private ChatForm(ChatSettings settings, string? settingsError, ChatTranscript transcript, string? openName)
         : base(AxChatApp.Name, settings, ChatSettings.DefaultPath, settingsError, transcript, AxChatKeys.Transcript, "Conversation", "Message", showMarkers: true)
     {
         _settings = settings;
         _transcript = transcript;
+        _openName = openName;
         _transcript.ShowThinking = settings.ShowThinking;
         SetTitle(null);
 
         // ---- menus and keys (CH-8.1): one command list (docs/axKit/app-kit.md AK-2), each key from the tables ----
         var session = new ToolStripMenuItem();
-        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Connect to...", null, (_, _) => ShowConnectForm(null)), CommandMark.Open));
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Connect to...", null, (_, _) => ConnectTo()), CommandMark.Open));
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("C&onnections...", null, (_, _) => EditConnections()), CommandMark.Open));
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Choose the &model...", null, (_, _) => ChooseModel()), CommandMark.Open));
         Add(session, new Command("&New conversation...", AxChatKeys.NewConversation, NewConversation) { Mark = CommandMark.Change });
         session.DropDownItems.Add(Item("&Save conversation as text...", SaveConversation, BundleKeys.Save, CommandMark.Change));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Forget the kept key", null, (_, _) => ForgetKey()), CommandMark.Change));
+        session.DropDownItems.Add(new ToolStripSeparator());
+        // The llama.cpp server axChat starts itself (CH-10): starting it runs a program of the user's, an act.
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("S&tart the server", null, (_, _) => StartServer(null)), CommandMark.Act));
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Sto&p the server", null, (_, _) => StopServer()), CommandMark.Change));
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Mo&dels...", null, (_, _) => ShowModels()), CommandMark.Open));
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Choose the server p&rogram...", null, (_, _) => ChooseServerProgram()), CommandMark.Change));
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Choose the model fo&lder...", null, (_, _) => ChooseModelFolder()), CommandMark.Change));
         session.DropDownItems.Add(new ToolStripSeparator());
         session.DropDownItems.Add(CreateExitItem());
 
@@ -154,15 +167,18 @@ public sealed class ChatForm : ConversationForm
 
     /// <summary>Numbers and fixed words only (CH-7.4): never an address, a key, a message or a reply.</summary>
     protected override IEnumerable<string> DiagnosticsLines =>
-        [$"Connection: {(_connection is null ? "none" : _connection.Local ? "this computer or the local network" : "the internet")}, exchanges {_transcript.ExchangeCount}, {(_transcript.Working ? "replying" : "idle")}"];
+        [$"Connection: {(_connection is null ? "none" : _connection.Started ? "the server axChat started" : _connection.Local ? "this computer or the local network" : "the internet")}, exchanges {_transcript.ExchangeCount}, {(_transcript.Working ? "replying" : "idle")}, the server axChat starts {(_server is null ? "not running" : "running")}, {_settings.Connections.Count} connections kept"];
 
     protected override void SaveCommand() => SaveConversation();
 
-    /// <summary>The connection form at the start (CH-1.3, CH-2): the focus is in the field first, then the form opens over it.</summary>
+    /// <summary>
+    /// The start (CH-1.3): the kept connection the command line names, else the one used last, opened with no form;
+    /// with none kept, the connection form. The focus is in the field first, then what opens comes over it.
+    /// </summary>
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
-        BeginInvoke(() => ShowConnectForm(null));
+        BeginInvoke(OpenAtStart);
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
@@ -170,6 +186,9 @@ public sealed class ChatForm : ConversationForm
         _closing.Cancel();
         _run?.Cancel();
         EventDoor.Working(false);
+        // CH-10.1: the server axChat started ends with its window, and every model process with it.
+        _server?.Dispose();
+        _server = null;
         base.OnFormClosing(e);
     }
 
@@ -246,7 +265,7 @@ public sealed class ChatForm : ConversationForm
     /// in the control area; none listed, the dialect's default or none. A failure brings the form back (CH-2.3). The
     /// first request axChat makes, and only on this press (CH-7.1).
     /// </summary>
-    private void Go(ChatDialect dialect, string addressText, string typedKey)
+    private void Go(ChatDialect dialect, string addressText, string typedKey, string? keptModel = null)
     {
         if (AddressRule.Check(addressText) is not { Address: { } address })
         {
@@ -306,28 +325,46 @@ public sealed class ChatForm : ConversationForm
                 await Task.Run(() => ChatKeys.Keep(AppPaths.ChatKeysFolder, address, typedKey));
             }
 
-            var preferred = address.AbsoluteUri == AddressRule.Check(_settings.Address).Address?.AbsoluteUri && _settings.Model.Length > 0 ? _settings.Model : dialect.DefaultModel;
-            var (taken, offered, start) = ModelChoice.Of(answer.Models ?? [], preferred);
-            if (taken is not null)
-            {
-                Connect(new Connection(dialect, address, used, local, taken));
-                return;
-            }
-
-            // CH-2.2: several models, offered in the field's place with the remembered or the dialect's own selected.
-            Input.Visible = false;
-            Area.ShowList("Choose the model", [.. offered.Select(ModelChoice.Shown)], start, null, focus: true, hold: true,
-                (index, _) =>
-                {
-                    CloseArea();
-                    Connect(new Connection(dialect, address, used, local, offered[index]));
-                },
-                () =>
-                {
-                    CloseArea();
-                    Announce(EventKind.Cancelled, _connection is null ? NotConnectedWords : StillConnectedWords, true);
-                });
+            var preferred = keptModel is { Length: > 0 } ? keptModel
+                : address.AbsoluteUri == AddressRule.Check(_settings.Address).Address?.AbsoluteUri && _settings.Model.Length > 0 ? _settings.Model
+                : dialect.DefaultModel;
+            Offer(new Connection(dialect, address, used, local, string.Empty), answer.Models ?? [], preferred, keptModel is { Length: > 0 });
         });
+    }
+
+    /// <summary>
+    /// The model of a connection that answered (CH-2.2): one listed is taken; several are offered in the field's place
+    /// with <paramref name="preferred"/> selected, or, for a kept connection (<paramref name="takeKept"/>, CH-2.4), its
+    /// kept model is taken at once when the server lists it.
+    /// </summary>
+    private void Offer(Connection connection, IReadOnlyList<string> models, string preferred, bool takeKept)
+    {
+        if (takeKept && models.Contains(preferred, StringComparer.Ordinal))
+        {
+            Connect(connection with { Model = preferred });
+            return;
+        }
+
+        var (taken, offered, start) = ModelChoice.Of(models, preferred);
+        if (taken is not null)
+        {
+            Connect(connection with { Model = taken });
+            return;
+        }
+
+        // CH-2.2: several models, offered in the field's place with the remembered or the dialect's own selected.
+        Input.Visible = false;
+        Area.ShowList("Choose the model", [.. offered.Select(ModelChoice.Shown)], start, null, focus: true, hold: true,
+            (index, _) =>
+            {
+                CloseArea();
+                Connect(connection with { Model = offered[index] });
+            },
+            () =>
+            {
+                CloseArea();
+                Announce(EventKind.Cancelled, _connection is null ? NotConnectedWords : StillConnectedWords, true);
+            });
     }
 
     /// <summary>
@@ -353,15 +390,12 @@ public sealed class ChatForm : ConversationForm
             "&No", () => Announce(EventKind.Cancelled, StillConnectedWords, true)));
     }
 
-    /// <summary>Connected (CH-2.2): the connection kept for the next start (CH-2.4, without a key), the caution written for a model the conversation has none for (CH-6.1), the words said, the focus in the field.</summary>
+    /// <summary>Connected (CH-2.2): the connection kept by its name for the next start (CH-2.4, without a key), the caution written for a model the conversation has none for (CH-6.1), the words said, the focus in the field.</summary>
     private void Connected(Connection connection)
     {
         _connection = connection;
         _conversation.Model = connection.Model;
-        _settings.Dialect = connection.Dialect.Name;
-        _settings.Address = connection.Address.AbsoluteUri.TrimEnd('/');
-        _settings.Model = connection.Model;
-        SaveSettings();
+        KeepConnection(connection);
         var model = ModelChoice.Shown(connection.Model);
         _transcript.AddSystemLine($"Connected to {connection.Dialect.Name} at {connection.Address.Authority}, model {model}");
         // CH-6.1, root rule 11: the words are AiCaution's, never written afresh.
@@ -661,7 +695,7 @@ public sealed class ChatForm : ConversationForm
     {
         if (Area.Current is not null)
         {
-            Refuse("Choose the model first");
+            Refuse("Answer the list first");
             return;
         }
 

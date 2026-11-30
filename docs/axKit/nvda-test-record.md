@@ -796,6 +796,25 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axChat starts llama.cpp's server, manages its models and keeps its connections (batch C2, 2026-11-30)
+
+axChat's second batch (`docs/axChat/SPEC.md` CH-1.3, CH-2.4, CH-2.5, CH-10): Session, Start the server and Stop the
+server, the server program and the model folder chosen with the Windows pickers, Session, Models (Load, Unload, Use it
+in this conversation), the kept connections (Session, Connect to and Connections, `AxKit.exe chat <name>`, the start
+on the connection used last) and Session, Choose the model. Held by `tests/AxChat.Tests` (`LauncherTests`,
+`RouterTests`, `ModelPresetTests`, `ConnectionsTests`); played on the hidden desktop, without NVDA, on 2026-11-30:
+`tests/scripts/axChat` 05 to 08 against the runner's stand-ins (01, 02 and 04 changed for the list of Session,
+Connect to). Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 05 to 08; whether "Starting llama.cpp's server" is heard
+   before the list of models without being cut, whether the rows of Session, Models ("name, not loaded") and the list
+   "What to do with ..." are read as lists with their names, and whether "... is loaded" is heard while the user
+   types.
+2. By ear, against the real llama-server b12810 (docs/axChat/nvda-test-plan.md sections 6 to 9): the Windows file and
+   folder pickers at the first start; a load of a large model, its "Loading" and, minutes later, "is loaded"; the
+   server's end by itself (ended from Task Manager); no llama-server process left after the window closes; the form
+   "Connection" with its button Remove this connection; Choose the model and the reply of the model chosen.
+
 ## Owed: axChat's conversation stays in its window, and every reply ends (batch C1b, 2026-11-30)
 
 What the second look at axChat's first batch found, fixed (`docs/axChat/SPEC.md` CH-2.3, CH-2.4a, CH-3.1a, CH-4.6,

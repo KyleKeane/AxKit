@@ -85,8 +85,12 @@ expect said AI help is not offered in axChat: what this window holds stays on th
 expect state "notice":null
 
 # Check: Another address asks first, and No keeps the connection and the conversation
-# CH-2.4a: the conversation never goes to another server unasked.
+# CH-2.4a: the conversation never goes to another server unasked. The form is the last row of Session, Connect to.
 do Connect to...
+expect focus Connect to
+keys end
+wait 1100
+keys enter
 expect state "notice":"Connect"
 keys tab
 keys ctrl+a
@@ -124,6 +128,10 @@ type Name one colour.
 keys enter
 expect said Done
 do Connect to...
+expect focus Connect to
+keys end
+wait 1100
+keys enter
 expect state "notice":"Connect"
 keys tab
 keys ctrl+a

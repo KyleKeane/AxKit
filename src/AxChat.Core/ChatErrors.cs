@@ -40,4 +40,10 @@ public static class ChatErrors
 
     /// <summary>The answer could not be read at all: the last guard of a reply (CH-4.6), which always ends.</summary>
     public const string Unreadable = "The server's answer could not be read";
+
+    /// <summary>Session, Models at a server without llama.cpp's model management (CH-10.3): its <c>/models</c> is not there or is no list.</summary>
+    public const string NoRouter = "This server has no model management: only llama.cpp's server started without a model, as axChat starts it, has one";
+
+    /// <summary>A load or an unload of a name the router does not have (CH-10.3, load-unknown.http).</summary>
+    public const string NoSuchModel = "The server has no model of that name";
 }

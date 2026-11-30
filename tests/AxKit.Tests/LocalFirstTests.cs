@@ -3,7 +3,7 @@ namespace AxKit.Tests;
 /// <summary>
 /// Local first (root CLAUDE.md rule 8; docs/axKit/SPEC.md G6, B-15, AX-11.11): axKit's own code makes network requests
 /// in three places, the updater, the report sender and axChat's requests to the chat server the user names (since
-/// 2026-11-30, docs/axChat/SPEC.md CH-7, its one file of requests), and nowhere else; an access layer reaches the network only
+/// 2026-11-30, docs/axChat/SPEC.md CH-7, its file of requests and, since batch C2, the one of llama.cpp's router, CH-10.3, to the same server), and nowhere else; an access layer reaches the network only
 /// through the program it runs. tools/outside-calls.ps1 -Check already refuses a network call without its
 /// "Outside call, network" comment; this test holds where such a comment may stand, so that a standalone app, or any
 /// other code, cannot start talking to the network unseen (the maintainer, 2026-11-22: standalone apps "should be as
@@ -11,8 +11,8 @@ namespace AxKit.Tests;
 /// </summary>
 public sealed class LocalFirstTests
 {
-    /// <summary>The three places, and the one HTTP client they share, from the repository's root.</summary>
-    private static readonly string[] NetworkPlaces = ["src/AxKit.Core/Updates/", "src/AxKit.Core/Reports/", "src/AxKit.Core/AxKitHttp.cs", "src/AxChat.Core/ChatRun.cs"];
+    /// <summary>The three places (axChat's in its two files of requests), and the one HTTP client they share, from the repository's root.</summary>
+    private static readonly string[] NetworkPlaces = ["src/AxKit.Core/Updates/", "src/AxKit.Core/Reports/", "src/AxKit.Core/AxKitHttp.cs", "src/AxChat.Core/ChatRun.cs", "src/AxChat.Core/RouterRun.cs"];
 
     [Fact]
     public void Only_the_updater_the_report_sender_and_axChat_reach_the_network()

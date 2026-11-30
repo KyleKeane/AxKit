@@ -48,6 +48,11 @@ expect text Failed: Expected 'messages' to be an array
 # Session, Connect to, to the stand-in's address that answers every message with the recording loading.http.
 keys alt+1
 do Connect to...
+expect focus Connect to
+keys end
+wait 1100
+keys enter
+expect state "notice":"Connect"
 keys tab
 keys ctrl+a
 type http://127.0.0.1:39934/models/loading
@@ -65,6 +70,10 @@ expect said Failed: Loading model (the server's answer, code 503)
 # CH-2.3 (the second look at C1, L3): a key typed at Go is kept once the model list took it; when a reply's request
 # is refused with 401, the kept key is forgotten as at Go, so that the form no longer offers it.
 do Connect to...
+expect focus Connect to
+keys end
+wait 1100
+keys enter
 expect state "notice":"Connect"
 keys tab
 keys ctrl+a

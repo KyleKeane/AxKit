@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-905 goals counted: 87 over four actions, 79 at four, 739 within three.
+918 goals counted: 87 over four actions, 83 at four, 748 within three.
 The map covers 7 apps and 58 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -33,8 +33,12 @@ The map covers 7 apps and 58 nodes: 0 nodes with a waypoint more than two action
 
 ### At four actions, over the ideal three
 
-- **Connect to a model on a local server: Connect again from the menu**, 4 actions (`tests/scripts/axChat/01-connect.txt`): Connect to... (F1, its name and Enter: 2); Tab; Escape (The guard: Escape sends nothing).
 - **Hear why the server did not answer: Hear a request the server refused**, 4 actions (`tests/scripts/axChat/04-errors.txt`): Ctrl+A; Type "http://127.0.0.1:39934/models/..." and Enter; Type "Hello there." and Enter; Alt+2 (Conversation).
+- **List the server's models and load one: List the models and load one**, 4 actions (`tests/scripts/axChat/06-models.txt`): Models... (F1, its name and Enter: 2); Enter; Enter.
+- **List the server's models and load one: Unload a model**, 4 actions (`tests/scripts/axChat/06-models.txt`): Models... (F1, its name and Enter: 2); Enter; Enter.
+- **Open a kept connection by its name: Rename a kept connection**, 4 actions (`tests/scripts/axChat/07-kept-connection.txt`): Connections... (F1, its name and Enter: 2); Enter; Type "Lab model" and Enter.
+- **Open a kept connection by its name: Remove a kept connection**, 4 actions (`tests/scripts/axChat/07-kept-connection.txt`): Connections... (F1, its name and Enter: 2); Enter; Alt+R.
+- **Choose the model of the conversation: Choose another model**, 4 actions (`tests/scripts/axChat/08-choose-model.txt`): Choose the model... (F1, its name and Enter: 2); Up, Enter; F8 (Say the details).
 
 ## axClaude
 

@@ -8,11 +8,11 @@ axChat is a conversation with a language model, made for screen reader users: ll
 
 axChat is part of axKit. Installing axKit (see the axKit guide: Help, About, axKit guide) gives you a Start menu entry `axKit axChat` and a console command `axChat`. Any axKit window starts one too: Alt+K, Access layers, axChat, or its key, which F1 lists.
 
-axChat needs a chat server to talk to. For a model on your own computer, install llama.cpp's server (`llama-server.exe`, from the ggml-org project) and a model file in the GGUF form, and start it, for example `llama-server.exe --host 127.0.0.1 -m <your model file>`; its default address is `http://127.0.0.1:9931` in the build axKit was tested with (b12810). Starting and choosing the server from axChat itself comes in a later version.
+axChat needs a chat server to talk to. For a model on your own computer, install llama.cpp (from the ggml-org project; axChat was tested with build b12810) and put one or more model files in the GGUF form into a folder of your own. axChat starts the server itself (see "llama.cpp's server, started by axChat" below); you can also start it yourself, for example `llama-server.exe --host 127.0.0.1 -m <your model file>`, and connect to its address, `http://127.0.0.1:9931` by default.
 
 ## Start
 
-The window's title is "axChat", and the connection form opens over it:
+The window's title is "axChat". At the start axChat opens the connection you used last, with no form: "Opening" and its name, then "Connected". `axChat "<name>"` (or `AxKit chat "<name>"`) opens the kept connection of that name instead. With no connection kept yet, the connection form opens over the window:
 
 - **Choose the kind of server**: llama.cpp server, or OpenAI-compatible server for any other server of that API.
 - **Type the server's address**: llama.cpp's address is filled in; the last server that answered is filled in at the next start.
@@ -20,6 +20,27 @@ The window's title is "axChat", and the connection form opens over it:
 - **Go** (Enter): axChat asks the server for its models. With one, it is taken; with several, a list of them stands in the message field's place: choose one with Enter. Then "Connected to llama.cpp server, model ..." and the focus is in the message field.
 
 If the server does not answer, the form comes back titled "Not connected", saying why in the server's own words where it gave some: "The key was not accepted", "No chat API answered at this address", "The server did not answer within 10 seconds". Change what is needed and press Go again. Escape leaves the form; Session, Connect to opens it again.
+
+## Kept connections
+
+Every connection that answered is kept by a name, the kind of server and the address's host at first ("llama.cpp server, 127.0.0.1"), with its address and its model; never its key, which is kept apart for your Windows account.
+
+- **Session, Connect to** lists the kept connections in the message field's place, the one used last selected, and "A new connection: the form" last. Enter opens the one you choose with no form.
+- **Session, Connections** lists them with their models. Enter on one opens its form, its name selected: type a new name and press Enter (Save), or press Alt+R, the button "Remove this connection", to remove it.
+- **Session, Choose the model** asks the server for its models again and lists them, the model in use selected. The model you choose is used from your next message; the conversation says so, with the caution about that model's replies, and the connection keeps it for next time.
+
+## llama.cpp's server, started by axChat
+
+axChat can start llama.cpp's server for you, so that it runs only while you need it and only on your computer.
+
+1. **Session, Start the server.** The first time, axChat asks for the program, `llama-server.exe` (the Windows file picker), and for your model folder (the folder picker); Session, Choose the server program and Choose the model folder change them later.
+2. "Starting llama.cpp's server", then the list of the models in your folder: choose one with Enter. "Connected to llama.cpp server, model ..." and you can write.
+
+The connection is kept as "llama.cpp server, started by axChat": the next time axChat opens on it, it starts the server again, with the model you chose last already loaded.
+
+What axChat does to keep the server private: it listens on your computer alone (127.0.0.1); it needs a key, which axChat makes, keeps for your Windows account and hands over in a file that is removed as soon as the server answers; web pages in a browser cannot call it; its own web page is off; it never downloads (`--offline`, and no download option); and it gets no setting of llama.cpp's or Hugging Face's from the environment. Before each start axChat asks the program for its options, and if it lacks one of these it does not start it and says which, so that an older build never runs with less protection. The server and its model processes end when you close the window, at Session, Stop the server, and if axKit ends by itself. If the server ends by itself, axChat says so.
+
+**Session, Models** lists the models of the server with their states: not loaded, loading, loaded, failed to load. Enter on one offers **Load it** (or **Unload it**) and **Use it in this conversation**. A load says "Loading" at once and "is loaded" when the model is ready, which can take a while for a large model; you can go on meanwhile. axChat writes the server's settings of models itself (`axChat-models.ini` beside its settings); do not edit it by hand. At first one model is loaded at a time: loading another unloads the one before.
 
 Plain `http://` addresses are taken only for your computer and your local network (localhost, `127.0.0.1`, a private address such as `192.168.1.20`, a `.local` name). Any other server must have an `https://` address, so that nothing you send crosses the internet unencrypted.
 
@@ -42,7 +63,7 @@ In the conversation (Alt+2, or Tab), the letters are axClaude's: **i** and **o**
 Each menu with its commands and their keys, as the window lists them:
 
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
-- **Session**: Connect to; Exit (Alt+F4); Forget the kept key; New conversation (Ctrl+N); Save conversation as text (Ctrl+S).
+- **Session**: Choose the model; Choose the model folder; Choose the server program; Connect to; Connections; Exit (Alt+F4); Forget the kept key; Models; New conversation (Ctrl+N); Save conversation as text (Ctrl+S); Start the server; Stop the server.
 - **Actions**: Say the details (F8); Send the message (Ctrl+Enter); Stop the reply (Ctrl+I).
 - **Navigation**: Conversation (Alt+2); Find (Ctrl+F); Find next (F3); Find previous (Shift+F3); Latest response (Alt+3); Message field (Alt+1); Next bookmark (K in the conversation); Previous bookmark (Shift+K in the conversation).
 - **Context**: Bookmark this line (Ctrl+K, or M in the conversation); Copy the selection (Ctrl+C in the conversation); Quote this line into the message (Enter in the conversation).
@@ -53,11 +74,11 @@ Each menu with its commands and their keys, as the window lists them:
 
 ## Settings
 
-Options, Speak replies turns the spoken replies off and on (on at first). Options, Show the model's thinking shows the thinking of a model that gives it apart, under `thinking:` (off at first). Options, Text sets the font and its size. axChat's settings file, `%APPDATA%\AxKit\axChat.json`, holds the last server's kind, address and model and these options, never a key and never a word of the conversation. Session, Forget the kept key removes the key kept for the server.
+Options, Speak replies turns the spoken replies off and on (on at first). Options, Show the model's thinking shows the thinking of a model that gives it apart, under `thinking:` (off at first). Options, Text sets the font and its size. axChat's settings file, `%APPDATA%\AxKit\axChat.json`, holds the kept connections (each a name, a kind of server, an address and a model), the one used last, the server program and the model folder of the server axChat starts, its chat model and how many models it may load at once (`modelsMax`, 1 at first), and these options; never a key and never a word of the conversation. Session, Forget the kept key removes the key kept for the server.
 
 ## Privacy
 
-axChat sends nothing before you press Go, and nothing while the window is idle. It talks only to the address you typed: on Go, the server's list of models; for each message, the conversation so far. A server on your computer or local network is reached directly, never through a proxy; a server on the internet receives your words under its own terms. Your key goes only to that server and is kept for your Windows account alone, never in a settings file; a key the server refuses is forgotten. axChat's log holds numbers only, never a message, a reply, an address or a key.
+axChat sends nothing before you press Go or open a kept connection, and nothing while the window is idle, except the once-a-second look at a model you asked it to load. It talks only to the address you typed, or to the server it started on your computer: the server's list of models; for each message, the conversation so far; on Session, Models, the list of models, a load and an unload. A server on your computer or local network is reached directly, never through a proxy; a server on the internet receives your words under its own terms. Your key goes only to that server and is kept for your Windows account alone, never in a settings file; a key the server refuses is forgotten. axChat's log holds numbers only, never a message, a reply, an address or a key.
 
 Nothing of the conversation leaves the window by axKit's own means. AI tools such as Claude Code cannot see an axChat window or run its commands; AI help (Shift+F1) is not offered in it and says so; and a report (F4) from it carries its commands and the titles of its notices alone, never a message or a reply, as its form says when it opens. Help, About, Privacy says all of axKit's.
 

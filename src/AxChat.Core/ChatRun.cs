@@ -203,7 +203,7 @@ public static class ChatRun
         take(end ?? (lines.Done ? ChatEvent.Ended(FinishReason.Ended) : ChatEvent.Failure(ChatErrors.BrokeOff)));
     }
 
-    private static HttpRequestMessage Request(HttpMethod method, Uri uri, string? key)
+    internal static HttpRequestMessage Request(HttpMethod method, Uri uri, string? key)
     {
         var request = new HttpRequestMessage(method, uri);
         if (!string.IsNullOrEmpty(key))
@@ -215,7 +215,7 @@ public static class ChatRun
     }
 
     /// <summary>The body of an answer, at most <paramref name="limit"/> bytes, as text.</summary>
-    private static async Task<string> ReadLimited(HttpResponseMessage response, CancellationToken stop, int limit = ErrorBodyLimit)
+    internal static async Task<string> ReadLimited(HttpResponseMessage response, CancellationToken stop, int limit = ErrorBodyLimit)
     {
         await using var stream = await response.Content.ReadAsStreamAsync(stop).ConfigureAwait(false);
         var bytes = new byte[limit];
@@ -235,10 +235,10 @@ public static class ChatRun
     }
 
     /// <summary>The seconds of a Retry-After header, when the server gave them.</summary>
-    private static int? WaitSeconds(HttpResponseMessage response) =>
+    internal static int? WaitSeconds(HttpResponseMessage response) =>
         response.Headers.RetryAfter?.Delta is { } delta ? (int)Math.Ceiling(delta.TotalSeconds) : null;
 
     /// <summary>Why a connection failed, in the socket's words when there are some.</summary>
-    private static string Why(HttpRequestException ex) =>
+    internal static string Why(HttpRequestException ex) =>
         (ex.InnerException?.Message ?? ex.Message).TrimEnd('.');
 }

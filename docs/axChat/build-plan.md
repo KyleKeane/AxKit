@@ -47,3 +47,12 @@ Claude Code's stream as a source of axChat) wait for that sitting.
   committed: axChat is a row of `McpTools.NeverReadApps` (no announcement recorded, no pipe, no AI help, the report
   says so), `PrivateWindowsTests` for the class, `SecondLookTests` for the rest, scripts 02 and 04 extended. L7 (a
   `.local` name and an internal https name) is the maintainer's to decide. C2 may start once C1b is committed.
+- 2026-11-30: C1b committed (cdb268fe). C2 built in the shared checkout, not yet committed (`C:\Temp\axkit-tools\brief-axchat2.md`):
+  the launcher (`LlamaServer`, `ServerProcess`: exactly the options of `local-system.md` section 4, the option check
+  against `--help`, the clean environment, the DPAPI key in a file removed once the server answers, the child in a
+  job), model management through the router (`RouterModels`, `RouterRun`, Session, Models; never `POST` or `DELETE
+  /models`, `RouterTests`), the preset written by axKit (`ModelPreset`), the kept connections and Choose the model
+  (`Connections`, `AxKit.exe chat <name>`), SPEC.md CH-10; the router's recordings `tests/fixtures/chat/llama-router`;
+  the stand-in of llama-server `tools/LlamaStandIn` and the chat stand-in's router; scripts 05 to 08. Owed: its NVDA
+  hearing and the second look. Open point 9.1 (a download on `POST /models` with `--offline`) was not tried: axKit
+  never calls it.

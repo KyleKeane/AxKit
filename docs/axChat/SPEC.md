@@ -68,8 +68,10 @@ Non-goals:
   with the control area in the field's place for what the window waits on (a choice of model, a question). No second
   window (AX-7.2): the connection form, errors and questions are the window's own notices and forms.
 - CH-1.3 `AxKit.exe chat <connection name>` opens straight on a saved connection; with none, the last connection
-  used; with no saved connection, the connection form (CH-2). Built in stage 2 (2026-11-30): no argument yet; the
-  form opens by itself at every start, holding the last connection that answered (CH-2.4), so that Go is one key.
+  used; with no saved connection, the connection form (CH-2). Built (2026-11-30, batch C2): one argument at most, the
+  name in any case (in quotes when it has spaces); a name no connection has brings the form, titled "Not connected",
+  saying "No connection is kept by the name ..."; a kept connection opens with "Opening <name>" and no form, and a
+  failure brings the form with its address; the connection to the server axChat starts (CH-10) opens by starting it.
 
 ### CH-2 Connecting, in one step
 
@@ -93,9 +95,16 @@ Non-goals:
   answered"); none throws out of the request (L5).
 - CH-2.4 The connection is kept by a name, the dialect's and the address's host at first ("llama.cpp server,
   localhost"), changeable in Session, Connections. A kept connection opens with no form. Session, Connect to... lists
-  them; Session, Connections edits and removes them. Built in stage 2, the small part: the last connection that
-  answered (its dialect, address and model, never its key) is in the settings and fills the form at the next start;
-  named connections, Session, Connections and an opening with no form wait for stage 3.
+  them; Session, Connections edits and removes them. Built (2026-11-30, batch C2, `AxChat.Core/Connections`): every
+  connection that answered is kept in the settings by its name with its dialect, address and model, never its key;
+  the same dialect and address again keeps its name and takes the new model, another of the same host gets a number
+  after the name ("llama.cpp server, 127.0.0.1 2"); the one used last is the settings' `lastConnection`. Session,
+  Connect to lists the kept connections in the field's place, the one used last selected, and "A new connection: the
+  form" last; with none kept it is the form. Session, Connections lists them with their models; Enter on one opens
+  its form, the name to change ("Type the connection's name", selected so that what is typed replaces it; an empty name or one another connection has is
+  refused with why) with Save, and the button "Remove this connection" (its letter, Alt+R, from anywhere in the form), which removes it at once and closes the form. The address is changed by a new
+  connection, not here. The connection to the server axChat starts is one of them, "llama.cpp server, started by
+  axChat", kept without an address, since its port is new at every start (CH-10).
 - CH-2.4a **Another address never receives the conversation silently** (2026-11-30, the second look at C1, M2):
   Go to an address other than the one the conversation was held with (`AddressRule.Same`: scheme, host, port and
   path, a last slash aside), while the conversation holds a turn, asks "Start a new conversation?" as Ctrl+N does,
@@ -103,7 +112,12 @@ Non-goals:
   the caution written again. No keeps the connection and the conversation as they were, "Still connected as before".
   A connection to the same address, or with no conversation yet, is taken at once.
 - CH-2.5 The model is changed in a conversation with Session, Choose the model (the list of CH-2.2); the change holds
-  from the next message.
+  from the next message. Built (2026-11-30, batch C2): the server's model list is asked again, off the window's
+  thread, and offered in the field's place with the model in use selected; Escape says "The model stays <model>".
+  The choice is said and written into the conversation, "The model is now <model>, from the next message", with the
+  caution for that model when the conversation has none for it (CH-6.1); the title, the status bar and F8 follow;
+  the kept connection takes the model, so that the next opening uses it when the server lists it. Session, Models
+  offers the same as "Use it in this conversation" (CH-10.3).
 
 ### CH-3 Dialects: protocols in code, presets as data
 
@@ -208,7 +222,10 @@ Non-goals:
 
 - CH-7.1 axChat is the third place where axKit's own code makes network requests (after the updater and the report
   sender): to the address of the connection the user chose, and nowhere else; no request is made before Go, and none
-  while the window is idle. Every request is the one HTTP client's (`AxKit.Core/AxKitHttp`) and carries its
+  while the window is idle. Since batch C2 (2026-11-30) "Go" includes the opening of a kept connection (at the start,
+  the one used last, CH-1.3) and the Session commands that ask the server (Choose the model, Models, a load or an
+  unload, whose end is watched once a second until it comes); the server axChat starts is asked for its health every
+  half second until it answers (CH-10.1). Every request is the one HTTP client's (`AxKit.Core/AxKitHttp`) and carries its
   `Outside call` comment (B-17). `PRIVACY.md`, `README.md`, `docs/axKit/README.md`, `SECURITY.md`, AX-11.11 and
   `tools/outside-calls.ps1`'s tables change in the build's first commit that makes a request.
 - CH-7.2 An address with `http://` (no encryption) is taken for this computer and the local network alone
@@ -242,7 +259,10 @@ Non-goals:
 
 - CH-8.1 The bundle's menus (AX-9.1): Session (New conversation, Open a conversation, Connect to..., Connections,
   Choose the model, Save conversation as text, Close), Context, Options (Speak replies, Show the model's thinking,
-  Keep conversations, the sounds), Window, axKit, Help.
+  Keep conversations, the sounds), Window, axKit, Help. Built (2026-11-30, batch C2), Session: Connect to,
+  Connections, Choose the model, New conversation, Save conversation as text, Forget the kept key; then the server
+  axChat starts (CH-10): Start the server, Stop the server, Models, Choose the server program, Choose the model
+  folder; then Exit. Open a conversation and Keep conversations wait for kept conversations (CH-5.3).
 - CH-8.2 Every key in `AxChatKeys`, one table (AX-8); the conversation's keys are the conversation window's own and
   the same as axClaude's wherever they do the same thing.
 - CH-8.3 Settings in `%APPDATA%\AxKit\axChat.json` (the connections by name, dialect, address and model; the
@@ -262,6 +282,68 @@ Non-goals:
   a listener on 127.0.0.1 for the script's time alone that answers with the recordings byte for byte in their
   timing, chosen by the address the script types (`http://127.0.0.1:<port>/<models recording>/<reply recording>`);
   the scripts are `tests/scripts/axChat` 01 to 04. The entry in `tools/upstream.ps1` waits for stage 3 (the launcher).
+  Batch C2 (2026-11-30): the router's recordings are `tests/fixtures/chat/llama-router` (b12810 started as axChat
+  starts it, its `--help` among them); the chat stand-in answers an address under `/router` as the router does, with
+  the state a load and an unload change (`tools/LlamaStandIn/RouterState.cs`); the stand-in of llama-server itself is
+  `tools/LlamaStandIn`, built beside the runner, whose path a script with the header line `# Llama stand-in` writes
+  into axChat's settings: started by axChat, it writes the arguments, the environment's `HF_` and `LLAMA_` names, the
+  key file's fate and the preset to a file the script compares, and answers with the recordings, so that no script
+  starts the real server; while such a script plays the runner plants an `HF_TOKEN` and a `LLAMA_ARG_HOST` of no
+  worth in the windows' environment, which the launcher must leave out. Scripts 05 (start and stop the server), 06
+  (list and load a model), 07 (a kept connection opened by name) and 08 (choose the model).
+
+### CH-10 The llama.cpp server axChat starts (batch C2, 2026-11-30; `local-system.md` section 4)
+
+- CH-10.1 **The launcher.** llama.cpp is an outside program the user installs; its program (`llama-server.exe`) and
+  the folder of model files are the user's choices, Session, Choose the server program (the Windows file picker; a
+  program that is not an `.exe` is refused, since a script's arguments would be read again by a command interpreter)
+  and Session, Choose the model folder (the folder picker), asked for by Session, Start the server when none is
+  chosen. Start the server starts it as a child with exactly `--host 127.0.0.1 --port <a free port> --api-key-file
+  <file> --cors-origins localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChat's preset>
+  --models-max <n>` (`LlamaServer.Arguments`; `n` is the settings' `modelsMax`, 1 at first on a computer of 7 GB: the
+  router unloads the model used least long ago to load another) and never `-hf`, `-mu`, `-dr` and their kin, a
+  `--*-default` preset, `--connect`, `--tools`, `--agent`, `--ui` or any MCP option (`LlamaServer.Forbidden`); the
+  environment is the window's without any name that starts with `HF_`, `HUGGING_FACE_` or `LLAMA_`
+  (`LlamaServer.Environment`). The port is free in Windows' tables, of the dynamic range 49152 to 65535. The key is a
+  random one of axChat's, kept with DPAPI for the Windows account (`llama-server.dpapi` in axChat's folder of keys),
+  written for the start into a file of a random name in the account's folder of temporary files and removed as soon
+  as the server answers its health, and in every other case; the router's model processes are started without the key
+  (the recording `models.http`, their arguments). The server runs in a Windows job (`AxKit.Core/ChildJob`) with no
+  window and its output unread: it and every model process end with the window, at Session, Stop the server ("llama.cpp's
+  server is stopped"), and when axKit ends however it ends. A server that ends by itself is said, "llama.cpp's server
+  ended by itself, code <n>. Session, Start the server starts it again", and a connection to it is gone. Once it
+  answers (`GET /health`, within 120 seconds, else it is stopped and that is said) axChat connects to it as Go
+  connects, with its key, and keeps the connection "llama.cpp server, started by axChat" (CH-2.4). The start is an
+  `Outside call, program, llama-server` (`outside-calls.md`).
+- CH-10.2 **The option check.** Before each start the program's `--help` is read once (15 seconds at most) and the
+  start refused, with the reason in a notice "Not started", when an option axChat passes is not in it: "This
+  llama-server does not know the option --x, which axChat starts it with to keep it on this computer. axChat was
+  tested with build b12810; a build of that age or newer is needed" (`LlamaServer.Missing`, tested against the help
+  of b12810). The other refusals say what to choose again: no program, a program or a folder no longer there, a key
+  that cannot be kept, no free port.
+- CH-10.3 **Model management** (Session, Models), at any connection to llama.cpp's router: the models of
+  `GET /models` in the field's place, each with its state ("not loaded", "loading", "loaded", "idle" (the router's `sleeping`), "failed to
+  load"), the model of the conversation selected; Enter on one offers "Load it" (or "Unload it" for one loaded,
+  loading or idle) and "Use it in this conversation" (CH-2.5). Load and Unload are `POST /models/load` and
+  `POST /models/unload` with `{"model": ...}`; "Loading <model>" is said at once, then the list is asked once a second
+  until "<model> is loaded" (ten minutes at most) or "<model> could not be loaded: the server's process for it ended
+  with an error" (the router's `failed: true`); the router's refusals in its words ("model is already running", "The
+  server has no model of that name"). A server without model management says "This server has no model management:
+  only llama.cpp's server started without a model, as axChat starts it, has one". axKit's code never calls the
+  router's `POST /models` (it downloads, and by b12810's source does not honour `--offline`, `local-system.md` 9.1)
+  or `DELETE /models`: `RouterTests` reads every source of `src` for a DELETE and for any path of `/models` outside
+  `RouterModels` and `OpenAiChat`, and holds every request of `RouterRun` to the four it may make.
+- CH-10.4 **The preset** (`--models-preset`) is written by axChat at each start from the user's choices, never by
+  hand (`ModelPreset`, `%APPDATA%\AxKit\axChat-models.ini`): `version = 1` and a section for the chat model, named as
+  the router names its file so that the router lists it once, with `model = <its file>` and `load-on-startup = true`.
+  The chat model is the model last chosen on the server axChat started (at its connection or Choose the model). The
+  writer takes an embedding model (`embedding = true`, `pooling = mean`) and a reranker (`rerank = true`) as data
+  for the collections stage; no other key is ever written, and a name or a file with a line end, a bracket, an equals
+  sign or a semicolon is refused.
+- CH-10.5 **What is heard**, through the window's announcements with the bundle's kinds of event (root rule 13; no new
+  kind, no new sound): "Starting llama.cpp's server" (Busy), then the connection as Go's (Ready); "llama.cpp's server is
+  stopped" (Done); "... ended by itself" (ProgramEnded); "Loading <model>" (Busy), "<model> is loaded" and "is
+  unloaded" (Done); a refusal or a failure (Failed, the notice's sound where a notice shows).
 
 ## 5. Architecture
 
@@ -293,7 +375,11 @@ where it cost nothing: the protocol fills the model, the window reads it and rai
 `ReplySpeech` says it; `ChatKeys` keeps the key; `ChatErrors` and `ModelChoice` hold the words and the choice;
 the presets are `Dialects`, records in the code, the user's dialect files waiting for stage 5. The Markdown moved to
 `AxKit.Core/MarkdownPlain`; axClaude's reply speech (`Arrivals`) was not needed: axChat's own `ReplySpeech` joins by
-the shared `Utterance`.
+the shared `Utterance`. Batch C2 (2026-11-30) added the one place of llama.cpp's server (root rule 12): `LlamaServer`
+(the arguments, the option check, the clean environment, the port and the key), `ServerProcess` (the child in its
+job, its help, its key file), `ModelPreset` (the preset), `RouterModels` and `RouterRun` (the router's words and its
+four requests), and `Connections` (the kept connections); the window's parts are `ChatForm.Server.cs` and
+`ChatForm.Connections.cs`.
 
 ## 6. Design decisions
 
@@ -333,9 +419,10 @@ the shared `Utterance`.
 Specified 2026-11-25. Stages 1 and 2 built on 2026-11-30 (batch C1 of `build-plan.md`): `AxKit.exe chat`, the
 openai-chat protocol tested from recordings of llama-server b12810, the window with the connection form, Go and the
 model list, a reply heard and stopped, the failures in the server's words, the `ai:` label and the caution, and the
-rule-8 documents; window scripts 01 to 04 against the runner's stand-in. What stage 2 leaves to stage 3: a saved
-connection by name and the start on one (CH-1.3, CH-2.4), Session, Choose the model (CH-2.5), Ctrl+Up and Ctrl+Down
-for the messages sent (CH-4.1). The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`. The local system around it (model management, collections of records, the intake check, the custody record, the watchdog), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`; the order of the build, batch by batch, is `build-plan.md`. The build, in stages, each with its tests and checks: (1) `AxChat.Core` with the
+rule-8 documents; window scripts 01 to 04 against the runner's stand-in. Batch C2 (2026-11-30): the kept connections
+by name and the start on one (CH-1.3, CH-2.4), Session, Choose the model (CH-2.5), and the llama.cpp server axChat
+starts with its model management (CH-10), with scripts 05 to 08. Left: Ctrl+Up and Ctrl+Down for the messages sent
+(CH-4.1), the user's own dialects (CH-3.2), the entry of llama.cpp in `tools/upstream.ps1`. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`. The local system around it (model management, collections of records, the intake check, the custody record, the watchdog), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`; the order of the build, batch by batch, is `build-plan.md`. The build, in stages, each with its tests and checks: (1) `AxChat.Core` with the
 openai-chat protocol and its recordings from a real llama.cpp server; (2) the window with one connection made in the
 form, a reply heard and stopped, the rule-8 documents changed in the same commit; (3) the kept connections, the
 model list and the presets; (4) the kept conversations and the context's shortening; (5) the Anthropic and Ollama

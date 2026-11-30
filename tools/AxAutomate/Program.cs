@@ -168,6 +168,9 @@
 //   close                     closes the current window as Alt+F4 does
 // A header line "# Chat stand-in: <port>" gives the script, while it plays, a stand-in of a chat server on
 // 127.0.0.1:<port> that answers with axChat's recordings (ChatStandIn.cs; docs/axKit/automation.md section 2).
+// A header line "# Llama stand-in" gives the script the stand-in of llama-server in AXKIT_LLAMA_STANDIN, for axChat's
+// settings, and while it plays an HF_TOKEN and LLAMA_ARG_HOST of no worth in the windows' environment, which axChat's
+// launcher must leave out (LlamaStandInRun.cs; tools/LlamaStandIn).
 // Goals and checks (docs/axKit/user-workflows.md WF-3): a comment line "# Goal: <title>" starts a goal, what a user
 // gets done by the steps under it, and "# Check: <title>" a check, steps that only test; each runs to the next such
 // line or to the script's end, and the lines before the first are the setup. A failing step still stops its script.
@@ -205,6 +208,9 @@ internal static class Program
         }
 
         Environment.SetEnvironmentVariable(StandIn.Variable, Environment.ProcessPath);
+        // The stand-in of llama-server (tools/LlamaStandIn, built beside this program): a script with "# Llama stand-in"
+        // writes this path into axChat's settings as the server program (LlamaStandInRun.cs).
+        Environment.SetEnvironmentVariable(LlamaStandInRun.Variable, LlamaStandInRun.ProgramPath());
 
         // One run, one version of Claude Code: it checks for updates as it starts and while it runs, and a window
         // started after an update runs another program than the windows before it (2026-11-17, two minutes into a
@@ -636,6 +642,8 @@ internal static class Program
             chat = ChatStandIn.ForScript(fileLines, Console.WriteLine);
         }
 
+        // axChat's scripts of the server it starts: the variables its launcher must leave out, for the script's time alone.
+        using var llama = workflow is null ? null : LlamaStandInRun.ForScript(File.ReadAllLines(script), Console.WriteLine);
         try
         {
             return ScriptRunner.Play(lines, exe, temp, Console.WriteLine, options: new PlayOptions(goals, TraceRun.Playing(script, workflow), convert && workflow is not null, aiTools && workflow is not null));
