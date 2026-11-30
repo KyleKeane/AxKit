@@ -7,6 +7,9 @@
 # Recorded HTTP answers (tests/fixtures/chat) hold the server's CRLF and its chunked framing byte for byte: never normalised.
 *.http -text
 
+# Windows' socket tables captured for axChat's watchdog (tests/fixtures/chat/sockets): the tables' own bytes.
+*.bin binary
+
 *.png binary
 *.ico binary
 *.wav binary

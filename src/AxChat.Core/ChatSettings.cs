@@ -41,6 +41,9 @@ public sealed class ChatSettings : WindowSettings
     /// <summary>The user's llama-server.exe (Session, Choose the server program; CH-10.1); empty until chosen.</summary>
     public string ServerProgram { get; set; } = string.Empty;
 
+    /// <summary>The SHA-256 of the server program the user approved when he chose it (CH-10.6, <see cref="ProgramApproval"/>); empty until approved.</summary>
+    public string ServerProgramSha256 { get; set; } = string.Empty;
+
     /// <summary>The user's model folder, which the server axChat starts serves (Session, Choose the model folder; CH-10.1); empty until chosen.</summary>
     public string ModelsFolder { get; set; } = string.Empty;
 
@@ -57,6 +60,7 @@ public sealed class ChatSettings : WindowSettings
         return settings;
     }
 
+    // Data written, the settings: every save of the window's settings goes through here (CH-8.3).
     public override void Save(string path) => SettingsFile.Save(path, this);
 
     private void Sanitize()
@@ -79,8 +83,11 @@ public sealed class ChatSettings : WindowSettings
         Connections = AxChat.Core.Connections.Sound(Connections);
         LastConnection = LastConnection is { } last && AxChat.Core.Connections.Find(Connections, last) is not null ? last : string.Empty;
         ServerProgram = ServerProgram is { Length: <= MaxAddressLength } program ? program : string.Empty;
+        // Anything but a hash as axChat writes it is no approval: the next start asks again.
+        ServerProgramSha256 = ServerProgramSha256 is { } hash && ProgramApproval.IsHash(hash) ? hash : string.Empty;
         ModelsFolder = ModelsFolder is { Length: <= MaxAddressLength } folder ? folder : string.Empty;
         ChatModel = ChatModel is { Length: <= MaxAddressLength } chat ? chat : string.Empty;
-        ModelsMax = Math.Clamp(ModelsMax, 0, 16);
+        // Never 0, which the router reads as no limit (the second look at C2, L2).
+        ModelsMax = Math.Clamp(ModelsMax, 1, LlamaServer.MostModelsMax);
     }
 }

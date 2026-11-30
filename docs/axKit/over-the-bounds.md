@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-918 goals counted: 87 over four actions, 83 at four, 748 within three.
+921 goals counted: 87 over four actions, 84 at four, 750 within three.
 The map covers 7 apps and 58 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -39,6 +39,7 @@ The map covers 7 apps and 58 nodes: 0 nodes with a waypoint more than two action
 - **Open a kept connection by its name: Rename a kept connection**, 4 actions (`tests/scripts/axChat/07-kept-connection.txt`): Connections... (F1, its name and Enter: 2); Enter; Type "Lab model" and Enter.
 - **Open a kept connection by its name: Remove a kept connection**, 4 actions (`tests/scripts/axChat/07-kept-connection.txt`): Connections... (F1, its name and Enter: 2); Enter; Alt+R.
 - **Choose the model of the conversation: Choose another model**, 4 actions (`tests/scripts/axChat/08-choose-model.txt`): Choose the model... (F1, its name and Enter: 2); Up, Enter; F8 (Say the details).
+- **Hear the watchdog stop the server: Approve a server program that has changed**, 4 actions (`tests/scripts/axChat/09-watchdog.txt`): Start the server (F1, its name and Enter: 2); Enter; End, Enter.
 
 ## axClaude
 

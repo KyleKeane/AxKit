@@ -148,6 +148,8 @@ and the pages it wrote are committed.
 - `tools/apps.ps1` is the reader of `Dispatch.Apps` the other scripts share.
 - `tools/components.ps1` writes `components.md` from `components.json`: the window types, their components and
   which app is on which.
+- `tools/data-flow.ps1` writes `docs/axChat/data-flow.md` from `docs/axChat/data-flow.json`: where axChat's data
+  flows, as tables and paths in words; `DataFlowTests` holds the code to the file.
 - `tools/map.ps1` writes `map.md` from `workflow-graph.json` (`workflow-graph.md` WG-2.5): by app each waypoint and
   place, how it is reached and what can be done there. Run it after an inventory run with `--inventory write` has
   written the graph; `-Check` says whether the page is current.

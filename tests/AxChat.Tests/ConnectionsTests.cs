@@ -139,15 +139,13 @@ public sealed class ConnectionsTests : IDisposable
     }
 
     [Fact]
-    public void The_servers_key_is_kept_protected_and_the_same_at_every_start()
+    public void A_models_max_of_0_which_the_router_reads_as_no_limit_is_1()
     {
-        var key = ServerProcess.ReadOrMakeKey(_temp.Path);
+        // The second look at C2, L2.
+        var path = Path.Combine(_temp.Path, "axChat.json");
+        File.WriteAllText(path, "{\"modelsMax\": 0}");
 
-        Assert.NotNull(key);
-        Assert.Equal(key, ServerProcess.ReadOrMakeKey(_temp.Path));
-        var file = File.ReadAllText(Path.Combine(_temp.Path, ServerProcess.KeyFileName));
-        Assert.DoesNotContain(key!, file);
-        Assert.Equal(key, UserSecret.Unprotect(file.Trim()));
+        Assert.Equal(1, ChatSettings.Load(path, out _).ModelsMax);
     }
 
     [Fact]
@@ -155,8 +153,9 @@ public sealed class ConnectionsTests : IDisposable
     {
         // whoami.exe takes none of the server's options and ends at once with an error: an end by itself, seen even
         // though nobody waited for it when it came (Ended is a task), and not a stop (the window says it, CH-10.1).
-        var plan = new LaunchPlan(Path.Combine(Environment.SystemDirectory, "whoami.exe"), 50123, Path.Combine(_temp.Path, "none.key"), _temp.Path, Path.Combine(_temp.Path, "none.ini"), 1);
-        var server = ServerProcess.Launch(plan, LlamaServer.Environment(Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>().Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string))));
+        var plan = new LaunchPlan(Path.Combine(Environment.SystemDirectory, "whoami.exe"), 50123, _temp.Path, Path.Combine(_temp.Path, "none.ini"), 1);
+        var violations = new List<WatchViolation>();
+        var server = ServerProcess.Launch(plan, LlamaServer.Environment(Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>().Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string)), "fixture-key-not-secret"), violations.Add);
         await Task.Delay(500);
 
         var code = await server.Ended.WaitAsync(TimeSpan.FromSeconds(10));
@@ -164,18 +163,10 @@ public sealed class ConnectionsTests : IDisposable
         Assert.NotEqual(0, code);
         Assert.False(server.StopAsked);
         Assert.True(server.HasExited);
+        Assert.Empty(server.ProcessIds());
+        // A program that ended before its first check was never found wrong: whoami holds no socket.
+        Assert.Empty(violations);
         server.Dispose();
         Assert.True(server.StopAsked);
-    }
-
-    [Fact]
-    public void The_key_is_handed_over_in_a_file_of_its_own_that_is_removed()
-    {
-        var file = ServerProcess.WriteKeyFile("fixture-key-not-secret", _temp.Path);
-
-        Assert.NotNull(file);
-        Assert.Equal("fixture-key-not-secret\n", File.ReadAllText(file!));
-        Assert.True(ServerProcess.RemoveKeyFile(file!));
-        Assert.False(File.Exists(file));
     }
 }

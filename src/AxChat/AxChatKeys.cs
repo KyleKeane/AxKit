@@ -29,6 +29,9 @@ public static class AxChatKeys
     /// <summary>The model, the tokens and the reply's time, said on demand (CH-4.7): F8, read with details (AX-8.18 rule 5).</summary>
     public const Keys Details = Keys.F8;
 
+    /// <summary>Session, Safety (CH-10.6): the watchdog's state, the window's own reading on the bundle's read in full, F7 (AX-8.18 rule 5), so no row of <see cref="All"/>.</summary>
+    public const Keys Safety = BundleKeys.ReadInFull;
+
     /// <summary>Ctrl+Alt with a quick key letter, from anywhere: every line of that kind from the caret's line to the end, spoken once.</summary>
     public const Keys ReadToEnd = Keys.Control | Keys.Alt;
 

@@ -188,8 +188,8 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - key Ctrl+Shift+F6 in every axKit window; command `axkit chat`; opens nothing.
 - Code: `src/AxChat` (the window), `src/AxChat.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxChat.Tests`.
-- Documents: `docs/axChat/` (`build-plan.md`, `local-system-sources.md`, `local-system.md`, `nvda-test-plan.md`, `SPEC.md`, `spin-out.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axChat/`, 8 scripts (their workflows are in `docs/axKit/workflows/axChat.md`).
+- Documents: `docs/axChat/` (`build-plan.md`, `data-flow.md`, `local-system-sources.md`, `local-system.md`, `nvda-test-plan.md`, `SPEC.md`, `spin-out.md`, `user-guide.md`).
+- Automated checks: `tests/scripts/axChat/`, 9 scripts (their workflows are in `docs/axKit/workflows/axChat.md`).
 - Run from the sources: `scripts to run-individual-apps/run-axChat.ps1`, or `run.ps1 -App chat`.
 
 ## Access layers: utilities

@@ -1,0 +1,165 @@
+{
+  "about": "Where axChat's data flows, as built (docs/axChat/local-system.md section 3): each component of the chain, what it reads, the places it writes, what it may reach and what it never does; each place written; each destination axChat's code reaches; each piece of data with its path in words. tools/data-flow.ps1 writes docs/axChat/data-flow.md from this file, and tests/AxChat.Tests/DataFlowTests holds the code of src/AxChat and src/AxChat.Core to it: every 'Outside call' comment names a destination below, every place written carries a 'Data written, <place>:' comment that names a place below, and every place axChat writes is written somewhere. Rows of later stages (collections, the intake check, the custody record) are added with their build.",
+  "components": [
+    {
+      "id": "conversation",
+      "name": "Your message and the conversation",
+      "reads": ["what you type in the message field", "the replies, as they come"],
+      "writes": ["a saved conversation"],
+      "reaches": ["Chat servers"],
+      "never": ["kept on disk unless you save it as text (Ctrl+S); conversations are not kept in this version (CH-5.3, off until turned on)", "a report (F4), Copy diagnostics, the log, AI help or the AI tools (CH-7.5)"]
+    },
+    {
+      "id": "window",
+      "name": "axChat's window (src/AxChat)",
+      "reads": ["your keys and commands", "the settings", "the replies as axChat's own events (ChatEvent)", "the watchdog's state"],
+      "writes": ["the settings", "the models' preset", "a saved conversation", "the log"],
+      "reaches": ["Chat servers", "llama-server"],
+      "never": ["records an announcement for a report, serves a pipe to the AI tools, or answers AI help (McpTools.NeverReadApps, CH-7.5)", "writes a message, a reply, an address or a key into the log or the diagnostics (CH-7.4)"]
+    },
+    {
+      "id": "requests",
+      "name": "AxChat.Core's requests (ChatRun, RouterRun)",
+      "reads": ["the conversation", "the key of the connection"],
+      "writes": ["the connections' keys"],
+      "reaches": ["Chat servers"],
+      "never": ["follows a redirect", "uses a proxy for this computer or the local network", "sends plain http to the internet (CH-7.2)", "asks the router for POST /models or DELETE /models (CH-10.3)", "logs"]
+    },
+    {
+      "id": "server",
+      "name": "The llama.cpp server axChat starts (the router, llama-server.exe)",
+      "reads": ["axChat's requests, with the start's key", "the model files of your model folder", "the models' preset", "its environment: the allowed names and the key alone"],
+      "writes": [],
+      "reaches": ["its model processes, on 127.0.0.1"],
+      "never": ["has what it prints read or kept by axChat", "downloads (--offline; axChat never asks POST /models)", "serves the web UI (--no-ui)", "takes a request without the key", "listens outside 127.0.0.1 or connects outside this computer (the watchdog stops it, CH-10.6)", "loads a library from the model folder (its working folder is its own)", "runs as a program other than the one you approved (CH-10.6)"]
+    },
+    {
+      "id": "models",
+      "name": "The model processes the router starts (llama-server.exe, one per loaded model)",
+      "reads": ["the router's requests, with the key, which they take from the environment the router hands them", "their model file"],
+      "writes": [],
+      "reaches": ["the router, on 127.0.0.1"],
+      "never": ["takes a caller without the key (401, tried with b12810 on 2026-11-30)", "fetches a picture of a request's image_url from the network: a connection outside this computer stops the server (the watchdog); axChat sends no pictures", "keeps a connection from another program of this computer: the watchdog stops the server when it sees one (CH-10.6)"]
+    },
+    {
+      "id": "watchdog",
+      "name": "The watchdog (AxChat.Core's Watchdog, ServerWatch, SocketTable)",
+      "reads": ["Windows' tables of sockets", "the processes of the server's job and the program of each", "the server program's SHA-256, before each start"],
+      "writes": ["the log"],
+      "reaches": [],
+      "never": ["makes a request", "reads the conversation", "speaks on a quiet check"]
+    },
+    {
+      "id": "settings",
+      "name": "The kept connections and the settings (axChat.json)",
+      "reads": ["axChat's window, at its start"],
+      "writes": ["the settings"],
+      "reaches": [],
+      "never": ["holds a key, a message or a reply (CH-7.3, CH-8.3)"]
+    },
+    {
+      "id": "keys",
+      "name": "The keys of your connections (DPAPI key files)",
+      "reads": ["AxChat.Core, at Go and at the opening of a kept connection"],
+      "writes": ["the connections' keys"],
+      "reaches": [],
+      "never": ["holds the key of the server axChat starts, which is new at each start and kept in memory alone", "opens for another Windows account or on another computer"]
+    },
+    {
+      "id": "saved",
+      "name": "A saved conversation",
+      "reads": ["the conversation as the window shows it, at your Ctrl+S"],
+      "writes": ["a saved conversation"],
+      "reaches": [],
+      "never": ["is written without your Ctrl+S and your choice of the file"]
+    },
+    {
+      "id": "log",
+      "name": "The log",
+      "reads": ["axChat's window and the watchdog: fixed words and numbers"],
+      "writes": ["the log"],
+      "reaches": [],
+      "never": ["holds a message, a reply, an address's path or query, a key, or a path of yours (CH-7.4)"]
+    }
+  ],
+  "places": [
+    {
+      "key": "the settings",
+      "where": "%APPDATA%\\AxKit\\axChat.json",
+      "holds": "the window's settings, the kept connections (name, kind of server, address, model), the server program, its approved SHA-256, the model folder, the chat model",
+      "protection": "none: it holds no secret",
+      "kept": "until you change it",
+      "by": "axChat"
+    },
+    {
+      "key": "the models' preset",
+      "where": "%APPDATA%\\AxKit\\axChat-models.ini",
+      "holds": "which file of your model folder is the chat model, for the router",
+      "protection": "none: it holds no secret",
+      "kept": "written again at each start",
+      "by": "axChat"
+    },
+    {
+      "key": "the connections' keys",
+      "where": "%LOCALAPPDATA%\\AxKit\\axChat-keys, one file per address, named by a hash",
+      "holds": "the key of each address whose server took it",
+      "protection": "DPAPI, for your Windows account alone",
+      "kept": "until the server refuses it or you forget it (Session, Forget the kept key)",
+      "by": "axChat"
+    },
+    {
+      "key": "a saved conversation",
+      "where": "the file you choose in Windows' save dialog",
+      "holds": "the conversation as the window shows it, with the caution of what the model wrote",
+      "protection": "none of axChat's: the file is yours",
+      "kept": "as long as you keep it",
+      "by": "axChat"
+    },
+    {
+      "key": "the log",
+      "where": "%LOCALAPPDATA%\\AxKit\\logs",
+      "holds": "fixed words and numbers: a status code, a duration, a count, the kind of a violation with a process id and a port",
+      "protection": "none: it holds nothing of a conversation",
+      "kept": "as axKit's log is kept",
+      "by": "AxKit.Core's Log, for every app"
+    }
+  ],
+  "destinations": [
+    {
+      "key": "Chat servers",
+      "kind": "network",
+      "what": "the server of the connection you chose, at its address and no other: the server axChat starts on 127.0.0.1, or the address you typed (plain http only to this computer and the local network)"
+    },
+    {
+      "key": "llama-server",
+      "kind": "program",
+      "what": "your llama-server.exe, the build you approved by its SHA-256: its --help before each start, then the server itself, in a job, on 127.0.0.1"
+    }
+  ],
+  "paths": [
+    {
+      "data": "A message you type",
+      "path": ["the message field, in memory", "the conversation, in memory, sent whole with each message", "the request to the connection's server, on this computer when it is the server axChat starts", "the model, which writes the reply", "the conversation again; kept on disk only when you save it as text"]
+    },
+    {
+      "data": "A reply",
+      "path": ["the server's stream", "axChat's events, in memory", "the conversation, shown and spoken", "never the log, a report, AI help or the AI tools"]
+    },
+    {
+      "data": "The key of a connection you typed",
+      "path": ["the Key field", "the request's Authorization header, to that address alone", "once the server took it, the connections' keys, protected for your Windows account", "removed when the server refuses it or you forget it"]
+    },
+    {
+      "data": "The key of the server axChat starts",
+      "path": ["made new at each start, 32 random bytes, in memory", "the server's environment (LLAMA_API_KEY), which the router hands to its model processes", "the Authorization header of each request to it", "gone when the server stops; never on disk, never on a command line"]
+    },
+    {
+      "data": "The server program's SHA-256",
+      "path": ["taken when you choose the program", "said in short, written into the conversation in full, kept in the settings", "compared before each start, the program's file held unchanged until it has started; a change is asked about again"]
+    },
+    {
+      "data": "What the watchdog finds",
+      "path": ["Windows' tables of sockets and the server's processes, read every two seconds", "its decision, in memory", "on a violation: the server and its job stopped, a line of axChat's own in the conversation, the words said, the log in fixed words with numbers"]
+    }
+  ]
+}

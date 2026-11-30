@@ -3,17 +3,18 @@ using System.Security.Cryptography;
 
 namespace AxChat.Core;
 
-/// <summary>What one start of llama-server is given (docs/axChat/local-system.md section 4): the program, the free port, the file that holds the key for this start, the user's model folder, axKit's preset file and how many models may be loaded at once.</summary>
-public sealed record LaunchPlan(string Program, int Port, string KeyFile, string ModelsFolder, string PresetFile, int ModelsMax);
+/// <summary>What one start of llama-server is given (docs/axChat/local-system.md section 4): the program, the free port, the user's model folder, axKit's preset file and how many models may be loaded at once. The key goes in the environment (<see cref="LlamaServer.Environment"/>).</summary>
+public sealed record LaunchPlan(string Program, int Port, string ModelsFolder, string PresetFile, int ModelsMax);
 
 /// <summary>
 /// The launcher of llama.cpp's server, the one place of axKit that knows how <c>llama-server.exe</c> is started (root
 /// rule 12; docs/axChat/local-system.md section 4; SPEC.md CH-10). Pure: the arguments of a start, exactly the options of
 /// section 4 and no other (<see cref="Arguments"/>); the options a build has, read from its <c>--help</c>
 /// (<see cref="HelpOptions"/>), and those of a start it lacks (<see cref="Missing"/>), so that a start is refused, with
-/// the reason, before it is made with an option the build does not know; the clean environment (<see cref="Environment"/>:
-/// no <c>HF_*</c>, no <c>LLAMA_*</c>); the program the user chose checked (<see cref="ProgramProblem"/>); a free port
-/// and a new key. Tested against the help of build b12810 (tests/fixtures/chat/llama-router/help.txt). The process
+/// the reason, before it is made with an option the build does not know; the environment (<see cref="Environment"/>:
+/// the names of <see cref="AllowedNames"/> alone, and the key of the start in <see cref="KeyVariable"/>, which the
+/// router hands to its model processes, so that they too refuse a request without it); the program the user chose
+/// checked (<see cref="ProgramProblem"/>); a free port and a new key for each start. Tested against the help of build b12810 (tests/fixtures/chat/llama-router/help.txt). The process
 /// itself is <see cref="ServerProcess"/>; the requests to the router are <see cref="RouterRun"/>.
 /// </summary>
 public static class LlamaServer
@@ -32,6 +33,9 @@ public static class LlamaServer
     /// <summary>How many models may be loaded at once at first: one, on a computer of 7 GB (Session, Models; the router unloads the one used least long ago to load another).</summary>
     public const int DefaultModelsMax = 1;
 
+    /// <summary>The most models a start allows at once; never 0, which the router reads as no limit (the second look at C2, L2).</summary>
+    public const int MostModelsMax = 16;
+
     /// <summary>
     /// The options axKit never passes (local-system.md section 4 and its sources file, 1.2 and 1.5): the downloads
     /// (<c>-hf</c>, <c>-mu</c>, <c>-dr</c> and their kin), the tunnel (<c>--connect</c>), the tools, the agent and the
@@ -45,28 +49,50 @@ public static class LlamaServer
         "--tools", "--tools-runtime", "-ag", "--agent", "--ui-agent",
         "--ui-mcp-proxy", "--webui-mcp-proxy", "--ui-mcp-proxy-allow-private-urls", "--mcp-servers-config", "--mcp-servers-json",
         "--ui", "--webui",
+        // The key on the command line, where every program of this computer can read it, or in a file left on disk:
+        // it goes in the environment (KeyVariable), the second look at C2, H2 and H3.
+        "--api-key", "--api-key-file",
     ];
 
-    /// <summary>The prefixes of the environment's names the server never inherits: Hugging Face's (its token among them) and llama.cpp's own (<c>LLAMA_ARG_*</c>, <c>LLAMA_API_KEY</c>, <c>LLAMA_CACHE</c>).</summary>
-    public static readonly IReadOnlyList<string> CleanedPrefixes = ["HF_", "HUGGING_FACE_", "LLAMA_"];
+    /// <summary>The variable of the environment that hands the server its key (<c>--api-key</c>'s, in b12810's help); the router passes its environment to its model processes, which then refuse a request without the key too (the second look at C2, H2, tried with b12810).</summary>
+    public const string KeyVariable = "LLAMA_API_KEY";
 
     /// <summary>
-    /// The arguments of a start, in order, exactly: <c>--host 127.0.0.1 --port &lt;port&gt; --api-key-file &lt;file&gt;
-    /// --cors-origins localhost --no-ui --offline --models-dir &lt;folder&gt; --models-preset &lt;file&gt; --models-max
-    /// &lt;n&gt;</c>. No model is named, so the server starts as the router of the folder.
+    /// The names of the environment the server is given, and no other (the second look at C2, M1): what Windows and a
+    /// program need to run. Every other name stays out: Hugging Face's and llama.cpp's own (<c>HF_*</c>,
+    /// <c>LLAMA_ARG_*</c>), ggml's (<c>GGML_BACKEND_PATH</c> loads a library from anywhere), the proxies', the
+    /// certificates', OpenMP's. <c>PROCESSOR_*</c> is allowed by its prefix (<see cref="ProcessorPrefix"/>).
+    /// </summary>
+    public static readonly IReadOnlyList<string> AllowedNames = ["APPDATA", "LOCALAPPDATA", "NUMBER_OF_PROCESSORS", "PATH", "SystemDrive", "SystemRoot", "TEMP", "TMP", "USERPROFILE", "windir"];
+
+    /// <summary>The prefix of the processor's names Windows sets (<c>PROCESSOR_ARCHITECTURE</c> and its kin), allowed in the environment.</summary>
+    public const string ProcessorPrefix = "PROCESSOR_";
+
+    /// <summary>
+    /// The arguments of a start, in order, exactly: <c>--host 127.0.0.1 --port &lt;port&gt; --cors-origins localhost
+    /// --no-ui --offline --models-dir &lt;folder&gt; --models-preset &lt;file&gt; --models-max &lt;n&gt;</c>, with
+    /// <c>n</c> from 1 to <see cref="MostModelsMax"/>. No model is named, so the server starts as the router of the
+    /// folder; the key is in the environment.
     /// </summary>
     public static IReadOnlyList<string> Arguments(LaunchPlan plan) =>
     [
         "--host", Host,
         "--port", plan.Port.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        "--api-key-file", plan.KeyFile,
         "--cors-origins", "localhost",
         "--no-ui",
         "--offline",
         "--models-dir", plan.ModelsFolder,
         "--models-preset", plan.PresetFile,
-        "--models-max", Math.Max(0, plan.ModelsMax).ToString(System.Globalization.CultureInfo.InvariantCulture),
+        "--models-max", Math.Clamp(plan.ModelsMax, 1, MostModelsMax).ToString(System.Globalization.CultureInfo.InvariantCulture),
     ];
+
+    /// <summary>Whether a build's help says that it takes its key from <see cref="KeyVariable"/>; a build that does not would run without one, so its start is refused.</summary>
+    public static bool TakesKeyFromEnvironment(string help) =>
+        help.Contains("(env: " + KeyVariable + ")", StringComparison.Ordinal);
+
+    /// <summary>The words of a start refused because the build does not take its key from the environment.</summary>
+    public static string NoKeyVariableWords =>
+        $"This llama-server does not say that it takes its key from {KeyVariable}, which axChat starts it with so that nothing on this computer reaches it without the key. axChat was tested with build {TestedBuild}; a build of that age or newer is needed";
 
     /// <summary>Whether an option is one axKit never passes (<see cref="Forbidden"/>, or a <c>--*-default</c> preset that can download a model).</summary>
     public static bool IsForbidden(string option) =>
@@ -118,27 +144,28 @@ public static class LlamaServer
         $"This llama-server does not know {(missing.Count == 1 ? "the option" : "the options")} {string.Join(", ", missing)}, which axChat starts it with to keep it on this computer. axChat was tested with build {TestedBuild}; a build of that age or newer is needed";
 
     /// <summary>
-    /// The environment of the server: the parent's, without any name that starts with one of
-    /// <see cref="CleanedPrefixes"/> (in any case), so that no token, download address or option of llama.cpp's comes in
-    /// by the environment; the router hands the same environment to the model processes it starts.
+    /// The environment of the server: of the parent's, the names <see cref="IsAllowed"/> alone (in any case), and the
+    /// start's key in <see cref="KeyVariable"/>; so that no token, download address, library path or option of
+    /// llama.cpp's comes in by the environment. The router hands the same environment to the model processes it starts.
     /// </summary>
-    public static Dictionary<string, string> Environment(IEnumerable<KeyValuePair<string, string?>> parent)
+    public static Dictionary<string, string> Environment(IEnumerable<KeyValuePair<string, string?>> parent, string key)
     {
         var clean = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (name, value) in parent)
         {
-            if (value is not null && !IsCleaned(name))
+            if (value is not null && IsAllowed(name))
             {
                 clean[name] = value;
             }
         }
 
+        clean[KeyVariable] = key;
         return clean;
     }
 
-    /// <summary>Whether the server never inherits the variable of that name.</summary>
-    public static bool IsCleaned(string name) =>
-        CleanedPrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+    /// <summary>Whether the server is given the parent's variable of that name.</summary>
+    public static bool IsAllowed(string name) =>
+        AllowedNames.Contains(name, StringComparer.OrdinalIgnoreCase) || name.StartsWith(ProcessorPrefix, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Why the program the user chose cannot be started, or null: it must be there and be a program (<c>.exe</c>), never a script, whose arguments a command interpreter would read again.</summary>
     public static string? ProgramProblem(string program)

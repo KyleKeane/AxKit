@@ -128,6 +128,7 @@ The keys:
 - F6, axChat: Switch between the view and the field.
 - F7, axAutomate, axClip, axMCP, axPass, axTask and axTemplate: Read in full.
 - F7, axClaude: Claude's question again.
+- F7, axChat: Safety.
 - F7, axCalc: Say the last answer.
 - F7, axProcess: Summary.
 - F7, axMedia: What is playing.

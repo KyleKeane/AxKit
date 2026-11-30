@@ -90,18 +90,23 @@ when you send a report; axChat's last below:
   of the conversation. axChat's log holds numbers and fixed words (an answer's code, how long it took, a count of
   tokens), never a message, a reply, an address or a key.
 - **llama.cpp's server, started by axChat** (`docs/axChat/SPEC.md` CH-10). On Session, Start the server, or when the
-  connection to it is the one axChat opens, axChat starts the `llama-server.exe` you chose, from your installation of
-  llama.cpp, as a program of its own: first with `--help` alone, to check that it knows every option below, then as the
-  server of your model folder with exactly `--host 127.0.0.1` (your computer alone), a free port, `--api-key-file`
-  (a random key of axChat's, kept with DPAPI for your Windows account in `axChat-keys`, written for the start into a
-  file in your folder of temporary files and removed as soon as the server answers), `--cors-origins localhost` (web
-  pages cannot call it), `--no-ui` (its own web page is off), `--offline`, your model folder, axChat's preset of
-  models (`%APPDATA%\AxKit\axChat-models.ini`, written by axChat) and how many models it may load; never an option that
-  downloads, opens a tunnel, or runs tools or an agent, and without any `HF_` or `LLAMA_` setting of your environment.
-  axChat then talks to it on 127.0.0.1 as to any chat server: its health while it starts, its models, a load and an
-  unload on Session, Models, and your conversation; never its request that downloads a model or the one that removes
-  one. Its output is not read or kept. It and the processes it starts for its models end when the window closes, at
-  Session, Stop the server, and when axKit ends.
+  connection to it is the one axChat opens (after a question at a plain start), axChat starts the `llama-server.exe`
+  you chose and approved by its SHA-256 (a changed file is asked about again), from your installation of llama.cpp, as
+  a program of its own, in its own folder: first with `--help` alone, to check that it knows every option below, then
+  as the server of your model folder with exactly `--host 127.0.0.1` (your computer alone), a free port,
+  `--cors-origins localhost` (web pages cannot call it), `--no-ui` (its own web page is off), `--offline`, your model
+  folder, axChat's preset of models (`%APPDATA%\AxKit\axChat-models.ini`, written by axChat) and how many models it may
+  load; never an option that downloads, opens a tunnel, or runs tools or an agent. Its environment holds a short list of
+  Windows' own settings and its key alone: a new random key for each start, kept in axChat's memory and never on disk,
+  in `LLAMA_API_KEY`, which it hands to the processes it starts for its models, so that neither it nor they answer a
+  program of your computer without the key. axChat then talks to it on 127.0.0.1 as to any chat server: its health
+  while it starts, once its models without the key (which it must refuse), its models, a load and an unload on
+  Session, Models, and your conversation; never its request that downloads a model or the one that removes one. Its
+  output is not read or kept. While it runs, axChat's watchdog reads Windows' tables of connections every two seconds
+  (no request) and stops it and its processes, and says why, if one of them listens anywhere but 127.0.0.1 or connects
+  anywhere but your computer's loopback (`docs/axChat/SPEC.md` CH-10.6; every part and what it touches,
+  `docs/axChat/data-flow.md`). It and the processes it starts for its models end when the window closes, at Session,
+  Stop the server, and when axKit ends.
 
 axTask is local only and makes no network request. A list can keep a history of its changes, off until you turn it
 on in Options for that list: a file beside the list, on your computer, that nothing sends anywhere. A list's own actions can start a program: an action written in

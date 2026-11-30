@@ -65,7 +65,9 @@ public static class ChatKeys
     {
         try
         {
+            // Data written, the connections' keys: their folder, made if it is not there yet.
             Directory.CreateDirectory(folder);
+            // Data written, the connections' keys: the key the server took, protected for this Windows account (CH-7.3).
             SafeFile.WriteAllText(FileFor(folder, address), UserSecret.Protect(key));
             return true;
         }
@@ -86,6 +88,7 @@ public static class ChatKeys
                 return false;
             }
 
+            // Data written, the connections' keys: a key forgotten, its file removed (CH-2.3, CH-7.3).
             File.Delete(file);
             return true;
         }

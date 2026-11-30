@@ -56,3 +56,14 @@ Claude Code's stream as a source of axChat) wait for that sitting.
   the stand-in of llama-server `tools/LlamaStandIn` and the chat stand-in's router; scripts 05 to 08. Owed: its NVDA
   hearing and the second look. Open point 9.1 (a download on `POST /models` with `--offline`) was not tried: axKit
   never calls it.
+- 2026-11-30: C2 committed (bfa429eb); its second look found three Highs (H1 a library in the model folder loaded into
+  the server, its working folder; H2 the model processes took any local caller without the key; H3 the key's file
+  left on a close during a start) and three Mediums (M1 the environment by a deny-list, M2 a start that starts a
+  program unasked, M3 the port's owner unchecked), with Lows. C3 built in the shared checkout, not yet committed
+  (`C:\Temp\axkit-tools\brief-axchat3.md`), with those findings folded in: the data-flow file `data-flow.json`, its
+  page `data-flow.md` (`tools/data-flow.ps1`, in `tools/pages.ps1`) and `DataFlowTests`; the approved program
+  (`ProgramApproval`) and the watchdog (`SocketTable`, `ServerWatch`, `Watchdog`, `ChildJob.ProcessIds`), Session,
+  Safety on F7 (SPEC.md CH-10.6); the key new at each start in `LLAMA_API_KEY` and no key file, the environment by an
+  allow-list, the program's own working folder, a job required, `--models-max` 1 to 16, the question at a plain start
+  and axChat among `McpTools.StartsAProgram`; script 09 and script 05 extended. Owed: its NVDA hearing and the second
+  look.

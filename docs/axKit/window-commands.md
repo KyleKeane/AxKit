@@ -152,7 +152,7 @@ every window" or under a heading that names the windows without it; under an app
 - Say the details. Menu: Actions. Key: F8. Mark: read. Never run by AI tools.
 - Send the message. Menu: Actions. Key: Ctrl+Enter. Mark: act. Never run by AI tools.
 - Stop the reply. Menu: Actions. Key: Ctrl+I. Mark: change. Never run by AI tools.
-- axChat, access layer for language model servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F6. Mark: open. Never run by AI tools.
+- axChat, access layer for language model servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F6. Mark: act. Never run by AI tools.
 - axClaude, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F5. Mark: act. Never run by AI tools.
 - axGIT, access layer for Git. Menu: axKit, Access layers. Key: Ctrl+Shift+F2. Mark: open. Never run by AI tools.
 - axHelp, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F9. Mark: open. Never run by AI tools.
@@ -225,6 +225,7 @@ every window" or under a heading that names the windows without it; under an app
 - Forget the kept key. Menu: Session. Key: none. Mark: change. Never run by AI tools.
 - Models. Menu: Session. Key: none. Mark: open. Never run by AI tools.
 - New conversation. Menu: Session. Key: Ctrl+N. Mark: change. Never run by AI tools.
+- Safety. Menu: Session. Key: F7. Mark: read. Never run by AI tools.
 - Save conversation as text. Menu: Session. Key: Ctrl+S. Mark: change. Never run by AI tools.
 - Start the server. Menu: Session. Key: none. Mark: act. Never run by AI tools.
 - Stop the server. Menu: Session. Key: none. Mark: change. Never run by AI tools.

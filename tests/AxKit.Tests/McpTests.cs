@@ -92,6 +92,8 @@ public sealed class McpTests
     {
         Assert.True(McpTools.AsksFirst("claude", null));
         Assert.True(McpTools.AsksFirst("terminal", @"C:\work"));
+        // axChat starts llama.cpp's server on its kept connection (the second look at axChat's C2, M2).
+        Assert.True(McpTools.AsksFirst("chat", null));
         Assert.True(McpTools.AsksFirst("task", @"C:\work"));
         Assert.False(McpTools.AsksFirst("task", null));
         Assert.False(McpTools.AsksFirst("down", @"C:\work\notes.md"));

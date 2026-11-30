@@ -124,12 +124,16 @@ Starts with: Open axChat.
 
 Starts with: Open axChat.
 
-### Start the server
+### Approve the server program
 
 1. Choose Start the server in the Session menu.
+2. Press Enter.
     You hear: Starting llama.cpp's server.
-2. Press End.
-3. Press Enter.
+
+### Start the server
+
+1. Press End.
+2. Press Enter.
     You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
 
 ### Stop the server
@@ -142,10 +146,11 @@ Starts with: Open axChat.
 1. Choose Start the server in the Session menu.
     You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
 
-### Open the server at the next start
+### Start the server at the next start after its question
 
 1. Close the window.
 2. Open axChat.
+3. Press Enter.
     You hear: Opening llama.cpp server, started by axChat.
     You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
 
@@ -222,3 +227,21 @@ Starts with: Open axChat.
 1. Type "Name one colour of the rainbow in one short sentence.".
 2. Press Enter.
     You hear: The color of the rainbow is red. Done.
+
+## Hear the watchdog stop the server
+
+Starts with: Open axChat.
+
+### Approve a server program that has changed
+
+1. Choose Start the server in the Session menu.
+2. Press Enter.
+    You hear: Starting llama.cpp's server.
+3. Press End.
+4. Press Enter.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Hear what the watchdog found
+
+1. Press F7 (Safety; Session menu).
+    You hear something with "The watchdog is off" in it.

@@ -63,7 +63,9 @@ The data-flow page is generated from data, as `outside-calls.md` is: each compon
 (`docs/axChat/data-flow.json`, with its build) what data it reads, what it writes, where, and what it may reach; a
 script writes `docs/axChat/data-flow.md` from it as tables and a path in words (never an image alone, so that NVDA
 reads it); and a test fails when the code does something the file does not declare (a new `Outside call`, a new
-place written). Until it is built, this is the table it starts from.
+place written). Built on 2026-11-30 (batch C3) with the rows that exist today: `data-flow.json`, its page
+`data-flow.md` (`tools/data-flow.ps1`) and `DataFlowTests`. The table below is the whole chain as designed, from
+which the file takes each row as it is built.
 
 | Component | Reads | Writes | May reach | Never |
 | --- | --- | --- | --- | --- |
@@ -86,14 +88,20 @@ place written). Until it is built, this is the table it starts from.
   tested with (`tools/upstream.ps1`) and checks at each start that the options it passes still exist in `--help`.
   Tested with b12810.
 - **axKit's own launcher** (one place, root rule 12) starts `llama-server.exe` as a child with exactly: `--host
-  127.0.0.1 --port <free port> --api-key-file <file>` (a random key axKit makes and keeps with DPAPI; the file written
-  for the start and removed after), `--cors-origins localhost` (the default allows every web origin, so any page in a
+  127.0.0.1 --port <free port>`, `--cors-origins localhost` (the default allows every web origin, so any page in a
   browser could call the server), `--no-ui` (the built-in web UI carries sign-in and sharing), `--offline`,
-  `--models-dir <the user's model folder>`, `--models-preset <axKit's INI>`, `--models-max` as memory allows, and a
-  clean environment (no `HF_TOKEN`, no inherited `LLAMA_ARG_*`). It never passes `-hf`, `-mu`, `-dr`, a `--*-default`
-  preset, `--connect`, `--tools`, `--agent` or any MCP option, and axKit never calls the router's `POST /models` or
-  `DELETE /models` (by a reading of b12810's source, `POST /models` starts a download that does not honour
-  `--offline`; open point 9.1).
+  `--models-dir <the user's model folder>`, `--models-preset <axKit's INI>`, `--models-max` as memory allows (1 to 16,
+  never 0, which is no limit), its working folder the program's own (ggml loads its backends from the working folder,
+  so never the model folder), and an environment of a fixed list of Windows' names alone with the key: a new random one
+  for each start, kept in axKit's memory alone, in `LLAMA_API_KEY`, which the router hands to its model processes, so
+  that they too refuse a caller without it (the second look at batch C2, 2026-11-30, H1 to H3 and M1: with the key in
+  `--api-key-file` the model processes took any caller of this computer, and their prompt cache let a conversation be
+  guessed back; a library in the model folder was loaded; `GGML_BACKEND_PATH` or a proxy came in by the environment).
+  It never passes `-hf`, `-mu`, `-dr`, a `--*-default` preset, `--connect`, `--tools`, `--agent`, any MCP option,
+  `--api-key` or `--api-key-file`, and axKit never calls the router's `POST /models` or `DELETE /models` (by a reading
+  of b12810's source, `POST /models` starts a download that does not honour `--offline`; open point 9.1). The model
+  processes take an `image_url` of a request and may fetch a public picture (the second look at C2, L3): axChat sends
+  none, and the watchdog stops the server at any connection of theirs outside the loopback.
 - **Choosing and managing models** in axChat (Session, Models): the router's `GET /models` (name, state), Load and
   Unload (`POST /models/load`, `POST /models/unload`), the model of a conversation by the request's `model` field; the
   INI preset written by axKit from the user's choices (which file is the chat model, which the embedding model, which
@@ -135,6 +143,16 @@ the safe options fixed by axKit's one place for that program.
   - no program of the chain holds a connection to any address but 127.0.0.1 (the same table, by process id);
   - each executable it starts has the SHA-256 the user approved when he added it (a new build is approved anew);
   - a child that outlives its time limit is stopped.
+  Built for the llama.cpp server on 2026-11-30 (batch C3, `SPEC.md` CH-10.6): every two seconds over the processes of
+  its job, by Windows' socket tables (`GetExtendedTcpTable`, `GetExtendedUdpTable`): every listener on 127.0.0.1 or ::1
+  alone, no connection but to the loopback, no program outside the job connected to a model process (they listen
+  without a key of their own) or listening on the server's port, every process the approved program (or Windows'
+  console host); the program's SHA-256 approved when the user chose it, the file held unchanged from the check to the
+  start, a changed file asked about again; once the server answered, its port its own and a request without the key
+  refused before the key is sent. On a violation the server and its job are stopped, the reason said, written into the
+  conversation and logged in fixed words with numbers; the custody record waits for S1, the firewall rule and the
+  converters' children for their stages. What it cannot see: a connection between two checks, a library beside the
+  program (the program file alone is hashed).
 - **The firewall as backstop.** An outbound block rule for `llama-server.exe` and each converter needs administrator
   rights, so axKit shows the exact command and the user runs it; the watchdog checks the rule is there and says so
   when it is not.
@@ -168,7 +186,8 @@ the safe options fixed by axKit's one place for that program.
 1. axChat on the llama.cpp server (`SPEC.md` stages 1 and 2; batch C1): the openai-chat protocol from recordings, the
    window, a reply heard and stopped, the rule-8 documents.
 2. The launcher and model management (section 4), the data-flow file and its page and test (section 3). The launcher
-   and model management built on 2026-11-30 (batch C2, `SPEC.md` CH-10); the data-flow file is batch C3.
+   and model management built on 2026-11-30 (batch C2, `SPEC.md` CH-10); the data-flow file, the approved program
+   and the watchdog's first checks for the server built the same day (batch C3, CH-10.6).
 3. Collections: the readers, the index on SQLite with FTS5 and vectors, answers with sources (D6).
 4. The intake check, the two lists in axTask, the custody record and the watchdog (sections 6 and 7).
 5. The converters the user adds (pandoc first), each with its one place and its approved hash.

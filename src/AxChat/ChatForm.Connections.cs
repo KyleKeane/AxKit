@@ -35,12 +35,28 @@ public sealed partial class ChatForm
 
         if (Connections.Find(_settings.Connections, _settings.LastConnection) is { } last)
         {
+            if (last.Started)
+            {
+                AskToStartServer(last);
+                return;
+            }
+
             OpenKept(last);
             return;
         }
 
         ShowConnectForm(null);
     }
+
+    /// <summary>
+    /// A plain start whose connection used last is the server axChat starts (CH-1.3, CH-10.1; the second look at C2,
+    /// M2): starting a program is an act, so it is asked first, on its confirming answer; No brings the connection form.
+    /// </summary>
+    private void AskToStartServer(KeptConnection kept) =>
+        ShowNotice(Notice.Ask("Start llama.cpp's server?",
+            $"The connection used last is {kept.Name}: axChat starts your llama-server on this computer and connects to it. No brings the connection form instead.",
+            "&Start it", () => OpenKept(kept),
+            "&No", () => ShowConnectForm(null)));
 
     /// <summary>A kept connection opened (CH-2.4): the server axChat starts is started; any other is asked for its models with its kept key, its kept model taken when the server lists it; a failure brings the form with the address filled in.</summary>
     private void OpenKept(KeptConnection kept)

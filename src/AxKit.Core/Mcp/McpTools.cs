@@ -65,8 +65,8 @@ public static class McpTools
         return names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + $" {last} " + names[^1];
     }
 
-    /// <summary>The apps that start a program as they open (Claude Code, a shell), which is an act (MC-3.1): <c>axkit_open</c> asks the user first (MC-6.5a).</summary>
-    public static readonly IReadOnlyList<string> StartsAProgram = [Dispatch.AxClaude, Dispatch.AxTerminal];
+    /// <summary>The apps that start a program as they open (Claude Code, a shell, llama.cpp's server on axChat's kept connection), which is an act (MC-3.1): <c>axkit_open</c> asks the user first (MC-6.5a).</summary>
+    public static readonly IReadOnlyList<string> StartsAProgram = [Dispatch.AxClaude, Dispatch.AxTerminal, Dispatch.AxChat];
 
     /// <summary>
     /// Whether <c>axkit_open</c> asks the user in a window before the app opens (MC-6.5a; the maintainer's choice of
@@ -164,6 +164,7 @@ public static class McpTools
         Dispatch.AxTask => "makes it the folder axTask works in: axTask shows its lists from now on, and the AI tools can read them and add to them.",
         Dispatch.AxClaude => "starts Claude Code there, which can read and change the files of that folder as you allow it.",
         Dispatch.AxTerminal => "starts a shell there, which runs whatever is typed into it.",
+        Dispatch.AxChat => "may start your llama.cpp server on this computer, when the connection used last is the server axChat starts.",
         _ => "opens the app.",
     };
 

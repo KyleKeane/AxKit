@@ -85,6 +85,8 @@ public sealed partial class ChatForm : ConversationForm
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Mo&dels...", null, (_, _) => ShowModels()), CommandMark.Open));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Choose the server p&rogram...", null, (_, _) => ChooseServerProgram()), CommandMark.Change));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Choose the model fo&lder...", null, (_, _) => ChooseModelFolder()), CommandMark.Change));
+        // CH-10.6: the watchdog's state on demand, the window's own reading on the bundle's read in full key.
+        Add(session, new Command("S&afety", AxChatKeys.Safety, SaySafety) { Mark = CommandMark.Read });
         session.DropDownItems.Add(new ToolStripSeparator());
         session.DropDownItems.Add(CreateExitItem());
 
@@ -167,7 +169,7 @@ public sealed partial class ChatForm : ConversationForm
 
     /// <summary>Numbers and fixed words only (CH-7.4): never an address, a key, a message or a reply.</summary>
     protected override IEnumerable<string> DiagnosticsLines =>
-        [$"Connection: {(_connection is null ? "none" : _connection.Started ? "the server axChat started" : _connection.Local ? "this computer or the local network" : "the internet")}, exchanges {_transcript.ExchangeCount}, {(_transcript.Working ? "replying" : "idle")}, the server axChat starts {(_server is null ? "not running" : "running")}, {_settings.Connections.Count} connections kept"];
+        [$"Connection: {(_connection is null ? "none" : _connection.Started ? "the server axChat started" : _connection.Local ? "this computer or the local network" : "the internet")}, exchanges {_transcript.ExchangeCount}, {(_transcript.Working ? "replying" : "idle")}, the server axChat starts {(_server is null ? "not running" : "running")}, the watchdog {(_lastViolation is { } last ? "stopped it: " + last.Violation.Problem : "found nothing")}, {_settings.Connections.Count} connections kept"];
 
     protected override void SaveCommand() => SaveConversation();
 
@@ -577,6 +579,13 @@ public sealed partial class ChatForm : ConversationForm
 
         Log.Info($"axChat: the reply ended, {(end.Kind == ChatEventKind.Failed ? "failed" : end.Why.ToString())}, {_lastReplyTook.Value.TotalMilliseconds:0} ms, {_transcript.TokensOut} tokens");
         var before = lastWords is null ? string.Empty : lastWords + " ";
+        if (_stoppedBecause is { } why)
+        {
+            // CH-10.6: the watchdog stopped the server while this reply came; its words are the end's.
+            _stoppedBecause = null;
+            Announce(EventKind.ProgramEnded, why + backInField, true);
+            return;
+        }
         if (end.Kind == ChatEventKind.Failed)
         {
             // One line of failure is said with no sound (the kind's words, docs/axKit/families.json).
@@ -751,6 +760,7 @@ public sealed partial class ChatForm : ConversationForm
         {
             try
             {
+                // Data written, a saved conversation: the user's Ctrl+S, to the file he chose in Windows' save dialog (CH-4.8).
                 await File.WriteAllLinesAsync(path, lines);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

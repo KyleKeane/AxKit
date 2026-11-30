@@ -208,7 +208,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   2026-11-15 the focused field came first there too, so the tool read the empty message field and never the
   conversation; each kind of window says its main text, `AxKitForm.McpMainText`; a secret field "protected"), `axkit_window_commands` (the window's command list: label, key,
   mark, and since 2026-11-11 the menus that hold it; MC-7 runs one) and `axkit_window_said` (what the window announced since the last call, the
-  last 50). `axkit_open` (`open`): an app by its verb, on a path or none (axClaude and axTerminal, which start a program as they open, an act, MC-3.1, and axTask on a path, which makes the path its top folder, MC-D12, only after the user's yes, MC-6.5a); the path fully qualified, on this computer
+  last 50). `axkit_open` (`open`): an app by its verb, on a path or none (axClaude, axTerminal and axChat, which start a program as they open, an act, MC-3.1, and axTask on a path, which makes the path its top folder, MC-D12, only after the user's yes, MC-6.5a); the path fully qualified, on this computer
   (`LocalPaths`), through no link (a junction or a symbolic link, which may lead to a share; asked part by part
   before anything follows it), existing, and of a kind the app opens (`Dispatch.PathFor`). The path is first read as
   Windows reads it (`Path.GetFullPath`, 2026-11-27): forward slashes become backslashes and `.` and `..` are worked
@@ -233,8 +233,9 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   app. What remains: with axClaude's window put away and no other axKit
   window open, an app opened over the stream is still one of Claude Code's processes and ends with it.
 - MC-6.5a **Asked first** (the maintainer's choice of 2026-11-24, "Yes, asked each time", after Claude, refused axTask
-  on the management folder, wrote list files directly). axClaude and axTerminal on a folder or none, and axTask on a
-  folder (`McpTools.AsksFirst`), are not started by the broker. It sends the checked arguments to the window whose
+  on the management folder, wrote list files directly). axClaude and axTerminal on a folder or none, axChat (which may
+  start llama.cpp's server on its kept connection; since 2026-11-30, the second look at axChat's batch C2, M2), and
+  axTask on a folder (`McpTools.AsksFirst`), are not started by the broker. It sends the checked arguments to the window whose
   process started this session's Claude Code (axClaude, axHelp; the same search as MC-9's offer), or else the newest
   axKit window, and that window checks them again and asks (`AxKitForm.McpAskToOpen`): the notice "Open axTask?" whose
   text starts with the AI caution (`AiCaution.OpenAsked`), then "Claude asks to open axTask on <folder>. This makes it

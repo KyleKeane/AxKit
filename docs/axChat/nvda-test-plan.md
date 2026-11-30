@@ -46,11 +46,11 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 
 ## 6. The server axChat starts (CH-10.1, CH-10.2, CH-10.5)
 
-1. With no server program chosen, Session, Start the server: the Windows file picker titled "Choose llama.cpp's server, llama-server.exe", then the folder picker; choose llama-server.exe of b12810 and a folder with one or more GGUF files. "Starting llama.cpp's server", then the list "Choose the model" (or, with one model, "Connected" at once): Enter. "Connected to llama.cpp server, model ...", the focus in the message field. Send a message: the reply as in section 2.
-2. Task Manager or `Get-Process llama-server`: the server runs; `netstat -ano` shows it listening on 127.0.0.1 alone. The key file named in its command line is gone from the temporary folder.
+1. With no server program chosen, Session, Start the server: the Windows file picker titled "Choose llama.cpp's server, llama-server.exe", then the folder picker; choose llama-server.exe of b12810 and a folder with one or more GGUF files. "The server program is llama-server.exe, approved; its SHA-256 begins ...", then "Starting llama.cpp's server", then the list "Choose the model" (or, with one model, "Connected" at once): Enter. "Connected to llama.cpp server, model ...", the focus in the message field; Alt+2: the line "The server program llama-server.exe is approved: SHA-256 ..." with the hash in full. Send a message: the reply as in section 2.
+2. Task Manager or `Get-Process llama-server`: the server runs; `netstat -ano` shows it and its model process listening on 127.0.0.1 alone; its command line holds no key and no `--api-key-file`. A request to the model process's port without the key (`curl http://127.0.0.1:<its port>/v1/models`) is refused, 401.
 3. Session, Stop the server: "llama.cpp's server is stopped"; the status bar says Not connected; no llama-server process is left.
 4. Session, Start the server again: no picker; "Connected ..." with the model chosen before, no list. End the server's process from Task Manager: "llama.cpp's server ended by itself, code ...".
-5. Close axChat while the server runs: no llama-server process is left. Start axChat: "Opening llama.cpp server, started by axChat", the server started again and connected.
+5. Close axChat while the server runs: no llama-server process is left. Start axChat: the question "Start llama.cpp's server?", read with its text, on "Start it"; Enter: "Opening llama.cpp server, started by axChat", the server started again and connected. Again, and No: the connection form.
 6. Choose a program that is not llama-server (any other .exe): Start the server says in a notice "Not started" why (its help lacks the options).
 
 ## 7. Models (CH-10.3)
@@ -74,3 +74,9 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 1. Connected to a server of several models, Session, Choose the model: the list with the model in use selected; Escape: "The model stays ...".
 2. Choose another: "The model is now ..., from the next message"; the title and F8 say it; Alt+2: the line and the caution for that model in the conversation. Send a message: the reply is that model's (F8 after it).
 3. Close and start axChat: connected to the model chosen, no list.
+
+## 10. The approved program and the watchdog (CH-10.6)
+
+1. While the server axChat started runs, F7 (Session, Safety): "The watchdog is watching llama.cpp's server: ... checks, the last ... seconds ago, ... processes, ...", then "The approved server program is llama-server.exe, its SHA-256 begins ...". Nothing is said between two presses while the server runs quietly. With no server: "The watchdog is off: no server started by axChat is running" and the approved program.
+2. Copy another build of llama.cpp over the chosen llama-server.exe (or change the settings' `serverProgramSha256`), Session, Start the server: the notice "The server program has changed", read with both fingerprints in short and the new one in full, on "Approve and start"; Enter starts it; again with No: "Not started: the server program is not approved".
+3. The window script 09 trips the watchdog with the stand-in; by hand, with the real server: start it, then from a console start a program that connects to the model process's port and holds the connection (for example `powershell -c "$c = New-Object Net.Sockets.TcpClient('127.0.0.1', <port>); Start-Sleep 10"`): within two seconds "llama.cpp's server was stopped: a program outside axChat, process ..., connected to one of its model processes, ...", the line in the conversation, the status Not connected, no llama-server process left, and F7 says what stopped it.

@@ -232,37 +232,65 @@ public sealed class RouterTests
         var sources = Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") && !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .ToList();
-        var problems = new List<string>();
-        foreach (var file in sources)
-        {
-            var lines = File.ReadAllLines(file);
-            for (var i = 0; i < lines.Length; i++)
-            {
-                var line = lines[i];
-                var code = line.TrimStart().StartsWith("//", StringComparison.Ordinal) ? string.Empty : line;
-                if (code.Contains("HttpMethod.Delete", StringComparison.Ordinal) || code.Contains("\"DELETE\"", StringComparison.Ordinal))
-                {
-                    problems.Add($"{Path.GetRelativePath(root, file)}:{i + 1}: a DELETE request");
-                }
-
-                foreach (Match literal in Regex.Matches(code, "\"(/[^\"]*models[^\"]*)\""))
-                {
-                    var path = literal.Groups[1].Value;
-                    var allowed = path is "/models" or "/models/load" or "/models/unload" or "/v1/models";
-                    var home = Path.GetFileName(file) is "RouterModels.cs" or "OpenAiChat.cs";
-                    if (!allowed || !home)
-                    {
-                        problems.Add($"{Path.GetRelativePath(root, file)}:{i + 1}: the path {path}");
-                    }
-                }
-
-                if (code.Contains("RouterModels.ListPath", StringComparison.Ordinal) && !code.Contains("HttpMethod.Get", StringComparison.Ordinal))
-                {
-                    problems.Add($"{Path.GetRelativePath(root, file)}:{i + 1}: the list's path without GET");
-                }
-            }
-        }
+        var problems = sources.SelectMany(file => PathProblems(Path.GetRelativePath(root, file), File.ReadAllLines(file))).ToList();
 
         Assert.Empty(problems);
+    }
+
+    [Fact]
+    public void A_router_path_joined_from_pieces_or_written_without_its_slash_is_caught()
+    {
+        // The second look at C2, L4: the check above once looked only at literals that start with a slash.
+        string[] planted =
+        [
+            "var load = \"models\" + \"/load\";",
+            "var path = $\"{address}models/load\";",
+            "var words = \"Asking the server for its models\";",
+            "start.ArgumentList.Add(\"--models-dir\");",
+            "told.TryGetProperty(\"models\", out var list);",
+        ];
+
+        var problems = PathProblems("src/AxChat/ChatForm.cs", planted);
+
+        Assert.Equal(["src/AxChat/ChatForm.cs:1: the path models", "src/AxChat/ChatForm.cs:2: the path {address}models/load"], problems);
+        Assert.Single(PathProblems("src/AxChat.Core/RouterModels.cs", ["var x = \"models/load\";"]));
+        Assert.Empty(PathProblems("src/AxChat.Core/RouterModels.cs", ["var x = \"/models/load\";"]));
+    }
+
+    /// <summary>The problems of one source: a DELETE; a literal that is or holds a path piece named models (any literal, the second look at C2, L4) other than the four allowed, or outside RouterModels and OpenAiChat; the list's path without GET.</summary>
+    private static IEnumerable<string> PathProblems(string name, IReadOnlyList<string> lines)
+    {
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var line = lines[i];
+            var code = line.TrimStart().StartsWith("//", StringComparison.Ordinal) ? string.Empty : line;
+            if (code.Contains("HttpMethod.Delete", StringComparison.Ordinal) || code.Contains("\"DELETE\"", StringComparison.Ordinal))
+            {
+                yield return $"{name}:{i + 1}: a DELETE request";
+            }
+
+            // "--models-dir" and the words "the models" hold no path piece.
+            foreach (Match literal in Regex.Matches(code, "\"([^\"]*)\""))
+            {
+                var path = literal.Groups[1].Value;
+                // A member of a JSON reply read by its name (axClaude's stream has a "models" member) is no path.
+                if (!Regex.IsMatch(path, "(^|/|})models(/|\\?|$)") || code[..literal.Index].EndsWith("Property(", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var allowed = path is "/models" or "/models/load" or "/models/unload" or "/v1/models";
+                var home = Path.GetFileName(name) is "RouterModels.cs" or "OpenAiChat.cs";
+                if (!allowed || !home)
+                {
+                    yield return $"{name}:{i + 1}: the path {path}";
+                }
+            }
+
+            if (code.Contains("RouterModels.ListPath", StringComparison.Ordinal) && !code.Contains("HttpMethod.Get", StringComparison.Ordinal))
+            {
+                yield return $"{name}:{i + 1}: the list's path without GET";
+            }
+        }
     }
 }

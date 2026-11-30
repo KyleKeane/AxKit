@@ -72,6 +72,10 @@ Non-goals:
   name in any case (in quotes when it has spaces); a name no connection has brings the form, titled "Not connected",
   saying "No connection is kept by the name ..."; a kept connection opens with "Opening <name>" and no form, and a
   failure brings the form with its address; the connection to the server axChat starts (CH-10) opens by starting it.
+  Since batch C3 (2026-11-30; the second look at C2, M2): starting a program is an act, so a plain start (no name)
+  whose connection used last is the server axChat starts asks first, "Start llama.cpp's server?", on its confirming
+  answer ("Start it"; No brings the connection form); a start by name starts it as before, and an AI tool's open of
+  axChat is asked first (axChat is a row of `McpTools.StartsAProgram`, docs/axKit/mcp.md MC-6.5a).
 
 ### CH-2 Connecting, in one step
 
@@ -225,7 +229,7 @@ Non-goals:
   while the window is idle. Since batch C2 (2026-11-30) "Go" includes the opening of a kept connection (at the start,
   the one used last, CH-1.3) and the Session commands that ask the server (Choose the model, Models, a load or an
   unload, whose end is watched once a second until it comes); the server axChat starts is asked for its health every
-  half second until it answers (CH-10.1). Every request is the one HTTP client's (`AxKit.Core/AxKitHttp`) and carries its
+  half second until it answers, then once for its models without the key, which it must refuse (CH-10.1, CH-10.6). Every request is the one HTTP client's (`AxKit.Core/AxKitHttp`) and carries its
   `Outside call` comment (B-17). `PRIVACY.md`, `README.md`, `docs/axKit/README.md`, `SECURITY.md`, AX-11.11 and
   `tools/outside-calls.ps1`'s tables change in the build's first commit that makes a request.
 - CH-7.2 An address with `http://` (no encryption) is taken for this computer and the local network alone
@@ -262,7 +266,7 @@ Non-goals:
   Keep conversations, the sounds), Window, axKit, Help. Built (2026-11-30, batch C2), Session: Connect to,
   Connections, Choose the model, New conversation, Save conversation as text, Forget the kept key; then the server
   axChat starts (CH-10): Start the server, Stop the server, Models, Choose the server program, Choose the model
-  folder; then Exit. Open a conversation and Keep conversations wait for kept conversations (CH-5.3).
+  folder, and (batch C3) Safety, on F7, the bundle's read in full (CH-10.6); then Exit. Open a conversation and Keep conversations wait for kept conversations (CH-5.3).
 - CH-8.2 Every key in `AxChatKeys`, one table (AX-8); the conversation's keys are the conversation window's own and
   the same as axClaude's wherever they do the same thing.
 - CH-8.3 Settings in `%APPDATA%\AxKit\axChat.json` (the connections by name, dialect, address and model; the
@@ -290,7 +294,14 @@ Non-goals:
   key file's fate and the preset to a file the script compares, and answers with the recordings, so that no script
   starts the real server; while such a script plays the runner plants an `HF_TOKEN` and a `LLAMA_ARG_HOST` of no
   worth in the windows' environment, which the launcher must leave out. Scripts 05 (start and stop the server), 06
-  (list and load a model), 07 (a kept connection opened by name) and 08 (choose the model).
+  (list and load a model), 07 (a kept connection opened by name) and 08 (choose the model). Batch C3 (2026-11-30): the
+  stand-in reads its key from `LLAMA_API_KEY` and writes whether its environment held any other name of llama.cpp's,
+  Hugging Face's or ggml's or a proxy's (the runner plants `GGML_BACKEND_PATH` too) and whether its working folder is
+  its own; it finds the recordings through a file the runner writes beside it, since the server gets no name outside
+  the launcher's list; a file `stand-in-connect` in the model folder makes it try a closed port of this computer's own
+  network address (192.0.2.1 on a computer with none), which nothing outside the computer receives. Script 09 (the
+  watchdog stops the server and says why; a changed program asked about); Windows' socket tables captured for the
+  watchdog's tests are `tests/fixtures/chat/sockets` (their README).
 
 ### CH-10 The llama.cpp server axChat starts (batch C2, 2026-11-30; `local-system.md` section 4)
 
@@ -298,22 +309,30 @@ Non-goals:
   the folder of model files are the user's choices, Session, Choose the server program (the Windows file picker; a
   program that is not an `.exe` is refused, since a script's arguments would be read again by a command interpreter)
   and Session, Choose the model folder (the folder picker), asked for by Session, Start the server when none is
-  chosen. Start the server starts it as a child with exactly `--host 127.0.0.1 --port <a free port> --api-key-file
-  <file> --cors-origins localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChat's preset>
-  --models-max <n>` (`LlamaServer.Arguments`; `n` is the settings' `modelsMax`, 1 at first on a computer of 7 GB: the
-  router unloads the model used least long ago to load another) and never `-hf`, `-mu`, `-dr` and their kin, a
-  `--*-default` preset, `--connect`, `--tools`, `--agent`, `--ui` or any MCP option (`LlamaServer.Forbidden`); the
-  environment is the window's without any name that starts with `HF_`, `HUGGING_FACE_` or `LLAMA_`
-  (`LlamaServer.Environment`). The port is free in Windows' tables, of the dynamic range 49152 to 65535. The key is a
-  random one of axChat's, kept with DPAPI for the Windows account (`llama-server.dpapi` in axChat's folder of keys),
-  written for the start into a file of a random name in the account's folder of temporary files and removed as soon
-  as the server answers its health, and in every other case; the router's model processes are started without the key
-  (the recording `models.http`, their arguments). The server runs in a Windows job (`AxKit.Core/ChildJob`) with no
-  window and its output unread: it and every model process end with the window, at Session, Stop the server ("llama.cpp's
-  server is stopped"), and when axKit ends however it ends. A server that ends by itself is said, "llama.cpp's server
+  chosen. Start the server starts it as a child with exactly `--host 127.0.0.1 --port <a free port> --cors-origins
+  localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChat's preset> --models-max <n>`
+  (`LlamaServer.Arguments`; `n` is the settings' `modelsMax`, from 1 to 16, 1 at first on a computer of 7 GB: the
+  router unloads the model used least long ago to load another; never 0, which the router reads as no limit) and never
+  `-hf`, `-mu`, `-dr` and their kin, a `--*-default` preset, `--connect`, `--tools`, `--agent`, `--ui`, any MCP option,
+  `--api-key` or `--api-key-file` (`LlamaServer.Forbidden`). Its working folder is the program's own folder, for its
+  help and its start alike: ggml loads its backend libraries from the working folder, and a library put into the model
+  folder was loaded into the server and its model processes when that folder was the working folder (the second look
+  at C2, H1). Its environment is a fixed list of the window's names alone, `APPDATA`, `LOCALAPPDATA`,
+  `NUMBER_OF_PROCESSORS`, `PATH`, `SystemDrive`, `SystemRoot`, `TEMP`, `TMP`, `USERPROFILE`, `windir` and
+  `PROCESSOR_*`, so that no token, download address, library path (`GGML_BACKEND_PATH`), proxy, certificate or option
+  of llama.cpp's comes in by it (M1), and the key (`LlamaServer.Environment`). The port is free in Windows' tables, of
+  the dynamic range 49152 to 65535. The key is a new random one for each start, kept in the window's memory alone and
+  handed to the server in its environment as `LLAMA_API_KEY` (in b12810's help, `--api-key`'s variable), never on its
+  command line and never in a file (H2, H3): the router hands its environment to the model processes it starts, which
+  then refuse a caller without the key too (tried with b12810: 401 without it), where with the key in a file they took
+  any caller of this computer and their prompt cache let a conversation be guessed back. A build whose help does not
+  name `LLAMA_API_KEY` is refused with why. The server runs in a Windows job (`AxKit.Core/ChildJob`; where Windows gives
+  none, or the server cannot be put into it, it is stopped and the start refused with why, L1) with no window and its
+  output unread: it and every model process end with the window, at Session, Stop the server ("llama.cpp's server is
+  stopped"), and when axKit ends however it ends. A server that ends by itself is said, "llama.cpp's server
   ended by itself, code <n>. Session, Start the server starts it again", and a connection to it is gone. Once it
-  answers (`GET /health`, within 120 seconds, else it is stopped and that is said) axChat connects to it as Go
-  connects, with its key, and keeps the connection "llama.cpp server, started by axChat" (CH-2.4). The start is an
+  answers (`GET /health`, within 120 seconds, else it is stopped and that is said) and the checks of CH-10.6 before the
+  key passed, axChat connects to it as Go connects, with its key, and keeps the connection "llama.cpp server, started by axChat" (CH-2.4). The start is an
   `Outside call, program, llama-server` (`outside-calls.md`).
 - CH-10.2 **The option check.** Before each start the program's `--help` is read once (15 seconds at most) and the
   start refused, with the reason in a notice "Not started", when an option axChat passes is not in it: "This
@@ -343,7 +362,39 @@ Non-goals:
 - CH-10.5 **What is heard**, through the window's announcements with the bundle's kinds of event (root rule 13; no new
   kind, no new sound): "Starting llama.cpp's server" (Busy), then the connection as Go's (Ready); "llama.cpp's server is
   stopped" (Done); "... ended by itself" (ProgramEnded); "Loading <model>" (Busy), "<model> is loaded" and "is
-  unloaded" (Done); a refusal or a failure (Failed, the notice's sound where a notice shows).
+  unloaded" (Done); a refusal or a failure (Failed, the notice's sound where a notice shows); since C3 "llama.cpp's
+  server was stopped: ..." (ProgramEnded) and Session, Safety (Said).
+- CH-10.6 **The approved program and the watchdog** (batch C3, 2026-11-30; `local-system.md` section 6; the code
+  `ProgramApproval`, `SocketTable`, `ServerWatch`, `Watchdog`). *The approval*: Session, Choose the server program
+  takes the file's SHA-256 off the window's thread, keeps it in the settings (`serverProgramSha256`), writes it in
+  full into the conversation as a line of axChat's own ("The server program llama-server.exe is approved: SHA-256
+  ...") and says it in short ("its SHA-256 begins 1a2b 3c4d"). Before each start the file is opened for reading alone,
+  its SHA-256 taken and the file held so until the server has started, so that it cannot change between the check and
+  the start (its `--help` among them); a program never approved, or changed since, is asked about before anything of
+  it runs, "Approve the server program?" or "The server program has changed", with both hashes in short and the new one
+  in full, on "Approve and start" (which keeps the new hash and starts) or "No" ("Not started: the server program is
+  not approved"). *The watchdog*, from the start to the end of the server, every two seconds (`Watchdog.Interval`) on a
+  timer's thread: the processes of the server's job (`ChildJob.ProcessIds`: the router, its model processes, the
+  console host Windows gives it) and Windows' socket tables (`GetExtendedTcpTable` and `GetExtendedUdpTable`, IPv4 and
+  IPv6, by process); a violation is a process of the job that waits (a TCP listener, a UDP socket) on an address other
+  than 127.0.0.1 or ::1, a process of the job with a connection to an address outside the loopback (also while it is
+  being made), a program outside the job connected to a port a model process listens on, a program outside the job
+  listening on the server's port, a process of the job whose program is neither the approved one nor Windows' console
+  host, or tables Windows did not give. Once the server answered its health and before its key is sent: the same
+  checks and that a process of its job listens on its port (the second look at C2, M3), then one request without the
+  key, which it must refuse (401 or 403). On a violation the server and every process of its job are stopped at once,
+  from the watchdog's thread; the reason is said, "llama.cpp's server was stopped: one of its processes held a
+  connection to 192.0.2.10, port 9, an address outside this computer's loopback" (ProgramEnded), written into the
+  conversation as a line of axChat's own, and logged in fixed words with numbers ("axChat: the watchdog stopped the
+  server: ConnectsOutside, process 1064, port 9"); a connection to it is gone. A quiet check says nothing. *Session,
+  Safety* (F7, the bundle's read in full, a key of `AxChatKeys`) says on demand: "The watchdog is watching llama.cpp's
+  server: 12 checks, the last 1 seconds ago, 2 processes, each listening on 127.0.0.1 alone and connected to nothing
+  outside this computer", or what stopped it last and when, or that no server runs; then the approved program and its
+  SHA-256 in short, or that it is not approved yet. *Its limits*, for the maintainer: a connection that opens and closes
+  between two checks is not seen (the firewall rule of section 6 is the backstop, not built); only the program file is
+  hashed, not the libraries beside it in its folder; the approval is kept in the settings file, which another program
+  of the same Windows account could change together with the program (the settings seal, AX-5.6, is not on these
+  fields yet).
 
 ## 5. Architecture
 
@@ -421,7 +472,10 @@ openai-chat protocol tested from recordings of llama-server b12810, the window w
 model list, a reply heard and stopped, the failures in the server's words, the `ai:` label and the caution, and the
 rule-8 documents; window scripts 01 to 04 against the runner's stand-in. Batch C2 (2026-11-30): the kept connections
 by name and the start on one (CH-1.3, CH-2.4), Session, Choose the model (CH-2.5), and the llama.cpp server axChat
-starts with its model management (CH-10), with scripts 05 to 08. Left: Ctrl+Up and Ctrl+Down for the messages sent
+starts with its model management (CH-10), with scripts 05 to 08. Batch C3 (2026-11-30): the data-flow file and its
+page (`data-flow.json`, `data-flow.md`, `DataFlowTests`), the approved program and the watchdog (CH-10.6) with script
+09, and the second look at C2's findings (the key in the environment, the allow-list, the working folder, the
+question at a plain start, the job required, `--models-max` never 0). Left: Ctrl+Up and Ctrl+Down for the messages sent
 (CH-4.1), the user's own dialects (CH-3.2), the entry of llama.cpp in `tools/upstream.ps1`. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`. The local system around it (model management, collections of records, the intake check, the custody record, the watchdog), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`; the order of the build, batch by batch, is `build-plan.md`. The build, in stages, each with its tests and checks: (1) `AxChat.Core` with the
 openai-chat protocol and its recordings from a real llama.cpp server; (2) the window with one connection made in the
 form, a reply heard and stopped, the rule-8 documents changed in the same commit; (3) the kept connections, the

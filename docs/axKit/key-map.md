@@ -3,7 +3,7 @@
 Written by `tools/key-map.ps1` from `docs/axKit/window-commands.json`, `src/AxKit.Forms/BundleKeys.cs` and
 `docs/axKit/key-families.json`; never edit it by hand. Every key of every window and what it does in each app.
 
-The inventory holds 1053 commands with a key in 19 apps, on 147 different keys, counting the
+The inventory holds 1054 commands with a key in 19 apps, on 147 different keys, counting the
 second keys some commands answer. 74 keys have one meaning wherever they are; 73 have several.
 23 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
 are window keys, each in its window's own table.
@@ -208,6 +208,18 @@ Window key, in axAutomate, axCalc, axChat, axClip, axFile, axGIT, axHelp, axMCP,
 - axCalc: Back: in the field, nothing to go back to.
 - axChat: The guard: Escape sends nothing.
 
+### F7
+
+Bundle key, in axAutomate, axCalc, axChat, axClaude, axClip, axMCP, axMedia, axPass, axProcess, axTask, axTemplate and axTerminal. 7 meanings.
+
+- axAutomate, axClip, axMCP, axPass, axTask and axTemplate: Read in full.
+- axClaude: Claude's question again.
+- axChat: Safety.
+- axCalc: Say the last answer.
+- axProcess: Summary.
+- axMedia: What is playing.
+- axTerminal: What is running.
+
 ### Delete
 
 Window key, in axAutomate, axClip, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 7 meanings.
@@ -242,17 +254,6 @@ Window key, in axAutomate, axCalc, axChat, axClaude, axFile, axGIT, axMCP, axPas
 - axFile and axGIT: To the list.
 - axFile: To the Favorites list.
 - axGIT: To the text.
-
-### F7
-
-Bundle key, in axAutomate, axCalc, axClaude, axClip, axMCP, axMedia, axPass, axProcess, axTask, axTemplate and axTerminal. 6 meanings.
-
-- axAutomate, axClip, axMCP, axPass, axTask and axTemplate: Read in full.
-- axClaude: Claude's question again.
-- axCalc: Say the last answer.
-- axProcess: Summary.
-- axMedia: What is playing.
-- axTerminal: What is running.
 
 ### Shift+Tab
 

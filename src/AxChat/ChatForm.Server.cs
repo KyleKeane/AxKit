@@ -63,9 +63,14 @@ public sealed partial class ChatForm
             return;
         }
 
-        if (_settings.ServerProgram.Length == 0 && !ChooseServerProgram())
+        if (_settings.ServerProgram.Length == 0)
         {
-            Announce(EventKind.Cancelled, "Not started: no server program is chosen", true);
+            // CH-10.6: the start goes on once the program chosen is approved, its hash taken off the window's thread.
+            if (!ChooseServerProgram(() => StartServer(keptModel)))
+            {
+                Announce(EventKind.Cancelled, "Not started: no server program is chosen", true);
+            }
+
             return;
         }
 
@@ -76,6 +81,7 @@ public sealed partial class ChatForm
         }
 
         var program = _settings.ServerProgram;
+        var approved = _settings.ServerProgramSha256;
         var folder = _settings.ModelsFolder;
         var chatModel = keptModel is { Length: > 0 } ? keptModel : _settings.ChatModel;
         var modelsMax = _settings.ModelsMax;
@@ -83,13 +89,18 @@ public sealed partial class ChatForm
         Announce(EventKind.Busy, "Starting " + ServerName, false);
         Do(async () =>
         {
-            string? keyFile = null;
             try
             {
-                var started = await Task.Run(() => Launch(program, folder, chatModel, modelsMax));
+                var started = await Task.Run(() => Launch(program, approved, folder, chatModel, modelsMax, violation => BeginInvokeSafe(() => Violated(violation))));
                 if (IsDisposed)
                 {
                     started.Server?.Dispose();
+                    return;
+                }
+
+                if (started.Unapproved is { } hash)
+                {
+                    AskApproval(program, approved, hash, keptModel);
                     return;
                 }
 
@@ -101,15 +112,12 @@ public sealed partial class ChatForm
                     return;
                 }
 
-                keyFile = started.KeyFile;
                 var server = started.Server!;
                 _server = server;
                 WatchServer(server);
                 var clock = Stopwatch.StartNew();
-                var ready = await WaitForServer(server, LlamaServer.Address(started.Port));
-                // CH-10.1: the key's file is removed once the server has read it, and in every other case too.
-                await Task.Run(() => ServerProcess.RemoveKeyFile(started.KeyFile!));
-                keyFile = null;
+                var address = LlamaServer.Address(started.Port);
+                var ready = await WaitForServer(server, address);
                 if (IsDisposed || !ReferenceEquals(_server, server))
                 {
                     return;
@@ -128,93 +136,134 @@ public sealed partial class ChatForm
                 }
 
                 Log.Info($"axChat: the server axChat started answered in {clock.ElapsedMilliseconds} ms");
+                // CH-10.6 (the second look at C2, M3): before its key goes to it, the port is the job's, and a request
+                // without the key is refused; else it is stopped and that is said (Violated).
+                if (!await Task.Run(() => server.Watchdog!.Serving()) || IsDisposed || !ReferenceEquals(_server, server))
+                {
+                    return;
+                }
+
+                var open = await Task.Run(() => ChatRun.ModelsAsync(AxKitHttp.ChatLocal, address, null, _closing.Token));
+                if (IsDisposed || !ReferenceEquals(_server, server))
+                {
+                    return;
+                }
+
+                if (!ChatKeys.Refused(open.Status))
+                {
+                    server.Stop();
+                    Violated(new WatchViolation(WatchProblem.TakesNoKey, server.Id, started.Port, LlamaServer.Host));
+                    return;
+                }
+
                 ConnectToServer(server, chatModel, started.Key, started.Port);
             }
             finally
             {
                 _serverStarting = false;
-                if (keyFile is not null)
-                {
-                    var file = keyFile;
-                    await Task.Run(() => ServerProcess.RemoveKeyFile(file));
-                }
             }
         });
     }
 
-    /// <summary>What a start came to: the server with its port, key and key file, or why it was not started.</summary>
-    private sealed record Launched(ServerProcess? Server, int Port, string? Key, string? KeyFile, string? Problem);
+    /// <summary>What a start came to: the server with its port and its key, or why it was not started, or the SHA-256 of a program not approved (<see cref="Unapproved"/>, CH-10.6).</summary>
+    private sealed record Launched(ServerProcess? Server, int Port, string? Key, string? Problem, string? Unapproved = null);
 
     /// <summary>
-    /// The start itself, off the window's thread (root rule 3): the program and the folder checked, the build's options
-    /// read from its help, the key, a free port, the preset, the key's file, then the server; every refusal in words.
+    /// The start itself, off the window's thread (root rule 3): the program and the folder checked; the program's
+    /// SHA-256 against the one approved (CH-10.6), its file held open for reading alone from then until the server has
+    /// started, so that it cannot change between the check and the start, its help among them; a new key for this start
+    /// in the environment alone; the build's options read from its help, a free port, the preset, then the server,
+    /// watched from its start; every refusal in words.
     /// </summary>
-    private static Launched Launch(string program, string folder, string chatModel, int modelsMax)
+    private static Launched Launch(string program, string approved, string folder, string chatModel, int modelsMax, Action<WatchViolation> violated)
     {
         if ((LlamaServer.ProgramProblem(program) ?? LlamaServer.FolderProblem(folder)) is { } problem)
         {
-            return new Launched(null, 0, null, null, problem);
+            return new Launched(null, 0, null, problem);
         }
 
+        FileStream held;
+        try
+        {
+            held = new FileStream(program, FileMode.Open, FileAccess.Read, FileShare.Read);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return new Launched(null, 0, null, "The server program could not be read, so axChat cannot check that it is the one you approved");
+        }
+
+        using (held)
+        {
+            var hash = ProgramApproval.Of(held);
+            return ProgramApproval.State(approved, hash) == ApprovalState.Approved
+                ? LaunchApproved(program, folder, chatModel, modelsMax, violated)
+                : new Launched(null, 0, null, null, hash);
+        }
+    }
+
+    /// <summary>The start of an approved program, while its file is held (<see cref="Launch"/>).</summary>
+    private static Launched LaunchApproved(string program, string folder, string chatModel, int modelsMax, Action<WatchViolation> violated)
+    {
+        // CH-10.1 (the second look at C2, H2, H3): a new key for each start, in the server's environment and in this
+        // window's memory alone.
+        var key = LlamaServer.NewKey();
         var environment = LlamaServer.Environment(Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>()
-            .Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string)));
+            .Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string)), key);
         var help = ServerProcess.HelpAsync(program, environment, CancellationToken.None).GetAwaiter().GetResult();
         if (help is null)
         {
-            return new Launched(null, 0, null, null, $"The server program did not answer its --help within {ServerProcess.HelpTime.TotalSeconds:0} seconds, so axChat cannot check its options");
+            return new Launched(null, 0, null, $"The server program did not answer its --help within {ServerProcess.HelpTime.TotalSeconds:0} seconds, so axChat cannot check its options");
         }
 
-        var key = ServerProcess.ReadOrMakeKey(AppPaths.ChatKeysFolder);
-        if (key is null)
+        if (!LlamaServer.TakesKeyFromEnvironment(help))
         {
-            return new Launched(null, 0, null, null, "The server's key could not be kept in axChat's folder of keys");
+            return new Launched(null, 0, null, LlamaServer.NoKeyVariableWords);
         }
 
         var port = LlamaServer.FreePort(LlamaServer.UsedPorts(), Random.Shared);
         if (port == 0)
         {
-            return new Launched(null, 0, null, null, "No free port was found for the server");
+            return new Launched(null, 0, null, "No free port was found for the server");
         }
 
         var presetFile = Path.Combine(AppPaths.SettingsFolder, ModelPreset.FileName);
         var (preset, presetProblem) = ModelPreset.Text(ModelPreset.FromChoices(ModelPreset.FilesIn(folder), chatModel));
         if (preset is null)
         {
-            return new Launched(null, 0, null, null, presetProblem);
+            return new Launched(null, 0, null, presetProblem);
         }
 
         try
         {
+            // Data written, the models' preset: the folder of axKit's settings, made if it is not there yet.
             Directory.CreateDirectory(AppPaths.SettingsFolder);
+            // Data written, the models' preset: which model file is the chat model, written again at each start (CH-10.4).
             SafeFile.WriteAllText(presetFile, preset);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            return new Launched(null, 0, null, null, "axChat's preset of the models could not be written");
+            return new Launched(null, 0, null, "axChat's preset of the models could not be written");
         }
 
-        if (ServerProcess.WriteKeyFile(key, Path.GetTempPath()) is not { } keyFile)
-        {
-            return new Launched(null, 0, null, null, "The key's file for the start could not be written");
-        }
-
-        var plan = new LaunchPlan(program, port, keyFile, folder, presetFile, modelsMax);
+        var plan = new LaunchPlan(program, port, folder, presetFile, modelsMax);
         var arguments = LlamaServer.Arguments(plan);
         var missing = LlamaServer.Missing(help, arguments);
         if (missing.Count > 0 || arguments.Any(LlamaServer.IsForbidden))
         {
-            ServerProcess.RemoveKeyFile(keyFile);
-            return new Launched(null, 0, null, null, LlamaServer.MissingWords(missing));
+            return new Launched(null, 0, null, LlamaServer.MissingWords(missing));
         }
 
         try
         {
-            return new Launched(ServerProcess.Launch(plan, environment), port, key, keyFile, null);
+            return new Launched(ServerProcess.Launch(plan, environment, violated), port, key, null);
+        }
+        catch (InvalidOperationException ex) when (ex.Message == ServerProcess.NoJobWords)
+        {
+            return new Launched(null, 0, null, ServerProcess.NoJobWords);
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
-            ServerProcess.RemoveKeyFile(keyFile);
-            return new Launched(null, 0, null, null, "Windows did not start the server program");
+            return new Launched(null, 0, null, "Windows did not start the server program");
         }
     }
 
@@ -272,6 +321,113 @@ public sealed partial class ChatForm
             Log.Info($"axChat: the server axChat started ended by itself, code {code}");
             Announce(EventKind.ProgramEnded, $"{ServerName} ended by itself, code {code}. Session, Start the server starts it again", true);
         });
+
+    /// <summary>
+    /// A program not approved, or changed since its approval (CH-10.6): asked before anything of it runs, its help
+    /// included, with its SHA-256 in full; Approve keeps the new hash and starts again, which reads the file once more.
+    /// </summary>
+    private void AskApproval(string program, string approved, string hash, string? keptModel)
+    {
+        var state = ProgramApproval.State(approved, hash);
+        // CH-7.4: fixed words only.
+        Log.Info($"axChat: the server program was not started: {(state == ApprovalState.Changed ? "changed since its approval" : "not approved yet")}");
+        ShowNotice(Notice.Ask(state == ApprovalState.Changed ? "The server program has changed" : "Approve the server program?",
+            ProgramApproval.QuestionWords(state, Path.GetFileName(program), approved, hash),
+            "&Approve and start", () =>
+            {
+                if (_settings.ServerProgram != program)
+                {
+                    Refuse("Another server program was chosen meanwhile: Session, Start the server");
+                    return;
+                }
+
+                _settings.ServerProgramSha256 = hash;
+                SaveSettings();
+                _transcript.AddSystemLine($"The server program {Path.GetFileName(program)} is approved: SHA-256 {hash}");
+                StartServer(keptModel);
+            },
+            "&No", () => Announce(EventKind.Cancelled, "Not started: the server program is not approved", true)));
+    }
+
+    /// <summary>
+    /// The watchdog found a violation and has stopped the server and its job (CH-10.6): the reason written into the
+    /// conversation as a line of axChat's own, said, and logged in fixed words with numbers; a connection to the
+    /// server is gone. On the window's thread.
+    /// </summary>
+    private void Violated(WatchViolation violation)
+    {
+        if (IsDisposed)
+        {
+            return;
+        }
+
+        var words = ServerName + " was stopped: " + violation.Words;
+        _lastViolation = (violation, DateTime.Now);
+        Log.Info("axChat: the watchdog stopped the server: " + violation.LogWords);
+        var replying = _transcript.Working && _run is not null;
+        if (replying)
+        {
+            // The reply's end says these words in place of its own, so that its "Stopped" never cuts them short.
+            _stoppedBecause = words;
+            _run!.Cancel();
+        }
+
+        if (_server?.Watchdog?.Violation == violation)
+        {
+            _server = null;
+        }
+
+        if (_connection is { Started: true })
+        {
+            _connection = null;
+            SetTitle(null);
+        }
+
+        _transcript.AddSystemLine(words);
+        UpdateStatus();
+        if (!replying)
+        {
+            Announce(EventKind.ProgramEnded, words, true);
+        }
+    }
+
+    /// <summary>The violation that stopped the server last, and when; null while none did.</summary>
+    private (WatchViolation Violation, DateTime At)? _lastViolation;
+
+    /// <summary>The words of a stop by the watchdog while a reply came, which the reply's end says in place of its own; null otherwise.</summary>
+    private string? _stoppedBecause;
+
+    /// <summary>An action on the window's thread from another; nothing once the window has closed.</summary>
+    private void BeginInvokeSafe(Action action)
+    {
+        try
+        {
+            if (!IsDisposed)
+            {
+                BeginInvoke(action);
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            // The window closed meanwhile.
+        }
+    }
+
+    /// <summary>
+    /// Session, Safety (F7; CH-10.6): the watchdog's state said on demand, never on a quiet check: watching, how many
+    /// checks and how long ago the last, how many processes; or what stopped the server last; and the approved
+    /// program's SHA-256 in short.
+    /// </summary>
+    private void SaySafety()
+    {
+        var watch = _server is { HasExited: false, Watchdog: { } watchdog } ? watchdog.StateWords(DateTime.Now)
+            : _lastViolation is { } last ? $"The watchdog is off. At {last.At:HH:mm} it stopped llama.cpp's server: {last.Violation.Words}"
+            : "The watchdog is off: no server started by axChat is running";
+        var program = _settings.ServerProgram.Length == 0 ? "No server program is chosen"
+            : ProgramApproval.IsHash(_settings.ServerProgramSha256) ? $"The approved server program is {Path.GetFileName(_settings.ServerProgram)}, its SHA-256 begins {ProgramApproval.Short(_settings.ServerProgramSha256)}"
+            : $"The server program {Path.GetFileName(_settings.ServerProgram)} is not approved yet: Start the server asks";
+        Announce(EventKind.Said, watch + ". " + program, true);
+    }
 
     /// <summary>
     /// The connection to the server axChat started (CH-10.1): its models asked with its key, the kept or the preset's
@@ -345,8 +501,12 @@ public sealed partial class ChatForm
         Announce(EventKind.Done, ServerName + " is stopped", true);
     }
 
-    /// <summary>Session, Choose the server program (CH-10.1): the Windows file picker; true when one was chosen.</summary>
-    private bool ChooseServerProgram()
+    /// <summary>
+    /// Session, Choose the server program (CH-10.1, CH-10.6): the Windows file picker; the file chosen is approved: its
+    /// SHA-256 taken off the window's thread, kept in the settings, written into the conversation in full and said in
+    /// short; then <paramref name="then"/> (a start that waited for it). True when one was chosen.
+    /// </summary>
+    private bool ChooseServerProgram(Action? then = null)
     {
         var start = _settings.ServerProgram.Length > 0 ? Path.GetDirectoryName(_settings.ServerProgram) : null;
         if (ChooseFile("Choose llama.cpp's server, llama-server.exe", "llama.cpp's server (llama-server.exe)|llama-server.exe|Programs (*.exe)|*.exe", start) is not { } chosen)
@@ -363,9 +523,43 @@ public sealed partial class ChatForm
         }
 
         _settings.ServerProgram = chosen;
+        _settings.ServerProgramSha256 = string.Empty;
         SaveSettings();
-        Announce(EventKind.Done, "The server program is " + Path.GetFileName(chosen), true);
+        Do(async () =>
+        {
+            var hash = await Task.Run(() => HashOf(chosen));
+            if (IsDisposed || _settings.ServerProgram != chosen)
+            {
+                return;
+            }
+
+            if (hash is null)
+            {
+                Refuse("The server program could not be read, so it is not approved");
+                return;
+            }
+
+            _settings.ServerProgramSha256 = hash;
+            SaveSettings();
+            _transcript.AddSystemLine($"The server program {Path.GetFileName(chosen)} is approved: SHA-256 {hash}");
+            Announce(EventKind.Done, $"The server program is {Path.GetFileName(chosen)}, approved; its SHA-256 begins {ProgramApproval.Short(hash)}", true);
+            then?.Invoke();
+        });
         return true;
+    }
+
+    /// <summary>The SHA-256 of a file, or null when it cannot be read.</summary>
+    private static string? HashOf(string file)
+    {
+        try
+        {
+            using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return ProgramApproval.Of(stream);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     /// <summary>Session, Choose the model folder (CH-10.1): the Windows folder picker; true when one was chosen.</summary>

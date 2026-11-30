@@ -55,6 +55,52 @@ public sealed class ChildJob : IDisposable
         }
     }
 
+    /// <summary>
+    /// The ids of the processes in the job now (<c>JobObjectBasicProcessIdList</c>): the program put into it and every
+    /// process it started that is still running. Empty when the job is closed or Windows gives no list.
+    /// </summary>
+    public IReadOnlyList<int> ProcessIds()
+    {
+        lock (_gate)
+        {
+            var capacity = 16;
+            while (_handle != 0)
+            {
+                // JOBOBJECT_BASIC_PROCESS_ID_LIST: the count assigned and the count in the list (two DWORDs), then the
+                // ids, each the size of a pointer, from the eighth byte.
+                var size = 8 + (capacity * IntPtr.Size);
+                var buffer = Marshal.AllocHGlobal(size);
+                try
+                {
+                    if (QueryInformationJobObject(_handle, BasicProcessIdList, buffer, size, 0))
+                    {
+                        var count = Math.Min(Marshal.ReadInt32(buffer, 4), capacity);
+                        var ids = new int[count];
+                        for (var i = 0; i < count; i++)
+                        {
+                            ids[i] = (int)Marshal.ReadIntPtr(buffer, 8 + (i * IntPtr.Size));
+                        }
+
+                        return ids;
+                    }
+
+                    if (Marshal.GetLastPInvokeError() != MoreData || capacity >= MaxListed)
+                    {
+                        return [];
+                    }
+
+                    capacity *= 4;
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(buffer);
+                }
+            }
+
+            return [];
+        }
+    }
+
     /// <summary>Ends every process of the job, at once. Nothing when the job is closed.</summary>
     public void Terminate()
     {
@@ -81,7 +127,12 @@ public sealed class ChildJob : IDisposable
     }
 
     private const int ExtendedLimitInformation = 9;
+    private const int BasicProcessIdList = 3;
     private const uint KillOnJobClose = 0x2000;
+    private const int MoreData = 234;
+
+    /// <summary>The most ids a list is grown to hold; a job of more is no job axKit made.</summary>
+    private const int MaxListed = 4096;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct BasicLimits
@@ -127,6 +178,9 @@ public sealed class ChildJob : IDisposable
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool AssignProcessToJobObject(nint job, nint process);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool QueryInformationJobObject(nint job, int informationClass, nint information, int length, nint returnLength);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool TerminateJobObject(nint job, uint exitCode);

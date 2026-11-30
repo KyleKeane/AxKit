@@ -11,7 +11,7 @@ namespace AxChat.Tests;
 /// </summary>
 public sealed class LauncherTests
 {
-    private static readonly LaunchPlan Plan = new(@"C:\llama\llama-server.exe", 50123, @"C:\temp\axchat-x.key", @"C:\models", @"C:\settings\axChat-models.ini", 1);
+    private static readonly LaunchPlan Plan = new(@"C:\llama\llama-server.exe", 50123, @"C:\models", @"C:\settings\axChat-models.ini", 1);
 
     private static string Help() => File.ReadAllText(Path.Combine(Fixtures.Folder(), "chat", "llama-router", "help.txt"));
 
@@ -19,30 +19,59 @@ public sealed class LauncherTests
     public void A_start_has_exactly_the_options_of_section_4()
     {
         Assert.Equal(
-            ["--host", "127.0.0.1", "--port", "50123", "--api-key-file", @"C:\temp\axchat-x.key", "--cors-origins", "localhost", "--no-ui", "--offline",
+            ["--host", "127.0.0.1", "--port", "50123", "--cors-origins", "localhost", "--no-ui", "--offline",
              "--models-dir", @"C:\models", "--models-preset", @"C:\settings\axChat-models.ini", "--models-max", "1"],
             LlamaServer.Arguments(Plan));
     }
 
     [Fact]
-    public void A_start_names_no_model_so_the_server_is_the_router_of_the_folder()
+    public void A_start_names_no_model_and_no_key_so_the_server_is_the_router_of_the_folder()
     {
         var arguments = LlamaServer.Arguments(Plan);
 
         Assert.DoesNotContain("-m", arguments);
         Assert.DoesNotContain("--model", arguments);
+        // The second look at C2, H2 and H3: the key is in the environment, never on the command line or in a file.
         Assert.DoesNotContain("--api-key", arguments);
+        Assert.DoesNotContain("--api-key-file", arguments);
+        Assert.True(LlamaServer.IsForbidden("--api-key") && LlamaServer.IsForbidden("--api-key-file"));
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(4)]
-    public void No_start_ever_passes_an_option_axKit_never_passes(int modelsMax)
+    [InlineData(0, "1")]
+    [InlineData(-3, "1")]
+    [InlineData(1, "1")]
+    [InlineData(4, "4")]
+    [InlineData(40, "16")]
+    public void No_start_ever_passes_an_option_axKit_never_passes_or_no_limit_of_models(int modelsMax, string passed)
     {
+        // The second look at C2, L2: 0 is no limit to the router.
         var arguments = LlamaServer.Arguments(Plan with { ModelsMax = modelsMax });
 
         Assert.DoesNotContain(arguments, LlamaServer.IsForbidden);
+        Assert.Equal(passed, arguments[arguments.Count - 1]);
+    }
+
+    [Fact]
+    public void The_working_folder_is_the_programs_own_never_the_model_folder()
+    {
+        // The second look at C2, H1: ggml loads a backend library from the working folder, and the model folder is
+        // anyone's to fill; the help's run and the server's start are the same start.
+        var environment = new Dictionary<string, string> { ["PATH"] = @"C:\Windows" };
+
+        Assert.Equal(@"C:\llama", ServerProcess.StartInfo(Plan.Program, ["--help"], environment).WorkingDirectory);
+        Assert.Equal(@"C:\llama", ServerProcess.StartInfo(Plan.Program, LlamaServer.Arguments(Plan), environment).WorkingDirectory);
+        Assert.Equal(["PATH"], ServerProcess.StartInfo(Plan.Program, [], environment).Environment.Keys);
+    }
+
+    [Fact]
+    public void The_tested_build_takes_its_key_from_the_environment_and_a_build_that_does_not_is_refused()
+    {
+        Assert.True(LlamaServer.TakesKeyFromEnvironment(Help()));
+        var older = Help().Replace("(env: LLAMA_API_KEY)", string.Empty, StringComparison.Ordinal);
+
+        Assert.False(LlamaServer.TakesKeyFromEnvironment(older));
+        Assert.Contains("LLAMA_API_KEY", LlamaServer.NoKeyVariableWords, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -103,29 +132,41 @@ public sealed class LauncherTests
     [Fact]
     public void A_program_that_prints_no_help_lacks_every_option()
     {
-        Assert.Equal(9, LlamaServer.Missing(string.Empty, LlamaServer.Arguments(Plan)).Count);
+        Assert.Equal(8, LlamaServer.Missing(string.Empty, LlamaServer.Arguments(Plan)).Count);
     }
 
     [Fact]
-    public void The_environment_has_no_Hugging_Face_or_llama_names()
+    public void The_environment_holds_the_allowed_names_and_the_starts_key_alone()
     {
+        // The second look at C2, M1 (an allow-list, not a deny-list) and H2 (the key in LLAMA_API_KEY, which the router
+        // hands to its model processes, so that they refuse a caller without it).
         var parent = new Dictionary<string, string?>
         {
-            ["PATH"] = @"C:\Windows",
+            ["Path"] = @"C:\Windows",
             ["SystemRoot"] = @"C:\Windows",
+            ["windir"] = @"C:\Windows",
+            ["TEMP"] = @"C:\temp",
+            ["PROCESSOR_ARCHITECTURE"] = "AMD64",
+            ["NUMBER_OF_PROCESSORS"] = "4",
             ["HF_TOKEN"] = "not-a-token",
-            ["HF_ENDPOINT"] = "https://example.invalid",
             ["HUGGING_FACE_HUB_TOKEN"] = "not-a-token",
             ["LLAMA_ARG_HOST"] = "0.0.0.0",
-            ["llama_arg_port"] = "80",
-            ["LLAMA_API_KEY"] = "not-a-key",
-            ["LLAMA_CACHE"] = @"C:\cache",
+            ["LLAMA_API_KEY"] = "not-the-key",
+            ["GGML_BACKEND_PATH"] = @"C:\elsewhere\planted.dll",
+            ["HTTPS_PROXY"] = "http://192.0.2.1:8080",
+            ["NO_PROXY"] = "*",
+            ["SSL_CERT_FILE"] = @"C:\certs.pem",
+            ["OMP_NUM_THREADS"] = "1",
+            ["KMP_AFFINITY"] = "none",
+            ["MTMD_BACKEND_DEVICE"] = "x",
+            ["USERNAME"] = "someone",
             ["NOTHING"] = null,
         };
 
-        var clean = LlamaServer.Environment(parent);
+        var clean = LlamaServer.Environment(parent, "the-starts-key");
 
-        Assert.Equal(["PATH", "SystemRoot"], clean.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["LLAMA_API_KEY", "NUMBER_OF_PROCESSORS", "Path", "PROCESSOR_ARCHITECTURE", "SystemRoot", "TEMP", "windir"], clean.Keys.Order(StringComparer.OrdinalIgnoreCase));
+        Assert.Equal("the-starts-key", clean[LlamaServer.KeyVariable]);
     }
 
     [Theory]

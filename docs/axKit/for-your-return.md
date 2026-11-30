@@ -237,6 +237,18 @@ Each is one line to undo unless it says otherwise.
   as `> `. Replies reuse axClaude's Responding and Done sounds. The Markdown rules moved to `AxKit.Core/MarkdownPlain`,
   shared with axClaude unchanged. Root CLAUDE.md rule 8 names axChat as the third place; a GitHub app moved to
   plan.md to keep the notes under their limit. To turn back: `AddressRule`, `ChatKeys`, `AxChatKeys`.
+- **axChat watches the server it starts** (C3, with the second look at C2 folded in): the watchdog reads Windows'
+  socket tables every 2 seconds and stops the server and its job at any listener off 127.0.0.1 or ::1, any connection
+  off the loopback, a foreign program connected to a model process or listening on its port, or tables Windows does
+  not give. The key is new at each start, kept in memory, handed as `LLAMA_API_KEY` (a change to the design record's
+  section 4: no key file any more), and the model processes now refuse callers without it (they took any local caller
+  before, and their prompt cache could give a conversation back). The server runs in its program's own folder (a DLL
+  planted in the model folder loaded before) with an allow-list environment. Choosing the program approves its
+  SHA-256; a changed file is asked about. `docs/axChat/data-flow.md` is generated from `data-flow.json` and
+  `DataFlowTests` hold the code to it. Decisions you can turn back: even 127.0.0.2 is a violation; no socket tables
+  stops the server; a plain start asks before starting the server, a start by name does not. Not covered yet: the
+  libraries beside llama-server.exe are not hashed; a connection opened and closed between two checks is not seen;
+  the firewall rule waits for S1.
 - **axChat starts your llama.cpp server and manages its models** (C2): exactly the options of
   `docs/axChat/local-system.md` section 4, checked against the server's own `--help` before each start, a clean
   environment, a DPAPI key file removed once the server answers; Session, Models (list, load, unload); connections

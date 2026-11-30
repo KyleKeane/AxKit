@@ -796,6 +796,24 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axChat's watchdog stops the server and says why; the approved program (batch C3, 2026-11-30)
+
+axChat's third batch (`docs/axChat/SPEC.md` CH-10.6, CH-1.3; the second look at C2's findings): the server program
+approved by its SHA-256 and asked about when it changed, the watchdog over the server's job (listeners on 127.0.0.1
+alone, no connection outside the loopback, no other program on a model process or the server's port, every process
+the approved program), Session, Safety on F7, the question "Start llama.cpp's server?" at a plain start, the key in
+`LLAMA_API_KEY`. Held by `tests/AxChat.Tests` (`WatchdogTests`, `DataFlowTests`, `LauncherTests`, `RouterTests`) and
+`tests/AxKit.Tests` (`ChildJobTests`, `McpTests`); played on the hidden desktop, without NVDA, on 2026-11-30:
+`tests/scripts/axChat` 05 and 09 against the runner's stand-in of llama-server. Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 05 and 09; whether the notices "Approve the server
+   program?", "The server program has changed" and "Start llama.cpp's server?" are read with their text and start on
+   their confirming answer, whether "llama.cpp's server was stopped: ..." is heard whole over whatever was being said,
+   and whether F7's words are heard whole.
+2. By ear, against the real llama-server b12810 (docs/axChat/nvda-test-plan.md sections 6 and 10): a model process
+   refusing a caller without the key; a program connected to a model process stopping the server; no false stop over
+   a long conversation with a model loaded and unloaded (the console host and the model processes in the job).
+
 ## Owed: axChat starts llama.cpp's server, manages its models and keeps its connections (batch C2, 2026-11-30)
 
 axChat's second batch (`docs/axChat/SPEC.md` CH-1.3, CH-2.4, CH-2.5, CH-10): Session, Start the server and Stop the
