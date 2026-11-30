@@ -223,7 +223,11 @@ opens in the editor for its type (AG-1.4, AG-D1).
     mark, and a pull that changed the script it pointed at kept the trust (the reviewer's F, B and B2). No word
     stands for content in the mark any more: every other file whose content the mark relies on (a `.git` or
     `commondir` file, the alternates, a legacy file, an included file, a file a setting names) that axGIT cannot
-    hash, and a settings file that is a link, makes the repository not opened (`RepositoryFiles.IsContent`).
+    hash, and a settings file that is a link, makes the repository not opened (`RepositoryFiles.IsContent`),
+    except a file in a place axGIT does not read, which the notice names, and whose content your trust does not
+    cover (the ninth pass, L3: a setting naming a link is such a place, "core.excludesfile names a place axGIT does
+    not read"); after the places the notice says "Your trust does not cover what is in those places: it can change
+    after you trust the repository, and axGIT does not ask you again." (`GitTrust.PlacesNotCovered`).
   - *a repository inside that cannot be read is not opened* (N2): "submodule zip: settings that could not be read
     (…), so axGIT does not open the repository." Until then it was a risk with no mark, which a trust covered
     whatever its settings became. And `config.worktree` is read only where git reads it, with
@@ -244,6 +248,40 @@ opens in the editor for its type (AG-1.4, AG-D1).
     trust a repository, so it does not open it."); elsewhere it is "a place axGIT does not read", and a hook there set
     aside. Tried through the offline mark, which a program may set; the two recall marks are set by a cloud's driver
     alone and were tried through the decision on the attributes, never on a real cloud drive.
+  Since the review's ninth pass (2026-11-29) **a read never runs a hook, and a folder axGIT cannot list is never
+  taken as empty**:
+  - *no read runs a hook* (H1): every read of a trusted repository (the lists, a diff, a commit shown, the reads
+    before a fetch, pull and push, and the question of git's ownership check) runs with the empty hooks folder and
+    each hook of the settings off (`GitTrust.NoHooks`, the same `core.hooksPath` override the changing commands get),
+    whatever the check found and also for a hook the user trusted; the status runs with git's optional locks off
+    (`--no-optional-locks`), so that it writes no index. Until then a status refreshed the index and git ran
+    post-index-change, also one that was a link set aside on the changing commands (the reviewer's r3). Every git
+    process of a session starts in one place (`GitSession.GitAsync`), which `GitTrustListedTests` holds from the
+    sources, and the class test writes every hook git knows and runs every read: none runs. The changing commands
+    still run the hooks the user trusted, as git does, except those AG-1.6b and N1 set aside.
+  - *a folder axGIT cannot list is not empty* (M1, L1): a listing Windows refuses gives no list
+    (`RepositoryFiles.Entries` is null, an empty folder's is empty; until then both were empty). A hooks folder axGIT
+    cannot list, or whose attributes it cannot read, has its hooks set aside: "the hooks in .git/hooks: cannot be
+    listed, set aside" (the reviewer's r5: the scan found no hook and git opened the hook by its name). Any other
+    folder of a git folder it cannot list (`refs`, `modules`, a legacy `remotes` folder) makes the repository not
+    opened: "axGIT cannot list .git/refs, so it does not open the repository." (the reviewer's r8).
+  - *every hook git would open is read by its exact path* (L5): beside the files the listing gives, each name of
+    git's own list of hooks (`GitTrust.HookNames`, the 28 headings of githooks in git 2.53.0.windows.2, held to the
+    fixture `tests/fixtures/git/githooks.txt`) is read as `<folder>\<name>` and as `<name>.exe` (Git for Windows
+    starts `pre-commit.exe` where there is no `pre-commit`, tried), so that a file reached by a short name (a
+    `pre-push.sample` with the short name `PRE-PUSH`, which git ran unread) is hashed or set aside.
+  - *an emptied `core.hooksPath` is git's value* (L2): the last value counts also when it is empty (a later line or
+    an included file emptying it); "" is no path axGIT reads, so its hooks are set aside ("the hooks in "": a place
+    axGIT does not read, set aside"). git 2.53 runs no hook at all with an empty value (tried); the scan had read the
+    folder of an earlier line instead.
+  - *a trust lasts only where every git folder's identity does* (L4): a trust is kept in the settings only when the
+    identity of every git folder in the mark lasts (`TrustScan.Lasting`), an inner repository's and the common
+    folder's among them, and the notice names the file system of the one that does not; and the check for the cloud
+    comes before any handle is opened: the look for links on a path reads each entry's attributes and never opens one
+    the cloud's marks name (`RepositoryFiles.IsLink` takes it for a link; a path below it is a place axGIT does not
+    read, and the cloud's look stops at it), and a link's target and a folder's
+    identity are never read from such an entry. Decided from identities and attributes in the tests: this computer
+    has no FAT volume and no cloud sync root.
   `GitTrust.Overrides`, the setting
   aside by name of the passes before, stays as a second line, used where a trusted repository's program lies in
   its work tree (AG-1.6b).
@@ -454,8 +492,8 @@ opens in the editor for its type (AG-1.4, AG-D1).
     build runs a newer git). In `GitSessionTests`, the second line: every name of `GitTrust.ProgramNamesTable` set
     in a clone and its submodule to a program in the clone's work tree, the clone's own `core.unsetenvvars`
     clearing the variables axGIT's settings travel in, and every command run through a trusted `GitSession` as the
-    window runs it (L3 of the fifth pass: the reads as they are, the changing commands with what the check found
-    in the work tree set aside): no changing command leaves a mark, and every one but a signed commit succeeds, a
+    window runs it (L3 of the fifth pass: the reads as they are, with no hooks since the ninth pass, H1; the
+    changing commands with what the check found in the work tree set aside): no changing command leaves a mark, and every one but a signed commit succeeds, a
     hook of the settings among them (L7, on git 2.54 and later). In `GitBoundsTests`, the fifth pass: P1's climb,
     P2's forms, P3's race, L1 through `git config --get-urlmatch`, L2 and L5, and each of git's variables for other
     folders on its own (L3 of the sixth pass). In `GitAskedOnceTests`, the sixth pass: a clean repository and each

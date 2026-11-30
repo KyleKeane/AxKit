@@ -14,12 +14,24 @@ namespace AxGit.Core;
 /// folder read is (<see cref="FolderIdentity"/>; the seventh pass, T1), read before the rest of the scan; a trust holds
 /// only for the folder it was given in. <paramref name="SetAside"/>: the hooks axGIT cannot hash, and the hooks folders
 /// it does not read, each as its risk is said (the eighth pass, N1); while there is one, a changing command runs with
-/// no hooks at all, as with a hooks folder in the work tree.
+/// no hooks at all, as with a hooks folder in the work tree. <paramref name="Identities"/>: the identity of every git
+/// folder the scan read, in the mark (N3), the opened one's among them (the ninth pass, L4).
 /// </summary>
-public sealed record TrustScan(IReadOnlyList<Risk> Found, string? Problem, string Mark = "", IReadOnlyList<string>? Hooks = null, IReadOnlyList<string>? InTree = null, string? GitDir = null, IReadOnlyList<string>? Programs = null, FolderIdentity? Identity = null, IReadOnlyList<string>? SetAside = null)
+public sealed record TrustScan(IReadOnlyList<Risk> Found, string? Problem, string Mark = "", IReadOnlyList<string>? Hooks = null, IReadOnlyList<string>? InTree = null, string? GitDir = null, IReadOnlyList<string>? Programs = null, FolderIdentity? Identity = null, IReadOnlyList<string>? SetAside = null, IReadOnlyList<FolderIdentity>? Identities = null)
 {
     /// <summary>Whether what the repository would run is known: its files could be read.</summary>
     public bool Known => Problem is null;
+
+    /// <summary>
+    /// Whether a trust of this scan may be kept between openings (L4 of the review's ninth pass): the opened git
+    /// folder's identity lasts, and so does every other one in the mark, an inner repository's and the common folder's
+    /// among them (<see cref="FolderIdentity.Lasting"/>). One on a FAT stick or a share, whose IDs may come again, keeps
+    /// the trust to the session; until then only the opened one's was asked.
+    /// </summary>
+    public bool Lasting => Identity is { Lasting: true } && (Identities ?? []).All(identity => identity.Lasting);
+
+    /// <summary>The identity that keeps a trust from lasting, for the notice's words (the opened git folder's, or the first other one that does not last); null where the trust lasts or no identity was read.</summary>
+    public FolderIdentity? NotLasting => Identity is not { Lasting: true } ? Identity : (Identities ?? []).FirstOrDefault(identity => !identity.Lasting);
 
     /// <summary>The risks' words, as the notice says them, in the order found.</summary>
     public IReadOnlyList<string> Risks { get; } = [.. Found.Select(risk => risk.Words)];
@@ -416,6 +428,15 @@ public static class GitTrustScan
             return identity;
         }
 
+        /// <summary>The identities of every git folder read (L4 of the ninth pass: a trust is kept only where all of them last).</summary>
+        public IReadOnlyList<FolderIdentity> Identities()
+        {
+            lock (_gate)
+            {
+                return [.. _identities.Values];
+            }
+        }
+
         /// <summary>L1 of the eighth pass: every git folder's identity read again at the scan's end; one another folder now (swapped while it was read) makes the scan's problem.</summary>
         public void SameFolders()
         {
@@ -565,10 +586,15 @@ public static class GitTrustScan
             var modules = Path.Combine(common, "modules");
             if (RepositoryFiles.Attributes(modules, root) is { } kind && !kind.HasFlag(FileAttributes.ReparsePoint) && !reading.InCloud(modules, own: true))
             {
-                var (found, tooDeep, cloud) = ModuleFolders(modules, root);
+                var (found, tooDeep, cloud, notListed) = ModuleFolders(modules, root);
                 foreach (var folder in cloud)
                 {
                     reading.InCloud(folder, own: true);
+                }
+
+                foreach (var folder in notListed)
+                {
+                    reading.Fail(GitTrust.NotListed(reading.Shown(folder)));
                 }
 
                 queue = [.. found.Where(seen.Add).Select(folder => new Nested(Path.GetRelativePath(modules, folder).Replace('\\', '/'), folder, null, 1))];
@@ -591,7 +617,7 @@ public static class GitTrustScan
         var risks = reading.Risks.Distinct().ToList();
         var lines = reading.Lines.Concat(risks.Select(risk => $"risk {risk.Kind} {risk.Words}"));
         return new TrustScan(risks, null, GitTrust.Mark(lines), reading.Hooks, [.. reading.InTree.Distinct(StringComparer.Ordinal)], gitDir, [.. reading.Programs.Distinct(StringComparer.Ordinal)],
-            identity, [.. reading.SetAside.Distinct(StringComparer.Ordinal)]);
+            identity, [.. reading.SetAside.Distinct(StringComparer.Ordinal)], reading.Identities());
     }
 
     /// <summary>
@@ -897,13 +923,15 @@ public static class GitTrustScan
             }
 
             reading.Add(name, new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace("core.hookspath")));
-            reading.Aside(name, GitTrust.HooksAside(value, RepositoryFiles.NotRead), $"hooks {value} not read, set aside");
+            reading.Aside(name, GitTrust.HooksAside(value.Length == 0 ? "\"\"" : value, RepositoryFiles.NotRead), $"hooks {value} not read, set aside");
             return null;
         }
 
-        var ownHooks = settings.LastOrDefault(setting => IsHooksPath(setting) && setting.Value is { Length: > 0 })?.Value;
+        // L2 (the review's ninth pass): an empty value is git's value too, the last one counting (git 2.53 then runs no
+        // hook at all, tried; another version need not); "" is no path axGIT reads, so its hooks are set aside.
+        var ownHooks = settings.LastOrDefault(setting => IsHooksPath(setting) && setting.Value is not null)?.Value;
         var folders = new List<string?> { ownHooks is null ? Path.Combine(common, "hooks") : HooksFolder(ownHooks) };
-        folders.AddRange(named.Except(settings).Where(setting => IsHooksPath(setting) && setting.Value is { Length: > 0 }).Select(setting => HooksFolder(setting.Value!)));
+        folders.AddRange(named.Except(settings).Where(setting => IsHooksPath(setting) && setting.Value is not null).Select(setting => HooksFolder(setting.Value!)));
         var hooksFolders = folders.OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         foreach (var folder in hooksFolders)
         {
@@ -1135,7 +1163,10 @@ public static class GitTrustScan
     /// command (<see cref="Reading.Aside"/>): a hook that is a link or another reparse point (its target, wherever it
     /// lies, the work tree among them, is never read), one Windows would not let axGIT read, one only in the cloud (N4;
     /// of the repository's own files the scan's problem), and every hook of a folder axGIT does not read (on another
-    /// computer, a link, a place not read, the cloud).
+    /// computer, a link, a place not read, the cloud). Since the ninth pass (2026-11-29) a folder axGIT cannot list, or
+    /// whose attributes it cannot read, is never taken for empty: its hooks are set aside (M1); and each hook git knows
+    /// (<see cref="GitTrust.HookNames"/>, with <see cref="GitTrust.HookExtension"/>) is read by its exact path beside
+    /// the files the listing gives (L5), so that one reached by a short name is hashed or set aside too.
     /// </summary>
     private static void HooksIn(Reading reading, string folder, string name)
     {
@@ -1167,17 +1198,44 @@ public static class GitTrustScan
             return;
         }
 
-        if (RepositoryFiles.Attributes(folder, reading.Root) is not { } kind || !kind.HasFlag(FileAttributes.Directory))
+        var (kind, missing) = RepositoryFiles.Look(folder, reading.Root);
+        if (missing || kind is { } there && !there.HasFlag(FileAttributes.Directory))
         {
             reading.Line($"hooks {folder} none");
             return;
         }
 
-        var entries = RepositoryFiles.Entries(folder, reading.Root).OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        // M1 (the review's ninth pass): a folder axGIT cannot list is never taken for empty; git opens its hooks by name.
+        if (kind is null || RepositoryFiles.Entries(folder, reading.Root) is not { } listed)
+        {
+            reading.Aside(name, GitTrust.HooksAside(reading.Shown(folder), GitTrust.CannotBeListed), $"hooks {folder} cannot be listed, set aside");
+            return;
+        }
+
+        var entries = listed.OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList();
         reading.Line($"hooks {folder}: {string.Join("/", entries.Select(entry => entry.Name))}");
-        foreach (var (file, _, attributes) in entries.Where(entry => !entry.IsFolder && GitTrust.IsHook(entry.Name)))
+
+        // L5 (the ninth pass): every file the listing gives that is a hook, and every name git knows read by its exact
+        // path (with Git for Windows' extension too), whatever the listing says: a file reached by a short name is read.
+        var names = entries.Where(entry => !entry.IsFolder && GitTrust.IsHook(entry.Name)).Select(entry => entry.Name)
+            .Concat(GitTrust.HookNames.SelectMany(hook => new[] { hook, hook + GitTrust.HookExtension }))
+            .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList();
+        foreach (var file in names)
         {
             var path = Path.Combine(folder, file);
+            var (hookKind, hookMissing) = RepositoryFiles.Look(path, reading.Root);
+            if (hookMissing || hookKind is { } folderKind && folderKind.HasFlag(FileAttributes.Directory) && !folderKind.HasFlag(FileAttributes.ReparsePoint))
+            {
+                // Not there, or a folder, which git cannot start.
+                continue;
+            }
+
+            if (hookKind is not { } attributes)
+            {
+                reading.Aside(name, GitTrust.HookAside(file, GitTrust.Unreadable), $"hook {path} unread, set aside");
+                continue;
+            }
+
             if (RepositoryFiles.InCloud(attributes))
             {
                 // Of the repository's own files the scan's problem; elsewhere set aside.
@@ -1215,7 +1273,19 @@ public static class GitTrustScan
         {
             reading.Cancellation.ThrowIfCancellationRequested();
             var (at, depth) = stack.Pop();
-            foreach (var (entry, isFolder, attributes) in RepositoryFiles.Entries(at, reading.Root))
+            if (RepositoryFiles.Entries(at, reading.Root) is not { } entries)
+            {
+                // L1 (the review's ninth pass): a folder that cannot be listed is not taken for one without links; the
+                // hooks folder at the top is left to HooksIn, which sets its hooks aside (M1).
+                if (depth != 1 || !Path.GetFileName(at).Equals("hooks", StringComparison.OrdinalIgnoreCase))
+                {
+                    reading.Fail(GitTrust.NotListed(reading.Shown(at)));
+                }
+
+                continue;
+            }
+
+            foreach (var (entry, isFolder, attributes) in entries)
             {
                 var path = Path.Combine(at, entry);
                 if (RepositoryFiles.InCloud(attributes))
@@ -1251,17 +1321,25 @@ public static class GitTrustScan
     /// <see cref="GitTrust.Deep"/> levels down and no further (a submodule's name with slashes is as many folders, and
     /// a repository's own <c>modules</c> folder one more); a folder at that depth that holds folders still is given
     /// in <c>TooDeep</c>, so that it is named and never taken as holding nothing; a folder only in the cloud (the eighth
-    /// pass, N4) is not looked into and is given in <c>Cloud</c>. Read through <see cref="RepositoryFiles"/>, from
-    /// <paramref name="root"/>.
+    /// pass, N4) is not looked into and is given in <c>Cloud</c>; a folder that cannot be listed (the ninth pass, L1) is
+    /// given in <c>NotListed</c>, never taken for one that holds nothing. Read through <see cref="RepositoryFiles"/>,
+    /// from <paramref name="root"/>.
     /// </summary>
-    public static (IReadOnlyList<string> Found, IReadOnlyList<string> TooDeep, IReadOnlyList<string> Cloud) ModuleFolders(string modules, string root)
+    public static (IReadOnlyList<string> Found, IReadOnlyList<string> TooDeep, IReadOnlyList<string> Cloud, IReadOnlyList<string> NotListed) ModuleFolders(string modules, string root)
     {
         var found = new List<string>();
         var tooDeep = new List<string>();
         var cloud = new List<string>();
+        var notListed = new List<string>();
         void Look(string folder, int depth)
         {
-            var inside = RepositoryFiles.Entries(folder, root).Where(entry => entry.IsFolder).OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            if (RepositoryFiles.Entries(folder, root) is not { } entries)
+            {
+                notListed.Add(Path.GetFullPath(folder));
+                return;
+            }
+
+            var inside = entries.Where(entry => entry.IsFolder).OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList();
             if (depth > GitTrust.Deep)
             {
                 if (inside.Count > 0)
@@ -1306,12 +1384,20 @@ public static class GitTrustScan
             Look(modules, 1);
         }
 
-        return (found, tooDeep, cloud);
+        return (found, tooDeep, cloud, notListed);
     }
 
-    /// <summary>The names of a folder's files, in order; none when there is no such folder.</summary>
-    private static List<string> FileNames(Reading reading, string folder) =>
-        [.. RepositoryFiles.Entries(folder, reading.Root).Where(entry => !entry.IsFolder).Select(entry => entry.Name).Order(StringComparer.OrdinalIgnoreCase)];
+    /// <summary>The names of a folder's files, in order; none when there is no such folder; a folder that cannot be listed the scan's problem (L1 of the ninth pass), and none.</summary>
+    private static List<string> FileNames(Reading reading, string folder)
+    {
+        if (RepositoryFiles.Entries(folder, reading.Root) is not { } entries)
+        {
+            reading.Fail(GitTrust.NotListed(reading.Shown(folder)));
+            return [];
+        }
+
+        return [.. entries.Where(entry => !entry.IsFolder).Select(entry => entry.Name).Order(StringComparer.OrdinalIgnoreCase)];
+    }
 
     /// <summary>
     /// A path of a setting as git reads it, as it is (the sixth pass, M1: untrimmed; <see cref="Readable"/> says first

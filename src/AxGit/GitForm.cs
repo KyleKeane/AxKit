@@ -418,7 +418,7 @@ public sealed partial class GitForm : ItemForm
 
         SetGitItems(false);
         UpdateStatusBar();
-        var session = new GitSession(root, scan => _settings.Trusts(root, scan.Mark, scan.Identity));
+        var session = new GitSession(root, scan => _settings.Trusts(root, scan));
         TrustScan? scan = null;
         try
         {
@@ -595,8 +595,9 @@ public sealed partial class GitForm : ItemForm
         var changed = changedWhileAsked ? "What axGIT finds in this repository changed while you were asked, so it is not trusted; here is what it holds now. "
             : _settings.TrustedAnother(root, scan.Identity) ? "The repository in this folder is not the one you trusted here, so nothing is trusted for it yet. "
             : _settings.WasTrusted(root) ? "What axGIT finds in this repository differs from what you trusted, so it is not trusted now. " : string.Empty;
-        var kept = scan.Identity is { Lasting: true } ? string.Empty
-            : $"Its drive ({FolderIdentity.NameOf(scan.Identity)}) gives a folder no lasting identity, so axGIT keeps no trust of it: a trust holds while this repository stays open, and you are asked again when you next open it. ";
+        // L4 (the ninth pass): every git folder read must last, a submodule's on another drive among them.
+        var kept = scan.Lasting ? string.Empty
+            : $"Its drive ({FolderIdentity.NameOf(scan.NotLasting)}) gives a folder no lasting identity, so axGIT keeps no trust of it: a trust holds while this repository stays open, and you are asked again when you next open it. ";
         var programs = GitTrust.Programs(risks);
         var places = GitTrust.Places(risks);
         var notKnown = GitTrust.NotKnown(risks);
@@ -610,7 +611,8 @@ public sealed partial class GitForm : ItemForm
         // G2: what trust means, the one text, every time.
         var limit = GitTrust.TrustLimit + " ";
         var other = notKnown.Count == 0 ? string.Empty : $"It has settings axGIT does not know to be harmless: {string.Join(", ", notKnown)}. ";
-        var elsewhere = places.Count == 0 ? string.Empty : $"Its files lead git to places axGIT does not read: {string.Join(", ", places)}. ";
+        // L3 (the ninth pass): what lies in such a place is not in the mark, and the notice says so.
+        var elsewhere = places.Count == 0 ? string.Empty : $"Its files lead git to places axGIT does not read: {string.Join(", ", places)}. {GitTrust.PlacesNotCovered} ";
         // T4: said once, here, since a repository with a program in its work tree is asked about by that setting.
         var inTree = scan.InTree is not { Count: > 0 } tree ? string.Empty
             : $"Its hooks folder or programs lie in its work tree, where a switch or a pull can change them while git runs ({string.Join(", ", tree)}): even trusted, axGIT stages, commits, switches, fetches, pulls and pushes without them, and you run those that need them in a terminal. ";
@@ -710,8 +712,8 @@ public sealed partial class GitForm : ItemForm
                 return;
             }
 
-            // T1: kept in the settings where the git folder's identity lasts; elsewhere the session alone holds it.
-            if (_settings.Trust(root, session.Scan.Mark, session.Scan.Identity))
+            // T1: kept in the settings where the identity of every git folder read lasts (L4 of the ninth pass); elsewhere the session alone holds it.
+            if (_settings.Trust(root, session.Scan))
             {
                 SaveSettings();
             }

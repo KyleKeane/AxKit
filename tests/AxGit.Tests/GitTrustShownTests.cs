@@ -60,14 +60,14 @@ public sealed class GitTrustShownTests : IDisposable
     {
         var path = Repository("same", "A\n");
         var settings = new GitSettings();
-        GitSession Open() => new(path, scan => settings.Trusts(path, scan.Mark, scan.Identity), _env);
+        GitSession Open() => new(path, scan => settings.Trusts(path, scan), _env);
 
         var first = Open();
         await first.CheckAsync();
         Assert.False(first.Trusted);
         Assert.True(await first.TrustAsync(first.Scan));
         Assert.True(first.Scan.Identity is { Lasting: true }, $"the test folder's volume gives no lasting identity: {first.Scan.Identity}");
-        Assert.True(settings.Trust(path, first.Scan.Mark, first.Scan.Identity));
+        Assert.True(settings.Trust(path, first.Scan));
 
         // The same A, opened again: trusted, no notice.
         var again = Open();

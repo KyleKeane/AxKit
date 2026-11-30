@@ -8,8 +8,8 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 59 owed in all.
-- Owed a hearing with NVDA: 43.
+- 60 owed in all.
+- Owed a hearing with NVDA: 44.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
@@ -17,6 +17,7 @@ dated pass; then the script writes this page again.
 ## Owed a hearing with NVDA
 
 - The NVDA test record: every end of a message's flight says a draft left on the row (the ninth review of 2026-11-29). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
+- The NVDA test record: axGIT's reads run no hook, and a folder it cannot list is not empty (the review's ninth pass of 2026-11-29). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axGIT trusts nothing its mark cannot cover (the review's eighth pass of 2026-11-28). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: a message whose Enter went is never given back, a draft left on the row is said (the eighth review of 2026-11-28). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axGIT trusts the repository it showed, as it showed it (the review's seventh pass of 2026-11-28). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.

@@ -42,7 +42,9 @@ Updated 2026-11-28, early morning.
   hash is set aside or refuses the opening, and the trust names every git folder. The ninth look at the message
   path found a draft left unsaid on a stop or an interrupt; fixed: every way a message's flight ends goes through
   one decision, and a draft left on the row is said. The ninth look at axGIT found a set-aside hook run by a read
-  of the status; its batch is next: no read runs a hook, and a folder axGIT cannot list is never taken as empty.
+  of the status; fixed: no read runs a hook, and a folder axGIT cannot list is never taken as empty. The tenth
+  look at the message path found words claiming more than the frames showed (/exit written out as "may not have
+  taken it"); its batch is next, moving every decision and word about a message into the tested core.
 - **Fable and Opus**: on 2026-11-28 you said Fable's credits were nearly spent. Every remaining fix batch has
   its written brief with the decisions in it, and the state, the order and the process are in
   `C:\Temp\axkit-tools\HANDOFF.md`, so that Opus can run them; the design work on branches (the graph's
@@ -214,6 +216,13 @@ Each is one line to undo unless it says otherwise.
   and a cloud-only file in the repository's own folder refuse the opening. The trust names every git folder read
   (common, modules) by identity, read again at the scan's end; a share never keeps a trust between openings. So
   every trust is asked once more. To turn back: `TrustScan.SetAside`, `Reading.Hashed`, `FolderIdentity.IsLasting`.
+- **No read runs a hook, also one you trusted** (B4i): every git process of a session starts in one place
+  (`GitSession.GitAsync`); reads get the empty hooks folder and status runs with `--no-optional-locks`, so a trusted
+  `post-index-change` no longer fires when axGIT shows the lists. A hooks folder that cannot be listed is set aside;
+  any other git subfolder that cannot be listed refuses the opening. Each of git's 28 hook names (githooks of git
+  2.53, a fixture, renewed by hand; a newer git's names are warned about) is read by its exact path, `.exe` too.
+  An empty `core.hooksPath` sets every hook aside. One non-lasting git folder, a submodule's too, means no trust
+  kept between openings. To turn back: `GitTrust.NoHooks`, `GitTrust.HookNames`, `TrustScan.Lasting`.
 - **The trust text says exactly what is read before trust**: "axGIT runs no git in it and reaches no server: it
   reads only the repository's own files, where they lie (a repository on a share is read on the share), and the
   files on this computer its settings name".

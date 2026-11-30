@@ -66,8 +66,8 @@ public sealed partial class GitForm
         try
         {
             var result = changes ? await session.ChangeAsync(arguments, timeout, default, settings) : await session.RunAsync(arguments, timeout);
-            // The subcommand alone (AG-8.2): the arguments hold the commit message and the paths.
-            Log.Info($"git {arguments[0]}: exit {result.ExitCode} in {watch.ElapsedMilliseconds} ms{(result.Ok ? string.Empty : ", " + result.FirstLine)}");
+            // The subcommand alone (AG-8.2): the arguments hold the commit message and the paths; git's own options before it (a status's --no-optional-locks) left out.
+            Log.Info($"git {arguments.FirstOrDefault(argument => !argument.StartsWith('-')) ?? arguments[0]}: exit {result.ExitCode} in {watch.ElapsedMilliseconds} ms{(result.Ok ? string.Empty : ", " + result.FirstLine)}");
             return result;
         }
         catch (GitNotFoundException)

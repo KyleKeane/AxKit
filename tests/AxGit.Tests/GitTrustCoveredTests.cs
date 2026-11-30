@@ -270,12 +270,12 @@ public sealed class GitTrustCoveredTests : IDisposable
         File.WriteAllText(Path.Combine(own, "commondir"), Path.Combine(main, ".git").Replace('\\', '/') + "\n");
         var settings = new GitSettings();
         var session = await TrustedAsync(tree);
-        Assert.True(settings.Trust(tree, session.Scan.Mark, session.Scan.Identity));
+        Assert.True(settings.Trust(tree, session.Scan));
 
         Swap(Path.Combine(main, ".git"));
         await session.CheckAsync();
         Assert.False(session.Trusted);
-        var again = new GitSession(tree, scan => settings.Trusts(tree, scan.Mark, scan.Identity), _env);
+        var again = new GitSession(tree, scan => settings.Trusts(tree, scan), _env);
         await again.CheckAsync();
         Assert.True(again.Scan.Known, again.Scan.Problem);
         Assert.False(again.Trusted);
@@ -289,12 +289,12 @@ public sealed class GitTrustCoveredTests : IDisposable
         var module = WithSubmodule(root);
         var settings = new GitSettings();
         var session = await TrustedAsync(root);
-        Assert.True(settings.Trust(root, session.Scan.Mark, session.Scan.Identity));
+        Assert.True(settings.Trust(root, session.Scan));
 
         Swap(module);
         await session.CheckAsync();
         Assert.False(session.Trusted);
-        var again = new GitSession(root, scan => settings.Trusts(root, scan.Mark, scan.Identity), _env);
+        var again = new GitSession(root, scan => settings.Trusts(root, scan), _env);
         await again.CheckAsync();
         Assert.True(again.Scan.Known, again.Scan.Problem);
         Assert.False(again.Trusted);
@@ -345,7 +345,7 @@ public sealed class GitTrustCoveredTests : IDisposable
         Assert.True(scan.Known, scan.Problem);
         Assert.NotNull(scan.Identity);
         Assert.False(scan.Identity!.Lasting, scan.Identity.Text);
-        Assert.False(new GitSettings().Trust(shared, scan.Mark, scan.Identity));
+        Assert.False(new GitSettings().Trust(shared, scan));
     }
 
     /// <summary>N2, L3: git's rule for whether it reads config.worktree, by the value of extensions.worktreeConfig in the config file; one git would refuse is read.</summary>

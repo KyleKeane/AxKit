@@ -46,7 +46,15 @@ public static class RepositoryFiles
     public static string? Place(string path, string? root) => Place(path, root, lastMayBeLink: false);
 
     /// <summary><see cref="Place"/>; <paramref name="lastMayBeLink"/>: the entry itself may be a link, for a read of its own attributes alone (which tell a link).</summary>
-    private static string? Place(string path, string? root, bool lastMayBeLink)
+    private static string? Place(string path, string? root, bool lastMayBeLink) =>
+        Positive(path, root) is { } place && NoLinkBetween(place.Top, place.Full, lastMayBeLink) ? place.Full : null;
+
+    /// <summary>
+    /// The full path of <paramref name="path"/> and the folder its look for links starts from (the repository's
+    /// folder, or the drive's root) when it is in a positive local form by its text alone; null otherwise. Nothing on
+    /// the disk is read but whether its drive is a network drive.
+    /// </summary>
+    private static (string Full, string Top)? Positive(string path, string? root)
     {
         string full;
         try
@@ -78,7 +86,7 @@ public static class RepositoryFiles
         // Under the repository's own folder, wherever that lies (a repository opened on a share reads its own files there).
         if (root is not null && Under(root, full))
         {
-            return NoLinkBetween(root, full, lastMayBeLink) ? full : null;
+            return (full, root);
         }
 
         if (full.Length < 3 || !char.IsAsciiLetter(full[0]) || full[1] != ':' || full[2] != Path.DirectorySeparatorChar || IsNetworkDrive(full[0]))
@@ -86,7 +94,7 @@ public static class RepositoryFiles
             return null;
         }
 
-        return NoLinkBetween(full[..3], full, lastMayBeLink) ? full : null;
+        return (full, full[..3]);
     }
 
     /// <summary>Whether a path is written as a device path: it starts with <c>\\?\</c>, <c>\\.\</c> or <c>\??\</c>, with either slash.</summary>
@@ -142,6 +150,14 @@ public static class RepositoryFiles
                 return ex is FileNotFoundException or DirectoryNotFoundException;
             }
 
+            // L4 (the review's ninth pass): an entry only in the cloud is told from its attributes and never opened to
+            // ask whether it is a link; it may end the path, which is then read no further than its attributes, and
+            // nothing below it is looked at (that would fetch its listing).
+            if (InCloud(kind))
+            {
+                return string.Equals(at, full, StringComparison.OrdinalIgnoreCase);
+            }
+
             if (kind.HasFlag(FileAttributes.ReparsePoint) && IsLink(at, kind))
             {
                 return false;
@@ -153,10 +169,22 @@ public static class RepositoryFiles
 
     /// <summary>
     /// Whether an entry with a reparse point is a link to another place (a symbolic link or a junction); a folder
-    /// or file of a cloud drive carries one too and is no link. One that cannot be told is taken for a link.
+    /// or file of a cloud drive carries one too and is no link. One that cannot be told is taken for a link, and so is
+    /// one whose attributes <paramref name="kind"/> mark it as only in the cloud (L4 of the ninth pass): telling would
+    /// open it.
     /// </summary>
     public static bool IsLink(string path, FileAttributes kind)
     {
+        if (InCloud(kind))
+        {
+            return true;
+        }
+
+        if (!kind.HasFlag(FileAttributes.ReparsePoint))
+        {
+            return false;
+        }
+
         try
         {
             return (kind.HasFlag(FileAttributes.Directory) ? new DirectoryInfo(path).LinkTarget : new FileInfo(path).LinkTarget) is not null;
@@ -182,24 +210,20 @@ public static class RepositoryFiles
     /// <summary>
     /// Whether <paramref name="path"/>, or a folder on its way from the repository's root (or from its drive's root),
     /// is marked as only in the cloud (<see cref="InCloud(FileAttributes)"/>): each read by its own attributes, from
-    /// the top down, stopping at the first that is, or at one that is not there. The root itself is looked at too.
-    /// False for a place <see cref="Place"/> refuses, which is never read anyway.
+    /// the top down, stopping at the first that is, or at one that is not there, or at a reparse point that is not (a
+    /// link: never followed, nor opened to tell it, L4 of the ninth pass). The root itself is looked at too. False for a
+    /// place whose text <see cref="Place"/> refuses, which is never read anyway.
     /// </summary>
     public static bool InCloudOnTheWay(string path, string? root)
     {
-        // A place Place refuses is never touched, not even its attributes (P2).
-        if (Place(path, root, lastMayBeLink: true) is not { } full)
+        // A place Place refuses by its text is never touched, not even its attributes (P2).
+        if (Positive(path, root) is not { } place)
         {
             return false;
         }
 
-        var top = root is not null && Under(root, full) ? Path.GetFullPath(root)
-            : full.Length >= 3 && char.IsAsciiLetter(full[0]) && full[1] == ':' && full[2] == Path.DirectorySeparatorChar ? full[..3] : null;
-        if (top is null)
-        {
-            return false;
-        }
-
+        var full = place.Full;
+        var top = Path.GetFullPath(place.Top);
         var at = top;
         var parts = Path.GetRelativePath(top, full) is var relative && relative != "." ? relative.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries) : [];
         foreach (var part in parts.Prepend(string.Empty))
@@ -207,9 +231,15 @@ public static class RepositoryFiles
             at = part.Length == 0 ? at : Path.Combine(at, part);
             try
             {
-                if (InCloud(File.GetAttributes(at)))
+                var kind = File.GetAttributes(at);
+                if (InCloud(kind))
                 {
                     return true;
+                }
+
+                if (kind.HasFlag(FileAttributes.ReparsePoint) && part.Length > 0)
+                {
+                    return false;
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
@@ -241,23 +271,66 @@ public static class RepositoryFiles
         }
     }
 
-    /// <summary>A folder's entries, each with whether it is a folder and its own attributes; none when it cannot be listed, is a place axGIT does not read, or is only in the cloud (N4: listing it would fetch it; the scan names it first).</summary>
-    public static List<(string Name, bool IsFolder, FileAttributes Attributes)> Entries(string folder, string? root)
+    /// <summary>
+    /// An entry's own attributes, as <see cref="Attributes"/> gives them, and whether Windows said there is no such
+    /// entry (<paramref name="Missing"/>; the review's ninth pass, L5): no attributes and not missing is an entry axGIT
+    /// cannot read, or a place it does not read, never taken for one that is not there.
+    /// </summary>
+    public static (FileAttributes? Kind, bool Missing) Look(string path, string? root)
     {
-        if (Place(folder, root) is not { } full || Attributes(full, root) is { } kind && InCloud(kind))
+        if (Place(path, root, lastMayBeLink: true) is not { } full)
+        {
+            return (null, false);
+        }
+
+        try
+        {
+            return (File.GetAttributes(full), false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return (null, ex is FileNotFoundException or DirectoryNotFoundException);
+        }
+    }
+
+    /// <summary>
+    /// A folder's entries, each with whether it is a folder and its own attributes: none for a folder that is empty, is
+    /// not there or is no folder; null (the review's ninth pass, M1) when it cannot be listed (Windows refused it, which
+    /// until then gave none, the folder taken for empty), is a place axGIT does not read, or is only in the cloud (N4:
+    /// listing it would fetch it; the scan names it first).
+    /// </summary>
+    public static List<(string Name, bool IsFolder, FileAttributes Attributes)>? Entries(string folder, string? root)
+    {
+        if (Place(folder, root) is not { } full)
+        {
+            return null;
+        }
+
+        var (kind, missing) = Look(full, root);
+        if (missing || kind is { } there && !there.HasFlag(FileAttributes.Directory))
         {
             return [];
+        }
+
+        if (kind is not { } known || InCloud(known))
+        {
+            return null;
         }
 
         try
         {
             return [.. new FileSystemEnumerable<(string, bool, FileAttributes)>(full,
                 (ref FileSystemEntry entry) => (entry.FileName.ToString(), entry.IsDirectory, entry.Attributes),
-                new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = true, ReturnSpecialDirectories = false })];
+                new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false, ReturnSpecialDirectories = false })];
+        }
+        catch (DirectoryNotFoundException)
+        {
+            // Gone since its attributes were read: nothing in it.
+            return [];
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return [];
+            return null;
         }
     }
 
@@ -395,6 +468,12 @@ public static class RepositoryFiles
                 return "none";
             }
 
+            // L4 (the ninth pass): an entry only in the cloud is never opened, not even to read a link's target.
+            if (InCloud(kind))
+            {
+                return "cloud";
+            }
+
             return (kind.HasFlag(FileAttributes.Directory) ? new DirectoryInfo(full).LinkTarget : new FileInfo(full).LinkTarget) ?? "none";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -415,7 +494,8 @@ public static class RepositoryFiles
     /// </summary>
     public static FolderIdentity? Identity(string path, string? root)
     {
-        if (Place(path, root, lastMayBeLink: true) is not { } full)
+        // L4 (the ninth pass): the attributes first; an entry only in the cloud is never opened.
+        if (Place(path, root, lastMayBeLink: true) is not { } full || Attributes(full, root) is not { } kind || InCloud(kind))
         {
             return null;
         }

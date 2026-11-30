@@ -132,3 +132,10 @@ The runner's script is `tests/scripts/axGIT/10-trust-shown.txt` (1); the reposit
 2. By ear: the same repository trusted, a change committed with Ctrl+Enter: "Committed", and the linked script did not run (it leaves no mark).
 3. By ear: a repository whose submodule's settings file was spoiled in a console: "Repository not opened", naming "submodule <path>: settings that could not be read".
 4. By ear: a repository opened through a share (`\\localhost\C$\…`): the notice says "Its drive (a share) gives a folder no lasting identity, so axGIT keeps no trust of it: …".
+
+## 14. The review's ninth pass of 2026-11-29 (AG-1.6)
+
+The runner's script is `tests/scripts/axGIT/08-settings-and-servers.txt` (1); the repositories of the review are the unit tests' (`GitTrustListedTests`).
+
+1. A clone whose `core.excludesFile` is `//invalid/share/ignore`: the notice "This repository leads git elsewhere" names "core.excludesfile names another computer, invalid" and then says "Your trust does not cover what is in those places: it can change after you trust the repository, and axGIT does not ask you again."; Enter (Keep it off) says "Not opened".
+2. By ear: a repository whose `.git\hooks` this account may not list (`icacls .git\hooks /deny <you>:(RD)`; `icacls .git\hooks /remove:d <you>` afterwards): the notice names "the hooks in .git/hooks: cannot be listed, set aside".

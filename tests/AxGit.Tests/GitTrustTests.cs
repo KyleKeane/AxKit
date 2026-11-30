@@ -424,7 +424,10 @@ public sealed class GitTrustTests
         File.SetAttributes(cloudyFolder, File.GetAttributes(cloudyFolder) | FileAttributes.Offline);
         Assert.True(RepositoryFiles.InCloudOnTheWay(cloudy, temp.Path));
         Assert.True(RepositoryFiles.InCloudOnTheWay(cloudy, null));
-        Assert.Empty(RepositoryFiles.Entries(cloudyFolder, temp.Path));
+        Assert.Null(RepositoryFiles.Entries(cloudyFolder, temp.Path));
+        // L4 (the ninth pass): nothing below a folder only in the cloud is looked at, not even its attributes.
+        Assert.Null(RepositoryFiles.Place(cloudy, temp.Path));
+        Assert.Equal(cloudyFolder, RepositoryFiles.Place(cloudyFolder, temp.Path));
         File.SetAttributes(cloudyFolder, File.GetAttributes(cloudyFolder) & ~FileAttributes.Offline);
         File.SetAttributes(cloudy, File.GetAttributes(cloudy) | FileAttributes.Offline);
         Assert.True(RepositoryFiles.InCloudOnTheWay(cloudy, temp.Path));
@@ -449,7 +452,7 @@ public sealed class GitTrustTests
         Assert.Null(RepositoryFiles.Place(junction, temp.Path));
         Assert.True(RepositoryFiles.Attributes(junction, temp.Path)!.Value.HasFlag(FileAttributes.ReparsePoint));
         Assert.Null(RepositoryFiles.Attributes(Path.Combine(junction, "x.cfg"), temp.Path));
-        Assert.Empty(RepositoryFiles.Entries(junction, temp.Path));
+        Assert.Null(RepositoryFiles.Entries(junction, temp.Path));
 
         // A repository opened on a share reads its own files there, under its own folder alone.
         var root = @"\\localhost\C$" + temp.Path[2..];
@@ -480,10 +483,11 @@ public sealed class GitTrustTests
         // N4 (the eighth pass): a folder only in the cloud is not looked into, and is given.
         var cloudy = Repository("cloudy");
         File.SetAttributes(cloudy, File.GetAttributes(cloudy) | FileAttributes.Offline);
-        var (found, tooDeep, cloud) = GitTrustScan.ModuleFolders(temp.Path, temp.Path);
+        var (found, tooDeep, cloud, notListed) = GitTrustScan.ModuleFolders(temp.Path, temp.Path);
         Assert.Equal([zip, inner, plain], found);
         Assert.Empty(tooDeep);
         Assert.Equal([cloudy], cloud);
+        Assert.Empty(notListed);
         Assert.Empty(GitTrustScan.ModuleFolders(Path.Combine(temp.Path, "no-such-folder"), temp.Path).Found);
     }
 
@@ -500,7 +504,7 @@ public sealed class GitTrustTests
         var deepest = Directory.CreateDirectory(Path.Combine([temp.Path, .. parts])).FullName;
         File.WriteAllText(Path.Combine(deepest, "config"), string.Empty);
         File.WriteAllText(Path.Combine(deepest, "HEAD"), string.Empty);
-        var (found, tooDeep, _) = GitTrustScan.ModuleFolders(temp.Path, temp.Path);
+        var (found, tooDeep, _, _) = GitTrustScan.ModuleFolders(temp.Path, temp.Path);
         Assert.Empty(found);
         Assert.Equal([Path.Combine([temp.Path, .. parts.Take(GitTrust.Deep)])], tooDeep);
     }

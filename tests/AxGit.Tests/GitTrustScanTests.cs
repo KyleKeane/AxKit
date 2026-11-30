@@ -620,10 +620,11 @@ public sealed partial class GitTrustScanTests : IDisposable
         Assert.Empty(Ran());
         Git(root, "reset", "-q");
 
-        // The way it ran: the stage and the status as a session that found nothing runs them.
+        // The way it ran: the stage and a status as a session that found nothing ran them (a status with its optional
+        // locks on, which axGIT's has not since the ninth pass, H1: it writes no index, the submodule's neither).
         Assert.True((await AxGit(root, GitTexts.StageAllArguments)).Ok);
         Touch();
-        await AxGit(root, GitStatus.Arguments);
+        await AxGit(root, ["status", "--porcelain=v2"]);
         Assert.Equal(["nested-hook"], Ran());
     }
 

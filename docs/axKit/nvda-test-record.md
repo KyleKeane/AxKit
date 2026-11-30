@@ -819,6 +819,22 @@ Played on the hidden desktop, without NVDA, on 2026-11-29: the new `tests/script
    its row after an interrupt that came before the row was seen bare (then axClaude says it as left and leaves it);
    whether Escape on an idle row with a draft clears it; a tab typed into the prompt as Claude Code draws it.
 
+## Owed: axGIT's reads run no hook, and a folder it cannot list is not empty (the review's ninth pass of 2026-11-29)
+
+What a read-only review found in axGIT's trust check of the eighth pass, repaired on 2026-11-29 (`docs/axGIT/SPEC.md`
+AG-1.6): no read runs a hook (the empty hooks folder for every read, the status with no index written); a hooks folder
+axGIT cannot list is set aside, and every hook name git knows is read by its exact path; any other folder of a git
+folder it cannot list refuses the opening; an emptied `core.hooksPath` sets the hooks aside; a trust is kept only where
+every git folder's identity lasts; the notice says that a place axGIT does not read is not covered by the trust.
+Played on the hidden desktop, without NVDA, on 2026-11-29: the changed `tests/scripts/axGIT/08-settings-and-servers.txt`
+and the recorded scripts of axGIT. Still owed, `docs/axGIT/nvda-test-plan.md` section 14:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): script 08's new check; whether the sentence "Your trust does not
+   cover what is in those places: it can change after you trust the repository, and axGIT does not ask you again." is
+   heard whole after the list of places, and whether the notice is now too long to listen to.
+2. By ear: a repository whose `.git\hooks` this account may not list (`icacls .git\hooks /deny <you>:(RD)`, taken out
+   afterwards): the notice names "the hooks in .git/hooks: cannot be listed, set aside".
+
 ## Owed: axGIT trusts nothing its mark cannot cover (the review's eighth pass of 2026-11-28)
 
 What a read-only review found in axGIT's trust check of the seventh pass, repaired on 2026-11-28 (`docs/axGIT/SPEC.md`

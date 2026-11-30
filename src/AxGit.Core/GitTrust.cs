@@ -181,6 +181,12 @@ public static partial class GitTrust
     /// <summary>Why a hooks folder is set aside: it lies on another computer.</summary>
     public const string Elsewhere = "on another computer";
 
+    /// <summary>Why a hooks folder is set aside (M1 of the review's ninth pass): Windows would not let axGIT list it, and git opens its hooks by name.</summary>
+    public const string CannotBeListed = "cannot be listed";
+
+    /// <summary>What a folder of a git folder axGIT cannot list is (L1 of the ninth pass), in the scan's problem: "axGIT cannot list .git/refs, so it does not open the repository."</summary>
+    public static string NotListed(string place) => $"axGIT cannot list {place}, so it does not open the repository.";
+
     /// <summary>A file or folder outside the repository's own folder that Windows marks as only in the cloud (N4), never opened: "C:/x/ignore is only in the cloud, a place axGIT does not read".</summary>
     public static string InTheCloud(string place) => $"{place} is {OnlyInTheCloud}, {RepositoryFiles.NotRead}";
 
@@ -346,6 +352,13 @@ public static partial class GitTrust
     /// </summary>
     public const string TrustLimit = "Until you trust a repository, axGIT runs no git in it and reaches no server: it reads only the repository's own files, where they lie (a repository on a share is read on the share), and the files on this computer its settings name. Once you trust it, git works in it as git does: it runs the programs and hooks the repository's settings name, whatever they run in turn, and axGIT sets aside only those whose path is in the work tree and the hooks it cannot read, on the commands that change the repository; and git reads the files and places those settings and its index name, which can be on another computer.";
 
+    /// <summary>
+    /// What the notice says after the places axGIT does not read (L3 of the review's ninth pass): the value that names
+    /// such a place is in the mark, what lies there is not, so it can change after the trust without the user being
+    /// asked again.
+    /// </summary>
+    public const string PlacesNotCovered = "Your trust does not cover what is in those places: it can change after you trust the repository, and axGIT does not ask you again.";
+
     /// <summary>What the notice says of a repository whose scan found nothing (G1): asked about all the same.</summary>
     public const string NothingFound = "axGIT found nothing of concern in it. It reads the repository's files itself and cannot promise that it found everything.";
 
@@ -404,6 +417,25 @@ public static partial class GitTrust
 
     /// <summary>Whether a hooks folder's entry is a hook: every file but git's own samples.</summary>
     public static bool IsHook(string fileName) => !fileName.EndsWith(".sample", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Every hook git knows by its name (the review's ninth pass, L5): the headings of git's own list, githooks
+    /// (Documentation/githooks.adoc of git 2.53.0.windows.2, the version on the first line of the fixture
+    /// <c>tests/fixtures/git/githooks.txt</c>, which <c>GitTrustListedTests</c> holds this table to). The scan reads
+    /// each of them in a hooks folder by its exact path, and with <see cref="HookExtension"/> after it, whatever the
+    /// folder's listing says: a file reached by a short name, or in a folder that lists nothing, is still read.
+    /// </summary>
+    public static readonly IReadOnlyList<string> HookNames =
+    [
+        "applypatch-msg", "pre-applypatch", "post-applypatch", "pre-commit", "pre-merge-commit", "prepare-commit-msg",
+        "commit-msg", "post-commit", "pre-rebase", "post-checkout", "post-merge", "pre-push", "pre-receive", "update",
+        "proc-receive", "post-receive", "post-update", "reference-transaction", "push-to-checkout", "pre-auto-gc",
+        "post-rewrite", "sendemail-validate", "fsmonitor-watchman", "p4-changelist", "p4-prepare-changelist",
+        "p4-post-changelist", "p4-pre-submit", "post-index-change",
+    ];
+
+    /// <summary>What Git for Windows also tries after a hook's name when there is no file of that name (its STRIP_EXTENSION; tried with git 2.53: it started hooks/pre-commit.exe).</summary>
+    public const string HookExtension = ".exe";
 
     /// <summary>A hook as a risk: "hook pre-commit".</summary>
     public static string Hook(string fileName) => HookMark + fileName;
@@ -585,6 +617,16 @@ public static partial class GitTrust
     /// empty credential helper too, for the runs of a repository that was not trusted; there are none now (T1).
     /// </summary>
     public static IReadOnlyList<GitSetting> Careful => [new("core.hooksPath", EmptyHooksFolder())];
+
+    /// <summary>
+    /// What every read of a trusted repository runs with (H1 of the review's ninth pass, 2026-11-29): no hook at all,
+    /// through <see cref="Overrides"/> like the changing commands: the empty hooks folder, and each hook the
+    /// repository's settings name among <paramref name="found"/> (<c>hook.&lt;name&gt;.command</c>, git 2.54 and later)
+    /// turned off by its event and its switch. A read that refreshes the index (a status) ran post-index-change, a hook
+    /// axGIT could not hash among them; now a read runs none, also one the user trusted.
+    /// </summary>
+    public static IReadOnlyList<GitSetting> NoHooks(IReadOnlyList<Risk> found) =>
+        Overrides(["core.hookspath", .. found.Where(risk => risk.Kind == RiskKind.Setting && SettingsHook().IsMatch(Own(risk.Words))).Select(risk => risk.Words)], []);
 
     /// <summary>
     /// The settings a run is given to set <paramref name="risks"/> aside, through the environment

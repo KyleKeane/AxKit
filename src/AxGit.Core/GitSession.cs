@@ -19,6 +19,9 @@ namespace AxGit.Core;
 /// change them while git runs, and the check after it would come too late. Since the eighth pass (N1) also one with a
 /// hook axGIT cannot hash (<see cref="TrustScan.SetAside"/>: a link, a file it cannot read, a hooks folder it does not
 /// read): such a hook never runs through axGIT.</item>
+/// <item>No read runs a hook (H1 of the ninth pass, 2026-11-29): every read, the question of git's ownership check
+/// among them, runs with the empty hooks folder and the settings' hooks off (<see cref="GitTrust.NoHooks"/>), also
+/// a hook the user trusted; every git process of the session starts in one place, <see cref="GitAsync"/>.</item>
 /// </list>
 /// Plain and tested against git itself (<c>GitSessionTests</c>, <c>GitBoundsTests</c>); the window holds one and asks it.
 /// </summary>
@@ -102,7 +105,7 @@ public sealed class GitSession
         var trusted = Scan.Known && (Shows(Scan, trusting) || Shows(Scan, _trustedScan) || _trusts(Scan));
         if (trusted && Scan.GitDir is { } gitDir && !string.Equals(_agreed, gitDir, StringComparison.OrdinalIgnoreCase))
         {
-            var asked = await GitRunner.RunAsync(Root, ["rev-parse", "--absolute-git-dir"], GitRunner.Short, cancellation, environment: _environment, findRepository: true);
+            var asked = await GitAsync(["rev-parse", "--absolute-git-dir"], GitRunner.Short, cancellation, () => GitTrust.NoHooks(Scan.Found), findRepository: true);
             if (!asked.Ok)
             {
                 Scan = new TrustScan([], $"git does not open it: {asked.FirstLine}");
@@ -189,7 +192,12 @@ public sealed class GitSession
     /// <summary>The git folder every run names: the one the last check read (P1).</summary>
     private string GitDir => Scan.GitDir ?? Path.Combine(Root, ".git");
 
-    /// <summary>One git command that reads the repository. Refused while <see cref="Refused"/> says so: then nothing runs, and the result says why.</summary>
+    /// <summary>
+    /// One git command that reads the repository. Refused while <see cref="Refused"/> says so: then nothing runs, and
+    /// the result says why. H1 (the review's ninth pass, 2026-11-29): no read runs a hook, whatever the check found and
+    /// whatever the user trusted: every read is given the empty hooks folder and every hook of the settings turned off
+    /// (<see cref="GitTrust.NoHooks"/>); a status that refreshed the index ran post-index-change, a link among them.
+    /// </summary>
     public async Task<GitResult> RunAsync(IReadOnlyList<string> arguments, TimeSpan timeout, CancellationToken cancellation = default)
     {
         if (Refused is { } refused)
@@ -197,7 +205,33 @@ public sealed class GitSession
             return NotRun(refused);
         }
 
-        return await GitRunner.RunAsync(Root, arguments, timeout, cancellation, environment: _environment, gitDir: GitDir);
+        return await GitAsync(arguments, timeout, cancellation, () => GitTrust.NoHooks(Scan.Found));
+    }
+
+    /// <summary>
+    /// The one place a git process of the session starts (H1 of the ninth pass; <c>GitTrustListedTests</c> holds that
+    /// there is no other): <paramref name="arguments"/> with <paramref name="settings"/>, the command's own, and what
+    /// <paramref name="aside"/> gives, made on a task (the empty hooks folder is a folder on disk, rule 3) and its
+    /// fresh hooks folder given back after the run. <paramref name="findRepository"/>: git finds the repository itself
+    /// (the one question of its ownership check, <see cref="CheckAsync"/>).
+    /// </summary>
+    private async Task<GitResult> GitAsync(IReadOnlyList<string> arguments, TimeSpan timeout, CancellationToken cancellation, Func<IReadOnlyList<GitSetting>> aside, IReadOnlyList<GitSetting>? settings = null, bool findRepository = false)
+    {
+        var overrides = await Task.Run(aside);
+        try
+        {
+            return await GitRunner.RunAsync(Root, arguments, timeout, cancellation, [.. settings ?? [], .. overrides], _environment, findRepository ? null : GitDir, findRepository);
+        }
+        finally
+        {
+            await Task.Run(() =>
+            {
+                foreach (var hooks in overrides.Where(setting => setting.Name == "core.hooksPath"))
+                {
+                    GitTrust.ReleaseHooksFolder(hooks.Value);
+                }
+            });
+        }
     }
 
     /// <summary>
@@ -222,24 +256,9 @@ public sealed class GitSession
 
         try
         {
-            // The empty hooks folder is made and given back on a task: it is a folder on disk (rule 3, L2). N1 (the
-            // eighth pass): a hook axGIT cannot hash sets every hook aside, as a hooks folder in the work tree does.
+            // N1 (the eighth pass): a hook axGIT cannot hash sets every hook aside, as a hooks folder in the work tree does.
             IReadOnlyList<string> inTree = Scan.SetAside is { Count: > 0 } ? [.. Scan.InTree ?? [], "core.hookspath"] : Scan.InTree ?? [];
-            var aside = await Task.Run(() => GitTrust.Overrides(inTree, []));
-            try
-            {
-                return await GitRunner.RunAsync(Root, arguments, timeout, cancellation, [.. settings ?? [], .. aside], _environment, GitDir);
-            }
-            finally
-            {
-                await Task.Run(() =>
-                {
-                    foreach (var hooks in aside.Where(setting => setting.Name == "core.hooksPath"))
-                    {
-                        GitTrust.ReleaseHooksFolder(hooks.Value);
-                    }
-                });
-            }
+            return await GitAsync(arguments, timeout, cancellation, () => GitTrust.Overrides(inTree, []), settings);
         }
         finally
         {

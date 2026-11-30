@@ -19,6 +19,9 @@ run git -C repo -c user.name=Test -c user.email=none commit -q -m first
 run git clone -q {temp}\repo clone
 # A setting that runs no program and is in no table of the harmless ones.
 run git -C repo config http.sslVerify false
+# A clone whose setting names a place on another computer (the reserved name "invalid"; nothing is read there).
+run git clone -q {temp}\clone far
+run git -C far config core.excludesFile //invalid/share/ignore
 
 # Goal: Keep a repository with a setting axGIT does not know off
 # 7.1 The notice has its own title and names the setting; Enter keeps it off, and nothing is opened.
@@ -168,4 +171,15 @@ start git {temp}\clone
 expect focus Changes, no changes
 expect state "notice":null
 refuse said This repository
+close
+
+# Check: A place axGIT does not read is named, and the notice says the trust does not cover it
+# AG-1.6 (L3 of the review's ninth pass): what lies in such a place is not in what the trust is for.
+start git {temp}\far
+expect state "notice":"This repository leads git elsewhere"
+expect state Its files lead git to places axGIT does not read: core.excludesfile names another computer, invalid.
+expect state Your trust does not cover what is in those places: it can change after you trust the repository, and axGIT does not ask you again.
+wait 1200
+keys enter
+expect said Not opened
 close

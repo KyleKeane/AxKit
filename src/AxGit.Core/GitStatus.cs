@@ -123,7 +123,8 @@ public sealed record RepositoryStatus(string? Branch, string? Upstream, int Ahea
 /// </summary>
 public static class GitStatus
 {
-    public static readonly IReadOnlyList<string> Arguments = ["status", "--porcelain=v2", "--branch", "--untracked-files=all"];
+    /// <summary>The status, with git's optional locks off (H1 of the review's ninth pass): it never writes the index, which it would refresh otherwise.</summary>
+    public static readonly IReadOnlyList<string> Arguments = ["--no-optional-locks", "status", "--porcelain=v2", "--branch", "--untracked-files=all"];
 
     public static RepositoryStatus Parse(string output)
     {

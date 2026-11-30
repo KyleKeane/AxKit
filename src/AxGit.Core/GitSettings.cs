@@ -48,11 +48,12 @@ public sealed class GitSettings : WindowSettings
     /// repository ran at its next opening): the repository is asked about once more, as one that was trusted.
     /// Since the seventh pass (T1) also in the same git folder, <paramref name="identity"/>, one whose identity lasts
     /// (<see cref="FolderIdentity.Lasting"/>): another repository at the same path, a clone made again among them, is
-    /// asked about as a new one, and on a volume whose identities do not last no trust is kept.
+    /// asked about as a new one, and on a volume whose identities do not last no trust is kept. Since the ninth pass
+    /// (L4) every git folder of the scan must last (<see cref="TrustScan.Lasting"/>), an inner one's too.
     /// </summary>
-    public bool Trusts(string root, string mark, FolderIdentity? identity) =>
-        Find(root) is { } trusted && trusted.Risks.Length > 0 && trusted.Risks == mark
-        && identity is { Lasting: true } && trusted.Identity == identity.Text;
+    public bool Trusts(string root, TrustScan scan) =>
+        Find(root) is { } trusted && trusted.Risks.Length > 0 && trusted.Risks == scan.Mark
+        && scan.Lasting && trusted.Identity == scan.Identity!.Text;
 
     /// <summary>Whether the repository was trusted at all, with whatever it ran then: the notice says that its programs changed.</summary>
     public bool WasTrusted(string root) => Find(root) is not null;
@@ -64,16 +65,17 @@ public sealed class GitSettings : WindowSettings
     /// <summary>
     /// The repository trusted with what it would run now, in its git folder; false when it is trusted so already, and
     /// when its folder's identity does not last (T1), where nothing is kept: the trust holds while the repository stays
-    /// open (<see cref="GitSession"/>).
+    /// open (<see cref="GitSession"/>); since the ninth pass (L4) also when the identity of another git folder in the
+    /// mark does not last (<see cref="TrustScan.Lasting"/>).
     /// </summary>
-    public bool Trust(string root, string mark, FolderIdentity? identity)
+    public bool Trust(string root, TrustScan scan)
     {
-        if (identity is not { Lasting: true })
+        if (!scan.Lasting)
         {
             return false;
         }
 
-        var entry = new TrustedRepository(root, mark, identity.Text);
+        var entry = new TrustedRepository(root, scan.Mark, scan.Identity!.Text);
         if (Find(root) == entry)
         {
             return false;
