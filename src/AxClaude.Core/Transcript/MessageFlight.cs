@@ -251,8 +251,8 @@ public sealed class MessageFlight
     /// <list type="bullet">
     /// <item>A stop (<see cref="GivenBack.Stopped"/>): <see cref="FlightEnd.Stopped"/> whatever the frame shows, since Claude Code, gone, may not have taken it.</item>
     /// <item>Claude Code's own end (<see cref="GivenBack.Ended"/>; the tenth review, M2): a command that ends Claude Code is taken, its end being its answer (the eleventh review, M2); otherwise only a bare row in a frame with output after the Enter is taken, and anything else, a row not drawn among them, is <see cref="FlightEnd.Stopped"/> and written out (L2), since no row is left to hold it.</item>
-    /// <item>The interrupt (M1 of the eleventh review): decided from the last frame only when it holds output after the Enter; otherwise <see cref="FlightEnd.Interrupted"/>, which the first frame with output after the interrupt decides, or, when none has come <see cref="WaitMs"/> after it, the last frame (<see cref="Decide"/>; M3 of the twelfth review of 2026-11-30). A draft found after an interrupt is said in words that say what the row showed and when, never what Claude Code did with it.</item>
-    /// <item>The user's Ctrl+C from the Send key menu (<see cref="GivenBack.Cleared"/>; M1 of the twelfth review): decided at the cut from the last frame, whatever output it holds, since the key clears the row: a draft is said as the row showed it before the key, and a bare row is never one seen taken (<see cref="SeenTaken"/>).</item>
+    /// <item>The interrupt (M1 of the eleventh review): a message sent into a question, which it answered, is taken first (L4 of the thirteenth review of 2026-11-30: until then, cut before a frame with output after its Enter, it was <see cref="FlightEnd.Interrupted"/>, replaced the window's mark of an earlier flight still undecided, and a later frame said an earlier draft as its own); else decided from the last frame only when it holds output after the Enter; otherwise <see cref="FlightEnd.Interrupted"/>, which the first frame with output after the interrupt decides, or, when none has come <see cref="WaitMs"/> after it, the last frame (<see cref="Decide"/>; M3 of the twelfth review of 2026-11-30). A draft found after an interrupt is said in words that say what the row showed and when, never what Claude Code did with it.</item>
+    /// <item>The user's Ctrl+C from the Send key menu (<see cref="GivenBack.Cleared"/>; M1 of the twelfth review): decided at the cut from the last frame, whatever output it holds, since the key may clear the row (or, in a turn, Claude Code may put the message back: the words say neither, L1 of the thirteenth review): a draft is said as the row showed it before the key, and a bare row is never one seen taken (<see cref="SeenTaken"/>).</item>
     /// <item>A check that failed: from the last frame (<see cref="Read"/>).</item>
     /// </list>
     /// The output taken at the cut is noted, and when: the window writes the interrupt's key right after, so only output
@@ -274,6 +274,7 @@ public sealed class MessageFlight
             GivenBack.Stopped => FlightEnd.Stopped,
             GivenBack.Ended => ClaudeCodeTexts.EndsClaudeCode(Text) || AfterEnter && !_model.PromptPending && _model.PromptDraft is { Length: 0 } ? FlightEnd.Taken : FlightEnd.Stopped,
             GivenBack.Cleared => Read(lastFrame: true),
+            GivenBack.Interrupted when _askedThen => FlightEnd.Taken,
             GivenBack.Interrupted when !AfterEnter => FlightEnd.Interrupted,
             _ => Read(),
         });
@@ -548,12 +549,13 @@ public sealed class MessageFlight
     /// end is decided:
     /// <list type="bullet">
     /// <item>At the user's Ctrl+C from the Send key menu, from the last frame (M1): what the row last showed before
-    /// the key, which clears the row; no advice to press Enter, and no line of Claude Code's.</item>
+    /// the key, and nothing of what the key did to the row (L1 of the thirteenth review: in a turn Claude Code may put
+    /// the message back); no advice to press Enter, and no line of Claude Code's.</item>
     /// <item>At an interrupt, from a frame with output after the Enter: what the row last showed before the key.</item>
     /// <item>After an interrupt, with no output drawn after it within the wait (M3): what the row last showed before
     /// the key, and that axClaude saw nothing drawn after it.</item>
     /// <item>After an interrupt, by a frame with output after the key: what the row showed when axClaude looked after
-    /// it.</item>
+    /// it, the line naming the Enter first (L2 of the thirteenth review).</item>
     /// <item>Otherwise (the wait after the Enter, a check that failed, the first frame that asks nothing after a
     /// question): what the row last showed when axClaude looked after the Enter.</item>
     /// </list>
@@ -566,16 +568,18 @@ public sealed class MessageFlight
     public (string Said, string Line) DraftLeftWords(bool fieldEmpty)
     {
         var advice = fieldEmpty
-            ? "Enter in the empty field sends it, the Send key menu can clear it"
-            : "the Send key menu can clear it, and Enter sends it once the message field is empty";
+            ? "Enter in the empty field sends it, the Send key menu can empty the row"
+            : "the Send key menu can empty the row, and Enter sends it once the message field is empty";
         var claudes = Remark is null ? string.Empty : $". Claude Code says: {Remark}";
         var what = !_rowHoldsIt ? "a draft" : Own ? "your message" : Named;
         var shown = _rowHoldsIt ? Named : "a draft";
         var of = _rowHoldsIt ? string.Empty : Shown is null ? $" of {Named}" : " of the line";
         if (_clears && _decidedAtCut)
         {
-            return ($"{Lead}Claude's prompt row last showed {what} before {CutBy}, which clears the row.",
-                $"{Lead}After the Enter{of}, Claude's prompt row last showed {shown} before {CutBy}, which clears the row.");
+            // L1 of the thirteenth review: what the key does to the row is Claude Code's (in a turn it may put the
+            // message back), so the words say only what the row last showed before it.
+            return ($"{Lead}Claude's prompt row last showed {what} before {CutBy}.",
+                $"{Lead}After the Enter{of}, Claude's prompt row last showed {shown} before {CutBy}.");
         }
 
         if (_interrupted && (_late || _decidedAtCut))
@@ -588,7 +592,7 @@ public sealed class MessageFlight
         if (_interrupted)
         {
             return ($"{Lead}Claude's prompt row last showed {what} when axClaude looked after {CutBy}: {advice}{claudes}",
-                $"{Lead}Claude's prompt row last showed {shown} when axClaude looked after {CutBy}{of}.");
+                $"{Lead}After the Enter{of}, Claude's prompt row showed {shown} when axClaude looked after {CutBy}.");
         }
 
         // After the Enter axClaude typed for a command, the command is named by the Enter, not twice.
@@ -622,8 +626,10 @@ public sealed class MessageFlight
     /// <summary>
     /// What the closing question says while this flight's message may be lost by closing (L2 of the tenth review),
     /// saying what axClaude saw when it last looked (the twelfth review of 2026-11-30); null when nothing is at stake:
-    /// a draft said as left while the row still shows a draft, or an end still undecided while Claude Code asks. An
-    /// undecided end with no row drawn and nothing asked is not at stake. Whose message it is comes from
+    /// a draft said as left while the row still shows a draft, an end still undecided while Claude Code asks, or an
+    /// interrupted end still undecided while the last frame, from before anything drawn after the interrupt, shows a
+    /// draft ("may be lost"; L5 of the thirteenth review of 2026-11-30). An undecided end with no row drawn and nothing
+    /// asked is not at stake. Whose message it is comes from
     /// <see cref="Whose"/> (L4 of the eleventh review), a line an AI offered after the line itself; a row that holds
     /// other text is "a draft" (M5), read as the last frame shows it now.
     /// </summary>
@@ -634,6 +640,10 @@ public sealed class MessageFlight
                 : $"When axClaude last looked, Claude's prompt row showed a draft after {Whose}.") + " If you close now, it is lost."
         : Undecided && _model.PromptPending
             ? $"{Lead}When axClaude last looked, Claude Code asked something, and axClaude had not seen its prompt row empty after {Whose}. If you close now, it may be lost."
+        : End == FlightEnd.Interrupted && Undecided && _model.PromptDraft is { Length: > 0 }
+            ? Lead + (_model.PromptHolds(Text, hiddenAside: Own)
+                ? $"When axClaude last looked, Claude's prompt row showed {Whose}"
+                : $"When axClaude last looked, Claude's prompt row showed a draft after {Whose}") + $", and axClaude had not yet seen anything drawn after {CutBy}. If you close now, it may be lost."
         : null;
 
     /// <summary>
@@ -675,18 +685,31 @@ public sealed class MessageFlight
     /// into the field (<paramref name="elsewhere"/>, a line an AI offered as it was shown). The user's Ctrl+C is named
     /// as such (<see cref="GivenBack.Cleared"/>), never as an interrupt; none of the words says what Claude Code did
     /// with a message, only that its Enter had not gone. <paramref name="askedWords"/>: what the window says when Claude
-    /// asked something meanwhile.
+    /// asked something meanwhile. Every count is the list's (M1 of the thirteenth review of 2026-11-30): how many came
+    /// after the first, how many of those are in the field (the user's own alone), and "your messages" when more than
+    /// one is back.
     /// </summary>
     public static (string Line, string Said) GivenBackWords(GivenBack why, IReadOnlyList<MessageFlight> dropped, bool restored, IReadOnlyList<string> elsewhere, string askedWords)
     {
+        // M1 of the thirteenth review of 2026-11-30: every count is read from the list itself. The messages after the
+        // first are counted; those of them in the field are only the user's own (a line an AI offered is never put
+        // into the field, and is named among the texts not put into it).
         var own = dropped.Count(one => one.Own);
-        var single = dropped.Count == 2;
-        var after = dropped.Count > 1
-            ? $" The {(single ? "message" : $"{dropped.Count - 1} messages")} sent after it {(single ? "was" : "were")} not typed either{(restored && own > 1 ? (single ? " and is" : " and are") + " in the field after it" : string.Empty)}."
+        var back = restored ? own : 0;
+        var later = dropped.Count - 1;
+        var laterBack = restored ? dropped.Skip(1).Count(one => one.Own) : 0;
+        var inField = !dropped[0].Own || laterBack == 0 ? string.Empty
+            : laterBack == later ? (later == 1 ? " and is" : " and are") + " in the field after it"
+            : $"; {laterBack} of them {(laterBack == 1 ? "is" : "are")} in the field after it";
+        var after = later > 0
+            ? $" The {(later == 1 ? "message" : $"{later} messages")} sent after it {(later == 1 ? "was" : "were")} not typed either{inField}."
             : string.Empty;
-        var field = !restored ? string.Empty : dropped[0].Own ? " The message is back in the message field." : " Your message is back in the message field.";
+        var field = back == 0 ? string.Empty
+            : dropped[0].Own ? " The message is back in the message field."
+            : back > 1 ? " Your messages are back in the message field."
+            : " Your message is back in the message field.";
         var kept = elsewhere.Count == 0 ? string.Empty
-            : (own > 0 && !restored ? " The message field held other text, so it is here: " : " Not put into the field: ") + string.Join(" / ", elsewhere) + ".";
+            : (own > 0 && !restored ? $" The message field held other text, so {(elsewhere.Count == 1 ? "it is" : "they are")} here: " : " Not put into the field: ") + string.Join(" / ", elsewhere) + ".";
         var what = dropped[0].Own ? "your message" : "the line";
         var line = why switch
         {
@@ -699,17 +722,19 @@ public sealed class MessageFlight
             GivenBack.Stopped or GivenBack.Ended => $"Not sent: Claude stopped before the Enter of {what}." + field + after + kept,
             _ => $"Not sent: Claude asked something while {what} was being typed to it." + field + after + kept,
         };
-        var back = dropped[0].Own ? "the message is back in the message field" : "your message is back in the message field";
+        var isBack = back > 1 ? "your messages are back in the message field"
+            : dropped[0].Own ? "the message is back in the message field"
+            : "your message is back in the message field";
         var said = why switch
         {
-            GivenBack.NotShown => restored ? $"Not sent yet: {back}; Enter sends it again" : "Not sent yet: Claude's prompt row did not show it",
-            GivenBack.NotBare => restored ? $"Not sent: Claude's prompt row holds other text; {back}" : "Not sent: Claude's prompt row holds other text",
-            GivenBack.NotDrawn => restored ? $"Not sent: Claude's prompt row is not shown; {back}" : "Not sent: Claude's prompt row is not shown",
-            GivenBack.Failed => restored ? $"Not sent: an error in axClaude; {back}" : "Not sent: an error in axClaude",
-            GivenBack.Interrupted or GivenBack.Cleared => restored ? "Not sent: the message is back in the message field" : "Not sent",
+            GivenBack.NotShown => restored ? $"Not sent yet: {isBack}; Enter sends it again" : "Not sent yet: Claude's prompt row did not show it",
+            GivenBack.NotBare => restored ? $"Not sent: Claude's prompt row holds other text; {isBack}" : "Not sent: Claude's prompt row holds other text",
+            GivenBack.NotDrawn => restored ? $"Not sent: Claude's prompt row is not shown; {isBack}" : "Not sent: Claude's prompt row is not shown",
+            GivenBack.Failed => restored ? $"Not sent: an error in axClaude; {isBack}" : "Not sent: an error in axClaude",
+            GivenBack.Interrupted or GivenBack.Cleared => restored ? $"Not sent: {isBack}" : "Not sent",
             _ => askedWords,
         };
-        return (line, dropped.Count > 1 ? $"{said}; the one after it was not typed either" : said);
+        return (line, later == 0 ? said : later == 1 ? $"{said}; the one after it was not typed either" : $"{said}; the {later} after it were not typed either");
     }
 
     /// <summary>Said when Enters of the empty field queued behind a message went with it (the ninth review, L4; the tenth, L8: also with no message queued).</summary>

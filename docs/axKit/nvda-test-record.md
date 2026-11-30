@@ -796,6 +796,24 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: the words of a message given back count it, and Ctrl+C's words say only what the row showed (the thirteenth review of 2026-11-30)
+
+The thirteenth review of axClaude's message path, repaired on 2026-11-30 (`docs/axClaude/SPEC.md` D33 and FR-2.3a):
+the words of messages given back count what came back ("the 2 after it were not typed either", "your messages are
+back in the message field", an offered line never counted in the field); Ctrl+C from the Send key menu says "Claude's
+prompt row last showed your message before your Ctrl+C." with nothing of what the key did; the advice after a draft is
+"the Send key menu can empty the row"; the line after an interrupt names the Enter first; a message sent into a
+question is taken at the interrupt; closing says "may be lost" while an interrupted end waits over a draft. Held by
+`MessageFlightTests`; played on the hidden desktop, without NVDA, on 2026-11-30: the changed
+`tests/scripts/axClaude/73`, `78`, `80` and `81`, with every other script of axClaude. Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): scripts 73, 78, 80 and 81; whether "the Send key menu can empty
+   the row" reads as well as the words it replaced, and whether "Claude's prompt row last showed your message before
+   your Ctrl+C." is heard whole before the Send key menu's own closing.
+2. With Claude Code itself (the coordinating session's live runs): Ctrl+C from the Send key menu while Claude works,
+   right after a message's Enter: whether Claude Code puts the message back on its row, and that the next message
+   then comes back with "Claude's prompt row holds other text" (FR-2.3a, the trade-off kept, L3).
+
 ## Owed: axGIT asks git, runs no hook or program of the repository's, and shows them (the prune of 2026-11-30)
 
 The maintainer's decision of 2026-11-30 (`docs/axGIT/SPEC.md` AG-1.6 to AG-1.6e): axGIT no longer reads git's files

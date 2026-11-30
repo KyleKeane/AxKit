@@ -204,7 +204,9 @@ Each is one line to undo unless it says otherwise.
   Enter", "... before the interrupt", "... before your Ctrl+C, which clears the row"), and a class test that no word
   names what Claude Code did. With nothing drawn within 3 seconds of an interrupt, the last frame decides. Findings
   that rest only on the order of output and a key across the pseudo console, with the words true and no safety rule
-  broken, now count as Low. To turn back: `MessageFlight`'s words table.
+  broken, now count as Low. To turn back: `MessageFlight`'s words table. B2m (the thirteenth look: no High, one Medium) made the given-back
+  words count what came back and took "clears" out of the Ctrl+C sentence; "the Send key menu can clear it" became
+  "can empty the row", since the class test now refuses "clear" as a word for what Claude Code did.
 - **One caution for an offered command written out unsent** (`AiCaution.LineNotSent`), with all of rule 11's
   parts and the care for commands.
 - **A command to approve writes out every hidden joiner and selector, emoji or not**; no-break spaces in

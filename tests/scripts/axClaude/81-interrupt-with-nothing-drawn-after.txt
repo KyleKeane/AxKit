@@ -27,7 +27,7 @@ type first message
 keys enter
 expect said Sent
 keys ctrl+i
-expect said Claude's prompt row last showed your message before the interrupt, and axClaude saw nothing drawn after it: Enter in the empty field sends it, the Send key menu can clear it
+expect said Claude's prompt row last showed your message before the interrupt, and axClaude saw nothing drawn after it: Enter in the empty field sends it, the Send key menu can empty the row
 
 # Check: The conversation says what the row last showed
 do Conversation

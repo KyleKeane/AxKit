@@ -62,13 +62,15 @@ expect text Claude stopped before axClaude saw Claude's prompt row empty after a
 # does, before it is written. Until then it was written under the flight, whose end was then read off a row the key
 # had emptied, and the draft was never said. The eleventh review of 2026-11-30 (M4): no frame is ended at the key. The
 # twelfth (M1): the key decides at once from the last frame, whatever it holds, and the words say what the row last
-# showed before the key, which clears the row, with no advice to press Enter; so the key comes at once, as a hand may
-# choose it (the "wait 300" that let the stand-in's frame come first went). The stand-in empties the row at the key.
+# showed before the key, with no advice to press Enter; so the key comes at once, as a hand may choose it (the "wait
+# 300" that let the stand-in's frame come first went). The stand-in empties the row at the key. The thirteenth review
+# of 2026-11-30 (L1): the words no longer say the key clears the row, which in a turn Claude Code may answer by
+# putting the message back.
 do Message field
 wait 1100
 type third message
 keys enter
 expect said Sent
 menu Ctrl+C
-expect said Claude's prompt row last showed your message before your Ctrl+C, which clears the row.
+expect said Claude's prompt row last showed your message before your Ctrl+C.
 run type dl\keys.txt | find /c "<U+0003>" | findstr /x 1

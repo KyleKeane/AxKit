@@ -1947,7 +1947,7 @@ Starts with: Open axClaude with the folder nd.
 2. Press Enter.
     You hear: Sent.
 3. Press Ctrl+I (Interrupt; Actions menu).
-    You hear: Claude's prompt row last showed your message before the interrupt, and axClaude saw nothing drawn after it: Enter in the empty field sends it, the Send key menu can clear it.
+    You hear: Claude's prompt row last showed your message before the interrupt, and axClaude saw nothing drawn after it: Enter in the empty field sends it, the Send key menu can empty the row.
 
 ## Have a short exchange with Claude
 
