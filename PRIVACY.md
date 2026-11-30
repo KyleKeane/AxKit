@@ -80,14 +80,22 @@ when you send a report; axChat's last below:
   any other server must be `https://`. A server on your computer or local network is reached directly, never through
   a proxy; a server on the internet through your system's proxy, as your browser reaches it. No redirect is followed.
   What the server does with your words is its own: a server on your computer keeps them on your computer; a service
-  on the internet receives them under its own terms. axChat keeps no conversation in this version: it lives in the
-  window until you close it, and is written to a file only when you choose Session, Save conversation as text. The
+  on the internet receives them under its own terms. axChat keeps no conversation until you turn on Options, Keep
+  conversations (off at first): until then a conversation lives in the window until you close it, and is written to a
+  file only when you choose Session, Save conversation as text. While it is on, each conversation is one file in
+  `Documents\axKit\axChat\conversations`, written after each reply, encrypted for your Windows account alone (DPAPI),
+  so that it holds no readable text and opens for no other account or computer; its name is the date and time it
+  started and a number, never a word of it; it holds the messages and replies and the names of the connection, the
+  kind of server and the model, never a key or an address. It is removed at axChat's start once it was last written
+  longer ago than Options, Keep conversations for (a week, a month, a year or until removed; a month at first), or
+  when you remove it (Delete in Session, Open a conversation), and turning the option off writes nothing more. The
   key is kept, once the server accepted it, for your Windows account alone (DPAPI) in
   `%LOCALAPPDATA%\AxKit\axChat-keys`, one file per server address named by a hash of it, never in a settings file;
   Session, Forget the kept key removes it. Your settings file `%APPDATA%\AxKit\axChat.json` holds the connections kept
-  by name (each a kind of server, an address and a model) and the one used last, which opens at the next start and
-  is asked for its models then, and the program and model folder of the server axChat starts; never a key or a word
-  of the conversation. axChat's log holds numbers and fixed words (an answer's code, how long it took, a count of
+  by name (each a kind of server, an address, a model and the system prompt you wrote for it, your own text, not
+  encrypted) and the one used last, which opens at the next start and is asked for its models then, whether
+  conversations are kept and for how long, and the program and model folder of the server axChat starts; never a key
+  or a word of the conversation. axChat's log holds numbers and fixed words (an answer's code, how long it took, a count of
   tokens), never a message, a reply, an address or a key.
 - **llama.cpp's server, started by axChat** (`docs/axChat/SPEC.md` CH-10). On Session, Start the server, or when the
   connection to it is the one axChat opens (after a question at a plain start), axChat starts the `llama-server.exe`

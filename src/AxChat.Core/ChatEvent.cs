@@ -44,8 +44,10 @@ public enum FinishReason
 /// <summary>
 /// One of axChat's own events (SPEC.md CH-3.4): a protocol reads its server's stream into these, and the window reads
 /// nothing else. One record for every kind, its fields used by the kind: plain data, made by the four functions below.
+/// A failure because the conversation is longer than the model takes carries <see cref="Overflow"/> (CH-5.2), so that
+/// the window can offer to send it again without its oldest exchanges.
 /// </summary>
-public sealed record ChatEvent(ChatEventKind Kind, string Text = "", string Input = "", FinishReason Why = FinishReason.Ended, int TokensIn = 0, int TokensOut = 0)
+public sealed record ChatEvent(ChatEventKind Kind, string Text = "", string Input = "", FinishReason Why = FinishReason.Ended, int TokensIn = 0, int TokensOut = 0, ContextOverflow? Overflow = null)
 {
     public static ChatEvent Words(string text) => new(ChatEventKind.Text, text);
 
@@ -54,4 +56,7 @@ public sealed record ChatEvent(ChatEventKind Kind, string Text = "", string Inpu
     public static ChatEvent Ended(FinishReason why) => new(ChatEventKind.Finished, Why: why);
 
     public static ChatEvent Failure(string words) => new(ChatEventKind.Failed, words);
+
+    /// <summary>A failure with the server's words and, when the server said the conversation is too long, its <see cref="ContextOverflow"/>.</summary>
+    public static ChatEvent Failure(string words, ContextOverflow? overflow) => new(ChatEventKind.Failed, words, Overflow: overflow);
 }

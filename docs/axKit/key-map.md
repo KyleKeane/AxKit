@@ -3,7 +3,7 @@
 Written by `tools/key-map.ps1` from `docs/axKit/window-commands.json`, `src/AxKit.Forms/BundleKeys.cs` and
 `docs/axKit/key-families.json`; never edit it by hand. Every key of every window and what it does in each app.
 
-The inventory holds 1054 commands with a key in 19 apps, on 147 different keys, counting the
+The inventory holds 1055 commands with a key in 19 apps, on 147 different keys, counting the
 second keys some commands answer. 74 keys have one meaning wherever they are; 73 have several.
 23 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
 are window keys, each in its window's own table.
@@ -147,6 +147,19 @@ Window key, in axAutomate, axChat, axClaude, axDown, axFile, axGIT, axJSON, axMC
 - axPass: New entry.
 - axTemplate: New template.
 
+### Delete
+
+Window key, in axAutomate, axChat, axClip, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 8 meanings.
+
+- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Delete.
+- axTask: Archive.
+- axGIT: Discard changes.
+- axProcess: End process.
+- axClip: Remove.
+- axFile: Remove from Favorites.
+- axChat: Remove the kept conversation: Delete in Open a conversation's list.
+- axPass: To the Recycle Bin.
+
 ### Ctrl+O
 
 Window key, in axAutomate, axDown, axFile, axGIT, axHelp, axJSON, axMedia, axPass, axPreview and axStart. 8 meanings.
@@ -219,18 +232,6 @@ Bundle key, in axAutomate, axCalc, axChat, axClaude, axClip, axMCP, axMedia, axP
 - axProcess: Summary.
 - axMedia: What is playing.
 - axTerminal: What is running.
-
-### Delete
-
-Window key, in axAutomate, axClip, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 7 meanings.
-
-- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Delete.
-- axTask: Archive.
-- axGIT: Discard changes.
-- axProcess: End process.
-- axClip: Remove.
-- axFile: Remove from Favorites.
-- axPass: To the Recycle Bin.
 
 ### F8
 

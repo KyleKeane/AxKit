@@ -247,6 +247,12 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **axChat keeps conversations only when you turn it on** (C4): encrypted for your account (DPAPI), named by date,
+  time and a number, never by a word of the conversation (against the spec's old wording), kept a month at first
+  (counted from the last write). An opened conversation goes on with the connection in use. Ctrl+N asks no question
+  while the conversation is kept. A too-long conversation is offered shortened, leaving a quarter of the model's
+  context for the reply. Setting a system prompt takes six actions, over the four of G7; a Session command of its own
+  would shorten it.
 - **axChat watches the server it starts** (C3, with the second look at C2 folded in): the watchdog reads Windows'
   socket tables every 2 seconds and stops the server and its job at any listener off 127.0.0.1 or ::1, any connection
   off the loopback, a foreign program connected to a model process or listening on its port, or tables Windows does

@@ -796,6 +796,24 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axChat keeps conversations when asked, opens them again, and shortens one only at the user's word (batch C4, 2026-11-30)
+
+axChat's fourth batch (`docs/axChat/SPEC.md` CH-5.1 to CH-5.3; local-system.md D1, D4): Options, Keep conversations
+(off at first) and Keep conversations for (a month at first), each conversation one file encrypted for the Windows
+account and named by its date, Session, Open a conversation with Enter and Delete, the removal of old files at the
+start, the offer to send a conversation too long for the model without its oldest exchanges, and the connection's
+system prompt. Held by `tests/AxChat.Tests` (`KeptConversationsTests`, `ContextShorteningTests`, `DataFlowTests`);
+played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChat` 10 (kept, opened, removed), 11
+(the shortening, from the recording `too-long`) and 07 (the system prompt). Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 07, 10 and 11; whether "Removed" is heard before the list
+   shown again takes the focus, whether the notice "Too long for the model: send it without the oldest exchange?" is
+   heard whole with its text on demand, and whether the list's name "Open a conversation, Delete removes one" is too
+   long to hear at each opening.
+2. By ear (docs/axChat/nvda-test-plan.md sections 11 and 12): the removal of old files said once at the start while
+   the connection form or the opening is said (it may be cut short; a script cannot age a file), the row of a file
+   another account wrote, and the shortening against the real llama-server with a model of a small context.
+
 ## Owed: axChat starts only the approved file, and its watchdog says exactly what it checks (batch C3b, 2026-11-30)
 
 What the second look at axChat's third batch found, fixed (`docs/axChat/SPEC.md` CH-10.1, CH-10.6): the server

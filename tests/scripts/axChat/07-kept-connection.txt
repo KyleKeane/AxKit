@@ -1,7 +1,7 @@
 # Workflow: Open a kept connection by its name
 # axChat: a connection is kept by its name once it answered; AxKit.exe chat <name> opens it with no form, a start
 # without a name opens the one used last, Session, Connect to lists them, and Session, Connections renames and removes
-# them (docs/axChat/SPEC.md CH-1.3, CH-2.4; its nvda-test-plan.md section 8).
+# them and holds each one's system prompt (docs/axChat/SPEC.md CH-1.3, CH-2.4, CH-5.1; its nvda-test-plan.md section 8).
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39937
 file home\AxKit\axChat.json {"checkForUpdates": false, "connections": [{"name": "Work model", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39937/models/reply-short", "model": ""}, {"name": "Second server", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39937/models/reply-lines", "model": ""}]}
@@ -44,6 +44,35 @@ type Lab model
 wait 1100
 keys enter
 expect said Renamed Lab model
+
+# Check: A connection's form takes its system prompt, which Save keeps
+# CH-5.1: a field of the connection's form, empty at first, kept with it; Ctrl+Enter saves (a field of several lines).
+# A check, not a goal: the path is six actions (Session, Connections, Enter, Tab, the text, Ctrl+Enter), over the four
+# of SPEC.md G7; a shorter one (a Session command of its own) is the maintainer's to decide.
+do Connections...
+expect focus Lab model
+wait 1100
+keys enter
+expect state "notice":"Connection"
+keys tab
+expect focus "name":"Type the system prompt, sent first with every message on this connection; empty sends none","role":"Text","value":""
+type Answer in one sentence.
+wait 1100
+keys ctrl+enter
+# Lab model is not the connection in use (Second server is): the prompt goes with its next conversation.
+expect said System prompt saved
+
+# Check: The system prompt is kept with the connection
+do Connections...
+expect focus Lab model
+wait 1100
+keys enter
+expect state "notice":"Connection"
+keys tab
+expect focus "value":"Answer in one sentence."
+wait 1100
+keys escape
+expect said Cancelled
 
 # Check: A name another connection has is refused
 do Connections...

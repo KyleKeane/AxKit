@@ -49,7 +49,8 @@ is crossed. Each claim about data is one the tests or the watchdog can show to h
 - **D3 Read in place.** A collection's files are read where they lie and never copied; what axKit keeps of them is the
   index (passages and vectors, encrypted) and their fingerprints.
 - **D4 Each kind of data has a retention.** The index lives until the collection is removed; conversations are off
-  until turned on (CH-5, decided 2026-11-25); findings and training records are kept for a period the maintainer sets
+  until turned on (CH-5, decided 2026-11-25; built in batch C4: kept for a week, a month, a year or until removed,
+  a month at first, the older files removed at axChat's start, SPEC.md CH-5.3); findings and training records are kept for a period the maintainer sets
   (open point 9.4), then removed with a line in the custody record.
 - **D5 The least excerpt.** A finding holds the smallest excerpt that shows it, with names replaced by keyed pseudonyms
   (section 7); the training export holds only an id, the text and the label.

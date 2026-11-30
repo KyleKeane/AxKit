@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace AxChat.Core;
 
@@ -63,7 +64,7 @@ public static class OpenAiChat
     {
         if (streamEvent.Name == "error")
         {
-            return [ChatEvent.Failure(ErrorWords(streamEvent.Data) ?? streamEvent.Data.Trim())];
+            return [ChatEvent.Failure(ErrorWords(streamEvent.Data) ?? streamEvent.Data.Trim(), Overflow(streamEvent.Data))];
         }
 
         JsonDocument document;
@@ -86,7 +87,7 @@ public static class OpenAiChat
 
             if (root.TryGetProperty("error", out _))
             {
-                return [ChatEvent.Failure(ErrorWords(streamEvent.Data) ?? "The server sent an error without words")];
+                return [ChatEvent.Failure(ErrorWords(streamEvent.Data) ?? "The server sent an error without words", Overflow(streamEvent.Data))];
             }
 
             var events = new List<ChatEvent>();
@@ -208,6 +209,81 @@ public static class OpenAiChat
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// Whether an error's body says the conversation is longer than the model takes (CH-5.2), with the numbers it
+    /// gives; null when it says something else. The forms: llama.cpp b12810's <c>exceed_context_size_error</c> with
+    /// <c>n_prompt_tokens</c> and <c>n_ctx</c> (<c>too-long.http</c>), its stream's error "Context size has been
+    /// exceeded." (the context filled while the reply was written), and the OpenAI-compatible services' words, read
+    /// from their documented messages and not from a recording: the code <c>context_length_exceeded</c>, "This model's
+    /// maximum context length is N tokens. However, your messages resulted in M tokens" and vLLM's "... However, you
+    /// requested M tokens (P in the messages, C in the completion)".
+    /// </summary>
+    public static ContextOverflow? Overflow(string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                return null;
+            }
+
+            var error = root.TryGetProperty("error", out var inner) && inner.ValueKind == JsonValueKind.Object ? inner : root;
+            var message = (root.TryGetProperty("error", out var plain) && plain.ValueKind == JsonValueKind.String ? plain.GetString() : Text(error, "message")) ?? string.Empty;
+            if (Text(error, "type") == "exceed_context_size_error")
+            {
+                return new ContextOverflow(Number(error, "n_prompt_tokens") is > 0 and var prompt ? prompt : Found(PromptWords, message), Number(error, "n_ctx") is > 0 and var context ? context : Found(ContextWords, message));
+            }
+
+            if (Text(error, "code") == "context_length_exceeded" || TooLongWords.IsMatch(message))
+            {
+                return new ContextOverflow(Found(PromptWords, message), Found(ContextWords, message));
+            }
+
+            return null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The words of a too-long conversation, in the forms <see cref="Overflow"/> names.</summary>
+    private static readonly Regex TooLongWords = new(
+        @"exceeds the available context size|context size has been exceeded|maximum context length is \d+ tokens",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>The tokens of the request in the words: llama.cpp's "request (6029 tokens)", vLLM's "(8000 in the messages", OpenAI's "resulted in 9000 tokens".</summary>
+    private static readonly Regex PromptWords = new(
+        @"request \((\d+) tokens\)|\((\d+) in the messages|resulted in (\d+) tokens",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>The tokens the model takes in the words: llama.cpp's "available context size (2048 tokens)", the services' "maximum context length is 8192 tokens".</summary>
+    private static readonly Regex ContextWords = new(
+        @"available context size \((\d+) tokens\)|maximum context length is (\d+) tokens",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>The first number a pattern's groups found in the words; 0 for none.</summary>
+    private static int Found(Regex pattern, string words)
+    {
+        var match = pattern.Match(words);
+        if (!match.Success)
+        {
+            return 0;
+        }
+
+        foreach (Group group in match.Groups.Values.Skip(1))
+        {
+            if (group.Success && int.TryParse(group.Value, out var number))
+            {
+                return number;
+            }
+        }
+
+        return 0;
     }
 
     private static string? Words(string? text) => text?.Trim() is { Length: > 0 } words ? words : null;

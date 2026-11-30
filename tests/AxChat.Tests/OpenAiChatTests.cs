@@ -64,7 +64,8 @@ public sealed class OpenAiChatTests
     [Fact]
     public void An_error_inside_the_stream_and_a_chunk_that_is_no_json()
     {
-        Assert.Equal([ChatEvent.Failure("Context size has been exceeded.")], OpenAiChat.Read(new StreamEvent("error", """{"code":500,"message":"Context size has been exceeded.","type":"server_error"}""")));
+        // CH-5.2: the context filled while the reply was written, an overflow without numbers (ContextShorteningTests).
+        Assert.Equal([ChatEvent.Failure("Context size has been exceeded.", new ContextOverflow(0, 0))], OpenAiChat.Read(new StreamEvent("error", """{"code":500,"message":"Context size has been exceeded.","type":"server_error"}""")));
         Assert.Equal([ChatEvent.Failure("gone")], OpenAiChat.Read(new StreamEvent("", """{"error":{"message":"gone"}}""")));
         Assert.Empty(OpenAiChat.Read(new StreamEvent("", "not json")));
     }

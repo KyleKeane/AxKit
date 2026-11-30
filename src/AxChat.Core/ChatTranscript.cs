@@ -76,10 +76,12 @@ public sealed class ChatTranscript : LineStore
     }
 
     /// <summary>A message sent (CH-4.1): its exchange block at the end, a request running, the reply to come empty.</summary>
-    public void Send(string message, string replyFrom)
+    public void Send(string message, string replyFrom) => Block(message, replyFrom, stamped: true);
+
+    private void Block(string message, string replyFrom, bool stamped)
     {
         ExchangeCount++;
-        var stamp = TimeStamps ? $" ({Clock():HH:mm})" : string.Empty;
+        var stamp = TimeStamps && stamped ? $" ({Clock():HH:mm})" : string.Empty;
         _lines.Add(Final(LineKind.InputMarker, $"# Input {ExchangeCount}{stamp}", 1));
         var first = true;
         foreach (var text in message.Replace("\r\n", "\n").Split('\n'))
@@ -192,6 +194,52 @@ public sealed class ChatTranscript : LineStore
         }
 
         RaiseChanged();
+    }
+
+    /// <summary>What an exchange left out of what is sent (CH-5.2) carries at the end of its two markers.</summary>
+    public const string NotSentMark = " (not sent)";
+
+    /// <summary>
+    /// The exchanges of these numbers marked as not sent (CH-5.2): their input and output markers end with
+    /// <see cref="NotSentMark"/>, so that i and o read it; the lines stay.
+    /// </summary>
+    public void MarkNotSent(IEnumerable<int> exchanges)
+    {
+        foreach (var number in exchanges.Where(number => number > 0))
+        {
+            foreach (var line in _lines.Where(line => (line.Kind == LineKind.InputMarker && (line.Text == $"# Input {number}" || line.Text.StartsWith($"# Input {number} ", StringComparison.Ordinal)))
+                || (line.Kind == LineKind.OutputMarker && line.Text.StartsWith($"# Output {number} ", StringComparison.Ordinal))))
+            {
+                if (!line.Text.EndsWith(NotSentMark, StringComparison.Ordinal))
+                {
+                    line.Text += NotSentMark;
+                }
+            }
+        }
+
+        RaiseChanged();
+    }
+
+    /// <summary>
+    /// A kept conversation drawn again (CH-5.3): each message and its reply an exchange block as they were sent,
+    /// without time stamps (the times are not kept), numbered from the next exchange on, the exchanges left out
+    /// marked (<see cref="MarkNotSent"/>). The turns alternate, a message and its reply (<see cref="Conversation.Load"/>).
+    /// </summary>
+    public void Restore(IReadOnlyList<Turn> turns, string replyFrom)
+    {
+        var notSent = new List<int>();
+        for (var i = 0; i + 1 < turns.Count; i += 2)
+        {
+            Block(turns[i].Text, replyFrom, stamped: false);
+            TakeOne(ChatEvent.Words(turns[i + 1].Text));
+            TakeOne(ChatEvent.Ended(FinishReason.Ended));
+            if (turns[i].LeftOut)
+            {
+                notSent.Add(ExchangeCount);
+            }
+        }
+
+        MarkNotSent(notSent);
     }
 
     /// <summary>The line over a message written out by <see cref="AddTakenBack"/>.</summary>

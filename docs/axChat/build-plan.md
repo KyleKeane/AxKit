@@ -81,3 +81,12 @@ Claude Code's stream as a source of axChat) wait for that sitting.
   of axChat's; the help without the key in a job of its own; `APPDATA` and `LOCALAPPDATA` out (`USERPROFILE` stays:
   b12810's router needs it, tried by hand); `DataFlowTests` with the forms the look listed; the log of events in
   `data-flow.json`. Owed: its NVDA hearing and the second look.
+- 2026-11-30: C3b committed with C3's second look folded in (1e785d95). C4 built in the shared checkout, not yet
+  committed (`C:\Temp\axkit-tools\brief-axchat4.md`): kept conversations, off until turned on (Options, Keep
+  conversations; `KeptConversations`), each one file in `Documents\axKit\axChat\conversations` encrypted for the
+  Windows account and named by its date, time and a number, never by a word of it (the decision against CH-5.3's
+  first wording, in the spec); Session, Open a conversation (Enter opens, Delete removes after a question on Keep
+  it); Options, Keep conversations for (a month at first), the older files removed at the start, said once; the
+  context's shortening at the user's word (`OpenAiChat.Overflow`, `ContextShortening`, the exchanges marked not sent);
+  the connection's system prompt (CH-5.1); the data-flow file's new place; scripts 10 and 11, 07 extended; the chat
+  stand-in's replies in turn (`+`). Owed: its NVDA hearing and the second look.

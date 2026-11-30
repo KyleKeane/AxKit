@@ -246,3 +246,61 @@ Starts with: Open axChat.
 1. Press F7 (Safety; Session menu).
     You hear something with "The watchdog is off" in it.
     You hear something with "the watchdog stopped llama.cpp's server: one of its processes held a connection" in it.
+
+## Keep a conversation and open it again
+
+Starts with: Open axChat.
+
+### Turn on Keep conversations
+
+1. Choose Keep conversations in the Options menu.
+    You hear: Conversations kept, encrypted for your Windows account, for a month.
+
+### Send a message whose conversation is kept
+
+1. Type "Name three colours of the rainbow in one short sentence.".
+2. Press Enter.
+    You hear: Done.
+
+### Start a new conversation while the one before is kept
+
+1. Press Ctrl+N (New conversation; Session menu).
+    You hear: New conversation; the one before is kept.
+2. Press Alt+2 (Conversation; Navigation menu).
+3. Press Alt+1 (Message field; Navigation menu).
+
+### Open the kept conversation
+
+1. Choose Open a conversation in the Session menu.
+2. Press Enter.
+    You hear: exchange; it goes on with model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Go on in the kept conversation
+
+1. Type "Name one colour.".
+2. Press Enter.
+    You hear: Done.
+
+### Remove a kept conversation
+
+1. Choose Open a conversation in the Session menu.
+2. Press Delete.
+3. Press Alt+R.
+    You hear: Removed; the conversation shown is no longer kept; no kept conversation is left.
+
+## Send a conversation too long for the model without its oldest exchanges
+
+Starts with: Open axChat.
+
+### Send it again without the oldest exchange
+
+1. Type "Name one colour.".
+2. Press Enter twice.
+    You hear: Done.
+
+### Decline, and the message is back in the field
+
+1. Type "Name another colour.".
+2. Press Enter.
+3. Press Escape.
+    You hear: Not sent. The message is back in the field.

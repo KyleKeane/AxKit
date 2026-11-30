@@ -76,6 +76,8 @@ public sealed partial class ChatForm : ConversationForm
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("C&onnections...", null, (_, _) => EditConnections()), CommandMark.Open));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Choose the &model...", null, (_, _) => ChooseModel()), CommandMark.Open));
         Add(session, new Command("&New conversation...", AxChatKeys.NewConversation, NewConversation) { Mark = CommandMark.Change });
+        // CH-5.3: the kept conversations, decrypted for the list alone, off the window's thread.
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Open a con&versation...", null, (_, _) => OpenConversation()), CommandMark.Open));
         session.DropDownItems.Add(Item("&Save conversation as text...", SaveConversation, BundleKeys.Save, CommandMark.Change));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Forget the kept key", null, (_, _) => ForgetKey()), CommandMark.Change));
         session.DropDownItems.Add(new ToolStripSeparator());
@@ -121,6 +123,9 @@ public sealed partial class ChatForm : ConversationForm
             SaveSettings();
             Announce(EventKind.Changed, on ? "Thinking shown" : "Thinking hidden", true);
         }));
+        // CH-5.3 (decided 2026-11-25: off until turned on) and D4: keeping and how long.
+        options.DropDownItems.Add(Toggle("Keep &conversations", settings.KeepConversations, KeepConversations));
+        options.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Keep conversations &for...", null, (_, _) => ChooseKeepFor()), CommandMark.Change));
         options.DropDownItems.Add(CreateTextMenu());
         options.DropDownItems.Add(CreateGeneralMenu());
         options.DropDownItems.Add(CreateDeveloperMenu());
@@ -137,6 +142,8 @@ public sealed partial class ChatForm : ConversationForm
         // conversation window's own.
         AddKey(new Command("Send: Enter in the message field", AxChatKeys.Enter, SendMessage) { When = () => Input.Focused, Mark = CommandMark.Act });
         AddKey(new Command("The guard: Escape sends nothing", AxChatKeys.Escape, Guard) { When = () => Input.Focused, Mark = CommandMark.Read });
+        // CH-5.3: Delete in Open a conversation's list removes the kept conversation selected, after a question.
+        AddKey(new Command("Remove the kept conversation: Delete in Open a conversation's list", AxChatKeys.RemoveKept, RemoveKept) { When = InKeptList, Mark = CommandMark.Act });
         Transcript.LineChosen += QuoteLine;
 
         UpdateStatus();
@@ -181,6 +188,8 @@ public sealed partial class ChatForm : ConversationForm
     {
         base.OnShown(e);
         BeginInvoke(OpenAtStart);
+        // D4: the kept conversations older than their retention removed at the start, said once.
+        BeginInvoke(RemoveOldKept);
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
@@ -383,7 +392,7 @@ public sealed partial class ChatForm : ConversationForm
         }
 
         ShowNotice(Notice.Ask("Start a new conversation?",
-            $"This conversation was held with the server at {current.Address.Authority}. A connection to {next.Address.Authority} starts a new one, so that nothing of it is sent to another server. The conversation is kept nowhere: save it as text first (Session) to keep it. No stays connected as before.",
+            $"This conversation was held with the server at {current.Address.Authority}. A connection to {next.Address.Authority} starts a new one, so that nothing of it is sent to another server. {(IsKept ? "The conversation stays kept: Session, Open a conversation brings it back." : "The conversation is kept nowhere: save it as text first (Session) to keep it.")} No stays connected as before.",
             "&New conversation", () =>
             {
                 ClearConversation();
@@ -398,6 +407,8 @@ public sealed partial class ChatForm : ConversationForm
         _connection = connection;
         _conversation.Model = connection.Model;
         KeepConnection(connection);
+        // CH-5.1: the kept connection's system prompt goes first in every request from now on.
+        _conversation.SystemPrompt = Connections.Find(_settings.Connections, _settings.LastConnection)?.SystemPrompt ?? string.Empty;
         var model = ModelChoice.Shown(connection.Model);
         _transcript.AddSystemLine($"Connected to {connection.Dialect.Name} at {connection.Address.Authority}, model {model}");
         // CH-6.1, root rule 11: the words are AiCaution's, never written afresh.
@@ -433,10 +444,34 @@ public sealed partial class ChatForm : ConversationForm
             return;
         }
 
-        _conversation.AddMessage(text);
-        var body = OpenAiChat.RequestBody(_conversation);
-        _transcript.Send(text, "the model");
         Input.Clear();
+        StartRequest(connection, text, again: false);
+    }
+
+    /// <summary>
+    /// A message's request (CH-4.1, CH-4.4): its exchange block in the conversation shown, the conversation sent through
+    /// <see cref="ChatRun"/> off the window's thread with the stop key's cancellation. <paramref name="again"/> sends the
+    /// message waiting for its reply once more, after exchanges were left out (CH-5.2), in a block of its own.
+    /// </summary>
+    private void StartRequest(Connection connection, string text, bool again)
+    {
+        _transcript.Send(text, "the model");
+        if (again)
+        {
+            _conversation.MessageSentAgain(_transcript.ExchangeCount);
+        }
+        else
+        {
+            if (_conversation.Turns.Count == 0)
+            {
+                // CH-5.3: the conversation is named by when its first message went.
+                _startedAt = DateTime.Now;
+            }
+
+            _conversation.AddMessage(text, _transcript.ExchangeCount);
+        }
+
+        var body = OpenAiChat.RequestBody(_conversation);
         _speech.Reset();
         _responded = false;
         _replyClock.Restart();
@@ -554,6 +589,21 @@ public sealed partial class ChatForm : ConversationForm
         // Not disposed: the request may still hold its token for a moment after its last event; nothing else holds it.
         _run = null;
         var reply = _transcript.ReplySource;
+        if (end is { Kind: ChatEventKind.Failed, Overflow: { } overflow } && reply.Trim().Length == 0 && _stoppedBecause is null)
+        {
+            // CH-5.2: the conversation is longer than the model takes. The message stays while the user is asked
+            // whether to send it again without the oldest exchanges; nothing is left out without his word.
+            var leaveOut = ContextShortening.Count(_conversation.Turns, _conversation.SystemPrompt, overflow);
+            if (leaveOut > 0)
+            {
+                Log.Info($"axChat: the reply ended, the conversation longer than the model takes, {leaveOut} exchanges offered to leave out");
+                OfferShortening(leaveOut, overflow);
+                return;
+            }
+
+            end = end with { Text = end.Text + ". " + ContextShortening.MessageAlone };
+        }
+
         // A reply that brought no words leaves no turn: the message is taken back, so that two messages never stand
         // in a row, and put back into an empty field to be sent again; a field that holds other text keeps it, and
         // the message is written out at the end of the conversation (CH-4.6). Either is said, whatever the end.
@@ -561,20 +611,12 @@ public sealed partial class ChatForm : ConversationForm
         if (reply.Trim().Length > 0)
         {
             _conversation.AddReply(reply);
+            // CH-5.3: while Options, Keep conversations is on, the conversation is kept after each reply.
+            KeepNow();
         }
-        else if (_conversation.TakeBackMessage() is { } message)
+        else
         {
-            if (Input.TextLength == 0)
-            {
-                Input.Text = message;
-                Input.Select(Input.TextLength, 0);
-                backInField = ". The message is back in the field";
-            }
-            else
-            {
-                _transcript.AddTakenBack(message);
-                backInField = ". The field held other text: the message is written out at the end of the conversation";
-            }
+            backInField = TakeBack();
         }
 
         Log.Info($"axChat: the reply ended, {(end.Kind == ChatEventKind.Failed ? "failed" : end.Why.ToString())}, {_lastReplyTook.Value.TotalMilliseconds:0} ms, {_transcript.TokensOut} tokens");
@@ -609,6 +651,29 @@ public sealed partial class ChatForm : ConversationForm
         };
         EventDoor.Raise(EventKind.TurnDone);
         Announce(EventKind.TurnDone, before + said + backInField, false);
+    }
+
+    /// <summary>
+    /// The message that got no reply taken back out of the conversation (CH-4.6): into the field when it is empty, else
+    /// written out at the end of the conversation, the field's text kept. Returns the words that say where it went,
+    /// to follow the end's words; empty when there was no message to take back.
+    /// </summary>
+    private string TakeBack()
+    {
+        if (_conversation.TakeBackMessage() is not { } message)
+        {
+            return string.Empty;
+        }
+
+        if (Input.TextLength == 0)
+        {
+            Input.Text = message;
+            Input.Select(Input.TextLength, 0);
+            return ". The message is back in the field";
+        }
+
+        _transcript.AddTakenBack(message);
+        return ". The field held other text: the message is written out at the end of the conversation";
     }
 
     /// <summary>Ctrl+I (CH-4.5): the request cancelled at once; the batch that follows says "Stopped".</summary>
@@ -655,7 +720,10 @@ public sealed partial class ChatForm : ConversationForm
         Announce(EventKind.Said, words, true);
     }
 
-    /// <summary>Ctrl+N (CH-4.8): a new conversation on the same connection, after a question, since the old one is kept nowhere.</summary>
+    /// <summary>
+    /// Ctrl+N (CH-4.8): a new conversation on the same connection; after a question when the old one is kept nowhere,
+    /// at once when it is kept (CH-5.3), since Session, Open a conversation brings it back.
+    /// </summary>
     private void NewConversation()
     {
         if (_transcript.Working)
@@ -670,26 +738,38 @@ public sealed partial class ChatForm : ConversationForm
             return;
         }
 
-        ShowNotice(Notice.Ask("Start a new conversation?", "This conversation is kept nowhere: once it is gone it cannot be brought back. Save it as text first (Session) to keep it.", "&New conversation", () =>
+        if (IsKept)
         {
-            ClearConversation();
-            if (_connection is { } connection)
-            {
-                _transcript.AddSystemLine($"New conversation with {connection.Dialect.Name}, model {ModelChoice.Shown(connection.Model)}");
-                // CH-6.1: the new conversation, and its saved text, carry the caution as the first one did.
-                _transcript.AddCaution(CautionWho(connection));
-            }
+            StartNewConversation("New conversation; the one before is kept");
+            return;
+        }
 
-            UpdateStatus();
-            Announce(EventKind.Done, "New conversation", true);
-        }));
+        ShowNotice(Notice.Ask("Start a new conversation?", "This conversation is kept nowhere: once it is gone it cannot be brought back. Save it as text first (Session) to keep it, or turn on Options, Keep conversations.", "&New conversation",
+            () => StartNewConversation("New conversation")));
     }
 
-    /// <summary>The conversation and its lines gone (CH-4.8, CH-2.4a); the connection stays.</summary>
+    /// <summary>The new conversation of Ctrl+N: the old one gone from the window, the connection's line and the caution written again, <paramref name="said"/> said.</summary>
+    private void StartNewConversation(string said)
+    {
+        ClearConversation();
+        if (_connection is { } connection)
+        {
+            _transcript.AddSystemLine($"New conversation with {connection.Dialect.Name}, model {ModelChoice.Shown(connection.Model)}");
+            // CH-6.1: the new conversation, and its saved text, carry the caution as the first one did.
+            _transcript.AddCaution(CautionWho(connection));
+        }
+
+        UpdateStatus();
+        Announce(EventKind.Done, said, true);
+    }
+
+    /// <summary>The conversation and its lines gone (CH-4.8, CH-2.4a); the connection stays. A conversation kept stays in its file; the next one gets a file of its own (CH-5.3).</summary>
     private void ClearConversation()
     {
         _conversation.Clear();
         _transcript.Clear();
+        _keptFile = null;
+        _startedAt = null;
     }
 
     /// <summary>Who the caution names (CH-6.1): the model as said, or the server's model when none is named.</summary>

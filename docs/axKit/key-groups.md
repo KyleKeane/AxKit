@@ -233,6 +233,7 @@ The keys:
 - Delete, axProcess: End process.
 - Delete, axClip: Remove.
 - Delete, axFile: Remove from Favorites.
+- Delete, axChat: Remove the kept conversation: Delete in Open a conversation's list.
 - Delete, axPass: To the Recycle Bin.
 - Ctrl+Delete, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Clear the filter.
 - Ctrl+Delete, axCalc: Clear the field.

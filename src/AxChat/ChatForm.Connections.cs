@@ -156,18 +156,21 @@ public sealed partial class ChatForm
         connection.Model.Length > 0 ? $"{connection.Name}, model {ModelChoice.Shown(connection.Model)}" : connection.Name;
 
     /// <summary>
-    /// The form of one kept connection: its name, which Save takes, and the button Remove this connection, which removes
-    /// it at once and closes the form (nothing of it is lost that a connection does not make again: its key stays).
+    /// The form of one kept connection: its name and its system prompt (CH-5.1, empty at first), which Save takes, and
+    /// the button Remove this connection, which removes it at once and closes the form (nothing of it is lost that a
+    /// connection does not make again: its key stays). The system prompt is the user's own text, kept with the
+    /// connection in the settings, and goes first in every request from the next message on.
     /// </summary>
     private void EditConnection(KeptConnection connection)
     {
         var controls = new FormControls();
         var name = controls.AddText("Type the connection's name", connection.Name);
+        var prompt = controls.AddLines("Type the system prompt, sent first with every message on this connection; empty sends none", 4, connection.SystemPrompt);
         // The name selected, so that what is typed replaces it; the button's letter (Alt+R) removes from anywhere in the form.
         controls.StartIn(name, selectContents: true);
         controls.AddButton("&Remove this connection", () => CloseNotice(() => RemoveConnection(connection.Name)));
         var where = connection.Started ? "the llama.cpp server axChat starts itself" : connection.Address;
-        ShowForm("Connection", $"The connection {connection.Name}: {where}. Change its name and press Save, or press Remove this connection. Its key, if one is kept, stays until Session, Forget the kept key.", controls, "&Save",
+        ShowForm("Connection", $"The connection {connection.Name}: {where}. Change its name or its system prompt and press Save, or press Remove this connection. The system prompt is your own text, kept with the connection in axChat's settings, not encrypted. Its key, if one is kept, stays until Session, Forget the kept key.", controls, "&Save",
             () =>
             {
                 var old = connection.Name;
@@ -177,15 +180,32 @@ public sealed partial class ChatForm
                     return;
                 }
 
-                if (string.Equals(_settings.LastConnection, old, StringComparison.OrdinalIgnoreCase))
+                var text = prompt.Text.ReplaceLineEndings("\n").Trim();
+                var promptChanged = text != connection.SystemPrompt;
+                connection.SystemPrompt = text;
+                var current = string.Equals(_settings.LastConnection, old, StringComparison.OrdinalIgnoreCase);
+                if (current)
                 {
                     _settings.LastConnection = connection.Name;
+                    if (_connection is not null)
+                    {
+                        // CH-5.1: the connection in use sends its new system prompt from the next message.
+                        _conversation.SystemPrompt = text;
+                    }
                 }
 
                 SaveSettings();
-                Announce(EventKind.Done, old == connection.Name ? "Nothing changed" : "Renamed " + connection.Name, true);
+                var renamed = old != connection.Name;
+                Announce(EventKind.Done, (renamed, promptChanged) switch
+                {
+                    (false, false) => "Nothing changed",
+                    (true, false) => "Renamed " + connection.Name,
+                    (false, true) => "System prompt saved" + (current && _connection is not null ? ", sent from the next message" : string.Empty),
+                    _ => $"Renamed {connection.Name}, its system prompt saved",
+                }, true);
             },
-            missing: () => Connections.RenameProblem(_settings.Connections, connection.Name, name.Text) is { } why ? (name, why) : null,
+            missing: () => Connections.RenameProblem(_settings.Connections, connection.Name, name.Text) is { } why ? (name, why)
+                : Connections.SystemPromptProblem(prompt.Text) is { } tooLong ? (prompt, tooLong) : null,
             cancelled: () => Announce(EventKind.Cancelled, "Cancelled", true));
     }
 

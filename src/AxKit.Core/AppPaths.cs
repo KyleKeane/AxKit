@@ -41,6 +41,9 @@ public static class AppPaths
     /// <summary>The folder of the bundle's templates (docs/axTemplate/SPEC.md TP-2.1): a list of the item format, every item one template; <c>Templates</c> in <see cref="UserFolder"/>.</summary>
     public static string TemplatesRoot => Path.Combine(UserFolder, "Templates");
 
+    /// <summary>axChat's kept conversations (docs/axChat/SPEC.md CH-5.3), one file each, encrypted for this Windows account: <c>axChat\conversations</c> in <see cref="UserFolder"/>; nothing is written there while Options, Keep conversations is off.</summary>
+    public static string ChatConversationsFolder => Path.Combine(UserFolder, "axChat", "conversations");
+
     /// <summary>
     /// axTask's top folder of lists when the user set none (docs/axKit/SPEC.md AX-5.11): <c>Tasks</c> in
     /// <see cref="UserFolder"/>; for someone whose lists are in <c>Documents\Tasks</c> already, the default until

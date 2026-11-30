@@ -202,6 +202,8 @@ every window" or under a heading that names the windows without it; under an app
 - Check for updates at start. Menu: Options. Key: none. Mark: act. Never run by AI tools.
 - Edit app keys file. Menu: Options. Key: none. Mark: open. Never run by AI tools.
 - Keep a log of events. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Keep conversations. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Keep conversations for. Menu: Options. Key: none. Mark: change. Never run by AI tools.
 - Open the sounds folder. Menu: Options. Key: none. Mark: open. Never run by AI tools.
 - Show the model's thinking. Menu: Options. Key: none. Mark: change. Never run by AI tools.
 - Speak replies. Menu: Options. Key: none. Mark: change. Never run by AI tools.
@@ -225,12 +227,14 @@ every window" or under a heading that names the windows without it; under an app
 - Forget the kept key. Menu: Session. Key: none. Mark: change. Never run by AI tools.
 - Models. Menu: Session. Key: none. Mark: open. Never run by AI tools.
 - New conversation. Menu: Session. Key: Ctrl+N. Mark: change. Never run by AI tools.
+- Open a conversation. Menu: Session. Key: none. Mark: open. Never run by AI tools.
 - Safety. Menu: Session. Key: F7. Mark: read. Never run by AI tools.
 - Save conversation as text. Menu: Session. Key: Ctrl+S. Mark: change. Never run by AI tools.
 - Start the server. Menu: Session. Key: none. Mark: act. Never run by AI tools.
 - Stop the server. Menu: Session. Key: none. Mark: change. Never run by AI tools.
 - Close all windows. Menu: Window. Key: none. Mark: act. Never run by AI tools.
 - Say the status. Menu: Window. Key: F9. Mark: read. Never run by AI tools.
+- Remove the kept conversation: Delete in Open a conversation's list. Menu: none, a key alone. Key: Delete. Mark: act. Never run by AI tools.
 - Send: Enter in the message field. Menu: none, a key alone. Key: Enter. Mark: act. Never run by AI tools.
 - Switch between the view and the field. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
 - The guard: Escape sends nothing. Menu: none, a key alone. Key: Escape. Mark: read. Never run by AI tools.

@@ -116,7 +116,6 @@ public sealed class ChatRunTests
     [Theory]
     [InlineData("bad-request", "Expected 'messages' to be an array (the server's answer, code 400)")]
     [InlineData("wrong-key", "The key was not accepted. The server said: Invalid API Key")]
-    [InlineData("too-long", "request (6029 tokens) exceeds the available context size (2048 tokens), try increasing it (the server's answer, code 400)")]
     [InlineData("loading", "Loading model (the server's answer, code 503)")]
     public async Task A_refused_request_is_one_failure_in_the_servers_words(string recording, string words)
     {

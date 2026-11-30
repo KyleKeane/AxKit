@@ -195,19 +195,68 @@ Non-goals:
 - CH-4.7 On demand, never spoken by itself: the model, the tokens of the last reply and of the conversation (the
   status key, F8 as in axClaude), how long the reply took.
 - CH-4.8 A new conversation (Ctrl+N in Session) starts empty on the same connection; Save conversation as text
-  writes the conversation as the view shows it.
+  writes the conversation as the view shows it. Ctrl+N asks first while the conversation is kept nowhere, and not
+  while it is kept (CH-5.3).
 
 ### CH-5 The history and the context
 
 - CH-5.1 The APIs remember nothing between requests: every message is sent with the whole conversation before it,
-  as the protocol shapes it, after the connection's system prompt (Session, Connections; empty at first).
+  as the protocol shapes it, after the connection's system prompt (Session, Connections; empty at first). Built
+  (2026-11-30, batch C4): the system prompt is a field of a kept connection's form ("Type the system prompt, sent
+  first with every message on this connection; empty sends none", several lines, Ctrl+Enter saves), kept with the
+  connection in the settings (`KeptConnection.SystemPrompt`, 32768 characters at most). It is the user's own text,
+  kept like the connection and not encrypted, and the guide says so. It goes first in every request from the next
+  message, of the connection in use too ("System prompt saved, sent from the next message").
 - CH-5.2 When the server says the conversation is longer than the model takes, axChat says so in one notice and
   offers to send it again without the oldest exchanges, saying how many would be left out; it never shortens a
-  conversation without the user's word.
+  conversation without the user's word. Built (2026-11-30, batch C4): the protocol reads the server's words
+  (`OpenAiChat.Overflow`): llama.cpp b12810's `exceed_context_size_error` with `n_prompt_tokens` and `n_ctx`
+  (`too-long.http`), its stream's "Context size has been exceeded.", and the OpenAI-compatible services' documented
+  forms (the code `context_length_exceeded`, "maximum context length is N tokens", "resulted in M tokens", vLLM's
+  "(P in the messages"), which a failure's `ChatEvent` carries as a `ContextOverflow`. A failure of the kind that
+  brought no words keeps the message and shows the notice "Too long for the model: send it without the oldest
+  exchange?" (or "the 3 oldest exchanges"), its text the server's numbers and how many exchanges would be sent with
+  the message, on its confirming answer "Send without the oldest exchange"; No (Escape) puts the message back as any
+  reply without words does ("Not sent. The message is back in the field"). How many (`ContextShortening.Count`): an
+  exchange is a message and its reply, the message waiting and the system prompt never left out; with the server's
+  numbers, the tokens taken as spread over the text sent by its characters, as few of the oldest exchanges still
+  sent as leave a quarter of the model's context for the reply (all of them when that is not enough); without
+  numbers, the oldest one, and the offer comes again if the server still refuses. With nothing to leave out the
+  failure says "The message alone is longer than the model takes: nothing earlier is left to leave out". Accepted,
+  the exchanges are marked (`Turn.LeftOut`), never sent again, stay in the conversation with " (not sent)" at the end
+  of their two markers and a line of axChat's own ("Exchange 1 is left out of what is sent from now on, so that the
+  conversation fits the model; it stays here, marked not sent"), are kept so in the kept file, and the message goes
+  again in an exchange block of its own; the failed one stays with its Failed line.
 - CH-5.3 Conversations are kept in `Documents\axKit\axChat\conversations`, one JSON file each, named by its first
   message and the date, and are opened again from Session, Open a conversation, where they go on. Options, Keep
   conversations turns the keeping off (section 7: on or off at first is the maintainer's choice). A kept
-  conversation holds the dialect's and the model's names, never the key or the address's query.
+  conversation holds the dialect's and the model's names, never the key or the address's query. Built (2026-11-30,
+  batch C4; `KeptConversations`), with three decisions against these words: **off until turned on** (section 7,
+  decided 2026-11-25; local-system.md D4): while Options, Keep conversations is off nothing of a conversation is
+  written anywhere (Save conversation as text stays the user's own act); **encrypted** (D1): the file's JSON is
+  encrypted for the Windows account (DPAPI through `UserSecret`), never plain JSON on disk; **named by its date and
+  time and a number** (`2026-11-30 1612 1.axchat`, the minute the first message went), never by its first message,
+  since a file's name is no secret. The file holds the turns (the exchanges left out marked), the names of the
+  connection, the dialect and the model, never a key or an address. While keeping is on the conversation is written
+  after each reply and when exchanges are left out, off the window's thread, one write after another; turning it on
+  keeps the conversation shown at once ("Conversations kept, encrypted for your Windows account, for a month: Session,
+  Open a conversation brings one back"); turning it off writes nothing more and leaves what is kept ("Conversations
+  not kept from now on; those kept stay until you remove them or they are older than a month"). A write that fails is
+  said once and written as a line of axChat's own, never logged with its words. *Session, Open a conversation*: an
+  `AxKitList` in the field's place, "Open a conversation, Delete removes one", the kept ones newest first, each by its
+  date and its first words ("30 November 2026, 16:12: Name three colours"), decrypted only for the list, off the
+  window's thread; one this account cannot read says so and cannot be opened. Enter opens it where it ended, in
+  place of the conversation shown (after the question "Open it in place of this conversation?" when that one is kept
+  nowhere): a line naming it, the caution for the model that wrote its replies (CH-6.1), its exchanges, then the
+  connection in use with its caution; the next message goes to the connection in use, which is named, and the kept
+  connection is never opened by itself (a conversation opened goes on in the same file). Delete asks "Remove this
+  kept conversation?" on Keep it (a removal cannot be undone); Remove it deletes the file, the list stays without it
+  or closes when none is left, and the conversation shown, when it was that one, is no longer kept. Ctrl+N starts a
+  new conversation without its question while the one shown is kept ("New conversation; the one before is kept"), and
+  CH-2.4a's question says it stays kept. *Retention* (D4): Options, Keep conversations for (a week, a month, a year,
+  until removed; a month at first), a list in the field's place; at axChat's start the kept files last written longer
+  ago are removed, said once and written as a line ("2 kept conversations older than a month were removed"). Only
+  files named as kept conversations are ever listed, opened or removed.
 
 ### CH-6 What the model wrote says so (AX-11.12, root rule 11)
 
@@ -266,11 +315,11 @@ Non-goals:
   Keep conversations, the sounds), Window, axKit, Help. Built (2026-11-30, batch C2), Session: Connect to,
   Connections, Choose the model, New conversation, Save conversation as text, Forget the kept key; then the server
   axChat starts (CH-10): Start the server, Stop the server, Models, Choose the server program, Choose the model
-  folder, and (batch C3) Safety, on F7, the bundle's read in full (CH-10.6); then Exit. Open a conversation and Keep conversations wait for kept conversations (CH-5.3).
+  folder, and (batch C3) Safety, on F7, the bundle's read in full (CH-10.6); then Exit. Batch C4 (CH-5.3): Open a conversation after New conversation, and in Options, Keep conversations (a check item) and Keep conversations for after Show the model's thinking; Delete in Open a conversation's list is `AxChatKeys.RemoveKept`.
 - CH-8.2 Every key in `AxChatKeys`, one table (AX-8); the conversation's keys are the conversation window's own and
   the same as axClaude's wherever they do the same thing.
-- CH-8.3 Settings in `%APPDATA%\AxKit\axChat.json` (the connections by name, dialect, address and model; the
-  options); the keys and the conversations elsewhere, as above.
+- CH-8.3 Settings in `%APPDATA%\AxKit\axChat.json` (the connections by name, dialect, address, model and system prompt; the
+  options, Keep conversations and Keep conversations for among them); the keys and the conversations elsewhere, as above.
 
 ### CH-9 Tests
 
@@ -301,7 +350,12 @@ Non-goals:
   the launcher's list; a file `stand-in-connect` in the model folder makes it try a closed port of this computer's own
   network address (192.0.2.1 on a computer with none), which nothing outside the computer receives. Script 09 (the
   watchdog stops the server and says why; a changed program asked about); Windows' socket tables captured for the
-  watchdog's tests are `tests/fixtures/chat/sockets` (their README).
+  watchdog's tests are `tests/fixtures/chat/sockets` (their README). Batch C4 (2026-11-30): a reply of several
+  recordings joined by `+` in the address (`/models/reply-short+too-long+reply-short`) answers the address's chat
+  requests in turn, the last for every one after it; scripts 10 (Keep conversations turned on, a reply kept in a file
+  that holds no word of it, Open a conversation lists it and goes on, Delete with its question) and 11 (the
+  shortening offered from the recording `too-long`, accepted, declined, and with nothing to leave out); script 07
+  gives a connection its system prompt. The kept files of a script are in its own home's `Documents\axKit`.
 
 ### CH-10 The llama.cpp server axChat starts (batch C2, 2026-11-30; `local-system.md` section 4)
 
@@ -507,7 +561,10 @@ question at a plain start, the job required, `--models-max` never 0). Batch C3b 
 C3: the start is the approved file (suspended, checked by its identity, in its job before it runs), the file held for
 the server's life, whatever the watchdog cannot read a violation, every word saying exactly what is checked, the help
 without the key in a job of its own, `APPDATA` and `LOCALAPPDATA` out of the environment, the data-flow test's wider
-patterns (`ApprovedStartTests`, `WatchdogTests`, `DataFlowTests`). Left: Ctrl+Up and Ctrl+Down for the messages sent
+patterns (`ApprovedStartTests`, `WatchdogTests`, `DataFlowTests`). Batch C4 (2026-11-30): kept conversations, off
+until turned on, encrypted for the Windows account, named by their date, opened again and removed, with their
+retention (CH-5.3); the context's shortening at the user's word (CH-5.2); the connection's system prompt (CH-5.1);
+scripts 10 and 11 (`KeptConversationsTests`, `ContextShorteningTests`). Left: Ctrl+Up and Ctrl+Down for the messages sent
 (CH-4.1), the user's own dialects (CH-3.2), the entry of llama.cpp in `tools/upstream.ps1`. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`. The local system around it (model management, collections of records, the intake check, the custody record, the watchdog), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`; the order of the build, batch by batch, is `build-plan.md`. The build, in stages, each with its tests and checks: (1) `AxChat.Core` with the
 openai-chat protocol and its recordings from a real llama.cpp server; (2) the window with one connection made in the
 form, a reply heard and stopped, the rule-8 documents changed in the same commit; (3) the kept connections, the

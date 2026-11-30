@@ -7,8 +7,9 @@ namespace AxChat.Core;
 /// bundle's <see cref="SettingsFile"/>: the window base's settings; the last connection that answered, its dialect's
 /// name, its address and its model, which the connection form starts with; the kept connections by name (CH-2.4) and
 /// the one used last (CH-1.3); the server axChat starts, its program, its model folder, its chat model and how many
-/// models it may hold (CH-10); and the options. Never a key (CH-7.3: <see cref="ChatKeys"/>) and never a message or
-/// a reply: conversations are not kept in this version (CH-5.3, off until turned on).
+/// models it may hold (CH-10); and the options, Keep conversations and how long among them. Never a key (CH-7.3:
+/// <see cref="ChatKeys"/>) and never a message or a reply: a kept conversation is a file of its own, encrypted
+/// (<see cref="KeptConversations"/>, CH-5.3). A connection's system prompt is the user's own text, kept with it here.
 /// </summary>
 public sealed class ChatSettings : WindowSettings
 {
@@ -32,7 +33,13 @@ public sealed class ChatSettings : WindowSettings
     /// <summary>Options, Show the model's thinking (CH-4.3). Off at first.</summary>
     public bool ShowThinking { get; set; }
 
-    /// <summary>The kept connections (CH-2.4), each a name, a dialect, an address and a model; never a key.</summary>
+    /// <summary>Options, Keep conversations (CH-5.3; decided 2026-11-25: off at first): while on, each conversation is kept encrypted in <see cref="KeptConversations"/>; while off, nothing of one is written.</summary>
+    public bool KeepConversations { get; set; }
+
+    /// <summary>Options, Keep conversations for (CH-5.3, local-system.md D4): kept files older than this are removed at axChat's start. A month at first.</summary>
+    public KeepFor KeepConversationsFor { get; set; } = KeepFor.Month;
+
+    /// <summary>The kept connections (CH-2.4), each a name, a dialect, an address, a model and a system prompt; never a key.</summary>
     public List<KeptConnection> Connections { get; set; } = [];
 
     /// <summary>The name of the kept connection used last, which a start with no argument opens (CH-1.3); empty for none.</summary>
@@ -89,5 +96,6 @@ public sealed class ChatSettings : WindowSettings
         ChatModel = ChatModel is { Length: <= MaxAddressLength } chat ? chat : string.Empty;
         // Never 0, which the router reads as no limit (the second look at C2, L2).
         ModelsMax = Math.Clamp(ModelsMax, 1, LlamaServer.MostModelsMax);
+        KeepConversationsFor = Enum.IsDefined(KeepConversationsFor) ? KeepConversationsFor : KeepFor.Month;
     }
 }

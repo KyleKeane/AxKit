@@ -32,6 +32,9 @@ public static class AxChatKeys
     /// <summary>Session, Safety (CH-10.6): the watchdog's state, the window's own reading on the bundle's read in full, F7 (AX-8.18 rule 5), so no row of <see cref="All"/>.</summary>
     public const Keys Safety = BundleKeys.ReadInFull;
 
+    /// <summary>Remove the kept conversation selected in Session, Open a conversation's list, after a question (CH-5.3): the bundle's Delete of a list.</summary>
+    public const Keys RemoveKept = Keys.Delete;
+
     /// <summary>Ctrl+Alt with a quick key letter, from anywhere: every line of that kind from the caret's line to the end, spoken once.</summary>
     public const Keys ReadToEnd = Keys.Control | Keys.Alt;
 
@@ -81,6 +84,7 @@ public static class AxChatKeys
         ("Stop the reply", Stop),
         ("New conversation", NewConversation),
         ("The model, the tokens and the reply's time", Details),
+        ("Remove a kept conversation (in Open a conversation's list)", RemoveKept),
         ("Read to the end: Ctrl+Alt with a quick key letter", ReadToEnd),
         ("Bookmark this line", BookmarkLine),
         ("Enter: send, or quote the line", Enter),

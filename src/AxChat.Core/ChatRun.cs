@@ -81,7 +81,8 @@ public static class ChatRun
             if (!response.IsSuccessStatusCode)
             {
                 var error = await ReadLimited(response, stop).ConfigureAwait(false);
-                take(ChatEvent.Failure(ChatErrors.ForStatus(status, OpenAiChat.ErrorWords(error), WaitSeconds(response))));
+                // CH-5.2: a conversation longer than the model takes is a failure that carries the server's numbers.
+                take(ChatEvent.Failure(ChatErrors.ForStatus(status, OpenAiChat.ErrorWords(error), WaitSeconds(response)), OpenAiChat.Overflow(error)));
                 return status;
             }
 

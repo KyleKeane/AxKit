@@ -5,15 +5,15 @@
       "id": "conversation",
       "name": "Your message and the conversation",
       "reads": ["what you type in the message field", "the replies, as they come"],
-      "writes": ["a saved conversation"],
+      "writes": ["a saved conversation", "the kept conversations"],
       "reaches": ["Chat servers"],
-      "never": ["kept on disk unless you save it as text (Ctrl+S); conversations are not kept in this version (CH-5.3, off until turned on)", "a report (F4), Copy diagnostics, the log, AI help or the AI tools (CH-7.5)"]
+      "never": ["kept on disk unless you save it as text (Ctrl+S) or turn on Options, Keep conversations (off at first, CH-5.3); while that is off, nothing of a conversation is written anywhere", "kept on disk in plain text by axChat: a kept conversation is encrypted for your Windows account (D1)", "a report (F4), Copy diagnostics, the log, AI help or the AI tools (CH-7.5)"]
     },
     {
       "id": "window",
       "name": "axChat's window (src/AxChat)",
-      "reads": ["your keys and commands", "the settings", "the replies as axChat's own events (ChatEvent)", "the watchdog's state"],
-      "writes": ["the settings", "the models' preset", "a saved conversation", "the log", "the log of events"],
+      "reads": ["your keys and commands", "the settings", "the replies as axChat's own events (ChatEvent)", "the watchdog's state", "the kept conversations, decrypted for Session, Open a conversation's list and for the one you open"],
+      "writes": ["the settings", "the models' preset", "a saved conversation", "the kept conversations", "the log", "the log of events"],
       "reaches": ["Chat servers", "llama-server"],
       "never": ["records an announcement for a report, serves a pipe to the AI tools, or answers AI help (McpTools.NeverReadApps, CH-7.5)", "writes a message, a reply, an address or a key into the log or the diagnostics (CH-7.4)", "writes a word of what it says into the log of events, which the bundle's shared code keeps for every window only when you turn it on (Options, Keep a log of events), with the time and the kind of each event alone"]
     },
@@ -66,6 +66,14 @@
       "never": ["holds the key of the server axChat starts, which is new at each start and kept in memory alone", "opens for another Windows account or on another computer"]
     },
     {
+      "id": "kept",
+      "name": "The kept conversations (AxChat.Core's KeptConversations)",
+      "reads": ["the conversation after each reply, while Options, Keep conversations is on", "the kept files, decrypted for the list and the one you open"],
+      "writes": ["the kept conversations"],
+      "reaches": [],
+      "never": ["writes anything while Options, Keep conversations is off", "writes a conversation in plain text, or a word of it into a file's name", "holds a key or an address", "opens for another Windows account or on another computer", "touches a file of the folder that is not named as a kept conversation"]
+    },
+    {
       "id": "saved",
       "name": "A saved conversation",
       "reads": ["the conversation as the window shows it, at your Ctrl+S"],
@@ -86,7 +94,7 @@
     {
       "key": "the settings",
       "where": "%APPDATA%\\AxKit\\axChat.json",
-      "holds": "the window's settings, the kept connections (name, kind of server, address, model), the server program, its approved SHA-256, the model folder, the chat model",
+      "holds": "the window's settings, the kept connections (name, kind of server, address, model, and the system prompt you write for each), whether conversations are kept and for how long, the server program, its approved SHA-256, the model folder, the chat model",
       "protection": "none: it holds no secret",
       "kept": "until you change it",
       "by": "axChat"
@@ -105,6 +113,14 @@
       "holds": "the key of each address whose server took it",
       "protection": "DPAPI, for your Windows account alone",
       "kept": "until the server refuses it or you forget it (Session, Forget the kept key)",
+      "by": "axChat"
+    },
+    {
+      "key": "the kept conversations",
+      "where": "Documents\\axKit\\axChat\\conversations, one file per conversation, named by the date and time it started and a number (2026-11-30 1612 1.axchat)",
+      "holds": "the conversation's messages and replies, the exchanges left out of what is sent marked so, the connection's, the kind of server's and the model's names; never a key or an address",
+      "protection": "DPAPI, for your Windows account alone: the file holds no plain text",
+      "kept": "only while Options, Keep conversations is on (off at first); removed at axChat's start once older than Options, Keep conversations for (a week, a month, a year or until removed; a month at first), or by you (Delete in Session, Open a conversation)",
       "by": "axChat"
     },
     {
@@ -147,11 +163,11 @@
   "paths": [
     {
       "data": "A message you type",
-      "path": ["the message field, in memory", "the conversation, in memory, sent whole with each message", "the request to the connection's server, on this computer when it is the server axChat starts", "the model, which writes the reply", "the conversation again; kept on disk only when you save it as text"]
+      "path": ["the message field, in memory", "the conversation, in memory, sent whole with each message but for the exchanges you agreed to leave out when the model could not take it all (CH-5.2)", "the request to the connection's server, on this computer when it is the server axChat starts", "the model, which writes the reply", "the conversation again", "kept on disk only when you save it as text, or, while Options, Keep conversations is on, in the kept conversations, encrypted for your Windows account"]
     },
     {
       "data": "A reply",
-      "path": ["the server's stream", "axChat's events, in memory", "the conversation, shown and spoken", "never the log, a report, AI help or the AI tools"]
+      "path": ["the server's stream", "axChat's events, in memory", "the conversation, shown and spoken", "while Options, Keep conversations is on, the kept conversations, encrypted, after the reply ended", "never the log, a report, AI help or the AI tools"]
     },
     {
       "data": "The key of a connection you typed",

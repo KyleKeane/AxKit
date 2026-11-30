@@ -13,7 +13,8 @@
 //
 // so that GET <that address>/v1/models is answered with <models recording>.http and POST
 // <that address>/v1/chat/completions with <reply recording>.http ("models/reply-lines", "models-no-key/reply-short",
-// "models/bad-request"). An address of llama.cpp's router, http://127.0.0.1:<port>/router (docs/axChat/SPEC.md
+// "models/bad-request"); a reply of several recordings joined by '+' answers the address's chat requests in turn,
+// the last for every one after it ("models/reply-short+too-long+reply-short"). An address of llama.cpp's router, http://127.0.0.1:<port>/router (docs/axChat/SPEC.md
 // CH-10.3), is answered with tests/fixtures/chat/llama-router as the router answered: its model list, a load, an
 // unload, a load that fails, its chat list and a reply, with the little state a load and an unload change
 // (tools/LlamaStandIn/RouterState.cs, which the stand-in of llama-server plays too). Any other request gets a 404 of
@@ -160,8 +161,16 @@ internal sealed class ChatStandIn : IDisposable
         }
     }
 
-    /// <summary>The recording a request is answered with: <c>/&lt;models&gt;/&lt;reply&gt;/v1/models</c> the first, <c>.../v1/chat/completions</c> the second; null for any other.</summary>
-    private static string? Recording(string method, string path)
+    /// <summary>How many chat requests each address of the script has had, for a reply recording of several (<see cref="Recording"/>).</summary>
+    private readonly Dictionary<string, int> _replies = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The recording a request is answered with: <c>/&lt;models&gt;/&lt;reply&gt;/v1/models</c> the first,
+    /// <c>.../v1/chat/completions</c> the second; null for any other. A reply of several recordings joined by <c>+</c>
+    /// ("reply-short+too-long+reply-short", docs/axChat/SPEC.md CH-5.2) answers the address's first chat request with
+    /// the first, the second with the second, and every one after the last with the last.
+    /// </summary>
+    private string? Recording(string method, string path)
     {
         var parts = path.Split('?')[0].Trim('/').Split('/');
         if (parts.Length != 4 && parts.Length != 5 || parts[2] != "v1" || parts.Any(part => part.Contains("..", StringComparison.Ordinal)))
@@ -169,11 +178,22 @@ internal sealed class ChatStandIn : IDisposable
             return null;
         }
 
-        return (method, parts[3]) switch
+        switch (method, parts[3])
         {
-            ("GET", "models") when parts.Length == 4 => parts[0],
-            ("POST", "chat") when parts.Length == 5 && parts[4] == "completions" => parts[1],
-            _ => null,
-        };
+            case ("GET", "models") when parts.Length == 4:
+                return parts[0];
+            case ("POST", "chat") when parts.Length == 5 && parts[4] == "completions":
+                var replies = parts[1].Split('+');
+                int count;
+                lock (_replies)
+                {
+                    count = _replies.GetValueOrDefault(parts[0] + "/" + parts[1]);
+                    _replies[parts[0] + "/" + parts[1]] = count + 1;
+                }
+
+                return replies[Math.Min(count, replies.Length - 1)];
+            default:
+                return null;
+        }
     }
 }

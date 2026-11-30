@@ -1,8 +1,8 @@
 namespace AxChat.Core;
 
 /// <summary>
-/// A connection kept by its name (SPEC.md CH-2.4), in the settings: the dialect's name, the address and the model,
-/// never a key (CH-7.3: <see cref="ChatKeys"/>) and never a message. <see cref="Started"/> marks the connection to
+/// A connection kept by its name (SPEC.md CH-2.4), in the settings: the dialect's name, the address, the model and the
+/// system prompt (CH-5.1), never a key (CH-7.3: <see cref="ChatKeys"/>) and never a message. <see cref="Started"/> marks the connection to
 /// the llama.cpp server axChat itself starts (CH-10), whose address is a new port at every start and so is not kept.
 /// </summary>
 public sealed class KeptConnection
@@ -19,6 +19,12 @@ public sealed class KeptConnection
 
     /// <summary>The connection to the llama.cpp server axChat starts itself.</summary>
     public bool Started { get; set; }
+
+    /// <summary>
+    /// The system prompt sent before every conversation on this connection (CH-5.1; Session, Connections), empty at
+    /// first. The user's own text, kept like the connection in the settings, not encrypted.
+    /// </summary>
+    public string SystemPrompt { get; set; } = string.Empty;
 }
 
 /// <summary>
@@ -34,6 +40,13 @@ public static class Connections
 
     /// <summary>The longest name kept.</summary>
     public const int MaxNameLength = 200;
+
+    /// <summary>The longest system prompt kept; a longer one from a settings file is dropped.</summary>
+    public const int MaxSystemPromptLength = 32 * 1024;
+
+    /// <summary>Why a system prompt cannot be kept, or null: one too long.</summary>
+    public static string? SystemPromptProblem(string prompt) =>
+        prompt.Length > MaxSystemPromptLength ? $"The system prompt is too long: {MaxSystemPromptLength} characters at most" : null;
 
     /// <summary>The name a connection gets at first: the dialect's and the address's host.</summary>
     public static string FirstName(string dialect, Uri address) => $"{dialect}, {address.Host}";
@@ -132,6 +145,7 @@ public static class Connections
             connection.Dialect ??= string.Empty;
             connection.Address ??= string.Empty;
             connection.Model ??= string.Empty;
+            connection.SystemPrompt = connection.SystemPrompt is { } prompt && SystemPromptProblem(prompt) is null ? prompt : string.Empty;
             var bad = connection.Name.Length == 0 || connection.Name.Length > MaxNameLength || connection.Name.Any(char.IsControl)
                 || Find(sound, connection.Name) is not null
                 || connection.Model.Length > ChatSettings.MaxAddressLength

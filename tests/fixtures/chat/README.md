@@ -27,7 +27,7 @@ before committing it.
 | `loading.http` | POST `/v1/chat/completions` the moment the port opened | 503 `{"error":{"message":"Loading model","type":"unavailable_error","code":503}}`: the server's answer while no model is loaded yet. |
 | `bad-request.http` | POST with `messages` a string | 400 `invalid_request_error`, "Expected 'messages' to be an array". |
 | `not-found.http` | GET `/v1/nothing-here` | 404 `not_found_error`, "File Not Found": what a wrong address's path gives. |
-| `too-long.http` | POST with a message of 6029 tokens | 400 `exceed_context_size_error` with `n_prompt_tokens` and `n_ctx`: the conversation longer than the model takes (CH-5.2). |
+| `too-long.http` | POST with a message of 6029 tokens | 400 `exceed_context_size_error` with `n_prompt_tokens` and `n_ctx`: the conversation longer than the model takes (CH-5.2), read by `OpenAiChat.Overflow` (`ContextShorteningTests`) and played by window script 11. |
 | `reply-short.http` | a one-sentence question, `stream: true`, `stream_options.include_usage` | 200 `text/event-stream`, chunked: a first delta with the role and `content: null`, a delta per token, `finish_reason: "stop"` with an empty delta, a chunk with `choices: []`, `usage` and `timings`, then `data: [DONE]`. 19 reads in 843 ms. |
 | `reply-lines.http` | a Markdown heading, a list and a sentence | The same shape over 8.4 s and 210 reads: headings, list items and line breaks inside the deltas (`\n`), a line split across reads. |
 | `reply-turns.http` | a conversation of two turns resent with a third message | The model answers from the turns before it (CH-5.1). |

@@ -134,6 +134,16 @@ Steps and keys: `docs/axKit/workflows/axChat.md` (in Claude's working folder: `w
 9. **Hear the watchdog stop the server**
     - Approve a server program that has changed
     - Hear what the watchdog found
+10. **Keep a conversation and open it again**
+    - Turn on Keep conversations
+    - Send a message whose conversation is kept
+    - Start a new conversation while the one before is kept
+    - Open the kept conversation
+    - Go on in the kept conversation
+    - Remove a kept conversation
+11. **Send a conversation too long for the model without its oldest exchanges**
+    - Send it again without the oldest exchange
+    - Decline, and the message is back in the field
 
 ## axClaude
 

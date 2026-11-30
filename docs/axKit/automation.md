@@ -503,8 +503,9 @@ with a recording of `tests/fixtures/chat/openai-chat` (their README), byte for b
 in its recorded timing, then closes the connection. The script chooses the recordings by the address it types into
 the connection form, `http://127.0.0.1:<port>/<models recording>/<reply recording>`: the model list is answered with
 the first, a message with the second (`models/reply-lines` for a reply of eight seconds to stop, `models-no-key/...`
-for a key refused at Go, `models/bad-request` for a refused message). Any other request gets a 404 of the stand-in's
-own. Nothing leaves the computer, so the script's `# Needs:` line names no network and the script is not live; the
+for a key refused at Go, `models/bad-request` for a refused message). A reply of several recordings joined by `+`
+answers the address's messages in turn, the last for every one after it (`models/reply-short+too-long+reply-short`,
+axChat's script 11). Any other request gets a 404 of the stand-in's own. Nothing leaves the computer, so the script's `# Needs:` line names no network and the script is not live; the
 listener is in the runner's process and goes with the script, so nothing outlives it.
 
 An address under `/router` (`http://127.0.0.1:<port>/router`) is llama.cpp's router (docs/axChat/SPEC.md CH-10.3):
