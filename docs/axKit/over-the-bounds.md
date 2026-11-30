@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-892 goals counted: 87 over four actions, 77 at four, 728 within three.
+905 goals counted: 87 over four actions, 79 at four, 739 within three.
 The map covers 7 apps and 58 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -28,6 +28,13 @@ The map covers 7 apps and 58 nodes: 0 nodes with a waypoint more than two action
 
 - **Use variables, earlier answers and the history in axCalc: Clear the history**, 4 actions (`tests/scripts/axCalc/02-answers-variables-history.txt`): Ctrl+Shift+Delete (Clear history); Escape (Back: in the field, nothing to go back to); Ctrl+Shift+Delete (Clear history); Enter.
 - **Use variables, earlier answers and the history in axCalc: Stop keeping the history between runs**, 4 actions (`tests/scripts/axCalc/02-answers-variables-history.txt`): Tab; Type "1+1" and Enter; Keep history between runs (F1, its name and Enter: 2).
+
+## axChat
+
+### At four actions, over the ideal three
+
+- **Connect to a model on a local server: Connect again from the menu**, 4 actions (`tests/scripts/axChat/01-connect.txt`): Connect to... (F1, its name and Enter: 2); Tab; Escape (The guard: Escape sends nothing).
+- **Hear why the server did not answer: Hear a request the server refused**, 4 actions (`tests/scripts/axChat/04-errors.txt`): Ctrl+A; Type "http://127.0.0.1:39934/models/..." and Enter; Type "Hello there." and Enter; Alt+2 (Conversation).
 
 ## axClaude
 

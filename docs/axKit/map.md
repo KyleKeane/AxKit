@@ -6,8 +6,8 @@ Each window has a few places where the focus can be; a waypoint is a place you a
 reached in one action, and every key that does something there, with the command it runs, where you land and what
 you hear. Moving inside a place (the arrows, Home, End, the lines of a text) is not on the map.
 
-The map covers 7 of 18 apps: axAutomate, axCalc, axDown, axJSON, axMCP, axPreview, axTask.
-Not on it yet: axClaude, axClip, axFile, axGIT, axHelp, axMedia, axPass, axProcess, axStart, axTemplate, axTerminal.
+The map covers 7 of 19 apps: axAutomate, axCalc, axDown, axJSON, axMCP, axPreview, axTask.
+Not on it yet: axChat, axClaude, axClip, axFile, axGIT, axHelp, axMedia, axPass, axProcess, axStart, axTemplate, axTerminal.
 
 ## From anywhere
 

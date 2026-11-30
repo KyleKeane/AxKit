@@ -1,0 +1,9 @@
+POST /v1/chat/completions HTTP/1.1
+Host: 127.0.0.1:9951
+Accept: */*
+Content-Type: application/json
+Content-Length: 59
+Connection: close
+Authorization: Bearer <key>
+
+{"messages":"this is not a list of messages","stream":true}

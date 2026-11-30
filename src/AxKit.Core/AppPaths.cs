@@ -192,6 +192,13 @@ public static class AppPaths
     public static string McpKeyFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "mcp.key");
 
+    /// <summary>
+    /// axChat's keys for its servers (docs/axChat/SPEC.md CH-7.3): one file a connection, each kept with DPAPI for this
+    /// Windows account (<see cref="UserSecret"/>), never in a settings file; never roamed, so under the local folder.
+    /// </summary>
+    public static string ChatKeysFolder { get; } =
+        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "axChat-keys");
+
     /// <summary>Every call of an AI tool, one line each (MC-6.6).</summary>
     public static string McpAuditFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "mcp-audit.log");

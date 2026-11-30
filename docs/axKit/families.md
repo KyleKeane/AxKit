@@ -57,7 +57,7 @@ Only in a test run, on a desktop of its own, never in your windows.
 
 ## 2. The functions
 
-A function is a command of a window (`docs/axKit/command-language.md`): 2009 in the inventory, of which 282 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
+A function is a command of a window (`docs/axKit/command-language.md`): 2095 in the inventory, of which 285 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
 
 ### The marks, and the events a command of each mark ends in
 
@@ -73,23 +73,23 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2009 in 
 ### The families, by menu
 
 - `session`, the Session menu: What the window holds as a whole: open, new, save, refresh, restart, hide, exit, and the same place opened in another app.
-  - 117 commands in 18 apps: read 11, open 42, change 17, act 47.
+  - 122 commands in 19 apps: read 11, open 43, change 20, act 48.
 - `navigation`, the Navigation menu: Go somewhere in what the window holds: find, the next heading, link or list, go to a line, a bookmark, the next file.
-  - 121 commands in 18 apps: read 91, open 29, change 1.
+  - 129 commands in 19 apps: read 94, open 34, change 1.
 - `actions`, the Actions menu: Do something with the whole of what the window holds: undo and redo, run, push and pull, a new item, interrupt.
-  - 125 commands in 18 apps: read 12, open 7, change 59, act 47.
+  - 128 commands in 19 apps: read 13, open 7, change 60, act 48.
 - `context`, the Context menu: Do something with the one thing the focus is on: copy, cut, paste, rename, delete, open, information. Shift+F10 and Ctrl+Period open it.
-  - 120 commands in 18 apps: read 17, open 24, change 30, act 49.
+  - 123 commands in 19 apps: read 17, open 24, change 32, act 50.
 - `options`, the Options menu: Settings, each said with its new state: text, speech, sounds, announcements, what happens when something is done.
-  - 402 commands in 18 apps: read 1, open 78, change 283, act 40.
+  - 419 commands in 19 apps: read 1, open 82, change 295, act 41.
 - `window`, the Window menu: The other windows of axKit: a new window of any app, close all windows, say the status.
-  - 36 commands in 18 apps: read 18, act 18.
+  - 38 commands in 19 apps: read 19, act 19.
 - `axkit`, the axKit menu: The services of the whole bundle: the AI tools and what they may do, Claude for AI help, the theme.
-  - 522 commands in 18 apps: open 306, act 216.
+  - 552 commands in 19 apps: open 324, act 228.
 - `help`, the Help menu: The command palette with the keys (F1), the keyboard shortcuts as a text, the user guide, sending a report (F4), about, diagnostics and the key test.
-  - 284 commands in 18 apps: read 162, open 18, act 104.
+  - 299 commands in 19 apps: read 171, open 19, act 109.
 - `keys-alone`: Commands that are a key with no menu item, because their meaning depends on where the focus is: Tab between panes, Enter on a row, Right into a list, F3 for find next. An AI tool never runs these.
-  - 282 rows of the inventory.
+  - 285 rows of the inventory.
 - `control-keys`: Not commands at all: the keys a control handles itself, the arrows in a list or a text and typing in a field. The inventory does not hold them; the families of keys do.
 
 ## 3. The events
@@ -534,22 +534,22 @@ One to three smooth notes at an even pace. Rising opens, falling closes.
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axClaude and axTerminal.
   - The sound of: `ready`.
-  - Played from 2 files: AxClaude/MainForm.Model.cs, AxTerminal/TerminalForm.Model.cs.
+  - Played from 3 files: AxChat/ChatForm.cs, AxClaude/MainForm.Model.cs, AxTerminal/TerminalForm.Model.cs.
 - `Sent`: One low note, A4.
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axClaude and axTerminal.
   - The sound of: `sent`.
-  - Played from 4 files: AxClaude/MainForm.Area.cs, AxClaude/MainForm.Input.cs, AxClaude/MainForm.Mcp.cs, AxTerminal/TerminalForm.Input.cs.
+  - Played from 5 files: AxChat/ChatForm.cs, AxClaude/MainForm.Area.cs, AxClaude/MainForm.Input.cs, AxClaude/MainForm.Mcp.cs, AxTerminal/TerminalForm.Input.cs.
 - `Responding`: C5, E5, up to a held G5.
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axClaude.
   - The sound of: `responding`.
-  - Played from 1 file: AxClaude/MainForm.cs.
+  - Played from 2 files: AxChat/ChatForm.cs, AxClaude/MainForm.cs.
 - `Done`: G5, E5, down to a held C5.
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axClaude and axTerminal. No switch in axMedia.
   - The sound of: `turn-done`.
-  - Played from 4 files: AxClaude/MainForm.PutAway.cs, AxKit.Forms/ConsoleForm.Signals.cs, AxMedia/MediaForm.Player.cs, AxTask/TaskForm.Actions.cs.
+  - Played from 5 files: AxChat/ChatForm.cs, AxClaude/MainForm.PutAway.cs, AxKit.Forms/ConsoleForm.Signals.cs, AxMedia/MediaForm.Player.cs, AxTask/TaskForm.Actions.cs.
 
 ### Asks: something wants an answer
 
@@ -564,7 +564,7 @@ Short figures on one or two notes. docs/axKit/earcons.md proposes to make these 
   - Chosen: Not chosen from candidates. The earcons proposal retires it for the knocks.
   - Switch: Options, Sounds, Chimes, in axClaude and axTerminal. No switch in the other windows.
   - The sound of: `failed`, `program-asks`, `program-screen`, `pairing`, `notice-by-itself`, `ai-ran`.
-  - Played from 4 files: AxClaude/MainForm.Area.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxTask/TaskForm.Actions.cs.
+  - Played from 5 files: AxChat/ChatForm.cs, AxClaude/MainForm.Area.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxTask/TaskForm.Actions.cs.
 
 ### Code: something asks to run or to act beyond the window
 
@@ -594,7 +594,7 @@ Not a signal of a moment: sound that tells you something is still going on, soft
   - Chosen: Made to the maintainer's description, 2026-11-15: gentler, like the lift of a building of the future.
   - Switch: Options, Sounds, Background music, or Ctrl+M, in axClaude and axTerminal. Off at first.
   - The sound of: `working`.
-  - Played from 1 file: AxKit.Forms/ConsoleForm.Signals.cs.
+  - Played from 2 files: AxChat/ChatForm.cs, AxKit.Forms/ConsoleForm.Signals.cs.
 - `BackgroundStart`: Three quick bell notes rising, with a sparkle.
   - Chosen: By ear, 2026-11-15: what arrives rises.
   - Switch: Options, Background work, Play a sound when background work starts and ends, in axClaude.

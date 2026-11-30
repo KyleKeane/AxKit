@@ -13,6 +13,12 @@
   outside fenced code blocks: headings with a level filter, links, list items and lists, block quotes and tables,
   each with `Next…` and `Previous…` from a caret position returning an `Element` with `Start` and `Spoken`; block
   kinds by line, links by position; `HeadingLineAt`, the caret's line when it is a heading, for the heading sound (AX-7.9).
+- `MarkdownPlain` (from AxClaude.Core's `ClaudeCodeMarkdown`, moved unchanged on 2026-11-30 for axChat, its second
+  use; docs/axChat/SPEC.md CH-4.2): a model's Markdown made plain to read and to hear: bold, italics and code spans
+  lose their marks, never inside a code span; a fence line goes and its code stays; a table row is "Column: cell."; a
+  link "text (address)" or the address alone; a quote loses its mark; a heading keeps its marks. Every pattern has a
+  limit for one match, and a line it does not get through is left as it came: a new pattern gets the limit too.
+  axClaude's `ClaudeCodeMarkdown` calls it and is where a rule of Claude Code's own screen would differ. `MarkdownPlainTests`.
 - `MarkdownEdit` with `MarkdownChange` (docs/axDown/SPEC.md AD-12, 2026-11-22): the format commands of a Markdown
   text, each a pure function from the text and the caret or the selection to one change (what replaces which
   characters, the caret after, the sentence, and whether nothing could change, for the edge sound), and each a
@@ -114,8 +120,11 @@
   could not be sealed, which is never sent plain; the first failure stops the run), `SendOutcome`; `ReporterToken` (RP-6.2): the token the release build
   embeds from `Reports/reporter.token`, `Encode` and `Decode` (the mixing `tools/reporter-token.ps1` repeats), null in
   a build without it. Tested in `ReportSenderTests`.
-- `AxKitHttp` (AX-11.11, 2026-11-07): the one HTTP client of axKit's own code, the updater's and the report sender's,
-  with the User-Agent `AxKit/<version>`; from the updater on its second use.
+- `AxKitHttp` (AX-11.11, 2026-11-07): the one place of axKit's own HTTP clients, with the User-Agent `AxKit/<version>`;
+  from the updater on its second use. `Client`, the updater's and the report sender's; since 2026-11-30 axChat's two
+  (docs/axChat/SPEC.md CH-7.2), `ChatLocal` (no proxy, for a server on this computer or the local network) and
+  `ChatRemote` (the system's proxy, for one on the internet), neither following a redirect, chosen by `ForChat`. A
+  new place that makes a request is a decision of root rule 8 with its documents, and `LocalFirstTests` lists it.
 - `MediaFiles` (docs/axMedia/SPEC.md AM-4; from AxFile.Core, axMedia, 2026-10-22): the rules of sound and video files
   that need no engine, the extension sets with `IsMedia`, the time format and the typed time, the speed steps.
 - `Reports/ReportWritten` (reports.md RP-6.9, repairs R-57, 2026-11-16): the names of the report files the form wrote, `AppPaths.ReportsWrittenFile` under `SettingsSeal`. `ReportFiles.Save` adds the name before it writes the item; `ReportFiles.UnsentOfTheForm` gives the waiting items on the list and the count of the others, which `ReportSender.SendUnsentAsync` neither sends nor marks (`SendOutcome.NotOfTheForm`, `NotSentSentence`). `Names` is null until the first save of this version ("not kept yet": everything waiting is sent, and that save takes the waiting names in); afterwards a missing or refused list is empty, by `SettingsSeal.WasSealed`. By name and by the id the form writes into each file (`ReportFiles.IdKey`, `IdOf`; an entry `IdMark` and the id), so a report axTask renamed with its title is still the form's; never by content. Tested in `ReportSenderTests`.

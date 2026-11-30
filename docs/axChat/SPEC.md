@@ -4,7 +4,7 @@ axChat is a planned app of the axKit bundle (`docs/axKit/SPEC.md`): a conversati
 API, a local server such as llama.cpp's or a service on the internet, shown and heard the way axClaude shows Claude
 Code, for a blind developer who uses the NVDA screen reader. Asked by the maintainer on 2026-11-25 as a high
 priority, its name and its shape (a chat app, not a general REST tool) his decision the same day; specified the same
-day; **nothing is built yet** (section 8). Requirements are numbered `CH-n.m` and decisions `CH-Dn`; the bundle's
+day; its first stage built 2026-11-30 (section 8). Requirements are numbered `CH-n.m` and decisions `CH-Dn`; the bundle's
 rules, AX-7 (accessibility), AX-8 (keys), AX-9 (the menus), AX-11.11 (the network) and AX-11.12 (what an AI wrote),
 are cited by number and not repeated. In axChat's code and documents, "SPEC.md" means this file.
 
@@ -53,7 +53,7 @@ Non-goals:
    service's page gave, the key pasted into the hidden Key field, Go; the models the service lists are offered, the
    first selected, Enter. The connection is kept by its name for next time.
 3. Anthropic's API: Dialect "Anthropic", its address filled in by the preset, the key, Go.
-4. A reply runs long: Shift+Escape stops it; what came is kept, marked "stopped".
+4. A reply runs long: Ctrl+I stops it; what came is kept, marked "stopped".
 5. The user makes a preset of their own: Session, Connections, New, a name, a protocol, an address and a model, Save;
    it is in the Dialect list from then on.
 
@@ -68,7 +68,8 @@ Non-goals:
   with the control area in the field's place for what the window waits on (a choice of model, a question). No second
   window (AX-7.2): the connection form, errors and questions are the window's own notices and forms.
 - CH-1.3 `AxKit.exe chat <connection name>` opens straight on a saved connection; with none, the last connection
-  used; with no saved connection, the connection form (CH-2).
+  used; with no saved connection, the connection form (CH-2). Built in stage 2 (2026-11-30): no argument yet; the
+  form opens by itself at every start, holding the last connection that answered (CH-2.4), so that Go is one key.
 
 ### CH-2 Connecting, in one step
 
@@ -82,10 +83,13 @@ Non-goals:
   the dialect's default or none. Then "Connected to <dialect>, model <model>" and the focus in the message field.
 - CH-2.3 A failure says what happened in the server's own words where it gave some, in one notice: the address
   unreachable, the key refused (401 or 403: "The key was not accepted"), not a chat API at that address (404), a
-  timeout. The form comes back with what was typed, the key emptied.
+  timeout. The form comes back with what was typed, the key emptied. Built (2026-11-30): the form itself is the
+  notice, titled "Not connected", its text the failure, said with it; a kept key the server refused is forgotten.
 - CH-2.4 The connection is kept by a name, the dialect's and the address's host at first ("llama.cpp server,
   localhost"), changeable in Session, Connections. A kept connection opens with no form. Session, Connect to... lists
-  them; Session, Connections edits and removes them.
+  them; Session, Connections edits and removes them. Built in stage 2, the small part: the last connection that
+  answered (its dialect, address and model, never its key) is in the settings and fills the form at the next start;
+  named connections, Session, Connections and an opening with no form wait for stage 3.
 - CH-2.5 The model is changed in a conversation with Session, Choose the model (the list of CH-2.2); the change holds
   from the next message.
 
@@ -121,19 +125,30 @@ Non-goals:
 ### CH-4 The conversation
 
 - CH-4.1 The message field as axClaude's: Enter sends, Shift+Enter a new line; the field empties when the message is
-  sent; Ctrl+Up and Ctrl+Down bring back the messages sent before.
+  sent; Ctrl+Up and Ctrl+Down bring back the messages sent before (not built in stage 2: they are the bundle's
+  paragraph keys in a field of several lines, as in axClaude, where the messages sent come back from menu items; to
+  settle with stage 3). Ctrl+Enter sends as Enter does (AX-8.10 rule 3). A message is refused, and said why, while
+  a reply is still coming or before a connection.
 - CH-4.2 The conversation's lines as axClaude's, with the same jump keys: the user's message under `you:`, the
   model's reply under the label of CH-4.3, the exchange markers between turns, a heading of the reply a heading
   (FR-3 of axClaude, its Markdown made plain by the same rules as `ClaudeCodeMarkdown`'s, which move to the shared
-  pieces on this second use, root rule 4).
+  pieces on this second use, root rule 4). Built: the rules are `AxKit.Core/MarkdownPlain` since 2026-11-30, moved
+  unchanged; a heading of the reply is a heading one level deeper than its marks, the markers the only level 1; Enter
+  on a line of the conversation quotes it into the message field as `> ` and the line.
 - CH-4.3 The reply's label says whose words they are (AX-11.12): `ai:` (section 7: the word is the maintainer's to
   hear). The thinking, where a model gives it, is under `thinking:`, hidden until Options, Show the model's thinking.
 - CH-4.4 Arriving: the reply's sound as its first words arrive; the text goes into the conversation as it comes, a
   line at a time, never moving the caret (AX-7, rule 1); it is spoken a sentence at a time, joined as axClaude joins
   a reply's lines (`Arrivals` and `Utterance`), and not at all while the user reads elsewhere and has turned
-  Options, Speak replies off. Done when it ends, after its last words.
-- CH-4.5 Stopping: Shift+Escape (axClaude's interrupt key) cancels the request at once; what came stays, followed by
-  the line "stopped"; "Stopped" is said. Escape in the field is the guard axClaude has (it only speaks).
+  Options, Speak replies off. Done when it ends, after its last words. Built: the events are taken in batches of
+  100 ms on the window's thread; a sentence is said once its end has come (a full stop, a question or exclamation
+  mark, an ellipsis, followed by a space, or the end of a line), and the rest at the reply's end; a line that ends
+  with a pause of its own (a heading with a colon) joins the next, as `Utterance` joins. The working music plays
+  from the message's going until the first words. Options, Speak replies (on at first) turns the speech off.
+- CH-4.5 Stopping: Ctrl+I, axClaude's interrupt key since 2026-11-26 (AX-8.18 rule 2; Shift+Escape until then),
+  cancels the request at once; what came stays, followed by the line "stopped"; "Stopped" is said, and nothing more of
+  the reply. Escape in the field is the guard axClaude has (it only speaks). A reply stopped before its first words
+  takes the message back out of the conversation and into the empty field.
 - CH-4.6 The end said when it is not the model's own: "Cut off at the length limit", "The model refused", "Failed:
   <the server's words>". A limit of requests (429) says how long the server asks to wait, and nothing is sent
   again by itself.
@@ -173,7 +188,13 @@ Non-goals:
   `tools/outside-calls.ps1`'s tables change in the build's first commit that makes a request.
 - CH-7.2 An address with `http://` (no encryption) is taken for this computer and the local network alone
   (localhost, a private address range, a `.local` name); to any other address with a key it is refused with why, so
-  that a key never crosses the internet in the clear.
+  that a key never crosses the internet in the clear. Built stricter (2026-11-30, `AddressRule`; the brief of batch
+  C1, local-system.md D1: a conversation is as secret as a key): plain `http://` to any other address is refused,
+  key or no key; the ranges are 127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, ::1,
+  fc00::/7 and fe80::/10, and the names `localhost` and `.local`; an address with a name and password, a query or a
+  fragment is refused; one with a path is kept (a service's `/api`). A server on this computer or the local network
+  is reached with no proxy (`AxKitHttp.ChatLocal`), one on the internet through the system's proxy
+  (`AxKitHttp.ChatRemote`); neither follows a redirect, so that no request goes to an address the user did not give.
 - CH-7.3 The key is kept for the Windows account alone (`AxKit.Core/UserSecret`, DPAPI), in a file of its own per
   connection, never in a settings file, never written to the log, never shown again (the form shows "a key is kept;
   type a new one to change it"), and never in a report (F4) or Copy diagnostics.
@@ -198,7 +219,12 @@ Non-goals:
   the errors.
 - CH-9.2 Window scripts on the hidden desktop against a stand-in server of the runner's own on this computer, which
   plays a recorded stream: connect, a reply heard, stop, a failure, a kept connection; the live check against a real
-  llama.cpp server joins `tools/upstream.ps1` as llama.cpp's entry.
+  llama.cpp server joins `tools/upstream.ps1` as llama.cpp's entry. Built (2026-11-30): the recordings are
+  `tests/fixtures/chat/openai-chat` (llama-server b12810, recorded with `tools/ChatRecord`, its README); the stand-in
+  is the runner's (`tools/AxAutomate/ChatStandIn.cs`), asked for by a script's header line `# Chat stand-in: <port>`,
+  a listener on 127.0.0.1 for the script's time alone that answers with the recordings byte for byte in their
+  timing, chosen by the address the script types (`http://127.0.0.1:<port>/<models recording>/<reply recording>`);
+  the scripts are `tests/scripts/axChat` 01 to 04. The entry in `tools/upstream.ps1` waits for stage 3 (the launcher).
 
 ## 5. Architecture
 
@@ -221,6 +247,16 @@ hands its `ChatEvent`s to a model of the shared kind, and the window reads the m
   quirks if any) and whatever of axClaude's reply speech the window needs.
 - `tests/AxChat.Tests`, `tests/fixtures/chat`, `tests/scripts/axChat`, `docs/axChat` (this file, `user-guide.md`,
   `nvda-test-plan.md`), as `docs/axKit/adding-an-app.md` lists.
+
+As built in stages 1 and 2 (2026-11-30; the notes are `src/AxChat.Core/CLAUDE.md` and `src/AxChat/CLAUDE.md`):
+`OpenAiChat` is the one protocol; `ChatRun` makes the two requests through an `HttpClient` handed in
+(`ModelsAsync`, `ReplyAsync`) and ends every reply with exactly one `Finished` or `Failed`; `ChatTranscript`, a
+`LineStore` without a console as axCalc's, is the model the window reads (the contract of `spin-out.md` section 8,
+where it cost nothing: the protocol fills the model, the window reads it and raises the kinds at the door);
+`ReplySpeech` says it; `ChatKeys` keeps the key; `ChatErrors` and `ModelChoice` hold the words and the choice;
+the presets are `Dialects`, records in the code, the user's dialect files waiting for stage 5. The Markdown moved to
+`AxKit.Core/MarkdownPlain`; axClaude's reply speech (`Arrivals`) was not needed: axChat's own `ReplySpeech` joins by
+the shared `Utterance`.
 
 ## 6. Design decisions
 
@@ -257,7 +293,12 @@ hands its `ChatEvent`s to a model of the shared kind, and the window reads the m
 
 ## 8. Status
 
-Specified 2026-11-25; nothing built. The local system around it (model management, collections of records, the intake check, the custody record, the watchdog), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`; the order of the build, batch by batch, is `build-plan.md`. The build, in stages, each with its tests and checks: (1) `AxChat.Core` with the
+Specified 2026-11-25. Stages 1 and 2 built on 2026-11-30 (batch C1 of `build-plan.md`): `AxKit.exe chat`, the
+openai-chat protocol tested from recordings of llama-server b12810, the window with the connection form, Go and the
+model list, a reply heard and stopped, the failures in the server's words, the `ai:` label and the caution, and the
+rule-8 documents; window scripts 01 to 04 against the runner's stand-in. What stage 2 leaves to stage 3: a saved
+connection by name and the start on one (CH-1.3, CH-2.4), Session, Choose the model (CH-2.5), Ctrl+Up and Ctrl+Down
+for the messages sent (CH-4.1). The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`. The local system around it (model management, collections of records, the intake check, the custody record, the watchdog), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`; the order of the build, batch by batch, is `build-plan.md`. The build, in stages, each with its tests and checks: (1) `AxChat.Core` with the
 openai-chat protocol and its recordings from a real llama.cpp server; (2) the window with one connection made in the
 form, a reply heard and stopped, the rule-8 documents changed in the same commit; (3) the kept connections, the
 model list and the presets; (4) the kept conversations and the context's shortening; (5) the Anthropic and Ollama

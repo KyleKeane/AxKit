@@ -6,7 +6,7 @@ Everything axKit reaches outside its own process: the network requests its own c
 
 The three kinds: **network**, a request over the network from axKit's own code; **program**, another program started on this computer, Windows' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axClaude, axGIT, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.
 
-Today: 6 network requests, 36 program starts and 11 pipes, in 39 files, under the 16 headings below.
+Today: 8 network requests, 36 program starts and 11 pipes, in 40 files, under the 17 headings below.
 
 ## What axKit reaches
 
@@ -14,7 +14,7 @@ Today: 6 network requests, 36 program starts and 11 pipes, in 39 files, under th
 
 #### GitHub
 
-- **What**: GitHub, where this repository, its releases, the private reports repository `KyleKeane/AxKit-reports` and the public block list `KyleKeane/AxKit-blocklist` live. The one place axKit's own code reaches over the network: the updater and the report sender (docs/axKit/reports.md).
+- **What**: GitHub, where this repository, its releases, the private reports repository `KyleKeane/AxKit-reports` and the public block list `KyleKeane/AxKit-blocklist` live. Two of the three places axKit's own code reaches over the network: the updater and the report sender (docs/axKit/reports.md); the third is axChat's chat server, below.
 - **Where**: The updater: `GET https://api.github.com/repos/KyleKeane/AxKit/releases/latest` (the latest release as JSON) and `GET https://github.com/KyleKeane/AxKit/releases/download/<tag>/<file>` (the release's zip and its `.sig`, accepted from that one address only). The reports, two addresses: `GET https://raw.githubusercontent.com/KyleKeane/AxKit-blocklist/main/blocklist.json` (the block list, a file of a public repository that holds only random install ids and versions; read without a token, nothing of the user's sent but the request, at most once a day) and `POST https://api.github.com/repos/KyleKeane/AxKit-reports/issues` (a report as an issue of that private repository, as axKit's own reporter account).
 - **How**: .NET's HttpClient over HTTPS with the headers `User-Agent: AxKit/<version>` and `Accept: application/vnd.github+json`; the request carries the version and, as every web request does, the network address, nothing else about the user. A download is installed only when its SHA-256 matches GitHub's digest of the file and the release key's ECDSA P-256 signature (AX-3.4). A report is encrypted on the user's computer before the request is made, for a key only the maintainer has (a fresh AES-256-GCM key per report, wrapped with RSA 3072 OAEP-SHA256; reports.md RP-6.1a): the issue holds what the user read and edited in the report notice as encrypted text and, in the clear, the install's random reporter id, axKit's version and the report's kind, never a name or an account (reports.md RP-4, RP-6.3); the reporter account's token ships in the release build and can reach that repository's issues alone (RP-6.2).
 - **When**: the update check as a window starts (Options, Check for updates at start, a setting that can be off) or on Help, Check for updates; the two downloads when the user chooses Update. A report when the user presses Enter on one (F4), the unsent ones with it and when Your reports opens; never at a window's start (RP-6.7).
@@ -23,8 +23,8 @@ Today: 6 network requests, 36 program starts and 11 pipes, in 39 files, under th
 
 Calls (6):
 
-- **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, by `new HttpClient`: the one HTTP client of axKit, for the update check, the two downloads and the reports; no other code makes a network request (AX-11.11).
-  Code: `var client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };`
+- **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, by `new HttpClient`: the HTTP clients of axKit, for the update check, the two downloads and the reports, and for axChat's requests to the server the user gave; no other code makes a network request (AX-11.11).
+  Code: `var client = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(10) };`
 - **shared by every app**, `src/AxKit.Core/Reports/GitHubIssues.cs`, in `GitHubIssues.CreateAsync`, by `HttpClient.SendAsync`: posts a report as an issue of the private reports repository, as axKit's own reporter account: the report encrypted on this computer for the maintainer's key, its kind, axKit's version and the install's random reporter id; only when the user sends a report (docs/axKit/reports.md RP-6.1, PRIVACY.md).
   Code: `using var response = await http.SendAsync(request, cancellation).ConfigureAwait(false);`
 - **shared by every app**, `src/AxKit.Core/Reports/GitHubIssues.cs`, in `GitHubIssues.ReadBlocklistAsync`, by `HttpClient.SendAsync`: reads the reports' blocklist, a file of the public repository KyleKeane/AxKit-blocklist, before a report is sent, so that a blocked install or version sends nothing; one GET without a token, with the version in the User-Agent and nothing else about the user, at most once a day (docs/axKit/reports.md RP-6.4).
@@ -35,6 +35,25 @@ Calls (6):
   Code: `var signature = await Http.GetStringAsync(release.SignatureUrl, cancellation).ConfigureAwait(false);`
 - **shared by every app**, `src/AxKit.Core/Updates/Updater.cs`, in `Updater.DownloadAsync`, by `HttpClient.GetAsync`: downloads the release's zip from this repository's release page, hashed as it arrives; it is installed only if the hash matches GitHub's digest of the file and the release key's signature (AX-3.4).
   Code: `using (var response = await Http.GetAsync(release.ZipUrl, HttpCompletionOption.ResponseHeadersRead, cancellation).ConfigureAwait(false))`
+
+#### Chat servers
+
+- **What**: the chat server the user names in axChat's connection form: llama.cpp's `llama-server` on this computer (`http://127.0.0.1:9931` at first, its default port in build b12810), or any server of the OpenAI-compatible chat API at the address the user types. The third place axKit's own code reaches over the network (docs/axChat/SPEC.md CH-7).
+- **Where**: `GET <address>/v1/models` (the server's models, on Go, within ten seconds) and `POST <address>/v1/chat/completions` (the conversation of that window so far, `stream: true`, on each message the user sends), at the address the user typed and no other: plain `http://` only to this computer and the local network (localhost, a loopback, private or link-local address, a `.local` name), any other address over `https://` (CH-7.2).
+- **How**: .NET's HttpClient through `AxKitHttp.ChatLocal` (a server on this computer or the local network: no proxy) or `AxKitHttp.ChatRemote` (one on the internet: the system's proxy), neither following a redirect; the headers `User-Agent: AxKit/<version>` and, when the user gave one, `Authorization: Bearer <key>`; the reply read as Server-Sent Events as it is written, stopped by closing the connection. The key is kept with DPAPI for the Windows account alone, never in a settings file or the log (CH-7.3).
+- **When**: only when the user presses Go in the connection form, and each time the user sends a message; nothing before Go and nothing while the window is idle (CH-7.1).
+- **What it reaches**: whatever the server is: a server on this computer keeps the words on it; a service on the internet receives them under its own terms. axChat runs nothing a reply holds and no tool a model asks for (CH-6, CH-D6).
+- **Documentation**: https://github.com/ggml-org/llama.cpp/tree/master/tools/server; docs/axChat/SPEC.md; docs/axChat/local-system.md.
+- **Apps**: axChat, access layer for language model servers.
+
+Calls (3):
+
+- **axChat**, `src/AxChat.Core/ChatRun.cs`, in `ChatRun.ModelsAsync`, by `HttpClient.SendAsync`: the model list of the server at the address the user gave, after Go (CH-2.2).
+  Code: `using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);`
+- **axChat**, `src/AxChat.Core/ChatRun.cs`, in `ChatRun.ReplyAsync`, by `HttpClient.SendAsync`: the conversation sent to the server at the address the user gave, on the user's Enter, the reply read as it comes (CH-4).
+  Code: `using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stop).ConfigureAwait(false);`
+- **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, by `new HttpClient`: the HTTP clients of axKit, for the update check, the two downloads and the reports, and for axChat's requests to the server the user gave; no other code makes a network request (AX-11.11).
+  Code: `var client = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(10) };`
 
 ### Programs
 
@@ -317,8 +336,10 @@ The script finds every call by these functions, by name, in every `.cs` file und
 
 Defined in .NET, System.Net.Http: the framework's HTTP client.
 
-Used in 3 places:
+Used in 5 places:
 
+- `src/AxChat.Core/ChatRun.cs`, in `ChatRun.ModelsAsync`, for Chat servers.
+- `src/AxChat.Core/ChatRun.cs`, in `ChatRun.ReplyAsync`, for Chat servers.
 - `src/AxKit.Core/Reports/GitHubIssues.cs`, in `GitHubIssues.CreateAsync`, for GitHub.
 - `src/AxKit.Core/Reports/GitHubIssues.cs`, in `GitHubIssues.ReadBlocklistAsync`, for GitHub.
 - `src/AxKit.Core/Updates/UpdateCheck.cs`, in `UpdateCheck.FetchLatestAsync`, for GitHub.
@@ -345,7 +366,7 @@ Defined in .NET, System.Net.Http: the framework's HTTP client.
 
 Used in 1 place:
 
-- `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, for GitHub.
+- `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, for GitHub and Chat servers.
 
 ### Process.Start, program
 

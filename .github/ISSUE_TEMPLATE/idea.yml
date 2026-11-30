@@ -25,6 +25,7 @@ body:
         - axHelp
         - axAutomate
         - axTemplate
+        - axChat
         - The bundle, or a new app
     validations:
       required: true

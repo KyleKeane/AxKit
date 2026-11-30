@@ -1,0 +1,626 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using AxChat.Core;
+using AxKit.Core;
+using AxKit.Core.Events;
+using AxKit.Forms;
+
+namespace AxChat;
+
+/// <summary>
+/// axChat's window (SPEC.md CH-1.2, CH-2, CH-4): the bundle's conversation window (<see cref="ConversationForm"/>), the
+/// conversation above and the message field under it, the control area in the field's place for the choice of a
+/// model. The connection form (CH-2.1) opens at the start and from Session, Connect: the dialect, the address, the
+/// key, Go. Go asks the server for its models within ten seconds (CH-2.2); a failure says the server's words in the
+/// form again (CH-2.3). A message goes with the whole conversation (<see cref="Conversation"/>) through
+/// <see cref="ChatRun"/>, off the window's thread, through the one HTTP client (<see cref="AxKitHttp"/>) with the stop
+/// key's cancellation; its events come back to a queue and are taken on the window's thread in batches of
+/// <see cref="BatchMs"/> (root rule 3, as axClaude's frames), into the model (<see cref="ChatTranscript"/>), whose
+/// lines the view shows; the reply is spoken a sentence at a time (<see cref="ReplySpeech"/>). The window reads the
+/// model and the events and nothing of the API, and raises what reaches the user at the door (root rule 13).
+/// </summary>
+public sealed class ChatForm : ConversationForm
+{
+    /// <summary>How long the events of a reply gather before the window takes them, in milliseconds.</summary>
+    private const int BatchMs = 100;
+
+    private const string NotConnectedWords = "Not connected: Session, Connect to opens the form";
+
+    /// <summary>A server the window talks to, after Go: its dialect, its address as checked, the key (null for none), whether it is on this computer or the local network, the model (empty for none).</summary>
+    private sealed record Connection(ChatDialect Dialect, Uri Address, string? Key, bool Local, string Model);
+
+    private readonly ChatSettings _settings;
+    private readonly ChatTranscript _transcript;
+    private readonly Conversation _conversation = new();
+    private readonly ReplySpeech _speech = new();
+    private readonly ConcurrentQueue<ChatEvent> _arrived = new();
+    private readonly CancellationTokenSource _closing = new();
+    private readonly ToolStripMenuItem _speakItem;
+    private Connection? _connection;
+
+    /// <summary>The request running, cancelled by the stop key; null while none runs.</summary>
+    private CancellationTokenSource? _run;
+
+    /// <summary>1 while a batch of arrived events is waiting to be taken on the window's thread.</summary>
+    private int _batchDue;
+
+    private bool _responded;
+    private bool _cautionWritten;
+    private readonly Stopwatch _replyClock = new();
+    private TimeSpan? _lastReplyTook;
+
+    public ChatForm(ChatSettings settings, string? settingsError)
+        : this(settings, settingsError, new ChatTranscript())
+    {
+    }
+
+    private ChatForm(ChatSettings settings, string? settingsError, ChatTranscript transcript)
+        : base(AxChatApp.Name, settings, ChatSettings.DefaultPath, settingsError, transcript, AxChatKeys.Transcript, "Conversation", "Message", showMarkers: true)
+    {
+        _settings = settings;
+        _transcript = transcript;
+        _transcript.ShowThinking = settings.ShowThinking;
+        SetTitle(null);
+
+        // ---- menus and keys (CH-8.1): one command list (docs/axKit/app-kit.md AK-2), each key from the tables ----
+        var session = new ToolStripMenuItem();
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Connect to...", null, (_, _) => ShowConnectForm(null)), CommandMark.Open));
+        Add(session, new Command("&New conversation...", AxChatKeys.NewConversation, NewConversation) { Mark = CommandMark.Change });
+        session.DropDownItems.Add(Item("&Save conversation as text...", SaveConversation, BundleKeys.Save, CommandMark.Change));
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Forget the kept key", null, (_, _) => ForgetKey()), CommandMark.Change));
+        session.DropDownItems.Add(new ToolStripSeparator());
+        session.DropDownItems.Add(CreateExitItem());
+
+        var actions = new ToolStripMenuItem();
+        // The message goes to the server the user connected to: an act that reaches past the window (MC-D7).
+        Add(actions, new Command("Send the &message", BundleKeys.MainAction, SendMessage) { When = () => Input.Focused, Mark = CommandMark.Act });
+        Add(actions, new Command("S&top the reply", AxChatKeys.Stop, StopReply) { Mark = CommandMark.Change });
+        Add(actions, new Command("Say the &details", AxChatKeys.Details, SayDetails) { Mark = CommandMark.Read });
+
+        var navigation = new ToolStripMenuItem();
+        Add(navigation, new Command("&Message field", AxChatKeys.GoToField, () => GoTo(BottomControl)) { Mark = CommandMark.Open });
+        Add(navigation, new Command("&Conversation", AxChatKeys.GoToConversation, () => GoTo(Transcript)) { Mark = CommandMark.Open });
+        Add(navigation, new Command("&Latest response", AxChatKeys.LatestResponse, Transcript.JumpToLatestResponse) { Mark = CommandMark.Open });
+        navigation.DropDownItems.Add(new ToolStripSeparator());
+        AddFindItems(navigation);
+        navigation.DropDownItems.Add(new ToolStripSeparator());
+        AddBookmarkItems(navigation);
+
+        // Options (CH-8.1): the window's own first, then Text, General, Developer.
+        var options = new ToolStripMenuItem();
+        _speakItem = Toggle("S&peak replies", settings.SpeakReplies, on =>
+        {
+            _settings.SpeakReplies = on;
+            SaveSettings();
+            Announce(EventKind.Changed, on ? "Replies spoken" : "Replies not spoken", true);
+        });
+        options.DropDownItems.Add(_speakItem);
+        options.DropDownItems.Add(Toggle("Show the model's &thinking", settings.ShowThinking, on =>
+        {
+            _settings.ShowThinking = on;
+            _transcript.ShowThinking = on;
+            SaveSettings();
+            Announce(EventKind.Changed, on ? "Thinking shown" : "Thinking hidden", true);
+        }));
+        options.DropDownItems.Add(CreateTextMenu());
+        options.DropDownItems.Add(CreateGeneralMenu());
+        options.DropDownItems.Add(CreateDeveloperMenu());
+
+        var help = CreateHelpMenu(HelpText.UserGuide, "Chat &resources",
+            [("llama.cpp's server", "https://github.com/ggml-org/llama.cpp/tree/master/tools/server")]);
+
+        // The bundle's menus (AX-9.1), Window, axKit and Help, end the bar in every window.
+        PlaceMenuBar(MenuBar, session, actions, navigation, CreateTranscriptContext("&Quote this line into the message"), options, help);
+
+        // Send the message is Ctrl+Enter, the bundle's main action (AX-8.10 rule 3), as in axClaude, and Enter in the
+        // field sends too, a key of its own (CommandMeaningsTests: one name, one chord across the apps); Escape in the field is the guard,
+        // which only speaks (CH-4.5); in the conversation Escape goes back to the field and Enter quotes the line, the
+        // conversation window's own.
+        AddKey(new Command("Send: Enter in the message field", AxChatKeys.Enter, SendMessage) { When = () => Input.Focused, Mark = CommandMark.Act });
+        AddKey(new Command("The guard: Escape sends nothing", AxChatKeys.Escape, Guard) { When = () => Input.Focused, Mark = CommandMark.Read });
+        Transcript.LineChosen += QuoteLine;
+
+        UpdateStatus();
+        ApplyTextFont();
+        RestoreWindow();
+    }
+
+    // ---- what the conversation window asks for ----
+
+    /// <summary>Nothing of its own follows a change of the lines: what is spoken is the batch's (<see cref="TakeArrived"/>).</summary>
+    protected override void OnTranscriptChanged()
+    {
+    }
+
+    /// <summary>The status bar: the state on the left; the dialect and the model on the right.</summary>
+    protected override void UpdateStatus()
+    {
+        if (_connection is not { } connection)
+        {
+            SetStatus("Not connected", string.Empty);
+            return;
+        }
+
+        SetStatus(_transcript.Working ? "Replying" : "Ready", $"{connection.Dialect.Name}, model {ModelChoice.Shown(connection.Model)}");
+    }
+
+    // ---- what the window base asks for ----
+
+    protected override string Shortcuts => HelpText.Shortcuts;
+
+    /// <summary>Numbers and fixed words only (CH-7.4): never an address, a key, a message or a reply.</summary>
+    protected override IEnumerable<string> DiagnosticsLines =>
+        [$"Connection: {(_connection is null ? "none" : _connection.Local ? "this computer or the local network" : "the internet")}, exchanges {_transcript.ExchangeCount}, {(_transcript.Working ? "replying" : "idle")}"];
+
+    protected override void SaveCommand() => SaveConversation();
+
+    /// <summary>The connection form at the start (CH-1.3, CH-2): the focus is in the field first, then the form opens over it.</summary>
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        BeginInvoke(() => ShowConnectForm(null));
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        _closing.Cancel();
+        _run?.Cancel();
+        EventDoor.Working(false);
+        base.OnFormClosing(e);
+    }
+
+    // ---- connecting (CH-2) ----
+
+    /// <summary>
+    /// The connection form (CH-2.1): Dialect, Address, Key and Go. The address starts with the last connection's, or
+    /// the dialect's default, and follows the dialect while it still holds the default of the one before (kept once
+    /// typed). The key is hidden and empty; a kept key is said in the field's name. With <paramref name="failure"/>
+    /// (CH-2.3) the form comes back after a failed Go with what was typed, the key emptied, and its text the failure.
+    /// </summary>
+    private void ShowConnectForm(string? failure, ChatDialect? dialectTyped = null, string? addressTyped = null)
+    {
+        if (_transcript.Working)
+        {
+            Refuse("A reply is still coming: " + BundleKeys.Text(AxChatKeys.Stop) + " stops it first");
+            return;
+        }
+
+        var start = dialectTyped ?? Dialects.Find(_settings.Dialect);
+        var controls = new FormControls();
+        var dialects = controls.AddList("Choose the kind of server", [.. Dialects.Presets.Select(dialect => dialect.Name)], Dialects.Presets.ToList().IndexOf(start));
+        var address = controls.AddText("Type the server's address", addressTyped ?? (_settings.Address.Length > 0 && dialectTyped is null && Dialects.Find(_settings.Dialect) == start ? _settings.Address : start.DefaultAddress));
+        var key = controls.AddText(KeyFieldName(address.Text));
+        key.UseSystemPasswordChar = true;
+        var shownDialect = start;
+        dialects.SelectedIndexChanged += (_, _) =>
+        {
+            var chosen = Dialects.Presets[Math.Max(0, dialects.SelectedIndex)];
+            // CH-2.1: the address follows the dialect while it holds the last dialect's default or nothing.
+            if (address.Text.Trim().Length == 0 || address.Text.Trim() == shownDialect.DefaultAddress)
+            {
+                address.Text = chosen.DefaultAddress;
+            }
+
+            shownDialect = chosen;
+        };
+        address.TextChanged += (_, _) => key.AccessibleName = KeyFieldName(address.Text);
+
+        var text = failure is null
+            ? "Connect to a chat server. Choose the kind of server, check its address, type its key if it needs one, and press Go: axChat asks the server for its models. Nothing is sent before Go."
+            : $"Not connected. {failure}. Change what is needed and press Go again.";
+        if (failure is not null)
+        {
+            EventDoor.Raise(EventKind.Failed);
+        }
+
+        ShowForm(failure is null ? "Connect" : "Not connected", text, controls, "&Go",
+            () => Go(Dialects.Presets[Math.Max(0, dialects.SelectedIndex)], address.Text, key.Text),
+            missing: () => AddressRule.Check(address.Text) is { Refusal: { } why } ? (address, why) : null,
+            cancelled: () => Announce(_connection is null ? NotConnectedWords : "Still connected as before", false),
+            sayText: failure is not null);
+    }
+
+    /// <summary>The Key field's name, an instruction that says whether a key is kept for the address typed (CH-7.3).</summary>
+    private static string KeyFieldName(string addressText) =>
+        AddressRule.Check(addressText).Address is { } address && ChatKeys.Read(AppPaths.ChatKeysFolder, address) is not null
+            ? "A key is kept for this address: type a new one to change it, or leave it empty to use it"
+            : "Type the server's key, or leave it empty for a server without one";
+
+    /// <summary>
+    /// Go (CH-2.2): the models asked for within ten seconds, off the window's thread. One is taken; several are offered
+    /// in the control area; none listed, the dialect's default or none. A failure brings the form back (CH-2.3). The
+    /// first request axChat makes, and only on this press (CH-7.1).
+    /// </summary>
+    private void Go(ChatDialect dialect, string addressText, string typedKey)
+    {
+        if (AddressRule.Check(addressText) is not { Address: { } address })
+        {
+            return;
+        }
+
+        var kept = ChatKeys.Read(AppPaths.ChatKeysFolder, address);
+        var key = typedKey.Length > 0 ? typedKey : kept;
+        var local = AddressRule.IsLocal(address.Host);
+
+        Announce(EventKind.Busy, "Connecting", false);
+        Do(async () =>
+        {
+            var clock = Stopwatch.StartNew();
+            var answer = await Task.Run(() => ChatRun.ModelsAsync(AxKitHttp.ForChat(local), address, key, _closing.Token));
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            // CH-7.4: numbers and fixed words only.
+            Log.Info($"axChat: the model list answered {answer.Status} in {clock.ElapsedMilliseconds} ms, {answer.Models?.Count ?? 0} models");
+            if (answer.Failure is { } failure)
+            {
+                if (answer.Status is 401 or 403 && typedKey.Length == 0 && kept is not null)
+                {
+                    // CH-2.3: a kept key the server refused is forgotten.
+                    ChatKeys.Forget(AppPaths.ChatKeysFolder, address);
+                }
+
+                ShowConnectForm(failure, dialect, addressText);
+                return;
+            }
+
+            if (typedKey.Length > 0)
+            {
+                // CH-7.3: kept for this Windows account once the server took it.
+                ChatKeys.Keep(AppPaths.ChatKeysFolder, address, typedKey);
+            }
+
+            var preferred = address.AbsoluteUri == AddressRule.Check(_settings.Address).Address?.AbsoluteUri && _settings.Model.Length > 0 ? _settings.Model : dialect.DefaultModel;
+            var (taken, offered, start) = ModelChoice.Of(answer.Models ?? [], preferred);
+            if (taken is not null)
+            {
+                Connected(new Connection(dialect, address, key, local, taken));
+                return;
+            }
+
+            // CH-2.2: several models, offered in the field's place with the remembered or the dialect's own selected.
+            Input.Visible = false;
+            Area.ShowList("Choose the model", [.. offered.Select(ModelChoice.Shown)], start, null, focus: true, hold: true,
+                (index, _) =>
+                {
+                    CloseArea();
+                    Connected(new Connection(dialect, address, key, local, offered[index]));
+                },
+                () =>
+                {
+                    CloseArea();
+                    Announce(EventKind.Cancelled, _connection is null ? NotConnectedWords : "Still connected as before", true);
+                });
+        });
+    }
+
+    /// <summary>Connected (CH-2.2): the connection kept for the next start (CH-2.4, without a key), the caution written the first time (CH-6.1), the words said, the focus in the field.</summary>
+    private void Connected(Connection connection)
+    {
+        _connection = connection;
+        _conversation.Model = connection.Model;
+        _settings.Dialect = connection.Dialect.Name;
+        _settings.Address = connection.Address.AbsoluteUri.TrimEnd('/');
+        _settings.Model = connection.Model;
+        SaveSettings();
+        var model = ModelChoice.Shown(connection.Model);
+        _transcript.AddSystemLine($"Connected to {connection.Dialect.Name} at {connection.Address.Authority}, model {model}");
+        if (!_cautionWritten)
+        {
+            // CH-6.1, root rule 11: the words are AiCaution's, never written afresh.
+            _transcript.AddSystemLine(AiCaution.Replies(model == "none" ? "the server's model" : model));
+            _cautionWritten = true;
+        }
+
+        SetTitle(new Opened(model));
+        UpdateStatus();
+        EventDoor.Raise(EventKind.Ready);
+        Announce(EventKind.Ready, $"Connected to {connection.Dialect.Name}, model {model}", true);
+        Input.Focus();
+    }
+
+    // ---- the conversation (CH-4) ----
+
+    /// <summary>Enter in the field (CH-4.1): the message sent with the conversation before it; the field empties.</summary>
+    private void SendMessage()
+    {
+        var text = Input.Text.TrimEnd();
+        if (_connection is not { } connection)
+        {
+            Refuse(NotConnectedWords);
+            return;
+        }
+
+        if (_transcript.Working)
+        {
+            Refuse("A reply is still coming: " + BundleKeys.Text(AxChatKeys.Stop) + " stops it");
+            return;
+        }
+
+        if (text.Trim().Length == 0)
+        {
+            Refuse("Type a message");
+            return;
+        }
+
+        _conversation.AddMessage(text);
+        var body = OpenAiChat.RequestBody(_conversation);
+        _transcript.Send(text, "the model");
+        Input.Clear();
+        _speech.Reset();
+        _responded = false;
+        _replyClock.Restart();
+        _run = new CancellationTokenSource();
+        var stop = _run.Token;
+        EventDoor.Raise(EventKind.Sent);
+        EventDoor.Working(true);
+        UpdateStatus();
+        var http = AxKitHttp.ForChat(connection.Local);
+        Do(async () =>
+        {
+            var status = await Task.Run(() => ChatRun.ReplyAsync(http, connection.Address, connection.Key, body, Arrive, stop));
+            // CH-7.4: numbers and fixed words only.
+            Log.Info($"axChat: the reply's request answered {status} in {_replyClock.ElapsedMilliseconds} ms");
+        });
+    }
+
+    /// <summary>An event of the reply, on the request's thread: queued, and a batch asked for on the window's thread (root rule 3).</summary>
+    private void Arrive(ChatEvent one)
+    {
+        _arrived.Enqueue(one);
+        if (Interlocked.Exchange(ref _batchDue, 1) == 1 || IsDisposed)
+        {
+            return;
+        }
+
+        try
+        {
+            BeginInvoke(() => After(BatchMs, TakeArrived));
+        }
+        catch (InvalidOperationException)
+        {
+            // The window closed meanwhile: nothing to show the reply in.
+        }
+    }
+
+    /// <summary>
+    /// A batch of the reply's events taken on the window's thread: the reply's sound at its first words (CH-4.4), the
+    /// lines into the model, the sentences finished since the last batch said, and at its end the words of the end
+    /// (CH-4.4 to CH-4.6) and the reply kept in the conversation.
+    /// </summary>
+    private void TakeArrived()
+    {
+        Interlocked.Exchange(ref _batchDue, 0);
+        var batch = new List<ChatEvent>();
+        while (_arrived.TryDequeue(out var one))
+        {
+            batch.Add(one);
+        }
+
+        if (batch.Count == 0 || IsDisposed)
+        {
+            return;
+        }
+
+        if (!_responded && batch.Any(one => one.Kind is ChatEventKind.Text))
+        {
+            _responded = true;
+            EventDoor.Working(false);
+            EventDoor.Raise(EventKind.Responding);
+        }
+
+        // CH-6.3, CH-D6: a tool call is a line of the model's (ChatTranscript) and nothing more; the server ends the
+        // turn there itself (finish_reason "tool_calls"), and axChat runs no tools.
+        _transcript.Take(batch);
+        var end = batch.LastOrDefault(one => one.Kind is ChatEventKind.Finished or ChatEventKind.Failed);
+        var stopped = end is { Kind: ChatEventKind.Finished, Why: FinishReason.Stopped };
+        var words = _settings.SpeakReplies && !stopped ? _speech.Next(_transcript.ReplyLines, ended: end is not null) : null;
+        if (end is not null)
+        {
+            // The reply's last words and its end in one notification (AX-7.3; a burst of two NVDA may cut short).
+            Ended(end, words);
+        }
+        else if (words is not null)
+        {
+            Announce(EventKind.ReplySpoken, words, false);
+        }
+
+        UpdateStatus();
+    }
+
+    /// <summary>
+    /// The reply's end: kept in the conversation as far as it came, the end said after <paramref name="lastWords"/>,
+    /// the reply's words not said yet, in the same notification (CH-4.4 to CH-4.6).
+    /// </summary>
+    private void Ended(ChatEvent end, string? lastWords)
+    {
+        EventDoor.Working(false);
+        _lastReplyTook = _replyClock.Elapsed;
+        _replyClock.Stop();
+        // Not disposed: the request may still hold its token for a moment after its last event; nothing else holds it.
+        _run = null;
+        var reply = _transcript.ReplySource;
+        // A reply that brought no words leaves no turn: the message is taken back, so that two messages never stand
+        // in a row, and put back into an empty field to be sent again.
+        var backInField = string.Empty;
+        if (reply.Trim().Length > 0)
+        {
+            _conversation.AddReply(reply);
+        }
+        else if (_conversation.TakeBackMessage() is { } message && Input.TextLength == 0)
+        {
+            Input.Text = message;
+            Input.Select(Input.TextLength, 0);
+            backInField = ". The message is back in the field";
+        }
+
+        Log.Info($"axChat: the reply ended, {(end.Kind == ChatEventKind.Failed ? "failed" : end.Why.ToString())}, {_lastReplyTook.Value.TotalMilliseconds:0} ms, {_transcript.TokensOut} tokens");
+        var before = lastWords is null ? string.Empty : lastWords + " ";
+        if (end.Kind == ChatEventKind.Failed)
+        {
+            // One line of failure is said with no sound (the kind's words, docs/axKit/families.json).
+            Announce(EventKind.Failed, before + "Failed: " + end.Text + backInField, true);
+            return;
+        }
+
+        if (end.Why == FinishReason.Stopped)
+        {
+            // Cancelled has no sound of its own (the table, EventPresenter): the word alone, at once, over the reply's speech.
+            Announce(EventKind.Cancelled, "Stopped" + backInField, true);
+            return;
+        }
+
+        var said = end.Why switch
+        {
+            FinishReason.Length => ChatTranscript.LengthLine,
+            FinishReason.Refused => ChatTranscript.RefusedLine,
+            FinishReason.ToolCall => "The model asked to use a tool; axChat runs no tools",
+            _ => reply.Trim().Length == 0 ? ChatTranscript.NoReplyLine + backInField : "Done",
+        };
+        EventDoor.Raise(EventKind.TurnDone);
+        Announce(EventKind.TurnDone, before + said, false);
+    }
+
+    /// <summary>Ctrl+I (CH-4.5): the request cancelled at once; the batch that follows says "Stopped".</summary>
+    private void StopReply()
+    {
+        if (_run is not { } run)
+        {
+            // The bundle's one way to refuse (AX-7.3c): its sound with the words.
+            Refuse("No reply to stop");
+            return;
+        }
+
+        run.Cancel();
+    }
+
+    /// <summary>Escape in the field (CH-4.5): the guard, which only speaks.</summary>
+    private void Guard() =>
+        Announce(EventKind.Said, $"Enter sends the message; {BundleKeys.Text(AxChatKeys.Stop)} stops a reply", true);
+
+    /// <summary>F8 (CH-4.7): the model, the tokens of the last reply and of the conversation, how long the reply took.</summary>
+    private void SayDetails()
+    {
+        if (_connection is not { } connection)
+        {
+            Announce(EventKind.Said, NotConnectedWords, true);
+            return;
+        }
+
+        var words = $"{connection.Dialect.Name}, model {ModelChoice.Shown(connection.Model)}";
+        if (_transcript.Working)
+        {
+            words += $". Replying for {_replyClock.Elapsed.TotalSeconds:0} seconds";
+        }
+        else if (_lastReplyTook is { } took)
+        {
+            words += $". The last reply took {took.TotalSeconds:0.0} seconds";
+        }
+
+        if (_transcript.TokensOut > 0)
+        {
+            words += $", {_transcript.TokensOut} tokens; the conversation {_transcript.ConversationTokens} tokens";
+        }
+
+        Announce(EventKind.Said, words, true);
+    }
+
+    /// <summary>Ctrl+N (CH-4.8): a new conversation on the same connection, after a question, since the old one is kept nowhere.</summary>
+    private void NewConversation()
+    {
+        if (_transcript.Working)
+        {
+            Refuse("A reply is still coming: " + BundleKeys.Text(AxChatKeys.Stop) + " stops it first");
+            return;
+        }
+
+        if (_conversation.Turns.Count == 0)
+        {
+            Announce(EventKind.Said, "The conversation is empty already", true);
+            return;
+        }
+
+        ShowNotice(Notice.Ask("Start a new conversation?", "This conversation is kept nowhere: once it is gone it cannot be brought back. Save it as text first (Session) to keep it.", "&New conversation", () =>
+        {
+            _conversation.Clear();
+            _transcript.Clear();
+            if (_connection is { } connection)
+            {
+                _transcript.AddSystemLine($"New conversation with {connection.Dialect.Name}, model {ModelChoice.Shown(connection.Model)}");
+            }
+
+            UpdateStatus();
+            Announce(EventKind.Done, "New conversation", true);
+        }));
+    }
+
+    /// <summary>Enter on a line of the conversation: the line quoted into the message field, on a line of its own, the caret after it.</summary>
+    private void QuoteLine(int number, int count, string text)
+    {
+        if (Area.Current is not null)
+        {
+            Refuse("Choose the model first");
+            return;
+        }
+
+        var quote = "> " + text;
+        Input.Text = Input.TextLength == 0 ? quote + "\r\n" : Input.Text.TrimEnd() + "\r\n" + quote + "\r\n";
+        Input.Select(Input.TextLength, 0);
+        Input.Focus();
+        Announce(EventKind.Done, $"Line {number} quoted", true);
+    }
+
+    /// <summary>Session, Forget the kept key (CH-7.3): the key of the last connection's address forgotten.</summary>
+    private void ForgetKey()
+    {
+        var address = _connection?.Address ?? AddressRule.Check(_settings.Address).Address;
+        if (address is null || !ChatKeys.Forget(AppPaths.ChatKeysFolder, address))
+        {
+            Announce(EventKind.NothingFound, "No key is kept for this server", true);
+            return;
+        }
+
+        Announce(EventKind.Done, "The key is forgotten", true);
+    }
+
+    /// <summary>Ctrl+S (CH-4.8): the conversation as the view shows it, through the Windows save dialog; the user's own act, the one way it is written to disk.</summary>
+    private void SaveConversation()
+    {
+        var lines = _transcript.Lines.Where(line => !line.Hidden).Select(line => line.Text).ToList();
+        if (_conversation.Turns.Count == 0)
+        {
+            Announce(EventKind.NothingFound, "The conversation is empty", true);
+            return;
+        }
+
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Save the conversation as text",
+            Filter = "Text files (*.txt)|*.txt|All files (*.*)|*.*",
+            DefaultExt = "txt",
+            FileName = "conversation.txt",
+        };
+        if (ShowSystemDialog(dialog) != DialogResult.OK)
+        {
+            return;
+        }
+
+        var path = dialog.FileName;
+        Do(async () =>
+        {
+            try
+            {
+                await File.WriteAllLinesAsync(path, lines);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Fail($"{path} could not be written: {ex.Message}");
+                return;
+            }
+
+            Announce(EventKind.Done, "Saved " + Path.GetFileName(path), true);
+        });
+    }
+}

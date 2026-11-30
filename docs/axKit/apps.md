@@ -1,7 +1,7 @@
 # The apps
 
 Written by `tools/apps-page.ps1` from `Dispatch.Apps` (`src/AxKit.Core/Dispatch.cs`); never edit it by hand.
-axKit has 18 apps, in the order every list of the windows shows them. A document that needs the apps
+axKit has 19 apps, in the order every list of the windows shows them. A document that needs the apps
 points here. The shared pieces every app stands on are `src/AxKit.Core` (pure code) and `src/AxKit.Forms` (the
 window base and the shared controls), with their notes in each folder's `CLAUDE.md`; the executable is `src/AxKit`.
 A new app is made with `tools/new-app.ps1` (`docs/axKit/adding-an-app.md`).
@@ -180,6 +180,17 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Documents: `docs/axClaude/` (`claude-screens.md`, `events-and-grounding.md`, `nvda-test-plan.md`, `SPEC.md`, `stream-mode.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axClaude/`, 81 scripts (their workflows are in `docs/axKit/workflows/axClaude.md`).
 - Run from the sources: `scripts to run-individual-apps/run-axClaude.ps1`, or `run.ps1 -App claude`.
+
+### axChat
+
+- What: access layer for language model servers: a conversation with a language model on a local server or any chat API, heard as it is written.
+- Access layer for: language model servers, which must be installed; the app reaches the network only through it.
+- key Ctrl+Shift+F6 in every axKit window; command `axkit chat`; opens nothing.
+- Code: `src/AxChat` (the window), `src/AxChat.Core` (pure code); notes in each folder's `CLAUDE.md`.
+- Tests: `tests/AxChat.Tests`.
+- Documents: `docs/axChat/` (`build-plan.md`, `local-system-sources.md`, `local-system.md`, `nvda-test-plan.md`, `SPEC.md`, `spin-out.md`, `user-guide.md`).
+- Automated checks: `tests/scripts/axChat/`, 4 scripts (their workflows are in `docs/axKit/workflows/axChat.md`).
+- Run from the sources: `scripts to run-individual-apps/run-axChat.ps1`, or `run.ps1 -App chat`.
 
 ## Access layers: utilities
 

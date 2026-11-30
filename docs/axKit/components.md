@@ -62,7 +62,7 @@ pieces below. Learn a piece once and it works the same wherever it appears.
 - What: For something you talk to in turns: what was said above, and under it the field, or the choice that stands in its place. Over a program in a console (axClaude, axTerminal) the window is the console window, which adds the program to this shape.
 - Made of: the text to read; the field; the choice in the field's place.
 - Moving: Tab and the other pane keys switch between the text and the field. Escape in the text goes to the field. Enter on a line of the text takes it into the field.
-- Apps on it: axCalc, axTerminal, axClaude.
+- Apps on it: axCalc, axTerminal, axClaude, axChat.
 - The code: `ConversationForm`, `src/AxKit.Forms/ConversationForm.cs`.
 - Over a program in a console: `ConsoleForm`, which derives from it.
 
@@ -92,7 +92,7 @@ pieces below. Learn a piece once and it works the same wherever it appears.
 
 ## The apps
 
-18 apps: 18 on a type, 0 with a window of their own still to move.
+19 apps: 19 on a type, 0 with a window of their own still to move.
 
 | App | Type today | To be | Note |
 |---|---|---|---|
@@ -114,3 +114,4 @@ pieces below. Learn a piece once and it works the same wherever it appears.
 | axClaude | conversation | conversation |  |
 | axMCP | navigator | navigator |  |
 | axHelp | hotkey | hotkey | A text and no list. |
+| axChat | conversation | conversation |  |

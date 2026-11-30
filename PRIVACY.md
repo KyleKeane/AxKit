@@ -9,11 +9,12 @@ purpose.
 
 ## What axKit sends over the network on its own
 
-axKit's own code makes network requests in two places, the updater (`src/AxKit.Core/Updates`) and the report sender
-(`src/AxKit.Core/Reports`), over HTTPS, to GitHub only. No
+axKit's own code makes network requests in three places: the updater (`src/AxKit.Core/Updates`) and the report sender
+(`src/AxKit.Core/Reports`), over HTTPS, to GitHub only; and axChat (`src/AxChat.Core/ChatRun.cs`), to the chat server
+whose address you typed and nowhere else, only when you press Go or send a message. No
 other code in axKit makes a network request or listens for one; the other addresses in the code are the Help menus'
 links and the installers' addresses below. The updater's two requests, the first a setting; the report sender's only
-when you send a report:
+when you send a report; axChat's last below:
 
 - **The update check.** When an axKit window starts, it asks GitHub for the latest release of this repository: one GET
   of `https://api.github.com/repos/KyleKeane/AxKit/releases/latest` with the headers `User-Agent: AxKit/<version>` and
@@ -66,6 +67,24 @@ when you send a report:
   one. Only reports that axKit's report form saved are sent: any other file in the reports folder stays where it is;
   where this copy cannot send at all, the notice offers to copy the report, not encrypted, to your own
   clipboard. GitHub's privacy statement applies to what is posted: <https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement>.
+- **axChat, your conversation with a language model** (`docs/axChat/SPEC.md` CH-7). axChat talks to the chat server
+  you name in its connection form, llama.cpp's server on your computer (`http://127.0.0.1:9931` at first) or any
+  server of the OpenAI-compatible API, and to no other address. Nothing is sent before you press Go, and nothing while
+  the window is idle. Go sends one `GET <your address>/v1/models`, the server's list of models; each message you send
+  is one `POST <your address>/v1/chat/completions` that carries the whole conversation of that window so far (the
+  servers remember nothing between requests), and the reply is read as the server writes it. The requests carry
+  `User-Agent: AxKit/<version>` and, when you typed one, your key as `Authorization: Bearer <key>`. Plain `http://` is
+  taken only for your computer and your local network (localhost, a private or link-local address, a `.local` name);
+  any other server must be `https://`. A server on your computer or local network is reached directly, never through
+  a proxy; a server on the internet through your system's proxy, as your browser reaches it. No redirect is followed.
+  What the server does with your words is its own: a server on your computer keeps them on your computer; a service
+  on the internet receives them under its own terms. axChat keeps no conversation in this version: it lives in the
+  window until you close it, and is written to a file only when you choose Session, Save conversation as text. The
+  key is kept, once the server accepted it, for your Windows account alone (DPAPI) in
+  `%LOCALAPPDATA%\AxKit\axChat-keys`, one file per server address named by a hash of it, never in a settings file;
+  Session, Forget the kept key removes it. Your settings file `%APPDATA%\AxKit\axChat.json` holds the last server's
+  kind, address and model, never a key or a word of the conversation. axChat's log holds numbers and fixed words (an
+  answer's code, how long it took, a count of tokens), never a message, a reply, an address or a key.
 
 axTask is local only and makes no network request. A list can keep a history of its changes, off until you turn it
 on in Options for that list: a file beside the list, on your computer, that nothing sends anywhere. A list's own actions can start a program: an action written in

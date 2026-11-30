@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Records what a chat server answers, byte for byte, as axChat's fixtures (docs/axChat/SPEC.md CH-9.1;
+       tests/fixtures/chat/README.md). Plain code with no reference: a socket, a request, the bytes. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(AxKitDotNet)</TargetFramework>
+    <RootNamespace>ChatRecord</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+</Project>

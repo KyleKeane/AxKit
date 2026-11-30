@@ -1,0 +1,32 @@
+# axChat, the window
+
+The WinForms side of axChat: the bundle's conversation window (`AxKit.Forms/ConversationForm`, `src/AxKit.Forms/notes/console.md`) over a chat server's HTTP API, as axCalc stands on it without a program behind it. The pure code is `src/AxChat.Core`, with its own `CLAUDE.md`. The spec is `docs/axChat/SPEC.md` ("SPEC.md" below); the guide `docs/axChat/user-guide.md` is embedded by `AxChat.csproj` for Help, User guide; the manual test plan is `docs/axChat/nvda-test-plan.md`; the window scripts are `tests/scripts/axChat`, played against the runner's stand-in of a chat server (`tools/AxAutomate/ChatStandIn.cs`). The bundle rules are in the root `CLAUDE.md`.
+
+## Commands
+
+```
+& '.\scripts to run-individual-apps\run-axChat.ps1'                  # build axKit and start axChat (run.ps1 -App chat)
+.\test.ps1 AxChat                 # the tests in Release, as CI runs them
+.\tools\run-scripts.ps1 tests\scripts\axChat     # the window scripts, hidden, after a scratch build
+```
+
+## Where things are
+
+- `AxChatApp`: the entry point `Run` that axKit's `Program` calls (bundle AX-1.7), one call into `AxKit.Forms/AppHost.Run`; no arguments in this version.
+- `ChatForm`: the window (SPEC.md CH-1.2). The connection form (`ShowConnectForm`, CH-2.1) opens by itself at the start and from Session, Connect to; `Go` asks for the models off the window's thread and offers several in the control area (CH-2.2); `Connected` keeps the connection in the settings without its key and writes `AiCaution.Replies` the first time (CH-6.1). `SendMessage` sends the conversation through `ChatRun.ReplyAsync` on a task, with the stop key's cancellation; `Arrive` queues each event on the request's thread and asks for one batch at a time on the window's (`TakeArrived`, every `BatchMs`, root rule 3); `Ended` keeps the reply in the conversation and says the end. The window raises the kinds at the door (root rule 13) and reads only `ChatTranscript` and the events.
+- `AxChatKeys`: the window's keys (SPEC.md CH-8.2; bundle AX-8), the one place a key is changed; axClaude's keys wherever they do the same thing; `Transcript` the conversation's letters.
+- `HelpText`: the F1 text, which starts its part with `AiCaution.Replies` (rule 11), and the embedded guide; About is the bundle's.
+
+## Rules
+
+1. Every control gets an `AccessibleName`; nothing speaks on an arrow key; the reply never moves the caret.
+2. No second window (bundle AX-7.2): the connection form, questions and errors are notices; the model list is in the control area.
+3. The window never reads the API: everything from the server comes as `ChatEvent`s through `ChatRun` (root rule 12).
+4. Nothing of a message, a reply, an address or a key reaches the log or the diagnostics: numbers and fixed words only (CH-7.4).
+5. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
+
+## Gotchas
+
+- The window's own focus into the field after a form that held holds the field's Enter for a moment (bundle AX-6.4): a script waits 1.1 s before its first Enter after Go.
+- The automation channel reads a field of several lines by its caret's line: after a quote the caret is on the empty line under it, so a script reads the field with `expect text`.
+- `EventKind.Busy` and `Cancelled` have no sound of their own and `Failed` has the notice's: raise a kind's sound only where the table gives it one (`EventDoor` logs an error otherwise, which fails a window script).

@@ -494,6 +494,19 @@ when the hook says `async`. It needs no Claude Code, no network and no model, an
   before a key that answers after the focus came to a question's list from the conversation, after a notice over
   it closed, and in the message field after a question closed and gave the focus back.
 
+### The stand-in of a chat server (2026-11-30)
+
+axChat's scripts (`tests/scripts/axChat`) talk to a chat server over HTTP, and no script reaches a real one
+(docs/axChat/SPEC.md CH-9.2). A script with the header line `# Chat stand-in: <port>` gets, for as long as it plays,
+a listener of the runner's own on `127.0.0.1:<port>` (`tools/AxAutomate/ChatStandIn.cs`), which answers each request
+with a recording of `tests/fixtures/chat/openai-chat` (their README), byte for byte as llama.cpp's server sent it and
+in its recorded timing, then closes the connection. The script chooses the recordings by the address it types into
+the connection form, `http://127.0.0.1:<port>/<models recording>/<reply recording>`: the model list is answered with
+the first, a message with the second (`models/reply-lines` for a reply of eight seconds to stop, `models-no-key/...`
+for a key refused at Go, `models/bad-request` for a refused message). Any other request gets a 404 of the stand-in's
+own. Nothing leaves the computer, so the script's `# Needs:` line names no network and the script is not live; the
+listener is in the runner's process and goes with the script, so nothing outlives it.
+
 ## 3. NVDA in the loop
 
 For what only NVDA can show: what it reads on a focus change, whether a notification cut it off, the order of

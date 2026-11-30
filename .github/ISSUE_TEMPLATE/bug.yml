@@ -29,6 +29,7 @@ body:
         - axHelp
         - axAutomate
         - axTemplate
+        - axChat
         - The bundle (install, update, the axKit menu)
     validations:
       required: true

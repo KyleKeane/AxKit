@@ -166,6 +166,8 @@
 //   iffound <step>            the step, only when the last try found its text (a trust prompt that may not come)
 //   wait <ms>                 waits
 //   close                     closes the current window as Alt+F4 does
+// A header line "# Chat stand-in: <port>" gives the script, while it plays, a stand-in of a chat server on
+// 127.0.0.1:<port> that answers with axChat's recordings (ChatStandIn.cs; docs/axKit/automation.md section 2).
 // Goals and checks (docs/axKit/user-workflows.md WF-3): a comment line "# Goal: <title>" starts a goal, what a user
 // gets done by the steps under it, and "# Check: <title>" a check, steps that only test; each runs to the next such
 // line or to the script's end, and the lines before the first are the setup. A failing step still stops its script.
@@ -608,6 +610,7 @@ internal static class Program
         IReadOnlyList<ScriptLine> lines;
         IReadOnlyList<Goal> goals = [];
         Workflow? workflow = null;
+        ChatStandIn? chat = null;
         if (script.EndsWith(WorkflowFile.Extension, StringComparison.OrdinalIgnoreCase))
         {
             var (prepared, refusal) = ScriptLines.Prepare(WorkflowFile.Read(script), Run.Nvda);
@@ -629,9 +632,18 @@ internal static class Program
             lines = ScriptLines.FromScript(fileLines, null);
             workflow = ScriptReader.Parse(fileLines, Path.GetFileNameWithoutExtension(script), script);
             goals = workflow.Goals;
+            // axChat's scripts: the stand-in of a chat server, for the script's time alone (ChatStandIn.cs).
+            chat = ChatStandIn.ForScript(fileLines, Console.WriteLine);
         }
 
-        return ScriptRunner.Play(lines, exe, temp, Console.WriteLine, options: new PlayOptions(goals, TraceRun.Playing(script, workflow), convert && workflow is not null, aiTools && workflow is not null));
+        try
+        {
+            return ScriptRunner.Play(lines, exe, temp, Console.WriteLine, options: new PlayOptions(goals, TraceRun.Playing(script, workflow), convert && workflow is not null, aiTools && workflow is not null));
+        }
+        finally
+        {
+            chat?.Dispose();
+        }
     }
 
     /// <summary>src\AxKit in Release into a folder of the run's, never into the running app's bin.</summary>

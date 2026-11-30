@@ -39,8 +39,10 @@ with it, `docs/axClaude/stream-mode.md`), and a sound for each new kind of event
 
 ## Still to come
 
-- **axChat, a chat app over REST chat APIs** (asked 2026-11-25, high priority; specified in `docs/axChat/SPEC.md`,
-  nothing built): a conversation like axClaude's over an HTTP chat API (llama.cpp's server, any OpenAI-compatible
+- **A GitHub app over the gh tool** (the user's decision of 2026-11-14, when axTask's GitHub lists were removed and
+  axTask became local only): a later project, an access layer over GitHub's own command-line tool.
+- **axChat, a chat app over REST chat APIs** (asked 2026-11-25, high priority; its first stage, the window over llama.cpp's server, built 2026-11-30, the rest in `docs/axChat/build-plan.md`; specified in `docs/axChat/SPEC.md`,
+  its section 8, stages 1 and 2): a conversation like axClaude's over an HTTP chat API (llama.cpp's server, any OpenAI-compatible
   server, Anthropic, Ollama), the user picking a named API dialect, giving its address and key, and pressing Go,
   one step; dialects as data files mapping each API's requests and streamed events onto axKit's own events, with
   presets and the user's own. Decided since (2026-11-26 and 27, `spin-out.md`): Claude Code's stream, which

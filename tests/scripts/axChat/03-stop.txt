@@ -1,0 +1,43 @@
+# Workflow: Stop a reply while it is written
+# axChat: Ctrl+I stops the reply at once; what came stays, followed by the line stopped, and "Stopped" is said
+# (docs/axChat/SPEC.md CH-4.5; its nvda-test-plan.md section 3). The stand-in plays a reply of eight seconds.
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39933
+file home\AxKit\axChat.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "http://127.0.0.1:39933/models/reply-lines"}
+
+start chat
+expect state "notice":"Connect"
+wait 1100
+keys enter
+expect said Connected to llama.cpp server
+
+# Check: Nothing to stop before a message
+keys ctrl+i
+expect said No reply to stop
+
+# Goal: Stop the reply
+wait 1100
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said ♪ Responding
+# The first sentence is said as soon as it ends; then the stop.
+expect said Lighthouses are towers or structures
+keys ctrl+i
+expect said Stopped
+expect state Ready
+refuse said maritime system
+
+# Check: What came stays, with the line stopped under it
+keys alt+2
+expect text ai: Heading in Markdown:
+expect text stopped
+refuse text maritime system
+
+# Goal: Send the next message after a stop
+# The conversation goes on: the stopped reply, as far as it came, is part of it.
+keys alt+1
+type And one more fact?
+keys enter
+expect said ♪ Responding
+keys ctrl+i
+expect said Stopped

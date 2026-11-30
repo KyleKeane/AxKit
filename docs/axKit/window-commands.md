@@ -149,6 +149,34 @@ every window" or under a heading that names the windows without it; under an app
 - Clear the field. Menu: none, a key alone. Key: Ctrl+Delete. Mark: change. Never run by AI tools.
 - Switch between the view and the field. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
 
+## axChat
+
+- Say the details. Menu: Actions. Key: F8. Mark: read.
+- Send the message. Menu: Actions. Key: Ctrl+Enter. Mark: act.
+- Stop the reply. Menu: Actions. Key: Ctrl+I. Mark: change.
+- axChat, access layer for language model servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F6. Mark: open.
+- Bookmark this line. Menu: Context. Key: Ctrl+K, or M in the conversation. Mark: change.
+- Copy the selection. Menu: Context. Key: Ctrl+C in the conversation. Mark: act.
+- Quote this line into the message. Menu: Context. Key: Enter in the conversation. Mark: change.
+- llama.cpp's server. Menu: Help, Chat resources. Key: none. Mark: act.
+- Conversation. Menu: Navigation. Key: Alt+2. Mark: open.
+- Find. Menu: Navigation. Key: Ctrl+F. Mark: read.
+- Find next. Menu: Navigation. Key: F3. Mark: read.
+- Find previous. Menu: Navigation. Key: Shift+F3. Mark: read.
+- Latest response. Menu: Navigation. Key: Alt+3. Mark: open.
+- Message field. Menu: Navigation. Key: Alt+1. Mark: open.
+- Next bookmark. Menu: Navigation. Key: K in the conversation. Mark: open.
+- Previous bookmark. Menu: Navigation. Key: Shift+K in the conversation. Mark: open.
+- Show the model's thinking. Menu: Options. Key: none. Mark: change.
+- Speak replies. Menu: Options. Key: none. Mark: change.
+- Connect to. Menu: Session. Key: none. Mark: open.
+- Forget the kept key. Menu: Session. Key: none. Mark: change.
+- New conversation. Menu: Session. Key: Ctrl+N. Mark: change.
+- Save conversation as text. Menu: Session. Key: Ctrl+S. Mark: change.
+- Send: Enter in the message field. Menu: none, a key alone. Key: Enter. Mark: act. Never run by AI tools.
+- Switch between the view and the field. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
+- The guard: Escape sends nothing. Menu: none, a key alone. Key: Escape. Mark: read. Never run by AI tools.
+
 ## axClaude
 
 - Choose the effort. Menu: Actions. Key: none. Mark: act.

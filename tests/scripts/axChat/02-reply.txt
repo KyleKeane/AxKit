@@ -1,0 +1,70 @@
+# Workflow: Ask the model and hear its reply
+# axChat: a message sent, the reply arriving into the conversation under ai: and spoken a sentence at a time, Done
+# at its end (docs/axChat/SPEC.md CH-4.1 to CH-4.4, CH-6; its nvda-test-plan.md section 2). The stand-in plays the
+# recorded replies of llama.cpp's server in their recorded timing.
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39932
+file home\AxKit\axChat.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "http://127.0.0.1:39932/models/reply-short"}
+
+start chat
+expect state "notice":"Connect"
+keys tab
+expect focus "value":"http://127.0.0.1:39932/models/reply-short"
+wait 1100
+keys enter
+expect said Connected to llama.cpp server
+
+# Goal: Send a message and hear the reply
+# CH-4.1: Enter sends and the field empties; CH-4.4: the reply's sound at its first words, its sentence spoken, Done.
+# The field holds its Enter for a moment after the form that held (bundle AX-6.4).
+wait 1100
+type Name three colours of the rainbow in one short sentence.
+keys enter
+expect said ♪ Sent
+expect focus "name":"Message","role":"Text","value":""
+expect said ♪ Responding
+# The last sentence and Done in one notification, the end after the last words (CH-4.4).
+expect said Red, orange, and yellow are the primary colours of the rainbow. Done
+expect state Ready
+
+# Check: The reply stands under the label ai: after the message under you:
+# CH-4.2, CH-4.3: the exchange block as axClaude's; the reply labelled as the model's (AX-11.12).
+keys alt+2
+expect text # Input 1
+expect text you: Name three colours of the rainbow in one short sentence.
+expect text # Output 1 Reply from the model
+expect text ai: Red, orange, and yellow are the primary colours of the rainbow.
+
+# Goal: Go to the reply with its letter
+# c goes to the next reply's first line, as in axClaude.
+keys ctrl+home
+keys c
+expect said ai: Red, orange
+
+# Goal: Quote a line of the reply into the message
+# Enter on a line of the conversation quotes it into the field.
+keys enter
+expect said Line
+expect text > ai: Red, orange, and yellow are the primary colours of the rainbow.
+keys ctrl+a
+keys delete
+
+# Goal: Hear how many tokens the reply took
+# CH-4.7: F8 after a reply: the model, the time, the tokens of the reply and of the conversation.
+keys f8
+expect said 15 tokens; the conversation 45 tokens
+
+# Check: Escape in the field only speaks
+# CH-4.5: the guard sends nothing and says which keys do.
+keys escape
+expect said Enter sends the message; Ctrl+I stops a reply
+
+# Goal: Start a new conversation
+# CH-4.8: Ctrl+N asks first, since the conversation is kept nowhere.
+keys ctrl+n
+expect state "notice":"Start a new conversation?"
+wait 1100
+keys enter
+expect said New conversation
+keys alt+2
+refuse text you: Name three colours

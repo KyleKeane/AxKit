@@ -115,6 +115,20 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
+      "axchat": {
+        "type": "Project",
+        "dependencies": {
+          "AxChat.Core": "[1.0.0, )",
+          "AxKit.Core": "[1.0.0, )",
+          "AxKit.Forms": "[1.0.0, )"
+        }
+      },
+      "axchat.core": {
+        "type": "Project",
+        "dependencies": {
+          "AxKit.Core": "[1.0.0, )"
+        }
+      },
       "axclaude": {
         "type": "Project",
         "dependencies": {

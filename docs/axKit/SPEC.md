@@ -13,7 +13,7 @@ the NVDA screen reader. Each app is a separate window that starts on its own, ha
 File Explorer's Open with axKit submenu and its own console command, and all of them share one installer, one updater, one
 version number and one release workflow. The first apps were **axClaude**, the front end for the Claude Code CLI, and
 **axDown**, a barebones editor for Markdown and text files; **axJSON**, **axGIT**, **axTerminal**, **axFile**,
-**axMedia**, **axPreview**, **axStart**, **axProcess**, **axTask**, **axPass**, **axCalc** and **axClip** followed (section 3). Later apps are planned (a password manager, a vault
+**axMedia**, **axPreview**, **axStart**, **axProcess**, **axTask**, **axPass**, **axCalc**, **axClip** and the others of section 3 followed, **axChat**, a conversation with a language model on a local server, the latest (section 3). Later apps are planned (a password manager, a vault
 manager: `docs/axKit/plan.md`) and follow the same pattern without changes to the bundle.
 
 ## 2. Goals and non-goals
@@ -33,9 +33,11 @@ manager: `docs/axKit/plan.md`) and follow the same pattern without changes to th
   two places, both over HTTPS to GitHub: the updater (AX-3), the update check, a setting that can be off, and the
   download the user chooses; and the report sender (AX-12, docs/axKit/reports.md), only when the user sends a report
   (F4), the report saved on the computer first and encrypted there for the maintainer's key before it goes (AX-12.3a) (axTask's GitHub lists, a third place from 2026-11-07, were removed
-  on 2026-11-14: axTask is local only, docs/axKit/reports.md RP-7). A network failure is never more than a missing update or a report that
+  on 2026-11-14: axTask is local only, docs/axKit/reports.md RP-7); since 2026-11-30 a third: axChat (docs/axChat/SPEC.md
+  CH-7), to the chat server whose address the user typed, on Go and on each message, which with a server on the same
+  computer keeps its full utility with the network off. A network failure is never more than a missing update or a report that
   waits for the next. An access layer reaches the network only
-  through the program it runs (AX-11.11). Any AI help in the other apps is one shared, optional service (B-15), never
+  through the program it runs (AX-11.11), axChat aside, whose program is a server it talks to over HTTP. Any AI help in the other apps is one shared, optional service (B-15), never
   a dependency of a feature that works without it.
 - **G7 Three steps, four at most.** No goal takes more than four actions, and ideally none more than three (the
   maintainer, 2026-11-26: "it should not take more than 4 actions at the most to accomplish a goal and in an ideal
@@ -116,11 +118,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 
 - **axAutomate** (asked 2026-11-10, built 2026-11-11 as a viewer first): `AxKit.exe automate [<folder>]`, Start entry `axKit axAutomate`, command `axAutomate`: the workflows that drive axKit's windows, the automated checks of every app first, read step by step in the item apps' window (`docs/axAutomate/SPEC.md`).
 - **axTemplate** (asked 2026-11-23, its browser and its launcher built the same day): `AxKit.exe template [--launcher | --hidden]`, Start entry `axKit axTemplate`, command `axTemplate`: the user's templates, each an item of the item format in one folder, with a browser on the item apps' window and a launcher behind a hotkey (Ctrl+Shift+Semicolon unless the user chose another), a background process as axClip's, that puts a template into the program in front (`docs/axTemplate/SPEC.md`). The one app with two windows, each of a bundle type (TP-D8).
+- **axChat** (asked 2026-11-25, its first stage built 2026-11-30; an access layer, AX-11, for language model servers): `AxKit.exe chat`, Start entry `axKit axChat`, command `axChat`: a conversation with a language model over a chat API, llama.cpp's server on this computer first or any OpenAI-compatible server, in the bundle's conversation window; the reply arrives as it is written and is spoken a sentence at a time, stopped with Ctrl+I, and every reply is labelled as the model's (AX-11.12). The third place where axKit's own code makes network requests, to the address the user gave and nowhere else (AX-11.11). Specification `docs/axChat/SPEC.md`, guide `docs/axChat/user-guide.md`, test plan `docs/axChat/nvda-test-plan.md`.
 ## 4. Functional requirements
 
 ### AX-1 Launch and dispatch
 
-- AX-1.1 The first argument may be a verb naming an app: `claude`, `down`, `json`, `git`, `terminal`, `file`, `media`, `preview`, `start`, `process`, `task`, `pass`, `calc`, `clip`, `mcpclient`, `help`, `automate`, `template` (`describe` starts axHelp since 5.7.0; the one list is `Dispatch.Apps`). The rest of the arguments go to that app
+- AX-1.1 The first argument may be a verb naming an app: `claude`, `down`, `json`, `git`, `terminal`, `file`, `media`, `preview`, `start`, `process`, `task`, `pass`, `calc`, `clip`, `mcpclient`, `help`, `automate`, `template`, `chat` (`describe` starts axHelp since 5.7.0; the one list is `Dispatch.Apps`). The rest of the arguments go to that app
   unchanged, so `AxKit.exe claude C:\src --record x.vt` is what `AxClaude.exe C:\src --record x.vt` was.
 - AX-1.2 Without a verb, a first argument that is an existing folder goes to axClaude and an existing file to axDown,
   or to axJSON when its extension is `.json`, to axPass when it is `.kdbx`, or to axMedia when it is a sound or video
@@ -137,7 +140,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   installation keeps that listing as `apps.json`, which an uninstall reads when the program cannot be run.
 - AX-1.5 The dispatch is pure code in `AxKit.Core` (`Dispatch`): arguments in, app name and arguments out. It is unit
   tested and has no knowledge of the apps beyond their names.
-- AX-1.6 Each process sets a Windows application id before its window opens (`AxKit.AxClaude`, `AxKit.AxDown`, `AxKit.AxJSON`, `AxKit.AxGit`, `AxKit.AxTerminal`, `AxKit.AxFile`, `AxKit.AxMedia`, `AxKit.AxPreview`, `AxKit.AxStart`, `AxKit.AxProcess`, `AxKit.AxTask`, `AxKit.AxPass`, `AxKit.AxCalc`, `AxKit.AxClip`, `AxKit.AxMCP`, `AxKit.AxHelp`, `AxKit.AxAutomate`, `AxKit.AxTemplate`), so the
+- AX-1.6 Each process sets a Windows application id before its window opens (`AxKit.AxClaude`, `AxKit.AxDown`, `AxKit.AxJSON`, `AxKit.AxGit`, `AxKit.AxTerminal`, `AxKit.AxFile`, `AxKit.AxMedia`, `AxKit.AxPreview`, `AxKit.AxStart`, `AxKit.AxProcess`, `AxKit.AxTask`, `AxKit.AxPass`, `AxKit.AxCalc`, `AxKit.AxClip`, `AxKit.AxMCP`, `AxKit.AxHelp`, `AxKit.AxAutomate`, `AxKit.AxTemplate`, `AxKit.AxChat`), so the
   taskbar shows the apps apart and Win+number keys reach the right one.
 - AX-1.7 An app is a class library with one entry point, `static void Run(string[] args)` on a class named
   `<App>App`, plus a `Usage` text. `AxKit`'s `Program` only dispatches; the entry point is one call into
@@ -1830,8 +1833,15 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   itself for a missing object, and Git LFS through it never (docs/axGIT/SPEC.md AG-5.4, AG-5.4c; AX-11.5 asks the server's consent first; its credential helper may ask for a
   sign-in in its own window, AX-11.6); a shell's commands reach what they reach; KeePassXC's tool has no network feature. axKit does not see, record or change that
   traffic; it reads what the program prints and passes on what the user types. axKit's own code makes network requests
-  in two places (AX-12; three from 2026-11-07 to 2026-11-14, while axTask had GitHub lists, docs/axKit/reports.md
-  RP-7), over HTTPS to GitHub: the updater (AX-3), the update check and the download the
+  in three places (AX-12; also three from 2026-11-07 to 2026-11-14, while axTask had GitHub lists, docs/axKit/reports.md
+  RP-7). The third since 2026-11-30 is axChat (docs/axChat/SPEC.md CH-7), an access layer over language model servers
+  that starts no program: to the chat server whose address the user typed in its connection form and to no other,
+  nothing before the user's Go and nothing while the window is idle: on Go one `GET <address>/v1/models`, and for each
+  message the user sends one `POST <address>/v1/chat/completions` with the conversation of that window, the reply
+  read as it comes; plain `http://` only to this computer and the local network (CH-7.2), a local server reached with
+  no proxy, no redirect followed (`AxKitHttp.ChatLocal` and `ChatRemote`), the user's key sent only there as
+  `Authorization: Bearer` and kept with DPAPI for the Windows account alone (CH-7.3). The other two, over HTTPS to
+  GitHub: the updater (AX-3), the update check and the download the
   user chooses, which the updater takes only from this repository's release address; and the report sender
   (docs/axKit/reports.md RP-6), which posts a report the user sends, encrypted on the user's computer for the
   maintainer's key (AX-12.3a), as an issue of the private reports repository, only on the user's Enter, and so
@@ -1905,7 +1915,11 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   eighth the feedback line's sentence said neither that axKit checked none of it nor whose choice running it is); the
   same line, said and written first, when Claude Code's prompt row still shows a draft after its Enter, or written
   out when Claude stopped before axClaude saw it taken (the ninth review of 2026-11-29, H2: until then such a draft
-  was said in axKit's words alone, "Enter in the empty field sends it" first). An offered command that holds a character no one sees or hears is refused, so that
+  was said in axKit's words alone, "Enter in the empty field sends it" first); axChat's conversation with a language
+  model (`docs/axChat/SPEC.md` CH-6, 2026-11-30): every reply stands under the label `ai:`, the same for every model
+  and server, and the first connection of a window, and the F1 text, give `AiCaution.Replies`: who writes the replies,
+  that they can be wrong, that axKit checked none of them, that axChat runs nothing a reply holds, and that acting on
+  one is the user's own choice; a tool call a model asks for is shown as a line and never carried out (CH-D6). An offered command that holds a character no one sees or hears is refused, so that
   what runs is what the user heard (MC-9). With the screen, Claude Code draws
   that question itself, and the window shows it as Claude Code wrote it. axClaude's conversation itself is Claude
   Code's own output, shown as it comes, under the access layer's consent (AX-11.4). These are reminders in plain

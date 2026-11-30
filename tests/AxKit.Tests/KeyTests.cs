@@ -35,6 +35,7 @@ public sealed class KeyTests
             ["axHelp"] = AxHelp.AxHelpKeys.All,
             ["axAutomate"] = AxAutomate.AxAutomateKeys.All,
             ["axTemplate"] = AxTemplate.AxTemplateKeys.All,
+            ["axChat"] = AxChat.AxChatKeys.All,
             // axTemplate's second window, the launcher behind the hotkey (docs/axTemplate/SPEC.md TP-D8): a table of its own.
             [TemplateLauncher] = AxTemplate.AxTemplateKeys.Launcher,
         };
@@ -233,6 +234,7 @@ public sealed class KeyTests
         ["axHelp"] = AxHelp.HelpText.Shortcuts,
         ["axAutomate"] = AxAutomate.HelpText.Shortcuts,
         ["axTemplate"] = AxTemplate.HelpText.Shortcuts,
+        ["axChat"] = AxChat.HelpText.Shortcuts,
         [TemplateLauncher] = AxTemplate.HelpText.LauncherShortcuts,
     };
 
@@ -292,6 +294,9 @@ public sealed class KeyTests
             "Ctrl+N", "Ctrl+O", "Ctrl+P", "Ctrl+Q", "Ctrl+R", "Ctrl+Shift+C", "Ctrl+Shift+I",
             "Ctrl+Shift+K", "Ctrl+Shift+L", "Ctrl+Shift+R", "Ctrl+Shift+S", "Ctrl+T",
             "Ctrl+Z", "Delete", "Down", "Enter", "Escape", "F5", "O", "Shift+Enter", "Shift+F10", "Space", "Up",
+            // axChat's conversation (2026-11-30): c goes to a reply's first line as axClaude's goes to Claude's, and d
+            // to the line that ends a reply the model did not end, where axClaude's goes to a turn's summary.
+            "C", "D",
         ];
         var differing = Windows.SelectMany(w => w.Value.Select(k => (Window: w.Key, k.Name, k.Key)))
             .GroupBy(k => k.Key)

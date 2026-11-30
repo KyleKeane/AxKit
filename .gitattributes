@@ -4,6 +4,9 @@
 # Recorded terminal streams are binary: they contain control bytes and must never be normalised.
 *.vt binary
 
+# Recorded HTTP answers (tests/fixtures/chat) hold the server's CRLF and its chunked framing byte for byte: never normalised.
+*.http -text
+
 *.png binary
 *.ico binary
 *.wav binary

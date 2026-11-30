@@ -36,3 +36,7 @@ Claude Code's stream as a source of axChat) wait for that sitting.
 
 - 2026-11-30: the design record and this plan written; C1 briefed (`C:\Temp\axkit-tools\brief-axchat1.md` on the
   development computer); nothing built.
+- 2026-11-30: C1 built in the shared checkout, not yet committed: `AxKit.exe chat`, `AxChat.Core` with its tests
+  from the recordings of llama-server b12810 (`tests/fixtures/chat`, recorded with `tools/ChatRecord`), the window,
+  the runner's stand-in of a chat server and the scripts `tests/scripts/axChat` 01 to 04 (passed on the hidden
+  desktop), the rule-8 documents. Owed: its NVDA hearing (`docs/axKit/nvda-test-record.md`) and the second look.

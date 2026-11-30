@@ -20,6 +20,7 @@ using AxMCP;
 using AxHelp;
 using AxAutomate;
 using AxTemplate;
+using AxChat;
 
 namespace axKit;
 
@@ -148,6 +149,7 @@ internal static class Program
         [Dispatch.AxHelp] = AxHelpApp.Run,
         [Dispatch.AxAutomate] = AxAutomateApp.Run,
         [Dispatch.AxTemplate] = AxTemplateApp.Run,
+        [Dispatch.AxChat] = AxChatApp.Run,
     };
 
     /// <summary>

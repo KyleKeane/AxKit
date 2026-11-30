@@ -1,0 +1,224 @@
+using System.Text;
+using System.Text.Json;
+
+namespace AxChat.Core;
+
+/// <summary>
+/// The OpenAI-compatible chat API, <c>openai-chat</c> (SPEC.md CH-3.1): the one place of axChat that knows its words
+/// (root CLAUDE.md rule 12), for llama.cpp's server and every server of the same kind. A request is a POST to
+/// <see cref="ChatPath"/> with the conversation's turns as <c>messages</c>, <c>stream: true</c> and the usage asked
+/// for; the answer is Server-Sent Events (<see cref="StreamLines"/>) of chunks whose <c>choices[0].delta</c> holds
+/// <c>content</c> and, where a server gives it, <c>reasoning_content</c>, then a chunk with <c>finish_reason</c>, one
+/// with <c>usage</c>, and <c>data: [DONE]</c>; the models are GET <see cref="ModelsPath"/>, <c>data[].id</c>; an
+/// error is <c>{"error":{"message":...}}</c>. Every rule here is read off the recordings of llama.cpp b12810
+/// (tests/fixtures/chat/openai-chat, their README) and tested from them. Pure: text in, axChat's events out.
+/// </summary>
+public static class OpenAiChat
+{
+    /// <summary>The protocol's name in a dialect.</summary>
+    public const string Name = "openai-chat";
+
+    public const string ChatPath = "/v1/chat/completions";
+
+    public const string ModelsPath = "/v1/models";
+
+    /// <summary>The body of a chat request: the model when one is named, the turns, a stream, and the usage at its end.</summary>
+    public static string RequestBody(Conversation conversation)
+    {
+        using var buffer = new MemoryStream();
+        using (var json = new Utf8JsonWriter(buffer))
+        {
+            json.WriteStartObject();
+            if (conversation.Model.Length > 0)
+            {
+                json.WriteString("model", conversation.Model);
+            }
+
+            json.WriteStartArray("messages");
+            foreach (var turn in conversation.ForRequest())
+            {
+                json.WriteStartObject();
+                json.WriteString("role", turn.Role switch { Role.System => "system", Role.User => "user", _ => "assistant" });
+                json.WriteString("content", turn.Text);
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
+            json.WriteBoolean("stream", true);
+            json.WriteStartObject("stream_options");
+            json.WriteBoolean("include_usage", true);
+            json.WriteEndObject();
+            json.WriteEndObject();
+        }
+
+        return Encoding.UTF8.GetString(buffer.ToArray());
+    }
+
+    /// <summary>
+    /// One event of the stream read into axChat's events, in order: the thinking and the words of the delta, a tool
+    /// call asked for, why it finished, the usage; an <c>error</c> event or an error object as <see cref="ChatEventKind.Failed"/>
+    /// with the server's words. A chunk that is no JSON, or holds nothing of these, gives none.
+    /// </summary>
+    public static IReadOnlyList<ChatEvent> Read(StreamEvent streamEvent)
+    {
+        if (streamEvent.Name == "error")
+        {
+            return [ChatEvent.Failure(ErrorWords(streamEvent.Data) ?? streamEvent.Data.Trim())];
+        }
+
+        JsonDocument document;
+        try
+        {
+            document = JsonDocument.Parse(streamEvent.Data);
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+
+        using (document)
+        {
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                return [];
+            }
+
+            if (root.TryGetProperty("error", out _))
+            {
+                return [ChatEvent.Failure(ErrorWords(streamEvent.Data) ?? "The server sent an error without words")];
+            }
+
+            var events = new List<ChatEvent>();
+            if (root.TryGetProperty("choices", out var choices) && choices.ValueKind == JsonValueKind.Array && choices.GetArrayLength() > 0)
+            {
+                var choice = choices[0];
+                if (choice.TryGetProperty("delta", out var delta) && delta.ValueKind == JsonValueKind.Object)
+                {
+                    if (Text(delta, "reasoning_content") is { Length: > 0 } thought)
+                    {
+                        events.Add(ChatEvent.Thought(thought));
+                    }
+
+                    if (Text(delta, "content") is { Length: > 0 } words)
+                    {
+                        events.Add(ChatEvent.Words(words));
+                    }
+
+                    if (delta.TryGetProperty("tool_calls", out var calls) && calls.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var call in calls.EnumerateArray())
+                        {
+                            if (call.TryGetProperty("function", out var function) && Text(function, "name") is { Length: > 0 } name)
+                            {
+                                events.Add(new ChatEvent(ChatEventKind.ToolCallAsked, name, Text(function, "arguments") ?? string.Empty));
+                            }
+                        }
+                    }
+                }
+
+                if (Text(choice, "finish_reason") is { Length: > 0 } finish)
+                {
+                    events.Add(ChatEvent.Ended(FinishOf(finish)));
+                }
+            }
+
+            if (root.TryGetProperty("usage", out var usage) && usage.ValueKind == JsonValueKind.Object)
+            {
+                events.Add(new ChatEvent(ChatEventKind.Usage, TokensIn: Number(usage, "prompt_tokens"), TokensOut: Number(usage, "completion_tokens")));
+            }
+
+            return events;
+        }
+    }
+
+    /// <summary>
+    /// A whole answer, for a server that answered a streamed request with one JSON object (<c>choices[0].message</c>):
+    /// the same events as the stream would have given.
+    /// </summary>
+    public static IReadOnlyList<ChatEvent> ReadWhole(string json)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            var root = document.RootElement;
+            if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("choices", out var choices) && choices.ValueKind == JsonValueKind.Array
+                && choices.GetArrayLength() > 0 && choices[0].TryGetProperty("message", out var message))
+            {
+                // The message read as a delta, so that one rule reads both.
+                var asChunk = $"{{\"choices\":[{{\"delta\":{message.GetRawText()},\"finish_reason\":{(choices[0].TryGetProperty("finish_reason", out var finish) ? finish.GetRawText() : "null")}}}]{(root.TryGetProperty("usage", out var usage) ? ",\"usage\":" + usage.GetRawText() : "")}}}";
+                return Read(new StreamEvent(string.Empty, asChunk));
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return [ChatEvent.Failure(ErrorWords(json) ?? "The server's answer was no chat reply")];
+    }
+
+    /// <summary>The model list's ids in the server's order (<c>data[].id</c>); null when the text is no model list.</summary>
+    public static IReadOnlyList<string>? Models(string json)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            if (document.RootElement.ValueKind != JsonValueKind.Object || !document.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array)
+            {
+                return null;
+            }
+
+            return [.. data.EnumerateArray().Select(model => Text(model, "id")).OfType<string>().Where(id => id.Length > 0)];
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The server's own words in an error's body (<c>{"error":{"message":...}}</c>, <c>{"error":"..."}</c> or
+    /// <c>{"message":...}</c>); null when the body holds none.
+    /// </summary>
+    public static string? ErrorWords(string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                return null;
+            }
+
+            if (root.TryGetProperty("error", out var error))
+            {
+                return error.ValueKind == JsonValueKind.String ? Words(error.GetString())
+                    : error.ValueKind == JsonValueKind.Object ? Words(Text(error, "message"))
+                    : null;
+            }
+
+            return Words(Text(root, "message"));
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static string? Words(string? text) => text?.Trim() is { Length: > 0 } words ? words : null;
+
+    private static FinishReason FinishOf(string finish) => finish switch
+    {
+        "length" => FinishReason.Length,
+        "content_filter" => FinishReason.Refused,
+        "tool_calls" or "function_call" => FinishReason.ToolCall,
+        _ => FinishReason.Ended,
+    };
+
+    private static string? Text(JsonElement element, string name) =>
+        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+
+    private static int Number(JsonElement element, string name) =>
+        element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number) ? number : 0;
+}

@@ -796,6 +796,25 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axChat, a reply from a local model heard and stopped (batch C1, 2026-11-30)
+
+axChat's first build (`docs/axChat/SPEC.md` stages 1 and 2, batch C1 of `docs/axChat/build-plan.md`): the connection
+form and Go, a reply arriving under `ai:` and spoken a sentence at a time, Ctrl+I, the failures in the server's words,
+the caution of what the model writes. Held by `tests/AxChat.Tests` from the recordings of llama-server b12810;
+played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChat` 01 to 04 against the runner's
+stand-in of a chat server. No NVDA pass has heard axChat yet. Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 01 to 04; whether "Connected to llama.cpp server, model
+   ..." is heard whole after the form closes, and whether the first sentence of a reply follows the reply's sound
+   without being cut.
+2. With NVDA listening, against a real llama.cpp server and a model that writes long replies (docs/axChat/nvda-test-plan.md
+   sections 2 and 3): whether a sentence a time, in batches of 100 ms, is heard as prose, none cut by the next and
+   none twice; whether "Stopped" cuts the speech at once; whether reading the conversation with the arrows while a
+   reply arrives keeps the caret and the line read (AX-7, rule 1).
+3. By ear, the maintainer's: the label `ai:` heard before every reply's first line, and whether the caution line at
+   the first connection is the right length (section 7 of the spec, questions 1 and 5); the sounds of a reply
+   arriving and of Done, axClaude's for now (question 6).
+
 ## Owed: Enter's advice says what Enter sends when messages come back (the fourteenth review of 2026-11-30)
 
 The fourteenth review of axClaude's message path, repaired on 2026-11-30 (`docs/axClaude/SPEC.md` D33): when several

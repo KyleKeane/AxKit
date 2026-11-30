@@ -1,0 +1,9 @@
+POST /v1/chat/completions HTTP/1.1
+Host: 127.0.0.1:9951
+Accept: */*
+Content-Type: application/json
+Content-Length: 210
+Connection: close
+Authorization: Bearer <key>
+
+{"messages":[{"role":"system","content":"You are a helpful assistant."},{"role":"user","content":"Count from one to sixty in words, one number per line."}],"stream":true,"stream_options":{"include_usage":true}}

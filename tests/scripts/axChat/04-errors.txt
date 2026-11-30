@@ -1,0 +1,62 @@
+# Workflow: Hear why the server did not answer
+# axChat: a failure says what happened in the server's own words (docs/axChat/SPEC.md CH-2.3, CH-4.6, CH-7.2; its
+# nvda-test-plan.md section 4): a key refused at Go, an address plain http may not reach, a refused request, a model
+# still loading. The stand-in plays the recorded errors of llama.cpp's server.
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39934
+file home\AxKit\axChat.json {"checkForUpdates": false}
+
+start chat
+expect state "notice":"Connect"
+
+# Goal: Hear that the key was not accepted
+# CH-2.3: one notice, the form again with what was typed, the server's words in it.
+keys tab
+keys ctrl+a
+type http://127.0.0.1:39934/models-no-key/reply-short
+wait 1100
+keys enter
+expect said ♪ Notice
+expect said The key was not accepted. The server said: Invalid API Key
+expect state "notice":"Not connected"
+
+# Check: An address plain http may not reach is refused before anything is sent
+# CH-7.2: plain http for this computer and the local network alone; the focus stays in the address.
+keys tab
+keys ctrl+a
+type http://api.example.com:9931
+wait 1100
+keys enter
+expect said Plain http is taken only for this computer and the local network
+expect state "notice":"Not connected"
+
+# Goal: Hear a request the server refused
+# CH-4.6: "Failed:" and the server's words; the message comes back into the field to be sent again.
+keys ctrl+a
+type http://127.0.0.1:39934/models/bad-request
+keys enter
+expect said Connected to llama.cpp server
+wait 1100
+type Hello there.
+keys enter
+expect said Failed: Expected 'messages' to be an array (the server's answer, code 400). The message is back in the field
+expect focus "name":"Message","role":"Text","value":"Hello there."
+keys alt+2
+expect text Failed: Expected 'messages' to be an array
+
+# Check: Connect again while the server loads its model
+# Session, Connect to, to the stand-in's address that answers every message with the recording loading.http.
+keys alt+1
+do Connect to...
+keys tab
+keys ctrl+a
+type http://127.0.0.1:39934/models/loading
+wait 1100
+keys enter
+expect said Connected to llama.cpp server
+
+# Goal: Hear that the model is still loading
+# The server's answer while no model is loaded yet (the recording loading.http): its own words, 503.
+wait 1100
+keys enter
+expect said Failed: Loading model (the server's answer, code 503)

@@ -113,7 +113,9 @@ screen, or mixed).
   taken from the source, where they are certain. Built 2026-11-25: `Streaming/ClaudeCodeMarkdown`, its rules read off
   the fixture `long-reply` (bold, italics and code spans lose their marks; a fence goes and its code stays as written;
   a table row is "Column: cell." for each cell; a link whose text is its address is the address, another is "text
-  (address)"; a quote loses its mark; lists stay), tested in `ClaudeCodeMarkdownTests`. Its patterns run on the
+  (address)"; a quote loses its mark; lists stay), tested in `ClaudeCodeMarkdownTests`. Since 2026-11-30 the rules
+  are the bundle's `AxKit.Core/MarkdownPlain`, moved unchanged on their second use (axChat), which
+  `ClaudeCodeMarkdown` calls; a rule of Claude Code's own screen would be written in the latter. Its patterns run on the
   window's thread, each with a limit of 200 ms for one match, and a line a pattern does not get through in that time
   is left as it came (2026-11-27: the pattern for bold took time growing with the square of a line's length on a
   long line of marks that never close).

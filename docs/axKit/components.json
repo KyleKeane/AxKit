@@ -132,6 +132,7 @@
     { "app": "axPass", "window": "PassForm", "type": "navigator", "to be": "navigator", "note": "" },
     { "app": "axClaude", "window": "MainForm", "type": "conversation", "to be": "conversation", "note": "" },
     { "app": "axMCP", "window": "MCPForm", "type": "navigator", "to be": "navigator", "note": "" },
-    { "app": "axHelp", "window": "HelpForm", "type": "hotkey", "to be": "hotkey", "note": "A text and no list." }
+    { "app": "axHelp", "window": "HelpForm", "type": "hotkey", "to be": "hotkey", "note": "A text and no list." },
+    { "app": "axChat", "window": "ChatForm", "type": "conversation", "to be": "conversation", "note": "" }
   ]
 }

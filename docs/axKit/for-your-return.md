@@ -228,6 +228,15 @@ Each is one line to undo unless it says otherwise.
   is its Recycle Bin, and a group can merely be named so; axPass knows the bin only by seeing a deleted entry
   arrive in it, and until then cannot promise that an entry is kept. Remembering the seen bin per database would
   cut that to once in a database's life, at the price of trusting a memory. To turn back: `PassBin.Fate`.
+- **axChat's first batch (C1)**: `AxKit.exe chat`, an access layer in the Ai group, "for language model servers",
+  on Ctrl+Shift+F6. Plain http is refused for any address but this computer and the local network, with or without a
+  key (the spec allowed it without one). A local server is reached without a proxy and no redirect is followed. A key
+  is kept (DPAPI) only after the server accepted it, and forgotten when refused. llama.cpp's model ids (file paths)
+  are spoken as the file name without `.gguf`. The connection form opens at every start with the last connection;
+  only the last is kept until C2. Enter in the field sends, as does Ctrl+Enter; Enter on a conversation line quotes it
+  as `> `. Replies reuse axClaude's Responding and Done sounds. The Markdown rules moved to `AxKit.Core/MarkdownPlain`,
+  shared with axClaude unchanged. Root CLAUDE.md rule 8 names axChat as the third place; a GitHub app moved to
+  plan.md to keep the notes under their limit. To turn back: `AddressRule`, `ChatKeys`, `AxChatKeys`.
 - **axGIT pruned to the simplest form** (B4l, your decisions of 2026-11-30; this entry replaces every axGIT trust
   entry below it, which stay as history). One short question before git runs in a repository the first time, kept
   by the path and the `.git` entry's identity (asked at every opening on a share or a FAT drive). Before each

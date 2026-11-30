@@ -92,6 +92,28 @@ Steps and keys: `docs/axKit/workflows/axCalc.md` (in Claude's working folder: `w
     - Put a template in around the selected text
     - Type a template into the field with a workflow step
 
+## axChat
+
+Steps and keys: `docs/axKit/workflows/axChat.md` (in Claude's working folder: `workflows-axChat.md`).
+
+1. **Connect to a model on a local server**
+    - Connect to llama.cpp's server
+    - Hear the model and the tokens
+    - Connect again from the menu
+2. **Ask the model and hear its reply**
+    - Send a message and hear the reply
+    - Go to the reply with its letter
+    - Quote a line of the reply into the message
+    - Hear how many tokens the reply took
+    - Start a new conversation
+3. **Stop a reply while it is written**
+    - Stop the reply
+    - Send the next message after a stop
+4. **Hear why the server did not answer**
+    - Hear that the key was not accepted
+    - Hear a request the server refused
+    - Hear that the model is still loading
+
 ## axClaude
 
 Steps and keys: `docs/axKit/workflows/axClaude.md` (in Claude's working folder: `workflows-axClaude.md`).

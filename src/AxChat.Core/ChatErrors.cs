@@ -1,0 +1,34 @@
+namespace AxChat.Core;
+
+/// <summary>
+/// What a failure says (SPEC.md CH-2.3, CH-4.6): in the server's own words where it gave some, with axChat's sentence
+/// for the kinds a user must act on: a key refused, no chat API at the address, a limit of requests and how long the
+/// server asks to wait, a server that cannot be reached or does not answer in time. One sentence, said and shown in
+/// one notice. Pure.
+/// </summary>
+public static class ChatErrors
+{
+    public const string KeyRefused = "The key was not accepted";
+
+    /// <summary>The words for an HTTP answer that is no success: <paramref name="serverWords"/> are the body's own (<see cref="OpenAiChat.ErrorWords"/>), <paramref name="waitSeconds"/> the server's Retry-After.</summary>
+    public static string ForStatus(int status, string? serverWords, int? waitSeconds = null)
+    {
+        var said = serverWords is null ? string.Empty : $". The server said: {serverWords}";
+        return status switch
+        {
+            401 or 403 => KeyRefused + said,
+            404 => "No chat API answered at this address (404)" + said,
+            429 => (waitSeconds is { } seconds ? $"The server limits requests and asks to wait {seconds} seconds" : "The server limits requests and asks to wait") + ". Nothing is sent again by itself" + said,
+            _ => serverWords is null ? $"The server answered with the code {status}" : $"{serverWords} (the server's answer, code {status})",
+        };
+    }
+
+    /// <summary>The server could not be reached: no connection, a refused one, a name not found.</summary>
+    public static string Unreachable(string host, string why) => $"The server at {host} could not be reached: {why}";
+
+    /// <summary>The model list did not come within its time (CH-2.2).</summary>
+    public static string NoAnswerIn(int seconds) => $"The server did not answer within {seconds} seconds";
+
+    /// <summary>The reply's stream broke off before its end, the user not having stopped it.</summary>
+    public const string BrokeOff = "The server closed the reply before its end";
+}
