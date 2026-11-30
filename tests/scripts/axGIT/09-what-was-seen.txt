@@ -39,7 +39,8 @@ expect state "notice":"This repository runs programs of its own"
 expect state The programs as its settings write them: core.sshcommand: ssh -v -o BatchMode=yes.
 expect state Until you trust a repository, axGIT runs no git in it and reaches no server: it reads only the repository
 expect state the files on this computer its settings name. Once you trust it, git works in it as git does: it runs the programs and hooks the repository
-expect state on the commands that change the repository; and git reads the files and places those settings and its index name, which can be on another computer.
+expect state s reads run no hook at all. On the commands that change the repository, axGIT sets aside the programs whose path is in the work tree
+expect state the other programs such a file names are not known, and git may run them. And git reads the files and places those settings and its index name, which can be on another computer.
 wait 1200
 keys enter
 expect said Not opened

@@ -619,11 +619,13 @@ public sealed partial class GitForm : ItemForm
         // N1 (the eighth pass): a hook axGIT cannot read sets every hook aside on those commands.
         var aside = scan.SetAside is not { Count: > 0 } set ? string.Empty
             : $"axGIT cannot read some of its hooks or the folder they are in ({string.Join(", ", set)}), so even trusted, axGIT stages, commits, switches, fetches, pulls and pushes with none of its hooks, and you run those that need them in a terminal. ";
+        // H-A (the tenth pass): a settings file axGIT does not read; what else it names is not known.
+        var unread = risks.Any(risk => risk.Kind == GitTrust.RiskKind.IncludeSetAside) ? GitTrust.IncludeNotKnown + " " : string.Empty;
         var start = opening ? $"axGIT has run nothing in {root}. " : "axGIT runs nothing more in this repository until you choose. ";
         ShowNotice(new Notice(
             programs.Count > 0 ? "This repository runs programs of its own" : places.Count > 0 ? "This repository leads git elsewhere"
             : notKnown.Count > 0 ? "This repository has settings axGIT does not know" : "This repository is not trusted yet",
-            $"{(failed is null ? string.Empty : failed + "\n\n")}{changed}{start}{nothing}{runs}{values}{other}{elsewhere}{inTree}{aside}{limit}{kept}Trust it only if you know where it comes from. Keep it off closes the repository.",
+            $"{(failed is null ? string.Empty : failed + "\n\n")}{changed}{start}{nothing}{runs}{values}{other}{elsewhere}{inTree}{aside}{unread}{limit}{kept}Trust it only if you know where it comes from. Keep it off closes the repository.",
         [
             new OverlayChoice("Keep it &off", () => KeepOff(root, session, opening), IsDefault: true, IsCancel: true),
             new OverlayChoice("&Trust this repository", () => TrustRepository(root, session, opening)),

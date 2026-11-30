@@ -169,6 +169,37 @@ public static partial class GitTrust
     /// </summary>
     public static string HooksAside(string folder, string why) => $"the hooks in {folder}: {why}, set aside";
 
+    /// <summary>
+    /// A settings file an include names that the scan does not parse, for any reason (the review's tenth pass, H-A):
+    /// on another computer, through a link or a junction, a <c>~</c> path, a place not read, only in the cloud, too
+    /// deep, a folder, a file git's parser could not read. What it sets is not known, so every hook git could take from
+    /// it, a hooks folder or a hook of the settings, is set aside on every changing command:
+    /// "the hooks a settings file axGIT does not read may name, set aside: //server/x.cfg". The repository still opens
+    /// (a refusal there could not be got out of from axGIT); the notice says <see cref="IncludeNotKnown"/> with it.
+    /// </summary>
+    public static string IncludeAside(string path) => $"the hooks a settings file axGIT does not read may name, set aside: {path}";
+
+    /// <summary>
+    /// What the notice says of a settings file axGIT does not read (H-A): its hooks are set aside, the other programs it
+    /// may name are not, and git may run them. Any command, not only those that reach a server: a file monitor runs on a
+    /// status, a diff driver on a diff.
+    /// </summary>
+    public const string IncludeNotKnown = "The programs a settings file axGIT does not read may name are not known, and git may run them on any command axGIT runs in the repository, fetch, pull and push among them.";
+
+    /// <summary>
+    /// A hook of the settings (<c>hook.&lt;name&gt;.command</c>, git 2.54 and later) whose program axGIT does not hash
+    /// (the review's tenth pass): a bare name git's shell finds on the PATH, a path through <c>~</c> (the shell's
+    /// HOME, which need not be the folder axGIT reads), a place not read. Its content is in no mark, so it is set aside
+    /// like a hook axGIT cannot hash (N1): "hook.lint.command: a program found on the PATH, set aside".
+    /// </summary>
+    public static string SettingsHookAside(string setting, string why) => $"{setting}: {why}, set aside";
+
+    /// <summary>Why a hook of the settings is set aside: its program is a bare name, which git's shell finds on the PATH.</summary>
+    public const string FoundOnPath = "a program found on the PATH";
+
+    /// <summary>Why a hook of the settings is set aside: its command names a path through <c>~</c>, which the shell reads from its HOME.</summary>
+    public const string ThroughHome = "a path through ~";
+
     /// <summary>Why a hook or hooks folder is set aside: it is a link (or another reparse point), which axGIT never reads through.</summary>
     public const string ALink = "a link";
 
@@ -348,9 +379,11 @@ public static partial class GitTrust
     /// does: it runs what the repository's settings and hooks name, and it reads the files and places its settings
     /// and its index name, which may lie on another computer. axGIT's scan reads the repository's files itself and
     /// names what it finds, and a reading of git's formats in C# is never complete, so the trust is the line, not the
-    /// scan (until the fifth pass a repository with nothing found was trusted without asking).
+    /// scan (until the fifth pass a repository with nothing found was trusted without asking). Since the tenth pass
+    /// (L-c) it says that reads run no hook, and what a settings file axGIT does not read brings: every hook set aside,
+    /// its other programs not known.
     /// </summary>
-    public const string TrustLimit = "Until you trust a repository, axGIT runs no git in it and reaches no server: it reads only the repository's own files, where they lie (a repository on a share is read on the share), and the files on this computer its settings name. Once you trust it, git works in it as git does: it runs the programs and hooks the repository's settings name, whatever they run in turn, and axGIT sets aside only those whose path is in the work tree and the hooks it cannot read, on the commands that change the repository; and git reads the files and places those settings and its index name, which can be on another computer.";
+    public const string TrustLimit = "Until you trust a repository, axGIT runs no git in it and reaches no server: it reads only the repository's own files, where they lie (a repository on a share is read on the share), and the files on this computer its settings name. Once you trust it, git works in it as git does: it runs the programs and hooks the repository's settings name, whatever they run in turn. axGIT's reads run no hook at all. On the commands that change the repository, axGIT sets aside the programs whose path is in the work tree, and runs no hook at all while the repository has a hook whose program axGIT cannot read or a settings file axGIT does not read; the other programs such a file names are not known, and git may run them. And git reads the files and places those settings and its index name, which can be on another computer.";
 
     /// <summary>
     /// What the notice says after the places axGIT does not read (L3 of the review's ninth pass): the value that names
@@ -399,7 +432,7 @@ public static partial class GitTrust
     /// <summary>The part of the notice a risk is said in, by its kind; a setting by whether its name runs a program. Every kind is here; <c>GitTrustTests</c> sorts each one, so that a new kind fails until it is.</summary>
     private static Sorted Sort(Risk risk) => risk.Kind switch
     {
-        RiskKind.Hook or RiskKind.HookSetAside => Sorted.Program,
+        RiskKind.Hook or RiskKind.HookSetAside or RiskKind.IncludeSetAside => Sorted.Program,
         RiskKind.Setting => RunsAProgram(Own(risk.Words)) ? Sorted.Program : Sorted.NotKnown,
         RiskKind.FetchOutside or RiskKind.WorkTreeElsewhere => Sorted.NotKnown,
         RiskKind.OnAnotherComputer or RiskKind.NotReadPlace or RiskKind.Link or RiskKind.Alternates or RiskKind.OutsideTheWorkTree
@@ -568,18 +601,24 @@ public static partial class GitTrust
     /// that start with <c>~</c> or <c>%(</c>, or with a drive and a colon (<c>C:tool</c>), which name a file in a way
     /// the scan reads only in part. A bare program name is looked for by git in the PATH, whose folders are the user's.
     /// </summary>
-    public static IReadOnlyList<string> PathWords(string value)
+    public static IReadOnlyList<string> PathWords(string value) => [.. Words(value).Where(IsPathWord)];
+
+    /// <summary>Whether a word of a value may name a file (<see cref="PathWords"/>): a slash or a backslash in it, or a start of <c>~</c>, <c>%(</c> or a drive and a colon.</summary>
+    public static bool IsPathWord(string word) =>
+        word.Length > 0 && (word.Contains('/') || word.Contains('\\') || word[0] == '~' || word.StartsWith("%(", StringComparison.Ordinal)
+            || (word.Length >= 2 && char.IsAsciiLetter(word[0]) && word[1] == ':'));
+
+    /// <summary>The words of a value as a shell splits them: at whitespace outside quotes, the quotes taken off.</summary>
+    public static IReadOnlyList<string> Words(string value)
     {
         var words = new List<string>();
         var word = new System.Text.StringBuilder();
         char? quote = null;
         void End()
         {
-            if (word.Length > 0 && word.ToString() is var text
-                && (text.Contains('/') || text.Contains('\\') || text[0] == '~' || text.StartsWith("%(", StringComparison.Ordinal)
-                    || (text.Length >= 2 && char.IsAsciiLetter(text[0]) && text[1] == ':')))
+            if (word.Length > 0)
             {
-                words.Add(text);
+                words.Add(word.ToString());
             }
 
             word.Clear();
@@ -619,14 +658,40 @@ public static partial class GitTrust
     public static IReadOnlyList<GitSetting> Careful => [new("core.hooksPath", EmptyHooksFolder())];
 
     /// <summary>
-    /// What every read of a trusted repository runs with (H1 of the review's ninth pass, 2026-11-29): no hook at all,
-    /// through <see cref="Overrides"/> like the changing commands: the empty hooks folder, and each hook the
-    /// repository's settings name among <paramref name="found"/> (<c>hook.&lt;name&gt;.command</c>, git 2.54 and later)
-    /// turned off by its event and its switch. A read that refreshes the index (a status) ran post-index-change, a hook
-    /// axGIT could not hash among them; now a read runs none, also one the user trusted.
+    /// A run with no hook at all (H1 of the review's ninth pass, 2026-11-29; H-B of the tenth): what every read of a
+    /// trusted repository runs with, and a changing command while a hook is set aside (<see cref="TrustScan.SetAside"/>,
+    /// with <paramref name="inTree"/>, its programs in the work tree set to nothing as <see cref="Overrides"/> does):
+    /// <list type="bullet">
+    /// <item>the empty hooks folder (<see cref="Careful"/>);</item>
+    /// <item>git's own broad switch for every hook of the settings, <c>hook.&lt;event&gt;.enabled=false</c> for each event
+    /// of <see cref="HookNames"/> (<see cref="EveryEventOff"/>), which needs nothing from the scan: it turns off a hook an
+    /// included file, the global or the system settings name, or one whose event alone the repository sets;</item>
+    /// <item>and each hook of the settings the scan found, <paramref name="settingsHooks"/> by their names
+    /// (<see cref="TrustScan.SettingsHooks"/>, from every file read, included ones too), off by its own two switches
+    /// as well (<see cref="Overrides"/>).</item>
+    /// </list>
+    /// A read that refreshes the index (a status) ran post-index-change, a hook axGIT could not hash among them; now a
+    /// read runs none, also one the user trusted.
     /// </summary>
-    public static IReadOnlyList<GitSetting> NoHooks(IReadOnlyList<Risk> found) =>
-        Overrides(["core.hookspath", .. found.Where(risk => risk.Kind == RiskKind.Setting && SettingsHook().IsMatch(Own(risk.Words))).Select(risk => risk.Words)], []);
+    public static IReadOnlyList<GitSetting> NoHooks(IReadOnlyList<string> settingsHooks, IReadOnlyList<string>? inTree = null) =>
+        [.. Overrides([.. inTree ?? [], "core.hookspath", .. settingsHooks.Select(name => $"hook.{name}.command")], []).Concat(EveryEventOff).Distinct()];
+
+    /// <summary>
+    /// git's switch that turns off every hook of an event (H-B of the review's tenth pass): <c>hook.&lt;event&gt;.enabled=false</c>,
+    /// "no hooks fire for that event", for each event of <see cref="HookNames"/>. From git-hook's page of git 2.55.0 on
+    /// git-scm.com, unchanged to 2.56.1, as the sixth pass read it (L2); the newest git readable on the development
+    /// computer without the network, 2.53.0.windows.2, has no hooks of the settings at all (its git-hook page documents
+    /// <c>git hook run</c> alone, its git-config page no <c>hook.</c> section), so on it these settings are names git
+    /// does not read, and the tests hold the arguments, not a run. It also turns off the hooks folder's hook of each
+    /// event, which is why it is given only where no hook runs anyway.
+    /// </summary>
+    public static IReadOnlyList<GitSetting> EveryEventOff => [.. HookNames.Select(hook => new GitSetting($"hook.{hook}.enabled", "false"))];
+
+    /// <summary>The name of a hook of the settings that a setting belongs to (<c>lint</c> of <c>hook.lint.command</c> or <c>hook.lint.event</c>, which may hold dots), as written; null for a setting of no such hook.</summary>
+    public static string? SettingsHookName(string setting) => SettingsHookPart().Match(setting.Trim()) is { Success: true } match ? match.Groups[1].Value : null;
+
+    /// <summary>Whether a setting is the command of a hook of the settings, <c>hook.&lt;name&gt;.command</c>.</summary>
+    public static bool IsSettingsHookCommand(string setting) => SettingsHook().IsMatch(setting.Trim());
 
     /// <summary>
     /// The settings a run is given to set <paramref name="risks"/> aside, through the environment
@@ -776,6 +841,9 @@ public static partial class GitTrust
         /// <summary>A hook, or a hooks folder, axGIT cannot hash (N1): set aside on every changing command, so its content never runs through axGIT; not marked (<see cref="NotMarked"/>).</summary>
         HookSetAside,
 
+        /// <summary>A settings file an include names that the scan does not parse (H-A of the tenth pass): every hook set aside; its path is in the risk's words, so the include's value is marked.</summary>
+        IncludeSetAside,
+
         /// <summary>A link: its target, as written in the link, is marked.</summary>
         Link,
 
@@ -867,4 +935,8 @@ public static partial class GitTrust
     /// <summary>A hook of the settings, <c>hook.&lt;name&gt;.command</c>, with its name (which may hold dots) as git lists it.</summary>
     [GeneratedRegex(@"^hook\.(.+)\.command$", RegexOptions.IgnoreCase)]
     private static partial Regex SettingsHook();
+
+    /// <summary>Any setting of a hook of the settings, <c>hook.&lt;name&gt;.&lt;variable&gt;</c>, with its name.</summary>
+    [GeneratedRegex(@"^hook\.(.+)\.[^.]+$", RegexOptions.IgnoreCase)]
+    private static partial Regex SettingsHookPart();
 }

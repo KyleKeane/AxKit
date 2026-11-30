@@ -15,9 +15,12 @@ namespace AxGit.Core;
 /// only for the folder it was given in. <paramref name="SetAside"/>: the hooks axGIT cannot hash, and the hooks folders
 /// it does not read, each as its risk is said (the eighth pass, N1); while there is one, a changing command runs with
 /// no hooks at all, as with a hooks folder in the work tree. <paramref name="Identities"/>: the identity of every git
-/// folder the scan read, in the mark (N3), the opened one's among them (the ninth pass, L4).
+/// folder the scan read, in the mark (N3), the opened one's among them (the ninth pass, L4). <paramref name="SettingsHooks"/>:
+/// the name of every hook of the settings (<c>lint</c> of <c>hook.lint.command</c> or <c>hook.lint.event</c>) in any file
+/// the scan read, an included one or a submodule's among them, each turned off by its name in a run with no hooks
+/// (<see cref="GitTrust.NoHooks"/>; the tenth pass, H-B).
 /// </summary>
-public sealed record TrustScan(IReadOnlyList<Risk> Found, string? Problem, string Mark = "", IReadOnlyList<string>? Hooks = null, IReadOnlyList<string>? InTree = null, string? GitDir = null, IReadOnlyList<string>? Programs = null, FolderIdentity? Identity = null, IReadOnlyList<string>? SetAside = null, IReadOnlyList<FolderIdentity>? Identities = null)
+public sealed record TrustScan(IReadOnlyList<Risk> Found, string? Problem, string Mark = "", IReadOnlyList<string>? Hooks = null, IReadOnlyList<string>? InTree = null, string? GitDir = null, IReadOnlyList<string>? Programs = null, FolderIdentity? Identity = null, IReadOnlyList<string>? SetAside = null, IReadOnlyList<FolderIdentity>? Identities = null, IReadOnlyList<string>? SettingsHooks = null)
 {
     /// <summary>Whether what the repository would run is known: its files could be read.</summary>
     public bool Known => Problem is null;
@@ -313,6 +316,8 @@ public static class GitTrustScan
 
         public List<string> SetAside { get; } = [];
 
+        public List<string> SettingsHooks { get; } = [];
+
         /// <summary>Why the repository is not opened; the first reason found (<see cref="Fail"/>), null while there is none.</summary>
         public string? Problem { get; private set; }
 
@@ -385,14 +390,30 @@ public static class GitTrustScan
         /// A hook, or every hook of a hooks folder, set aside on every changing command (N1): named as its risk, its
         /// reason in the mark, and a changing command run with no hooks while there is one.
         /// </summary>
-        public void Aside(string name, string words, string line)
+        public void Aside(string name, string words, string line, GitTrust.RiskKind kind = GitTrust.RiskKind.HookSetAside)
         {
-            var risk = new Risk(GitTrust.RiskKind.HookSetAside, words);
+            var risk = new Risk(kind, words);
             Add(name, risk);
             Line(line);
             lock (_gate)
             {
                 SetAside.Add(name.Length == 0 ? words : GitTrust.Inside(name, [words])[0]);
+            }
+        }
+
+        /// <summary>H-A of the tenth pass: a settings file an include names that the scan does not parse; every hook is set aside, its path named and in the mark.</summary>
+        public void IncludeAside(string name, string path) =>
+            Aside(name, GitTrust.IncludeAside(path), $"include {path} not parsed, set aside", GitTrust.RiskKind.IncludeSetAside);
+
+        /// <summary>H-B of the tenth pass: the hook of the settings a setting belongs to, by its name, for a run with no hooks.</summary>
+        public void SettingsHook(string setting)
+        {
+            if (GitTrust.SettingsHookName(setting) is { } hook)
+            {
+                lock (_gate)
+                {
+                    SettingsHooks.Add(hook);
+                }
             }
         }
 
@@ -617,7 +638,7 @@ public static class GitTrustScan
         var risks = reading.Risks.Distinct().ToList();
         var lines = reading.Lines.Concat(risks.Select(risk => $"risk {risk.Kind} {risk.Words}"));
         return new TrustScan(risks, null, GitTrust.Mark(lines), reading.Hooks, [.. reading.InTree.Distinct(StringComparer.Ordinal)], gitDir, [.. reading.Programs.Distinct(StringComparer.Ordinal)],
-            identity, [.. reading.SetAside.Distinct(StringComparer.Ordinal)], reading.Identities());
+            identity, [.. reading.SetAside.Distinct(StringComparer.Ordinal)], reading.Identities(), [.. reading.SettingsHooks.Distinct(StringComparer.Ordinal)]);
     }
 
     /// <summary>
@@ -901,10 +922,12 @@ public static class GitTrustScan
 
         reading.Add(name, risks);
 
-        // For the mark: every setting that is not harmless with its value; for the notice, each program with its value (P5).
+        // For the mark: every setting that is not harmless with its value; for the notice, each program with its value (P5);
+        // for a run with no hooks, the name of every hook of the settings, of an included file too (H-B of the tenth pass).
         foreach (var setting in named.Where(setting => !GitTrust.IsInert(setting.Name, inside)))
         {
             reading.Value(name, setting);
+            reading.SettingsHook(setting.Name);
             if (GitTrust.RunsAProgram(setting.Name) && setting.Value is not null)
             {
                 reading.Program(name, $"{setting.Name}: {setting.Value}");
@@ -947,23 +970,34 @@ public static class GitTrustScan
             reading.Hooks = hooksFolders;
         }
 
-        // The files the other settings name: hashed for the mark, and a program in the work tree noted (T4).
+        // The files the other settings name: hashed for the mark, and a program in the work tree noted (T4). A hook of
+        // the settings whose program is not hashed (a bare name the shell finds on the PATH, a path through ~, a place not
+        // read) is set aside like a hook axGIT cannot hash (the tenth pass; N1): its content is in no mark.
         foreach (var setting in named.Where(setting => !GitTrust.IsInert(setting.Name, inside) && setting.Value is not null))
         {
             var words = GitTrust.PathWords(setting.Value!);
+            var hook = GitTrust.IsSettingsHookCommand(setting.Name) && setting.Value!.Trim().Length > 0;
+            var unhashed = hook && GitTrust.Words(setting.Value!) is { Count: > 0 } all && !GitTrust.IsPathWord(all[0]) ? GitTrust.FoundOnPath : null;
             // M1: a value with whitespace at an end, where a file of git's own may be named whole, is not read as git reads it.
             var notRead = new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace(setting.Name));
             if (words.Count > 0 && (char.IsWhiteSpace(setting.Value![0]) || char.IsWhiteSpace(setting.Value[^1])))
             {
                 reading.Add(name, notRead);
                 reading.Line($"file {setting.Value} not read");
+                SettingsHookAside(hook, unhashed ?? RepositoryFiles.NotRead);
                 continue;
             }
 
             foreach (var word in words)
             {
+                if (word[0] == '~')
+                {
+                    unhashed ??= GitTrust.ThroughHome;
+                }
+
                 if (reading.Elsewhere(word) is not null || word.Contains("://", StringComparison.Ordinal))
                 {
+                    unhashed ??= GitTrust.Elsewhere;
                     continue;
                 }
 
@@ -971,6 +1005,7 @@ public static class GitTrustScan
                 {
                     reading.Add(name, notRead);
                     reading.Line($"file {word} not read");
+                    unhashed ??= RepositoryFiles.NotRead;
                     continue;
                 }
 
@@ -979,6 +1014,7 @@ public static class GitTrustScan
                 {
                     reading.Add(name, notRead);
                     reading.Line($"file {path} not read");
+                    unhashed ??= RepositoryFiles.NotRead;
                     continue;
                 }
 
@@ -986,6 +1022,15 @@ public static class GitTrustScan
                 if (GitTrust.RunsAProgram(setting.Name) && reading.InWorkTree(path))
                 {
                     reading.Tree(name, setting.Name);
+                }
+            }
+
+            SettingsHookAside(hook, unhashed);
+            void SettingsHookAside(bool isHook, string? why)
+            {
+                if (isHook && why is not null)
+                {
+                    reading.Aside(name, GitTrust.SettingsHookAside(setting.Name, why), $"settings hook {setting.Name}={setting.Value}: {why}, set aside");
                 }
             }
         }
@@ -1095,8 +1140,25 @@ public static class GitTrustScan
     private static async Task<IReadOnlyList<string>> ModulePathsAsync(Reading reading, string name, string workTree)
     {
         var file = Path.Combine(workTree, ".gitmodules");
-        if (RepositoryFiles.Attributes(file, reading.Root) is not { } kind || kind.HasFlag(FileAttributes.Directory) || kind.HasFlag(FileAttributes.ReparsePoint) || reading.InCloud(file))
+        if (RepositoryFiles.Attributes(file, reading.Root) is not { } kind || reading.InCloud(file))
         {
+            return [];
+        }
+
+        // L-a of the tenth pass: a .gitmodules that is a link (its target in the mark, never read) or a folder is a place
+        // not read, named, never skipped silently. The repositories git enters are the index's gitlinks, read above
+        // whatever .gitmodules says: git 2.53 entered none that .gitmodules alone names (tried with a plain and a linked
+        // one on status, diff, fetch --recurse-submodules=yes and status with submodule.recurse), so nothing fails closed.
+        if (kind.HasFlag(FileAttributes.ReparsePoint))
+        {
+            reading.Add(name, reading.Link(file));
+            return [];
+        }
+
+        if (kind.HasFlag(FileAttributes.Directory))
+        {
+            reading.Add(name, new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace(".gitmodules")));
+            reading.Line($"gitmodules {file} a folder");
             return [];
         }
 
@@ -1122,18 +1184,30 @@ public static class GitTrustScan
     /// through the parser in its turn, a relative one from <paramref name="folder"/>, the folder of the file that
     /// names it, up to <see cref="GitTrust.Deep"/> levels; a path on another computer or in a place axGIT does not
     /// read is never read (a risk by its value). Every include counts, whatever its condition: git decides that at
-    /// each command. Gives what they set, in order.
+    /// each command. Gives what they set, in order. Since the tenth pass (H-A) an include whose file the scan does not
+    /// parse, for any reason (another computer, a link or a junction on the way, a <c>~</c> other than the user's own,
+    /// a place not read, the cloud, deeper than the scan goes, a folder, a file git's parser could not read, an empty
+    /// or missing value) sets every hook aside (<see cref="Reading.IncludeAside"/>): what it may set, a hooks folder or a
+    /// hook of the settings, is not known. Only a file that is not there is no such include: git reads none either, and
+    /// one put there later changes the mark ("none" becomes its hash).
     /// </summary>
     private static async Task<List<FileSetting>> IncludesAsync(Reading reading, string name, IReadOnlyList<FileSetting> settings, string folder, int depth)
     {
         var more = new List<FileSetting>();
-        foreach (var include in settings.Where(setting => setting.Value is { Length: > 0 } && GitTrust.Shape(setting.Name) is "include.path" or "includeif.*.path"))
+        foreach (var include in settings.Where(setting => GitTrust.Shape(setting.Name) is "include.path" or "includeif.*.path"))
         {
+            // H-A: an include with no path is not one the scan reads, whatever git makes of it.
+            if (include.Value is not { Length: > 0 } value)
+            {
+                reading.IncludeAside(name, "\"\"");
+                continue;
+            }
+
             // As git reads it, untrimmed (M1): a path the scan cannot read as git does is named, and nothing read for it.
-            var value = include.Value!;
             if (reading.Elsewhere(value) is not null)
             {
                 reading.Line($"include {value}");
+                reading.IncludeAside(name, value);
                 continue;
             }
 
@@ -1142,16 +1216,25 @@ public static class GitTrustScan
             {
                 reading.Add(name, new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace(include.Name)));
                 reading.Line($"include {value} not read");
+                reading.IncludeAside(name, value);
                 continue;
             }
 
             reading.Line($"include {path} {reading.Hashed(path)}");
-            if (depth < GitTrust.Deep && RepositoryFiles.Attributes(path, reading.Root) is { } kind && !kind.HasFlag(FileAttributes.ReparsePoint) && !kind.HasFlag(FileAttributes.Directory)
-                && await ParseAsync(reading, path) is { } parsed)
+            if (RepositoryFiles.Attributes(path, reading.Root) is not { } kind)
             {
-                more.AddRange(parsed);
-                more.AddRange(await IncludesAsync(reading, name, parsed, Path.GetDirectoryName(path)!, depth + 1));
+                // Not there: git reads nothing either.
+                continue;
             }
+
+            if (depth >= GitTrust.Deep || kind.HasFlag(FileAttributes.ReparsePoint) || kind.HasFlag(FileAttributes.Directory) || await ParseAsync(reading, path) is not { } parsed)
+            {
+                reading.IncludeAside(name, reading.Shown(path));
+                continue;
+            }
+
+            more.AddRange(parsed);
+            more.AddRange(await IncludesAsync(reading, name, parsed, Path.GetDirectoryName(path)!, depth + 1));
         }
 
         return more;

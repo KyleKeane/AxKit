@@ -155,9 +155,13 @@ opens in the editor for its type (AG-1.4, AG-D1).
     and the Outside call comment of `GitRunner`): "Until you trust a repository, axGIT runs no git in it and
     reaches no server: it reads only the repository's own files, where they lie (a repository on a share is read
     on the share), and the files on this computer its settings name. Once you trust it, git works in it as git does: it runs the programs and hooks the
-    repository's settings name, whatever they run in turn, and axGIT sets aside only those whose path is in the
-    work tree and the hooks it cannot read, on the commands that change the repository; and git reads the files and places those settings and
-    its index name, which can be on another computer." So after trust a status reads an untracked folder's `.git`
+    repository's settings name, whatever they run in turn. axGIT's reads run no hook at all. On the commands that
+    change the repository, axGIT sets aside the programs whose path is in the work tree, and runs no hook at all while
+    the repository has a hook whose program axGIT cannot read or a settings file axGIT does not read; the other
+    programs such a file names are not known, and git may run them. And git reads the files and places those settings
+    and its index name, which can be on another computer." (Its second part since the tenth pass, L-c: until then it
+    said that axGIT set aside only the programs in the work tree and the hooks it could not read, and neither that
+    reads run no hook nor what a settings file axGIT does not read brings.) So after trust a status reads an untracked folder's `.git`
     file and the place it names (H4, through a share), and every file the settings and the index name, wherever
     they lie; the scan names what it reads, and a miss of the scan is no longer a door to running before trust.
     Until the seventh pass (T4, M1 and M2) the first sentence said "and reaches nothing", which was not exact: a
@@ -282,6 +286,42 @@ opens in the editor for its type (AG-1.4, AG-D1).
     read, and the cloud's look stops at it), and a link's target and a folder's
     identity are never read from such an entry. Decided from identities and attributes in the tests: this computer
     has no FAT volume and no cloud sync root.
+  Since the review's tenth pass (2026-11-29) **a hook is off unless axGIT read where it comes from, whatever names
+  it: a hooks folder, a hook of the settings, an include**:
+  - *an include the scan does not parse sets every hook aside* (H-A): an `include.path` or `includeIf.<condition>.path`
+    whose file the scan does not parse, for any reason (on another computer, a link or a junction on the way, a `~`
+    other than the user's own, a place not read, only in the cloud, deeper than the scan goes, a folder, a file git's
+    parser cannot read, an empty value), in the repository's own settings or in an included file, is named among the
+    hooks set aside, "the hooks a settings file axGIT does not read may name, set aside: <the include's path>"
+    (`GitTrust.IncludeAside`, its kind `IncludeSetAside`, said with the programs, its path in the mark), and while there
+    is one every changing command runs with no hooks at all (below); the notice adds "The programs a settings file
+    axGIT does not read may name are not known, and git may run them on any command axGIT runs in the repository,
+    fetch, pull and push among them." (`GitTrust.IncludeNotKnown`). The repository still opens: a refusal there could
+    not be got out of from axGIT. Until then such an include was named as a place not read, and a `core.hooksPath` it
+    set ran its hooks on a commit through axGIT (the reviewer's s1, through a junction, and s1b, a file link). An
+    included file that is not there sets nothing aside: git reads none either, and one put there later changes the
+    mark.
+  - *every hook of the settings is off where no hook runs* (H-B): a run with no hooks (every read, and a changing
+    command while a hook is set aside) turns off every hook of the settings by git's own broad switch,
+    `hook.<event>.enabled=false` for each event of `GitTrust.HookNames` (`GitTrust.EveryEventOff`), which needs nothing
+    from the scan and so covers an included file, the global and the system settings and a repository that sets a
+    hook's event alone (the reviewer's s3), and each hook of the settings the scan read, in any file, an included one
+    and a submodule's among them (`TrustScan.SettingsHooks`), by its own two switches as well (the reviewer's s2: an
+    included hook was not turned off). The switch is from git-hook's page of git 2.55.0 on git-scm.com, unchanged to
+    2.56.1, as the sixth pass read it; the newest git readable on the development computer without the network,
+    2.53.0.windows.2, has no hooks of the settings (its git-hook page documents `git hook run` alone, its git-config
+    page no `hook.` section), so the tests hold the arguments, not a run. A changing command with nothing set aside
+    gets no broad switch: it runs the hooks the user trusted.
+  - *a hook of the settings whose program is not hashed is set aside*: one whose command starts with a bare name git's
+    shell finds on the PATH, or names a path through `~` (the shell's HOME, which need not be the folder axGIT reads),
+    a place on another computer or one not read, "hook.lint.command: a program found on the PATH, set aside"
+    (`GitTrust.SettingsHookAside`), like a hook axGIT cannot hash (N1): its content is in no mark. One whose program is
+    a file the scan hashes is a program like any other, and a change of that file is another mark.
+  - *a `.gitmodules` that is a link or a folder is named* (L-a): a link is "a link at .gitmodules", its target in the
+    mark, never read; a folder is ".gitmodules names a place axGIT does not read". Until then either was passed over
+    in silence. The repositories git enters are the index's gitlinks, read whatever `.gitmodules` is: git 2.53 entered
+    none that `.gitmodules` alone names (tried with a plain and a linked one on status, diff, fetch with
+    `--recurse-submodules=yes` and a status with `submodule.recurse`), so nothing more fails closed.
   `GitTrust.Overrides`, the setting
   aside by name of the passes before, stays as a second line, used where a trusted repository's program lies in
   its work tree (AG-1.6b).

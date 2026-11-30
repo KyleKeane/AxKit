@@ -45,8 +45,9 @@ Updated 2026-11-28, early morning.
   of the status; fixed: no read runs a hook, and a folder axGIT cannot list is never taken as empty. The tenth
   look at the message path found words claiming more than the frames showed (/exit written out as "may not have
   taken it"); fixed: every decision and word about a message comes from the tested core. The tenth look at axGIT found an
-  include axGIT cannot read setting the hooks folder, so a hook it never read ran on commit; its batch is next:
-  no hook runs unless axGIT read where it comes from.
+  include axGIT cannot read setting the hooks folder, so a hook it never read ran on commit; fixed: no hook runs
+  unless axGIT read where it comes from. The eleventh look at the message path found no High for the first time;
+  its five Mediums (taken and after read from output only, a command's own screen) are the next batch.
 - **Fable and Opus**: on 2026-11-28 you said Fable's credits were nearly spent. Every remaining fix batch has
   its written brief with the decisions in it, and the state, the order and the process are in
   `C:\Temp\axkit-tools\HANDOFF.md`, so that Opus can run them; the design work on branches (the graph's
@@ -235,6 +236,13 @@ Each is one line to undo unless it says otherwise.
   2.53, a fixture, renewed by hand; a newer git's names are warned about) is read by its exact path, `.exe` too.
   An empty `core.hooksPath` sets every hook aside. One non-lasting git folder, a submodule's too, means no trust
   kept between openings. To turn back: `GitTrust.NoHooks`, `GitTrust.HookNames`, `TrustScan.Lasting`.
+- **No hook runs unless axGIT read where it comes from** (B4j): an include axGIT does not parse, for any reason,
+  sets every hook aside (the repository still opens; refusing could not be got out of from axGIT), and the notice
+  says the programs that file may name are not known and may run on any command. Settings hooks (git 2.54 and
+  later) are off on every read by `hook.<event>.enabled=false` for all 28 events, taken from git-scm.com's git-hook
+  page (2.55 to 2.56.1) and not runnable on this computer's git 2.53, so tested by their arguments. A settings hook
+  whose first word is a bare name (`npx lint-staged`, `python x.py`) is set aside, since its program is not hashed.
+  To turn back: `Reading.IncludeAside`, `GitTrust.EveryEventOff`, `GitTrust.FoundOnPath`.
 - **The trust text says exactly what is read before trust**: "axGIT runs no git in it and reaches no server: it
   reads only the repository's own files, where they lie (a repository on a share is read on the share), and the
   files on this computer its settings name".

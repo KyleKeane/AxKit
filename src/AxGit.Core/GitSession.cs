@@ -105,7 +105,7 @@ public sealed class GitSession
         var trusted = Scan.Known && (Shows(Scan, trusting) || Shows(Scan, _trustedScan) || _trusts(Scan));
         if (trusted && Scan.GitDir is { } gitDir && !string.Equals(_agreed, gitDir, StringComparison.OrdinalIgnoreCase))
         {
-            var asked = await GitAsync(["rev-parse", "--absolute-git-dir"], GitRunner.Short, cancellation, () => GitTrust.NoHooks(Scan.Found), findRepository: true);
+            var asked = await GitAsync(["rev-parse", "--absolute-git-dir"], GitRunner.Short, cancellation, () => GitTrust.NoHooks(Scan.SettingsHooks ?? []), findRepository: true);
             if (!asked.Ok)
             {
                 Scan = new TrustScan([], $"git does not open it: {asked.FirstLine}");
@@ -205,7 +205,7 @@ public sealed class GitSession
             return NotRun(refused);
         }
 
-        return await GitAsync(arguments, timeout, cancellation, () => GitTrust.NoHooks(Scan.Found));
+        return await GitAsync(arguments, timeout, cancellation, () => GitTrust.NoHooks(Scan.SettingsHooks ?? []));
     }
 
     /// <summary>
@@ -256,9 +256,13 @@ public sealed class GitSession
 
         try
         {
-            // N1 (the eighth pass): a hook axGIT cannot hash sets every hook aside, as a hooks folder in the work tree does.
-            IReadOnlyList<string> inTree = Scan.SetAside is { Count: > 0 } ? [.. Scan.InTree ?? [], "core.hookspath"] : Scan.InTree ?? [];
-            return await GitAsync(arguments, timeout, cancellation, () => GitTrust.Overrides(inTree, []), settings);
+            // N1 (the eighth pass): a hook axGIT cannot hash sets every hook aside; since the tenth pass (H-A, H-B) so does a
+            // settings file it does not parse, and every hook is the hooks folder's and the settings' alike (NoHooks).
+            var scan = Scan;
+            Func<IReadOnlyList<GitSetting>> aside = scan.SetAside is { Count: > 0 }
+                ? () => GitTrust.NoHooks(scan.SettingsHooks ?? [], scan.InTree)
+                : () => GitTrust.Overrides(scan.InTree ?? [], []);
+            return await GitAsync(arguments, timeout, cancellation, aside, settings);
         }
         finally
         {

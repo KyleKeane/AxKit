@@ -245,46 +245,73 @@ public sealed class GitTrustListedTests : IDisposable
     {
         var root = SourceTexts.RepositoryRoot();
         var calls = new List<string>();
-        foreach (var file in Directory.GetFiles(Path.Combine(root, "src", "AxGit.Core"), "*.cs").Concat(Directory.GetFiles(Path.Combine(root, "src", "AxGit"), "*.cs")))
+        foreach (var file in AxGitSources(root))
         {
-            foreach (var line in File.ReadAllLines(file).Select(line => line.Trim()).Where(line => !line.StartsWith("//", StringComparison.Ordinal) && line.Contains("GitRunner.RunAsync(", StringComparison.Ordinal)))
-            {
-                calls.Add($"{Path.GetFileName(file)}: {line}");
-            }
+            calls.AddRange(ProcessStarts(File.ReadAllText(file)).Select(call => $"{Path.GetFileName(file)}: {call}"));
         }
 
-        Assert.Equal(2, calls.Count);
-        Assert.Contains(calls, call => call.StartsWith("GitSession.cs: return await GitRunner.RunAsync(Root, arguments,", StringComparison.Ordinal));
-        Assert.Contains(calls, call => call.StartsWith("GitTrustScan.cs: var result = await GitRunner.RunAsync(null, arguments,", StringComparison.Ordinal));
+        // L-b (the review's tenth pass): the bundle's process runner, ProcessStartInfo and Process.Start in GitRunner
+        // alone, and GitRunner.RunAsync in the session's GitAsync and the scan's parser alone, a call split across lines
+        // among them.
+        Assert.Equal(["GitRunner.cs: ProcessRun", "GitRunner.cs: ProcessStartInfo", "GitSession.cs: GitRunner.RunAsync", "GitTrustScan.cs: GitRunner.RunAsync"], calls.Order(StringComparer.Ordinal));
+        var flat = Flat(File.ReadAllText(Path.Combine(root, "src", "AxGit.Core", "GitSession.cs")));
+        Assert.Contains("return await GitRunner.RunAsync(Root, arguments,", flat, StringComparison.Ordinal);
+        Assert.Contains("var result = await GitRunner.RunAsync(null, arguments,", Flat(File.ReadAllText(Path.Combine(root, "src", "AxGit.Core", "GitTrustScan.cs"))), StringComparison.Ordinal);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(flat, @"GitRunner\.RunAsync\("));
 
-        // Every read of the session goes through GitAsync with NoHooks; the changing commands with their overrides.
-        var session = File.ReadAllText(Path.Combine(root, "src", "AxGit.Core", "GitSession.cs"));
-        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(session, @"GitAsync\([^;]*GitTrust\.NoHooks\(Scan\.Found\)").Count);
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(session, @"GitAsync\([^;]*GitTrust\.Overrides\(inTree"));
-        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(session, @"await GitAsync\(").Count);
+        // Every read of the session goes through GitAsync with NoHooks; the changing commands with their overrides,
+        // NoHooks too while a hook is set aside (H-B).
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(flat, @"GitAsync\([^;]*GitTrust\.NoHooks\(Scan\.SettingsHooks \?\? \[\]\)").Count);
+        Assert.Contains("scan.SetAside is { Count: > 0 } ? () => GitTrust.NoHooks(scan.SettingsHooks ?? [], scan.InTree) : () => GitTrust.Overrides(scan.InTree ?? [], []);", flat, StringComparison.Ordinal);
+        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(flat, @"await GitAsync\(").Count);
     }
 
-    /// <summary>H1: what a read runs with: the empty hooks folder, and a hook of the settings (git 2.54 and later; git 2.53 knows none) off by its event and its switch, a submodule's too; nothing else set aside.</summary>
+    /// <summary>The source files of axGIT, its window's and its pure code's.</summary>
+    private static IEnumerable<string> AxGitSources(string root) =>
+        Directory.GetFiles(Path.Combine(root, "src", "AxGit.Core"), "*.cs").Concat(Directory.GetFiles(Path.Combine(root, "src", "AxGit"), "*.cs"));
+
+    /// <summary>A source text with its comment lines taken out and its whitespace made single spaces, so that a call split across lines reads as one.</summary>
+    private static string Flat(string source)
+    {
+        var lines = source.Split('\n').Select(line => line.TrimStart()).Where(line => !line.StartsWith("//", StringComparison.Ordinal));
+        return System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(string.Join("\n", lines), @"\s+", " "), @"\( ", "(");
+    }
+
+    /// <summary>What starts a process in a source text (L-b): the bundle's runners, ProcessStartInfo, Process.Start or a new Process, and GitRunner.RunAsync, each once per file, whatever lines it is split across.</summary>
+    private static IReadOnlyList<string> ProcessStarts(string source) =>
+        [.. System.Text.RegularExpressions.Regex.Matches(Flat(source), @"\b(ProcessRun|PtyHost|BackgroundStart|ProcessStartInfo|Process ?\. ?Start|new Process\b|GitRunner ?\. ?RunAsync)\b")
+            .Select(match => match.Value.Replace(" ", string.Empty, StringComparison.Ordinal)).Distinct(StringComparer.Ordinal)];
+
+    /// <summary>L-b: the matcher sees a call split across lines, and every way a process is started; the line-by-line look of before saw neither.</summary>
+    [Fact]
+    public void Lb_a_process_start_is_found_split_across_lines()
+    {
+        Assert.Equal(["GitRunner.RunAsync"], ProcessStarts("var r = await GitRunner\n    .RunAsync(Root,\n arguments);"));
+        Assert.Equal(["Process.Start"], ProcessStarts("using var p = System.Diagnostics.Process\n    .Start(info);"));
+        Assert.Equal(["ProcessStartInfo"], ProcessStarts("var info = new System.Diagnostics.ProcessStartInfo(\"git\");"));
+        Assert.Equal(["ProcessRun"], ProcessStarts("await ProcessRun.RunAsync(info, [], t);"));
+        Assert.Equal(["newProcess"], ProcessStarts("var p = new Process();"));
+        Assert.Empty(ProcessStarts("// GitRunner.RunAsync(in a comment)\nvar x = 1;"));
+        var split = "await GitRunner\n.RunAsync(null, a);";
+        Assert.DoesNotContain(split.Split('\n'), line => line.Contains("GitRunner.RunAsync(", StringComparison.Ordinal));
+    }
+
+    /// <summary>H1 and H-B: what a read runs with: the empty hooks folder, every event's hooks of the settings off (git 2.54 and later; git 2.53 knows none), each hook the scan found off by its two switches as well, a submodule's too; nothing else set aside.</summary>
     [Fact]
     public void H1_a_read_runs_with_no_hooks_and_nothing_else_set_aside()
     {
         GitTests.UseOwnHooksFolder();
-        var found = new List<Risk>
-        {
-            new(GitTrust.RiskKind.Setting, "hook.lint.command"),
-            new(GitTrust.RiskKind.Setting, GitTrust.Inside("zip", ["hook.inner.command"])[0]),
-            new(GitTrust.RiskKind.Setting, "core.fsmonitor"),
-            new(GitTrust.RiskKind.Hook, GitTrust.Hook("pre-commit")),
-        };
-        var settings = GitTrust.NoHooks(found);
+        var settings = GitTrust.NoHooks(["lint", "inner"]);
         var hooks = Assert.Single(settings, setting => setting.Name == "core.hooksPath");
         GitTrust.ReleaseHooksFolder(hooks.Value);
         Assert.Contains(new GitSetting("hook.lint.enabled", "false"), settings);
         Assert.Contains(new GitSetting("hook.lint.event", string.Empty), settings);
         Assert.Contains(new GitSetting("hook.inner.enabled", "false"), settings);
         Assert.DoesNotContain(settings, setting => setting.Name.StartsWith("core.fsmonitor", StringComparison.OrdinalIgnoreCase));
-        Assert.Equal(5, settings.Count);
-        Assert.Single(GitTrust.NoHooks([]));
+        Assert.Equal(5 + GitTrust.HookNames.Count, settings.Count);
+        var none = GitTrust.NoHooks([]);
+        GitTrust.ReleaseHooksFolder(none.Single(setting => setting.Name == "core.hooksPath").Value);
+        Assert.Equal(1 + GitTrust.HookNames.Count, none.Count);
         Assert.Equal("--no-optional-locks", GitStatus.Arguments[0]);
     }
 

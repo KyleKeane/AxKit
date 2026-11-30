@@ -211,6 +211,11 @@ public sealed class GitTrustShownTests : IDisposable
             Git(module, "config", "core.worktree", one.Replace('\\', '/'));
             return () => Git(module, "config", "core.worktree", two.Replace('\\', '/'));
         },
+        [GitTrust.RiskKind.IncludeSetAside] = root =>
+        {
+            Git(root, "config", "include.path", "//one.invalid/share/x.cfg");
+            return () => Git(root, "config", "include.path", "//two.invalid/share/x.cfg");
+        },
         [GitTrust.RiskKind.HookSetAside] = _ => () => { },
         [GitTrust.RiskKind.IndexNotRead] = _ => () => { },
         [GitTrust.RiskKind.TooDeep] = _ => () => { },

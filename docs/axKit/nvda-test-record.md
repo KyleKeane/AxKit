@@ -796,6 +796,24 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: no hook runs through axGIT unless it read where it comes from (the review's tenth pass of 2026-11-29)
+
+What a read-only review found in axGIT's trust check of the ninth pass, repaired on 2026-11-29 (`docs/axGIT/SPEC.md`
+AG-1.6): an include whose settings file the scan does not parse sets every hook aside, and the notice says the other
+programs of such a file are not known; a run with no hooks turns every hook of the settings off by git's switch for each
+event and by name each one found, an included file's too; a hook of the settings whose program is a name on the PATH or
+a path through `~` is set aside; a `.gitmodules` that is a link or a folder is named; what trust means says that reads
+run no hook. Held by unit tests against git (`GitTrustIncludedTests`); no window script was played (every axGIT script
+needs git and is played only live), and `tests/scripts/axGIT/09-what-was-seen.txt` has the new words of what trust means.
+Still owed, `docs/axGIT/nvda-test-plan.md` section 15:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): script 09 with its changed lines; whether the longer text of what
+   trust means is still heard whole, and whether the notice is now too long to listen to.
+2. By ear: a clone with an include on a share: the notice names "the hooks a settings file axGIT does not read may name,
+   set aside: …" and says "The programs a settings file axGIT does not read may name are not known, …" after the
+   sentence of the hooks set aside.
+3. By ear: a clone whose `.gitmodules` is a link: "a link at .gitmodules" among the places.
+
 ## Owed: the words about a message's flight are true, and all of them are Core's (the tenth review of 2026-11-29)
 
 The tenth review of axClaude's message path, repaired on 2026-11-29 (`docs/axClaude/SPEC.md` D33, point 4, "The

@@ -139,3 +139,11 @@ The runner's script is `tests/scripts/axGIT/08-settings-and-servers.txt` (1); th
 
 1. A clone whose `core.excludesFile` is `//invalid/share/ignore`: the notice "This repository leads git elsewhere" names "core.excludesfile names another computer, invalid" and then says "Your trust does not cover what is in those places: it can change after you trust the repository, and axGIT does not ask you again."; Enter (Keep it off) says "Not opened".
 2. By ear: a repository whose `.git\hooks` this account may not list (`icacls .git\hooks /deny <you>:(RD)`; `icacls .git\hooks /remove:d <you>` afterwards): the notice names "the hooks in .git/hooks: cannot be listed, set aside".
+
+## 15. The review's tenth pass of 2026-11-29 (AG-1.6)
+
+The runner's script is `tests/scripts/axGIT/09-what-was-seen.txt` (1, the words of what trust means); the repositories of the review are the unit tests' (`GitTrustIncludedTests`).
+
+1. A clone with `core.sshCommand` set: the notice says what trust means, with "axGIT's reads run no hook at all. On the commands that change the repository, axGIT sets aside the programs whose path is in the work tree, and runs no hook at all while the repository has a hook whose program axGIT cannot read or a settings file axGIT does not read; the other programs such a file names are not known, and git may run them."
+2. By ear: a clone with `git config include.path //invalid/share/x.cfg`: the notice names "the hooks a settings file axGIT does not read may name, set aside: //invalid/share/x.cfg" among the programs, says "axGIT cannot read some of its hooks or the folder they are in (…)" and then "The programs a settings file axGIT does not read may name are not known, and git may run them on any command axGIT runs in the repository, fetch, pull and push among them."; Enter (Keep it off) says "Not opened".
+3. By ear: a clone whose `.gitmodules` is a link (`mklink .gitmodules <a file elsewhere>`): the notice names "a link at .gitmodules" among the places.
