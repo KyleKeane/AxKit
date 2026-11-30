@@ -69,10 +69,15 @@ public static class QueuedWrite
     /// longer holds it, Claude Code asks something, or the message was sent into a question. Never for a text that
     /// holds a hidden character (<paramref name="hides"/>; the seventh review of 2026-11-27, K4): Claude Code takes
     /// such a character out of its prompt and may send a text the user did not hear, so a second is not risked. A
-    /// line end and a tab are none (the eighth review, M1: a message of two lines got no second Enter).
+    /// line end and a tab are none (the eighth review, M1: a message of two lines got no second Enter). The row is read
+    /// only from a frame with output after the Enter (<paramref name="afterEnter"/>; L1 of the twelfth review of
+    /// 2026-11-30): until one has come it waits, and at <paramref name="againMs"/> without one it is skipped, since a
+    /// frame from before the Enter still shows the message whatever Claude Code did with it.
     /// </summary>
-    public static WriteCheck EnterAgain(bool askedThen, bool asksNow, bool promptHolds, bool hides, long sinceEnterMs, int againMs) =>
-        askedThen || asksNow || !promptHolds || hides ? WriteCheck.Skip
+    public static WriteCheck EnterAgain(bool askedThen, bool asksNow, bool afterEnter, bool promptHolds, bool hides, long sinceEnterMs, int againMs) =>
+        askedThen || asksNow || hides ? WriteCheck.Skip
+        : !afterEnter ? (sinceEnterMs < againMs ? WriteCheck.NotYet : WriteCheck.Skip)
+        : !promptHolds ? WriteCheck.Skip
         : sinceEnterMs < againMs ? WriteCheck.NotYet
         : WriteCheck.Goes;
 

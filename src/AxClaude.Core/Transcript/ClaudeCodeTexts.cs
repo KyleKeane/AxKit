@@ -657,10 +657,10 @@ public static partial class ClaudeCodeTexts
         ("/model", "Select model", "model-picker-claude2.1.281-240x50.vt"),
     ];
 
-    /// <summary>Whether a screen or question of <paramref name="title"/> is the own screen of the slash command <paramref name="text"/> (<see cref="CommandScreens"/>): the command's first word, blanks around it aside, and the title's start.</summary>
+    /// <summary>Whether a screen or question of <paramref name="title"/> is the own screen of the slash command <paramref name="text"/> (<see cref="CommandScreens"/>): the command's first word, blanks around it aside and compared without case (L5 of the twelfth review of 2026-11-30: until then /Model under its own screen counted as asked), and the title's start.</summary>
     public static bool IsCommandScreen(string text, string? title)
     {
         var command = text.Trim().Split(' ', 2)[0];
-        return title is not null && CommandScreens.Any(entry => entry.Command == command && title.StartsWith(entry.Title, StringComparison.Ordinal));
+        return title is not null && CommandScreens.Any(entry => string.Equals(entry.Command, command, StringComparison.OrdinalIgnoreCase) && title.StartsWith(entry.Title, StringComparison.Ordinal));
     }
 }

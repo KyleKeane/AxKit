@@ -28,7 +28,7 @@ expect focus 1. Yes, Create file alpha.txt
 expect state Claude: waiting for your answer
 wait 3500
 refuse said Not sent
-refuse said still shows a draft
+refuse said prompt row last showed
 run fc /b qh\keys.txt expected.txt
 
 # Check: The conversation keeps the message as sent
@@ -41,7 +41,7 @@ refuse text Not sent
 # that asks nothing. Here Claude Code takes the question back and draws its row with the message still on it: that
 # is said once, and the conversation names the message. Until that review it was never said.
 file qh\go2 x
-expect said Claude's prompt row still shows a draft after your Enter: Enter in the empty field sends it, the Send key menu can clear it
+expect said Claude's prompt row last showed your message when axClaude looked after your Enter: Enter in the empty field sends it, the Send key menu can clear it
 do Conversation
-expect text Claude Code had not taken "held message" yet when axClaude last looked: a draft is still on Claude's prompt row.
+expect text Claude's prompt row last showed "held message" when axClaude looked after its Enter.
 run fc /b qh\keys.txt expected.txt

@@ -133,8 +133,12 @@ public sealed class ClaudeCodeTextsTests
 
     /// <summary>
     /// Every entry of the table of slash commands' screens (D33; the eleventh review of 2026-11-30, M3) is found in its
-    /// recording: a frame, cut as the window cuts them, after the chunk that holds the command, whose screen or
-    /// question title starts with the entry's, and which the rule counts as the command's own.
+    /// recording: a frame, cut as the window cuts them, after the command's Enter, whose screen or question title
+    /// starts with the entry's, and which the rule counts as the command's own. The Enter is where the window sends
+    /// it, once a frame shows the command whole on the prompt row; the screen counts only in a frame with output after
+    /// that, as <c>MessageFlight</c> reads it, and never stands before it (L5 of the twelfth review of 2026-11-30:
+    /// until then the screen was looked for after the chunk that holds the command's text alone). The command is
+    /// compared without case.
     /// </summary>
     [Fact]
     public void Every_command_screen_is_found_in_its_recording()
@@ -146,6 +150,7 @@ public sealed class ClaudeCodeTextsTests
             var model = new AxClaude.Core.Transcript.SessionModel(columns, rows);
             var typed = System.Text.Encoding.UTF8.GetBytes(command);
             var sent = false;
+            long? enter = null;
             string? found = null;
             long previous = -1;
             foreach (var (offset, length, ms) in TestHelpers.Chunks(recording))
@@ -155,19 +160,25 @@ public sealed class ClaudeCodeTextsTests
                     model.EndFrame();
                 }
 
+                // The window's Enter goes once the last frame's end shows the command whole on the row.
+                enter ??= sent && model.PromptHolds(command) ? (long?)model.Output : null;
                 model.Feed(bytes.AsSpan(offset, length));
                 sent |= bytes.AsSpan(offset, length).IndexOf(typed) >= 0;
                 previous = ms;
                 var shown = model.PendingScreen?.Title ?? model.PendingQuestion?.Title;
-                if (sent && shown is not null && AxClaude.Core.Transcript.ClaudeCodeTexts.IsCommandScreen(command, shown))
+                var own = shown is not null && AxClaude.Core.Transcript.ClaudeCodeTexts.IsCommandScreen(command, shown);
+                Assert.False(own && enter is null, $"{command}'s screen \"{shown}\" stands in {recording} before the command's Enter");
+                if (own && model.FrameOutput > enter)
                 {
                     found = shown;
                     break;
                 }
             }
 
-            Assert.True(found is not null && found.StartsWith(title, StringComparison.Ordinal), $"{command}'s screen \"{title}\" is in {recording}");
+            Assert.True(enter is not null, $"a frame of {recording} shows {command} whole on the prompt row");
+            Assert.True(found is not null && found.StartsWith(title, StringComparison.Ordinal), $"{command}'s screen \"{title}\" is in {recording} after its Enter");
             Assert.False(AxClaude.Core.Transcript.ClaudeCodeTexts.IsCommandScreen("/compact", found));
+            Assert.True(AxClaude.Core.Transcript.ClaudeCodeTexts.IsCommandScreen(command.ToUpperInvariant(), found), "the command is compared without case");
         }
     }
 

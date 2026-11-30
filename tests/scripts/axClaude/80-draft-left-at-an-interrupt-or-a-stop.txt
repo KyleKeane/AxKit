@@ -8,7 +8,9 @@
 # the first whole frame after the interrupt (the tenth review of 2026-11-29, M1): the draft is said, the row is never
 # emptied of it, and a restart writes the message out in the conversation. An Enter of the empty field that waited
 # behind a message given back is said too. The eleventh review of 2026-11-30 (M1): only a frame with output after the
-# Enter, or after the interrupt, decides; an empty frame the quiet ends decides nothing.
+# Enter, or after the interrupt, decides; an empty frame the quiet ends decides nothing. The twelfth review of
+# 2026-11-30: every word about the row says what axClaude saw and when it looked, never what Claude Code did with the
+# message; Ctrl+C from the Send key menu decides at the key, from the last frame.
 # The stand-in (tools/AxAutomate/StandIn.cs) draws what is typed, drops every Enter ("dropEnters"), answers each
 # dropped Enter, Escape and Ctrl+C with a frame, Ctrl+C emptying the row first ("answerKeys"), and writes every key it
 # reads to a file ("keys").
@@ -24,15 +26,15 @@ wait 1000
 # Check: An interrupt right after the Enter says the draft Claude Code kept
 # The Enter is dropped; the interrupt comes before the Enter would go again. The frame the stand-in draws for the
 # dropped Enter, or the one for the Escape, both with output after the Enter, shows the draft (the eleventh review of
-# 2026-11-30, M1). A draft found after an interrupt may be one Claude Code never took or one it put back (FR-2.3a): the
-# words never say it had not taken it (the tenth review of 2026-11-29, M1).
+# 2026-11-30, M1). The words say what the row last showed and when axClaude looked: before the interrupt when the frame
+# for the dropped Enter came first, after it when the frame for the Escape decided (the twelfth review of 2026-11-30).
 type first message
 keys enter
 expect said Sent
 keys ctrl+i
-expect said Claude's prompt row shows your message after the interrupt: Enter in the empty field sends it, the Send key menu can clear it
+expect said Claude's prompt row last showed your message
 do Conversation
-expect text After the interrupt Claude's prompt row shows "first message": Claude Code may have kept it or put it back.
+expect text prompt row last showed "first message"
 expect text # Input 1
 
 # Check: The next message never empties the row of the draft, and an Enter of the empty field behind it is said
@@ -46,27 +48,27 @@ expect said Not sent: Claude's prompt row holds other text; the message is back 
 expect text second message
 run type dl\keys.txt | find /c "<Ctrl+U>" | findstr /x 0
 
-# Check: A restart writes out the message Claude Code had not taken
+# Check: A restart writes out the message whose draft stood on the row
 keys ctrl+shift+r
 expect state "notice":"Force Claude to restart?"
 keys enter
 expect said Restarting
 expect said Ready
 do Conversation
-expect text Claude stopped before axClaude saw Claude Code take a message whose Enter had gone, so it may not have taken it: first message.
+expect text Claude stopped before axClaude saw Claude's prompt row empty after a message whose Enter had gone: first message.
 
 # Check: Ctrl+C from the Send key menu during a message's flight says the draft first
 # The tenth review of 2026-11-29 (M4): the key that clears Claude Code's row interrupts the flight as the interrupt
 # does, before it is written. Until then it was written under the flight, whose end was then read off a row the key
-# had emptied, and the draft was never said. The eleventh review of 2026-11-30 (M4): no frame is ended at the key; the
-# frame the stand-in drew for the dropped Enter decides, and the words say the key clears the row, with no advice to
-# press Enter. The stand-in empties the row at the key.
+# had emptied, and the draft was never said. The eleventh review of 2026-11-30 (M4): no frame is ended at the key. The
+# twelfth (M1): the key decides at once from the last frame, whatever it holds, and the words say what the row last
+# showed before the key, which clears the row, with no advice to press Enter; so the key comes at once, as a hand may
+# choose it (the "wait 300" that let the stand-in's frame come first went). The stand-in empties the row at the key.
 do Message field
 wait 1100
 type third message
 keys enter
 expect said Sent
-wait 300
 menu Ctrl+C
-expect said Claude's prompt row shows your message. Your Ctrl+C clears it.
+expect said Claude's prompt row last showed your message before your Ctrl+C, which clears the row.
 run type dl\keys.txt | find /c "<U+0003>" | findstr /x 1

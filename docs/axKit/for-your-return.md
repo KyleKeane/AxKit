@@ -50,7 +50,11 @@ Updated 2026-11-28, early morning.
   its five Mediums are fixed: "taken" and "after" are read only from what Claude Code drew. The eleventh look at
   axGIT found three more forms git accepts that the scan misread (a short name without a tilde, HOME, shell
   syntax in a settings hook); fixed by a change of shape: axGIT accepts only plain forms on a list, and sets
-  aside everything else. Each chain stops when a look finds no High and no Medium.
+  aside everything else. Each chain stops when a look finds no High and no Medium. The twelfth look at the message
+  path found no High again; fixed: every word about the row says what axClaude saw and when. The twelfth look at
+  axGIT found three more Highs; on 2026-11-30 you chose to cut and prune: axGIT asks git for its settings, runs none
+  of a repository's hooks or programs, shows them in Repository hooks, and hands one to axTerminal only at your
+  request; one short question stays before git runs at all. That batch (B4l) is next.
 - **Fable and Opus**: on 2026-11-28 you said Fable's credits were nearly spent. Every remaining fix batch has
   its written brief with the decisions in it, and the state, the order and the process are in
   `C:\Temp\axkit-tools\HANDOFF.md`, so that Opus can run them; the design work on branches (the graph's
@@ -193,6 +197,12 @@ Each is one line to undo unless it says otherwise.
   field waits up to 3 seconds and is then said as not sent. Owed a live check: what Claude Code draws after
   Escape and after Ctrl+C on a draft; if nothing, interrupts stay undecided. To turn back: `MessageFlight`,
   `ClaudeCodeTexts.CommandScreens`.
+- **Every word about the row says what axClaude saw and when** (B2l, the twelfth look found no High): one table of
+  sentences in `MessageFlight` ("Claude's prompt row last showed your message when axClaude looked after your
+  Enter", "... before the interrupt", "... before your Ctrl+C, which clears the row"), and a class test that no word
+  names what Claude Code did. With nothing drawn within 3 seconds of an interrupt, the last frame decides. Findings
+  that rest only on the order of output and a key across the pseudo console, with the words true and no safety rule
+  broken, now count as Low. To turn back: `MessageFlight`'s words table.
 - **One caution for an offered command written out unsent** (`AiCaution.LineNotSent`), with all of rule 11's
   parts and the care for commands.
 - **A command to approve writes out every hidden joiner and selector, emoji or not**; no-break spaces in

@@ -8,14 +8,15 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 64 owed in all.
-- Owed a hearing with NVDA: 48.
+- 65 owed in all.
+- Owed a hearing with NVDA: 49.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
 
 ## Owed a hearing with NVDA
 
+- The NVDA test record: every word about the row says what axClaude saw and when (the twelfth review of 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axGIT runs a hook or a program only in a form it fully reads (the review's eleventh pass of 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: no hook runs through axGIT unless it read where it comes from (the review's tenth pass of 2026-11-29). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: "taken" and "after" are read only from output (the eleventh review of 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.

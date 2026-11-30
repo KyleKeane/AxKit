@@ -379,8 +379,10 @@ Steps and keys: `docs/axKit/workflows/axClaude.md` (in Claude's working folder: 
     - Answer a question Claude asks right after a message, with nothing given back
 70. **Open a screen of Claude Code's with a slash command that draws it in place of the prompt row**
     - Open the permissions screen, drawn in the prompt row's place, with nothing given back
-71. **Have a short exchange with Claude**
-72. **Answer a set of two questions from Claude**
+71. **Hear what Claude's prompt row last showed when nothing is drawn after your interrupt**
+    - Hear the draft left on the row when nothing is drawn after the interrupt
+72. **Have a short exchange with Claude**
+73. **Answer a set of two questions from Claude**
 
 ## axClip
 

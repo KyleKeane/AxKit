@@ -250,13 +250,17 @@ public sealed class AnsweredWaitTests
         Assert.Equal(WriteCheck.Over, QueuedWrite.ClearGivenBack(messageGoes: false, rowHoldsIt: true));
 
         // The Enter again: once, a second and a half after the Enter, while the row still holds the message.
-        Assert.Equal(WriteCheck.NotYet, QueuedWrite.EnterAgain(askedThen: false, asksNow: false, promptHolds: true, hides: false, sinceEnterMs: 1499, againMs: 1500));
-        Assert.Equal(WriteCheck.Goes, QueuedWrite.EnterAgain(askedThen: false, asksNow: false, promptHolds: true, hides: false, sinceEnterMs: 1500, againMs: 1500));
-        Assert.Equal(WriteCheck.Skip, QueuedWrite.EnterAgain(askedThen: false, asksNow: false, promptHolds: false, hides: false, sinceEnterMs: 0, againMs: 1500));
-        Assert.Equal(WriteCheck.Skip, QueuedWrite.EnterAgain(askedThen: false, asksNow: true, promptHolds: true, hides: false, sinceEnterMs: 1500, againMs: 1500));
-        Assert.Equal(WriteCheck.Skip, QueuedWrite.EnterAgain(askedThen: true, asksNow: true, promptHolds: false, hides: false, sinceEnterMs: 1500, againMs: 1500));
+        Assert.Equal(WriteCheck.NotYet, QueuedWrite.EnterAgain(askedThen: false, asksNow: false, afterEnter: true, promptHolds: true, hides: false, sinceEnterMs: 1499, againMs: 1500));
+        Assert.Equal(WriteCheck.Goes, QueuedWrite.EnterAgain(askedThen: false, asksNow: false, afterEnter: true, promptHolds: true, hides: false, sinceEnterMs: 1500, againMs: 1500));
+        Assert.Equal(WriteCheck.Skip, QueuedWrite.EnterAgain(askedThen: false, asksNow: false, afterEnter: true, promptHolds: false, hides: false, sinceEnterMs: 0, againMs: 1500));
+        Assert.Equal(WriteCheck.Skip, QueuedWrite.EnterAgain(askedThen: false, asksNow: true, afterEnter: true, promptHolds: true, hides: false, sinceEnterMs: 1500, againMs: 1500));
+        Assert.Equal(WriteCheck.Skip, QueuedWrite.EnterAgain(askedThen: true, asksNow: true, afterEnter: true, promptHolds: false, hides: false, sinceEnterMs: 1500, againMs: 1500));
         // K4 (the seventh review): never a second Enter for a text with a hidden character.
-        Assert.Equal(WriteCheck.Skip, QueuedWrite.EnterAgain(askedThen: false, asksNow: false, promptHolds: true, hides: true, sinceEnterMs: 1500, againMs: 1500));
+        Assert.Equal(WriteCheck.Skip, QueuedWrite.EnterAgain(askedThen: false, asksNow: false, afterEnter: true, promptHolds: true, hides: true, sinceEnterMs: 1500, againMs: 1500));
+        // L1 of the twelfth review of 2026-11-30: the row is read only from a frame with output after the Enter; without
+        // one it waits, and at the second and a half it is skipped, whatever a frame from before the Enter shows.
+        Assert.Equal(WriteCheck.NotYet, QueuedWrite.EnterAgain(askedThen: false, asksNow: false, afterEnter: false, promptHolds: false, hides: false, sinceEnterMs: 0, againMs: 1500));
+        Assert.Equal(WriteCheck.Skip, QueuedWrite.EnterAgain(askedThen: false, asksNow: false, afterEnter: false, promptHolds: true, hides: false, sinceEnterMs: 1500, againMs: 1500));
 
         // Taken: once the row is bare, at once when Claude Code asks, and at the limit whatever the row shows; until
         // then everything behind it waits. Never over (the eighth review of 2026-11-28, M-A: a message whose Enter went
@@ -301,7 +305,7 @@ public sealed class AnsweredWaitTests
                 entered = check == WriteCheck.Goes ? now : entered;
                 return check;
             });
-            queue.Add("\r", 50, () => QueuedWrite.EnterAgain(false, false, row == text, false, now - entered, 1500));
+            queue.Add("\r", 50, () => QueuedWrite.EnterAgain(false, false, true, row == text, false, now - entered, 1500));
             queue.Add(string.Empty, 50, () => QueuedWrite.Taken(false, false, row, now - entered, 3000));
         }
 

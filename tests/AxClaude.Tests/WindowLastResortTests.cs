@@ -171,7 +171,7 @@ public sealed partial class WindowLastResortTests
     public void Only_a_message_whose_Enter_had_not_gone_is_given_back()
     {
         var dropped = Body("MainForm.Input.cs", "protected override void WritesDropped(bool failed)");
-        var chosen = dropped.IndexOf("var dropped = _unsent.Where(one => !one.Entered).ToList();", StringComparison.Ordinal);
+        var chosen = dropped.IndexOf("var (entered, dropped) = MessageFlight.ByEnter(_unsent);", StringComparison.Ordinal);
         var given = dropped.IndexOf("GiveBack(dropped, why)", StringComparison.Ordinal);
         Assert.True(chosen >= 0 && given > chosen, "WritesDropped gives back the messages whose Enter had not gone, and no other");
         Assert.Contains("_model.TakeBackAll([.. dropped.Select(one => one.Text)]);", Body("MainForm.Input.cs", "private string? GiveBack(List<MessageFlight> dropped, GivenBack why)"), StringComparison.Ordinal);
@@ -201,10 +201,11 @@ public sealed partial class WindowLastResortTests
         var checks = Body("MainForm.Input.cs", "private Func<WriteCheck> MessageChecks(MessageFlight flight, Func<WriteCheck> check, Action sent)");
         var removed = checks.IndexOf("_unsent.Remove(flight);", StringComparison.Ordinal);
         Assert.True(removed >= 0 && checks.IndexOf("FlightEnded(flight, ", removed, StringComparison.Ordinal) > removed, "MessageChecks hands a flight that is over to FlightEnded");
-        Assert.Contains("if (!done && flight.Done)", checks, StringComparison.Ordinal);
+        Assert.Contains("var step = flight.Ask(check);", checks, StringComparison.Ordinal);
+        Assert.Contains("if (step.Ended)", checks, StringComparison.Ordinal);
 
         var dropped = Body("MainForm.Input.cs", "protected override void WritesDropped(bool failed)");
-        var entered = dropped.IndexOf("var entered = _unsent.Where(one => one.Entered).ToList();", StringComparison.Ordinal);
+        var entered = dropped.IndexOf("var (entered, dropped) = MessageFlight.ByEnter(_unsent);", StringComparison.Ordinal);
         var cleared = dropped.IndexOf("_unsent.Clear();", StringComparison.Ordinal);
         var decided = dropped.IndexOf("FlightEnded(flight, why)", StringComparison.Ordinal);
         Assert.True(entered >= 0 && cleared > entered && decided > cleared, "WritesDropped cuts every flight whose Enter went through FlightEnded");
@@ -223,14 +224,20 @@ public sealed partial class WindowLastResortTests
         Assert.Contains("flight.FailedWords()", dropped, StringComparison.Ordinal);
         // The eleventh review of 2026-11-30 (L4): every flight word, not only "had not taken"; the closing question's
         // sentence of a message on its way is Core's too.
+        // The twelfth (L4): the words of a message given back too, and no word naming what Claude Code did with a
+        // message stands in a string of the window's (a log line's fixed words aside, which nobody hears).
         string[] flightWords =
         [
             "after your Enter", "had not taken", "has not taken", "on its way to Claude", "prompt row shows", "prompt row still shows",
             "after the interrupt", "saw it take", "seen Claude Code take", "it may be lost", "Ctrl+C clears", "what became of the message",
+            "last showed", "when axClaude looked", "Not sent: you interrupted", "Not sent: Claude stopped", "Not sent: your", "Not sent yet: Claude's prompt row",
+            "Not sent: Claude's prompt row", "came before the Enter", "before the Enter of", "message was given back", "not typed either",
         ];
+        string[] acts = [" taken", " took", " kept", "put back"];
         var worded = WindowFiles().SelectMany(file => file.Text.Split('\n').Select((line, index) => (file.Name, Line: line.Trim(), Number: index + 1)))
             .Where(line => !line.Line.StartsWith("//", StringComparison.Ordinal) && !line.Line.StartsWith("///", StringComparison.Ordinal)
-                && flightWords.Any(words => line.Line.Contains(words, StringComparison.Ordinal)))
+                && (flightWords.Any(words => line.Line.Contains(words, StringComparison.Ordinal))
+                    || !line.Line.StartsWith("Log.", StringComparison.Ordinal) && SourceTexts.StringLiterals(line.Line).Any(text => acts.Any(act => text.Contains(act, StringComparison.Ordinal)))))
             .Select(line => $"{line.Name}:{line.Number}")
             .ToList();
         Assert.True(worded.Count == 0, $"words about a flight in the window's code: {string.Join(", ", worded)}");
@@ -243,6 +250,31 @@ public sealed partial class WindowLastResortTests
             .ToList();
         Assert.Equal(["_lastMessage = flight.Restorable;", "_lastMessage = null;", "_lastMessage = null;"], setters);
         Assert.Contains("case FlightEnd.Asked or FlightEnd.Interrupted or FlightEnd.Unseen:", settled, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// L4 of the twelfth review of 2026-11-30 (the class check): every decision over a flight is Core's. The window
+    /// reads none of a flight's state (whether its first write or its Enter went, whether it is over, how it ended,
+    /// whether its end waits, whether it was seen taken, whether it went into a question, whether it hides a
+    /// character) and asks no condition over it: it calls <c>MessageFlight</c> and acts on what that returns (its
+    /// step, its turn, its end in the one switch). Until that review the window asked who was ahead of an empty
+    /// field's Enter, which key cuts a flight, what the row's emptying waits for, and what each check changed, itself.
+    /// </summary>
+    [Fact]
+    public void The_window_holds_no_condition_over_a_flights_state()
+    {
+        var state = new System.Text.RegularExpressions.Regex(@"(?<!FlowCharge|AppMessage|EmptyEnterTurn)\.(Typed|Entered|EnteredAgain|Undecided|SeenTaken|IntoQuestion|Hides|End|Done)\b(?!\()|\{\s*(Typed|Entered|EnteredAgain|Undecided|SeenTaken|IntoQuestion|Hides|End|Done)\s*:");
+        var found = WindowFiles().SelectMany(file => file.Text.Split('\n').Select((line, index) => (file.Name, Line: line.Trim(), Number: index + 1)))
+            .Where(line => !line.Line.StartsWith("//", StringComparison.Ordinal) && state.IsMatch(line.Line))
+            .Select(line => $"{line.Name}:{line.Number}: {line.Line}")
+            .ToList();
+        Assert.True(found.Count == 0, $"the window reads a flight's state: {string.Join(" | ", found)}");
+        Assert.Matches(state, "if (!done && flight.Done)");
+        Assert.Matches(state, "_mark is { Undecided: true }");
+        Assert.Matches(state, "_unsent.Any(one => one.Entered)");
+        Assert.DoesNotMatch(state, "FlowDecides(FlowCharge.Done)");
+        Assert.DoesNotMatch(state, "host.End(StreamEndGraceMs);");
+        Assert.DoesNotMatch(state, "case EmptyEnterTurn.Undecided:");
     }
 
     /// <summary>
@@ -261,10 +293,11 @@ public sealed partial class WindowLastResortTests
         var clear = Body("MainForm.Input.cs", "private void ClearRestoredMessage(Func<bool> messageGoes)");
         Assert.True(ctrlU.Count == 1 && clear.Contains("Enqueue(ClaudeCodeKeys.CtrlU, 30, Clear);", StringComparison.Ordinal), $"Ctrl+U is written in {ctrlU.Count} places ({string.Join(", ", ctrlU)}): only in ClearRestoredMessage");
         Assert.Contains("var known = given ?? (interrupted ? _lastMessage : null);", clear, StringComparison.Ordinal);
-        Assert.Contains("var last = waiting is null ? known : waiting.Restorable;", clear, StringComparison.Ordinal);
-        Assert.Contains("MessageFlight.UndecidedWait(", clear, StringComparison.Ordinal);
-        Assert.Contains("MessageFlight.UndecidedWait(_mark, now - firstAsked)", Body("MainForm.Input.cs", "private void EmptyFieldEnter()"), StringComparison.Ordinal);
-        var given = WindowFiles().SelectMany(file => file.Text.Split('\n')).Count(line => line.Trim().StartsWith("_rowHoldsUnsent = dropped[0].Typed", StringComparison.Ordinal));
+        // What it waits for and what it empties are Core's (the twelfth review of 2026-11-30, L4).
+        Assert.Contains("var waiting = MessageFlight.ClearWaitsOn(given, interrupted, _mark);", clear, StringComparison.Ordinal);
+        Assert.Contains("MessageFlight.ClearCheck(known, waiting, _mark, now - firstAsked, messageGoes(), _model)", clear, StringComparison.Ordinal);
+        Assert.Contains("MessageFlight.EmptyEnterAt(askedThen, waitedFor, _model, WaitIdentity(), _mark, ahead, now - firstAsked)", Body("MainForm.Input.cs", "private void EmptyFieldEnter()"), StringComparison.Ordinal);
+        var given = WindowFiles().SelectMany(file => file.Text.Split('\n')).Count(line => line.Trim().StartsWith("_rowHoldsUnsent = MessageFlight.RowMayHold(dropped)", StringComparison.Ordinal));
         Assert.Equal(1, given);
     }
 
@@ -318,11 +351,13 @@ public sealed partial class WindowLastResortTests
     public void A_key_that_clears_the_row_interrupts_a_flight_first()
     {
         var send = Body("MainForm.Input.cs", "private void SendKey(string key)");
-        var cut = send.IndexOf("InterruptWrites(key == ClaudeCodeKeys.CtrlC ? GivenBack.Cleared : GivenBack.Interrupted);", StringComparison.Ordinal);
+        var cut = send.IndexOf("InterruptWrites(why);", StringComparison.Ordinal);
         var written = send.IndexOf("Write(key, still: null);", StringComparison.Ordinal);
         Assert.True(cut >= 0 && written > cut, "SendKey cuts a flight whose Enter went before the key is written");
         Assert.DoesNotContain("EndFrame()", send, StringComparison.Ordinal);
-        Assert.Contains("(key == ClaudeCodeKeys.CtrlC || key == ClaudeCodeKeys.Escape) && _unsent.Any(one => one.Entered)", send, StringComparison.Ordinal);
+        // Which key cuts, and which sets the flag of an interrupt, are Core's (the twelfth review of 2026-11-30, L2, L4).
+        Assert.Contains("var cut = MessageFlight.CutByKey(key, _unsent);", send, StringComparison.Ordinal);
+        Assert.Contains("_interruptedSinceSend |= MessageFlight.KeyInterrupts(key);", send, StringComparison.Ordinal);
         var ends = WindowFiles().SelectMany(file => file.Text.Split('\n').Select((line, index) => (file.Name, Line: line.Trim(), Number: index + 1)))
             .Where(line => !line.Line.StartsWith("//", StringComparison.Ordinal) && line.Line.Contains("_model.EndFrame()", StringComparison.Ordinal))
             .Select(line => line.Name)
@@ -345,7 +380,8 @@ public sealed partial class WindowLastResortTests
         { "MainForm.Input.cs", "private void SendInput()", 1, "if (FieldWaitsForQuestion(text.Length > 0))" },
         // The empty field's Enter (the fifth review of 2026-11-27): bound to the question it was pressed for, or only
         // while the frame shows a draft on Claude Code's prompt row and nothing is asked, asked again as it goes.
-        { "MainForm.Input.cs", "private void EmptyFieldEnter()", 1, "QueuedWrite.MessageGoes(true, waitedFor, _model.PromptPending, WaitIdentity()) : !_model.PromptPending && _model.PromptDraft is { Length: > 0 }" },
+        // Its turn is Core's (MessageFlight.EmptyEnterAt; the twelfth review of 2026-11-30, L4), and it goes only on EmptyEnterTurn.Goes.
+        { "MainForm.Input.cs", "private void EmptyFieldEnter()", 1, "MessageFlight.EmptyEnterAt(askedThen, waitedFor, _model, WaitIdentity(), _mark, ahead, now - firstAsked)" },
         // A message's writes, each bound: over when Claude Code has begun to ask since it was queued; its first only onto a bare row, its Enter only on a
         // positive check, the message on Claude Code's prompt row (QueuedWrite.MessageEnter), not yet while it waits; the Enter again and the wait until it is taken (the sixth review of 2026-11-27, F1). The row emptied only while it holds exactly the message given back.
         { "MainForm.Input.cs", "private void QueueWrites(string text, bool fromField = false, Action? sent = null, string? shown = null)", 1, "Enqueue(write, delay, MessageChecks(flight, check, () =>" },

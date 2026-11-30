@@ -55,3 +55,12 @@ The checks of a message's writes are Core's `MessageFlight` (`Writes`, which `Qu
 - L3: a message typed into a question keeps `_mark` (`MessageFlight.IntoQuestion`).
 - L4: the closing question's sentence of a message on its way is Core's `OnItsWay`; `WindowLastResortTests` looks for every flight word in the window's code.
 - Scripts 64 and 80 run the stand-in with `answerKeys` (`tools/AxAutomate/StandIn.cs`): the Enter it drops, the Escape and Ctrl+C are each answered with a frame, so that a frame with output after the key comes as Claude Code draws one; script 80's last check hears "Claude's prompt row shows your message. Your Ctrl+C clears it."
+
+## The twelfth review (2026-11-30)
+
+**The window holds no condition over a flight's state beyond calling Core** (`WindowLastResortTests.The_window_holds_no_condition_over_a_flights_state`: no read of `Typed`, `Entered`, `Done`, `End`, `Undecided`, `SeenTaken`, `IntoQuestion` or `Hides` in the window's code). The rules are Core's (`src/AxClaude.Core/notes/message-path.md`); the window:
+
+- `MessageChecks` asks `flight.Ask(check)` and acts on its `FlightStep`; `WritesDropped` splits by `MessageFlight.ByEnter`; `GiveBack` takes its words and its log line from `MessageFlight.GivenBackWords` and `GivenBackLog`; `EmptyFieldEnter` captures `MessageFlight.AheadOfEmptyEnter(_unsent, _mark)` (M2) and switches on `MessageFlight.EmptyEnterAt`; `ClearRestoredMessage` asks `ClearWaitsOn` and `ClearCheck`; `SendKey` asks `CutByKey` and sets `_interruptedSinceSend` by `KeyInterrupts` (Escape too, L2). `QueueWrites` hands the flight `mark: () => _mark`, so that its first write waits while an earlier end is undecided (L2).
+- M3: `FrameAfterInterrupt` also asks the watch again `MessageFlight.WaitMs` and a tenth of a second after the interrupt (`After`), and the checks that read the row (`MessageChecks`, the empty field's Enter, the row's emptying) call `WatchDraftAfterEnter` first, so that an end due by the wait is decided and said before any of them reads the row. Script 81 plays an interrupt with nothing drawn after it: the draft said, closing asks, and Enter in the empty field sends it.
+- M1: script 80's Ctrl+C comes at once after "Sent" (its `wait 300` went) and hears "Claude's prompt row last showed your message before your Ctrl+C, which clears the row."
+- L1: the scripts whose stand-in drops an Enter that is to be sent again (73, 74, 75) run it with `answerKeys`, which answers the dropped Enter with a frame, as Claude Code redraws.

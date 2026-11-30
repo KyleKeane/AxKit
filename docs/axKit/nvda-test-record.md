@@ -796,6 +796,26 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: every word about the row says what axClaude saw and when (the twelfth review of 2026-11-30)
+
+The twelfth review of axClaude's message path, repaired on 2026-11-30 (`docs/axClaude/SPEC.md` D33, point 4, "Every
+word about the row says what axClaude saw and when it looked"): the words about a draft on Claude Code's row say what
+the row last showed and when axClaude looked ("Claude's prompt row last showed your message when axClaude looked
+after your Enter: …", "… before your Ctrl+C, which clears the row."); Ctrl+C from the Send key menu decides at the
+key; an interrupt with nothing drawn after it is decided from the last frame three seconds later; an Enter of the
+empty field pressed before an interrupted draft was said is dropped and said; the Enter goes again only after a frame
+drawn after the Enter. Played on the hidden desktop, without NVDA, on 2026-11-30: the changed
+`tests/scripts/axClaude/73` to `76`, `78`, `80` and the new `81`, with every other script of axClaude and of the AI
+tools. Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): scripts 73, 78, 80 and 81; whether the longer words ("Claude's
+   prompt row last showed your message when axClaude looked after your Enter: Enter in the empty field sends it, the
+   Send key menu can clear it") read well, and whether "… before your Ctrl+C, which clears the row." is heard whole
+   before the Send key menu's own closing.
+2. With Claude Code itself (the coordinating session's live runs): Escape at an idle prompt holding a draft (does
+   Claude Code draw anything, and does it clear the draft), and whether 2.1.331 or later draws the interrupt and the
+   restored message in one frame; what it draws after an Enter it drops, which the Enter sent again now waits for.
+
 ## Owed: axGIT runs a hook or a program only in a form it fully reads (the review's eleventh pass of 2026-11-30)
 
 What a read-only review found in axGIT's trust check of the tenth pass, repaired on 2026-11-30 (`docs/axGIT/SPEC.md`

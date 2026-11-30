@@ -1937,6 +1937,18 @@ Starts with: Open axClaude with the folder sr.
 1. Type "/permissions".
 2. Press Enter.
 
+## Hear what Claude's prompt row last showed when nothing is drawn after your interrupt
+
+Starts with: Open axClaude with the folder nd.
+
+### Hear the draft left on the row when nothing is drawn after the interrupt
+
+1. Type "first message".
+2. Press Enter.
+    You hear: Sent.
+3. Press Ctrl+I (Interrupt; Actions menu).
+    You hear: Claude's prompt row last showed your message before the interrupt, and axClaude saw nothing drawn after it: Enter in the empty field sends it, the Send key menu can clear it.
+
 ## Have a short exchange with Claude
 
 Starts with: Open axClaude with the folder a.

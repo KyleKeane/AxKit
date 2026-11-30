@@ -26,7 +26,7 @@ keys enter
 expect said Restarting
 expect said Ready
 do Conversation
-expect text Not sent: Claude stopped before it took your message. The message field held other text, so it is here: first words.
+expect text Not sent: Claude stopped before the Enter of your message. The message field held other text, so it is here: first words.
 refuse text # Input 1
 do Message field
 expect text the next words
@@ -39,4 +39,4 @@ type more words
 file ks\end x
 expect said Claude stopped
 do Conversation
-expect text Not sent: Claude stopped before it took your message. The message field held other text, so it is here: second words.
+expect text Not sent: Claude stopped before the Enter of your message. The message field held other text, so it is here: second words.
