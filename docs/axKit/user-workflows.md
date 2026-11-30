@@ -1486,8 +1486,8 @@ AxAutomate --reference [--check] [--repository <folder>]
 
 `--live` (2026-11-22): a run of a folder leaves out its live scripts, the ones whose `# Needs:` line names Claude
 Code signed in, the network or GitHub (`ScriptReader.IsLive`), and says how many, since they start the real Claude
-Code on the user's account or ask a server; `--live` plays them too. A script named by its own file runs whatever
-it needs. `nvda-pass.ps1` and `tools/upstream.ps1 -Verify` pass it, since they mean every script they gather;
+Code on the user's account or ask a server; `--live` plays them too. A live script named by its own file is not started without `--live` either
+(2026-11-30). `nvda-pass.ps1` and `tools/upstream.ps1 -Verify` pass it, since they mean every script they gather;
 `tools/window-passes.ps1` and `tools/nightly.ps1` never run a live script.
 
 The repository is `--repository`, or the folder above the program that holds `AxKit.sln`. `FindRepository` returns

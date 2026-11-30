@@ -299,15 +299,21 @@ internal static class Program
                 .OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToList()
             : [target];
 
-        // A folder's run never starts the real Claude Code or asks a server by itself: its live scripts are left out
-        // unless --live says they are meant (RunOptions.LiveOption). A script named by its own file is meant.
-        if (Directory.Exists(target) && !options.Live)
+        // No run starts the real Claude Code or asks a server by itself: a live script plays only under --live
+        // (RunOptions.LiveOption), also one named by its own file (2026-11-30: an agent named two live scripts by
+        // their files, as checks of the window, and they started Claude Code on the user's account).
+        if (!options.Live)
         {
             var live = scripts.Where(script => script.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) && ScriptReader.IsLive(ScriptReader.NeedsOfFile(script))).ToList();
+            if (live.Count > 0 && !Directory.Exists(target))
+            {
+                Console.Error.WriteLine($"Not started: {target} is a live script (its # Needs: line names Claude Code signed in, the network or GitHub), and it plays only with {RunOptions.LiveOption}.");
+                return CannotStart;
+            }
             if (live.Count > 0)
             {
                 scripts = scripts.Except(live).ToList();
-                Console.WriteLine($"{live.Count} live script(s) left out: they start the real Claude Code or reach a server. Name one by its file, or add {RunOptions.LiveOption}, to run them.");
+                Console.WriteLine($"{live.Count} live script(s) left out: they start the real Claude Code or reach a server. Add {RunOptions.LiveOption} to run them.");
             }
         }
 
