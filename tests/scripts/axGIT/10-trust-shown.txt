@@ -1,9 +1,9 @@
-# Workflow: Trust a repository as it was shown
+# Workflow: Answer for a repository as it is
 # Needs: Git installed.
-# axGIT: the review's seventh pass of 2026-11-28 (docs/axGIT/nvda-test-plan.md section 12; SPEC AG-1.6, T1): a trust
-# is for the git folder it was given in, not only its path. Another repository made at the same path is asked about
-# as a new one, and the notice says that nothing was trusted for it; the trusted one, back at its path, opens without
-# the notice.
+# axGIT: the answer to the question is kept for the repository's path and its .git's identity (docs/axGIT/nvda-test-plan.md
+# section 6; SPEC AG-1.6, the prune of 2026-11-30). Another repository made at the same path is asked about as a new one;
+# the one answered for, back at its path, opens without the question. A folder whose .git git does not take for a
+# repository is asked about, and then not opened, with git's own words; nothing of the repository above it runs.
 file home\AxKit\axGIT.json {"checkForUpdates": false}
 # The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"},{"app":"axGIT","target":"Git","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"},{"app":"axPass","target":"KeePassXC","version":"0","when":"2026-10-31T00:00:00"}]}
@@ -11,10 +11,18 @@ run git init -q -b main repo
 file repo\a.txt hello
 run git -C repo add .
 run git -C repo -c user.name=Test -c user.email=none commit -q -m first
+run git init -q -b main outer
+file outer\o.txt outer
+run git -C outer add .
+run git -C outer -c user.name=Test -c user.email=none commit -q -m outer
+file outer\.git\hooks\post-index-change #!/bin/sh\necho ran > outer-hook-ran.txt\nexit 0
+mkdir outer\inner\.git
+file outer\inner\.git\HEAD garbage
+file outer\inner\a.txt inner
 
 # Goal: Trust a repository
 start git {temp}\repo
-expect state "notice":"This repository is not trusted yet"
+expect state "notice":"Run git in this repository?"
 wait 1200
 keys alt+t
 expect said ! Trusted
@@ -22,8 +30,7 @@ expect focus Changes, no changes
 close
 
 # Check: Another repository at the same path is asked about as a new one
-# T1: the first repository moved aside and a new one made at its path, with nothing of concern in either: the
-# notice comes, saying that nothing was trusted for this one; Keep it off opens nothing.
+# The first repository moved aside and a new one made at its path: the question comes again; Escape opens nothing.
 wait 1000
 run ren repo repo-first
 run git init -q -b main repo
@@ -31,15 +38,13 @@ file repo\a.txt hello
 run git -C repo add .
 run git -C repo -c user.name=Test -c user.email=none commit -q -m first
 start git {temp}\repo
-expect state "notice":"This repository is not trusted yet"
-expect state The repository in this folder is not the one you trusted here, so nothing is trusted for it yet.
-refuse state What axGIT finds in this repository differs from what you trusted
+expect state "notice":"Run git in this repository?"
 wait 1200
-keys enter
+keys escape
 expect said Not opened
 close
 
-# Check: The repository trusted, back at its path, opens without the notice
+# Check: The repository answered for, back at its path, opens without the question
 wait 1000
 run ren repo repo-second
 run ren repo-first repo
@@ -48,22 +53,19 @@ expect focus Changes, no changes
 expect state "notice":null
 close
 
-# Check: A hook that is a link is named and set aside
-# N1 (the review's eighth pass): a hook in .git/hooks that links to a script the repository tracks. Its content is in
-# no mark, so the notice names it as set aside and says that the changing commands run with none of its hooks; Keep
-# it off opens nothing. A symbolic link needs Windows' developer mode, which the development computer has on.
-wait 1000
-run git init -q -b main linked
-file linked\a.txt hello
-file linked\tools\hook.sh exit 0
-run git -C linked add .
-run git -C linked -c user.name=Test -c user.email=none commit -q -m first
-run cmd /c mklink linked\.git\hooks\pre-commit ..\..\tools\hook.sh
-start git {temp}\linked
-expect state "notice":"This repository runs programs of its own"
-expect state hook pre-commit: a link, set aside
-expect state axGIT cannot read some of its hooks, or where they come from
+# Check: A folder whose .git git does not take for a repository is not opened, and nothing above it runs
+# The inner .git's HEAD is no reference: axGIT asks, as for any folder with a .git; at the answer git, finding the
+# repository itself and never above the folder, refuses it, and git's words say so. The outer repository's hook
+# leaves no mark.
+start git {temp}\outer\inner
+expect state "notice":"Run git in this repository?"
+wait 1200
+keys alt+t
+expect state "notice":"Repository not opened"
+expect state not a git repository
 wait 1200
 keys enter
-expect said Not opened
+expect state "notice":null
+expect state No repository
+run cmd /c if exist outer\outer-hook-ran.txt exit 1
 close

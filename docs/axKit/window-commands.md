@@ -501,8 +501,11 @@ every window" or under a heading that names the windows without it; under an app
 - Filter. Menu: Options. Key: none. Mark: change.
 - Name. Menu: Options, Sort by. Key: none. Mark: change.
 - The list's own order. Menu: Options, Sort by. Key: none. Mark: change.
+- Open in axTerminal. Menu: Session. Key: Ctrl+T. Mark: act.
 - Open repository. Menu: Session. Key: Ctrl+O. Mark: open.
 - Refresh. Menu: Session. Key: F5. Mark: read.
+- Repository hooks. Menu: Session. Key: Ctrl+K. Mark: read.
+- Save repository hooks as text. Menu: Session. Key: none. Mark: change.
 - axClaude, access layer for Claude Code. Menu: Session, Show current repository in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current repository in. Key: none. Mark: open.
 - axTerminal, access layer for your shell. Menu: Session, Show current repository in. Key: none. Mark: act.

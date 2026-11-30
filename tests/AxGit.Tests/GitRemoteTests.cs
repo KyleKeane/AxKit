@@ -131,10 +131,11 @@ public sealed class GitRemoteTests
     [Fact]
     public void The_settings_are_read_with_their_kind_of_file_and_the_last_of_a_name_is_in_force()
     {
-        Assert.Equal(["config", "--show-scope", "--null", "--list"], GitRemote.SettingsArguments);
-        var settings = GitRemote.Settings("global\0user.name\nA B\0local\0core.bare\0local\0remote.origin.url\nhttps://one.example/a\nb\0command\0color.ui\nnever\0");
+        Assert.Equal(["config", "--list", "--show-scope", "--show-origin", "-z"], GitRemote.SettingsArguments);
+        var settings = GitRemote.Settings("global\0file:D:/profile/.gitconfig\0user.name\nA B\0local\0file:.git/config\0core.bare\0local\0file:.git/../inc.cfg\0remote.origin.url\nhttps://one.example/a\nb\0command\0command line:\0color.ui\nnever\0");
         Assert.Equal(
-            [new ListedSetting("global", "user.name", "A B"), new ListedSetting("local", "core.bare", string.Empty), new ListedSetting("local", "remote.origin.url", "https://one.example/a\nb"), new ListedSetting("command", "color.ui", "never")],
+            [new ListedSetting("global", "user.name", "A B", "file:D:/profile/.gitconfig"), new ListedSetting("local", "core.bare", string.Empty, "file:.git/config"),
+                new ListedSetting("local", "remote.origin.url", "https://one.example/a\nb", "file:.git/../inc.cfg"), new ListedSetting("command", "color.ui", "never", "command line:")],
             settings);
         Assert.Empty(GitRemote.Settings(string.Empty));
     }

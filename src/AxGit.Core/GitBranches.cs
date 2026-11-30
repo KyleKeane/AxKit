@@ -43,8 +43,12 @@ public sealed record Branch(string Name, bool Current, string? Upstream, int Ahe
         }
     }
 
-    /// <summary>Enter: check the branch out (AG-5.2).</summary>
-    public IReadOnlyList<string> SwitchArguments => ["switch", Name];
+    /// <summary>
+    /// Enter: check the branch out (AG-5.2), quietly: a switch that reports local changes looks into every submodule
+    /// with that submodule's own settings, whatever the settings say (tried with git 2.53, 2026-11-30), and axGIT reads
+    /// the changes from its own status afterwards.
+    /// </summary>
+    public IReadOnlyList<string> SwitchArguments => ["switch", "--quiet", Name];
 }
 
 /// <summary>Reads the branch list as axGIT asks for it: name, HEAD mark, upstream and its track state, separated by tabs (SPEC.md AG-5.1).</summary>
@@ -112,6 +116,6 @@ public static class GitBranches
     /// <summary>The list's name: "Branches, 2".</summary>
     public static string ListName(int count) => $"Branches, {count}";
 
-    /// <summary>Branches → New branch…: a new branch from the current commit, checked out (AG-5.3).</summary>
-    public static IReadOnlyList<string> CreateArguments(string name) => ["switch", "-c", name.Trim()];
+    /// <summary>Branches → New branch…: a new branch from the current commit, checked out (AG-5.3), quietly, as a switch is (<see cref="Branch.SwitchArguments"/>).</summary>
+    public static IReadOnlyList<string> CreateArguments(string name) => ["switch", "--quiet", "-c", name.Trim()];
 }

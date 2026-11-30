@@ -26,8 +26,8 @@ public sealed class GitBranchesTests
         ], branches.Select(branch => branch.Label));
         Assert.True(branches[1].Current);
         Assert.False(branches[0].Current);
-        Assert.Equal(["switch", "axkit"], branches[0].SwitchArguments);
+        Assert.Equal(["switch", "--quiet", "axkit"], branches[0].SwitchArguments);
         Assert.Equal("Branches, 5", GitBranches.ListName(branches.Count));
-        Assert.Equal(["switch", "-c", "feature"], GitBranches.CreateArguments(" feature "));
+        Assert.Equal(["switch", "--quiet", "-c", "feature"], GitBranches.CreateArguments(" feature "));
     }
 }

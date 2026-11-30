@@ -1,13 +1,10 @@
-# Workflow: Open a repository with settings axGIT does not know, and start no fetch or push git cannot name a server for
+# Workflow: Start no fetch, pull or push git cannot name a server for
 # Needs: Git installed.
-# axGIT: the reviews' second to fourth passes (docs/axGIT/nvda-test-plan.md sections 7 to 9; SPEC AG-1.6 to AG-1.6c,
-# AG-5.4 to AG-5.4c). Only a setting axGIT knows to be harmless is passed over: any other is named in the notice, here
-# one that is no program, and nothing runs in the repository until it is trusted (T1). The check is made again at
-# every refresh and before every fetch, pull and push (T4), so a hook that appears or changes while the window is open
-# is asked about then. A push without a branch, a fetch from a remote git does not know (an address in place of a
-# name), a fetch from an address in no form axGIT reads (D4), a pull of a branch that follows none (T3) and a push to
-# a folder (T2) are not started, and a notice says why. Nothing here reaches a server: the one address is of the
-# reserved name "invalid", and no command is run with it.
+# axGIT: the reviews' second to fourth passes (docs/axGIT/nvda-test-plan.md section 9; SPEC AG-5.4 to AG-5.4c). A push
+# without a branch, a fetch from a remote git does not know (an address in place of a name), a fetch from an address in
+# no form axGIT reads (D4), a pull of a branch that follows none (T3) and a push to a folder (T2) are not started, and a
+# notice says why. Nothing here reaches a server: the one address is of the reserved name "invalid", and no command is
+# run with it. The trust checks of the reviews went with the prune of 2026-11-30 (07-the-question.txt has the question).
 file home\AxKit\axGIT.json {"checkForUpdates": false}
 # The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"},{"app":"axGIT","target":"Git","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"},{"app":"axPass","target":"KeePassXC","version":"0","when":"2026-10-31T00:00:00"}]}
@@ -15,74 +12,17 @@ run git init -q -b main repo
 file repo\a.txt hello
 run git -C repo add .
 run git -C repo -c user.name=Test -c user.email=none commit -q -m first
-# A clone made before anything odd is set: an everyday repository, for the last check.
-run git clone -q {temp}\repo clone
-# A setting that runs no program and is in no table of the harmless ones.
+# A setting that runs no program.
 run git -C repo config http.sslVerify false
-# A clone whose setting names a place on another computer (the reserved name "invalid"; nothing is read there).
-run git clone -q {temp}\clone far
-run git -C far config core.excludesFile //invalid/share/ignore
 
-# Goal: Keep a repository with a setting axGIT does not know off
-# 7.1 The notice has its own title and names the setting; Enter keeps it off, and nothing is opened.
+# Goal: Open a repository with a setting that names no program
+# AG-1.6: a setting that runs no program changes nothing: the one question, and Trust opens the repository.
 start git {temp}\repo
-expect state "notice":"This repository has settings axGIT does not know"
-expect state It has settings axGIT does not know to be harmless: http.sslverify.
-expect state Keep it off closes the repository.
-expect text Enter or Escape: Keep it off.
-# The notice holds the answering keys for a second after it appears (KeyHold).
+expect state "notice":"Run git in this repository?"
 wait 1200
-keys enter
-expect said Not opened
-expect state "notice":null
-close
-
-# Goal: Trust a repository with a setting axGIT does not know
-start git {temp}\repo
-expect state "notice":"This repository has settings axGIT does not know"
-wait 1200
-keys tab
-expect focus Keep it &off
-keys tab
-expect focus &Trust this repository
-keys space
+keys alt+t
 expect said Trusted
 expect focus Changes, no changes
-
-# Check: A hook that appears while the window is open is asked about at the next refresh, and Keep it off closes
-# AG-1.6b: the check was one look as the repository opened; now the hook is found before the lists are read, and
-# nothing runs until the user chooses.
-file repo\.git\hooks\pre-commit #!/bin/sh\nexit 0
-keys f5
-expect state "notice":"This repository runs programs of its own"
-expect state What axGIT finds in this repository differs from what you trusted, so it is not trusted now. axGIT runs nothing more in this repository until you choose. Its settings or hooks name programs git would run: hook pre-commit. It has settings axGIT does not know to be harmless: http.sslverify.
-wait 1200
-keys enter
-expect said Repository closed
-expect state "notice":null
-expect state "title":"axGIT"
-close
-
-# Check: A hook changed outside the window is asked about before a fetch
-# AG-5.4 (T4): the check comes before every fetch, pull and push, so the fetch does not start, and the notice asks first.
-start git {temp}\repo
-expect state "notice":"This repository runs programs of its own"
-wait 1200
-keys tab
-keys tab
-keys space
-expect said Trusted
-expect focus Changes, no changes
-file repo\.git\hooks\pre-commit #!/bin/sh\necho changed\nexit 0
-keys ctrl+r
-expect state "notice":"This repository runs programs of its own"
-expect state What axGIT finds in this repository differs from what you trusted
-wait 1200
-keys tab
-keys tab
-keys space
-expect said Trusted
-expect state "notice":null
 
 # Check: A push while HEAD is on no branch is not started
 # 7.4 AG-5.4a: git, run without a remote, pushed where its settings said; axGIT pushes a branch, to the remote it asked about.
@@ -147,39 +87,4 @@ expect state This branch follows no branch of a remote, so there is nothing name
 wait 1200
 keys enter
 expect state "notice":null
-close
-
-# Check: An everyday repository is asked about once with nothing of concern found
-# AG-1.6c: what git clone wrote (the remote, the branch it follows) is known to be harmless, so the notice names no
-# setting; G1 (the review's sixth pass): it is asked about all the same, once, and says what trust means.
-start git {temp}\clone
-expect state "notice":"This repository is not trusted yet"
-expect state axGIT found nothing of concern in it.
-expect state files itself and cannot promise that it found everything.
-expect state Until you trust a repository, axGIT runs no git in it and reaches no server: it reads only the repository
-expect state own files, where they lie (a repository on a share is read on the share), and the files on this computer its settings name.
-refuse said This repository has settings axGIT does not know
-refuse said This repository runs programs of its own
-wait 1200
-keys alt+t
-expect said ! Trusted
-expect focus Changes, no changes
-close
-
-# Check: A repository trusted once opens without the notice
-start git {temp}\clone
-expect focus Changes, no changes
-expect state "notice":null
-refuse said This repository
-close
-
-# Check: A place axGIT does not read is named, and the notice says the trust does not cover it
-# AG-1.6 (L3 of the review's ninth pass): what lies in such a place is not in what the trust is for.
-start git {temp}\far
-expect state "notice":"This repository leads git elsewhere"
-expect state Its files lead git to places axGIT does not read: core.excludesfile names another computer, invalid.
-expect state Your trust does not cover what is in those places: it can change after you trust the repository, and axGIT does not ask you again.
-wait 1200
-keys enter
-expect said Not opened
 close

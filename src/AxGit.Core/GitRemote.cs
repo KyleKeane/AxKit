@@ -23,8 +23,8 @@ public enum AddressKind
 /// </summary>
 public sealed record Address(AddressKind Kind, string? Host, int? Port = null, string? Folder = null);
 
-/// <summary>One setting as git lists it with <see cref="GitRemote.SettingsArguments"/>: the file's kind it comes from, its name, its value.</summary>
-public sealed record ListedSetting(string Scope, string Name, string Value);
+/// <summary>One setting as git lists it with <see cref="GitRemote.SettingsArguments"/>: the file's kind it comes from (git's scope: system, global, local, worktree, command), its name, its value, and where git read it (<c>file:.git/config</c>).</summary>
+public sealed record ListedSetting(string Scope, string Name, string Value, string Origin = "");
 
 /// <summary>
 /// The servers a fetch, pull or push reaches (bundle AX-11.5; SPEC.md AG-5.4a): each server is its own consent, asked
@@ -52,8 +52,14 @@ public static partial class GitRemote
 
     // ---- The settings a remote is chosen by ----
 
-    /// <summary>Every setting with the kind of file it comes from, each entry ended by a zero character: the kind, a zero, then the name, a line end and the value.</summary>
-    public static readonly IReadOnlyList<string> SettingsArguments = ["config", "--show-scope", "--null", "--list"];
+    /// <summary>
+    /// Every setting git reads, with the kind of file it comes from and the file, each part ended by a zero character:
+    /// the kind, a zero, the file, a zero, then the name, a line end and the value. git reads every file the settings
+    /// include and reports each of their settings with the kind of the file that includes it; it runs no program and
+    /// no hook for it. The one question axGIT asks before every command (SPEC.md AG-1.6, <see cref="GitSession"/>) and
+    /// before a fetch, pull or push (<see cref="GitReach"/>).
+    /// </summary>
+    public static readonly IReadOnlyList<string> SettingsArguments = ["config", "--list", "--show-scope", "--show-origin", "-z"];
 
     /// <summary>
     /// The settings from git's answer to <see cref="SettingsArguments"/>, in git's order, which is the order it
@@ -64,12 +70,13 @@ public static partial class GitRemote
     {
         var settings = new List<ListedSetting>();
         var parts = output.Split('\0');
-        for (var at = 0; at + 1 < parts.Length; at += 2)
+        for (var at = 0; at + 2 < parts.Length; at += 3)
         {
-            var line = parts[at + 1].IndexOf('\n');
+            var entry = parts[at + 2];
+            var line = entry.IndexOf('\n');
             settings.Add(line < 0
-                ? new ListedSetting(parts[at], parts[at + 1], string.Empty)
-                : new ListedSetting(parts[at], parts[at + 1][..line], parts[at + 1][(line + 1)..]));
+                ? new ListedSetting(parts[at], entry, string.Empty, parts[at + 1])
+                : new ListedSetting(parts[at], entry[..line], entry[(line + 1)..], parts[at + 1]));
         }
 
         return settings;

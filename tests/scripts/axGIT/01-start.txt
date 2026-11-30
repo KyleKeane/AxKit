@@ -18,20 +18,17 @@ file repo\new.txt untracked text
 mkdir plain
 
 # Goal: Open a repository
-# 1.1 A repository is asked about once before git runs in it, also one where axGIT finds nothing of concern (AG-1.6,
-# G1 of the review's sixth pass): the notice comes first.
+# 1.1 A repository is asked about once before git runs in it (AG-1.6, the prune of 2026-11-30): the question comes first.
 start git {temp}\repo
-expect state "notice":"This repository is not trusted yet"
+expect state "notice":"Run git in this repository?"
 
-# Check: A repository with nothing of concern is asked about once, and the notice says what trust means
-# The notice says so and what trust means; Alt+T trusts it, one key more at a repository's first opening (the goal's
-# count is the maintainer's to take in, docs/axKit/workflow-graph.md WG-3.4). Then the window is named after the
-# repository, the Changes list focused on its first item.
-expect state axGIT found nothing of concern in it.
-expect state files itself and cannot promise that it found everything.
-expect state Until you trust a repository, axGIT runs no git in it and reaches no server: it reads only the repository
-expect state own files, where they lie (a repository on a share is read on the share), and the files on this computer its settings name.
-expect state Keep it off closes the repository.
+# Check: A repository is asked about once with the one short question
+# The question names the folder and says what git may reach and what axGIT never runs; Alt+T trusts it, one key more at
+# a repository's first opening (the goal's count is the maintainer's to take in, docs/axKit/workflow-graph.md WG-3.4).
+# Then the window is named after the repository, the Changes list focused on its first item.
+# The runner matches "state" against the raw JSON, where an apostrophe is written as a code, so the parts are matched apart.
+expect state \repo\nIts settings can point git at files on other computers, and on Windows reaching one can hand that computer your sign-in hash. axGIT never runs this repository
+expect state hooks or the programs its settings name; Repository hooks shows them, and you can run one yourself in axTerminal.
 wait 1200
 keys alt+t
 expect said ! Trusted

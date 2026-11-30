@@ -638,13 +638,16 @@ Steps and keys: `docs/axKit/workflows/axGIT.md` (in Claude's working folder: `wo
 5. **Agree to the reminder before the first repository opens**
     - Agree to the reminder and open the repository
     - Read what was agreed to on this computer
-6. **Open a repository that runs programs of its own**
-    - Keep a repository with its own programs off
-    - Trust a repository
-7. **Open a repository with settings axGIT does not know, and start no fetch or push git cannot name a server for**
-    - Keep a repository with a setting axGIT does not know off
-    - Trust a repository with a setting axGIT does not know
-8. **Trust a repository as it was shown**
+6. **Answer the question before git runs in a repository**
+    - Cancel the question
+    - Trust a repository at its question
+7. **Start no fetch, pull or push git cannot name a server for**
+    - Open a repository with a setting that names no program
+8. **Read a repository's hooks and hand one to axTerminal**
+    - Read the repository's hooks
+    - Ask to open a hook in axTerminal
+    - Save the repository's hooks as text
+9. **Answer for a repository as it is**
     - Trust a repository
 
 ## axHelp

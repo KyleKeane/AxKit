@@ -70,8 +70,8 @@ internal static class GitTests
     /// file's diff, a commit shown, stage, unstage, stage all, unstage all, a commit of everything, a new branch and
     /// a switch back, a discard, the reads before a fetch, pull and push (the settings, the addresses), and the three
     /// themselves to <paramref name="remote"/>, which follows main. <paramref name="run"/> runs one, with whether it
-    /// changes the repository; each command and its result come back, for the class tests (<c>GitTrustScanTests</c>,
-    /// <c>GitSessionTests</c>). The repository has a.txt and b.txt committed on main.
+    /// changes the repository; each command and its result come back, for the class tests (<c>GitSessionTests</c>).
+    /// The repository has a.txt and b.txt committed on main.
     /// </summary>
     public static async Task<List<(IReadOnlyList<string> Arguments, GitResult Result)>> EveryCommandAsync(string root, string remote, Func<IReadOnlyList<string>, bool, Task<GitResult>> run)
     {
@@ -97,7 +97,7 @@ internal static class GitTests
         await One(GitTexts.CommitArguments("three"), change: true);
         await One(GitBranches.CreateArguments("topic"), change: true);
         await One(GitBranches.Arguments);
-        await One(["switch", "main"], change: true);
+        await One(["switch", "--quiet", "main"], change: true);
         File.AppendAllText(Path.Combine(root, "b.txt"), "changed\n");
         await One(GitTexts.DiscardArguments(["b.txt"]), change: true);
         await One(GitRemote.SettingsArguments);

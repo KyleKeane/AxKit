@@ -55,14 +55,21 @@ public sealed record ChangedFile(string Path, ChangeKind Kind, bool Staged, bool
     /// <summary>A conflict is not staged from the list (AG-3.2).</summary>
     public bool CanStage => Kind != ChangeKind.Conflict;
 
+    /// <summary>
+    /// What keeps a status and a diff out of the submodules (AG-1.6, 2026-11-30): git looks at a submodule's commit
+    /// and starts no git inside it, which would run with that submodule's own settings, which axGIT's question before
+    /// the command does not list. A submodule's own uncommitted changes are not shown; it opens as a repository of its own.
+    /// </summary>
+    public const string NoSubmodules = "--ignore-submodules=dirty";
+
     /// <summary>Enter: the diff of what changed (AG-3.3); empty for an untracked file, whose own text is shown instead.</summary>
     public IReadOnlyList<string> DiffArguments => Kind switch
     {
         ChangeKind.Untracked => [],
         // --no-ext-diff --no-textconv: never a diff program the repository names (security audit S-2).
-        _ when Staged && Unstaged => ["diff", "--no-ext-diff", "--no-textconv", "HEAD", "--", Path],
-        _ when Staged => ["diff", "--no-ext-diff", "--no-textconv", "--cached", "--", Path],
-        _ => ["diff", "--no-ext-diff", "--no-textconv", "--", Path],
+        _ when Staged && Unstaged => ["diff", "--no-ext-diff", "--no-textconv", NoSubmodules, "HEAD", "--", Path],
+        _ when Staged => ["diff", "--no-ext-diff", "--no-textconv", NoSubmodules, "--cached", "--", Path],
+        _ => ["diff", "--no-ext-diff", "--no-textconv", NoSubmodules, "--", Path],
     };
 
     /// <summary>Delete: the file back to HEAD, index and working tree (AG-3.4); empty for an untracked file.</summary>
@@ -124,7 +131,7 @@ public sealed record RepositoryStatus(string? Branch, string? Upstream, int Ahea
 public static class GitStatus
 {
     /// <summary>The status, with git's optional locks off (H1 of the review's ninth pass): it never writes the index, which it would refresh otherwise.</summary>
-    public static readonly IReadOnlyList<string> Arguments = ["--no-optional-locks", "status", "--porcelain=v2", "--branch", "--untracked-files=all"];
+    public static readonly IReadOnlyList<string> Arguments = ["--no-optional-locks", "status", "--porcelain=v2", "--branch", "--untracked-files=all", ChangedFile.NoSubmodules];
 
     public static RepositoryStatus Parse(string output)
     {

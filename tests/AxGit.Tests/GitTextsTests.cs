@@ -26,10 +26,12 @@ public sealed partial class GitTextsTests
         ("%x09", ["GitLog.cs"]),
         ("%(refname", ["GitBranches.cs"]),
         ("get-url", ["GitRemote.cs"]),
-        ("--no-includes", ["GitTrust.cs"]),
+        ("--show-origin", ["GitRemote.cs"]),
+        ("--git-path", ["GitSession.cs"]),
+        ("hook.", ["GitTrust.cs", "RepositoryHooks.cs"]),
         ("--refmap=", ["GitTexts.cs"]),
-        // The parser's run with no repository, and the variables a run in a repository is given none of (P1).
-        ("GIT_DIR", ["GitTrustScan.cs", "GitRunner.cs"]),
+        // The variables a run in a repository is given none of (P1).
+        ("GIT_DIR", ["GitRunner.cs"]),
         ("GIT_TERMINAL_PROMPT", ["GitRunner.cs"]),
         ("core.quotepath", ["GitRunner.cs"]),
         ("--no-ext-diff", ["GitStatus.cs", "GitLog.cs"]),
@@ -106,7 +108,7 @@ public sealed partial class GitTextsTests
     [Fact]
     public void The_branch_a_pull_names_is_the_one_followed_in_a_plain_form()
     {
-        var settings = GitRemote.Settings("local\0branch.main.merge\nrefs/heads/main\0local\0branch.odd.merge\nrefs/heads/a:refs/heads/b\0local\0branch.plus.merge\n+refs/heads/x\0local\0branch.star.merge\nrefs/heads/*\0local\0branch.tag.merge\nrefs/tags/v1\0");
+        var settings = GitRemote.Settings("local\0file:.git/config\0branch.main.merge\nrefs/heads/main\0local\0file:.git/config\0branch.odd.merge\nrefs/heads/a:refs/heads/b\0local\0file:.git/config\0branch.plus.merge\n+refs/heads/x\0local\0file:.git/config\0branch.star.merge\nrefs/heads/*\0local\0file:.git/config\0branch.tag.merge\nrefs/tags/v1\0");
         Assert.Equal("refs/heads/main", GitTexts.MergeOf(settings, "main"));
         Assert.Null(GitTexts.MergeOf(settings, "odd"));
         Assert.Null(GitTexts.MergeOf(settings, "plus"));
@@ -145,7 +147,7 @@ public sealed partial class GitTextsTests
     [Fact]
     public void A_branch_that_follows_a_branch_of_another_name_is_not_pushed()
     {
-        var settings = GitRemote.Settings("local\0branch.main.merge\nrefs/heads/other\0local\0branch.topic.merge\nrefs/heads/topic\0");
+        var settings = GitRemote.Settings("local\0file:.git/config\0branch.main.merge\nrefs/heads/other\0local\0file:.git/config\0branch.topic.merge\nrefs/heads/topic\0");
         Assert.Contains("other", GitTexts.FollowsAnotherName(settings, "main"));
         Assert.Null(GitTexts.FollowsAnotherName(settings, "topic"));
         Assert.Null(GitTexts.FollowsAnotherName(settings, "free"));
@@ -155,7 +157,7 @@ public sealed partial class GitTextsTests
     [Fact]
     public void The_remote_of_a_push_is_origin_where_the_push_names_it_and_the_settings_choice_otherwise()
     {
-        var settings = GitRemote.Settings("local\0branch.main.remote\norigin\0local\0branch.main.pushremote\nbackup\0local\0branch.topic.pushremote\nbackup\0");
+        var settings = GitRemote.Settings("local\0file:.git/config\0branch.main.remote\norigin\0local\0file:.git/config\0branch.main.pushremote\nbackup\0local\0file:.git/config\0branch.topic.pushremote\nbackup\0");
         // A branch without an upstream is pushed to origin by name, whatever else is set.
         Assert.Equal("origin", GitTexts.PushRemote(null, "topic", settings));
         // With an upstream: the branch's pushRemote or remote.pushDefault first.
@@ -179,5 +181,24 @@ public sealed partial class GitTextsTests
         Assert.Equal("9b8e7d6", GitTexts.CommittedHash("[main (root-commit) 9b8e7d6] First\n"));
         Assert.Equal("3a1f2c0", GitTexts.CommittedHash("warning: something\n[topic 3a1f2c0] Subject\n"));
         Assert.Null(GitTexts.CommittedHash("nothing to commit, working tree clean\n"));
+    }
+
+    /// <summary>
+    /// A stage leaves every submodule out (AG-1.6, 2026-11-30): git add looks into each with its own settings. Stage all
+    /// becomes the work tree but them; a stage of files loses a submodule's own path and excludes each; one of
+    /// submodules alone is not made (the exclusions alone would stage everything); every other command is as it was.
+    /// </summary>
+    [Fact]
+    public void A_stage_leaves_every_submodule_out()
+    {
+        var submodules = GitTexts.Submodules("100644 " + new string('a', 40) + " 0\ta.txt\0160000 " + new string('b', 40) + " 0\tlibs/zip\0160000 " + new string('c', 40) + " 0\tlibs/odd name\0");
+        Assert.Equal(["libs/zip", "libs/odd name"], submodules);
+        Assert.Equal(["add", "-A", "--", ".", ":(exclude,literal)libs/zip", ":(exclude,literal)libs/odd name"], GitTexts.WithoutSubmodules(GitTexts.StageAllArguments, submodules));
+        Assert.Equal(["add", "--", "a.txt", ":(exclude,literal)libs/zip", ":(exclude,literal)libs/odd name"], GitTexts.WithoutSubmodules(GitTexts.StageArguments(["a.txt", "libs/zip"]), submodules));
+        Assert.Null(GitTexts.WithoutSubmodules(GitTexts.StageArguments(["libs/zip"]), submodules));
+        Assert.Equal(GitTexts.StageAllArguments, GitTexts.WithoutSubmodules(GitTexts.StageAllArguments, []));
+        Assert.Equal(GitTexts.UnstageAllArguments, GitTexts.WithoutSubmodules(GitTexts.UnstageAllArguments, submodules));
+        Assert.Contains("--quiet", new Branch("main", false, null, 0, 0, false).SwitchArguments);
+        Assert.Contains("--quiet", GitBranches.CreateArguments("topic"));
     }
 }

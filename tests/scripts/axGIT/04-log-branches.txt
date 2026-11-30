@@ -27,8 +27,8 @@ run git -C clone add .
 run git -C clone commit -q -m "from the clone"
 run git -C clone push -q origin main
 start git {temp}\repo
-# AG-1.6 (G1, the review's sixth pass): every repository is asked about once before git runs in it; Alt+T trusts it.
-expect state "notice":"This repository is not trusted yet"
+# AG-1.6 (the prune of 2026-11-30): every repository is asked about once before git runs in it; Alt+T trusts it.
+expect state "notice":"Run git in this repository?"
 wait 1200
 keys alt+t
 expect said ! Trusted

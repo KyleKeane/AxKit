@@ -122,7 +122,8 @@ gets its page shown in place of the transcript while it holds the screen, and no
   still Ready and not Done.
 - AT-1.5 `AxTerminalApp.Run(args)` is the entry point (AX-1.7), one call into `AppHost.Run` with the log name
   `axTerminal`, the usage text, the settings (`axTerminal.json`) and the window.
-- AT-1.5a **A command handed over** (2026-11-21; docs/axTask/forms-framework.md AF-4.5, AF-7.4).
+- AT-1.5a **A command handed over** (2026-11-21; docs/axTask/forms-framework.md AF-4.5, AF-7.4; since 2026-11-30
+  also axGIT's Open in axTerminal, a repository's hook or program the user chose to run, docs/axGIT/SPEC.md AG-1.6d).
   `terminal [<folder>] --command <program> [<argument> ...]`: everything after `--command` is one command, its
   parts as the process's own arguments, one each, whatever they look like; the one folder stands before the option
   (`HandedCommand.Parse`). The window makes one line of them for the shell it starts, each part quoted by that

@@ -255,8 +255,8 @@ re-marking).
 - At four: **Move by paragraph in a commit's details** (05): a Ctrl+Tab first. Example; 3.
 - At four: **Read what was agreed to on this computer** (06): Licence (2), Escape, and the close of the next
   check. Example; 3.
-- At four: **Trust a repository** (07): Tab, Tab, Space, Alt+F4. The button is "&Trust this repository": Alt+T in
-  one key. Recommended.
+- At four: **Trust a repository at its question** (07): Tab, Tab, Shift+Tab, Enter: the script reads each answer. Enter
+  alone answers Trust, the answer the question starts on (Alt+T too): one key.
 
 ## axMCP (3 over four, 4 at four)
 

@@ -7,8 +7,8 @@ namespace AxGit.Core;
 /// act on the whole repository, and the two texts of git's output that an announcement is chosen by. With the
 /// classes beside it this folder is the one place for everything git is told and everything read from it:
 /// <see cref="GitRunner"/> starts git (the program, the fixed configuration, the environment, the timeout);
-/// <see cref="GitStatus"/>, <see cref="GitLog"/>, <see cref="GitBranches"/>, <see cref="GitTrust"/> and
-/// <see cref="GitRemote"/> each hold the arguments of one command next to the parser of its output, and the records
+/// <see cref="GitStatus"/>, <see cref="GitLog"/>, <see cref="GitBranches"/> and <see cref="GitRemote"/> each hold the
+/// arguments of one command next to the parser of its output (<see cref="GitTrust"/> what every command runs with), and the records
 /// they make (<see cref="ChangedFile"/>, <see cref="Commit"/>, <see cref="Branch"/>) hold the arguments of the
 /// commands on one file, commit or branch. The window passes these argument lists on and reads the records; it
 /// writes no option of git's and matches no text of git's itself, which <c>GitTextsTests</c> checks off the sources.
@@ -38,6 +38,43 @@ public static partial class GitTexts
 
     /// <summary>Discard the changes to the files given: index and working tree back to HEAD. Never asked for an untracked file, which git would not know.</summary>
     public static IReadOnlyList<string> DiscardArguments(IEnumerable<string> paths) => ["restore", "--staged", "--worktree", "--", .. paths];
+
+    // A stage never looks into a submodule (SPEC.md AG-1.6, 2026-11-30): git add looks into every submodule whatever
+    // the settings say (git status in each, with that submodule's own settings, which the question before the command
+    // does not list: its clean filter ran, tried with git 2.53), so each submodule is left out of every stage by its
+    // path, and a submodule itself is staged in axTerminal.
+
+    /// <summary>git's index with its modes, ended by zero characters, to find the submodules (mode 160000) a stage leaves out; runs nothing.</summary>
+    public static readonly IReadOnlyList<string> IndexArguments = ["ls-files", "--stage", "-z"];
+
+    /// <summary>The paths of the submodules in git's answer to <see cref="IndexArguments"/>: "160000 hash 0\tpath" entries.</summary>
+    public static IReadOnlyList<string> Submodules(string output) =>
+        [.. output.Split('\0').Where(entry => entry.StartsWith("160000 ", StringComparison.Ordinal) && entry.Contains('\t'))
+            .Select(entry => entry[(entry.IndexOf('\t') + 1)..]).Distinct(StringComparer.Ordinal)];
+
+    /// <summary>
+    /// A stage (<c>git add</c>) with every submodule of <paramref name="submodules"/> left out: a submodule's own path
+    /// taken out of the paths named, and each one excluded by its literal path; with no path named, the whole work tree
+    /// but them. Null when every path named was a submodule's, so that nothing would be named: the exclusions alone would
+    /// stage everything. Any other command is given back as it is.
+    /// </summary>
+    public static IReadOnlyList<string>? WithoutSubmodules(IReadOnlyList<string> arguments, IReadOnlyList<string> submodules)
+    {
+        if (arguments.FirstOrDefault() != "add" || submodules.Count == 0)
+        {
+            return arguments;
+        }
+
+        var dashes = arguments.ToList().IndexOf("--");
+        var options = dashes < 0 ? arguments : arguments.Take(dashes).ToList();
+        var paths = dashes < 0 ? ["."] : arguments.Skip(dashes + 1).Where(path => !submodules.Contains(path, StringComparer.Ordinal)).ToList();
+        if (paths.Count == 0)
+        {
+            return null;
+        }
+
+        return [.. options, "--", .. paths, .. submodules.Select(path => $":(exclude,literal){path}")];
+    }
 
     /// <summary>Commit what is staged with the message given, which is one argument, never a file or an editor.</summary>
     public static IReadOnlyList<string> CommitArguments(string message) => ["commit", "-m", message];

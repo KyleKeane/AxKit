@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-889 goals counted: 87 over four actions, 77 at four, 725 within three.
+891 goals counted: 87 over four actions, 77 at four, 727 within three.
 The map covers 7 apps and 58 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -137,7 +137,7 @@ The map covers 7 apps and 58 nodes: 0 nodes with a waypoint more than two action
 - **Read the history and switch branches: Read a commit of the log**, 4 actions (`tests/scripts/axGIT/04-log-branches.txt`): Alt+2 (Log); Enter; Down, Down, Down, Down, Down, Down (one move); Ctrl+Tab (Switch between the list and the text).
 - **Use axGIT's text, notices and axKit menu: Move by paragraph in a commit's details**, 4 actions (`tests/scripts/axGIT/05-text-notices.txt`): Ctrl+Tab (Switch between the list and the text); Alt+2 (Log); Enter; Ctrl+Down, Ctrl+Down (one move).
 - **Agree to the reminder before the first repository opens: Read what was agreed to on this computer**, 4 actions (`tests/scripts/axGIT/06-consent.txt`): Licence (F1, its name and Enter: 2); Escape; Close the window (Alt+F4).
-- **Open a repository that runs programs of its own: Trust a repository**, 4 actions (`tests/scripts/axGIT/07-own-programs.txt`): Tab; Tab; Space; Close the window (Alt+F4).
+- **Answer the question before git runs in a repository: Trust a repository at its question**, 4 actions (`tests/scripts/axGIT/07-the-question.txt`): Tab; Tab; Shift+Tab; Enter.
 
 ## axHelp
 

@@ -4,30 +4,24 @@ using AxKit.Core;
 namespace AxGit.Tests;
 
 /// <summary>
-/// The seal over axGIT's trusted repositories and what each trust is for (SPEC.md AG-1.6, AG-8.1a, bundle AX-5.6;
-/// repairs.md R-53): a repository something other than axKit wrote into the list is not trusted, and a trusted one
-/// that would run something else than when it was trusted is asked about again. A trust is kept with the scan's
-/// mark (<see cref="TrustScan.Mark"/>) and, since the review's seventh pass (T1), its git folder's identity
-/// (<see cref="FolderIdentity"/>); here marks of lines and identities made up stand for them.
+/// The seal over the repositories the user said to run git in, and what each answer is kept with (SPEC.md AG-1.6,
+/// AG-8.1a, bundle AX-5.6): the repository's path and its .git's identity (<see cref="FolderIdentity"/>), nothing
+/// else since the prune of 2026-11-30; a repository something other than axKit wrote into the list is asked about;
+/// another .git at the same path is asked about as a new one; and a file of before, whose trusts were kept with a
+/// mark of what axGIT's own reading found, keeps its seal and is asked about once more. Identities made up stand for
+/// the real ones.
 /// </summary>
 public sealed class GitSealTests
 {
-    private static string M(params string[] lines) => GitTrust.Mark(lines);
-
-    private static readonly string Hook = M("hook post-checkout");
-
-    /// <summary>A git folder on NTFS, whose identity lasts.</summary>
+    /// <summary>A .git on NTFS, whose identity lasts.</summary>
     private static readonly FolderIdentity Folder = new("NTFS", "9CC676A6C6768076", "0000000000000000003C0000000B00E3");
-
-    /// <summary>A scan that found <paramref name="mark"/> in the git folder <paramref name="identity"/>, the only git folder it read.</summary>
-    private static TrustScan S(string mark, FolderIdentity? identity) => new([], null, mark, Identity: identity, Identities: identity is null ? [] : [identity]);
 
     private static string Saved(TempFolder temp)
     {
         var path = Path.Combine(temp.Path, "axGIT.json");
         var settings = new GitSettings { FontSize = 14 };
         settings.RememberRepository(@"C:\repo");
-        settings.Trust(@"C:\repo", S(Hook, Folder));
+        settings.Trust(@"C:\repo", Folder);
         settings.Save(path);
         return path;
     }
@@ -39,115 +33,61 @@ public sealed class GitSealTests
         var path = Saved(temp);
         Assert.True(SettingsText.HasSeal(path));
         Assert.DoesNotContain("trustedRepositories", File.ReadAllText(path));
+        Assert.DoesNotContain("risks", File.ReadAllText(path));
 
         var settings = GitSettings.Load(path, out var error);
         Assert.Null(error);
-        Assert.True(settings.Trusts(@"c:\REPO", S(Hook, Folder)));
+        Assert.True(settings.Trusts(@"c:\REPO", Folder));
 
-        // Trusting another repository through the window is sealed again by its save.
-        Assert.True(settings.Trust(@"C:\other", S(M("core.fsmonitor"), Folder)));
+        // Another answer through the window is sealed again by its save.
+        Assert.True(settings.Trust(@"C:\other", Folder with { FileId = "2" }));
         settings.Save(path);
         settings = GitSettings.Load(path, out error);
         Assert.Null(error);
-        Assert.True(settings.Trusts(@"C:\other", S(M("core.fsmonitor"), Folder)));
-        Assert.True(settings.Trusts(@"C:\repo", S(Hook, Folder)));
-    }
-
-    [Fact]
-    public void A_trusted_repository_that_gains_a_hook_is_asked_about_again()
-    {
-        var settings = new GitSettings();
-        Assert.False(settings.Trusts(@"C:\repo", S(Hook, Folder)));
-        Assert.False(settings.WasTrusted(@"C:\repo"));
-
-        Assert.True(settings.Trust(@"C:\repo", S(Hook, Folder)));
-        Assert.True(settings.Trusts(@"C:\repo", S(Hook, Folder)));
-        Assert.False(settings.Trust(@"C:\repo", S(Hook, Folder)));
-
-        // One hook more, one configured program more, or another hook in its place: not what was trusted.
-        Assert.False(settings.Trusts(@"C:\repo", S(M("hook post-checkout", "hook pre-commit"), Folder)));
-        Assert.False(settings.Trusts(@"C:\repo", S(M("core.fsmonitor", "hook post-checkout"), Folder)));
-        Assert.False(settings.Trusts(@"C:\repo", S(M("hook pre-push"), Folder)));
-        Assert.True(settings.WasTrusted(@"C:\repo"));
-        Assert.False(settings.TrustedAnother(@"C:\repo", Folder));
-
-        // Trusted again with what it runs now: one entry, for the new mark.
-        Assert.True(settings.Trust(@"C:\repo", S(M("hook post-checkout", "hook pre-commit"), Folder)));
-        Assert.Single(settings.Trusted);
-        Assert.True(settings.Trusts(@"C:\repo", S(M("hook pre-commit", "hook post-checkout"), Folder)));
-        Assert.False(settings.Trusts(@"C:\repo", S(Hook, Folder)));
+        Assert.True(settings.Trusts(@"C:\other", Folder with { FileId = "2" }));
+        Assert.True(settings.Trusts(@"C:\repo", Folder));
     }
 
     /// <summary>
-    /// T1 (the seventh pass): a trust is for the git folder it was given in. Another folder at the same path, with the
-    /// same mark, is not trusted, and the notice can say so; a volume whose identities do not last keeps no trust (the
-    /// decision for FAT, exFAT and a share that names no file system, tested here without such a volume).
+    /// An answer is for the .git it was given for: another one at the same path (a clone made again) is asked about;
+    /// a volume whose identities do not last (FAT, exFAT, a share, whatever file system it reports) keeps no answer,
+    /// and such a repository is asked about at every opening. Decided from the identities: no such volume here.
     /// </summary>
     [Fact]
-    public void A_trust_holds_only_in_the_git_folder_it_was_given_in()
+    public void An_answer_holds_only_for_the_git_folder_it_was_given_for()
     {
         var settings = new GitSettings();
-        Assert.True(settings.Trust(@"C:\repo", S(Hook, Folder)));
-        var another = Folder with { FileId = "0000000000000000003C0000000B00E4" };
-        Assert.False(settings.Trusts(@"C:\repo", S(Hook, another)));
-        Assert.True(settings.TrustedAnother(@"C:\repo", another));
-        Assert.True(settings.TrustedAnother(@"C:\repo", null));
-        Assert.False(settings.Trusts(@"C:\repo", S(Hook, null)));
+        Assert.False(settings.Trusts(@"C:\repo", Folder));
+        Assert.True(settings.Trust(@"C:\repo", Folder));
+        Assert.False(settings.Trust(@"C:\repo", Folder));
+        Assert.Single(settings.Trusted);
+        Assert.False(settings.Trusts(@"C:\repo", Folder with { FileId = "0000000000000000003C0000000B00E4" }));
+        Assert.False(settings.Trusts(@"C:\repo", null));
+        Assert.False(settings.Trusts(@"C:\elsewhere", Folder));
 
-        // The rule of the file systems: NTFS and ReFS last; every other, or none read, does not.
+        // Answered again for the new one: one entry, for it.
+        Assert.True(settings.Trust(@"C:\repo", Folder with { FileId = "5" }));
+        Assert.Single(settings.Trusted);
+        Assert.False(settings.Trusts(@"C:\repo", Folder));
+
         foreach (var lasting in new[] { "NTFS", "ReFS", "ntfs" })
         {
             Assert.True(FolderIdentity.IsLasting(lasting, remote: false), lasting);
-            // N3 (the eighth pass): on a share, whatever file system it reports, nothing lasts.
             Assert.False(FolderIdentity.IsLasting(lasting, remote: true), lasting);
             var shared = new FolderIdentity(lasting, "0000000000000001", "00000000000000000000000000000002", Remote: true);
-            Assert.False(shared.Lasting);
-            Assert.False(settings.Trust(@"\\server\share\repo", S(Hook, shared)));
+            Assert.False(settings.Trust(@"\\server\share\repo", shared));
         }
 
         foreach (var passing in new[] { "FAT", "FAT32", "exFAT", "UDF", "CDFS", string.Empty })
         {
             Assert.False(FolderIdentity.IsLasting(passing, remote: false), passing);
             var there = new FolderIdentity(passing, "0000000000000001", "00000000000000000000000000000002");
-            Assert.False(there.Lasting);
-            Assert.False(settings.Trust(@"C:\stick", S(Hook, there)));
-            Assert.False(settings.Trusts(@"C:\stick", S(Hook, there)));
+            Assert.False(settings.Trust(@"C:\stick", there));
+            Assert.False(settings.Trusts(@"C:\stick", there));
         }
 
-        Assert.False(settings.WasTrusted(@"C:\stick"));
         Assert.False(new FolderIdentity("NTFS", "0000000000000001", string.Empty).Lasting);
-        Assert.False(settings.Trust(@"C:\stick", S(Hook, null)));
-
-        // L4 (the review's ninth pass): the opened git folder lasts, a submodule's git folder on a stick does not: no
-        // trust kept, and the notice names the stick's file system. Decided from the identities: no FAT volume here.
-        var stick = new FolderIdentity("FAT32", "0000000000000001", "00000000000000000000000000000002");
-        var mixed = new TrustScan([], null, Hook, Identity: Folder, Identities: [Folder, stick]);
-        Assert.False(mixed.Lasting);
-        Assert.Equal(stick, mixed.NotLasting);
-        Assert.False(settings.Trust(@"C:\mixed", mixed));
-        settings.Trusted.Add(new TrustedRepository(@"C:\mixed", Hook, Folder.Text));
-        Assert.False(settings.Trusts(@"C:\mixed", mixed));
-        Assert.True(settings.Trusts(@"C:\mixed", mixed with { Identities = [Folder] }));
-        Assert.Null((mixed with { Identities = [Folder] }).NotLasting);
-        Assert.False((mixed with { Identities = [Folder, new FolderIdentity("NTFS", "1", "2", Remote: true)] }).Lasting);
-
-        // A trust from before the identities, with a mark that matches: asked about once more.
-        settings.Trusted.Add(new TrustedRepository(@"C:\old", Hook));
-        Assert.False(settings.Trusts(@"C:\old", S(Hook, Folder)));
-        Assert.True(settings.WasTrusted(@"C:\old"));
-        Assert.False(settings.TrustedAnother(@"C:\old", Folder));
-    }
-
-    [Fact]
-    public void The_mark_is_of_the_lines_whatever_their_order_and_fields_cannot_run_together()
-    {
-        Assert.Equal(M("a", "b"), M("b", "a"));
-        Assert.NotEqual(M("ab"), M("a", "b"));
-        Assert.NotEqual(M(), M("a"));
-        Assert.Equal(64, Hook.Length);
-
-        // T3 (the seventh pass): a line in other case is another line.
-        Assert.NotEqual(M("a", "b"), M("B", "A"));
+        Assert.False(settings.Trust(@"C:\stick", null));
     }
 
     [Fact]
@@ -155,92 +95,74 @@ public sealed class GitSealTests
     {
         using var temp = new TempFolder("axgit-seal");
         var path = Saved(temp);
-        SettingsText.Change(path, whole => whole["trusted"]!.AsArray().Add(new System.Text.Json.Nodes.JsonObject { ["path"] = @"C:\elsewhere", ["risks"] = Hook, ["identity"] = Folder.Text }));
+        SettingsText.Change(path, whole => whole["trusted"]!.AsArray().Add(new System.Text.Json.Nodes.JsonObject { ["path"] = @"C:\elsewhere", ["identity"] = Folder.Text }));
 
         var settings = GitSettings.Load(path, out var error);
-        Assert.Equal(GitSettings.TrustNotUsed + " " + AxKit.Core.SettingsSeal.CopyKept, error);
+        Assert.Equal(GitSettings.TrustNotUsed + " " + SettingsSeal.CopyKept, error);
         Assert.True(SettingsSeal.IsRefusal(error!));
         Assert.Empty(settings.Trusted);
-        Assert.False(settings.Trusts(@"C:\elsewhere", S(Hook, Folder)));
-        Assert.False(settings.Trusts(@"C:\repo", S(Hook, Folder)));
+        Assert.False(settings.Trusts(@"C:\elsewhere", Folder));
+        Assert.False(settings.Trusts(@"C:\repo", Folder));
         Assert.Equal(14, settings.FontSize);
         Assert.Equal([@"C:\repo"], settings.RecentRepositories);
 
         // The older key written into a sealed file is refused the same way.
         path = Saved(temp);
         SettingsText.Change(path, whole => whole["trustedRepositories"] = new System.Text.Json.Nodes.JsonArray(@"C:\elsewhere"));
-        settings = GitSettings.Load(path, out error);
-        Assert.Equal(GitSettings.TrustNotUsed + " " + AxKit.Core.SettingsSeal.CopyKept, error);
-        Assert.False(settings.Trusts(@"C:\elsewhere", S(Hook, Folder)));
+        GitSettings.Load(path, out error);
+        Assert.Equal(GitSettings.TrustNotUsed + " " + SettingsSeal.CopyKept, error);
 
-        // A mark changed by hand, to make the trust fit other programs: refused.
-        path = Saved(temp);
-        SettingsText.Change(path, whole => whole["trusted"]![0]!["risks"] = M("hook pre-push"));
-        settings = GitSettings.Load(path, out error);
-        Assert.Equal(GitSettings.TrustNotUsed + " " + AxKit.Core.SettingsSeal.CopyKept, error);
-        Assert.False(settings.Trusts(@"C:\repo", S(M("hook pre-push"), Folder)));
-
-        // T1: an identity changed by hand, to make the trust fit another git folder: refused; and one taken out.
+        // An identity changed by hand, to make the answer fit another .git: refused; and one taken out.
         path = Saved(temp);
         SettingsText.Change(path, whole => whole["trusted"]![0]!["identity"] = (Folder with { FileId = "1" }).Text);
-        settings = GitSettings.Load(path, out error);
-        Assert.Equal(GitSettings.TrustNotUsed + " " + AxKit.Core.SettingsSeal.CopyKept, error);
+        GitSettings.Load(path, out error);
+        Assert.Equal(GitSettings.TrustNotUsed + " " + SettingsSeal.CopyKept, error);
         path = Saved(temp);
         SettingsText.Change(path, whole => whole["trusted"]![0]!.AsObject().Remove("identity"));
+        GitSettings.Load(path, out error);
+        Assert.Equal(GitSettings.TrustNotUsed + " " + SettingsSeal.CopyKept, error);
+
+        // Taking the seal out is no way around it.
+        path = Saved(temp);
+        SettingsText.RemoveSeal(path);
         settings = GitSettings.Load(path, out error);
-        Assert.Equal(GitSettings.TrustNotUsed + " " + AxKit.Core.SettingsSeal.CopyKept, error);
+        Assert.Equal(GitSettings.TrustNotUsed + " " + SettingsSeal.CopyKept, error);
+        Assert.False(settings.Trusts(@"C:\repo", Folder));
     }
 
-    /// <summary>T1: a file sealed before the identities, its trusts with no identity, keeps its seal: no refusal after the update, and each repository asked about once more.</summary>
+    /// <summary>
+    /// A file sealed before the prune, its trusts kept with a mark (and before that without an identity, or as bare
+    /// paths before the seal): it keeps its seal, so the update brings no refusal, and every one of its trusts is
+    /// dropped, the repository asked about once more with the one question; the next save seals what is kept now.
+    /// </summary>
     [Fact]
-    public void A_file_sealed_before_the_identities_keeps_its_seal()
+    public void A_file_of_before_keeps_its_seal_and_its_trusts_are_asked_about_again()
     {
         using var temp = new TempFolder("axgit-seal");
         var path = Path.Combine(temp.Path, "axGIT.json");
-        var settings = new GitSettings();
-        settings.Trusted.Add(new TrustedRepository(@"C:\repo", Hook));
-        settings.Save(path);
-        Assert.DoesNotContain("\"identity\": \"", File.ReadAllText(path));
-
-        settings = GitSettings.Load(path, out var error);
-        Assert.Null(error);
-        Assert.Equal([new TrustedRepository(@"C:\repo", Hook)], settings.Trusted);
-        Assert.False(settings.Trusts(@"C:\repo", S(Hook, Folder)));
-        Assert.True(settings.Trust(@"C:\repo", S(Hook, Folder)));
-        settings.Save(path);
-        settings = GitSettings.Load(path, out error);
-        Assert.Null(error);
-        Assert.True(settings.Trusts(@"C:\repo", S(Hook, Folder)));
-    }
-
-    [Fact]
-    public void A_file_from_before_the_seal_keeps_its_repositories_asks_about_them_again_and_is_sealed_by_the_next_save()
-    {
-        using var temp = new TempFolder("axgit-seal");
-        var path = temp.File("axGIT.json", """{"recentRepositories":["C:\\repo"],"trustedRepositories":["C:\\repo","c:\\REPO"," "]}""");
+        var older = new GitSettings();
+        older.RememberRepository(@"C:\repo");
+        older.Trusted.Add(new TrustedRepository(@"C:\repo", Folder.Text) { Risks = "0123456789ABCDEF" });
+        older.Trusted.Add(new TrustedRepository(@"C:\before-identities") { Risks = "0123456789ABCDEF" });
+        older.Save(path);
+        Assert.Contains("\"risks\"", File.ReadAllText(path));
 
         var settings = GitSettings.Load(path, out var error);
         Assert.Null(error);
-        Assert.Equal([new TrustedRepository(@"C:\repo", string.Empty)], settings.Trusted);
-        // L5 (the fifth pass): a trust from before the marks, with no mark, is no trust: the repository is asked about
-        // once more, as one that was trusted, and the trust given then is bound to its mark.
-        Assert.False(settings.Trusts(@"C:\repo", S(Hook, Folder)));
-        Assert.False(settings.Trusts(@"C:\repo", S(string.Empty, Folder)));
-        Assert.True(settings.WasTrusted(@"C:\repo"));
-        Assert.True(settings.Trust(@"C:\repo", S(Hook, Folder)));
-        Assert.False(settings.Trusts(@"C:\repo", S(M("hook pre-push"), Folder)));
-
+        Assert.Empty(settings.Trusted);
+        Assert.False(settings.Trusts(@"C:\repo", Folder));
+        Assert.Equal([@"C:\repo"], settings.RecentRepositories);
+        Assert.True(settings.Trust(@"C:\repo", Folder));
         settings.Save(path);
-        Assert.True(SettingsText.HasSeal(path));
-        Assert.DoesNotContain("trustedRepositories", File.ReadAllText(path));
+        Assert.DoesNotContain("\"risks\"", File.ReadAllText(path));
         settings = GitSettings.Load(path, out error);
         Assert.Null(error);
-        Assert.True(settings.Trusts(@"C:\repo", S(Hook, Folder)));
+        Assert.True(settings.Trusts(@"C:\repo", Folder));
 
-        // Taking the seal out afterwards is no way around it.
-        SettingsText.RemoveSeal(path);
-        settings = GitSettings.Load(path, out error);
-        Assert.Equal(GitSettings.TrustNotUsed + " " + AxKit.Core.SettingsSeal.CopyKept, error);
-        Assert.False(settings.Trusts(@"C:\repo", S(Hook, Folder)));
+        // A file from before the seal, its bare paths: read, dropped, no refusal.
+        var bare = temp.File("bare.json", """{"recentRepositories":["C:\\repo"],"trustedRepositories":["C:\\repo"]}""");
+        settings = GitSettings.Load(bare, out error);
+        Assert.Null(error);
+        Assert.Empty(settings.Trusted);
     }
 }

@@ -3,7 +3,7 @@
 Written by `tools/key-map.ps1` from `docs/axKit/window-commands.json`, `src/AxKit.Forms/BundleKeys.cs` and
 `docs/axKit/key-families.json`; never edit it by hand. Every key of every window and what it does in each app.
 
-The inventory holds 1011 commands with a key in 18 apps, on 146 different keys, counting the
+The inventory holds 1013 commands with a key in 18 apps, on 146 different keys, counting the
 second keys some commands answer. 73 keys have one meaning wherever they are; 73 have several.
 23 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
 are window keys, each in its window's own table.
@@ -332,6 +332,15 @@ Window key, in axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axT
 - axGIT: Select all files.
 - axMCP: Select all of your servers.
 
+### Ctrl+K
+
+Window key, in axCalc, axClaude, axDown, axGIT, axJSON, axPreview and axTerminal. 4 meanings.
+
+- axCalc, axClaude and axTerminal: Bookmark this line.
+- axDown and axPreview: Link.
+- axJSON: Key.
+- axGIT: Repository hooks.
+
 ### Ctrl+L
 
 Window key, in axDown, axGIT, axJSON, axPass and axPreview. 4 meanings.
@@ -433,14 +442,6 @@ Bundle key, in axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axT
 - axAutomate, axMCP, axPass, axTask and axTemplate: The field's menu.
 - axFile: The line's menu.
 
-### Ctrl+K
-
-Window key, in axCalc, axClaude, axDown, axJSON, axPreview and axTerminal. 3 meanings.
-
-- axCalc, axClaude and axTerminal: Bookmark this line.
-- axDown and axPreview: Link.
-- axJSON: Key.
-
 ### F12
 
 Window key, in axDown, axFile, axJSON, axMedia and axPreview. 3 meanings.
@@ -464,6 +465,14 @@ Window key, in axAutomate, axFile, axMCP, axPass and axTask. 3 meanings.
 - axAutomate, axMCP, axPass and axTask: New list.
 - axFile: New folder.
 - axPass: New group.
+
+### Ctrl+T
+
+Window key, in axDown, axFile, axGIT and axPreview. 3 meanings.
+
+- axDown and axPreview: Table.
+- axFile: New text file.
+- axGIT: Open in axTerminal.
 
 ### Ctrl+1
 
@@ -646,13 +655,6 @@ Bundle key, in axCalc, axDown and axJSON. 2 meanings.
 
 - axDown and axJSON: Save.
 - axCalc: Save history.
-
-### Ctrl+T
-
-Window key, in axDown, axFile and axPreview. 2 meanings.
-
-- axDown and axPreview: Table.
-- axFile: New text file.
 
 ### Ctrl+Shift+4
 

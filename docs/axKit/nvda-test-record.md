@@ -796,6 +796,34 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axGIT asks git, runs no hook or program of the repository's, and shows them (the prune of 2026-11-30)
+
+The maintainer's decision of 2026-11-30 (`docs/axGIT/SPEC.md` AG-1.6 to AG-1.6e): axGIT no longer reads git's files
+itself; it asks one short question before git runs in a repository ("Run git in this repository? …"), and every git
+process after it runs no hook and none of the programs the repository's settings name, as git lists them; a changing
+command says once what it did not run; Repository hooks (Ctrl+K) shows them, saves them as text, and Open in
+axTerminal (Ctrl+T) hands one to axTerminal typed and not sent, after one question. Held by unit tests against git
+(`GitSessionTests`, `GitTrustTests`, `GitRepositoryHooksTests`); played on the hidden desktop, without NVDA, on
+2026-11-30: every script of `tests/scripts/axGIT`, the new `07-the-question` and `09-repository-hooks` among them. The
+owed hearings of the trust notices of the review's fourth to eleventh passes went with those notices. Still owed,
+`docs/axGIT/nvda-test-plan.md` sections 1, 6 and 7, and 9:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): scripts 01, 07, 09 and 10; whether the question, with the folder
+   first, is heard whole and is the right length at each new repository, and whether "Trusted" and the Changes list
+   follow it once each and in that order.
+2. With NVDA listening: "Committed <hash>. axGIT did not run the pre-commit hook; Repository hooks shows it." heard
+   whole, and whether the sentence is the right length after every first changing command of a repository with hooks.
+3. With NVDA listening: Repository hooks in the details, a long hook's text read line by line, and the question of
+   Open in axTerminal read whole before its buttons.
+4. By ear: Open in axTerminal's Open, an axTerminal window whose field says "Command, put here by another program and
+   not sent…" with `git hook run pre-commit`, and with a program's `sh.exe -c …` (a command with a double quote in it
+   is refused by PowerShell's rule and said in axTerminal).
+5. Live, with a git of 2.54 or later (not installed here): that `hook.<event>.enabled=false` turns off every hook of the
+   event, a hook of the settings among them.
+6. Carried from the fourth pass: "Push not started: This remote is a folder; push to it in a terminal. Nothing was
+   sent." and "Pull not started", each read at once on Ctrl+P and Ctrl+L; and a live push to a remote on a server
+   (section 4.4), which no script reaches.
+
 ## Owed: every word about the row says what axClaude saw and when (the twelfth review of 2026-11-30)
 
 The twelfth review of axClaude's message path, repaired on 2026-11-30 (`docs/axClaude/SPEC.md` D33, point 4, "Every
@@ -815,42 +843,6 @@ tools. Still owed:
 2. With Claude Code itself (the coordinating session's live runs): Escape at an idle prompt holding a draft (does
    Claude Code draw anything, and does it clear the draft), and whether 2.1.331 or later draws the interrupt and the
    restored message in one frame; what it draws after an Enter it drops, which the Enter sent again now waits for.
-
-## Owed: axGIT runs a hook or a program only in a form it fully reads (the review's eleventh pass of 2026-11-30)
-
-What a read-only review found in axGIT's trust check of the tenth pass, repaired on 2026-11-30 (`docs/axGIT/SPEC.md`
-AG-1.6, AG-1.6b): a path is read only under the names it really has (a short name, a trailing dot or space is a place
-not read); `~` is never resolved; a hook of the settings is hashed only when its command is one plain path; a program
-setting that names the work tree in any word, or holds a variable, a backtick or a backslash, is set aside on the
-changing commands; the sentence of the hooks set aside is "axGIT cannot read some of its hooks, or where they come from
-(…)". Held by unit tests against git (`GitTrustPositiveTests`); the window's words by the hidden run of
-`tests/scripts/axGIT` (`07-own-programs.txt` has a new check, `10-trust-shown.txt` the new sentence). Still owed,
-`docs/axGIT/nvda-test-plan.md` section 16:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): scripts 07 and 10 with their changed lines; whether the notice with
-   the sentence of the programs axGIT cannot follow is still the right length to listen to.
-2. By ear: a repository whose `core.hooksPath` is written through its folder's short name: "the hooks in …: a place
-   axGIT does not read, set aside".
-3. Live, with a git of 2.54 or later (not installed here): that `hook.<event>.enabled=false` turns off every hook of the
-   event (H-B of the tenth pass), and that a hook of the settings not in the plain form never runs through axGIT.
-
-## Owed: no hook runs through axGIT unless it read where it comes from (the review's tenth pass of 2026-11-29)
-
-What a read-only review found in axGIT's trust check of the ninth pass, repaired on 2026-11-29 (`docs/axGIT/SPEC.md`
-AG-1.6): an include whose settings file the scan does not parse sets every hook aside, and the notice says the other
-programs of such a file are not known; a run with no hooks turns every hook of the settings off by git's switch for each
-event and by name each one found, an included file's too; a hook of the settings whose program is a name on the PATH or
-a path through `~` is set aside; a `.gitmodules` that is a link or a folder is named; what trust means says that reads
-run no hook. Held by unit tests against git (`GitTrustIncludedTests`); no window script was played (every axGIT script
-needs git and is played only live), and `tests/scripts/axGIT/09-what-was-seen.txt` has the new words of what trust means.
-Still owed, `docs/axGIT/nvda-test-plan.md` section 15:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): script 09 with its changed lines; whether the longer text of what
-   trust means is still heard whole, and whether the notice is now too long to listen to.
-2. By ear: a clone with an include on a share: the notice names "the hooks a settings file axGIT does not read may name,
-   set aside: …" and says "The programs a settings file axGIT does not read may name are not known, …" after the
-   sentence of the hooks set aside.
-3. By ear: a clone whose `.gitmodules` is a link: "a link at .gitmodules" among the places.
 
 ## Owed: "taken" and "after" are read only from output (the eleventh review of 2026-11-30)
 
@@ -916,40 +908,6 @@ Played on the hidden desktop, without NVDA, on 2026-11-29: the new `tests/script
    its row after an interrupt that came before the row was seen bare (then axClaude says it as left and leaves it);
    whether Escape on an idle row with a draft clears it; a tab typed into the prompt as Claude Code draws it.
 
-## Owed: axGIT's reads run no hook, and a folder it cannot list is not empty (the review's ninth pass of 2026-11-29)
-
-What a read-only review found in axGIT's trust check of the eighth pass, repaired on 2026-11-29 (`docs/axGIT/SPEC.md`
-AG-1.6): no read runs a hook (the empty hooks folder for every read, the status with no index written); a hooks folder
-axGIT cannot list is set aside, and every hook name git knows is read by its exact path; any other folder of a git
-folder it cannot list refuses the opening; an emptied `core.hooksPath` sets the hooks aside; a trust is kept only where
-every git folder's identity lasts; the notice says that a place axGIT does not read is not covered by the trust.
-Played on the hidden desktop, without NVDA, on 2026-11-29: the changed `tests/scripts/axGIT/08-settings-and-servers.txt`
-and the recorded scripts of axGIT. Still owed, `docs/axGIT/nvda-test-plan.md` section 14:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): script 08's new check; whether the sentence "Your trust does not
-   cover what is in those places: it can change after you trust the repository, and axGIT does not ask you again." is
-   heard whole after the list of places, and whether the notice is now too long to listen to.
-2. By ear: a repository whose `.git\hooks` this account may not list (`icacls .git\hooks /deny <you>:(RD)`, taken out
-   afterwards): the notice names "the hooks in .git/hooks: cannot be listed, set aside".
-
-## Owed: axGIT trusts nothing its mark cannot cover (the review's eighth pass of 2026-11-28)
-
-What a read-only review found in axGIT's trust check of the seventh pass, repaired on 2026-11-28 (`docs/axGIT/SPEC.md`
-AG-1.6 to AG-1.6b): a hook axGIT cannot hash (a link, wherever it points) is named "set aside" and every changing
-command runs with no hooks; a submodule whose settings cannot be read refuses the opening, and `config.worktree` is read
-only where git reads it; every git folder read is in the mark by its identity, and a repository on a share keeps no
-trust between openings; a file only in the cloud is never opened before trust. Played on the hidden desktop, without
-NVDA, on 2026-11-28: the changed `tests/scripts/axGIT/10-trust-shown.txt` and the recorded scripts of axGIT. Still
-owed, `docs/axGIT/nvda-test-plan.md` section 13:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): script 10's new check; whether "hook pre-commit: a link, set aside"
-   and the sentence "axGIT cannot read some of its hooks or the folder they are in (…), so even trusted, …" are heard
-   whole in the notice, and whether the notice, longer by that sentence, still reads well.
-2. By the maintainer's hands: a linked hook trusted and a commit made (the script does not run); a submodule whose
-   settings file was spoiled ("Repository not opened"); a repository opened through `\\localhost\C$` (the sentence
-   about a drive with no lasting identity, "a share"); a repository in a OneDrive folder whose files are on demand
-   (not opened, "only in the cloud"), which no test could try on a real cloud drive.
-
 ## Owed: a message whose Enter went is never given back, a draft left on the row is said (the eighth review of 2026-11-28)
 
 The eighth review of axClaude's message path, repaired on 2026-11-28 (`docs/axClaude/SPEC.md` D33, point 4, "Once its
@@ -971,23 +929,6 @@ Still owed:
    draft hides the draft; whether Enter accepts an @ or / completion on the row; whether ConPTY and Claude Code keep
    ZWJ, FE0F and ZWSP on the row; the shell mode's `!` row; the 2.1.33x model picker and `/model` on the row; and
    that `/permissions` and `/tasks` open with nothing given back.
-
-## Owed: axGIT trusts the repository it showed, as it showed it (the review's seventh pass of 2026-11-28)
-
-What a read-only review found in axGIT's trust check of the sixth pass, repaired on 2026-11-28 (`docs/axGIT/SPEC.md`
-AG-1.6, AG-8.1a): a trust holds only in the git folder it was given in, by its identity on its volume, and on a
-volume whose identities do not last (FAT, exFAT) only while the repository stays open; every risk that names a file,
-a link or a value marks its source; the mark keeps values as written; what trust means says exactly what is read
-before it; a root through a junction opens after Trust. Played on the hidden desktop, without NVDA, on 2026-11-28:
-the new `tests/scripts/axGIT/10-trust-shown.txt`, the changed 01, 08 and 09, and the recorded scripts of axGIT,
-axTerminal and the AI tools. Still owed, `docs/axGIT/nvda-test-plan.md` section 12:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): script 10; whether "The repository in this folder is not the one
-   you trusted here, so nothing is trusted for it yet." is heard whole before the notice's other sentences, and
-   whether what trust means, longer by its first sentence, is still heard whole.
-2. By the maintainer's hands: a repository on a USB stick formatted FAT32 or exFAT (the sentence about the drive and
-   the trust that holds while it stays open); a repository opened through a junction; after the update, a repository
-   trusted in an earlier version asked about once more.
 
 ## Owed: a message given back only on positive evidence, every check one frame (the seventh review of 2026-11-27)
 
@@ -1031,60 +972,6 @@ Still owed:
    the wrapped-answers recording shows as "[Pasted text #1]".
 3. By the maintainer's hands: Save as in axDown on a file whose code page cannot hold a character, Enter in the Save
    dialog pressed twice: "Save as UTF-8?" holds its second; axFile's Add a program the same with the name field.
-
-## Owed: axGIT asks about every repository once (the review's sixth pass of 2026-11-28)
-
-What a read-only review found in axGIT's trust check of the fifth pass, repaired on 2026-11-28 (`docs/axGIT/SPEC.md`
-AG-1.6, AG-1.6a): every repository is asked about once before git runs in it, also one where nothing was found,
-whose notice "This repository is not trusted yet" says "axGIT found nothing of concern in it. It reads the
-repository's files itself and cannot promise that it found everything."; every notice says what trust means in one
-text; the scan reads HEAD, commondir, `.git` files, the index and path values strictly. Played on the hidden
-desktop, without NVDA, on 2026-11-28: `tests/scripts/axGIT` 01 to 09. Still owed, `docs/axGIT/nvda-test-plan.md`
-section 1 and section 11, with NVDA listening:
-
-1. The notice of a clean repository at its first opening: its title, the two sentences and what trust means, heard
-   whole, and whether the notice is now too long to hear on every new repository.
-2. Alt+T on that notice after its hold: "Trusted", then the window's title and the Changes list read as before.
-
-## Owed: axGIT trusts only what was seen, on the repository it read (the review's fifth pass of 2026-11-28)
-
-What a read-only review found in axGIT's trust check of the fourth pass, repaired on 2026-11-28 (`docs/axGIT/SPEC.md`
-AG-1.5, AG-1.6 to AG-1.6c): git works on the git folder the check read and no other; a path of the repository's is
-read only in a positive local form; a trust is checked again before it holds, and every changing command is checked
-before it runs; the notice writes out each program with its value and says the limit of trust; the repositories inside
-are those the index holds. Played on the hidden desktop, without NVDA, on 2026-11-28: the new
-`tests/scripts/axGIT/09-what-was-seen`, with the rest of axGIT's scripts. Still owed, `docs/axGIT/nvda-test-plan.md`
-section 10, with NVDA listening:
-
-1. The notice with "The programs as its settings write them: …" and the sentence of the limit of trust: whether a
-   long command line, with its hidden characters written out, is still heard whole, and whether the notice is now too
-   long to hear at each opening.
-2. Trust after the repository changed while the notice was open: "Working: checking…", then the notice again starting
-   "What axGIT finds in this repository changed while you were asked", with no "Trusted" before it.
-3. Ctrl+Shift+S in a trusted repository whose settings changed in a console: the notice at once, and no "Stage
-   failed" and no "Staged" heard.
-
-## Owed: axGIT runs nothing before trust, pushes only to a server (the review's fourth pass of 2026-11-28)
-
-What a read-only review found in axGIT's trust check of the third pass, repaired on 2026-11-28 (`docs/axGIT/SPEC.md`
-AG-1.6 to AG-1.6c, AG-5.4, AG-5.4c): before the user trusts a repository that holds a risk, axGIT runs no git command
-in it (its files are read by axKit's own code and git's parser of one file), and Keep it off closes it; a push goes
-to a server alone; a fetch and a pull name their own line; a trust holds the content of every hook and named file,
-and a hooks folder or a program in the work tree runs on no changing command. Played on the hidden desktop, without
-NVDA, on 2026-11-28: the changed `tests/scripts/axGIT/07-own-programs` and `08-settings-and-servers`, with the rest of
-axGIT's scripts. Still owed, `docs/axGIT/nvda-test-plan.md` sections 1.7, 7 and 9, with NVDA listening:
-
-1. The trust notice as a repository opens: whether "axGIT has run nothing in <path>." with the full path, the lists of
-   programs, settings and places, and "Keep it off closes the repository." is read whole and is not too long to hear
-   at each opening; and that "Not opened" after Keep it off, and "Trusted" followed by the Changes list, are each
-   heard once and in that order.
-2. A refresh that finds a new hook in an open repository: the notice, then "Repository closed" after Keep it off, and
-   the window's title and list then saying that no repository is open.
-3. "Push not started: This remote is a folder; push to it in a terminal. Nothing was sent." and "Pull not started",
-   each read at once on Ctrl+P and Ctrl+L.
-4. A live check with a remote on a server, section 4.4: Ctrl+P with a commit to push says "Pushed". Until the fourth
-   pass `tests/scripts/axGIT/04-log-branches` pushed to a folder, which axGIT no longer does, and no script reaches a
-   server.
 
 ## Owed: one message in flight, a notice the user's own key opened, no mark on a sign (the fifth review of 2026-11-27)
 

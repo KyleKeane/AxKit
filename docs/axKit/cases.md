@@ -9,9 +9,9 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 - 64 cases, 55 with a proof, 9 without.
 - A settings file: 19.
-- A sealed setting: 12.
+- A sealed setting: 11.
 - A key: 4.
-- A remembered path: 2.
+- A remembered path: 3.
 - A data folder or file: 9.
 - An outside program: 7.
 - Claude's working folder: 5.
@@ -206,17 +206,10 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-21, axGIT.**
 
-- Does: Trusts no repository, so git runs none of their own programs, keeps the other settings, and keeps the file as it was found beside it with .changed at the end of its name.
-- Says: The repositories you trusted in axGIT's settings were changed outside axKit and are not used: git runs none of their own programs. To trust one again, open it and choose Trust this repository. The file as it was found is kept beside it, with .changed at the end of its name.
+- Does: Keeps no answer to its question, so every repository is asked about again before git runs in it, keeps the other settings, and keeps the file as it was found beside it with .changed at the end of its name.
+- Says: The repositories you told axGIT to run git in were changed outside axKit and are not used: axGIT asks again before it runs git in any of them. The file as it was found is kept beside it, with .changed at the end of its name.
 - The words in the code: `GitSettings.TrustNotUsed` and `SettingsSeal.CopyKept`.
 - Proved by: `AxGit.Tests/GitSealTests.A_repository_added_by_hand_is_not_trusted_and_the_other_settings_stay`.
-- From: R-53.
-
-**C-22, axGIT.**
-
-- Does: A trusted repository whose own programs are not the ones it named when it was trusted, or whose hook or named file changed, is not trusted for them: nothing runs in it and the notice asks again.
-- Says: This repository runs programs of its own (the notice's title, then the programs by name)
-- Proved by: `AxGit.Tests/GitSealTests.A_trusted_repository_that_gains_a_hook_is_asked_about_again`.
 - From: R-53.
 
 **C-23, axFile.**
@@ -350,6 +343,15 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Says: nothing while listing
 - Proved by: `AxKit.Tests/LocalPathsTests.No_window_asks_whether_a_remembered_path_exists_except_through_LocalPaths`.
 - From: R-64.
+
+### A remembered path: planted
+
+**C-22, axGIT.**
+
+- Does: Another repository put at the path of one answered for (a clone made again): the answer was for the .git it was given for: the one question comes again, and no git runs in it until it is answered (a share or a drive whose identities do not last is asked at every opening).
+- Says: Run git in this repository? (the question's title, then its words)
+- Proved by: `AxGit.Tests/GitSealTests.An_answer_holds_only_for_the_git_folder_it_was_given_for`.
+- From: R-53.
 
 ## A data folder or file
 

@@ -1,0 +1,81 @@
+# Workflow: Answer the question before git runs in a repository
+# Needs: Git installed.
+# axGIT: the one short question of AG-1.6 (the prune of 2026-11-30; docs/axGIT/nvda-test-plan.md section 6): before
+# git runs in a repository it has not been told to use, axGIT asks once; Cancel opens nothing; Trust opens it, and the
+# next opening asks nothing. After it no hook of the repository runs through axGIT, and the command says so once.
+# The last check has the window refuse answers written into its settings file: that refusal is logged as an error.
+allow error were changed outside axKit and are not used
+file home\AxKit\axGIT.json {"checkForUpdates": false}
+# The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"},{"app":"axGIT","target":"Git","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"},{"app":"axPass","target":"KeePassXC","version":"0","when":"2026-10-31T00:00:00"}]}
+run git init -q -b main repo
+file repo\a.txt hello
+run git -C repo add .
+run git -C repo -c user.name=Test -c user.email=none commit -q -m first
+file repo\a.txt hello\nchanged
+# A hook that would stop every commit and leave a mark: axGIT never runs it.
+file repo\.git\hooks\pre-commit #!/bin/sh\necho ran > hook-ran.txt\nexit 1
+
+# Goal: Cancel the question
+# The question comes before anything runs in the repository; Escape, Cancel, opens nothing and runs no git.
+start git {temp}\repo
+expect state "notice":"Run git in this repository?"
+expect focus "name":"Run git in this repository?"
+expect text Enter: Trust.
+# The notice holds the answering keys for a second after it appears (KeyHold).
+wait 1200
+keys escape
+expect said Not opened
+expect state "notice":null
+expect state "title":"axGIT"
+expect state No repository
+refuse said Changes, 1 file
+close
+
+# Goal: Trust a repository at its question
+# Opened again: the question again, since nothing was answered; Enter, the answer the list starts on, opens it.
+start git {temp}\repo
+expect state "notice":"Run git in this repository?"
+wait 1200
+keys tab
+expect focus &Trust
+keys tab
+expect focus &Cancel
+keys shift+tab
+expect focus &Trust
+keys enter
+expect said Trusted
+expect state "notice":null
+expect focus Changes, 1 file
+# Check: No hook of the repository runs through axGIT, and the commit says so once
+# AG-1.6b, AG-1.6c: the pre-commit hook would stop the commit and leave a mark; the commit is made, and its result
+# names the hook it did not run and where it is shown.
+keys ctrl+shift+s
+expect said ! Staged a.txt
+expect state 1 staged
+keys ctrl+enter
+expect state "notice":"Commit 1 staged
+wait 1200
+type No hook ran
+keys enter
+expect said ! Committed
+expect said axGIT did not run the pre-commit hook; Repository hooks shows it.
+run cmd /c if exist repo\hook-ran.txt exit 1
+close
+
+# Check: A repository answered for opens without the question
+start git {temp}\repo
+expect focus Changes, no changes
+expect state "notice":null
+refuse said Run git in this repository?
+close
+
+# Check: Answers another program wrote in the settings file are not used
+# AG-8.1a and the bundle's repair R-53: the window sealed the file as it saved the answer; a file written over it
+# without the seal keeps none, and the window says so in its Settings notice. Opened without a repository, so that
+# the question does not come in front of it.
+wait 2000
+file home\AxKit\axGIT.json {"trusted": [{"path": "C:/planted", "identity": "NTFS 1 2"}]}
+start git
+expect state "notice":"Settings"
+expect state were changed outside axKit and are not used: axGIT asks again before it runs git in any of them.

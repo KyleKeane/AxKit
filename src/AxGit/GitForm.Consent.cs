@@ -25,17 +25,9 @@ public sealed partial class GitForm
     /// </summary>
     private async Task ToServerAsync(bool push, string what, Func<Reach, Task> command)
     {
-        if (_root is not { } root || _session is not { } session)
+        if (_root is null || _session is not { } session)
         {
             Refuse("No repository");
-            return;
-        }
-
-        // T4 (the review's fourth pass of 2026-11-28): the check before every fetch, pull and push, so that a hook
-        // or an included file changed since the last one is asked about before anything is reached; a repository
-        // that is not trusted is never connected (D1), since nothing runs in it at all (T1).
-        if (!await CheckAgainAsync(root))
-        {
             return;
         }
 
@@ -82,9 +74,9 @@ public sealed partial class GitForm
             }
         }
 
-        // D7: Git LFS's pre-push hook would send to a server of its own; the hook's text is read off the window's
-        // thread, since the repository may lie on a share (rule 3).
-        if (push && await Task.Run(session.LfsPushRefused) is { } lfs)
+        // D7: axGIT runs no hook, so Git LFS's pre-push hook would not send the LFS files; the hook's text is read
+        // through git's answer, off the window's thread.
+        if (push && await session.LfsPushRefusedAsync() is { } lfs)
         {
             Log.Info("Push not started: the pre-push hook is Git LFS's");
             ShowNotice(Notice.Plain("Push not started", $"{lfs} Nothing was sent."));

@@ -76,6 +76,11 @@ public sealed partial class GitForm : ItemForm
         repository.DropDownItems.Add(new ToolStripSeparator());
         Git(Add(repository, new Command("Re&fresh", AxGitKeys.Refresh, () => Do(() => RefreshAsync(announce: true))) { Mark = CommandMark.Read }));
         repository.DropDownItems.Add(new ToolStripSeparator());
+        // AG-1.6d: what the repository has that axGIT never runs, shown, saved, and handed to axTerminal on the user's word.
+        Git(Add(repository, new Command("Repository &hooks", AxGitKeys.RepositoryHooks, () => Do(ShowHooksAsync)) { Mark = CommandMark.Read }));
+        Git(Add(repository, new Command("Sa&ve repository hooks as text", Keys.None, () => Do(SaveHooksAsync)) { Mark = CommandMark.Change }));
+        Add(repository, new Command("Open in ax&Terminal...", AxGitKeys.OpenInTerminal, OpenHookInTerminal) { Mark = CommandMark.Act });
+        repository.DropDownItems.Add(new ToolStripSeparator());
         // Show current repository in ▸ File Explorer, axClaude, axTerminal, axFile: the way back to where the user came
         // from (AG-1.4). The base makes the submenu around its first item, so File Explorer is a key of the list and that item.
         var explorer = new Command("File &Explorer", Keys.None, ShowInExplorer) { Mark = CommandMark.Open };
@@ -378,9 +383,9 @@ public sealed partial class GitForm : ItemForm
             return;
         }
 
-        // AG-1.6 (the review's fourth pass, T1): the repository that holds the folder is found by axKit's own code,
-        // off the window's thread: no git command runs in a folder before what it would run is known.
-        var root = await Task.Run(() => GitTrustScan.RootOf(target));
+        // AG-1.6: the repository that holds the folder is found by axKit's own code, off the window's thread, from
+        // the .git entries' own attributes alone: no git runs in a folder before the user's answer.
+        var root = await Task.Run(() => GitSession.RootOf(target));
         if (IsDisposed)
         {
             return;
@@ -402,14 +407,61 @@ public sealed partial class GitForm : ItemForm
     }
 
     /// <summary>
-    /// AG-1.6 (security audit S-2; the reviews of 2026-11-27 and 2026-11-28): what the repository's own settings,
-    /// hooks and files, and those of the repositories inside it, would run is read before the repository becomes the
-    /// window's, as one piece of work, so that no command runs in it meanwhile. When that cannot be read the
-    /// repository is not opened. When the user has not trusted it (every repository, once, also one where nothing was found: G1 of the review's sixth pass), the notice comes first, and the
-    /// repository becomes the window's only when the user trusts it (T1): Keep it off opens nothing, and no git
-    /// command has run in it.
+    /// AG-1.6 (the maintainer's decision of 2026-11-30): a repository the user has not said to run git in is asked
+    /// about once, before any git runs in it (<see cref="AskToRun"/>); one whose answer was kept, by its path and the
+    /// identity of its .git (<see cref="GitSettings.Trusts"/>), opens at once. The identity is read off the window's
+    /// thread: the repository may lie on a share (rule 3).
     /// </summary>
     private async Task OpenRepositoryAsync(string root)
+    {
+        var identity = await Task.Run(() => GitSession.IdentityOf(root));
+        if (IsDisposed)
+        {
+            return;
+        }
+
+        if (_settings.Trusts(root, identity))
+        {
+            await OpenAnsweredAsync(root, identity);
+            return;
+        }
+
+        AskToRun(root, identity);
+    }
+
+    /// <summary>
+    /// The question of AG-1.6, its words from the one table (<see cref="GitTrust.QuestionTitle"/>,
+    /// <see cref="GitTrust.QuestionText"/>) after the folder: Trust, the answer the list starts on (2026-11-27), opens
+    /// the repository; Cancel opens nothing, and no git has run in it either way until then.
+    /// </summary>
+    private void AskToRun(string root, FolderIdentity? identity)
+    {
+        Log.Info("A repository not answered for yet: asked before git runs in it");
+        ShowNotice(new Notice(GitTrust.QuestionTitle, $"{root}\n{GitTrust.QuestionText}",
+        [
+            new OverlayChoice("&Trust", () => Do(() => TrustAsync(root, identity)), IsDefault: true),
+            new OverlayChoice("&Cancel", () => Announce("Not opened", true), IsCancel: true),
+        ]).ByItself());
+    }
+
+    /// <summary>Trust: the answer kept where the .git's identity lasts (a share, a FAT drive: asked again at the next opening), then the repository opened.</summary>
+    private async Task TrustAsync(string root, FolderIdentity? identity)
+    {
+        if (_settings.Trust(root, identity))
+        {
+            SaveSettings();
+        }
+
+        Announce("Trusted", true);
+        await OpenAnsweredAsync(root, identity);
+    }
+
+    /// <summary>
+    /// The repository answered for: git asked, as the first git that runs in it, what it reads and which git folder
+    /// it opens (<see cref="GitSession.OpenAsync"/>); then it becomes the window's and its lists are read. When git does
+    /// not open it, git's own words say why, and nothing more runs in it.
+    /// </summary>
+    private async Task OpenAnsweredAsync(string root, FolderIdentity? identity)
     {
         if (!BeginWork("Working: opening…"))
         {
@@ -418,11 +470,11 @@ public sealed partial class GitForm : ItemForm
 
         SetGitItems(false);
         UpdateStatusBar();
-        var session = new GitSession(root, scan => _settings.Trusts(root, scan));
-        TrustScan? scan = null;
+        var session = new GitSession(root);
+        GitResult? opened = null;
         try
         {
-            scan = await session.CheckAsync();
+            opened = await session.OpenAsync();
         }
         catch (GitNotFoundException)
         {
@@ -443,39 +495,34 @@ public sealed partial class GitForm : ItemForm
             return;
         }
 
-        if (scan is null)
+        if (opened is null)
         {
             GitMissing();
             return;
         }
 
-        if (!scan.Known)
+        if (!session.Opened)
         {
             if (_root is null)
             {
                 SetNoRepository();
             }
 
-            Log.Info("A repository was not opened: what it would run is not known");
-            ShowNotice(Notice.Plain("Repository not opened", $"What {root} would run could not be read, so axGIT runs nothing in it. {scan.Problem}").ByItself());
-            return;
-        }
-
-        if (!session.Trusted)
-        {
-            // T1: the notice first; the repository is the window's only once trusted.
-            AskTrust(root, session, opening: true);
+            Log.Info("A repository was not opened: git did not open it");
+            ShowNotice(Notice.Plain("Repository not opened", $"git does not open {root}. Git said: {opened.FirstLine}").ByItself());
             return;
         }
 
         await BecomeAsync(root, session);
     }
 
-    /// <summary>The repository the window's, with the session it was checked in, and its lists read: after a check that found it trusted, or after the user trusted it from the notice.</summary>
+    /// <summary>The repository the window's, with the session git opened it in, and its lists read.</summary>
     private async Task BecomeAsync(string root, GitSession session)
     {
         _session = session;
         _root = root;
+        _hooks = null;
+        _said.Clear();
         Array.Clear(_loaded);
         Array.Clear(_kept);
         _level = View.Changes;
@@ -490,262 +537,14 @@ public sealed partial class GitForm : ItemForm
         _settings.RememberRepository(root);
         SaveSettings();
         Log.Info($"Opened {root}");
-        await RefreshAsync(announce: false, checkedNow: true);
-    }
-
-    /// <summary>
-    /// AG-1.6b (the review's second pass of 2026-11-27): the check again, before the lists are read after every
-    /// command and at F5. The check was one look when the repository opened, and the ground moves under it: a
-    /// switch makes a settings file count that is included for one branch alone, a pull or a discard writes a
-    /// file the settings include, Stage all makes a folder with a repository of its own an entry git then runs
-    /// itself in, a switch brings another hook. So whether it is what the user trusted is worked out again from
-    /// what is there now, and when it is not, the notice asks before anything runs (T1). False when nothing may
-    /// run: git is missing, another command runs, the repository is not trusted now, or the check could not be
-    /// made, and then the repository is closed, since nothing is known of it any more.
-    /// </summary>
-    private async Task<bool> CheckAgainAsync(string root)
-    {
-        if (_session is not { } session || !BeginWork("Working: checking…"))
-        {
-            return false;
-        }
-
-        SetGitItems(false);
-        var checkedNow = false;
-        try
-        {
-            await session.CheckAsync();
-            checkedNow = true;
-        }
-        catch (GitNotFoundException)
-        {
-            // Said below, once the work is over.
-        }
-        finally
-        {
-            EndWork();
-            if (!IsDisposed)
-            {
-                SetGitItems(true);
-            }
-        }
-
-        if (IsDisposed || _root != root)
-        {
-            return false;
-        }
-
-        if (!checkedNow)
-        {
-            GitMissing();
-            return false;
-        }
-
-        return AfterCheck(root, session);
-    }
-
-    /// <summary>
-    /// What the window does with a check just made (AG-1.6b; after F5, and after every command that changes the
-    /// repository, D8, and before every fetch, pull and push, T4): when what the repository would run is no longer
-    /// known it is closed, said in a notice; when it holds risks the user has not trusted (other ones than he
-    /// trusted, a hook or an included file that changed) the notice asks, and nothing runs until he answers (T1).
-    /// False in both cases (the caller reads no list and says nothing more; <paramref name="failed"/>, a failed
-    /// command's sentence, went into the notice).
-    /// </summary>
-    private bool AfterCheck(string root, GitSession session, string? failed = null)
-    {
-        if (IsDisposed || _root != root || !ReferenceEquals(_session, session))
-        {
-            return false;
-        }
-
-        if (!session.Scan.Known)
-        {
-            CloseRepository();
-            Log.Info("The repository was closed: what it would run is no longer known");
-            ShowNotice(Notice.Plain("Repository closed", $"What {root} would run could no longer be read, so axGIT runs nothing more in it and has closed it. {session.Scan.Problem}").ByItself());
-            return false;
-        }
-
-        if (!session.Trusted)
-        {
-            // T1: nothing more runs in it until the user trusts it; Keep it off closes it.
-            AskTrust(root, session, opening: false, failed);
-            return false;
-        }
-
-        return true;
-    }
-
-    /// <summary>
-    /// AG-1.6: the notice for a repository the user has not trusted for what its last check found (T1; G1: also when it found nothing): what it
-    /// holds, and the two answers. Nothing runs in it meanwhile. Keep it off, the default, closes it (as it opens,
-    /// <paramref name="opening"/>, it is never opened); Trust this repository opens it, or reads its lists again.
-    /// <paramref name="failed"/>: a failed command's sentence, said first in it, since a second notice would take
-    /// this one's place.
-    /// </summary>
-    private void AskTrust(string root, GitSession session, bool opening, string? failed = null, bool changedWhileAsked = false)
-    {
-        var scan = session.Scan;
-        var risks = scan.Found;
-        Log.Info($"Untrusted repository: {risks.Count} risks, {GitTrust.Programs(risks).Count} of them programs; nothing runs in it");
-        // A trust is for what axGIT found when it was given; anything else is asked about again. The sentence
-        // does not say the repository changed: after an update of axGIT the check may be the thing that did.
-        // T1 (the seventh pass): a trust is for the git folder it was given in; another one at the same path is new.
-        var changed = changedWhileAsked ? "What axGIT finds in this repository changed while you were asked, so it is not trusted; here is what it holds now. "
-            : _settings.TrustedAnother(root, scan.Identity) ? "The repository in this folder is not the one you trusted here, so nothing is trusted for it yet. "
-            : _settings.WasTrusted(root) ? "What axGIT finds in this repository differs from what you trusted, so it is not trusted now. " : string.Empty;
-        // L4 (the ninth pass): every git folder read must last, a submodule's on another drive among them.
-        var kept = scan.Lasting ? string.Empty
-            : $"Its drive ({FolderIdentity.NameOf(scan.NotLasting)}) gives a folder no lasting identity, so axGIT keeps no trust of it: a trust holds while this repository stays open, and you are asked again when you next open it. ";
-        var programs = GitTrust.Programs(risks);
-        var places = GitTrust.Places(risks);
-        var notKnown = GitTrust.NotKnown(risks);
-        var runs = programs.Count == 0 ? string.Empty : $"Its settings or hooks name programs git would run: {string.Join(", ", programs)}. ";
-        // P5 (the review's fifth pass): each program setting with its whole value, written out as a command is, and
-        // the limit of trust said as it is.
-        var values = scan.Programs is not { Count: > 0 } named ? string.Empty
-            : $"The programs as its settings write them: {string.Join("; ", named.Select(DisplayText.VisibleCommand))}. ";
-        // G1 (the review's sixth pass): a repository whose check found nothing is asked about too, in these words.
-        var nothing = risks.Count == 0 ? GitTrust.NothingFound + " " : string.Empty;
-        // G2: what trust means, the one text, every time.
-        var limit = GitTrust.TrustLimit + " ";
-        var other = notKnown.Count == 0 ? string.Empty : $"It has settings axGIT does not know to be harmless: {string.Join(", ", notKnown)}. ";
-        // L3 (the ninth pass): what lies in such a place is not in the mark, and the notice says so.
-        var elsewhere = places.Count == 0 ? string.Empty : $"Its files lead git to places axGIT does not read: {string.Join(", ", places)}. {GitTrust.PlacesNotCovered} ";
-        // T4: said once, here, since a repository with a program in its work tree is asked about by that setting; since
-        // the eleventh pass (M1) also a program whose value axGIT cannot follow.
-        var inTree = scan.InTree is not { Count: > 0 } tree ? string.Empty
-            : $"Its hooks folder or programs lie in its work tree, where a switch or a pull can change them while git runs ({string.Join(", ", tree)}), or axGIT cannot follow what they name: even trusted, axGIT stages, commits, switches, fetches, pulls and pushes without them, and you run those that need them in a terminal. ";
-        // N1 (the eighth pass): a hook axGIT cannot read sets every hook aside on those commands; since the eleventh
-        // pass (L2) also one whose source it does not read (an include, a short name, a command not in the plain form).
-        var aside = scan.SetAside is not { Count: > 0 } set ? string.Empty
-            : $"axGIT cannot read some of its hooks, or where they come from ({string.Join(", ", set)}), so even trusted, axGIT stages, commits, switches, fetches, pulls and pushes with none of its hooks, and you run those that need them in a terminal. ";
-        // H-A (the tenth pass): a settings file axGIT does not read; what else it names is not known.
-        var unread = risks.Any(risk => risk.Kind == GitTrust.RiskKind.IncludeSetAside) ? GitTrust.IncludeNotKnown + " " : string.Empty;
-        var start = opening ? $"axGIT has run nothing in {root}. " : "axGIT runs nothing more in this repository until you choose. ";
-        ShowNotice(new Notice(
-            programs.Count > 0 ? "This repository runs programs of its own" : places.Count > 0 ? "This repository leads git elsewhere"
-            : notKnown.Count > 0 ? "This repository has settings axGIT does not know" : "This repository is not trusted yet",
-            $"{(failed is null ? string.Empty : failed + "\n\n")}{changed}{start}{nothing}{runs}{values}{other}{elsewhere}{inTree}{aside}{unread}{limit}{kept}Trust it only if you know where it comes from. Keep it off closes the repository.",
-        [
-            new OverlayChoice("Keep it &off", () => KeepOff(root, session, opening), IsDefault: true, IsCancel: true),
-            new OverlayChoice("&Trust this repository", () => TrustRepository(root, session, opening)),
-        ]).ByItself());
-    }
-
-    /// <summary>Keep it off (T1): a repository being opened is not opened, one open is closed; either way no git command runs in it.</summary>
-    private void KeepOff(string root, GitSession session, bool opening)
-    {
-        if (opening)
-        {
-            Announce("Not opened", true);
-            return;
-        }
-
-        if (_root == root && ReferenceEquals(_session, session))
-        {
-            CloseRepository();
-            Log.Info("The repository was closed: the user kept it off");
-            Announce("Repository closed", true);
-        }
-    }
-
-    /// <summary>
-    /// Trust this repository (P3 of the review's fifth pass): what the notice showed is checked again, and the trust
-    /// holds only when the repository is still what it showed; then it is kept with that mark, and the repository
-    /// opened, or its lists read again. When the repository changed while the notice was open (a filter added), the
-    /// notice comes again with what it holds now, and nothing has run.
-    /// </summary>
-    private void TrustRepository(string root, GitSession session, bool opening)
-    {
-        var shown = session.Scan;
-        Do(async () =>
-        {
-            if (!BeginWork("Working: checking…"))
-            {
-                return;
-            }
-
-            SetGitItems(false);
-            bool? trusted = null;
-            try
-            {
-                trusted = await session.TrustAsync(shown);
-            }
-            catch (GitNotFoundException)
-            {
-                // Said below, once the work is over.
-            }
-            finally
-            {
-                EndWork();
-                if (!IsDisposed)
-                {
-                    SetGitItems(true);
-                }
-            }
-
-            if (IsDisposed || (!opening && (_root != root || !ReferenceEquals(_session, session))))
-            {
-                return;
-            }
-
-            if (trusted is null)
-            {
-                GitMissing();
-                return;
-            }
-
-            if (!session.Scan.Known)
-            {
-                if (!opening)
-                {
-                    AfterCheck(root, session);
-                    return;
-                }
-
-                Log.Info("A repository was not opened: what it would run is not known");
-                ShowNotice(Notice.Plain("Repository not opened", $"What {root} would run could not be read, so axGIT runs nothing in it. {session.Scan.Problem}").ByItself());
-                return;
-            }
-
-            if (trusted == false)
-            {
-                AskTrust(root, session, opening, changedWhileAsked: true);
-                return;
-            }
-
-            // T1: kept in the settings where the identity of every git folder read lasts (L4 of the ninth pass); elsewhere the session alone holds it.
-            if (_settings.Trust(root, session.Scan))
-            {
-                SaveSettings();
-            }
-
-            Announce("Trusted", true);
-            if (opening)
-            {
-                await BecomeAsync(root, session);
-            }
-            else
-            {
-                await RefreshAsync(announce: false, checkedNow: true);
-            }
-        });
-    }
-
-    /// <summary>The repository open no longer the window's: no list, no title, the status bar says so.</summary>
-    private void CloseRepository()
-    {
-        SetNoRepository();
-        SetTitle(null);
-        UpdateStatusBar();
+        await RefreshAsync(announce: false);
     }
 
     private void SetNoRepository()
     {
         _root = null;
         _session = null;
+        _hooks = null;
         _repo = RepositoryStatus.Empty;
         _level = View.Changes;
         Array.Clear(_loaded);

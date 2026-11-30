@@ -276,40 +276,52 @@ You hear: Before axGIT connects to Git.
 2. Press Escape.
 3. Close the window.
 
-## Open a repository that runs programs of its own
+## Answer the question before git runs in a repository
 
-### Keep a repository with its own programs off
+### Cancel the question
 
 1. Open axGIT with the folder repo.
-2. Press Enter.
+2. Press Escape.
     You hear: Not opened.
 3. Close the window.
 
-### Trust a repository
+### Trust a repository at its question
 
 1. Open axGIT with the folder repo.
 2. Press Tab twice.
-3. Press Space.
-    You hear: Trusted.
-4. Close the window.
-
-## Open a repository with settings axGIT does not know, and start no fetch or push git cannot name a server for
-
-### Keep a repository with a setting axGIT does not know off
-
-1. Open axGIT with the folder repo.
-2. Press Enter.
-    You hear: Not opened.
-3. Close the window.
-
-### Trust a repository with a setting axGIT does not know
-
-1. Open axGIT with the folder repo.
-2. Press Tab twice.
-3. Press Space.
+3. Press Shift+Tab.
+4. Press Enter.
     You hear: Trusted.
 
-## Trust a repository as it was shown
+## Start no fetch, pull or push git cannot name a server for
+
+### Open a repository with a setting that names no program
+
+1. Open axGIT with the folder repo.
+2. Press Alt+T.
+    You hear: Trusted.
+
+## Read a repository's hooks and hand one to axTerminal
+
+Starts with: Open axGIT with the folder repo.
+
+### Read the repository's hooks
+
+1. Press Ctrl+K (Repository hooks; Session menu).
+    You hear something with "Repository hooks" in it.
+
+### Ask to open a hook in axTerminal
+
+1. Press Ctrl+T (Open in axTerminal; Session menu).
+2. Press Escape.
+
+### Save the repository's hooks as text
+
+1. Choose Save repository hooks as text in the Session menu.
+    You hear something with "Saved to" in it.
+2. Close the window.
+
+## Answer for a repository as it is
 
 ### Trust a repository
 

@@ -9,7 +9,7 @@ public sealed class GitRunnerTests
     [Fact]
     public void A_command_names_the_repository_and_turns_colour_and_quoting_off()
     {
-        string[] fixedPart = ["-c", "core.quotepath=false", "-c", "color.ui=never", "-c", "core.fsmonitor=false", "-c", "protocol.ext.allow=never", "-c", "maintenance.auto=false", "-c", "gc.auto=0", "-c", "core.unsetenvvars=PERL5LIB", "-c", "http.followRedirects=false"];
+        string[] fixedPart = ["-c", "core.quotepath=false", "-c", "color.ui=never", "-c", "core.fsmonitor=false", "-c", "protocol.ext.allow=never", "-c", "maintenance.auto=false", "-c", "gc.auto=0", "-c", "core.unsetenvvars=PERL5LIB", "-c", "http.followRedirects=false", "-c", "submodule.recurse=false"];
         // P1 (the fifth pass): the git folder that was read and the root as the work tree, on every run.
         Assert.Equal(
             ["-C", @"C:\repo", @"--git-dir=C:\repo\.git", @"--work-tree=C:\repo", .. fixedPart, "status", "--porcelain=v2"],

@@ -54,7 +54,9 @@ Updated 2026-11-28, early morning.
   path found no High again; fixed: every word about the row says what axClaude saw and when. The twelfth look at
   axGIT found three more Highs; on 2026-11-30 you chose to cut and prune: axGIT asks git for its settings, runs none
   of a repository's hooks or programs, shows them in Repository hooks, and hands one to axTerminal only at your
-  request; one short question stays before git runs at all. That batch (B4l) is next.
+  request; one short question stays before git runs at all. Done (B4l): about 9,000 lines of the scan, the marks and
+  the forms removed. axGIT is now parked: no more review rounds; anything found later becomes an item. This week's
+  work is axChat on your local model (its design record: `docs/axChat/local-system.md`).
 - **Fable and Opus**: on 2026-11-28 you said Fable's credits were nearly spent. Every remaining fix batch has
   its written brief with the decisions in it, and the state, the order and the process are in
   `C:\Temp\axkit-tools\HANDOFF.md`, so that Opus can run them; the design work on branches (the graph's
@@ -221,6 +223,16 @@ Each is one line to undo unless it says otherwise.
   is its Recycle Bin, and a group can merely be named so; axPass knows the bin only by seeing a deleted entry
   arrive in it, and until then cannot promise that an entry is kept. Remembering the seen bin per database would
   cut that to once in a database's life, at the price of trusting a memory. To turn back: `PassBin.Fate`.
+- **axGIT pruned to the simplest form** (B4l, your decisions of 2026-11-30; this entry replaces every axGIT trust
+  entry below it, which stay as history). One short question before git runs in a repository the first time, kept
+  by the path and the `.git` entry's identity (asked at every opening on a share or a FAT drive). Before each
+  command axGIT asks git for its settings (`config --list --show-scope`), and every git process runs with no hook
+  (the user's own global hooks included) and with every program setting of the repository's scopes set to nothing
+  (47 keys, a fixture), your own global values given back. A changing command says once per name what it did not
+  run. Repository hooks (Ctrl+K) shows them, Save keeps them under Documents\axKit\axGIT, Open in axTerminal (Ctrl+T)
+  types one there unsent (`git hook run <event>`, or `sh.exe -c <value>` for a program). git is kept out of
+  submodules (a submodule's own changes are not shown; stage it in axTerminal), since `git add` and a switch ran a
+  submodule's own filter. To turn back: `GitTrust.Overrides`, `GitTrust.ProgramKeys`, `RepositoryHooks`.
 - **axGIT passes over only settings it knows to be harmless** (`GitTrust.Inert`, 44 names, each with its reason).
   A list of the settings that run a program can never be complete, as the second look showed four times. So any
   other setting of a repository's own is named in the notice until you trust the repository: likely once each in

@@ -119,19 +119,16 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   a report or the diagnostics. Before Claude Code is started this way in a folder, axClaude asks whether you trust
   the folder, since Claude Code itself does not ask then.
 - **axGIT, access layer for Git** runs git, your own installed program, one process per command, with its prompts
-  turned off (`GIT_TERMINAL_PROMPT=0`). Every repository is asked about once. Until you trust a repository, axGIT
-  runs no git in it and reaches no server: it reads only the repository's own files, where they lie (a repository
-  on a share is read on the share), and the files on this computer its settings name, never one on another
-  computer than the repository's own or through a link, never a file Windows marks as only in the cloud (which
-  opening would fetch), and it runs git only as the parser of one settings file,
-  with no repository, which reads that file and nothing else. Once you trust it, git works in it as git does: it runs the
-  programs and hooks the repository's settings name, whatever they run in turn (axGIT's reads run no hook at all;
-  on the commands that change the repository axGIT sets aside the programs whose path is in the work tree or that it cannot follow, and runs
-  no hook at all while the repository has a hook whose program axGIT cannot read or a settings file axGIT does not
-  read, whose other programs are not known and may run), and it reads the files and places those
-  settings and the repository's index name, which can be on another computer, a share among them.
+  turned off (`GIT_TERMINAL_PROMPT=0`). Every repository is asked about once: until you answer, axGIT runs no git
+  in it and reaches no server, and reads only whether the folder holds a `.git`. After you say git may run there,
+  git may reach a computer the repository's settings name: before each command axGIT asks git for the repository's
+  settings, and git reads the files and places those settings and the repository's index name, which can be on
+  another computer, a share among them (on Windows reaching one can hand that computer your sign-in hash; the
+  question says so). No git command axGIT runs runs the repository's hooks or the programs its settings name; your
+  own settings, your credential helper among them, stay in force. Repository hooks shows the repository's hooks and
+  programs; one runs only if you open it in axTerminal and press Enter there.
   Three commands reach a remote (GitHub, or wherever your repository's remotes point, a computer that holds a share
-  among them): fetch, pull and push, each only when you choose it, only in a repository you trust, and, the first
+  among them): fetch, pull and push, each only when you choose it, only in a repository you said git may run in, and, the first
   time axKit reaches that server, after your consent; a push goes only to a server, never into a folder or a share,
   and none follows a redirect to another server. git's credential helper may then ask you to sign in, in its own
   window, and that account is between you and the server. Every other command reaches no remote and reads or

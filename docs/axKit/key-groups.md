@@ -360,6 +360,7 @@ The keys:
 - Ctrl+J, axTask: Open in axJSON.
 - Ctrl+J, axAutomate: The workflow's file as text.
 - Ctrl+K, axCalc, axClaude and axTerminal: Bookmark this line.
+- Ctrl+K, axGIT: Repository hooks.
 - Ctrl+L, axPass: Lock.
 - Ctrl+L, axGIT: Pull.
 - Ctrl+M, axTask: Move to a list.
@@ -371,6 +372,7 @@ The keys:
 - Ctrl+R, axJSON: Format.
 - Ctrl+R, axAutomate: Run.
 - Ctrl+T, axFile: New text file.
+- Ctrl+T, axGIT: Open in axTerminal.
 
 Windows' own keys, as in every program:
 

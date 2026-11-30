@@ -1,0 +1,87 @@
+# Workflow: Read a repository's hooks and hand one to axTerminal
+# Needs: Git installed.
+# axGIT: Repository hooks (docs/axGIT/nvda-test-plan.md section 7; SPEC AG-1.6d, the prune of 2026-11-30): what the
+# repository would run and axGIT never runs, in the details; Open in axTerminal asks first, with the exact command,
+# on the hook or program the caret is in; the same text saved as a file of Documents\axKit\axGIT.
+file home\AxKit\axGIT.json {"checkForUpdates": false}
+# The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"},{"app":"axGIT","target":"Git","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"},{"app":"axPass","target":"KeePassXC","version":"0","when":"2026-10-31T00:00:00"}]}
+run git init -q -b main repo
+file repo\a.txt hello
+run git -C repo add .
+run git -C repo -c user.name=Test -c user.email=none commit -q -m first
+file repo\.git\hooks\pre-commit #!/bin/sh\necho checking the commit\nexit 0
+run git -C repo config filter.x.clean "sh ./tools/clean.sh"
+
+start git {temp}\repo
+expect state "notice":"Run git in this repository?"
+wait 1200
+keys alt+t
+expect said ! Trusted
+expect focus Changes, no changes
+
+# Goal: Read the repository's hooks
+# Ctrl+K: the text in the details, the focus there: first that it is the repository's own code, then the hook with
+# its event, path and text, and the program with its value and the file git read it from.
+keys ctrl+k
+expect said Repository hooks,
+expect focus "value":"Repository hooks of
+# Check: The text says whose code it is, then the hook and the program
+# The focused details give the caret's line (the first wraps with its path): Find to the second line, to the hook
+# and to the program.
+keys ctrl+f
+expect state "notice":"Find"
+wait 1200
+type checked none
+keys enter
+expect state "notice":null
+expect focus own code. axGIT checked none of it and runs none of it.
+keys ctrl+f
+expect state "notice":"Find"
+wait 1200
+keys ctrl+a
+type Hook pre-commit
+keys enter
+expect state "notice":null
+expect focus Hook pre-commit, a file of the hooks folder
+keys ctrl+f
+expect state "notice":"Find"
+wait 1200
+keys ctrl+a
+type Value: sh
+keys enter
+expect state "notice":null
+expect focus Value: sh ./tools/clean.sh
+
+# Check: Open in axTerminal refuses where the caret is on no hook or program
+keys ctrl+home
+keys ctrl+t
+expect said ! The caret is on no hook or program: move to one in the details first
+expect state "notice":null
+
+# Check: Find puts the caret in the hook's text
+keys ctrl+f
+expect state "notice":"Find"
+wait 1200
+keys ctrl+a
+type checking the commit
+keys enter
+expect state "notice":null
+expect focus echo checking the commit
+
+# Goal: Ask to open a hook in axTerminal
+# With the caret in the hook's part, Ctrl+T asks first, with the command whole, whose code it is and that axKit checked
+# nothing of it. Escape, Cancel, hands nothing over (what Open hands over is held by GitRepositoryHooksTests).
+keys ctrl+t
+expect state "notice":"Open it in axTerminal?"
+expect state git hook run pre-commit
+expect state and axKit checked nothing of it. axTerminal gets it typed into its command field and does not send it
+wait 1200
+keys escape
+expect state "notice":null
+
+# Goal: Save the repository's hooks as text
+menu Save repository hooks as text
+expect said ! Saved to
+run cmd /c if not exist "home\Documents\axKit\axGIT\repo repository hooks *.txt" exit 1
+close

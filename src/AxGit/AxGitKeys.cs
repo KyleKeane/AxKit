@@ -46,6 +46,12 @@ public static class AxGitKeys
     public const Keys Pull = Keys.Control | Keys.L;
     public const Keys Push = Keys.Control | Keys.P;
 
+    /// <summary>Repository hooks (AG-1.6d, 2026-11-30): K for hooks, what the repository has and axGIT never runs, shown in the details.</summary>
+    public const Keys RepositoryHooks = Keys.Control | Keys.K;
+
+    /// <summary>Open in axTerminal (AG-1.6d): T for terminal, the hook or program of Repository hooks the caret is on, typed into axTerminal and not sent, after one question.</summary>
+    public const Keys OpenInTerminal = Keys.Control | Keys.T;
+
     /// <summary>Every key of the window with its name, for the collision test and the F1 text.</summary>
     public static readonly IReadOnlyList<(string Name, Keys Key)> All =
     [
@@ -73,6 +79,8 @@ public static class AxGitKeys
         ("Fetch", Fetch),
         ("Pull", Pull),
         ("Push", Push),
+        ("Repository hooks: what the repository would run and axGIT never runs", RepositoryHooks),
+        ("Open the hook or program the caret is on in axTerminal, typed and not sent (in Repository hooks)", OpenInTerminal),
         ("Context menu (in the list)", ItemKeys.ItemMenu),
         ("Context menu (in the list, the Applications key)", ItemKeys.ItemMenuAlso),
     ];

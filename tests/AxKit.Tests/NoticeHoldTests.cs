@@ -353,6 +353,7 @@ public sealed partial class NoticeHoldTests : IDisposable
         [Path.Combine("src", "AxFile", "FileForm.Operations.cs")] = (3, "the question of an undo that deletes for good, New folder's field, Move to folder's field"),
         [Path.Combine("src", "AxFile", "FileForm.Programs.cs")] = (1, "Add a program: the name, after the Windows file picker the command opened"),
         [Path.Combine("src", "AxGit", "GitForm.Commands.cs")] = (4, "Discard's two questions, Commit's message, New branch's name"),
+        [Path.Combine("src", "AxGit", "GitForm.Hooks.cs")] = (1, "Open in axTerminal? on the hook or program the caret is in (Ctrl+T, 2026-11-30)"),
         [Path.Combine("src", "AxMCP", "MCPForm.cs")] = (4, "Remove's two questions, Add server's form, a resource template's address"),
         [Path.Combine("src", "AxPass", "PassForm.Commands.cs")] = (7, "Delete's four questions, New entry's and New group's fields, the new database's master password after the file picker"),
         [Path.Combine("src", "AxProcess", "ProcessForm.cs")] = (6, "End process's and End processes' questions, a service's and a startup program's details, Remove's two questions of the startup programs (a process's details are read first, and hold)"),

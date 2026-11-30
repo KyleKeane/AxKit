@@ -27,7 +27,7 @@ keys space
 expect said ! checked
 # Enter connects; then the repository is asked about once (AG-1.6, G1 of the review's sixth pass).
 keys enter
-expect state "notice":"This repository is not trusted yet"
+expect state "notice":"Run git in this repository?"
 
 # Check: After the reminder the repository is asked about once, and Alt+T opens it
 # The trust of AG-1.6, one key more at a repository's first opening (the goal's count is the maintainer's to take

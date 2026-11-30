@@ -30,6 +30,7 @@ public sealed partial class GitForm
         }
 
         var paths = able.Select(file => file.Path).ToList();
+        var skipped = string.Empty;
         for (var at = 0; at < paths.Count; at += GitTexts.PathsPerCall)
         {
             var some = paths.Skip(at).Take(GitTexts.PathsPerCall);
@@ -42,14 +43,16 @@ public sealed partial class GitForm
             if (!result.Ok)
             {
                 Failed(stage ? "Stage failed" : "Unstage failed", result);
-                await RefreshAsync(announce: false, checkedNow: true);
+                await RefreshAsync(announce: false);
                 return;
             }
+
+            skipped += SkippedWords(result);
         }
 
         var verb = stage ? "Staged" : "Unstaged";
-        Announce(able.Count == 1 ? $"{verb} {able[0].Path}" : $"{verb} {able.Count} files", true);
-        await RefreshAsync(announce: false, checkedNow: true);
+        Announce((able.Count == 1 ? $"{verb} {able[0].Path}" : $"{verb} {able.Count} files") + skipped, true);
+        await RefreshAsync(announce: false);
     }
 
     /// <summary>Why Stage or Unstage did nothing: a conflict, a file already staged or not staged, or none among the selected.</summary>
@@ -80,8 +83,8 @@ public sealed partial class GitForm
             return;
         }
 
-        Announce(stage ? "Staged all" : "Unstaged all", true);
-        await RefreshAsync(announce: false, checkedNow: true);
+        Announce((stage ? "Staged all" : "Unstaged all") + SkippedWords(result), true);
+        await RefreshAsync(announce: false);
     }
 
     /// <summary>Enter on a file (AG-3.3): its diff in the details, with the focus on the first line; an untracked file shows itself.</summary>
@@ -172,8 +175,8 @@ public sealed partial class GitForm
                 return;
             }
 
-            Announce($"Discarded {file.Path}", true);
-            await RefreshAsync(announce: false, checkedNow: true);
+            Announce($"Discarded {file.Path}" + SkippedWords(result), true);
+            await RefreshAsync(announce: false);
         })).ByUser());
     }
 
@@ -202,6 +205,7 @@ public sealed partial class GitForm
         ShowNotice(Notice.Ask($"Discard the changes to {tracked.Count} {(tracked.Count == 1 ? "file" : "files")}?", text, "&Discard", () => Do(async () =>
         {
             var paths = tracked.Select(file => file.Path).ToList();
+            var skipped = string.Empty;
             for (var at = 0; at < paths.Count; at += GitTexts.PathsPerCall)
             {
                 var result = await ChangeGitAsync(GitTexts.DiscardArguments(paths.Skip(at).Take(GitTexts.PathsPerCall)), GitRunner.Short, "discard");
@@ -213,14 +217,16 @@ public sealed partial class GitForm
                 if (!result.Ok)
                 {
                     Failed("Discard failed", result);
-                    await RefreshAsync(announce: false, checkedNow: true);
+                    await RefreshAsync(announce: false);
                     return;
                 }
+
+                skipped += SkippedWords(result);
             }
 
-            Announce(tracked.Count == 1 ? $"Discarded {tracked[0].Path}" : $"Discarded {tracked.Count} files", true);
+            Announce((tracked.Count == 1 ? $"Discarded {tracked[0].Path}" : $"Discarded {tracked.Count} files") + skipped, true);
             Selection.Clear();
-            await RefreshAsync(announce: false, checkedNow: true);
+            await RefreshAsync(announce: false);
         }), cancelIsDefault: true).ByUser());
     }
 
@@ -264,9 +270,9 @@ public sealed partial class GitForm
                     return;
                 }
 
-                Announce(GitTexts.CommittedHash(result.Output) is { } hash ? $"Committed {hash}" : "Committed", true);
+                Announce((GitTexts.CommittedHash(result.Output) is { } hash ? $"Committed {hash}" : "Committed") + SkippedWords(result), true);
                 Stale(View.Log, View.Branches);
-                await RefreshAsync(announce: false, checkedNow: true);
+                await RefreshAsync(announce: false);
             });
         }, emptyMessage: "Type the commit message", cancel: "C&ancel", byUser: true);
     }
@@ -324,9 +330,9 @@ public sealed partial class GitForm
             return;
         }
 
-        Announce($"Switched to {branch.Name}", true);
+        Announce($"Switched to {branch.Name}" + SkippedWords(result), true);
         Stale(View.Log, View.Branches);
-        await RefreshAsync(announce: false, checkedNow: true);
+        await RefreshAsync(announce: false);
     }
 
     /// <summary>Branches → New branch… (Ctrl+N, AG-5.3): the name in a notice, then git switch -c.</summary>
@@ -355,9 +361,9 @@ public sealed partial class GitForm
                     return;
                 }
 
-                Announce($"Switched to {name}", true);
+                Announce($"Switched to {name}" + SkippedWords(result), true);
                 Stale(View.Log, View.Branches);
-                await RefreshAsync(announce: false, checkedNow: true);
+                await RefreshAsync(announce: false);
             });
         }, emptyMessage: "Type the branch name", byUser: true);
     }
@@ -376,9 +382,9 @@ public sealed partial class GitForm
             return;
         }
 
-        Announce("Fetched", true);
+        Announce("Fetched" + SkippedWords(result), true);
         Stale(View.Branches);
-        await RefreshAsync(announce: false, checkedNow: true);
+        await RefreshAsync(announce: false);
     }
 
     /// <summary>Pull (AG-5.4): the branch the current one follows, named on the command line (T3); none followed, and nothing is fetched.</summary>
@@ -403,9 +409,9 @@ public sealed partial class GitForm
             return;
         }
 
-        Announce(GitTexts.SaysUpToDate(result.Output) ? "Already up to date" : "Pulled", true);
+        Announce((GitTexts.SaysUpToDate(result.Output) ? "Already up to date" : "Pulled") + SkippedWords(result), true);
         Stale(View.Log, View.Branches);
-        await RefreshAsync(announce: false, checkedNow: true);
+        await RefreshAsync(announce: false);
     }
 
     private async Task PushAsync(Reach reach)
@@ -428,8 +434,8 @@ public sealed partial class GitForm
             return;
         }
 
-        Announce("Pushed", true);
+        Announce("Pushed" + SkippedWords(result), true);
         Stale(View.Branches);
-        await RefreshAsync(announce: false, checkedNow: true);
+        await RefreshAsync(announce: false);
     }
 }

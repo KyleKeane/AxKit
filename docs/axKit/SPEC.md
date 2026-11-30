@@ -447,7 +447,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 - AX-5.6 **The seal on the settings that decide what is run or what Claude may read** (2026-11-16, `repairs.md` R-53;
   `AxKit.Core/SettingsSeal`, the one piece, tested in `SettingsSealTests` and in each app's tests). Such a setting
   counts only as axKit wrote it. The sealed settings: axTerminal's `shell`, `customShell` and `userShells`
-  (docs/axTerminal/SPEC.md AT-8.1a); axGIT's trusted repositories (docs/axGIT/SPEC.md AG-8.1a); AI help's `enabled`,
+  (docs/axTerminal/SPEC.md AT-8.1a); axGIT's answers to its question (docs/axGIT/SPEC.md AG-8.1a); AI help's `enabled`,
   `folders`, `claudePath` and `workingFolder` (docs/axKit/ai-help.md AH-1.1a); axClaude's `claudePath`
   (docs/axClaude/SPEC.md Appendix C); axMCP's `servers` (docs/axMCP/SPEC.md MP-8.2); axFile's `programs`
   (docs/axFile/SPEC.md AF-8.1a); and the agreements in `consent.json` (AX-11.5). The AI tools' setting has had its own
@@ -1820,13 +1820,11 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   process of the window (Claude Code and the shells in a ConPTY pseudo console, git and `keepassxc-cli.exe` as
   processes with their standard streams on pipes) and talks to it over that pseudo console or those pipes, on the
   computer, never over the network. The program's network use is its own, as from a terminal: Claude Code talks to
-  Anthropic's service and checks for its own updates; git runs in a repository only once the user has trusted it,
-  every repository asked about once (until you trust a repository, axGIT runs no git in it and reaches no server:
-  it reads only the repository's own files, where they lie (a repository on a share is read on the share), and the
-  files on this computer its settings name; git runs only as the parser of one settings file with no repository;
-  docs/axGIT/SPEC.md AG-1.6), then works there as git does, running the programs and hooks the
-  repository's settings name and reading the files and places those settings and its index name, which can be on
-  another computer, and reaches a remote on fetch, pull and push alone, a push only a server, never by
+  Anthropic's service and checks for its own updates; git runs in a repository only once the user has said it may,
+  every repository asked about once (until the answer axGIT runs no git in it, reaches no server and reads only
+  whether the folder holds a `.git`; docs/axGIT/SPEC.md AG-1.6), then runs there with none of the repository's hooks
+  and none of the programs its settings name, as git lists them, reading the files and places those settings and its
+  index name, which can be on another computer, and reaches a remote on fetch, pull and push alone, a push only a server, never by
   itself for a missing object, and Git LFS through it never (docs/axGIT/SPEC.md AG-5.4, AG-5.4c; AX-11.5 asks the server's consent first; its credential helper may ask for a
   sign-in in its own window, AX-11.6); a shell's commands reach what they reach; KeePassXC's tool has no network feature. axKit does not see, record or change that
   traffic; it reads what the program prints and passes on what the user types. axKit's own code makes network requests
@@ -2311,7 +2309,7 @@ src/AxDown/          class library (net10.0-windows): AxDownApp (its EditorApp),
 src/AxJSON/          class library (net10.0-windows): AxJSONApp (its EditorApp), AxJSONKeys, HelpText (axJSON's app side)
 src/AxJSON.Core/     class library (net10.0): JsonScanner, JsonParser, JsonOutline, JsonFormat (axJSON's pure code)
 src/AxGit/           class library (net10.0-windows): AxGitApp, GitForm, AxGitKeys, HelpText (axGIT's window)
-src/AxGit.Core/      class library (net10.0): GitRunner, GitStatus, GitLog, GitBranches, GitRemote, GitTrust, GitSettings (axGIT's pure code)
+src/AxGit.Core/      class library (net10.0): GitRunner, GitStatus, GitLog, GitBranches, GitRemote, GitTrust, GitSession, RepositoryHooks, GitSettings (axGIT's pure code)
 src/AxTerminal/      class library (net10.0-windows): AxTerminalApp, TerminalForm, AxTerminalKeys, HelpText (axTerminal's window)
 src/AxTerminal.Core/ class library (net10.0): ShellLauncher, TerminalModel, TerminalSettings, … (axTerminal's pure code)
 src/AxFile/          class library (net10.0-windows): AxFileApp, FileForm, AxFileKeys, HelpText (axFile's window)

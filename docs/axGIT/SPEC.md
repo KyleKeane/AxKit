@@ -64,7 +64,7 @@ opens in the editor for its type (AG-1.4, AG-D1).
   "Open with axKit" on folders in File Explorer (AX-2.3). A folder or file given alone to `AxKit.exe` still means axClaude or an editor
   (AX-1.2); axGIT is always named by its verb.
 - AG-1.2 The repository is the one that holds the path, found by axKit's own code going up from the folder (or the
-  file's folder) by git's own rule (AG-1.6a; `git rev-parse --show-toplevel` until the review's fourth pass). Without a path, the last repository opened, or none: the window opens with "No repository" and Open
+  file's folder): the first folder that holds a `.git` (AG-1.6a; `git rev-parse --show-toplevel` until the review's fourth pass). Without a path, the last repository opened, or none: the window opens with "No repository" and Open
   repository… (Ctrl+O), the Windows folder picker, which resolves the chosen folder the same way. A folder in no
   repository gives the notice "Not a git repository" naming the folder; a repository already open stays open behind
   the notice (until 2026-10-23 it was dropped first). A recent repository that is not on a drive of this computer is
@@ -88,8 +88,8 @@ opens in the editor for its type (AG-1.4, AG-D1).
   `SystemPrograms.Installed`; bundle AX-11.5 and `repairs.md` R-70, 2026-11-16: the agreement is for Git by its
   name, so a `git.exe` put earlier in the PATH must not be what runs; until then the PATH came first; the tests
   point it at a fake `git.cmd` for the output, the timeout and the open pipe),
-  run with `-C <repository>`, `--git-dir=<the git folder the check read>` and `--work-tree=<repository>` (the
-  review's fifth pass, P1: git works on the repository that was read and looks for none of its own),
+  run with `-C <repository>`, `--git-dir=<the git folder git opened at the answer>` and `--work-tree=<repository>`
+  (the review's fifth pass, P1: git works on the repository it opened and looks for none of its own; AG-1.6b),
   `-c core.quotepath=false`, `-c color.ui=never`, `-c core.fsmonitor=false`,
   `-c protocol.ext.allow=never` (security audit S-1, S-2), diffs and `show` with `--no-ext-diff --no-textconv`,
   `GIT_TERMINAL_PROMPT=0`, `GIT_CEILING_DIRECTORIES` the folder above the repository, none of git's variables that
@@ -106,494 +106,122 @@ opens in the editor for its type (AG-1.4, AG-D1).
   have written into the same output, and the failure says "git finished, but a program it started kept its output
   open until the time limit." When `git` is not found, the notice
   **Git was not found** says where to get it (git-scm.com) and the window stays with every command disabled.
-- AG-1.6 **A repository's own programs** (2026-10-24, security audit S-2; the line since the review's fourth pass of
-  2026-11-28, T1). A repository that arrives with its `.git` folder (an archive, a USB stick, a share) can name
-  programs git runs: a file monitor (`git status`), diff and filter drivers, hooks (commit, switch), an ssh command
-  (fetch, push), a credential helper; and files git reads on another computer. **Before the user trusts a
-  repository, axGIT runs no git command in it at all, and every repository is asked about once** (G1 of the
-  review's sixth pass, 2026-11-28). Until then a repository whose check found nothing was trusted without asking,
-  and every High of six rounds had that shape: the scan read the repository by a rule a little different from
-  git's (a split index, version 4's byte prefixes, a submodule's `core.worktree`, a byte order mark before HEAD, an
-  include's leading space, a `.git` file in an untracked folder), found nothing, and git then ran a program or read
-  a share there. A re-reading of git's formats in C# is never complete, so the guarantee no longer depends on it,
-  as an editor's workspace trust does not. Three rounds of review had each found a
-  way in which git, run in such a repository with its programs set aside by name, still ran one or reached
-  another computer (a repository's own `core.unsetenvvars` cleared every setting axGIT gave a submodule's run, and
-  the submodule's file monitor ran at the status of opening, H1; a push into a folder read one repository and
-  pushed into another, H2; a legacy remotes file, M1; an include or a value on a share, M2). Setting aside by name
-  can never be made complete, so the line is where it can be held: what the check needs is read by axKit's own
-  code (AG-1.6a), every setting that is not known to be harmless (AG-1.6c), every hook and every place the scan
-  does not read is a risk (`GitTrust`), and what the scan finds is what the notice says; the notice comes first,
-  for every repository the user has not trusted for what is there now:
-  - its title is **This repository runs programs of its own** (a hook or a program setting among the risks),
-    **This repository leads git elsewhere** (a place), **This repository has settings axGIT does not know**, or,
-    where the check found nothing, **This repository is not trusted yet**;
-  - its text: "axGIT has run nothing in <path>." (on a later check, "axGIT runs nothing more in this repository
-    until you choose."), then, where nothing was found, "axGIT found nothing of concern in it. It reads the
-    repository's files itself and cannot promise that it found everything." (`GitTrust.NothingFound`), or "Its settings or hooks name programs git would run: …", "The programs as its
-    settings write them: core.sshcommand: ssh -v; …" (each setting that names a program with its whole value,
-    every hidden character written out as in a command offered to run, P5 of the review's fifth pass), "It has
-    settings axGIT does not know to be harmless: …", "Its files lead git to places axGIT does not read: …" where
-    there are any, the sentence of T4 where a program lies in the work tree (AG-1.6b), what trust means, every time
-    (below, G2), and "Trust it only if you know where it comes from. Keep it off closes the repository.";
-  - **Keep it off** (Enter, Escape) closes the repository: as it opens, it is never opened ("Not opened"); open,
-    it is closed ("Repository closed"): no status, no list, nothing runs;
-  - **Trust this repository** checks the repository again ("Working: checking…", P3 of the fifth pass: trusted is
-    what was seen) and, when it holds what the notice showed, keeps it in the settings (`trusted`, AG-8.1a; where
-    the git folder's identity lasts, T1 below, and otherwise for the session alone), says
-    "Trusted", opens it (or reads its lists again), and from then on git works in it as git does (G2). Alt+T
-    answers so from anywhere in the notice, once its keys' hold is over. When it
-    changed while the notice was open (a filter added meanwhile), nothing is kept and nothing runs: the notice
-    comes again with what it holds now, starting "What axGIT finds in this repository changed while you were asked,
-    so it is not trusted; here is what it holds now."
-  A repository whose check found nothing is asked about too, once (G1; until the sixth pass it opened with no
-  notice). A repository axGIT itself made would be trusted at its making; axGIT makes none (it has no init and no
-  clone), so there is no such case. A trust given before the sixth pass stays valid where its mark still matches;
-  a repository that opened without the notice then was never trusted, and is asked about once.
-  - *What trust means* (G2 of the sixth pass; `GitTrust.TrustLimit`, said in the notice every time, and in these
-    terms in the bundle's statements of rule 8, `PRIVACY.md`, `README.md`, `docs/axKit/README.md`, `SECURITY.md`
-    and the Outside call comment of `GitRunner`): "Until you trust a repository, axGIT runs no git in it and
-    reaches no server: it reads only the repository's own files, where they lie (a repository on a share is read
-    on the share), and the files on this computer its settings name. Once you trust it, git works in it as git does: it runs the programs and hooks the
-    repository's settings name, whatever they run in turn. axGIT's reads run no hook at all. On the commands that
-    change the repository, axGIT sets aside the programs whose path is in the work tree or that it cannot follow, and runs no hook at all while
-    the repository has a hook whose program axGIT cannot read or a settings file axGIT does not read; the other
-    programs such a file names are not known, and git may run them. And git reads the files and places those settings
-    and its index name, which can be on another computer." (Its second part since the tenth pass, L-c: until then it
-    said that axGIT set aside only the programs in the work tree and the hooks it could not read, and neither that
-    reads run no hook nor what a settings file axGIT does not read brings; "or that it cannot follow" since the
-    eleventh pass, M1.) So after trust a status reads an untracked folder's `.git`
-    file and the place it names (H4, through a share), and every file the settings and the index name, wherever
-    they lie; the scan names what it reads, and a miss of the scan is no longer a door to running before trust.
-    Until the seventh pass (T4, M1 and M2) the first sentence said "and reaches nothing", which was not exact: a
-    repository on a share is read there, and a file on this computer a setting names (an include, a hooks folder,
-    a program) is read for the mark.
-  - *The limits that need a program writing at the same moment* (L1 of the sixth pass), said and not closed in
-    code: the check and git's start are two steps, so a file changed between them, or a link put on a path after
-    the check looked at it and before it is opened by its path, is seen at the next check only; and the parse kept
-    for a settings file (AG-1.6b) is found by its content's hash, read before and after git's parse, so content
-    swapped and swapped back between those two reads is not seen.
-  The trust is for what axGIT found when it was
-  given (`repairs.md` R-53, and T4 of the fourth pass): it is kept with the mark of the scan (`TrustScan.Mark`,
-  `GitTrust.Mark`), the SHA-256 of the risks, the value of every setting that is not harmless, the content of
-  every hook, of every file such a setting names (a program, an included settings file) and the listing of each
-  hooks folder. A trusted repository in which axGIT now finds anything else (a hook more or fewer, a hook's or a
-  program's file changed, an included file changed, another setting) is not trusted, and the notice comes back,
-  starting "What axGIT finds in this repository differs from what you trusted, so it is not trusted now." (the
-  sentence does not say the repository changed: after an update of axGIT the check may be what did; a trust kept
-  before the fourth pass marked the names alone and is asked about once more). Since the review's seventh pass
-  (2026-11-28) **a trust covers the repository the user was shown, as it was shown**:
-  - *the git folder itself* (T1): the trust keeps the git folder's identity (`FolderIdentity`: the file system's
-    name from `GetVolumeInformationByHandleW`, the volume's serial number and the 128-bit file ID from
-    `GetFileInformationByHandleEx` with `FileIdInfo`, through a handle opened for its attributes, with backup
-    semantics and not through a final link; `RepositoryFiles.Identity`), and holds only when the path, the mark and
-    the identity all match, in the settings and within a session. Another git folder at the same path (a
-    repository moved there, a clone made again) is asked about as a new repository, starting "The repository in this
-    folder is not the one you trusted here, so nothing is trusted for it yet." (the reviewer's case: two clean
-    repositories at one path have one mark). Where the volume gives no lasting identity, no trust is kept between
-    openings: the rule is by the file system's name, NTFS and ReFS last and every other does not (FAT, FAT32, exFAT,
-    UDF, a share that names none, or no name read), and since the eighth pass (N3) a folder on a share never lasts,
-    whatever file system its server reports (told by its path, a share or a network drive, and by the handle, which
-    Windows gives a remote protocol only on another computer); there the notice says "Its drive (FAT32) gives a folder no lasting
-    identity, so axGIT keeps no trust of it: a trust holds while this repository stays open, and you are asked again
-    when you next open it." A trust kept before the seventh pass has no identity and is asked about once more.
-  - *every source of a risk* (T2): a risk that names a file marks its content (`file <path> <hash>`: the alternates
-    and http-alternates, a legacy remotes or branches file, a `.git` file, a `commondir` file), a link marks its
-    target as written in it, read without following it (`link <path> <target>`), and a risk in a value marks the
-    value, of a harmless name too (a fetch line outside refs/remotes, a value on another computer, a submodule's
-    `core.worktree` elsewhere, a `.gitmodules` path that is not read). Until then an alternates file, a legacy remotes
-    file or a link could point elsewhere with the trust kept. Two kinds say that axGIT did not read something and
-    are trusted as such, not by a content (`GitTrust.NotMarked`): an index axGIT does not read (it changes at every
-    command git runs), folders deeper than it looks; and one is never run through axGIT, so its content is not
-    trusted at all: a hook set aside (N1 below). The kinds are one list, `GitTrust.RiskKind`; since the eighth pass
-    (N5) each risk is a `Risk` with its kind, given by the code that adds it (until then told from the risk's words by
-    `GitTrust.KindOf`, which the scan refused where it gave none), and the notice sorts the risks by their kind; the
-    class test (`GitTrustShownTests`) changes the source of every kind and sees the mark change, and another holds that
-    the scan's one way to add a risk takes its kind.
-  - *values as written* (T3): the mark's lines are kept as they are, sorted with ordinal comparison; a setting's name
-    is in git's form (`GitTrust.NameOfSetting`: section and variable in lower case, the middle part as written).
-    Until then every line was put in lower case, so that "echo ABC" and "echo abc" were one mark. Every mark of an
-    earlier version differs, so each repository is asked about once more after the update.
-  Since the review's eighth pass (2026-11-28) **what the mark cannot cover is never trusted silently: it is set
-  aside, or the repository is not opened**:
-  - *a hook axGIT cannot hash is set aside* (N1): a hook that is a link or another reparse point (in `.git/hooks`, in
-    a hooks folder `core.hooksPath` or an included file names, anywhere, whatever its target, one in the work tree
-    among them), a hook Windows will not let axGIT read, a hook only in the cloud outside the repository's folder, and
-    every hook of a hooks folder axGIT does not read (a link, on another computer, a place not read, the cloud) is
-    named, "hook pre-commit: a link, set aside", "the hooks in //server/hooks: on another computer, set aside"
-    (`TrustScan.SetAside`), and while there is one every changing command runs with no hooks at all, as with a hooks
-    folder in the work tree (AG-1.6b), and the notice says "axGIT cannot read some of its hooks, or where they come
-    from (…), so even trusted, axGIT stages, commits, switches, fetches, pulls and pushes with none of its hooks,
-    and you run those that need them in a terminal." Until then such a hook's content was the word "link" in the
-    mark, and a pull that changed the script it pointed at kept the trust (the reviewer's F, B and B2). No word
-    stands for content in the mark any more: every other file whose content the mark relies on (a `.git` or
-    `commondir` file, the alternates, a legacy file, an included file, a file a setting names) that axGIT cannot
-    hash, and a settings file that is a link, makes the repository not opened (`RepositoryFiles.IsContent`),
-    except a file in a place axGIT does not read, which the notice names, and whose content your trust does not
-    cover (the ninth pass, L3: a setting naming a link is such a place, "core.excludesfile names a place axGIT does
-    not read"); after the places the notice says "Your trust does not cover what is in those places: it can change
-    after you trust the repository, and axGIT does not ask you again." (`GitTrust.PlacesNotCovered`).
-  - *a repository inside that cannot be read is not opened* (N2): "submodule zip: settings that could not be read
-    (…), so axGIT does not open the repository." Until then it was a risk with no mark, which a trust covered
-    whatever its settings became. And `config.worktree` is read only where git reads it, with
-    `extensions.worktreeConfig` true in that repository's `config` (L3): a file git ignores neither fails the scan
-    nor, in a submodule, hid the settings of its `config` behind "settings that could not be read" (the reviewer's D).
-  - *every git folder read is in the mark by its identity* (N3): a line `identity <path> <file system> <volume>
-    <file ID>` for the opened git folder, its common folder and each inner repository's git folder (`.git/modules/…`
-    among them), so that a copy put in place of the common folder or of a submodule's git folder (robocopy: the same
-    content, another folder) is asked about again (the reviewer's C and E); every trust of an earlier version is
-    asked about once more. Each identity is read when that folder's reading begins, before anything in it, and read
-    again at the scan's end: a folder swapped while it was read is not opened (L1). One whose identity cannot be read
-    is not opened.
-  - *a file the cloud may fetch is a place axGIT does not read* (N4): an entry Windows marks
-    `FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS`, `FILE_ATTRIBUTE_RECALL_ON_OPEN` or `FILE_ATTRIBUTE_OFFLINE`, read from its
-    attributes and its folder's listing, which open nothing (`RepositoryFiles.InCloud`, `InCloudOnTheWay`), is never
-    opened, listed or given to git's parser before trust: under the repository's own folder, or in the git folder of
-    the repository opened, the repository is not opened ("… is only in the cloud: axGIT fetches nothing before you
-    trust a repository, so it does not open it."); elsewhere it is "a place axGIT does not read", and a hook there set
-    aside. Tried through the offline mark, which a program may set; the two recall marks are set by a cloud's driver
-    alone and were tried through the decision on the attributes, never on a real cloud drive.
-  Since the review's ninth pass (2026-11-29) **a read never runs a hook, and a folder axGIT cannot list is never
-  taken as empty**:
-  - *no read runs a hook* (H1): every read of a trusted repository (the lists, a diff, a commit shown, the reads
-    before a fetch, pull and push, and the question of git's ownership check) runs with the empty hooks folder and
-    each hook of the settings off (`GitTrust.NoHooks`, the same `core.hooksPath` override the changing commands get),
-    whatever the check found and also for a hook the user trusted; the status runs with git's optional locks off
-    (`--no-optional-locks`), so that it writes no index. Until then a status refreshed the index and git ran
-    post-index-change, also one that was a link set aside on the changing commands (the reviewer's r3). Every git
-    process of a session starts in one place (`GitSession.GitAsync`), which `GitTrustListedTests` holds from the
-    sources, and the class test writes every hook git knows and runs every read: none runs. The changing commands
-    still run the hooks the user trusted, as git does, except those AG-1.6b and N1 set aside.
-  - *a folder axGIT cannot list is not empty* (M1, L1): a listing Windows refuses gives no list
-    (`RepositoryFiles.Entries` is null, an empty folder's is empty; until then both were empty). A hooks folder axGIT
-    cannot list, or whose attributes it cannot read, has its hooks set aside: "the hooks in .git/hooks: cannot be
-    listed, set aside" (the reviewer's r5: the scan found no hook and git opened the hook by its name). Any other
-    folder of a git folder it cannot list (`refs`, `modules`, a legacy `remotes` folder) makes the repository not
-    opened: "axGIT cannot list .git/refs, so it does not open the repository." (the reviewer's r8).
-  - *every hook git would open is read by its exact path* (L5): beside the files the listing gives, each name of
-    git's own list of hooks (`GitTrust.HookNames`, the 28 headings of githooks in git 2.53.0.windows.2, held to the
-    fixture `tests/fixtures/git/githooks.txt`) is read as `<folder>\<name>` and as `<name>.exe` (Git for Windows
-    starts `pre-commit.exe` where there is no `pre-commit`, tried), so that a file reached by a short name (a
-    `pre-push.sample` with the short name `PRE-PUSH`, which git ran unread) is found; since the eleventh pass (H1)
-    it is set aside, "hook pre-push: a place axGIT does not read, set aside": the name is not the one its folder lists.
-  - *an emptied `core.hooksPath` is git's value* (L2): the last value counts also when it is empty (a later line or
-    an included file emptying it); "" is no path axGIT reads, so its hooks are set aside ("the hooks in "": a place
-    axGIT does not read, set aside"). git 2.53 runs no hook at all with an empty value (tried); the scan had read the
-    folder of an earlier line instead.
-  - *a trust lasts only where every git folder's identity does* (L4): a trust is kept in the settings only when the
-    identity of every git folder in the mark lasts (`TrustScan.Lasting`), an inner repository's and the common
-    folder's among them, and the notice names the file system of the one that does not; and the check for the cloud
-    comes before any handle is opened: the look for links on a path reads each entry's attributes and never opens one
-    the cloud's marks name (`RepositoryFiles.IsLink` takes it for a link; a path below it is a place axGIT does not
-    read, and the cloud's look stops at it), and a link's target and a folder's
-    identity are never read from such an entry. Decided from identities and attributes in the tests: this computer
-    has no FAT volume and no cloud sync root.
-  Since the review's tenth pass (2026-11-29) **a hook is off unless axGIT read where it comes from, whatever names
-  it: a hooks folder, a hook of the settings, an include**:
-  - *an include the scan does not parse sets every hook aside* (H-A): an `include.path` or `includeIf.<condition>.path`
-    whose file the scan does not parse, for any reason (on another computer, a link or a junction on the way, any
-    `~` since the eleventh pass (H2; until then one other than the user's own), a place not read, only in the cloud, deeper than the scan goes, a folder, a file git's
-    parser cannot read, an empty value), in the repository's own settings or in an included file, is named among the
-    hooks set aside, "the hooks a settings file axGIT does not read may name, set aside: <the include's path>"
-    (`GitTrust.IncludeAside`, its kind `IncludeSetAside`, said with the programs, its path in the mark), and while there
-    is one every changing command runs with no hooks at all (below); the notice adds "The programs a settings file
-    axGIT does not read may name are not known, and git may run them on any command axGIT runs in the repository,
-    fetch, pull and push among them." (`GitTrust.IncludeNotKnown`). The repository still opens: a refusal there could
-    not be got out of from axGIT. Until then such an include was named as a place not read, and a `core.hooksPath` it
-    set ran its hooks on a commit through axGIT (the reviewer's s1, through a junction, and s1b, a file link). An
-    included file that is not there sets nothing aside: git reads none either, and one put there later changes the
-    mark.
-  - *every hook of the settings is off where no hook runs* (H-B): a run with no hooks (every read, and a changing
-    command while a hook is set aside) turns off every hook of the settings by git's own broad switch,
-    `hook.<event>.enabled=false` for each event of `GitTrust.HookNames` (`GitTrust.EveryEventOff`), which needs nothing
-    from the scan and so covers an included file, the global and the system settings and a repository that sets a
-    hook's event alone (the reviewer's s3), and each hook of the settings the scan read, in any file, an included one
-    and a submodule's among them (`TrustScan.SettingsHooks`), by its own two switches as well (the reviewer's s2: an
-    included hook was not turned off). The switch is from git-hook's page of git 2.55.0 on git-scm.com, unchanged to
-    2.56.1, as the sixth pass read it; the newest git readable on the development computer without the network,
-    2.53.0.windows.2, has no hooks of the settings (its git-hook page documents `git hook run` alone, its git-config
-    page no `hook.` section), so the tests hold the arguments, not a run. A changing command with nothing set aside
-    gets no broad switch: it runs the hooks the user trusted.
-  - *a hook of the settings whose program is not hashed is set aside*: one whose command starts with a bare name git's
-    shell finds on the PATH, or names a path through `~` (the shell's HOME, which need not be the folder axGIT reads),
-    a place on another computer or one not read, "hook.lint.command: a program found on the PATH, set aside"
-    (`GitTrust.SettingsHookAside`), like a hook axGIT cannot hash (N1): its content is in no mark. One whose program is
-    a file the scan hashes is a program like any other, and a change of that file is another mark.
-  - *a `.gitmodules` that is a link or a folder is named* (L-a): a link is "a link at .gitmodules", its target in the
-    mark, never read; a folder is ".gitmodules names a place axGIT does not read". Until then either was passed over
-    in silence. The repositories git enters are the index's gitlinks, read whatever `.gitmodules` is: git 2.53 entered
-    none that `.gitmodules` alone names (tried with a plain and a linked one on status, diff, fetch with
-    `--recurse-submodules=yes` and a status with `submodule.recurse`), so nothing more fails closed.
-  Since the review's eleventh pass (2026-11-30) **axGIT accepts only the forms of a value it fully understands, by a
-  positive list, and sets aside everything else**: every look since the eighth had found a new form git accepts that
-  the scan misread (a link, an unlisted folder, an unread include, a short name, HOME, shell syntax). A hook or a
-  program runs through axGIT only when its value is one of those plain forms and axGIT read and hashed what it
-  names; no understanding of shell syntax, environment variables or mount tables is added, and what would need it
-  is set aside. One judge reads a value's form, `GitTrust.FormOfWord` and `GitTrust.FormOf` (L3; `IsReadablePath`
-  and `HookFormAside` built on them), and the scan, the session and the way to the disk judge none themselves
-  (`GitTrustPositiveTests` holds both, the forms in a table with the answer of each beside it):
-  - *a path is read only under the names it really has* (H1): a part ending in a dot or a space, a short name with
-    a tilde (which .NET's `GetFullPath` undoes, so that the text named another folder than the one written), and an
-    entry whose written name is not the one its folder lists (`FindFirstFileExW`'s name, compared without case: a
-    short name of any form, also one without a tilde that `fsutil file setshortname` gave) are places axGIT does not
-    read (`RepositoryFiles.FullPath`, `Place`), and so is an entry in a folder axGIT may not list, whose name cannot be
-    checked (until then such a file was still read by its exact path). So a hooks folder named through one is set aside and a program a
-    place not read, whatever the folder's text says of the work tree. Until then `core.hooksPath ../QQ/hooksdir`,
-    `QQ` the repository's own folder's short name, was read as a folder outside the work tree, and a switch to a
-    branch that brought a post-checkout there ran it (the reviewer's probe, tried with git 2.53).
-  - *`~` is never resolved* (H2): an include through `~` sets every hook aside (H-A), a hooks folder through `~` is
-    set aside, and a word of a command through `~` is a place not read. Until then `~/` was taken for the user's
-    folder, which need not be git's HOME: with HOME elsewhere an include or a hooks folder there ran its hook on a
-    commit through axGIT (the reviewer's two HOME probes).
-  - *a hook of the settings is hashed only in the plain form* (H3): its whole value one word, quotes allowed, every
-    character a letter, a digit or one of `- _ . / : + , @ % ~`, a space or a tab inside quotes (`GitTrust.IsPlain`:
-    a positive list, so no `$`, backtick, backslash, `;`, `&`, `|`, `<`, `>`, parenthesis, `*`, `?`, `[`, brace, `=`,
-    `#`, `!` or line break, quoted or not), naming a file in drive form (`C:/tools/lint.sh`) or relative with a
-    slash (`./tools/lint.sh`), not starting with `/` or `~`. Anything else is set aside: "hook.lint.command: not a
-    plain path axGIT reads, set aside" (`GitTrust.NotAPlainPath`), or "a program found on the PATH" for a bare name,
-    "a path through ~" for `~`. Until then the words that looked like paths were hashed (`$HOME/lint.sh` as a folder
-    named `$HOME` in the repository, `/tmp/lint.sh` at the drive's root) while the shell ran another file.
-  - *a program setting is not trusted on the changing commands where it names the work tree or holds what axGIT
-    cannot follow* (M1, AG-1.6b): for every setting that names a program (filters, drivers, ssh, credential and the
-    others of `GitTrust.ProgramNamesTable`), when a piece of its value (`GitTrust.Pieces`: between whitespace, quotes
-    and every character outside the plain ones) names an entry of the work tree that is there, from the folder git
-    runs the program in, or a place on a drive axGIT cannot follow to its end, or the value holds `$`, a backtick or a
-    backslash (`GitTrust.CannotFollow`), the setting is in `TrustScan.InTree` and set to nothing on the changing
-    commands, as a program in the work tree was. Until then `cd aaa && sh smudge.sh`, a filter whose script is
-    tracked, was named by no word with a slash, and a switch to a branch that changed the script ran the new one
-    (the reviewer's probe); `sh ./aaa/smudge.sh` was caught and still is, and so is `sh smudge.sh`. A word rooted
-    without a drive (`/tmp/x.sh`, not the shell's form of a drive `/c/x.sh`) is a place not read, never hashed at
-    the drive's root (L1). `GitTrust.TrustLimit` and its copies say "sets aside the programs whose path is in the work
-    tree or that it cannot follow".
-  - *the notice's sentence of the hooks set aside* (L2): "axGIT cannot read some of its hooks, or where they come from
-    (…)", since a hook is now set aside also for where it comes from (an include, a short name, a command not in the
-    plain form).
-  `GitTrust.Overrides`, the setting
-  aside by name of the passes before, stays as a second line, used where a trusted repository's program lies in
-  its work tree (AG-1.6b).
-- AG-1.6a **What the read covers, and when it runs** (the reviews of 2026-11-27 and 2026-11-28; `GitTrustScan`).
-  - *The root*: the folder of the repository that holds the folder or file asked for is found by axKit's own code
-    going up (`GitTrustScan.RootOf`): the first folder with a `.git` entry. A `.git` folder counts only when it is
-    a repository by git's own rule (`GitTrustScan.IsGitDirectory`, setup.c): its HEAD is a reference (`ref:
-    refs/…`) or an object id, and its common folder, the one its `commondir` names when it has one, which must be
-    a folder that exists, holds `objects` and `refs`; one that is not ends the look, and the folder is "Not a git
-    repository" (P1 of the fifth pass, tried with git 2.53: with a HEAD that was no reference, or a commondir that
-    named nothing, axGIT read the inner folder and git, run there, went up to the repository above and ran its
-    hooks on Stage all). HEAD, `commondir` and a `.git` file are read as bytes by git's rule (G3 of the sixth
-    pass, H6: a HEAD with a byte order mark was read as text, the mark taken off, and git took no such folder for a
-    repository): after `ref:` only git's own whitespace (a space, a tab, a line end) before `refs/`, no byte order
-    mark; a `.git` file starts `gitdir: ` with its one space; a path in a `.git` or `commondir` file is the whole
-    rest less its line ends, and one with whitespace at its start or end, a control character (a second line) or a
-    byte order mark is not read another way: it is not opened, or, inside, "a .git file axGIT does not read". A `.git` file or link is the entry, which the read below takes or refuses. A
-    repository's own folder and a bare repository have no work tree and are not opened. Until the fourth pass `git
-    rev-parse --show-toplevel` ran there first.
-  - *git works on the repository that was read* (P1): every run names the git folder the read found and the root
-    as the work tree (AG-1.5), so that git looks for no repository of its own, and the read of the repository
-    opened must find that folder: a `.git` that is a link, a `.git` file or `commondir` that names another computer
-    or a place axGIT does not read, or a folder that is no repository by git's rule, is not opened ("Repository not
-    opened", with the reason, "Its .git is a link, which axGIT does not follow, so axGIT does not open it."). A
-    named git folder passes over git's own check of who owns a repository (`safe.directory`), so the first time a
-    repository is trusted in a window git is asked once whether it opens it itself, `git rev-parse
-    --absolute-git-dir` finding it from the root with nothing above it; when git refuses (a repository another
-    account owns), it is not opened, with git's words, and the folder git prints must be the one the read found,
-    or it is not opened: "git opens another git folder, <printed>, than the one axGIT read, <read>." (H6 of the
-    sixth pass: git, rejecting a `.git` the scan had read, took the folder above for a bare repository and read its
-    settings). Since the seventh pass (L1) the two are compared by their identities (AG-1.6, T1) where both last,
-    and as full paths otherwise, so that a root reached through a junction or a subst drive, which git prints by its
-    real path, opens after Trust.
-  - *A path of the repository's is read only in a positive local form* (P2 of the fifth pass; `RepositoryFiles`,
-    the one way every read below goes): its full path is a plain path on a drive of this computer (not a network
-    drive) with no link on its way from the drive's root, or it lies under the repository's own folder with no link
-    on its way from there. Anything else is a place axGIT does not read, and is never touched, not even its
-    attributes: a share in any spelling (`\\host`, `//host`, `\\?\UNC\`, `\??\UNC\`), a device path (`\\?\`,
-    `\\.\`, `\??\`), an alternate stream, a name Windows takes for a device (`NUL`, `COM1`), a junction or a
-    symbolic link on the way. Such a path in a setting is a risk, "include.path names a place axGIT does not read"
-    (tried with git 2.53 through this computer's own share: until then `\??\UNC\localhost\C$`, `\\.\C:`, `\??\C:`,
-    a stream and a junction were each read). An untracked file shown with Enter (AG-3.3) is read the same way.
-  - *git as a parser of one file*: each settings file is read with `git config --file <path> --no-includes --list
-    -z`, with `GIT_DIR` naming a folder that does not exist, so that git looks for no repository at all and runs
-    nothing of one (tried with git 2.53, also run from inside a repository, on a file that set every name of `git
-    help --config` to a program, `core.unsetenvvars` and `core.fsmonitor` among them: every name was listed and
-    nothing ran). This is the only git that runs for the check.
-  - *What is read*, of the repository opened and of every repository inside it: its `.git` entry, a folder or a
-    file with the folder it names (a link there is a risk, "a link at .git", and is not followed; a folder outside
-    the work tree is a risk, "a .git file or commondir file that names a folder outside the work tree", as for a
-    linked work tree or a submodule opened by itself; a folder on another computer is named and not read); the
-    `commondir` file the same way; every entry of the `.git` folder for a link (each "a link at <place>", never
-    followed); `objects/info/alternates` ("object stores of other repositories (alternates)"); the legacy
-    `remotes` and `branches` files git still obeys ("a legacy remotes file origin", M1); the settings files of
-    the repository's own scopes, `config` and, where its `config` sets `extensions.worktreeConfig` (N2 of the
-    eighth pass), `config.worktree`, through the parser, every setting's name and value; the files the includes name, read the same way for the mark and for what they set, a relative one from
-    the folder of the file that names it (L5 of the fifth pass: `config.worktree`'s from the work tree's git
-    folder) (an include is a risk by its name, what it brings in counts at each command, and every include counts
-    whatever its condition); the hooks folders, the default one or the one `core.hooksPath` names, relative to the
-    work tree, and each one an included file names (L5: its hooks are risks too, and a push looks for Git LFS's
-    pre-push hook in each); the files the other settings name, for the mark and for T4; and the index. A path in
-    a setting is read as git reads it, untrimmed, or named (M1 of the sixth pass: an include with a leading space
-    named " extra.cfg" for git and "extra.cfg" for the scan): one with whitespace at its start or end, a control
-    character, a drive without a separator (`C:x`, relative to that drive's own current folder), a `~` other than
-    `~/`, git's own `%(prefix)/`, or, where git opens it itself (an include, a hooks folder, a submodule's work
-    tree), a path rooted without a drive (`/x`) is "include.path names a place axGIT does not read", and nothing is
-    read for it. In a repository inside, `core.worktree` is a risk, "submodule libs/zip: core.worktree", unless it
-    names the folder of the gitlink the submodule was reached from (H3 of the sixth pass: git, entering the
-    submodule, worked on the other folder).
-  - *The repositories inside are those git enters* (P4 of the fifth pass; tried with git 2.53 on every command
-    axGIT has, with a submodule, a repository Stage all added, an untracked repository, one in an ignored folder
-    and a gitlink left in HEAD alone): git runs itself inside another repository only where the index holds it as
-    a gitlink (mode 160000), on a status, and obeys that repository's own settings there; inside an untracked one,
-    and one in an ignored folder, it ran nothing. Its status does read an untracked folder's `.git` file and the
-    place it names, to tell whether the folder holds a repository (H4 of the sixth pass, through a share): the scan
-    does not read untracked folders, and that read is what trust allows (G2). So the repositories inside are the gitlinks of the index, read in
-    C# from git's documented format (`GitIndex`: versions 2, 3 and 4, a split index with its shared index; any
-    other form is a risk, "an index axGIT does not read"), strictly since the sixth pass (G3): an entry with an
-    empty name (a split index writes so an entry that replaces one of its shared index, H1, and which path it is
-    lies in a bitmap not read), a name whose length in the flags differs from where it ends (git takes the
-    flags'), a path that is no UTF-8, and any path git's own check (verify_path with core.protectNTFS) would never
-    have let in, since git looks at every path of the index in the work tree (H5: a path on a share was read by a
-    status): one with a backslash, a colon (a drive, a stream), an empty part (a slash at its start or end, two
-    together), a part ending in a dot or a space (`.` and `..` among them), or a part `.git` or `git~1`; each
-    path of version 4 is put together as bytes and decoded once (H2: the bytes dropped were taken as characters,
-    and a gitlink after a path with a letter outside ASCII was read as another path). The paths `.gitmodules` names (through the parser) are held to the same rule, and one that fails it is named, "submodule.x.path names a place axGIT does not read";
-    each is followed into its own index twelve levels down (`GitTrust.Deep`), and then the repositories git keeps under
-    `.git/modules` that no gitlink led to, with or without a work tree, twelve levels of folders down (after the
-    others, so that a submodule is read with the folder it was reached from, H3). Once Stage all has made an
-    untracked repository a gitlink, the check after it finds it, and nothing more runs until it is trusted. Until
-    the fifth pass the whole work tree was walked for `.git` entries, ignored folders too; the folders of the work
-    tree are no longer walked. The `.git` folder is still walked for links, 64 levels down
-    (`GitTrust.TreeDeep`); a folder deeper that holds folders is "folders deeper than axGIT looks". What one would
-    run is named with it, "submodule libs/zip: core.sshcommand", and is part of the mark. A repository inside whose
-    settings the parser cannot read, or whose git folder is not there, is not opened since the eighth pass (N2):
-    "submodule <path>: settings that could not be read (…), so axGIT does not open the repository."
-  - *Places on another computer* (D9 of the third pass, M2 of the fourth). git reads through a share at its first
-    command (tried with git 2.53 through `//localhost/C$`: a `.git` file, an include, an alternate object store,
-    `core.excludesFile`, `core.worktree`, `core.attributesFile`, `mailmap.file`, `commit.template`). The guard of the
-    third pass read the syntax itself and missed an include on one line with its section, a value split over two
-    lines, a `.git` link to a share and every other setting. Now git's parser reads the values, and any value that
-    names a place on another computer is a risk, "core.excludesfile names another computer, server": a share
-    (`\\host\share`, `//host/share`, `\\?\UNC\host`), a device path (`\\?\` other than a drive's, `\\.\`, "names a
-    device path"), a `file://` address with a host, or a path on a drive Windows calls a network drive; a share of
-    the computer the repository itself lies on is its own. Nothing of another computer is read by the check, and of
-    the computer a repository on a share lies on, only what lies under its own folder (P2).
-  - *When, and where*: the read is one piece of work, before the repository becomes the window's ("Working:
-    opening…"), and runs off the window's thread from its first step (bundle rule 3; `GitTrustScan.ReadAsync`,
-    four repositories inside read at a time). A read that fails (the parser cannot read the repository's own
-    settings file, its `.git` file names nothing) opens nothing: the notice **Repository not opened** says "What
-    <path> would run could not be read, so axGIT runs nothing in it." with the reason, and a repository already
-    open stays. A repository is never taken as running nothing because it could not be read, and a check that
-    fails in any way trusts nothing (L2 of the fifth pass: until then the trust of the check before stayed).
-- AG-1.6b **The check again** (the review's second pass of 2026-11-27, and T4 of the fourth). The ground moves under
-  a check: a settings file included for one branch alone counts after a switch; a pull or a discard writes a file
-  the settings include; Stage all makes a folder with a repository of its own an entry of the index; a switch
-  brings another hook. So the whole read of AG-1.6a is made again before and after every command that changes the
-  repository (stage, unstage, discard, commit, switch, a new branch, fetch, pull, push; axGIT has no stash): before
-  it, so that what runs is what was seen (P3 of the review's fifth pass: a setting that changed between two commands
-  ran on the second), and the command runs only when the check holds, else it is refused, nothing runs, and the
-  notice comes; after it, whether it succeeded or failed (D8, `GitSession.ChangeAsync`, in a `finally`). Also before
-  every fetch, pull and push, ahead of the questions of AG-5.4a (T4), after the user trusts a repository (P3,
-  AG-1.6), and at F5 ("Working: checking…"). When it is no longer what the user trusted, the notice of AG-1.6 comes
-  again, and nothing runs until it is answered; Keep it off closes the repository. After a command that failed, its
-  sentence ("Switch failed. Git said: …") stands first in that notice; a command the check before it refused has no
-  such sentence, since nothing ran. When the read fails then, the repository is closed: **Repository closed**, "What
-  <path> would run could no longer be read, so axGIT runs nothing more in it and has closed it." A check costs a
-  read of the repository's files and a run of git's parser for each settings file whose content changed since the
-  check before (`GitTrustScan`; the same content gives the same settings, so its parse is kept); measured on
-  2026-11-28 on the development computer (a 7 GB virtual machine), each check: 40 ms for a repository of 3,000
-  files, 20 ms for an index of 200,000 entries, 370 ms with 50 submodules (1.9 seconds the first time, when every
-  submodule's settings are parsed). So a changing command takes two checks more than it would alone.
-  - *The limit of trust* (P5 of the fifth pass): a program a setting names is a command line, which may run
-    anything, files of the work tree among them, and no reading of its text can tell that it stays outside. axGIT
-    does not guess: the notice names every such setting with its whole value and says what trust means (AG-1.6,
-    G2 of the sixth pass, which took the place of P5's sentence).
-  - *A program in the work tree* (T4; M3, tried with git 2.53: a switch brought a post-checkout hook into a hooks
-    folder of the work tree and ran it, before any check could see it). Where the hooks folder, or the file of a
-    setting that runs a program, lies in the work tree (`TrustScan.InTree`; not in a `.git` folder, which no
-    checkout writes), a trusted repository's changing commands run without them: the hooks folder is an empty one
-    of axKit's own, and each such setting is set to nothing (`GitTrust.Overrides`, through the environment); a hook
-    of the settings, `hook.<name>.command` (git 2.54 and later), is set aside by the two switches git documents for
-    it in 2.54.0 and 2.56.1, an empty `hook.<name>.event`, which empties its list of events, and
-    `hook.<name>.enabled=false`, since an empty command is one git cannot start and the command stopped (L7 of the
-    fifth pass; git 2.53, on the development computer, knows no such hooks, so this was read in git's documentation
-    and is tested on GitHub's build alone). The sixth pass (L2) read git-hook's page again (git-scm.com, 2.55.0,
-    unchanged to 2.56.1): it also documents `hook.<event>.enabled=false`, "no hooks fire for that event", the
-    broader switch, which turns off every hook of an event, the hooks folder's too, and needs each event named; the
-    two per-hook switches are the plainer ones and stay, still not runnable here. The
-    notice of AG-1.6 says so once, when the repository is asked about: "Its hooks folder or programs lie in its
-    work tree, where a switch or a pull can change them while git runs (…), or axGIT cannot follow what they name:
-    even trusted, axGIT stages, commits,
-    switches, fetches, pulls and pushes without them, and you run those that need them in a terminal." Its reads
-    (status, log, diff) run them as they are, and the check after every change has seen them as they are. Since the
-    eighth pass (N1, AG-1.6) a hook axGIT cannot hash, or a hooks folder it does not read, sets every hook aside on
-    those commands in the same way (`TrustScan.SetAside`). Since the eleventh pass (M1, AG-1.6) `TrustScan.InTree`
-    also holds a program setting any piece of whose value names an entry of the work tree (`cd aaa && sh smudge.sh`,
-    `sh smudge.sh`), or a place on a drive axGIT cannot follow, or that holds `$`, a backtick or a backslash.
-- AG-1.6c **Only what is known to be harmless is passed over** (the review's second pass of 2026-11-27;
-  `GitTrust.Inert`). Until then the rule was the list of the names that run a program, and such a list is never
-  complete: git and the programs it starts gain names without notice (Git LFS's `lfs.extension.<name>.clean` and
-  `gc.recentObjectsHook` were not on it, and ran). The rule is turned around.
-  - *The table*. A setting is harmless only when its name is in `GitTrust.Inert`, one table, each name with the
-    reason why it runs no program, reaches no server and moves no file's place (a test holds the form, and that no
-    entry is a name that runs a program, names a proxy or includes a file). It holds what an everyday repository
-    carries, as made by `git init`, `git clone`, `git submodule`, `git worktree`, `git sparse-checkout`, Git for
-    Windows, GitHub's gh, Visual Studio Code and Git LFS: the `core` settings git writes itself
-    (`repositoryformatversion`, `filemode`, `bare`, `logallrefupdates`, `symlinks`, `ignorecase`, `autocrlf`, `eol`,
-    `safecrlf`, `precomposeunicode`, `longpaths`, `fscache`, `untrackedcache`, `preloadindex`, `sparsecheckout`,
-    `sparsecheckoutcone`); a remote's `url`, `pushurl`, `fetch`, `tagopt` and gh's `gh-resolved`;
-    `remote.pushdefault`; a branch's `remote`, `merge`, `rebase`, `pushremote`, `description` and the notes of
-    Visual Studio Code and gh (`vscode-merge-base`, `github-pr-owner-number`, `gh-merge-base`); `push.default`,
-    `pull.rebase`, `pull.ff`, `user.name`, `user.email`, `init.defaultbranch`; a submodule's `url` and `active`;
-    `extensions.worktreeconfig`, `objectformat` and `refstorage`; Git LFS's `lfs.repositoryformatversion` and
-    `lfs.<address>.access`; and, in a repository inside alone, `core.worktree`, which git writes for every
-    submodule, where it names the folder of the gitlink the submodule was reached from (any other is a risk, H3 of
-    the sixth pass, AG-1.6a). `include.path` and `includeIf` are never in it. Every other name is a risk, named in the notice
-    as a setting axGIT does not know to be harmless (or as a program, by the names of `GitTrust.ProgramNamesTable`),
-    and part of the mark. An ordinary repository's notice names nothing (since the sixth pass it is asked about
-    once all the same, G1); one with a setting of the user's own that is not in the table names it.
-  - *Where the value decides the harm, the value is read* (`GitTrust.ValueRisks`): a value on another computer
-    (AG-1.6a), whatever its name; and `remote.<name>.fetch` outside `refs/remotes/`, "remote.origin.fetch writes
-    outside refs/remotes" (axGIT's own fetch names its line since the fourth pass, AG-5.4, so such a line no
-    longer moves a branch there; it is still asked about, since a fetch in a console obeys it). Every other name
-    of the table was gone through with the question what its value can do: a number or a switch; a text git does
-    not read; an address, read before anything reaches it (AG-5.4a); a remote's name, which axGIT reads and puts
-    on the command line; a branch's name, which a push and a pull name themselves (AG-5.4); `pull.rebase` and
-    `branch.<name>.rebase`, which even set to `interactive` open nothing under axGIT's `--ff-only`.
-  - *For every run in every repository* (`GitRunner.Command`, `GitRunner.FixedEnvironment`): the file monitor and
-    the `ext::` transport off; `maintenance.auto=false` with `gc.auto=0` (git's automatic maintenance runs
-    `gc.recentObjectsHook`, a setting with several values that an empty one does not set aside; axGIT never tidies
-    a repository); since the fourth pass `core.unsetenvvars=PERL5LIB`, Git for Windows' own default, so that a
-    repository's own `core.unsetenvvars` cannot clear what axGIT gives a submodule's run through the environment
-    (H1), and `http.followRedirects=false`, so that a fetch, pull or push reaches no server it was redirected to
-    (L1), and on a fetch, pull or push `http.<address>.followRedirects=false` for each http and https address it
-    reaches, its user kept and its password not (L1 of the fifth pass: git takes the setting of the most particular
-    address, so a repository's setting for its own address won over the general one; given through the
-    environment as the command's own setting, `GitReach.NoRedirects`); the folders git works on named and git's
-    variables for other folders left out (AG-1.5, P1); `GIT_NO_LAZY_FETCH=1` (a partial clone fetches no missing object by itself, git before 2.44 does not know
-    the variable); and `GIT_LFS_SKIP_SMUDGE=1` with `GIT_LFS_SKIP_PUSH=1`: Git LFS fetches and sends no file
-    through axGIT. **A Git LFS file stays a pointer file** after a switch or a pull in axGIT; `git lfs pull` in a
-    terminal fetches the files.
-  - *The tests that close the class*: in `GitTrustScanTests`, every name of `git help --config` (a fixture,
-    `tests/fixtures/git/help-config.txt`, with the version of git it was made with on its first line) set to a
-    program that leaves a mark, in the repository opened, its work tree's file and a submodule's, with
-    `core.unsetenvvars`, `core.fsmonitor`, `core.hooksPath` and an include among them: the check runs git only as
-    the parser, each parser run succeeds, no mark comes, every name not known to be harmless is a risk, and every
-    command axGIT has is refused before trust. With the installed git of the fixture's version, a name the
-    installed git knows that the fixture lacks fails the test; with another version the test runs the names both
-    know, says so loudly, and fails afterwards off CI alone, with the command that renews the fixture (GitHub's
-    build runs a newer git). In `GitSessionTests`, the second line: every name of `GitTrust.ProgramNamesTable` set
-    in a clone and its submodule to a program in the clone's work tree, the clone's own `core.unsetenvvars`
-    clearing the variables axGIT's settings travel in, and every command run through a trusted `GitSession` as the
-    window runs it (L3 of the fifth pass: the reads as they are, with no hooks since the ninth pass, H1; the
-    changing commands with what the check found in the work tree set aside): no changing command leaves a mark, and every one but a signed commit succeeds, a
-    hook of the settings among them (L7, on git 2.54 and later). In `GitBoundsTests`, the fifth pass: P1's climb,
-    P2's forms, P3's race, L1 through `git config --get-urlmatch`, L2 and L5, and each of git's variables for other
-    folders on its own (L3 of the sixth pass). In `GitAskedOnceTests`, the sixth pass: a clean repository and each
-    of the review's six (H1 to H6) are not trusted and refuse every command axGIT has until the user's trust, no
-    mark comes, and git's own trace (`GIT_TRACE2_EVENT`) shows no git started but the parser of one settings file
-    with no repository; HEAD, `commondir` and `.git` files in each form; the folder git finds compared at the first
-    trust; the path values of M1. In `GitIndexTests`, indexes written byte by byte for G3's rules. In
-    `RepositoryFilesTests`, every way to the disk (a handle, `RandomAccess`, `Path.Exists` among them) outside
-    `RepositoryFiles` fails, in the scan, the session, the reach, the remote and the window (a line of the window's
-    that touches a path not of the repository's says so at its end). Each test also runs the script once the way it
-    did run.
+- AG-1.6 **The question, and git's own answer** (the maintainer's decision of 2026-11-30, which pruned twelve review
+  rounds back to this; security audit S-2 of 2026-10-24 first). A repository that arrives with its `.git` folder (an
+  archive, a USB stick, a share, a clone) can name programs git runs (a file monitor, diff and filter drivers, hooks,
+  an ssh command, a credential helper) and files git reads on another computer. From 2026-11-24 to 2026-11-29 axGIT
+  read the repository's settings files, paths and shell syntax itself before it trusted one, and every look of twelve
+  rounds found another form git reads that axGIT misread. So axGIT no longer imitates git: it **asks git**, and
+  **runs none of the repository's hooks and none of the programs its settings name**; it shows them, and the user runs
+  any of them only by their own action, in axTerminal.
+  - **The question.** On opening a repository axGIT has not been told to use, axGIT runs no git in it and reads
+    nothing but whether the folder holds a `.git` (AG-1.6a). It asks once, a notice with Trust and Cancel, the list
+    starting on Trust (the bundle's rule of 2026-11-27: a question starts on its confirming answer), its words from the
+    one table (`GitTrust.QuestionTitle`, `GitTrust.QuestionText`), under the repository's folder:
+    "Run git in this repository? Its settings can point git at files on other computers, and on Windows reaching one can hand that computer your sign-in hash. axGIT never runs this repository's hooks or the programs its settings name; Repository hooks shows them, and you can run one yourself in axTerminal."
+    Cancel says "Not opened" and runs nothing. Trust opens the repository (AG-1.6b).
+  - **What is kept.** The answer is kept by the repository's path and the identity of its `.git` entry
+    (`FolderIdentity`: the file system, the volume's serial number and the 128-bit file ID, and whether it lies on
+    another computer; `GitSettings.Trust`, under the seal of AG-8.1a), and nothing else: asked again when either
+    changes (another clone at the same path). A share, a network drive or a drive whose identities do not last
+    (anything but NTFS and ReFS on this computer) keeps no answer: such a repository is asked about at every
+    opening. A file of before the prune, whose trusts were kept with a mark of what axGIT's own reading found, keeps
+    its seal and its trusts are dropped: each repository is asked once more.
+  - **The guarantee**, for the next look: before the question axGIT runs no git in the repository; after it, every
+    git process axGIT starts runs no hook and none of the programs the repository's settings name, as git itself
+    reports them; the user runs any of them only by their own action in axTerminal, after seeing it. What it does not
+    promise: what git reaches while it reads the settings and the places they and its index name (an include or a
+    work tree on a share); that is what the question says, and what the user answers.
+- AG-1.6a **Before the question** (`GitSession.RootOf`, `GitSession.IdentityOf`). The repository is the first folder
+  going up from the path that holds a `.git` entry (a folder, a file or a link, by its own attributes alone); none for a
+  path inside a `.git` folder. The identity of that entry is read through `RepositoryFiles.Identity` (a handle opened
+  for its attributes alone, never through a link), off the window's thread. Nothing else is opened, and no git runs:
+  whether git takes that `.git` for a repository is git's to say, after the question. Every command of the session is
+  refused until then with "axGIT runs no git in this repository until you say it may." (`GitSession.NotOpened`).
+- AG-1.6b **Every git process after it** (`GitSession`; `GitTrust`). One place starts git, `GitSession.GitAsync`
+  (`RepositoryFilesTests` holds that nothing else in axGIT starts a process of git's).
+  - The first, at the answer (`GitSession.OpenAsync`): git, finding the repository from the root alone (so that its
+    check of who owns a repository, `safe.directory`, holds), is asked for its settings and then which git folder it
+    opens (`rev-parse --absolute-git-dir`); when it does not open the repository, git's own words say why ("Repository
+    not opened") and nothing more runs in it. Every later run names that folder and the root as the work tree.
+  - Before each command axGIT asks git for its settings, `git config --list --show-scope --show-origin -z`
+    (`GitRemote.SettingsArguments`; it runs no program and no hook). When git cannot list them (a settings file it
+    cannot parse), the command does not run, and its failure is git's words. From that answer every git process
+    carries, through the environment (`GIT_CONFIG_COUNT`, which a name with an equals sign cannot defeat):
+    - no hook (`GitTrust.NoHooks`): the hooks folder an empty folder of axKit's own (`%LOCALAPPDATA%\AxKit\axGIT-no-hooks`,
+      emptied before each run), every event of git's list (`GitTrust.HookNames`, the fixture `githooks.txt`) off by
+      `hook.<event>.enabled=false` (the switch of git 2.54 and later; git 2.53 knows no hooks of the settings), and
+      each `hook.<name>` git listed off by its own two switches;
+    - no program of the repository's own settings (`GitTrust.Resets`): every setting git listed from the local and
+      worktree scopes (anything their includes bring git reports with their scope) whose key is in the table of git's
+      program keys (`GitTrust.ProgramKeys`, wildcards for a middle part: `filter.*.clean`, `filter.*.smudge`,
+      `filter.*.process`, `diff.*.command`, `diff.*.textconv`, `merge.*.driver`, `core.sshCommand`, `core.gitProxy`,
+      `core.askPass`, `core.editor`, `core.pager`, `pager.*`, `credential.helper`, `credential.*.helper`, `gpg.program`,
+      `remote.*.uploadpack`, `remote.*.vcs` and the rest of git-config's documentation; the fixture
+      `tests/fixtures/git/program-keys.txt`, with the git version it was read from, renewed by hand like
+      `githooks.txt`) set to nothing; then the user's own values of those keys from the global and system scopes given
+      back after it, so that the user's own pager, ssh command or signing program stays in force; a credential helper
+      empties git's list of helpers, so every credential helper of the user's own is given back, and the user's
+      sign-in keeps working; `protocol.git.allow=never` where the repository names `core.gitProxy` (git takes the
+      first proxy command it reads); `filter.<name>.required=false` for a filter set to nothing that the user's own
+      settings give no program. The user's global and system settings are theirs and are never touched.
+  - The reads keep `--no-optional-locks` (a status), `--no-ext-diff` and `--no-textconv` (a diff, a commit shown).
+  - git goes into no submodule by itself: a submodule's settings are its own, which the question does not list.
+    Every run has `submodule.recurse=false`; the status and a diff `--ignore-submodules=dirty` (a submodule's own
+    uncommitted changes are not shown; it opens as a repository of its own); a switch and a new branch `--quiet` (a
+    switch that reports local changes looks into every submodule, tried with git 2.53); fetch, pull and push
+    `--no-recurse-submodules` (AG-5.4); and a stage leaves every submodule out by its path (`GitTexts.WithoutSubmodules`,
+    from `git ls-files --stage`: git add looks into every submodule whatever the settings say). A stage of submodules
+    alone is not made: "axGIT stages no submodule: git would run it with its own settings. Stage it in axTerminal."
+  - Removed with the prune (2026-11-30), so that no later reader looks for them: the scan of the repository's files
+    before trust (`GitTrustScan` with its reading, risks and risk kinds, and the notice's lists of them), the marks
+    and hashes of what was trusted, the positive list of value forms (`FormOf`), the strict reading of the index
+    (`GitIndex`), `RepositoryFiles`' checks of links, short names, device names and the cloud on the way to a path,
+    the hooks set aside, the programs of the work tree set aside, the check before and after every command, and the
+    identities of the git folders inside. Their tests went with them.
+- AG-1.6c **Said at the command.** When a command that changes the repository runs where git listed a hook for one
+  of its events (a file of the hooks folder git names, or a `hook.<name>` of the settings), or a program setting of
+  the repository it would use (a stage's clean filter, a discard's and a switch's smudge filter, a commit's signing
+  program, a fetch's, pull's and push's ssh command, credential helper and remote helper), the result says once, in
+  one sentence of the one table, that axGIT did not run it, naming it, and that Repository hooks shows it: "Staged
+  all. axGIT did not run filter.x.clean; Repository hooks shows it." Once: each name is said the first time in a
+  window for the repository open (`GitTrust.NotRun`, `GitTrust.Skipped`, `GitResult.Skipped`). A push in a
+  repository whose pre-push hook is Git LFS's does not start, "Push not started", since its LFS files would not be
+  sent (`GitSession.LfsPushRefusedAsync`, D7).
+- AG-1.6d **Repository hooks** (Session → Repository hooks, Ctrl+K; `RepositoryHooks`). One plain text in the
+  details, the focus there: a first line that this is the repository's own code, which axGIT checked none of and runs
+  none of; the hooks folder as git names it (`git rev-parse --path-format=absolute --git-path hooks`, asked without
+  the empty folder; said when it is not there, is a link axGIT does not follow, or is on another computer, a place
+  axGIT does not read); then each hook of that folder (a file named as one of git's events, or with `.exe` after it)
+  with its event, its path and its whole text up to 64 KB, every unseen character written out (a file that is not
+  text, by a zero byte in its first 8,000, is named with its size and never shown; a link is not read through); each
+  hook of the settings git listed, with its events, its command and the file git read it from; and each program
+  setting of the repository's own settings, with its value and that file. **Save repository hooks as text** writes
+  the same text, read again, as a .txt file of its own in `Documents\axKit\axGIT` (bundle AX-5.11), "<folder>
+  repository hooks <date> <time>.txt", and says its path. **Open in axTerminal** (Ctrl+T), with the caret in a hook's or
+  a program's part of that text, asks once: its title "Open it in axTerminal?", its text the exact command, that it is
+  the repository's code, not axKit's, that axKit checked nothing of it, and that axTerminal types it into its field
+  and does not send it (`GitTrust.OpenText`), the list starting on Open in axTerminal; on yes a new axTerminal window
+  in the repository's folder with the command typed in its field and not sent (axTerminal's AT-1.5a, `--command` with
+  each part an argument of its own, which axTerminal quotes for its shell): a hook of the folder as `git hook run
+  <event>`, git's own way to run one; a hook of the settings or a program as git runs it, through Git for Windows'
+  own shell, `<Git>\bin\sh.exe -c <value>`. The user reads it there and presses Enter. Only in a folder on a drive of
+  this computer, as axTask's terminal actions (S-5). Elsewhere in the details, or with the caret on no hook or
+  program, the key says why it does nothing.
+- AG-1.6e **Tests** (`GitSessionTests`, `GitTrustTests`, `GitRepositoryHooksTests`, `GitSealTests`, `GitTextsTests`,
+  `RepositoryFilesTests`; against git itself, each with a control that runs the same as a console does and leaves its
+  mark): before the answer every command axGIT has is refused and no git process starts, in a repository with a
+  marker in every hook and program and an include naming a file on this computer's own share; the class test, a
+  clone with a submodule and a remote in whose settings every key of the program table is set (some in an include,
+  some in the work tree's own settings file), its hooks folder in its work tree, its own `core.unsetenvvars`, and a
+  submodule with settings of its own: every command axGIT has runs no marker, and every git process carries the
+  empty hooks folder and every event off and sets every program git listed from the repository's scopes to nothing;
+  the harm cases of the review's rounds eight to twelve as one theory (an include through a junction, a symbolic
+  link or a folder whose name differs in case alone, a hooks folder of the work tree by its short name, a switch that
+  brings a hook, the forms of a smudge command, a clean of `sh %f`, a program in the work tree, a gitlink Stage all
+  makes, a repository's `core.unsetenvvars`, a hook of the settings beside a `.exe`): after the answer none runs a
+  marker; the program table against its fixture and `git help --config`; a credential helper of the user's own still
+  given; the text of Repository hooks, its save and what Open in axTerminal hands over.
 
 ### AG-2 The window
 
@@ -637,14 +265,14 @@ opens in the editor for its type (AG-1.4, AG-D1).
   tree is clean).
 - AG-3.2 **Stage** (Actions and Context, Ctrl+Shift+S) and **Unstage** (Ctrl+Shift+U) act on the selected files, or
   on the file you are on when none is selected (2026-11-22; until then Space staged the file you were on or
-  unstaged it, and Space selects now). Stage takes each whole file with anything unstaged (`git add -- <paths>`,
+  unstaged it, and Space selects now). Stage takes each whole file with anything unstaged (`git add -- <paths>`, each submodule left out, AG-1.6b,
   an untracked one too), Unstage each with anything staged (`git restore --staged -- <paths>`), one git call for up
   to fifty paths, every path after `--`. The rows change in place, the selection stays so that Commit can follow,
   and one sentence is said: "Staged <path>" or "Staged 3 files", "Unstaged <path>" or "Unstaged 3 files". With
   nothing to do: "<path> is already staged", "<path> is not staged", "Nothing to stage among the 3 selected files",
   "Nothing staged among the 3 selected files". A conflict is not staged from here ("A conflict: resolve it in the
   editor or the terminal first"). In another list than Changes both say "For the files of Changes: Alt+1".
-  Actions → Stage all (`git add -A`) and Unstage all (`git restore --staged .`) say "Staged all" and "Unstaged
+  Actions → Stage all (`git add -A`, each submodule left out, AG-1.6b) and Unstage all (`git restore --staged .`) say "Staged all" and "Unstaged
   all", whatever is selected; they have no key since 2026-11-22 (Ctrl+Shift+A, Stage all's, is the bundle's
   Deselect all, and Ctrl+Shift+U is Unstage): Ctrl+A, then Ctrl+Shift+S, does the same with keys.
 - AG-3.3 Enter on an item shows its diff in the details ("Diff of <path>"): `git diff --cached` for a staged file,
@@ -682,18 +310,18 @@ opens in the editor for its type (AG-1.4, AG-D1).
   date", "2 behind, 1 ahead"), "no upstream" otherwise. The list's name is "Branches, N". A detached HEAD is no branch: the line git prints
   for it, "(HEAD detached at <hash>)", is left out and no branch reads current (until 2026-10-23 it was listed as
   one); the status bar says "detached" (AG-2.3).
-- AG-5.2 Enter on a branch switches to it (`git switch <name>`): "Switched to <name>", the views refresh; Enter on the
+- AG-5.2 Enter on a branch switches to it (`git switch --quiet <name>`, AG-1.6b): "Switched to <name>", the views refresh; Enter on the
   current one says "Already on <name>". git's refusal (changes that would be overwritten) is the notice **Switch
   failed** with its output.
 - AG-5.3 Branches → New branch… (Ctrl+N): the notice "New branch" with a field "Name" (required) and the buttons Create
-  and Cancel; Create runs `git switch -c <name>` and says "Switched to <name>".
+  and Cancel; Create runs `git switch --quiet -c <name>` and says "Switched to <name>".
 - AG-5.4 Branches → Fetch (Ctrl+R, `git fetch --prune`), Pull (Ctrl+L, `git pull --ff-only`) and Push
   (Ctrl+P, `git push`; Ctrl+Shift+F, Ctrl+Shift+L and Ctrl+Shift+H until 2026-11-26, the maintainer's choice of Ctrl alone, bundle AX-8.18; with no upstream `git push --set-upstream origin <branch>`), each with the remote of AG-5.4a on its command line. Each says "Fetched",
   "Pulled" ("Already up to date" when git says so) or "Pushed" and refreshes the status bar; a failure is the notice
   **Fetch failed** (and so on) with git's output, so that a password prompt that git could not show, a diverged
   branch or a rejected push is read in full. While one runs the status bar says "Working: <verb>…" and the menu
-  items that run git are disabled; nothing else is blocked. Each starts with the check of AG-1.6b (T4), so that
-  no server is reached from a repository that is not trusted now (nothing runs in one at all, AG-1.6).
+  items that run git are disabled; nothing else is blocked. No server is reached from a repository the user has not
+  said to run git in: nothing runs in one at all (AG-1.6).
   - *A fetch and a pull name what they bring* (the review's fourth pass, T3): `git fetch --prune
     --no-recurse-submodules --no-all --upload-pack=git-upload-pack --refmap= -- <remote>
     +refs/heads/*:refs/remotes/<remote>/*`, and `git pull --ff-only` with the same options and
@@ -705,10 +333,9 @@ opens in the editor for its type (AG-1.4, AG-D1).
     branch of a remote, so there is nothing named to pull. Nothing was fetched." From the repository itself (the
     remote `.`) a fetch reads its HEAD into FETCH_HEAD alone, and a pull names the branch followed. No fetch, pull
     or push follows an http redirect (`http.followRedirects=false`, L1, and the same for each address it reaches,
-    which a repository's setting for that address cannot turn on, L1 of the fifth pass, AG-1.6c).
+    which a repository's setting for that address cannot turn on, L1 of the fifth pass).
   - *The remote's own programs are git's* (the review's third pass, D2): `--upload-pack=git-upload-pack` on the
-    command line of a fetch and a pull, `--receive-pack=git-receive-pack` on a push's, also in a trusted
-    repository: the command line comes before every setting, and git takes the first `remote.<name>.uploadpack`
+    command line of a fetch and a pull, `--receive-pack=git-receive-pack` on a push's: the command line comes before every setting, and git takes the first `remote.<name>.uploadpack`
     it reads, the repository's.
   - *A push says exactly what it pushes* (D6): `git push --no-recurse-submodules --receive-pack=git-receive-pack
     [--set-upstream] -- <remote> refs/heads/<branch>:refs/heads/<branch>`, the branch you are on to the branch of
@@ -716,16 +343,16 @@ opens in the editor for its type (AG-1.4, AG-D1).
     read as a forced push of main, M4). When the branch follows a branch of another name (`branch.<name>.merge`),
     nothing is pushed: **Push not started**, "This branch follows a branch of another name, <name>, and axGIT
     pushes a branch to the branch of its own name. Push it in a terminal." (git's own default refuses there too).
-  - *Git LFS* (D7): a push in a repository whose pre-push hook is Git LFS's (`git lfs install` wrote it) does not
-    start: **Push not started**, "This repository's pre-push hook is Git LFS's, which would send the LFS files to a
-    server of its own that axGIT does not ask about. Push in a terminal, where Git LFS sends them." (tried with
-    git 2.53 and Git LFS 3.7: in a trusted repository the hook posted the files to the host a tracked
-    `.lfsconfig` named, which no consent had named). Every run also has `GIT_LFS_SKIP_PUSH=1` (AG-1.6c).
+  - *Git LFS* (D7): a push in a repository whose pre-push hook in the hooks folder git names is Git LFS's (`git lfs
+    install` wrote it) does not start: **Push not started**, "This repository's pre-push hook is Git LFS's, and axGIT
+    runs no hook, so its LFS files would not be sent. Push in axTerminal, where Git LFS sends them." (Until the prune
+    of 2026-11-30 the reason was the server of its own the hook reaches, tried with git 2.53 and Git LFS 3.7.) Every
+    run also has `GIT_LFS_SKIP_PUSH=1`.
 - AG-5.4a **The server asked about is the server reached** (the review of 2026-11-27 and its second pass; bundle
   AX-11.5 and rule 8; `GitReach`, `GitRemote`). Before a fetch, pull or push, git is asked by commands that reach
   no server and run nothing the repository names, and the command then runs with the remote they gave on its
   command line.
-  - *The remote* is read from git's settings (`git config --show-scope --null --list`) by git's own order: for a
+  - *The remote* is read from git's settings (`git config --list --show-scope --show-origin -z`, AG-1.6b) by git's own order: for a
     fetch or pull the branch's `remote`, else the one remote the repository has, else origin; for a push the
     branch's `pushRemote`, else `remote.pushDefault`, else the same; for the push of a branch without an
     upstream, origin, which that push names and ties the branch to. That name is on the command line, after
@@ -770,7 +397,7 @@ opens in the editor for its type (AG-1.4, AG-D1).
     branch of this repository (the remote `.`) reaches no server, and its pull runs without a question.
   - Each row is tested against git itself, in repositories whose addresses are of the reserved name "invalid":
     the command is run through a proxy on a closed port of this computer, so that nothing leaves it, and the host
-    git's own trace names is the one that was asked about (`GitTrustScanTests`).
+    git's own trace names is the one that was asked about (`GitReachTests`).
   - Fetch, Pull and Push are run with `--no-recurse-submodules`: a submodule has remotes of its own, on
     servers this consent does not name, and git would reach them by itself (a fetch on demand, a pull or push
     where the repository's settings say to recurse); a submodule is fetched and pushed in a terminal.
@@ -780,12 +407,10 @@ opens in the editor for its type (AG-1.4, AG-D1).
     are without the part between the scheme and the host, by the type that carries them (`GitResult`).
   - A repository cloned without all of its objects (a partial clone) fetched a missing one from its remote when a
     status, a diff or a show needed it, with no consent asked for. Since the review's third pass git never fetches
-    by itself (`GIT_NO_LAZY_FETCH`, AG-1.6c): such a command fails with git's own words, and a fetch or a pull
+    by itself (`GIT_NO_LAZY_FETCH`): such a command fails with git's own words, and a fetch or a pull
     brings what is missing.
 - AG-5.4b **A proxy the repository names** (the review's second pass of 2026-11-27). A proxy is where the bytes
-  go first. `http.proxy`, `http.<address>.proxy` and `remote.<name>.proxy` are not harmless settings (AG-1.6c):
-  the repository is asked about, and while it is not trusted they are set to nothing. In a trusted repository,
-  where the settings name a proxy at all, git is asked which one it would use for each http or https address
+  go first. Where the settings name a proxy at all, git is asked which one it would use for each http or https address
   (`git config --show-scope --get-urlmatch http.proxy <address>`; the remote's own comes first, as for git);
   when it comes from the repository's own settings its host needs the consent as a server does, and the first
   time the window reaches it the line is "Connecting through the proxy <host>, which this repository's settings
@@ -808,7 +433,8 @@ opens in the editor for its type (AG-1.4, AG-D1).
 ### AG-6 Menus, keys, texts
 
 - AG-6.1 Menus (AX-9.1, the bundle's eight since 2026-11-11): **Session (S):** Open repository… Ctrl+O | Open recent
-  repository ▸ (ten, "1. name (path)", AX-9.5; "No recent repositories" when none) | ─ | Refresh F5 | ─ | Show current
+  repository ▸ (ten, "1. name (path)", AX-9.5; "No recent repositories" when none) | ─ | Refresh F5 | ─ | Repository
+  hooks Ctrl+K | Save repository hooks as text | Open in axTerminal… Ctrl+T (AG-1.6d) | ─ | Show current
   repository in ▸ (File Explorer | axClaude | axTerminal | axFile) | ─ | Exit Alt+F4. **Actions (A):** Stage
   Ctrl+Shift+S | Unstage Ctrl+Shift+U | Stage all | Unstage all | Commit… Ctrl+Enter | ─ | New branch… Ctrl+N |
   Fetch Ctrl+R | Pull Ctrl+L | Push Ctrl+P | ─ | Select all files Ctrl+A | Deselect all
@@ -824,7 +450,7 @@ opens in the editor for its type (AG-1.4, AG-D1).
 - AG-6.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys (Ctrl+Shift+P until
   2026-11-26), the control keys, Ctrl+F, F3, Shift+F3, Ctrl+S (axGIT holds nothing to save:
   "Nothing to save here. Ctrl+Shift+S stages, Ctrl+Enter commits"), Ctrl+Enter (the bundle's main action, AX-8.10: here Commit, AG-3.5, a command on `BundleKeys.MainAction`), Ctrl+Plus, Ctrl+Minus, the edit keys of the details,
-  Alt+F4. Window-specific (`AxGitKeys`): Ctrl+O, F5 (Ctrl+W, File Explorer, until 2026-11-26), Alt+1, Alt+2, Alt+3 (AX-8.14), Ctrl+Shift+S, Ctrl+Shift+U, Ctrl+E, Ctrl+N, Ctrl+R, Ctrl+L, Ctrl+P, Ctrl+Delete (clear the filter), and the navigator's keys
+  Alt+F4. Window-specific (`AxGitKeys`): Ctrl+O, F5 (Ctrl+W, File Explorer, until 2026-11-26), Alt+1, Alt+2, Alt+3 (AX-8.14), Ctrl+Shift+S, Ctrl+Shift+U, Ctrl+E, Ctrl+N, Ctrl+R, Ctrl+L, Ctrl+P, Ctrl+K (Repository hooks: K for hooks, 2026-11-30), Ctrl+T (Open in axTerminal: T for terminal), Ctrl+Delete (clear the filter), and the navigator's keys
   (`ItemKeys`, `SelectionKeys`), named in the table by what they do here: Right, Left, Backspace, Enter, Delete,
   Tab and Shift+Tab, Space and the other selection keys, Shift+F10 and the Applications key. The navigator's keys
   act only while the list has the focus; in the details they are the control's own, but for Tab, Shift+Tab and
@@ -845,7 +471,9 @@ all", "Unstaged all", "Nothing staged. Ctrl+Shift+S stages the selected files", 
 lines", "Switched to <name>", "Already on <name>", "Fetched", "Pulled", "Already up to date", "Pushed", "Refreshed:
 <list name>", "Changes, N files" and the other lists' names when a list's key is pressed in the list already shown,
 "<repository>, 3 lists, <the list left>" on the way up,
-"Working…" when a command is asked for while one runs, "Nothing to save here. Ctrl+Shift+S stages, Ctrl+Enter commits",
+"Working…" when a command is asked for while one runs, after a changing command the sentence of AG-1.6c ("axGIT did
+not run the pre-commit hook; Repository hooks shows it."), "Repository hooks, N lines", "Saved to <path>", "<name> is
+in axTerminal's command field, not sent", "Not opened" (Cancel at the question of AG-1.6), "Nothing to save here. Ctrl+Shift+S stages, Ctrl+Enter commits",
 "Not found" (find), "Text size n", "Windows text size", "Copied diagnostics", "No repository" (a command without
 one), "No file selected", "No commit selected", "No branch selected", "For the files of Changes: Alt+1" (Stage or Unstage
 in another list, AG-3.2), "A commit is not removed here", "A branch is not deleted here", "A conflict: resolve it in the editor or the terminal first" (a pull or a switch that git refuses for
@@ -856,19 +484,14 @@ one). A failure that git explains in one line is announced as "Failed: <line>"; 
 - AG-8.1 `%APPDATA%\AxKit\axGIT.json` (AX-5.3; `GitSettings`): `fontFamily`, `fontSize`, `fontBold`,
   `checkForUpdates`, `recentRepositories` (ten, newest first), `trusted`, `seal`, `window`. The defaults are the
   Windows font, the update check on, no repositories.
-- AG-8.1a **The trusted repositories are sealed** (bundle AX-5.6, 2026-11-16): `trusted` is a list of `{"path",
-  "risks", "identity"}`, the repository's root, the mark of AG-1.6 and, since the seventh pass (T1), its git
-  folder's identity ("NTFS 9CC676A6C6768076 0000…"), and `seal` covers the list; a trust with an identity is sealed
-  as its own form, so that a file of an earlier version keeps its seal (its trusts, with no identity, are asked
-  about once more), and an identity changed or taken out by hand is refused like a mark. A file whose seal does not
-  check trusts no repository, keeps every other setting, and says once: "The repositories you trusted in axGIT's
-  settings were changed outside axKit and are not used: git runs none of their own programs. To trust one again, open
-  it and choose Trust this repository." A file of 5.9.0 or earlier holds `trustedRepositories`, bare paths: read while
-  the file has never been sealed, each becomes a trust with an empty mark, and the key is no longer written. Since
-  the review's fifth pass (2026-11-28, L5) an empty mark trusts nothing: the repository is asked about once more, as
-  one that was trusted ("What axGIT finds in this repository differs from what you trusted"), and the trust given
-  then is kept with its mark; until then such a trust counted for whatever the repository ran at its next opening.
-  `GitSettings`, tested in `GitSealTests`.
+- AG-8.1a **The answers to the question are sealed** (bundle AX-5.6, 2026-11-16): `trusted` is a list of `{"path",
+  "identity"}`, the repository's root and the identity of its `.git` ("NTFS 9CC676A6C6768076 0000…", AG-1.6), and
+  `seal` covers the list; an identity changed or taken out by hand is refused. A file whose seal does not check keeps
+  no answer, keeps every other setting, and says once: "The repositories you told axGIT to run git in were changed
+  outside axKit and are not used: axGIT asks again before it runs git in any of them." A file of before 2026-11-30
+  holds trusts with a mark (`risks`) of what axGIT's own reading found, and one of 5.9.0 or earlier bare paths
+  (`trustedRepositories`): each keeps its seal, so the update brings no refusal, and its trusts are dropped: each
+  repository is asked once more. `GitSettings`, tested in `GitSealTests`.
 - AG-8.2 The log is `%LOCALAPPDATA%\AxKit\logs\axGIT.log`: every git command by its subcommand ("git commit") with its
   exit code and duration, never its arguments (a commit's message, the paths; until 2026-10-23 the whole argument
   list was logged) nor its output beyond the first line of an error, which is written without the sign-in of any
@@ -934,3 +557,7 @@ have been the third copy of them.
   discard, branches, fetch, pull, push) are still to run. The window moved onto the bundle's window base the same
   day (AX-6.5).
 - 2026-10-22: released in 3.3.1 (3.3.0 tagged, not published). The whole NVDA test plan marked passed at the user's word, no step reported failing; the record by step is `docs/axKit/nvda-test-record.md`.
+- 2026-11-30: the prune (the maintainer's decision; AG-1.6): axGIT asks git and no longer reads git's files itself;
+  one short question before git runs in a repository; no hook and no program of the repository's settings runs
+  through axGIT; Repository hooks shows them, saves them, and hands one to axTerminal typed and not sent. Owed:
+  a hearing of the question, Repository hooks and Open in axTerminal under NVDA (`docs/axKit/nvda-test-record.md`).
