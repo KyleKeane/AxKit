@@ -22,7 +22,10 @@ namespace AxGit.Core;
 /// Windows takes for a device (<c>NUL</c>, <c>COM1</c>), a junction or a symbolic link on the way (each folder's own
 /// attributes read from the top down, never what it points at). Tried with git 2.53 and .NET 10 through this
 /// computer's own share: until then <c>\??\UNC\localhost\C$</c>, <c>\\.\C:</c>, <c>\??\C:</c>, a stream and a
-/// junction were each read.
+/// junction were each read. Since the review's eleventh pass (H1) a path is read only under the names it really has:
+/// a part ending in a dot or a space, a short name with a tilde that <see cref="Path.GetFullPath(string)"/> undoes,
+/// and an entry whose written name is not the one its folder lists (a short name of any form) are places axGIT does
+/// not read (<see cref="FullPath"/>, <c>ByListedNames</c>).
 /// </summary>
 public static class RepositoryFiles
 {
@@ -47,7 +50,159 @@ public static class RepositoryFiles
 
     /// <summary><see cref="Place"/>; <paramref name="lastMayBeLink"/>: the entry itself may be a link, for a read of its own attributes alone (which tell a link).</summary>
     private static string? Place(string path, string? root, bool lastMayBeLink) =>
-        Positive(path, root) is { } place && NoLinkBetween(place.Top, place.Full, lastMayBeLink) ? place.Full : null;
+        Positive(path, root) is { } place && NoLinkBetween(place.Top, place.Full, lastMayBeLink) && ByListedNames(place.Top, place.Full) ? place.Full : null;
+
+    /// <summary>
+    /// The full path of <paramref name="path"/>, a relative one from <paramref name="start"/>, when Windows reads it
+    /// under the names as they are written (the review's eleventh pass, H1); null otherwise, or when it is no path.
+    /// <see cref="Path.GetFullPath(string, string)"/> undoes a short name with a tilde (<c>REPOSI~1</c>) and drops a
+    /// trailing dot or space (<c>repo.</c>), so that the text then names a folder (in the work tree, for example) that
+    /// the written path did not seem to: such a path is refused. What the text alone cannot tell, a short name without a
+    /// tilde, <see cref="Place"/> refuses when it reads (<see cref="ByListedNames"/>).
+    /// </summary>
+    public static string? FullPath(string path, string start)
+    {
+        try
+        {
+            var full = Path.GetFullPath(path, start);
+            return AsWritten(path, start, full) ? full : null;
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Whether <paramref name="full"/>, what <see cref="Path.GetFullPath(string)"/> made of <paramref name="path"/>
+    /// (relative from <paramref name="start"/>), has the parts the written path has once <c>.</c> and <c>..</c> are taken
+    /// as they are (H1): no part ending in a dot or a space, none of them expanded from a short name. Compared without
+    /// case, as Windows names them.
+    /// </summary>
+    private static bool AsWritten(string path, string start, string full)
+    {
+        var separators = new[] { '\\', '/' };
+        var written = new List<string>();
+        if (!Path.IsPathRooted(path))
+        {
+            var from = Path.GetFullPath(start);
+            written.AddRange(from[Path.GetPathRoot(from)!.Length..].Split(separators, StringSplitOptions.RemoveEmptyEntries));
+        }
+        else if (!Path.IsPathFullyQualified(path) && path.Length >= 2 && path[1] == ':')
+        {
+            // A drive with no separator, relative to that drive's own current folder: not a form read.
+            return false;
+        }
+
+        foreach (var part in path[Path.GetPathRoot(path)!.Length..].Split(separators, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (part == ".")
+            {
+                continue;
+            }
+
+            if (part == "..")
+            {
+                if (written.Count > 0)
+                {
+                    written.RemoveAt(written.Count - 1);
+                }
+
+                continue;
+            }
+
+            if (part[^1] is '.' or ' ')
+            {
+                return false;
+            }
+
+            written.Add(part);
+        }
+
+        var parts = full[Path.GetPathRoot(full)!.Length..].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+        return parts.SequenceEqual(written, StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Whether every entry below <paramref name="top"/> on the way to <paramref name="full"/> is named by its listed
+    /// long name (H1 of the review's eleventh pass): Windows opens an entry by its short name too, also one without a
+    /// tilde that fsutil gave (<c>QQ</c>), and then the text names a folder that is not the one read, a folder in the
+    /// work tree taken for one outside it. Each name is the one its folder lists (<c>FindFirstFileExW</c>'s
+    /// <c>cFileName</c>, on the path as written, <c>\\?\</c>), compared without case; an entry that is not there ends
+    /// the look (nothing below it is), one only in the cloud too (nothing below it is listed), and one that cannot be
+    /// looked up is not read.
+    /// </summary>
+    private static bool ByListedNames(string top, string full)
+    {
+        var relative = Path.GetRelativePath(top, full);
+        if (relative == ".")
+        {
+            return true;
+        }
+
+        var at = top;
+        foreach (var part in relative.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+        {
+            at = Path.Combine(at, part);
+            var lookedUp = at.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\UNC\" + at[2..] : @"\\?\" + at;
+            var handle = FindFirstFileExW(lookedUp, FindExInfoBasic, out var found, FindExSearchNameMatch, IntPtr.Zero, 0);
+            if (handle == InvalidHandle)
+            {
+                var error = Marshal.GetLastWin32Error();
+                return error is ErrorFileNotFound or ErrorPathNotFound;
+            }
+
+            FindClose(handle);
+            if (!string.Equals(found.FileName, part, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            if (InCloud((FileAttributes)found.Attributes))
+            {
+                return true;
+            }
+        }
+
+        return true;
+    }
+
+    private const int FindExInfoBasic = 1;
+
+    private const int FindExSearchNameMatch = 0;
+
+    private const int ErrorFileNotFound = 2;
+
+    private const int ErrorPathNotFound = 3;
+
+    private static readonly IntPtr InvalidHandle = new(-1);
+
+    /// <summary>WIN32_FIND_DATAW: the attributes, three times of two words each, the size, two reserved words, the name and the short name.</summary>
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct FindData
+    {
+        public uint Attributes;
+        public uint CreationLow;
+        public uint CreationHigh;
+        public uint AccessLow;
+        public uint AccessHigh;
+        public uint WriteLow;
+        public uint WriteHigh;
+        public uint SizeHigh;
+        public uint SizeLow;
+        public uint Reserved0;
+        public uint Reserved1;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
+        public string FileName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 14)]
+        public string AlternateFileName;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr FindFirstFileExW(string fileName, int infoLevel, out FindData findData, int searchOp, IntPtr searchFilter, int additionalFlags);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool FindClose(IntPtr findFile);
 
     /// <summary>
     /// The full path of <paramref name="path"/> and the folder its look for links starts from (the repository's
@@ -65,6 +220,13 @@ public static class RepositoryFiles
             }
 
             full = Path.GetFullPath(path);
+
+            // H1 (the review's eleventh pass): read only under the names as written, never a short name undone or a
+            // trailing dot dropped.
+            if (!AsWritten(path, Environment.CurrentDirectory, full))
+            {
+                return null;
+            }
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {

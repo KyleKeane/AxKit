@@ -796,6 +796,24 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axGIT runs a hook or a program only in a form it fully reads (the review's eleventh pass of 2026-11-30)
+
+What a read-only review found in axGIT's trust check of the tenth pass, repaired on 2026-11-30 (`docs/axGIT/SPEC.md`
+AG-1.6, AG-1.6b): a path is read only under the names it really has (a short name, a trailing dot or space is a place
+not read); `~` is never resolved; a hook of the settings is hashed only when its command is one plain path; a program
+setting that names the work tree in any word, or holds a variable, a backtick or a backslash, is set aside on the
+changing commands; the sentence of the hooks set aside is "axGIT cannot read some of its hooks, or where they come from
+(…)". Held by unit tests against git (`GitTrustPositiveTests`); the window's words by the hidden run of
+`tests/scripts/axGIT` (`07-own-programs.txt` has a new check, `10-trust-shown.txt` the new sentence). Still owed,
+`docs/axGIT/nvda-test-plan.md` section 16:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): scripts 07 and 10 with their changed lines; whether the notice with
+   the sentence of the programs axGIT cannot follow is still the right length to listen to.
+2. By ear: a repository whose `core.hooksPath` is written through its folder's short name: "the hooks in …: a place
+   axGIT does not read, set aside".
+3. Live, with a git of 2.54 or later (not installed here): that `hook.<event>.enabled=false` turns off every hook of the
+   event (H-B of the tenth pass), and that a hook of the settings not in the plain form never runs through axGIT.
+
 ## Owed: no hook runs through axGIT unless it read where it comes from (the review's tenth pass of 2026-11-29)
 
 What a read-only review found in axGIT's trust check of the ninth pass, repaired on 2026-11-29 (`docs/axGIT/SPEC.md`

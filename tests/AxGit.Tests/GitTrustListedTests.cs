@@ -332,8 +332,10 @@ public sealed class GitTrustListedTests : IDisposable
         using (new Unlisted(full))
         {
             Assert.Null(RepositoryFiles.Entries(full, _dir.Path));
-            // The file itself is still opened by its exact path, as git opens a hook.
-            Assert.True(RepositoryFiles.IsContent(RepositoryFiles.Hash(Path.Combine(full, "pre-commit"), _dir.Path)));
+            // Until the eleventh pass the file itself was still opened by its exact path, as git opens a hook; since H1
+            // a name is read only where its folder's listing shows it, so a file in a folder that cannot be listed is a
+            // place axGIT does not read (its hooks are set aside as the folder's, below).
+            Assert.Equal("not read", RepositoryFiles.Hash(Path.Combine(full, "pre-commit"), _dir.Path));
         }
 
         Assert.Null(RepositoryFiles.Entries(@"\\localhost\C$\Windows", _dir.Path));
@@ -485,8 +487,9 @@ public sealed class GitTrustListedTests : IDisposable
     /// <summary>
     /// L5 (the review's L4): a sample git ships, pre-push.sample, given the short name PRE-PUSH. Its listing says
     /// pre-push.sample, which is no hook, but git opens hooks\pre-push and Windows takes the short name: the sample
-    /// ran, its content unread. Now every hook name git knows is read by its exact path, so it is found, and its
-    /// content is in the mark. Where Windows will not give a short name (fsutil refused), said loudly and not run.
+    /// ran, its content unread. Now every hook name git knows is read by its exact path, so it is found; and since the
+    /// eleventh pass (H1) a path is read only under the names it really has, so the hook is set aside, its content in no
+    /// mark. Where Windows will not give a short name (fsutil refused), said loudly and not run.
     /// </summary>
     [GitFact]
     public async Task L5_a_hook_reached_by_a_short_name_is_read_by_its_exact_path()
@@ -513,11 +516,12 @@ public sealed class GitTrustListedTests : IDisposable
             return;
         }
 
+        // Since the eleventh pass (H1) a name Windows takes for another entry's short name is a place axGIT does not
+        // read: the hook is set aside, whatever the sample holds.
         var scan = await ScanAsync(root);
         Assert.True(scan.Known, scan.Problem);
-        Assert.Contains(GitTrust.Hook("pre-push"), scan.Risks);
+        Assert.Contains(GitTrust.HookAside("pre-push", RepositoryFiles.NotRead), scan.SetAside ?? []);
         MarkerFile(sampleFile, "short-two");
-        Assert.NotEqual(scan.Mark, (await ScanAsync(root)).Mark);
 
         // The way it ran: git runs the sample by the short name.
         Git(root, "hook", "run", "pre-push");

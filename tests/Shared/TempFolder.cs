@@ -20,9 +20,14 @@ internal sealed class TempFolder : IDisposable
     /// </summary>
     public static string Run { get; } = Environment.GetEnvironmentVariable("AXKIT_TEST_RUN") is { Length: > 0 } run ? run + "-" : string.Empty;
 
+    /// <summary>
+    /// The folder is made under the temporary path's long names (GetFullPath undoes a short name with a tilde, which the
+    /// TEMP of a build computer can hold for its account's folder): axGIT reads a path only under the names it really
+    /// has (its review's eleventh pass, H1), and the tests write these paths into settings.
+    /// </summary>
     public TempFolder(string prefix)
     {
-        Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Mark + Run + prefix + "-" + Guid.NewGuid().ToString("N"));
+        Path = System.IO.Path.Combine(System.IO.Path.GetFullPath(System.IO.Path.GetTempPath()), Mark + Run + prefix + "-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path);
     }
 

@@ -264,34 +264,6 @@ public static class GitTrustScan
         return text[0] == '﻿' || text.Any(char.IsControl) || char.IsWhiteSpace(text[0]) || char.IsWhiteSpace(text[^1]) ? null : text;
     }
 
-    /// <summary>
-    /// Whether a path in a setting (an include, a hooks folder, a file a setting names, a submodule's work tree) is
-    /// one the scan reads as git does (the sixth pass, M1); otherwise the place is named, and nothing read. Not so:
-    /// whitespace at its start or end, a control character, a drive without a separator (<c>C:x</c>, relative to that
-    /// drive's own current folder), a <c>~</c> other than <c>~/</c> (another user's folder), git's own
-    /// <c>%(prefix)/</c>; and where git opens the path itself (<paramref name="byGit"/>, not a shell), a path rooted
-    /// without a drive (<c>/x</c>, the current drive's).
-    /// </summary>
-    private static bool Readable(string value, bool byGit)
-    {
-        if (value.Length == 0 || char.IsWhiteSpace(value[0]) || char.IsWhiteSpace(value[^1]) || value.Any(char.IsControl))
-        {
-            return false;
-        }
-
-        if ((value[0] == '~' && !value.StartsWith("~/", StringComparison.Ordinal)) || value.StartsWith("%(", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        if (value.Length >= 2 && char.IsAsciiLetter(value[0]) && value[1] == ':' && (value.Length == 2 || value[2] is not ('/' or '\\')))
-        {
-            return false;
-        }
-
-        return !byGit || value[0] is not ('/' or '\\') || (value.Length > 1 && value[1] is '/' or '\\');
-    }
-
     /// <summary>What one scan keeps while it reads: the repository's root, the computer it lies on, and what was found.</summary>
     private sealed class Reading(string root, string? computer, IReadOnlyDictionary<string, string>? environment, CancellationToken cancellation)
     {
@@ -910,7 +882,7 @@ public static class GitTrustScan
         // its git folder; harmless only where that is the folder of the gitlink it was reached from, as git writes it.
         // Its values are marked (T2).
         if (inside && named.Any(IsWorkTree) && !named.Where(IsWorkTree).All(setting => setting.Value is { } value && workTree is not null
-            && Readable(value, byGit: true) && Resolve(value, gitDir, byGit: true) is { } path
+            && GitTrust.IsReadablePath(value, byGit: true) && Resolve(value, gitDir, byGit: true) is { } path
             && string.Equals(Path.TrimEndingDirectorySeparator(path), Path.TrimEndingDirectorySeparator(Path.GetFullPath(workTree)), StringComparison.OrdinalIgnoreCase)))
         {
             risks.Add(new Risk(GitTrust.RiskKind.WorkTreeElsewhere, GitTrust.WorkTreeElsewhere));
@@ -940,7 +912,7 @@ public static class GitTrustScan
         // its hooks are set aside (N1 of the eighth pass).
         string? HooksFolder(string value)
         {
-            if (Readable(value, byGit: true) && Resolve(value, start, byGit: true) is { } folder)
+            if (GitTrust.IsReadablePath(value, byGit: true) && Resolve(value, start, byGit: true) is { } folder)
             {
                 return folder;
             }
@@ -972,36 +944,40 @@ public static class GitTrustScan
 
         // The files the other settings name: hashed for the mark, and a program in the work tree noted (T4). A hook of
         // the settings whose program is not hashed (a bare name the shell finds on the PATH, a path through ~, a place not
-        // read) is set aside like a hook axGIT cannot hash (the tenth pass; N1): its content is in no mark.
+        // read) is set aside like a hook axGIT cannot hash (the tenth pass; N1): its content is in no mark. Since the
+        // eleventh pass a hook of the settings is hashed only in the plain form, one path (H3), and a program setting that
+        // names the work tree in any word, or holds what axGIT cannot follow, is set aside on the changing commands (M1).
         foreach (var setting in named.Where(setting => !GitTrust.IsInert(setting.Name, inside) && setting.Value is not null))
         {
-            var words = GitTrust.PathWords(setting.Value!);
-            var hook = GitTrust.IsSettingsHookCommand(setting.Name) && setting.Value!.Trim().Length > 0;
-            var unhashed = hook && GitTrust.Words(setting.Value!) is { Count: > 0 } all && !GitTrust.IsPathWord(all[0]) ? GitTrust.FoundOnPath : null;
-            // M1: a value with whitespace at an end, where a file of git's own may be named whole, is not read as git reads it.
+            var value = setting.Value!;
+            var words = GitTrust.PathWords(value);
+            var hook = GitTrust.IsSettingsHookCommand(setting.Name) && value.Trim().Length > 0;
+            var unhashed = hook ? GitTrust.HookFormAside(value) : null;
+            if (GitTrust.RunsAProgram(setting.Name) && (GitTrust.CannotFollow(value) || GitTrust.Pieces(value).Any(piece => NamesTheWorkTree(reading, piece, start))))
+            {
+                reading.Tree(name, setting.Name);
+            }
+
+            // M1 (the sixth pass): a value with whitespace at an end, where a file of git's own may be named whole, is not read as git reads it.
             var notRead = new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace(setting.Name));
-            if (words.Count > 0 && (char.IsWhiteSpace(setting.Value![0]) || char.IsWhiteSpace(setting.Value[^1])))
+            if (words.Count > 0 && (char.IsWhiteSpace(value[0]) || char.IsWhiteSpace(value[^1])))
             {
                 reading.Add(name, notRead);
-                reading.Line($"file {setting.Value} not read");
+                reading.Line($"file {value} not read");
                 SettingsHookAside(hook, unhashed ?? RepositoryFiles.NotRead);
                 continue;
             }
 
             foreach (var word in words)
             {
-                if (word[0] == '~')
-                {
-                    unhashed ??= GitTrust.ThroughHome;
-                }
-
                 if (reading.Elsewhere(word) is not null || word.Contains("://", StringComparison.Ordinal))
                 {
                     unhashed ??= GitTrust.Elsewhere;
                     continue;
                 }
 
-                if (!Readable(word, byGit: false) || Resolve(word, start, byGit: false) is not { } path)
+                // H2 and L1 (the eleventh pass): a word through ~ or rooted without a drive is a place not read.
+                if (!GitTrust.IsReadablePath(word, byGit: false) || Resolve(word, start, byGit: false) is not { } path)
                 {
                     reading.Add(name, notRead);
                     reading.Line($"file {word} not read");
@@ -1212,7 +1188,7 @@ public static class GitTrustScan
             }
 
             // N4 (the eighth pass): an included file only in the cloud is not opened; under the root the scan's problem.
-            if (!Readable(value, byGit: true) || Resolve(value, folder, byGit: true) is not { } path || RepositoryFiles.Place(path, reading.Root) is null || reading.InCloud(path))
+            if (!GitTrust.IsReadablePath(value, byGit: true) || Resolve(value, folder, byGit: true) is not { } path || RepositoryFiles.Place(path, reading.Root) is null || reading.InCloud(path))
             {
                 reading.Add(name, new Risk(GitTrust.RiskKind.NotReadPlace, GitTrust.NotReadPlace(include.Name)));
                 reading.Line($"include {value} not read");
@@ -1315,7 +1291,9 @@ public static class GitTrustScan
 
             if (hookKind is not { } attributes)
             {
-                reading.Aside(name, GitTrust.HookAside(file, GitTrust.Unreadable), $"hook {path} unread, set aside");
+                // H1 (the eleventh pass): a name Windows takes for another entry's short name is a place not read.
+                var why = RepositoryFiles.Hash(path, reading.Root) == "not read" ? RepositoryFiles.NotRead : GitTrust.Unreadable;
+                reading.Aside(name, GitTrust.HookAside(file, why), $"hook {path} {(why == GitTrust.Unreadable ? "unread" : "not read")}, set aside");
                 continue;
             }
 
@@ -1483,34 +1461,51 @@ public static class GitTrustScan
     }
 
     /// <summary>
-    /// A path of a setting as git reads it, as it is (the sixth pass, M1: untrimmed; <see cref="Readable"/> says first
-    /// whether it can be): <c>~/</c> under the user's folder, a relative one from <paramref name="start"/>; null for
-    /// one that is no path here. <paramref name="byGit"/>: git opens it itself (an include, a hooks folder, a
-    /// submodule's work tree); otherwise it is a word of a command the shell of Git for Windows runs, where
-    /// <c>/c/work</c> is the drive's form. Worked out from the text alone.
+    /// M1 of the review's eleventh pass: whether a piece of a program setting's value (<see cref="GitTrust.Pieces"/>),
+    /// taken from the folder git runs the program in (<paramref name="start"/>), names an entry of the work tree that is
+    /// there (or that axGIT cannot read), or a place on a drive axGIT cannot follow to its end (a short name, a trailing
+    /// dot, a link on the way: <see cref="RepositoryFiles.FullPath"/>, <see cref="RepositoryFiles.Place"/>). Such a
+    /// program may run what a switch or a pull brings, whatever the shell makes of the rest of its value, so it is set to
+    /// nothing on the changing commands (<see cref="TrustScan.InTree"/>). A piece that is no path on a drive (an address,
+    /// a stream) does not.
+    /// </summary>
+    private static bool NamesTheWorkTree(Reading reading, string piece, string start)
+    {
+        if (RepositoryFiles.FullPath(piece, start) is not { } path)
+        {
+            return true;
+        }
+
+        // A colon after the drive's: an address (host:22) or a stream, no entry of a folder.
+        if (path.IndexOf(':', 2) >= 0)
+        {
+            return false;
+        }
+
+        var onADrive = path.Length >= 3 && char.IsAsciiLetter(path[0]) && path[1] == ':' && path[2] == Path.DirectorySeparatorChar;
+        if (onADrive && RepositoryFiles.Place(path, reading.Root) is null)
+        {
+            return true;
+        }
+
+        return reading.InWorkTree(path) && !RepositoryFiles.Look(path, reading.Root).Missing;
+    }
+
+    /// <summary>
+    /// A path of a setting as git reads it, as it is (the sixth pass, M1: untrimmed; <see cref="GitTrust.IsReadablePath"/>
+    /// says first whether it can be): a relative one from <paramref name="start"/>; null for one that is no path here,
+    /// and since the eleventh pass (H1) for one Windows would read under other names than those written (a short
+    /// name with a tilde, a trailing dot or space: <see cref="RepositoryFiles.FullPath"/>). <paramref name="byGit"/>:
+    /// git opens it itself (an include, a hooks folder, a submodule's work tree); otherwise it is a word of a command
+    /// the shell of Git for Windows runs, where <c>/c/work</c> is the drive's form. Worked out from the text alone. Until
+    /// the eleventh pass (H2) <c>~/</c> was taken for the user's folder, which need not be git's HOME; <c>~</c> is now
+    /// never resolved.
     /// </summary>
     private static string? Resolve(string value, string start, bool byGit)
     {
-        try
-        {
-            var path = value;
-            if (path.StartsWith("~/", StringComparison.Ordinal))
-            {
-                path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), path[2..]);
-            }
-
-            // The shell's own form of a drive, /c/work.
-            if (!byGit && path.Length >= 3 && path[0] == '/' && char.IsAsciiLetter(path[1]) && path[2] == '/')
-            {
-                path = $"{path[1]}:{path[2..]}";
-            }
-
-            return Path.GetFullPath(path, start);
-        }
-        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
-        {
-            return null;
-        }
+        // The shell's own form of a drive, /c/work.
+        var path = !byGit && GitTrust.FormOfWord(value) == GitTrust.WordForm.ShellDrive ? $"{value[1]}:{value[2..]}" : value;
+        return RepositoryFiles.FullPath(path, start);
     }
 
     /// <summary>

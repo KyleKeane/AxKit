@@ -613,12 +613,14 @@ public sealed partial class GitForm : ItemForm
         var other = notKnown.Count == 0 ? string.Empty : $"It has settings axGIT does not know to be harmless: {string.Join(", ", notKnown)}. ";
         // L3 (the ninth pass): what lies in such a place is not in the mark, and the notice says so.
         var elsewhere = places.Count == 0 ? string.Empty : $"Its files lead git to places axGIT does not read: {string.Join(", ", places)}. {GitTrust.PlacesNotCovered} ";
-        // T4: said once, here, since a repository with a program in its work tree is asked about by that setting.
+        // T4: said once, here, since a repository with a program in its work tree is asked about by that setting; since
+        // the eleventh pass (M1) also a program whose value axGIT cannot follow.
         var inTree = scan.InTree is not { Count: > 0 } tree ? string.Empty
-            : $"Its hooks folder or programs lie in its work tree, where a switch or a pull can change them while git runs ({string.Join(", ", tree)}): even trusted, axGIT stages, commits, switches, fetches, pulls and pushes without them, and you run those that need them in a terminal. ";
-        // N1 (the eighth pass): a hook axGIT cannot read sets every hook aside on those commands.
+            : $"Its hooks folder or programs lie in its work tree, where a switch or a pull can change them while git runs ({string.Join(", ", tree)}), or axGIT cannot follow what they name: even trusted, axGIT stages, commits, switches, fetches, pulls and pushes without them, and you run those that need them in a terminal. ";
+        // N1 (the eighth pass): a hook axGIT cannot read sets every hook aside on those commands; since the eleventh
+        // pass (L2) also one whose source it does not read (an include, a short name, a command not in the plain form).
         var aside = scan.SetAside is not { Count: > 0 } set ? string.Empty
-            : $"axGIT cannot read some of its hooks or the folder they are in ({string.Join(", ", set)}), so even trusted, axGIT stages, commits, switches, fetches, pulls and pushes with none of its hooks, and you run those that need them in a terminal. ";
+            : $"axGIT cannot read some of its hooks, or where they come from ({string.Join(", ", set)}), so even trusted, axGIT stages, commits, switches, fetches, pulls and pushes with none of its hooks, and you run those that need them in a terminal. ";
         // H-A (the tenth pass): a settings file axGIT does not read; what else it names is not known.
         var unread = risks.Any(risk => risk.Kind == GitTrust.RiskKind.IncludeSetAside) ? GitTrust.IncludeNotKnown + " " : string.Empty;
         var start = opening ? $"axGIT has run nothing in {root}. " : "axGIT runs nothing more in this repository until you choose. ";

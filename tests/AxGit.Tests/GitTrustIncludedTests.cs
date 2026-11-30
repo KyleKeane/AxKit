@@ -373,8 +373,9 @@ public sealed class GitTrustIncludedTests : IDisposable
             ["npx lint-staged"] = GitTrust.FoundOnPath,
             ["~/lint.sh"] = GitTrust.ThroughHome,
             ["sh ~/lint.sh"] = GitTrust.FoundOnPath,
-            ["//server.invalid/share/lint.sh"] = GitTrust.Elsewhere,
-            ["%(prefix)/lint.sh"] = RepositoryFiles.NotRead,
+            // Since the eleventh pass (H3) a path rooted without a drive, a share's among them, and git's own prefix are no plain path.
+            ["//server.invalid/share/lint.sh"] = GitTrust.NotAPlainPath,
+            ["%(prefix)/lint.sh"] = GitTrust.NotAPlainPath,
         };
         foreach (var (command, why) in rows)
         {

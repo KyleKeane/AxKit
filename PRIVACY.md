@@ -126,7 +126,7 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   opening would fetch), and it runs git only as the parser of one settings file,
   with no repository, which reads that file and nothing else. Once you trust it, git works in it as git does: it runs the
   programs and hooks the repository's settings name, whatever they run in turn (axGIT's reads run no hook at all;
-  on the commands that change the repository axGIT sets aside the programs whose path is in the work tree, and runs
+  on the commands that change the repository axGIT sets aside the programs whose path is in the work tree or that it cannot follow, and runs
   no hook at all while the repository has a hook whose program axGIT cannot read or a settings file axGIT does not
   read, whose other programs are not known and may run), and it reads the files and places those
   settings and the repository's index name, which can be on another computer, a share among them.

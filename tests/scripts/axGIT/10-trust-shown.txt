@@ -62,7 +62,7 @@ run cmd /c mklink linked\.git\hooks\pre-commit ..\..\tools\hook.sh
 start git {temp}\linked
 expect state "notice":"This repository runs programs of its own"
 expect state hook pre-commit: a link, set aside
-expect state axGIT cannot read some of its hooks or the folder they are in
+expect state axGIT cannot read some of its hooks, or where they come from
 wait 1200
 keys enter
 expect said Not opened

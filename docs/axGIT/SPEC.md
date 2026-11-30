@@ -156,12 +156,13 @@ opens in the editor for its type (AG-1.4, AG-D1).
     reaches no server: it reads only the repository's own files, where they lie (a repository on a share is read
     on the share), and the files on this computer its settings name. Once you trust it, git works in it as git does: it runs the programs and hooks the
     repository's settings name, whatever they run in turn. axGIT's reads run no hook at all. On the commands that
-    change the repository, axGIT sets aside the programs whose path is in the work tree, and runs no hook at all while
+    change the repository, axGIT sets aside the programs whose path is in the work tree or that it cannot follow, and runs no hook at all while
     the repository has a hook whose program axGIT cannot read or a settings file axGIT does not read; the other
     programs such a file names are not known, and git may run them. And git reads the files and places those settings
     and its index name, which can be on another computer." (Its second part since the tenth pass, L-c: until then it
     said that axGIT set aside only the programs in the work tree and the hooks it could not read, and neither that
-    reads run no hook nor what a settings file axGIT does not read brings.) So after trust a status reads an untracked folder's `.git`
+    reads run no hook nor what a settings file axGIT does not read brings; "or that it cannot follow" since the
+    eleventh pass, M1.) So after trust a status reads an untracked folder's `.git`
     file and the place it names (H4, through a share), and every file the settings and the index name, wherever
     they lie; the scan names what it reads, and a miss of the scan is no longer a door to running before trust.
     Until the seventh pass (T4, M1 and M2) the first sentence said "and reaches nothing", which was not exact: a
@@ -221,8 +222,8 @@ opens in the editor for its type (AG-1.4, AG-D1).
     every hook of a hooks folder axGIT does not read (a link, on another computer, a place not read, the cloud) is
     named, "hook pre-commit: a link, set aside", "the hooks in //server/hooks: on another computer, set aside"
     (`TrustScan.SetAside`), and while there is one every changing command runs with no hooks at all, as with a hooks
-    folder in the work tree (AG-1.6b), and the notice says "axGIT cannot read some of its hooks or the folder they
-    are in (…), so even trusted, axGIT stages, commits, switches, fetches, pulls and pushes with none of its hooks,
+    folder in the work tree (AG-1.6b), and the notice says "axGIT cannot read some of its hooks, or where they come
+    from (…), so even trusted, axGIT stages, commits, switches, fetches, pulls and pushes with none of its hooks,
     and you run those that need them in a terminal." Until then such a hook's content was the word "link" in the
     mark, and a pull that changed the script it pointed at kept the trust (the reviewer's F, B and B2). No word
     stands for content in the mark any more: every other file whose content the mark relies on (a `.git` or
@@ -273,7 +274,8 @@ opens in the editor for its type (AG-1.4, AG-D1).
     git's own list of hooks (`GitTrust.HookNames`, the 28 headings of githooks in git 2.53.0.windows.2, held to the
     fixture `tests/fixtures/git/githooks.txt`) is read as `<folder>\<name>` and as `<name>.exe` (Git for Windows
     starts `pre-commit.exe` where there is no `pre-commit`, tried), so that a file reached by a short name (a
-    `pre-push.sample` with the short name `PRE-PUSH`, which git ran unread) is hashed or set aside.
+    `pre-push.sample` with the short name `PRE-PUSH`, which git ran unread) is found; since the eleventh pass (H1)
+    it is set aside, "hook pre-push: a place axGIT does not read, set aside": the name is not the one its folder lists.
   - *an emptied `core.hooksPath` is git's value* (L2): the last value counts also when it is empty (a later line or
     an included file emptying it); "" is no path axGIT reads, so its hooks are set aside ("the hooks in "": a place
     axGIT does not read, set aside"). git 2.53 runs no hook at all with an empty value (tried); the scan had read the
@@ -289,8 +291,8 @@ opens in the editor for its type (AG-1.4, AG-D1).
   Since the review's tenth pass (2026-11-29) **a hook is off unless axGIT read where it comes from, whatever names
   it: a hooks folder, a hook of the settings, an include**:
   - *an include the scan does not parse sets every hook aside* (H-A): an `include.path` or `includeIf.<condition>.path`
-    whose file the scan does not parse, for any reason (on another computer, a link or a junction on the way, a `~`
-    other than the user's own, a place not read, only in the cloud, deeper than the scan goes, a folder, a file git's
+    whose file the scan does not parse, for any reason (on another computer, a link or a junction on the way, any
+    `~` since the eleventh pass (H2; until then one other than the user's own), a place not read, only in the cloud, deeper than the scan goes, a folder, a file git's
     parser cannot read, an empty value), in the repository's own settings or in an included file, is named among the
     hooks set aside, "the hooks a settings file axGIT does not read may name, set aside: <the include's path>"
     (`GitTrust.IncludeAside`, its kind `IncludeSetAside`, said with the programs, its path in the mark), and while there
@@ -322,6 +324,50 @@ opens in the editor for its type (AG-1.4, AG-D1).
     in silence. The repositories git enters are the index's gitlinks, read whatever `.gitmodules` is: git 2.53 entered
     none that `.gitmodules` alone names (tried with a plain and a linked one on status, diff, fetch with
     `--recurse-submodules=yes` and a status with `submodule.recurse`), so nothing more fails closed.
+  Since the review's eleventh pass (2026-11-30) **axGIT accepts only the forms of a value it fully understands, by a
+  positive list, and sets aside everything else**: every look since the eighth had found a new form git accepts that
+  the scan misread (a link, an unlisted folder, an unread include, a short name, HOME, shell syntax). A hook or a
+  program runs through axGIT only when its value is one of those plain forms and axGIT read and hashed what it
+  names; no understanding of shell syntax, environment variables or mount tables is added, and what would need it
+  is set aside. One judge reads a value's form, `GitTrust.FormOfWord` and `GitTrust.FormOf` (L3; `IsReadablePath`
+  and `HookFormAside` built on them), and the scan, the session and the way to the disk judge none themselves
+  (`GitTrustPositiveTests` holds both, the forms in a table with the answer of each beside it):
+  - *a path is read only under the names it really has* (H1): a part ending in a dot or a space, a short name with
+    a tilde (which .NET's `GetFullPath` undoes, so that the text named another folder than the one written), and an
+    entry whose written name is not the one its folder lists (`FindFirstFileExW`'s name, compared without case: a
+    short name of any form, also one without a tilde that `fsutil file setshortname` gave) are places axGIT does not
+    read (`RepositoryFiles.FullPath`, `Place`), and so is an entry in a folder axGIT may not list, whose name cannot be
+    checked (until then such a file was still read by its exact path). So a hooks folder named through one is set aside and a program a
+    place not read, whatever the folder's text says of the work tree. Until then `core.hooksPath ../QQ/hooksdir`,
+    `QQ` the repository's own folder's short name, was read as a folder outside the work tree, and a switch to a
+    branch that brought a post-checkout there ran it (the reviewer's probe, tried with git 2.53).
+  - *`~` is never resolved* (H2): an include through `~` sets every hook aside (H-A), a hooks folder through `~` is
+    set aside, and a word of a command through `~` is a place not read. Until then `~/` was taken for the user's
+    folder, which need not be git's HOME: with HOME elsewhere an include or a hooks folder there ran its hook on a
+    commit through axGIT (the reviewer's two HOME probes).
+  - *a hook of the settings is hashed only in the plain form* (H3): its whole value one word, quotes allowed, every
+    character a letter, a digit or one of `- _ . / : + , @ % ~`, a space or a tab inside quotes (`GitTrust.IsPlain`:
+    a positive list, so no `$`, backtick, backslash, `;`, `&`, `|`, `<`, `>`, parenthesis, `*`, `?`, `[`, brace, `=`,
+    `#`, `!` or line break, quoted or not), naming a file in drive form (`C:/tools/lint.sh`) or relative with a
+    slash (`./tools/lint.sh`), not starting with `/` or `~`. Anything else is set aside: "hook.lint.command: not a
+    plain path axGIT reads, set aside" (`GitTrust.NotAPlainPath`), or "a program found on the PATH" for a bare name,
+    "a path through ~" for `~`. Until then the words that looked like paths were hashed (`$HOME/lint.sh` as a folder
+    named `$HOME` in the repository, `/tmp/lint.sh` at the drive's root) while the shell ran another file.
+  - *a program setting is not trusted on the changing commands where it names the work tree or holds what axGIT
+    cannot follow* (M1, AG-1.6b): for every setting that names a program (filters, drivers, ssh, credential and the
+    others of `GitTrust.ProgramNamesTable`), when a piece of its value (`GitTrust.Pieces`: between whitespace, quotes
+    and every character outside the plain ones) names an entry of the work tree that is there, from the folder git
+    runs the program in, or a place on a drive axGIT cannot follow to its end, or the value holds `$`, a backtick or a
+    backslash (`GitTrust.CannotFollow`), the setting is in `TrustScan.InTree` and set to nothing on the changing
+    commands, as a program in the work tree was. Until then `cd aaa && sh smudge.sh`, a filter whose script is
+    tracked, was named by no word with a slash, and a switch to a branch that changed the script ran the new one
+    (the reviewer's probe); `sh ./aaa/smudge.sh` was caught and still is, and so is `sh smudge.sh`. A word rooted
+    without a drive (`/tmp/x.sh`, not the shell's form of a drive `/c/x.sh`) is a place not read, never hashed at
+    the drive's root (L1). `GitTrust.TrustLimit` and its copies say "sets aside the programs whose path is in the work
+    tree or that it cannot follow".
+  - *the notice's sentence of the hooks set aside* (L2): "axGIT cannot read some of its hooks, or where they come from
+    (…)", since a hook is now set aside also for where it comes from (an include, a short name, a command not in the
+    plain form).
   `GitTrust.Overrides`, the setting
   aside by name of the passes before, stays as a second line, used where a trusted repository's program lies in
   its work tree (AG-1.6b).
@@ -472,11 +518,14 @@ opens in the editor for its type (AG-1.4, AG-D1).
     broader switch, which turns off every hook of an event, the hooks folder's too, and needs each event named; the
     two per-hook switches are the plainer ones and stay, still not runnable here. The
     notice of AG-1.6 says so once, when the repository is asked about: "Its hooks folder or programs lie in its
-    work tree, where a switch or a pull can change them while git runs (…): even trusted, axGIT stages, commits,
+    work tree, where a switch or a pull can change them while git runs (…), or axGIT cannot follow what they name:
+    even trusted, axGIT stages, commits,
     switches, fetches, pulls and pushes without them, and you run those that need them in a terminal." Its reads
     (status, log, diff) run them as they are, and the check after every change has seen them as they are. Since the
     eighth pass (N1, AG-1.6) a hook axGIT cannot hash, or a hooks folder it does not read, sets every hook aside on
-    those commands in the same way (`TrustScan.SetAside`).
+    those commands in the same way (`TrustScan.SetAside`). Since the eleventh pass (M1, AG-1.6) `TrustScan.InTree`
+    also holds a program setting any piece of whose value names an entry of the work tree (`cd aaa && sh smudge.sh`,
+    `sh smudge.sh`), or a place on a drive axGIT cannot follow, or that holds `$`, a backtick or a backslash.
 - AG-1.6c **Only what is known to be harmless is passed over** (the review's second pass of 2026-11-27;
   `GitTrust.Inert`). Until then the rule was the list of the names that run a program, and such a list is never
   complete: git and the programs it starts gain names without notice (Git LFS's `lfs.extension.<name>.clean` and

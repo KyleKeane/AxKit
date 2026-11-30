@@ -49,7 +49,7 @@ Updated 2026-11-28, early morning.
   unless axGIT read where it comes from. The eleventh look at the message path found no High for the first time;
   its five Mediums are fixed: "taken" and "after" are read only from what Claude Code drew. The eleventh look at
   axGIT found three more forms git accepts that the scan misread (a short name without a tilde, HOME, shell
-  syntax in a settings hook); its batch changes the shape: axGIT accepts only plain forms on a list, and sets
+  syntax in a settings hook); fixed by a change of shape: axGIT accepts only plain forms on a list, and sets
   aside everything else. Each chain stops when a look finds no High and no Medium.
 - **Fable and Opus**: on 2026-11-28 you said Fable's credits were nearly spent. Every remaining fix batch has
   its written brief with the decisions in it, and the state, the order and the process are in
@@ -254,6 +254,13 @@ Each is one line to undo unless it says otherwise.
   page (2.55 to 2.56.1) and not runnable on this computer's git 2.53, so tested by their arguments. A settings hook
   whose first word is a bare name (`npx lint-staged`, `python x.py`) is set aside, since its program is not hashed.
   To turn back: `Reading.IncludeAside`, `GitTrust.EveryEventOff`, `GitTrust.FoundOnPath`.
+- **axGIT accepts only plain forms** (B4k, after eleven looks each found a form the scan misread): a plain value
+  holds only letters, digits, `- _ . / : + , @ % ~`, spaces, tabs and closed quotes (`GitTrust.FormOf`, the one
+  judge). A path is read only under the names it really has (short names, a trailing dot or space: a place not
+  read). `~` is never resolved. A settings hook is hashed only as one plain path. A program setting is set to
+  nothing on changing commands when a word names a file of the work tree, or the value holds `$`, a backtick or a
+  backslash: so a repository setting written with backslash paths (`C:\...\ssh.exe`) does not run through axGIT;
+  write it with slashes, or run that command in a terminal. To turn back: `GitTrust.FormOf`, `FormOfWord`.
 - **The trust text says exactly what is read before trust**: "axGIT runs no git in it and reaches no server: it
   reads only the repository's own files, where they lie (a repository on a share is read on the share), and the
   files on this computer its settings name".

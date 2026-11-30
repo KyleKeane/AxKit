@@ -189,7 +189,8 @@ public static partial class GitTrust
     /// <summary>
     /// A hook of the settings (<c>hook.&lt;name&gt;.command</c>, git 2.54 and later) whose program axGIT does not hash
     /// (the review's tenth pass): a bare name git's shell finds on the PATH, a path through <c>~</c> (the shell's
-    /// HOME, which need not be the folder axGIT reads), a place not read. Its content is in no mark, so it is set aside
+    /// HOME, which need not be the folder axGIT reads), a place not read, and since the eleventh pass (H3) any command
+    /// that is not one plain path (<see cref="NotAPlainPath"/>). Its content is in no mark, so it is set aside
     /// like a hook axGIT cannot hash (N1): "hook.lint.command: a program found on the PATH, set aside".
     /// </summary>
     public static string SettingsHookAside(string setting, string why) => $"{setting}: {why}, set aside";
@@ -199,6 +200,13 @@ public static partial class GitTrust
 
     /// <summary>Why a hook of the settings is set aside: its command names a path through <c>~</c>, which the shell reads from its HOME.</summary>
     public const string ThroughHome = "a path through ~";
+
+    /// <summary>
+    /// Why a hook of the settings is set aside (H3 of the review's eleventh pass): its command is not one plain path,
+    /// the only form axGIT hashes (<see cref="ValueForm.OneFile"/>): it has arguments, shell syntax, a variable, or a
+    /// path rooted without a drive.
+    /// </summary>
+    public const string NotAPlainPath = "not a plain path axGIT reads";
 
     /// <summary>Why a hook or hooks folder is set aside: it is a link (or another reparse point), which axGIT never reads through.</summary>
     public const string ALink = "a link";
@@ -381,9 +389,11 @@ public static partial class GitTrust
     /// names what it finds, and a reading of git's formats in C# is never complete, so the trust is the line, not the
     /// scan (until the fifth pass a repository with nothing found was trusted without asking). Since the tenth pass
     /// (L-c) it says that reads run no hook, and what a settings file axGIT does not read brings: every hook set aside,
-    /// its other programs not known.
+    /// its other programs not known. Since the eleventh pass (M1) it names the programs axGIT cannot follow with those
+    /// in the work tree: a program setting not in the plain form that names the work tree, or that holds a variable,
+    /// a backtick or a backslash (<see cref="CannotFollow"/>).
     /// </summary>
-    public const string TrustLimit = "Until you trust a repository, axGIT runs no git in it and reaches no server: it reads only the repository's own files, where they lie (a repository on a share is read on the share), and the files on this computer its settings name. Once you trust it, git works in it as git does: it runs the programs and hooks the repository's settings name, whatever they run in turn. axGIT's reads run no hook at all. On the commands that change the repository, axGIT sets aside the programs whose path is in the work tree, and runs no hook at all while the repository has a hook whose program axGIT cannot read or a settings file axGIT does not read; the other programs such a file names are not known, and git may run them. And git reads the files and places those settings and its index name, which can be on another computer.";
+    public const string TrustLimit = "Until you trust a repository, axGIT runs no git in it and reaches no server: it reads only the repository's own files, where they lie (a repository on a share is read on the share), and the files on this computer its settings name. Once you trust it, git works in it as git does: it runs the programs and hooks the repository's settings name, whatever they run in turn. axGIT's reads run no hook at all. On the commands that change the repository, axGIT sets aside the programs whose path is in the work tree or that it cannot follow, and runs no hook at all while the repository has a hook whose program axGIT cannot read or a settings file axGIT does not read; the other programs such a file names are not known, and git may run them. And git reads the files and places those settings and its index name, which can be on another computer.";
 
     /// <summary>
     /// What the notice says after the places axGIT does not read (L3 of the review's ninth pass): the value that names
@@ -603,10 +613,8 @@ public static partial class GitTrust
     /// </summary>
     public static IReadOnlyList<string> PathWords(string value) => [.. Words(value).Where(IsPathWord)];
 
-    /// <summary>Whether a word of a value may name a file (<see cref="PathWords"/>): a slash or a backslash in it, or a start of <c>~</c>, <c>%(</c> or a drive and a colon.</summary>
-    public static bool IsPathWord(string word) =>
-        word.Length > 0 && (word.Contains('/') || word.Contains('\\') || word[0] == '~' || word.StartsWith("%(", StringComparison.Ordinal)
-            || (word.Length >= 2 && char.IsAsciiLetter(word[0]) && word[1] == ':'));
+    /// <summary>Whether a word of a value may name a file (<see cref="PathWords"/>): a slash or a backslash in it, or a start of <c>~</c>, <c>%(</c> or a drive and a colon; any form but <see cref="WordForm.Bare"/>.</summary>
+    public static bool IsPathWord(string word) => word.Length > 0 && FormOfWord(word) != WordForm.Bare;
 
     /// <summary>The words of a value as a shell splits them: at whitespace outside quotes, the quotes taken off.</summary>
     public static IReadOnlyList<string> Words(string value)
@@ -646,6 +654,225 @@ public static partial class GitTrust
 
         End();
         return words;
+    }
+
+    // ---- The form of a value: the one judge (the review's eleventh pass, 2026-11-30, L3) ----
+
+    /// <summary>
+    /// What one word of a setting's value names, by its text alone (the review's eleventh pass, L3: with
+    /// <see cref="FormOf"/>, the only place a value's form is judged). The scan reads a word as a path only in the
+    /// forms it fully understands; every other form is a place it does not read.
+    /// </summary>
+    public enum WordForm
+    {
+        /// <summary>No slash, no backslash, no drive: a program git's shell finds on the PATH, or an argument.</summary>
+        Bare,
+
+        /// <summary>A path from where the program runs, with a slash or a backslash in it: <c>./tools/lint.sh</c>, <c>tools/lint.sh</c>.</summary>
+        Relative,
+
+        /// <summary>A drive's path: <c>C:/tools/lint.sh</c>.</summary>
+        Drive,
+
+        /// <summary>The shell's form of a drive's path, <c>/c/tools/lint.sh</c>: read as <c>C:/tools/lint.sh</c> in a command, never where git opens the path itself.</summary>
+        ShellDrive,
+
+        /// <summary>Rooted without a drive: <c>/tmp/lint.sh</c> (the shell's own root, or the current drive's; L1, never read), or a share, <c>//server/x</c>.</summary>
+        Rooted,
+
+        /// <summary>Through <c>~</c>: the HOME of whoever runs it, which need not be the folder axGIT would take; never resolved (H2).</summary>
+        Home,
+
+        /// <summary>git's own <c>%(prefix)/</c>, the folder git is installed in.</summary>
+        GitPrefix,
+
+        /// <summary>A drive with no separator after it, <c>C:lint.sh</c>: relative to that drive's own current folder.</summary>
+        DriveRelative,
+    }
+
+    /// <summary>The form of one word (<see cref="WordForm"/>), its quotes taken off already (<see cref="Words"/>).</summary>
+    public static WordForm FormOfWord(string word)
+    {
+        if (word.Length == 0)
+        {
+            return WordForm.Bare;
+        }
+
+        if (word[0] == '~')
+        {
+            return WordForm.Home;
+        }
+
+        if (word.StartsWith("%(", StringComparison.Ordinal))
+        {
+            return WordForm.GitPrefix;
+        }
+
+        if (word.Length >= 2 && char.IsAsciiLetter(word[0]) && word[1] == ':')
+        {
+            return word.Length > 2 && word[2] is '/' or '\\' ? WordForm.Drive : WordForm.DriveRelative;
+        }
+
+        if (word.Length >= 3 && word[0] == '/' && char.IsAsciiLetter(word[1]) && word[2] == '/')
+        {
+            return WordForm.ShellDrive;
+        }
+
+        if (word[0] is '/' or '\\')
+        {
+            return WordForm.Rooted;
+        }
+
+        return word.Contains('/') || word.Contains('\\') ? WordForm.Relative : WordForm.Bare;
+    }
+
+    /// <summary>
+    /// The form of a whole value that names a program (the eleventh pass, H3 and M1; L3: the one judge, with
+    /// <see cref="FormOfWord"/>). Plain (<see cref="IsPlain"/>) or not, and then what its first word is.
+    /// </summary>
+    public enum ValueForm
+    {
+        /// <summary>Not in the plain form: a character outside the plain ones (<see cref="IsPlain"/>), a quote left open, nothing at all.</summary>
+        NotPlain,
+
+        /// <summary>Plain, one word, a file in drive form or relative with a slash: the one form of a hook of the settings that axGIT hashes.</summary>
+        OneFile,
+
+        /// <summary>Plain, a program named by its path (a drive's, a relative one or the shell's form of a drive) and its arguments.</summary>
+        Command,
+
+        /// <summary>Plain, its first word a bare name, which git's shell finds on the PATH.</summary>
+        OnThePath,
+
+        /// <summary>Plain, its first word through <c>~</c>.</summary>
+        Home,
+
+        /// <summary>Plain, its first word in a form axGIT does not follow: rooted without a drive, git's <c>%(prefix)</c>, a drive with no separator.</summary>
+        NotFollowed,
+    }
+
+    /// <summary>The form of a value that names a program (<see cref="ValueForm"/>).</summary>
+    public static ValueForm FormOf(string value)
+    {
+        if (!IsPlain(value) || Words(value) is not { Count: > 0 } words)
+        {
+            return ValueForm.NotPlain;
+        }
+
+        return FormOfWord(words[0]) switch
+        {
+            WordForm.Bare => ValueForm.OnThePath,
+            WordForm.Home => ValueForm.Home,
+            WordForm.Relative or WordForm.Drive => words.Count == 1 ? ValueForm.OneFile : ValueForm.Command,
+            WordForm.ShellDrive => ValueForm.Command,
+            _ => ValueForm.NotFollowed,
+        };
+    }
+
+    /// <summary>
+    /// Whether a value is in the plain form (the eleventh pass: a positive list, not a list of what the shell treats
+    /// specially): every character a letter, a digit, or one of <c>- _ . / : + , @ % ~</c>, a space, a tab or a quote,
+    /// and every quote closed. So no <c>$</c>, backtick, backslash, <c>;</c>, <c>&amp;</c>, <c>|</c>, <c>&lt;</c>,
+    /// <c>&gt;</c>, parenthesis, <c>*</c>, <c>?</c>, <c>[</c>, brace, <c>=</c>, <c>#</c>, <c>!</c> or line break, in
+    /// quotes or not: what the shell would make of those is not read.
+    /// </summary>
+    public static bool IsPlain(string value)
+    {
+        if (value.Length == 0)
+        {
+            return false;
+        }
+
+        char? quote = null;
+        foreach (var c in value)
+        {
+            if (!IsPlainCharacter(c))
+            {
+                return false;
+            }
+
+            if (quote is null && c is '"' or '\'')
+            {
+                quote = c;
+            }
+            else if (c == quote)
+            {
+                quote = null;
+            }
+        }
+
+        return quote is null;
+    }
+
+    private static bool IsPlainCharacter(char c) =>
+        char.IsLetterOrDigit(c) || c is '-' or '_' or '.' or '/' or ':' or '+' or ',' or '@' or '%' or '~' or ' ' or '\t' or '"' or '\'';
+
+    /// <summary>
+    /// Whether a value holds what axGIT does not follow in any form (M1 of the eleventh pass): a <c>$</c> (a variable,
+    /// <c>$PWD</c> the work tree among them), a backtick (a command's output) or a backslash (the shell's escape, so that
+    /// <c>C:\x\lint.sh</c> runs <c>C:xlint.sh</c>, from the drive's current folder). A program setting with one is set to
+    /// nothing on the changing commands, as one in the work tree is.
+    /// </summary>
+    public static bool CannotFollow(string value) => value.Any(c => c is '$' or '`' or '\\');
+
+    /// <summary>
+    /// The pieces of a value between whitespace, quotes and every character outside the plain form (M1): <c>cd aaa
+    /// &amp;&amp; sh smudge.sh</c> gives cd, aaa, sh and smudge.sh. The scan asks of each whether it names an entry of
+    /// the work tree, from the folder git runs programs in; a word with no slash names one too (<c>sh smudge.sh</c>).
+    /// </summary>
+    public static IReadOnlyList<string> Pieces(string value)
+    {
+        var pieces = new List<string>();
+        var piece = new System.Text.StringBuilder();
+        foreach (var c in value.Append(' '))
+        {
+            if (IsPlainCharacter(c) && c is not (' ' or '\t' or '"' or '\''))
+            {
+                piece.Append(c);
+            }
+            else if (piece.Length > 0)
+            {
+                pieces.Add(piece.ToString());
+                piece.Clear();
+            }
+        }
+
+        return pieces;
+    }
+
+    /// <summary>Why a hook of the settings is set aside by its value's form (H3 of the eleventh pass); null for the plain form, <see cref="ValueForm.OneFile"/>, whose file the scan then hashes.</summary>
+    public static string? HookFormAside(string value) => FormOf(value) switch
+    {
+        ValueForm.OneFile => null,
+        ValueForm.OnThePath => FoundOnPath,
+        ValueForm.Home => ThroughHome,
+        _ => NotAPlainPath,
+    };
+
+    /// <summary>
+    /// Whether a path of a setting (an include, a hooks folder, a word of a command, a submodule's work tree) is one
+    /// the scan reads as git does (the sixth pass, M1; until the eleventh pass <c>Readable</c> in the scan); otherwise
+    /// the place is named, and nothing read. Not so: whitespace at its start or end, a control character, and the forms
+    /// of <see cref="FormOfWord"/> it does not follow: <c>~</c> (H2 of the eleventh pass: never resolved, also
+    /// <c>~/</c>), git's own <c>%(prefix)/</c>, a drive without a separator (<c>C:x</c>); where git opens the path itself
+    /// (<paramref name="byGit"/>) a path rooted without a drive (the current drive's) or in the shell's form of a drive;
+    /// in a command any path rooted without a drive but the shell's form of a drive (L1 of the eleventh pass: never read
+    /// at the drive's root). A share is the caller's to name, as on another computer.
+    /// </summary>
+    public static bool IsReadablePath(string value, bool byGit)
+    {
+        if (value.Length == 0 || char.IsWhiteSpace(value[0]) || char.IsWhiteSpace(value[^1]) || value.Any(char.IsControl))
+        {
+            return false;
+        }
+
+        return FormOfWord(value) switch
+        {
+            WordForm.Home or WordForm.GitPrefix or WordForm.DriveRelative => false,
+            WordForm.Rooted => byGit && value.Length > 1 && value[1] is '/' or '\\',
+            WordForm.ShellDrive => !byGit,
+            _ => true,
+        };
     }
 
     // ---- What git is run with where a program lies in the work tree (T4) ----

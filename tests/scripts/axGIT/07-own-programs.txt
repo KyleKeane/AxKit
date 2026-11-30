@@ -132,6 +132,25 @@ keys enter
 expect said Not opened
 close
 
+# Check: A program that names the work tree in shell syntax, and a hook command not in the plain form, are set aside
+# AG-1.6 (the review's eleventh pass, M1 and H3): a filter that runs a tracked script through cd is set aside on the
+# changing commands like one in the work tree; a hook of the settings that is not one plain path is set aside.
+run git init -q -b main shelled
+file shelled\tools\clean.sh #!/bin/sh\ncat
+run git -C shelled add .
+run git -C shelled -c user.name=Test -c user.email=none commit -q -m tools
+run git -C shelled config filter.x.clean "cd tools && sh clean.sh"
+run git -C shelled config hook.lint.command "$HOME/lint.sh"
+start git {temp}\shelled
+expect state "notice":"This repository runs programs of its own"
+expect state where a switch or a pull can change them while git runs (filter.x.clean, hook.lint.command), or axGIT cannot follow what they name
+expect state hook.lint.command: not a plain path axGIT reads, set aside
+expect state axGIT cannot read some of its hooks, or where they come from
+wait 1200
+keys enter
+expect said Not opened
+close
+
 # Check: Repositories another program trusted in the settings file are not used
 # AG-8.1a and the bundle's repair R-53: the window sealed the file as it saved the trust; a file written over it
 # without the seal trusts nothing, and the window says so in its Settings notice. Opened without a repository, so
