@@ -46,7 +46,7 @@ Non-goals:
 
 1. llama.cpp's server runs on this computer. The user opens axChat (Start menu, `axKit axChat`, or the Window
    menu's Apps). The connection form: Dialect "llama.cpp server" is selected, its Address field already holds
-   `http://localhost:8080`, the Key field is empty. Go: "Connected to llama.cpp server, model Qwen3 8B". The
+   `http://127.0.0.1:9931` (the default port of llama-server b12810, the build tested), the Key field is empty. Go: "Connected to llama.cpp server, model Qwen3 8B". The
    message field has the focus. The user types a question, Enter; the reply's sound, then its first sentence is
    spoken while the rest arrives; Done when it ends.
 2. A service on the internet that speaks the OpenAI-compatible API: Dialect "OpenAI-compatible", the address the
@@ -107,7 +107,7 @@ Non-goals:
   the key's header and form where the protocol allows a choice (`Authorization: Bearer <key>` for openai-chat), any
   fixed headers and body members (a `max_tokens`, a `temperature`), a default model, and words for the user (what
   it is for, where its key is found). The presets ship in the program: "llama.cpp server" (openai-chat,
-  `http://localhost:8080`), "OpenAI-compatible" (openai-chat, no address), "Ollama" (ollama-chat,
+  `http://127.0.0.1:9931`), "OpenAI-compatible" (openai-chat, no address), "Ollama" (ollama-chat,
   `http://localhost:11434`), "Anthropic" (anthropic-messages, `https://api.anthropic.com`). The user's own are files
   in `Documents\axKit\axChat\dialects` (AX-5.11), made and changed in Session, Connections, New dialect, or in axJSON.
 - CH-3.3 A dialect that does not read, or names a protocol axChat does not have, is listed with why and cannot be
@@ -257,7 +257,7 @@ hands its `ChatEvent`s to a model of the shared kind, and the window reads the m
 
 ## 8. Status
 
-Specified 2026-11-25; nothing built. The build, in stages, each with its tests and checks: (1) `AxChat.Core` with the
+Specified 2026-11-25; nothing built. The local system around it (model management, collections of records, the intake check, the custody record, the watchdog), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`. The build, in stages, each with its tests and checks: (1) `AxChat.Core` with the
 openai-chat protocol and its recordings from a real llama.cpp server; (2) the window with one connection made in the
 form, a reply heard and stopped, the rule-8 documents changed in the same commit; (3) the kept connections, the
 model list and the presets; (4) the kept conversations and the context's shortening; (5) the Anthropic and Ollama
