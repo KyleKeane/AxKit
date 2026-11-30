@@ -56,12 +56,12 @@ public sealed class LauncherTests
     public void The_working_folder_is_the_programs_own_never_the_model_folder()
     {
         // The second look at C2, H1: ggml loads a backend library from the working folder, and the model folder is
-        // anyone's to fill; the help's run and the server's start are the same start.
-        var environment = new Dictionary<string, string> { ["PATH"] = @"C:\Windows" };
+        // anyone's to fill; the help's run and the server's start are the same start (ServerProcess.StartApproved),
+        // whose working folder is the folder of the path it starts from, the held program's native path.
+        var start = ProgramFile.StartPath(@"\Device\HarddiskVolume3\llama\llama-server.exe");
 
-        Assert.Equal(@"C:\llama", ServerProcess.StartInfo(Plan.Program, ["--help"], environment).WorkingDirectory);
-        Assert.Equal(@"C:\llama", ServerProcess.StartInfo(Plan.Program, LlamaServer.Arguments(Plan), environment).WorkingDirectory);
-        Assert.Equal(["PATH"], ServerProcess.StartInfo(Plan.Program, [], environment).Environment.Keys);
+        Assert.Equal(@"\\.\GLOBALROOT\Device\HarddiskVolume3\llama", ProgramFile.StartFolder(start));
+        Assert.NotEqual(ProgramFile.StartFolder(start), Plan.ModelsFolder);
     }
 
     [Fact]

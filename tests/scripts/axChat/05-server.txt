@@ -1,5 +1,5 @@
 # Workflow: Start llama.cpp's server from axChat and stop it
-# axChat: Session, Start the server starts the user's llama-server, once approved by its SHA-256, with exactly the
+# axChat: Session, Start the server starts the user's llama-server, once it and the libraries of its folder are approved by their SHA-256, with exactly the
 # options of docs/axChat/local-system.md section 4, its working folder its own, an environment of the allowed names
 # and a new key in LLAMA_API_KEY, then connects to it; Stop the server ends it; a server that ends by itself is said;
 # the next start asks, then opens it again (docs/axChat/SPEC.md CH-10, CH-1.3; its nvda-test-plan.md section 6). The
@@ -23,9 +23,10 @@ keys escape
 expect said Not connected
 
 # Goal: Approve the server program
-# CH-10.6: a program chosen before its SHA-256 was kept is asked about before anything of it runs, its help included.
+# CH-10.6: a program chosen before its files' SHA-256 were kept is asked about before anything of it runs, its help included.
 do Start the server
 expect state "notice":"Approve the server program?"
+expect state axChat starts only a server program you approved, with every library in its folder, and LlamaStandIn.exe with its
 wait 1100
 keys enter
 expect said Starting llama.cpp's server
@@ -47,8 +48,10 @@ wait 1000
 run fc first-start.txt models\llama-stand-in.txt
 
 # Check: The approval is written into the conversation
+# CH-10.6 (the third look at C3, H-d): the program and every library of its folder, said as one fingerprint.
 keys alt+2
-expect text System: The server program LlamaStandIn.exe is approved: SHA-256
+expect text System: The server program LlamaStandIn.exe is approved with the
+expect text libraries in its folder: their fingerprint is
 keys alt+1
 
 # Check: Session, Safety says the watchdog watches and the approved program
@@ -58,7 +61,8 @@ keys f7
 expect said The watchdog is watching llama.cpp's server
 # The second look at C3, M2: exactly what it checks, and what it cannot see.
 expect said it saw no listener but 127.0.0.1 or ::1 and no connection outside this computer
-expect said is not seen: the firewall rule, your decision, covers those
+expect said is not seen, and code already running inside the server can hide from any check: the firewall rule or a sandbox, your decision, covers those
+expect said The approved server program is LlamaStandIn.exe with
 
 # Check: The kept connection is the server axChat starts
 do Connections...

@@ -90,3 +90,13 @@ Claude Code's stream as a source of axChat) wait for that sitting.
   context's shortening at the user's word (`OpenAiChat.Overflow`, `ContextShortening`, the exchanges marked not sent);
   the connection's system prompt (CH-5.1); the data-flow file's new place; scripts 10 and 11, 07 extended; the chat
   stand-in's replies in turn (`+`). Owed: its NVDA hearing and the second look.
+- 2026-11-30: C4 committed (36991f83). C3c built in the shared checkout, not yet committed
+  (`C:\Temp\axkit-tools\brief-axchat3c.md`), the third look at C3 (commit 1e785d95): the approval covers the server's
+  code, the program and every library in its folder by name and SHA-256, one fingerprint, the files listed in the
+  question, each held from the hash to the server's end (`HeldProgram`, H-d); a process compared by the native name
+  Windows recorded at its creation, a stream or a link elsewhere another program (H-a, H-b); a process Windows will not
+  name a violation at once, an ended one passed over (H-c); the server and its help created suspended in their job
+  (`PROC_THREAD_ATTRIBUTE_JOB_LIST`) from the held program's native path under `\\.\GLOBALROOT` (M-a, M-b), the help's
+  output through a pipe it alone inherits; each refusal in words true of it; the threat model in local-system.md
+  section 6, the user guide, SECURITY.md and F7's words. The real llama-server b12810 ran once by hand through it.
+  Owed: its NVDA hearing.

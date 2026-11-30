@@ -1,5 +1,5 @@
 # Workflow: Hear the watchdog stop the server
-# axChat: a server program whose SHA-256 is not the one approved is asked about before anything of it runs; while the
+# axChat: a server program whose files' SHA-256 are not the ones approved is asked about before anything of it runs; while the
 # server axChat started runs, the watchdog checks every two seconds that it and its processes have no listener but
 # 127.0.0.1 or ::1 and no connection outside this computer, and on a violation stops the server, says why and writes it into the
 # conversation; Session, Safety says the watchdog's state on demand (docs/axChat/SPEC.md CH-10.6; local-system.md
@@ -10,7 +10,7 @@
 mkdir models
 mkdir home\AxKit
 file models\qwen2.5-0.5b-instruct-q4_k_m.gguf not a model
-run echo {"checkForUpdates": false, "serverProgram": "%AXKIT_LLAMA_STANDIN:\=\\%", "serverProgramSha256": "0000000000000000000000000000000000000000000000000000000000000000", "modelsFolder": "%CD:\=\\%\\models"}> home\AxKit\axChat.json
+run echo {"checkForUpdates": false, "serverProgram": "%AXKIT_LLAMA_STANDIN:\=\\%", "serverFiles": [{"name": "LlamaStandIn.exe", "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],"modelsFolder": "%CD:\=\\%\\models"}> home\AxKit\axChat.json
 
 start chat
 expect state "notice":"Connect"
@@ -22,6 +22,10 @@ expect said Not connected
 # CH-10.6: the program on disk is not the one approved: asked again, on its confirming answer, before anything runs.
 do Start the server
 expect state "notice":"The server program has changed"
+# The third look at C3, H-d: the approval covers the program and every library of its folder; the question names what
+# changed, and lists the files after it, to be read on request.
+expect state LlamaStandIn.exe or a library in its folder has changed since you approved them: LlamaStandIn.exe changed;
+expect state The files follow, each with its SHA-256.
 wait 1100
 keys enter
 expect said Starting llama.cpp's server

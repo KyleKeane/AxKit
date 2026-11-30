@@ -14,7 +14,7 @@ public enum WatchProblem
     /// <summary>A program outside axChat and the server holds a connection to a model process, which only the router talks to.</summary>
     ForeignClient,
 
-    /// <summary>A process of the server's job is not the program the user approved.</summary>
+    /// <summary>A process of the server's job was not created from the program the user approved, by the native name Windows recorded at its creation (the third look at C3, H-b).</summary>
     OtherProgram,
 
     /// <summary>A program outside the job listens on the port the server was given, or nothing of the job does once the server has answered: what answered may not be the server.</summary>
@@ -29,11 +29,17 @@ public enum WatchProblem
     /// <summary>Windows gave no full list of the processes of the server's job, or an empty one while the server ran (the second look at C3, M4).</summary>
     ProcessesUnreadable,
 
-    /// <summary>Windows would not say, at two checks in a row, which file a process of the job runs: a process the job lists is alive, and one that hides its program is no process of the approved one (the second look at C3, H5).</summary>
+    /// <summary>Windows would not say which file a live process of the job runs, its access refused or the asking failed: one that hides its program is no process of the approved one (the second look at C3, H5; at once since the third, H-c).</summary>
     ProgramUnreadable,
 
     /// <summary>A check failed with an error, so nothing could be checked (the second look at C3, L5).</summary>
     CheckFailed,
+
+    /// <summary>A library was added to the approved program's folder while the server ran, where its processes could load it (the third look at C3, H-d).</summary>
+    LibraryAdded,
+
+    /// <summary>A library held with the approved program is gone from its folder, which its hold should not allow.</summary>
+    LibraryRemoved,
 }
 
 /// <summary>
@@ -51,6 +57,9 @@ public sealed record WatchViolation(WatchProblem Problem, int ProcessId, int Por
     /// <summary>Found by the check at the start, before the server was sent its key (the second look at C3, L6); else by the watchdog while it ran.</summary>
     public bool AtStart { get; init; }
 
+    /// <summary>For <see cref="WatchProblem.LibraryAdded"/> and <see cref="WatchProblem.LibraryRemoved"/>: the library's name.</summary>
+    public string File { get; init; } = string.Empty;
+
     /// <summary>What was wrong, after "llama.cpp's server was stopped: ".</summary>
     public string Words => Problem switch
     {
@@ -65,6 +74,8 @@ public sealed record WatchViolation(WatchProblem Problem, int ProcessId, int Por
         WatchProblem.ProcessesUnreadable => "Windows gave no full list of the processes of its job while it ran, so they could not be checked",
         WatchProblem.ProgramUnreadable => $"Windows would not say which file process {ProcessId} of its job runs, so it could not be checked",
         WatchProblem.CheckFailed => "a check failed with an error, so it could not be checked",
+        WatchProblem.LibraryAdded => $"a library, {File}, was added to the folder of the llama-server you approved, where its processes could load it",
+        WatchProblem.LibraryRemoved => $"the library {File} is gone from the folder of the llama-server you approved",
         _ => "Windows did not give its tables of sockets, so it could not be checked",
     };
 
@@ -91,11 +102,14 @@ public sealed record WatchViolation(WatchProblem Problem, int ProcessId, int Por
 /// process of the job waits (a TCP listener, a UDP socket) on 127.0.0.1 or ::1 alone, and holds a connection to this
 /// computer's loopback alone; no process outside the job holds a connection to a port a model process listens on (only
 /// the router talks to them; a second guard behind their key, the second look at C2, H2), nor listens on the server's
-/// port; every process of the job runs the approved file, by its identity (<see cref="CheckPrograms"/>); the job's list
-/// of processes is there whole while the server runs (<see cref="CheckList"/>). The rows of other processes are read
-/// only for the rules about the model processes and the port. What it cannot see, since it looks every two seconds
-/// from outside: a connection that opens and closes between two checks, a name looked up through Windows' own DNS
-/// service, a process started through Windows outside the job; only the operating system (a firewall rule, the
+/// port; every process of the job was created from the approved program, by the native name Windows recorded
+/// (<see cref="CheckPrograms"/>); the program's folder holds the libraries approved and no other
+/// (<see cref="CheckLibraries"/>); the job's list of processes is there whole while the server runs
+/// (<see cref="CheckList"/>). The rows of other processes are read only for the rules about the model processes and the
+/// port. What it cannot see, since it looks every two seconds from outside: a connection that opens and closes between
+/// two checks, a name looked up through Windows' own DNS service, a process started through Windows outside the job, a
+/// library added and loaded between two checks; and code already running inside the server with the user's own rights
+/// can defeat any check made by the same account. Only the operating system (a firewall rule or a sandbox, the
 /// maintainer's decision) covers those.
 /// </summary>
 public static class ServerWatch
@@ -175,35 +189,50 @@ public static class ServerWatch
         ids is null || (ids.Count == 0 && !serverEnded) ? new WatchViolation(WatchProblem.ProcessesUnreadable, 0, 0, string.Empty) : null;
 
     /// <summary>
-    /// The files the processes of the job run, by their identity, never by a path (the second look at C3, H2): the
-    /// first process, by its id, whose file is neither <paramref name="approved"/> nor Windows' console host
-    /// (<paramref name="consoleHost"/>, which Windows starts for a console program without a window) is
-    /// <see cref="WatchProblem.OtherProgram"/>. A process whose file Windows would not say (null) is alive, since the job
-    /// lists it: it is <see cref="WatchProblem.ProgramUnreadable"/> when it was so at the check before too
-    /// (<paramref name="unreadBefore"/>; one check's grace for a process that ended between the list and the asking,
-    /// H5). Also the processes unread now, for the next check.
+    /// The files the processes of the job were created from, by the native name Windows recorded at each creation
+    /// (<see cref="ProgramFile.ImageOf(int)"/>), never by opening a path again (the third look at C3, H-a, H-b): in the
+    /// order of their ids, the first process whose name is neither the approved program's native path
+    /// <paramref name="approved"/> nor Windows' console host's (<paramref name="consoleHost"/>, which Windows starts for a
+    /// console program without a window) is <see cref="WatchProblem.OtherProgram"/>, a stream of the approved file and a
+    /// link to it at another path among them (<see cref="ProgramFile.IsSameImage"/>); a live process whose name Windows
+    /// will not say is <see cref="WatchProblem.ProgramUnreadable"/> at once (H-c); a process that has ended is passed
+    /// over. Null when every process is the approved program or the console host.
     /// </summary>
-    public static (WatchViolation? Violation, IReadOnlySet<int> Unread) CheckPrograms(IReadOnlyDictionary<int, FileIdentity?> programs, FileIdentity approved, FileIdentity? consoleHost, IReadOnlySet<int> unreadBefore)
+    public static WatchViolation? CheckPrograms(IReadOnlyDictionary<int, ProcessImage> programs, string approved, string? consoleHost)
     {
-        var unread = new HashSet<int>();
-        WatchViolation? violation = null;
-        foreach (var (id, program) in programs.OrderBy(pair => pair.Key))
+        foreach (var (id, image) in programs.OrderBy(pair => pair.Key))
         {
-            if (program is null)
+            if (image.State == ImageState.Unreadable)
             {
-                unread.Add(id);
-                if (unreadBefore.Contains(id))
-                {
-                    violation ??= new WatchViolation(WatchProblem.ProgramUnreadable, id, 0, string.Empty);
-                }
+                return new WatchViolation(WatchProblem.ProgramUnreadable, id, 0, string.Empty);
             }
-            else if (program != approved && program != consoleHost)
+
+            if (image.State == ImageState.Named && !ProgramFile.IsSameImage(image.Name, approved) && !(consoleHost is not null && ProgramFile.IsSameImage(image.Name, consoleHost)))
             {
-                violation ??= new WatchViolation(WatchProblem.OtherProgram, id, 0, string.Empty);
+                return new WatchViolation(WatchProblem.OtherProgram, id, 0, string.Empty);
             }
         }
 
-        return (violation, unread);
+        return null;
+    }
+
+    /// <summary>
+    /// The libraries of the approved program's folder now (<paramref name="now"/>) against the ones held and approved
+    /// (<paramref name="held"/>), by name in any case (the third look at C3, H-d): the first, by name, added is
+    /// <see cref="WatchProblem.LibraryAdded"/>, else the first gone <see cref="WatchProblem.LibraryRemoved"/>; null when
+    /// they are the same.
+    /// </summary>
+    public static WatchViolation? CheckLibraries(IReadOnlyList<string> now, IReadOnlySet<string> held)
+    {
+        if (now.Where(name => !held.Contains(name)).Order(StringComparer.OrdinalIgnoreCase).FirstOrDefault() is { } added)
+        {
+            return new WatchViolation(WatchProblem.LibraryAdded, 0, 0, string.Empty) { File = added };
+        }
+
+        var present = now.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return held.Where(name => !present.Contains(name)).Order(StringComparer.OrdinalIgnoreCase).FirstOrDefault() is { } gone
+            ? new WatchViolation(WatchProblem.LibraryRemoved, 0, 0, string.Empty) { File = gone }
+            : null;
     }
 
     /// <summary>Whether a waiting socket's address is this computer's own alone: 127.0.0.1 or ::1, as the server is started.</summary>

@@ -796,6 +796,28 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axChat approves the server's libraries with it and checks each process by its name at creation (batch C3c, 2026-11-30)
+
+What the third look at axChat's third batch found, fixed (`docs/axChat/SPEC.md` CH-10.6; local-system.md sections 4
+and 6): the approval covers the program and every library in its folder, held from the hash to the server's end, a
+file changed, added or removed asked about again with what changed by name and the files listed after the question;
+every process compared by the native name Windows recorded at its creation (a stream of the file and a link to it
+elsewhere are other programs); a process whose name Windows will not give a violation at once; the server and its
+help created in their job, from the held program's native path under Windows' global root; F7 and the user guide
+saying the threat model. Held by `tests/AxChat.Tests` (`ApprovedStartTests`, `WatchdogTests`, `LauncherTests`,
+`ConnectionsTests`) and `tests/AxKit.Tests/ChildJobTests`; played on the hidden desktop, without NVDA, on 2026-11-30:
+`tests/scripts/axChat` 05 (the first question, the approval line, F7) and 09 (the question that names what changed)
+against the runner's stand-in; the real llama-server b12810 started once by hand through the launcher (router, a
+model process and their console hosts all passed by name; every library refused a write while it ran; nothing left
+after the stop). Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 05 and 09; whether the question's first sentence is heard
+   whole before the list of files, whether reading down into the list (one file a line with its SHA-256) is usable,
+   and whether F7's longer limits are still bearable to hear.
+2. By ear, against the real llama-server b12810 (docs/axChat/nvda-test-plan.md section 10, steps 2 and 4): a file
+   named `ggml-cpu-test.dll` copied into the folder asked about by name; `llama.dll` refused a rename while the server
+   runs.
+
 ## Owed: axChat keeps conversations when asked, opens them again, and shortens one only at the user's word (batch C4, 2026-11-30)
 
 axChat's fourth batch (`docs/axChat/SPEC.md` CH-5.1 to CH-5.3; local-system.md D1, D4): Options, Keep conversations

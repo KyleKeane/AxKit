@@ -4,10 +4,12 @@ namespace AxChat.Core;
 /// The watchdog of the llama.cpp server axChat started (docs/axChat/local-system.md section 6; SPEC.md CH-10.6): from
 /// the start to the end, every <see cref="Interval"/> on a timer's thread (never the window's, root rule 3), the
 /// processes of the server's job (<see cref="ServerProcess.ProcessIds"/>), Windows' socket tables
-/// (<see cref="SocketTable.ReadAll"/>) and the file each process runs (<see cref="ProgramFile.ImageOf(int)"/>) are read
-/// and checked (<see cref="ServerWatch"/>). At the first violation the server and every process of its job are stopped
+/// (<see cref="SocketTable.ReadAll"/>), the libraries of the approved program's folder
+/// (<see cref="ServerProcess.LibrariesNow"/>) and the native name each process was created from
+/// (<see cref="ProgramFile.ImageOf(int)"/>) are read and checked (<see cref="ServerWatch"/>). At the first violation the server and every process of its job are stopped
 /// at once, from this thread, and the violation handed to the window, which says it; the watchdog then checks no more.
-/// Whatever a check cannot read, and any error in a check, is a violation too (the second look at C3, H5, M4, L5):
+/// Whatever a check cannot read, and any error in a check, is a violation too (the second look at C3, H5, M4, L5; a
+/// process whose name Windows will not say at once since the third look, H-c):
 /// the watchdog never passes a check it could not make. A quiet check says nothing; its state is read on demand
 /// (<see cref="Checks"/>, <see cref="LastCheck"/>, <see cref="Processes"/>, <see cref="Violation"/>; Session, Safety).
 /// It sees what is there at its checks, no more (<see cref="Limits"/>).
@@ -23,15 +25,20 @@ public sealed class Watchdog : IDisposable
     /// <summary>What the checks saw, said by Session, Safety while nothing was wrong: exactly what is checked (the second look at C3, M2, M3).</summary>
     public const string Seen = "at its checks, every 2 seconds, it saw no listener but 127.0.0.1 or ::1 and no connection outside this computer";
 
-    /// <summary>What the watchdog cannot see, said with <see cref="Seen"/>: only the operating system covers it.</summary>
-    public const string Limits = "A connection that opens and closes between two checks, a name looked up through Windows, or a process started outside its job is not seen: the firewall rule, your decision, covers those";
+    /// <summary>
+    /// What the watchdog cannot see, said with <see cref="Seen"/>: only the operating system covers it (the threat model
+    /// of 2026-11-30, local-system.md section 6: code already running inside the server with the user's own rights can
+    /// defeat any check the same account makes).
+    /// </summary>
+    public const string Limits = "A connection that opens and closes between two checks, a name looked up through Windows, a process started outside its job, or a library added and loaded between two checks is not seen, and code already running inside the server can hide from any check: the firewall rule or a sandbox, your decision, covers those";
 
-    private static readonly Lazy<FileIdentity?> ConsoleHostFile = new(() =>
+    /// <summary>The native path of Windows' console host, as a process created from it is named (<see cref="ProgramFile.ImageOf(int)"/>); null when Windows gives none.</summary>
+    private static readonly Lazy<string?> ConsoleHostName = new(() =>
     {
         try
         {
             using var host = File.OpenHandle(ConsoleHost, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            return ProgramFile.IdentityOf(host);
+            return ProgramFile.NtPath(host);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -45,9 +52,6 @@ public sealed class Watchdog : IDisposable
     private readonly object _gate = new();
     private int _busy;
     private volatile bool _ended;
-
-    /// <summary>The processes whose file Windows would not say at the last check: at the next, the same again is a violation.</summary>
-    private IReadOnlySet<int> _unread = new HashSet<int>();
 
     /// <summary>How many processes the check being made listed.</summary>
     private int _listed;
@@ -221,14 +225,17 @@ public sealed class Watchdog : IDisposable
             return found;
         }
 
-        var programs = new Dictionary<int, FileIdentity?>();
+        if (ServerWatch.CheckLibraries(_server.LibrariesNow(), _server.Libraries) is { } library)
+        {
+            return library;
+        }
+
+        var programs = new Dictionary<int, ProcessImage>();
         foreach (var id in ids!)
         {
             programs[id] = ProgramFile.ImageOf(id);
         }
 
-        var (other, unread) = ServerWatch.CheckPrograms(programs, _server.Approved, ConsoleHostFile.Value, _unread);
-        _unread = unread;
-        return other;
+        return ServerWatch.CheckPrograms(programs, _server.ApprovedImage, ConsoleHostName.Value);
     }
 }

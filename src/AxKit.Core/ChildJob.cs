@@ -56,6 +56,31 @@ public sealed class ChildJob : IDisposable
     }
 
     /// <summary>
+    /// The job's handle, for a process created in the job from its first instruction
+    /// (<c>PROC_THREAD_ATTRIBUTE_JOB_LIST</c>, axChat's server); 0 once the job is closed. It stays this job's only
+    /// while the job is not disposed: the caller that creates a process with it owns the job.
+    /// </summary>
+    public nint Handle
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _handle;
+            }
+        }
+    }
+
+    /// <summary>Whether the process of this handle (one with the right to query) is in the job; false when Windows cannot say or the job is closed.</summary>
+    public bool Holds(nint process)
+    {
+        lock (_gate)
+        {
+            return _handle != 0 && IsProcessInJob(process, _handle, out var inJob) && inJob;
+        }
+    }
+
+    /// <summary>
     /// The ids of the processes in the job now (<c>JobObjectBasicProcessIdList</c>): the program put into it and every
     /// process it started that is still running. Empty when the job is closed; null when Windows gives no list, or one
     /// that does not hold every process of the job, or the job holds more than <see cref="MaxListed"/> (axChat's
@@ -190,6 +215,9 @@ public sealed class ChildJob : IDisposable
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool TerminateJobObject(nint job, uint exitCode);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool IsProcessInJob(nint process, nint job, out bool result);
 
     [DllImport("kernel32.dll")]
     private static extern bool CloseHandle(nint handle);

@@ -99,7 +99,8 @@ when you send a report; axChat's last below:
   tokens), never a message, a reply, an address or a key.
 - **llama.cpp's server, started by axChat** (`docs/axChat/SPEC.md` CH-10). On Session, Start the server, or when the
   connection to it is the one axChat opens (after a question at a plain start), axChat starts the `llama-server.exe`
-  you chose and approved by its SHA-256 (a changed file is asked about again), from your installation of llama.cpp, as
+  you chose and approved, with every library in its folder, by their SHA-256 (a file changed, added or removed is
+  asked about again), from your installation of llama.cpp, as
   a program of its own, in its own folder: first with `--help` alone, to check that it knows every option below, then
   as the server of your model folder with exactly `--host 127.0.0.1` (your computer alone), a free port,
   `--cors-origins localhost` (web pages cannot call it), `--no-ui` (its own web page is off), `--offline`, your model
@@ -108,17 +109,19 @@ when you send a report; axChat's last below:
   Windows' own settings and its key alone: a new random key for each start, kept in axChat's memory and never on disk,
   in `LLAMA_API_KEY`, which it hands to the processes it starts for its models, so that neither it nor they answer
   anything but their health without the key (a program of your own Windows account can read a process's environment,
-  so the key keeps out other accounts, not your own programs). Only the program file you approved is started: it is
-  started paused, checked to be that very file, put into its job and only then let run, and the file is held
-  unchanged while it runs. axChat then talks to it on 127.0.0.1 as to any chat server: its health
+  so the key keeps out other accounts, not your own programs). Only the program and libraries you approved are
+  started: the program is started paused and inside its job, checked to be that very file with no library added, and
+  only then let run, and every one of those files is held unchanged while it runs. axChat then talks to it on 127.0.0.1 as to any chat server: its health
   while it starts, once its models without the key (which it must refuse), its models, a load and an unload on
   Session, Models, and your conversation; never its request that downloads a model or the one that removes one. Its
   output is not read or kept. While it runs, axChat's watchdog reads Windows' tables of sockets and the server's
   processes every two seconds (no request) and stops it and its processes, and says why, if at a check one of them
-  listens anywhere but 127.0.0.1 or ::1, connects anywhere outside your computer, or runs another file, or if
-  anything cannot be checked. It sees no listener but 127.0.0.1 or ::1 and no outside connection at its checks, every
-  2 seconds; a connection that opens and closes between checks, a name looked up through Windows, or a process started
-  outside its job is not seen: a firewall rule (your decision) covers those (`docs/axChat/SPEC.md` CH-10.6; every part
+  listens anywhere but 127.0.0.1 or ::1, connects anywhere outside your computer, or runs another file, if a library
+  was added to its folder, or if anything cannot be checked. It sees no listener but 127.0.0.1 or ::1 and no outside
+  connection at its checks, every 2 seconds; a connection that opens and closes between checks, a name looked up
+  through Windows, a process started outside its job, or a library added and loaded between checks is not seen, and
+  code already running inside the server can hide from any check: a firewall rule or a sandbox (your decision) covers
+  those (`docs/axChat/SPEC.md` CH-10.6; every part
   and what it touches, `docs/axChat/data-flow.md`). It and the processes it starts for its models end when the window closes, at Session,
   Stop the server, and when axKit ends.
 

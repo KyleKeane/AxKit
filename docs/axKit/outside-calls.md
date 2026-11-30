@@ -6,7 +6,7 @@ Everything axKit reaches outside its own process: the network requests its own c
 
 The three kinds: **network**, a request over the network from axKit's own code; **program**, another program started on this computer, Windows' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axClaude, axGIT, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.
 
-Today: 9 network requests, 38 program starts and 11 pipes, in 42 files, under the 18 headings below.
+Today: 9 network requests, 37 program starts and 11 pipes, in 42 files, under the 18 headings below.
 
 ## What axKit reaches
 
@@ -132,17 +132,15 @@ Calls (2):
 #### llama-server
 
 - **What**: llama.cpp's server, `llama-server.exe`, from the user's own installation of a build of llama.cpp (the ggml-org project, MIT); its path and the folder of model files are the user's choices in axChat (Session, Choose the server program and Choose the model folder). Tested with build b12810.
-- **How**: only the build the user approved by its SHA-256 when he chose it (its file held unchanged from the check to the start; a changed file is asked about again); first `llama-server.exe --help` without a window, its output read under 15 seconds to check that the build knows every option axChat passes and takes its key from `LLAMA_API_KEY`; then the server as a child process without a window, its working folder the program's own, in a Windows job that ends it and its model processes with axChat (no job, no start), with exactly `--host 127.0.0.1 --port <a free port> --cors-origins localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChat's preset> --models-max <1 to 16>`, never a download, tunnel, tool, agent or MCP option and never the key on its command line, and an environment of a fixed list of Windows' names alone (`SystemRoot`, `PATH`, `TEMP` and their kin) and the key: a new random one for each start, in `LLAMA_API_KEY`, which the router hands to its model processes, kept in axChat's memory alone (docs/axChat/SPEC.md CH-10, docs/axChat/local-system.md section 4). Its output is not read. The watchdog checks it every two seconds and stops it at a violation (CH-10.6).
+- **How**: only the build the user approved, the program and every library of its folder by their SHA-256 (each file held unchanged from the check to the server's end; a file changed, added or removed is asked about again), started from the held program's native path under Windows' global root, suspended and in its Windows job from its creation, and let run only once the name Windows recorded for its image is the held program's; first `llama-server.exe --help` without a window, its output read through a pipe it alone inherits under 15 seconds to check that the build knows every option axChat passes and takes its key from `LLAMA_API_KEY`; then the server as a child process without a window, its working folder the program's own, in a Windows job that ends it and its model processes with axChat (no job, no start), with exactly `--host 127.0.0.1 --port <a free port> --cors-origins localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChat's preset> --models-max <1 to 16>`, never a download, tunnel, tool, agent or MCP option and never the key on its command line, and an environment of a fixed list of Windows' names alone (`SystemRoot`, `PATH`, `TEMP` and their kin) and the key: a new random one for each start, in `LLAMA_API_KEY`, which the router hands to its model processes, kept in axChat's memory alone (docs/axChat/SPEC.md CH-10, docs/axChat/local-system.md section 4). Its output is not read. The watchdog checks it every two seconds and stops it at a violation (CH-10.6).
 - **What it reaches**: nothing on the network by these options: it and its model processes listen on 127.0.0.1 alone, each with the key, and `--offline` keeps them from downloading; axKit never asks its router for `POST /models` or `DELETE /models`, which download or remove; a listener outside 127.0.0.1 or a connection outside this computer stops it (the watchdog, docs/axChat/data-flow.md). axChat's requests to it are those of Chat servers, above.
 - **Documentation**: https://github.com/ggml-org/llama.cpp/tree/master/tools/server; docs/axChat/local-system.md and its sources file.
 - **Apps**: axChat, access layer for language model servers: Session, Start the server, and the start on the kept connection "llama.cpp server, started by axChat".
 
-Calls (3):
+Calls (2):
 
-- **axChat**, `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.HelpAsync`, by `ProcessRun.RunAsync`: the user's llama-server.exe with --help alone, before each start, so that a start with an option the build does not know is refused with the reason (CH-10.2); it starts no server, gets no key, and runs in a job of its own, its image checked to be the approved file at once (C3b, L1).
-  Code: `var result = await ProcessRun.RunAsync(start, [], HelpTime, stop, process =>`
-- **axChat**, `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.StartApproved`, by `CreateProcess (Windows)`: the user's llama-server.exe started by Session, Start the server, as the router of the model folder on 127.0.0.1 alone with the options of local-system.md section 4 and nothing else, its key and the allowed names alone in its environment; suspended until it is checked to be the approved file and is in the job that ends it and its model processes with axChat (CH-10, CH-10.6).
-  Code: `if (!CreateProcessW(path, commandLine, 0, 0, false, CreateSuspended | CreateNoWindow | CreateUnicodeEnvironment, EnvironmentBlock(environment),`
+- **axChat**, `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.StartApproved`, by `CreateProcess (Windows)`: the user's llama-server.exe, the code he approved held unchanged, started suspended in the job that ends it and its model processes with axChat, from its native path under Windows' global root: by Session, Start the server as the router of the model folder on 127.0.0.1 alone with the options of local-system.md section 4 and nothing else, its key and the allowed names alone in its environment; and with --help alone before each start, without the key, its output through a pipe it alone inherits, so that a start with an option the build does not know is refused with the reason (CH-10, CH-10.2, CH-10.6). It runs only once its image is checked to be the approved file.
+  Code: `if (!CreateProcessW(startPath, commandLine, 0, 0, output != 0, CreateSuspended | CreateNoWindow | CreateUnicodeEnvironment | ExtendedStartupInfoPresent,`
 - **shared by every app**, `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, by `new Process`: the one place a program is started without a window and run to its end with both outputs read; which program and why is said at each call of Run and RunAsync, in its own comment.
   Code: `using var process = new Process { StartInfo = start };`
 
@@ -436,9 +434,8 @@ Used in 1 place:
 
 Defined in this repository, `src/AxKit.Core/ProcessRun.cs` (`public static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, TimeSpan timeout, CancellationToken cancellation = default, Action<Process>? started = null)`).
 
-Used in 6 places:
+Used in 5 places:
 
-- `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.HelpAsync`, for llama-server.
 - `src/AxClaude.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.VersionAsync`, for Claude Code.
 - `src/AxGit.Core/GitRunner.cs`, in `GitRunner.RunAsync`, for Git.
 - `src/AxKit.Core/Ai/AiRequest.cs`, in `AiRequest.AskAsync`, for Claude Code.

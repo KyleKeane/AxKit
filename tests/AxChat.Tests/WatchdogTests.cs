@@ -10,7 +10,8 @@ namespace AxChat.Tests;
 /// Windows' socket tables from bytes Windows wrote (tests/fixtures/chat/sockets, its README), never the live table;
 /// the decision (<see cref="ServerWatch"/>): a process of the job that waits on an address other than 127.0.0.1 or ::1,
 /// holds a connection outside the loopback, a program outside the job connected to a model process, a process of
-/// another program; and the approval of the program by its SHA-256 (<see cref="ProgramApproval"/>).
+/// another program, a library added to the program's folder; and the approval of the program and every library of its
+/// folder by their names and SHA-256 (<see cref="ProgramApproval"/>).
 /// </summary>
 public sealed class WatchdogTests
 {
@@ -183,42 +184,61 @@ public sealed class WatchdogTests
         Assert.Null(ServerWatch.Check(rows, Job, 100, 50000));
     }
 
-    private static readonly FileIdentity Approved = new(7, "0123456789ABCDEF0123456789ABCDEF");
-    private static readonly FileIdentity Host = new(7, "00000000000000000000000000000042");
-    private static readonly IReadOnlySet<int> NoneUnread = new HashSet<int>();
+    private const string Approved = @"\Device\HarddiskVolume3\llama\llama-server.exe";
+    private const string Host = @"\Device\HarddiskVolume3\Windows\System32\conhost.exe";
+
+    private static ProcessImage Named(string name) => new(ImageState.Named, name);
 
     [Fact]
-    public void Every_process_of_the_job_runs_the_approved_file_or_the_console_host_by_its_identity()
+    public void Every_process_of_the_job_was_created_from_the_approved_program_or_the_console_host_by_its_name()
     {
-        // The second look at C3, H2: by the file's identity, never a path; a copy of the file is another file.
-        var programs = new Dictionary<int, FileIdentity?> { [100] = Approved, [101] = Approved with { }, [102] = Host };
+        // The third look at C3, H-a and H-b: by the native name Windows recorded at the creation, never by opening a
+        // path again; any case, as Windows names files.
+        var programs = new Dictionary<int, ProcessImage> { [100] = Named(Approved), [101] = Named(Approved.ToUpperInvariant()), [102] = Named(Host) };
 
-        Assert.Equal(((WatchViolation?)null, NoneUnread), Normalised(ServerWatch.CheckPrograms(programs, Approved, Host, NoneUnread)));
+        Assert.Null(ServerWatch.CheckPrograms(programs, Approved, Host));
 
-        programs[104] = Approved with { Id = "0123456789ABCDEF0123456789ABCDEE" };
-        Assert.Equal(new WatchViolation(WatchProblem.OtherProgram, 104, 0, string.Empty), ServerWatch.CheckPrograms(programs, Approved, Host, NoneUnread).Violation);
-        // The same id on another volume is another file.
-        programs[104] = Approved with { Volume = 8 };
-        Assert.Equal(WatchProblem.OtherProgram, ServerWatch.CheckPrograms(programs, Approved, Host, NoneUnread).Violation?.Problem);
+        programs[104] = Named(@"\Device\HarddiskVolume3\llama\llama-server-copy.exe");
+        Assert.Equal(new WatchViolation(WatchProblem.OtherProgram, 104, 0, string.Empty), ServerWatch.CheckPrograms(programs, Approved, Host));
+        // A stream of the approved file has its identity, and is another program.
+        programs[104] = Named(Approved + ":evil");
+        Assert.Equal(WatchProblem.OtherProgram, ServerWatch.CheckPrograms(programs, Approved, Host)?.Problem);
+        // Windows gave no console host's name: a process of that name is another program.
+        programs.Remove(104);
+        Assert.Equal(new WatchViolation(WatchProblem.OtherProgram, 102, 0, string.Empty), ServerWatch.CheckPrograms(programs, Approved, null));
     }
 
     [Fact]
-    public void A_process_whose_file_Windows_will_not_say_is_a_violation_at_the_second_check_in_a_row()
+    public void A_live_process_whose_file_Windows_will_not_say_is_a_violation_at_once_and_an_ended_one_none()
     {
-        // The second look at C3, H5: the job lists it, so it is alive; one check's grace for a process that ended
-        // between the list and the asking.
-        var programs = new Dictionary<int, FileIdentity?> { [100] = Approved, [103] = null };
+        // The second look at C3, H5, and the third, H-c: a grace of one check kept by the process's id let a chain of
+        // hiding processes, each a new id living across one check, pass every check (the reviewer's probe, "C chain:
+        // ... flagged False"). Now an access refused is a violation at the first check; an ended process (error 87, or
+        // a signalled handle) is passed over.
+        var programs = new Dictionary<int, ProcessImage> { [100] = Named(Approved), [103] = ProcessImage.Unreadable };
 
-        var first = ServerWatch.CheckPrograms(programs, Approved, Host, NoneUnread);
-        Assert.Null(first.Violation);
-        Assert.Equal(new[] { 103 }, first.Unread);
+        var violation = ServerWatch.CheckPrograms(programs, Approved, Host);
 
-        var second = ServerWatch.CheckPrograms(programs, Approved, Host, first.Unread);
-        Assert.Equal(new WatchViolation(WatchProblem.ProgramUnreadable, 103, 0, string.Empty), second.Violation);
-        Assert.Equal("Windows would not say which file process 103 of its job runs, so it could not be checked", second.Violation!.Words);
+        Assert.Equal(new WatchViolation(WatchProblem.ProgramUnreadable, 103, 0, string.Empty), violation);
+        Assert.Equal("Windows would not say which file process 103 of its job runs, so it could not be checked", violation!.Words);
+        Assert.Null(ServerWatch.CheckPrograms(new Dictionary<int, ProcessImage> { [100] = Named(Approved), [103] = ProcessImage.Ended }, Approved, Host));
+    }
 
-        // One that is gone at the next check was no violation.
-        Assert.Equal(((WatchViolation?)null, NoneUnread), Normalised(ServerWatch.CheckPrograms(new Dictionary<int, FileIdentity?> { [100] = Approved }, Approved, Host, first.Unread)));
+    [Fact]
+    public void A_library_added_to_the_programs_folder_or_gone_from_it_is_a_violation()
+    {
+        // The third look at C3, H-d.
+        var held = new HashSet<string>(["ggml-base.dll", "llama.dll"], StringComparer.OrdinalIgnoreCase);
+
+        Assert.Null(ServerWatch.CheckLibraries(["LLAMA.DLL", "ggml-base.dll"], held));
+
+        var added = ServerWatch.CheckLibraries(["ggml-base.dll", "llama.dll", "ggml-cpu-zz.dll", "ggml-cpu-aa.dll"], held);
+        Assert.Equal(new WatchViolation(WatchProblem.LibraryAdded, 0, 0, string.Empty) { File = "ggml-cpu-aa.dll" }, added);
+        Assert.Equal("llama.cpp's server was stopped: a library, ggml-cpu-aa.dll, was added to the folder of the llama-server you approved, where its processes could load it", added!.Said);
+
+        var gone = ServerWatch.CheckLibraries(["llama.dll"], held);
+        Assert.Equal(new WatchViolation(WatchProblem.LibraryRemoved, 0, 0, string.Empty) { File = "ggml-base.dll" }, gone);
+        Assert.Equal("the library ggml-base.dll is gone from the folder of the llama-server you approved", gone!.Words);
     }
 
     [Fact]
@@ -243,9 +263,6 @@ public sealed class WatchdogTests
         Assert.Equal(new WatchViolation(WatchProblem.CheckFailed, 0, 0, string.Empty), Watchdog.Guarded(() => throw new UnauthorizedAccessException()));
         Assert.Null(Watchdog.Guarded(() => null));
     }
-
-    private static (WatchViolation?, IReadOnlySet<int>) Normalised((WatchViolation? Violation, IReadOnlySet<int> Unread) result) =>
-        (result.Violation, result.Unread.Count == 0 ? NoneUnread : result.Unread);
 
     [Fact]
     public void Another_program_on_the_servers_port_is_a_violation()
@@ -350,37 +367,73 @@ public sealed class WatchdogTests
         Assert.Equal("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", ProgramApproval.Of(stream));
     }
 
+    private const string Other = "f0e1d2c3b4a5968778695a4b3c2d1e0ff0e1d2c3b4a5968778695a4b3c2d1e0f";
+
+    private static readonly ServerFile[] Set =
+        [new("llama-server.exe", Hash), new("llama.dll", Other), new("ggml-base.dll", Hash)];
+
     [Fact]
-    public void The_program_is_approved_only_with_the_same_hash()
+    public void The_set_is_approved_only_with_the_same_names_and_hashes_the_program_first()
     {
-        Assert.Equal(ApprovalState.Approved, ProgramApproval.State(Hash, Hash));
-        Assert.Equal(ApprovalState.Changed, ProgramApproval.State(Hash, "f" + Hash[1..]));
-        Assert.Equal(ApprovalState.NotApproved, ProgramApproval.State(string.Empty, Hash));
-        // Anything but a hash as axChat writes it approves nothing, a hash in capitals among them.
-        Assert.Equal(ApprovalState.NotApproved, ProgramApproval.State(Hash.ToUpperInvariant(), Hash.ToUpperInvariant()));
+        // The third look at C3, H-d: the program and every library of its folder.
+        Assert.Equal(ApprovalState.Approved, ProgramApproval.State(Set, Set));
+        // The libraries in another order, a name in other capitals: the same set.
+        Assert.Equal(ApprovalState.Approved, ProgramApproval.State(Set, [Set[0], new("GGML-BASE.DLL", Hash), Set[1]]));
+        Assert.Equal(ApprovalState.Changed, ProgramApproval.State(Set, [Set[0], Set[1], new("ggml-base.dll", Other)]));
+        Assert.Equal(ApprovalState.Changed, ProgramApproval.State(Set, [.. Set, new("ggml-cpu-x64.dll", Hash)]));
+        Assert.Equal(ApprovalState.Changed, ProgramApproval.State(Set, Set[..2]));
+        // The program is the first: a library's name and hash as the program is another set.
+        Assert.Equal(ApprovalState.Changed, ProgramApproval.State(Set, [Set[2], Set[1], Set[0]]));
+        Assert.Equal(ApprovalState.NotApproved, ProgramApproval.State([], Set));
+        // Anything but a set as axChat writes it approves nothing: a hash in capitals, a name twice, a name with a folder.
+        Assert.Equal(ApprovalState.NotApproved, ProgramApproval.State([new("llama-server.exe", Hash.ToUpperInvariant())], [new("llama-server.exe", Hash.ToUpperInvariant())]));
+        Assert.False(ProgramApproval.IsSound([Set[0], Set[1], new("LLAMA.dll", Hash)]));
+        Assert.False(ProgramApproval.IsSound([Set[0], new(@"..\llama.dll", Hash)]));
+        Assert.False(ProgramApproval.IsSound([Set[0], new("llama.dll:x", Hash)]));
+        Assert.Equal(64, ProgramApproval.Fingerprint(Set).Length);
+        Assert.Equal(string.Empty, ProgramApproval.Fingerprint([]));
     }
 
     [Fact]
-    public void The_question_names_the_change_and_the_hash_in_full()
+    public void The_question_names_what_changed_the_fingerprint_in_full_and_then_the_files()
     {
-        var changed = ProgramApproval.QuestionWords(ApprovalState.Changed, "llama-server.exe", "f" + Hash[1..], Hash);
-        var first = ProgramApproval.QuestionWords(ApprovalState.NotApproved, "llama-server.exe", string.Empty, Hash);
+        ServerFile[] changedSet = [Set[0], new("llama.dll", Hash), Set[2], new("ggml-cpu-x64.dll", Other)];
+        var changed = ProgramApproval.QuestionWords(ApprovalState.Changed, Set, changedSet);
+        var first = ProgramApproval.QuestionWords(ApprovalState.NotApproved, [], Set);
 
-        Assert.StartsWith("llama-server.exe has changed since you approved it: its SHA-256 began fa2b 3c4d then and begins 1a2b 3c4d now.", changed, StringComparison.Ordinal);
-        Assert.StartsWith("axChat starts only a server program you approved, and llama-server.exe is not approved yet.", first, StringComparison.Ordinal);
-        Assert.All([changed, first], words => Assert.Contains("Its SHA-256 is " + Hash + ".", words, StringComparison.Ordinal));
+        Assert.StartsWith($"llama-server.exe or a library in its folder has changed since you approved them: llama.dll changed; ggml-cpu-x64.dll added. Their fingerprint began {ProgramApproval.Short(ProgramApproval.Fingerprint(Set))} then and begins {ProgramApproval.Short(ProgramApproval.Fingerprint(changedSet))} now.", changed, StringComparison.Ordinal);
+        Assert.StartsWith("axChat starts only a server program you approved, with every library in its folder, and llama-server.exe with its 2 libraries is not approved yet.", first, StringComparison.Ordinal);
+        Assert.Contains("Their fingerprint, the SHA-256 of every file's name and SHA-256, is " + ProgramApproval.Fingerprint(Set) + ".", first, StringComparison.Ordinal);
+        Assert.EndsWith("each with its SHA-256.\r\nllama-server.exe, SHA-256 " + Hash + "\r\nllama.dll, SHA-256 " + Other + "\r\nggml-base.dll, SHA-256 " + Hash, first, StringComparison.Ordinal);
         Assert.Equal("none", ProgramApproval.Short(string.Empty));
+        Assert.Equal($"The server program llama-server.exe is approved with the 2 libraries in its folder: their fingerprint is {ProgramApproval.Fingerprint(Set)}", ProgramApproval.ApprovedWords(Set));
     }
 
     [Fact]
-    public void A_settings_file_keeps_a_hash_and_drops_anything_else()
+    public void The_change_is_said_by_name_and_many_names_in_short()
+    {
+        ServerFile[] many = [Set[0], .. Enumerable.Range(1, 8).Select(i => new ServerFile($"ggml-cpu-{i}.dll", Hash))];
+
+        Assert.Equal("ggml-cpu-1.dll, ggml-cpu-2.dll, ggml-cpu-3.dll, ggml-cpu-4.dll, ggml-cpu-5.dll and 3 more added", ProgramApproval.ChangeWords([Set[0]], many));
+        Assert.Equal("llama.dll, ggml-base.dll removed", ProgramApproval.ChangeWords(Set, [Set[0]]));
+        Assert.Equal("llama-cli.exe added; llama-server.exe removed",ProgramApproval.ChangeWords([Set[0]], [new("llama-cli.exe", Hash)]));
+    }
+
+    [Fact]
+    public void A_settings_file_keeps_a_sound_set_and_drops_anything_else()
     {
         using var temp = new TempFolder("axChat");
         var path = Path.Combine(temp.Path, "axChat.json");
-        File.WriteAllText(path, "{\"serverProgram\": \"C:\\\\llama\\\\llama-server.exe\", \"serverProgramSha256\": \"" + Hash + "\"}");
-        Assert.Equal(Hash, ChatSettings.Load(path, out _).ServerProgramSha256);
+        File.WriteAllText(path, "{\"serverProgram\": \"C:\\\\llama\\\\llama-server.exe\", \"serverFiles\": [{\"name\": \"llama-server.exe\", \"sha256\": \"" + Hash + "\"}, {\"name\": \"llama.dll\", \"sha256\": \"" + Other + "\"}]}");
+        Assert.Equal([new ServerFile("llama-server.exe", Hash), new ServerFile("llama.dll", Other)], ChatSettings.Load(path, out _).ServerFiles);
 
-        File.WriteAllText(path, "{\"serverProgramSha256\": \"not a hash\"}");
-        Assert.Equal(string.Empty, ChatSettings.Load(path, out _).ServerProgramSha256);
+        // The approval of earlier versions, the program's SHA-256 alone, approves nothing now: the first start asks.
+        File.WriteAllText(path, "{\"serverProgramSha256\": \"" + Hash + "\"}");
+        Assert.Empty(ChatSettings.Load(path, out _).ServerFiles);
+
+        File.WriteAllText(path, "{\"serverFiles\": [{\"name\": \"llama-server.exe\", \"sha256\": \"not a hash\"}]}");
+        Assert.Empty(ChatSettings.Load(path, out _).ServerFiles);
+        File.WriteAllText(path, "{\"serverFiles\": [null]}");
+        Assert.Empty(ChatSettings.Load(path, out _).ServerFiles);
     }
 }

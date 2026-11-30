@@ -98,9 +98,12 @@ which the file takes each row as it is built.
   that they too refuse a caller without it (the second look at batch C2, 2026-11-30, H1 to H3 and M1: with the key in
   `--api-key-file` the model processes took any caller of this computer, and their prompt cache let a conversation be
   guessed back; a library in the model folder was loaded; `GGML_BACKEND_PATH` or a proxy came in by the environment).
-  The program started is the file approved (the second look at C3, H1 and H2): started suspended from the path
-  Windows gives for the held, hashed file, checked by its file identity before it runs, put into its job, then let
-  run; the file held unchanged for the server's life. The key in the environment is never on disk, but a program of
+  The program started is the code approved (the second look at C3, H1 and H2; the third, H-b, H-d, M-a, M-b): the
+  program and every library in its folder held and hashed, unchanged for the server's life; the server created
+  suspended and in its job from its creation, from the held program's native path under Windows' global root (no
+  drive letter of the session), its image checked by the native name Windows recorded at its creation and then by its
+  file identity, its folder's libraries checked to be the ones held, then let run; the `--help` run the same start,
+  its output through a pipe it alone inherits. The key in the environment is never on disk, but a program of
   the same Windows account can read a process's environment, so it keeps out other accounts, not this one (L4); the
   help runs without it (L1); the profile's folders of settings stay out of the environment, `USERPROFILE` stays
   (b12810's router needs it, L8). It never passes `-hf`, `-mu`, `-dr`, a `--*-default` preset, `--connect`, `--tools`, `--agent`, any MCP option,
@@ -164,12 +167,25 @@ the safe options fixed by axKit's one place for that program.
   say at two checks in a row (H5), no full list of the job's processes or an empty one while the server runs (M4), any
   error in a check (L5); a stop at the start said as the start's (L6). Every word says exactly what is checked (M2,
   M3): "no listener but 127.0.0.1 or ::1, and no outside connection seen at its checks, every 2 seconds".
+  Since the third look at C3 (batch C3c, the same day): the approval is of the program and every library in its folder
+  (each by name and SHA-256, said as one fingerprint, the list read on request; a file added, removed or changed asks
+  again), every one of those files held from the hash to the server's end (H-d); every process of the job compared by
+  the native name Windows recorded at its creation, never by reopening a path, a name with a stream being another
+  program (H-a, H-b); a live process whose name Windows will not give a violation at once, an ended one passed over
+  (H-c); the server and its help in their job from their creation, started from the held program's native path under
+  Windows' global root (M-a, M-b); a library added to the folder while the server runs a violation at the next check.
+  **The threat model** (the coordinating session, 2026-11-30): the approval and the start guard against the server's
+  code being swapped, replaced or added to before and while it runs; the watchdog watches the sockets and the processes
+  the job holds at its checks. Code already running inside the server with the user's own rights can defeat any check
+  the same account makes (a stream, a rename, a chain of hidden processes, a connection between checks): that is the
+  operating system's boundary, a firewall rule or a sandbox, the maintainer's decision on his return page. A finding
+  that needs hostile code already running inside the job is Low for this chain.
   **What it cannot see** (the coordinating session's frame, 2026-11-30): a watchdog that watches a hostile program
   from outside never sees everything: a connection that opens and closes between two checks, a name looked up through
   Windows' DNS service (made by Windows' own service, not the server's process), a process started through Windows
-  outside the job (a WMI call), a library beside the program (the program file alone is identified and hashed). Only
-  the operating system covers the first three, by a firewall rule or a sandbox: the maintainer's decision, written on
-  his return page.
+  outside the job (a WMI call), a library added to the folder and loaded before the next check, a library the loader
+  takes from outside the program's folder (Windows' folders, a folder of `PATH`). Only the operating system covers
+  these, by a firewall rule or a sandbox: the maintainer's decision, written on his return page.
 - **The firewall as backstop.** An outbound block rule for `llama-server.exe` and each converter needs administrator
   rights, so axKit shows the exact command and the user runs it; the watchdog checks the rule is there and says so
   when it is not.

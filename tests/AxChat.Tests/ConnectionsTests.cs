@@ -153,9 +153,13 @@ public sealed class ConnectionsTests : IDisposable
     {
         // whoami.exe takes none of the server's options and ends at once with an error: an end by itself, seen even
         // though nobody waited for it when it came (Ended is a task), and not a stop (the window says it, CH-10.1).
-        var plan = new LaunchPlan(Path.Combine(Environment.SystemDirectory, "whoami.exe"), 50123, _temp.Path, Path.Combine(_temp.Path, "none.ini"), 1);
+        // A copy in a folder of its own: every library of the program's folder is held and hashed (the third look at C3, H-d).
+        var program = Path.Combine(_temp.Path, "llama", "llama-server.exe");
+        Directory.CreateDirectory(Path.GetDirectoryName(program)!);
+        File.Copy(Path.Combine(Environment.SystemDirectory, "whoami.exe"), program);
+        var plan = new LaunchPlan(program, 50123, _temp.Path, Path.Combine(_temp.Path, "none.ini"), 1);
         var violations = new List<WatchViolation>();
-        var server = ServerProcess.Launch(plan, ProgramFile.Hold(plan.Program), LlamaServer.Environment(Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>().Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string)), "fixture-key-not-secret"), violations.Add);
+        var server = ServerProcess.Launch(plan, HeldProgram.Hold(plan.Program), LlamaServer.Environment(Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>().Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string)), "fixture-key-not-secret"), violations.Add);
         await Task.Delay(500);
 
         var code = await server.Ended.WaitAsync(TimeSpan.FromSeconds(10));

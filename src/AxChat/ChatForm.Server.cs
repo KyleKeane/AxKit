@@ -81,7 +81,7 @@ public sealed partial class ChatForm
         }
 
         var program = _settings.ServerProgram;
-        var approved = _settings.ServerProgramSha256;
+        var approved = _settings.ServerFiles.ToList();
         var folder = _settings.ModelsFolder;
         var chatModel = keptModel is { Length: > 0 } ? keptModel : _settings.ChatModel;
         var modelsMax = _settings.ModelsMax;
@@ -98,9 +98,9 @@ public sealed partial class ChatForm
                     return;
                 }
 
-                if (started.Unapproved is { } hash)
+                if (started.Unapproved is { } files)
                 {
-                    AskApproval(program, approved, hash, keptModel);
+                    AskApproval(program, approved, files, keptModel);
                     return;
                 }
 
@@ -184,46 +184,49 @@ public sealed partial class ChatForm
         });
     }
 
-    /// <summary>What a start came to: the server with its port and its key, or why it was not started, or the SHA-256 of a program not approved (<see cref="Unapproved"/>, CH-10.6).</summary>
-    private sealed record Launched(ServerProcess? Server, int Port, string? Key, string? Problem, string? Unapproved = null);
+    /// <summary>What a start came to: the server with its port and its key, or why it was not started, or the files of a set not approved (<see cref="Unapproved"/>, CH-10.6).</summary>
+    private sealed record Launched(ServerProcess? Server, int Port, string? Key, string? Problem, IReadOnlyList<ServerFile>? Unapproved = null);
 
     /// <summary>
-    /// The start itself, off the window's thread (root rule 3): the program and the folder checked; the program's
-    /// SHA-256 against the one approved (CH-10.6), its file held open for reading alone from then until the server has
-    /// ended (or the start was refused), so that it can be neither changed nor replaced; its help, without the key; a
-    /// new key for this start in the environment alone; the build's options read from its help, a free port, the
-    /// preset, then the server started from the held file and checked to be it, watched from its start; every refusal
-    /// in words.
+    /// The start itself, off the window's thread (root rule 3): the program and the folder checked; the program and
+    /// every library in its folder held and hashed (<see cref="HeldProgram"/>) and compared with the set approved
+    /// (CH-10.6), held open for reading alone from then until the server has ended (or the start was refused), so that
+    /// none can be changed nor replaced; its help, without the key; a new key for this start in the environment alone;
+    /// the build's options read from its help, a free port, the preset, then the server started from the held program
+    /// and checked to be it, watched from its start; every refusal in words.
     /// </summary>
-    private static Launched Launch(string program, string approved, string folder, string chatModel, int modelsMax, Action<WatchViolation> violated)
+    private static Launched Launch(string program, IReadOnlyList<ServerFile> approved, string folder, string chatModel, int modelsMax, Action<WatchViolation> violated)
     {
         if ((LlamaServer.ProgramProblem(program) ?? LlamaServer.FolderProblem(folder)) is { } problem)
         {
             return new Launched(null, 0, null, problem);
         }
 
-        FileStream? held;
+        HeldProgram? held;
         try
         {
-            held = ProgramFile.Hold(program);
+            held = HeldProgram.Hold(program);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return new Launched(null, 0, null, "The server program could not be read, so axChat cannot check that it is the one you approved");
+            return new Launched(null, 0, null, HeldProgram.UnreadableWords);
+        }
+        catch (InvalidOperationException ex) when (ex.Message == HeldProgram.NotInFolderWords)
+        {
+            return new Launched(null, 0, null, HeldProgram.NotInFolderWords);
         }
 
         try
         {
-            var hash = ProgramApproval.Of(held);
-            if (ProgramApproval.State(approved, hash) != ApprovalState.Approved)
+            if (ProgramApproval.State(approved, held.Files) != ApprovalState.Approved)
             {
-                return new Launched(null, 0, null, null, hash);
+                return new Launched(null, 0, null, null, held.Files);
             }
 
             var launched = LaunchApproved(program, held, folder, chatModel, modelsMax, violated);
             if (launched.Server is not null)
             {
-                // The server holds the approved file now, for its whole life (the second look at C3, H2).
+                // The server holds the approved files now, for its whole life (the second look at C3, H2; the third, H-d).
                 held = null;
             }
 
@@ -235,8 +238,8 @@ public sealed partial class ChatForm
         }
     }
 
-    /// <summary>The start of an approved program, from its held file (<see cref="Launch"/>), which the server keeps once started.</summary>
-    private static Launched LaunchApproved(string program, FileStream held, string folder, string chatModel, int modelsMax, Action<WatchViolation> violated)
+    /// <summary>The start of an approved program, from its held files (<see cref="Launch"/>), which the server keeps once started.</summary>
+    private static Launched LaunchApproved(string program, HeldProgram held, string folder, string chatModel, int modelsMax, Action<WatchViolation> violated)
     {
         var parent = Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>()
             .Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string)).ToList();
@@ -294,7 +297,7 @@ public sealed partial class ChatForm
         {
             return new Launched(ServerProcess.Launch(plan, held, environment, violated), port, key, null);
         }
-        catch (InvalidOperationException ex) when (ex.Message is ServerProcess.NoJobWords or ServerProcess.NotTheApprovedWords or ServerProcess.NoIdentityWords)
+        catch (InvalidOperationException ex) when (ServerProcess.RefusalWords.Contains(ex.Message))
         {
             return new Launched(null, 0, null, ex.Message);
         }
@@ -360,16 +363,17 @@ public sealed partial class ChatForm
         });
 
     /// <summary>
-    /// A program not approved, or changed since its approval (CH-10.6): asked before anything of it runs, its help
-    /// included, with its SHA-256 in full; Approve keeps the new hash and starts again, which reads the file once more.
+    /// A set of the server's files not approved, or changed since its approval (CH-10.6): asked before anything of it
+    /// runs, its help included, with what changed, the fingerprint in full and the files listed after the question;
+    /// Approve keeps the new set and starts again, which reads the files once more.
     /// </summary>
-    private void AskApproval(string program, string approved, string hash, string? keptModel)
+    private void AskApproval(string program, IReadOnlyList<ServerFile> approved, IReadOnlyList<ServerFile> files, string? keptModel)
     {
-        var state = ProgramApproval.State(approved, hash);
+        var state = ProgramApproval.State(approved, files);
         // CH-7.4: fixed words only.
         Log.Info($"axChat: the server program was not started: {(state == ApprovalState.Changed ? "changed since its approval" : "not approved yet")}");
         ShowNotice(Notice.Ask(state == ApprovalState.Changed ? "The server program has changed" : "Approve the server program?",
-            ProgramApproval.QuestionWords(state, Path.GetFileName(program), approved, hash),
+            ProgramApproval.QuestionWords(state, approved, files),
             "&Approve and start", () =>
             {
                 if (_settings.ServerProgram != program)
@@ -378,9 +382,9 @@ public sealed partial class ChatForm
                     return;
                 }
 
-                _settings.ServerProgramSha256 = hash;
+                _settings.ServerFiles = files.ToList();
                 SaveSettings();
-                _transcript.AddSystemLine($"The server program {Path.GetFileName(program)} is approved: SHA-256 {hash}");
+                _transcript.AddSystemLine(ProgramApproval.ApprovedWords(files));
                 StartServer(keptModel);
             },
             "&No", () => Announce(EventKind.Cancelled, "Not started: the server program is not approved", true)));
@@ -454,15 +458,16 @@ public sealed partial class ChatForm
     /// <summary>
     /// Session, Safety (F7; CH-10.6): the watchdog's state said on demand, never on a quiet check: watching, how many
     /// checks and how long ago the last, how many processes; or what stopped the server last; and the approved
-    /// program's SHA-256 in short.
+    /// program with how many libraries and their fingerprint in short.
     /// </summary>
     private void SaySafety()
     {
         var watch = _server is { HasExited: false, Watchdog: { } watchdog } ? watchdog.StateWords(DateTime.Now)
             : _lastViolation is { } last ? $"The watchdog is off. At {last.At:HH:mm} {last.Violation.StoppedBy} stopped llama.cpp's server: {last.Violation.Words}"
             : "The watchdog is off: no server started by axChat is running";
+        var files = _settings.ServerFiles;
         var program = _settings.ServerProgram.Length == 0 ? "No server program is chosen"
-            : ProgramApproval.IsHash(_settings.ServerProgramSha256) ? $"The approved server program is {Path.GetFileName(_settings.ServerProgram)}, its SHA-256 begins {ProgramApproval.Short(_settings.ServerProgramSha256)}"
+            : ProgramApproval.IsSound(files) ? $"The approved server program is {Path.GetFileName(_settings.ServerProgram)} with {ProgramApproval.Libraries(files.Count - 1)}, their fingerprint begins {ProgramApproval.Short(ProgramApproval.Fingerprint(files))}"
             : $"The server program {Path.GetFileName(_settings.ServerProgram)} is not approved yet: Start the server asks";
         Announce(EventKind.Said, watch + ". " + program, true);
     }
@@ -561,42 +566,46 @@ public sealed partial class ChatForm
         }
 
         _settings.ServerProgram = chosen;
-        _settings.ServerProgramSha256 = string.Empty;
+        _settings.ServerFiles = [];
         SaveSettings();
         Do(async () =>
         {
-            var hash = await Task.Run(() => HashOf(chosen));
+            var (files, problem) = await Task.Run(() => FilesOf(chosen));
             if (IsDisposed || _settings.ServerProgram != chosen)
             {
                 return;
             }
 
-            if (hash is null)
+            if (files is null)
             {
-                Refuse("The server program could not be read, so it is not approved");
+                Refuse(problem + ". The server program is not approved");
                 return;
             }
 
-            _settings.ServerProgramSha256 = hash;
+            _settings.ServerFiles = files.ToList();
             SaveSettings();
-            _transcript.AddSystemLine($"The server program {Path.GetFileName(chosen)} is approved: SHA-256 {hash}");
-            Announce(EventKind.Done, $"The server program is {Path.GetFileName(chosen)}, approved; its SHA-256 begins {ProgramApproval.Short(hash)}", true);
+            _transcript.AddSystemLine(ProgramApproval.ApprovedWords(files));
+            Announce(EventKind.Done, $"The server program is {Path.GetFileName(chosen)}, approved with {ProgramApproval.Libraries(files.Count - 1)}; their fingerprint begins {ProgramApproval.Short(ProgramApproval.Fingerprint(files))}", true);
             then?.Invoke();
         });
         return true;
     }
 
-    /// <summary>The SHA-256 of a file, or null when it cannot be read.</summary>
-    private static string? HashOf(string file)
+    /// <summary>The program and the libraries of its folder, each by name and SHA-256 (<see cref="HeldProgram"/>), held only while they are read; or why they could not be read.</summary>
+    private static (IReadOnlyList<ServerFile>? Files, string? Problem) FilesOf(string program)
     {
         try
         {
-            using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
-            return ProgramApproval.Of(stream);
+            using var held = HeldProgram.Hold(program);
+            return (held.Files, null);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return null;
+            return (null, HeldProgram.UnreadableWords);
+        }
+        catch (InvalidOperationException ex) when (ex.Message == HeldProgram.NotInFolderWords)
+        {
+            return (null, HeldProgram.NotInFolderWords);
         }
     }
 

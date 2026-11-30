@@ -49,6 +49,33 @@ public sealed class ChildJobTests
 
         // Closed: empty, never null, which the watchdog would take as a list Windows did not give.
         Assert.Equal([], job.ProcessIds() ?? [-1]);
+        Assert.Equal(0, job.Handle);
+        Assert.False(job.Holds(Process.GetCurrentProcess().Handle));
+    }
+
+    [Fact]
+    public void A_job_says_whether_a_process_is_in_it()
+    {
+        // axChat's start (the third look at its C3, M-a): a process created in the job is checked to be in it before it runs.
+        using var job = ChildJob.TryCreate()!;
+        Assert.NotEqual(0, job.Handle);
+        using var process = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/d /c pause")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true,
+        })!;
+        try
+        {
+            Assert.False(job.Holds(process.Handle));
+            Assert.True(job.Add(process));
+            Assert.True(job.Holds(process.Handle));
+        }
+        finally
+        {
+            job.Terminate();
+            process.WaitForExit(10_000);
+        }
     }
 
     [Fact]

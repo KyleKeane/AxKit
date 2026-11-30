@@ -31,7 +31,7 @@
       "reads": ["axChat's requests, with the start's key", "the model files of your model folder", "the models' preset", "its environment: the allowed names and the key alone"],
       "writes": [],
       "reaches": ["its model processes, on 127.0.0.1"],
-      "never": ["has what it prints read or kept by axChat", "downloads (--offline; axChat never asks POST /models)", "serves the web UI (--no-ui)", "answers anything but its health without the key", "listens outside 127.0.0.1 or ::1, or connects outside this computer, at the watchdog's checks every 2 seconds without being stopped (a connection that opens and closes between checks, a name looked up through Windows or a process started outside its job is not seen; the firewall rule, the maintainer's decision, would cover those, CH-10.6)", "loads a library from the model folder (its working folder is its own)", "starts from a file other than the one you approved: it is started suspended from the approved file, checked to be that file before it runs, and the file is held unchanged while it runs (CH-10.6)"]
+      "never": ["has what it prints read or kept by axChat", "downloads (--offline; axChat never asks POST /models)", "serves the web UI (--no-ui)", "answers anything but its health without the key", "listens outside 127.0.0.1 or ::1, or connects outside this computer, at the watchdog's checks every 2 seconds without being stopped (a connection that opens and closes between checks, a name looked up through Windows, a process started outside its job or a library added and loaded between checks is not seen, and code already running inside the server can hide from any check; the firewall rule or a sandbox, the maintainer's decision, would cover those, CH-10.6)", "loads a library from the model folder (its working folder is its own)", "starts from code other than the program and libraries you approved: it is created suspended in its job from the held program's native path, checked by the name Windows recorded for its image before it runs, and the program and every library of its folder are held unchanged while it runs (CH-10.6)"]
     },
     {
       "id": "models",
@@ -44,7 +44,7 @@
     {
       "id": "watchdog",
       "name": "The watchdog (AxChat.Core's Watchdog, ServerWatch, SocketTable)",
-      "reads": ["Windows' tables of sockets", "the processes of the server's job and the file each runs, by its identity", "the server program's SHA-256, before each start"],
+      "reads": ["Windows' tables of sockets", "the processes of the server's job and the native name each was created from", "the names of the libraries in the server program's folder", "the SHA-256 of the server program and of every library in its folder, before each start"],
       "writes": ["the log"],
       "reaches": [],
       "never": ["makes a request", "reads the conversation", "speaks on a quiet check"]
@@ -94,7 +94,7 @@
     {
       "key": "the settings",
       "where": "%APPDATA%\\AxKit\\axChat.json",
-      "holds": "the window's settings, the kept connections (name, kind of server, address, model, and the system prompt you write for each), whether conversations are kept and for how long, the server program, its approved SHA-256, the model folder, the chat model",
+      "holds": "the window's settings, the kept connections (name, kind of server, address, model, and the system prompt you write for each), whether conversations are kept and for how long, the server program, the names and SHA-256 of it and its libraries as you approved them, the model folder, the chat model",
       "protection": "none: it holds no secret",
       "kept": "until you change it",
       "by": "axChat"
@@ -157,7 +157,7 @@
     {
       "key": "llama-server",
       "kind": "program",
-      "what": "your llama-server.exe, the build you approved by its SHA-256: its --help before each start, then the server itself, in a job, on 127.0.0.1"
+      "what": "your llama-server.exe, the build you approved with every library of its folder by their SHA-256: its --help before each start, its output through a pipe, then the server itself, in a job from its creation, on 127.0.0.1"
     }
   ],
   "paths": [
@@ -178,8 +178,8 @@
       "path": ["made new at each start, 32 random bytes, in memory", "the server's environment (LLAMA_API_KEY), which the router hands to its model processes", "the Authorization header of each request to it", "gone when the server stops; never on disk, never on a command line"]
     },
     {
-      "data": "The server program's SHA-256",
-      "path": ["taken when you choose the program", "said in short, written into the conversation in full, kept in the settings", "compared before each start, the program's file held unchanged from then until the server has ended; the program Windows starts checked to be that file before it runs; a change is asked about again"]
+      "data": "The SHA-256 of the server program and of every library in its folder",
+      "path": ["taken when you choose the program", "said in short as one fingerprint, the fingerprint written into the conversation in full, the names and hashes kept in the settings", "compared before each start, every one of those files held unchanged from then until the server has ended; the program Windows starts checked to be that file, and the folder to hold no library added, before it runs; a file changed, added or removed is asked about again, with the files listed in the question"]
     },
     {
       "data": "What the watchdog finds",
