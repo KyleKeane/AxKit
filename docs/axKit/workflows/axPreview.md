@@ -69,13 +69,16 @@ command's in this version of axKit.
 2. Type "update".
 3. Press Enter.
 
-### Move by page and by paragraph
+### Move by page, by heading and by paragraph
 
 1. Press Ctrl+Home, Page Down.
 2. Press Ctrl+End, Page Up.
 3. Press Ctrl+Home, Ctrl+Shift+Down.
-4. Press Ctrl+Shift+Down.
-5. Press Ctrl+Shift+Up.
+    You hear: Install, heading level 2.
+4. Press Ctrl+Shift+Down (Heading; Navigation menu, Next).
+    You hear: Links, heading level 2.
+5. Press Ctrl+Shift+Up (Heading; Navigation menu, Next).
+    You hear: Install, heading level 2.
 
 ### Turn word wrap off and on
 
@@ -166,7 +169,7 @@ Starts with: Open axPreview with the file notes.md.
 
 1. Open axPreview with the file text.png, in a new window.
     You hear: Text read: 2 lines.
-2. Press Ctrl+Shift+Down.
+2. Press Ctrl+Down twice.
 3. Press Down.
 4. Press Tab.
 5. Type "text l".

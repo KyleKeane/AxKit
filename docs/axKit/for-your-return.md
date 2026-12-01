@@ -247,6 +247,11 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **axDown's moves and jumps (K2)**: decisions you can turn back: Alt+Page keeps a line under its own heading, never
+  moving it into a deeper section; every section move or jump uses the innermost section the caret is in; moving a
+  list item takes the lines under it along, rewritten indentation becomes spaces, and ordered lists are not renumbered;
+  Ctrl+Shift+Up and Down are second keys of the heading commands (Ctrl+H); notices keep the paragraph meaning of
+  Ctrl+Shift+Up and Down. The no-wrap scroll now takes Windows' own step (it was a pixel off with Segoe UI).
 - **The text-field keys (K1)**, your rules built in the shared text box: a logical line and a paragraph defined once
   (`AxKit.Core/TextUnits`: a paragraph is a run of lines with text up to a blank line; a blank line belongs to none;
   with no blank line between two lines, each is its own paragraph). Ctrl+Up goes to the start of the current line

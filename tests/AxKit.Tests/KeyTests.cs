@@ -66,6 +66,17 @@ public sealed class KeyTests
         ("axMedia", Keys.Control | Keys.Shift | Keys.Up),
         ("axMedia", Keys.Control | Keys.Shift | Keys.Down),
         ("axFile", Keys.Alt | Keys.Return),
+        // axDown and axPreview: a Markdown text's parent is the heading section (docs/axDown/SPEC.md AD-2.3b, batch K2,
+        // the maintainer's rule of 2026-11-30): Ctrl+Shift+Up and Down by heading, Ctrl+Page Up and Down to the
+        // section's first and last line, where every other text goes by paragraph.
+        ("axDown", Keys.Control | Keys.Shift | Keys.Up),
+        ("axDown", Keys.Control | Keys.Shift | Keys.Down),
+        ("axDown", Keys.Control | Keys.PageUp),
+        ("axDown", Keys.Control | Keys.PageDown),
+        ("axPreview", Keys.Control | Keys.Shift | Keys.Up),
+        ("axPreview", Keys.Control | Keys.Shift | Keys.Down),
+        ("axPreview", Keys.Control | Keys.PageUp),
+        ("axPreview", Keys.Control | Keys.PageDown),
     ];
 
     /// <summary>
@@ -300,6 +311,10 @@ public sealed class KeyTests
             // axChat's conversation (2026-11-30): c goes to a reply's first line as axClaude's goes to Claude's, and d
             // to the line that ends a reply the model did not end, where axClaude's goes to a turn's summary.
             "C", "D",
+            // axDown's moves (batch K2, 2026-11-30, AX-8.18's Alt rule): Alt with Page Up and Down moves the line to its
+            // section's edge as axTask's moves an item to its list's; Alt with Right and Left deepens a list item, where
+            // axJSON's are a value's choices.
+            "Alt+Page Up", "Alt+Page Down", "Alt+Right", "Alt+Left",
         ];
         var differing = Windows.SelectMany(w => w.Value.Select(k => (Window: w.Key, k.Name, k.Key)))
             .GroupBy(k => k.Key)

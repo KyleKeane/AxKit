@@ -44,7 +44,9 @@ public static class AxPreviewApp
         ReadOnly: true,
         Refuse: path => TextSniff.Refuse(path) is { } refusal ? Notice.Plain(refusal.Title, refusal.Text) : null,
         Render: Page,
-        Details: FileDetails.Lines);
+        Details: FileDetails.Lines,
+        // axDown's places of a Markdown text (docs/axDown/SPEC.md AD-2.3b): the heading section's start and end.
+        Places: MarkdownKeys.Places);
 
     /// <summary>The file through the renderer that takes it (SPEC.md AP-7), as the shell's page.</summary>
     private static ViewerPage Page(string path) => ToPage(Renderers.Render(path));

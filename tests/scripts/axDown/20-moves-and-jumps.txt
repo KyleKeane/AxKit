@@ -1,0 +1,148 @@
+# Workflow: Move lines, heading sections and list items, and jump by heading, section and paragraph
+# axDown, docs/axDown/SPEC.md AD-12.7 and AD-2.3b (batch K2, the maintainer's rules of 2026-11-30): Alt with an arrow
+# acts on the unit, the line or the list item; Alt+Shift on its parent, the heading section; Alt with Page Up or Page
+# Down to the parent's edge. Ctrl+Shift+Up and Down go by heading, Ctrl+Page Up and Down to the heading section's first
+# and last line, Ctrl+P and Ctrl+Shift+P by paragraph. Every move one undo step and one sentence.
+file moves.md # Notes\n\n## Alpha\n\nalpha one\nalpha two\nalpha three\n\n### Alpha deeper\n\ndeep text\n\n## Beta\n\nbeta text\n\n## Lists\n\n- one\n- two\n- three\n\n```\n# not a heading\n```\n\nlast line
+
+start down {temp}\moves.md
+expect focus moves.md
+
+# Goal: Move a line down and back up
+# Alt+Down: the line below the next, the caret with it, the passed line's number said; Alt+Up back.
+keys f12
+type 5
+keys enter
+expect said ! Line 5 of 27
+keys alt+down
+expect said ! Moved below line 5
+expect state Line 6, Column 1 ·
+expect focus {"name":"moves.md","role":"Text","value":"alpha one"}
+keys alt+up
+expect said ! Moved above line 6
+expect state Line 5, Column 1 ·
+# Check: One Undo takes one move back
+keys alt+down
+expect said ! Moved below line 5
+keys ctrl+z
+expect said ! Undone
+keys f12
+type 6
+keys enter
+expect focus {"name":"moves.md","role":"Text","value":"alpha two"}
+# Check: At the first line nothing moves, and it is said
+said
+keys ctrl+home alt+up
+expect said ♪ Edge
+expect said ! The first line: nothing moved
+expect focus {"name":"moves.md","role":"Text","value":"# Notes"}
+
+# Goal: Move a heading's section past the next one of its level
+# Alt+Shift+Down on Alpha: Alpha with everything under it, its level 3 heading too, below Beta.
+keys f12
+type 3
+keys enter
+keys alt+shift+down
+expect said ! Moved below the heading Beta
+# Check: The headings are in their new order, the deeper one with its section
+keys ctrl+home ctrl+shift+down
+expect said ! Beta, heading level 2
+keys ctrl+shift+down
+expect said ! Alpha, heading level 2
+keys ctrl+shift+down
+expect said ! Alpha deeper, heading level 3
+# Check: A section never goes into a deeper level
+said
+keys alt+shift+down
+expect said ♪ Edge
+expect said ! The last of its level here: nothing moved
+# Check: One Undo puts the section back
+keys ctrl+z
+expect said ! Undone
+keys ctrl+home ctrl+shift+down
+expect said ! Alpha, heading level 2
+
+# Goal: Move a section first among its level
+# From the last line, Ctrl+Shift+Up passes the number sign in the fenced block, which is no heading, to Lists;
+# Alt+Shift+Page Up puts Lists first.
+keys ctrl+end ctrl+shift+up
+expect said ! Lists, heading level 2
+keys alt+shift+pageup
+expect said ! Moved first, above the heading Alpha
+keys ctrl+home ctrl+shift+down
+expect said ! Lists, heading level 2
+keys ctrl+z
+expect said ! Undone
+
+# Goal: Move a line to the top of its section
+keys f12
+type 7
+keys enter
+keys alt+pageup
+expect said ! Moved to the top of the section Alpha
+expect state Line 5, Column 1 ·
+expect focus {"name":"moves.md","role":"Text","value":"alpha three"}
+keys ctrl+z
+expect said ! Undone
+
+# Goal: Make a list item deeper and shallower
+keys f12
+type 20
+keys enter
+keys alt+right
+expect said ! Level 2
+expect focus {"name":"moves.md","role":"Text","value":"  - two"}
+keys alt+left
+expect said ! Level 1
+expect focus {"name":"moves.md","role":"Text","value":"- two"}
+# Check: A line that is no list item does not change
+said
+keys up up up
+keys alt+right
+expect said ♪ Edge
+expect said ! Not a list item: nothing changed
+
+# Goal: Go to the end and the start of a heading section
+# Ctrl+Page Down from Alpha: the end of its last line with text, its level 3 heading's text included; Ctrl+Page Up
+# from there to the heading of the section the caret is in now, the level 3 one.
+keys f12
+type 3
+keys enter
+keys ctrl+pagedown
+expect said ! deep text
+expect state Line 11, Column 10 ·
+keys ctrl+pageup
+expect said ! Alpha deeper, heading level 3
+expect state Line 9, Column 1 ·
+# Check: Where the caret is at the start already, the edge sound alone
+said
+keys ctrl+pageup
+expect said ♪ Edge
+
+# Goal: Move by paragraph
+keys ctrl+home ctrl+p
+expect said ! ## Alpha
+keys ctrl+p
+expect said ! alpha one
+keys ctrl+shift+p
+expect said ! ## Alpha
+# Check: In navigation mode p goes by paragraph and Ctrl+Shift+Down by heading
+keys ctrl+space
+expect said ! Navigation mode
+keys p
+expect said ! alpha one
+keys ctrl+shift+down
+expect said ! Alpha deeper, heading level 3
+# Check: In navigation mode a move changes nothing
+said
+keys alt+down
+expect said ♪ Edge
+expect said ! Navigation mode: press Ctrl+Space to edit
+keys ctrl+space
+expect said ! Edit mode
+# Check: The Move menu lists the moves with their keys
+expect commands "Line up, Actions, Move, Alt+Up"
+expect commands "Section down, Actions, Move, Shift+Alt+Down"
+expect commands "List item deeper, Actions, Move, Alt+Right"
+expect commands "Start of the heading section, Navigation, Ctrl+Page Up"
+expect commands "Paragraph, Navigation, Next, Ctrl+P"

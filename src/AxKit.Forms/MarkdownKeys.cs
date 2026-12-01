@@ -29,6 +29,41 @@ public static class MarkdownKeys
     public const Keys NextTable = Keys.Control | Keys.T;
     public const Keys PreviousTable = Keys.Control | Keys.Shift | Keys.T;
 
+    /// <summary>Ctrl+P and Ctrl+Shift+P: the next and the previous paragraph, a paragraph as every text field has it (batch K2, the maintainer's word of 2026-11-30; p in navigation mode).</summary>
+    public const Keys NextParagraph = Keys.Control | Keys.P;
+    public const Keys PreviousParagraph = Keys.Control | Keys.Shift | Keys.P;
+
+    /// <summary>
+    /// The arrows by the parent (AX-8.18, AX-8.19; batch K2): in a Markdown text the parent of the lines is the heading
+    /// section, so Ctrl+Shift+Down and Ctrl+Shift+Up go to the next and the previous heading of any level, as Ctrl+H and
+    /// Ctrl+Shift+H do (the maintainer accepted the overlap as useful), where every other text goes by paragraph.
+    /// </summary>
+    public const Keys NextHeadingByParent = Keys.Control | Keys.Shift | Keys.Down;
+    public const Keys PreviousHeadingByParent = Keys.Control | Keys.Shift | Keys.Up;
+
+    /// <summary>Ctrl+Page Up and Ctrl+Page Down: the first and the last line of the heading section, the parent's start and end (batch K2), where every other text goes to the paragraph's.</summary>
+    public const Keys SectionStart = Keys.Control | Keys.PageUp;
+    public const Keys SectionEnd = Keys.Control | Keys.PageDown;
+
+    /// <summary>
+    /// The F1 texts' words of a Markdown text's line, heading and paragraph keys, from the tables, written once (axDown
+    /// and axPreview, in place of <see cref="EditKeys.KeysLine"/>, whose parent is the paragraph); <paramref name="editable"/>
+    /// adds the new line keys.
+    /// </summary>
+    public static string KeysLine(bool editable) =>
+        EditKeys.LineKeysLine
+        + $" Here the heading is the parent of the lines: {BundleKeys.Text(PreviousHeadingByParent)} and {BundleKeys.Text(NextHeadingByParent)} go to the previous or the next heading, as {BundleKeys.Text(PreviousHeading)} and {BundleKeys.Text(NextHeading)} do; "
+        + $"{BundleKeys.Text(SectionStart)} and {BundleKeys.Text(SectionEnd)} to the first or the last line of the heading section, the heading and everything under it. "
+        + $"{BundleKeys.Text(NextParagraph)} and {BundleKeys.Text(PreviousParagraph)} go to the next or the previous paragraph, the lines up to a blank line."
+        + (editable ? " " + EditKeys.NewLineKeysLine : string.Empty);
+
+    /// <summary>The section's edges as places of the editor shell's Navigate menu: Ctrl+Page Up and Ctrl+Page Down.</summary>
+    public static readonly IReadOnlyList<EditorPlace> Places =
+    [
+        new("Start of the heading &section", SectionStart, MarkdownSections.SectionStart),
+        new("End of the heading s&ection", SectionEnd, MarkdownSections.SectionEnd),
+    ];
+
     /// <summary>The keys with their names, for a window's <c>All</c> (the collision test and the F1 text).</summary>
     public static readonly IReadOnlyList<(string Name, Keys Key)> Named =
     [
@@ -46,17 +81,24 @@ public static class MarkdownKeys
         ("Previous block quote", PreviousBlockQuote),
         ("Next table", NextTable),
         ("Previous table", PreviousTable),
+        ("Next paragraph", NextParagraph),
+        ("Previous paragraph", PreviousParagraph),
+        ("Next heading (also, by the parent)", NextHeadingByParent),
+        ("Previous heading (also, by the parent)", PreviousHeadingByParent),
+        ("Start of the heading section", SectionStart),
+        ("End of the heading section", SectionEnd),
     ];
 
     /// <summary>The keys as pairs, one per kind: the shell handles them through this list, and the notice text takes the same list (bundle AX-7.2).</summary>
     public static readonly IReadOnlyList<TextJump> Jumps =
     [
-        TextJump.Markdown(NextHeading, PreviousHeading, ElementKind.Heading),
+        TextJump.Markdown(NextHeading, PreviousHeading, ElementKind.Heading) with { NextAlso = NextHeadingByParent, PreviousAlso = PreviousHeadingByParent },
         ..Enumerable.Range(1, 6).Select(level => TextJump.Markdown(NextHeadingLevel(level), PreviousHeadingLevel(level), ElementKind.Heading, level)),
         TextJump.Markdown(NextLink, PreviousLink, ElementKind.Link),
         TextJump.Markdown(NextList, PreviousList, ElementKind.List),
         TextJump.Markdown(NextListItem, PreviousListItem, ElementKind.ListItem),
         TextJump.Markdown(NextBlockQuote, PreviousBlockQuote, ElementKind.BlockQuote),
         TextJump.Markdown(NextTable, PreviousTable, ElementKind.Table),
+        TextJump.Markdown(NextParagraph, PreviousParagraph, ElementKind.Paragraph),
     ];
 }

@@ -9,6 +9,9 @@ public enum ElementKind
     ListItem,
     BlockQuote,
     Table,
+
+    /// <summary>A paragraph as every text field has it (<see cref="TextUnits"/>), with its own letter here (Ctrl+P, K2).</summary>
+    Paragraph,
 }
 
 /// <summary>Something a navigation key stops at (docs/axDown/SPEC.md §9): where it starts and what is said on landing there.</summary>
@@ -587,6 +590,26 @@ public static class MarkdownOutline
         return cells.Count > 0 && cells.All(c => c.Trim(':').Length > 0 && c.Trim(':').All(ch => ch == '-'));
     }
 
+    // ---- paragraphs (Ctrl+P and Ctrl+Shift+P, batch K2, 2026-11-30) ----
+
+    /// <summary>
+    /// The start of the next paragraph after the caret's line, a paragraph as every text field has it (a run of lines
+    /// up to a blank line, <see cref="TextUnits"/>, AX-8.19), said by its first line; null when there is none.
+    /// </summary>
+    public static Element? NextParagraph(string text, int caret)
+    {
+        var at = TextUnits.NextParagraph(text, caret);
+        return at < text.Length && !TextUnits.IsBlank(text, at) ? new TextPlace(at, TextUnits.LineWords(text, at)) : null;
+    }
+
+    /// <summary>The start of the paragraph the caret is in when it is past it, else of the one before, as Ctrl+Shift+Up in a text field; null when there is none.</summary>
+    public static Element? PreviousParagraph(string text, int caret)
+    {
+        caret = Math.Clamp(caret, 0, text.Length);
+        var at = TextUnits.PreviousParagraph(text, caret);
+        return at < caret && !TextUnits.IsBlank(text, at) ? new TextPlace(at, TextUnits.LineWords(text, at)) : null;
+    }
+
     // ---- by kind ----
 
     /// <summary>The next element of a kind from the caret, as the functions above; the level narrows headings, 0 for any.</summary>
@@ -597,6 +620,7 @@ public static class MarkdownOutline
         ElementKind.List => NextList(text, caret),
         ElementKind.ListItem => NextListItem(text, caret),
         ElementKind.BlockQuote => NextBlockQuote(text, caret),
+        ElementKind.Paragraph => NextParagraph(text, caret),
         _ => NextTable(text, caret),
     };
 
@@ -608,6 +632,7 @@ public static class MarkdownOutline
         ElementKind.List => PreviousList(text, caret),
         ElementKind.ListItem => PreviousListItem(text, caret),
         ElementKind.BlockQuote => PreviousBlockQuote(text, caret),
+        ElementKind.Paragraph => PreviousParagraph(text, caret),
         _ => PreviousTable(text, caret),
     };
 
@@ -619,6 +644,7 @@ public static class MarkdownOutline
         ElementKind.List => "list",
         ElementKind.ListItem => "list item",
         ElementKind.BlockQuote => "block quote",
+        ElementKind.Paragraph => "paragraph",
         _ => "table",
     };
 

@@ -180,10 +180,22 @@ public sealed partial class TextEditorForm : AxKitForm
                 edit.DropDownItems.Add(format);
             }
 
+            if (_app.Moves is { Count: > 0 } moves)
+            {
+                // The app's moves of what the caret is in (AD-12.7): one undo step and one sentence each, as Format's.
+                var move = new ToolStripMenuItem("&Move");
+                foreach (var change in moves)
+                {
+                    Add(move, new Command(change.Label, change.Key, () => RunChange(change)) { Mark = CommandMark.Change });
+                }
+
+                edit.DropDownItems.Add(move);
+            }
+
             if (_app.Templates is { } templates)
             {
                 // The app's templates and the user's own (AD-13), put in at the caret.
-                if (_app.Format is not { Count: > 0 })
+                if (_app.Format is not { Count: > 0 } && _app.Moves is not { Count: > 0 })
                 {
                     edit.DropDownItems.Add(new ToolStripSeparator());
                 }
@@ -202,14 +214,39 @@ public sealed partial class TextEditorForm : AxKitForm
         // One item per kind under Next and under Previous, from the key pairs of the app's table (AD-D7, AX-7.2).
         var next = new ToolStripMenuItem("Ne&xt");
         var previous = new ToolStripMenuItem("&Previous");
+        var inPlaceOfTextKeys = new List<Keys>();
         foreach (var jump in _app.Jumps)
         {
-            Add(next, new Command(TextJump.MenuLabel(jump), jump.Next, () => JumpTo(jump, 1)) { Mark = CommandMark.Read });
-            Add(previous, new Command(TextJump.MenuLabel(jump), jump.Previous, () => JumpTo(jump, -1)) { Mark = CommandMark.Read });
+            var toNext = new Command(TextJump.MenuLabel(jump), jump.Next, () => JumpTo(jump, 1)) { Mark = CommandMark.Read };
+            var toPrevious = new Command(TextJump.MenuLabel(jump), jump.Previous, () => JumpTo(jump, -1)) { Mark = CommandMark.Read };
+            Add(next, toNext);
+            Add(previous, toPrevious);
+            // A pair's second keys (axDown's Ctrl+Shift+Down and Up by heading, AD-2.3b), the same commands, in the
+            // place of the bundle's paragraph keys in this text.
+            foreach (var (command, also) in new[] { (toNext, jump.NextAlso), (toPrevious, jump.PreviousAlso) })
+            {
+                if (also != Keys.None)
+                {
+                    AddKey(command with { Key = also });
+                    inPlaceOfTextKeys.Add(also);
+                }
+            }
         }
 
         navigate.DropDownItems.Add(next);
         navigate.DropDownItems.Add(previous);
+        if (_app.Places is { Count: > 0 } places)
+        {
+            // The places of the text's structure (AD-2.3b): the heading section's start and end on Ctrl+Page Up and Down.
+            foreach (var place in places)
+            {
+                Add(navigate, new Command(place.Label, place.Key, () => GoToPlace(place)) { Mark = CommandMark.Read });
+                inPlaceOfTextKeys.Add(place.Key);
+            }
+        }
+
+        // The text leaves these to the commands above, in navigation mode too (AxKitTextBox.WindowTextKeys).
+        _editor.WindowTextKeys = inPlaceOfTextKeys;
 
         // Options, as axClaude's (AD-4.3): every setting in the submenu for what it is about, none outside one.
         // The item goes into the Text submenu the base makes, so it is made from the command here and its key added.
@@ -761,6 +798,24 @@ public sealed partial class TextEditorForm : AxKitForm
     private void JumpTo(TextJump jump, int direction)
     {
         TextJump.Jump(_editor, jump, direction, Announce);
+        UpdateStatus();
+    }
+
+    /// <summary>
+    /// A place of the text's structure (AD-2.3b): the caret there and what is there said, one announcement; the edge
+    /// sound alone where the caret is there already or there is none, as the bundle's paragraph keys (AX-8.19).
+    /// </summary>
+    private void GoToPlace(EditorPlace place)
+    {
+        if (place.At(_editor.Text, _editor.SelectionStart) is not { } found)
+        {
+            EventDoor.Raise(EventKind.Edge);
+            return;
+        }
+
+        _editor.Select(found.Start, 0);
+        _editor.ScrollToCaret();
+        Announce(found.Spoken, true);
         UpdateStatus();
     }
 

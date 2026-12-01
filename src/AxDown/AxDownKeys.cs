@@ -17,6 +17,21 @@ public static class AxDownKeys
     public const Keys HeadingDeeper = Keys.Alt | Keys.Shift | Keys.Right;
     public const Keys HeadingShallower = Keys.Alt | Keys.Shift | Keys.Left;
 
+    // The moves (SPEC.md AD-12.7, batch K2, the maintainer's rules of 2026-11-30): Alt with an arrow acts on the unit,
+    // the logical line, or the list item for Right and Left; Alt+Shift with Up and Down on its parent, the heading
+    // section (Alt+Shift with Right and Left stay a heading's level, above); Alt with Page Up and Page Down moves the
+    // line to its section's top or bottom, Alt+Shift with them the section first or last among its own.
+    public const Keys LineUp = Keys.Alt | Keys.Up;
+    public const Keys LineDown = Keys.Alt | Keys.Down;
+    public const Keys SectionUp = Keys.Alt | Keys.Shift | Keys.Up;
+    public const Keys SectionDown = Keys.Alt | Keys.Shift | Keys.Down;
+    public const Keys LineToSectionTop = Keys.Alt | Keys.PageUp;
+    public const Keys LineToSectionBottom = Keys.Alt | Keys.PageDown;
+    public const Keys SectionFirst = Keys.Alt | Keys.Shift | Keys.PageUp;
+    public const Keys SectionLast = Keys.Alt | Keys.Shift | Keys.PageDown;
+    public const Keys ListItemDeeper = Keys.Alt | Keys.Right;
+    public const Keys ListItemShallower = Keys.Alt | Keys.Left;
+
     /// <summary>Every key of the window with its name, the editor shell's first, for the collision test and the F1 text.</summary>
     public static readonly IReadOnlyList<(string Name, Keys Key)> All =
     [
@@ -25,6 +40,16 @@ public static class AxDownKeys
         ("Bold", Bold),
         ("Heading deeper", HeadingDeeper),
         ("Heading shallower", HeadingShallower),
+        ("Line up", LineUp),
+        ("Line down", LineDown),
+        ("Section up", SectionUp),
+        ("Section down", SectionDown),
+        ("Line to the top of the section", LineToSectionTop),
+        ("Line to the bottom of the section", LineToSectionBottom),
+        ("Section first among its level", SectionFirst),
+        ("Section last among its level", SectionLast),
+        ("List item deeper", ListItemDeeper),
+        ("List item shallower", ListItemShallower),
     ];
 
     /// <summary>The keys of SPEC.md §9 as pairs, one per kind, for the shell.</summary>

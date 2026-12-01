@@ -26,7 +26,15 @@ public static class EditKeys
         $"{BundleKeys.Text(BundleKeys.LineUp)} and {BundleKeys.Text(BundleKeys.LineDown)} go to the start of the previous or the next line, the whole line however word wrap shows it; "
         + $"{BundleKeys.Text(BundleKeys.ParagraphUp)} and {BundleKeys.Text(BundleKeys.ParagraphDown)} to the previous or the next paragraph, the lines up to a blank line; "
         + $"{BundleKeys.Text(BundleKeys.ParagraphStart)} and {BundleKeys.Text(BundleKeys.ParagraphEnd)} to the start or the end of the paragraph you are in."
-        + (editable ? $" {BundleKeys.Text(BundleKeys.NewLineAfterParagraph)} adds a new line after the paragraph and {BundleKeys.Text(BundleKeys.NewLineAtEnd)} one at the end, the cursor on it." : string.Empty);
+        + (editable ? " " + NewLineKeysLine : string.Empty);
+
+    /// <summary>The F1 texts' words of the line keys alone, for a text whose parent is not the paragraph (axDown's and axPreview's headings, <see cref="MarkdownKeys.KeysLine"/>).</summary>
+    public static string LineKeysLine =>
+        $"{BundleKeys.Text(BundleKeys.LineUp)} and {BundleKeys.Text(BundleKeys.LineDown)} go to the start of the previous or the next line, the whole line however word wrap shows it.";
+
+    /// <summary>The F1 texts' words of the new line keys (AX-8.19), for a text that can be edited.</summary>
+    public static string NewLineKeysLine =>
+        $"{BundleKeys.Text(BundleKeys.NewLineAfterParagraph)} adds a new line after the paragraph and {BundleKeys.Text(BundleKeys.NewLineAtEnd)} one at the end, the cursor on it.";
 
     public static void Handle(object? sender, KeyEventArgs e)
     {
@@ -245,7 +253,8 @@ public static class EditKeys
     // an edge, and has no setting for its step. So the view's left edge is measured before a message that can move the
     // caret or the text (a key, a character, a paste, an undo, a scroll to the caret) and, once the control has done its
     // work, the view is scrolled back from wherever the control put it to where NoWrapView says, in whole steps of the
-    // control's own unit, the font's average character width (EM_LINESCROLL). The caret never moves (root rule 1).
+    // control's own unit (EM_LINESCROLL; ScrollUnit, as Windows measures the font, not its average character width),
+    // then measured again and stepped once more while the caret is outside it. The caret never moves (root rule 1).
 
     private const int EM_GETRECT = 0x00B2;
     private const int EM_POSFROMCHAR = 0x00D6;
@@ -271,17 +280,47 @@ public static class EditKeys
             return;
         }
 
-        var steps = NoWrapView.Scroll(leftBefore, leftAfter, caret.X - rect.Left + leftAfter, rect.Right - rect.Left, AverageCharacterWidth(box));
+        if (caret.X <= HiddenCaret)
+        {
+            // The control left the caret out of sight (it parks it far off): nothing to measure it by.
+            return;
+        }
+
+        var width = rect.Right - rect.Left;
+        var at = caret.X - rect.Left + leftAfter;
+        var steps = NoWrapView.Scroll(leftBefore, leftAfter, at, width, ScrollUnit(box));
         if (steps != 0)
         {
             SendMessage(box.Handle, EM_LINESCROLL, (IntPtr)steps, IntPtr.Zero);
         }
+
+        // The view measured again: should the control's step differ from the unit worked out (a font Windows measures
+        // another way), one more step at a time until the caret is in the view, never left outside it (M1).
+        for (var i = 0; i < 4; i++)
+        {
+            var left = ViewLeft(box);
+            var outside = NoWrapView.Outside(left, at, width);
+            if (outside == 0)
+            {
+                return;
+            }
+
+            SendMessage(box.Handle, EM_LINESCROLL, (IntPtr)outside, IntPtr.Zero);
+            if (ViewLeft(box) == left)
+            {
+                // At the end of the scroll range already: nothing further that way.
+                return;
+            }
+        }
     }
+
+    /// <summary>The x the EDIT control parks its caret at while the caret is out of the view (-20000 and thereabouts).</summary>
+    private const int HiddenCaret = -10000;
 
     /// <summary>
     /// The view of a focused field without word wrap, for the window checks (the automation channel's state): its first
     /// column, counted in average characters from 1, and the whole characters between the caret and its right edge
-    /// (<see cref="NoWrapView.Room"/>); null for a field that wraps or has no focus.
+    /// (<see cref="NoWrapView.Room"/>, -1 for a caret outside the view); null for a field that wraps or has no focus.
     /// </summary>
     internal static (int First, int Room)? View(TextBoxBase box)
     {
@@ -290,7 +329,7 @@ public static class EditKeys
             return null;
         }
 
-        var unit = Math.Max(1, AverageCharacterWidth(box));
+        var unit = Math.Max(1, ScrollUnit(box));
         var rect = FormatRect(box);
         var left = ViewLeft(box);
         return ((left / unit) + 1, NoWrapView.Room(left, caret.X - rect.Left + left, rect.Right - rect.Left, unit));
@@ -306,8 +345,11 @@ public static class EditKeys
         return rect;
     }
 
-    /// <summary>The font's average character width, the step of EM_LINESCROLL across; 0 when it cannot be read.</summary>
-    private static int AverageCharacterWidth(TextBoxBase box)
+    /// <summary>
+    /// The control's own step of EM_LINESCROLL across (<see cref="NoWrapView.Unit"/>), read from its font as Windows
+    /// reads it: not the font's average character width for a proportional font (M1); 0 when it cannot be read.
+    /// </summary>
+    internal static int ScrollUnit(TextBoxBase box)
     {
         var dc = GetDC(box.Handle);
         if (dc == IntPtr.Zero)
@@ -319,19 +361,29 @@ public static class EditKeys
         {
             var font = SendMessage(box.Handle, WM_GETFONT, IntPtr.Zero, IntPtr.Zero);
             var old = font == IntPtr.Zero ? IntPtr.Zero : SelectObject(dc, font);
-            var width = GetTextMetricsW(dc, out var metrics) ? metrics.tmAveCharWidth : 0;
+            var unit = 0;
+            if (GetTextMetricsW(dc, out var metrics))
+            {
+                // TMPF_FIXED_PITCH set means a proportional font (the bit's name says the opposite).
+                var proportional = (metrics.tmPitchAndFamily & TMPF_FIXED_PITCH) != 0;
+                var letters = proportional && GetTextExtentPoint32W(dc, NoWrapView.Letters, NoWrapView.Letters.Length, out var size) ? size.X : 0;
+                unit = NoWrapView.Unit(proportional, metrics.tmAveCharWidth, letters);
+            }
+
             if (old != IntPtr.Zero)
             {
                 SelectObject(dc, old);
             }
 
-            return width;
+            return unit;
         }
         finally
         {
             ReleaseDC(box.Handle, dc);
         }
     }
+
+    private const byte TMPF_FIXED_PITCH = 0x01;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct POINT
@@ -392,4 +444,8 @@ public static class EditKeys
 
     [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
     private static extern bool GetTextMetricsW(IntPtr hdc, out TEXTMETRICW metrics);
+
+    /// <summary>The size of a string in the selected font; its X is the width (a POINT stands in for SIZE, the same two ints).</summary>
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool GetTextExtentPoint32W(IntPtr hdc, string text, int length, out POINT size);
 }

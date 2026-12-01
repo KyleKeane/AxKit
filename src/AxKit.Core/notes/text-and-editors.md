@@ -16,14 +16,29 @@
   `OneLineField`, `ReadOnlyText`). For `AxKit.Forms.EditKeys`. Tested in `TextUnitsTests`.
 - `NoWrapView` (AX-8.9, 2026-11-30): the view of a text with word wrap off, one character at a time: `Scroll`, the
   steps to scroll from where the edit control left the view to where the caret stands just inside the edge it
-  passed, or the view as it was; `Room`, for the window checks. For `AxKit.Forms.EditKeys.KeepView`. Tested in
-  `NoWrapViewTests`.
+  passed, or the view as it was, and past the left edge near the line's start the view from the start (L1);
+  `Unit`, the EDIT control's own step as Windows works it out from the font (`(cx/26+1)/2` over `Letters`, a to z and
+  A to Z, for a proportional font; the average width for a fixed one; Segoe UI 9 is 7 there and 6 by
+  `tmAveCharWidth`, which left the caret out of sight until the second look at K1, M1); `Outside`, where the caret
+  stands to the view; `Room`, for the window checks, -1 for a caret outside. For `AxKit.Forms.EditKeys.KeepView`,
+  which measures the view again after its scroll and steps once more while the caret is outside. Tested in
+  `NoWrapViewTests`; the reviewer's probe confirmed the formula on eleven fonts (2026-11-30).
 - `TextLines` (docs/axDown/SPEC.md AD-6.4, AD-3.6; 2026-10-23): the caret's line and column in an edit control's text,
   and the index of a line and column put back, clamped to the line and never between a CR and its LF.
 - `MarkdownOutline` (docs/axDown/SPEC.md §9; from AxDown.Core): the elements of a Markdown text for navigation keys,
   outside fenced code blocks: headings with a level filter, links, list items and lists, block quotes and tables,
   each with `Next…` and `Previous…` from a caret position returning an `Element` with `Start` and `Spoken`; block
-  kinds by line, links by position; `HeadingLineAt`, the caret's line when it is a heading, for the heading sound (AX-7.9).
+  kinds by line, links by position; `HeadingLineAt`, the caret's line when it is a heading, for the heading sound (AX-7.9);
+  the paragraph as a kind (`NextParagraph`, `PreviousParagraph`, `TextUnits`' paragraph, for Ctrl+P, batch K2).
+- `MarkdownSections` with `TextPlace` (docs/axDown/SPEC.md AD-2.3b, batch K2, 2026-11-30): a heading's section, the
+  heading and everything under it up to the next heading of the same or a higher level (headings `MarkdownOutline`'s,
+  so none in a fence); `Lines`, the text's logical lines with their line breaks, which stay in place when lines move;
+  `SectionStart` and `SectionEnd`, the places of Ctrl+Page Up and Down. Tested in `MarkdownSectionsTests`.
+- `MarkdownMove` (AD-12.7, batch K2): axDown's moves, each a pure function to one `MarkdownChange`: `LineUp`,
+  `LineDown` (the line or the selection's lines), `LineToEdge` (the top or bottom of the part under its heading),
+  `Section` and `SectionToEdge` (among the sections of its level under the same parent; each section's trailing blank
+  lines stay put), `ListDepth` (the item and the lines under it, to the item above's words or the parent's indent).
+  Tested in `MarkdownMoveTests`.
 - `MarkdownPlain` (from AxClaude.Core's `ClaudeCodeMarkdown`, moved unchanged on 2026-11-30 for axChat, its second
   use; docs/axChat/SPEC.md CH-4.2): a model's Markdown made plain to read and to hear: bold, italics and code spans
   lose their marks, never inside a code span; a fence line goes and its code stays; a table row is "Column: cell."; a

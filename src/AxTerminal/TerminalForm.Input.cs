@@ -20,7 +20,7 @@ internal sealed partial class TerminalForm
     /// <summary>
     /// The history of commands on Ctrl+Up and Ctrl+Down (AT-3.3), before the field's Enter and Escape. The bundle's
     /// page and paragraph keys (AX-8.2) are the field's own (AxKitTextBox), after this: Ctrl+Up and Ctrl+Down are
-    /// the history here, Shift with them still selects by paragraph.
+    /// the history here, Ctrl+Shift with them go by paragraph; in navigation mode Ctrl+Up and Ctrl+Down go by line.
     /// </summary>
     protected override bool OnFieldKey(Keys key)
     {

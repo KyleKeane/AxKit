@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AxKit.Forms;
 
 namespace AxKit.Tests;
 
@@ -63,6 +64,10 @@ public sealed class TextBoxTests
         var allowed = new[] { "BundleKeys.cs", "EditKeys.cs", "AxKitTextBox.cs", "AxKitForm.Modes.cs", "AxKitForm.Places.cs", "FormControls.cs", "AxKitForm.cs" };
         var keys = new Regex(@"\bBundleKeys\.(LineUp|LineDown|ParagraphUp|ParagraphDown|ParagraphStart|ParagraphEnd|NewLineAfterParagraph|NewLineAtEnd)\b|\bEditKeys\.(Move|NewLine|KeepView|ViewLeft|View)\b");
         var otherKind = new Regex(@"\bRichTextBox\b|:\s*TextBoxBase\b");
+        // The same keys written out (Keys.Control | Keys.Up), compared by value, not by name (the second look at K1,
+        // L4); a key table (a file named ...Keys.cs) is KeyTests' to hold.
+        var written = new Regex(@"\bKeys\.\w+(?:\s*\|\s*Keys\.\w+)+");
+        Keys[] textKeys = [BundleKeys.LineUp, BundleKeys.LineDown, BundleKeys.ParagraphUp, BundleKeys.ParagraphDown, BundleKeys.ParagraphStart, BundleKeys.ParagraphEnd, BundleKeys.NewLineAfterParagraph, BundleKeys.NewLineAtEnd];
         var found = new List<string>();
         foreach (var file in Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories))
         {
@@ -83,7 +88,8 @@ public sealed class TextBoxTests
                     continue;
                 }
 
-                if (otherKind.IsMatch(line) || (!shared && keys.IsMatch(line)))
+                if (otherKind.IsMatch(line) || (!shared && keys.IsMatch(line))
+                    || (!shared && !file.EndsWith("Keys.cs", StringComparison.Ordinal) && written.Matches(line).Any(match => KeysValue(match.Value) is { } value && textKeys.Contains(value))))
                 {
                     found.Add($"{relative}:{number}: {code}");
                 }
@@ -91,5 +97,31 @@ public sealed class TextBoxTests
         }
 
         Assert.True(found.Count == 0, "A text field's keys or view handled outside the shared piece (AX-8.19, AX-8.9): " + string.Join("; ", found));
+    }
+
+    /// <summary>The value of a written-out key, "Keys.Control | Keys.Up"; null when a part is no name of <see cref="Keys"/>.</summary>
+    private static Keys? KeysValue(string written)
+    {
+        var value = Keys.None;
+        foreach (var part in written.Split('|'))
+        {
+            if (!Enum.TryParse<Keys>(part.Trim()["Keys.".Length..], out var key))
+            {
+                return null;
+            }
+
+            value |= key;
+        }
+
+        return value;
+    }
+
+    [Fact]
+    public void A_written_out_key_is_read_by_its_value()
+    {
+        Assert.Equal(BundleKeys.LineUp, KeysValue("Keys.Up | Keys.Control"));
+        Assert.Equal(BundleKeys.ParagraphStart, KeysValue("Keys.Control | Keys.Prior"));
+        Assert.Equal(BundleKeys.NewLineAfterParagraph, KeysValue("Keys.Alt | Keys.Enter"));
+        Assert.Null(KeysValue("Keys.Control | Keys.Nothing"));
     }
 }

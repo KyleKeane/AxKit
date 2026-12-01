@@ -36,14 +36,8 @@ Starts with: Open axDown with the file long.md.
 
 ### Move by paragraph
 
-1. Press Ctrl+Home.
-2. Press Ctrl+Shift+Down.
-    You hear: The first paragraph, one line.
-3. Press Ctrl+Shift+Down.
+1. Press Ctrl+P (Paragraph; Navigation menu, Next).
     You hear: This line is longer than the window.
-4. Press Ctrl+Shift+Down.
-    You hear: ## Second heading, level 2.
-5. Press Ctrl+Shift+Down.
 
 ### Hear the line and column
 
@@ -60,7 +54,7 @@ Starts with: Open axDown with the file long.md.
 
 ### Turn word wrap off and on
 
-1. Press Ctrl+Home, Ctrl+Shift+Down, Ctrl+Shift+Down, Right, Right, Right.
+1. Press Ctrl+Home, Ctrl+Down, Ctrl+Down, Ctrl+Down, Ctrl+Down, Right, Right, Right.
 2. Press F11 (Word wrap; Options menu, Text).
     You hear: Word wrap, not checked.
 3. Press F11 (Word wrap; Options menu, Text).
@@ -532,7 +526,7 @@ Starts with: Open axDown with the file format.md.
 
 ### Make the word at the caret bold and take it off again
 
-1. Press Ctrl+Shift+Down.
+1. Press Ctrl+P (Paragraph; Navigation menu, Next).
 2. Press Ctrl+B (Bold; Actions menu, Format).
     You hear: Bold on.
 3. Press Ctrl+B (Bold; Actions menu, Format).
@@ -546,7 +540,7 @@ Starts with: Open axDown with the file format.md.
 
 ### Make several lines list items and undo it in one step
 
-1. Press Ctrl+Shift+Down.
+1. Press Down, Down, Home.
 2. Press Shift+Down, Shift+End.
 3. Choose List item in the Actions menu, Format.
     You hear: List item on, 2 lines.
@@ -604,6 +598,88 @@ Starts with: Open axDown with the file lines.md.
 2. Press F11 (Word wrap; Options menu, Text).
     You hear: Word wrap, not checked.
 3. Press End.
+
+### Read a long line with word wrap off in a proportional font
+
+1. Open axDown with the file wide2.md.
+2. Press End.
+3. Type "x".
+4. Type "y".
+5. Press Ctrl+Left 30 times.
+6. Press Home.
+
+## Move lines, heading sections and list items, and jump by heading, section and paragraph
+
+Starts with: Open axDown with the file moves.md.
+
+### Move a line down and back up
+
+1. Press F12 (Go to line; Navigation menu).
+2. Type "5".
+3. Press Enter.
+    You hear: Line 5 of 27.
+4. Press Alt+Down (Line down; Actions menu, Move).
+    You hear: Moved below line 5.
+5. Press Alt+Up (Line up; Actions menu, Move).
+    You hear: Moved above line 6.
+
+### Move a heading's section past the next one of its level
+
+1. Press F12 (Go to line; Navigation menu).
+2. Type "3".
+3. Press Enter.
+4. Press Shift+Alt+Down (Section down; Actions menu, Move).
+    You hear: Moved below the heading Beta.
+
+### Move a section first among its level
+
+1. Press Ctrl+End, Ctrl+Shift+Up.
+    You hear: Lists, heading level 2.
+2. Press Shift+Alt+Page Up (Section first among its level; Actions menu, Move).
+    You hear: Moved first, above the heading Alpha.
+3. Press Ctrl+Home, Ctrl+Shift+Down.
+    You hear: Lists, heading level 2.
+4. Press Ctrl+Z (Undo; Actions menu).
+    You hear: Undone.
+
+### Move a line to the top of its section
+
+1. Press F12 (Go to line; Navigation menu).
+2. Type "7".
+3. Press Enter.
+4. Press Alt+Page Up (Line to the top of the section; Actions menu, Move).
+    You hear: Moved to the top of the section Alpha.
+5. Press Ctrl+Z (Undo; Actions menu).
+    You hear: Undone.
+
+### Make a list item deeper and shallower
+
+1. Press F12 (Go to line; Navigation menu).
+2. Type "20".
+3. Press Enter.
+4. Press Alt+Right (List item deeper; Actions menu, Move).
+    You hear: Level 2.
+5. Press Alt+Left (List item shallower; Actions menu, Move).
+    You hear: Level 1.
+
+### Go to the end and the start of a heading section
+
+1. Press F12 (Go to line; Navigation menu).
+2. Type "3".
+3. Press Enter.
+4. Press Ctrl+Page Down (End of the heading section; Navigation menu).
+    You hear: deep text.
+5. Press Ctrl+Page Up (Start of the heading section; Navigation menu).
+    You hear: Alpha deeper, heading level 3.
+
+### Move by paragraph
+
+1. Press Ctrl+Home, Ctrl+P.
+    You hear: ## Alpha.
+2. Press Ctrl+P (Paragraph; Navigation menu, Next).
+    You hear: alpha one.
+3. Press Ctrl+Shift+P (Paragraph; Navigation menu, Previous).
+    You hear: ## Alpha.
 
 ## Answer a notice and use the command palette
 

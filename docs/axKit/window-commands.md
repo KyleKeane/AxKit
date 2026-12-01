@@ -428,19 +428,31 @@ every window" or under a heading that names the windows without it; under an app
 - Code block. Menu: Actions, Insert template. Key: none. Mark: change.
 - Link. Menu: Actions, Insert template. Key: none. Mark: change.
 - Table. Menu: Actions, Insert template. Key: none. Mark: change.
+- Line down. Menu: Actions, Move. Key: Alt+Down. Mark: change.
+- Line to the bottom of the section. Menu: Actions, Move. Key: Alt+Page Down. Mark: change.
+- Line to the top of the section. Menu: Actions, Move. Key: Alt+Page Up. Mark: change.
+- Line up. Menu: Actions, Move. Key: Alt+Up. Mark: change.
+- List item deeper. Menu: Actions, Move. Key: Alt+Right. Mark: change.
+- List item shallower. Menu: Actions, Move. Key: Alt+Left. Mark: change.
+- Section down. Menu: Actions, Move. Key: Shift+Alt+Down. Mark: change.
+- Section first among its level. Menu: Actions, Move. Key: Shift+Alt+Page Up. Mark: change.
+- Section last among its level. Menu: Actions, Move. Key: Shift+Alt+Page Down. Mark: change.
+- Section up. Menu: Actions, Move. Key: Shift+Alt+Up. Mark: change.
 - Copy. Menu: Context. Key: Ctrl+C. Mark: act.
 - Cut. Menu: Context. Key: Ctrl+X. Mark: act.
 - Paste. Menu: Context. Key: Ctrl+V. Mark: act.
 - Select all. Menu: Context. Key: Ctrl+A. Mark: change.
 - GitHub Flavored Markdown. Menu: Help, Markdown resources. Key: none. Mark: act.
 - Markdown basics. Menu: Help, Markdown resources. Key: none. Mark: act.
+- End of the heading section. Menu: Navigation. Key: Ctrl+Page Down. Mark: read.
 - Find. Menu: Navigation. Key: Ctrl+F. Mark: read.
 - Find first. Menu: Navigation. Key: none. Mark: read.
 - Find next. Menu: Navigation. Key: F3. Mark: read.
 - Find previous. Menu: Navigation. Key: Shift+F3. Mark: read.
 - Go to line. Menu: Navigation. Key: F12. Mark: read.
+- Start of the heading section. Menu: Navigation. Key: Ctrl+Page Up. Mark: read.
 - Block quote. Menu: Navigation, Next. Key: Ctrl+Q. Mark: read.
-- Heading. Menu: Navigation, Next. Key: Ctrl+H. Mark: read.
+- Heading. Menu: Navigation, Next. Key: Ctrl+H. Also: Ctrl+Shift+Down, Ctrl+Shift+Up. Mark: read.
 - Heading level 1. Menu: Navigation, Next. Key: Ctrl+1. Mark: read.
 - Heading level 2. Menu: Navigation, Next. Key: Ctrl+2. Mark: read.
 - Heading level 3. Menu: Navigation, Next. Key: Ctrl+3. Mark: read.
@@ -450,6 +462,7 @@ every window" or under a heading that names the windows without it; under an app
 - Link. Menu: Navigation, Next. Key: Ctrl+K. Mark: read.
 - List. Menu: Navigation, Next. Key: Ctrl+L. Mark: read.
 - List item. Menu: Navigation, Next. Key: Ctrl+I. Mark: read.
+- Paragraph. Menu: Navigation, Next. Key: Ctrl+P. Mark: read.
 - Table. Menu: Navigation, Next. Key: Ctrl+T. Mark: read.
 - Block quote. Menu: Navigation, Previous. Key: Ctrl+Shift+Q. Mark: read.
 - Heading. Menu: Navigation, Previous. Key: Ctrl+Shift+H. Mark: read.
@@ -462,6 +475,7 @@ every window" or under a heading that names the windows without it; under an app
 - Link. Menu: Navigation, Previous. Key: Ctrl+Shift+K. Mark: read.
 - List. Menu: Navigation, Previous. Key: Ctrl+Shift+L. Mark: read.
 - List item. Menu: Navigation, Previous. Key: Ctrl+Shift+I. Mark: read.
+- Paragraph. Menu: Navigation, Previous. Key: Ctrl+Shift+P. Mark: read.
 - Table. Menu: Navigation, Previous. Key: Ctrl+Shift+T. Mark: read.
 - Templates in axTemplate. Menu: Options, General. Key: none. Mark: open.
 - Word wrap. Menu: Options, Text. Key: F11. Mark: change.
@@ -912,13 +926,15 @@ every window" or under a heading that names the windows without it; under an app
 - Select all. Menu: Context. Key: Ctrl+A. Mark: change.
 - GitHub Flavored Markdown. Menu: Help, Markdown resources. Key: none. Mark: act.
 - Markdown basics. Menu: Help, Markdown resources. Key: none. Mark: act.
+- End of the heading section. Menu: Navigation. Key: Ctrl+Page Down. Mark: read.
 - Find. Menu: Navigation. Key: Ctrl+F. Mark: read.
 - Find first. Menu: Navigation. Key: none. Mark: read.
 - Find next. Menu: Navigation. Key: F3. Mark: read.
 - Find previous. Menu: Navigation. Key: Shift+F3. Mark: read.
 - Go to line. Menu: Navigation. Key: F12. Mark: read.
+- Start of the heading section. Menu: Navigation. Key: Ctrl+Page Up. Mark: read.
 - Block quote. Menu: Navigation, Next. Key: Ctrl+Q. Mark: read.
-- Heading. Menu: Navigation, Next. Key: Ctrl+H. Mark: read.
+- Heading. Menu: Navigation, Next. Key: Ctrl+H. Also: Ctrl+Shift+Down, Ctrl+Shift+Up. Mark: read.
 - Heading level 1. Menu: Navigation, Next. Key: Ctrl+1. Mark: read.
 - Heading level 2. Menu: Navigation, Next. Key: Ctrl+2. Mark: read.
 - Heading level 3. Menu: Navigation, Next. Key: Ctrl+3. Mark: read.
@@ -928,6 +944,7 @@ every window" or under a heading that names the windows without it; under an app
 - Link. Menu: Navigation, Next. Key: Ctrl+K. Mark: read.
 - List. Menu: Navigation, Next. Key: Ctrl+L. Mark: read.
 - List item. Menu: Navigation, Next. Key: Ctrl+I. Mark: read.
+- Paragraph. Menu: Navigation, Next. Key: Ctrl+P. Mark: read.
 - Table. Menu: Navigation, Next. Key: Ctrl+T. Mark: read.
 - Block quote. Menu: Navigation, Previous. Key: Ctrl+Shift+Q. Mark: read.
 - Heading. Menu: Navigation, Previous. Key: Ctrl+Shift+H. Mark: read.
@@ -940,6 +957,7 @@ every window" or under a heading that names the windows without it; under an app
 - Link. Menu: Navigation, Previous. Key: Ctrl+Shift+K. Mark: read.
 - List. Menu: Navigation, Previous. Key: Ctrl+Shift+L. Mark: read.
 - List item. Menu: Navigation, Previous. Key: Ctrl+Shift+I. Mark: read.
+- Paragraph. Menu: Navigation, Previous. Key: Ctrl+Shift+P. Mark: read.
 - Table. Menu: Navigation, Previous. Key: Ctrl+Shift+T. Mark: read.
 - Word wrap. Menu: Options, Text. Key: F11. Mark: change.
 - Edit in axDown. Menu: Session. Key: Ctrl+E. Mark: open.

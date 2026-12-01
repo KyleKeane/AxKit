@@ -277,6 +277,12 @@ Reached from anywhere: Ctrl+F5, free; from a choice in its place over the text: 
 
 What can be done here:
 
+- **Alt+Down**, Line down: stays here; says "The last line: nothing moved".
+- **Alt+Left**, List item shallower: stays here; says "Not a list item: nothing changed".
+- **Alt+Page Down**, Line to the bottom of the section: stays here; says "At the bottom of the text before the first heading: nothing moved".
+- **Alt+Page Up**, Line to the top of the section: stays here; says "At the top of the text before the first heading: nothing moved".
+- **Alt+Right**, List item deeper: stays here; says "Not a list item: nothing changed".
+- **Alt+Up**, Line up: stays here; says "The first line: nothing moved".
 - **Ctrl+1**, Heading level 1: stays here; says "No next heading level 1".
 - **Ctrl+2**, Heading level 2: stays here; says "No next heading level 2".
 - **Ctrl+3**, Heading level 3: stays here; says "No next heading level 3".
@@ -294,6 +300,9 @@ What can be done here:
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
 - **Ctrl+N**, New: stays here.
 - **Ctrl+O**, Open: to a Windows dialog over the text.
+- **Ctrl+P**, Paragraph: stays here; says "No next paragraph".
+- **Ctrl+Page Down**, End of the heading section: stays here.
+- **Ctrl+Page Up**, Start of the heading section: stays here.
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+Q**, Block quote: stays here; says "No next block quote".
 - **Ctrl+S**, Save: to a Windows dialog over the text.
@@ -307,6 +316,7 @@ What can be done here:
 - **Ctrl+Shift+I**, List item: stays here; says "No previous list item".
 - **Ctrl+Shift+K**, Link: stays here; says "No previous link".
 - **Ctrl+Shift+L**, List: stays here; says "No previous list".
+- **Ctrl+Shift+P**, Paragraph: stays here; says "No previous paragraph".
 - **Ctrl+Shift+Q**, Block quote: stays here; says "No previous block quote".
 - **Ctrl+Shift+S**, Save as: to a Windows dialog over the text.
 - **Ctrl+Shift+T**, Table: stays here; says "No previous table".
@@ -325,8 +335,12 @@ What can be done here:
 - **F6**: stays here.
 - **F7**: stays here.
 - **F9**, Say the status: stays here; says "Untitled. Line 1, Column 1 · UTF-8 · CRLF".
+- **Shift+Alt+Down**, Section down: stays here; says "Not under a heading: nothing moved".
 - **Shift+Alt+Left**, Heading shallower: stays here; says "No heading".
+- **Shift+Alt+Page Down**, Section last among its level: stays here; says "Not under a heading: nothing moved".
+- **Shift+Alt+Page Up**, Section first among its level: stays here; says "Not under a heading: nothing moved".
 - **Shift+Alt+Right**, Heading deeper: stays here; says "Heading 1".
+- **Shift+Alt+Up**, Section up: stays here; says "Not under a heading: nothing moved".
 - **Shift+F3**, Find previous: to a question over the text.
 - **Shift+Tab**: stays here.
 - **Tab**: stays here.
@@ -550,6 +564,9 @@ What can be done here:
 - **Ctrl+L**, List: stays here; says "List with 3 items, first item of the list".
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
 - **Ctrl+O**, Open: to a Windows dialog over the text.
+- **Ctrl+P**, Paragraph: stays here; says "This file has headings, links, lists, a block quote and a table, for the navigation keys.".
+- **Ctrl+Page Down**, End of the heading section: stays here; says "The last line of the readme. Another update is mentioned here, for F3.".
+- **Ctrl+Page Up**, Start of the heading section: stays here.
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+Q**, Block quote: stays here; says "Block quote, A block quote, for Ctrl+Q.".
 - **Ctrl+S**: stays here; says "Nothing to save here".
@@ -563,6 +580,7 @@ What can be done here:
 - **Ctrl+Shift+I**, List item: stays here; says "No previous list item".
 - **Ctrl+Shift+K**, Link: stays here; says "No previous link".
 - **Ctrl+Shift+L**, List: stays here; says "No previous list".
+- **Ctrl+Shift+P**, Paragraph: stays here; says "No previous paragraph".
 - **Ctrl+Shift+Q**, Block quote: stays here; says "No previous block quote".
 - **Ctrl+Shift+T**, Table: stays here; says "No previous table".
 - **Ctrl+Shift+Tab**: to the details.
@@ -607,6 +625,9 @@ What can be done here:
 - **Ctrl+L**, List: stays here; says "List with 3 items, first item of the list".
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
 - **Ctrl+O**, Open: to a Windows dialog over the details.
+- **Ctrl+P**, Paragraph: stays here; says "This file has headings, links, lists, a block quote and a table, for the navigation keys.".
+- **Ctrl+Page Down**, End of the heading section: stays here; says "The last line of the readme. Another update is mentioned here, for F3.".
+- **Ctrl+Page Up**, Start of the heading section: stays here.
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+Q**, Block quote: stays here; says "Block quote, A block quote, for Ctrl+Q.".
 - **Ctrl+S**: stays here; says "Nothing to save here".
@@ -620,6 +641,7 @@ What can be done here:
 - **Ctrl+Shift+I**, List item: stays here; says "No previous list item".
 - **Ctrl+Shift+K**, Link: stays here; says "No previous link".
 - **Ctrl+Shift+L**, List: stays here; says "No previous list".
+- **Ctrl+Shift+P**, Paragraph: stays here; says "No previous paragraph".
 - **Ctrl+Shift+Q**, Block quote: stays here; says "No previous block quote".
 - **Ctrl+Shift+T**, Table: stays here; says "No previous table".
 - **Ctrl+Shift+Tab**: to the text.

@@ -13,6 +13,16 @@ namespace AxKit.Forms;
 public sealed record TextJump(Keys Next, Keys Previous, string Name, Func<string, int, Element?> NextOf, Func<string, int, Element?> PreviousOf)
 {
     /// <summary>
+    /// A second key for the next one, in the editor alone (no notice, no navigation mode letter): axDown's and
+    /// axPreview's Ctrl+Shift+Down, the next heading, the heading being the parent of a Markdown text's lines
+    /// (docs/axDown/SPEC.md AD-2.3b, batch K2). <see cref="Keys.None"/> for none.
+    /// </summary>
+    public Keys NextAlso { get; init; }
+
+    /// <summary>A second key for the previous one, as <see cref="NextAlso"/>: Ctrl+Shift+Up, the previous heading.</summary>
+    public Keys PreviousAlso { get; init; }
+
+    /// <summary>
     /// The pairs every notice's text takes (AX-7.2), the letters of axClaude's transcript: h and Shift+H for the next
     /// and the previous heading, 1 to 6 and Shift with them for one level. A read-only text has no use for typed
     /// letters, so they are free in every window; an editor's notices take these and the editor's own Ctrl+letter pairs.
@@ -29,7 +39,7 @@ public sealed record TextJump(Keys Next, Keys Previous, string Name, Func<string
     /// object). One table, the window's, for both modes; a change of a Ctrl key changes its letter.
     /// </summary>
     public static IReadOnlyList<TextJump> Letters(IReadOnlyList<TextJump> jumps) =>
-        [.. jumps.Select(jump => jump with { Next = jump.Next & ~Keys.Control, Previous = jump.Previous & ~Keys.Control })];
+        [.. jumps.Select(jump => jump with { Next = jump.Next & ~Keys.Control, Previous = jump.Previous & ~Keys.Control, NextAlso = Keys.None, PreviousAlso = Keys.None })];
 
     /// <summary>The pair for a Markdown kind, with the level narrowing headings (0 for any).</summary>
     public static TextJump Markdown(Keys next, Keys previous, ElementKind kind, int level = 0) =>

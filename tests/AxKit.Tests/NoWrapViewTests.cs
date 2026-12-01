@@ -35,11 +35,63 @@ public class NoWrapViewTests
     [Fact]
     public void Past_the_left_edge_the_caret_stands_just_inside_it()
     {
-        // The view from 200; Left took the caret to 196; the control jumped back to 100.
-        var left = 100 + (NoWrapView.Scroll(leftBefore: 200, leftAfter: 100, caret: 196, Width, Unit) * Unit);
-        Assert.InRange(196 - left, 0, Unit - 1);
+        // The view from 1200; Left took the caret to 1196; the control jumped back to 1100.
+        var left = 1100 + (NoWrapView.Scroll(leftBefore: 1200, leftAfter: 1100, caret: 1196, Width, Unit) * Unit);
+        Assert.InRange(1196 - left, 0, Unit - 1);
         // Home: the caret at 0, the view to its start.
         Assert.True(300 + (NoWrapView.Scroll(300, 300, 0, Width, Unit) * Unit) <= 0);
+    }
+
+    [Fact]
+    public void Past_the_left_edge_near_the_line_start_the_view_goes_to_the_start()
+    {
+        // The second look at K1, L1: the view from 200, Left took the caret to 196, less than a view from the start:
+        // the whole start of the line shown, as Home shows it, never a view from 196 with the start just out of sight.
+        foreach (var after in new[] { 100, 196, 203 })
+        {
+            Assert.True(after + (NoWrapView.Scroll(leftBefore: 200, leftAfter: after, caret: 196, Width, Unit) * Unit) <= 0);
+        }
+
+        // Down from a long line scrolled far to a short one: the short line's start in view.
+        Assert.True(1413 + (NoWrapView.Scroll(1413, 1413, 35, Width, Unit) * Unit) <= 0);
+        // Places measured from a right-to-left first line, below 0: the step of one character, as before.
+        var left = -500 + (NoWrapView.Scroll(-400, -500, -404, Width, Unit) * Unit);
+        Assert.InRange(-404 - left, 0, Unit - 1);
+    }
+
+    [Fact]
+    public void The_unit_is_the_controls_not_the_fonts_average_width()
+    {
+        // The second look at K1, M1: Segoe UI 9 has an average width of 6, and the EDIT control scrolls by 7, worked out
+        // as Windows does from the width of a to z and A to Z (here 350 pixels: (350/26 + 1)/2 = 7).
+        Assert.Equal(7, NoWrapView.Unit(proportional: true, averageWidth: 6, lettersWidth: 350));
+        // A fixed-pitch font: its average width.
+        Assert.Equal(7, NoWrapView.Unit(proportional: false, averageWidth: 7, lettersWidth: 364));
+        // Nothing measured: the average width.
+        Assert.Equal(6, NoWrapView.Unit(proportional: true, averageWidth: 6, lettersWidth: 0));
+    }
+
+    [Fact]
+    public void With_the_wrong_unit_the_caret_ends_outside_and_room_says_so()
+    {
+        // Why the unit matters: the caret typed to 1500, the control's jump to 1400; 49 steps worked out in 6 and taken
+        // in 7 put the view at 1057 to 1456, and the caret ends past its right edge, out of sight.
+        var left = 1400 + (NoWrapView.Scroll(0, 1400, 1500, Width, 6) * 7);
+        Assert.Equal(1, NoWrapView.Outside(left, 1500, Width));
+        Assert.Equal(-1, NoWrapView.Room(left, 1500, Width, 7));
+        // With the control's own unit it stands inside, within a step of the edge.
+        var right = 1400 + (NoWrapView.Scroll(0, 1400, 1500, Width, 7) * 7);
+        Assert.Equal(0, NoWrapView.Outside(right, 1500, Width));
+        Assert.Equal(0, NoWrapView.Room(right, 1500, Width, 7));
+    }
+
+    [Fact]
+    public void Room_is_minus_one_for_a_caret_outside_the_view_on_either_side()
+    {
+        Assert.Equal(-1, NoWrapView.Room(100, 99, Width, Unit));
+        Assert.Equal(-1, NoWrapView.Room(100, 100 + Width, Width, Unit));
+        Assert.Equal(0, NoWrapView.Room(100, 100 + Width - 1, Width, Unit));
+        Assert.Equal((Width - 1) / Unit, NoWrapView.Room(100, 100, Width, Unit));
     }
 
     [Fact]

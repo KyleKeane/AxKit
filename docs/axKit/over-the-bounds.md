@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-934 goals counted: 87 over four actions, 87 at four, 760 within three.
+942 goals counted: 87 over four actions, 93 at four, 762 within three.
 The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -100,10 +100,16 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 
 - **Open, save and switch files in axDown: Start a new document when the text has changes**, 4 actions (`tests/scripts/axDown/03-files.txt`): New (Ctrl+N); Escape; New (Ctrl+N); Enter. Not counted, the example: Type "Added.".
 - **Open, save and switch files in axDown: Reload a file that another program changed**, 4 actions (`tests/scripts/axDown/03-files.txt`): Save (Ctrl+S); Tab; Tab; Enter.
-- **Give a line, a word and several lines their Markdown format, and take it away again: Make several lines list items and undo it in one step**, 4 actions (`tests/scripts/axDown/17-format.txt`): Ctrl+Shift+Down, Shift+Down, Shift+End (one move); List item, Actions, Format (F1, its name and Enter: 2); Ctrl+Z (Undo).
+- **Give a line, a word and several lines their Markdown format, and take it away again: Make several lines list items and undo it in one step**, 4 actions (`tests/scripts/axDown/17-format.txt`): Down, Down, Home, Shift+Down, Shift+End (one move); List item, Actions, Format (F1, its name and Enter: 2); Ctrl+Z (Undo).
 - **Put a template in at the caret: a link around the selected words, a table, and a template of your own: Make the selected word a link and type its address**, 4 actions (`tests/scripts/axDown/18-templates.txt`): Shift+End; Link, Actions, Insert template (F1, its name and Enter: 2); Type "https://example.org".
 - **Put a template in at the caret: a link around the selected words, a table, and a template of your own: Put in a table and type into its first cell**, 4 actions (`tests/scripts/axDown/18-templates.txt`): Ctrl+End; Table, Actions, Insert template (F1, its name and Enter: 2); Type "Name".
 - **Put a template in at the caret: a link around the selected words, a table, and a template of your own: Put in a template of your own from the command palette, with the selected words carried into it**, 4 actions (`tests/scripts/axDown/18-templates.txt`): Ctrl+Home, Down, Down, Shift+End (one move); Command palette (F1); Type "meeting" and Enter; Type "of Monday".
+- **Add a line after a paragraph, and read a long line with word wrap off: Read a long line with word wrap off in a proportional font**, 4 actions (`tests/scripts/axDown/19-new-line-and-the-view.txt`): End; Type "x"; Type "y"; Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Ctrl+Left, Home (one move).
+- **Move lines, heading sections and list items, and jump by heading, section and paragraph: Move a line down and back up**, 4 actions (`tests/scripts/axDown/20-moves-and-jumps.txt`): F12 (Go to line); Type "5" and Enter; Alt+Down (Line down); Alt+Up (Line up).
+- **Move lines, heading sections and list items, and jump by heading, section and paragraph: Move a section first among its level**, 4 actions (`tests/scripts/axDown/20-moves-and-jumps.txt`): Ctrl+End, Ctrl+Shift+Up (one move); Alt+Shift+Page Up (Section first among its level); Ctrl+Home, Ctrl+Shift+Down (one move); Ctrl+Z (Undo).
+- **Move lines, heading sections and list items, and jump by heading, section and paragraph: Move a line to the top of its section**, 4 actions (`tests/scripts/axDown/20-moves-and-jumps.txt`): F12 (Go to line); Type "7" and Enter; Alt+Page Up (Line to the top of the section); Ctrl+Z (Undo).
+- **Move lines, heading sections and list items, and jump by heading, section and paragraph: Make a list item deeper and shallower**, 4 actions (`tests/scripts/axDown/20-moves-and-jumps.txt`): F12 (Go to line); Type "20" and Enter; Alt+Right (List item deeper); Alt+Left (List item shallower).
+- **Move lines, heading sections and list items, and jump by heading, section and paragraph: Move by paragraph**, 4 actions (`tests/scripts/axDown/20-moves-and-jumps.txt`): Ctrl+Home; Ctrl+P (Paragraph); Ctrl+P (Paragraph); Ctrl+Shift+P (Paragraph).
 
 ## axFile
 

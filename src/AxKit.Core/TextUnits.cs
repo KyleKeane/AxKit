@@ -5,7 +5,10 @@ namespace AxKit.Core;
 /// the logical line, everything between two line breaks however many rows word wrap shows it on, and the
 /// paragraph, a run of lines with text up to a blank line, where a blank line is empty or holds only spaces;
 /// in a field with no blank line between two lines with text, each line is a paragraph of its own. A line break is
-/// <c>\r\n</c>, as the edit control holds it, or a lone <c>\n</c>; a last line without one is a line. Offsets are
+/// <c>\r\n</c>, as the edit control holds it, or a lone <c>\n</c>; a last line without one is a line. The control
+/// itself breaks only at <c>\r\n</c> and shows a lone <c>\n</c> on the same row (probed 2026-11-30, the second look at
+/// K1, L5): the bundle's texts reach a field with <c>\r\n</c>, and a lone <c>\n</c> pasted in is the one place where two
+/// lines here are one row there. A lone <c>\r</c> is no break for either. Offsets are
 /// character indexes, the caret's included; the text's length is the place after its last character. Pure and
 /// tested (<c>TextUnitsTests</c>); <c>AxKit.Forms/EditKeys</c> puts the caret where these say.
 /// </summary>
@@ -45,7 +48,7 @@ public static class TextUnits
         return start < caret || start == 0 ? start : LineStart(text, start - 1);
     }
 
-    /// <summary>Whether the line that starts at <paramref name="lineStart"/> is blank: empty, or only spaces and tabs.</summary>
+    /// <summary>Whether the line that starts at <paramref name="lineStart"/> is blank: empty, or only white space as <c>char.IsWhiteSpace</c> counts it (spaces, tabs, a no-break space; L9).</summary>
     public static bool IsBlank(string text, int lineStart)
     {
         var end = LineEnd(text, lineStart);

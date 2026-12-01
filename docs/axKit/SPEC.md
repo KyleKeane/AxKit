@@ -878,9 +878,19 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   2026-11-30: the Windows control jumped by a large part of its width the first times the caret passed the right
   edge, which was jarring): when the caret passes the right or the left edge, by typing, an arrow, End, Home, a paste
   or any key, the view scrolls so that the caret stands just inside that edge, never further; the caret never moves
-  for it (`EditKeys.KeepView`, `AxKit.Core/NoWrapView`). `TextBoxTests` fails on a plain `TextBox`, on a text control
+  for it (`EditKeys.KeepView`, `AxKit.Core/NoWrapView`). Past the left edge less than a view's width from the line's
+  start (Down to a short line from a long one scrolled far), the view goes to the line's start, as Home shows it. The
+  step is the control's own, which Windows works out from the font (the width of a to z and A to Z halved over 26
+  for a proportional font, `NoWrapView.Unit`: 7 pixels for Segoe UI 9, whose average character is 6), and the view is
+  measured again after the scroll and stepped once more while the caret is outside it; a change of the field's size
+  scrolls the caret back into view the same way. The automation state's "room" is -1 for a caret outside the view
+  (the second look at K1, 2026-11-30; a step taken as the font's average width left the caret out of sight with
+  Segoe UI, and "room" said 0). `TextBoxTests` fails on a plain `TextBox`, on a text control
   of another kind (a rich text box, a class of its own), on a second subscription of the keys, which would move the
-  caret twice, and on a window that acts on the line, paragraph or new line keys or the view itself.
+  caret twice, and on a window that acts on the line, paragraph or new line keys or the view itself, by their names
+  in `BundleKeys` or written out (`Keys.Control | Keys.Up`), outside a key table. A window that gives a Markdown
+  text the heading as the parent (axDown, axPreview) declares the keys it takes in their place
+  (`AxKitTextBox.WindowTextKeys`) and handles them as commands of its own (docs/axDown/SPEC.md AD-2.3b).
 - AX-8.10 **Fields and forms: standard controls, used the standard way** (the user's decisions of 2026-11-14). The
   reason: a screen reader user in a field knows only that they are in a field. No visual clue tells what kind of
   form it is, and an interface used rarely must not need a remembered name or a change of mode. So a form is made of
@@ -1403,8 +1413,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   and the parent the paragraph (AX-8.19); in a list of the item window the unit is the item, as Up and Down, and the
   parent the section (`ItemKeys.PreviousSection`, Ctrl+Shift+Up and Ctrl+Shift+Down; axTask's Move up and Move down
   on Alt+Up and Alt+Down, Move to the top and to the bottom on Alt+Page Up and Alt+Page Down, TK-4.9). Rule 4's Alt
-  with an arrow reads "acts on what you are on" from that day. axDown's headings, a list's Page keys and axJSON's
-  values come with the later batches of the same work; axTerminal's Ctrl+Up and Ctrl+Down in its command field stay
+  with an arrow reads "acts on what you are on" from that day. In axDown and axPreview the parent of the lines is the
+  heading section, and the paragraph has its letter, Ctrl+P (batch K2, docs/axDown/SPEC.md AD-2.3b; axDown's moves
+  by these units AD-12.7); a list's Page keys and axJSON's values come with the later batches of the same work; axTerminal's Ctrl+Up and Ctrl+Down in its command field stay
   its history (AX-8.4), an exception the maintainer weighs.
 
 - AX-8.19 **The text field's units and their keys** (the maintainer's asks of 2026-11-30, before 6.0.0; one shared
@@ -1413,7 +1424,11 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     without a line break is a line. **A paragraph** is a run of lines with text up to a blank line, a blank line being
     empty or holding only spaces; in a field with no blank line between two lines with text, each line is a paragraph
     of its own (blank lines before the first text and after the last do not count, so a field ended with Enter keeps
-    its lines as paragraphs). A blank line belongs to no paragraph.
+    its lines as paragraphs). A blank line belongs to no paragraph. "Spaces" are every character .NET counts as white
+    space (`char.IsWhiteSpace`): the space, the tab, the no-break space and the other Unicode spaces (the second look
+    at K1, L9). A line break is the edit control's own, a carriage return and a line feed; `TextUnits` counts a lone
+    line feed as one too, where the control shows it on the same row (a lone carriage return is no break for
+    either; the second look at K1, L5: the bundle's texts reach a field with both characters).
   - **Ctrl+Down** goes to the start of the next logical line, on the last line to the end of the text; **Ctrl+Up** to
     the start of the line the caret is in when it is past it, else to the start of the line before. With word wrap
     on they go by the whole line where Up and Down go by the row shown. NVDA reads the line itself, as for its own
@@ -1439,7 +1454,10 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     here", each with the refused sound, and nothing changes; navigation mode refuses both keys (AX-8.13).
   - In a form (AX-8.10) Ctrl+Up and Ctrl+Down go to the previous and the next field, the form's unit; a box of several
     lines there keeps its paragraph, Page and new line keys. In axTerminal's command field Ctrl+Up and Ctrl+Down are
-    the history (AX-8.4), and navigation mode gives them the lines there too, as before.
+    the history (AX-8.4), and navigation mode gives them the lines there too, as before. In axDown's and axPreview's
+    text, Markdown, the parent is the heading section: Ctrl+Shift+Up and Down go by heading and Ctrl+Page Up and Down
+    to the section's first and last line, and Ctrl+P and Ctrl+Shift+P by paragraph (batch K2, docs/axDown/SPEC.md
+    AD-2.3b); their notices keep the paragraph.
   - The F1 texts name the keys from the table (`EditKeys.KeysLine`); the key test names them by the bundle's names
     (AX-8.12).
 

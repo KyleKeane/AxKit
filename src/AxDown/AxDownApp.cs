@@ -44,7 +44,28 @@ public static class AxDownApp
             new EditorTemplate("&Table", "| {caret} |  |\n| --- | --- |\n|  |  |"),
             // A fenced block with the selection inside it and the caret after it.
             new EditorTemplate("&Code block", "```\n{selection}{caret}\n```"),
-        ]);
+        ],
+        Moves: MoveCommands(),
+        Places: MarkdownKeys.Places);
+
+    /// <summary>
+    /// Actions, Move (SPEC.md AD-12.7, batch K2): each item one function of <see cref="MarkdownMove"/>, Alt with an
+    /// arrow on the unit (the line, the list item), Alt+Shift on its parent (the heading section), Alt with Page Up or
+    /// Page Down to the parent's edge.
+    /// </summary>
+    private static IReadOnlyList<EditorChange> MoveCommands() =>
+    [
+        new("Line &up", AxDownKeys.LineUp, (text, start, length) => Edit(MarkdownMove.LineUp(text, start, length))),
+        new("Line &down", AxDownKeys.LineDown, (text, start, length) => Edit(MarkdownMove.LineDown(text, start, length))),
+        new("Line to the &top of the section", AxDownKeys.LineToSectionTop, (text, start, length) => Edit(MarkdownMove.LineToEdge(text, start, length, toEnd: false))),
+        new("Line to the &bottom of the section", AxDownKeys.LineToSectionBottom, (text, start, length) => Edit(MarkdownMove.LineToEdge(text, start, length, toEnd: true))),
+        new("&Section up", AxDownKeys.SectionUp, (text, start, _) => Edit(MarkdownMove.Section(text, start, -1))),
+        new("S&ection down", AxDownKeys.SectionDown, (text, start, _) => Edit(MarkdownMove.Section(text, start, 1))),
+        new("Section &first among its level", AxDownKeys.SectionFirst, (text, start, _) => Edit(MarkdownMove.SectionToEdge(text, start, toEnd: false))),
+        new("Section &last among its level", AxDownKeys.SectionLast, (text, start, _) => Edit(MarkdownMove.SectionToEdge(text, start, toEnd: true))),
+        new("List item dee&per", AxDownKeys.ListItemDeeper, (text, start, _) => Edit(MarkdownMove.ListDepth(text, start, deeper: true))),
+        new("List item s&hallower", AxDownKeys.ListItemShallower, (text, start, _) => Edit(MarkdownMove.ListDepth(text, start, deeper: false))),
+    ];
 
     /// <summary>
     /// Actions, Format (SPEC.md AD-12): each item one function of <see cref="MarkdownEdit"/> on the caret's line

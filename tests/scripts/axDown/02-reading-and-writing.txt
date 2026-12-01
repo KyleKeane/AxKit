@@ -19,51 +19,54 @@ expect quiet 1000
 expect state Line 3, Column 11
 
 # Goal: Move by paragraph
-# 2.3a, bundle AX-8.19: Ctrl+Shift+Down to the next paragraph, a heading with blank lines around it being one of its
-# own, the line reached said once; Ctrl+Shift+Up back.
-keys ctrl+home
-keys ctrl+shift+down
-expect said ! The first paragraph, one line.
-expect focus The first paragraph, one line.
-keys ctrl+shift+down
+# 2.3a, SPEC.md AD-2.3b (batch K2): Ctrl+P to the next paragraph, a heading with blank lines around it being one of its
+# own, its first line said once; Ctrl+Shift+P back. In axDown Ctrl+Shift+Down and Up go by heading, the parent of a
+# Markdown text's lines (20-moves-and-jumps). From line 3, the next paragraph.
+keys ctrl+p
 expect said ! This line is longer than the window
 expect focus This line is longer than the window
+# Check: Each paragraph is reached in turn, a heading with blank lines around it one of its own
+keys ctrl+home
+keys ctrl+p
+expect said ! The first paragraph, one line.
+expect focus The first paragraph, one line.
+keys ctrl+p
+expect said ! This line is longer than the window
 # Below the wrapped line the focus answer's value is a wrapped row off (see the report); the status bar's middle dot is matched as the JSON spells it, \u00B7, so the status bar's line is checked.
-keys ctrl+shift+down
+keys ctrl+p
 expect said ! ## Second heading, level 2
 expect state Line 7, Column 1 \u00B7
-keys ctrl+shift+down
+keys ctrl+p
 expect state Line 9, Column 1 \u00B7
 # Goal: Hear the line and column
 # F8, Say the status (bundle AX-7.10), from the text: the status bar's two parts as one announcement, the caret unmoved.
 do Say the status
 expect said Line 9, Column 1
 expect state Line 9, Column 1 \u00B7
-# Check: Moving by paragraph stops at a paragraph's start and at the file's end
-# From inside a paragraph Ctrl+Shift+Up goes to its start first, then to the one before.
+# Check: Moving by paragraph stops at a paragraph's start and at the last one
+# From inside a paragraph Ctrl+Shift+P goes to its start first, then to the one before.
 keys down
 expect state Line 10, Column 1 \u00B7
-keys ctrl+shift+up
+keys ctrl+shift+p
 expect state Line 9, Column 1 \u00B7
-keys ctrl+shift+up
+keys ctrl+shift+p
 expect state Line 7, Column 1 \u00B7
-# From the last paragraph Ctrl+Shift+Down goes to the end of the file, and once more plays the edge sound.
-keys ctrl+end ctrl+shift+up
+# From the last paragraph Ctrl+P has none to go to, and says so; the caret stays.
+keys ctrl+end ctrl+shift+p
 expect state Line 14, Column 1 \u00B7
-keys ctrl+shift+down
-expect state Line 14, Column 32 \u00B7
-keys ctrl+shift+down
-expect said \u266A Edge
-expect state Line 14, Column 32 \u00B7
-# Check: Ctrl+Page Up and Ctrl+Page Down go to the paragraph's start and end
-# Line 10 is the second line of the paragraph that starts on line 9: its start, then its end at "it.".
-keys ctrl+home ctrl+shift+down ctrl+shift+down ctrl+shift+down ctrl+shift+down down right
+keys ctrl+p
+expect said ! No next paragraph
+expect state Line 14, Column 1 \u00B7
+# Check: Ctrl+Page Up and Ctrl+Page Down go to the heading section's first and last line
+# Line 10 is in the section of the level 2 heading on line 7, which holds the level 3 one: its heading, then the end
+# of its last line with text, the file's last.
+keys ctrl+home ctrl+p ctrl+p ctrl+p ctrl+p down right
 keys ctrl+pageup
-expect said ! A paragraph of two lines,
-expect state Line 9, Column 1 \u00B7
+expect said ! Second heading, level 2, heading level 2
+expect state Line 7, Column 1 \u00B7
 keys ctrl+pagedown
-expect said ! the second line of it.
-expect state Line 10, Column 23 \u00B7
+expect said ! The last paragraph of the file.
+expect state Line 14, Column 32 \u00B7
 keys ctrl+pagedown
 expect said \u266A Edge
 
@@ -85,7 +88,7 @@ expect quiet 1000
 
 # Goal: Turn word wrap off and on
 # 2.4: word wrap off and on, the caret on the same character.
-keys ctrl+home ctrl+shift+down ctrl+shift+down right right right
+keys ctrl+home ctrl+down ctrl+down ctrl+down ctrl+down right right right
 do Word wrap
 expect said ! Word wrap, not checked
 expect focus This line is longer than the window

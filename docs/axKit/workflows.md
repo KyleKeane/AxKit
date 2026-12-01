@@ -562,7 +562,16 @@ Steps and keys: `docs/axKit/workflows/axDown.md` (in Claude's working folder: `w
     - Add a new line after the paragraph
     - Add a new line at the end of the text
     - Read a long line with word wrap off, one character at a time
-21. **Answer a notice and use the command palette**
+    - Read a long line with word wrap off in a proportional font
+21. **Move lines, heading sections and list items, and jump by heading, section and paragraph**
+    - Move a line down and back up
+    - Move a heading's section past the next one of its level
+    - Move a section first among its level
+    - Move a line to the top of its section
+    - Make a list item deeper and shallower
+    - Go to the end and the start of a heading section
+    - Move by paragraph
+22. **Answer a notice and use the command palette**
     - Read the keyboard shortcuts
     - Find a command in the command palette
 
@@ -920,7 +929,7 @@ Steps and keys: `docs/axKit/workflows/axPreview.md` (in Claude's working folder:
     - Move to a block quote
     - Move to a table
     - Find a word in the text
-    - Move by page and by paragraph
+    - Move by page, by heading and by paragraph
     - Turn word wrap off and on
     - Read the keyboard shortcuts
     - Reload the file after a change

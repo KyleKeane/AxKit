@@ -3,9 +3,9 @@
 Written by `tools/key-map.ps1` from `docs/axKit/window-commands.json`, `src/AxKit.Forms/BundleKeys.cs` and
 `docs/axKit/key-families.json`; never edit it by hand. Every key of every window and what it does in each app.
 
-The inventory holds 1073 commands with a key in 19 apps, on 145 different keys, counting the
-second keys some commands answer. 72 keys have one meaning wherever they are; 73 have several.
-22 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
+The inventory holds 1091 commands with a key in 19 apps, on 152 different keys, counting the
+second keys some commands answer. 73 keys have one meaning wherever they are; 79 have several.
+24 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
 are window keys, each in its window's own table.
 
 A key has one meaning when every command on it carries the same name in every app. The inventory lists the
@@ -56,6 +56,8 @@ In this order: plain keys, F-keys, Ctrl, Ctrl+Shift, Alt, others.
 - Ctrl+Home. Window key, in axClip, axStart and axTemplate: First match.
 - Ctrl+Left arrow. Window key, in axMedia alone: Back 15 seconds.
 - Ctrl+Minus. Bundle key, in every app: Smaller text.
+- Ctrl+Page Down. Bundle key, in axDown and axPreview: End of the heading section.
+- Ctrl+Page Up. Bundle key, in axDown and axPreview: Start of the heading section.
 - Ctrl+Plus. Bundle key, in every app: Larger text.
 - Ctrl+Right arrow. Window key, in axMedia alone: Forward 15 seconds.
 - Ctrl+Slash. Bundle key, in every app: Ask about this window.
@@ -68,23 +70,22 @@ In this order: plain keys, F-keys, Ctrl, Ctrl+Shift, Alt, others.
 - Ctrl+Shift+H. Window key, in axDown and axPreview: Heading.
 - Ctrl+Shift+J. Window key, in axJSON alone: Object.
 - Ctrl+Shift+O. Window key, in axMedia alone: Add folder.
+- Ctrl+Shift+P. Window key, in axDown and axPreview: Paragraph.
 - Ctrl+Shift+Q. Window key, in axDown and axPreview: Block quote.
 - Ctrl+Shift+T. Window key, in axDown and axPreview: Table.
 - Ctrl+Shift+U. Window key, in axGIT alone: Unstage.
 - Ctrl+Shift+V. Window key, in axPreview alone: Read the clipboard's picture.
 - Ctrl+Shift+Z. Window key, in axDown and axJSON: Redo.
-- Ctrl+Shift+Down arrow. Bundle key, in axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Next section.
 - Ctrl+Shift+Left arrow. Window key, in axMedia alone: Previous file.
 - Ctrl+Shift+Right arrow. Window key, in axMedia alone: Next file.
-- Ctrl+Shift+Up arrow. Bundle key, in axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Previous section.
 - Alt+0. Window key, in axTask alone: All tasks.
+- Shift+Alt+Down arrow. Window key, in axDown alone: Section down.
 - Alt+Enter. Bundle key, in axFile alone: Properties.
-- Alt+Left arrow. Window key, in axJSON alone: Add a member.
 - Shift+Alt+Left arrow. Window key, in axDown alone: Heading shallower.
-- Alt+Page Down. Window key, in axTask alone: Move to the bottom of the list.
-- Alt+Page Up. Window key, in axTask alone: Move to the top of the list.
-- Alt+Right arrow. Window key, in axJSON alone: Choose a value.
+- Shift+Alt+Page Down. Window key, in axDown alone: Section last among its level.
+- Shift+Alt+Page Up. Window key, in axDown alone: Section first among its level.
 - Shift+Alt+Right arrow. Window key, in axDown alone: Heading deeper.
+- Shift+Alt+Up arrow. Window key, in axDown alone: Section up.
 - Shift+Escape. Window key, in axTerminal alone: Send Escape.
 - Shift+Space. Window key, in axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Select to here.
 
@@ -319,6 +320,16 @@ Window key, in axGIT, axJSON, axPreview, axProcess and axTask. 5 meanings.
 - axTask: Show in axFile.
 - axProcess: Show program in axFile.
 
+### Alt+Down arrow
+
+Window key, in axDown, axJSON, axMedia, axTask and axTerminal. 5 meanings.
+
+- axDown: Line down.
+- axTask: Move down in the list.
+- axJSON: Next value.
+- axTerminal: Recent commands.
+- axMedia: Slower.
+
 ### Left arrow
 
 Window key, in axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 4 meanings.
@@ -364,6 +375,15 @@ Window key, in axDown, axGIT, axJSON, axPass and axPreview. 4 meanings.
 - axPass: Lock.
 - axGIT: Pull.
 
+### Ctrl+P
+
+Window key, in axClaude, axClip, axDown, axGIT and axPreview. 4 meanings.
+
+- axDown and axPreview: Paragraph.
+- axClaude: Next permission mode.
+- axClip: Pause recording.
+- axGIT: Push.
+
 ### Alt+1
 
 Window key, in axChat, axClaude, axGIT, axProcess and axTerminal. 4 meanings.
@@ -391,14 +411,14 @@ Window key, in axChat, axClaude, axGIT, axProcess and axTerminal. 4 meanings.
 - axTerminal: Latest output.
 - axProcess: Startup.
 
-### Alt+Down arrow
+### Alt+Up arrow
 
-Window key, in axJSON, axMedia, axTask and axTerminal. 4 meanings.
+Window key, in axDown, axJSON, axMedia and axTask. 4 meanings.
 
-- axTask: Move down in the list.
-- axJSON: Next value.
-- axTerminal: Recent commands.
-- axMedia: Slower.
+- axMedia: Faster.
+- axDown: Line up.
+- axTask: Move up in the list.
+- axJSON: Previous value.
 
 ### Ctrl+J
 
@@ -537,14 +557,6 @@ Window key, in axClaude, axTask and axTerminal. 3 meanings.
 - axTask: Move to a list.
 - axTask: Move to section.
 
-### Ctrl+P
-
-Window key, in axClaude, axClip and axGIT. 3 meanings.
-
-- axClaude: Next permission mode.
-- axClip: Pause recording.
-- axGIT: Push.
-
 ### Ctrl+R
 
 Window key, in axAutomate, axGIT and axJSON. 3 meanings.
@@ -576,14 +588,6 @@ Window key, in axDown, axPreview and axTask. 3 meanings.
 - axDown and axPreview: Heading level 3.
 - axTask: Action key Shift+3.
 - axTask: Previous heading level 3.
-
-### Alt+Up arrow
-
-Window key, in axJSON, axMedia and axTask. 3 meanings.
-
-- axMedia: Faster.
-- axTask: Move up in the list.
-- axJSON: Previous value.
 
 ### Shift+Enter
 
@@ -636,6 +640,20 @@ Window key, in axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axT
 
 - axAutomate, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Up a level.
 - axFile: Up one level.
+
+### Ctrl+Shift+Down arrow
+
+Bundle key, in axAutomate, axDown, axGIT, axMCP, axMedia, axPass, axPreview, axProcess and axTask. 2 meanings.
+
+- axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Next section.
+- axDown and axPreview: Heading.
+
+### Ctrl+Shift+Up arrow
+
+Bundle key, in axAutomate, axDown, axGIT, axMCP, axMedia, axPass, axPreview, axProcess and axTask. 2 meanings.
+
+- axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Previous section.
+- axDown and axPreview: Heading.
 
 ### Ctrl+4
 
@@ -749,6 +767,34 @@ Window key, in axClaude and axStart. 2 meanings.
 - axClaude: Send queued messages now.
 - axStart: Start as administrator.
 
+### Alt+Left arrow
+
+Window key, in axDown and axJSON. 2 meanings.
+
+- axJSON: Add a member.
+- axDown: List item shallower.
+
+### Alt+Page Down
+
+Window key, in axDown and axTask. 2 meanings.
+
+- axDown: Line to the bottom of the section.
+- axTask: Move to the bottom of the list.
+
+### Alt+Page Up
+
+Window key, in axDown and axTask. 2 meanings.
+
+- axDown: Line to the top of the section.
+- axTask: Move to the top of the list.
+
+### Alt+Right arrow
+
+Window key, in axDown and axJSON. 2 meanings.
+
+- axJSON: Choose a value.
+- axDown: List item deeper.
+
 ## Bundle keys with no command in the inventory
 
 These are keys of `BundleKeys` that work inside a text or a control and are no command of a window's list.
@@ -757,8 +803,6 @@ These are keys of `BundleKeys` that work inside a text or a control and are no c
 - Ctrl+Space: `BundleKeys.ToggleMode`.
 - Ctrl+Up arrow: `BundleKeys.LineUp`.
 - Ctrl+Down arrow: `BundleKeys.LineDown`.
-- Ctrl+Page Up: `BundleKeys.ParagraphStart`.
-- Ctrl+Page Down: `BundleKeys.ParagraphEnd`.
 - Shift+Alt+Enter: `BundleKeys.NewLineAtEnd`.
 
 ## Key families, settled
@@ -781,7 +825,7 @@ for the maintainer to settle: the first keys moved for them on 2026-11-16 (the p
 
 ### Ctrl+letter: act on what is selected
 
-23 keys of the inventory. 13 misfits.
+23 keys of the inventory. 14 misfits.
 
 Windows' own keys, not counted: Ctrl+A, Ctrl+C, Ctrl+F, Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+V, Ctrl+X, Ctrl+Y and Ctrl+Z.
 
@@ -796,6 +840,7 @@ Windows' own keys, not counted: Ctrl+A, Ctrl+C, Ctrl+F, Ctrl+N, Ctrl+O, Ctrl+S, 
 - Ctrl+L, axJSON: Array. Its kind: go to a place; rule 2's line for a text: a jump key that works while you type.
 - Ctrl+M, axClaude and axTerminal: Background music on or off. Its kind: toggle or play; a switch of the window, taken as an act on it, M for music.
 - Ctrl+P, axClip: Pause recording. Its kind: toggle or play; a switch of the window, taken as an act on it, P for pause.
+- Ctrl+P, axDown and axPreview: Paragraph. Its kind: go to a place; rule 2's line for a text: NVDA's browse-mode letter, a jump while you type.
 - Ctrl+Q, axDown and axPreview: Block quote. Its kind: go to a place; rule 2's line for a text: NVDA's browse-mode letter, a jump while you type.
 - Ctrl+T, axDown and axPreview: Table. Its kind: go to a place; rule 2's line for a text: NVDA's browse-mode letter, a jump while you type.
 
@@ -813,7 +858,7 @@ Windows' own keys, not counted: Ctrl+A, Ctrl+C, Ctrl+F, Ctrl+N, Ctrl+O, Ctrl+S, 
 
 ### Ctrl+Shift+letter: the reverse or the wider form of the same letter with Ctrl
 
-18 keys of the inventory. 3 misfits.
+19 keys of the inventory. 3 misfits.
 
 - Ctrl+Shift+N, axFile: New folder. Its kind: makes a new thing; File Explorer's own key for it, and Ctrl+N there is New window.
 - Ctrl+Shift+R, axTerminal: Restart shell. Its kind: acts on the program; as in a web browser, Ctrl+Shift+R is the heavier reload.
@@ -888,7 +933,7 @@ Windows' own keys, not counted: Shift+Up arrow, Shift+Down arrow, Shift+Home and
 
 ### Ctrl or Ctrl+Shift with an arrow, Ctrl with Home, End, Page Up or Page Down: move by the unit, or with Shift by its parent; Page to the parent's edge
 
-8 keys of the inventory. No misfits.
+10 keys of the inventory. No misfits.
 
 ### Alt or Alt+Shift with an arrow, Page Up or Page Down: act on what you are on: its choices, or moving it
 

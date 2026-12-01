@@ -81,11 +81,33 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   control's own Ctrl+Up and Ctrl+Down scroll a row and leave the caret where it is, as Notepad's do, which NVDA,
   reading at the caret after the key, reported as the same text again. NVDA reads the line after Ctrl+Up and
   Ctrl+Down; for the other keys the bundle says the line reached, or "New line 8", one announcement. In axDown's
-  own sense the heading is the parent of its lines; Ctrl+Shift+Up and Ctrl+Shift+Down by heading come with the next
-  batch of the same work (until then they go by paragraph here as in every text, and Ctrl+H by heading).
+  own sense the heading is the parent of its lines, so Ctrl+Shift+Up and Down and Ctrl+Page Up and Down go by it
+  here (AD-2.3b), and the paragraph has its letter, Ctrl+P.
+- AD-2.3b **The heading as the parent** (batch K2, the maintainer's rules of 2026-11-30: "Ctrl+arrow moves by the
+  unit, Ctrl+Shift by the parent; Page goes to the edge; letters with Ctrl jump to the next thing of a kind, Ctrl+Shift
+  to the previous"; the same in axPreview, whose text is Markdown too). A heading's section is the heading and
+  everything under it, deeper headings with their content, up to the next heading of the same or a higher level, or
+  the end of the file; the lines before the first heading are a section of no heading. A line starting with # in a
+  fenced code block is no heading (section 9). **Ctrl+Shift+Down** and **Ctrl+Shift+Up** go to the next and the
+  previous heading of any level, exactly as Ctrl+H and Ctrl+Shift+H, said the same way ("Install, heading level 2",
+  "No next heading"; the maintainer accepted the overlap as useful). **Ctrl+Page Up** goes to the first line of the
+  section the caret is in, its heading (the innermost section: inside a level 3 heading's text, that heading), said
+  as a heading jump says it; **Ctrl+Page Down** to the end of the section's last line with text, deeper headings'
+  content included, the line said; where the caret is there already, the edge sound alone. **Ctrl+P** and
+  **Ctrl+Shift+P** go to the next and the previous paragraph, a paragraph as every text field has it (AX-8.19), its
+  first line said ("No next paragraph" when there is none); in navigation mode p and Shift+P. The keys are
+  `MarkdownKeys` (`NextHeadingByParent`, `SectionStart`, `NextParagraph` and their pairs); the heading pair is the
+  same command as Ctrl+H, its second key (`TextJump.NextAlso`); the section's edges are Navigation, Start of the
+  heading section and End of the heading section (`EditorApp.Places`); the text leaves these keys to the window in
+  navigation mode too (`AxKitTextBox.WindowTextKeys`). The notices' texts keep the bundle's paragraph keys. In code:
+  `AxKit.Core/MarkdownSections` (the sections and the two places) and `MarkdownOutline` (the paragraph as a kind),
+  pure and tested (`MarkdownSectionsTests`).
 - AD-2.3a With word wrap off the view moves one character at a time as the caret passes the right or the left edge,
   never the Windows control's jump by a large part of the width (the maintainer's ask of 2026-11-30, bundle AX-8.9,
-  `EditKeys.KeepView`); the caret never moves for it. Home on a long line shows its start again.
+  `EditKeys.KeepView`); the caret never moves for it. Home on a long line shows its start again, and so does the left
+  edge passed less than a view's width from the line's start. The step is the control's own, as Windows measures the
+  font (a proportional font's is wider than its average character), and the view is measured again after each step,
+  so the caret never ends outside it; a change of the window's size keeps it in view too (the second look at K1).
 - AD-2.4 Turning word wrap off and on keeps the caret where it was. (WinForms recreates the control's handle on that
   change and loses the position; the form saves `SelectionStart` and restores it, then scrolls to the caret.) F11 (Ctrl+Shift+W until 2026-11-26)
   writes the value into the theme file (TH-6.2); another editor window follows it when next activated, the caret kept
@@ -235,14 +257,18 @@ field and back, "Between the text and the field under it", 2026-11-24; in a noti
 and buttons); Ctrl+F find, F3 and Shift+F3 next and previous; Ctrl+S save; Ctrl+Plus and Ctrl+Minus text size; Enter
 and Escape on a notice; Ctrl+Enter, the main action (AX-8.10), save as Ctrl+S (2026-11-26; the edge sound until then,
 and never a line break); Page Up and Page Down one screen in an edit control; Ctrl+Up and Ctrl+Down the previous and
-next line, Ctrl+Shift+Up and Ctrl+Shift+Down the previous and next paragraph, Ctrl+Page Up and Ctrl+Page Down the
-paragraph's start and end, Alt+Enter and Alt+Shift+Enter a new line after the paragraph and at the end (AD-2.3,
-AX-8.19); Ctrl+Space edit mode or navigation mode (AD-5.3); Alt+F4 exit; Alt and F10 the menu.
+next line, Alt+Enter and Alt+Shift+Enter a new line after the paragraph and at the end (AD-2.3, AX-8.19); Ctrl+Space
+edit mode or navigation mode (AD-5.3); Alt+F4 exit; Alt and F10 the menu. The bundle's Ctrl+Shift+Up and Down and
+Ctrl+Page Up and Down, by paragraph in every other text, go by heading and heading section here (AD-2.3b).
 
 Window-specific: Ctrl+N new document; Ctrl+O open; Ctrl+Shift+S save as (Ctrl+Shift+N new window and Ctrl+W show the file in File Explorer until 2026-11-26, their menu items kept without a key); Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo (AD-2.5); F12 go to line; F11 word wrap (Ctrl+G and Ctrl+Shift+W until 2026-11-26);
 Ctrl+H heading, Ctrl+1 to Ctrl+6 a heading of that level, Ctrl+K link, Ctrl+L list, Ctrl+I list item, Ctrl+Q block
-quote, Ctrl+T table, each the next one, and with Shift the previous one (section 9); Ctrl+B bold, Shift+Alt+Right
-heading deeper and Shift+Alt+Left heading shallower (AD-12).
+quote, Ctrl+T table, Ctrl+P paragraph, each the next one, and with Shift the previous one (section 9); Ctrl+Shift+Down
+and Ctrl+Shift+Up the next and previous heading, Ctrl+Page Up and Ctrl+Page Down the heading section's first and last
+line (AD-2.3b); Ctrl+B bold, Shift+Alt+Right heading deeper and Shift+Alt+Left heading shallower (AD-12); Alt+Up and
+Alt+Down the line, Shift+Alt+Up and Shift+Alt+Down the heading section, Alt+Page Up and Alt+Page Down the line to its
+section's top and bottom, Shift+Alt+Page Up and Shift+Alt+Page Down the section first and last among its level,
+Alt+Right and Alt+Left a list item deeper and shallower (AD-12.7).
 Everything else in the editor is the control's own: arrows, Home, End, Ctrl+Home, Ctrl+End, Ctrl+Left and
 Ctrl+Right by word, Shift with any of them to select, Ctrl+A, Ctrl+C, Ctrl+X, Ctrl+V, Delete, Backspace,
 Ctrl+Backspace, Tab (types a tab), Enter (a new line).
@@ -255,7 +281,7 @@ Ctrl+Backspace, Tab (types a tab), Enter (a new line).
   I will want Ctrl+key to jump in edit mode and sometimes I will want to just navigate and select things"). The text
   starts in edit mode, as above. Ctrl+Space says "Navigation mode": the letters of the Ctrl jumps of section 9 move
   without Ctrl, h and Shift+H heading, 1 to 6 (Shift with them back) a heading of that level, k link, l list, i list
-  item, q block quote, t table, spoken as the Ctrl keys' jumps are; the Ctrl keys still work; the arrows, Home, End,
+  item, q block quote, t table, p paragraph, spoken as the Ctrl keys' jumps are; the Ctrl keys still work; the arrows, Home, End,
   the page and paragraph keys move and with Shift select; Ctrl+C and Ctrl+A act; a key that would change the text
   changes nothing and the file stays unchanged (no star in the title): a plain key that would type (a letter that is
   no jump, a digit, Space, a sign) plays the wooden bonk of a key with no command, and Enter, Tab, Backspace, Delete,
@@ -301,6 +327,8 @@ then. Afterwards, spoken through one UI Automation notification on the editor (A
 after Save as); "Reloaded, <name> changed on disk" and "<name> changed on disk; Save will ask" on coming back to the window, "Reloaded" after Reload and lose mine (AD-3.6); "Not found" (find); "Line n of m" after Go to line, or "Not a line number"; "Word wrap, checked" / "Word wrap, not checked"; "Undone", "Redone", "Nothing to undo", "Nothing to redo" (AD-2.5); "Text size n"; "No file yet" (Show current file in on Untitled);
 "Install, heading level 2" after a heading jump, "No next heading" / "No previous heading" when there is none;
 a template's name and "inserted", "Link inserted" (AD-13); the format commands' sentences, "Heading 2", "No heading", "Bold on", "Bold off", "List item on, 3 lines" and their like (AD-12);
+the moves' sentences, "Moved below line 12", "2 lines moved above line 4", "Moved below the heading Results", "Moved first, above the heading Install", "Moved to the top of the section Notes", "Level 2", and where nothing moves, after the edge sound, "The first line: nothing moved", "The last of its level here: nothing moved", "Not a list item: nothing changed" and their like (AD-12.7);
+a paragraph's first line after Ctrl+P, "No next paragraph", and the heading or the line Ctrl+Page Up and Ctrl+Page Down reach (AD-2.3b);
 "Navigation mode" / "Edit mode" on Ctrl+Space, and "Navigation mode: press Ctrl+Space to edit", after the edge sound, for a menu command that would change the text in navigation mode (AD-5.3);
 "Copied" is NVDA's own. Opening a file speaks nothing of its own: the focus arrives in the editor and NVDA reads
 its name (the file's) and the first line.
@@ -364,8 +392,10 @@ assistant's recommendations; which commands, which keys and what is said are ope
   "Block quote off", and for several lines the count after it, "List item on, 3 lines".
 - AD-12.5 **Keys** (`AxDownKeys`): Ctrl+B bold, as in every editor; Shift+Alt+Right and Shift+Alt+Left heading
   deeper and shallower, the keys Word has for a heading's level. The letters of the kinds are the jumps of
-  section 9 (Ctrl+H, Ctrl+I, Ctrl+K, Ctrl+L, Ctrl+Q, Ctrl+T, Ctrl+1 to Ctrl+6, and Shift with them), so the other
-  commands have no key and are reached by Alt+A, F and the item's letter, or by the palette.
+  section 9 (Ctrl+H, Ctrl+I, Ctrl+K, Ctrl+L, Ctrl+Q, Ctrl+T, Ctrl+P, Ctrl+1 to Ctrl+6, and Shift with them), so the
+  other commands have no key and are reached by Alt+A, F and the item's letter, or by the palette. Alt with Up, Down,
+  Right, Left, Page Up and Page Down, and Alt+Shift with Up, Down, Page Up and Page Down, are the moves (AD-12.7);
+  Alt+Shift with Right and Left stay a heading's level.
 - AD-12.6 **In code.** Each command is a pure function of `AxKit.Core/MarkdownEdit` from the text and the caret or
   the selection to one change (`MarkdownEditTests`); `AxDownApp` gives them to the editor shell as its
   `EditorApp.Format` (`EditorChange`), and the shell holds the submenu, the undo step, the refusal in navigation
@@ -373,6 +403,40 @@ assistant's recommendations; which commands, which keys and what is said are ope
   whether Italic, Code, List item and Block quote should have keys at the cost of others; the words "on" and
   "off". The templates he asked for with this one are AD-13, built the next day; axJSON's own format commands, if
   any are wanted beside Format, are not.
+- AD-12.7 **Moves** (batch K2, the maintainer's rules of 2026-11-30: "Alt+arrow acts on the unit, Alt+Shift+arrow on
+  its parent"; Actions, Move, after Format). Each is one undo step and one sentence; the caret moves with what it
+  was in, at its place in the line; in navigation mode nothing changes, as for Format (AD-5.3); where nothing can
+  move, the edge sound and the sentence why, and nothing changes. The line breaks stay where they are, so a last line
+  without one keeps that and a CRLF file stays CRLF.
+  - **Alt+Down** and **Alt+Up** move the logical line (everything between two line breaks, never a wrapped row of
+    it), or every line a selection touches (a selection that ends at a line's start does not touch that line), below
+    the next line or above the one before: "Moved below line 12", the passed line's number now; "3 lines moved above
+    line 4"; at the ends "The last line: nothing moved", "The first line: nothing moved".
+  - **Shift+Alt+Down** and **Shift+Alt+Up** move the heading section the caret is in (the innermost: inside a level 3
+    heading's text, that level 3 section), with everything it holds, past the next or the previous section of the
+    same level under the same heading of a higher level: never into a deeper level, never out of its parent. "Moved
+    below the heading Results"; with none that way "The last of its level here: nothing moved" or "The first ...";
+    before the first heading "Not under a heading: nothing moved". Each section's blank lines after its last line
+    with text stay where they are, between the sections, so the spacing does not travel.
+  - **Alt+Page Up** and **Alt+Page Down** move the line (or the selection's lines) to the top or the bottom of what
+    is under its heading, up to the next heading of any level, so that it stays under the same heading: above the
+    first line with text there, or below the last. "Moved to the top of the section Notes" (before the first heading
+    "of the text before the first heading"); there already, "At the top of the section Notes: nothing moved"; on a
+    heading line "On a heading: nothing moved" (Shift+Alt+Page Up and Down move a section).
+  - **Shift+Alt+Page Up** and **Shift+Alt+Page Down** move the heading section first or last among the sections of
+    its level under the same parent: "Moved first, above the heading Install", "Moved last, below the heading Notes".
+  - **Alt+Right** puts the list item the caret is on under the item above it at its level, indented to where that
+    item's words start, the list's own indent unit (two spaces under "- ", three under "1. "); **Alt+Left** puts it
+    at its parent's indentation. The lines under it (its nested items, its continuation lines) go along. Said by the
+    level it is at now, "Level 2". On a line that is no list item "Not a list item: nothing changed"; with no item
+    above at its level "No item above it at its level to go under: nothing changed"; at the left edge "Level 1:
+    nothing changed". The indentation a move rewrites is written in spaces (a tab counted as four). A dash in a fenced
+    code block is no item. Numbers of an ordered list are not renumbered.
+  - In code: each move a pure function of `AxKit.Core/MarkdownMove` to one `MarkdownChange`, on the sections of
+    `MarkdownSections` (`MarkdownMoveTests`: nested headings, a section at the end without a final line break, CRLF,
+    a list with mixed markers, a fenced block with lines starting with #); `AxDownApp` gives them to the shell as
+    `EditorApp.Moves`. **Open, for the maintainer:** the words; whether Alt+Page should go into deeper sections (now
+    a line stays under its own heading); whether moving a list item should renumber an ordered list.
 
 ### AD-13 Templates
 
@@ -502,7 +566,9 @@ the off-screen probe approach of axClaude checks layout and keys without disturb
   means on a line after the caret's, previous on a line before it, so a jump from inside one never lands on itself.
   Links are inline: next starts after the caret, previous ends at or before it.
 - Keys per AD-D7, NVDA's browse-mode letters with Ctrl for the next and Ctrl+Shift for the previous: H any heading,
-  1 to 6 a heading of that level, K link, L list, I list item, Q block quote, T table. The jump moves the caret to the
+  1 to 6 a heading of that level, K link, L list, I list item, Q block quote, T table, P paragraph (batch K2, a
+  paragraph as every text field has it, AX-8.19, said by its first line). Ctrl+Shift+Down and Up are a second pair
+  for H (AD-2.3b). The jump moves the caret to the
   start of the element (a block's first line, a link's first character) and speaks it as NVDA's browse mode would,
   through one notification: "Install, heading level 2"; "GitHub, link" (the address itself for a bare one); "List
   with 3 items, one" (the first item follows the count); the item's text for a list item ("blank" for an empty one);

@@ -67,6 +67,15 @@ public class AxKitTextBox : TextBox
 
     private static readonly IReadOnlyList<TextJump> MarkdownLetters = TextJump.Letters(MarkdownKeys.Jumps);
 
+    /// <summary>
+    /// The bundle's text keys (AX-8.19) the window gives another meaning in this text, which the text leaves to the
+    /// window's commands, in navigation mode too: axDown's and axPreview's Ctrl+Shift+Up and Down by heading and
+    /// Ctrl+Page Up and Down by heading section (batch K2), the parent of a Markdown text's lines. Empty elsewhere.
+    /// </summary>
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public IReadOnlyCollection<Keys> WindowTextKeys { get; set; } = [];
+
     /// <summary>The mode changed: the window's status bar follows.</summary>
     public event EventHandler? ModeChanged;
 
@@ -207,6 +216,20 @@ public class AxKitTextBox : TextBox
         if (!IsDisposed && IsHandleCreated)
         {
             EditKeys.KeepView(this, before);
+        }
+    }
+
+    /// <summary>
+    /// The field changed its size (the window resized, a pane opened): with word wrap off the view is kept as after a
+    /// key, the caret brought back into it one character inside the edge it went past, never left out of sight (the
+    /// second look at K1, L6). The control's own scroll to the caret, through <see cref="WndProc"/>.
+    /// </summary>
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        if (!WordWrap && Multiline && Focused && IsHandleCreated)
+        {
+            User32.SendMessage(Handle, EM_SCROLLCARET, IntPtr.Zero, IntPtr.Zero);
         }
     }
 

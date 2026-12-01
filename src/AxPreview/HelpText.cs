@@ -27,7 +27,7 @@ public static class HelpText
           Arrow keys, Home, End, Ctrl+Home, Ctrl+End, Ctrl+Left and Ctrl+Right move as in any text.
           Page Up and Page Down move one screen, or to the first or the last line.
           Shift with any of them selects. Typing changes nothing.
-          {EditKeys.KeysLine(editable: false)}
+          {MarkdownKeys.KeysLine(editable: false)}
 
         ## The Details list
           Tab or F6 moves between the file's text and the Details list under it.

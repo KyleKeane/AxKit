@@ -31,7 +31,7 @@ public static class HelpText
           Shift+Enter makes a new line.
           Page Up and Page Down move one screen of the field, or to the first or the last line.
           Escape does nothing; a reminder says that {BundleKeys.Text(AxTerminalKeys.SendEscape)} sends Escape and {BundleKeys.Text(AxTerminalKeys.Interrupt)} interrupts.
-          {BundleKeys.Text(AxTerminalKeys.OlderCommand)} and {BundleKeys.Text(AxTerminalKeys.NewerCommand)} bring back the previous and the next command, then what you typed or last changed. With Shift, they select to the previous or the next paragraph, and in navigation mode they go by paragraph.
+          {BundleKeys.Text(AxTerminalKeys.OlderCommand)} and {BundleKeys.Text(AxTerminalKeys.NewerCommand)} bring back the previous and the next command, then what you typed or last changed. With Shift, they go by paragraph; in navigation mode they go by line.
 
         ## Terminal
           Arrow keys, Home, End, Ctrl+Home and Ctrl+End move as in any text. Page Up and Page Down move one screen.

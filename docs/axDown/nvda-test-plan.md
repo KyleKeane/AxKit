@@ -25,8 +25,8 @@ letter), and a `long.md` with headings and lines longer than the window.
 2. Type a sentence; Backspace and Delete behave as in Notepad; Enter makes a line; Tab types a tab (the focus does
    not leave the editor). Ctrl+Z: "Undone", the whole sentence is gone in one step; Ctrl+Y: "Redone", it is back.
 3. Page Down moves a screen and reaches the last line; Page Up the first. In a short file both do something.
-3a. In the tutorial file (bundle AX-8.19), Ctrl+Down moves to the start of the next line, one whole line per press however many rows it wraps to, and NVDA reads it; Ctrl+Up goes to the start of the current line, then to the one before. Ctrl+Shift+Down moves to the first line of the next paragraph (the lines up to a blank line), a heading with blank lines around it being a paragraph of its own, and axDown says that line once, NVDA adding nothing (no "selected" or "unselected"); Ctrl+Shift+Up goes to the start of the current paragraph, then to the one before; from the last paragraph Ctrl+Shift+Down goes to the end of the file, and once more plays the edge sound. Ctrl+Page Up and Ctrl+Page Down: the paragraph's first line said, then its last. Alt+Enter in the middle of a paragraph: "New line N", the cursor on an empty line under the paragraph; Ctrl+Z takes it out. Alt+Shift+Enter: "New line N at the end"; again: "Empty line N at the end". The status bar's line number follows.
-3b. Word wrap off (F11) on a long line: End, then type a few letters past the right edge, then Left past the left edge of the view and Home: the view moves by one character each time, never a jump; the caret stays where the keys put it.
+3a. In the tutorial file (bundle AX-8.19), Ctrl+Down moves to the start of the next line, one whole line per press however many rows it wraps to, and NVDA reads it; Ctrl+Up goes to the start of the current line, then to the one before. Ctrl+P moves to the first line of the next paragraph (the lines up to a blank line), a heading with blank lines around it being a paragraph of its own, and axDown says that line once; Ctrl+Shift+P goes to the start of the current paragraph, then to the one before; past the last, "No next paragraph". Ctrl+Shift+Down and Ctrl+Shift+Up go to the next and previous heading, said as Ctrl+H says it, NVDA adding nothing (no "selected" or "unselected"). Ctrl+Page Up: the heading of the section you are in; Ctrl+Page Down: the end of the section's last line with text, deeper headings' text included, the line said; once more: the edge sound. Alt+Enter in the middle of a paragraph: "New line N", the cursor on an empty line under the paragraph; Ctrl+Z takes it out. Alt+Shift+Enter: "New line N at the end"; again: "Empty line N at the end". The status bar's line number follows.
+3b. Word wrap off (F11) on a long line: End, then type a few letters past the right edge, then Left past the left edge of the view and Home: the view moves by one character each time, never a jump; the caret stays where the keys put it and never leaves the view (the default font, Segoe UI, and a second font from Options, Text, Font, say Times New Roman); Down from the line's end to a short line shows the short line from its start.
 4. F11: "Word wrap, not checked"; a long line is now one line; the caret stays on the same character. Again:
    "Word wrap, checked"; the caret stays.
 5. Ctrl+M, Ctrl+H, Ctrl+I, Ctrl+J insert nothing.
@@ -97,7 +97,7 @@ letter), and a `long.md` with headings and lines longer than the window.
 
 1. Alt opens the menu; every item is read with its shortcut; Escape closes without changing the text.
 2. Help, Keyboard shortcuts opens the shortcuts notice, its first line naming the text's own keys; Page Down and Page Up move a screen of
-   its text, Ctrl+Down and Ctrl+Up a line, Ctrl+Shift+Down and Ctrl+Shift+Up a paragraph; h and Ctrl+H alike: "In every window of axKit, heading level 2" (the first section),
+   its text, Ctrl+Down and Ctrl+Up a line, Ctrl+Shift+Down and Ctrl+Shift+Up a paragraph (a notice keeps the bundle's paragraph keys), Ctrl+P a paragraph too; h and Ctrl+H alike: "In every window of axKit, heading level 2" (the first section),
    Shift+H back; Ctrl+F, type `wrap`, Enter: the shortcuts text is back with "wrap" selected and NVDA reads the
    line, F3: the next line with it, Ctrl+F then Escape: the text is back where it was; Escape closes the notice and
    the focus is back in the editor at the same place.
@@ -222,6 +222,25 @@ On a copy of `manual_tests/axDown/_main.md`, or any Markdown file.
 6. Ctrl+Z after any of them: "Undone", the whole change back in one step.
 7. Ctrl+Space, then Ctrl+B: the edge sound and "Navigation mode: press Ctrl+Space to edit"; nothing changed.
 8. By ear, the maintainer's: whether "on" and "off" are the right words, and whether the three keys sit well.
+
+## 10a. Moves (SPEC.md AD-12.7, batch K2, 2026-11-30)
+
+On a copy of `manual_tests/axDown/_main.md`, or any Markdown file with headings of two levels and a list.
+
+1. On a line under a heading, Alt+Down: "Moved below line N", NVDA reading nothing over it, the cursor on the moved
+   line; Alt+Up: "Moved above line N+1"; on the first line Alt+Up: the edge sound and "The first line: nothing
+   moved". Ctrl+Z: "Undone", one move back.
+2. Alt+Page Up on a line in a section's text: "Moved to the top of the section ...", the line first under its
+   heading; Alt+Page Down: at the bottom, above the blank line before the next heading. On a heading: "On a heading:
+   nothing moved".
+3. In a level 2 section with a level 3 heading in it, Shift+Alt+Down: "Moved below the heading ...", and Ctrl+Shift+Up
+   and Down show the level 3 heading went with it; in the level 3 section with no other of its level,
+   Shift+Alt+Down: "The last of its level here: nothing moved". Shift+Alt+Page Up: "Moved first, above the heading ...".
+4. On the second item of a list, Alt+Right: "Level 2", the item indented under the first; Alt+Left: "Level 1". On a
+   plain line Alt+Right: "Not a list item: nothing changed".
+5. Ctrl+Space, then Alt+Down: the edge sound and "Navigation mode: press Ctrl+Space to edit"; nothing moves.
+6. By ear, the maintainer's: the words of each move, and whether Alt+Page should stop at the line's own heading
+   (it does) or go into the deeper sections under it.
 
 ## 11. Templates (SPEC.md AD-13, 2026-11-23)
 

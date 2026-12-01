@@ -19,7 +19,21 @@ public sealed class KeyTestTests
         new("Ctrl+Shift+Up", "Previous paragraph", Applies: false),
         new("PageDown", "Page down", Applies: false),
         new("Ctrl+Enter", "The main action", Applies: false),
+        new("Alt+Enter", "New line after the paragraph", Applies: false),
+        new("Alt+Shift+Enter", "New line at the end", Applies: false),
     ];
+
+    /// <summary>The second look at K1, L2: a text that is only read takes no new line, and the key test says so.</summary>
+    [Fact]
+    public void The_new_line_keys_are_offered_only_in_a_text_that_can_be_edited()
+    {
+        Assert.Equal("Alt+Enter: New line after the paragraph", Line(Press("Alt+Enter", 0x0D, alt: true), KeyTestFocus.Text));
+        Assert.Equal("Alt+Shift+Enter: New line at the end", Line(Press("Alt+Shift+Enter", 0x0D, shift: true, alt: true), KeyTestFocus.Text));
+        Assert.Equal($"Alt+Enter: {TextUnits.ReadOnlyText}", Line(Press("Alt+Enter", 0x0D, alt: true), KeyTestFocus.ReadOnlyText));
+        Assert.Equal($"Alt+Shift+Enter: {TextUnits.ReadOnlyText}", Line(Press("Alt+Shift+Enter", 0x0D, shift: true, alt: true), KeyTestFocus.ReadOnlyText));
+        // The line and paragraph keys stay where the text is only read.
+        Assert.Equal("Ctrl+Up: Previous line", Line(Press("Ctrl+Up", 0x26, ctrl: true), KeyTestFocus.ReadOnlyText));
+    }
 
     private static KeyTestPress Press(string text, int code, bool ctrl = false, bool shift = false, bool alt = false) => new(code, ctrl, shift, alt, text);
 

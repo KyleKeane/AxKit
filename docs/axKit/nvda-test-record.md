@@ -813,6 +813,33 @@ with the opening refused while a reply comes). Still owed:
    Done with keeping on, and the offer with little room against the real llama-server with a small context (no
    recording gives those numbers).
 
+## Owed: axDown's moves and jumps, and the view's step taken from the control (batch K2 and the second look at K1, 2026-11-30)
+
+axDown's and axPreview's heading as the parent of the lines and axDown's moves (`docs/axDown/SPEC.md` AD-2.3b,
+AD-12.7): Ctrl+Shift+Up and Down by heading, Ctrl+Page Up and Down to the heading section's first and last line,
+Ctrl+P and Ctrl+Shift+P by paragraph; Alt+Up and Down the line, Shift+Alt+Up and Down the heading section,
+Alt+Page Up and Down the line to its section's edge, Shift+Alt+Page Up and Down the section first or last, Alt+Right
+and Alt+Left a list item's depth. With it the second look at K1 (`docs/axKit/SPEC.md` AX-8.9): the view's step is
+the control's own, as Windows measures the font, and the caret is never left outside the view. Held by
+`tests/AxKit.Tests` (`MarkdownMoveTests`, `MarkdownSectionsTests`, `NoWrapViewTests`, `KeyTestTests`,
+`TextBoxTests`, `KeyTests`, `TextJumpsTests`); played on the hidden desktop, without NVDA, on 2026-11-30:
+`axDown/20-moves-and-jumps` (new), `axDown/19` (a left-edge step and a run in Times New Roman added), `axDown/02`,
+`17`, `axPreview/01`, `04`, then the folders of axDown, axPreview, axJSON and axTerminal and `axTask/09` recorded.
+Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axDown`, then `axPreview`): that each move's sentence is heard whole and
+   NVDA reads nothing of the moved text over it (the change goes in through the selection, as Format's does); that
+   Ctrl+Shift+Down by heading is heard once, with no "selected" or "unselected"; that Ctrl+P's first line is heard
+   once.
+2. Probable, from the second look at K1: whether NVDA reads only the first wrapped row after Ctrl+Up or Ctrl+Down
+   with word wrap on (it reads "the line" at the caret, which for a wrapped line is its first row). If it does, what
+   to do: have `EditKeys.Move` say the logical line itself for Ctrl+Up and Ctrl+Down (`TextUnits.LineWords`, one
+   announcement, as the other four keys do) when word wrap is on and the line is longer than its first row, and
+   change AX-8.19's "NVDA reads the line itself" with it.
+3. By ear (`docs/axDown/nvda-test-plan.md` 3a, 3b and 10a, `docs/axPreview/nvda-test-plan.md` 1.5): the words of the
+   moves; the view with word wrap off in Segoe UI and in a second font, typing past the right edge and Left past the
+   left edge, the caret never out of sight; whether the Alt keys of the moves sit well under the fingers.
+
 ## Owed: every text field's lines, paragraphs and new line keys, and the view without word wrap (batch K1, 2026-11-30)
 
 The maintainer's key work before 6.0.0, built once in the shared text field (`docs/axKit/SPEC.md` AX-8.19, AX-8.9,

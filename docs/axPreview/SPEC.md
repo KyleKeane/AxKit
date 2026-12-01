@@ -13,7 +13,7 @@ of axFile, of which this app is one part, is the split's inventory of 2026-10-22
 ## 1. Summary
 
 One file in one window, to read, not to change: a read-only text named after the file, with every reading key the
-bundle's texts have (AX-7.2): the arrows, Page Up and Page Down, Ctrl+Up and Ctrl+Down by line and Ctrl+Shift with them by paragraph, find, Go to
+bundle's texts have (AX-7.2): the arrows, Page Up and Page Down, Ctrl+Up and Ctrl+Down by line and Ctrl+Shift with them by heading, Ctrl+P by paragraph, find, Go to
 line, `l` for the line number, and for a Markdown file axDown's navigation keys (headings by level, links, lists,
 list items, block quotes, tables). Ctrl+E opens the same file in its editor, axDown or axJSON, for the one time in ten
 the reader wants to change something. The window is reached from axFile (Shift+Enter on a file, or Item → Preview),
@@ -94,9 +94,12 @@ it, so that every file shows something and the details say what it is.
   (Options → Text → Word wrap, F11, Ctrl+Shift+W until 2026-11-26; the bundle's one setting for the editors, in the theme file,
   `docs/axKit/theme.md` TH-6), the caret on the first line when a file opens; the arrows,
   Home, End, Ctrl+Home, Ctrl+End, Ctrl+Left and Ctrl+Right, Shift with any of them, Ctrl+A and Ctrl+C are the
-  control's own; Page Up and Page Down one screen (AX-8.2); Ctrl+Up and Ctrl+Down the previous and next line,
-  Ctrl+Shift+Up and Ctrl+Shift+Down the previous and next paragraph, Ctrl+Page Up and Ctrl+Page Down the paragraph's
-  start and end (AX-8.19, 2026-11-30; until then Ctrl+Up and Ctrl+Down by paragraph, with Shift selecting); Alt+Enter
+  control's own; Page Up and Page Down one screen (AX-8.2); Ctrl+Up and Ctrl+Down the previous and next line
+  (AX-8.19, 2026-11-30; until then Ctrl+Up and Ctrl+Down by paragraph, with Shift selecting); as in axDown, whose text
+  is Markdown too, the heading is the parent of the lines (axDown AD-2.3b, batch K2): Ctrl+Shift+Up and Ctrl+Shift+Down
+  the previous and next heading, Ctrl+Page Up and Ctrl+Page Down the heading section's first and last line, Ctrl+P
+  and Ctrl+Shift+P the next and previous paragraph (by paragraph and the paragraph's edges on the first three until
+  then); Alt+Enter
   and Alt+Shift+Enter say "Read only: no new line here". Typing changes nothing and says nothing (the control is read-only).
 - AP-2.2 **What opens:** a file whose first bytes read as text (the editors' kinds by extension, an empty file, a
   UTF-16 mark, or no zero byte and few control characters in the first eight kilobytes; the rule of axFile's
@@ -139,8 +142,9 @@ it, so that every file shows something and the details say what it is.
 - AP-3.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys (Ctrl+Shift+P until
   2026-11-26), the control keys (the text, or the Go to line field while it shows), Ctrl+F,
   F3, Shift+F3, Ctrl+S ("Nothing to save here"), Ctrl+Plus, Ctrl+Minus, Page Up, Page Down, Ctrl+Up, Ctrl+Down, with
-  Shift too, Ctrl+Page Up, Ctrl+Page Down, Alt+F4. Window-specific (`AxPreviewKeys`): Ctrl+O, Ctrl+N (New window, AX-9), F5, Ctrl+Shift+V, Ctrl+E (Ctrl+W until 2026-11-26), F12,
-  F11, `l`, and the fourteen navigation keys of AP-2.3. Ctrl+H, Ctrl+I, Ctrl+J and Ctrl+M never reach the
+  Shift too, Alt+F4. Window-specific (`AxPreviewKeys`): Ctrl+O, Ctrl+N (New window, AX-9), F5, Ctrl+Shift+V, Ctrl+E (Ctrl+W until 2026-11-26), F12,
+  F11, `l`, the navigation keys of AP-2.3 with Ctrl+P and Ctrl+Shift+P, and axDown's Ctrl+Shift+Up and Down and
+  Ctrl+Page Up and Down by heading and heading section (AP-2.1), in the bundle keys' place. Ctrl+H, Ctrl+I, Ctrl+J and Ctrl+M never reach the
   control as characters (axDown AD-5.1; a read-only control takes none, the guard stays for the sound of it). The
   collision test covers the table.
 - AP-3.3 The F1 text (`HelpText.Shortcuts`) names them all; `docs/axPreview/user-guide.md` is embedded (Help → User
