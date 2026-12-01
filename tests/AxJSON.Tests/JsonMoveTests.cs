@@ -292,7 +292,7 @@ public sealed class JsonMoveTests
         Refused(JsonMove.Into(inTarget, k, parent: false), k, "A comment stands beside k: move it by hand. Nothing moved");
         // A swap loses nothing: the comment stays at its place between the values.
         var swapped = Apply(text, JsonMove.Step(text, caret, -1, parent: false));
-        Assert.Contains("\"k\": 2,\n  // about k\n  \"o\": {}", swapped);
+        Assert.Contains("\"k\": 2,\n  // about k\n  \"o\": {}", swapped.ReplaceLineEndings("\n"));
     }
 
     [Fact]
