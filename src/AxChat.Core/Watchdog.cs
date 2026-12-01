@@ -30,7 +30,7 @@ public sealed class Watchdog : IDisposable
     /// of 2026-11-30, local-system.md section 6: code already running inside the server with the user's own rights can
     /// defeat any check the same account makes).
     /// </summary>
-    public const string Limits = "A connection that opens and closes between two checks, a name looked up through Windows, a process started outside its job, or a library added and loaded between two checks is not seen, and code already running inside the server can hide from any check: the firewall rule or a sandbox, your decision, covers those";
+    public const string Limits = "A connection that opens and closes between two checks, a name looked up through Windows, a process started outside its job, a library added and loaded between two checks, or a library added in the moment between the check before the start and its load is not seen, and code already running inside the server can hide from any check: the firewall rule or a sandbox, your decision, covers those";
 
     /// <summary>The native path of Windows' console host, as a process created from it is named (<see cref="ProgramFile.ImageOf(int)"/>); null when Windows gives none.</summary>
     private static readonly Lazy<string?> ConsoleHostName = new(() =>

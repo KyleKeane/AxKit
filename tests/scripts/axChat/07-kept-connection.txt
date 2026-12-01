@@ -62,6 +62,11 @@ keys ctrl+enter
 # Lab model is not the connection in use (Second server is): the prompt goes with its next conversation.
 expect said System prompt saved
 
+# Check: The settings file holds the system prompt encrypted, never in plain text
+# CH-5.1, the second look at C4 (H2): the file holds it as a DPAPI blob of its own purpose.
+run findstr /m /c:"sealedSystemPrompt" home\AxKit\axChat.json
+run findstr /m /i /c:"one sentence" home\AxKit\axChat.json && exit 1 || exit 0
+
 # Check: The system prompt is kept with the connection
 do Connections...
 expect focus Lab model

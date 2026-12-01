@@ -9,7 +9,8 @@ namespace AxChat.Core;
 /// the one used last (CH-1.3); the server axChat starts, its program, its model folder, its chat model and how many
 /// models it may hold (CH-10); and the options, Keep conversations and how long among them. Never a key (CH-7.3:
 /// <see cref="ChatKeys"/>) and never a message or a reply: a kept conversation is a file of its own, encrypted
-/// (<see cref="KeptConversations"/>, CH-5.3). A connection's system prompt is the user's own text, kept with it here.
+/// (<see cref="KeptConversations"/>, CH-5.3). A connection's system prompt is kept with it here, encrypted for the
+/// Windows account (<see cref="KeptConnection.SealedSystemPrompt"/>; the second look at C4, H2).
 /// </summary>
 public sealed class ChatSettings : WindowSettings
 {
@@ -72,8 +73,17 @@ public sealed class ChatSettings : WindowSettings
         return settings;
     }
 
-    // Data written, the settings: every save of the window's settings goes through here (CH-8.3).
-    public override void Save(string path) => SettingsFile.Save(path, this);
+    /// <summary>Every save of the window's settings (CH-8.3), each connection's system prompt encrypted first (H2).</summary>
+    public override void Save(string path)
+    {
+        foreach (var connection in Connections)
+        {
+            connection.Seal();
+        }
+
+        // Data written, the settings: every save of the window's settings goes through here (CH-8.3).
+        SettingsFile.Save(path, this);
+    }
 
     private void Sanitize()
     {

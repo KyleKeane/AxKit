@@ -7,18 +7,27 @@ namespace AxKit.Core;
 /// Text kept on disk that only this Windows account can read back (security audit S-21): Windows' data protection
 /// (DPAPI, <c>CryptProtectData</c>), called directly so that no package is needed. A copy of the file on another
 /// computer, in a backup, or read by another user is useless; a program running as the same user can still ask Windows
-/// to unprotect it, which no file-based protection prevents. Used for axClip's kept history.
+/// to unprotect it, which no file-based protection prevents. Used for axClip's kept history. A <c>purpose</c> (axChat's
+/// blobs, since 2026-11-30) is given to Windows as the protection's extra entropy: a blob of one purpose is not read
+/// back for another, nor without its purpose, so that one kind of secret cannot be put in the place of another.
 /// </summary>
 public static class UserSecret
 {
     /// <summary>The text protected for the current user, as base64.</summary>
-    public static string Protect(string text)
+    public static string Protect(string text) => Protect(text, null);
+
+    /// <summary>The text protected for the current user and <paramref name="purpose"/> (DPAPI's extra entropy), as base64; read back only with the same purpose.</summary>
+    public static string Protect(string text, string? purpose)
     {
         var bytes = Encoding.UTF8.GetBytes(text);
         var input = new DataBlob(bytes);
+        var entropy = Entropy(purpose);
         try
         {
-            if (!CryptProtectData(ref input, null, 0, 0, 0, UiForbidden, out var output))
+            var done = entropy.Data == 0
+                ? CryptProtectData(ref input, null, 0, 0, 0, UiForbidden, out var output)
+                : CryptProtectData(ref input, null, ref entropy, 0, 0, UiForbidden, out output);
+            if (!done)
             {
                 throw new InvalidOperationException("Windows could not protect the data: " + Marshal.GetLastPInvokeErrorMessage());
             }
@@ -35,12 +44,16 @@ public static class UserSecret
         finally
         {
             input.Free();
+            entropy.Free();
             Array.Clear(bytes);
         }
     }
 
-    /// <summary>The text back from <see cref="Protect"/>'s base64; null when it was protected for another user or computer, or is no such data.</summary>
-    public static string? Unprotect(string protectedText)
+    /// <summary>The text back from <see cref="Protect(string)"/>'s base64; null when it was protected for another user or computer, or is no such data.</summary>
+    public static string? Unprotect(string protectedText) => Unprotect(protectedText, null);
+
+    /// <summary>The text back from <see cref="Protect(string, string?)"/>'s base64 with the same <paramref name="purpose"/>; null for another purpose, another user or computer, or no such data.</summary>
+    public static string? Unprotect(string protectedText, string? purpose)
     {
         byte[] bytes;
         try
@@ -53,9 +66,13 @@ public static class UserSecret
         }
 
         var input = new DataBlob(bytes);
+        var entropy = Entropy(purpose);
         try
         {
-            if (!CryptUnprotectData(ref input, 0, 0, 0, 0, UiForbidden, out var output))
+            var done = entropy.Data == 0
+                ? CryptUnprotectData(ref input, 0, 0, 0, 0, UiForbidden, out var output)
+                : CryptUnprotectData(ref input, 0, ref entropy, 0, 0, UiForbidden, out output);
+            if (!done)
             {
                 return null;
             }
@@ -75,10 +92,15 @@ public static class UserSecret
         finally
         {
             input.Free();
+            entropy.Free();
         }
     }
 
     private const int UiForbidden = 0x1;
+
+    /// <summary>The purpose as DPAPI's entropy blob; an empty blob (no memory) for none.</summary>
+    private static DataBlob Entropy(string? purpose) =>
+        string.IsNullOrEmpty(purpose) ? default : new DataBlob(Encoding.UTF8.GetBytes("axKit purpose: " + purpose));
 
     [StructLayout(LayoutKind.Sequential)]
     private struct DataBlob
@@ -113,8 +135,14 @@ public static class UserSecret
     [DllImport("crypt32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     private static extern bool CryptProtectData(ref DataBlob dataIn, string? description, nint entropy, nint reserved, nint prompt, int flags, out DataBlob dataOut);
 
+    [DllImport("crypt32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool CryptProtectData(ref DataBlob dataIn, string? description, ref DataBlob entropy, nint reserved, nint prompt, int flags, out DataBlob dataOut);
+
     [DllImport("crypt32.dll", SetLastError = true)]
     private static extern bool CryptUnprotectData(ref DataBlob dataIn, nint description, nint entropy, nint reserved, nint prompt, int flags, out DataBlob dataOut);
+
+    [DllImport("crypt32.dll", SetLastError = true)]
+    private static extern bool CryptUnprotectData(ref DataBlob dataIn, nint description, ref DataBlob entropy, nint reserved, nint prompt, int flags, out DataBlob dataOut);
 
     [DllImport("kernel32.dll")]
     private static extern nint LocalFree(nint memory);

@@ -197,8 +197,9 @@ S1's specification (`build-plan.md`); axPreview's OCR moves onto it when it is b
   **What it cannot see** (the coordinating session's frame, 2026-11-30): a watchdog that watches a hostile program
   from outside never sees everything: a connection that opens and closes between two checks, a name looked up through
   Windows' DNS service (made by Windows' own service, not the server's process), a process started through Windows
-  outside the job (a WMI call), a library added to the folder and loaded before the next check, a library the loader
-  takes from outside the program's folder (Windows' folders, a folder of `PATH`). Only the operating system covers
+  outside the job (a WMI call), a library added to the folder and loaded before the next check, or added in the moment
+  between the check before the start and its load, a library the loader takes from Windows' own folders (since the
+  last look at C3c the server's `PATH` holds those alone, and a name Windows has is taken from System32 first). Only the operating system covers
   these, by a firewall rule or a sandbox: the maintainer's decision, written on his return page.
 - **The firewall as backstop.** An outbound block rule for `llama-server.exe` and each converter needs administrator
   rights, so axKit shows the exact command and the user runs it; the watchdog checks the rule is there and says so

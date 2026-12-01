@@ -52,7 +52,7 @@ expect focus Open a conversation, Delete removes one
 expect focus Name three colours of the rainbow in one short sentence.
 wait 1100
 keys enter
-expect said exchange; it goes on with model qwen2.5-0.5b-instruct-q4_k_m
+expect said exchange; it goes on with 127.0.0.1:39940, model qwen2.5-0.5b-instruct-q4_k_m
 expect focus "name":"Message"
 
 # Check: The conversation opened stands where it ended, with the caution
@@ -69,6 +69,59 @@ wait 1100
 type Name one colour.
 keys enter
 expect said Done
+
+# Check: A new conversation on another server, the kept one aside
+# The setting for the goal below: Ctrl+N, then the connection form to another address of the stand-in.
+keys ctrl+n
+expect said New conversation; the one before is kept
+do Connect to...
+expect focus Connect to
+keys end
+wait 1100
+keys enter
+expect state "notice":"Connect"
+keys tab
+keys ctrl+a
+type http://127.0.0.1:39940/models/reply-lines
+wait 1100
+keys enter
+expect said Connected to llama.cpp server
+
+# Goal: Open a kept conversation while connected to another server
+# CH-2.4a, the second look at C4 (H1): an opened conversation never reaches another server silently; the question
+# starts on Keep it here unsent, which sends nothing.
+do Open a conversation...
+expect focus Open a conversation, Delete removes one
+wait 1100
+keys enter
+expect state "notice":"This conversation was held with another server: send it to 127.0.0.1:39940?"
+wait 1100
+keys enter
+expect said Kept here and not sent to 127.0.0.1:39940
+
+# Check: A message asks again while it is not answered, and Keep it here sends nothing
+wait 1100
+type Name one more colour.
+keys enter
+expect state "notice":"This conversation was held with another server: send it to 127.0.0.1:39940?"
+wait 1100
+keys enter
+expect said Kept here and not sent to 127.0.0.1:39940
+keys alt+2
+refuse text you: Name one more colour.
+keys alt+1
+
+# Goal: Send the opened conversation to the server in use, at your word
+wait 1100
+keys enter
+expect state "notice":"This conversation was held with another server: send it to 127.0.0.1:39940?"
+wait 1100
+keys alt+s
+expect said Done
+keys alt+2
+expect text It goes on with llama.cpp server at 127.0.0.1:39940, model qwen2.5-0.5b-instruct-q4_k_m, at your word
+expect text you: Name one more colour.
+keys alt+1
 
 # Check: Delete asks first, on Keep it, and Keep it removes nothing
 # CH-5.3: the question starts on Keep it, since a removal cannot be undone.

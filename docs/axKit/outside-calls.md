@@ -140,7 +140,7 @@ Calls (2):
 Calls (2):
 
 - **axChat**, `src/AxChat.Core/ServerProcess.cs`, in `ServerProcess.StartApproved`, by `CreateProcess (Windows)`: the user's llama-server.exe, the code he approved held unchanged, started suspended in the job that ends it and its model processes with axChat, from its native path under Windows' global root: by Session, Start the server as the router of the model folder on 127.0.0.1 alone with the options of local-system.md section 4 and nothing else, its key and the allowed names alone in its environment; and with --help alone before each start, without the key, its output through a pipe it alone inherits, so that a start with an option the build does not know is refused with the reason (CH-10, CH-10.2, CH-10.6). It runs only once its image is checked to be the approved file.
-  Code: `if (!CreateProcessW(startPath, commandLine, 0, 0, output != 0, CreateSuspended | CreateNoWindow | CreateUnicodeEnvironment | ExtendedStartupInfoPresent,`
+  Code: `created = CreateProcessW(startPath, commandLine, 0, 0, output != 0, CreateSuspended | CreateNoWindow | CreateUnicodeEnvironment | ExtendedStartupInfoPresent,`
 - **shared by every app**, `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, by `new Process`: the one place a program is started without a window and run to its end with both outputs read; which program and why is said at each call of Run and RunAsync, in its own comment.
   Code: `using var process = new Process { StartInfo = start };`
 

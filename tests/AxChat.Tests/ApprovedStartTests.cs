@@ -305,9 +305,90 @@ public sealed class ApprovedStartTests : IDisposable
         Assert.Equal(ServerProcess.NotTheApprovedWords, ServerProcess.Refusal(named with { Name = held.NtPath + ":evil" }, held, true, libraries));
         Assert.Equal(ServerProcess.NotInJobWords, ServerProcess.Refusal(named, held, false, libraries));
         Assert.Equal(ServerProcess.LibrariesChangedWords, ServerProcess.Refusal(named, held, true, [.. libraries, "ggml-cpu-late.dll"]));
-        Assert.Equal(ServerProcess.LibrariesChangedWords, ServerProcess.Refusal(named, held, true, null));
-        Assert.All(new[] { ServerProcess.EndedBeforeRunWords, ServerProcess.NoIdentityWords, ServerProcess.NotTheApprovedWords, ServerProcess.NotInJobWords, ServerProcess.LibrariesChangedWords },
+        // The last look at C3c, L1: a folder that cannot be read has words of its own, not a library added.
+        Assert.Equal(ServerProcess.FolderUnreadableWords, ServerProcess.Refusal(named, held, true, null));
+        Assert.All(new[] { ServerProcess.EndedBeforeRunWords, ServerProcess.NoIdentityWords, ServerProcess.NotTheApprovedWords, ServerProcess.NotInJobWords, ServerProcess.LibrariesChangedWords, ServerProcess.FolderUnreadableWords },
             words => Assert.Contains(words, ServerProcess.RefusalWords));
+    }
+
+    /// <summary>A copy of a program with one library name of its imports changed, a letter for a letter, so that Windows' loader does not find it.</summary>
+    private static void RenameImport(string program, string library, string missing)
+    {
+        var bytes = File.ReadAllBytes(program);
+        var from = System.Text.Encoding.ASCII.GetBytes(library);
+        var to = System.Text.Encoding.ASCII.GetBytes(missing);
+        var found = 0;
+        for (var at = 0; at + from.Length <= bytes.Length; at++)
+        {
+            if (bytes.AsSpan(at, from.Length).SequenceEqual(from))
+            {
+                to.CopyTo(bytes, at);
+                found++;
+            }
+        }
+
+        Assert.True(found > 0);
+        File.WriteAllBytes(program, bytes);
+    }
+
+    [Fact]
+    public async Task A_library_the_program_does_not_find_is_said_as_that_with_no_window_of_windows()
+    {
+        // The last look at C3c, L2: the probe's start left Windows' System Error windows open and waited out the help's
+        // time; the start fails critical errors now, and the code 0xC0000135 has words of its own.
+        var program = Copy("A", "whoami.exe");
+        RenameImport(program, "VERSION.dll", "VERSIOQ.dll");
+        using var held = HeldProgram.Hold(program);
+
+        var (help, problem) = await ServerProcess.HelpAsync(held, LlamaServer.CleanEnvironment(Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>()
+            .Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string))), CancellationToken.None);
+
+        Assert.Null(help);
+        Assert.Equal(ServerProcess.LibraryNotFoundWords, problem);
+        Assert.Equal(ServerProcess.LibraryNotFoundWords, ServerProcess.EndWords(ServerProcess.LibraryNotFoundCode));
+        Assert.Equal("code 1", ServerProcess.EndWords(1));
+    }
+
+    [Fact]
+    public async Task A_library_named_as_one_of_windows_in_the_programs_folder_is_not_the_one_loaded()
+    {
+        // The last look at C3c, M2: a library in the folder named as one of Windows' own that the program imports is
+        // passed over: the loader takes System32's first. Staged with another of Windows' libraries under that name,
+        // which lacks the functions the program asks for: loaded, it would end the program with 0xC0000139.
+        var program = Copy("A", "whoami.exe");
+        foreach (var file in Directory.GetFiles(Path.GetDirectoryName(program)!, "*.dll"))
+        {
+            File.Delete(file);
+        }
+
+        File.Copy(System32("netutils.dll"), Path.Combine(Path.GetDirectoryName(program)!, "VERSION.dll"));
+        using var held = HeldProgram.Hold(program);
+        using var job = ChildJob.TryCreate()!;
+
+        using var process = ServerProcess.StartApproved(held.StartPath, held, ["/?"], Clean(), job);
+        await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15));
+
+        Assert.Equal(0, process.ExitCode);
+    }
+
+    [Fact]
+    public void A_library_built_for_another_processor_is_refused()
+    {
+        // The last look at C3c, L3: a native library of another machine than the program's is no part of its build.
+        var program = Copy("A", "whoami.exe");
+        var x86 = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SystemX86), "version.dll");
+        File.Copy(x86, Path.Combine(Path.GetDirectoryName(program)!, "version.dll"));
+
+        var refused = Assert.Throws<InvalidOperationException>(() => HeldProgram.Hold(program));
+        Assert.Equal(HeldProgram.OtherMachineWords, refused.Message);
+        Assert.True(HeldProgram.IsRefusal(refused.Message));
+
+        // One of the program's own machine is taken, and a .NET assembly, which the loader never loads as a native library, whatever its machine.
+        File.Delete(Path.Combine(Path.GetDirectoryName(program)!, "version.dll"));
+        File.Copy(System32("version.dll"), Path.Combine(Path.GetDirectoryName(program)!, "version.dll"));
+        File.Copy(typeof(HeldProgram).Assembly.Location, Path.Combine(Path.GetDirectoryName(program)!, "AxChat.Core.dll"));
+        using var held = HeldProgram.Hold(program);
+        Assert.Contains("version.dll", held.Libraries);
     }
 
     [Fact]

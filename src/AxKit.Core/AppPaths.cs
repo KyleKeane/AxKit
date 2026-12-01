@@ -202,6 +202,14 @@ public static class AppPaths
     public static string ChatKeysFolder { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "axChat-keys");
 
+    /// <summary>
+    /// The key of axChat's server marks (docs/axChat/SPEC.md CH-2.4a, CH-5.3): 32 random bytes kept with DPAPI for this
+    /// Windows account, with which a kept conversation's file holds the server it was held with as a keyed hash of the
+    /// address, never the address; never roamed, so under the local folder.
+    /// </summary>
+    public static string ChatServerMarkKeyFile { get; } =
+        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "axChat-server-mark.key");
+
     /// <summary>Every call of an AI tool, one line each (MC-6.6).</summary>
     public static string McpAuditFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "mcp-audit.log");

@@ -18,6 +18,12 @@ public sealed class HeldProgram : IDisposable
     /// <summary>The words of a start refused because a library in the program's folder leads to a file elsewhere (a link).</summary>
     public const string NotInFolderWords = "A library in the server program's folder is a link to a file elsewhere, so axChat cannot hold it unchanged";
 
+    /// <summary>The words of a start refused because a library in the program's folder is a program library for another kind of processor than the program's (the last look at C3c, L3).</summary>
+    public const string OtherMachineWords = "A library in the server program's folder is built for another kind of processor than the program, so it is no part of this build: remove it from the folder";
+
+    /// <summary>Whether words are one of the refusals <see cref="Hold"/> throws as an <see cref="InvalidOperationException"/>.</summary>
+    public static bool IsRefusal(string words) => words is NotInFolderWords or OtherMachineWords;
+
     private readonly List<FileStream> _held;
 
     private HeldProgram(List<FileStream> held, string ntPath, FileIdentity identity, IReadOnlyList<ServerFile> files)
@@ -60,6 +66,7 @@ public sealed class HeldProgram : IDisposable
             var identity = ProgramFile.IdentityOf(file.SafeFileHandle) ?? throw new IOException("no identity");
             var folder = ProgramFile.StartFolder(ntPath);
             var files = new List<ServerFile> { new(ntPath[(folder.Length + 1)..], ProgramApproval.Of(file)) };
+            var machine = MachineOf(file);
             foreach (var name in LibrariesIn(folder))
             {
                 var library = ProgramFile.Hold(ProgramFile.StartPath(folder + "\\" + name));
@@ -67,6 +74,12 @@ public sealed class HeldProgram : IDisposable
                 if (ProgramFile.NtPath(library.SafeFileHandle) is not { } path || !string.Equals(path, folder + "\\" + name, StringComparison.OrdinalIgnoreCase))
                 {
                     throw new InvalidOperationException(NotInFolderWords);
+                }
+
+                // L3: a native library of another processor's than the program is no part of its build.
+                if (machine is { } programMachine && MachineOf(library) is { } libraryMachine && libraryMachine != programMachine && !IsManaged(library))
+                {
+                    throw new InvalidOperationException(OtherMachineWords);
                 }
 
                 files.Add(new ServerFile(name, ProgramApproval.Of(library)));
@@ -95,6 +108,41 @@ public sealed class HeldProgram : IDisposable
         {
             file.Dispose();
         }
+    }
+
+    /// <summary>
+    /// The processor a program file is built for (the PE header's <c>Machine</c>, read through the held handle): 0x8664
+    /// for x64, 0x14C for x86, 0xAA64 for ARM64; null for a file that is no program file. Pure but for the read.
+    /// </summary>
+    public static ushort? MachineOf(FileStream file) => Header(file) is { } header ? header.Machine : null;
+
+    /// <summary>Whether a program file is a .NET assembly (its CLR header present), which Windows' loader never loads as a native library, whatever its machine.</summary>
+    public static bool IsManaged(FileStream file) => Header(file) is { Managed: true };
+
+    /// <summary>The PE header's machine and whether the file has a CLR header; null for no program file.</summary>
+    private static (ushort Machine, bool Managed)? Header(FileStream file)
+    {
+        var head = new byte[4096];
+        var read = RandomAccess.Read(file.SafeFileHandle, head, 0);
+        if (read < 0x40 || head[0] != (byte)'M' || head[1] != (byte)'Z')
+        {
+            return null;
+        }
+
+        var pe = BitConverter.ToInt32(head, 0x3C);
+        if (pe < 0 || pe + 24 + 2 > read || head[pe] != (byte)'P' || head[pe + 1] != (byte)'E' || head[pe + 2] != 0 || head[pe + 3] != 0)
+        {
+            return null;
+        }
+
+        var machine = BitConverter.ToUInt16(head, pe + 4);
+        var optional = pe + 24;
+        var magic = BitConverter.ToUInt16(head, optional);
+        // The CLR runtime header is the 15th data directory: after 96 bytes of a PE32 optional header, 112 of a PE32+.
+        var directories = optional + (magic == 0x20B ? 112 : 96);
+        var clr = directories + (14 * 8);
+        var managed = clr + 8 <= read && BitConverter.ToUInt32(head, clr) != 0;
+        return (machine, managed);
     }
 
     /// <summary>The libraries of a native folder: every file whose name ends in <c>.dll</c>, in any case, sorted by name.</summary>

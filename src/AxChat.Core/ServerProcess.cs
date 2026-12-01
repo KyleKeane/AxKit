@@ -44,17 +44,30 @@ public sealed class ServerProcess : IDisposable
     /// <summary>The words of a start refused because the libraries of the program's folder changed after they were held and hashed.</summary>
     public const string LibrariesChangedWords = "A library was added to the server program's folder after its check, so it was ended before it ran; Start the server asks about it";
 
+    /// <summary>The words of a start refused because the program's folder could not be read for its libraries after the check (the last look at C3c, L1).</summary>
+    public const string FolderUnreadableWords = "Windows did not let axChat read the server program's folder after its check, so axChat cannot tell that its libraries are the ones approved, and it was ended before it ran";
+
     /// <summary>The words of a start refused because the suspended process was ended from outside before it ran (the third look at C3, a Low).</summary>
     public const string EndedBeforeRunWords = "The server program was ended by something outside axChat before it ran, so it was not started";
 
     /// <summary>The words of the help's start that Windows refused.</summary>
     public const string HelpNotStartedWords = "Windows did not start the server program for its --help, so axChat cannot check its options";
 
+    /// <summary><c>STATUS_DLL_NOT_FOUND</c>: the exit code of a program whose library Windows' loader did not find (the last look at C3c, L2).</summary>
+    public const int LibraryNotFoundCode = unchecked((int)0xC0000135);
+
+    /// <summary>The words of an end with <see cref="LibraryNotFoundCode"/>: no window of Windows' own says it (the start is made with critical errors failed, not shown).</summary>
+    public const string LibraryNotFoundWords = "A library the server program needs was not found: a library it loads must be in its own folder, where it joins your approval; Windows' own folders are the only others searched";
+
     /// <summary>Every refusal of a start in words of its own, which the window says as they are.</summary>
     public static readonly IReadOnlySet<string> RefusalWords = new HashSet<string>(StringComparer.Ordinal)
     {
-        NoJobWords, NotInJobWords, NotTheApprovedWords, NoIdentityWords, LibrariesChangedWords, EndedBeforeRunWords,
+        NoJobWords, NotInJobWords, NotTheApprovedWords, NoIdentityWords, LibrariesChangedWords, FolderUnreadableWords, EndedBeforeRunWords,
     };
+
+    /// <summary>The words of an end by itself with its exit code: <see cref="LibraryNotFoundWords"/> for a library not found, else the code.</summary>
+    public static string EndWords(int code) =>
+        code == LibraryNotFoundCode ? LibraryNotFoundWords : $"code {code}";
 
     /// <summary>The most of a help's output read; the rest is dropped (b12810's is 64 KB).</summary>
     private const int MostHelp = 4 * 1024 * 1024;
@@ -180,6 +193,12 @@ public sealed class ServerProcess : IDisposable
             // moment and then the job ends what is left.
             await Task.WhenAny(read, Task.Delay(Drain, CancellationToken.None)).ConfigureAwait(false);
             job.Terminate();
+            if (ExitCode(process) == LibraryNotFoundCode)
+            {
+                // L2: the loader did not find a library; said as that, not as a help without options.
+                return (null, LibraryNotFoundWords);
+            }
+
             lock (output)
             {
                 return (Encoding.UTF8.GetString(output.GetBuffer(), 0, (int)output.Length), null);
@@ -242,12 +261,14 @@ public sealed class ServerProcess : IDisposable
             throw new InvalidOperationException(NoJobWords);
         }
 
-        var count = output == 0 ? 1 : 2;
+        // The job, the loader's mitigation and, for the help, its pipe.
+        var count = output == 0 ? 2 : 3;
         nint size = 0;
         InitializeProcThreadAttributeList(0, count, 0, ref size);
         var list = Marshal.AllocHGlobal(size);
         var jobs = Marshal.AllocHGlobal(IntPtr.Size);
         var handles = Marshal.AllocHGlobal(IntPtr.Size);
+        var mitigation = Marshal.AllocHGlobal(sizeof(ulong));
         ProcessInformation started;
         try
         {
@@ -260,7 +281,12 @@ public sealed class ServerProcess : IDisposable
             {
                 Marshal.WriteIntPtr(jobs, jobHandle);
                 Marshal.WriteIntPtr(handles, output);
+                Marshal.WriteInt64(mitigation, PreferSystem32Always);
+                // The last look at C3c, M2: a library the loader finds by its name is taken from Windows' own folder
+                // before the program's, so one added to the program's folder after the check, named as one of Windows',
+                // is not the one loaded.
                 if (!UpdateProcThreadAttribute(list, 0, JobList, jobs, IntPtr.Size, 0, 0)
+                    || !UpdateProcThreadAttribute(list, 0, MitigationPolicy, mitigation, sizeof(ulong), 0, 0)
                     || (output != 0 && !UpdateProcThreadAttribute(list, 0, HandleList, handles, IntPtr.Size, 0, 0)))
                 {
                     throw new Win32Exception(Marshal.GetLastPInvokeError());
@@ -277,15 +303,29 @@ public sealed class ServerProcess : IDisposable
                     },
                     AttributeList = list,
                 };
-                // Outside call, program, llama-server: the user's llama-server.exe, the code he approved held unchanged, started
-                // suspended in the job that ends it and its model processes with axChat, from its native path under Windows'
-                // global root: by Session, Start the server as the router of the model folder on 127.0.0.1 alone with the
-                // options of local-system.md section 4 and nothing else, its key and the allowed names alone in its
-                // environment; and with --help alone before each start, without the key, its output through a pipe it alone
-                // inherits, so that a start with an option the build does not know is refused with the reason (CH-10, CH-10.2,
-                // CH-10.6). It runs only once its image is checked to be the approved file.
-                if (!CreateProcessW(startPath, commandLine, 0, 0, output != 0, CreateSuspended | CreateNoWindow | CreateUnicodeEnvironment | ExtendedStartupInfoPresent,
-                        EnvironmentBlock(environment), ProgramFile.StartFolder(startPath), ref startup, out started))
+                // The last look at C3c, L2: the child inherits this error mode, so a library it does not find ends it
+                // with its code and shows no window of Windows' own; this process's mode is as it was right after.
+                var mode = GetErrorMode();
+                bool created;
+                try
+                {
+                    SetErrorMode(mode | FailCriticalErrors);
+                    // Outside call, program, llama-server: the user's llama-server.exe, the code he approved held unchanged, started
+                    // suspended in the job that ends it and its model processes with axChat, from its native path under Windows'
+                    // global root: by Session, Start the server as the router of the model folder on 127.0.0.1 alone with the
+                    // options of local-system.md section 4 and nothing else, its key and the allowed names alone in its
+                    // environment; and with --help alone before each start, without the key, its output through a pipe it alone
+                    // inherits, so that a start with an option the build does not know is refused with the reason (CH-10, CH-10.2,
+                    // CH-10.6). It runs only once its image is checked to be the approved file.
+                    created = CreateProcessW(startPath, commandLine, 0, 0, output != 0, CreateSuspended | CreateNoWindow | CreateUnicodeEnvironment | ExtendedStartupInfoPresent,
+                        EnvironmentBlock(environment), ProgramFile.StartFolder(startPath), ref startup, out started);
+                }
+                finally
+                {
+                    SetErrorMode(mode);
+                }
+
+                if (!created)
                 {
                     throw new Win32Exception(Marshal.GetLastPInvokeError());
                 }
@@ -297,6 +337,7 @@ public sealed class ServerProcess : IDisposable
         }
         finally
         {
+            Marshal.FreeHGlobal(mitigation);
             Marshal.FreeHGlobal(handles);
             Marshal.FreeHGlobal(jobs);
             Marshal.FreeHGlobal(list);
@@ -379,7 +420,8 @@ public sealed class ServerProcess : IDisposable
         }
 
         return !inJob ? NotInJobWords
-            : librariesNow is null || !held.Libraries.SetEquals(librariesNow) ? LibrariesChangedWords
+            : librariesNow is null ? FolderUnreadableWords
+            : !held.Libraries.SetEquals(librariesNow) ? LibrariesChangedWords
             : null;
     }
 
@@ -501,6 +543,15 @@ public sealed class ServerProcess : IDisposable
     /// <summary><c>PROC_THREAD_ATTRIBUTE_HANDLE_LIST</c>: the only handles the process inherits.</summary>
     private const nint HandleList = 0x20002;
 
+    /// <summary><c>PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY</c>: the process's mitigations from its creation.</summary>
+    private const nint MitigationPolicy = 0x20007;
+
+    /// <summary><c>PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_PREFER_SYSTEM32_ALWAYS_ON</c>: a library found by its name is taken from System32 first.</summary>
+    public const long PreferSystem32Always = 1L << 60;
+
+    /// <summary><c>SEM_FAILCRITICALERRORS</c>: no window of Windows' own for a critical error, a missing library among them.</summary>
+    private const uint FailCriticalErrors = 0x1;
+
     [StructLayout(LayoutKind.Sequential)]
     private struct StartupInfo
     {
@@ -564,4 +615,10 @@ public sealed class ServerProcess : IDisposable
 
     [DllImport("kernel32.dll")]
     private static extern bool CloseHandle(nint handle);
+
+    [DllImport("kernel32.dll")]
+    private static extern uint GetErrorMode();
+
+    [DllImport("kernel32.dll")]
+    private static extern uint SetErrorMode(uint mode);
 }

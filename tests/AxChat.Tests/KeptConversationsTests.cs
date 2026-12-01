@@ -17,7 +17,7 @@ public sealed class KeptConversationsTests : IDisposable
 
     public void Dispose() => _temp.Dispose();
 
-    private static KeptConversation Sample(DateTime started) => new(started, "llama.cpp server, 127.0.0.1", "llama.cpp server", "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    private static KeptConversation Sample(DateTime started) => new(started, "bWFyayBvZiB0aGUgc2VydmVy", "llama.cpp server", "qwen2.5-0.5b-instruct-q4_k_m.gguf",
     [
         new Turn(Role.User, "Name three colours of the lighthouse keeper's boat.", LeftOut: true),
         new Turn(Role.Assistant, "Red, orange and teal.", LeftOut: true),
@@ -31,7 +31,7 @@ public sealed class KeptConversationsTests : IDisposable
         var conversation = Sample(new DateTime(2026, 11, 30, 16, 12, 0));
         var name = KeptConversations.NameFor(conversation.Started, []);
 
-        Assert.Null(KeptConversations.Write(_temp.Path, name, conversation));
+        Assert.Null(KeptConversations.Create(_temp.Path, name, conversation));
 
         var raw = File.ReadAllText(Path.Combine(_temp.Path, name));
         foreach (var words in new[] { "lighthouse", "whisker", "Orange", "qwen", "llama.cpp", "127.0.0.1", "turns", "assistant" })
@@ -40,11 +40,11 @@ public sealed class KeptConversationsTests : IDisposable
         }
 
         // The text is Windows' protection of the JSON, which only this account can undo.
-        Assert.NotNull(UserSecret.Unprotect(raw));
+        Assert.NotNull(UserSecret.Unprotect(raw, KeptConversations.Purpose));
         var back = KeptConversations.Read(_temp.Path, name);
         Assert.NotNull(back);
         Assert.Equal(conversation.Started, back.Started);
-        Assert.Equal((conversation.Connection, conversation.Dialect, conversation.Model), (back.Connection, back.Dialect, back.Model));
+        Assert.Equal((conversation.Server, conversation.Dialect, conversation.Model), (back.Server, back.Dialect, back.Model));
         Assert.Equal(conversation.Turns, back.Turns);
     }
 
@@ -79,18 +79,18 @@ public sealed class KeptConversationsTests : IDisposable
     public void A_name_that_is_no_kept_name_is_never_written_read_or_removed(string name)
     {
         Assert.False(KeptConversations.IsKeptName(name));
-        Assert.NotNull(KeptConversations.Write(_temp.Path, name, Sample(DateTime.Now)));
+        Assert.NotNull(KeptConversations.Create(_temp.Path, name, Sample(DateTime.Now)));
         Assert.Empty(Directory.GetFiles(_temp.Path));
         Assert.Null(KeptConversations.Read(_temp.Path, name));
-        Assert.False(KeptConversations.Remove(_temp.Path, name));
+        Assert.NotNull(KeptConversations.Remove(_temp.Path, name));
     }
 
     [Fact]
     public void The_list_is_newest_first_by_its_date_and_first_words()
     {
-        KeptConversations.Write(_temp.Path, "2026-11-29 0900 1.axchat", Sample(new DateTime(2026, 11, 29, 9, 0, 0)));
-        KeptConversations.Write(_temp.Path, "2026-11-30 1612 1.axchat", Sample(new DateTime(2026, 11, 30, 16, 12, 0)) with { Turns = [new Turn(Role.User, "\n  First line\nsecond line"), new Turn(Role.Assistant, "A reply.")] });
-        KeptConversations.Write(_temp.Path, "2026-11-30 1612 2.axchat", Sample(new DateTime(2026, 11, 30, 16, 12, 0)) with { Turns = [new Turn(Role.User, new string('x', 100)), new Turn(Role.Assistant, "A reply.")] });
+        KeptConversations.Create(_temp.Path, "2026-11-29 0900 1.axchat", Sample(new DateTime(2026, 11, 29, 9, 0, 0)));
+        KeptConversations.Create(_temp.Path, "2026-11-30 1612 1.axchat", Sample(new DateTime(2026, 11, 30, 16, 12, 0)) with { Turns = [new Turn(Role.User, "\n  First line\nsecond line"), new Turn(Role.Assistant, "A reply.")] });
+        KeptConversations.Create(_temp.Path, "2026-11-30 1612 2.axchat", Sample(new DateTime(2026, 11, 30, 16, 12, 0)) with { Turns = [new Turn(Role.User, new string('x', 100)), new Turn(Role.Assistant, "A reply.")] });
         _temp.File("notes.txt", "not a conversation");
 
         var rows = KeptConversations.List(_temp.Path).Select(KeptConversations.Row).ToList();
@@ -140,7 +140,7 @@ public sealed class KeptConversationsTests : IDisposable
         var recent = KeptConversations.NameFor(new DateTime(2026, 11, 29, 10, 0, 0), []);
         foreach (var name in new[] { old, older, recent })
         {
-            KeptConversations.Write(_temp.Path, name, Sample(DateTime.Now));
+            KeptConversations.Create(_temp.Path, name, Sample(DateTime.Now));
         }
 
         var stranger = _temp.File("2026-01-01 notes.txt", "not ours");
@@ -162,11 +162,11 @@ public sealed class KeptConversationsTests : IDisposable
     public void A_removal_deletes_the_file()
     {
         var name = KeptConversations.NameFor(DateTime.Now, []);
-        KeptConversations.Write(_temp.Path, name, Sample(DateTime.Now));
+        KeptConversations.Create(_temp.Path, name, Sample(DateTime.Now));
 
-        Assert.True(KeptConversations.Remove(_temp.Path, name));
+        Assert.Null(KeptConversations.Remove(_temp.Path, name));
         Assert.False(File.Exists(Path.Combine(_temp.Path, name)));
-        Assert.False(KeptConversations.Remove(_temp.Path, name));
+        Assert.NotNull(KeptConversations.Remove(_temp.Path, name));
     }
 
     [Fact]

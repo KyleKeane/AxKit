@@ -247,6 +247,13 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **axChat's kept conversations and the launcher, fixed after their looks** (C4b): a kept file holds a keyed hash of
+  the server it was held with (no address, host or connection name); opening it on another server asks first, the
+  list starting on "Keep it here unsent" (against the bundle's rule that a question starts on the confirming answer,
+  since sending the conversation elsewhere cannot be undone); the server axChat starts counts as one server whatever
+  its port. The system prompt is encrypted. One window per kept file. The server gets PATH of Windows' own folders
+  only and prefers System32 for system libraries: a GPU build that relied on your PATH (a CUDA runtime) now says a
+  library was not found until those libraries are copied into its folder, where they join the approval.
 - **axChat keeps conversations only when you turn it on** (C4): encrypted for your account (DPAPI), named by date,
   time and a number, never by a word of the conversation (against the spec's old wording), kept a month at first
   (counted from the last write). An opened conversation goes on with the connection in use. Ctrl+N asks no question

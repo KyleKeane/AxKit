@@ -1,8 +1,11 @@
+using System.Text.Json.Serialization;
+using AxKit.Core;
+
 namespace AxChat.Core;
 
 /// <summary>
 /// A connection kept by its name (SPEC.md CH-2.4), in the settings: the dialect's name, the address, the model and the
-/// system prompt (CH-5.1), never a key (CH-7.3: <see cref="ChatKeys"/>) and never a message. <see cref="Started"/> marks the connection to
+/// system prompt (CH-5.1), the prompt encrypted (the second look at C4, H2), never a key (CH-7.3: <see cref="ChatKeys"/>) and never a message. <see cref="Started"/> marks the connection to
 /// the llama.cpp server axChat itself starts (CH-10), whose address is a new port at every start and so is not kept.
 /// </summary>
 public sealed class KeptConnection
@@ -22,9 +25,85 @@ public sealed class KeptConnection
 
     /// <summary>
     /// The system prompt sent before every conversation on this connection (CH-5.1; Session, Connections), empty at
-    /// first. The user's own text, kept like the connection in the settings, not encrypted.
+    /// first. In memory alone: the settings file holds it only encrypted, as <see cref="SealedSystemPrompt"/> (the
+    /// second look at C4, H2).
     /// </summary>
-    public string SystemPrompt { get; set; } = string.Empty;
+    [JsonIgnore]
+    public string SystemPrompt
+    {
+        get => _systemPrompt;
+        set => _systemPrompt = value ?? string.Empty;
+    }
+
+    /// <summary>
+    /// The system prompt as the settings file holds it: encrypted for this Windows account and <see cref="PromptPurpose"/>
+    /// (DPAPI through <see cref="UserSecret"/>), as base64; null for none. Written by <see cref="Seal"/> at each save,
+    /// read by <see cref="Unseal"/> at the load; never plain text on disk, so never in a <c>.bad</c> copy either.
+    /// </summary>
+    public string? SealedSystemPrompt { get; set; }
+
+    /// <summary>
+    /// The plain system prompt of a settings file written by batch C4 (2026-11-30), read once and never written again:
+    /// the next save writes it encrypted, and the plain member is gone from the file.
+    /// </summary>
+    [JsonPropertyName("systemPrompt")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PlainSystemPromptOfC4
+    {
+        get => null;
+        set => _plainOfC4 = value;
+    }
+
+    /// <summary>The purpose the system prompt is protected for (DPAPI's extra entropy, the second look at C4, L5).</summary>
+    public const string PromptPurpose = "axChat system prompt";
+
+    private string _systemPrompt = string.Empty;
+
+    private string? _plainOfC4;
+
+    /// <summary>The text <see cref="SealedSystemPrompt"/> holds, so that a save seals again only a prompt that changed (the settings' merge compares the file's members).</summary>
+    private string? _sealedText;
+
+    /// <summary>
+    /// The system prompt encrypted into <see cref="SealedSystemPrompt"/> before a save: none for an empty prompt; the
+    /// blob as it was while the prompt is unchanged.
+    /// </summary>
+    public void Seal()
+    {
+        if (_systemPrompt.Length == 0)
+        {
+            SealedSystemPrompt = null;
+            _sealedText = null;
+            return;
+        }
+
+        if (SealedSystemPrompt is null || _sealedText != _systemPrompt)
+        {
+            // Data written, the settings: the system prompt encrypted for this Windows account before the settings are saved (H2).
+            SealedSystemPrompt = UserSecret.Protect(_systemPrompt, PromptPurpose);
+            _sealedText = _systemPrompt;
+        }
+    }
+
+    /// <summary>
+    /// The system prompt read from the file at the load: decrypted from <see cref="SealedSystemPrompt"/>, or the plain
+    /// one of a file of batch C4; one this account cannot read, or one too long, is none, and is not written again.
+    /// </summary>
+    public void Unseal()
+    {
+        var text = SealedSystemPrompt is { } sealedText ? UserSecret.Unprotect(sealedText, PromptPurpose) : _plainOfC4;
+        _plainOfC4 = null;
+        if (text is null || Connections.SystemPromptProblem(text) is not null)
+        {
+            _systemPrompt = string.Empty;
+            SealedSystemPrompt = null;
+            _sealedText = null;
+            return;
+        }
+
+        _systemPrompt = text;
+        _sealedText = SealedSystemPrompt is null ? null : text;
+    }
 }
 
 /// <summary>
@@ -145,7 +224,15 @@ public static class Connections
             connection.Dialect ??= string.Empty;
             connection.Address ??= string.Empty;
             connection.Model ??= string.Empty;
-            connection.SystemPrompt = connection.SystemPrompt is { } prompt && SystemPromptProblem(prompt) is null ? prompt : string.Empty;
+            if (connection.SealedSystemPrompt is not null || connection.SystemPrompt.Length == 0)
+            {
+                // A file's connection: its prompt decrypted, or the plain one of batch C4 read once (H2).
+                connection.Unseal();
+            }
+            else if (SystemPromptProblem(connection.SystemPrompt) is not null)
+            {
+                connection.SystemPrompt = string.Empty;
+            }
             var bad = connection.Name.Length == 0 || connection.Name.Length > MaxNameLength || connection.Name.Any(char.IsControl)
                 || Find(sound, connection.Name) is not null
                 || connection.Model.Length > ChatSettings.MaxAddressLength

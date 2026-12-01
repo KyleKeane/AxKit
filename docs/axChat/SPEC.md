@@ -114,7 +114,19 @@ Non-goals:
   path, a last slash aside), while the conversation holds a turn, asks "Start a new conversation?" as Ctrl+N does,
   the list on its confirming answer, New conversation: the conversation gone, then connected to the new address with
   the caution written again. No keeps the connection and the conversation as they were, "Still connected as before".
-  A connection to the same address, or with no conversation yet, is taken at once.
+  A connection to the same address, or with no conversation yet, is taken at once. Since the second look at C4 (H1,
+  2026-11-30) the conversation is compared by the server it was held with (`HeldServer`: the address's canonical form
+  in memory, the server axChat starts one server whatever its port; in a kept file a keyed mark, HMAC-SHA256 of that
+  form with a key of the Windows account's, `AppPaths.ChatServerMarkKeyFile`, DPAPI, so that the file never holds the
+  address or the host). A conversation **opened** (CH-5.3) never reaches another server silently: at its opening while
+  connected elsewhere, at the first connection after an opening, and at each message while unanswered, the question
+  "This conversation was held with another server: send it to <host>?" is asked before anything is sent, its text
+  naming the kept connection it was held with (or "a server that is not among your kept connections", or "a server its
+  file does not name" for a file without a mark), its list starting on the safe answer, **Keep it here unsent**
+  ("Kept here and not sent to <host>": the conversation stays shown, nothing is sent), and **Send it to <host>**,
+  which takes that server as the conversation's, writes the line "It goes on with ..., at your word" and its caution,
+  and sends the message waiting when the question came from Enter. A connection while the conversation's server is no
+  longer connected (stopped) is taken at once and asks the same, since connecting sends nothing of it.
 - CH-2.5 The model is changed in a conversation with Session, Choose the model (the list of CH-2.2); the change holds
   from the next message. Built (2026-11-30, batch C2): the server's model list is asked again, off the window's
   thread, and offered in the field's place with the model in use selected; Escape says "The model stays <model>".
@@ -204,8 +216,11 @@ Non-goals:
   as the protocol shapes it, after the connection's system prompt (Session, Connections; empty at first). Built
   (2026-11-30, batch C4): the system prompt is a field of a kept connection's form ("Type the system prompt, sent
   first with every message on this connection; empty sends none", several lines, Ctrl+Enter saves), kept with the
-  connection in the settings (`KeptConnection.SystemPrompt`, 32768 characters at most). It is the user's own text,
-  kept like the connection and not encrypted, and the guide says so. It goes first in every request from the next
+  connection in the settings (`KeptConnection.SystemPrompt`, 32768 characters at most), encrypted for the Windows
+  account (the second look at C4, H2, decided under the maintainer's strictest-policy words): the file holds it only as
+  `sealedSystemPrompt`, a DPAPI blob for its own purpose (`UserSecret` with a purpose, L5), never in plain text, so
+  never in a `.bad` copy either; a plain `systemPrompt` of a settings file of batch C4 is read once and written
+  encrypted at the next save; one this account cannot read is none. It goes first in every request from the next
   message, of the connection in use too ("System prompt saved, sent from the next message").
 - CH-5.2 When the server says the conversation is longer than the model takes, axChat says so in one notice and
   offers to send it again without the oldest exchanges, saying how many would be left out; it never shortens a
@@ -220,9 +235,15 @@ Non-goals:
   reply without words does ("Not sent. The message is back in the field"). How many (`ContextShortening.Count`): an
   exchange is a message and its reply, the message waiting and the system prompt never left out; with the server's
   numbers, the tokens taken as spread over the text sent by its characters, as few of the oldest exchanges still
-  sent as leave a quarter of the model's context for the reply (all of them when that is not enough); without
-  numbers, the oldest one, and the offer comes again if the server still refuses. With nothing to leave out the
-  failure says "The message alone is longer than the model takes: nothing earlier is left to leave out". Accepted,
+  sent as leave a quarter of the model's context for the reply; none when even leaving out every one would not
+  (the second look at C4, M3: only what can fit is offered); without numbers, the oldest one, and the offer comes
+  again if the server still refuses. With a system prompt the offer says it is sent always ("..., after the
+  connection's system prompt, which is always sent"). With nothing to leave out, or nothing that can fit, the
+  failure says "The message alone is longer than the model takes: nothing earlier is left to leave out" (or "...:
+  even without every earlier exchange"), with a system prompt "The system prompt and the message are longer than the
+  model takes: ... The system prompt is always sent: Session, Connections changes it" (`ContextShortening.NothingFits`).
+  The server's words are taken only in the forms named (L7): a type or a code that says so, or a message that begins
+  as llama.cpp's or the services' do, ASCII digits, a number past an int none. Accepted,
   the exchanges are marked (`Turn.LeftOut`), never sent again, stay in the conversation with " (not sent)" at the end
   of their two markers and a line of axChat's own ("Exchange 1 is left out of what is sent from now on, so that the
   conversation fits the model; it stays here, marked not sent"), are kept so in the kept file, and the message goes
@@ -236,9 +257,21 @@ Non-goals:
   written anywhere (Save conversation as text stays the user's own act); **encrypted** (D1): the file's JSON is
   encrypted for the Windows account (DPAPI through `UserSecret`), never plain JSON on disk; **named by its date and
   time and a number** (`2026-11-30 1612 1.axchat`, the minute the first message went), never by its first message,
-  since a file's name is no secret. The file holds the turns (the exchanges left out marked), the names of the
-  connection, the dialect and the model, never a key or an address. While keeping is on the conversation is written
-  after each reply and when exchanges are left out, off the window's thread, one write after another; turning it on
+  since a file's name is no secret (ASCII digits alone, L6). The file holds the turns (the exchanges left out marked),
+  the names of the dialect and the model, and the server it was held with as a keyed mark (CH-2.4a; the second look
+  at C4, M2: the connection's name, which holds the host at first, is no longer kept; a file of batch C4 that holds it
+  is read without it), never a key, an address, a host or the connection's name. Its JSON is protected for its own
+  purpose (`KeptConversations.Purpose`, L5; a file of batch C4, protected without one, is read as before and written
+  with it at its next write). While keeping is on the conversation is written after each reply and when exchanges are
+  left out, off the window's thread, one step after another (a step never throws: whatever fails becomes its words,
+  L4). *One window per file* (M1): a new file takes its name in one step, written whole beside its place and moved
+  there only where no file has that name (a move that never replaces), the next number otherwise, so that two windows
+  never take one name; the window holds the file (a named semaphore of its path, `KeptHold`) while it is shown, and
+  another window that opens it is told "This conversation is open in another axChat window" and does not open it;
+  each later write replaces the file only while it is there (Windows' replace), and when it is gone, removed outside
+  the window, the conversation is no longer kept, "The conversation is no longer kept, since its file is gone: ...",
+  and the file is never made again; a write that fails after Ctrl+N is said with the conversation's date (L1); a
+  removal waits for the writes before it. Turning it on
   keeps the conversation shown at once ("Conversations kept, encrypted for your Windows account, for a month: Session,
   Open a conversation brings one back"); turning it off writes nothing more and leaves what is kept ("Conversations
   not kept from now on; those kept stay until you remove them or they are older than a month"). A write that fails is
@@ -247,16 +280,21 @@ Non-goals:
   date and its first words ("30 November 2026, 16:12: Name three colours"), decrypted only for the list, off the
   window's thread; one this account cannot read says so and cannot be opened. Enter opens it where it ended, in
   place of the conversation shown (after the question "Open it in place of this conversation?" when that one is kept
-  nowhere): a line naming it, the caution for the model that wrote its replies (CH-6.1), its exchanges, then the
-  connection in use with its caution; the next message goes to the connection in use, which is named, and the kept
-  connection is never opened by itself (a conversation opened goes on in the same file). Delete asks "Remove this
+  nowhere): a line naming it and the kept connection it was held with, the caution for the model that wrote its
+  replies (CH-6.1), its exchanges; then, connected to the server it was held with, that connection with its caution and
+  "Opened the conversation of ..., it goes on with <host>, model ..."; connected to another, CH-2.4a's question
+  before anything is sent; not connected, that the first connection asks. The kept connection is never opened by
+  itself (a conversation opened goes on in the same file). Turning keeping on while the conversation shown was removed
+  says that it is not kept again, from the next conversation on (L3). Delete asks "Remove this
   kept conversation?" on Keep it (a removal cannot be undone); Remove it deletes the file, the list stays without it
   or closes when none is left, and the conversation shown, when it was that one, is no longer kept. Ctrl+N starts a
   new conversation without its question while the one shown is kept ("New conversation; the one before is kept"), and
   CH-2.4a's question says it stays kept. *Retention* (D4): Options, Keep conversations for (a week, a month, a year,
   until removed; a month at first), a list in the field's place; at axChat's start the kept files last written longer
-  ago are removed, said once and written as a line ("2 kept conversations older than a month were removed"). Only
-  files named as kept conversations are ever listed, opened or removed.
+  ago are removed, but for one another window holds, said once and written as a line ("2 kept conversations older than
+  a month were removed"), and a kept file's own leftover temporary file (its name, a dot, 32 hexadecimal digits,
+  `.tmp`) older than the retention with them (L2). Only files named as kept conversations, and their own leftover
+  temporary files, are ever listed, opened or removed.
 
 ### CH-6 What the model wrote says so (AX-11.12, root rule 11)
 
@@ -371,12 +409,13 @@ Non-goals:
   `--api-key` or `--api-key-file` (`LlamaServer.Forbidden`). Its working folder is the program's own folder, for its
   help and its start alike: ggml loads its backend libraries from the working folder, and a library put into the model
   folder was loaded into the server and its model processes when that folder was the working folder (the second look
-  at C2, H1). Its environment is a fixed list of the window's names alone, `NUMBER_OF_PROCESSORS`, `PATH` (kept for
-  the builds that load a GPU's libraries from it), `SystemDrive`, `SystemRoot`, `TEMP`, `TMP`, `USERPROFILE` (b12810's
+  at C2, H1). Its environment is a fixed list of the window's names alone, `NUMBER_OF_PROCESSORS`, `SystemDrive`, `SystemRoot`, `TEMP`, `TMP`, `USERPROFILE` (b12810's
   router does not start without it: "Failed to determine HF cache directory", tried by hand on 2026-11-30), `windir`
   and `PROCESSOR_*`, so that no token, download address, library path (`GGML_BACKEND_PATH`), proxy, certificate,
   profile folder of settings (`APPDATA` and `LOCALAPPDATA`, dropped in the second look at C3, L8) or option of
-  llama.cpp's comes in by it (M1), and the key (`LlamaServer.Environment`); its `--help` gets the same names without
+  llama.cpp's comes in by it (M1), a `PATH` of Windows' own folders alone, `%SystemRoot%\System32;%SystemRoot%`, never
+  the user's (the last look at C3c, M1: a GPU build's libraries belong in the program's folder, where they join the
+  approval), and the key (`LlamaServer.Environment`); its `--help` gets the same names without
   the key, and runs in a Windows job of its own under its time limit (`LlamaServer.CleanEnvironment`, C3b L1). The
   key in the environment is never on disk; a program of the same Windows account can read a process's environment as
   it can its command line, so the key keeps out other accounts and what cannot read the server's process, not a
@@ -439,7 +478,9 @@ Non-goals:
   be written, renamed, replaced or removed, nor the folder renamed, from the check to the server's end (the second look
   at C3, H2); a library is opened by the program's own native folder and must be a file of it by its own native path
   (a link to a file elsewhere is refused: "A library in the server program's folder is a link to a file elsewhere,
-  ..."). A set never approved, or one with a file added, removed or changed since, is asked about before anything of
+  ..."), and a native library built for another processor than the program's is refused too ("A library in the
+  server program's folder is built for another kind of processor than the program, ..."; the last look at C3c, L3; a
+  .NET assembly, which the loader never loads as a native library, is taken). A set never approved, or one with a file added, removed or changed since, is asked about before anything of
   it runs, "Approve the server program?" or "The server program has changed", with what changed by name ("llama.dll
   changed; ggml-cuda.dll added", five names of a kind at most and how many more), both fingerprints in short and the
   new one in full, and then the files, one a line with its SHA-256, to be read on request; on "Approve and start"
@@ -449,7 +490,15 @@ Non-goals:
   before its first instruction), from the held program's native path (`GetFinalPathNameByHandle` with
   `VOLUME_NAME_NT`) under Windows' global root (`\\.\GLOBALROOT\Device\...`; `\\?\GLOBALROOT` is refused by
   `CreateProcess`), its working folder the same folder, so that no drive letter of this session leads the start
-  elsewhere. Before it runs: the native name Windows recorded for its image (`QueryFullProcessImageName` with
+  elsewhere; with the loader's mitigation `PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_PREFER_SYSTEM32_ALWAYS_ON`
+  (`PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY`, the last look at C3c, M2), so that a library found by its name is taken
+  from System32 before the program's folder and one added there named as one of Windows' own is not the one loaded
+  (tried with b12810's `--help`, 2026-11-30); with an environment whose `PATH` is Windows' own folders alone,
+  `%SystemRoot%\System32;%SystemRoot%` (M1: a folder of the user's `PATH` handed the loader a library outside the
+  approved set), so that a GPU build's libraries belong in the program's own folder, where they join the approval;
+  and with critical errors failed (`SEM_FAILCRITICALERRORS`, inherited, L2), so that a library it does not find shows
+  no window of Windows' own and ends it with `0xC0000135`, said as "A library the server program needs was not found:
+  ..." at the help and at an end by itself. Before it runs: the native name Windows recorded for its image (`QueryFullProcessImageName` with
   `PROCESS_NAME_NATIVE`) must be the held program's native path, compared whole, ignoring case, a name with a colon (an
   alternate stream of a file) being another program; the file of that name must have the held file's identity
   (`FILE_ID_INFO`), a second condition at the start alone; it must be in its job; and the folder's libraries must be
@@ -457,7 +506,8 @@ Non-goals:
   with the words of the case: "The program Windows started was not the file you approved, so it was ended before it
   ran", "Windows did not say which file the server program is, ..." (also when Windows will not name the image),
   "Windows did not put the server program into its job, so it was ended before it ran", "A library was added to the
-  server program's folder after its check, ...", "The server program was ended by something outside axChat before it
+  server program's folder after its check, ...", "Windows did not let axChat read the server program's folder after
+  its check, ..." (L1, its own words since the last look at C3c), "The server program was ended by something outside axChat before it
   ran, ...". The `--help` run is the same start without the key, in a job of its own, its output and errors through
   a pipe it alone inherits (`STARTF_USESTDHANDLES`, `PROC_THREAD_ATTRIBUTE_HANDLE_LIST`), under its time limit, its
   refusals in the same words, which are true of it too ("Windows gave no job to hold the server program's --help,
@@ -490,7 +540,8 @@ Non-goals:
   a key of `AxChatKeys`) says on demand: "The watchdog is watching llama.cpp's server: 12 checks, the last 1 seconds
   ago, 2 processes; at its checks, every 2 seconds, it saw no listener but 127.0.0.1 or ::1 and no connection outside
   this computer. A connection that opens and closes between two checks, a name looked up through Windows, a process
-  started outside its job, or a library added and loaded between two checks is not seen, and code already running
+  started outside its job, a library added and loaded between two checks, or a library added in the moment between
+  the check before the start and its load is not seen, and code already running
   inside the server can hide from any check: the firewall rule or a sandbox, your decision, covers those", or what
   stopped it last, by whom (the watchdog, or the check at its start) and when, or that no server runs; then the
   approved program with how many libraries and their fingerprint in short, or that it is not approved yet. *The threat
@@ -502,9 +553,10 @@ Non-goals:
   limits*, for the maintainer: a watchdog that looks from outside every two seconds cannot see a connection that opens
   and closes between two checks, a name looked up through Windows' DNS service (the lookup is made by Windows' own
   service, not by the server's process), a process started through Windows outside the job (a WMI call, a service),
-  or a library added to the folder and loaded by a model process before the next check sees it; a library the loader
-  finds outside the program's folder (Windows' own folders, a folder of `PATH`, which GPU builds need) is not part of
-  the approval; the approval is kept in the settings file, which another program of the same Windows account could
+  or a library added to the folder and loaded by a model process before the next check sees it, or one added in the
+  moment between the check before the start and the loader's load of it (a `ggml-*.dll` that ggml loads by its own
+  path, which the System32 mitigation does not cover); a library the loader finds in Windows' own folders is not part
+  of the approval (since the last look at C3c the server's `PATH` holds those alone); the approval is kept in the settings file, which another program of the same Windows account could
   change together with the program (the settings seal, AX-5.6, is not on these fields yet).
 
 ## 5. Architecture

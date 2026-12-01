@@ -100,6 +100,8 @@
     {"workflow": "Keep a conversation and open it again", "goal": "Start a new conversation while the one before is kept", "script": "tests/scripts/axChat/10-kept-conversations.txt", "actions": 3},
     {"workflow": "Keep a conversation and open it again", "goal": "Open the kept conversation", "script": "tests/scripts/axChat/10-kept-conversations.txt", "actions": 3},
     {"workflow": "Keep a conversation and open it again", "goal": "Go on in the kept conversation", "script": "tests/scripts/axChat/10-kept-conversations.txt", "actions": 1},
+    {"workflow": "Keep a conversation and open it again", "goal": "Open a kept conversation while connected to another server", "script": "tests/scripts/axChat/10-kept-conversations.txt", "actions": 4},
+    {"workflow": "Keep a conversation and open it again", "goal": "Send the opened conversation to the server in use, at your word", "script": "tests/scripts/axChat/10-kept-conversations.txt", "actions": 4},
     {"workflow": "Keep a conversation and open it again", "goal": "Remove a kept conversation", "script": "tests/scripts/axChat/10-kept-conversations.txt", "actions": 4},
     {"workflow": "Send a conversation too long for the model without its oldest exchanges", "goal": "Send it again without the oldest exchange", "script": "tests/scripts/axChat/11-shortening.txt", "actions": 2},
     {"workflow": "Send a conversation too long for the model without its oldest exchanges", "goal": "Decline, and the message is back in the field", "script": "tests/scripts/axChat/11-shortening.txt", "actions": 2},

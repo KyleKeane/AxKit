@@ -200,6 +200,8 @@ public sealed partial class ChatForm : ConversationForm
         // CH-10.1: the server axChat started ends with its window, and every model process with it.
         _server?.Dispose();
         _server = null;
+        // M1: the kept file shown is held no longer, after the writes before it.
+        LetGoOfKept();
         base.OnFormClosing(e);
     }
 
@@ -379,20 +381,29 @@ public sealed partial class ChatForm : ConversationForm
     }
 
     /// <summary>
-    /// The connection taken (CH-2.4a): to the server the conversation was held with, or with no conversation yet, at
-    /// once; to another address, only after the question Ctrl+N asks, which starts on its confirming answer, so that a
-    /// conversation never goes to another server unasked. No keeps the connection as it was.
+    /// The connection taken (CH-2.4a): to the server the conversation was held with (the server axChat starts counts as
+    /// one whatever its port), or with no conversation yet, at once; from the server it was held with to another, only
+    /// after the question Ctrl+N asks, which starts on its confirming answer, so that a conversation never goes to
+    /// another server unasked, and No keeps the connection as it was. A conversation opened, or one whose server is no
+    /// longer connected, is connected at once, since connecting sends nothing of it, and the question of an opened
+    /// conversation follows (the second look at C4, H1): nothing is sent there before the user answers Send it.
     /// </summary>
     private void Connect(Connection next)
     {
-        if (_connection is not { } current || _conversation.Turns.Count == 0 || AddressRule.Same(current.Address, next.Address))
+        if (_conversation.Turns.Count == 0 || HeldWith(next))
         {
             Connected(next);
             return;
         }
 
+        if (_connection is not { } current || !HeldWith(current))
+        {
+            Connected(next, askFirst: true);
+            return;
+        }
+
         ShowNotice(Notice.Ask("Start a new conversation?",
-            $"This conversation was held with the server at {current.Address.Authority}. A connection to {next.Address.Authority} starts a new one, so that nothing of it is sent to another server. {(IsKept ? "The conversation stays kept: Session, Open a conversation brings it back." : "The conversation is kept nowhere: save it as text first (Session) to keep it.")} No stays connected as before.",
+            $"This conversation was held with the server at {HostOf(current)}. A connection to {HostOf(next)} starts a new one, so that nothing of it is sent to another server. {(IsKept ? "The conversation stays kept: Session, Open a conversation brings it back." : "The conversation is kept nowhere: save it as text first (Session) to keep it.")} No stays connected as before.",
             "&New conversation", () =>
             {
                 ClearConversation();
@@ -401,8 +412,13 @@ public sealed partial class ChatForm : ConversationForm
             "&No", () => Announce(EventKind.Cancelled, StillConnectedWords, true)));
     }
 
-    /// <summary>Connected (CH-2.2): the connection kept by its name for the next start (CH-2.4, without a key), the caution written for a model the conversation has none for (CH-6.1), the words said, the focus in the field.</summary>
-    private void Connected(Connection connection)
+    /// <summary>
+    /// Connected (CH-2.2): the connection kept by its name for the next start (CH-2.4, without a key), the caution
+    /// written for a model the conversation has none for (CH-6.1), the words said, the focus in the field. With
+    /// <paramref name="askFirst"/>, the conversation shown was held with another server: the words open CH-2.4a's
+    /// question instead, and nothing of it is sent before its answer (H1).
+    /// </summary>
+    private void Connected(Connection connection, bool askFirst = false)
     {
         _connection = connection;
         _conversation.Model = connection.Model;
@@ -416,8 +432,15 @@ public sealed partial class ChatForm : ConversationForm
         SetTitle(new Opened(model));
         UpdateStatus();
         EventDoor.Raise(EventKind.Ready);
-        Announce(EventKind.Ready, $"Connected to {connection.Dialect.Name}, model {model}", true);
         Input.Focus();
+        if (askFirst)
+        {
+            _transcript.AddSystemLine($"The conversation shown was held with another server: nothing of it is sent to {HostOf(connection)} unless you say so");
+            AskSendElsewhere(connection, sendAfter: false, $"Connected to {connection.Dialect.Name}, model {model}. ");
+            return;
+        }
+
+        Announce(EventKind.Ready, $"Connected to {connection.Dialect.Name}, model {model}", true);
     }
 
     // ---- the conversation (CH-4) ----
@@ -444,6 +467,13 @@ public sealed partial class ChatForm : ConversationForm
             return;
         }
 
+        if (_conversation.Turns.Count > 0 && !HeldWith(connection))
+        {
+            // CH-2.4a, H1: a conversation held with another server goes to this one only at the user's word; the message stays in the field.
+            AskSendElsewhere(connection, sendAfter: true);
+            return;
+        }
+
         Input.Clear();
         StartRequest(connection, text, again: false);
     }
@@ -455,6 +485,8 @@ public sealed partial class ChatForm : ConversationForm
     /// </summary>
     private void StartRequest(Connection connection, string text, bool again)
     {
+        // CH-2.4a: the conversation is held with the server it is sent to; its kept file holds that server's mark.
+        HoldWith(connection);
         _transcript.Send(text, "the model");
         if (again)
         {
@@ -601,7 +633,8 @@ public sealed partial class ChatForm : ConversationForm
                 return;
             }
 
-            end = end with { Text = end.Text + ". " + ContextShortening.MessageAlone };
+            // M3: nothing is offered that cannot fit; the words name the system prompt when there is one.
+            end = end with { Text = end.Text + ". " + ContextShortening.NothingFits(_conversation.SystemPrompt, Conversation.SentExchanges(_conversation.Turns).Count > 0) };
         }
 
         // A reply that brought no words leaves no turn: the message is taken back, so that two messages never stand
@@ -763,13 +796,17 @@ public sealed partial class ChatForm : ConversationForm
         Announce(EventKind.Done, said, true);
     }
 
-    /// <summary>The conversation and its lines gone (CH-4.8, CH-2.4a); the connection stays. A conversation kept stays in its file; the next one gets a file of its own (CH-5.3).</summary>
+    /// <summary>The conversation and its lines gone (CH-4.8, CH-2.4a); the connection stays. A conversation kept stays in its file, which this window holds no longer; the next one gets a file of its own (CH-5.3).</summary>
     private void ClearConversation()
     {
         _conversation.Clear();
         _transcript.Clear();
+        LetGoOfKept();
         _keptFile = null;
         _startedAt = null;
+        _heldWith = null;
+        _heldMark = null;
+        _heldWords = "another server";
     }
 
     /// <summary>Who the caution names (CH-6.1): the model as said, or the server's model when none is named.</summary>
@@ -845,7 +882,11 @@ public sealed partial class ChatForm : ConversationForm
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                Fail($"{path} could not be written: {ex.Message}");
+                // CH-7.4 (the second look at C4, L4): the log gets fixed words alone, never the path or the reason; the window says both.
+                Log.Info("axChat: a conversation could not be saved as text");
+                var words = $"{path} could not be written: {ex.Message}";
+                _transcript.AddSystemLine(words);
+                ShowError("Error", words);
                 return;
             }
 

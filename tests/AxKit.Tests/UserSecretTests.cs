@@ -14,4 +14,18 @@ public sealed class UserSecretTests
         Assert.Null(UserSecret.Unprotect("not base64!"));
         Assert.Null(UserSecret.Unprotect(Convert.ToBase64String([1, 2, 3])));
     }
+
+    [Fact]
+    public void A_text_protected_for_a_purpose_comes_back_only_for_that_purpose()
+    {
+        var kept = UserSecret.Protect("a conversation", "axChat conversation");
+
+        Assert.Equal("a conversation", UserSecret.Unprotect(kept, "axChat conversation"));
+        Assert.Null(UserSecret.Unprotect(kept, "axChat key"));
+        Assert.Null(UserSecret.Unprotect(kept));
+        // One without a purpose is read as before, and not for a purpose.
+        var plain = UserSecret.Protect("a token");
+        Assert.Equal("a token", UserSecret.Unprotect(plain, null));
+        Assert.Null(UserSecret.Unprotect(plain, "axChat key"));
+    }
 }

@@ -18,13 +18,14 @@ public sealed record ContextOverflow(int PromptTokens, int ContextTokens)
 /// CH-5.2), offered to the user and never done without his word. An exchange is a message and its reply; the message
 /// waiting for its reply is never left out, nor is the system prompt. With the server's numbers, the tokens are taken
 /// as spread over the text sent by its characters, and as few of the oldest exchanges as leave a quarter of the
-/// model's context for the reply are offered (all of them when even that is not enough); without numbers, the oldest
-/// one, and the offer comes again if the server still refuses. 0 when there is nothing to leave out: the message
-/// alone is too long. Pure.
+/// model's context for the reply are offered; when even leaving out every one of them would not fit, none is offered
+/// (the second look at C4, M3). Without numbers, the oldest one, and the offer comes again if the server still
+/// refuses. 0 when there is nothing to leave out or leaving out cannot fit: the message (and the system prompt) alone
+/// are too long (<see cref="NothingFits"/>). Pure.
 /// </summary>
 public static class ContextShortening
 {
-    /// <summary>The number of the oldest exchanges still sent to leave out; 0 when no exchange is left to leave out.</summary>
+    /// <summary>The number of the oldest exchanges still sent to leave out; 0 when no exchange is left to leave out, or when the server's numbers show that leaving out every one would not fit.</summary>
     public static int Count(IReadOnlyList<Turn> turns, string systemPrompt, ContextOverflow overflow)
     {
         var exchanges = Conversation.SentExchanges(turns);
@@ -53,23 +54,37 @@ public static class ContextShortening
             }
         }
 
-        return exchanges.Count;
+        // M3: even without every exchange the system prompt and the message would not fit: nothing is offered.
+        return 0;
     }
 
-    /// <summary>The offer's words: how many exchanges would be left out and how many sent with the message.</summary>
-    public static string Offer(int leaveOut, int sent, ContextOverflow overflow)
+    /// <summary>
+    /// The offer's words: how many exchanges would be left out and how many sent with the message, and, with a system
+    /// prompt, that it is always sent (M3).
+    /// </summary>
+    public static string Offer(int leaveOut, int sent, ContextOverflow overflow, bool systemPrompt)
     {
         var left = leaveOut == 1 ? "the oldest exchange" : $"the {leaveOut} oldest exchanges";
         var kept = sent - leaveOut;
         var rest = kept == 0 ? "your message alone would be sent" : kept == 1 ? "1 exchange and your message would be sent" : $"{kept} exchanges and your message would be sent";
-        return $"The conversation is longer than the model takes: {overflow.Said}. axChat can send it again without {left}: {rest}. What is left out stays in the conversation, here and where it is kept, marked as not sent, and is not sent again. No puts the message back in the field.";
+        var prompt = systemPrompt ? ", after the connection's system prompt, which is always sent" : string.Empty;
+        return $"The conversation is longer than the model takes: {overflow.Said}. axChat can send it again without {left}: {rest}{prompt}. What is left out stays in the conversation, here and where it is kept, marked as not sent, and is not sent again. No puts the message back in the field.";
+    }
+
+    /// <summary>
+    /// The failure's words when nothing is offered (M3): the message alone, or the system prompt and the message, are
+    /// longer than the model takes, with nothing earlier to leave out or even without every earlier exchange.
+    /// </summary>
+    public static string NothingFits(string systemPrompt, bool exchangesSent)
+    {
+        var what = systemPrompt.Trim().Length > 0 ? "The system prompt and the message are" : "The message alone is";
+        var why = exchangesSent ? "even without every earlier exchange" : "nothing earlier is left to leave out";
+        var shorten = systemPrompt.Trim().Length > 0 ? ". The system prompt is always sent: Session, Connections changes it" : string.Empty;
+        return $"{what} longer than the model takes: {why}{shorten}";
     }
 
     /// <summary>The button's words: "Send without the oldest exchange" or "... the 3 oldest exchanges".</summary>
     public static string Verb(int leaveOut) => leaveOut == 1 ? "&Send without the oldest exchange" : $"&Send without the {leaveOut} oldest exchanges";
-
-    /// <summary>The failure's words when nothing is left to leave out: the message alone is longer than the model takes.</summary>
-    public const string MessageAlone = "The message alone is longer than the model takes: nothing earlier is left to leave out";
 
     /// <summary>The line of axChat's own written after the exchanges were left out, with their numbers in the conversation shown.</summary>
     public static string LeftOutLine(IReadOnlyList<int> exchanges) => exchanges.Count switch

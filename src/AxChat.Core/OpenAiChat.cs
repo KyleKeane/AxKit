@@ -213,7 +213,8 @@ public static class OpenAiChat
 
     /// <summary>
     /// Whether an error's body says the conversation is longer than the model takes (CH-5.2), with the numbers it
-    /// gives; null when it says something else. The forms: llama.cpp b12810's <c>exceed_context_size_error</c> with
+    /// gives; null when it says something else. The forms, and no other (the second look at C4, L7: the words without
+    /// a type or a code only as a message's beginning, a number past an int none): llama.cpp b12810's <c>exceed_context_size_error</c> with
     /// <c>n_prompt_tokens</c> and <c>n_ctx</c> (<c>too-long.http</c>), its stream's error "Context size has been
     /// exceeded." (the context filled while the reply was written), and the OpenAI-compatible services' words, read
     /// from their documented messages and not from a recording: the code <c>context_length_exceeded</c>, "This model's
@@ -238,7 +239,7 @@ public static class OpenAiChat
                 return new ContextOverflow(Number(error, "n_prompt_tokens") is > 0 and var prompt ? prompt : Found(PromptWords, message), Number(error, "n_ctx") is > 0 and var context ? context : Found(ContextWords, message));
             }
 
-            if (Text(error, "code") == "context_length_exceeded" || TooLongWords.IsMatch(message))
+            if (Text(error, "code") == "context_length_exceeded" || TooLongWords.IsMatch(message.Trim()))
             {
                 return new ContextOverflow(Found(PromptWords, message), Found(ContextWords, message));
             }
@@ -251,19 +252,24 @@ public static class OpenAiChat
         }
     }
 
-    /// <summary>The words of a too-long conversation, in the forms <see cref="Overflow"/> names.</summary>
+    /// <summary>
+    /// The words of a too-long conversation without a type or a code that says so, each a whole message's beginning as
+    /// the servers write it (the second look at C4, L7: words that merely hold the phrase, a rate limit's, are no
+    /// overflow): llama.cpp's "the request exceeds the available context size" and its stream's "Context size has been
+    /// exceeded.", entire; vLLM's and OpenAI's "This model's maximum context length is N tokens."
+    /// </summary>
     private static readonly Regex TooLongWords = new(
-        @"exceeds the available context size|context size has been exceeded|maximum context length is \d+ tokens",
+        @"^(the request exceeds the available context size|request \([0-9]+ tokens\) exceeds the available context size|this model's maximum context length is [0-9]+ tokens\.)|^context size has been exceeded\.?$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-    /// <summary>The tokens of the request in the words: llama.cpp's "request (6029 tokens)", vLLM's "(8000 in the messages", OpenAI's "resulted in 9000 tokens".</summary>
+    /// <summary>The tokens of the request in the words: llama.cpp's "request (6029 tokens)", vLLM's "(8000 in the messages", OpenAI's "resulted in 9000 tokens". ASCII digits alone; a number past an int is none (L7).</summary>
     private static readonly Regex PromptWords = new(
-        @"request \((\d+) tokens\)|\((\d+) in the messages|resulted in (\d+) tokens",
+        @"request \(([0-9]+) tokens\)|\(([0-9]+) in the messages|resulted in ([0-9]+) tokens",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-    /// <summary>The tokens the model takes in the words: llama.cpp's "available context size (2048 tokens)", the services' "maximum context length is 8192 tokens".</summary>
+    /// <summary>The tokens the model takes in the words: llama.cpp's "available context size (2048 tokens)", the services' "maximum context length is 8192 tokens". ASCII digits alone.</summary>
     private static readonly Regex ContextWords = new(
-        @"available context size \((\d+) tokens\)|maximum context length is (\d+) tokens",
+        @"available context size \(([0-9]+) tokens\)|maximum context length is ([0-9]+) tokens",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     /// <summary>The first number a pattern's groups found in the words; 0 for none.</summary>
@@ -277,7 +283,7 @@ public static class OpenAiChat
 
         foreach (Group group in match.Groups.Values.Skip(1))
         {
-            if (group.Success && int.TryParse(group.Value, out var number))
+            if (group.Success && int.TryParse(group.Value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number))
             {
                 return number;
             }

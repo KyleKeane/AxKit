@@ -211,9 +211,9 @@ public sealed partial class ChatForm
         {
             return new Launched(null, 0, null, HeldProgram.UnreadableWords);
         }
-        catch (InvalidOperationException ex) when (ex.Message == HeldProgram.NotInFolderWords)
+        catch (InvalidOperationException ex) when (HeldProgram.IsRefusal(ex.Message))
         {
-            return new Launched(null, 0, null, HeldProgram.NotInFolderWords);
+            return new Launched(null, 0, null, ex.Message);
         }
 
         try
@@ -359,7 +359,7 @@ public sealed partial class ChatForm
 
             // CH-7.4: numbers and fixed words only.
             Log.Info($"axChat: the server axChat started ended by itself, code {code}");
-            Announce(EventKind.ProgramEnded, $"{ServerName} ended by itself, code {code}. Session, Start the server starts it again", true);
+            Announce(EventKind.ProgramEnded, $"{ServerName} ended by itself, {ServerProcess.EndWords(code)}. Session, Start the server starts it again", true);
         });
 
     /// <summary>
@@ -603,9 +603,9 @@ public sealed partial class ChatForm
         {
             return (null, HeldProgram.UnreadableWords);
         }
-        catch (InvalidOperationException ex) when (ex.Message == HeldProgram.NotInFolderWords)
+        catch (InvalidOperationException ex) when (HeldProgram.IsRefusal(ex.Message))
         {
-            return (null, HeldProgram.NotInFolderWords);
+            return (null, ex.Message);
         }
     }
 

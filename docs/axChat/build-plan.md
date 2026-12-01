@@ -100,3 +100,13 @@ Claude Code's stream as a source of axChat) wait for that sitting.
   output through a pipe it alone inherits; each refusal in words true of it; the threat model in local-system.md
   section 6, the user guide, SECURITY.md and F7's words. The real llama-server b12810 ran once by hand through it.
   Owed: its NVDA hearing.
+- 2026-11-30: C3c committed (1214d13b). C4b built in the shared checkout, not yet committed
+  (`C:\Temp\axkit-tools\brief-axchat4b.md`), the second look at C4 (36991f83) with the last look at C3c folded in: the
+  server a conversation was held with kept as a keyed mark (`HeldServer`) and CH-2.4a's question before an opened
+  conversation reaches another server (H1); the system prompt encrypted in the settings (H2); one window per kept
+  file (`KeptHold`), a name taken in one step (`WriteNew`), a file gone never made again (`Rewrite`), removals after
+  the writes (M1); no host in a kept file (M2); the shortening offered only when it can fit (M3); `UserSecret` with a
+  purpose, the retention's leftover temporary files, ASCII digits, the too-long forms alone (the Lows); and from C3c's
+  last look: the server's `PATH` Windows' own folders alone, the loader's System32 mitigation, a folder that cannot
+  be read in words of its own, a missing library without Windows' window, a library of another processor refused.
+  Owed: its NVDA hearing.

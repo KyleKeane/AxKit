@@ -85,15 +85,19 @@ when you send a report; axChat's last below:
   file only when you choose Session, Save conversation as text. While it is on, each conversation is one file in
   `Documents\axKit\axChat\conversations`, written after each reply, encrypted for your Windows account alone (DPAPI),
   so that it holds no readable text and opens for no other account or computer; its name is the date and time it
-  started and a number, never a word of it; it holds the messages and replies and the names of the connection, the
-  kind of server and the model, never a key or an address. It is removed at axChat's start once it was last written
-  longer ago than Options, Keep conversations for (a week, a month, a year or until removed; a month at first), or
-  when you remove it (Delete in Session, Open a conversation), and turning the option off writes nothing more. The
+  started and a number, never a word of it; it holds the messages and replies, the names of the kind of server and
+  the model, and the server it was held with as a mark, a hash of its address made with a key kept for your Windows
+  account alone (DPAPI) in `%LOCALAPPDATA%\AxKit\axChat-server-mark.key`, from which the address cannot be read back;
+  never a key, an address, a host or the connection's name. A conversation you open again is never sent to another
+  server than the one it was held with before you answer Send it in axChat's question. It is removed at axChat's
+  start once it was last written longer ago than Options, Keep conversations for (a week, a month, a year or until
+  removed; a month at first), or when you remove it (Delete in Session, Open a conversation), and turning the option
+  off writes nothing more. The
   key is kept, once the server accepted it, for your Windows account alone (DPAPI) in
   `%LOCALAPPDATA%\AxKit\axChat-keys`, one file per server address named by a hash of it, never in a settings file;
   Session, Forget the kept key removes it. Your settings file `%APPDATA%\AxKit\axChat.json` holds the connections kept
-  by name (each a kind of server, an address, a model and the system prompt you wrote for it, your own text, not
-  encrypted) and the one used last, which opens at the next start and is asked for its models then, whether
+  by name (each a kind of server, an address, a model and the system prompt you wrote for it, encrypted for your
+  Windows account alone, DPAPI, so that the file holds no readable text of it) and the one used last, which opens at the next start and is asked for its models then, whether
   conversations are kept and for how long, and the program and model folder of the server axChat starts; never a key
   or a word of the conversation. axChat's log holds numbers and fixed words (an answer's code, how long it took, a count of
   tokens), never a message, a reply, an address or a key.
@@ -109,7 +113,8 @@ when you send a report; axChat's last below:
   Windows' own settings and its key alone: a new random key for each start, kept in axChat's memory and never on disk,
   in `LLAMA_API_KEY`, which it hands to the processes it starts for its models, so that neither it nor they answer
   anything but their health without the key (a program of your own Windows account can read a process's environment,
-  so the key keeps out other accounts, not your own programs). Only the program and libraries you approved are
+  so the key keeps out other accounts, not your own programs); its search path for libraries is its own folder and
+  Windows' own folders alone, never a folder of your `PATH`. Only the program and libraries you approved are
   started: the program is started paused and inside its job, checked to be that very file with no library added, and
   only then let run, and every one of those files is held unchanged while it runs. axChat then talks to it on 127.0.0.1 as to any chat server: its health
   while it starts, once its models without the key (which it must refuse), its models, a load and an unload on
@@ -119,7 +124,8 @@ when you send a report; axChat's last below:
   listens anywhere but 127.0.0.1 or ::1, connects anywhere outside your computer, or runs another file, if a library
   was added to its folder, or if anything cannot be checked. It sees no listener but 127.0.0.1 or ::1 and no outside
   connection at its checks, every 2 seconds; a connection that opens and closes between checks, a name looked up
-  through Windows, a process started outside its job, or a library added and loaded between checks is not seen, and
+  through Windows, a process started outside its job, a library added and loaded between checks, or one added in the
+  moment between the check before the start and its load is not seen, and
   code already running inside the server can hide from any check: a firewall rule or a sandbox (your decision) covers
   those (`docs/axChat/SPEC.md` CH-10.6; every part
   and what it touches, `docs/axChat/data-flow.md`). It and the processes it starts for its models end when the window closes, at Session,

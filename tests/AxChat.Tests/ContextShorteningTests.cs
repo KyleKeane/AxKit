@@ -90,8 +90,8 @@ public sealed class ContextShorteningTests
         Assert.Equal(2, ContextShortening.Count(conversation.Turns, string.Empty, new ContextOverflow(2000, 2048)));
         // A context of 1024: 768 tokens, 192 characters: three left out (200 left) are not enough, four (100) are.
         Assert.Equal(4, ContextShortening.Count(conversation.Turns, string.Empty, new ContextOverflow(2000, 1024)));
-        // Not enough even with all of them left out: all are offered.
-        Assert.Equal(4, ContextShortening.Count(conversation.Turns, string.Empty, new ContextOverflow(20000, 2048)));
+        // Not enough even with all of them left out: none is offered (the second look at C4, M3).
+        Assert.Equal(0, ContextShortening.Count(conversation.Turns, string.Empty, new ContextOverflow(20000, 2048)));
         // The system prompt is always sent: it counts and is never left out.
         Assert.Equal(3, ContextShortening.Count(conversation.Turns, new string('s', 100), new ContextOverflow(2400, 2048)));
     }
@@ -142,8 +142,8 @@ public sealed class ContextShorteningTests
     {
         var overflow = new ContextOverflow(6029, 2048);
 
-        Assert.StartsWith("The conversation is longer than the model takes: the server counted 6029 tokens, and the model takes 2048. axChat can send it again without the oldest exchange: 2 exchanges and your message would be sent.", ContextShortening.Offer(1, 3, overflow));
-        Assert.Contains("without the 3 oldest exchanges: your message alone would be sent", ContextShortening.Offer(3, 3, overflow));
+        Assert.StartsWith("The conversation is longer than the model takes: the server counted 6029 tokens, and the model takes 2048. axChat can send it again without the oldest exchange: 2 exchanges and your message would be sent.", ContextShortening.Offer(1, 3, overflow, systemPrompt: false));
+        Assert.Contains("without the 3 oldest exchanges: your message alone would be sent", ContextShortening.Offer(3, 3, overflow, systemPrompt: false));
         Assert.Equal("&Send without the 2 oldest exchanges", ContextShortening.Verb(2));
         Assert.Equal("Exchanges 1, 2 and 4 are left out of what is sent from now on, so that the conversation fits the model; they stay here, marked not sent", ContextShortening.LeftOutLine([1, 2, 4]));
     }

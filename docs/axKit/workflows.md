@@ -140,6 +140,8 @@ Steps and keys: `docs/axKit/workflows/axChat.md` (in Claude's working folder: `w
     - Start a new conversation while the one before is kept
     - Open the kept conversation
     - Go on in the kept conversation
+    - Open a kept conversation while connected to another server
+    - Send the opened conversation to the server in use, at your word
     - Remove a kept conversation
 11. **Send a conversation too long for the model without its oldest exchanges**
     - Send it again without the oldest exchange

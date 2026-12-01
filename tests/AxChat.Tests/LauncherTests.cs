@@ -165,8 +165,29 @@ public sealed class LauncherTests
 
         var clean = LlamaServer.Environment(parent, "the-starts-key");
 
-        Assert.Equal(["LLAMA_API_KEY", "NUMBER_OF_PROCESSORS", "Path", "PROCESSOR_ARCHITECTURE", "SystemRoot", "TEMP", "windir"], clean.Keys.Order(StringComparer.OrdinalIgnoreCase));
+        Assert.Equal(["LLAMA_API_KEY", "NUMBER_OF_PROCESSORS", "PATH", "PROCESSOR_ARCHITECTURE", "SystemRoot", "TEMP", "windir"], clean.Keys.Order(StringComparer.OrdinalIgnoreCase));
         Assert.Equal("the-starts-key", clean[LlamaServer.KeyVariable]);
+    }
+
+    [Fact]
+    public void The_path_holds_windows_own_folders_alone()
+    {
+        // The last look at C3c (1214d13b), M1: a folder of the parent's PATH could hand the loader a library outside the
+        // approved set; the server and its help get Windows' own folders alone.
+        var parent = new Dictionary<string, string?>
+        {
+            ["Path"] = @"C:\gpu\bin;C:\elsewhere\planted;C:\Windows\System32",
+            ["SystemRoot"] = @"C:\Windows",
+        };
+
+        foreach (var clean in new[] { LlamaServer.CleanEnvironment(parent), LlamaServer.Environment(parent, "k") })
+        {
+            Assert.Equal(@"C:\Windows\System32;C:\Windows", clean["PATH"]);
+            Assert.Single(clean.Keys, name => name.Equals("PATH", StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Without SystemRoot there is no PATH at all.
+        Assert.DoesNotContain("PATH", LlamaServer.CleanEnvironment(new Dictionary<string, string?> { ["Path"] = @"C:\planted" }).Keys, StringComparer.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -183,8 +204,8 @@ public sealed class LauncherTests
             ["LLAMA_API_KEY"] = "not-the-key",
         };
 
-        Assert.Equal(["SystemRoot", "USERPROFILE"], LlamaServer.CleanEnvironment(parent).Keys.Order(StringComparer.OrdinalIgnoreCase));
-        Assert.Equal(["LLAMA_API_KEY", "SystemRoot", "USERPROFILE"], LlamaServer.Environment(parent, "k").Keys.Order(StringComparer.OrdinalIgnoreCase));
+        Assert.Equal(["PATH", "SystemRoot", "USERPROFILE"], LlamaServer.CleanEnvironment(parent).Keys.Order(StringComparer.OrdinalIgnoreCase));
+        Assert.Equal(["LLAMA_API_KEY", "PATH", "SystemRoot", "USERPROFILE"], LlamaServer.Environment(parent, "k").Keys.Order(StringComparer.OrdinalIgnoreCase));
     }
 
     [Theory]

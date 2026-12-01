@@ -65,11 +65,16 @@ public static class LlamaServer
     /// <c>LLAMA_ARG_*</c>), ggml's (<c>GGML_BACKEND_PATH</c> loads a library from anywhere), the proxies', the
     /// certificates', OpenMP's, and the profile's folders of settings (<c>APPDATA</c>, <c>LOCALAPPDATA</c>, the second
     /// look at C3, L8). <c>USERPROFILE</c> stays: b12810's router does not start without it ("Failed to determine HF
-    /// cache directory", tried by hand on 2026-11-30), though with <c>--offline</c> it downloads nothing. <c>PATH</c>
-    /// stays for the builds that load a GPU's libraries from it. <c>PROCESSOR_*</c> is allowed by its prefix
-    /// (<see cref="ProcessorPrefix"/>).
+    /// cache directory", tried by hand on 2026-11-30), though with <c>--offline</c> it downloads nothing. The parent's
+    /// <c>PATH</c> stays out (the last look at C3c, M1: a folder of it handed the loader a library outside the approved
+    /// set): the server gets <see cref="WindowsPath"/>, Windows' own folders alone, so a GPU build's libraries belong in
+    /// its own folder, where they join the approval. <c>PROCESSOR_*</c> is allowed by its prefix (<see cref="ProcessorPrefix"/>).
     /// </summary>
-    public static readonly IReadOnlyList<string> AllowedNames = ["NUMBER_OF_PROCESSORS", "PATH", "SystemDrive", "SystemRoot", "TEMP", "TMP", "USERPROFILE", "windir"];
+    public static readonly IReadOnlyList<string> AllowedNames = ["NUMBER_OF_PROCESSORS", "SystemDrive", "SystemRoot", "TEMP", "TMP", "USERPROFILE", "windir"];
+
+    /// <summary>The server's <c>PATH</c> from the parent's <c>SystemRoot</c>: <c>%SystemRoot%\System32;%SystemRoot%</c>; null without one (M1).</summary>
+    public static string? WindowsPath(string? systemRoot) =>
+        systemRoot is { Length: > 0 } root ? $"{Path.Combine(root, "System32")};{root}" : null;
 
     /// <summary>The prefix of the processor's names Windows sets (<c>PROCESSOR_ARCHITECTURE</c> and its kin), allowed in the environment.</summary>
     public const string ProcessorPrefix = "PROCESSOR_";
@@ -171,6 +176,12 @@ public static class LlamaServer
             {
                 clean[name] = value;
             }
+        }
+
+        if (WindowsPath(clean.GetValueOrDefault("SystemRoot")) is { } path)
+        {
+            // M1: Windows' own folders alone, never the parent's PATH.
+            clean["PATH"] = path;
         }
 
         return clean;

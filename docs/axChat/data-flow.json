@@ -55,7 +55,7 @@
       "reads": ["axChat's window, at its start"],
       "writes": ["the settings"],
       "reaches": [],
-      "never": ["holds a key, a message or a reply (CH-7.3, CH-8.3)"]
+      "never": ["holds a key, a message or a reply (CH-7.3, CH-8.3)", "holds a system prompt in plain text (it is encrypted for your Windows account)"]
     },
     {
       "id": "keys",
@@ -69,9 +69,9 @@
       "id": "kept",
       "name": "The kept conversations (AxChat.Core's KeptConversations)",
       "reads": ["the conversation after each reply, while Options, Keep conversations is on", "the kept files, decrypted for the list and the one you open"],
-      "writes": ["the kept conversations"],
+      "writes": ["the kept conversations", "the server marks' key"],
       "reaches": [],
-      "never": ["writes anything while Options, Keep conversations is off", "writes a conversation in plain text, or a word of it into a file's name", "holds a key or an address", "opens for another Windows account or on another computer", "touches a file of the folder that is not named as a kept conversation"]
+      "never": ["writes anything while Options, Keep conversations is off", "writes a conversation in plain text, or a word of it into a file's name", "holds a key, an address, a host or the connection's name: the server a conversation was held with is a keyed mark (CH-2.4a)", "sends an opened conversation to a server other than the one it was held with before you say so (CH-2.4a)", "opens for another Windows account or on another computer", "makes again a kept file that was removed, or writes over a name another window took (CH-5.3)", "touches a file of the folder that is not named as a kept conversation, but a kept file's own leftover temporary file older than the retention"]
     },
     {
       "id": "saved",
@@ -94,8 +94,8 @@
     {
       "key": "the settings",
       "where": "%APPDATA%\\AxKit\\axChat.json",
-      "holds": "the window's settings, the kept connections (name, kind of server, address, model, and the system prompt you write for each), whether conversations are kept and for how long, the server program, the names and SHA-256 of it and its libraries as you approved them, the model folder, the chat model",
-      "protection": "none: it holds no secret",
+      "holds": "the window's settings, the kept connections (name, kind of server, address, model, and the system prompt you write for each, encrypted), whether conversations are kept and for how long, the server program, the names and SHA-256 of it and its libraries as you approved them, the model folder, the chat model",
+      "protection": "the system prompts: DPAPI, for your Windows account alone, never plain text in the file or in a .bad copy of it; the rest none: no key, message or reply",
       "kept": "until you change it",
       "by": "axChat"
     },
@@ -118,9 +118,17 @@
     {
       "key": "the kept conversations",
       "where": "Documents\\axKit\\axChat\\conversations, one file per conversation, named by the date and time it started and a number (2026-11-30 1612 1.axchat)",
-      "holds": "the conversation's messages and replies, the exchanges left out of what is sent marked so, the connection's, the kind of server's and the model's names; never a key or an address",
+      "holds": "the conversation's messages and replies, the exchanges left out of what is sent marked so, the kind of server's and the model's names, and the server it was held with as a keyed mark (a hash of its address made with the server marks' key); never a key, an address, a host or the connection's name",
       "protection": "DPAPI, for your Windows account alone: the file holds no plain text",
-      "kept": "only while Options, Keep conversations is on (off at first); removed at axChat's start once older than Options, Keep conversations for (a week, a month, a year or until removed; a month at first), or by you (Delete in Session, Open a conversation)",
+      "kept": "only while Options, Keep conversations is on (off at first); removed at axChat's start once older than Options, Keep conversations for (a week, a month, a year or until removed; a month at first), unless another axChat window has it open, or by you (Delete in Session, Open a conversation); a kept file removed is never written again",
+      "by": "axChat"
+    },
+    {
+      "key": "the server marks' key",
+      "where": "%LOCALAPPDATA%\\AxKit\\axChat-server-mark.key",
+      "holds": "32 random bytes, the key with which a kept conversation holds the server it was held with as a mark, so that an opened conversation is never sent to another server without your word",
+      "protection": "DPAPI, for your Windows account alone",
+      "kept": "made the first time a conversation is kept or opened; until you remove it (the marks made with it then match no server, and an opened conversation asks before it is sent)",
       "by": "axChat"
     },
     {
@@ -168,6 +176,14 @@
     {
       "data": "A reply",
       "path": ["the server's stream", "axChat's events, in memory", "the conversation, shown and spoken", "while Options, Keep conversations is on, the kept conversations, encrypted, after the reply ended", "never the log, a report, AI help or the AI tools"]
+    },
+    {
+      "data": "A connection's system prompt",
+      "path": ["the connection's form (Session, Connections)", "the settings, encrypted for your Windows account", "the start of every request on that connection, to its server alone", "never a kept conversation's file, the log, a report, AI help or the AI tools"]
+    },
+    {
+      "data": "The server a conversation was held with",
+      "path": ["in memory, the address of the connection each message went to", "in the kept file, only as a mark made with the server marks' key, never the address or the host", "compared, when the conversation is opened and at the first connection after, with the server in use: when they differ, nothing is sent until you answer Send it in the question"]
     },
     {
       "data": "The key of a connection you typed",

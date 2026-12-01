@@ -796,6 +796,26 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axChat never sends an opened conversation to another server unasked, and keeps the system prompt encrypted (batch C4b, 2026-11-30)
+
+What the second look at axChat's kept conversations (C4, 36991f83) and the last look at C3c (1214d13b) found, fixed
+(`docs/axChat/SPEC.md` CH-2.4a, CH-5.1 to CH-5.3, CH-10.6): the server a conversation was held with kept in its file
+as a keyed mark, and the question "This conversation was held with another server: send it to ...?" on Keep it here
+unsent, at the opening, the first connection after it and each message until Send it; the system prompt encrypted in
+the settings; one window per kept file, a name taken in one step, a file gone never made again; the shortening
+offered only when it can fit; the server's PATH Windows' own folders alone, System32 first for a library, a missing
+library said without a window of Windows'. Held by `tests/AxChat.Tests` (`KeptSecondLookTests`, `ApprovedStartTests`,
+`LauncherTests`, `ContextShorteningTests`, `KeptConversationsTests`, `DataFlowTests`) and `tests/AxKit.Tests/UserSecretTests`;
+played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChat` whole (10 with the question, 07
+with the encrypted prompt); b12810's `--help` read by hand through the new start. Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 07 and 10; whether the question's title, with its host,
+   is heard whole before its text, whether "Opened the conversation of ..." at the start of its text is heard, and
+   whether the list starting on Keep it here unsent is clear when the question comes from Enter in the field.
+2. By ear (docs/axChat/nvda-test-plan.md section 11, steps 7 and 8; section 12, step 5): two axChat windows and one
+   kept file (no script starts a second window), a kept file removed in File Explorer while it is shown, and the
+   failure that names the system prompt against the real llama-server with a small context.
+
 ## Owed: axChat approves the server's libraries with it and checks each process by its name at creation (batch C3c, 2026-11-30)
 
 What the third look at axChat's third batch found, fixed (`docs/axChat/SPEC.md` CH-10.6; local-system.md sections 4

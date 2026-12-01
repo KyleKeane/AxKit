@@ -273,13 +273,27 @@ Starts with: Open axChat.
 
 1. Choose Open a conversation in the Session menu.
 2. Press Enter.
-    You hear: exchange; it goes on with model qwen2.5-0.5b-instruct-q4_k_m.
+    You hear: exchange; it goes on with 127.0.0.1:39940, model qwen2.5-0.5b-instruct-q4_k_m.
 
 ### Go on in the kept conversation
 
 1. Type "Name one colour.".
 2. Press Enter.
     You hear: Done.
+
+### Open a kept conversation while connected to another server
+
+1. Choose Open a conversation in the Session menu.
+2. Press Enter twice.
+    You hear: Kept here and not sent to 127.0.0.1:39940.
+
+### Send the opened conversation to the server in use, at your word
+
+1. Press Enter.
+2. Press Alt+S.
+    You hear: Done.
+3. Press Alt+2 (Conversation; Navigation menu).
+4. Press Alt+1 (Message field; Navigation menu).
 
 ### Remove a kept conversation
 

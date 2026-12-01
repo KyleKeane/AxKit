@@ -158,8 +158,9 @@ public sealed partial class ChatForm
     /// <summary>
     /// The form of one kept connection: its name and its system prompt (CH-5.1, empty at first), which Save takes, and
     /// the button Remove this connection, which removes it at once and closes the form (nothing of it is lost that a
-    /// connection does not make again: its key stays). The system prompt is the user's own text, kept with the
-    /// connection in the settings, and goes first in every request from the next message on.
+    /// connection does not make again: its key stays). The system prompt is kept with the connection in the settings,
+    /// encrypted for the Windows account (the second look at C4, H2), and goes first in every request from the next
+    /// message on.
     /// </summary>
     private void EditConnection(KeptConnection connection)
     {
@@ -170,7 +171,7 @@ public sealed partial class ChatForm
         controls.StartIn(name, selectContents: true);
         controls.AddButton("&Remove this connection", () => CloseNotice(() => RemoveConnection(connection.Name)));
         var where = connection.Started ? "the llama.cpp server axChat starts itself" : connection.Address;
-        ShowForm("Connection", $"The connection {connection.Name}: {where}. Change its name or its system prompt and press Save, or press Remove this connection. The system prompt is your own text, kept with the connection in axChat's settings, not encrypted. Its key, if one is kept, stays until Session, Forget the kept key.", controls, "&Save",
+        ShowForm("Connection", $"The connection {connection.Name}: {where}. Change its name or its system prompt and press Save, or press Remove this connection. The system prompt is kept with the connection in axChat's settings, encrypted for your Windows account. Its key, if one is kept, stays until Session, Forget the kept key.", controls, "&Save",
             () =>
             {
                 var old = connection.Name;

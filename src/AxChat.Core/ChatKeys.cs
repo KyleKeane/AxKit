@@ -16,6 +16,15 @@ public static class ChatKeys
     /// <summary>Whether an answer's status says the server refused the key (401, 403): a kept key is then forgotten, at Go and at a reply alike (CH-2.3).</summary>
     public static bool Refused(int status) => status is 401 or 403;
 
+    /// <summary>
+    /// The purpose a key is protected for (DPAPI's extra entropy, <see cref="UserSecret"/>; the second look at C4, L5):
+    /// a blob of another of axChat's purposes is no key. A key kept before 2026-11-30 has none and is read as before.
+    /// </summary>
+    public const string Purpose = "axChat key";
+
+    /// <summary>A key file's text unprotected: for <see cref="Purpose"/>, or, kept before it had one, without; null when this account cannot read it.</summary>
+    public static string? Unsealed(string text) => UserSecret.Unprotect(text.Trim(), Purpose) ?? UserSecret.Unprotect(text.Trim());
+
     /// <summary>The file of an address's key.</summary>
     public static string FileFor(string folder, Uri address) => Path.Combine(folder, NameFor(address));
 
@@ -36,7 +45,7 @@ public static class ChatKeys
         try
         {
             return Directory.Exists(folder)
-                ? Directory.GetFiles(folder, "*.key").Where(file => UserSecret.Unprotect(File.ReadAllText(file).Trim()) is not null)
+                ? Directory.GetFiles(folder, "*.key").Where(file => Unsealed(File.ReadAllText(file)) is not null)
                     .Select(file => Path.GetFileName(file).ToLowerInvariant()).ToHashSet(StringComparer.Ordinal)
                 : new HashSet<string>();
         }
@@ -52,7 +61,7 @@ public static class ChatKeys
         var file = FileFor(folder, address);
         try
         {
-            return File.Exists(file) ? UserSecret.Unprotect(File.ReadAllText(file).Trim()) : null;
+            return File.Exists(file) ? Unsealed(File.ReadAllText(file)) : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -68,7 +77,7 @@ public static class ChatKeys
             // Data written, the connections' keys: their folder, made if it is not there yet.
             Directory.CreateDirectory(folder);
             // Data written, the connections' keys: the key the server took, protected for this Windows account (CH-7.3).
-            SafeFile.WriteAllText(FileFor(folder, address), UserSecret.Protect(key));
+            SafeFile.WriteAllText(FileFor(folder, address), UserSecret.Protect(key, Purpose));
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
