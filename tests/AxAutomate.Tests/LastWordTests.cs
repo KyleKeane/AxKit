@@ -1,0 +1,36 @@
+using AxAutomate.Core;
+
+namespace AxAutomate.Tests;
+
+/// <summary>The rule of <c>expect last</c> (docs/axKit/SPEC.md AX-7.14): the last word came after the last key and names the row the list rests on.</summary>
+public sealed class LastWordTests
+{
+    [Fact]
+    public void The_resting_row_said_after_the_last_key_holds()
+    {
+        Assert.True(LastWord.Rests("""{"word":"Yes, and don't ask again","at":900,"keyAt":850,"selected":"Yes, and don't ask again"}"""));
+        // A hotkey window's words add the place to the row.
+        Assert.True(LastWord.Rests("""{"word":"Notepad, 3 of 5","at":900,"keyAt":850,"selected":"Notepad"}"""));
+    }
+
+    [Fact]
+    public void A_word_before_the_last_key_or_of_another_row_fails()
+    {
+        // Nothing said after the burst: the last word is from before it.
+        Assert.False(LastWord.Rests("""{"word":"No","at":100,"keyAt":850,"selected":"Yes"}"""));
+        // The row before the one landed on.
+        Assert.False(LastWord.Rests("""{"word":"Two","at":900,"keyAt":850,"selected":"Three"}"""));
+        Assert.False(LastWord.Rests("""{"word":"","at":900,"keyAt":850,"selected":"Three"}"""));
+        Assert.False(LastWord.Rests("""{"error":"no list"}"""));
+        Assert.False(LastWord.Rests("not json"));
+    }
+
+    [Fact]
+    public void The_capture_logs_focus_lines_are_no_speech()
+    {
+        // The add-on logs every focus NVDA takes (tools/nvda-capture); the runner reads speech alone.
+        Assert.Null(Speech.Heard("1764.123\tfocus\tYes\tfocused=yes"));
+        Assert.Equal("Yes  2 of 5", Speech.Heard("1764.124\tspeak\tYes  2 of 5"));
+        Assert.Equal("[cancel]", Speech.Heard("1764.125\tcancel\t"));
+    }
+}

@@ -33,7 +33,7 @@ top of the window. It works entirely offline (bundle G6).
 - **G5 Nothing spoken unprompted** (AX-7.3) but two things the user asked for by playing the queue: the name of the
   next file when the player moves on (a setting, AM-4.3), and "End of queue" with the done chime when it ends (AM-3.3).
 - **Non-goals.** Tags (ID3), album art, an equalizer, shuffle and repeat, streaming addresses, a library or a
-  search, reordering the queue by key (§9), playlist files (§9), a picture beyond a plain area, a preview or a viewer
+  search, playlist files (§9), a picture beyond a plain area, a preview or a viewer
   of anything that is not sound or video (another app's, when one exists).
 
 ## 3. Scenarios
@@ -41,7 +41,7 @@ top of the window. It works entirely offline (bundle G6).
 1. In axFile on a folder of chapters, with axMedia the default program for `.mp3` in Windows' settings, Enter on
    `03 Chapter 3.mp3`: axMedia opens with the folder's media files as the queue, the third playing, the window in
    front: NVDA reads "03 Chapter 3.mp3, axMedia, <full path> window", then "Queue, 12 items, 03 Chapter 3.mp3 (playing), 3 of
-   12". Ctrl+Enter: "Paused at 12:40". Ctrl+Enter: "Playing". Ctrl+Left: "12:25". Alt+Up: "Speed 1.25". F7:
+   12". Ctrl+Enter: "Paused at 12:40". Ctrl+Enter: "Playing". Ctrl+Left: "12:25". Ctrl+U: "Speed 1.25". F7:
    "Playing 03 Chapter 3.mp3, 12:52 of 45:30, speed 1.25". Without that default, Enter opens the file in whatever
    plays it on the machine, and Context → Open with axKit apps → axMedia does the same as above.
 2. The chapter ends: "Playing 04 Chapter 4.mp3" and the next plays; the window can be left in the background, Alt+Tab
@@ -139,6 +139,13 @@ top of the window. It works entirely offline (bundle G6).
   rows, each selected by itself. On the empty queue's line the keys say that line. The window's part is
   `MediaForm`'s `Selection`, the bundle's `ListSelection`; the script is `tests/scripts/axMedia/07-selection.txt`.
 - AM-3.6 **Filter and sort** (2026-11-22; the navigator's, bundle AX-8.17). Options → **Filter…** shows only the files whose name contains a text; a row under the filter is still its own file of the queue, so Enter plays that file and F8 says its place in the whole queue, and Ctrl+Delete in the queue clears the filter (Escape, once nothing was selected, until 2026-11-26). Options → **Sort by ▸ Name** reorders the queue itself (the maintainer's choice of that day, "Sort that reorders the queue": a list shown in another order than it plays in would mislead), in Windows' natural order; the file playing stays the one playing, at its new place, and what plays next is what follows it there; files added later take their place by name. **The order added** puts the queue back in the order the files came. The choice is kept for the window, not saved (`PlayQueue.OrderBy`, tested).
+- AM-3.7 **Moving a file in the queue** (K3, 2026-11-30; the moves of every list, bundle AX-8.18): in the order added,
+  the queue's order is the user's own: Alt+Up and Alt+Down move the file you are on one place, Alt+Page Up and
+  Alt+Page Down to the top or the bottom, "Moved up: alpha.wav, 1 of 2", the file staying selected; the files then
+  play in that order, the one playing still the one playing, and The order added is this order from then on
+  (`PlayQueue.Reorder`, tested). Sorted by name: "This list is sorted by name; its order cannot be changed". The queue
+  has no sections, so Alt+Shift with the arrows says "This list has no sections". No undo, as for the queue's other
+  changes.
 
 ### AM-4 Playing
 
@@ -161,7 +168,7 @@ top of the window. It works entirely offline (bundle G6).
   ("Paused at 12:40" / "Playing"); **Ctrl+Right** and **Ctrl+Left** move 15 seconds forward or back (`seekSeconds`),
   saying the position reached, "12:25", the file's end at most (until 2026-10-23 the position asked for, past the
   end included); **Ctrl+Shift+Right** and **Ctrl+Shift+Left** the next and the previous file ("Playing <name>"; "First
-  file" and "End of queue" at the ends); **Alt+Up** and **Alt+Down** faster and slower by 0.25
+  file" and "End of queue" at the ends); **Ctrl+U** and **Ctrl+Shift+U** faster and slower by 0.25 (AM-D8)
   between 0.5 and 3 ("Speed 1.25"), Play → Normal speed back to 1, the speed kept in the settings for the next file
   and the next window; **F12** Go to time…, the notice with the field "Time" (`12:40`, `1:02:10`, or `750` for
   seconds), the position reached, "12:40", when done; **F7** What is playing: "Playing <name>, 12:52 of 45:30, speed 1.25", "Paused …"
@@ -177,7 +184,7 @@ top of the window. It works entirely offline (bundle G6).
   Add folder… Ctrl+Shift+O (Open files and Open folder until 2026-11-25: they add to the queue, and Open folder is
   axFile's for a folder opened in its list, docs/axKit/command-exceptions.json) | Open recent ▸ | ─ | Clear queue | ─ | Show current file in ▸ (File Explorer |
   axClaude | axTerminal | axGIT | axFile) | ─ | Exit Alt+F4. **Actions (A):** Play, pause or resume Ctrl+Enter | Forward 15
-  seconds Ctrl+Right | Back 15 seconds Ctrl+Left | ─ | Faster Alt+Up | Slower Alt+Down | Normal
+  seconds Ctrl+Right | Back 15 seconds Ctrl+Left | ─ | Faster Ctrl+U | Slower Ctrl+Shift+U | Normal
   speed | ─ | What is playing F7. **Navigation (N):** Next file Ctrl+Shift+Right | Previous file Ctrl+Shift+Left |
   Go to time… F12. **Context (C)**, the file selected (AX-9.11; Shift+F10, the Applications key and a right click in
   the queue): Play Enter | Remove Delete | Information F8 | ─ | Select or deselect Space | Select to here Shift+Space; one
@@ -191,8 +198,9 @@ top of the window. It works entirely offline (bundle G6).
   Ctrl+S ("Nothing to save here"), Ctrl+Plus, Ctrl+Minus, Alt+F4. Window-specific (`AxMediaKeys`): Enter, Delete,
   Space and the other selection keys, and Shift+F10 in the list (AM-3.5), which are the navigator's keys
   (`ItemKeys`, `SelectionKeys`), named in the table by what they do in a queue, Ctrl+Shift+Up and Ctrl+Shift+Down between sections among them (Ctrl+Up and Ctrl+Down until 2026-11-30, bundle AX-8.19; the queue has
-  none, so they play the edge sound) and Ctrl+Delete, clear the filter; Ctrl+Enter, F8, Ctrl+O, Ctrl+Shift+O, Ctrl+N (New window, AX-9; Ctrl+W, File Explorer, until 2026-11-26), Ctrl+Right, Ctrl+Left,
-  Ctrl+Shift+Right, Ctrl+Shift+Left, F12, Alt+Up, Alt+Down from anywhere in the window, with the bundle's F7 What is
+  none, so they play the edge sound) and Ctrl+Delete, clear the filter, and the moves of every list (AM-3.7);
+  Ctrl+Enter, F8, Ctrl+O, Ctrl+Shift+O, Ctrl+N (New window, AX-9; Ctrl+W, File Explorer, until 2026-11-26), Ctrl+Right, Ctrl+Left,
+  Ctrl+Shift+Right, Ctrl+Shift+Left, F12, Ctrl+U, Ctrl+Shift+U from anywhere in the window, with the bundle's F7 What is
   playing (in a notice's field they are the field's own, AX-7.2). The collision test covers the table.
 - AM-5.3 The F1 text (`HelpText.Shortcuts`) names them all; `docs/axMedia/user-guide.md` is embedded (Help → User
   guide); About is the bundle's (AX-9.9).
@@ -285,8 +293,11 @@ events are posted back to it (AX-7.5).
   the main action of a player is pause and resume, from anywhere in the window. One key for it: Ctrl+P, the
   second key until then, goes. Until 2026-11-22 Space paused in the list, "what every player's pause is", and
   Ctrl+P from anywhere. While a notice shows, the keys are the notice's, as in every window (AX-6.5).
-- **AM-D8 Alt+Up is faster, Alt+Down slower** (the maintainer's decision of 2026-11-26, bundle AX-8.18: Alt with an
-  arrow chooses what plays in place). Ctrl+Up and Ctrl+Down were the speed from 2026-11-14 (the user's choice then)
+- **AM-D8 Ctrl+U is faster, Ctrl+Shift+U slower** (K3, 2026-11-30: the maintainer's decision that Alt+Up and Alt+Down
+  move an item in every list, the queue's files too, AM-3.7, and that the speed moves to a free key told to him; U
+  for speeding up, Shift for its reverse, bundle AX-8.18 rule 2). Alt+Up and Alt+Down were the speed from 2026-11-26
+  (the maintainer's decision then, rule 4: Alt with an arrow chose what plays in place).
+  Ctrl+Up and Ctrl+Down were the speed from 2026-11-14 (the user's choice then)
   until 2026-11-26, and go between sections now, as in the other item windows; before that the speed was on
   Ctrl+Shift+Period and Ctrl+Shift+Comma, which became the bundle's system-wide keys, axHelp's screenshot and the
   one kept for a later help launcher (bundle AX-8.11), which never reach a window. Ctrl+Left and Ctrl+Right stay
@@ -306,7 +317,6 @@ events are posted back to it (AX-7.5).
 
 - Keeping the queue for the next start, with a resume position per file (an audiobook resumed where it stopped; per
   file in the settings, with a cap).
-- Reordering the queue by key (Alt+Up and Alt+Down are the speed; a Move up / Move down pair).
 - A `.m3u` or `.pls` file as the queue, from axFile's Enter or axMedia's Add files.
 - Whether axFile should carry remote keys for the player (pause, what is playing) sent through the hand-over; decided
   against for the first build, since an answer back would need a second message (AM-D4).

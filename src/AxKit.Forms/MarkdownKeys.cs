@@ -49,11 +49,12 @@ public static class MarkdownKeys
     /// <summary>
     /// The F1 texts' words of a Markdown text's line, heading and paragraph keys, from the tables, written once (axDown
     /// and axPreview, in place of <see cref="EditKeys.KeysLine"/>, whose parent is the paragraph); <paramref name="editable"/>
-    /// adds the new line keys. The heading's meaning is a Markdown file's alone (the second look at K2, M3).
+    /// adds the new line keys. The heading's meaning is a Markdown file's alone (the second look at K2, M3), and a new
+    /// document's in axDown, which is a Markdown one (the last look at K2, L6).
     /// </summary>
     public static string KeysLine(bool editable) =>
         EditKeys.LineKeysLine
-        + $" In a Markdown file (.md or .markdown) the heading is the parent of the lines: {BundleKeys.Text(PreviousHeadingByParent)} and {BundleKeys.Text(NextHeadingByParent)} go to the previous or the next heading, as {BundleKeys.Text(PreviousHeading)} and {BundleKeys.Text(NextHeading)} do; "
+        + $" In a Markdown file (.md or .markdown, and a new document of axDown) the heading is the parent of the lines: {BundleKeys.Text(PreviousHeadingByParent)} and {BundleKeys.Text(NextHeadingByParent)} go to the previous or the next heading, as {BundleKeys.Text(PreviousHeading)} and {BundleKeys.Text(NextHeading)} do; "
         + $"{BundleKeys.Text(SectionStart)} and {BundleKeys.Text(SectionEnd)} to the first or the last line of the heading section, the heading and everything under it. "
         + "In any other file these four go by paragraph, as in every text. "
         + $"{BundleKeys.Text(NextParagraph)} and {BundleKeys.Text(PreviousParagraph)} go to the next or the previous paragraph, the lines up to a blank line."

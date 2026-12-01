@@ -86,6 +86,26 @@ expect focus favorite-me (
 keys f8
 expect said favorite-me, 1 of 2
 
+# Goal: Move a favorite in the Favorites list
+# Bundle AX-8.18 (K3, AF-9.1): Alt+Down and Alt+Up move the favorite you are on one place, as in every list; the
+# order is kept, and Navigation, Favorites follows it.
+keys alt+down
+expect said ! Moved down: favorite-me (
+expect focus favorite-me (
+keys f8
+expect said favorite-me, 2 of 2
+# Check: Alt+Up moves it back
+keys alt+up
+expect said ! Moved up: favorite-me (
+keys f8
+expect said favorite-me, 1 of 2
+# Check: The folder list keeps the order it is sorted by
+keys escape
+keys alt+down
+expect said ! This list is sorted by name; its order cannot be changed
+keys tab
+expect focus favorite-me (
+
 # Goal: Remove a favorite from the Favorites list
 # 6.3 Delete: "Removed from Favorites", the other favorite selected; the folder itself stays.
 keys delete

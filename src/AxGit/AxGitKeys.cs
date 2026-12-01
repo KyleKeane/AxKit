@@ -83,5 +83,7 @@ public static class AxGitKeys
         ("Open the hook or program the caret is on in axTerminal, typed and not sent (in Repository hooks)", OpenInTerminal),
         ("Context menu (in the list)", ItemKeys.ItemMenu),
         ("Context menu (in the list, the Applications key)", ItemKeys.ItemMenuAlso),
+        // The moves of every list (bundle AX-8.18, K3): git keeps the order, so they say so.
+        .. ItemKeys.Moves,
     ];
 }

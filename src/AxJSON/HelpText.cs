@@ -17,7 +17,7 @@ public static class HelpText
           The Navigation menu's Next and Previous keys move by the JSON of the text. A key is said with its value, "model: opus", or its size, "permissions, object with 2 keys". An object is said with its key and its number of keys, an array with its key and its number of items, and an item of an array with its place, "Item 2 of 5, Read".
           An error is the place where the file stops being JSON, said with the line and what was expected there; "No next error" means the file is valid.
           Format puts two spaces per level and one key per line; a trailing comma, a missing comma, single quotes, an unquoted key and a comment are repaired on the way and named.
-          Alt with an arrow chooses instead of typing, in a list's configuration of axTask (list.json) and in an item of a list.
+          {{BundleKeys.Text(AxJSONKeys.ChooseValue)}}, {{BundleKeys.Text(AxJSONKeys.NextValue)}}, {{BundleKeys.Text(AxJSONKeys.PreviousValue)}} and {{BundleKeys.Text(AxJSONKeys.AddMember)}} choose instead of typing, in a list's configuration of axTask (list.json) and in an item of a list.
             Choose a value lists the values the member at the caret can take: "type", "does", "key", a choice's options, true or false. Up and Down move in the list, Enter writes the one chosen, and Escape leaves.
             Next value and Previous value write the value in line and say it with its place, "type: date, 4 of 8".
             Add a member lists the members the object at the caret can have and does not have yet, each with what it is; Enter adds the one chosen with a first value and puts the caret on it.

@@ -90,7 +90,7 @@ public static class MarkdownOutline
     /// fence; <paramref name="Hidden"/>: a line of the front matter or of an HTML comment; <paramref name="Code"/>: the
     /// number of the fenced block whose content the line is (between its fence lines), -1 for any other line.
     /// </summary>
-    private sealed record TextLine(int Start, string Text, bool InFence, bool Hidden, int Code)
+    private sealed record TextLine(int Start, string Text, bool InFence, bool Hidden, int Code, int Block = -1, string Kind = "")
     {
         /// <summary>No Markdown structure on this line: code, front matter or a comment.</summary>
         public bool Raw => InFence || Hidden;
@@ -168,6 +168,18 @@ public static class MarkdownOutline
 
     /// <summary>For each logical line, the number of the fenced code block whose content it is, or -1: a line move never takes a line out of its code block (docs/axDown/SPEC.md AD-12.7).</summary>
     internal static int[] CodeBlocks(string text) => [.. Lines(text).Select(line => line.Code)];
+
+    internal const string CodeBlockName = "code block";
+    internal const string FrontMatterName = "front matter";
+    internal const string CommentName = "comment";
+
+    /// <summary>
+    /// For each logical line, the block whose inner lines it is and the block's name: a fenced code block's lines
+    /// between its fences, a front matter block's between its "---" lines, an HTML comment's between its opening and
+    /// its closing line; (-1, "") for any other line. Alt+Page Up and Alt+Page Down keep a line inside its block (the
+    /// last look at K2, L1).
+    /// </summary>
+    internal static (int Block, string Name)[] RawBlocks(string text) => [.. Lines(text).Select(line => (line.Block, line.Kind))];
 
     /// <summary>The first heading on a line after the caret's line, of the level given (1 to 6) or of any level for 0; null when there is none.</summary>
     public static Element? NextHeading(string text, int caret, int level = 0) =>
@@ -760,13 +772,23 @@ public static class MarkdownOutline
         var inFence = false;
         var inComment = false;
         var block = -1;
+        // Every block whose inner lines a line move keeps together (RawBlocks): front matter, comments, fenced code.
+        var raw = frontMatterEnd > 0 ? 0 : -1;
         for (var i = 0; i < split.Count; i++)
         {
             var (lineStart, line) = split[i];
-            if (i <= frontMatterEnd || inComment)
+            if (i <= frontMatterEnd)
             {
-                inComment = inComment && !line.Contains("-->", StringComparison.Ordinal);
-                lines.Add(new TextLine(lineStart, line, InFence: false, Hidden: true, Code: -1));
+                var inner = i > 0 && i < frontMatterEnd;
+                lines.Add(new TextLine(lineStart, line, InFence: false, Hidden: true, Code: -1, inner ? raw : -1, inner ? FrontMatterName : string.Empty));
+                continue;
+            }
+
+            if (inComment)
+            {
+                var closes = line.Contains("-->", StringComparison.Ordinal);
+                inComment = !closes;
+                lines.Add(new TextLine(lineStart, line, InFence: false, Hidden: true, Code: -1, closes ? -1 : raw, closes ? string.Empty : CommentName));
                 continue;
             }
 
@@ -775,7 +797,10 @@ public static class MarkdownOutline
             var fenceLine = lead && (trimmed.StartsWith("```") || trimmed.StartsWith("~~~"));
             if (!inFence && lead && trimmed.StartsWith("<!--", StringComparison.Ordinal))
             {
-                inComment = trimmed.IndexOf("-->", 4, StringComparison.Ordinal) < 0;
+                // "-->" from the third character: "<!-->" and "<!--->" open and close the comment on the same line
+                // (the last look at K2, L2).
+                inComment = trimmed.IndexOf("-->", 2, StringComparison.Ordinal) < 0;
+                raw += inComment ? 1 : 0;
                 lines.Add(new TextLine(lineStart, line, InFence: false, Hidden: true, Code: -1));
                 continue;
             }
@@ -784,18 +809,24 @@ public static class MarkdownOutline
             {
                 inFence = !inFence;
                 block += inFence ? 1 : 0;
+                raw += inFence ? 1 : 0;
             }
 
-            lines.Add(new TextLine(lineStart, line, inFence || fenceLine, Hidden: false, Code: inFence && !fenceLine ? block : -1));
+            var code = inFence && !fenceLine;
+            lines.Add(new TextLine(lineStart, line, inFence || fenceLine, Hidden: false, Code: code ? block : -1, code ? raw : -1, code ? CodeBlockName : string.Empty));
         }
 
         return lines;
     }
 
-    /// <summary>The line that closes a front matter block opened by the text's first line, "---", with "---" or "..."; -1 when the text has none.</summary>
+    /// <summary>
+    /// The line that closes a front matter block opened by the text's first line, "---", with "---" or "..."; -1 when
+    /// the text has none. The line right after the opening one must not be blank (Pandoc's rule; the last look at K2,
+    /// L3): "---" and a blank line start a text with a rule.
+    /// </summary>
     private static int FrontMatterEnd(List<(int Start, string Text)> lines)
     {
-        if (lines.Count < 2 || lines[0].Text.TrimEnd() != "---")
+        if (lines.Count < 2 || lines[0].Text.TrimEnd() != "---" || lines[1].Text.Trim().Length == 0)
         {
             return -1;
         }

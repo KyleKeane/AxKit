@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-944 goals counted: 87 over four actions, 94 at four, 763 within three.
+947 goals counted: 87 over four actions, 94 at four, 766 within three.
 The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -171,11 +171,11 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 
 ### Over four actions
 
-- **Write a list's configuration by choosing: Add a key to an action and choose it**, 16 actions (`tests/scripts/axJSON/07-options.txt`): Ctrl+Home; Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Alt+Left (Add a member); Enter.
+- **Write a list's configuration by choosing: Add a key to an action and choose it**, 16 actions (`tests/scripts/axJSON/07-options.txt`): Ctrl+Home; Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+M (Add a member); Enter.
 - **Format a JSON file: Repair a single-quoted value**, 10 actions (`tests/scripts/axJSON/03-format.txt`): Ctrl+Home; Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); End; Type ", "q": 'x'"; Ctrl+R (Format).
-- **Write a list's configuration by choosing: Choose a value from the values a member can take**, 9 actions (`tests/scripts/axJSON/07-options.txt`): Ctrl+Home; Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Choose a value (Alt+Right); Down, Enter.
+- **Write a list's configuration by choosing: Choose a value from the values a member can take**, 9 actions (`tests/scripts/axJSON/07-options.txt`): Ctrl+Home; Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Choose a value (Ctrl+P); Down, Enter.
 - **Save, find, go to a line and wrap in axJSON: Close axJSON when the file has changes**, 8 actions (`tests/scripts/axJSON/06-files-find-wrap.txt`): End; Type ","; Close the window (Alt+F4); Escape; Close the window (Alt+F4); Tab; Tab; Enter.
-- **Write a list's configuration by choosing: Choose an item's value through its link to the list's configuration**, 7 actions (`tests/scripts/axJSON/07-options.txt`): Ctrl+Home; Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Alt+Right (Choose a value); Up, Enter.
+- **Write a list's configuration by choosing: Choose an item's value through its link to the list's configuration**, 7 actions (`tests/scripts/axJSON/07-options.txt`): Ctrl+Home; Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+K (Key); Ctrl+P (Choose a value); Up, Enter.
 - **Open a JSON file in axJSON: Reload a file that another program changed**, 6 actions (`tests/scripts/axJSON/01-start.txt`): Down; Type "X"; Ctrl+S (Save); Tab; Tab; Enter.
 - **Move through a JSON file by its structure: Go to the next and the previous error**, 6 actions (`tests/scripts/axJSON/02-navigation.txt`): Ctrl+Home; Ctrl+E (Error); Ctrl+Home; Ctrl+E (Error); Ctrl+End; Ctrl+Shift+E (Error).
 - **Save, find, go to a line and wrap in axJSON: Save a change to a JSON file**, 5 actions (`tests/scripts/axJSON/06-files-find-wrap.txt`): Go to line (F12); Type "4" and Enter; End, Left (one move); Type "0"; Save (Ctrl+S).

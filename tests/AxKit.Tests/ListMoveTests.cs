@@ -1,0 +1,93 @@
+using AxKit.Core;
+
+namespace AxKit.Tests;
+
+/// <summary>The moves of a list (docs/axKit/SPEC.md AX-8.18, "The unit and its parent"; <see cref="ListMove"/>).</summary>
+public sealed class ListMoveTests
+{
+    /// <summary>a and b before any heading; Work with c, d, e; Home with f.</summary>
+    private static readonly MoveRow[] Sections =
+    [
+        new("a", "A"), new("b", "B"),
+        new("work", "Work", true), new("c", "C"), new("d", "D"), new("e", "E"),
+        new("home", "Home", true), new("f", "F"),
+    ];
+
+    private static readonly MoveRow[] Plain = [new("a", "A"), new("b", "B"), new("c", "C")];
+
+    [Fact]
+    public void An_item_moves_one_place_and_says_its_new_place()
+    {
+        var moved = ListMove.Of(Plain, 1, ListMoveKind.Up)!;
+        Assert.Equal(["b", "a", "c"], moved.Keys);
+        Assert.Equal(0, moved.At);
+        Assert.Equal(["b"], moved.Moved);
+        Assert.Equal("Moved up: B, 1 of 3", moved.Said);
+        Assert.Equal("Moved down: B, 3 of 3", ListMove.Of(Plain, 1, ListMoveKind.Down)!.Said);
+    }
+
+    [Fact]
+    public void An_item_moves_to_the_top_or_the_bottom_of_its_section_and_never_past_a_heading()
+    {
+        var top = ListMove.Of(Sections, 5, ListMoveKind.ToTop)!;
+        Assert.Equal(["a", "b", "work", "e", "c", "d", "home", "f"], top.Keys);
+        Assert.Equal(3, top.At);
+        Assert.Equal("Moved to the top: E, 1 of 3 in Work", top.Said);
+        var bottom = ListMove.Of(Sections, 3, ListMoveKind.ToBottom)!;
+        Assert.Equal(["a", "b", "work", "d", "e", "c", "home", "f"], bottom.Keys);
+        Assert.Equal(5, bottom.At);
+        // The first item of a section does not go up past its heading, nor the last down past the next heading.
+        Assert.Null(ListMove.Of(Sections, 3, ListMoveKind.Up));
+        Assert.Null(ListMove.Of(Sections, 5, ListMoveKind.Down));
+        Assert.Null(ListMove.Of(Sections, 1, ListMoveKind.Down));
+        Assert.Null(ListMove.Of(Sections, 7, ListMoveKind.ToTop));
+    }
+
+    [Fact]
+    public void A_section_moves_with_its_heading_and_rows_and_the_selection_stays_on_its_row()
+    {
+        var up = ListMove.Of(Sections, 7, ListMoveKind.SectionUp)!;
+        Assert.Equal(["a", "b", "home", "f", "work", "c", "d", "e"], up.Keys);
+        Assert.Equal(3, up.At);
+        Assert.Equal(["home", "f"], up.Moved);
+        Assert.Equal("Section moved up: Home, 1 of 2", up.Said);
+        var last = ListMove.Of(Sections, 4, ListMoveKind.SectionLast)!;
+        Assert.Equal(["a", "b", "home", "f", "work", "c", "d", "e"], last.Keys);
+        Assert.Equal(6, last.At);
+        Assert.Equal("Section moved to the bottom: Work, 2 of 2", last.Said);
+        Assert.Null(ListMove.Of(Sections, 2, ListMoveKind.SectionFirst));
+        Assert.Null(ListMove.Of(Sections, 6, ListMoveKind.SectionDown));
+    }
+
+    [Fact]
+    public void A_move_that_cannot_be_asked_says_why()
+    {
+        Assert.Equal("A heading: with Shift added the keys move its section", ListMove.Refused(Sections, 2, ListMoveKind.Down));
+        Assert.Equal("This list has no sections", ListMove.Refused(Plain, 0, ListMoveKind.SectionDown));
+        Assert.Equal("Not in a section: the rows before the first heading stay first", ListMove.Refused(Sections, 0, ListMoveKind.SectionLast));
+        Assert.Equal("Nothing selected", ListMove.Refused(Plain, -1, ListMoveKind.Up));
+        Assert.Null(ListMove.Refused(Sections, 2, ListMoveKind.SectionDown));
+        Assert.Null(ListMove.Of(Sections, 2, ListMoveKind.Down));
+    }
+
+    [Fact]
+    public void Ctrl_Page_finds_the_first_and_the_last_item_of_the_section()
+    {
+        Assert.Equal(3, ListMove.SectionEdge(Sections, 5, end: false));
+        Assert.Equal(5, ListMove.SectionEdge(Sections, 2, end: true));
+        Assert.Equal(1, ListMove.SectionEdge(Sections, 0, end: true));
+        Assert.Equal(2, ListMove.SectionEdge(Plain, 0, end: true));
+        Assert.Equal(-1, ListMove.SectionEdge([new MoveRow("h", "H", true)], 0, end: false));
+    }
+
+    [Fact]
+    public void A_move_among_the_rows_shown_keeps_the_hidden_ones_in_their_places()
+    {
+        // a, b (hidden), c, d: c moved up among the shown a, c, d goes before a; the hidden b stays after a.
+        Assert.Equal(["c", "a", "b", "d"], ListMove.Among(["a", "b", "c", "d"], ["c", "a", "d"], ["c"]));
+        // a moved down past c: right after c, b still before c.
+        Assert.Equal(["b", "c", "a", "d"], ListMove.Among(["a", "b", "c", "d"], ["c", "a", "d"], ["a"]));
+        // A section of two moved up past x, b hidden: right after a, the shown row now before them.
+        Assert.Equal(["a", "c", "d", "b", "x"], ListMove.Among(["a", "b", "x", "c", "d"], ["a", "c", "d", "x"], ["c", "d"]));
+    }
+}

@@ -275,7 +275,13 @@ selected ones (TK-4.4, TK-4.7).
   (`AxTask.Core/ListOrder`): the items it names come in its order, the others by name after them. A move among the
   items shown while done tasks are hidden keeps the hidden ones where they were. A rename keeps the item's place;
   an item archived or moved away leaves its name behind, which counts for nothing. Not at the top, in a smart list,
-  the search or the Archive. A list without the member shows its items by name, as before.
+  the search or the Archive: "Items are moved in a list of yours: open one first"; not while the list is sorted by
+  name: "This list is sorted by name; its order cannot be changed"; in the fields, the fields are in their list's
+  order, changed in its configuration. A list without the member shows its items by name, as before. Since K3
+  (2026-11-30) the moves are the item window's, the same in every list (bundle AX-8.18, "The moves of every list"):
+  axTask says where its order is the user's and writes it (`TaskForm.Order.cs`); a list has no sections, so
+  Alt+Shift with the arrows says "This list has no sections"; Ctrl+Page Up and Ctrl+Page Down go to the first and the
+  last item.
 - **TK-4.10 Where a new item lands** (the maintainer's ask: "a setting to let the user choose to add things at the
   top or bottom of a list"; built 2026-11-24): Options, New items at the top of this list, a check of the list
   shown, its configuration's member `new items`, `"bottom"` at first. At the top a new item (Ctrl+N, an AI tool's

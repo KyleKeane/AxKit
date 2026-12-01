@@ -87,25 +87,26 @@ public static class MarkdownMove
         }
 
         // The part: from the line after the nearest heading above to the next heading below, of any level; inside a
-        // code block, the block's own lines between its fences.
+        // code block, the block's own lines between its fences; inside front matter or a comment, its own lines between
+        // its opening and closing lines (the last look at K2, L1).
         int partStart, partEnd;
         string where;
-        var code = MarkdownOutline.CodeBlocks(text);
-        if (code[first] >= 0 && code[first] == code[last])
+        var raw = MarkdownOutline.RawBlocks(text);
+        if (raw[first].Block >= 0 && raw[first].Block == raw[last].Block)
         {
             partStart = first;
-            while (partStart > 0 && code[partStart - 1] == code[first])
+            while (partStart > 0 && raw[partStart - 1].Block == raw[first].Block)
             {
                 partStart--;
             }
 
             partEnd = last + 1;
-            while (partEnd < lines.Count && code[partEnd] == code[first])
+            while (partEnd < lines.Count && raw[partEnd].Block == raw[first].Block)
             {
                 partEnd++;
             }
 
-            where = "of the code block";
+            where = $"of the {raw[first].Name}";
         }
         else
         {
@@ -306,11 +307,12 @@ public static class MarkdownMove
         var delta = indent - item.Indent;
         var contents = new List<string>(lines.Contents);
         var end = SubtreeEnd(lines, line, item);
+        var code = MarkdownOutline.CodeBlocks(text);
         for (var i = line; i < end; i++)
         {
             if (!lines.IsBlank(i))
             {
-                contents[i] = Shift(contents[i], item.Indent, delta);
+                contents[i] = Shift(contents[i], item.Indent, delta, inCode: code[i] >= 0);
             }
         }
 
@@ -461,12 +463,16 @@ public static class MarkdownMove
     /// <paramref name="at"/>, the moved item's own indentation (M6): the spaces go in right there, and taking out removes
     /// the columns just in front of it, so that the blanks before and after keep their characters. A tab across the
     /// column where the change is made is written as its spaces first (a tab counted to the next multiple of 4); a line
-    /// indented less than <paramref name="at"/> changes at the end of its blanks.
+    /// indented less than <paramref name="at"/> changes at the end of its blanks. On a line that is no fenced code
+    /// (<paramref name="inCode"/> false) every tab of the leading blanks after that column is written as its spaces too,
+    /// since a tab after the columns put in or taken out would still end at the same multiple of 4 and the line would
+    /// not move with the item (the last look at K2, M1: a tab-indented child left behind by a move of 3 columns); a code
+    /// line keeps its characters after the column.
     /// </summary>
-    private static string Shift(string content, int at, int delta)
+    private static string Shift(string content, int at, int delta, bool inCode)
     {
         var from = Math.Max(0, at + Math.Min(0, delta));
-        var line = TabAsSpaces(TabAsSpaces(content, from), at);
+        var line = inCode ? TabAsSpaces(TabAsSpaces(content, from), at) : TabsAsSpaces(content, from);
         var index = IndexOfColumn(line, at);
         return delta > 0
             ? line[..index] + new string(' ', delta) + line[index..]
@@ -489,6 +495,22 @@ public static class MarkdownMove
         }
 
         return content;
+    }
+
+    /// <summary>The line with every tab of its leading blanks that ends past <paramref name="column"/> written as its spaces; the tabs before the column kept.</summary>
+    private static string TabsAsSpaces(string content, int column)
+    {
+        var written = new System.Text.StringBuilder();
+        var at = 0;
+        var i = 0;
+        for (; i < content.Length && content[i] is ' ' or '\t'; i++)
+        {
+            var next = MarkdownOutline.Column(at, content[i]);
+            written.Append(content[i] == '\t' && next > column ? new string(' ', next - at) : content[i].ToString());
+            at = next;
+        }
+
+        return written.Append(content, i, content.Length - i).ToString();
     }
 
     /// <summary>The index of the character at <paramref name="column"/> in the line's leading blanks, or of the first that is no blank when they end before it.</summary>

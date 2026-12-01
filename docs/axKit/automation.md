@@ -238,6 +238,14 @@ including while the user works, because nothing takes the foreground.
   path in quotes when it holds a space; the header of its `Program.cs` lists them),
   each step's result in a report; what a window said stays queued until an expectation takes it; a failing step prints what was said and focused instead. The NVDA test plans become scripts in
   `tests/scripts/<app>/`, one per section, with Claude always on `--model haiku`.
+  - `burst <key> ...` and `expect last` (K3, 2026-11-30, `SPEC.md` AX-7.14): `burst` posts all its presses at once
+    through the channel's `press`, none handled before the next arrives, as a fast run of arrows; with NVDA it presses
+    them as `keys` does. `expect last` asks the channel's `last` (the window's last word: a list's resting row sent
+    again, or its last announcement, whichever came later; when it came; when the last key was posted; the row its list
+    rests on) and passes, within 5 s, when the word came after the last key and names that row
+    (`AxAutomate.Core/LastWord`). The resting row is kept off the timeline, so traces and the other expectations read
+    as before. With NVDA the capture add-on also logs every focus NVDA takes as a "focus" line, which the runner never
+    takes for speech (`Speech.Heard`).
   - `do <name>` (2026-11-15, `user-workflows.md` WF-4): runs a command of the current window by its name, the way a
     user runs it. The runner asks the window for its commands (`commands data`), finds the one command the name gives
     and presses the chord the window says would run it at this moment (the row's `now`), through the same key path as

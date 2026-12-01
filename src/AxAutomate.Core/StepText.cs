@@ -25,6 +25,7 @@ public static class StepText
         return step.Do switch
         {
             "keys" => "Press " + Keys(step.Value("keys")),
+            "burst" => "Press quickly, one after another, " + Keys(step.Value("keys")),
             "type" => "Type " + text,
             "template" => "Put in the template " + TemplateStep.Parts(text).Name,
             "menu" => "Choose the menu item " + step.Value("name"),
@@ -49,6 +50,7 @@ public static class StepText
             "expect said" => "Expect said: " + text,
             "expect spoken" => "Expect NVDA to say: " + text,
             "expect closed" => "Expect the window closed",
+            "expect last" => "Expect the last word to be the row the list rests on",
             "expect quiet" => "Expect nothing said for " + Seconds(step.Value("ms")),
             "expect mcp" => "Expect the tool's answer: " + text,
             "refuse said" => "Must not say: " + text,

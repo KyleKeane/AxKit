@@ -77,6 +77,21 @@ public sealed class MarkdownSectionsTests
     }
 
     [Fact]
+    public void A_comment_opened_by_its_own_closing_marks_ends_on_its_line()
+    {
+        // The last look at K2, L2: "<!-->" and "<!--->" are a whole comment; the heading after them is a heading.
+        Assert.Equal(["B"], MarkdownOutline.Headings("<!-->\n# B").Select(heading => heading.Text));
+        Assert.Equal(["B"], MarkdownOutline.Headings("<!--->\n# B").Select(heading => heading.Text));
+    }
+
+    [Fact]
+    public void A_blank_line_after_the_opening_rule_is_no_front_matter()
+    {
+        // The last look at K2, L3, Pandoc's rule: "---" and a blank line start the text with a rule, and "# A" is a heading.
+        Assert.Equal(["A"], MarkdownOutline.Headings("---\n\n# A\n---\ntext").Select(heading => heading.Text));
+    }
+
+    [Fact]
     public void A_number_sign_inside_an_HTML_comment_is_no_heading()
     {
         var text = "# A\na\n<!--\n# Hidden\nh\n-->\n# C\nc";

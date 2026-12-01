@@ -436,8 +436,10 @@ Steps and keys: `docs/axKit/workflows/axClaude.md` (in Claude's working folder: 
     - Open the permissions screen, drawn in the prompt row's place, with nothing given back
 71. **Hear what Claude's prompt row last showed when nothing is drawn after your interrupt**
     - Hear the draft left on the row when nothing is drawn after the interrupt
-72. **Have a short exchange with Claude**
-73. **Answer a set of two questions from Claude**
+72. **Hear the answer a fast run of arrows lands on**
+    - Run quickly down a question's answers and land on the last
+73. **Have a short exchange with Claude**
+74. **Answer a set of two questions from Claude**
 
 ## axClip
 
@@ -645,6 +647,7 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Move to the Favorites list from the menu
     - Add a folder to the Favorites list
     - Open a favorite from the Favorites list
+    - Move a favorite in the Favorites list
     - Remove a favorite from the Favorites list
     - See the last operation in the status bar
     - Read the recent operations again
@@ -867,6 +870,7 @@ Steps and keys: `docs/axKit/workflows/axMedia.md` (in Claude's working folder: `
     - Narrow the queue to the files whose name contains a text
     - Clear the filter
     - Put the queue in the order of the files' names
+    - Move a file in the queue
 
 ## axPass
 

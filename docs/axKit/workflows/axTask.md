@@ -903,12 +903,12 @@ Starts with: Open axTask with the folder tasks.
 
 ### Move an item down in its list
 
-1. Press Alt+Down (Move down in the list; Context menu).
+1. Press Alt+Down.
     You hear: Moved down: Apples, 2 of 3.
 
 ### Move an item to the bottom of its list
 
-1. Press Alt+Page Down (Move to the bottom of the list; Context menu).
+1. Press Alt+Page Down.
     You hear: Moved to the bottom: Apples, 3 of 3.
 
 ### Put new items at the top of a list

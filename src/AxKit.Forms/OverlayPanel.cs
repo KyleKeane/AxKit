@@ -451,6 +451,9 @@ public sealed class OverlayPanel : Panel
     /// <summary>The selection of the list under the field moved to a line, kept within the <paramref name="count"/> matches: the line it is on, the edge sound at an end, and -1 with the sound of nothing found when there is no match (<see cref="AxKitList.MoveFromField"/>).</summary>
     public int MoveMatch(int index, int count) => _matches.MoveFromField(index, count);
 
+    /// <summary>The words of the line the list under the field rests on, said once the keys of a burst are handled (AX-7.14, <see cref="AxKitList.AtRest"/>).</summary>
+    public void MatchesAtRest(Action say) => _matches.AtRest(say);
+
     /// <summary>The lines the list shows at once, for Page Up and Page Down.</summary>
     public int MatchPage => _matches.PageRows;
 

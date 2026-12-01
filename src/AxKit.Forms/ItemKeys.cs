@@ -26,6 +26,60 @@ public static class ItemKeys
 
     public const Keys NextSection = Keys.Control | Keys.Shift | Keys.Down;
 
+    /// <summary>
+    /// The first and the last item of the section (AX-8.18: Ctrl with Page Up or Page Down goes to the start or the end
+    /// of the parent, the section of a list as the paragraph of a text; K3, 2026-11-30); of the list where it has no
+    /// sections. Taken from the bundle's paragraph keys on purpose, as the section keys are (<c>KeyTests</c>' overrides).
+    /// </summary>
+    public const Keys SectionFirstItem = Keys.Control | Keys.PageUp;
+
+    public const Keys SectionLastItem = Keys.Control | Keys.PageDown;
+
+    /// <summary>
+    /// The moves of a list (AX-8.18, "The unit and its parent", the maintainer's rules of 2026-11-30, K3; the item
+    /// window's <c>ItemForm.Order.cs</c>, the rules <c>AxKit.Core/ListMove</c>): Alt with Up or Down moves the item one
+    /// place, Alt with Page Up or Page Down to the top or the bottom of its section; Alt+Shift with them moves the
+    /// section. In every list of the item window; where the app does not keep the order as the user's own, the key says
+    /// why and nothing moves. axTask's Move up and Move down until then (TK-4.9), its own keys.
+    /// </summary>
+    public const Keys MoveUp = Keys.Alt | Keys.Up;
+
+    public const Keys MoveDown = Keys.Alt | Keys.Down;
+    public const Keys MoveToTop = Keys.Alt | Keys.PageUp;
+    public const Keys MoveToBottom = Keys.Alt | Keys.PageDown;
+    public const Keys MoveSectionUp = Keys.Alt | Keys.Shift | Keys.Up;
+    public const Keys MoveSectionDown = Keys.Alt | Keys.Shift | Keys.Down;
+    public const Keys MoveSectionFirst = Keys.Alt | Keys.Shift | Keys.PageUp;
+    public const Keys MoveSectionLast = Keys.Alt | Keys.Shift | Keys.PageDown;
+
+    /// <summary>The moves and the section's edges with their names: in <see cref="All"/>, and in the table of every navigator that does not include it whole (<c>ListMoveKeysTests</c>).</summary>
+    public static readonly IReadOnlyList<(string Name, Keys Key)> Moves =
+    [
+        ("First item of the section", SectionFirstItem),
+        ("Last item of the section", SectionLastItem),
+        ("Move the item up", MoveUp),
+        ("Move the item down", MoveDown),
+        ("Move the item to the top of its section", MoveToTop),
+        ("Move the item to the bottom of its section", MoveToBottom),
+        ("Move the section up", MoveSectionUp),
+        ("Move the section down", MoveSectionDown),
+        ("Move the section first", MoveSectionFirst),
+        ("Move the section last", MoveSectionLast),
+    ];
+
+    /// <summary>The key of each move (<see cref="AxKit.Core.ListMoveKind"/>).</summary>
+    public static Keys KeyOf(AxKit.Core.ListMoveKind kind) => kind switch
+    {
+        AxKit.Core.ListMoveKind.Up => MoveUp,
+        AxKit.Core.ListMoveKind.Down => MoveDown,
+        AxKit.Core.ListMoveKind.ToTop => MoveToTop,
+        AxKit.Core.ListMoveKind.ToBottom => MoveToBottom,
+        AxKit.Core.ListMoveKind.SectionUp => MoveSectionUp,
+        AxKit.Core.ListMoveKind.SectionDown => MoveSectionDown,
+        AxKit.Core.ListMoveKind.SectionFirst => MoveSectionFirst,
+        _ => MoveSectionLast,
+    };
+
     /// <summary>Open (IA-D2): a list opens, an item's fields take the focus; in the detail pane, change the field.</summary>
     public const Keys Open = Keys.Return;
 
@@ -80,6 +134,7 @@ public static class ItemKeys
         ("Up a level (Backspace)", UpAlso),
         ("Previous section", PreviousSection),
         ("Next section", NextSection),
+        .. Moves,
         ("Open, or change the field", Open),
         ("To the other pane", OtherPane),
         ("To the other pane, back", OtherPaneBack),

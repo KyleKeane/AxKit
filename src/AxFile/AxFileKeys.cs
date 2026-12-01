@@ -141,5 +141,8 @@ public static class AxFileKeys
         ("Up one level (in the folder list)", OutOfFolder),
         ("The edge earcon at the last entry (in a list)", LastItemAlso),
         ("Add to axMedia's queue (in the folder list)", AddToQueue),
+        // The moves of every list (bundle AX-8.18, K3): in the Favorites list they move a favorite; the folder list
+        // keeps the order it is sorted by, and says so.
+        .. ItemKeys.Moves,
     ];
 }

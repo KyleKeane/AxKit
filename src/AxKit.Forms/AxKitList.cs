@@ -240,8 +240,21 @@ public class AxKitList : ListBox
         if (_userKey > 0 && !_filling)
         {
             UserMovedSelection?.Invoke(this, EventArgs.Empty);
+            // AX-7.14: once the burst of keys is handled, the row the list rests on is sent to NVDA again.
+            Resting.SelectionChanged(keyed: true);
         }
     }
+
+    private RestingRow? _resting;
+
+    /// <summary>The list's last word after a burst of keys (AX-7.14, <see cref="RestingRow"/>).</summary>
+    private RestingRow Resting => _resting ??= new RestingRow(this, index => AccessibilityNotifyClients(AccessibleEvents.Focus, index));
+
+    /// <summary>
+    /// <paramref name="say"/> done once the keys of a burst are handled, once per burst (AX-7.14): the hotkey windows'
+    /// list under the field and the command palette say the row they rest on then, in place of once per key.
+    /// </summary>
+    public void AtRest(Action say) => Resting.AtRest(say);
 
     // ---- a move by the user's own key (AX-7.9, 2026-11-11) ----
 

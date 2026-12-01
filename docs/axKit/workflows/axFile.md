@@ -487,6 +487,13 @@ Starts with: Open axFile with the folder act.
 3. Press Enter.
     You hear: favorite-me, 1 item, readme.txt.
 
+### Move a favorite in the Favorites list
+
+1. Press Alt+Down (Move the item down).
+    You hear something with "Moved down: favorite-me" in it.
+2. Press F8.
+    You hear: favorite-me, 2 of 2.
+
 ### Remove a favorite from the Favorites list
 
 1. Press Delete.

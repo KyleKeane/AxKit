@@ -74,6 +74,30 @@ public sealed class PlayQueue
         Order();
     }
 
+    /// <summary>
+    /// The files put in the user's own order (AM-3.7, bundle AX-8.18, K3: Alt+Up and Alt+Down in the queue):
+    /// <paramref name="order"/> gives each new place's old index, every index once. The order added becomes this
+    /// order, so that Sort by, The order added keeps it; the file playing stays the one playing. False, and nothing
+    /// changes, for an order that is not every index once, or while the queue is kept by name.
+    /// </summary>
+    public bool Reorder(IReadOnlyList<int> order)
+    {
+        if (ByName || order.Count != _paths.Count || order.Distinct().Count() != order.Count || order.Any(i => i < 0 || i >= _paths.Count))
+        {
+            return false;
+        }
+
+        var paths = order.Select(i => _paths[i]).ToList();
+        var numbers = _added.Order().ToList();
+        var playing = Playing >= 0 ? order.ToList().IndexOf(Playing) : -1;
+        _paths.Clear();
+        _paths.AddRange(paths);
+        _added.Clear();
+        _added.AddRange(numbers);
+        Playing = playing;
+        return true;
+    }
+
     private void Append(IEnumerable<string> paths)
     {
         foreach (var path in paths)

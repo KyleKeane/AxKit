@@ -596,6 +596,8 @@ public abstract partial class ItemForm : AxKitForm
         Shared(new Command("Up a level", ItemKeys.UpAlso, UpLevel) { When = InNavigator, Mark = CommandMark.Open });
         Shared(new Command("Previous section", ItemKeys.PreviousSection, () => JumpSection(-1)) { When = InNavigator, Mark = CommandMark.Open });
         Shared(new Command("Next section", ItemKeys.NextSection, () => JumpSection(1)) { When = InNavigator, Mark = CommandMark.Open });
+        // The moves and the section's edges, in the navigator and in a second pane that is a list (ItemForm.Order.cs).
+        AddMoveKeys(Shared);
         // Enter opens the row's form where the app gives one (ItemForm.Form.cs), and does Enter's own work elsewhere.
         Shared(new Command("Open", ItemKeys.Open, OpenFormOfSelected) { When = InNavigator, Mark = CommandMark.Open });
         if (HasDetailPane)

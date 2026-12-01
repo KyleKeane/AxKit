@@ -49,5 +49,7 @@ public static class AxProcessKeys
         ("Copy the line", CopyLine),
         ("Context menu (in the list)", ItemKeys.ItemMenu),
         ("Context menu (in the list, the Applications key)", ItemKeys.ItemMenuAlso),
+        // The moves of every list (bundle AX-8.18, K3): the lists are sorted, so they say so.
+        .. ItemKeys.Moves,
     ];
 }

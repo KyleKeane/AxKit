@@ -113,7 +113,7 @@ public static class GoalCounts
 
         switch (word)
         {
-            case "keys":
+            case "keys" or "burst":
                 foreach (var press in rest.Split(' ', StringSplitOptions.RemoveEmptyEntries))
                 {
                     yield return Press(press, app, inventory);

@@ -63,4 +63,19 @@ expect said ! Playing alpha.wav
 menu The order added, Options, Sort by
 expect said ! Sorted by the order added
 expect list ["zulu.wav","alpha.wav (playing)"]
+
+# Goal: Move a file in the queue
+# Bundle AX-8.18 (K3, AM-3.7): Alt+Up moves the file you are on one place, as in every list, and the files then play
+# in that order; the order added is the new order.
+keys end
+expect focus alpha.wav (playing)
+keys alt+up
+expect said ! Moved up: alpha.wav, 1 of 2
+expect list ["alpha.wav (playing)","zulu.wav"]
+expect focus alpha.wav (playing)
+# Check: The queue sorted by name keeps its order and says why
+menu Name, Options, Sort by
+expect said ! Sorted by name
+keys alt+down
+expect said ! This list is sorted by name; its order cannot be changed
 close

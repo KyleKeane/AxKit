@@ -380,23 +380,86 @@ public sealed class ControlArea : Panel
     /// </summary>
     private void NoteKey(in Message message) => _repeat = AnswerKeys.IsRepeat(message);
 
-    /// <summary>The area's list: a plain list box that tells the area whether the key it is handed is a repeat.</summary>
+    /// <summary>
+    /// The area's list: a plain list box that tells the area whether the key it is handed is a repeat, and says the row
+    /// it rests on once more after a burst of arrows (AX-7.14, <see cref="RestingRow"/>; the maintainer's report of
+    /// 2026-11-30 came from a question's answers). Not the bundle's <see cref="AxKitList"/>: its letters are keys here
+    /// (<c>ListTests</c>), so it takes the resting row alone, in the same few lines as the checked list below.
+    /// </summary>
     private sealed class AreaList(ControlArea area) : ListBox
     {
+        private RestingRow? _resting;
+
+        private RestingRow Resting => _resting ??= new RestingRow(this, index => AccessibilityNotifyClients(AccessibleEvents.Focus, index));
+
         protected override bool ProcessKeyMessage(ref Message m)
         {
             area.NoteKey(m);
             return base.ProcessKeyMessage(ref m);
         }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (!RestingRow.IsKey(m.Msg))
+            {
+                base.WndProc(ref m);
+                return;
+            }
+
+            Resting.KeyBegins();
+            try
+            {
+                base.WndProc(ref m);
+            }
+            finally
+            {
+                Resting.KeyEnds();
+            }
+        }
+
+        protected override void OnSelectedIndexChanged(EventArgs e)
+        {
+            base.OnSelectedIndexChanged(e);
+            Resting.SelectionChanged();
+        }
     }
 
-    /// <summary>The area's list with check boxes, as <see cref="AreaList"/>.</summary>
+    /// <summary>The area's list with check boxes, as <see cref="AreaList"/>, the resting row too.</summary>
     private sealed class AreaCheckedList(ControlArea area) : CheckedListBox
     {
+        private RestingRow? _resting;
+
+        private RestingRow Resting => _resting ??= new RestingRow(this, index => AccessibilityNotifyClients(AccessibleEvents.Focus, index));
+
         protected override bool ProcessKeyMessage(ref Message m)
         {
             area.NoteKey(m);
             return base.ProcessKeyMessage(ref m);
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (!RestingRow.IsKey(m.Msg))
+            {
+                base.WndProc(ref m);
+                return;
+            }
+
+            Resting.KeyBegins();
+            try
+            {
+                base.WndProc(ref m);
+            }
+            finally
+            {
+                Resting.KeyEnds();
+            }
+        }
+
+        protected override void OnSelectedIndexChanged(EventArgs e)
+        {
+            base.OnSelectedIndexChanged(e);
+            Resting.SelectionChanged();
         }
     }
 

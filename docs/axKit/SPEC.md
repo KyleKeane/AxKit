@@ -1332,8 +1332,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
      Alt with a number, never Ctrl (rule 4): the Ctrl+1 to 3 kept beside Alt+1 to 3 in axClaude, axTerminal, axGIT
      and axProcess went on 2026-11-26, and axTask's All tasks moved from Ctrl+0 to Alt+0.
   4. Alt with a letter: a menu. Alt with a number: a place of the window (AX-8.14). Alt with an arrow: acts on what
-     you are on, its choices (axJSON's values, axMedia's speed, axTerminal's recent commands on Alt+Down) or moving it
-     (axTask's Move up and Move down, 2026-11-30); with Shift, on its parent (the unit and its parent, below).
+     you are on, moving it (an item of every list, a line of a text in axDown, 2026-11-30) or its choices
+     (axTerminal's recent commands on Alt+Down in its command field); with Shift, on its parent (the unit and its
+     parent, below). axJSON's values and axMedia's speed were Alt with the arrows until K3 of 2026-11-30, when the
+     maintainer gave Alt+Up and Alt+Down to the moves of every list: axMedia's Faster and Slower are Ctrl+U and
+     Ctrl+Shift+U, axJSON's Choose a value Ctrl+P, Next value and Previous value Ctrl+D and Ctrl+Shift+D, Add a member
+     Ctrl+M (rule 2), so that axJSON's own moves (K4) have the four arrows.
   5. A function key alone: say or show. Shift with it: the reverse or another form. Five of them mean the same in
      every window, in the maintainer's order of 2026-11-26 ("f7 can be the announce, f8 can be read with details,
      and f9 can be status"), with F1 before them: **F1** shows the command palette with the keys, palette and help
@@ -1393,7 +1397,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   axMedia's queue Ctrl+Q (Ctrl+Shift+Q) and New text file Ctrl+T (Ctrl+Shift+T), its Alt+Up and Alt+D taken away
   (Backspace goes up, F12 to a folder); axJSON's Format Ctrl+R (Ctrl+Shift+F); axAutomate's Run Ctrl+R (F5, which
   is Refresh there now as in the other navigators); axTerminal's Recent commands Alt+Down (Ctrl+R); axMedia's
-  Faster and Slower Alt+Up and Alt+Down (Ctrl+Up and Ctrl+Down, which go between sections there now). What stays
+  Faster and Slower Alt+Up and Alt+Down (Ctrl+Up and Ctrl+Down, which go between sections there now; Ctrl+U and
+  Ctrl+Shift+U since K3 of 2026-11-30, below). What stays
   an exception, each with its reason, is `key-families.json`.
 
   The consolidations of the same day (the maintainer: "i agree with all of your recommendations, please implement
@@ -1412,12 +1417,37 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   Alt+Shift with an arrow on its parent; Alt with Page Up or Page Down moves the thing to the top or the bottom of its
   parent, Alt+Shift with them the parent first or last among its own. In a text field the unit is the logical line
   and the parent the paragraph (AX-8.19); in a list of the item window the unit is the item, as Up and Down, and the
-  parent the section (`ItemKeys.PreviousSection`, Ctrl+Shift+Up and Ctrl+Shift+Down; axTask's Move up and Move down
-  on Alt+Up and Alt+Down, Move to the top and to the bottom on Alt+Page Up and Alt+Page Down, TK-4.9). Rule 4's Alt
-  with an arrow reads "acts on what you are on" from that day. In axDown and axPreview the parent of a Markdown file's lines is the
-  heading section, and the paragraph has its letter, Ctrl+P (batch K2, docs/axDown/SPEC.md AD-2.3b; axDown's moves
-  by these units AD-12.7); a list's Page keys and axJSON's values come with the later batches of the same work; axTerminal's Ctrl+Up and Ctrl+Down in its command field stay
-  its history (AX-8.4), an exception the maintainer weighs.
+  parent the section, the rows under a heading of the list up to the next heading (`ItemKeys.PreviousSection`,
+  Ctrl+Shift+Up and Ctrl+Shift+Down). Rule 4's Alt with an arrow reads "acts on what you are on" from that day. In
+  axDown and axPreview the parent of a Markdown file's lines is the heading section, and the paragraph has its
+  letter, Ctrl+P (batch K2, docs/axDown/SPEC.md AD-2.3b; axDown's moves by these units AD-12.7); axJSON's own moves
+  come with batch K4; axTerminal's Ctrl+Up and Ctrl+Down in its command field stay its history (AX-8.4), an exception
+  the maintainer weighs.
+
+  **The moves of every list** (K3, 2026-11-30; the maintainer: "Alt+Up and Down move a list item, Alt+Shift+Up and
+  Down move a section, in every list", an operation of the core component, never one app's): in every list of the
+  item window, its navigator and a second pane that is a list (`AxKit.Forms/ItemForm.Order.cs`, the rules
+  `AxKit.Core/ListMove`, the keys `ItemKeys.Moves`):
+  - **Alt+Up** and **Alt+Down** move the item you are on one place, **Alt+Page Up** and **Alt+Page Down** to the top
+    or the bottom of its section; an item moves among the items of its own section and never past a heading.
+    **Alt+Shift+Up** and **Alt+Shift+Down** move its section, the heading with its rows, past the section before or
+    after it, **Alt+Shift+Page Up** and **Alt+Shift+Page Down** first or last; the rows before the first heading
+    belong to no section and stay first. **Ctrl+Page Up** and **Ctrl+Page Down** go to the first and the last item of
+    the section (of the list where it has no headings), the parent's edges.
+  - One capability of the item window says where anything moves: an app whose order is the user's own says so
+    (`OrderRefused` gives none) and writes the new order (`WriteOrder`): axTask's items in a list of the user's
+    (TK-4.9, each move one step of Ctrl+Z), axFile's Favorites (AF-9.1), axMedia's queue in the order added (AM-3.7).
+    Everywhere else the key says why, with the refused sound, and nothing moves: "This list is sorted by name; its
+    order cannot be changed" (the order chosen in Sort by, or the app's own), "This list keeps the order it is given;
+    its order cannot be changed", or the app's words (axTask at its top level: "Items are moved in a list of yours:
+    open one first"). On a heading an item's move says "A heading: with Shift added the keys move its section"; in a
+    list without headings a section's move says "This list has no sections".
+  - The selection stays on the moved item, and one announcement says what moved and its new place: "Moved up: Fix
+    the tap, 3 of 12", "Moved to the top: Bread, 1 of 4 in Groceries", "Section moved down: Home, 2 of 3"; where nothing
+    is passed, the edge sound alone. A row the list does not show (a filter, axTask's hidden done tasks) keeps its
+    place among the others (`ListMove.Among`).
+  - The keys are in every item window's table (`ItemKeys.Moves`, `ListMoveKeysTests`: no app leaves them out), taken
+    from the bundle's paragraph keys on purpose for Ctrl+Page (`KeyTests`' overrides, as the section keys are).
 
 - AX-8.19 **The text field's units and their keys** (the maintainer's asks of 2026-11-30, before 6.0.0; one shared
   piece, `AxKit.Forms/EditKeys` in `AxKitTextBox`, AX-8.9, with the definitions in `AxKit.Core/TextUnits`):
@@ -2387,6 +2417,21 @@ These are the rules of `docs/axClaude/SPEC.md` that are not about Claude; app sp
   before any of it is read, 2026-11-27: a minute of the largest shape taken is 46 MB), is passed over, the built-in
   sound plays, and the log says why. Which kind of event plays which sound is unchanged (rule 13, `EventPresenter`); only the sound's
   samples are the user's. The background chords, made by count, have no file. Tested in `CustomSoundsTests`.
+- AX-7.14 **The last word after a burst of arrows is the row the list rests on** (the maintainer's report of
+  2026-11-30, before 6.0.0: arrowing quickly through a question's answers in axClaude he sometimes heard the answer
+  before the one he landed on; K3). The investigation found no cause in axKit's code: every move raised its events in
+  key order, ending on the last row, and NVDA likely races with a busy window. So the rule is held in one piece,
+  `AxKit.Forms/RestingRow`: once every key of a burst has been handled, at the first idle moment of the window's
+  thread, a list the user moves in sends the focus event for the row it rests on again
+  (`AccessibilityNotifyClients(AccessibleEvents.Focus, index)`; NVDA drops a duplicate of what it said last, so
+  nothing is said twice), and a list said in axKit's own words, the hotkey windows' list under the field and the
+  command palette's, says its row then, once per burst, in place of once per key. Every list class of the bundle
+  holds it: `AxKitList`, and the control area's two lists, a question's answers, which cannot derive from it
+  (`ListTests`). A window script's step `burst` posts its presses at once with no pause between them, and
+  `expect last` checks the window's own record of its last word, which must come after the last key and name the
+  row the list rests on (the channel's `last`; `AxAutomate.Core/LastWord`); NVDA's capture add-on logs every focus
+  NVDA takes (`tools/nvda-capture`), so that an NVDA pass shows what NVDA got. What NVDA says after a burst is owed
+  a hearing (docs/axKit/nvda-test-record.md).
 
 ## 5. Architecture
 

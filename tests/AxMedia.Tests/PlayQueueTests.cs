@@ -118,4 +118,21 @@ public class PlayQueueTests
         Assert.True(queue.MoveOn());
         Assert.Equal(@"C:\m\a.mp3", queue.PlayingPath);
     }
+
+    [Fact]
+    public void A_move_puts_the_queue_in_the_users_order_which_the_order_added_keeps()
+    {
+        // AM-3.7 (bundle AX-8.18, K3): c moved first; the playing file b stays the one playing at its new place.
+        var queue = new PlayQueue();
+        queue.Set([@"C:\m\a.mp3", @"C:\m\b.mp3", @"C:\m\c.mp3"], 1);
+        Assert.True(queue.Reorder([2, 0, 1]));
+        Assert.Equal([@"C:\m\c.mp3", @"C:\m\a.mp3", @"C:\m\b.mp3"], queue.Paths);
+        Assert.Equal(2, queue.Playing);
+        // The order added is the user's order now: sorting by name and back keeps it.
+        queue.OrderBy(name: true);
+        Assert.False(queue.Reorder([1, 0, 2]));
+        queue.OrderBy(name: false);
+        Assert.Equal([@"C:\m\c.mp3", @"C:\m\a.mp3", @"C:\m\b.mp3"], queue.Paths);
+        Assert.False(queue.Reorder([0, 0, 1]));
+    }
 }

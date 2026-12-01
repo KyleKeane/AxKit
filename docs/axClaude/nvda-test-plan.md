@@ -450,6 +450,10 @@ the must-build list, `stream-mode.md` section 13, steps 14 to 16 the second):
    Choose the model and Choose the effort (script 50): a list of the window's own, "Choose the model. 1. Default
    (recommended)", the model in use marked; Enter says "Sent:" with the name, and the conversation gets "you: /model"
    with the name and Claude Code's line under it; Escape says "Cancelled" and sends nothing.
+   A fast run of arrows (script 82, bundle AX-7.14, K3): in Choose the model, hold Down until the last answer, then
+   hold Up to the first, and press Down four times as fast as you can: the last answer NVDA reads is the one the list
+   rests on, never the one before it, and none is read twice. The capture add-on's log (axkit-nvda-speech.log) has a
+   "focus" line for every focus NVDA took, the last on the resting answer.
 7. The end and the way back (script 39): when Claude Code ends by itself, "Claude stopped"; when that is within
    seconds of its start, a notice "Claude Code ended right after its start" offers "Open with the screen"; Escape
    stays. Options, Developer, Say the event sources: "Source: the stream. Claude Code runs." and the numbers.

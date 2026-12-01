@@ -266,6 +266,31 @@ public sealed class MarkdownMoveTests
     }
 
     [Fact]
+    public void A_tab_indented_child_moves_with_its_item_by_three_columns()
+    {
+        // The last look at K2, M1: c, indented by a tab, stays b's child when b goes under a's words (3 columns).
+        var numbered = "1. a\n2. b\n\t1. c";
+        Assert.Equal("1. a\n   1. b\n       1. c", Apply(numbered, MarkdownMove.ListDepth(numbered, numbered.IndexOf('b'), deeper: true)));
+        // An item going under a numbered one, its tab-indented child with it.
+        var under = "1. x\n- a\n\t- b";
+        Assert.Equal("1. x\n   - a\n       - b", Apply(under, MarkdownMove.ListDepth(under, under.IndexOf('a'), deeper: true)));
+    }
+
+    [Fact]
+    public void Alt_Page_keeps_a_line_inside_its_front_matter_or_comment()
+    {
+        // The last look at K2, L1: front matter and a comment hold their lines as a code block does.
+        var front = "---\ntitle: x\nauthor: y\n---\n# H\ntext";
+        var down = MarkdownMove.LineToEdge(front, front.IndexOf("title", StringComparison.Ordinal), 0, toEnd: true);
+        Assert.Equal("---\nauthor: y\ntitle: x\n---\n# H\ntext", Apply(front, down));
+        Assert.Equal("Moved to the bottom of the front matter", down.Said);
+        var comment = "# H\na\n<!--\nc1\nc2\n-->\nb";
+        var up = MarkdownMove.LineToEdge(comment, comment.IndexOf("c2", StringComparison.Ordinal), 0, toEnd: false);
+        Assert.Equal("# H\na\n<!--\nc2\nc1\n-->\nb", Apply(comment, up));
+        Assert.Equal("Moved to the top of the comment", up.Said);
+    }
+
+    [Fact]
     public void A_line_move_keeps_the_selection_on_what_it_held()
     {
         // L1: lines 3 and 4 selected and moved up; the same characters are selected after, from the new start.

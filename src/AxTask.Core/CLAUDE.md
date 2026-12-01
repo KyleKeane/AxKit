@@ -38,9 +38,9 @@ The window is `src/AxTask`, with its own `CLAUDE.md`.
 - The changes on disk and their undo (`Changes`, `Step`, `FileChange`, and the stack `StepHistory`, IA-5.4) are `AxKit.Core`'s since 2026-11-23, on their second use, axTemplate's browser; this project and the window use them from there.
 - `ListOrder` (SPEC.md TK-4.9, TK-4.10, 2026-11-24): a list's own order, the configuration's `order` (the items'
   file names without ".json") and `new items` (`top` or `bottom`): `Of`, `NewAtTop`, `Arrange` (named items in the
-  order, the others by name after, or before for top), `Moved` and `MovedAmong` (a move among the items shown, hidden
-  done tasks kept in place), `Renamed`, `Added`, `WithOrder`, `WithNewItems`, `Said`. `ItemFolder.Read` arranges by
-  it. Tested in `ListOrderTests`.
+  order, the others by name after, or before for top), `Renamed`, `Added`, `WithOrder`, `WithNewItems`. The moves
+  themselves are the item window's since 2026-11-30 (bundle AX-8.18, K3: `AxKit.Core/ListMove`, whose `Among` keeps
+  hidden done tasks in place). `ItemFolder.Read` arranges by it. Tested in `ListOrderTests`.
 - `ItemHistory` with `Entry` (SPEC.md TK-4.11, 2026-11-24): a list's history of changes, kept only when its
   configuration's `keep history` is true (`On`, `With`), in `history.jsonl` beside list.json: `Lines` (a step's
   parts as lines, per list folder: a field changed with from and to, made, removed, moved to or from another list;

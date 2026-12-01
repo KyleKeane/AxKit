@@ -218,6 +218,31 @@ public sealed partial class MediaForm : ItemForm
 
     protected override void SortChanged() => _queue.OrderBy(SortChoice == 1);
 
+    // ---- the moves of every list (bundle AX-8.18, K3; AM-3.7): the queue in the order added is the user's own ----
+
+    /// <summary>The queue's order is the user's while it is kept in the order added; by name the item window says so, "sorted by name".</summary>
+    protected override string? OrderRefused(AxKitList list) =>
+        _queue.ByName ? SortedRefusal() : _queue.Count == 0 ? PlayQueue.EmptyText : null;
+
+    /// <summary>The queue put in the new order (files a filter hides keep their places), the moved file selected, the words said once.</summary>
+    protected override void WriteOrder(AxKitList list, ListMoved moved)
+    {
+        // The rows' keys to their files' places in the queue, as the rows were last made.
+        var placeOf = Rows.Where(row => row.Tag is int).ToDictionary(row => row.Key, row => ((int)row.Tag!).ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparer.OrdinalIgnoreCase);
+        var all = Enumerable.Range(0, _queue.Count).Select(i => i.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToList();
+        var order = ListMove.Among(all, [.. moved.Keys.Select(key => placeOf[key])], [.. moved.Moved.Select(key => placeOf[key])])
+            .Select(place => int.Parse(place, System.Globalization.CultureInfo.InvariantCulture)).ToList();
+        var from = int.Parse(placeOf[moved.Moved[0]], System.Globalization.CultureInfo.InvariantCulture);
+        if (!_queue.Reorder(order))
+        {
+            Refuse(SortedRefusal() ?? "The queue could not be put in that order");
+            return;
+        }
+
+        FillList(order.IndexOf(from));
+        Announce(moved.Said, true);
+    }
+
     /// <summary>Enter in the queue, the navigator's Open: the file plays.</summary>
     protected override void OpenItem(ItemRow row) => PlaySelected();
 

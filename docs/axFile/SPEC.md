@@ -582,6 +582,11 @@ operations stays, behind a command (AF-D3).
   nearest parent (AF-3.5). **Delete** takes the favorite out of the favorites, "Removed from Favorites"; the folder
   itself is not touched, and there is no undo (the favorites are a setting, AF-4.14). **F8** (Ctrl+I until 2026-11-26) says the
   favorite's full path and place, "C:\Music, 2 of 3". On "No favorites yet", Enter, Delete and F8 say that line.
+  **Alt+Up** and **Alt+Down** move the favorite one place, **Alt+Page Up** and **Alt+Page Down** to the top or the
+  bottom (the moves of every list, bundle AX-8.18, K3, 2026-11-30): "Moved down: Music (C:\Music), 2 of 3", the
+  favorite still selected, the order saved at once and kept in Navigation → Favorites; no undo, as for the
+  favorites' other changes; on "No favorites yet" that line. In the folder list the same keys say "This list is
+  sorted by name; its order cannot be changed" (or by date or size), and nothing moves.
   Shift+F10 and the Applications key open Context with the line's Open and Remove from Favorites (AX-9.11). Type-ahead
   goes over the lines (AF-3.6). Ctrl+D anywhere in the window adds the folder shown and selects it here, so that Tab
   lands on it, or takes it out again; nothing is spoken for the list filling again (the command's own words are what

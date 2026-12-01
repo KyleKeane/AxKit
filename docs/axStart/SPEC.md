@@ -121,7 +121,8 @@ taskbar. It works entirely offline (bundle G6).
   Page Down and Page Up a page of matches; Ctrl+Home and Ctrl+End the first and the last; at an end, where nothing
   moves, the edge earcon and then the match again, "OneNote, 3 of 3" (asked 2026-10-23: with the earcon alone, the
   last thing heard was NVDA's reading of the field), and with no match the earcon and the list's one line, "No
-  programs match xyz". Left, Right, Home, End, Backspace, Delete, Ctrl+Backspace, Shift with the arrows, Ctrl+A, the
+  programs match xyz". The match is said once the keys of a burst are handled, the one the list rests on, once per
+  burst and not for every match passed (K3, 2026-11-30, bundle AX-7.14; the earcon at an end comes at once). Left, Right, Home, End, Backspace, Delete, Ctrl+Backspace, Shift with the arrows, Ctrl+A, the
   clipboard keys and the field's own undo stay the field's. Enter starts (AS-2.3); F8 (Ctrl+I until 2026-11-26) says the selected match and
   its kind and place, "Notepad++, desktop program, C:\Program Files\Notepad++\notepad++.exe" or "Calculator, Store
   app".

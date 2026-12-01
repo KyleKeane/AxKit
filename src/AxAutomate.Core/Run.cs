@@ -181,6 +181,16 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             case "type" when Nvda:
                 Native.Type(rest, InFront);
                 return (true, null);
+            case "burst" when Nvda:
+                // All the presses at once, no settle between them (docs/axKit/SPEC.md AX-7.14): as keys, which
+                // waits between presses on this tier for nothing but the foreground.
+                Native.Keys(rest, InFront);
+                return (true, null);
+            case "burst":
+                // All the presses posted at once and none handled before the answer (the channel's press): the
+                // window handles them one after another with no idle moment between, as a held arrow key's repeats.
+                var burst = Current.Send("press " + rest);
+                return (!burst.Contains("\"error\""), burst.Contains("\"error\"") ? burst : null);
             case "keys":
                 // One press at a time: each goes to the control that has the focus after the one before.
                 var presses = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -641,6 +651,11 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             return (false, $"NVDA did not say it within 15 s; it said: {string.Join(" | ", _speech.Pending())}");
         }
 
+        if (what == "last")
+        {
+            return ExpectLast(window);
+        }
+
         if (what == "quiet")
         {
             Thread.Sleep(Number(text, "expect " + rest));
@@ -692,6 +707,31 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         // command, another program's hotkey).
         var meanwhile = Nvda ? $"; NVDA said meanwhile: {string.Join(" | ", _speech.Pending().Where(h => h != "[cancel]"))}" : string.Empty;
         return (false, $"not within {timeout / 1000} s; seen: {seen}{meanwhile}");
+    }
+
+    /// <summary>
+    /// <c>expect last</c> (docs/axKit/SPEC.md AX-7.14): after a burst of keys, the window's own record of its last word
+    /// (the channel's <c>last</c>: the row a list sent its focus for again, or the window's last announcement, whichever
+    /// came later) names the row the list rests on, and came after the last key. Waited for up to 5 s; the window's
+    /// timeline is taken, so that what the burst said is not matched by a later expectation.
+    /// </summary>
+    private static (bool, string?) ExpectLast(Window window)
+    {
+        var clock = Stopwatch.StartNew();
+        var seen = string.Empty;
+        while (clock.ElapsedMilliseconds < 5_000)
+        {
+            seen = window.Send("last");
+            if (LastWord.Rests(seen))
+            {
+                window.TakeAll();
+                return (true, seen);
+            }
+
+            Thread.Sleep(100);
+        }
+
+        return (false, "the last word is not the row the list rests on: " + seen);
     }
 
     /// <summary>

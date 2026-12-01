@@ -6,13 +6,6 @@ namespace AxTask.Tests;
 /// <summary>A list's own order and where its new items go (SPEC.md TK-4.9, TK-4.10).</summary>
 public sealed class ListOrderTests
 {
-    private static void AssertMoved(string[] names, int at, (List<string> Names, int At)? moved)
-    {
-        Assert.NotNull(moved);
-        Assert.Equal(names, moved.Value.Names);
-        Assert.Equal(at, moved.Value.At);
-    }
-
     private static ListConfig Config(string extra = "") =>
         ListConfig.Parse($$"""{"format": "axkit-list 2", "item fields": []{{extra}}}""");
 
@@ -34,18 +27,13 @@ public sealed class ListOrderTests
     }
 
     [Fact]
-    public void A_move_goes_one_place_or_to_an_end_and_not_past_it()
+    public void A_move_among_the_shown_items_keeps_the_hidden_done_tasks_in_their_places()
     {
-        AssertMoved(["b", "a", "c"], 0, ListOrder.Moved(["a", "b", "c"], 1, -1));
-        AssertMoved(["b", "c", "a"], 2, ListOrder.Moved(["a", "b", "c"], 0, int.MaxValue));
-        AssertMoved(["c", "a", "b"], 0, ListOrder.Moved(["a", "b", "c"], 2, int.MinValue));
-        Assert.Null(ListOrder.Moved(["a", "b", "c"], 0, -1));
-        Assert.Null(ListOrder.Moved(["a", "b", "c"], 2, 1));
-        // Among the shown, done tasks hidden: x and y are hidden between and after.
-        AssertMoved(["b", "a", "x", "c", "y"], 0, ListOrder.MovedAmong(["a", "x", "b", "c", "y"], ["a", "b", "c"], 1, -1));
-        AssertMoved(["a", "x", "c", "b", "y"], 2, ListOrder.MovedAmong(["a", "x", "b", "c", "y"], ["a", "b", "c"], 1, 1));
-        Assert.Equal("Moved up: Fix the tap, 3 of 12", ListOrder.Said(-1, "Fix the tap", 2, 12));
-        Assert.Equal("Moved to the bottom: Fix the tap, 12 of 12", ListOrder.Said(int.MaxValue, "Fix the tap", 11, 12));
+        // The item window's move (bundle AX-8.18, K3; ListMove in AxKit.Core) gives the shown items' new order; the
+        // whole order keeps x and y, hidden between and after, where they were.
+        Assert.Equal(["b", "a", "x", "c", "y"], ListMove.Among(["a", "x", "b", "c", "y"], ["b", "a", "c"], ["b"]));
+        Assert.Equal(["a", "x", "c", "b", "y"], ListMove.Among(["a", "x", "b", "c", "y"], ["a", "c", "b"], ["b"]));
+        Assert.Equal("Moved up: Fix the tap, 3 of 12", ListMove.Of([.. Enumerable.Range(0, 12).Select(i => new MoveRow($"{i}", i == 3 ? "Fix the tap" : $"Item {i}"))], 3, ListMoveKind.Up)!.Said);
     }
 
     [Fact]

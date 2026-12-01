@@ -1947,6 +1947,16 @@ Starts with: Open axClaude with the folder nd.
 3. Press Ctrl+I (Interrupt; Actions menu).
     You hear: Claude's prompt row last showed your message before the interrupt, and axClaude saw nothing drawn after it: Enter in the empty field sends it, the Send key menu can empty the row.
 
+## Hear the answer a fast run of arrows lands on
+
+Starts with: Open axClaude with the folder st, fed by Claude Code's stream.
+
+### Run quickly down a question's answers and land on the last
+
+1. Choose Choose the model in the Actions menu.
+    The focus moves to Choose the model.
+2. Press quickly, one after another, Down, Down, Down, Down.
+
 ## Have a short exchange with Claude
 
 Starts with: Open axClaude with the folder a.

@@ -65,7 +65,14 @@ internal sealed class AutomationChannel : IMessageFilter
     {
         _form = form;
         _formForList = form;
-        Announcer.Raised += (text, interrupt) => Record(new { kind = "say", text, interrupt });
+        Announcer.Raised += (text, interrupt) =>
+        {
+            Record(new { kind = "say", text, interrupt });
+            NoteWord(text);
+        };
+        // AX-7.14: a list's resting row sent again after a burst, for `last` alone (never on the timeline, which the
+        // traces and the expectations read).
+        RestingRow.Rested += (_, row) => NoteWord(row);
         Sounds.Played += name => Record(new { kind = "sound", text = name, interrupt = false });
         // The kinds of event raised, apart from the timeline, which the scripts' expectations read: the crawl's `events`.
         EventDoor.Noted += kind =>
@@ -88,6 +95,37 @@ internal sealed class AutomationChannel : IMessageFilter
         lock (_gate)
         {
             _said.Add(new { t = _clock.ElapsedMilliseconds, item });
+        }
+    }
+
+    /// <summary>The window's last word (an announcement, or a list's resting row sent again) and when, for <c>last</c> (AX-7.14).</summary>
+    private string _lastWord = string.Empty;
+
+    private long _lastWordAt = -1;
+
+    /// <summary>When the last key was posted, for <c>last</c>.</summary>
+    private long _lastKeyAt = -1;
+
+    private void NoteWord(string word)
+    {
+        lock (_gate)
+        {
+            _lastWord = word;
+            _lastWordAt = _clock.ElapsedMilliseconds;
+        }
+    }
+
+    /// <summary>
+    /// <c>last</c> (AX-7.14, a script's <c>expect last</c>): the window's last word and when, when its last key was
+    /// posted, and the row its list rests on (the focused list's, or the first list shown, a hotkey window's matches).
+    /// </summary>
+    private object Last()
+    {
+        var list = Control.FromChildHandle(GetFocus()) as ListBox ?? WindowReading.FirstVisibleList(_formForList);
+        var selected = list is { SelectedIndex: >= 0 } && list.SelectedIndex < list.Items.Count ? list.Items[list.SelectedIndex]?.ToString() : null;
+        lock (_gate)
+        {
+            return new { word = _lastWord, at = _lastWordAt, keyAt = _lastKeyAt, selected };
         }
     }
 
@@ -229,6 +267,7 @@ internal sealed class AutomationChannel : IMessageFilter
             // still answers the channel, so the crawl reads "dialog" and closes it; `keys` would wait for it to close.
             "press" => Keys(argument, pump: false),
             "dismiss" => Dismiss(),
+            "last" => Last(),
             _ => new { error = $"unknown command {verb}" },
         };
         return JsonSerializer.Serialize(result, Plain);
@@ -249,6 +288,11 @@ internal sealed class AutomationChannel : IMessageFilter
             var alt = modifiers.HasFlag(System.Windows.Forms.Keys.Alt);
             var marked = (nint)(1 | (Marker << 16) | (alt ? 1 << 29 : 0));
             _modifiers.Enqueue(modifiers);
+            lock (_gate)
+            {
+                _lastKeyAt = _clock.ElapsedMilliseconds;
+            }
+
             PostMessage(target, alt ? WM_SYSKEYDOWN : WM_KEYDOWN, (nint)key, marked);
             PostMessage(target, alt ? WM_SYSKEYUP : WM_KEYUP, (nint)key, marked | unchecked((nint)0xC0000000));
             if (pump)

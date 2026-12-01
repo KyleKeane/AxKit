@@ -33,7 +33,7 @@
   kinds by line, links by position; `HeadingLineAt`, the caret's line when it is a heading, for the heading sound (AX-7.9);
   the paragraph as a kind (`NextParagraph`, `PreviousParagraph`, `TextUnits`' paragraph, for Ctrl+P, batch K2).
   `ListItem.Content` is CommonMark's content column; indentation counts a tab to the next multiple of 4 (`Column`,
-  `Indentation`); `CodeBlocks` numbers each fenced block's lines for the moves; `Extensions` and `IsMarkdownFile`, the
+  `Indentation`); `CodeBlocks` numbers each fenced block's lines for the moves, and `RawBlocks` every block whose inner lines Alt+Page keeps together, with its name (a fenced block, the front matter, a comment; the last look at K2, L1); `Extensions` and `IsMarkdownFile`, the
   Markdown file kinds, decide where the editors give the heading keys their meaning (M3) and axDown's file types.
 - `MarkdownSections` with `TextPlace` (docs/axDown/SPEC.md AD-2.3b, batch K2, 2026-11-30): a heading's section, the
   heading and everything under it up to the next heading of the same or a higher level (headings `MarkdownOutline`'s,

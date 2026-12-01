@@ -258,6 +258,15 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **Every list's moves (K3)**: decisions you can turn back: the freed keys, axMedia Ctrl+U and Ctrl+Shift+U for faster
+  and slower, axJSON Ctrl+P (choose a value), Ctrl+D and Ctrl+Shift+D (next and previous value), Ctrl+M (add a
+  member); an item never moves past a heading, and rows before the first heading stay first; axMedia's queue can be
+  reordered (in the order added) and axFile's Favorites too, both without Ctrl+Z (axTask's moves have it); where a list
+  has no named sort, the refusal says "keeps the order it is given"; the moves count as change commands, so the AI
+  tools may run them like any other change; after every key that moves a list's selection, the row is said again at
+  the first idle moment (NVDA drops the duplicate; your ear checks it), and the hotkey windows and the palette say
+  their row at that moment rather than per key; axAutomate's steps cannot be moved yet. The NVDA capture add-on is
+  0.2.0 (it logs each focus NVDA takes): it is reinstalled before the next NVDA pass.
 - **axDown's fixes (K2b)**: a deepened numbered item that becomes the first under its new parent is numbered 1 (my
   decision, against the spec's "not renumbered", so that it renders as a nested list); the heading meaning of
   Ctrl+Shift+Up/Down and Ctrl+Page only in Markdown files (by extension: .md, .markdown; a new axDown document counts

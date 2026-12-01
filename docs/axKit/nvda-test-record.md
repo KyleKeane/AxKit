@@ -796,6 +796,33 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: the moves of every list, the keys that made way for them, and the last word after a burst of arrows (batch K3, 2026-11-30)
+
+What batch K3 built (`docs/axKit/SPEC.md` AX-8.18, "The moves of every list", AX-7.14; `docs/axKit/framework.md`
+FW-4.10b): Alt+Up, Alt+Down, Alt+Page Up and Alt+Page Down move an item, Alt+Shift with them its section, and
+Ctrl+Page Up and Ctrl+Page Down go to the section's first and last item, in every list of the item window; axTask's
+items, axFile's Favorites and axMedia's queue move, every other list says why. axMedia's speed went to Ctrl+U and
+Ctrl+Shift+U, axJSON's choices to Ctrl+P, Ctrl+D, Ctrl+Shift+D and Ctrl+M. After a burst of arrows every list sends
+the focus for the row it rests on again, and the hotkey windows' list and the command palette say their row once per
+burst. The last look at batch K2 (603be489) is in the same batch: a tab-indented child moves with its item, Alt+Page
+keeps a line in its front matter or comment, `<!-->` closes on its line, and a blank line after `---` is no front
+matter (`docs/axDown/SPEC.md` AD-12.7, section 9). Held by `tests/AxKit.Tests` (`ListMoveTests`, `ListMoveKeysTests`,
+`ListTests`, `KeyTests`, `MarkdownMoveTests`, `MarkdownSectionsTests`), `tests/AxTask.Tests` (`ListOrderTests`),
+`tests/AxMedia.Tests` (`PlayQueueTests`) and `tests/AxAutomate.Tests` (`LastWordTests`); played on the hidden desktop,
+without NVDA, on 2026-11-30: axTask 27, axFile 06, axMedia 03 and 09, axJSON 07, axClaude 82 (new), axStart 01, and
+the scripts of every app whose lists or keys changed. Still owed:
+
+1. With NVDA listening, once the capture add-on of the repository is installed again (`tools/nvda-capture`, version
+   0.2.0, which logs every focus NVDA takes): `.\nvda-pass.ps1 axClaude` (script 82), `axTask` (27), `axStart` (01),
+   `axFile` (06), `axMedia` (03, 09), `axJSON` (07).
+2. By ear, the burst above all (docs/axClaude/nvda-test-plan.md, the stream's step 6, "A fast run of arrows";
+   docs/axTask/nvda-test-plan.md step 1a): after a fast run of arrows in a question's answers and in a list of axTask,
+   the last answer heard is the one the list rests on, never the one before, and none is read twice; in axStart's
+   list under the field, one match said per burst. Then the add-on's log: the last "focus" line is the resting row.
+3. By ear: the moves' one announcement and the selection read after it (axTask step 1a, axFile 6.3, axMedia 3a), and
+   axJSON's choices on Ctrl+P, Ctrl+D, Ctrl+Shift+D and Ctrl+M (docs/axJSON/nvda-test-plan.md 3a; Ctrl+M types no
+   line break).
+
 ## Owed: axDown's moves and jumps after their second look (batch K2b, 2026-12-01)
 
 What the second look at batch K2 (0cb588b3) found, fixed (`docs/axDown/SPEC.md` AD-2.3b, AD-12.7, section 9): the

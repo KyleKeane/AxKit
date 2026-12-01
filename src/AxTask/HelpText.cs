@@ -36,7 +36,7 @@ public static class HelpText
           Up and Down move through the fields.
           Enter on a field of an item opens the item's form with the focus in that field; on a list's detail, it changes it. Space on a check marks done or not done.
           Right and Left go to the next and the previous value of a choice; on a check, Right checks and Left unchecks. Each is said once and is one step for Undo; the edge sound plays at an end and on any other field.
-          Which fields a list's items have is written once, in the list's configuration: {BundleKeys.Text(AxTaskKeys.OpenInAxJson)} on the list opens it in axJSON, where a field is added, renamed, taken out or moved for every item at once. A field taken out is hidden and its values are kept; put back, they show again. New item, F2, Delete, Alt+Up and Alt+Down in the fields say where this is done.
+          Which fields a list's items have is written once, in the list's configuration: {BundleKeys.Text(AxTaskKeys.OpenInAxJson)} on the list opens it in axJSON, where a field is added, renamed, taken out or moved for every item at once. A field taken out is hidden and its values are kept; put back, they show again. New item, F2 and Delete in the fields play the sound of a key without a command; Alt+Up and Alt+Down there say where the fields' order is changed.
           A last line such as "2 more fields kept: Sprint, Old priority" names what an item holds that its list does not name: Enter reads those values.
           Escape, Tab or F6 goes back to the navigator.
 

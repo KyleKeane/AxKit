@@ -237,12 +237,23 @@ public abstract class HotkeyForm : AxKitForm
         Announce(MatchCount > 0 && Matches.SelectedIndex >= 0 ? SpokenMatch(Matches.SelectedIndex) : NothingSaid, true);
     }
 
-    /// <summary>The selection moved to <paramref name="target"/> and said; at an end the edge earcon first, and the match it stays on said all the same, so that the last thing heard is the position and not the typed text (AS-3.3).</summary>
+    /// <summary>
+    /// The selection moved to <paramref name="target"/> and said; at an end the edge earcon first, and the match it
+    /// stays on said all the same, so that the last thing heard is the position and not the typed text (AS-3.3). Said
+    /// once the keys of a burst are handled, the match the list rests on, once per burst (AX-7.14).
+    /// </summary>
     private void SelectMatch(int target)
     {
         _speak.Stop();
-        var on = Matches.MoveFromField(target, MatchCount);
-        Announce(on < 0 ? NothingSaid : SpokenMatch(on), true);
+        Matches.MoveFromField(target, MatchCount);
+        // Nothing when the window hid meanwhile (an Enter in the same burst started the match).
+        Matches.AtRest(() =>
+        {
+            if (Visible)
+            {
+                Announce(MatchCount > 0 && Matches.SelectedIndex >= 0 ? SpokenMatch(Matches.SelectedIndex) : NothingSaid, true);
+            }
+        });
     }
 
     // ---- the window ----

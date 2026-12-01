@@ -1,10 +1,12 @@
-# axKit speech capture (docs/axKit/automation.md, tier 3): what NVDA speaks, and when it cancels speech, written to
+# axKit speech capture (docs/axKit/automation.md, tier 3): what NVDA speaks, when it cancels speech, and every focus it
+# takes (the name, and whether the object holds the focused state; a "focus" line, not speech), written to
 # %TEMP%\axkit-nvda-speech.log, one line each with the time, only while %TEMP%\axkit-nvda-capture.on exists, which the
 # test runner makes for its run and removes after it. Nothing the user hears in daily use is recorded.
 
 import os
 import time
 
+import controlTypes
 import globalPluginHandler
 import speech
 from speech import extensions
@@ -64,6 +66,17 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			speech.speak = speak
 		if hasattr(extensions, "speechCanceled"):
 			extensions.speechCanceled.register(_onCancel)
+
+	def event_gainFocus(self, obj, nextHandler):
+		# Every focus NVDA takes, with the name and whether the object holds the focused state, so that a pass shows what
+		# NVDA got after a burst of arrows (docs/axKit/SPEC.md AX-7.14): a "focus" line, which the runner does not take
+		# for speech. Written before NVDA's own handling, which speaks it.
+		try:
+			focused = controlTypes.State.FOCUSED in obj.states
+			_write("focus", "%s\tfocused=%s" % (obj.name or "", "yes" if focused else "no"))
+		except Exception:
+			pass
+		nextHandler()
 
 	def terminate(self):
 		if hasattr(extensions, "pre_speech"):

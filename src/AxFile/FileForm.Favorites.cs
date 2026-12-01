@@ -98,6 +98,29 @@ public sealed partial class FileForm
         Announce("Removed from Favorites", true);
     }
 
+    // ---- the moves of every list (bundle AX-8.18, K3; AF-9.1): the Favorites list's order is the user's own ----
+
+    /// <summary>The favorites' order is the user's; the folder list keeps the order it is sorted by (the item window's words).</summary>
+    protected override string? OrderRefused(AxKitList list) =>
+        list != _pane ? base.OrderRefused(list) : _settings.Favorites.Count == 0 ? NoFavoritesText : null;
+
+    /// <summary>The favorites in the new order, saved at once, the moved one selected and the words said; Navigation, Favorites follows the same order.</summary>
+    protected override void WriteOrder(AxKitList list, ListMoved moved)
+    {
+        if (list != _pane)
+        {
+            base.WriteOrder(list, moved);
+            return;
+        }
+
+        var before = _settings.Favorites.ToList();
+        var lineOf = (string key) => int.Parse(key, System.Globalization.CultureInfo.InvariantCulture);
+        _settings.Favorites = [.. moved.Keys.Select(key => before[lineOf(key)])];
+        SaveSettings();
+        FillFavoritesPane(before[lineOf(moved.Moved[0])]);
+        Announce(moved.Said, true);
+    }
+
     // ---- Navigation → Favorites ▸ and Ctrl+D (AF-3.9) ----
 
     /// <summary>Navigation → Favorites ▸: the pinned folders that still exist as "1. name (path)", or "No favorites yet", then the key's item.</summary>

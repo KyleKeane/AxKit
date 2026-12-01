@@ -29,22 +29,24 @@ public static class AxJSONKeys
     /// <summary>Edit → Format (AJ-2.3): R for reformat (AX-8.18 rule 2; Ctrl+Shift+F until 2026-11-26, Ctrl+F being the bundle's find).</summary>
     public const Keys Format = Keys.Control | Keys.R;
 
-    // The options (AJ-5) are Alt with an arrow, the maintainer's rule of 2026-11-21 for the choices of what the caret
-    // is on, in axKit's own arrows: Right goes into the value's list, Up and Down change the value in line as they
-    // select in a list, Left steps out to the object around it. Ctrl with an arrow moves the cursor, and Ctrl+Shift
-    // with Up or Down is kept for moving an item of a list. None of the four means anything to an edit control or NVDA.
+    // The options (AJ-5) are Ctrl with a letter, rule 2 of AX-8.18, since 2026-11-30 (K3, the maintainer's decision
+    // that Alt with an arrow moves in every list and text, so that axJSON's own moves, K4, have Alt+Up, Alt+Down,
+    // Alt+Right and Alt+Left): P picks a value, D steps to the next value (Down, as Alt+Down did) and Ctrl+Shift+D,
+    // its reverse, to the previous one, M adds a member. Alt with the four arrows from 2026-11-21 until then. None of
+    // the four letters means anything to an edit control or NVDA; Ctrl+M, the EDIT control's Enter, is taken by the
+    // command before the control sees it.
 
-    /// <summary>Edit, Choose a value: the values the member at the caret can take, as a list the arrows move in.</summary>
-    public const Keys ChooseValue = Keys.Alt | Keys.Right;
+    /// <summary>Edit, Choose a value: the values the member at the caret can take, as a list the arrows move in. P for pick.</summary>
+    public const Keys ChooseValue = Keys.Control | Keys.P;
 
-    /// <summary>Edit, Next value: the member's value changed in line to the next of its values.</summary>
-    public const Keys NextValue = Keys.Alt | Keys.Down;
+    /// <summary>Edit, Next value: the member's value changed in line to the next of its values. D for down the list of values.</summary>
+    public const Keys NextValue = Keys.Control | Keys.D;
 
-    /// <summary>Edit, Previous value: the same, to the one before.</summary>
-    public const Keys PreviousValue = Keys.Alt | Keys.Up;
+    /// <summary>Edit, Previous value: the same, to the one before; the reverse of the next value with Shift.</summary>
+    public const Keys PreviousValue = Keys.Control | Keys.Shift | Keys.D;
 
-    /// <summary>Edit, Add a member: the members the object at the caret can have and does not have yet.</summary>
-    public const Keys AddMember = Keys.Alt | Keys.Left;
+    /// <summary>Edit, Add a member: the members the object at the caret can have and does not have yet. M for member.</summary>
+    public const Keys AddMember = Keys.Control | Keys.M;
 
     /// <summary>Every key of the window with its name, the editor shell's first, for the collision test and the F1 text.</summary>
     public static readonly IReadOnlyList<(string Name, Keys Key)> All =

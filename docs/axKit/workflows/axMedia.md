@@ -130,7 +130,7 @@ command's in this version of axKit.
 
 ### Change the playing speed
 
-1. Press Alt+Up (Faster; Actions menu).
+1. Press Ctrl+U (Faster; Actions menu).
     You hear: Speed 1.25.
 
 ### Go back to the normal speed
@@ -269,3 +269,9 @@ Starts with: Open axMedia with the folder ch.
 2. Open axMedia again with the file two\alpha.wav, added to the list.
 3. Choose Name in the Options menu, Sort by.
     You hear: Sorted by name.
+
+### Move a file in the queue
+
+1. Press End.
+2. Press Alt+Up (Move the item up).
+    You hear: Moved up: alpha.wav, 1 of 2.

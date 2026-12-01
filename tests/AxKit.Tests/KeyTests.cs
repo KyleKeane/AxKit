@@ -77,6 +77,10 @@ public sealed class KeyTests
         ("axPreview", Keys.Control | Keys.Shift | Keys.Down),
         ("axPreview", Keys.Control | Keys.PageUp),
         ("axPreview", Keys.Control | Keys.PageDown),
+        // Every list of the item window (K3, 2026-11-30, AX-8.18): Ctrl+Page Up and Ctrl+Page Down go to the first and
+        // the last item of the section, the parent's edges as the paragraph's in a text; a list has no paragraphs.
+        .. new[] { "axTask", "axPass", "axMCP", "axAutomate", "axMedia", "axProcess", "axGIT", "axFile", "axTemplate" }
+            .SelectMany(window => new[] { (window, Keys.Control | Keys.PageUp), (window, Keys.Control | Keys.PageDown) }),
     ];
 
     /// <summary>
@@ -312,9 +316,14 @@ public sealed class KeyTests
             // to the line that ends a reply the model did not end, where axClaude's goes to a turn's summary.
             "C", "D",
             // axDown's moves (batch K2, 2026-11-30, AX-8.18's Alt rule): Alt with Page Up and Down moves the line to its
-            // section's edge as axTask's moves an item to its list's; Alt with Right and Left deepens a list item, where
-            // axJSON's are a value's choices.
-            "Alt+Page Up", "Alt+Page Down", "Alt+Right", "Alt+Left",
+            // section's edge as a list's moves an item to its section's (K3); axJSON's Alt+Right and Alt+Left, a value's
+            // choices, went to Ctrl+P and Ctrl+M with K3, so axDown's list item deeper and shallower are the only ones.
+            "Alt+Page Up", "Alt+Page Down",
+            // K3 (2026-11-30): Alt+Shift with Up, Down, Page Up and Page Down move a section, of a text in axDown and of a
+            // list in the item windows; Ctrl+Page Up and Down go to the section's edges, its first and last line in axDown
+            // and axPreview, its first and last item in a list. axMedia's speed went to Ctrl+U and Ctrl+Shift+U, which are
+            // axPass's Open URL and axGIT's Unstage.
+            "Shift+Alt+Up", "Shift+Alt+Down", "Shift+Alt+Page Up", "Shift+Alt+Page Down", "Ctrl+Page Up", "Ctrl+Page Down", "Ctrl+U", "Ctrl+Shift+U",
         ];
         var differing = Windows.SelectMany(w => w.Value.Select(k => (Window: w.Key, k.Name, k.Key)))
             .GroupBy(k => k.Key)

@@ -99,8 +99,20 @@ public abstract partial class AxKitForm
         _paletteSpeak.Stop();
         // At an end nothing moves: the edge earcon, and then the match again, so that the last thing heard is the
         // position and not the typed text (AX-10.4); the list under the field does it, as the hotkey windows' does.
-        var on = Overlay.MoveMatch(wanted, _paletteShown.Count);
-        Announce(on < 0 ? Palette.NoMatch(Overlay.InputText) : Palette.Spoken(_paletteShown[on], on, _paletteShown.Count), true);
+        // Said once the keys of a burst are handled, the match the list rests on, once per burst (AX-7.14); nothing
+        // when the palette closed meanwhile.
+        Overlay.MoveMatch(wanted, _paletteShown.Count);
+        var palette = _paletteShown;
+        Overlay.MatchesAtRest(() =>
+        {
+            if (!NoticeOpen || !ReferenceEquals(palette, _paletteShown))
+            {
+                return;
+            }
+
+            var on = Overlay.MatchIndex;
+            Announce(on < 0 || on >= palette.Count ? Palette.NoMatch(Overlay.InputText) : Palette.Spoken(palette[on], on, palette.Count), true);
+        });
         return true;
     }
 

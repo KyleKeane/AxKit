@@ -33,6 +33,10 @@ Reached from anywhere: Ctrl+F12, free; from the fields of the row: Ctrl+Shift+Ta
 
 What can be done here:
 
+- **Alt+Down**, Move the item down: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Alt+Page Down**, Move the item to the bottom of its section: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Alt+Page Up**, Move the item to the top of its section: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Alt+Up**, Move the item up: stays here; says "This list keeps the order it is given; its order cannot be changed".
 - **Ctrl+A**, Select all: stays here; says "1 selected".
 - **Ctrl+Comma**: to the command palette over the list.
 - **Ctrl+F**, Find in the list: to a question over the list.
@@ -40,6 +44,8 @@ What can be done here:
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
 - **Ctrl+N**, New item: stays here; says "This version views and runs the workflows; changing them comes later".
 - **Ctrl+O**, Open a folder of workflows: to a Windows dialog over the list.
+- **Ctrl+Page Down**, Last item of the section: stays here.
+- **Ctrl+Page Up**, First item of the section: stays here.
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+S**: stays here; says "Nothing to save here: every change is written at once".
 - **Ctrl+Shift+A**, Deselect all: stays here; says "None selected".
@@ -63,6 +69,10 @@ What can be done here:
 - **F9**, Say the status: stays here; says "flows, 1 workflow, 1 folder. {temp}\flows".
 - **Left**, Up a level: stays here.
 - **Right**, Into the list: stays here; says "axDown, 1 workflow, 0 folders, 02-palette, workflow, 6 steps".
+- **Shift+Alt+Down**, Move the section down: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Shift+Alt+Page Down**, Move the section last: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Shift+Alt+Page Up**, Move the section first: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Shift+Alt+Up**, Move the section up: stays here; says "This list keeps the order it is given; its order cannot be changed".
 - **Shift+Down**, Select to the next workflow: stays here.
 - **Shift+End**, Select to the last workflow: stays here.
 - **Shift+F3**, Find previous: to a question over the list.
@@ -79,11 +89,17 @@ Reached from a Windows dialog over the fields of the row: Escape; from a form ov
 
 What can be done here:
 
+- **Alt+Down**, Move the item down: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Alt+Page Down**, Move the item to the bottom of its section: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Alt+Page Up**, Move the item to the top of its section: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Alt+Up**, Move the item up: stays here; says "This list keeps the order it is given; its order cannot be changed".
 - **Ctrl+Comma**: to the command palette over the fields of the row.
 - **Ctrl+F**, Find in the list: to a question over the fields of the row.
 - **Ctrl+J**, The workflow's file as text: stays here; says "No workflow selected".
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
 - **Ctrl+O**, Open a folder of workflows: to a Windows dialog over the fields of the row.
+- **Ctrl+Page Down**, Last item of the section: stays here.
+- **Ctrl+Page Up**, First item of the section: stays here.
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+S**: stays here; says "Nothing to save here: every change is written at once".
 - **Ctrl+Shift+N**, New list: stays here; says "This version views and runs the workflows; changing them comes later".
@@ -103,6 +119,10 @@ What can be done here:
 - **F9**, Say the status: stays here; says "flows, 1 workflow, 1 folder. {temp}\flows".
 - **Left**, The previous value of the field: stays here.
 - **Right**, The next value of the field: stays here.
+- **Shift+Alt+Down**, Move the section down: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Shift+Alt+Page Down**, Move the section last: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Shift+Alt+Page Up**, Move the section first: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Shift+Alt+Up**, Move the section up: stays here; says "This list keeps the order it is given; its order cannot be changed".
 - **Shift+F3**, Find previous: to a question over the fields of the row.
 - **Shift+Tab**: to the list.
 - **Space**, Select or deselect: stays here; says "Not a check: Enter changes the field".
@@ -398,11 +418,8 @@ Reached from anywhere: Ctrl+F6, free; from a choice in its place over the text: 
 
 What can be done here:
 
-- **Alt+Down**, Next value: stays here; says "axJSON has no options for this file: it has them for a list's configuration and for an item of a list".
-- **Alt+Left**, Add a member: stays here; says "axJSON has no options for this file: it has them for a list's configuration and for an item of a list".
-- **Alt+Right**, Choose a value: stays here; says "axJSON has no options for this file: it has them for a list's configuration and for an item of a list".
-- **Alt+Up**, Previous value: stays here; says "axJSON has no options for this file: it has them for a list's configuration and for an item of a list".
 - **Ctrl+Comma**: to the command palette over the text.
+- **Ctrl+D**, Next value: stays here; says "axJSON has no options for this file: it has them for a list's configuration and for an item of a list".
 - **Ctrl+E**, Error: stays here; says "No next error".
 - **Ctrl+Enter**: to a Windows dialog over the text.
 - **Ctrl+F**, Find: to a question over the text.
@@ -410,12 +427,15 @@ What can be done here:
 - **Ctrl+J**, Object: stays here; says "No next object".
 - **Ctrl+K**, Key: stays here; says "No next key".
 - **Ctrl+L**, Array: stays here; says "No next array".
+- **Ctrl+M**, Add a member: stays here; says "axJSON has no options for this file: it has them for a list's configuration and for an item of a list".
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
 - **Ctrl+N**, New: stays here.
 - **Ctrl+O**, Open: to a Windows dialog over the text.
+- **Ctrl+P**, Choose a value: stays here; says "axJSON has no options for this file: it has them for a list's configuration and for an item of a list".
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+R**, Format: stays here; says "Nothing to format".
 - **Ctrl+S**, Save: to a Windows dialog over the text.
+- **Ctrl+Shift+D**, Previous value: stays here; says "axJSON has no options for this file: it has them for a list's configuration and for an item of a list".
 - **Ctrl+Shift+E**, Error: stays here; says "No previous error".
 - **Ctrl+Shift+I**, Item: stays here; says "No previous item".
 - **Ctrl+Shift+J**, Object: stays here; says "No previous object".
@@ -458,12 +478,18 @@ Reached from anywhere: Ctrl+Shift+F10, free; from the fields of the row: Ctrl+Sh
 
 What can be done here:
 
+- **Alt+Down**, Move the item down: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Alt+Page Down**, Move the item to the bottom of its section: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Alt+Page Up**, Move the item to the top of its section: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Alt+Up**, Move the item up: stays here; says "This list keeps the order it is given; its order cannot be changed".
 - **Ctrl+A**, Select all of your servers: stays here; says "1 selected".
 - **Ctrl+Comma**: to the command palette over the list.
 - **Ctrl+Enter**: stays here; says "Select a tool first: Right into a server, then into Tools".
 - **Ctrl+F**, Find in the list: to a question over the list.
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
 - **Ctrl+N**, Add server: to a form over the list; says "Add server, form".
+- **Ctrl+Page Down**, Last item of the section: stays here.
+- **Ctrl+Page Up**, First item of the section: stays here.
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+S**: stays here; says "Nothing to save here: every change is written at once".
 - **Ctrl+Shift+A**, Deselect all: stays here; says "None selected".
@@ -486,6 +512,10 @@ What can be done here:
 - **F9**, Say the status: stays here; says "Servers, 2 servers. {temp}".
 - **Left**, Up a level: stays here.
 - **Right**, Into the list: stays here; says "A section: Down goes into it".
+- **Shift+Alt+Down**, Move the section down: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Shift+Alt+Page Down**, Move the section last: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Shift+Alt+Page Up**, Move the section first: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Shift+Alt+Up**, Move the section up: stays here; says "This list keeps the order it is given; its order cannot be changed".
 - **Shift+Down**, Select to the next server: stays here.
 - **Shift+End**, Select to the last server: stays here.
 - **Shift+F3**, Find previous: to a question over the list.
@@ -502,10 +532,16 @@ Reached from a form over the fields of the row: Escape; from the command palette
 
 What can be done here:
 
+- **Alt+Down**, Move the item down: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Alt+Page Down**, Move the item to the bottom of its section: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Alt+Page Up**, Move the item to the top of its section: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Alt+Up**, Move the item up: stays here; says "This list keeps the order it is given; its order cannot be changed".
 - **Ctrl+Comma**: to the command palette over the fields of the row.
 - **Ctrl+Enter**: stays here; says "Select a tool first: Right into a server, then into Tools".
 - **Ctrl+F**, Find in the list: to a question over the fields of the row.
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
+- **Ctrl+Page Down**, Last item of the section: stays here.
+- **Ctrl+Page Up**, First item of the section: stays here.
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+S**: stays here; says "Nothing to save here: every change is written at once".
 - **Ctrl+Shift+N**, New list: stays here; says "Servers are added with Ctrl+N at the top level".
@@ -524,6 +560,10 @@ What can be done here:
 - **F9**, Say the status: stays here; says "Servers, 2 servers. {temp}".
 - **Left**, The previous value of the field: stays here.
 - **Right**, The next value of the field: stays here.
+- **Shift+Alt+Down**, Move the section down: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Shift+Alt+Page Down**, Move the section last: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Shift+Alt+Page Up**, Move the section first: stays here; says "This list keeps the order it is given; its order cannot be changed".
+- **Shift+Alt+Up**, Move the section up: stays here; says "This list keeps the order it is given; its order cannot be changed".
 - **Shift+F3**, Find previous: to a question over the fields of the row.
 - **Shift+Tab**: to the list.
 - **Space**, Check the field: stays here; says "Not a check: Enter changes the field".
@@ -687,6 +727,10 @@ Reached from anywhere: Ctrl+F9, free; from the fields of the row: Alt+0, Ctrl+Sh
 What can be done here:
 
 - **Alt+0**, All tasks: stays here; says "All tasks, 3 items, Fix the tap, due 30 October 2099, in Home".
+- **Alt+Down**, Move the item down: stays here; says "Items are moved in a list of yours: open one first".
+- **Alt+Page Down**, Move the item to the bottom of its section: stays here; says "Items are moved in a list of yours: open one first".
+- **Alt+Page Up**, Move the item to the top of its section: stays here; says "Items are moved in a list of yours: open one first".
+- **Alt+Up**, Move the item up: stays here; says "Items are moved in a list of yours: open one first".
 - **Ctrl+A**, Select all: stays here; says "No items here to select: go into a list, Right".
 - **Ctrl+Comma**: to the command palette over the list.
 - **Ctrl+Enter**: stays here.
@@ -694,6 +738,8 @@ What can be done here:
 - **Ctrl+H**, Hide done tasks: stays here; says "Hide done tasks, checked".
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
 - **Ctrl+N**, New item: stays here; says "Items go in a list: Right on a list, then Ctrl+N".
+- **Ctrl+Page Down**, Last item of the section: stays here.
+- **Ctrl+Page Up**, First item of the section: stays here.
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+S**: stays here; says "Nothing to save here: every change is written at once".
 - **Ctrl+Shift+A**, Deselect all: stays here; says "None selected".
@@ -717,6 +763,10 @@ What can be done here:
 - **F9**, Say the status: stays here; says "Lists, 4 lists. {temp}\tasks".
 - **Left**, Up a level: stays here.
 - **Right**, Into the list: stays here; says "A section: Down goes into it".
+- **Shift+Alt+Down**, Move the section down: stays here; says "Items are moved in a list of yours: open one first".
+- **Shift+Alt+Page Down**, Move the section last: stays here; says "Items are moved in a list of yours: open one first".
+- **Shift+Alt+Page Up**, Move the section first: stays here; says "Items are moved in a list of yours: open one first".
+- **Shift+Alt+Up**, Move the section up: stays here; says "Items are moved in a list of yours: open one first".
 - **Shift+Down**, Select to the next item: stays here.
 - **Shift+End**, Select to the last item: stays here.
 - **Shift+F3**, Find previous: to a question over the list.
@@ -734,11 +784,17 @@ Reached from a form over the fields of the row: Escape; from the command palette
 What can be done here:
 
 - **Alt+0**, All tasks: to the list; says "All tasks, 3 items, Fix the tap, due 30 October 2099, in Home".
+- **Alt+Down**, Move the item down: stays here; says "The fields are in their list's order; it is changed in the list's configuration, Ctrl+J on the list".
+- **Alt+Page Down**, Move the item to the bottom of its section: stays here; says "The fields are in their list's order; it is changed in the list's configuration, Ctrl+J on the list".
+- **Alt+Page Up**, Move the item to the top of its section: stays here; says "The fields are in their list's order; it is changed in the list's configuration, Ctrl+J on the list".
+- **Alt+Up**, Move the item up: stays here; says "The fields are in their list's order; it is changed in the list's configuration, Ctrl+J on the list".
 - **Ctrl+Comma**: to the command palette over the fields of the row.
 - **Ctrl+Enter**: stays here.
 - **Ctrl+F**, Find in the list: to a question over the fields of the row.
 - **Ctrl+H**, Hide done tasks: stays here; says "Hide done tasks, not checked".
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
+- **Ctrl+Page Down**, Last item of the section: stays here.
+- **Ctrl+Page Up**, First item of the section: stays here.
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+S**: stays here; says "Nothing to save here: every change is written at once".
 - **Ctrl+Shift+F**, Find in every list: to a question over the fields of the row.
@@ -758,6 +814,10 @@ What can be done here:
 - **F9**, Say the status: stays here; says "Lists, 4 lists. {temp}\tasks".
 - **Left**, The previous value of the field: stays here.
 - **Right**, The next value of the field: stays here.
+- **Shift+Alt+Down**, Move the section down: stays here; says "The fields are in their list's order; it is changed in the list's configuration, Ctrl+J on the list".
+- **Shift+Alt+Page Down**, Move the section last: stays here; says "The fields are in their list's order; it is changed in the list's configuration, Ctrl+J on the list".
+- **Shift+Alt+Page Up**, Move the section first: stays here; says "The fields are in their list's order; it is changed in the list's configuration, Ctrl+J on the list".
+- **Shift+Alt+Up**, Move the section up: stays here; says "The fields are in their list's order; it is changed in the list's configuration, Ctrl+J on the list".
 - **Shift+F3**, Find previous: to a question over the fields of the row.
 - **Shift+Tab**: to the list.
 - **Space**, Check the field: stays here; says "Not a check: Enter changes the field".

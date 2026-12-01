@@ -1,0 +1,35 @@
+# Workflow: Hear the answer a fast run of arrows lands on
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axClaude, bundle docs/axKit/SPEC.md AX-7.14 (K3, 2026-11-30; the maintainer's report: arrowing quickly through a
+# question's answers he sometimes heard the one before the one he landed on). Once every key of a burst is handled,
+# the list sends the focus for the answer it rests on again, which NVDA reads, or drops when it said it last. A burst
+# posts all its presses at once; expect last reads the window's own record of its last word. What NVDA says is the
+# NVDA pass's (the capture add-on logs every focus NVDA takes). The list is Choose the model's, five answers, from the
+# stand-in's recording of Claude Code's first answer (tests/fixtures/streams/choices.jsonl).
+file home\AxKit\axClaude.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream choices %*
+start claude {temp}\st --claude {temp}\claude.cmd --source stream
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+
+# Goal: Run quickly down a question's answers and land on the last
+menu Choose the model
+expect said → Choose the model
+expect focus 1. Default (recommended)
+burst down down down down
+expect last
+expect focus 5. Haiku 5.5
+# Check: A fast run back up rests on the first answer
+burst up up up up
+expect last
+expect focus 1. Default (recommended)
+# Check: The list is still the question's, and Escape closes it
+wait 1100
+keys escape
+expect said Cancelled

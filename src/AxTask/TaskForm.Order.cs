@@ -1,58 +1,69 @@
 using AxKit.Core;
-using AxKit.Core.Events;
 using AxKit.Forms;
 using AxTask.Core;
 
 namespace AxTask;
 
 /// <summary>
-/// A list's own order (SPEC.md TK-4.9, TK-4.10; the pure rules are <see cref="ListOrder"/>): Ctrl+Shift+Up and
-/// Ctrl+Shift+Down move the item you are on one place, Ctrl+Shift+Home and Ctrl+Shift+End to the top and the bottom,
-/// each one step of Ctrl+Z, the order written into the list's configuration; Options, New items at the top says where
-/// a new item lands. Only in a list of the user's own: not at the top, not in a smart list, the search or the Archive.
+/// A list's own order (SPEC.md TK-4.9, TK-4.10; the pure rules are <see cref="ListOrder"/>): the item window's moves
+/// (bundle AX-8.18, K3, <c>ItemForm.Order.cs</c>: Alt+Up and Alt+Down one place, Alt+Page Up and Alt+Page Down to the
+/// top and the bottom) act in a list of the user's own, each one step of Ctrl+Z, the order written into the list's
+/// configuration; Options, New items at the top says where a new item lands. Not at the top, not in a smart list, the
+/// search or the Archive, and not while the list is sorted by name: there the key says why.
 /// </summary>
 public sealed partial class TaskForm
 {
-    /// <summary>Whether the keys of the order act here: in a list of the user's, on an item.</summary>
+    /// <summary>Whether the moves act here: in the navigator of a list of the user's, in its own order.</summary>
     private bool InOrderedList() =>
-        !AtTop && _smart is null && !Gathered && !IsArchiveFolder(_folder) && NotRenaming() && SelectedRow() is { Tag: ItemFile };
+        !AtTop && _smart is null && !Gathered && !IsArchiveFolder(_folder) && NotRenaming();
 
-    /// <summary>Registers the four commands of the order, in the Item menu, before the shared keys (which take Alt with the arrows and Page nowhere).</summary>
+    /// <summary>The Item menu's four moves: the item window's commands, which hold the keys; the items only show them.</summary>
     private void AddOrderCommands(ToolStripMenuItem item)
     {
-        Add(item, new Command("Move &up in the list", AxTaskKeys.MoveItemUp, () => MoveInList(-1)) { When = InOrderedList, Mark = CommandMark.Change });
-        Add(item, new Command("Move do&wn in the list", AxTaskKeys.MoveItemDown, () => MoveInList(1)) { When = InOrderedList, Mark = CommandMark.Change });
-        Add(item, new Command("Move to the &top of the list", AxTaskKeys.MoveItemToTop, () => MoveInList(int.MinValue)) { When = InOrderedList, Mark = CommandMark.Change });
-        Add(item, new Command("Move to the &bottom of the list", AxTaskKeys.MoveItemToBottom, () => MoveInList(int.MaxValue)) { When = InOrderedList, Mark = CommandMark.Change });
+        item.DropDownItems.Add(Item("Move &up in the list", () => MoveRow(ListMoveKind.Up), ItemKeys.MoveUp, CommandMark.Change));
+        item.DropDownItems.Add(Item("Move do&wn in the list", () => MoveRow(ListMoveKind.Down), ItemKeys.MoveDown, CommandMark.Change));
+        item.DropDownItems.Add(Item("Move to the &top of the list", () => MoveRow(ListMoveKind.ToTop), ItemKeys.MoveToTop, CommandMark.Change));
+        item.DropDownItems.Add(Item("Move to the &bottom of the list", () => MoveRow(ListMoveKind.ToBottom), ItemKeys.MoveToBottom, CommandMark.Change));
     }
 
-    /// <summary>The item you are on moved in its list (TK-4.9): the new order written as one step; the edge sound at an end.</summary>
-    private void MoveInList(int by)
+    /// <summary>The navigator's order is the user's in a list of theirs in its own order; the fields keep their list's order.</summary>
+    protected override string? OrderRefused(AxKitList list)
     {
-        if (!InOrderedList() || SelectedRow() is not { Tag: ItemFile item })
+        if (list != Navigator)
         {
-            Announce("Items are moved in a list of yours: open one first", true);
+            return $"The fields are in their list's order; it is changed in the list's configuration, {BundleKeys.Text(AxTaskKeys.OpenInAxJson)} on the list";
+        }
+
+        if (!InOrderedList())
+        {
+            return "Items are moved in a list of yours: open one first";
+        }
+
+        return SortedRefusal();
+    }
+
+    /// <summary>The item you are on moved in its list (TK-4.9): the new order written as one step, hidden done tasks kept in their places.</summary>
+    protected override void WriteOrder(AxKitList list, ListMoved moved)
+    {
+        if (SelectedRow() is not { Tag: ItemFile item })
+        {
+            Refuse("Items are moved in a list of yours: open one first");
             return;
         }
 
         var folder = _folder;
-        if (ConfigurationForChange(folder) is not { } list)
+        if (ConfigurationForChange(folder) is not { } config)
         {
             return;
         }
 
-        var shown = Rows.Where(row => row.Tag is ItemFile).Select(row => StemOf(((ItemFile)row.Tag!).Path)).ToList();
+        // The rows' keys are the items' paths; the order names the items' files without ".json".
+        var shown = moved.Keys.Select(StemOf).ToList();
         var all = ItemFolder.Read(folder).Items.Select(file => StemOf(file.Path)).ToList();
-        var from = shown.FindIndex(name => name.Equals(StemOf(item.Path), StringComparison.OrdinalIgnoreCase));
-        if (ListOrder.MovedAmong(all, shown, from, by) is not { } moved)
-        {
-            EventDoor.Raise(EventKind.Edge);
-            return;
-        }
-
+        var order = ListMove.Among(all, shown, [.. moved.Moved.Select(StemOf)]);
         var listFile = Path.Combine(folder, ItemDocument.ListFile);
-        var written = ListOrder.WithOrder(list.Config, moved.Names).ToText();
-        Commit(new Step([FileChange.Write(listFile, list.Text, written)], ListOrder.Said(by, ItemFolder.NameOf(item), moved.At, shown.Count)), item.Path);
+        var written = ListOrder.WithOrder(config.Config, order).ToText();
+        Commit(new Step([FileChange.Write(listFile, config.Text, written)], moved.Said), item.Path);
     }
 
     /// <summary>Options, New items at the top (TK-4.10): where a new item of the list shown lands, written into its configuration.</summary>

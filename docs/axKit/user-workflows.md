@@ -95,8 +95,8 @@ where a step is a command the tools may run (WF-9), and the existing scripts mov
   lists it: `Word wrap`; `Heading, Navigation, Next`.
 - **Chord**: a key press as data, in the script language's own words: `ctrl+shift+w`, `f3`, `ctrl+1`.
 - **Key text**: a key as a menu shows it: `Ctrl+Shift+S`, `Enter in the message field`.
-- **Step**: one line of a script. An **input step** is one the user would do at the keyboard: `do`, `keys`, `type`,
-  `menu`, the steps that open, choose and close windows (`start`, `launch`, `adopt`, `use`, `close`) and `mcp call`
+- **Step**: one line of a script. An **input step** is one the user would do at the keyboard: `do`, `keys`, `burst`
+  (presses posted at once, a fast run of arrows; K3, 2026-11-30), `type`, `menu`, the steps that open, choose and close windows (`start`, `launch`, `adopt`, `use`, `close`) and `mcp call`
   (`ScriptReader.IsInput`).
 - **Command inventory**: the commands of every app's window as the windows listed them, kept in
   `docs/axKit/window-commands.json`. Always by both words in what a run prints and in the other documents:
@@ -940,6 +940,7 @@ event     = "  " [ <window number> ": " ] <the event>, newline     two spaces; t
 an input step, by its step word:
   do       do <name> = <chord>          or   do <name> = menu item
   keys     the script's line            keys ctrl+f
+  burst    the script's line            burst down down down   (K3, 2026-11-30: presses posted at once)
   type     the script's line            type apple
   template the script's line            template Thanks | | the report   (docs/axTemplate/SPEC.md TP-6)
   menu     the script's line            menu Larger text
@@ -1295,7 +1296,7 @@ Changed files:
   `CheckOf(string comment)`, `StableWord = "Stable"`, `NeedsPrefix = "Needs:"`, `NeedsOf(string comment)`;
   `Goals(IReadOnlyList<string> lines, string title)` (WF-3.1 to WF-3.5, lines numbered from 1);
   `GoalAt(IReadOnlyList<Goal> goals, int line)` (null in the setup); `IsInput(string line)` (whether a script's line
-  is an input step, section 3: its step word, after an `iffound`, is `do`, `keys`, `type`, `menu`, `start`,
+  is an input step, section 3: its step word, after an `iffound`, is `do`, `keys`, `burst`, `type`, `menu`, `start`,
   `launch`, `adopt`, `use` or `close`, or the line starts `mcp call`); `Parse` fills `Goals` and `Needs`, ends the
   header at a goal or check line and keeps a header's `Stable` line out of `Covers`. `Covers` still holds the needs
   line, as the window shows it today. (WP-B4): `Values` gives `do` the key `command`.

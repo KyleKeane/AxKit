@@ -1,0 +1,43 @@
+using System.Text.Json;
+
+namespace AxAutomate.Core;
+
+/// <summary>
+/// The rule of <c>expect last</c> (docs/axKit/SPEC.md AX-7.14; the maintainer's report of 2026-11-30, a burst of arrows
+/// in a question that ended on the answer before the one landed on), pure: the window's channel answers <c>last</c>
+/// with its last word (<c>word</c>: the row a list sent its focus for again, or its last announcement, whichever came
+/// later), when it came (<c>at</c>, ms of the window's clock), when its last key was posted (<c>keyAt</c>) and the row
+/// its list rests on (<c>selected</c>). The check holds when the word came after the last key and names that row (the
+/// one holds the other: a hotkey window's words add the row's place to the row). Tested in <c>LastWordTests</c>.
+/// </summary>
+public static class LastWord
+{
+    public static bool Rests(string answer)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(answer);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                return false;
+            }
+
+            var word = Text(root, "word");
+            var selected = Text(root, "selected");
+            return word.Length > 0 && selected.Length > 0
+                && Number(root, "at") >= Number(root, "keyAt")
+                && (word.Contains(selected, StringComparison.OrdinalIgnoreCase) || selected.Contains(word, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    private static string Text(JsonElement root, string name) =>
+        root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() ?? string.Empty : string.Empty;
+
+    private static long Number(JsonElement root, string name) =>
+        root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number ? value.GetInt64() : -1;
+}

@@ -52,7 +52,9 @@ Window-specific keys, in one table per app (AX-8); the ones here are the same in
 | Ctrl+Shift+N | new list here | — |
 | F2 | rename in place (the Title field; bundle AX-8.7) | no command: the knock (IA-5.3) |
 | Delete | delete the item or list (IA-D4) | no command: the knock (IA-5.3) |
-| Alt+Up, Alt+Down | — | — (the move of a field went on 2026-11-21; Alt with an arrow acts on what you are on: its choices, or a move of an item of a list, Alt+Up and Alt+Down wherever one is built, axTask's since 2026-11-30, Ctrl+Shift+Up and Down until then, bundle AX-8.18) |
+| Alt+Up, Alt+Down, Alt+Page Up, Alt+Page Down | move the item one place, or to the top or the bottom of its section, where the order is the user's own (axTask's lists, TK-4.9); elsewhere the key says why and nothing moves (bundle AX-8.18, "The moves of every list", K3, 2026-11-30) | the same words: the fields are in their list's order, changed in its configuration (the move of a field went on 2026-11-21) |
+| Alt+Shift+Up, Alt+Shift+Down, Alt+Shift+Page Up, Alt+Shift+Page Down | move the section, its heading with its rows, past the one before or after, or first or last; "This list has no sections" on a level without them | as above |
+| Ctrl+Page Up, Ctrl+Page Down | the first or the last item of the section (of the list without sections); the edge earcon there already | the first or the last field |
 | Ctrl+Z | undo the last change | the same |
 | F7 (the bundle's read in full; Ctrl+Q until 2026-11-26) | read the selection in full: every field, one after another; for a row whose details are lines and no fields, the row and every line (2026-11-22) | read the field or the line in full |
 | F5 | read the folder again | — |

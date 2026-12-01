@@ -284,7 +284,7 @@ usable by itself:
    at 31fe68c1 is in `docs/axKit/nvda-test-record.md`, with what is owed to the maintainer's own ear.)* `SPEC.md` rewritten for all of it, the user guide, the NVDA plan, the outside-calls page, `PRIVACY.md` and
    `SECURITY.md`; window scripts; an NVDA pass. **From here a list's actions can be configured and worked with.**
 6. *(Built on 2026-11-21: the table is `AxKit.Core/ListOptions`, the file `docs/axKit/axkit-list 2.options.json`,
-   axJSON's commands on Alt with an arrow (Alt+Right the list of values, Alt+Down and Alt+Up the next and the previous value in line, Alt+Left add a member; his keys, on hearing the first ones), its SPEC AJ-5; what changed
+   axJSON's commands on Alt with an arrow (Alt+Right the list of values, Alt+Down and Alt+Up the next and the previous value in line, Alt+Left add a member; his keys, on hearing the first ones; Ctrl+P, Ctrl+D, Ctrl+Shift+D and Ctrl+M since 2026-11-30, K3, when Alt with the arrows became the moves), its SPEC AJ-5; what changed
    while building is said in section 12 in italics.)* axJSON learns the options (section 12): the table of the configuration's members and their values, and
    axJSON's two commands that offer them. With axJSON's own maturing, which the maintainer expects to follow.
 7. The first uses, in the management lists: Answer the report on GitHub in the outside reports list (after an entry
@@ -395,8 +395,8 @@ There is no form of axTask's own for making an action: the configuration is the 
   test; it is in the repository for other programs, and axJSON uses the table in code. A configuration is known by
   its `"format"`, and names no options file itself: a file shipped with axKit has no place a `list.json` could link
   to. An item is known by its `"schema"` link, which axJSON follows to the configuration beside it, on this
-  computer only. Of AF-12.5's ways, the list and the step in line are built (Alt+Right and Alt+Down, Alt+Up on a value; Alt+Left for an object's missing
-  members: his keys, chosen on hearing the first ones); a date's `today` and `+3` and the form view are not, and
+  computer only. Of AF-12.5's ways, the list and the step in line are built (Ctrl+P and Ctrl+D, Ctrl+Shift+D on a value; Ctrl+M for an object's missing
+  members; Alt with the arrows, his keys chosen on hearing the first ones, until 2026-11-30, K3); a date's `today` and `+3` and the form view are not, and
   stay his to settle.*
 
 

@@ -39,13 +39,14 @@ public static class AxMediaKeys
     public const Keys GoToTime = Keys.F12;
 
     /// <summary>
-    /// The speed (SPEC.md AM-D8): Alt+Up faster, Alt+Down slower, the choices of what plays in place (AX-8.18 rule 4,
-    /// the maintainer's decision of 2026-11-26). Ctrl+Up and Ctrl+Down from 2026-11-14 until then, which went between
-    /// sections, as in the other item windows, until 2026-11-30 (Ctrl+Shift with them now, AX-8.19); Ctrl+Shift+Period and Ctrl+Shift+Comma before that, the bundle's
-    /// system-wide keys now (AX-8.11).
+    /// The speed (SPEC.md AM-D8): Ctrl+U faster, U for speeding up, and Ctrl+Shift+U slower, its reverse (AX-8.18 rule 2;
+    /// K3, 2026-11-30, the maintainer's decision that Alt+Up and Alt+Down move an item in every list, the queue's too).
+    /// Alt+Up and Alt+Down from 2026-11-26 until then (rule 4, the choices of what plays); Ctrl+Up and Ctrl+Down from
+    /// 2026-11-14, which went between sections, as in the other item windows (Ctrl+Shift with them now, AX-8.19);
+    /// Ctrl+Shift+Period and Ctrl+Shift+Comma before that, the bundle's system-wide keys now (AX-8.11).
     /// </summary>
-    public const Keys Faster = Keys.Alt | Keys.Up;
-    public const Keys Slower = Keys.Alt | Keys.Down;
+    public const Keys Faster = Keys.Control | Keys.U;
+    public const Keys Slower = Keys.Control | Keys.Shift | Keys.U;
     /// <summary>What plays, where and how fast: the bundle's read in full, F7 (AX-8.18 rule 5; Ctrl+Q until 2026-11-26), so no row of <see cref="All"/>.</summary>
     public const Keys WhatIsPlaying = BundleKeys.ReadInFull;
 
@@ -60,6 +61,8 @@ public static class AxMediaKeys
         ("No level above: the edge sound (in the list, Backspace)", ItemKeys.UpAlso),
         ("Previous section; with none, the edge sound (in the list)", ItemKeys.PreviousSection),
         ("Next section; with none, the edge sound (in the list)", ItemKeys.NextSection),
+        // The moves of every list (AX-8.18, K3): the queue in the order added is the user's own order (AM-3.7).
+        .. ItemKeys.Moves,
         ("Clear the filter (in the list)", ItemKeys.ClearFilter),
         // The bundle's selection keys (AX-8.16), in the queue.
         .. SelectionKeys.All,

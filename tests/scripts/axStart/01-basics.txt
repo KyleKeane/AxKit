@@ -28,6 +28,15 @@ expect said , 1 of
 keys up
 expect said ♪ Edge
 expect said , 1 of
+# Check: A fast run of arrows says the match it rests on, once
+# Bundle AX-7.14 (K3, 2026-11-30): the list under the field says its row once the keys of a burst are handled, the
+# match it rests on, and not each match passed.
+burst down down
+refuse said , 2 of
+expect said , 3 of
+expect last
+do First match
+expect said , 1 of
 
 # Goal: Jump to the first or last match, or by a page
 # Ctrl+End the last match (Down there is the edge), Ctrl+Home the first; Page Down and Page Up by a page.

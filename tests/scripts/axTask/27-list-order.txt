@@ -44,3 +44,31 @@ keys enter
 expect said Added Dates
 keys home
 expect focus Dates
+
+# Check: Ctrl+Page Down and Ctrl+Page Up go to the last and the first item
+# Bundle AX-8.18 (K3): Page to the edge of the parent, the list's section; a list without headings is one.
+keys ctrl+pagedown
+expect focus Cheese
+keys ctrl+pageup
+expect focus Dates
+# Check: A fast run of arrows rests on the item landed on
+# Bundle AX-7.14 (K3): once the burst is handled, the list sends the focus for the row it rests on again.
+burst down down down
+expect last
+expect focus Cheese
+keys home
+expect focus Dates
+# Check: A section move in a list without headings says so
+keys alt+shift+down
+expect said ! This list has no sections
+# Check: A list sorted by name keeps its order and says why
+menu Name, Options, Sort by
+expect said ! Sorted by name
+keys alt+down
+expect said ! This list is sorted by name; its order cannot be changed
+menu The list's own order, Options, Sort by
+expect said ! Sorted by the list's own order
+# Check: The top level's order is not moved
+keys left
+keys alt+down
+expect said ! Items are moved in a list of yours: open one first

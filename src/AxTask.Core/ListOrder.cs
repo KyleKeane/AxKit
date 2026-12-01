@@ -51,56 +51,8 @@ public static class ListOrder
         return newAtTop ? [.. others, .. named] : [.. named, .. others];
     }
 
-    /// <summary>
-    /// The names after a move of the one at <paramref name="from"/> (TK-4.9): <paramref name="by"/> places up (negative)
-    /// or down, or to the top (<see cref="int.MinValue"/>) or the bottom (<see cref="int.MaxValue"/>); null when it
-    /// cannot move that way (already first or last). The new place is the second value.
-    /// </summary>
-    public static (List<string> Names, int At)? Moved(IReadOnlyList<string> shown, int from, int by)
-    {
-        if (from < 0 || from >= shown.Count)
-        {
-            return null;
-        }
-
-        var to = by switch
-        {
-            int.MinValue => 0,
-            int.MaxValue => shown.Count - 1,
-            _ => Math.Clamp(from + by, 0, shown.Count - 1),
-        };
-        if (to == from)
-        {
-            return null;
-        }
-
-        var names = shown.ToList();
-        var name = names[from];
-        names.RemoveAt(from);
-        names.Insert(to, name);
-        return (names, to);
-    }
-
-    /// <summary>
-    /// A move among the items shown when some are not (done tasks hidden): the item moves among <paramref name="shown"/>
-    /// as <see cref="Moved"/> says, and in <paramref name="all"/> it goes right after the shown item now before it, or
-    /// right before the one now after it at the top. The whole order, and the place among those shown; null as for
-    /// <see cref="Moved"/>.
-    /// </summary>
-    public static (List<string> Names, int At)? MovedAmong(IReadOnlyList<string> all, IReadOnlyList<string> shown, int from, int by)
-    {
-        if (Moved(shown, from, by) is not { } moved)
-        {
-            return null;
-        }
-
-        var name = shown[from];
-        var names = all.Where(other => !other.Equals(name, StringComparison.OrdinalIgnoreCase)).ToList();
-        int IndexOf(string wanted) => names.FindIndex(other => other.Equals(wanted, StringComparison.OrdinalIgnoreCase));
-        var at = moved.At > 0 ? IndexOf(moved.Names[moved.At - 1]) + 1 : Math.Max(0, IndexOf(moved.Names[1]));
-        names.Insert(at, name);
-        return (names, moved.At);
-    }
+    // The moves themselves are the item window's since 2026-11-30 (bundle AX-8.18, K3): AxKit.Core/ListMove gives the
+    // shown items' new order and ListMove.Among the whole order, hidden done tasks kept in their places.
 
     /// <summary>The configuration with the order written.</summary>
     public static ListConfig WithOrder(ListConfig config, IReadOnlyList<string> names) =>
@@ -136,8 +88,4 @@ public static class ListOrder
         order.Count == 0
             ? atTop ? [name, .. shown] : null
             : atTop ? [name, .. order] : [.. order, name];
-
-    /// <summary>The words of a move: "Moved up: Fix the tap, 3 of 12", "Moved to the top: ...".</summary>
-    public static string Said(int by, string title, int at, int count) =>
-        $"{(by switch { int.MinValue => "Moved to the top", int.MaxValue => "Moved to the bottom", < 0 => "Moved up", _ => "Moved down" })}: {title}, {at + 1} of {count}";
 }

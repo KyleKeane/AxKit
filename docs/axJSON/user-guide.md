@@ -46,15 +46,15 @@ Past the last one of a kind you hear "No next key" and the caret stays. The same
 
 ## Choose instead of typing
 
-For two kinds of file axJSON knows what can be written, and lets you choose it: the configuration of an axTask list (`list.json`, which axTask opens here with Ctrl+J on a list) and an item of such a list. The keys are Alt with an arrow, and they follow the arrows as you know them from the lists of axKit: Right goes in, Up and Down change, Left steps out.
+For two kinds of file axJSON knows what can be written, and lets you choose it: the configuration of an axTask list (`list.json`, which axTask opens here with Ctrl+J on a list) and an item of such a list. The keys are Ctrl with a letter: P to pick a value, D for the next value and Ctrl+Shift+D for the one before, M to add a member. (Until 6.0.0 they were Alt with an arrow, which moves things now, as in every list of axKit.)
 
-- **Alt+Right, the list of values** (Actions, Choose a value). Put the caret on a member whose value is one of a few, such as `"type"` of a field or `"does"` of an action; the caret may be on the key, in the value or just after it. A list opens under the text, named with the member and what it is, "type: What the field holds", and starts on the value that stands there. Up and Down move through the values; Enter writes the one you are on in place of the old value and says it, "type: date"; Escape leaves and nothing changed.
-- **Alt+Down and Alt+Up, the next and the previous value** (Actions, Next value and Previous value). The value changes in line, without a list, and you hear it with its place: "type: date, 4 of 8". At the last or the first value nothing changes; you hear the edge sound and "type: link, the last of 8".
-- **Alt+Left, add a member** (Actions, Add a member). Put the caret anywhere in an object. The list holds what that object can have and does not have yet, each line the name and what it is, "key: The key that runs it; without one it runs from the menu". Enter adds the member at the end of the object with a first value and puts the caret on that value, so that Alt+Down or Alt+Right can follow at once.
+- **Ctrl+P, the list of values** (Actions, Choose a value). Put the caret on a member whose value is one of a few, such as `"type"` of a field or `"does"` of an action; the caret may be on the key, in the value or just after it. A list opens under the text, named with the member and what it is, "type: What the field holds", and starts on the value that stands there. Up and Down move through the values; Enter writes the one you are on in place of the old value and says it, "type: date"; Escape leaves and nothing changed.
+- **Ctrl+D and Ctrl+Shift+D, the next and the previous value** (Actions, Next value and Previous value). The value changes in line, without a list, and you hear it with its place: "type: date, 4 of 8". At the last or the first value nothing changes; you hear the edge sound and "type: link, the last of 8".
+- **Ctrl+M, add a member** (Actions, Add a member). Put the caret anywhere in an object. The list holds what that object can have and does not have yet, each line the name and what it is, "key: The key that runs it; without one it runs from the menu". Enter adds the member at the end of the object with a first value and puts the caret on that value, so that Ctrl+D or Ctrl+P can follow at once.
 
 On a member that takes any value you hear what it is, "title takes any value. The field's name, as it is shown and said".
 
-So an action is written by choosing: Alt+Left in the action, Enter on "key", then Alt+Down until you hear the key you want, or Alt+Right to pick it from the eighteen.
+So an action is written by choosing: Ctrl+M in the action, Enter on "key", then Ctrl+D until you hear the key you want, or Ctrl+P to pick it from the eighteen.
 
 In an item's file the choices come from the item's list: axJSON follows the item's `"schema": "list.json"` to the configuration beside it, and offers a choice field's options and true or false for a check.
 
@@ -74,7 +74,7 @@ Each menu with its commands and their keys, as the window lists them:
 
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
 - **Session**: Exit (Alt+F4); New (Ctrl+N); New window; Open (Ctrl+O); Save (Ctrl+S); Save as (Ctrl+Shift+S); Show current file in (axClaude, access layer for Claude Code, axFile, axGIT, access layer for Git, axTerminal, access layer for your shell, File Explorer).
-- **Actions**: Add a member (Alt+Left); Choose a value (Alt+Right); Format (Ctrl+R); Next value (Alt+Down); Previous value (Alt+Up); Redo (Ctrl+Y); Undo (Ctrl+Z).
+- **Actions**: Add a member (Ctrl+M); Choose a value (Ctrl+P); Format (Ctrl+R); Next value (Ctrl+D); Previous value (Ctrl+Shift+D); Redo (Ctrl+Y); Undo (Ctrl+Z).
 - **Navigation**: Find (Ctrl+F); Find first; Find next (F3); Find previous (Shift+F3); Go to line (F12); Next (Array (Ctrl+L), Error (Ctrl+E), Item (Ctrl+I), Key (Ctrl+K), Object (Ctrl+J)); Previous (Array (Ctrl+Shift+L), Error (Ctrl+Shift+E), Item (Ctrl+Shift+I), Key (Ctrl+Shift+K), Object (Ctrl+Shift+J)).
 - **Context**: Copy (Ctrl+C); Cut (Ctrl+X); Paste (Ctrl+V); Select all (Ctrl+A).
 - **Options**: Check for updates at start; Edit app keys file; Keep a log of events; Open the sounds folder; Developer (Open settings file); General (Templates in axTemplate); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say new line, Smaller text (Ctrl+Minus), Sound on headings, Windows text size, Word wrap (F11)); Theme (Edit theme file, Reload theme, Theme on).

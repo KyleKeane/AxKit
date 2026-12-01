@@ -39,7 +39,7 @@ Inside one app's window:
 - Ctrl+Shift+letter: the reverse or the wider form of the same letter with Ctrl.
 - Enter with Ctrl, Shift or Alt: another form of open or confirm.
 - Ctrl or Ctrl+Shift with an arrow, Ctrl with Home, End, Page Up or Page Down: move by the unit, or with Shift by its parent; Page to the parent's edge.
-- Alt or Alt+Shift with an arrow, Page Up or Page Down: act on what you are on: its choices, or moving it.
+- Alt or Alt+Shift with an arrow, Page Up or Page Down: act on what you are on: moving it, or its choices.
 - A letter alone, or with Shift: in a view you read, a quick command: go to the next thing of a kind, or say something.
 
 ## From anywhere in Windows
@@ -357,6 +357,7 @@ The keys:
 - Ctrl+B, axTemplate: Open the browser.
 - Ctrl+D, axFile: Add or remove this folder.
 - Ctrl+D, axFile: Add to or remove from Favorites.
+- Ctrl+D, axJSON: Next value.
 - Ctrl+D, axHelp: Put a picture file into the conversation.
 - Ctrl+E, axPreview: Edit in axDown.
 - Ctrl+E, axGIT: Open file in editor.
@@ -372,8 +373,10 @@ The keys:
 - Ctrl+K, axGIT: Repository hooks.
 - Ctrl+L, axPass: Lock.
 - Ctrl+L, axGIT: Pull.
+- Ctrl+M, axJSON: Add a member.
 - Ctrl+M, axTask: Move to a list.
 - Ctrl+M, axTask: Move to section.
+- Ctrl+P, axJSON: Choose a value.
 - Ctrl+P, axClaude: Next permission mode.
 - Ctrl+P, axGIT: Push.
 - Ctrl+Q, axFile: Add to axMedia's queue.
@@ -382,6 +385,7 @@ The keys:
 - Ctrl+R, axAutomate: Run.
 - Ctrl+T, axFile: New text file.
 - Ctrl+T, axGIT: Open in axTerminal.
+- Ctrl+U, axMedia: Faster.
 
 Windows' own keys, as in every program:
 
@@ -517,6 +521,7 @@ The keys:
 - Ctrl+Shift+C, axCalc: Copy answer.
 - Ctrl+Shift+C, axFile: Copy path.
 - Ctrl+Shift+C, axFile: Copy paths.
+- Ctrl+Shift+D, axJSON: Previous value.
 - Ctrl+Shift+E, axJSON: Error.
 - Ctrl+Shift+F, axTask: Find in every list.
 - Ctrl+Shift+H, axDown and axPreview: Heading.
@@ -535,6 +540,7 @@ The keys:
 - Ctrl+Shift+S, axDown and axJSON: Save as.
 - Ctrl+Shift+S, axGIT: Stage.
 - Ctrl+Shift+T, axDown and axPreview: Table.
+- Ctrl+Shift+U, axMedia: Slower.
 - Ctrl+Shift+U, axGIT: Unstage.
 - Ctrl+Shift+V, axPreview: Read the clipboard's picture.
 - Ctrl+Shift+Z, axDown and axJSON: Redo.
@@ -575,14 +581,16 @@ Windows' own keys, as in every program:
 
 ### Ctrl or Ctrl+Shift with an arrow, Ctrl with Home, End, Page Up or Page Down: move by the unit, or with Shift by its parent; Page to the parent's edge
 
-Ctrl with an arrow moves by the unit of what you are in, and Ctrl and Shift with it by the unit's parent (the maintainer's rule of 2026-11-30, SPEC AX-8.18 and AX-8.19). In a text, Ctrl+Up and Ctrl+Down go by the whole line, however word wrap shows it, and Ctrl+Shift+Up and Ctrl+Shift+Down by paragraph; in a list of sections, Ctrl+Shift+Up and Ctrl+Shift+Down go to the previous and the next section; in a form, Ctrl+Up and Ctrl+Down go between the fields. In a Markdown file in axDown and axPreview, the parent is the heading: Ctrl+Shift+Up and Ctrl+Shift+Down go to the previous and the next heading, as Ctrl+Shift+H and Ctrl+H, and the paragraph has its letter, Ctrl+P. Ctrl with Page Up or Page Down goes to the start or the end of the parent, the paragraph in a text, the heading section in a Markdown file in axDown and axPreview. This is one of the two families of moving keys (the maintainer, 2026-11-30): the arrows move by the structure where the cursor is; the letters with Ctrl, NVDA's browse-mode letters, go to the next thing of a kind, and with Ctrl and Shift the previous. Ctrl+Left and Ctrl+Right go by word in a text and back and forward 15 seconds in a recording; Ctrl+Home and Ctrl+End go to the first and the last; Ctrl+Shift+Left and Ctrl+Shift+Right the previous or the next file in axMedia.
+Ctrl with an arrow moves by the unit of what you are in, and Ctrl and Shift with it by the unit's parent (the maintainer's rule of 2026-11-30, SPEC AX-8.18 and AX-8.19). In a text, Ctrl+Up and Ctrl+Down go by the whole line, however word wrap shows it, and Ctrl+Shift+Up and Ctrl+Shift+Down by paragraph; in a list of sections, Ctrl+Shift+Up and Ctrl+Shift+Down go to the previous and the next section; in a form, Ctrl+Up and Ctrl+Down go between the fields. In a Markdown file in axDown and axPreview, the parent is the heading: Ctrl+Shift+Up and Ctrl+Shift+Down go to the previous and the next heading, as Ctrl+Shift+H and Ctrl+H, and the paragraph has its letter, Ctrl+P. Ctrl with Page Up or Page Down goes to the start or the end of the parent, the paragraph in a text, the heading section in a Markdown file in axDown and axPreview, and in every list the first or the last item of the section. This is one of the two families of moving keys (the maintainer, 2026-11-30): the arrows move by the structure where the cursor is; the letters with Ctrl, NVDA's browse-mode letters, go to the next thing of a kind, and with Ctrl and Shift the previous. Ctrl+Left and Ctrl+Right go by word in a text and back and forward 15 seconds in a recording; Ctrl+Home and Ctrl+End go to the first and the last; Ctrl+Shift+Left and Ctrl+Shift+Right the previous or the next file in axMedia.
 
 The keys:
 
 - Ctrl+End, axClip, axStart and axTemplate: Last match.
 - Ctrl+Home, axClip, axStart and axTemplate: First match.
 - Ctrl+Left arrow, axMedia: Back 15 seconds.
+- Ctrl+Page Down, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Last item of the section.
 - Ctrl+Page Down, axDown and axPreview: End of the heading section.
+- Ctrl+Page Up, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: First item of the section.
 - Ctrl+Page Up, axDown and axPreview: Start of the heading section.
 - Ctrl+Right arrow, axMedia: Forward 15 seconds.
 - Ctrl+Shift+Down arrow, axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Next section.
@@ -592,34 +600,36 @@ The keys:
 - Ctrl+Shift+Up arrow, axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Previous section.
 - Ctrl+Shift+Up arrow, axDown and axPreview: Heading.
 
-### Alt or Alt+Shift with an arrow, Page Up or Page Down: act on what you are on: its choices, or moving it
+### Alt or Alt+Shift with an arrow, Page Up or Page Down: act on what you are on: moving it, or its choices
 
-Alt with an arrow acts on what you are on, and Alt and Shift with it on its parent (the maintainer's rules of 2026-11-21 and 2026-11-30). For the choices of what you are on, in the arrows' own directions: Alt+Right goes into the list of them, where the arrows move and Enter chooses; Alt+Down and Alt+Up change to the next and the previous one in place; Alt+Left steps out to what is around it and offers what can be added there. axMedia's speed is Alt+Up and Alt+Down, axTerminal's recent commands Alt+Down in the command field. For moving it: Alt+Up and Alt+Down move an item of a list one place, Alt+Page Up and Alt+Page Down to the top or the bottom, in axTask's lists; in axDown, Alt+Up and Alt+Down move the line, Alt+Shift+Up and Alt+Shift+Down the heading's section past the next of its level, Alt+Page Up and Alt+Page Down the line to the top or the bottom of its section, Alt+Shift with them the section first or last, and Alt+Right and Alt+Left make a list item deeper or shallower (Alt+Shift+Right and Alt+Shift+Left a heading's level). Ctrl with an arrow moves the cursor by the unit, Ctrl and Shift by its parent.
+Alt with an arrow acts on what you are on, and Alt and Shift with it on its parent (the maintainer's rules of 2026-11-21 and 2026-11-30). For moving it, in every list: Alt+Up and Alt+Down move the item one place, Alt+Page Up and Alt+Page Down to the top or the bottom of its section, and Alt and Shift with them move the section, the heading with its rows; where the order is not yours, as in a list sorted by name, the key says so and nothing moves. In axDown, Alt+Up and Alt+Down move the line, Alt+Up and Alt+Down move the line, Alt+Shift+Up and Alt+Shift+Down the heading's section past the next of its level, Alt+Page Up and Alt+Page Down the line to the top or the bottom of its section, Alt+Shift with them the section first or last, and Alt+Right and Alt+Left make a list item deeper or shallower (Alt+Shift+Right and Alt+Shift+Left a heading's level). For its choices: axTerminal's recent commands are Alt+Down in the command field; axJSON's values and axMedia's speed are Ctrl with a letter since 2026-11-30, P to pick a value, D for the next value and M to add a member in axJSON, U to speed up in axMedia, each with Shift for its reverse. Ctrl with an arrow moves the cursor by the unit, Ctrl and Shift by its parent.
 
 The keys:
 
+- Alt+Down arrow, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item down.
 - Alt+Down arrow, axDown: Line down.
 - Alt+Down arrow, axTask: Move down in the list.
-- Alt+Down arrow, axJSON: Next value.
 - Alt+Down arrow, axTerminal: Recent commands.
-- Alt+Down arrow, axMedia: Slower.
+- Shift+Alt+Down arrow, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section down.
 - Shift+Alt+Down arrow, axDown: Section down.
-- Alt+Left arrow, axJSON: Add a member.
 - Alt+Left arrow, axDown: List item shallower.
 - Shift+Alt+Left arrow, axDown: Heading shallower.
+- Alt+Page Down, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item to the bottom of its section.
 - Alt+Page Down, axDown: Line to the bottom of the section.
 - Alt+Page Down, axTask: Move to the bottom of the list.
+- Shift+Alt+Page Down, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section last.
 - Shift+Alt+Page Down, axDown: Section last among its level.
+- Alt+Page Up, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item to the top of its section.
 - Alt+Page Up, axDown: Line to the top of the section.
 - Alt+Page Up, axTask: Move to the top of the list.
+- Shift+Alt+Page Up, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section first.
 - Shift+Alt+Page Up, axDown: Section first among its level.
-- Alt+Right arrow, axJSON: Choose a value.
 - Alt+Right arrow, axDown: List item deeper.
 - Shift+Alt+Right arrow, axDown: Heading deeper.
-- Alt+Up arrow, axMedia: Faster.
+- Alt+Up arrow, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item up.
 - Alt+Up arrow, axDown: Line up.
 - Alt+Up arrow, axTask: Move up in the list.
-- Alt+Up arrow, axJSON: Previous value.
+- Shift+Alt+Up arrow, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section up.
 - Shift+Alt+Up arrow, axDown: Section up.
 
 ### A letter alone, or with Shift: in a view you read, a quick command: go to the next thing of a kind, or say something

@@ -140,9 +140,10 @@ keys in place of its words on a line:
   folder, one after another; F5 until 2026-11-26), and so does Ctrl+Enter, the bundle's main action (AX-8.10,
   2026-11-26); Escape during a run stops it after the current step; F8 the last
   run's report; Ctrl+N a new step after the one
-  selected (a new workflow at the top level); Delete removes a step, Ctrl+Z brings it back; Alt+Up and Alt+Down are to move a
-  step, not built (bundle AX-8.18, the unit and its parent, 2026-11-30: Ctrl+Shift with the arrows goes by section in
-  every navigator; they were written here for the move until then); Ctrl+J the file in axJSON. The rest are the item apps' (IA-3), F5 Refresh among them.
+  selected (a new workflow at the top level); Delete removes a step, Ctrl+Z brings it back; Alt+Up and Alt+Down are the moves of
+  every list (bundle AX-8.18, K3, 2026-11-30), which a workflow's steps do not take yet: they say "This list keeps the
+  order it is given; its order cannot be changed" (moving a step is a capability axAutomate may give later; Ctrl+Shift
+  with the arrows goes by section in every navigator); Ctrl+J the file in axJSON. The rest are the item apps' (IA-3), F5 Refresh among them.
 - AU-4.4a **Running the selected workflows** (2026-11-22; bundle AX-8.16). Space selects a workflow of a folder's
   level, with the bundle's other selection keys; a folder and a step are not selected (the edge sound). With
   workflows selected, Ctrl+R in that folder runs the selected ones and no other, in the list's order: "Running 2

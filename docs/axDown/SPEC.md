@@ -435,7 +435,10 @@ assistant's recommendations; which commands, which keys and what is said are ope
     first line with text there, or below the last. "Moved to the top of the section Notes" (before the first heading
     "of the text before the first heading"); there already, "At the top of the section Notes: nothing moved"; on a
     heading line "On a heading: nothing moved" (Shift+Alt+Page Up and Down move a section). A line inside a fenced
-    code block goes to the top or the bottom of the block's own lines: "Moved to the top of the code block" (L4).
+    code block goes to the top or the bottom of the block's own lines: "Moved to the top of the code block" (L4);
+    so does a line of the front matter, between its "---" lines, and of an HTML comment, between its opening and
+    closing lines: "Moved to the bottom of the front matter", "Moved to the top of the comment" (the last look at
+    K2, L1).
   - **Shift+Alt+Page Up** and **Shift+Alt+Page Down** move the heading section first or last among the sections of
     its level under the same parent: "Moved first, above the heading Install", "Moved last, below the heading Notes".
   - **Alt+Right** puts the list item the caret is on under the item above it at its level, indented to where that
@@ -444,12 +447,16 @@ assistant's recommendations; which commands, which keys and what is said are ope
     to three spaces in front of the words of the item above are of its level (" * b" under "- a" is beside it). The
     lines under it (its nested items, its continuation lines) go along; Alt+Left also takes the siblings after it
     under it, as a word processor's outdent does, since they stay where they were and it comes out to its parent's
-    level (L3). Said by the level it is at now, "Level 2". On a line that is no list item "Not a list item: nothing changed"; with no item
+    level (L3). Usually, not always: they stay where they were, so a sibling indented less than the item's words
+    in their new place (the item outdented with a wider marker, "1. " under "- ") stays beside it, and no columns are
+    added to them (the last look at K2, L4). Said by the level it is at now, "Level 2". On a line that is no list item "Not a list item: nothing changed"; with no item
     above at its level "No item above it at its level to go under: nothing changed"; at the first level "Level 1:
     nothing changed". Only the indentation changes, at the item's own column: deeper puts the spaces in there and
     keeps the rest of each line, shallower takes out the columns just in front of it (a tab across that column
     written as its spaces), so each line keeps its own blanks and every character of a fenced block under the item
-    stays as it was (M6). A dash in a fenced code block is no item. An ordered item that becomes the first child of
+    stays as it was (M6); on a line that is no fenced code, every tab of the blanks after that column is written as
+    its spaces too, since a tab after the columns put in would still end at the same multiple of 4 and a child
+    indented with a tab would be left behind by a move of three columns (the last look at K2, M1). A dash in a fenced code block is no item. An ordered item that becomes the first child of
     its new parent is numbered 1, its "." or ")" kept, since CommonMark reads an ordered list under an item's words
     as a list only from 1 (the second look at K2, M1, the coordinating session's decision against "not renumbered",
     on the maintainer's return page); no other number changes.
@@ -578,11 +585,14 @@ the off-screen probe approach of axClaude checks layout and keys without disturb
 ## 9. Markdown navigation (headings since 2.1.0, the rest since 2.9.0)
 
 - `AxKit.Core/MarkdownOutline` (the bundle's since its second use, AX-6.1): from the text and a caret position, the next and previous element of each kind, outside
-  fenced code blocks (` ``` ` or `~~~`), a front matter block at the file's start (a first line `---` up to the next
-  `---` or `...`) and HTML comments that start a line (`<!--` up to the line with `-->`), whose lines have no Markdown
-  structure (the second look at K2, 2026-12-01, M5); pure, tested. Headings: a line of one to six `#` followed by a space (or
+  fenced code blocks (` ``` ` or `~~~`), a front matter block at the file's start (a first line `---`, not followed by
+  a blank line, Pandoc's rule, up to the next `---` or `...`) and HTML comments that start a line (`<!--` up to the
+  line with `-->`, which `<!-->` and `<!--->` hold themselves), whose lines have no Markdown structure (the second
+  look at K2, 2026-12-01, M5; the last look, L2 and L3); pure, tested. Headings: a line of one to six `#` followed by a space (or
   hashes alone), after at most three spaces, unless it is indented under a list item (its spaces reach the item's
-  words), where it is the item's own; the text without the marks and closing hashes, and the level, which the
+  words), where it is the item's own; the walk up to that item ends at a line with less indentation that is no item,
+  so a heading after a lazy continuation line (an item's paragraph continued without its indentation) is a heading
+  of the text, though CommonMark would read it inside the item (the last look at K2, L5); the text without the marks and closing hashes, and the level, which the
   level keys filter by. A setext heading (a line underlined with `=` or `-`) is no heading for these keys, the
   sections or the moves. Links: `[text](target)`, `[text][ref]`, `<https://…>` and bare addresses starting with
   http:// or https://; not images (`![alt](src)`) and nothing inside a code span. List items: a line with a bullet

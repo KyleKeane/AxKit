@@ -98,7 +98,17 @@ every window" or under a heading that names the windows without it; under an app
 - Find in the list. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run by AI tools.
 - Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run by AI tools.
 - Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run by AI tools.
+- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run by AI tools.
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
+- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run by AI tools.
+- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run by AI tools.
+- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run by AI tools.
+- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run by AI tools.
+- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run by AI tools.
 - New item. Menu: none, a key alone. Key: Ctrl+N. Mark: change. Never run by AI tools.
 - New list. Menu: none, a key alone. Key: Ctrl+Shift+N. Mark: change. Never run by AI tools.
 - Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run by AI tools.
@@ -565,7 +575,17 @@ every window" or under a heading that names the windows without it; under an app
 - Find. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run by AI tools.
 - Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run by AI tools.
 - Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run by AI tools.
+- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run by AI tools.
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
+- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run by AI tools.
+- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run by AI tools.
+- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run by AI tools.
+- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run by AI tools.
+- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run by AI tools.
 - Open the favorite. Menu: none, a key alone. Key: Enter. Mark: open. Never run by AI tools.
 - Remove from Favorites. Menu: none, a key alone. Key: Delete. Mark: change. Never run by AI tools.
 - Select or deselect. Menu: none, a key alone. Key: Space. Mark: change. Never run by AI tools.
@@ -628,7 +648,17 @@ every window" or under a heading that names the windows without it; under an app
 - Find next in the text. Menu: none, a key alone. Key: F3. Mark: read. Never run by AI tools.
 - Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run by AI tools.
 - Find previous in the text. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run by AI tools.
+- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run by AI tools.
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
+- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run by AI tools.
+- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run by AI tools.
+- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run by AI tools.
+- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run by AI tools.
+- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run by AI tools.
 - Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run by AI tools.
 - Open. Menu: none, a key alone. Key: Enter. Mark: open. Never run by AI tools.
 - Previous section. Menu: none, a key alone. Key: Ctrl+Shift+Up. Mark: open. Never run by AI tools.
@@ -663,11 +693,11 @@ every window" or under a heading that names the windows without it; under an app
 
 ## axJSON
 
-- Add a member. Menu: Actions. Key: Alt+Left. Mark: change.
-- Choose a value. Menu: Actions. Key: Alt+Right. Mark: change.
+- Add a member. Menu: Actions. Key: Ctrl+M. Mark: change.
+- Choose a value. Menu: Actions. Key: Ctrl+P. Mark: change.
 - Format. Menu: Actions. Key: Ctrl+R. Mark: change.
-- Next value. Menu: Actions. Key: Alt+Down. Mark: change.
-- Previous value. Menu: Actions. Key: Alt+Up. Mark: change.
+- Next value. Menu: Actions. Key: Ctrl+D. Mark: change.
+- Previous value. Menu: Actions. Key: Ctrl+Shift+D. Mark: change.
 - Redo. Menu: Actions. Key: Ctrl+Y. Also: Ctrl+Shift+Z. Mark: change.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: change.
 - Copy. Menu: Context. Key: Ctrl+C. Mark: act.
@@ -728,7 +758,17 @@ every window" or under a heading that names the windows without it; under an app
 - Find in the list. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run by AI tools.
 - Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run by AI tools.
 - Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run by AI tools.
+- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run by AI tools.
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
+- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run by AI tools.
+- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run by AI tools.
+- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run by AI tools.
+- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run by AI tools.
+- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run by AI tools.
 - New item. Menu: none, a key alone. Key: Ctrl+N. Mark: change. Never run by AI tools.
 - New list. Menu: none, a key alone. Key: Ctrl+Shift+N. Mark: change. Never run by AI tools.
 - Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run by AI tools.
@@ -757,12 +797,12 @@ every window" or under a heading that names the windows without it; under an app
 
 - Back 15 seconds. Menu: Actions. Key: Ctrl+Left. Mark: open.
 - Deselect all. Menu: Actions. Key: Ctrl+Shift+A. Also: Escape. Mark: change.
-- Faster. Menu: Actions. Key: Alt+Up. Mark: change.
+- Faster. Menu: Actions. Key: Ctrl+U. Mark: change.
 - Forward 15 seconds. Menu: Actions. Key: Ctrl+Right. Mark: open.
 - Normal speed. Menu: Actions. Key: none. Mark: change.
 - Play, pause or resume. Menu: Actions. Key: Ctrl+Enter. Mark: open.
 - Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
-- Slower. Menu: Actions. Key: Alt+Down. Mark: change.
+- Slower. Menu: Actions. Key: Ctrl+Shift+U. Mark: change.
 - What is playing. Menu: Actions. Key: F7. Mark: read.
 - Queue is empty. Menu: Context. Key: none. Mark: read.
 - Formats Windows plays, at Microsoft. Menu: Help, Media resources. Key: none. Mark: act.
@@ -790,7 +830,17 @@ every window" or under a heading that names the windows without it; under an app
 - Find in the list. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run by AI tools.
 - Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run by AI tools.
 - Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run by AI tools.
+- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run by AI tools.
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
+- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run by AI tools.
+- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run by AI tools.
+- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run by AI tools.
+- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run by AI tools.
+- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run by AI tools.
 - Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run by AI tools.
 - Open. Menu: none, a key alone. Key: Enter. Mark: open. Never run by AI tools.
 - Previous section. Menu: none, a key alone. Key: Ctrl+Shift+Up. Mark: open. Never run by AI tools.
@@ -893,7 +943,17 @@ every window" or under a heading that names the windows without it; under an app
 - Find in the list. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run by AI tools.
 - Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run by AI tools.
 - Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run by AI tools.
+- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run by AI tools.
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
+- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run by AI tools.
+- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run by AI tools.
+- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run by AI tools.
+- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run by AI tools.
+- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run by AI tools.
 - New item. Menu: none, a key alone. Key: Ctrl+N. Mark: change. Never run by AI tools.
 - New list. Menu: none, a key alone. Key: Ctrl+Shift+N. Mark: change. Never run by AI tools.
 - Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run by AI tools.
@@ -1008,7 +1068,17 @@ every window" or under a heading that names the windows without it; under an app
 - Find in the list. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run by AI tools.
 - Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run by AI tools.
 - Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run by AI tools.
+- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run by AI tools.
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
+- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run by AI tools.
+- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run by AI tools.
+- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run by AI tools.
+- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run by AI tools.
+- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run by AI tools.
 - Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run by AI tools.
 - Open. Menu: none, a key alone. Key: Enter. Mark: open. Never run by AI tools.
 - Previous section. Menu: none, a key alone. Key: Ctrl+Shift+Up. Mark: open. Never run by AI tools.
@@ -1122,7 +1192,17 @@ every window" or under a heading that names the windows without it; under an app
 - Find in the list. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run by AI tools.
 - Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run by AI tools.
 - Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run by AI tools.
+- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run by AI tools.
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
+- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run by AI tools.
+- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run by AI tools.
+- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run by AI tools.
+- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run by AI tools.
+- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run by AI tools.
 - Next heading level 1. Menu: none, a key alone. Key: Ctrl+1. Mark: read. Never run by AI tools.
 - Next heading level 2. Menu: none, a key alone. Key: Ctrl+2. Mark: read. Never run by AI tools.
 - Next heading level 3. Menu: none, a key alone. Key: Ctrl+3. Mark: read. Never run by AI tools.
@@ -1191,9 +1271,19 @@ every window" or under a heading that names the windows without it; under an app
 - Find in the list. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run by AI tools.
 - Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run by AI tools.
 - Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run by AI tools.
+- First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run by AI tools.
 - First match. Menu: none, a key alone. Key: Ctrl+Home. Mark: read. Never run by AI tools.
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
+- Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run by AI tools.
 - Last match. Menu: none, a key alone. Key: Ctrl+End. Mark: read. Never run by AI tools.
+- Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run by AI tools.
+- Move the item to the bottom of its section. Menu: none, a key alone. Key: Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the item to the top of its section. Menu: none, a key alone. Key: Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the item up. Menu: none, a key alone. Key: Alt+Up. Mark: change. Never run by AI tools.
+- Move the section down. Menu: none, a key alone. Key: Shift+Alt+Down. Mark: change. Never run by AI tools.
+- Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run by AI tools.
+- Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run by AI tools.
+- Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run by AI tools.
 - New item. Menu: none, a key alone. Key: Ctrl+N. Mark: change. Never run by AI tools.
 - Next match. Menu: none, a key alone. Key: Down. Mark: read. Never run by AI tools.
 - Open. Menu: none, a key alone. Key: Enter. Mark: open. Never run by AI tools.

@@ -80,12 +80,28 @@ public sealed class Speech
             _read += Encoding.UTF8.GetByteCount(text[..complete]);
             foreach (var line in text[..complete].Split('\n', StringSplitOptions.RemoveEmptyEntries))
             {
-                var parts = line.TrimEnd('\r').Split('\t');
-                _all.Add(parts.Length >= 3 && parts[1] == "cancel" ? "[cancel]" : parts.Length >= 3 ? parts[2] : line);
+                if (Heard(line) is { } heard)
+                {
+                    _all.Add(heard);
+                }
             }
         }
 
         return _all.GetRange(_taken, _all.Count - _taken);
+    }
+
+    /// <summary>
+    /// A line of the capture log as speech: a "speak" line's words, "[cancel]" for a cut; null for a "focus" line (the
+    /// add-on's record of every focus NVDA took, docs/axKit/SPEC.md AX-7.14, read in the log itself and never taken
+    /// for what NVDA said).
+    /// </summary>
+    public static string? Heard(string line)
+    {
+        var parts = line.TrimEnd('\r').Split('\t');
+        return parts.Length >= 3 && parts[1] == "focus" ? null
+            : parts.Length >= 3 && parts[1] == "cancel" ? "[cancel]"
+            : parts.Length >= 3 ? parts[2]
+            : line;
     }
 
     public List<string>? Take(string text)

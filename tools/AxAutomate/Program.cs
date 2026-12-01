@@ -127,6 +127,8 @@
 //                             in) and makes it the current one; it is closed at the end like the others
 //   use <n>                   the n-th window started in the script (from 1) becomes the current one
 //   keys <key> ...            key presses: ctrl+shift+p, escape, down, enter, f1, alt+f4 ...
+//   burst <key> ...           the presses all posted at once, none handled before the next arrives, no settle between
+//                             them: a fast run of arrows (docs/axKit/SPEC.md AX-7.14)
 //   type <text>               characters into the focused control
 //   menu <name>               a menu command by the command palette's name ("Force Claude to restart")
 //   do <name>                 a command of the current window by its name, run as a user runs it: the window is asked
@@ -156,6 +158,8 @@
 //   refuse said <text>        fails when the timeline holds the text within 2 s (what must not be said)
 //   refuse focus|state|list|text|commands <text>   fails when that answer holds the text after 2 s
 //   expect closed             waits up to 10 s for the current window's process to end (a close without a question)
+//   expect last               waits up to 5 s until the window's last word (a list's resting row sent again, or its
+//                             last announcement) came after its last key and names the row its list rests on (AX-7.14)
 //   allow error <text>        a log's ERROR line that holds the text does not fail the run (a refused file the spec
 //                             wants reported)
 //   expect quiet <ms>         fails when anything is announced within the time (sounds and values aside)

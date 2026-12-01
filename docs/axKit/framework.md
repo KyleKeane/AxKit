@@ -175,8 +175,9 @@ shared shape and says what goes (section 9), and section 8 is the work in small 
   of one kind of row, and the navigator's keys an app has no use for left out (`KeysWithoutUse`: a queue has
   nothing to rename, to undo or to refresh, and no second list, so F2, Ctrl+Z, F5 and Ctrl+Shift+N are no keys
   of axMedia, rather than keys that say "not here"). Since the key map was gone through (2026-11-26) one
-  navigator key stays axMedia's own: Ctrl+N is New window; What is playing is the bundle's F7, the speed Alt+Up
-  and Alt+Down, and Ctrl+Shift+Up and Ctrl+Shift+Down go between sections as elsewhere (Ctrl+Up and Ctrl+Down until 2026-11-30, bundle AX-8.19). What changed for the user: Right, Left and Backspace in the queue play the edge sound (they moved the
+  navigator key stays axMedia's own: Ctrl+N is New window; What is playing is the bundle's F7, the speed Ctrl+U
+  and Ctrl+Shift+U (Alt+Up and Alt+Down until K3 of 2026-11-30, when they became the moves of every list, which
+  move a file in the queue), and Ctrl+Shift+Up and Ctrl+Shift+Down go between sections as elsewhere (Ctrl+Up and Ctrl+Down until 2026-11-30, bundle AX-8.19). What changed for the user: Right, Left and Backspace in the queue play the edge sound (they moved the
   row before, as in any Windows list), the Context menu's item for an empty queue reads "Queue is empty", the
   words of the empty line, and the status bar says how many files are selected.
 - FW-4.10 **axGIT is made simple** (the maintainer has not used it and keeps nothing of its design): the three
@@ -204,6 +205,15 @@ shared shape and says what goes (section 9), and section 8 is the work in small 
   headings keep their own counts under a filter (axTask's "Your lists, heading level 1, 3 lists" while one of
   the three is shown); axProcess's three orders are of its processes, and its services and startup programs
   stay by name whatever is chosen; a thing made while a filter hides it is made and said, and not shown.
+- FW-4.10b **The moves are the navigator's, in every list on it** (built, K3, 2026-11-30; the maintainer: "Alt+Up
+  and Down move a list item, Alt+Shift+Up and Down move a section, in every list"; what the user gets is bundle SPEC
+  AX-8.18, "The moves of every list"). The type registers Alt+Up, Alt+Down, Alt+Page Up and Alt+Page Down for the
+  item, Alt+Shift with them for its section, and Ctrl+Page Up and Ctrl+Page Down for the section's edges, in the
+  navigator and in a second pane that is a list (`ItemForm.Order.cs`, the rules in `AxKit.Core/ListMove`). What it
+  asks of an app is one capability: `OrderRefused`, null where the order is the user's own, and `WriteOrder`, which
+  writes the shown rows' new order into the app's data, selects the moved row and says the type's sentence; by
+  default nothing moves and the key says the order the list is in. axTask's items, axFile's Favorites and axMedia's
+  queue are its instances; no app may leave the keys out (`ListMoveKeysTests`).
 
 ### 4.4 The hotkey window (`HotkeyForm`)
 

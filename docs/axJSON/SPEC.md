@@ -118,7 +118,7 @@ otherwise. Native fields mean NVDA reads them by itself, and the caret cannot le
   `https://www.json.org/json-en.html`; Claude Code settings, `https://code.claude.com/docs/en/settings`), as axDown's
   Help has Markdown resources.
 - AJ-4.2 Keys (AX-8): the shell's (`EditorKeys`, included in `AxJSONKeys.All`), then Ctrl+K, Ctrl+J, Ctrl+L, Ctrl+I,
-  Ctrl+E with Ctrl+Shift for the previous one, Ctrl+R, and AJ-5's four, Alt with an arrow; the collision test covers them. Ctrl+J, a line feed
+  Ctrl+E with Ctrl+Shift for the previous one, Ctrl+R, and AJ-5's four, Ctrl+P, Ctrl+D, Ctrl+Shift+D and Ctrl+M (AJ-5.1b; Alt with an arrow until 2026-11-30); the collision test covers them. Ctrl+J, a line feed
   in an EDIT control, is kept from the control as axDown keeps Ctrl+H and Ctrl+I (AD-5.1). Ctrl+Enter, the bundle's
   main action (AX-8.10), saves as Ctrl+S does, as in axDown (the maintainer, 2026-11-26).
 - AJ-4.3 The F1 text (`HelpText.Shortcuts`) names the shell's keys and AJ-2.2's; the user guide `docs/axJSON/user-guide.md`
@@ -140,7 +140,14 @@ not know has nothing to offer. JSON Schema stays a non-goal (G3).
   The table is written out as `docs/axKit/axkit-list 2.options.json` (the format `axkit-options 1`) for a program
   that is not axKit; a test holds the file to the table, and tests hold the table to what the readers take
   (`ListOptionsTests`, axTask's `ListActionsTests`).
-- AJ-5.1a **The keys are Alt with an arrow** (the maintainer's decision of 2026-11-21, on hearing the first keys,
+- AJ-5.1b **The keys are Ctrl with a letter since K3** (2026-11-30, the maintainer's decision that Alt+Up and Alt+Down
+  move in every list and text, so that axJSON's own moves, batch K4, have the four Alt arrows; the free keys chosen
+  from the key map, bundle AX-8.18 rule 2, Ctrl with a letter acts on what you are on, Ctrl and Shift with it its
+  reverse): **Ctrl+P** Choose a value, P for pick; **Ctrl+D** Next value, D for down the values, as Alt+Down was, and
+  **Ctrl+Shift+D** Previous value, its reverse; **Ctrl+M** Add a member, M for member. None of the four means
+  anything to the edit control or NVDA (Ctrl+M, the edit control's Enter, is taken by the command first). AJ-5.1a
+  below was the rule until then.
+- AJ-5.1a **The keys are Alt with an arrow** (until 2026-11-30, AJ-5.1b; the maintainer's decision of 2026-11-21, on hearing the first keys,
   Alt+Down for the list and Ctrl+Shift+M for a member; his words: "alt+right would open the list that arrows would
   work inside of. and alt+up/down would change the value in-line since that is more like the up and down to select
   an item"). They follow axKit's arrows: Right goes into the value's list, Up and Down change the value as they
@@ -151,7 +158,7 @@ not know has nothing to offer. JSON Schema stays a non-goal (G3).
   you are on, its choices or a move, Alt+Up and Alt+Down in axTask's lists; Ctrl+Shift with an arrow moves by the
   parent, a paragraph in a text). The item windows' move of a field, which had Alt+Up and Alt+Down and did nothing any
   more, went with it.
-- AJ-5.2 **Choose a value**, Edit → Choose a value… (Alt+Right).
+- AJ-5.2 **Choose a value**, Edit → Choose a value… (Ctrl+P).
   With the caret on a member, on its key, in its value or just after it: a list in place of the Go to line field,
   named with the member and what it is ("type: What the field holds"), its lines the values, starting on the one
   that stands there. Enter writes the chosen value in place of the old one, quoted as the value needs, as one undo
@@ -159,12 +166,12 @@ not know has nothing to offer. JSON Schema stays a non-goal (G3).
   list, one sentence and nothing else: "title takes any value. The field's name, as it is shown and said", "No list
   of values here: put the caret on a member that has one, such as type or does", "axJSON has no options for this
   file: it has them for a list's configuration and for an item of a list", or "Not valid JSON: line 12, …".
-- AJ-5.2a **Next value and Previous value**, Edit → Next value (Alt+Down) and Previous value (Alt+Up). The value of
+- AJ-5.2a **Next value and Previous value**, Edit → Next value (Ctrl+D) and Previous value (Ctrl+Shift+D). The value of
   the member at the caret is written in line as the next or the previous of its values, as one undo step, the
   caret staying on it, and said with its place: "type: date, 4 of 8". At the last or the first value nothing
   changes: the edge sound and "type: link, the last of 8". A value that is none of the member's goes to the first,
   or from the other side to the last. Where there are no values, the sentences of AJ-5.2 and no sound.
-- AJ-5.3 **Add a member**, Edit → Add a member… (Alt+Left). With the caret in an object: a list of the members
+- AJ-5.3 **Add a member**, Edit → Add a member… (Ctrl+M). With the caret in an object: a list of the members
   that kind of object can have and does not have yet, each line the name and what it is ("key: The key that runs
   it; without one it runs from the menu"), the list named for the object ("Add a member to an action of the list").
   Enter adds the member as the object's last, with its first value: on a line of its own, indented as the member

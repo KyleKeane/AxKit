@@ -85,7 +85,8 @@ dotnet test tests/AxFile.Tests/AxFile.Tests.csproj
     - Tab, Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6 between the two lists are the item window's pane keys, named with `LogName`;
     - `ShowFavorites` (Navigation → The Favorites list);
     - the list's keys: `OpenFavorite` (Enter: `ShowInList`, the folder list on the favorite, the focus moved before the folder is said; it joins the recent folders), `RemoveSelectedFavorite` (Delete: out of the favorites, the folder untouched, saved at once), `SayFavorite` (F8: its full path and place);
-    - `FillFavorites` (Navigation → Favorites ▸, the same folders as a submenu with numbers) and `ToggleFavorite` (Ctrl+D, which fills the list again).
+    - `FillFavorites` (Navigation → Favorites ▸, the same folders as a submenu with numbers) and `ToggleFavorite` (Ctrl+D, which fills the list again);
+    - the moves of every list (bundle AX-8.18, K3, 2026-11-30; the item window's `ItemForm.Order.cs`): `OrderRefused` (the Favorites list's order is the user's; the folder list keeps its sort, the item window's words) and `WriteOrder` (the favorites in the new order, saved at once, the moved one selected, the item window's sentence said); no undo, as for the favorites' other changes.
   - `FileForm.History.cs` (AF-9.2, AF-9.3; `FileForm.Actions.cs` until 2026-11-23, when the history stopped being a list pane):
     - `_actions`, the `AxFile.Core.ActionLog`, the window's history of file operations;
     - the entry methods above (`Begin`, `Progress`, `End`, `FailAction`, `Record`), each followed by the status bar, whose left label is the newest entry's line;

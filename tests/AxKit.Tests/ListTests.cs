@@ -52,4 +52,41 @@ public sealed class ListTests
 
         Assert.True(offenders.Count == 0, "A plain ListBox where the bundle's AxKitList belongs (type-to-find and the edge earcon, AX-8.6): " + string.Join("; ", offenders));
     }
+
+    /// <summary>
+    /// AX-7.14: the last word after a burst of arrows is the row the list rests on, in every list. Every class of the
+    /// sources that is a list box (the bundle's list, the control area's two lists, which cannot derive from it) holds
+    /// a <c>RestingRow</c> of its own, or derives from the bundle's list; a list class without one fails here.
+    /// </summary>
+    [Fact]
+    public void Every_list_class_says_its_resting_row_after_a_burst()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var classes = new List<string>();
+        var offenders = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(root, file);
+            if (relative.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            {
+                continue;
+            }
+
+            var text = File.ReadAllText(file);
+            foreach (Match match in Regex.Matches(text, @"class\s+(\w+)(?:\([^)]*\))?\s*:\s*(?:Checked)?ListBox\b"))
+            {
+                classes.Add(match.Groups[1].Value);
+                // The class's own body, to the next class of the file: it makes its own RestingRow.
+                var next = text.IndexOf(" class ", match.Index + match.Length, StringComparison.Ordinal);
+                var body = next < 0 ? text[match.Index..] : text[match.Index..next];
+                if (!body.Contains("new RestingRow(", StringComparison.Ordinal))
+                {
+                    offenders.Add($"{relative}: {match.Groups[1].Value}");
+                }
+            }
+        }
+
+        Assert.Equal(["AreaCheckedList", "AreaList", "AxKitList"], classes.Order(StringComparer.Ordinal));
+        Assert.True(offenders.Count == 0, "A list without its resting row after a burst (RestingRow, AX-7.14): " + string.Join("; ", offenders));
+    }
 }

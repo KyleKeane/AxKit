@@ -24,17 +24,9 @@ public static class AxTaskKeys
     /// <summary>The move key. On a list among the sections: its section chosen (TK-3a.3). On an item, or with items selected: the list they move to (TK-4.7).</summary>
     public const Keys MoveToSection = Keys.Control | Keys.M;
 
-    /// <summary>
-    /// An item moved in its list's own order (SPEC.md TK-4.9): Alt with an arrow acts on the unit, here the item, one
-    /// place; Alt with Page Up or Page Down moves it to the top or the bottom of its parent, the list (the maintainer's
-    /// rule of 2026-11-30, bundle AX-8.19). Ctrl+Shift with Up, Down, Home and End from 2026-11-21 until then, when
-    /// Ctrl+Shift with Up and Down became the section keys of every navigator (<see cref="ItemKeys.PreviousSection"/>).
-    /// </summary>
-    public const Keys MoveItemUp = Keys.Alt | Keys.Up;
-
-    public const Keys MoveItemDown = Keys.Alt | Keys.Down;
-    public const Keys MoveItemToTop = Keys.Alt | Keys.PageUp;
-    public const Keys MoveItemToBottom = Keys.Alt | Keys.PageDown;
+    // An item moved in its list's own order (SPEC.md TK-4.9) is the item window's move since 2026-11-30 (K3,
+    // ItemKeys.MoveUp and the rest, in ItemKeys.All): Alt+Up, Alt+Down, Alt+Page Up and Alt+Page Down, axTask's own
+    // keys earlier that day, Ctrl+Shift with Up, Down, Home and End from 2026-11-21 until then.
 
     /// <summary>
     /// The eighteen keys an action of a list may have, and no other (docs/axTask/forms-framework.md AF-6.1): 1 to 9
@@ -75,10 +67,6 @@ public static class AxTaskKeys
         ("All tasks", AllTasks),
         ("Move: a list to a section, an item or the selected items to a list", MoveToSection),
         ("Find in every list", FindEverywhere),
-        ("Move the item up in its list", MoveItemUp),
-        ("Move the item down in its list", MoveItemDown),
-        ("Move the item to the top of its list", MoveItemToTop),
-        ("Move the item to the bottom of its list", MoveItemToBottom),
         // Ctrl+1 to Ctrl+3 are one entry each: the next heading at a top level, the action key in a list (TK-D14, TK-D20).
         ("Action key 1 in a list, the next heading of level 1 at a top level", NextHeading1),
         ("Action key 2 in a list, the next heading of level 2 at a top level", NextHeading2),
