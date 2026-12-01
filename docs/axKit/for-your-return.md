@@ -67,6 +67,11 @@ Updated 2026-11-28, early morning.
   built for every text field (K1) and in axDown (K2, with its fixes K2b): Ctrl and Alt with the arrows and Page,
   Alt+Enter, the no-wrap scroll. Still to do before the release: the lists (K3) and axJSON (K4), then the release
   preparation. Decisions waiting for you: the entries below marked as yours to turn back.
+- **Your decision of 2026-12-01 (before work)**: axClaude on the stream alone, the screen source deleted for 6.0.0;
+  sign-in through Claude Code's own documented sign-in command, run by axClaude, which says only whether it succeeded.
+  Stage A item 4 of `road-to-6.md`: an inventory, then the stream given sign-in, the Microsoft Store copy and AI
+  help's conversation, then the screen source, its parser, tests and recordings removed. Until it is done, no work goes
+  into the screen parsers, and a new Claude Code version is verified on the stream alone.
 - **Your answers of 2026-12-01 morning**: the firewall rule is offered, not required (axChat shows the command and
   says what is not covered without it); https to every server, this computer included, with Windows' verification or
   a fingerprint pinned after one question; axChat makes and pins a certificate for the server it starts. That settles

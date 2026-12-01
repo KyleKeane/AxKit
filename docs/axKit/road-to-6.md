@@ -44,6 +44,10 @@ from a look is fixed before the next batch; a chain ends when a look finds neith
 2. K4: axJSON's moves and jumps by the same rules.
 3. C5: axChat's https to every server, this computer included, with certificates pinned; the firewall rule offered
    (the maintainer's answers of 2026-12-01).
+4. axClaude on the stream alone (the maintainer, 2026-12-01: "abandon the screen mode in favor of fully investing in the
+   stream mode"; deleted for 6.0.0; sign-in through Claude Code's own documented command): an inventory of the screen
+   source first, then a batch that gives the stream what only the screen has (sign-in, the Microsoft Store copy, AI
+   help's conversation), then a batch that removes the screen source, its parser, tests, recordings and verification.
 
 Done when: each is committed with its look clean of High and Medium.
 
