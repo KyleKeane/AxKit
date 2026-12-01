@@ -178,6 +178,7 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 
 - `plan.md`: the direction, the order of the work in hand, and what has been asked for and is not built yet.
 - `road-to-6.md`: the stages to 6.0.0 (the work in flight, the review's batches, one data map of the bundle, the audit of every app, documents and procedures into code, the release preparation) and the standard enforced after it.
+- `working-process.md`: how a session and a batch of work run, from the brief to the pushed commit and its second look; what an agent may do; where each thing is the one source.
 - The priorities list of the private management repository (`..\axkit-management\priorities`) is the one place for
   open work (root `CLAUDE.md`, rule 9).
 - Dated records. A finished review, inventory, audit, plan or report is deleted once its results are in the code, a

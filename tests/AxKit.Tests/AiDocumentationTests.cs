@@ -154,6 +154,8 @@ public sealed class AiDocumentationTests
             ["docs/axKit/earcons.md"] = "the design of the sounds; families.md says what each means",
             ["docs/axKit/longevity.md"] = "the plan for the years ahead",
             ["docs/axKit/plan.md"] = "the plan and the apps still to come",
+            ["docs/axKit/road-to-6.md"] = "the order of the work to 6.0.0 and the standard after it",
+            ["docs/axKit/working-process.md"] = "how a session of the assistant and a batch of work run",
             // docs/axKit: how the repository is worked on.
             ["docs/axKit/adding-an-app.md"] = "how a developer adds an app",
             ["docs/axKit/commands.md"] = "the developer's commands",
