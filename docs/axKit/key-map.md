@@ -937,7 +937,7 @@ Windows' own keys, not counted: Shift+Up arrow, Shift+Down arrow, Shift+Home and
 
 ### Alt or Alt+Shift with an arrow, Page Up or Page Down: act on what you are on: its choices, or moving it
 
-6 keys of the inventory. No misfits.
+12 keys of the inventory. No misfits.
 
 ### Ctrl+Plus and Ctrl+Minus: make the text larger or smaller
 
@@ -945,7 +945,7 @@ Windows' own keys, not counted: Shift+Up arrow, Shift+Down arrow, Shift+Home and
 
 Windows' own keys, not counted: Ctrl+Plus and Ctrl+Minus.
 
-### A letter alone: in a view you read, a quick command: go to the next thing of a kind, or say something
+### A letter alone, or with Shift: in a view you read, a quick command: go to the next thing of a kind, or say something
 
 1 key of the inventory. No misfits.
 

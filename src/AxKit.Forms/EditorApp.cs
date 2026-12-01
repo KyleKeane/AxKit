@@ -108,5 +108,5 @@ public sealed record Offered(string? Said, string Name = "", IReadOnlyList<strin
 /// </summary>
 public sealed record EditorChange(string Label, Keys Key, Func<string, int, int, TextEdit> At);
 
-/// <summary>One change to the text of an editor: what replaces which characters, where the caret stands after, and what is said. A change of no characters by no text only says its sentence, with the edge sound first when <paramref name="Edge"/> (nothing more to change that way).</summary>
-public sealed record TextEdit(int Start, int Length, string Text, int Caret, string Said, bool Edge = false);
+/// <summary>One change to the text of an editor: what replaces which characters, where the caret stands after, and what is said. A change of no characters by no text only says its sentence, with the edge sound first when <paramref name="Edge"/> (nothing more to change that way). <paramref name="Selected"/>: the length of the selection after, from <paramref name="Caret"/> on, the active end where it was before (axDown's line moves, AD-12.7); 0 for a caret alone.</summary>
+public sealed record TextEdit(int Start, int Length, string Text, int Caret, string Said, bool Edge = false, int Selected = 0);

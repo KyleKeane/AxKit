@@ -4,8 +4,10 @@ namespace AxKit.Core;
 /// One change <see cref="MarkdownEdit"/> makes to a text: what replaces which characters, where the caret stands
 /// after, and what is said ("Heading 2", "Bold on"). <paramref name="Edge"/>: nothing could change (a heading of
 /// level 6 made deeper), so the edge sound comes with the sentence, and the change is of no characters by no text.
+/// <paramref name="Selected"/>: the length of the selection after the change, from <paramref name="Caret"/> on, for a
+/// move that keeps the selection it moved (<see cref="MarkdownMove"/>, the second look at K2, L1); 0 for a caret alone.
 /// </summary>
-public sealed record MarkdownChange(int Start, int Length, string Text, int Caret, string Said, bool Edge = false);
+public sealed record MarkdownChange(int Start, int Length, string Text, int Caret, string Said, bool Edge = false, int Selected = 0);
 
 /// <summary>
 /// The format commands of a Markdown text (docs/axDown/SPEC.md AD-12, 2026-11-22; the maintainer's ask: "heading

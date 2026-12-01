@@ -58,7 +58,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Code: `src/AxDown` (the window; its pure code is in `src/AxKit.Core`); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxKit.Tests`.
 - Documents: `docs/axDown/` (`nvda-test-plan.md`, `SPEC.md`, `tutorial.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axDown/`, 22 scripts (their workflows are in `docs/axKit/workflows/axDown.md`).
+- Automated checks: `tests/scripts/axDown/`, 23 scripts (their workflows are in `docs/axKit/workflows/axDown.md`).
 - Run from the sources: `scripts to run-individual-apps/run-axDown.ps1`, or `run.ps1 -App down`.
 
 ### axJSON

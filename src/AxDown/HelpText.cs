@@ -33,10 +33,10 @@ public static class HelpText
           List item and Block quote act on every line of a selection.
 
         ## Move (Actions, Move)
-          {{BundleKeys.Text(AxDownKeys.LineUp)}} and {{BundleKeys.Text(AxDownKeys.LineDown)}} move the line you are on, or every line of a selection, above the line before or below the line after, and say where: "Moved below line 12".
+          {{BundleKeys.Text(AxDownKeys.LineUp)}} and {{BundleKeys.Text(AxDownKeys.LineDown)}} move the line you are on, or every line of a selection, above the line before or below the line after, and say where: "Moved below line 12". The selection stays on what it held, and a line inside a code block stays in it.
           {{BundleKeys.Text(AxDownKeys.SectionUp)}} and {{BundleKeys.Text(AxDownKeys.SectionDown)}} move the heading's section you are in, the heading and everything under it, past the section before or after it of the same level: "Moved below the heading Results". It never goes into a deeper level or out of the heading above it.
           {{BundleKeys.Text(AxDownKeys.LineToSectionTop)}} and {{BundleKeys.Text(AxDownKeys.LineToSectionBottom)}} move the line to the top or the bottom of what is under its heading; {{BundleKeys.Text(AxDownKeys.SectionFirst)}} and {{BundleKeys.Text(AxDownKeys.SectionLast)}} move the section first or last among those of its level.
-          {{BundleKeys.Text(AxDownKeys.ListItemDeeper)}} puts the list item you are on under the item above it, {{BundleKeys.Text(AxDownKeys.ListItemShallower)}} back out, with the lines under it, and says the level: "Level 2".
+          {{BundleKeys.Text(AxDownKeys.ListItemDeeper)}} puts the list item you are on under the item above it, a numbered one first under its new parent numbered 1, {{BundleKeys.Text(AxDownKeys.ListItemShallower)}} back out, the items after it coming under it, with the lines under it, and says the level: "Level 2".
           The cursor moves with what it was in. One Undo takes a move back. Where nothing can move, it says why with the edge sound.
 
         ## Templates (Actions, Insert template)
@@ -47,7 +47,7 @@ public static class HelpText
         ## Navigation mode
           {{BundleKeys.Text(BundleKeys.ToggleMode)}} says "Navigation mode", and again "Edit mode". The status bar shows "navigation mode" after the file's name. Every window starts in edit mode.
           The letters of the Navigation menu's Ctrl keys work without Ctrl: h and Shift+H heading, 1 to 6 and Shift with them a heading of that level, k link, l list, i list item, q block quote, t table, p paragraph, each the next one and with Shift the previous one.
-          The arrows, Home, End, Page Up, Page Down and the paragraph keys move, and with Shift select, as in edit mode. Copy, Select all and the Ctrl jumps work too.
+          The arrows, Home, End, Page Up, Page Down, the line keys and the heading or paragraph keys move, and with Shift select, as in edit mode. Copy, Select all and the Ctrl jumps work too.
           Nothing changes the text: a letter that is no jump, a digit, Space, Enter, Tab, Backspace, Delete, Paste, Cut, Undo and Redo play the edge sound, and from the menus they also say "Navigation mode: press {{BundleKeys.Text(BundleKeys.ToggleMode)}} to edit".
         """ + BundleHelp.NoticesSection("axDown", "the text", navigateMenu: true);
 

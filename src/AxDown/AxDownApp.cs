@@ -90,7 +90,7 @@ public static class AxDownApp
         return items;
     }
 
-    private static TextEdit Edit(MarkdownChange change) => new(change.Start, change.Length, change.Text, change.Caret, change.Said, change.Edge);
+    private static TextEdit Edit(MarkdownChange change) => new(change.Start, change.Length, change.Text, change.Caret, change.Said, change.Edge, change.Selected);
 
     public static void Run(string[] args) => EditorHost.Run(App, Usage, args);
 }

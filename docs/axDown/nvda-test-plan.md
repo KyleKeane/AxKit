@@ -239,6 +239,13 @@ On a copy of `manual_tests/axDown/_main.md`, or any Markdown file with headings 
 4. On the second item of a list, Alt+Right: "Level 2", the item indented under the first; Alt+Left: "Level 1". On a
    plain line Alt+Right: "Not a list item: nothing changed".
 5. Ctrl+Space, then Alt+Down: the edge sound and "Navigation mode: press Ctrl+Space to edit"; nothing moves.
+5a. The second look at K2 (2026-12-01). Select two lines with Shift+Down and press Alt+Up: the same two lines are
+   still selected after the move, NVDA reading the selection as it does after a key; with the selection made upward
+   (Shift+Up), Shift+Up once more after the move extends it upward. Alt+Up onto a heading's line: the move's sentence
+   alone, no heading sound. In a numbered list, Alt+Right on "2.": "Level 2", the item now "1." under the first. On
+   the first line inside a fenced code block, Alt+Up: the edge sound and "The top of the code block: nothing moved".
+   Open `manual_tests/axDown/plain.txt`: Ctrl+Shift+Down and Ctrl+Page Down go by paragraph and its end, as in
+   every text, and Navigation, Start of the heading section is unavailable.
 6. By ear, the maintainer's: the words of each move, and whether Alt+Page should stop at the line's own heading
    (it does) or go into the deeper sections under it.
 

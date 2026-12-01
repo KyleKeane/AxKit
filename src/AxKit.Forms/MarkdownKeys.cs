@@ -36,7 +36,8 @@ public static class MarkdownKeys
     /// <summary>
     /// The arrows by the parent (AX-8.18, AX-8.19; batch K2): in a Markdown text the parent of the lines is the heading
     /// section, so Ctrl+Shift+Down and Ctrl+Shift+Up go to the next and the previous heading of any level, as Ctrl+H and
-    /// Ctrl+Shift+H do (the maintainer accepted the overlap as useful), where every other text goes by paragraph.
+    /// Ctrl+Shift+H do (the maintainer accepted the overlap as useful), where every other text goes by paragraph; in a
+    /// document that is no Markdown file (a .txt, a log) they go by paragraph too (the second look at K2, M3).
     /// </summary>
     public const Keys NextHeadingByParent = Keys.Control | Keys.Shift | Keys.Down;
     public const Keys PreviousHeadingByParent = Keys.Control | Keys.Shift | Keys.Up;
@@ -48,12 +49,13 @@ public static class MarkdownKeys
     /// <summary>
     /// The F1 texts' words of a Markdown text's line, heading and paragraph keys, from the tables, written once (axDown
     /// and axPreview, in place of <see cref="EditKeys.KeysLine"/>, whose parent is the paragraph); <paramref name="editable"/>
-    /// adds the new line keys.
+    /// adds the new line keys. The heading's meaning is a Markdown file's alone (the second look at K2, M3).
     /// </summary>
     public static string KeysLine(bool editable) =>
         EditKeys.LineKeysLine
-        + $" Here the heading is the parent of the lines: {BundleKeys.Text(PreviousHeadingByParent)} and {BundleKeys.Text(NextHeadingByParent)} go to the previous or the next heading, as {BundleKeys.Text(PreviousHeading)} and {BundleKeys.Text(NextHeading)} do; "
+        + $" In a Markdown file (.md or .markdown) the heading is the parent of the lines: {BundleKeys.Text(PreviousHeadingByParent)} and {BundleKeys.Text(NextHeadingByParent)} go to the previous or the next heading, as {BundleKeys.Text(PreviousHeading)} and {BundleKeys.Text(NextHeading)} do; "
         + $"{BundleKeys.Text(SectionStart)} and {BundleKeys.Text(SectionEnd)} to the first or the last line of the heading section, the heading and everything under it. "
+        + "In any other file these four go by paragraph, as in every text. "
         + $"{BundleKeys.Text(NextParagraph)} and {BundleKeys.Text(PreviousParagraph)} go to the next or the previous paragraph, the lines up to a blank line."
         + (editable ? " " + EditKeys.NewLineKeysLine : string.Empty);
 

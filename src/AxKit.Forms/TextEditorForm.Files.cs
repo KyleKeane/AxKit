@@ -119,6 +119,7 @@ public sealed partial class TextEditorForm
         }
 
         _path = path;
+        ShowKind();
         _document = document;
         _lastWriteTime = writeTime;
         _reloadFailed = null;
@@ -370,6 +371,7 @@ public sealed partial class TextEditorForm
 
         _document = document;
         _path = path;
+        ShowKind();
         _lastWriteTime = File.GetLastWriteTimeUtc(path);
         _reloadFailed = null;
         _changeNoticed = null;

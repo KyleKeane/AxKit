@@ -80,26 +80,33 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   after the paragraph and Alt+Shift+Enter one at the end of the file, the caret on it, one step for Undo. The
   control's own Ctrl+Up and Ctrl+Down scroll a row and leave the caret where it is, as Notepad's do, which NVDA,
   reading at the caret after the key, reported as the same text again. NVDA reads the line after Ctrl+Up and
-  Ctrl+Down; for the other keys the bundle says the line reached, or "New line 8", one announcement. In axDown's
-  own sense the heading is the parent of its lines, so Ctrl+Shift+Up and Down and Ctrl+Page Up and Down go by it
-  here (AD-2.3b), and the paragraph has its letter, Ctrl+P.
+  Ctrl+Down; for the other keys the bundle says the line reached, or "New line 8", one announcement. In a Markdown
+  document the heading is the parent of its lines, so Ctrl+Shift+Up and Down and Ctrl+Page Up and Down go by it
+  there (AD-2.3b), and the paragraph has its letter, Ctrl+P.
 - AD-2.3b **The heading as the parent** (batch K2, the maintainer's rules of 2026-11-30: "Ctrl+arrow moves by the
   unit, Ctrl+Shift by the parent; Page goes to the edge; letters with Ctrl jump to the next thing of a kind, Ctrl+Shift
-  to the previous"; the same in axPreview, whose text is Markdown too). A heading's section is the heading and
+  to the previous"; the same in axPreview). In a Markdown document alone, a file of a Markdown kind (`.md`,
+  `.markdown`; `MarkdownOutline.Extensions`) or a new document of axDown's, decided as each document is shown: in any
+  other file (a `.txt`, a log, JSON, code) Ctrl+Shift+Up and Down and Ctrl+Page Up and Down keep the bundle's meaning,
+  by paragraph (AX-8.19), and the menu items of the section's edges are unavailable (the second look at K2,
+  2026-12-01, M3). A heading's section is the heading and
   everything under it, deeper headings with their content, up to the next heading of the same or a higher level, or
   the end of the file; the lines before the first heading are a section of no heading. A line starting with # in a
-  fenced code block is no heading (section 9). **Ctrl+Shift+Down** and **Ctrl+Shift+Up** go to the next and the
+  fenced code block, a front matter block or an HTML comment, or indented under a list item, is no heading, and a
+  setext heading is none either (section 9). **Ctrl+Shift+Down** and **Ctrl+Shift+Up** go to the next and the
   previous heading of any level, exactly as Ctrl+H and Ctrl+Shift+H, said the same way ("Install, heading level 2",
   "No next heading"; the maintainer accepted the overlap as useful). **Ctrl+Page Up** goes to the first line of the
   section the caret is in, its heading (the innermost section: inside a level 3 heading's text, that heading), said
   as a heading jump says it; **Ctrl+Page Down** to the end of the section's last line with text, deeper headings'
-  content included, the line said; where the caret is there already, the edge sound alone. **Ctrl+P** and
+  content included, the line said; where the caret is there already, or past it on a blank line after the section's
+  text (the key never goes back), the edge sound alone. **Ctrl+P** and
   **Ctrl+Shift+P** go to the next and the previous paragraph, a paragraph as every text field has it (AX-8.19), its
   first line said ("No next paragraph" when there is none); in navigation mode p and Shift+P. The keys are
   `MarkdownKeys` (`NextHeadingByParent`, `SectionStart`, `NextParagraph` and their pairs); the heading pair is the
   same command as Ctrl+H, its second key (`TextJump.NextAlso`); the section's edges are Navigation, Start of the
-  heading section and End of the heading section (`EditorApp.Places`); the text leaves these keys to the window in
-  navigation mode too (`AxKitTextBox.WindowTextKeys`). The notices' texts keep the bundle's paragraph keys. In code:
+  heading section and End of the heading section (`EditorApp.Places`); in a Markdown document the text leaves these
+  keys to the window in navigation mode too (`AxKitTextBox.WindowTextKeys`, empty in any other), and the commands act
+  only there (`Command.When`), so that elsewhere the keys reach the text. The notices' texts keep the bundle's paragraph keys. In code:
   `AxKit.Core/MarkdownSections` (the sections and the two places) and `MarkdownOutline` (the paragraph as a kind),
   pure and tested (`MarkdownSectionsTests`).
 - AD-2.3a With word wrap off the view moves one character at a time as the caret passes the right or the left edge,
@@ -259,7 +266,8 @@ and Escape on a notice; Ctrl+Enter, the main action (AX-8.10), save as Ctrl+S (2
 and never a line break); Page Up and Page Down one screen in an edit control; Ctrl+Up and Ctrl+Down the previous and
 next line, Alt+Enter and Alt+Shift+Enter a new line after the paragraph and at the end (AD-2.3, AX-8.19); Ctrl+Space
 edit mode or navigation mode (AD-5.3); Alt+F4 exit; Alt and F10 the menu. The bundle's Ctrl+Shift+Up and Down and
-Ctrl+Page Up and Down, by paragraph in every other text, go by heading and heading section here (AD-2.3b).
+Ctrl+Page Up and Down, by paragraph in every other text, go by heading and heading section in a Markdown document
+here (AD-2.3b).
 
 Window-specific: Ctrl+N new document; Ctrl+O open; Ctrl+Shift+S save as (Ctrl+Shift+N new window and Ctrl+W show the file in File Explorer until 2026-11-26, their menu items kept without a key); Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo (AD-2.5); F12 go to line; F11 word wrap (Ctrl+G and Ctrl+Shift+W until 2026-11-26);
 Ctrl+H heading, Ctrl+1 to Ctrl+6 a heading of that level, Ctrl+K link, Ctrl+L list, Ctrl+I list item, Ctrl+Q block
@@ -404,14 +412,18 @@ assistant's recommendations; which commands, which keys and what is said are ope
   "off". The templates he asked for with this one are AD-13, built the next day; axJSON's own format commands, if
   any are wanted beside Format, are not.
 - AD-12.7 **Moves** (batch K2, the maintainer's rules of 2026-11-30: "Alt+arrow acts on the unit, Alt+Shift+arrow on
-  its parent"; Actions, Move, after Format). Each is one undo step and one sentence; the caret moves with what it
-  was in, at its place in the line; in navigation mode nothing changes, as for Format (AD-5.3); where nothing can
+  its parent"; Actions, Move, after Format). Each is one undo step and one sentence, and only that: a move that
+  takes the caret onto a heading's line plays no heading sound (the second look at K2, L6); the caret moves with what it
+  was in, at its place in the line, and a selection a line move moved is selected again, on the same characters, its
+  active end where it was (L1); in navigation mode nothing changes, as for Format (AD-5.3); where nothing can
   move, the edge sound and the sentence why, and nothing changes. The line breaks stay where they are, so a last line
   without one keeps that and a CRLF file stays CRLF.
   - **Alt+Down** and **Alt+Up** move the logical line (everything between two line breaks, never a wrapped row of
     it), or every line a selection touches (a selection that ends at a line's start does not touch that line), below
     the next line or above the one before: "Moved below line 12", the passed line's number now; "3 lines moved above
-    line 4"; at the ends "The last line: nothing moved", "The first line: nothing moved".
+    line 4"; at the ends "The last line: nothing moved", "The first line: nothing moved". A line inside a fenced code
+    block never leaves it: at the block's edge "The top of the code block: nothing moved" or "The bottom of the code
+    block: nothing moved" (L4).
   - **Shift+Alt+Down** and **Shift+Alt+Up** move the heading section the caret is in (the innermost: inside a level 3
     heading's text, that level 3 section), with everything it holds, past the next or the previous section of the
     same level under the same heading of a higher level: never into a deeper level, never out of its parent. "Moved
@@ -422,21 +434,33 @@ assistant's recommendations; which commands, which keys and what is said are ope
     is under its heading, up to the next heading of any level, so that it stays under the same heading: above the
     first line with text there, or below the last. "Moved to the top of the section Notes" (before the first heading
     "of the text before the first heading"); there already, "At the top of the section Notes: nothing moved"; on a
-    heading line "On a heading: nothing moved" (Shift+Alt+Page Up and Down move a section).
+    heading line "On a heading: nothing moved" (Shift+Alt+Page Up and Down move a section). A line inside a fenced
+    code block goes to the top or the bottom of the block's own lines: "Moved to the top of the code block" (L4).
   - **Shift+Alt+Page Up** and **Shift+Alt+Page Down** move the heading section first or last among the sections of
     its level under the same parent: "Moved first, above the heading Install", "Moved last, below the heading Notes".
   - **Alt+Right** puts the list item the caret is on under the item above it at its level, indented to where that
-    item's words start, the list's own indent unit (two spaces under "- ", three under "1. "); **Alt+Left** puts it
-    at its parent's indentation. The lines under it (its nested items, its continuation lines) go along. Said by the
-    level it is at now, "Level 2". On a line that is no list item "Not a list item: nothing changed"; with no item
-    above at its level "No item above it at its level to go under: nothing changed"; at the left edge "Level 1:
-    nothing changed". The indentation a move rewrites is written in spaces (a tab counted as four). A dash in a fenced
-    code block is no item. Numbers of an ordered list are not renumbered.
+    item's words start, CommonMark's content column (two spaces under "- ", three under "1. ", four under "-" and a
+    tab: a tab counts to the next multiple of 4; L2); **Alt+Left** puts it at its parent's indentation. Items with up
+    to three spaces in front of the words of the item above are of its level (" * b" under "- a" is beside it). The
+    lines under it (its nested items, its continuation lines) go along; Alt+Left also takes the siblings after it
+    under it, as a word processor's outdent does, since they stay where they were and it comes out to its parent's
+    level (L3). Said by the level it is at now, "Level 2". On a line that is no list item "Not a list item: nothing changed"; with no item
+    above at its level "No item above it at its level to go under: nothing changed"; at the first level "Level 1:
+    nothing changed". Only the indentation changes, at the item's own column: deeper puts the spaces in there and
+    keeps the rest of each line, shallower takes out the columns just in front of it (a tab across that column
+    written as its spaces), so each line keeps its own blanks and every character of a fenced block under the item
+    stays as it was (M6). A dash in a fenced code block is no item. An ordered item that becomes the first child of
+    its new parent is numbered 1, its "." or ")" kept, since CommonMark reads an ordered list under an item's words
+    as a list only from 1 (the second look at K2, M1, the coordinating session's decision against "not renumbered",
+    on the maintainer's return page); no other number changes.
   - In code: each move a pure function of `AxKit.Core/MarkdownMove` to one `MarkdownChange`, on the sections of
     `MarkdownSections` (`MarkdownMoveTests`: nested headings, a section at the end without a final line break, CRLF,
-    a list with mixed markers, a fenced block with lines starting with #); `AxDownApp` gives them to the shell as
+    a list with mixed markers, a fenced block with lines starting with #, and since the second look the renumbered
+    first child, tabs, a line at a code block's edge and a kept selection; `MarkdownSectionsTests` front matter,
+    comments and a heading under a list item); `AxDownApp` gives them to the shell as
     `EditorApp.Moves`. **Open, for the maintainer:** the words; whether Alt+Page should go into deeper sections (now
-    a line stays under its own heading); whether moving a list item should renumber an ordered list.
+    a line stays under its own heading); whether moving a list item should renumber the rest of an ordered list
+    (only the first child is numbered 1 now, M1).
 
 ### AD-13 Templates
 
@@ -554,11 +578,16 @@ the off-screen probe approach of axClaude checks layout and keys without disturb
 ## 9. Markdown navigation (headings since 2.1.0, the rest since 2.9.0)
 
 - `AxKit.Core/MarkdownOutline` (the bundle's since its second use, AX-6.1): from the text and a caret position, the next and previous element of each kind, outside
-  fenced code blocks (` ``` ` or `~~~`); pure, tested. Headings: a line of one to six `#` followed by a space (or
-  hashes alone), after at most three spaces; the text without the marks and closing hashes, and the level, which the
-  level keys filter by. Links: `[text](target)`, `[text][ref]`, `<https://…>` and bare addresses starting with
+  fenced code blocks (` ``` ` or `~~~`), a front matter block at the file's start (a first line `---` up to the next
+  `---` or `...`) and HTML comments that start a line (`<!--` up to the line with `-->`), whose lines have no Markdown
+  structure (the second look at K2, 2026-12-01, M5); pure, tested. Headings: a line of one to six `#` followed by a space (or
+  hashes alone), after at most three spaces, unless it is indented under a list item (its spaces reach the item's
+  words), where it is the item's own; the text without the marks and closing hashes, and the level, which the
+  level keys filter by. A setext heading (a line underlined with `=` or `-`) is no heading for these keys, the
+  sections or the moves. Links: `[text](target)`, `[text][ref]`, `<https://…>` and bare addresses starting with
   http:// or https://; not images (`![alt](src)`) and nothing inside a code span. List items: a line with a bullet
-  (`-`, `*`, `+`) or a number with `.` or `)` and a space, at any indentation. Lists: a run of items of one marker
+  (`-`, `*`, `+`) or a number with `.` or `)` and a space, at any indentation (a tab counted to the next multiple of
+  4); an item's words start at CommonMark's content column. Lists: a run of items of one marker
   kind at one indentation, with everything indented deeper and the blank lines followed by more of it; an item
   indented less or of another kind starts the next list; the items counted are the list's own, not the nested ones.
   Block quotes: a run of lines starting with `>` after at most three spaces. Tables: a header line with cells between

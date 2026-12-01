@@ -889,8 +889,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   of another kind (a rich text box, a class of its own), on a second subscription of the keys, which would move the
   caret twice, and on a window that acts on the line, paragraph or new line keys or the view itself, by their names
   in `BundleKeys` or written out (`Keys.Control | Keys.Up`), outside a key table. A window that gives a Markdown
-  text the heading as the parent (axDown, axPreview) declares the keys it takes in their place
-  (`AxKitTextBox.WindowTextKeys`) and handles them as commands of its own (docs/axDown/SPEC.md AD-2.3b).
+  text the heading as the parent (axDown, axPreview, in a Markdown file alone) declares the keys it takes in their
+  place (`AxKitTextBox.WindowTextKeys`, set again as each document is shown) and handles them as commands of its own
+  that act only then (docs/axDown/SPEC.md AD-2.3b).
 - AX-8.10 **Fields and forms: standard controls, used the standard way** (the user's decisions of 2026-11-14). The
   reason: a screen reader user in a field knows only that they are in a field. No visual clue tells what kind of
   form it is, and an interface used rarely must not need a remembered name or a change of mode. So a form is made of
@@ -1413,7 +1414,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   and the parent the paragraph (AX-8.19); in a list of the item window the unit is the item, as Up and Down, and the
   parent the section (`ItemKeys.PreviousSection`, Ctrl+Shift+Up and Ctrl+Shift+Down; axTask's Move up and Move down
   on Alt+Up and Alt+Down, Move to the top and to the bottom on Alt+Page Up and Alt+Page Down, TK-4.9). Rule 4's Alt
-  with an arrow reads "acts on what you are on" from that day. In axDown and axPreview the parent of the lines is the
+  with an arrow reads "acts on what you are on" from that day. In axDown and axPreview the parent of a Markdown file's lines is the
   heading section, and the paragraph has its letter, Ctrl+P (batch K2, docs/axDown/SPEC.md AD-2.3b; axDown's moves
   by these units AD-12.7); a list's Page keys and axJSON's values come with the later batches of the same work; axTerminal's Ctrl+Up and Ctrl+Down in its command field stay
   its history (AX-8.4), an exception the maintainer weighs.
@@ -1455,9 +1456,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   - In a form (AX-8.10) Ctrl+Up and Ctrl+Down go to the previous and the next field, the form's unit; a box of several
     lines there keeps its paragraph, Page and new line keys. In axTerminal's command field Ctrl+Up and Ctrl+Down are
     the history (AX-8.4), and navigation mode gives them the lines there too, as before. In axDown's and axPreview's
-    text, Markdown, the parent is the heading section: Ctrl+Shift+Up and Down go by heading and Ctrl+Page Up and Down
+    text of a Markdown file, the parent is the heading section: Ctrl+Shift+Up and Down go by heading and Ctrl+Page Up and Down
     to the section's first and last line, and Ctrl+P and Ctrl+Shift+P by paragraph (batch K2, docs/axDown/SPEC.md
-    AD-2.3b); their notices keep the paragraph.
+    AD-2.3b); in any other file there (a .txt, a log) the four keep the paragraph, and so do their notices.
   - The F1 texts name the keys from the table (`EditKeys.KeysLine`); the key test names them by the bundle's names
     (AX-8.12).
 

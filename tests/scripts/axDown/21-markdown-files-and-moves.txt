@@ -1,0 +1,63 @@
+# Workflow: The heading keys in a Markdown file alone, and what a move leaves as it was
+# axDown, docs/axDown/SPEC.md AD-2.3b and AD-12.7, the second look at K2 (2026-12-01): in a text file Ctrl+Shift+Up
+# and Down and Ctrl+Page Up and Down go by paragraph, as in every text (M3); in a Markdown file a number sign in the
+# front matter is no heading (M5), a numbered item made the first under the one above is numbered 1 (M1), and a move
+# that lands on a heading plays no heading sound (L6).
+file notes.txt First paragraph, line one.\nFirst paragraph, line two.\n\n# Not a heading in a text file\n\nThe third paragraph.
+file second.md ---\n# yaml comment\ntitle: x\n---\n\n# Real\n\n1. one\n2. two\n\n## Sub\n\nsub text
+
+start down {temp}\notes.txt
+expect focus notes.txt
+
+# Goal: Move by paragraph in a text file
+# Ctrl+Shift+Down: the next paragraph, the number sign line among them, said as its line.
+keys ctrl+shift+down
+expect said ! # Not a heading in a text file
+keys ctrl+shift+down
+expect said ! The third paragraph.
+keys ctrl+shift+up
+expect said ! # Not a heading in a text file
+# Check: Ctrl+Page Down goes to the end of the paragraph in a text file
+keys ctrl+home ctrl+pagedown
+expect said ! First paragraph, line two.
+expect state Line 2, Column 27 ·
+# Check: In navigation mode Ctrl+Shift+Down goes by paragraph in a text file too
+keys ctrl+space
+expect said ! Navigation mode
+keys ctrl+shift+down
+expect said ! # Not a heading in a text file
+keys ctrl+space
+expect said ! Edit mode
+close
+
+start down {temp}\second.md
+expect focus second.md
+
+# Check: A number sign in the front matter is no heading
+keys ctrl+shift+down
+expect said ! Real, heading level 1
+keys ctrl+shift+up
+expect said ! No previous heading
+
+# Goal: Make a numbered item the first under the one above
+# Alt+Right on "2. two": under "1. one", numbered 1, so that it reads as a list of its own.
+keys f12
+type 9
+keys enter
+expect focus {"name":"second.md","role":"Text","value":"2. two"}
+keys alt+right
+expect said ! Level 2
+expect focus {"name":"second.md","role":"Text","value":"   1. two"}
+keys ctrl+z
+expect said ! Undone
+
+# Check: A move that lands on a heading plays no heading sound
+# Alt+Up on "## Sub": the move's sentence alone, though the caret is on a heading's line after it.
+keys f12
+type 11
+keys enter
+expect focus {"name":"second.md","role":"Text","value":"## Sub"}
+said
+keys alt+up
+expect said ! Moved above line 11
+refuse said ♪ Heading

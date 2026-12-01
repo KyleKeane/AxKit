@@ -60,6 +60,32 @@ public sealed partial class TextEditorForm : AxKitForm
     private string? _path;
 
     /// <summary>
+    /// The bundle's text keys the app gives the heading's meaning in a Markdown document (axDown's and axPreview's
+    /// Ctrl+Shift+Up and Down and Ctrl+Page Up and Down, AD-2.3b), and the menu items of the section's places: given to
+    /// the text and made available as each document is shown (<see cref="ShowKind"/>; the second look at K2, M3).
+    /// </summary>
+    private readonly List<Keys> _markdownTextKeys = [];
+    private readonly List<ToolStripMenuItem> _placeItems = [];
+
+    /// <summary>Whether the document is Markdown, by its file's kind (<see cref="MarkdownOutline.IsMarkdownFile"/>); a new document by the app's own kind, a Markdown one in axDown.</summary>
+    private bool MarkdownDocument => MarkdownOutline.IsMarkdownFile(_path ?? "." + _app.DefaultExtension);
+
+    /// <summary>
+    /// The keys of the document's kind (M3): in a Markdown document the text leaves the heading keys to the window's
+    /// commands, in navigation mode too (<see cref="AxKitTextBox.WindowTextKeys"/>), and the section's places are
+    /// available; in any other they are the text's own, by paragraph (AX-8.19), and the places unavailable.
+    /// </summary>
+    private void ShowKind()
+    {
+        var markdown = MarkdownDocument;
+        _editor.WindowTextKeys = markdown ? _markdownTextKeys : [];
+        foreach (var item in _placeItems)
+        {
+            item.Enabled = markdown;
+        }
+    }
+
+    /// <summary>
     /// The write time of the file as this window read or wrote it; null when what is on disk under the path is not
     /// what the window holds: the path named no file when it was opened (AD-3.7), or a reload failed (AD-3.6). A file
     /// there then is one another program made or changed, and Save asks before writing over it (AD-3.6).
@@ -214,7 +240,6 @@ public sealed partial class TextEditorForm : AxKitForm
         // One item per kind under Next and under Previous, from the key pairs of the app's table (AD-D7, AX-7.2).
         var next = new ToolStripMenuItem("Ne&xt");
         var previous = new ToolStripMenuItem("&Previous");
-        var inPlaceOfTextKeys = new List<Keys>();
         foreach (var jump in _app.Jumps)
         {
             var toNext = new Command(TextJump.MenuLabel(jump), jump.Next, () => JumpTo(jump, 1)) { Mark = CommandMark.Read };
@@ -222,13 +247,14 @@ public sealed partial class TextEditorForm : AxKitForm
             Add(next, toNext);
             Add(previous, toPrevious);
             // A pair's second keys (axDown's Ctrl+Shift+Down and Up by heading, AD-2.3b), the same commands, in the
-            // place of the bundle's paragraph keys in this text.
+            // place of the bundle's paragraph keys in a Markdown document alone; in any other the keys fall through to
+            // the text, by paragraph (AX-8.19).
             foreach (var (command, also) in new[] { (toNext, jump.NextAlso), (toPrevious, jump.PreviousAlso) })
             {
                 if (also != Keys.None)
                 {
-                    AddKey(command with { Key = also });
-                    inPlaceOfTextKeys.Add(also);
+                    AddKey(command with { Key = also, When = () => MarkdownDocument });
+                    _markdownTextKeys.Add(also);
                 }
             }
         }
@@ -237,16 +263,14 @@ public sealed partial class TextEditorForm : AxKitForm
         navigate.DropDownItems.Add(previous);
         if (_app.Places is { Count: > 0 } places)
         {
-            // The places of the text's structure (AD-2.3b): the heading section's start and end on Ctrl+Page Up and Down.
+            // The places of the text's structure (AD-2.3b): the heading section's start and end on Ctrl+Page Up and
+            // Down, in a Markdown document; in any other the items are unavailable and the keys the text's own.
             foreach (var place in places)
             {
-                Add(navigate, new Command(place.Label, place.Key, () => GoToPlace(place)) { Mark = CommandMark.Read });
-                inPlaceOfTextKeys.Add(place.Key);
+                _placeItems.Add(Add(navigate, new Command(place.Label, place.Key, () => GoToPlace(place)) { Mark = CommandMark.Read, When = () => MarkdownDocument }));
+                _markdownTextKeys.Add(place.Key);
             }
         }
-
-        // The text leaves these to the commands above, in navigation mode too (AxKitTextBox.WindowTextKeys).
-        _editor.WindowTextKeys = inPlaceOfTextKeys;
 
         // Options, as axClaude's (AD-4.3): every setting in the submenu for what it is about, none outside one.
         // The item goes into the Text submenu the base makes, so it is made from the command here and its key added.
@@ -346,6 +370,7 @@ public sealed partial class TextEditorForm : AxKitForm
         Control[] body = _details is null ? [_editor, _area, _status] : [_editor, _area, _details, _status];
         PlaceControls(_menu, body);
         FitDetails();
+        ShowKind();
         LoadDocument(path);
     }
 
@@ -682,11 +707,17 @@ public sealed partial class TextEditorForm : AxKitForm
             return;
         }
 
-        ApplyEdit(change.At(_editor.Text, _editor.SelectionStart, _editor.SelectionLength));
+        // A selection whose active end is its start keeps it there after a move that selects again (AD-12.7).
+        var (anchor, caret) = EditKeys.SelectionEnds(_editor);
+        ApplyEdit(change.At(_editor.Text, _editor.SelectionStart, _editor.SelectionLength), caretAtStart: caret < anchor);
     }
 
-    /// <summary>One change to the text as one undo step (as <see cref="RunCommand"/> records its own), the caret where the edit puts it, and its sentence said.</summary>
-    private void ApplyEdit(TextEdit edit)
+    /// <summary>
+    /// One change to the text as one undo step (as <see cref="RunCommand"/> records its own), the caret where the edit
+    /// puts it, or the selection it gives with its active end at the start when <paramref name="caretAtStart"/>, and
+    /// its sentence said.
+    /// </summary>
+    private void ApplyEdit(TextEdit edit, bool caretAtStart = false)
     {
         if (edit.Edge)
         {
@@ -703,7 +734,17 @@ public sealed partial class TextEditorForm : AxKitForm
             _history.Record(before, _editor.Text, _editor.SelectionStart, -1);
             _text = _editor.Text;
             _editor.ClearUndo();
-            _editor.Select(Math.Clamp(edit.Caret, 0, _editor.TextLength), 0);
+            var from = Math.Clamp(edit.Caret, 0, _editor.TextLength);
+            var to = Math.Clamp(edit.Caret + edit.Selected, from, _editor.TextLength);
+            if (caretAtStart)
+            {
+                EditKeys.Select(_editor, to, from);
+            }
+            else
+            {
+                EditKeys.Select(_editor, from, to);
+            }
+
             _editor.ScrollToCaret();
             UpdateStatus();
         }

@@ -198,7 +198,7 @@ public static class Dispatch
         new("axDown", AxDown, "AxDown", AppGroup.Documents, Opens.Files)
         {
             Description = "axDown, a plain editor for Markdown and text files", Icon = new("Ad", 31, 110, 70), StoreEntry = true,
-            OpenWith = [".md", ".markdown", ".txt"], TypeName = "Text document (axDown)",
+            OpenWith = [.. MarkdownOutline.Extensions, ".txt"], TypeName = "Text document (axDown)",
         },
         new("axJSON", AxJSON, "AxJSON", AppGroup.Documents, Opens.Files)
         {

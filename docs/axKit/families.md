@@ -720,7 +720,7 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - `edge`: sound `Edge`.
 - `text-size`, Ctrl+Plus and Ctrl+Minus: make the text larger or smaller.
   - `changed`: no sound.
-- `letter`, A letter alone: in a view you read, a quick command: go to the next thing of a kind, or say something.
+- `letter`, A letter alone, or with Shift: in a view you read, a quick command: go to the next thing of a kind, or say something.
   - `taken`: sound `NavKey`.
   - `landed`: no sound.
   - `landed-on-heading`: sound `Heading`.

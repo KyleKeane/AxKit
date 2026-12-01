@@ -796,6 +796,22 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axDown's moves and jumps after their second look (batch K2b, 2026-12-01)
+
+What the second look at batch K2 (0cb588b3) found, fixed (`docs/axDown/SPEC.md` AD-2.3b, AD-12.7, section 9): the
+heading keys (Ctrl+Shift+Up and Down, Ctrl+Page Up and Down) mean the heading in a Markdown file alone, by paragraph
+in a .txt or any other file, in axDown and axPreview; front matter, HTML comments and a # line indented under a list
+item are no headings; an ordered item made the first child is numbered 1; a depth change keeps each line's own blanks
+and a code block's characters; CommonMark's content column and levels; a line move keeps its selection and never
+leaves a code block; Ctrl+Page Down never goes back; a move plays no heading sound; the key families' matches take
+the vocabulary's "shift+alt+". Held by `tests/AxKit.Tests` (`MarkdownMoveTests`, `MarkdownSectionsTests`,
+`KeyFamiliesTests`); played on the hidden desktop, without NVDA, on 2026-12-01: `tests/scripts/axDown` and
+`tests/scripts/axPreview` whole (axDown 21 new, axPreview 01 with a plain text file's paragraph keys). Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axDown`, `.\nvda-pass.ps1 axPreview`): scripts axDown 21 and axPreview 01.
+2. By ear (docs/axDown/nvda-test-plan.md section 10a, step 5a): what NVDA reads of a selection a line move keeps,
+   and that no heading sound follows a move onto a heading.
+
 ## Owed: axChat takes no connection while a reply is coming (batch C4d, 2026-11-30)
 
 What the second look at batch C4c (9c4700b6) found, fixed (`docs/axChat/SPEC.md` CH-2.4a, CH-5.2, CH-5.3): a Go or

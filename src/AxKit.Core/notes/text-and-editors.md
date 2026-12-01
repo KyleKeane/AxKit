@@ -26,19 +26,26 @@
 - `TextLines` (docs/axDown/SPEC.md AD-6.4, AD-3.6; 2026-10-23): the caret's line and column in an edit control's text,
   and the index of a line and column put back, clamped to the line and never between a CR and its LF.
 - `MarkdownOutline` (docs/axDown/SPEC.md §9; from AxDown.Core): the elements of a Markdown text for navigation keys,
-  outside fenced code blocks: headings with a level filter, links, list items and lists, block quotes and tables,
+  outside fenced code blocks, a leading front matter block and HTML comments (`TextLine.Raw`, the second look at K2,
+  M5): headings with a level filter (an indented # line under a list item is the item's, `UnderListItem`; setext
+  headings are none), links, list items and lists, block quotes and tables,
   each with `Next…` and `Previous…` from a caret position returning an `Element` with `Start` and `Spoken`; block
   kinds by line, links by position; `HeadingLineAt`, the caret's line when it is a heading, for the heading sound (AX-7.9);
   the paragraph as a kind (`NextParagraph`, `PreviousParagraph`, `TextUnits`' paragraph, for Ctrl+P, batch K2).
+  `ListItem.Content` is CommonMark's content column; indentation counts a tab to the next multiple of 4 (`Column`,
+  `Indentation`); `CodeBlocks` numbers each fenced block's lines for the moves; `Extensions` and `IsMarkdownFile`, the
+  Markdown file kinds, decide where the editors give the heading keys their meaning (M3) and axDown's file types.
 - `MarkdownSections` with `TextPlace` (docs/axDown/SPEC.md AD-2.3b, batch K2, 2026-11-30): a heading's section, the
   heading and everything under it up to the next heading of the same or a higher level (headings `MarkdownOutline`'s,
-  so none in a fence); `Lines`, the text's logical lines with their line breaks, which stay in place when lines move;
-  `SectionStart` and `SectionEnd`, the places of Ctrl+Page Up and Down. Tested in `MarkdownSectionsTests`.
+  so none in a fence, a front matter block or a comment); `Lines`, the text's logical lines with their line breaks, which stay in place when lines move;
+  `SectionStart` and `SectionEnd`, the places of Ctrl+Page Up and Down (`SectionEnd` never goes back). Tested in `MarkdownSectionsTests`.
 - `MarkdownMove` (AD-12.7, batch K2): axDown's moves, each a pure function to one `MarkdownChange`: `LineUp`,
-  `LineDown` (the line or the selection's lines), `LineToEdge` (the top or bottom of the part under its heading),
+  `LineDown` (the line or the selection's lines, the selection kept through `MarkdownChange.Selected`; never out of a
+  fenced block, `LeavesCode`), `LineToEdge` (the top or bottom of the part under its heading, or of the code block),
   `Section` and `SectionToEdge` (among the sections of its level under the same parent; each section's trailing blank
-  lines stay put), `ListDepth` (the item and the lines under it, to the item above's words or the parent's indent).
-  Tested in `MarkdownMoveTests`.
+  lines stay put), `ListDepth` (the item and the lines under it, to the item above's content column or the parent's
+  indent, by CommonMark's levels; `Shift` changes only the columns at the item's own indentation; a renumbered first
+  child, M1). Tested in `MarkdownMoveTests`.
 - `MarkdownPlain` (from AxClaude.Core's `ClaudeCodeMarkdown`, moved unchanged on 2026-11-30 for axChat, its second
   use; docs/axChat/SPEC.md CH-4.2): a model's Markdown made plain to read and to hear: bold, italics and code spans
   lose their marks, never inside a code span; a fence line goes and its code stays; a table row is "Column: cell."; a

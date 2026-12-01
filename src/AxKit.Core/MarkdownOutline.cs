@@ -36,6 +36,13 @@ public sealed record Link(int Start, int End, string Text, string Target) : Elem
 public sealed record ListItem(int Start, int Indent, string Marker, string Text) : Element(Start)
 {
     public override string Spoken => Text.Length == 0 ? "blank" : Text;
+
+    /// <summary>
+    /// The column where the item's words start, CommonMark's content column: after the marker and the blanks after it
+    /// (a tab to the next multiple of 4); the marker's end and one more for an empty item or five blanks or more. A
+    /// line indented this far or further is under the item; one indented less, up to three spaces, is beside it.
+    /// </summary>
+    public int Content { get; init; }
 }
 
 /// <summary>A list: the items at its own indentation and marker kind; nested items belong to it but are not counted.</summary>
@@ -58,36 +65,60 @@ public sealed record Table(int Start, int Rows, int Columns) : Element(Start)
 
 /// <summary>
 /// The structure of a Markdown text for the navigation keys (docs/axDown/SPEC.md §9), outside fenced code blocks (lines opening
-/// and closing with <c>```</c> or <c>~~~</c>): headings, links, lists and their items, block quotes and tables, each
-/// with a next and a previous from a caret position. The block kinds are found by line: next means on a line after
-/// the caret's, previous on a line before it, so a jump from inside one never lands on itself. Links are inline:
-/// next starts after the caret, previous ends at or before it. Pure: the text in, positions and spoken texts out;
-/// the window moves the caret.
+/// and closing with <c>```</c> or <c>~~~</c>), a leading front matter block (<c>---</c> to <c>---</c> or <c>...</c>) and
+/// HTML comments (<c>&lt;!--</c> to <c>--&gt;</c>), whose lines are no Markdown (the second look at K2, M5): headings,
+/// links, lists and their items, block quotes and tables, each with a next and a previous from a caret position. The
+/// block kinds are found by line: next means on a line after the caret's, previous on a line before it, so a jump from
+/// inside one never lands on itself. Links are inline: next starts after the caret, previous ends at or before it.
+/// Only ATX headings (a line starting with #) are headings; a setext heading (a line underlined with = or -) is not.
+/// Pure: the text in, positions and spoken texts out; the window moves the caret.
 /// </summary>
 public static class MarkdownOutline
 {
-    private sealed record TextLine(int Start, string Text, bool InFence);
+    /// <summary>
+    /// The Markdown file kinds, by extension: a document of one of these is Markdown, where the heading is the parent
+    /// of the lines (docs/axDown/SPEC.md AD-2.3b); every other file, a .txt among them, keeps the bundle's paragraph keys.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Extensions = [".md", ".markdown"];
+
+    /// <summary>Whether a path (or a bare extension's name, "x.md") is of a Markdown file kind (<see cref="Extensions"/>).</summary>
+    public static bool IsMarkdownFile(string path) =>
+        Extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// A line with its start offset, <c>\r</c> dropped. <paramref name="InFence"/>: a fence line or a line inside a
+    /// fence; <paramref name="Hidden"/>: a line of the front matter or of an HTML comment; <paramref name="Code"/>: the
+    /// number of the fenced block whose content the line is (between its fence lines), -1 for any other line.
+    /// </summary>
+    private sealed record TextLine(int Start, string Text, bool InFence, bool Hidden, int Code)
+    {
+        /// <summary>No Markdown structure on this line: code, front matter or a comment.</summary>
+        public bool Raw => InFence || Hidden;
+    }
 
     // ---- headings ----
 
     public static IReadOnlyList<Heading> Headings(string text)
     {
         var headings = new List<Heading>();
-        foreach (var line in Lines(text))
+        var lines = Lines(text);
+        for (var i = 0; i < lines.Count; i++)
         {
-            if (line.InFence)
+            var line = lines[i];
+            if (line.Raw)
             {
                 continue;
             }
 
             var trimmed = line.Text.TrimStart(' ');
-            if (line.Text.Length - trimmed.Length > 3)
+            var indent = line.Text.Length - trimmed.Length;
+            if (indent > 3)
             {
                 continue;
             }
 
             var level = HeadingLevel(trimmed);
-            if (level > 0)
+            if (level > 0 && !(indent > 0 && UnderListItem(lines, i, indent)))
             {
                 headings.Add(new Heading(line.Start, level, HeadingText(trimmed, level), line.Text));
             }
@@ -95,6 +126,48 @@ public static class MarkdownOutline
 
         return headings;
     }
+
+    /// <summary>
+    /// Whether an indented line continues a list item above it: the nearest item, past blank lines, code, deeper items
+    /// and lines indented as far, has its words at or before the line's indentation. Such a line starting with # is
+    /// inside the item, no heading of the text's sections (M5).
+    /// </summary>
+    private static bool UnderListItem(List<TextLine> lines, int line, int indent)
+    {
+        for (var i = line - 1; i >= 0; i--)
+        {
+            var above = lines[i];
+            if (above.Raw || above.Text.Trim().Length == 0)
+            {
+                continue;
+            }
+
+            if (ParseItem(above) is { } item)
+            {
+                if (item.Content <= indent)
+                {
+                    return true;
+                }
+
+                if (item.Indent < indent)
+                {
+                    return false;
+                }
+
+                continue;
+            }
+
+            if (Indentation(above.Text) < indent)
+            {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>For each logical line, the number of the fenced code block whose content it is, or -1: a line move never takes a line out of its code block (docs/axDown/SPEC.md AD-12.7).</summary>
+    internal static int[] CodeBlocks(string text) => [.. Lines(text).Select(line => line.Code)];
 
     /// <summary>The first heading on a line after the caret's line, of the level given (1 to 6) or of any level for 0; null when there is none.</summary>
     public static Element? NextHeading(string text, int caret, int level = 0) =>
@@ -170,7 +243,7 @@ public static class MarkdownOutline
         var links = new List<Link>();
         foreach (var line in Lines(text))
         {
-            if (line.InFence)
+            if (line.Raw)
             {
                 continue;
             }
@@ -298,7 +371,7 @@ public static class MarkdownOutline
         var items = new List<ListItem>();
         foreach (var line in Lines(text))
         {
-            if (!line.InFence && ParseItem(line) is { } item)
+            if (!line.Raw && ParseItem(line) is { } item)
             {
                 items.Add(item);
             }
@@ -319,7 +392,7 @@ public static class MarkdownOutline
         var index = 0;
         while (index < lines.Count)
         {
-            var first = lines[index].InFence ? null : ParseItem(lines[index]);
+            var first = lines[index].Raw ? null : ParseItem(lines[index]);
             if (first is null)
             {
                 index++;
@@ -328,7 +401,7 @@ public static class MarkdownOutline
 
             var items = new List<ListItem> { first };
             var next = index + 1;
-            while (next < lines.Count && !lines[next].InFence)
+            while (next < lines.Count && !lines[next].Raw)
             {
                 var line = lines[next];
                 if (ParseItem(line) is { } item)
@@ -353,7 +426,7 @@ public static class MarkdownOutline
                         after++;
                     }
 
-                    if (after < lines.Count && !lines[after].InFence && Continues(lines[after], first))
+                    if (after < lines.Count && !lines[after].Raw && Continues(lines[after], first))
                     {
                         next = after;
                     }
@@ -398,7 +471,7 @@ public static class MarkdownOutline
         var i = 0;
         while (i < s.Length && s[i] is ' ' or '\t')
         {
-            indent += s[i] == '\t' ? 4 : 1;
+            indent = Column(indent, s[i]);
             i++;
         }
 
@@ -433,8 +506,23 @@ public static class MarkdownOutline
             return null;
         }
 
-        return new ListItem(line.Start, indent, s[i..markerEnd], s[markerEnd..].Trim());
+        // The content column (CommonMark 5.2): the blanks after the marker counted by tab stops; none (an empty item)
+        // or five and more (code inside the item) give the marker's end and one.
+        var afterMarker = indent + markerEnd - i;
+        var column = afterMarker;
+        var at = markerEnd;
+        while (at < s.Length && s[at] is ' ' or '\t')
+        {
+            column = Column(column, s[at]);
+            at++;
+        }
+
+        var content = at == s.Length || column - afterMarker > 4 ? afterMarker + 1 : column;
+        return new ListItem(line.Start, indent, s[i..markerEnd], s[markerEnd..].Trim()) { Content = content };
     }
+
+    /// <summary>The column after a blank at <paramref name="column"/>: one more for a space, the next multiple of 4 for a tab.</summary>
+    internal static int Column(int column, char blank) => blank == '\t' ? ((column / 4) + 1) * 4 : column + 1;
 
     /// <summary>Two bullets with the same character, or two numbers with the same delimiter.</summary>
     private static bool SameKind(ListItem a, ListItem b) =>
@@ -443,23 +531,18 @@ public static class MarkdownOutline
     private static bool Continues(TextLine line, ListItem first) =>
         ParseItem(line) is { } item ? item.Indent > first.Indent || (item.Indent == first.Indent && SameKind(first, item)) : Indentation(line.Text) > first.Indent;
 
-    private static int Indentation(string s)
+    /// <summary>A line's indentation in columns, a tab to the next multiple of 4.</summary>
+    internal static int Indentation(string s)
     {
         var indent = 0;
         foreach (var c in s)
         {
-            if (c == ' ')
-            {
-                indent++;
-            }
-            else if (c == '\t')
-            {
-                indent += 4;
-            }
-            else
+            if (c is not (' ' or '\t'))
             {
                 break;
             }
+
+            indent = Column(indent, c);
         }
 
         return indent;
@@ -501,7 +584,7 @@ public static class MarkdownOutline
     /// <summary>The line's text without its quote marks when it is a quote line; null otherwise.</summary>
     private static string? QuoteText(TextLine line)
     {
-        if (line.InFence)
+        if (line.Raw)
         {
             return null;
         }
@@ -533,12 +616,12 @@ public static class MarkdownOutline
         {
             var header = lines[index];
             var delimiter = lines[index + 1];
-            var columns = header.InFence ? 0 : Cells(header.Text).Count;
-            if (columns > 0 && !delimiter.InFence && IsDelimiterRow(delimiter.Text))
+            var columns = header.Raw ? 0 : Cells(header.Text).Count;
+            if (columns > 0 && !delimiter.Raw && IsDelimiterRow(delimiter.Text))
             {
                 var rows = 1;
                 var next = index + 2;
-                while (next < lines.Count && !lines[next].InFence && lines[next].Text.Contains('|'))
+                while (next < lines.Count && !lines[next].Raw && lines[next].Text.Contains('|'))
                 {
                     rows++;
                     next++;
@@ -650,25 +733,20 @@ public static class MarkdownOutline
 
     // ---- shared ----
 
-    /// <summary>The lines with their start offsets, <c>\r</c> dropped; a fence line and every line inside a fence are marked.</summary>
+    /// <summary>
+    /// The lines with their start offsets, <c>\r</c> dropped; a fence line and every line inside a fence are marked, and
+    /// so are the lines of a front matter block at the text's start and of an HTML comment that starts a line (up to
+    /// three spaces before it), each up to and with the line that closes it.
+    /// </summary>
     private static List<TextLine> Lines(string text)
     {
-        var lines = new List<TextLine>();
-        var inFence = false;
+        var split = new List<(int Start, string Text)>();
         var start = 0;
         while (start <= text.Length)
         {
             var end = text.IndexOf('\n', start);
             var lineEnd = end < 0 ? text.Length : end;
-            var line = text.AsSpan(start, lineEnd - start).TrimEnd('\r').ToString();
-            var trimmed = line.TrimStart(' ');
-            var fenceLine = line.Length - trimmed.Length <= 3 && (trimmed.StartsWith("```") || trimmed.StartsWith("~~~"));
-            if (fenceLine)
-            {
-                inFence = !inFence;
-            }
-
-            lines.Add(new TextLine(start, line, inFence || fenceLine));
+            split.Add((start, text.AsSpan(start, lineEnd - start).TrimEnd('\r').ToString()));
             if (end < 0)
             {
                 break;
@@ -677,7 +755,60 @@ public static class MarkdownOutline
             start = end + 1;
         }
 
+        var lines = new List<TextLine>(split.Count);
+        var frontMatterEnd = FrontMatterEnd(split);
+        var inFence = false;
+        var inComment = false;
+        var block = -1;
+        for (var i = 0; i < split.Count; i++)
+        {
+            var (lineStart, line) = split[i];
+            if (i <= frontMatterEnd || inComment)
+            {
+                inComment = inComment && !line.Contains("-->", StringComparison.Ordinal);
+                lines.Add(new TextLine(lineStart, line, InFence: false, Hidden: true, Code: -1));
+                continue;
+            }
+
+            var trimmed = line.TrimStart(' ');
+            var lead = line.Length - trimmed.Length <= 3;
+            var fenceLine = lead && (trimmed.StartsWith("```") || trimmed.StartsWith("~~~"));
+            if (!inFence && lead && trimmed.StartsWith("<!--", StringComparison.Ordinal))
+            {
+                inComment = trimmed.IndexOf("-->", 4, StringComparison.Ordinal) < 0;
+                lines.Add(new TextLine(lineStart, line, InFence: false, Hidden: true, Code: -1));
+                continue;
+            }
+
+            if (fenceLine)
+            {
+                inFence = !inFence;
+                block += inFence ? 1 : 0;
+            }
+
+            lines.Add(new TextLine(lineStart, line, inFence || fenceLine, Hidden: false, Code: inFence && !fenceLine ? block : -1));
+        }
+
         return lines;
+    }
+
+    /// <summary>The line that closes a front matter block opened by the text's first line, "---", with "---" or "..."; -1 when the text has none.</summary>
+    private static int FrontMatterEnd(List<(int Start, string Text)> lines)
+    {
+        if (lines.Count < 2 || lines[0].Text.TrimEnd() != "---")
+        {
+            return -1;
+        }
+
+        for (var i = 1; i < lines.Count; i++)
+        {
+            if (lines[i].Text.TrimEnd() is "---" or "...")
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private static Element? After(IEnumerable<Element> elements, int position)

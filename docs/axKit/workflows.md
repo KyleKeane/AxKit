@@ -571,7 +571,10 @@ Steps and keys: `docs/axKit/workflows/axDown.md` (in Claude's working folder: `w
     - Make a list item deeper and shallower
     - Go to the end and the start of a heading section
     - Move by paragraph
-22. **Answer a notice and use the command palette**
+22. **The heading keys in a Markdown file alone, and what a move leaves as it was**
+    - Move by paragraph in a text file
+    - Make a numbered item the first under the one above
+23. **Answer a notice and use the command palette**
     - Read the keyboard shortcuts
     - Find a command in the command palette
 

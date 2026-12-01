@@ -681,6 +681,29 @@ Starts with: Open axDown with the file moves.md.
 3. Press Ctrl+Shift+P (Paragraph; Navigation menu, Previous).
     You hear: ## Alpha.
 
+## The heading keys in a Markdown file alone, and what a move leaves as it was
+
+Starts with: Open axDown with the file notes.txt.
+
+### Move by paragraph in a text file
+
+1. Press Ctrl+Shift+Down (Heading; Navigation menu, Next).
+    You hear: # Not a heading in a text file.
+2. Press Ctrl+Shift+Down (Heading; Navigation menu, Next).
+    You hear: The third paragraph.
+3. Press Ctrl+Shift+Up (Heading; Navigation menu, Next).
+    You hear: # Not a heading in a text file.
+
+### Make a numbered item the first under the one above
+
+1. Press F12 (Go to line; Navigation menu).
+2. Type "9".
+3. Press Enter.
+4. Press Alt+Right (List item deeper; Actions menu, Move).
+    You hear: Level 2.
+5. Press Ctrl+Z (Undo; Actions menu).
+    You hear: Undone.
+
 ## Answer a notice and use the command palette
 
 Starts with: Open axDown with the file notes.md.

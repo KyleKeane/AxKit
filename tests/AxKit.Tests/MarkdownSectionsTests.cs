@@ -57,4 +57,72 @@ public sealed class MarkdownSectionsTests
         Assert.Null(MarkdownOutline.PreviousParagraph(text, 0));
         Assert.Equal("paragraph", MarkdownOutline.Name(ElementKind.Paragraph));
     }
+
+    // ---- the second look at K2 (2026-12-01): only real headings are section edges (M5) ----
+
+    private static string Apply(string text, MarkdownChange change) =>
+        text[..change.Start] + change.Text + text[(change.Start + change.Length)..];
+
+    [Fact]
+    public void A_number_sign_in_the_front_matter_is_no_heading()
+    {
+        // The reviewer's probe: "# yaml comment" was taken as a heading, and Real moved above it, into the front matter.
+        var text = "---\n# yaml comment\ntitle: x\n---\n\n# Real\ntext";
+        Assert.Equal(["Real"], MarkdownOutline.Headings(text).Select(heading => heading.Text));
+        var change = MarkdownMove.Section(text, text.IndexOf("text", StringComparison.Ordinal), -1);
+        Assert.True(change.Edge);
+        Assert.Equal("The first of its level here: nothing moved", change.Said);
+        // A text that only starts with a thematic break and never closes it has no front matter.
+        Assert.Single(MarkdownOutline.Headings("---\n# Heading"));
+    }
+
+    [Fact]
+    public void A_number_sign_inside_an_HTML_comment_is_no_heading()
+    {
+        var text = "# A\na\n<!--\n# Hidden\nh\n-->\n# C\nc";
+        Assert.Equal(["A", "C"], MarkdownOutline.Headings(text).Select(heading => heading.Text));
+        var change = MarkdownMove.Section(text, text.IndexOf("\nc", StringComparison.Ordinal) + 1, -1);
+        Assert.Equal("Moved above the heading A", change.Said);
+        Assert.Equal("# C\nc\n# A\na\n<!--\n# Hidden\nh\n-->", Apply(text, change));
+        // A comment on one line hides that line alone.
+        Assert.Equal(["B"], MarkdownOutline.Headings("<!-- # x -->\n# B").Select(heading => heading.Text));
+    }
+
+    [Fact]
+    public void An_indented_number_sign_line_under_a_list_item_is_no_heading()
+    {
+        var text = "# A\n- item\n  # Sub\n  more\n\n# B\nb";
+        Assert.Equal(["A", "B"], MarkdownOutline.Headings(text).Select(heading => heading.Text));
+        var change = MarkdownMove.Section(text, text.Length - 1, -1);
+        Assert.Equal("Moved above the heading A", change.Said);
+        Assert.Equal("# B\nb\n\n# A\n- item\n  # Sub\n  more", Apply(text, change));
+        // Outside a list an indented one is a heading still, and so is one indented less than the item's words.
+        Assert.Equal(2, MarkdownOutline.Headings("para\n\n  # Two\n- item\n # Three").Count);
+    }
+
+    [Fact]
+    public void A_setext_heading_is_no_section_edge()
+    {
+        // L4: only the # headings are; a line underlined with = is the section's text.
+        Assert.Equal(["H"], MarkdownOutline.Headings("# H\n\nTitle\n=====\nbody").Select(heading => heading.Text));
+    }
+
+    [Fact]
+    public void Ctrl_Page_Down_from_a_blank_line_after_the_sections_text_never_goes_back()
+    {
+        // L5: the caret in the gap after A's text; the end of A is behind it, so the edge sound alone.
+        var text = "## A\na\n\n\n## B\nb\n";
+        Assert.Null(MarkdownSections.SectionEnd(text, 8));
+    }
+
+    [Fact]
+    public void A_Markdown_document_is_known_by_its_file_kind()
+    {
+        // M3: the heading keys mean the heading in these files alone; a .txt keeps the paragraph keys.
+        Assert.True(MarkdownOutline.IsMarkdownFile(@"C:\notes\README.md"));
+        Assert.True(MarkdownOutline.IsMarkdownFile("x.MARKDOWN"));
+        Assert.False(MarkdownOutline.IsMarkdownFile("notes.txt"));
+        Assert.False(MarkdownOutline.IsMarkdownFile("app.log"));
+        Assert.Contains(".md", Dispatch.Apps.Single(app => app.Verb == Dispatch.AxDown).OpenWith);
+    }
 }

@@ -216,6 +216,16 @@ expect state \plain.txt","notice"
 expect focus plain.txt
 keys ctrl+h
 expect said ! No next heading
+# Check: In a plain text file Ctrl+Shift+Down and Ctrl+Page Up go by paragraph
+# axDown AD-2.3b, the second look at K2 (M3): the heading's meaning is a Markdown file's alone; here the paragraph
+# keys of every text, where a text with no blank line has a paragraph a line.
+keys ctrl+shift+down
+expect said ! Line 2 of the plain text file.
+refuse said No next heading
+keys ctrl+pagedown
+expect state Line 2, Column 31 ·
+keys ctrl+pageup
+expect state Line 2, Column 1 ·
 
 # Check: A program, a file too large and a log each open as they should
 # 1.9: the files Ctrl+O would pick, given at the start instead (the same read, AP-2.2): an .exe opens, as its readable

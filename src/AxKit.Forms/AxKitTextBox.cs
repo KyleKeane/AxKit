@@ -140,11 +140,24 @@ public class AxKitTextBox : TextBox
     /// <summary>Set while a key is being handled here, so that the window's commands (PreProcessMessage) and the control's own move (WndProc) are measured once each.</summary>
     private bool _measuring;
 
-    private (int Line, int Length) Place() => (GetLineFromCharIndex(SelectionStart), TextLength);
+    /// <summary>
+    /// The changes of the text so far: a key that changed it moved no caret of its own, even when the length stayed
+    /// (axDown's moves, which reorder lines and take the caret along: no heading sound, the move's sentence alone; the
+    /// second look at K2, L6).
+    /// </summary>
+    private int _textChanges;
+
+    protected override void OnTextChanged(EventArgs e)
+    {
+        _textChanges++;
+        base.OnTextChanged(e);
+    }
+
+    private (int Line, int Changes) Place() => (GetLineFromCharIndex(SelectionStart), _textChanges);
 
     private bool Measures(int msg) => msg is WM_KEYDOWN or WM_SYSKEYDOWN && UserMovedLine is not null && !_measuring && IsHandleCreated;
 
-    private void RaiseIfMoved((int Line, int Length) before)
+    private void RaiseIfMoved((int Line, int Changes) before)
     {
         if (IsDisposed || SelectionLength != 0)
         {
@@ -152,7 +165,7 @@ public class AxKitTextBox : TextBox
         }
 
         var after = Place();
-        if (after.Line != before.Line && after.Length == before.Length)
+        if (after.Line != before.Line && after.Changes == before.Changes)
         {
             UserMovedLine?.Invoke(this, EventArgs.Empty);
         }

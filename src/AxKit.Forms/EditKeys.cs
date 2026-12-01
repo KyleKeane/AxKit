@@ -319,7 +319,8 @@ public static class EditKeys
 
     /// <summary>
     /// The view of a focused field without word wrap, for the window checks (the automation channel's state): its first
-    /// column, counted in average characters from 1, and the whole characters between the caret and its right edge
+    /// column, counted from 1 in the control's own scroll steps (<see cref="ScrollUnit"/>, not the font's average
+    /// character width), and the whole characters between the caret and its right edge
     /// (<see cref="NoWrapView.Room"/>, -1 for a caret outside the view); null for a field that wraps or has no focus.
     /// </summary>
     internal static (int First, int Room)? View(TextBoxBase box)

@@ -11,7 +11,8 @@ public sealed record TextPlace(int Start, string Text) : Element(Start)
 /// 2026-11-30, batch K2): a heading's section is the heading and everything under it, deeper headings with their
 /// content, up to the next heading of the same or a higher level (a smaller number of signs), or the end of the text;
 /// the lines before the first heading are a section of no heading. Headings are <see cref="MarkdownOutline"/>'s, so a
-/// line starting with # inside a fenced code block is no heading. The text's lines are its logical lines
+/// line starting with # inside a fenced code block, a front matter block or an HTML comment, or one indented under a
+/// list item, is no heading, and neither is a setext heading (the second look at K2, M5 and L4). The text's lines are its logical lines
 /// (<see cref="TextUnits"/>), each with the line break after it, which stays where it is when lines move. Pure and
 /// tested (<c>MarkdownSectionsTests</c>); <see cref="MarkdownMove"/> moves by these, and the editor shell's
 /// Ctrl+Page Up and Ctrl+Page Down go to <see cref="SectionStart"/> and <see cref="SectionEnd"/>.
@@ -137,7 +138,8 @@ public static class MarkdownSections
     /// <summary>
     /// Ctrl+Page Down: the end of the last line with text of the heading section the caret is in, deeper headings'
     /// content included; before the first heading, of the last line with text before it. Null when the caret is there
-    /// already, or the section has no line with text (the edge sound).
+    /// already or past it (on a blank line after the section's text: the key never goes back), or the section has no
+    /// line with text (the edge sound).
     /// </summary>
     public static Element? SectionEnd(string text, int caret)
     {
@@ -151,7 +153,7 @@ public static class MarkdownSections
         }
 
         var to = lines.Starts[last] + lines.Contents[last].Length;
-        if (to == Math.Clamp(caret, 0, text.Length))
+        if (to <= Math.Clamp(caret, 0, text.Length))
         {
             return null;
         }

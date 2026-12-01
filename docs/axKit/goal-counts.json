@@ -424,6 +424,8 @@
     {"workflow": "Move lines, heading sections and list items, and jump by heading, section and paragraph", "goal": "Make a list item deeper and shallower", "script": "tests/scripts/axDown/20-moves-and-jumps.txt", "actions": 4},
     {"workflow": "Move lines, heading sections and list items, and jump by heading, section and paragraph", "goal": "Go to the end and the start of a heading section", "script": "tests/scripts/axDown/20-moves-and-jumps.txt", "actions": 3},
     {"workflow": "Move lines, heading sections and list items, and jump by heading, section and paragraph", "goal": "Move by paragraph", "script": "tests/scripts/axDown/20-moves-and-jumps.txt", "actions": 4},
+    {"workflow": "The heading keys in a Markdown file alone, and what a move leaves as it was", "goal": "Move by paragraph in a text file", "script": "tests/scripts/axDown/21-markdown-files-and-moves.txt", "actions": 1},
+    {"workflow": "The heading keys in a Markdown file alone, and what a move leaves as it was", "goal": "Make a numbered item the first under the one above", "script": "tests/scripts/axDown/21-markdown-files-and-moves.txt", "actions": 4},
     {"workflow": "Answer a notice and use the command palette", "goal": "Read the keyboard shortcuts", "script": "tests/scripts/axDown/notices.txt", "actions": 3},
     {"workflow": "Answer a notice and use the command palette", "goal": "Find a command in the command palette", "script": "tests/scripts/axDown/notices.txt", "actions": 3},
     {"workflow": "Browse folders and files", "goal": "Open a folder in axFile", "script": "tests/scripts/axFile/01-browse.txt", "actions": 0},

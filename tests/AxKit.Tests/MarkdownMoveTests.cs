@@ -159,7 +159,7 @@ public sealed class MarkdownMoveTests
     public void A_numbered_list_deepens_by_its_own_marker_and_mixed_markers_by_the_item_above()
     {
         var numbered = "1. one\n2. two";
-        Assert.Equal("1. one\n   2. two", Apply(numbered, MarkdownMove.ListDepth(numbered, 9, deeper: true)));
+        Assert.Equal("1. one\n   1. two", Apply(numbered, MarkdownMove.ListDepth(numbered, 9, deeper: true)));
         var mixed = "* one\n- two";
         Assert.Equal("* one\n  - two", Apply(mixed, MarkdownMove.ListDepth(mixed, 8, deeper: true)));
     }
@@ -183,5 +183,103 @@ public sealed class MarkdownMoveTests
         Assert.True(MarkdownMove.ListDepth("plain", 0, deeper: true).Edge);
         // In a fenced block a dash is no item.
         Assert.Equal("Not a list item: nothing changed", MarkdownMove.ListDepth("```\n- one\n- two\n```", 10, deeper: true).Said);
+    }
+
+    // ---- the second look at K2 (2026-12-01) ----
+
+    [Fact]
+    public void An_ordered_item_made_the_first_child_is_numbered_1_and_keeps_its_delimiter()
+    {
+        // M1: CommonMark lets an ordered list interrupt a paragraph only from 1, so "2." under "a" would be read as a's text.
+        var text = "1. a\n2. b\n3. c";
+        var change = MarkdownMove.ListDepth(text, text.IndexOf('b'), deeper: true);
+        Assert.Equal("1. a\n   1. b\n3. c", Apply(text, change));
+        Assert.Equal(Apply(text, change).IndexOf('b'), change.Caret);
+        var parens = "1) a\n2) b";
+        Assert.Equal("1) a\n   1) b", Apply(parens, MarkdownMove.ListDepth(parens, 7, deeper: true)));
+        // Two digits: the marker shrinks, the caret stays on the words.
+        var two = "10. a\n11. b";
+        var shrunk = MarkdownMove.ListDepth(two, two.IndexOf('b'), deeper: true);
+        Assert.Equal("10. a\n    1. b", Apply(two, shrunk));
+        Assert.Equal(Apply(two, shrunk).IndexOf('b'), shrunk.Caret);
+        // Under a parent that has a child already it is the second: its number stays.
+        var second = "1. a\n   1. x\n2. b";
+        Assert.Equal("1. a\n   1. x\n   2. b", Apply(second, MarkdownMove.ListDepth(second, second.IndexOf('b'), deeper: true)));
+    }
+
+    [Fact]
+    public void A_depth_change_keeps_each_lines_own_blanks_and_a_code_blocks_characters()
+    {
+        // M6, the reviewer's probe: the tab in the code under the item stays a tab; only spaces go in front.
+        var text = "- a\n- b\n  ```\n  \tcode\n  ```";
+        var change = MarkdownMove.ListDepth(text, text.IndexOf('b'), deeper: true);
+        Assert.Equal("- a\n  - b\n    ```\n    \tcode\n    ```", Apply(text, change));
+        // Items indented with a tab: the spaces go in at the item's own column, after the tab, so that it goes deeper.
+        var tabbed = "\t- a\n\t- b";
+        var deeper = Apply(tabbed, MarkdownMove.ListDepth(tabbed, tabbed.IndexOf('b'), deeper: true));
+        Assert.Equal("\t- a\n\t  - b", deeper);
+        // And back: the columns just in front of the item come out, the tab stays.
+        Assert.Equal(tabbed, Apply(deeper, MarkdownMove.ListDepth(deeper, deeper.IndexOf('b'), deeper: false)));
+    }
+
+    [Fact]
+    public void The_words_column_counts_a_tab_after_the_marker_and_one_space_in_front_is_the_same_level()
+    {
+        // L2: "-\ta" has its words at column 4 (the tab to the next multiple of 4).
+        var tab = "-\ta\n-\tb";
+        Assert.Equal("-\ta\n    -\tb", Apply(tab, MarkdownMove.ListDepth(tab, tab.IndexOf('b'), deeper: true)));
+        // " * b" is beside "- a" (up to three spaces in front of a's words), so it can go under it, and it has no parent.
+        var oneSpace = "- a\n * b";
+        var under = MarkdownMove.ListDepth(oneSpace, oneSpace.IndexOf('b'), deeper: true);
+        Assert.Equal("- a\n  * b", Apply(oneSpace, under));
+        Assert.Equal("Level 2", under.Said);
+        Assert.Equal("Level 1: nothing changed", MarkdownMove.ListDepth(oneSpace, oneSpace.IndexOf('b'), deeper: false).Said);
+    }
+
+    [Fact]
+    public void Alt_Left_takes_the_items_following_siblings_under_it()
+    {
+        // L3, as the spec says it: d was beside b under a, and is under b now, as c is.
+        var text = "- a\n  - b\n    - c\n  - d";
+        var change = MarkdownMove.ListDepth(text, text.IndexOf('b'), deeper: false);
+        Assert.Equal("- a\n- b\n  - c\n  - d", Apply(text, change));
+        Assert.Equal("Level 1", change.Said);
+    }
+
+    [Fact]
+    public void A_line_move_never_takes_a_line_out_of_its_code_block()
+    {
+        // L4: at the block's edge the move is refused with words; Alt+Page goes to the block's own top.
+        var text = "# H\nintro\n```\ncode1\ncode2\n```\nafter";
+        var first = text.IndexOf("code1", StringComparison.Ordinal);
+        var up = MarkdownMove.LineUp(text, first, 0);
+        Assert.True(up.Edge);
+        Assert.Equal("The top of the code block: nothing moved", up.Said);
+        var last = text.IndexOf("code2", StringComparison.Ordinal);
+        Assert.Equal("The bottom of the code block: nothing moved", MarkdownMove.LineDown(text, last, 0).Said);
+        var top = MarkdownMove.LineToEdge(text, last, 0, toEnd: false);
+        Assert.Equal("# H\nintro\n```\ncode2\ncode1\n```\nafter", Apply(text, top));
+        Assert.Equal("Moved to the top of the code block", top.Said);
+        Assert.Equal("At the bottom of the code block: nothing moved", MarkdownMove.LineToEdge(text, last, 0, toEnd: true).Said);
+        // Inside the block a line still moves past another.
+        Assert.Equal("# H\nintro\n```\ncode2\ncode1\n```\nafter", Apply(text, MarkdownMove.LineDown(text, first, 0)));
+    }
+
+    [Fact]
+    public void A_line_move_keeps_the_selection_on_what_it_held()
+    {
+        // L1: lines 3 and 4 selected and moved up; the same characters are selected after, from the new start.
+        var text = "1\n2\n3\n4\n5";
+        var change = MarkdownMove.LineUp(text, 4, 3);
+        Assert.Equal("1\n3\n4\n2\n5", Apply(text, change));
+        Assert.Equal(2, change.Caret);
+        Assert.Equal(3, change.Selected);
+        // A selection to the start of the next line keeps ending after the moved lines' last break.
+        var whole = MarkdownMove.LineDown(text, 2, 4);
+        Assert.Equal("1\n4\n2\n3\n5", Apply(text, whole));
+        Assert.Equal("1\n4\n".Length, whole.Caret);
+        Assert.Equal("2\n3\n".Length, whole.Selected);
+        // A caret alone stays a caret.
+        Assert.Equal(0, MarkdownMove.LineDown(text, 0, 0).Selected);
     }
 }

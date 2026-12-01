@@ -60,6 +60,14 @@ Updated 2026-11-28, early morning.
   chain ended on 2026-11-30: its fifteenth look found no High and no Medium (four wording Lows are an item). The
   one look at the prune found five Highs, regressions of its deny-list: axGIT now opens a repository only when it
   knows every setting it holds (B4m), and a last small round (B4n) closes four conditional cases.
+- **The night of 2026-11-30 to 12-01**: axChat is built and pushed through batch C4 with every second look's fixes:
+  a conversation with your local llama.cpp server, the server started by axChat with only the safe options and its
+  libraries approved, a watchdog, kept conversations (off until you turn them on, encrypted, named by date), and the
+  shortening. Both axChat review chains ended with a clean last look; their Lows are items. Your key rules are
+  built for every text field (K1) and in axDown (K2, with its fixes K2b): Ctrl and Alt with the arrows and Page,
+  Alt+Enter, the no-wrap scroll. Still to do before the release: the lists (K3) and axJSON (K4), then the release
+  preparation. Decisions waiting for you: the firewall rule for the server (my recommendation: required before it
+  starts), the two network questions (`.local`, internal https), and the entries below marked as yours to turn back.
 - **Fable and Opus**: on 2026-11-28 you said Fable's credits were nearly spent. Every remaining fix batch has
   its written brief with the decisions in it, and the state, the order and the process are in
   `C:\Temp\axkit-tools\HANDOFF.md`, so that Opus can run them; the design work on branches (the graph's
@@ -247,6 +255,11 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **axDown's fixes (K2b)**: a deepened numbered item that becomes the first under its new parent is numbered 1 (my
+  decision, against the spec's "not renumbered", so that it renders as a nested list); the heading meaning of
+  Ctrl+Shift+Up/Down and Ctrl+Page only in Markdown files (by extension: .md, .markdown; a new axDown document counts
+  as Markdown; axPreview's Word and other converted documents keep the paragraph keys); an indented # line under a list
+  item is the item's text, not a heading.
 - **axDown's moves and jumps (K2)**: decisions you can turn back: Alt+Page keeps a line under its own heading, never
   moving it into a deeper section; every section move or jump uses the innermost section the caret is in; moving a
   list item takes the lines under it along, rewritten indentation becomes spaces, and ordered lists are not renumbered;
