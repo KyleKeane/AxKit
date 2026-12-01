@@ -796,6 +796,23 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axChat never adds a reply to a conversation opened while it came, and offers what fits the whole context (batch C4c, 2026-11-30)
+
+What the second look at batch C4b (b8e9c3ba) found, fixed (`docs/axChat/SPEC.md` CH-2.4a, CH-5.1 to CH-5.3): an
+opening refused while a reply is coming and a message refused while an opening is read, a reply added only to the
+conversation it was asked in; every exchange offered, with "little room to reply", when only that fits the whole
+context; the window's close waiting two seconds at most for the last keep; the shortening's resend asking CH-2.4a's
+question; no plain system prompt of batch C4 read or left in a `.bad` copy; old blobs written again with their
+purpose; the server marks' key never replaced on a read that failed. Held by `tests/AxChat.Tests`
+(`KeptThirdLookTests`); played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChat` whole (03
+with the opening refused while a reply comes). Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axChat`): script 03; whether "A reply is still coming: Ctrl+I stops it
+   first" is heard over the reply's speech.
+2. By ear (docs/axChat/nvda-test-plan.md section 11, step 9; section 12, step 6): the close right after a reply's
+   Done with keeping on, and the offer with little room against the real llama-server with a small context (no
+   recording gives those numbers).
+
 ## Owed: every text field's lines, paragraphs and new line keys, and the view without word wrap (batch K1, 2026-11-30)
 
 The maintainer's key work before 6.0.0, built once in the shared text field (`docs/axKit/SPEC.md` AX-8.19, AX-8.9,

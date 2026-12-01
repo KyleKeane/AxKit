@@ -75,7 +75,7 @@
     {"workflow": "Ask the model and hear its reply", "goal": "Hear how many tokens the reply took", "script": "tests/scripts/axChat/02-reply.txt", "actions": 1},
     {"workflow": "Ask the model and hear its reply", "goal": "Start a new conversation", "script": "tests/scripts/axChat/02-reply.txt", "actions": 3},
     {"workflow": "Stop a reply while it is written", "goal": "Stop the reply", "script": "tests/scripts/axChat/03-stop.txt", "actions": 1},
-    {"workflow": "Stop a reply while it is written", "goal": "Send the next message after a stop", "script": "tests/scripts/axChat/03-stop.txt", "actions": 3},
+    {"workflow": "Stop a reply while it is written", "goal": "Send the next message after a stop", "script": "tests/scripts/axChat/03-stop.txt", "actions": 2},
     {"workflow": "Hear why the server did not answer", "goal": "Hear that the key was not accepted", "script": "tests/scripts/axChat/04-errors.txt", "actions": 3},
     {"workflow": "Hear why the server did not answer", "goal": "Hear a request the server refused", "script": "tests/scripts/axChat/04-errors.txt", "actions": 4},
     {"workflow": "Hear why the server did not answer", "goal": "Hear that the model is still loading", "script": "tests/scripts/axChat/04-errors.txt", "actions": 1},

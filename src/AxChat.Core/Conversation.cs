@@ -36,6 +36,15 @@ public sealed class Conversation
     /// <summary>The model the next request names; empty for none (a server of one model).</summary>
     public string Model { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Which conversation this is: a new number at each <see cref="Clear"/> and <see cref="Load"/> (the second look at
+    /// C4b, M-a), so that a reply whose request went in one conversation is never added to the one shown after it.
+    /// </summary>
+    public int Identity { get; private set; }
+
+    /// <summary>Whether a reply to a request of the conversation <paramref name="identity"/> belongs to this one: no other conversation came since.</summary>
+    public bool IsStill(int identity) => identity == Identity;
+
     /// <summary>The user's message, the last turn until its reply comes; <paramref name="exchange"/> its block's number in the conversation shown.</summary>
     public void AddMessage(string text, int exchange = 0) => _turns.Add(new Turn(Role.User, text, exchange));
 
@@ -122,6 +131,7 @@ public sealed class Conversation
     public void Load(IEnumerable<Turn> turns)
     {
         _turns.Clear();
+        Identity++;
         foreach (var turn in turns)
         {
             var expected = _turns.Count % 2 == 0 ? Role.User : Role.Assistant;
@@ -147,6 +157,10 @@ public sealed class Conversation
         }
     }
 
-    /// <summary>A new conversation on the same connection (CH-4.8): no turns; the model and the system prompt stay.</summary>
-    public void Clear() => _turns.Clear();
+    /// <summary>A new conversation on the same connection (CH-4.8): no turns, a new <see cref="Identity"/>; the model and the system prompt stay.</summary>
+    public void Clear()
+    {
+        _turns.Clear();
+        Identity++;
+    }
 }

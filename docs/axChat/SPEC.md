@@ -123,7 +123,8 @@ Non-goals:
   "This conversation was held with another server: send it to <host>?" is asked before anything is sent, its text
   naming the kept connection it was held with (or "a server that is not among your kept connections", or "a server its
   file does not name" for a file without a mark), its list starting on the safe answer, **Keep it here unsent**
-  ("Kept here and not sent to <host>": the conversation stays shown, nothing is sent), and **Send it to <host>**,
+  ("Kept here and not sent to <host>": the conversation stays shown, nothing is sent; its text says "Nothing of it is
+  sent to <host> unless you say so", the second look at C4b, L-f), and **Send it to <host>**,
   which takes that server as the conversation's, writes the line "It goes on with ..., at your word" and its caution,
   and sends the message waiting when the question came from Enter. A connection while the conversation's server is no
   longer connected (stopped) is taken at once and asks the same, since connecting sends nothing of it.
@@ -219,8 +220,10 @@ Non-goals:
   connection in the settings (`KeptConnection.SystemPrompt`, 32768 characters at most), encrypted for the Windows
   account (the second look at C4, H2, decided under the maintainer's strictest-policy words): the file holds it only as
   `sealedSystemPrompt`, a DPAPI blob for its own purpose (`UserSecret` with a purpose, L5), never in plain text, so
-  never in a `.bad` copy either; a plain `systemPrompt` of a settings file of batch C4 is read once and written
-  encrypted at the next save; one this account cannot read is none. It goes first in every request from the next
+  never in a `.bad` copy either; a plain `systemPrompt` of a settings file of batch C4 (never released) is not read,
+  and the next save writes the connection without it (the second look at C4b, L-b); the `.bad` copy the bundle keeps
+  of a file that did not read whole is kept for mending with every `systemPrompt` member taken out, and one that is no
+  JSON and still names one is removed, which the load's error then says; one this account cannot read is none. It goes first in every request from the next
   message, of the connection in use too ("System prompt saved, sent from the next message").
 - CH-5.2 When the server says the conversation is longer than the model takes, axChat says so in one notice and
   offers to send it again without the oldest exchanges, saying how many would be left out; it never shortens a
@@ -235,8 +238,11 @@ Non-goals:
   reply without words does ("Not sent. The message is back in the field"). How many (`ContextShortening.Count`): an
   exchange is a message and its reply, the message waiting and the system prompt never left out; with the server's
   numbers, the tokens taken as spread over the text sent by its characters, as few of the oldest exchanges still
-  sent as leave a quarter of the model's context for the reply; none when even leaving out every one would not
-  (the second look at C4, M3: only what can fit is offered); without numbers, the oldest one, and the offer comes
+  sent as leave a quarter of the model's context for the reply; when no number of them leaves that quarter but
+  leaving out every one fits the whole context, every one, and the offer says "Even so, the model will have little
+  room to reply: its reply may be cut off at the length limit" (the second look at C4b, M-b,
+  `ContextShortening.LittleRoom`); none when even leaving out every one would not fit the whole context (the second
+  look at C4, M3: only what can fit is offered); without numbers, the oldest one, and the offer comes
   again if the server still refuses. With a system prompt the offer says it is sent always ("..., after the
   connection's system prompt, which is always sent"). With nothing to leave out, or nothing that can fit, the
   failure says "The message alone is longer than the model takes: nothing earlier is left to leave out" (or "...:
@@ -247,7 +253,9 @@ Non-goals:
   the exchanges are marked (`Turn.LeftOut`), never sent again, stay in the conversation with " (not sent)" at the end
   of their two markers and a line of axChat's own ("Exchange 1 is left out of what is sent from now on, so that the
   conversation fits the model; it stays here, marked not sent"), are kept so in the kept file, and the message goes
-  again in an exchange block of its own; the failed one stays with its Failed line.
+  again in an exchange block of its own; the failed one stays with its Failed line. Sent to a server the
+  conversation was not held with (an opened one), it asks CH-2.4a's question first, whose Keep it here unsent puts the
+  message back (the second look at C4b, L-a).
 - CH-5.3 Conversations are kept in `Documents\axKit\axChat\conversations`, one JSON file each, named by its first
   message and the date, and are opened again from Session, Open a conversation, where they go on. Options, Keep
   conversations turns the keeping off (section 7: on or off at first is the maintainer's choice). A kept
@@ -261,12 +269,16 @@ Non-goals:
   the names of the dialect and the model, and the server it was held with as a keyed mark (CH-2.4a; the second look
   at C4, M2: the connection's name, which holds the host at first, is no longer kept; a file of batch C4 that holds it
   is read without it), never a key, an address, a host or the connection's name. Its JSON is protected for its own
-  purpose (`KeptConversations.Purpose`, L5; a file of batch C4, protected without one, is read as before and written
-  with it at its next write). While keeping is on the conversation is written after each reply and when exchanges are
-  left out, off the window's thread, one step after another (a step never throws: whatever fails becomes its words,
-  L4). *One window per file* (M1): a new file takes its name in one step, written whole beside its place and moved
+  purpose (`KeptConversations.Purpose`, L5; a file of batch C4, protected without one, is read as before, and written
+  again with it as its window opens it, `KeptConversations.ReadHeld`, the second look at C4b, L-c; a key kept without
+  its purpose likewise as it is read). An opened conversation's file keeps its own dialect's and model's names until
+  the conversation is held again with a server (L-e). While keeping is on the conversation is written after each reply and when exchanges are
+  left out, off the window's thread, one step after another (`KeepingSteps`; a step never throws: whatever fails
+  becomes its words, L4); the window's close waits for the last step two seconds at most, and a write still unfinished
+  then is said in the log in fixed words (the second look at C4b, M-c). *One window per file* (M1): a new file takes its name in one step, written whole beside its place and moved
   there only where no file has that name (a move that never replaces), the next number otherwise, so that two windows
-  never take one name; the window holds the file (a named semaphore of its path, `KeptHold`) while it is shown, and
+  never take one name; the window holds the file (a named semaphore of its path, `KeptHold`, so one axChat window at
+  a time in this Windows session) while it is shown, and
   another window that opens it is told "This conversation is open in another axChat window" and does not open it;
   each later write replaces the file only while it is there (Windows' replace), and when it is gone, removed outside
   the window, the conversation is no longer kept, "The conversation is no longer kept, since its file is gone: ...",
@@ -284,7 +296,12 @@ Non-goals:
   replies (CH-6.1), its exchanges; then, connected to the server it was held with, that connection with its caution and
   "Opened the conversation of ..., it goes on with <host>, model ..."; connected to another, CH-2.4a's question
   before anything is sent; not connected, that the first connection asks. The kept connection is never opened by
-  itself (a conversation opened goes on in the same file). Turning keeping on while the conversation shown was removed
+  itself (a conversation opened goes on in the same file). *A reply and an opening never overlap* (the second look at
+  C4b, M-a): Open a conversation, Enter on one, and the opening's last step are each refused while a reply is coming
+  ("A reply is still coming: Ctrl+I stops it first"); while an opening is read a message is refused ("A kept
+  conversation is being opened: the message stays in the field"); a reply is added only to the conversation it was
+  asked in (`Conversation.Identity`): a conversation cleared under a reply stops it, and its end adds and keeps
+  nothing ("The reply to the conversation before ended; it is not part of this one"). Turning keeping on while the conversation shown was removed
   says that it is not kept again, from the next conversation on (L3). Delete asks "Remove this
   kept conversation?" on Keep it (a removal cannot be undone); Remove it deletes the file, the list stays without it
   or closes when none is left, and the conversation shown, when it was that one, is no longer kept. Ctrl+N starts a

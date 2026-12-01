@@ -384,7 +384,31 @@ public static class KeptConversations
     }
 
     /// <summary>A kept conversation read and decrypted; null when it is not there, not this account's, or damaged.</summary>
-    public static KeptConversation? Read(string folder, string fileName)
+    public static KeptConversation? Read(string folder, string fileName) =>
+        TextOf(folder, fileName) is { } text ? Decrypted(text) : null;
+
+    /// <summary>
+    /// A kept conversation read by the window that holds it (<see cref="KeptHold"/>): as <see cref="Read"/>, and a file
+    /// protected without its purpose (kept before 2026-11-30) written again with it at once (the second look at C4b,
+    /// L-c), so that it is read for its purpose alone from then on. A rewrite that fails leaves the file as it was.
+    /// </summary>
+    public static KeptConversation? ReadHeld(string folder, string fileName)
+    {
+        if (TextOf(folder, fileName) is not { } text || Decrypted(text) is not { } conversation)
+        {
+            return null;
+        }
+
+        if (UserSecret.Unprotect(text.Trim(), Purpose) is null)
+        {
+            Rewrite(folder, fileName, conversation);
+        }
+
+        return conversation;
+    }
+
+    /// <summary>A kept file's text, read beside a window's hold and a write in progress alike; null when it is not there or cannot be read.</summary>
+    private static string? TextOf(string folder, string fileName)
     {
         if (!IsKeptName(fileName))
         {
@@ -399,10 +423,10 @@ public static class KeptConversations
                 return null;
             }
 
-            // Read beside a window's hold and a write in progress alike: others may read and write while this reads.
+            // Others may read and write while this reads.
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             using var reader = new StreamReader(stream);
-            return Decrypted(reader.ReadToEnd());
+            return reader.ReadToEnd();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

@@ -43,6 +43,15 @@ public sealed partial class ChatForm : ConversationForm
     /// <summary>The request running, cancelled by the stop key; null while none runs.</summary>
     private CancellationTokenSource? _run;
 
+    /// <summary>The <see cref="Conversation.Identity"/> the request running was sent in (M-a): its reply is added to that conversation alone.</summary>
+    private int _runFor;
+
+    /// <summary>A kept conversation is being opened, read off the window's thread (M-a): no message is sent until it is shown or refused.</summary>
+    private bool _opening;
+
+    /// <summary>A reply is coming, or a request has not ended yet (a conversation cleared under it, M-a): no message is sent and nothing opened meanwhile.</summary>
+    private bool Replying => _transcript.Working || _run is not null;
+
     /// <summary>1 while a batch of arrived events is waiting to be taken on the window's thread.</summary>
     private int _batchDue;
 
@@ -203,6 +212,13 @@ public sealed partial class ChatForm : ConversationForm
         // M1: the kept file shown is held no longer, after the writes before it.
         LetGoOfKept();
         base.OnFormClosing(e);
+    }
+
+    /// <summary>M-c: the last keep is waited for, two seconds at most, before the window is gone and the process may end.</summary>
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        SettleKeeping();
+        base.OnFormClosed(e);
     }
 
     // ---- connecting (CH-2) ----
@@ -436,7 +452,7 @@ public sealed partial class ChatForm : ConversationForm
         if (askFirst)
         {
             _transcript.AddSystemLine($"The conversation shown was held with another server: nothing of it is sent to {HostOf(connection)} unless you say so");
-            AskSendElsewhere(connection, sendAfter: false, $"Connected to {connection.Dialect.Name}, model {model}. ");
+            AskSendElsewhere(connection, sendAfter: null, $"Connected to {connection.Dialect.Name}, model {model}. ");
             return;
         }
 
@@ -455,9 +471,16 @@ public sealed partial class ChatForm : ConversationForm
             return;
         }
 
-        if (_transcript.Working)
+        if (Replying)
         {
             Refuse("A reply is still coming: " + BundleKeys.Text(AxChatKeys.Stop) + " stops it");
+            return;
+        }
+
+        if (_opening)
+        {
+            // M-a: the conversation shown is about to be replaced; the message stays in the field.
+            Refuse(OpeningWords);
             return;
         }
 
@@ -470,7 +493,7 @@ public sealed partial class ChatForm : ConversationForm
         if (_conversation.Turns.Count > 0 && !HeldWith(connection))
         {
             // CH-2.4a, H1: a conversation held with another server goes to this one only at the user's word; the message stays in the field.
-            AskSendElsewhere(connection, sendAfter: true);
+            AskSendElsewhere(connection, sendAfter: SendMessage);
             return;
         }
 
@@ -504,6 +527,7 @@ public sealed partial class ChatForm : ConversationForm
         }
 
         var body = OpenAiChat.RequestBody(_conversation);
+        _runFor = _conversation.Identity;
         _speech.Reset();
         _responded = false;
         _replyClock.Restart();
@@ -580,6 +604,17 @@ public sealed partial class ChatForm : ConversationForm
 
         if (batch.Count == 0 || IsDisposed)
         {
+            return;
+        }
+
+        if (!_conversation.IsStill(_runFor))
+        {
+            // M-a: the conversation this reply was asked in is no longer shown: nothing of it reaches the one shown.
+            if (batch.Any(one => one.Kind is ChatEventKind.Finished or ChatEventKind.Failed))
+            {
+                EndedElsewhere();
+            }
+
             return;
         }
 
@@ -687,6 +722,31 @@ public sealed partial class ChatForm : ConversationForm
     }
 
     /// <summary>
+    /// The end of a reply whose conversation left the window while it came (M-a): the request's state ended, nothing of
+    /// the reply added, kept or taken back into the conversation shown, and the end said in fixed words.
+    /// </summary>
+    private void EndedElsewhere()
+    {
+        EventDoor.Working(false);
+        _replyClock.Stop();
+        _run = null;
+        Log.Info("axChat: a reply ended after its conversation left the window; it was not added to another");
+        UpdateStatus();
+        if (_stoppedBecause is { } why)
+        {
+            // CH-10.6: the watchdog's words are the end's, as at any reply's end.
+            _stoppedBecause = null;
+            Announce(EventKind.ProgramEnded, why, true);
+            return;
+        }
+
+        Announce(EventKind.Cancelled, "The reply to the conversation before ended; it is not part of this one", false);
+    }
+
+    /// <summary>What a message gets while a kept conversation is being opened (M-a).</summary>
+    private const string OpeningWords = "A kept conversation is being opened: the message stays in the field";
+
+    /// <summary>
     /// The message that got no reply taken back out of the conversation (CH-4.6): into the field when it is empty, else
     /// written out at the end of the conversation, the field's text kept. Returns the words that say where it went,
     /// to follow the end's words; empty when there was no message to take back.
@@ -759,7 +819,7 @@ public sealed partial class ChatForm : ConversationForm
     /// </summary>
     private void NewConversation()
     {
-        if (_transcript.Working)
+        if (Replying)
         {
             Refuse("A reply is still coming: " + BundleKeys.Text(AxChatKeys.Stop) + " stops it first");
             return;
@@ -799,6 +859,8 @@ public sealed partial class ChatForm : ConversationForm
     /// <summary>The conversation and its lines gone (CH-4.8, CH-2.4a); the connection stays. A conversation kept stays in its file, which this window holds no longer; the next one gets a file of its own (CH-5.3).</summary>
     private void ClearConversation()
     {
+        // M-a: a reply still coming belongs to the conversation that goes: it is stopped, and its end adds nothing here.
+        _run?.Cancel();
         _conversation.Clear();
         _transcript.Clear();
         LetGoOfKept();
@@ -806,6 +868,7 @@ public sealed partial class ChatForm : ConversationForm
         _startedAt = null;
         _heldWith = null;
         _heldMark = null;
+        _heldNames = null;
         _heldWords = "another server";
     }
 

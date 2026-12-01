@@ -1,3 +1,6 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using AxKit.Core;
 
 namespace AxChat.Core;
@@ -70,7 +73,95 @@ public sealed class ChatSettings : WindowSettings
     {
         var settings = SettingsFile.Load<ChatSettings>(path, out error);
         settings.Sanitize();
+        if (!PlainPromptsOutOfBadCopy(path) && error is not null)
+        {
+            error += " " + BadCopyRemovedWords;
+        }
+
         return settings;
+    }
+
+    /// <summary>What a load's error adds when the <c>.bad</c> copy was removed since it held a plain system prompt it could not be cleaned of (L-b).</summary>
+    public const string BadCopyRemovedWords = "The copy held a system prompt in plain text and could not be cleaned of it, so it was removed.";
+
+    /// <summary>A plain system prompt's member, as batch C4 wrote it, in a settings file's text.</summary>
+    private static readonly Regex PlainPromptMember = new("\"systemPrompt\"\\s*:", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// The second look at C4b, L-b: the <c>.bad</c> copy the bundle keeps of a settings file that did not read whole
+    /// (<see cref="SettingsFile"/>) is kept for mending, but never with a plain system prompt of batch C4 (never
+    /// released): every member named <c>systemPrompt</c> is taken out of it; a copy that is no JSON and still names one
+    /// is removed. False when the copy was removed; true otherwise, also when there is none or it cannot be read.
+    /// </summary>
+    public static bool PlainPromptsOutOfBadCopy(string path)
+    {
+        var bad = path + ".bad";
+        try
+        {
+            if (!File.Exists(bad))
+            {
+                return true;
+            }
+
+            var text = File.ReadAllText(bad);
+            if (!PlainPromptMember.IsMatch(text))
+            {
+                return true;
+            }
+
+            JsonNode? root;
+            try
+            {
+                // A name written twice is no JSON here either (JsonText): such a copy is removed.
+                root = JsonText.Parse(text, lenient: true);
+            }
+            catch (JsonException)
+            {
+                root = null;
+            }
+
+            if (root is null)
+            {
+                // Data written, the settings: a .bad copy that is no JSON and names a plain system prompt, removed (L-b).
+                File.Delete(bad);
+                return false;
+            }
+
+            RemovePlainPrompts(root);
+            // Data written, the settings: the .bad copy written again without a plain system prompt (L-b).
+            SafeFile.WriteAllText(bad, root.ToJsonString(SettingsFile.JsonOptions));
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return true;
+        }
+    }
+
+    private static void RemovePlainPrompts(JsonNode node)
+    {
+        if (node is JsonObject item)
+        {
+            foreach (var name in item.Select(member => member.Key).Where(key => key.Equals("systemPrompt", StringComparison.OrdinalIgnoreCase)).ToList())
+            {
+                item.Remove(name);
+            }
+
+            foreach (var (_, value) in item)
+            {
+                if (value is not null)
+                {
+                    RemovePlainPrompts(value);
+                }
+            }
+        }
+        else if (node is JsonArray list)
+        {
+            foreach (var value in list.Where(value => value is not null))
+            {
+                RemovePlainPrompts(value!);
+            }
+        }
     }
 
     /// <summary>Every save of the window's settings (CH-8.3), each connection's system prompt encrypted first (H2).</summary>

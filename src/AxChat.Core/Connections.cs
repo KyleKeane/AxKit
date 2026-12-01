@@ -42,24 +42,10 @@ public sealed class KeptConnection
     /// </summary>
     public string? SealedSystemPrompt { get; set; }
 
-    /// <summary>
-    /// The plain system prompt of a settings file written by batch C4 (2026-11-30), read once and never written again:
-    /// the next save writes it encrypted, and the plain member is gone from the file.
-    /// </summary>
-    [JsonPropertyName("systemPrompt")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? PlainSystemPromptOfC4
-    {
-        get => null;
-        set => _plainOfC4 = value;
-    }
-
     /// <summary>The purpose the system prompt is protected for (DPAPI's extra entropy, the second look at C4, L5).</summary>
     public const string PromptPurpose = "axChat system prompt";
 
     private string _systemPrompt = string.Empty;
-
-    private string? _plainOfC4;
 
     /// <summary>The text <see cref="SealedSystemPrompt"/> holds, so that a save seals again only a prompt that changed (the settings' merge compares the file's members).</summary>
     private string? _sealedText;
@@ -86,13 +72,13 @@ public sealed class KeptConnection
     }
 
     /// <summary>
-    /// The system prompt read from the file at the load: decrypted from <see cref="SealedSystemPrompt"/>, or the plain
-    /// one of a file of batch C4; one this account cannot read, or one too long, is none, and is not written again.
+    /// The system prompt read from the file at the load: decrypted from <see cref="SealedSystemPrompt"/>; one this
+    /// account cannot read, or one too long, is none, and is not written again. A plain <c>systemPrompt</c> of batch C4
+    /// (never released) is not read: the next save writes the connection without it (the second look at C4b, L-b).
     /// </summary>
     public void Unseal()
     {
-        var text = SealedSystemPrompt is { } sealedText ? UserSecret.Unprotect(sealedText, PromptPurpose) : _plainOfC4;
-        _plainOfC4 = null;
+        var text = SealedSystemPrompt is { } sealedText ? UserSecret.Unprotect(sealedText, PromptPurpose) : null;
         if (text is null || Connections.SystemPromptProblem(text) is not null)
         {
             _systemPrompt = string.Empty;
@@ -226,7 +212,7 @@ public static class Connections
             connection.Model ??= string.Empty;
             if (connection.SealedSystemPrompt is not null || connection.SystemPrompt.Length == 0)
             {
-                // A file's connection: its prompt decrypted, or the plain one of batch C4 read once (H2).
+                // A file's connection: its prompt decrypted (H2); a plain one is never read (L-b).
                 connection.Unseal();
             }
             else if (SystemPromptProblem(connection.SystemPrompt) is not null)

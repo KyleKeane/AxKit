@@ -110,3 +110,11 @@ Claude Code's stream as a source of axChat) wait for that sitting.
   last look: the server's `PATH` Windows' own folders alone, the loader's System32 mitigation, a folder that cannot
   be read in words of its own, a missing library without Windows' window, a library of another processor refused.
   Owed: its NVDA hearing.
+- 2026-11-30: C4b committed (b8e9c3ba). C4c built in the shared checkout, not yet committed
+  (`C:\Temp\axkit-tools\brief-axchat4c.md`), the second look at C4b: no opening while a reply comes and no message
+  while an opening is read, a reply added only to the conversation it was asked in (`Conversation.Identity`, M-a);
+  every exchange offered, with "little room to reply", when only that fits the whole context (`LittleRoom`, M-b); the
+  close waits two seconds at most for the last keep (`KeepingSteps`, M-c); and the Lows: the shortening's resend asks
+  CH-2.4a's question, no plain system prompt of C4 read or kept in a `.bad` copy, old blobs written again with their
+  purpose, the marks' key replaced only when DPAPI refused it, an opened file keeps its own names until held again, the
+  question's and the guide's words. Owed: its NVDA hearing.

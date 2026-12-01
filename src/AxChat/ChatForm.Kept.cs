@@ -49,8 +49,8 @@ public sealed partial class ChatForm
     /// <summary>When the conversation's first message went; null while it holds none.</summary>
     private DateTime? _startedAt;
 
-    /// <summary>The keeping's steps, one after another (writes, removals, holds given back): each waits for the one before, so that the last state is the one on disk. Its result is why a step failed, null when it did not; a step never throws (L4).</summary>
-    private Task<string?> _keeping = Task.FromResult<string?>(null);
+    /// <summary>The keeping's steps, one after another (writes, removals, holds given back): each waits for the one before, so that the last state is the one on disk; the close waits for the last (M-c).</summary>
+    private readonly KeepingSteps _keeping = new();
 
     /// <summary>A write of the conversation shown failed: it is not said to be kept until the next write succeeds.</summary>
     private bool _keepFailed;
@@ -67,6 +67,9 @@ public sealed partial class ChatForm
 
     /// <summary>The mark of an opened conversation's file, while <see cref="_heldWith"/> is not known; null otherwise.</summary>
     private string? _heldMark;
+
+    /// <summary>The dialect's and the model's names of an opened conversation's file, written back into it as they were until the conversation is held again (<see cref="HoldWith"/>; L-e); null otherwise.</summary>
+    private (string Dialect, string Model)? _heldNames;
 
     /// <summary>Who the conversation was held with, in words for the question (a kept connection's name, or the dialect and the host).</summary>
     private string _heldWords = "another server";
@@ -94,6 +97,7 @@ public sealed partial class ChatForm
     {
         _heldWith = CanonicalOf(connection);
         _heldMark = null;
+        _heldNames = null;
         _heldWords = $"{connection.Dialect.Name} at {HostOf(connection)}";
     }
 
@@ -101,22 +105,19 @@ public sealed partial class ChatForm
     private byte[]? MarkKey() => _markKey ??= HeldServer.Key(AppPaths.ChatServerMarkKeyFile);
 
     /// <summary>A step of the keeping, after every step before it, off the window's thread; whatever it throws becomes its words (L4), so the chain never stays broken.</summary>
-    private Task<string?> Chain(Func<string?> step)
+    private Task<string?> Chain(Func<string?> step) => _keeping.Then(step);
+
+    /// <summary>
+    /// The window closed (M-c): the last keep and the hold given back are waited for, at most
+    /// <see cref="KeepingSteps.CloseWait"/>, so that the process does not end in the middle of a write; one still
+    /// unfinished after that is said in the log in fixed words.
+    /// </summary>
+    private void SettleKeeping()
     {
-        var before = _keeping;
-        _keeping = Task.Run(async () =>
+        if (!_keeping.Settle(KeepingSteps.CloseWait))
         {
-            await before.ConfigureAwait(false);
-            try
-            {
-                return step();
-            }
-            catch (Exception ex)
-            {
-                return ex.Message;
-            }
-        });
-        return _keeping;
+            Log.Info(KeepingSteps.UnfinishedWords);
+        }
     }
 
     /// <summary>The conversation's file leaves the window (a new conversation, another opened, the window closing): this window's hold given back after the writes before it.</summary>
@@ -203,7 +204,9 @@ public sealed partial class ChatForm
             return;
         }
 
-        var kept = new KeptConversation(file.Started, string.Empty, _connection?.Dialect.Name ?? string.Empty, _conversation.Model, [.. _conversation.Turns]);
+        // L-e: an opened conversation not held again keeps its file's own names, not the connection's in use.
+        var (dialect, model) = _heldNames ?? (_connection?.Dialect.Name ?? string.Empty, _conversation.Model);
+        var kept = new KeptConversation(file.Started, string.Empty, dialect, model, [.. _conversation.Turns]);
         var canonical = _heldWith;
         var mark = _heldMark ?? string.Empty;
         var folder = AppPaths.ChatConversationsFolder;
@@ -323,9 +326,9 @@ public sealed partial class ChatForm
     /// <summary>Session, Open a conversation (CH-5.3): the kept conversations, newest first, each by its date and its first words, decrypted off the window's thread, in the field's place.</summary>
     private void OpenConversation()
     {
-        if (_transcript.Working)
+        if (Replying)
         {
-            Refuse("A reply is still coming: " + BundleKeys.Text(AxChatKeys.Stop) + " stops it first");
+            Refuse(ReplyComingWords);
             return;
         }
 
@@ -444,9 +447,24 @@ public sealed partial class ChatForm
         });
     }
 
-    /// <summary>Enter on a kept conversation: opened in place of the one shown; after a question when the one shown is kept nowhere.</summary>
+    /// <summary>What an opening says while a reply is coming (M-a): it is refused, and the stop key stops the reply first.</summary>
+    private static string ReplyComingWords => "A reply is still coming: " + BundleKeys.Text(AxChatKeys.Stop) + " stops it first";
+
+    /// <summary>Enter on a kept conversation: opened in place of the one shown; after a question when the one shown is kept nowhere; refused while a reply is coming or another opening runs (M-a).</summary>
     private void OpenKeptConversation(KeptEntry entry)
     {
+        if (Replying)
+        {
+            Refuse(ReplyComingWords);
+            return;
+        }
+
+        if (_opening)
+        {
+            Refuse("A kept conversation is being opened already");
+            return;
+        }
+
         if (!entry.Readable)
         {
             Refuse("This conversation cannot be read: it was kept for another Windows account, or is damaged");
@@ -492,12 +510,29 @@ public sealed partial class ChatForm
             }
         }
 
+        if (Replying)
+        {
+            Refuse(ReplyComingWords);
+            return;
+        }
+
+        // M-a: until the opening is shown or refused, a message waits (SendMessage refuses it with words).
+        _opening = true;
         // After the keeping's steps before it: a hold this window gave back (Ctrl+N) is given back before it is taken again.
-        var before = _keeping;
+        var before = _keeping.Last;
         Do(async () =>
         {
-            await before;
-            var opening = await Task.Run(() => Open(folder, entry.FileName, current, known));
+            Opening opening;
+            try
+            {
+                await before;
+                opening = await Task.Run(() => Open(folder, entry.FileName, current, known));
+            }
+            finally
+            {
+                _opening = false;
+            }
+
             if (IsDisposed)
             {
                 opening.Hold?.Dispose();
@@ -528,7 +563,8 @@ public sealed partial class ChatForm
             return new Opening(null, null, null, null, HeldElsewhere: true);
         }
 
-        if (KeptConversations.Read(folder, fileName) is not { } kept)
+        // L-c: held by this window, a file kept without its purpose is written again with it as it is read.
+        if (KeptConversations.ReadHeld(folder, fileName) is not { } kept)
         {
             hold.Dispose();
             return new Opening(null, null, null, null, HeldElsewhere: false);
@@ -562,6 +598,14 @@ public sealed partial class ChatForm
     private void ShowKeptConversation(KeptEntry entry, Opening opening)
     {
         var kept = opening.Kept!;
+        if (Replying)
+        {
+            // M-a: a reply began meanwhile; the conversation shown stays, and the file is held no longer.
+            opening.Hold?.Dispose();
+            Refuse(ReplyComingWords);
+            return;
+        }
+
         ClearConversation();
         _conversation.Load(kept.Turns);
         _conversation.Number();
@@ -570,6 +614,7 @@ public sealed partial class ChatForm
         _keepFailed = false;
         _heldWith = opening.Canonical;
         _heldMark = kept.Server;
+        _heldNames = (kept.Dialect, kept.Model);
         _heldWords = opening.ConnectionName
             ?? (kept.Server.Length == 0 ? "a server its file does not name" : "a server that is not among your kept connections");
         var when = KeptConversations.When(entry.Started);
@@ -598,28 +643,33 @@ public sealed partial class ChatForm
         }
 
         _transcript.AddSystemLine($"It was held with another server: nothing of it is sent to {HostOf(connection)} unless you say so");
-        AskSendElsewhere(connection, sendAfter: false, $"{opened}{keeping}. ");
+        AskSendElsewhere(connection, sendAfter: null, $"{opened}{keeping}. ");
     }
 
     /// <summary>
     /// CH-2.4a's question for a conversation held with another server (H1): asked at an opening, at the first connection
     /// after one, and at each message while it is not answered Send it. The list starts on the safe answer, Keep it
     /// here unsent, which sends nothing. Send it to the host takes the connection's server as the conversation's, and,
-    /// with <paramref name="sendAfter"/>, sends the message waiting in the field.
+    /// with <paramref name="sendAfter"/>, sends the message waiting (from Enter, or the shortening's, L-a); Keep it here
+    /// runs <paramref name="keptHere"/> first, whose words say where the message went.
     /// </summary>
-    private void AskSendElsewhere(Connection connection, bool sendAfter, string before = "")
+    private void AskSendElsewhere(Connection connection, Action? sendAfter, string before = "", Func<string>? keptHere = null)
     {
         var host = HostOf(connection);
-        var send = sendAfter ? "now, with your message" : "with your next message";
+        var send = sendAfter is not null ? "now, with your message" : "with your next message";
         ShowNotice(Notice.Ask($"This conversation was held with another server: send it to {host}?",
-            $"{before}The conversation shown was held with {_heldWords}. Nothing of it has been sent to {host}. Keep it here unsent sends nothing: the conversation stays shown, and your next message asks again. Send it to {host} sends the whole conversation there {send}.",
+            $"{before}The conversation shown was held with {_heldWords}. Nothing of it is sent to {host} unless you say so. Keep it here unsent sends nothing: the conversation stays shown, and your next message asks again. Send it to {host} sends the whole conversation there {send}.",
             $"&Send it to {host}", () => SendElsewhere(connection, sendAfter),
-            "&Keep it here unsent", () => Announce(EventKind.Cancelled, $"Kept here and not sent to {host}", true),
+            "&Keep it here unsent", () =>
+            {
+                var where = keptHere?.Invoke() ?? string.Empty;
+                Announce(EventKind.Cancelled, $"Kept here and not sent to {host}{where}", true);
+            },
             cancelIsDefault: true));
     }
 
-    /// <summary>Send it (H1): the conversation is now held with the connection's server; its caution written, and the message waiting sent when the question came from Enter.</summary>
-    private void SendElsewhere(Connection connection, bool sendAfter)
+    /// <summary>Send it (H1): the conversation is now held with the connection's server; its caution written, and the message waiting sent when the question came from a sending.</summary>
+    private void SendElsewhere(Connection connection, Action? sendAfter)
     {
         if (!ReferenceEquals(_connection, connection))
         {
@@ -630,9 +680,9 @@ public sealed partial class ChatForm
         HoldWith(connection);
         _transcript.AddSystemLine($"It goes on with {connection.Dialect.Name} at {HostOf(connection)}, model {ModelChoice.Shown(connection.Model)}, at your word");
         _transcript.AddCaution(CautionWho(connection));
-        if (sendAfter)
+        if (sendAfter is not null)
         {
-            SendMessage();
+            sendAfter();
             return;
         }
 
@@ -648,7 +698,8 @@ public sealed partial class ChatForm
     {
         var sent = Conversation.SentExchanges(_conversation.Turns).Count;
         var left = leaveOut == 1 ? "the oldest exchange" : $"the {leaveOut} oldest exchanges";
-        ShowNotice(Notice.Ask($"Too long for the model: send it without {left}?", ContextShortening.Offer(leaveOut, sent, overflow, _conversation.SystemPrompt.Trim().Length > 0), ContextShortening.Verb(leaveOut),
+        var littleRoom = ContextShortening.LittleRoom(_conversation.Turns, _conversation.SystemPrompt, overflow, leaveOut);
+        ShowNotice(Notice.Ask($"Too long for the model: send it without {left}?", ContextShortening.Offer(leaveOut, sent, overflow, _conversation.SystemPrompt.Trim().Length > 0, littleRoom), ContextShortening.Verb(leaveOut),
             () => SendShortened(leaveOut),
             "&No", () =>
             {
@@ -657,7 +708,11 @@ public sealed partial class ChatForm
             }).ByItself());
     }
 
-    /// <summary>The user's word (CH-5.2): the oldest exchanges left out of what is sent, marked in the conversation shown and kept, and the message sent again.</summary>
+    /// <summary>
+    /// The user's word (CH-5.2): the oldest exchanges left out of what is sent, marked in the conversation shown and
+    /// kept, and the message sent again; to a server the conversation was not held with only after CH-2.4a's question
+    /// (L-a), whose Keep it here puts the message back.
+    /// </summary>
     private void SendShortened(int leaveOut)
     {
         if (_connection is not { } connection)
@@ -670,6 +725,13 @@ public sealed partial class ChatForm
         if (_conversation.Turns.Count == 0 || _conversation.Turns[^1].Role != Role.User)
         {
             Refuse("No message waits to be sent");
+            return;
+        }
+
+        if (!HeldWith(connection))
+        {
+            // L-a: as at Enter, the conversation goes to another server only at the user's word.
+            AskSendElsewhere(connection, () => SendShortened(leaveOut), keptHere: TakeBack);
             return;
         }
 

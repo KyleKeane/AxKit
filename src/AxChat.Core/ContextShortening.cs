@@ -18,10 +18,12 @@ public sealed record ContextOverflow(int PromptTokens, int ContextTokens)
 /// CH-5.2), offered to the user and never done without his word. An exchange is a message and its reply; the message
 /// waiting for its reply is never left out, nor is the system prompt. With the server's numbers, the tokens are taken
 /// as spread over the text sent by its characters, and as few of the oldest exchanges as leave a quarter of the
-/// model's context for the reply are offered; when even leaving out every one of them would not fit, none is offered
-/// (the second look at C4, M3). Without numbers, the oldest one, and the offer comes again if the server still
-/// refuses. 0 when there is nothing to leave out or leaving out cannot fit: the message (and the system prompt) alone
-/// are too long (<see cref="NothingFits"/>). Pure.
+/// model's context for the reply are offered; when no number of them leaves that quarter but leaving out every one fits
+/// the whole context, every one is offered and the offer says the reply will have little room (<see cref="LittleRoom"/>;
+/// the second look at C4b, M-b); when even leaving out every one would not fit the whole context, none is offered (the
+/// second look at C4, M3). Without numbers, the oldest one, and the offer comes again if the server still refuses. 0
+/// when there is nothing to leave out or leaving out cannot fit: the message (and the system prompt) alone are longer
+/// than the whole context (<see cref="NothingFits"/>). Pure.
 /// </summary>
 public static class ContextShortening
 {
@@ -54,21 +56,48 @@ public static class ContextShortening
             }
         }
 
-        // M3: even without every exchange the system prompt and the message would not fit: nothing is offered.
-        return 0;
+        // The second look at C4b, M-b: without every exchange it fits the whole context, if not three quarters: every
+        // one is offered, and the offer says the reply will have little room (LittleRoom). M3: over the whole context
+        // even without every exchange, the system prompt and the message cannot fit: nothing is offered.
+        return remaining * overflow.PromptTokens <= (long)overflow.ContextTokens * total ? exchanges.Count : 0;
     }
 
     /// <summary>
-    /// The offer's words: how many exchanges would be left out and how many sent with the message, and, with a system
-    /// prompt, that it is always sent (M3).
+    /// Whether the request without the <paramref name="leaveOut"/> oldest exchanges still sent leaves less than a quarter
+    /// of the context for the reply (M-b): the offer then says the model will have little room to reply. False without
+    /// the server's numbers.
     /// </summary>
-    public static string Offer(int leaveOut, int sent, ContextOverflow overflow, bool systemPrompt)
+    public static bool LittleRoom(IReadOnlyList<Turn> turns, string systemPrompt, ContextOverflow overflow, int leaveOut)
+    {
+        long total = systemPrompt.Trim().Length == 0 ? 0 : systemPrompt.Length;
+        total += turns.Where(turn => !turn.LeftOut).Sum(turn => (long)turn.Text.Length);
+        if (overflow.PromptTokens <= 0 || overflow.ContextTokens <= 0 || total == 0)
+        {
+            return false;
+        }
+
+        var remaining = total;
+        foreach (var (message, reply) in Conversation.SentExchanges(turns).Take(Math.Max(0, leaveOut)))
+        {
+            remaining -= turns[message].Text.Length + turns[reply].Text.Length;
+        }
+
+        return remaining * overflow.PromptTokens * 4 > (long)overflow.ContextTokens * 3 * total;
+    }
+
+    /// <summary>
+    /// The offer's words: how many exchanges would be left out and how many sent with the message, with a system
+    /// prompt that it is always sent (M3), and with <paramref name="littleRoom"/> that the model will have little room
+    /// to reply (M-b).
+    /// </summary>
+    public static string Offer(int leaveOut, int sent, ContextOverflow overflow, bool systemPrompt, bool littleRoom = false)
     {
         var left = leaveOut == 1 ? "the oldest exchange" : $"the {leaveOut} oldest exchanges";
         var kept = sent - leaveOut;
         var rest = kept == 0 ? "your message alone would be sent" : kept == 1 ? "1 exchange and your message would be sent" : $"{kept} exchanges and your message would be sent";
         var prompt = systemPrompt ? ", after the connection's system prompt, which is always sent" : string.Empty;
-        return $"The conversation is longer than the model takes: {overflow.Said}. axChat can send it again without {left}: {rest}{prompt}. What is left out stays in the conversation, here and where it is kept, marked as not sent, and is not sent again. No puts the message back in the field.";
+        var room = littleRoom ? " Even so, the model will have little room to reply: its reply may be cut off at the length limit." : string.Empty;
+        return $"The conversation is longer than the model takes: {overflow.Said}. axChat can send it again without {left}: {rest}{prompt}.{room} What is left out stays in the conversation, here and where it is kept, marked as not sent, and is not sent again. No puts the message back in the field.";
     }
 
     /// <summary>

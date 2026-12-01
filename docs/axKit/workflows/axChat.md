@@ -88,8 +88,6 @@ Starts with: Open axChat.
 2. Type "And one more fact?".
 3. Press Enter.
     You hear the sound Responding.
-4. Press Ctrl+I (Stop the reply; Actions menu).
-    You hear: Stopped.
 
 ## Hear why the server did not answer
 

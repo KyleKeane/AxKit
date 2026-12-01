@@ -31,14 +31,23 @@ public static class HeldServer
 
     /// <summary>
     /// The key of the marks, read from its file, or made when there is none (put in place only if none came meanwhile,
-    /// so that two windows end with one key) or when this account cannot read the one there (the marks made with it
-    /// then match no server, and an opening asks); null when it can be neither read nor written.
+    /// so that two windows end with one key) or when the file was read and DPAPI refused it (another account's, or
+    /// damaged: the marks made with it then match no server, and an opening asks); null when it can be neither read nor
+    /// written. A file that could not be read (held by another program, refused by Windows) is never replaced: the key
+    /// is none for now, and every mark made with it still matches its server once it reads again (the second look at
+    /// C4b, L-d).
     /// </summary>
     public static byte[]? Key(string keyFile)
     {
-        if (Read(keyFile) is { } kept)
+        var (kept, unreadable) = Read(keyFile);
+        if (kept is not null)
         {
             return kept;
+        }
+
+        if (unreadable)
+        {
+            return null;
         }
 
         try
@@ -69,7 +78,7 @@ public static class HeldServer
                 }
             }
 
-            return Read(keyFile);
+            return Read(keyFile).Key;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or NotSupportedException)
         {
@@ -77,20 +86,31 @@ public static class HeldServer
         }
     }
 
-    private static byte[]? Read(string keyFile)
+    /// <summary>The key in its file; <c>Unreadable</c> when the file is there and could not be read at all, which is never a reason to replace it (L-d). A file read whose text is no key of this account's is neither.</summary>
+    private static (byte[]? Key, bool Unreadable) Read(string keyFile)
     {
+        string text;
         try
         {
-            if (!File.Exists(keyFile) || UserSecret.Unprotect(File.ReadAllText(keyFile).Trim(), Purpose) is not { } text)
+            if (!File.Exists(keyFile))
             {
-                return null;
+                return (null, false);
             }
 
-            return Convert.FromBase64String(text) is { Length: 32 } key ? key : null;
+            text = File.ReadAllText(keyFile);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return null;
+            return (null, true);
+        }
+
+        try
+        {
+            return UserSecret.Unprotect(text.Trim(), Purpose) is { } plain && Convert.FromBase64String(plain) is { Length: 32 } key ? (key, false) : (null, false);
+        }
+        catch (FormatException)
+        {
+            return (null, false);
         }
     }
 }

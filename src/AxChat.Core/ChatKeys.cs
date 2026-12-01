@@ -55,13 +55,33 @@ public static class ChatKeys
         }
     }
 
-    /// <summary>The key kept for the address; null when none is, or the file is not this account's.</summary>
+    /// <summary>
+    /// The key kept for the address; null when none is, or the file is not this account's. A key kept without its
+    /// purpose (before 2026-11-30) is written again with it as it is read (the second look at C4b, L-c).
+    /// </summary>
     public static string? Read(string folder, Uri address)
     {
         var file = FileFor(folder, address);
         try
         {
-            return File.Exists(file) ? Unsealed(File.ReadAllText(file)) : null;
+            if (!File.Exists(file))
+            {
+                return null;
+            }
+
+            var text = File.ReadAllText(file);
+            if (UserSecret.Unprotect(text.Trim(), Purpose) is { } key)
+            {
+                return key;
+            }
+
+            var old = UserSecret.Unprotect(text.Trim());
+            if (old is not null)
+            {
+                Keep(folder, address, old);
+            }
+
+            return old;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

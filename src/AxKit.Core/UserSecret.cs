@@ -8,8 +8,12 @@ namespace AxKit.Core;
 /// (DPAPI, <c>CryptProtectData</c>), called directly so that no package is needed. A copy of the file on another
 /// computer, in a backup, or read by another user is useless; a program running as the same user can still ask Windows
 /// to unprotect it, which no file-based protection prevents. Used for axClip's kept history. A <c>purpose</c> (axChat's
-/// blobs, since 2026-11-30) is given to Windows as the protection's extra entropy: a blob of one purpose is not read
-/// back for another, nor without its purpose, so that one kind of secret cannot be put in the place of another.
+/// blobs, since 2026-11-30) is given to Windows as the protection's extra entropy: a blob protected for a purpose is not
+/// read back for another, nor without it. A blob protected without a purpose is read only without one; axChat's
+/// readers read their own older blobs that way as well (protected before 2026-11-30, without a purpose), so until such
+/// a blob is written again with its purpose, a blob of another kind without a purpose could stand in its place. axChat
+/// writes such a blob again with its purpose where it reads it for use: a key at a connection, a kept conversation at
+/// its opening (the second look at C4b, L-c).
 /// </summary>
 public static class UserSecret
 {
