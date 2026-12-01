@@ -286,7 +286,17 @@ public sealed class ApprovedStartTests : IDisposable
         var refused = Assert.Throws<InvalidOperationException>(() => ServerProcess.StartApproved(ProgramFile.StartPath(NtPathOfFile(other)), held, [], Clean(), job));
 
         Assert.Equal(ServerProcess.NotTheApprovedWords, refused.Message);
-        Assert.Equal([], job.ProcessIds() ?? [-1]);
+        // The ended process leaves the job's list a moment after it has ended (seen on a loaded run and on the build
+        // computer, 2026-12-01): wait a bounded time for the list to empty, never take its first reading.
+        var ids = job.ProcessIds() ?? [-1];
+        var until = DateTime.UtcNow.AddSeconds(5);
+        while (ids.Count > 0 && DateTime.UtcNow < until)
+        {
+            Thread.Sleep(50);
+            ids = job.ProcessIds() ?? [-1];
+        }
+
+        Assert.Equal([], ids);
     }
 
     [Fact]
