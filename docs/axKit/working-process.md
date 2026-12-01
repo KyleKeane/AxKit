@@ -34,7 +34,9 @@ date, and `road-to-6.md` wins.
 5. **The commit** through `tools\commit.ps1` with exactly one of `-Item`, `-ItemDone` or `-ItemNone`, the body naming what
    was found and fixed and the test counts.
 6. **The push** (`tools\native.ps1 git push`, in the background), which runs the push check; then GitHub's build is
-   watched (match the first words of the subject: the run list cuts long subjects). A red build is fixed at once, in a
+   watched by the pushed commit's id (`gh run list --commit <sha>`: GitHub builds only the head of a push, so a wait on
+   an earlier commit's subject never ends, 2026-12-01). The push runs as a tracked background task, never with a plain
+   `&`, and nothing is committed while it runs. A red build is fixed at once, in a
    commit of its own; a test never depends on git's version, the account's rights or timing (a bounded wait, a loud
    warning where a computer cannot stage a case).
 7. **The second look**: a read-only agent on the pushed commit (`git archive` into `%TEMP%`, never the working tree),
