@@ -81,6 +81,16 @@ public sealed class KeyTests
         // the last item of the section, the parent's edges as the paragraph's in a text; a list has no paragraphs.
         .. new[] { "axTask", "axPass", "axMCP", "axAutomate", "axMedia", "axProcess", "axGIT", "axFile", "axTemplate" }
             .SelectMany(window => new[] { (window, Keys.Control | Keys.PageUp), (window, Keys.Control | Keys.PageDown) }),
+        // axJSON (docs/axJSON/SPEC.md AJ-6.2, batch K4, the maintainer's rules of 2026-11-30): in a JSON file the unit
+        // is the value and its parent the object or array around it, so Ctrl+Up and Down go to the previous and the
+        // next sibling, Ctrl+Shift with them to the parent's, Ctrl+Page Up and Down to the first and the last sibling,
+        // where every other text goes by line and paragraph (and axJSON's too, in a file of another kind).
+        ("axJSON", Keys.Control | Keys.Up),
+        ("axJSON", Keys.Control | Keys.Down),
+        ("axJSON", Keys.Control | Keys.Shift | Keys.Up),
+        ("axJSON", Keys.Control | Keys.Shift | Keys.Down),
+        ("axJSON", Keys.Control | Keys.PageUp),
+        ("axJSON", Keys.Control | Keys.PageDown),
     ];
 
     /// <summary>
@@ -324,6 +334,11 @@ public sealed class KeyTests
             // and axPreview, its first and last item in a list. axMedia's speed went to Ctrl+U and Ctrl+Shift+U, which are
             // axPass's Open URL and axGIT's Unstage.
             "Shift+Alt+Up", "Shift+Alt+Down", "Shift+Alt+Page Up", "Shift+Alt+Page Down", "Ctrl+Page Up", "Ctrl+Page Down", "Ctrl+U", "Ctrl+Shift+U",
+            // K4 (2026-11-30): axJSON's value goes into the value before it and out of its parent on Alt+Right and Left,
+            // its parent on Alt+Shift with them, where axDown's list item goes deeper and shallower and its heading takes
+            // a level; Ctrl+Up and Down go to a value's siblings in a JSON file, where axTerminal's command field goes
+            // through its history.
+            "Alt+Right", "Alt+Left", "Shift+Alt+Right", "Shift+Alt+Left", "Ctrl+Up", "Ctrl+Down",
         ];
         var differing = Windows.SelectMany(w => w.Value.Select(k => (Window: w.Key, k.Name, k.Key)))
             .GroupBy(k => k.Key)

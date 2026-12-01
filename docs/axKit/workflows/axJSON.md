@@ -239,3 +239,41 @@ Starts with: Open axJSON with the file lists\Home\list.json.
 4. Press Up.
 5. Press Enter.
     You hear: Priority: High.
+
+## Move values and go from value to value
+
+Starts with: Open axJSON with the file moves.json.
+
+### Go from value to value
+
+1. Press Ctrl+Home, Ctrl+Down.
+    You hear: name: demo.
+2. Press Ctrl+Down (Next sibling; Navigation menu).
+    You hear: tools, object with 1 key.
+3. Press Ctrl+Down (Next sibling; Navigation menu).
+    You hear: list, array with 3 items.
+4. Press Ctrl+Page Down (Last sibling; Navigation menu).
+    You hear: last: null.
+
+### Move a member one place down
+
+1. Press Ctrl+Home, Ctrl+Down.
+    You hear: name: demo.
+2. Press Alt+Down (Value down; Actions menu, Move).
+    You hear: name moved after tools, 2 of 4.
+3. Press Ctrl+Page Up (First sibling; Navigation menu).
+    You hear: tools, object with 1 key.
+
+### Move an element of an array last
+
+1. Press Ctrl+Home, Ctrl+I.
+    You hear: Item 1 of 3, 1.
+2. Press Alt+Page Down (Value last; Actions menu, Move).
+    You hear: 1 moved last, 3 of 3.
+
+### Move a member into the object before it and out again
+
+1. Press Ctrl+Home, Ctrl+Down, Ctrl+Down, Ctrl+Down.
+    You hear: list, array with 3 items.
+2. Press Alt+Right (Value into the one before; Actions menu, Move).
+    You hear: list moved into tools, 2 of 2.

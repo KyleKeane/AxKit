@@ -21,6 +21,10 @@ public static class HelpText
             Choose a value lists the values the member at the caret can take: "type", "does", "key", a choice's options, true or false. Up and Down move in the list, Enter writes the one chosen, and Escape leaves.
             Next value and Previous value write the value in line and say it with its place, "type: date, 4 of 8".
             Add a member lists the members the object at the caret can have and does not have yet, each with what it is; Enter adds the one chosen with a first value and puts the caret on it.
+          Moves and jumps by value: the unit is the value the caret is in, a member with its name or an element of an array, and its parent the object or array that holds it.
+            In a JSON file {{BundleKeys.Text(AxJSONKeys.PreviousSibling)}} and {{BundleKeys.Text(AxJSONKeys.NextSibling)}} go to the previous or the next sibling, {{BundleKeys.Text(AxJSONKeys.PreviousParentSibling)}} and {{BundleKeys.Text(AxJSONKeys.NextParentSibling)}} to the parent's, {{BundleKeys.Text(AxJSONKeys.FirstSibling)}} and {{BundleKeys.Text(AxJSONKeys.LastSibling)}} to the first or the last sibling; in a file of another kind they go by line and paragraph, as in every text.
+            {{BundleKeys.Text(AxJSONKeys.ValueUp)}} and {{BundleKeys.Text(AxJSONKeys.ValueDown)}} move the value one place among its siblings, {{BundleKeys.Text(AxJSONKeys.ValueFirst)}} and {{BundleKeys.Text(AxJSONKeys.ValueLast)}} first or last; {{BundleKeys.Text(AxJSONKeys.ValueIn)}} moves it into the value before it, an object or an array, as its last, and {{BundleKeys.Text(AxJSONKeys.ValueOut)}} out of its parent, after it. With Shift as well, each moves the parent.
+            A member goes only into an object without a member of its name, an element only into an array; where it cannot go you hear why and nothing changes. Undo takes one move back.
           Actions, Insert template puts in, at the caret, every template of axTemplate checked for axJSON or for every axKit app; Options, General, Templates in axTemplate opens axTemplate, where you write them. In a template {caret} is where the caret lands, {selection} the text you had selected, {clipboard} the clipboard's text.
 
         ## The text
@@ -28,6 +32,7 @@ public static class HelpText
           Page Up and Page Down move one screen, or to the first or the last line.
           Shift with any of them selects.
           {{EditKeys.KeysLine(editable: true)}}
+          In a JSON file the six keys of lines and paragraphs go by value instead, as the axJSON section says.
           Undo goes back as far as the file was opened here. {{BundleKeys.Text(EditorKeys.RedoAlso)}} redoes too.
           Enter makes a new line, and Tab types a tab character. {{BundleKeys.Text(BundleKeys.MainAction)}} saves, as {{BundleKeys.Text(BundleKeys.Save)}} does.
         """ + BundleHelp.NoticesSection("axJSON", "the text");

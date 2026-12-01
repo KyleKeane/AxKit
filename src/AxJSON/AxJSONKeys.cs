@@ -48,6 +48,35 @@ public static class AxJSONKeys
     /// <summary>Edit, Add a member: the members the object at the caret can have and does not have yet. M for member.</summary>
     public const Keys AddMember = Keys.Control | Keys.M;
 
+    // The moves (SPEC.md AJ-6.1, batch K4, the maintainer's rules of 2026-11-30, AX-8.18): Alt with an arrow acts on the
+    // unit, the value the caret is in (a member with its name, or an element of an array), Alt+Shift on its parent, the
+    // object or array that holds it: Up and Down one place among the siblings, Page Up and Page Down to the first or
+    // the last place, Right into the value before it, Left out of its parent, after it.
+    public const Keys ValueUp = Keys.Alt | Keys.Up;
+    public const Keys ValueDown = Keys.Alt | Keys.Down;
+    public const Keys ValueFirst = Keys.Alt | Keys.PageUp;
+    public const Keys ValueLast = Keys.Alt | Keys.PageDown;
+    public const Keys ValueIn = Keys.Alt | Keys.Right;
+    public const Keys ValueOut = Keys.Alt | Keys.Left;
+    public const Keys ParentUp = Keys.Alt | Keys.Shift | Keys.Up;
+    public const Keys ParentDown = Keys.Alt | Keys.Shift | Keys.Down;
+    public const Keys ParentFirst = Keys.Alt | Keys.Shift | Keys.PageUp;
+    public const Keys ParentLast = Keys.Alt | Keys.Shift | Keys.PageDown;
+    public const Keys ParentIn = Keys.Alt | Keys.Shift | Keys.Right;
+    public const Keys ParentOut = Keys.Alt | Keys.Shift | Keys.Left;
+
+    // The jumps (SPEC.md AJ-6.2, batch K4): the bundle's text keys by the unit and by the parent (AX-8.19), the value
+    // in a JSON file where they are the line and the paragraph in every text: Ctrl+Up and Ctrl+Down the previous and
+    // the next sibling, Ctrl+Shift with them the parent's, Ctrl+Page Up and Ctrl+Page Down the first and the last
+    // sibling (KeyTests lists them as taking the bundle keys' place). In a file of another kind (opened with All files)
+    // they stay the text's own (EditorApp.StructuredFile).
+    public const Keys PreviousSibling = Keys.Control | Keys.Up;
+    public const Keys NextSibling = Keys.Control | Keys.Down;
+    public const Keys PreviousParentSibling = Keys.Control | Keys.Shift | Keys.Up;
+    public const Keys NextParentSibling = Keys.Control | Keys.Shift | Keys.Down;
+    public const Keys FirstSibling = Keys.Control | Keys.PageUp;
+    public const Keys LastSibling = Keys.Control | Keys.PageDown;
+
     /// <summary>Every key of the window with its name, the editor shell's first, for the collision test and the F1 text.</summary>
     public static readonly IReadOnlyList<(string Name, Keys Key)> All =
     [
@@ -67,6 +96,24 @@ public static class AxJSONKeys
         ("Next value", NextValue),
         ("Previous value", PreviousValue),
         ("Add a member", AddMember),
+        ("Value up", ValueUp),
+        ("Value down", ValueDown),
+        ("Value first", ValueFirst),
+        ("Value last", ValueLast),
+        ("Value into the one before", ValueIn),
+        ("Value out of its parent", ValueOut),
+        ("Parent up", ParentUp),
+        ("Parent down", ParentDown),
+        ("Parent first", ParentFirst),
+        ("Parent last", ParentLast),
+        ("Parent into the one before", ParentIn),
+        ("Parent out of its own parent", ParentOut),
+        ("Previous sibling", PreviousSibling),
+        ("Next sibling", NextSibling),
+        ("Previous sibling of the parent", PreviousParentSibling),
+        ("Next sibling of the parent", NextParentSibling),
+        ("First sibling", FirstSibling),
+        ("Last sibling", LastSibling),
     ];
 
     /// <summary>The keys of AJ-2.2 as pairs, one per kind, with the outline's functions: the editor and every notice text take this list (bundle AX-7.2).</summary>

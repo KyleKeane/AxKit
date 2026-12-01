@@ -418,8 +418,15 @@ Reached from anywhere: Ctrl+F6, free; from a choice in its place over the text: 
 
 What can be done here:
 
+- **Alt+Down**, Value down: stays here; says "The document is empty: nothing moved".
+- **Alt+Left**, Value out of its parent: stays here; says "The document is empty: nothing moved".
+- **Alt+Page Down**, Value last: stays here; says "The document is empty: nothing moved".
+- **Alt+Page Up**, Value first: stays here; says "The document is empty: nothing moved".
+- **Alt+Right**, Value into the one before: stays here; says "The document is empty: nothing moved".
+- **Alt+Up**, Value up: stays here; says "The document is empty: nothing moved".
 - **Ctrl+Comma**: to the command palette over the text.
 - **Ctrl+D**, Next value: stays here; says "axJSON has no options for this file: it has them for a list's configuration and for an item of a list".
+- **Ctrl+Down**, Next sibling: stays here.
 - **Ctrl+E**, Error: stays here; says "No next error".
 - **Ctrl+Enter**: to a Windows dialog over the text.
 - **Ctrl+F**, Find: to a question over the text.
@@ -432,10 +439,13 @@ What can be done here:
 - **Ctrl+N**, New: stays here.
 - **Ctrl+O**, Open: to a Windows dialog over the text.
 - **Ctrl+P**, Choose a value: stays here; says "axJSON has no options for this file: it has them for a list's configuration and for an item of a list".
+- **Ctrl+Page Down**, Last sibling: stays here.
+- **Ctrl+Page Up**, First sibling: stays here.
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+R**, Format: stays here; says "Nothing to format".
 - **Ctrl+S**, Save: to a Windows dialog over the text.
 - **Ctrl+Shift+D**, Previous value: stays here; says "axJSON has no options for this file: it has them for a list's configuration and for an item of a list".
+- **Ctrl+Shift+Down**, Next sibling of the parent: stays here.
 - **Ctrl+Shift+E**, Error: stays here; says "No previous error".
 - **Ctrl+Shift+I**, Item: stays here; says "No previous item".
 - **Ctrl+Shift+J**, Object: stays here; says "No previous object".
@@ -443,8 +453,10 @@ What can be done here:
 - **Ctrl+Shift+L**, Array: stays here; says "No previous array".
 - **Ctrl+Shift+S**, Save as: to a Windows dialog over the text.
 - **Ctrl+Shift+Tab**: stays here.
+- **Ctrl+Shift+Up**, Previous sibling of the parent: stays here.
 - **Ctrl+Space**: stays here; says "Navigation mode".
 - **Ctrl+Tab**, Between the text and the field under it: stays here.
+- **Ctrl+Up**, Previous sibling: stays here.
 - **Ctrl+Y**, Redo: stays here; says "Nothing to redo".
 - **Ctrl+Z**, Undo: stays here; says "Nothing to undo".
 - **Escape**: stays here.
@@ -456,6 +468,12 @@ What can be done here:
 - **F6**: stays here.
 - **F7**: stays here.
 - **F9**, Say the status: stays here; says "Untitled. Line 1, Column 1 · UTF-8 · CRLF".
+- **Shift+Alt+Down**, Parent down: stays here; says "The document is empty: nothing moved".
+- **Shift+Alt+Left**, Parent out of its own parent: stays here; says "The document is empty: nothing moved".
+- **Shift+Alt+Page Down**, Parent last: stays here; says "The document is empty: nothing moved".
+- **Shift+Alt+Page Up**, Parent first: stays here; says "The document is empty: nothing moved".
+- **Shift+Alt+Right**, Parent into the one before: stays here; says "The document is empty: nothing moved".
+- **Shift+Alt+Up**, Parent up: stays here; says "The document is empty: nothing moved".
 - **Shift+F3**, Find previous: to a question over the text.
 - **Shift+Tab**: stays here.
 - **Tab**: stays here.

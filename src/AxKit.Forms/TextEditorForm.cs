@@ -60,28 +60,29 @@ public sealed partial class TextEditorForm : AxKitForm
     private string? _path;
 
     /// <summary>
-    /// The bundle's text keys the app gives the heading's meaning in a Markdown document (axDown's and axPreview's
-    /// Ctrl+Shift+Up and Down and Ctrl+Page Up and Down, AD-2.3b), and the menu items of the section's places: given to
-    /// the text and made available as each document is shown (<see cref="ShowKind"/>; the second look at K2, M3).
+    /// The bundle's text keys the app gives its structure's meaning in a document of its kind (axDown's and axPreview's
+    /// Ctrl+Shift+Up and Down and Ctrl+Page Up and Down by heading in a Markdown file, AD-2.3b; axJSON's Ctrl+Up and
+    /// Down, Ctrl+Shift with them and Ctrl+Page by value in a JSON file, AJ-6.2), and the menu items of the places:
+    /// given to the text and made available as each document is shown (<see cref="ShowKind"/>; the second look at K2, M3).
     /// </summary>
-    private readonly List<Keys> _markdownTextKeys = [];
+    private readonly List<Keys> _structureTextKeys = [];
     private readonly List<ToolStripMenuItem> _placeItems = [];
 
-    /// <summary>Whether the document is Markdown, by its file's kind (<see cref="MarkdownOutline.IsMarkdownFile"/>); a new document by the app's own kind, a Markdown one in axDown.</summary>
-    private bool MarkdownDocument => MarkdownOutline.IsMarkdownFile(_path ?? "." + _app.DefaultExtension);
+    /// <summary>Whether the document is of the app's structured kind (<see cref="EditorApp.StructuredFile"/>, Markdown where the app names none), by its file's name; a new document by the app's own kind.</summary>
+    private bool StructuredDocument => (_app.StructuredFile ?? MarkdownOutline.IsMarkdownFile)(_path ?? "." + _app.DefaultExtension);
 
     /// <summary>
-    /// The keys of the document's kind (M3): in a Markdown document the text leaves the heading keys to the window's
-    /// commands, in navigation mode too (<see cref="AxKitTextBox.WindowTextKeys"/>), and the section's places are
-    /// available; in any other they are the text's own, by paragraph (AX-8.19), and the places unavailable.
+    /// The keys of the document's kind (M3): in a document of the app's structured kind the text leaves the structure's
+    /// keys to the window's commands, in navigation mode too (<see cref="AxKitTextBox.WindowTextKeys"/>), and the places
+    /// are available; in any other they are the text's own, by line and paragraph (AX-8.19), and the places unavailable.
     /// </summary>
     private void ShowKind()
     {
-        var markdown = MarkdownDocument;
-        _editor.WindowTextKeys = markdown ? _markdownTextKeys : [];
+        var structured = StructuredDocument;
+        _editor.WindowTextKeys = structured ? _structureTextKeys : [];
         foreach (var item in _placeItems)
         {
-            item.Enabled = markdown;
+            item.Enabled = structured;
         }
     }
 
@@ -208,7 +209,13 @@ public sealed partial class TextEditorForm : AxKitForm
 
             if (_app.Moves is { Count: > 0 } moves)
             {
-                // The app's moves of what the caret is in (AD-12.7): one undo step and one sentence each, as Format's.
+                // The app's moves of what the caret is in (AD-12.7, AJ-6.1): one undo step and one sentence each, as
+                // Format's; after Format's submenu, or after a separator of their own where there is none (axJSON).
+                if (_app.Format is not { Count: > 0 })
+                {
+                    edit.DropDownItems.Add(new ToolStripSeparator());
+                }
+
                 var move = new ToolStripMenuItem("&Move");
                 foreach (var change in moves)
                 {
@@ -247,14 +254,14 @@ public sealed partial class TextEditorForm : AxKitForm
             Add(next, toNext);
             Add(previous, toPrevious);
             // A pair's second keys (axDown's Ctrl+Shift+Down and Up by heading, AD-2.3b), the same commands, in the
-            // place of the bundle's paragraph keys in a Markdown document alone; in any other the keys fall through to
+            // place of the bundle's paragraph keys in a document of the app's kind alone; in any other the keys fall through to
             // the text, by paragraph (AX-8.19).
             foreach (var (command, also) in new[] { (toNext, jump.NextAlso), (toPrevious, jump.PreviousAlso) })
             {
                 if (also != Keys.None)
                 {
-                    AddKey(command with { Key = also, When = () => MarkdownDocument });
-                    _markdownTextKeys.Add(also);
+                    AddKey(command with { Key = also, When = () => StructuredDocument });
+                    _structureTextKeys.Add(also);
                 }
             }
         }
@@ -263,12 +270,12 @@ public sealed partial class TextEditorForm : AxKitForm
         navigate.DropDownItems.Add(previous);
         if (_app.Places is { Count: > 0 } places)
         {
-            // The places of the text's structure (AD-2.3b): the heading section's start and end on Ctrl+Page Up and
-            // Down, in a Markdown document; in any other the items are unavailable and the keys the text's own.
+            // The places of the text's structure: axDown's heading section's start and end on Ctrl+Page Up and Down (AD-2.3b),
+            // axJSON's siblings of a value (AJ-6.2), in a document of the app's kind; in any other the items are unavailable and the keys the text's own.
             foreach (var place in places)
             {
-                _placeItems.Add(Add(navigate, new Command(place.Label, place.Key, () => GoToPlace(place)) { Mark = CommandMark.Read, When = () => MarkdownDocument }));
-                _markdownTextKeys.Add(place.Key);
+                _placeItems.Add(Add(navigate, new Command(place.Label, place.Key, () => GoToPlace(place)) { Mark = CommandMark.Read, When = () => StructuredDocument }));
+                _structureTextKeys.Add(place.Key);
             }
         }
 

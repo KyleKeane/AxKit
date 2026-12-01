@@ -1,0 +1,109 @@
+# Workflow: Move values and go from value to value
+# axJSON, SPEC.md AJ-6 (batch K4, the maintainer's rules of 2026-11-30): the unit is the value the caret is in, a
+# member with its name or an element of an array, its parent the object or array that holds it. Alt with an arrow
+# moves the value (Up and Down one place, Page Up and Page Down first or last, Right into the value before it, Left out
+# of its parent), Alt+Shift its parent; Ctrl+Up and Down go to its siblings, Ctrl+Shift to the parent's, Ctrl+Page to
+# the first and the last. Every move one undo step and one sentence; a move that cannot be made says why.
+file moves.json {\n  "name": "demo",\n  "tools": {\n    "read": true\n  },\n  "list": [1, 2, 3],\n  "last": null\n}\n
+file notes.txt one\ntwo\n
+
+start json {temp}\moves.json
+expect focus moves.json
+check commands
+
+# Goal: Go from value to value
+# From the document's first brace Ctrl+Down reaches its first member; each value is said as Ctrl+K says a key.
+keys ctrl+home ctrl+down
+expect said ! name: demo
+keys ctrl+down
+expect said ! tools, object with 1 key
+keys ctrl+down
+expect said ! list, array with 3 items
+keys ctrl+pagedown
+expect said ! last: null
+# Check: Past the last sibling nothing moves
+keys ctrl+down
+expect said ♪ Edge
+keys ctrl+pageup
+expect said ! name: demo
+# Check: Ctrl+Shift goes by the parent
+# On the member inside tools, Ctrl+Shift+Down goes to the member after tools.
+keys ctrl+down ctrl+k
+expect said ! read: true
+keys ctrl+shift+down
+expect said ! list, array with 3 items
+
+# Goal: Move a member one place down
+keys ctrl+home ctrl+down
+expect said ! name: demo
+do Value down
+expect said ! name moved after tools, 2 of 4
+keys ctrl+pageup
+expect said ! tools, object with 1 key
+# Check: One Undo takes one move back
+keys ctrl+z
+expect said ! Undone
+keys ctrl+home ctrl+down
+expect said ! name: demo
+
+# Goal: Move an element of an array last
+keys ctrl+home ctrl+i
+expect said ! Item 1 of 3, 1
+keys alt+pagedown
+expect said ! 1 moved last, 3 of 3
+expect text "list": [2, 3, 1],
+# Check: One Undo puts the element back
+keys ctrl+z
+expect said ! Undone
+expect text "list": [1, 2, 3],
+
+# Goal: Move a member into the object before it and out again
+keys ctrl+home ctrl+down ctrl+down ctrl+down
+expect said ! list, array with 3 items
+keys alt+right
+expect said ! list moved into tools, 2 of 2
+expect text "read": true,
+# Check: The caret stays on the moved member
+keys ctrl+up
+expect said ! read: true
+keys ctrl+down
+expect said ! list, array with 3 items
+keys alt+left
+expect said ! list moved out of tools, 3 of 4
+keys ctrl+z
+expect said ! Undone
+expect text "read": true,
+keys ctrl+z
+expect said ! Undone
+keys ctrl+home ctrl+down ctrl+down ctrl+down
+expect said ! list, array with 3 items
+
+# Check: Where a value cannot go it is said and nothing changes
+keys ctrl+home ctrl+down
+expect said ! name: demo
+keys alt+right
+expect said ♪ Edge
+expect said ! Nothing before name to go into: nothing moved
+keys ctrl+pagedown
+expect said ! last: null
+keys alt+right
+expect said ! The value before last is an array, and a member with a name cannot go into it: nothing moved
+keys alt+left
+expect said ! last is at the top level: nothing moved
+
+# Check: Alt+Shift moves the parent
+# On the member inside tools, Alt+Shift+Up moves tools first; the caret stays inside it.
+keys ctrl+home ctrl+down ctrl+down ctrl+k
+expect said ! read: true
+keys alt+shift+up
+expect said ! tools moved before name, 1 of 4
+keys ctrl+shift+down
+expect said ! name: demo
+keys ctrl+z
+expect said ! Undone
+
+# Check: In a file of another kind the keys go by line
+start json {temp}\notes.txt
+expect focus notes.txt
+keys ctrl+home ctrl+down
+expect state Line 2, Column 1

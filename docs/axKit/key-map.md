@@ -3,9 +3,9 @@
 Written by `tools/key-map.ps1` from `docs/axKit/window-commands.json`, `src/AxKit.Forms/BundleKeys.cs` and
 `docs/axKit/key-families.json`; never edit it by hand. Every key of every window and what it does in each app.
 
-The inventory holds 1181 commands with a key in 19 apps, on 154 different keys, counting the
-second keys some commands answer. 70 keys have one meaning wherever they are; 84 have several.
-24 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
+The inventory holds 1199 commands with a key in 19 apps, on 156 different keys, counting the
+second keys some commands answer. 68 keys have one meaning wherever they are; 88 have several.
+26 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
 are window keys, each in its window's own table.
 
 A key has one meaning when every command on it carries the same name in every app. The inventory lists the
@@ -53,6 +53,7 @@ In this order: plain keys, F-keys, Ctrl, Ctrl+Shift, Alt, others.
 - Ctrl+X. Window key, in axFile alone: Cut.
 - Ctrl+Y. Window key, in axDown and axJSON: Redo.
 - Ctrl+Z. Window key, in axAutomate, axDown, axFile, axJSON, axMCP, axPass, axTask and axTemplate: Undo.
+- Ctrl+Down arrow. Bundle key, in axJSON alone: Next sibling.
 - Ctrl+End. Window key, in axClip, axStart and axTemplate: Last match.
 - Ctrl+Home. Window key, in axClip, axStart and axTemplate: First match.
 - Ctrl+Left arrow. Window key, in axMedia alone: Back 15 seconds.
@@ -60,6 +61,7 @@ In this order: plain keys, F-keys, Ctrl, Ctrl+Shift, Alt, others.
 - Ctrl+Plus. Bundle key, in every app: Larger text.
 - Ctrl+Right arrow. Window key, in axMedia alone: Forward 15 seconds.
 - Ctrl+Slash. Bundle key, in every app: Ask about this window.
+- Ctrl+Up arrow. Bundle key, in axJSON alone: Previous sibling.
 - Ctrl+Shift+7. Window key, in axTask alone: Action key Shift+7.
 - Ctrl+Shift+8. Window key, in axTask alone: Action key Shift+8.
 - Ctrl+Shift+9. Window key, in axTask alone: Action key Shift+9.
@@ -79,10 +81,6 @@ In this order: plain keys, F-keys, Ctrl, Ctrl+Shift, Alt, others.
 - Ctrl+Shift+Right arrow. Window key, in axMedia alone: Next file.
 - Alt+0. Window key, in axTask alone: All tasks.
 - Alt+Enter. Bundle key, in axFile alone: Properties.
-- Alt+Left arrow. Window key, in axDown alone: List item shallower.
-- Shift+Alt+Left arrow. Window key, in axDown alone: Heading shallower.
-- Alt+Right arrow. Window key, in axDown alone: List item deeper.
-- Shift+Alt+Right arrow. Window key, in axDown alone: Heading deeper.
 - Shift+Escape. Window key, in axTerminal alone: Send Escape.
 - Shift+Space. Window key, in axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Select to here.
 
@@ -307,6 +305,16 @@ Window key, in axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axT
 - axTemplate: Select to the previous template.
 - axAutomate: Select to the previous workflow.
 
+### Alt+Down arrow
+
+Window key, in axAutomate, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axProcess, axTask, axTemplate and axTerminal. 5 meanings.
+
+- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item down.
+- axDown: Line down.
+- axTask: Move down in the list.
+- axTerminal: Recent commands.
+- axJSON: Value down.
+
 ### Ctrl+P
 
 Window key, in axClaude, axClip, axDown, axGIT, axJSON and axPreview. 5 meanings.
@@ -327,14 +335,32 @@ Window key, in axGIT, axJSON, axPreview, axProcess and axTask. 5 meanings.
 - axTask: Show in axFile.
 - axProcess: Show program in axFile.
 
-### Alt+Down arrow
+### Alt+Page Down
 
-Window key, in axAutomate, axDown, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask, axTemplate and axTerminal. 4 meanings.
+Window key, in axAutomate, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 4 meanings.
 
-- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item down.
-- axDown: Line down.
-- axTask: Move down in the list.
-- axTerminal: Recent commands.
+- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item to the bottom of its section.
+- axDown: Line to the bottom of the section.
+- axTask: Move to the bottom of the list.
+- axJSON: Value last.
+
+### Alt+Page Up
+
+Window key, in axAutomate, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 4 meanings.
+
+- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item to the top of its section.
+- axDown: Line to the top of the section.
+- axTask: Move to the top of the list.
+- axJSON: Value first.
+
+### Alt+Up arrow
+
+Window key, in axAutomate, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 4 meanings.
+
+- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item up.
+- axDown: Line up.
+- axTask: Move up in the list.
+- axJSON: Value up.
 
 ### Left arrow
 
@@ -443,6 +469,54 @@ Bundle key, in axAutomate, axCalc, axChat, axClaude, axDown, axFile, axGIT, axJS
 - axAutomate, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Find in the list.
 - axGIT: Find in the text.
 
+### Ctrl+Page Down
+
+Bundle key, in axAutomate, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask and axTemplate. 3 meanings.
+
+- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Last item of the section.
+- axDown and axPreview: End of the heading section.
+- axJSON: Last sibling.
+
+### Ctrl+Page Up
+
+Bundle key, in axAutomate, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask and axTemplate. 3 meanings.
+
+- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: First item of the section.
+- axDown and axPreview: Start of the heading section.
+- axJSON: First sibling.
+
+### Shift+Alt+Down arrow
+
+Window key, in axAutomate, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 3 meanings.
+
+- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section down.
+- axJSON: Parent down.
+- axDown: Section down.
+
+### Shift+Alt+Page Down
+
+Window key, in axAutomate, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 3 meanings.
+
+- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section last.
+- axJSON: Parent last.
+- axDown: Section last among its level.
+
+### Shift+Alt+Page Up
+
+Window key, in axAutomate, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 3 meanings.
+
+- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section first.
+- axJSON: Parent first.
+- axDown: Section first among its level.
+
+### Shift+Alt+Up arrow
+
+Window key, in axAutomate, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 3 meanings.
+
+- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section up.
+- axJSON: Parent up.
+- axDown: Section up.
+
 ### F5
 
 Window key, in axAutomate, axFile, axGIT, axMCP, axPass, axPreview, axProcess, axStart, axTask and axTemplate. 3 meanings.
@@ -451,29 +525,21 @@ Window key, in axAutomate, axFile, axGIT, axMCP, axPass, axPreview, axProcess, a
 - axStart: Refresh programs.
 - axPreview: Reload.
 
-### Alt+Page Down
+### Ctrl+Shift+Down arrow
 
-Window key, in axAutomate, axDown, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 3 meanings.
+Bundle key, in axAutomate, axDown, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess and axTask. 3 meanings.
 
-- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item to the bottom of its section.
-- axDown: Line to the bottom of the section.
-- axTask: Move to the bottom of the list.
+- axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Next section.
+- axDown and axPreview: Heading.
+- axJSON: Next sibling of the parent.
 
-### Alt+Page Up
+### Ctrl+Shift+Up arrow
 
-Window key, in axAutomate, axDown, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 3 meanings.
+Bundle key, in axAutomate, axDown, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess and axTask. 3 meanings.
 
-- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item to the top of its section.
-- axDown: Line to the top of the section.
-- axTask: Move to the top of the list.
-
-### Alt+Up arrow
-
-Window key, in axAutomate, axDown, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 3 meanings.
-
-- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item up.
-- axDown: Line up.
-- axTask: Move up in the list.
+- axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Previous section.
+- axDown and axPreview: Heading.
+- axJSON: Previous sibling of the parent.
 
 ### Applications key
 
@@ -641,20 +707,6 @@ Bundle key, in axAutomate, axCalc, axChat, axClaude, axDown, axFile, axGIT, axJS
 - axAutomate, axCalc, axChat, axClaude, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal: Find previous.
 - axGIT: Find previous in the text.
 
-### Ctrl+Page Down
-
-Bundle key, in axAutomate, axDown, axFile, axGIT, axMCP, axMedia, axPass, axPreview, axProcess, axTask and axTemplate. 2 meanings.
-
-- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Last item of the section.
-- axDown and axPreview: End of the heading section.
-
-### Ctrl+Page Up
-
-Bundle key, in axAutomate, axDown, axFile, axGIT, axMCP, axMedia, axPass, axPreview, axProcess, axTask and axTemplate. 2 meanings.
-
-- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: First item of the section.
-- axDown and axPreview: Start of the heading section.
-
 ### Ctrl+Delete
 
 Window key, in axAutomate, axCalc, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 2 meanings.
@@ -662,54 +714,12 @@ Window key, in axAutomate, axCalc, axFile, axGIT, axMCP, axMedia, axPass, axProc
 - axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Clear the filter.
 - axCalc: Clear the field.
 
-### Shift+Alt+Down arrow
-
-Window key, in axAutomate, axDown, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 2 meanings.
-
-- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section down.
-- axDown: Section down.
-
-### Shift+Alt+Page Down
-
-Window key, in axAutomate, axDown, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 2 meanings.
-
-- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section last.
-- axDown: Section last among its level.
-
-### Shift+Alt+Page Up
-
-Window key, in axAutomate, axDown, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 2 meanings.
-
-- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section first.
-- axDown: Section first among its level.
-
-### Shift+Alt+Up arrow
-
-Window key, in axAutomate, axDown, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 2 meanings.
-
-- axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section up.
-- axDown: Section up.
-
 ### Backspace
 
 Window key, in axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 2 meanings.
 
 - axAutomate, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Up a level.
 - axFile: Up one level.
-
-### Ctrl+Shift+Down arrow
-
-Bundle key, in axAutomate, axDown, axGIT, axMCP, axMedia, axPass, axPreview, axProcess and axTask. 2 meanings.
-
-- axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Next section.
-- axDown and axPreview: Heading.
-
-### Ctrl+Shift+Up arrow
-
-Bundle key, in axAutomate, axDown, axGIT, axMCP, axMedia, axPass, axPreview, axProcess and axTask. 2 meanings.
-
-- axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Previous section.
-- axDown and axPreview: Heading.
 
 ### Ctrl+4
 
@@ -830,14 +840,40 @@ Window key, in axClaude and axStart. 2 meanings.
 - axClaude: Send queued messages now.
 - axStart: Start as administrator.
 
+### Alt+Left arrow
+
+Window key, in axDown and axJSON. 2 meanings.
+
+- axDown: List item shallower.
+- axJSON: Value out of its parent.
+
+### Shift+Alt+Left arrow
+
+Window key, in axDown and axJSON. 2 meanings.
+
+- axDown: Heading shallower.
+- axJSON: Parent out of its own parent.
+
+### Alt+Right arrow
+
+Window key, in axDown and axJSON. 2 meanings.
+
+- axDown: List item deeper.
+- axJSON: Value into the one before.
+
+### Shift+Alt+Right arrow
+
+Window key, in axDown and axJSON. 2 meanings.
+
+- axDown: Heading deeper.
+- axJSON: Parent into the one before.
+
 ## Bundle keys with no command in the inventory
 
 These are keys of `BundleKeys` that work inside a text or a control and are no command of a window's list.
 
 - Ctrl+Comma: `BundleKeys.CommandPaletteAlso`.
 - Ctrl+Space: `BundleKeys.ToggleMode`.
-- Ctrl+Up arrow: `BundleKeys.LineUp`.
-- Ctrl+Down arrow: `BundleKeys.LineDown`.
 - Shift+Alt+Enter: `BundleKeys.NewLineAtEnd`.
 
 ## Key families, settled
@@ -968,7 +1004,7 @@ Windows' own keys, not counted: Shift+Up arrow, Shift+Down arrow, Shift+Home and
 
 ### Ctrl or Ctrl+Shift with an arrow, Ctrl with Home, End, Page Up or Page Down: move by the unit, or with Shift by its parent; Page to the parent's edge
 
-10 keys of the inventory. No misfits.
+12 keys of the inventory. No misfits.
 
 ### Alt or Alt+Shift with an arrow, Page Up or Page Down: act on what you are on: moving it, or its choices
 

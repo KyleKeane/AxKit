@@ -24,7 +24,8 @@ namespace AxKit.Forms;
 /// <param name="Format">The app's commands that change the format of the caret's line or of the selection, in a Format submenu of Actions: axDown's headings, bold, italic, code, list item and block quote (docs/axDown/SPEC.md AD-12); null for none.</param>
 /// <param name="Templates">The app's own templates, first in Actions, Insert template, before the files of the user's templates folder (docs/axDown/SPEC.md AD-13): axDown's link, table and code block; empty for an editor that has the user's alone (axJSON); null for no such menu (the viewer).</param>
 /// <param name="Moves">The app's commands that move what the caret is in, in a Move submenu of Actions after Format: axDown's line, heading section and list item moves (docs/axDown/SPEC.md AD-12.7); null for none.</param>
-/// <param name="Places">The places of the text's structure the app's keys go to, in the Navigate menu after Next and Previous: axDown's and axPreview's start and end of the heading section (AD-2.3b); null for none.</param>
+/// <param name="Places">The places of the text's structure the app's keys go to, in the Navigate menu after Next and Previous: axDown's and axPreview's start and end of the heading section (AD-2.3b), axJSON's siblings of a value (docs/axJSON/SPEC.md AJ-6.2); null for none.</param>
+/// <param name="StructuredFile">Whether a file, by its name, is of the kind whose structure the places and a pair's second keys follow, in the place of the bundle's text keys (AX-8.19): axJSON's JSON files; null for Markdown files (axDown, axPreview). In a file of any other kind the places are unavailable and the keys the text's own.</param>
 public sealed record EditorApp(
     string Name,
     string Verb,
@@ -45,7 +46,8 @@ public sealed record EditorApp(
     IReadOnlyList<EditorChange>? Format = null,
     IReadOnlyList<EditorTemplate>? Templates = null,
     IReadOnlyList<EditorChange>? Moves = null,
-    IReadOnlyList<EditorPlace>? Places = null);
+    IReadOnlyList<EditorPlace>? Places = null,
+    Func<string, bool>? StructuredFile = null);
 
 /// <summary>
 /// A place of the text's structure an editor app's key goes to (docs/axDown/SPEC.md AD-2.3b): its menu label with a

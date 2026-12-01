@@ -796,6 +796,25 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axJSON's moves and jumps by value (batch K4, 2026-12-01)
+
+What batch K4 built (`docs/axJSON/SPEC.md` AJ-6): in axJSON the unit is the value the caret is in, its parent the
+object or array around it. Alt+Up, Alt+Down, Alt+Page Up and Alt+Page Down move the value among its siblings, Alt+Right
+into the value before it and Alt+Left out of its parent, Alt+Shift with each the parent; Ctrl+Up and Ctrl+Down go to
+the previous and the next sibling, Ctrl+Shift with them to the parent's, Ctrl+Page Up and Ctrl+Page Down to the first
+and the last, in a JSON file (in any other they stay the line and paragraph keys). Each move is one Ctrl+Z and one
+sentence; one that cannot be made says why after the edge sound. Held by `JsonMoveTests` (new), `KeyTests` and
+`TextBoxTests`; played on the hidden desktop, without NVDA: the scripts of axJSON (08, new), axDown and axPreview
+(the editor shell changed). Still owed:
+
+1. With NVDA listening: `.\nvda-pass.ps1 axJSON` (08): Ctrl+Down and Ctrl+Up said "name: demo" and the like. They are
+   NVDA's own paragraph keys, after which it reads the line the caret lands on by itself (`EditKeys.Move` says nothing
+   for them for that reason): heard whether NVDA reads the line as well as the window's words, or cuts them off; if
+   so, the window's words go for these two keys, or the keys change (the maintainer's choice).
+2. By ear, `docs/axJSON/nvda-test-plan.md` section 3b: whether the sentences of a move ("model moved after
+   permissions, 2 of 4", "count moved into permissions, 3 of 3") are the right length, and whether a value of an
+   array said by its value ("Bash moved last") is clear enough.
+
 ## Owed: underlined headings, rules and wrapped numbers in axDown's reading (batch K3e, 2026-12-01)
 
 What the second look at ee44004a found in the one reading of Markdown (`AxKit.Core/MarkdownBlocks`;

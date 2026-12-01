@@ -278,6 +278,11 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **axJSON's moves and jumps (K4)**: decisions you can turn back: in .json and .jsonc files Ctrl+Up and Ctrl+Down go by
+  value, not by line (NVDA may also read the landing line: your ear decides, it is owed); other files in axJSON keep the
+  line keys; an array item is named by its value in the sentences, a member by its name; Up, Down and Page leave
+  comments where they stand, Into and Out refuse beside a comment; Into drops the target's trailing comma; on a blank
+  line or a brace the Alt keys move the whole object around it; Add a member moved from M to A in the Actions menu.
 - **axDown's CommonMark fixes (K3e)**: decisions you can turn back: when Alt+Right renumbers "10." to "1.", a space goes
   after the 1 so the words stay with the lines under them (with five or more blanks it moves them one column less);
   Alt+Left numbers the next numbered item it takes under the moved one 1, as Alt+Right does; an empty item moved under

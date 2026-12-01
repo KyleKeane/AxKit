@@ -49,12 +49,52 @@ public static class AxJSONApp
             new EditorOffer("&Choose a value...", AxJSONKeys.ChooseValue, (text, caret, path) => Shown(JsonOffers.Values(text, caret, name => ReadLinked(path, name)))),
             new EditorOffer("Ne&xt value", AxJSONKeys.NextValue, (text, caret, path) => Stepped(JsonOffers.Step(text, caret, 1, name => ReadLinked(path, name)))),
             new EditorOffer("Pre&vious value", AxJSONKeys.PreviousValue, (text, caret, path) => Stepped(JsonOffers.Step(text, caret, -1, name => ReadLinked(path, name)))),
-            new EditorOffer("Add a &member...", AxJSONKeys.AddMember, (text, caret, path) => Shown(JsonOffers.Members(text, caret, name => ReadLinked(path, name)))),
+            // A for add: M is the Move submenu's (AJ-6.1) since K4.
+            new EditorOffer("&Add a member...", AxJSONKeys.AddMember, (text, caret, path) => Shown(JsonOffers.Members(text, caret, name => ReadLinked(path, name)))),
         ],
         // No templates of its own yet: Actions, Insert template holds the files of the user's templates folder (docs/axDown/SPEC.md AD-13).
-        Templates: []);
+        Templates: [],
+        Moves: MoveCommands(),
+        Places: SiblingPlaces(),
+        StructuredFile: JsonOutline.IsJsonFile);
 
     public static void Run(string[] args) => EditorHost.Run(App, Usage, args);
+
+    /// <summary>
+    /// Actions, Move (SPEC.md AJ-6.1, batch K4): each item one function of <see cref="JsonMove"/>, Alt with an arrow on
+    /// the value the caret is in, Alt+Shift on its parent; one undo step and one sentence each, the shell's.
+    /// </summary>
+    private static IReadOnlyList<EditorChange> MoveCommands() =>
+    [
+        new("Value &up", AxJSONKeys.ValueUp, (text, start, _) => Edit(JsonMove.Step(text, start, -1, parent: false))),
+        new("Value &down", AxJSONKeys.ValueDown, (text, start, _) => Edit(JsonMove.Step(text, start, 1, parent: false))),
+        new("Value &first", AxJSONKeys.ValueFirst, (text, start, _) => Edit(JsonMove.ToEdge(text, start, toEnd: false, parent: false))),
+        new("Value &last", AxJSONKeys.ValueLast, (text, start, _) => Edit(JsonMove.ToEdge(text, start, toEnd: true, parent: false))),
+        new("Value &into the one before", AxJSONKeys.ValueIn, (text, start, _) => Edit(JsonMove.Into(text, start, parent: false))),
+        new("Value &out of its parent", AxJSONKeys.ValueOut, (text, start, _) => Edit(JsonMove.Out(text, start, parent: false))),
+        new("Parent u&p", AxJSONKeys.ParentUp, (text, start, _) => Edit(JsonMove.Step(text, start, -1, parent: true))),
+        new("Parent do&wn", AxJSONKeys.ParentDown, (text, start, _) => Edit(JsonMove.Step(text, start, 1, parent: true))),
+        new("Parent fi&rst", AxJSONKeys.ParentFirst, (text, start, _) => Edit(JsonMove.ToEdge(text, start, toEnd: false, parent: true))),
+        new("Parent las&t", AxJSONKeys.ParentLast, (text, start, _) => Edit(JsonMove.ToEdge(text, start, toEnd: true, parent: true))),
+        new("Parent into the one &before", AxJSONKeys.ParentIn, (text, start, _) => Edit(JsonMove.Into(text, start, parent: true))),
+        new("Parent out of its ow&n parent", AxJSONKeys.ParentOut, (text, start, _) => Edit(JsonMove.Out(text, start, parent: true))),
+    ];
+
+    /// <summary>
+    /// Navigate's places (SPEC.md AJ-6.2, batch K4): the siblings of the value the caret is in, and of its parent, in a
+    /// JSON file (<see cref="JsonOutline.IsJsonFile"/>), where the keys are the bundle's line and paragraph keys.
+    /// </summary>
+    private static IReadOnlyList<EditorPlace> SiblingPlaces() =>
+    [
+        new("Previous &sibling", AxJSONKeys.PreviousSibling, JsonMove.PreviousSibling),
+        new("Next si&bling", AxJSONKeys.NextSibling, JsonMove.NextSibling),
+        new("Previous sibling of the p&arent", AxJSONKeys.PreviousParentSibling, JsonMove.PreviousParentSibling),
+        new("Next sibling of the paren&t", AxJSONKeys.NextParentSibling, JsonMove.NextParentSibling),
+        new("F&irst sibling", AxJSONKeys.FirstSibling, JsonMove.FirstSibling),
+        new("&Last sibling", AxJSONKeys.LastSibling, JsonMove.LastSibling),
+    ];
+
+    private static TextEdit Edit(JsonEdit edit) => new(edit.Start, edit.Length, edit.Text, edit.Caret, edit.Said, edit.Edge);
 
     /// <summary>The longest file a link is followed to (AJ-5.4): a list's configuration is a few thousand characters.</summary>
     private const long MaxLinkedFile = 1024 * 1024;

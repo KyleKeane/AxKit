@@ -8,8 +8,8 @@ namespace AxJSON.Core;
 /// </summary>
 public sealed record JsonPlace(JsonNode Node, IReadOnlyList<string?> Path, JsonNode? Parent);
 
-/// <summary>One change to the text: what replaces which characters, where the caret stands after, and what is said.</summary>
-public sealed record JsonEdit(int Start, int Length, string Text, int Caret, string Said);
+/// <summary>One change to the text: what replaces which characters, where the caret stands after, and what is said; a change of no characters with <paramref name="Edge"/> is a refusal, said after the edge sound (<see cref="JsonMove"/>).</summary>
+public sealed record JsonEdit(int Start, int Length, string Text, int Caret, string Said, bool Edge = false);
 
 /// <summary>
 /// A list to choose from in place of typing: its name, its lines, the line it starts on, and the change each line

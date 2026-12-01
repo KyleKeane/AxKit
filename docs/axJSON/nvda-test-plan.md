@@ -68,6 +68,19 @@ The runner's script is `tests/scripts/axJSON/07-options.txt`. By hand: in axTask
 7. In any other JSON file, each of the four keys: "axJSON has no options for this file: it has them for a list's configuration and for an item of a list".
 8. In navigation mode (Ctrl+Space), each of the four keys: the refusal of navigation mode, no list and no change.
 
+## 3b. Moves and jumps by value (AJ-6)
+
+The runner's script is `tests/scripts/axJSON/08-moves-and-jumps.txt`. On `settings.json`:
+
+1. Ctrl+Home, Ctrl+Down: NVDA says "model: opus", and nothing of the line it would say for a line move. Ctrl+Down: "permissions, object with 2 keys". Ctrl+Page Down: "on: true". Ctrl+Down: the edge sound alone. Ctrl+Page Up: "model: opus".
+2. Ctrl+Page Up, Ctrl+Down, Ctrl+K: "allow, array with 2 items". Ctrl+Shift+Down: "count: 3". Ctrl+Up, Ctrl+K, Ctrl+Shift+Up: "model: opus".
+3. On `model`, Alt+Down: "model moved after permissions, 2 of 4", and arrowing over the lines reads the new order with every comma in place. Ctrl+Z: "Undone".
+4. Ctrl+I to "Item 1 of 2, Bash", Alt+Page Down: "Bash moved last, 2 of 2"; the line reads `["Read", "Bash"]`. Ctrl+Z.
+5. On `count`, Alt+Right: "count moved into permissions, 3 of 3"; the line of permissions, written on one line, now ends with `"deny": [], "count": 3 },`. Alt+Left: "count moved out of permissions, 3 of 4", on a line of its own again. Two Ctrl+Z put the file back.
+6. On `model`, Alt+Right: the edge sound and "Nothing before model to go into: nothing moved". On `allow` (inside permissions), Alt+Shift+Up: "permissions moved before model, 1 of 4", the caret still on `allow`.
+7. In navigation mode (Ctrl+Space) the Ctrl keys go by value as above and every Alt key plays the edge sound with the refusal of navigation mode.
+8. Open a `.txt` file in axJSON: Ctrl+Down and Ctrl+Up go by line again, and NVDA reads each line.
+
 ## 4. The Window menu and About
 
 1. Alt+K, A: Apps lists every standalone app and Alt+K, L every access layer; Alt+K, A, J starts a new axJSON window.

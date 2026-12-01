@@ -14,7 +14,7 @@ axKit installs all its apps at once; see the axKit guide (Help, About, axKit gui
 
 ## Write and read
 
-The window is one text field named after the file, so NVDA reads it as any text: the arrow keys move, Ctrl+Home and Ctrl+End go to the ends, Page Up and Page Down move a screen, Ctrl+Up and Ctrl+Down move by line and Ctrl+Shift+Up and Ctrl+Shift+Down by paragraph, Alt+Enter adds a new line after the paragraph and Alt+Shift+Enter one at the end. Nothing is spoken that you did not ask for.
+The window is one text field named after the file, so NVDA reads it as any text: the arrow keys move, Ctrl+Home and Ctrl+End go to the ends, Page Up and Page Down move a screen, Alt+Enter adds a new line after the paragraph and Alt+Shift+Enter one at the end. Nothing is spoken that you did not ask for.
 
 Long lines wrap at the window's edge, so Down Arrow reads one screen line at a time. Options, Text, Word wrap (F11) turns that off, and each line of the file is then one line in the window. The setting is one for every editor of axKit, kept in the theme file (`%APPDATA%\AxKit\theme.json`, `display.wordWrap`); axDown and axPreview follow it the next time their window is active.
 
@@ -43,6 +43,23 @@ The keys follow axDown's: Ctrl and a letter go to the next thing of that kind, C
 - Ctrl+E: the place where the file stops being JSON, "Error, line 12: expected a comma or a closing brace after model, found a string". When the file is valid you hear "No next error", which is the quickest way to check a file.
 
 Past the last one of a kind you hear "No next key" and the caret stays. The same keys work in the user guide and the other notices. The Navigation menu lists all of them under Next and Previous.
+
+## Move by value, and move values
+
+In a JSON file the value you are in is the unit: a member with its name, or an item of an array. Its parent is the object or array that holds it. The keys follow the rules of every axKit window: Ctrl goes, Alt moves, and Shift with either acts on the parent.
+
+- Ctrl+Down and Ctrl+Up: the next or the previous value beside the one you are in, said as Ctrl+K says a key, "model: opus", or with its place in an array, "Item 2 of 5, Read". From the first brace of the file (Ctrl+Home), Ctrl+Down goes to its first member.
+- Ctrl+Shift+Down and Ctrl+Shift+Up: the next or the previous value beside the parent, which takes you out of an object to what follows it.
+- Ctrl+Page Up and Ctrl+Page Down: the first or the last value beside the one you are in.
+- Alt+Up and Alt+Down: move the value one place, "model moved after permissions, 2 of 3". Alt+Page Up and Alt+Page Down move it first or last.
+- Alt+Right: move the value into the object or array just before it, as its last; Alt+Left: move it out of its parent, just after it. "model moved into settings, 3 of 3".
+- Alt+Shift with each of these moves the parent instead, the object or array you are in.
+
+Where there is nothing that way, Ctrl with an arrow plays the edge sound. A move that cannot be made changes nothing and tells you why after the edge sound: a member with a name cannot go into an array, an item of an array cannot go into an object, an object cannot hold two members of one name, and a value at the top level has nothing to go out to. The caret stays where it was in the moved value, and each move is one step for Ctrl+Z. The menus have them too: Actions, Move, and in the Navigation menu, after Next and Previous.
+
+A move keeps the value as you wrote it. Moving up and down leaves the commas, spaces and comments between the values where they stand. Moving in or out writes the value on a line of its own, indented as the values around it, or on the same line when that object or array is written on one line. If a comment stands right beside a value that would leave its place, the move is refused, so that no comment is lost: move it by hand.
+
+In a file that is not JSON (a `.txt` opened here) Ctrl+Up and Ctrl+Down go by line and Ctrl+Shift+Up and Ctrl+Shift+Down by paragraph, as in every text of axKit.
 
 ## Choose instead of typing
 
@@ -74,8 +91,8 @@ Each menu with its commands and their keys, as the window lists them:
 
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
 - **Session**: Exit (Alt+F4); New (Ctrl+N); New window; Open (Ctrl+O); Save (Ctrl+S); Save as (Ctrl+Shift+S); Show current file in (axClaude, access layer for Claude Code, axFile, axGIT, access layer for Git, axTerminal, access layer for your shell, File Explorer).
-- **Actions**: Add a member (Ctrl+M); Choose a value (Ctrl+P); Format (Ctrl+R); Next value (Ctrl+D); Previous value (Ctrl+Shift+D); Redo (Ctrl+Y); Undo (Ctrl+Z).
-- **Navigation**: Find (Ctrl+F); Find first; Find next (F3); Find previous (Shift+F3); Go to line (F12); Next (Array (Ctrl+L), Error (Ctrl+E), Item (Ctrl+I), Key (Ctrl+K), Object (Ctrl+J)); Previous (Array (Ctrl+Shift+L), Error (Ctrl+Shift+E), Item (Ctrl+Shift+I), Key (Ctrl+Shift+K), Object (Ctrl+Shift+J)).
+- **Actions**: Add a member (Ctrl+M); Choose a value (Ctrl+P); Format (Ctrl+R); Next value (Ctrl+D); Previous value (Ctrl+Shift+D); Redo (Ctrl+Y); Undo (Ctrl+Z); Move (Parent down (Shift+Alt+Down), Parent first (Shift+Alt+Page Up), Parent into the one before (Shift+Alt+Right), Parent last (Shift+Alt+Page Down), Parent out of its own parent (Shift+Alt+Left), Parent up (Shift+Alt+Up), Value down (Alt+Down), Value first (Alt+Page Up), Value into the one before (Alt+Right), Value last (Alt+Page Down), Value out of its parent (Alt+Left), Value up (Alt+Up)).
+- **Navigation**: Find (Ctrl+F); Find first; Find next (F3); Find previous (Shift+F3); First sibling (Ctrl+Page Up); Go to line (F12); Last sibling (Ctrl+Page Down); Next sibling (Ctrl+Down); Next sibling of the parent (Ctrl+Shift+Down); Previous sibling (Ctrl+Up); Previous sibling of the parent (Ctrl+Shift+Up); Next (Array (Ctrl+L), Error (Ctrl+E), Item (Ctrl+I), Key (Ctrl+K), Object (Ctrl+J)); Previous (Array (Ctrl+Shift+L), Error (Ctrl+Shift+E), Item (Ctrl+Shift+I), Key (Ctrl+Shift+K), Object (Ctrl+Shift+J)).
 - **Context**: Copy (Ctrl+C); Cut (Ctrl+X); Paste (Ctrl+V); Select all (Ctrl+A).
 - **Options**: Check for updates at start; Edit app keys file; Keep a log of events; Open the sounds folder; Developer (Open settings file); General (Templates in axTemplate); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say new line, Smaller text (Ctrl+Minus), Sound on headings, Windows text size, Word wrap (F11)); Theme (Edit theme file, Reload theme, Theme on).
 - Keys without a menu item: Ctrl+Tab (Between the text and the field under it).

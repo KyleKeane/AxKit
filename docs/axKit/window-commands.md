@@ -700,6 +700,18 @@ every window" or under a heading that names the windows without it; under an app
 - Previous value. Menu: Actions. Key: Ctrl+Shift+D. Mark: change.
 - Redo. Menu: Actions. Key: Ctrl+Y. Also: Ctrl+Shift+Z. Mark: change.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: change.
+- Parent down. Menu: Actions, Move. Key: Shift+Alt+Down. Mark: change.
+- Parent first. Menu: Actions, Move. Key: Shift+Alt+Page Up. Mark: change.
+- Parent into the one before. Menu: Actions, Move. Key: Shift+Alt+Right. Mark: change.
+- Parent last. Menu: Actions, Move. Key: Shift+Alt+Page Down. Mark: change.
+- Parent out of its own parent. Menu: Actions, Move. Key: Shift+Alt+Left. Mark: change.
+- Parent up. Menu: Actions, Move. Key: Shift+Alt+Up. Mark: change.
+- Value down. Menu: Actions, Move. Key: Alt+Down. Mark: change.
+- Value first. Menu: Actions, Move. Key: Alt+Page Up. Mark: change.
+- Value into the one before. Menu: Actions, Move. Key: Alt+Right. Mark: change.
+- Value last. Menu: Actions, Move. Key: Alt+Page Down. Mark: change.
+- Value out of its parent. Menu: Actions, Move. Key: Alt+Left. Mark: change.
+- Value up. Menu: Actions, Move. Key: Alt+Up. Mark: change.
 - Copy. Menu: Context. Key: Ctrl+C. Mark: act.
 - Cut. Menu: Context. Key: Ctrl+X. Mark: act.
 - Paste. Menu: Context. Key: Ctrl+V. Mark: act.
@@ -710,7 +722,13 @@ every window" or under a heading that names the windows without it; under an app
 - Find first. Menu: Navigation. Key: none. Mark: read.
 - Find next. Menu: Navigation. Key: F3. Mark: read.
 - Find previous. Menu: Navigation. Key: Shift+F3. Mark: read.
+- First sibling. Menu: Navigation. Key: Ctrl+Page Up. Mark: read.
 - Go to line. Menu: Navigation. Key: F12. Mark: read.
+- Last sibling. Menu: Navigation. Key: Ctrl+Page Down. Mark: read.
+- Next sibling. Menu: Navigation. Key: Ctrl+Down. Mark: read.
+- Next sibling of the parent. Menu: Navigation. Key: Ctrl+Shift+Down. Mark: read.
+- Previous sibling. Menu: Navigation. Key: Ctrl+Up. Mark: read.
+- Previous sibling of the parent. Menu: Navigation. Key: Ctrl+Shift+Up. Mark: read.
 - Array. Menu: Navigation, Next. Key: Ctrl+L. Mark: read.
 - Error. Menu: Navigation, Next. Key: Ctrl+E. Mark: read.
 - Item. Menu: Navigation, Next. Key: Ctrl+I. Mark: read.

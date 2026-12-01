@@ -98,6 +98,15 @@ public static class JsonOutline
 
     public static Element? PreviousError(string text, int caret) => Before(Errors(text), caret);
 
+    /// <summary>
+    /// Whether a file is JSON by its name (.json, .jsonc; a new document of axJSON is named ".json"): in such a file
+    /// the bundle's text keys Ctrl+Up, Ctrl+Down, Ctrl+Shift with them and Ctrl+Page go by value (<see cref="JsonMove"/>,
+    /// SPEC.md AJ-6.2); in any other they go by line and paragraph, as in every text.
+    /// </summary>
+    public static bool IsJsonFile(string path) =>
+        Path.GetExtension(path) is { } extension
+        && (extension.Equals(".json", StringComparison.OrdinalIgnoreCase) || extension.Equals(".jsonc", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>"object with 3 keys", "empty object", "array with 1 item".</summary>
     public static string Describe(TokenKind kind, int count)
     {
@@ -127,7 +136,7 @@ public static class JsonOutline
     }
 
     /// <summary>What a value is read as: a scalar's characters (a string without its quotes, cut at 60), or a container's size.</summary>
-    private static string Preview(JsonNode node)
+    internal static string Preview(JsonNode node)
     {
         if (node.IsContainer)
         {

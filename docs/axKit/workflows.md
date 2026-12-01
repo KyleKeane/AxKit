@@ -781,6 +781,11 @@ Steps and keys: `docs/axKit/workflows/axJSON.md` (in Claude's working folder: `w
     - Add a key to an action and choose it
     - Choose the new key's value
     - Choose an item's value through its link to the list's configuration
+8. **Move values and go from value to value**
+    - Go from value to value
+    - Move a member one place down
+    - Move an element of an array last
+    - Move a member into the object before it and out again
 
 ## axMCP
 

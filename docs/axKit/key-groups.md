@@ -585,20 +585,26 @@ Ctrl with an arrow moves by the unit of what you are in, and Ctrl and Shift with
 
 The keys:
 
+- Ctrl+Down arrow, axJSON: Next sibling.
 - Ctrl+End, axClip, axStart and axTemplate: Last match.
 - Ctrl+Home, axClip, axStart and axTemplate: First match.
 - Ctrl+Left arrow, axMedia: Back 15 seconds.
 - Ctrl+Page Down, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Last item of the section.
 - Ctrl+Page Down, axDown and axPreview: End of the heading section.
+- Ctrl+Page Down, axJSON: Last sibling.
 - Ctrl+Page Up, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: First item of the section.
 - Ctrl+Page Up, axDown and axPreview: Start of the heading section.
+- Ctrl+Page Up, axJSON: First sibling.
 - Ctrl+Right arrow, axMedia: Forward 15 seconds.
+- Ctrl+Up arrow, axJSON: Previous sibling.
 - Ctrl+Shift+Down arrow, axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Next section.
 - Ctrl+Shift+Down arrow, axDown and axPreview: Heading.
+- Ctrl+Shift+Down arrow, axJSON: Next sibling of the parent.
 - Ctrl+Shift+Left arrow, axMedia: Previous file.
 - Ctrl+Shift+Right arrow, axMedia: Next file.
 - Ctrl+Shift+Up arrow, axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Previous section.
 - Ctrl+Shift+Up arrow, axDown and axPreview: Heading.
+- Ctrl+Shift+Up arrow, axJSON: Previous sibling of the parent.
 
 ### Alt or Alt+Shift with an arrow, Page Up or Page Down: act on what you are on: moving it, or its choices
 
@@ -610,26 +616,38 @@ The keys:
 - Alt+Down arrow, axDown: Line down.
 - Alt+Down arrow, axTask: Move down in the list.
 - Alt+Down arrow, axTerminal: Recent commands.
+- Alt+Down arrow, axJSON: Value down.
 - Shift+Alt+Down arrow, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section down.
+- Shift+Alt+Down arrow, axJSON: Parent down.
 - Shift+Alt+Down arrow, axDown: Section down.
 - Alt+Left arrow, axDown: List item shallower.
+- Alt+Left arrow, axJSON: Value out of its parent.
 - Shift+Alt+Left arrow, axDown: Heading shallower.
+- Shift+Alt+Left arrow, axJSON: Parent out of its own parent.
 - Alt+Page Down, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item to the bottom of its section.
 - Alt+Page Down, axDown: Line to the bottom of the section.
 - Alt+Page Down, axTask: Move to the bottom of the list.
+- Alt+Page Down, axJSON: Value last.
 - Shift+Alt+Page Down, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section last.
+- Shift+Alt+Page Down, axJSON: Parent last.
 - Shift+Alt+Page Down, axDown: Section last among its level.
 - Alt+Page Up, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item to the top of its section.
 - Alt+Page Up, axDown: Line to the top of the section.
 - Alt+Page Up, axTask: Move to the top of the list.
+- Alt+Page Up, axJSON: Value first.
 - Shift+Alt+Page Up, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section first.
+- Shift+Alt+Page Up, axJSON: Parent first.
 - Shift+Alt+Page Up, axDown: Section first among its level.
 - Alt+Right arrow, axDown: List item deeper.
+- Alt+Right arrow, axJSON: Value into the one before.
 - Shift+Alt+Right arrow, axDown: Heading deeper.
+- Shift+Alt+Right arrow, axJSON: Parent into the one before.
 - Alt+Up arrow, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item up.
 - Alt+Up arrow, axDown: Line up.
 - Alt+Up arrow, axTask: Move up in the list.
+- Alt+Up arrow, axJSON: Value up.
 - Shift+Alt+Up arrow, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section up.
+- Shift+Alt+Up arrow, axJSON: Parent up.
 - Shift+Alt+Up arrow, axDown: Section up.
 
 ### A letter alone, or with Shift: in a view you read, a quick command: go to the next thing of a kind, or say something
