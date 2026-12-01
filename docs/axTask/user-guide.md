@@ -24,7 +24,7 @@ Two panes side by side, and a status bar.
   - **Date lists**: Overdue, Due today, Due in the next 7 days and No due date;
   - **Archived lists**, when you have archived anything.
 
-  Ctrl+Up and Ctrl+Down go to the heading before or after. Ctrl+1, Ctrl+2 and Ctrl+3 go to the next heading of
+  Ctrl+Shift+Up and Ctrl+Shift+Down go to the heading before or after. Ctrl+1, Ctrl+2 and Ctrl+3 go to the next heading of
   level 1, 2 or 3, and with Shift to the one before; in a list these keys are its action keys instead. Up and Down move; type the
   start of a name to jump to it.
 - **The detail pane**, on the right. It shows what the navigator's selection holds, without saying anything until
@@ -101,8 +101,8 @@ To make a list out of what a smart list or a tag shows: go into it, Ctrl+A, Ctrl
 
 ### Putting a list in your own order
 
-In a list, Ctrl+Shift+Up and Ctrl+Shift+Down move the item you are on one place up or down, and Ctrl+Shift+Home and
-Ctrl+Shift+End move it to the top or the bottom: "Moved up: Fix the tap, 3 of 12". The list keeps that order from
+In a list, Alt+Up and Alt+Down move the item you are on one place up or down, and Alt+Page Up and Alt+Page Down
+move it to the top or the bottom (Alt with an arrow acts on what you are on, everywhere in axKit): "Moved up: Fix the tap, 3 of 12". The list keeps that order from
 then on, and Ctrl+Z takes a move back. Options, New items at the top of this list puts every new item first instead
 of last. A list you never reorder shows its items by name, as before.
 
@@ -437,8 +437,8 @@ Each menu with its commands and their keys, as the window lists them:
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
 - **Session**: Exit (Alt+F4); Refresh (F5); Top folder.
 - **Actions**: Add Done to every item; Deselect all (Ctrl+Shift+A); New item (Ctrl+N); New list (Ctrl+Shift+N); New smart list; Remove Done from every item; Select all (Ctrl+A); Stop the running action; Undo (Ctrl+Z).
-- **Navigation**: All tasks (Alt+0); Find in every list (Ctrl+Shift+F); Next section (Ctrl+Down); Previous section (Ctrl+Up).
-- **Context**: A heading: nothing to act on; Approve this report; Archive (Delete); Clear fields; Decline this report; Done or not done (Ctrl+Enter); Edit the list's configuration (Ctrl+J); History; Move down in the list (Ctrl+Shift+Down); Move to a list (Ctrl+M); Move to section (Ctrl+M); Move to the bottom of the list (Ctrl+Shift+End); Move to the top of the list (Ctrl+Shift+Home); Move up in the list (Ctrl+Shift+Up); Open in axJSON (Ctrl+J); Open its form (Enter); Read in full (F7); Rename (F2); Select or deselect (Space); Select to here (Shift+Space); Set fields; Show in axFile (Ctrl+E); Actions of this list (Later (Ctrl+2), No actions in this list, Priority high (Ctrl+1), Read the last output).
+- **Navigation**: All tasks (Alt+0); Find in every list (Ctrl+Shift+F); Next section (Ctrl+Shift+Down); Previous section (Ctrl+Shift+Up).
+- **Context**: A heading: nothing to act on; Approve this report; Archive (Delete); Clear fields; Decline this report; Done or not done (Ctrl+Enter); Edit the list's configuration (Ctrl+J); History; Move down in the list (Alt+Down); Move to a list (Ctrl+M); Move to section (Ctrl+M); Move to the bottom of the list (Alt+Page Down); Move to the top of the list (Alt+Page Up); Move up in the list (Alt+Up); Open in axJSON (Ctrl+J); Open its form (Enter); Read in full (F7); Rename (F2); Select or deselect (Space); Select to here (Shift+Space); Set fields; Show in axFile (Ctrl+E); Actions of this list (Later (Ctrl+2), No actions in this list, Priority high (Ctrl+1), Read the last output).
 - **Options**: Add a project folder; Approval passphrase; Check for updates at start; Edit app keys file; Filter; Hide done tasks (Ctrl+H); Keep a history of changes in this list; Keep a log of events; New items at the top of this list; Open the sounds folder; Developer (Open settings file); Sort by (Name, The list's own order); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say new line, Smaller text (Ctrl+Minus), Sound on headings, Windows text size); Theme (Edit theme file, Reload theme, Theme on).
 - Keys without a menu item: Ctrl+1 (Action key 1); Ctrl+2 (Action key 2); Ctrl+3 (Action key 3); Ctrl+4 (Action key 4); Ctrl+5 (Action key 5); Ctrl+6 (Action key 6); Ctrl+7 (Action key 7); Ctrl+8 (Action key 8); Ctrl+9 (Action key 9); Ctrl+Shift+1 (Action key Shift+1); Ctrl+Shift+2 (Action key Shift+2); Ctrl+Shift+3 (Action key Shift+3); Ctrl+Shift+4 (Action key Shift+4); Ctrl+Shift+5 (Action key Shift+5); Ctrl+Shift+6 (Action key Shift+6); Ctrl+Shift+7 (Action key Shift+7); Ctrl+Shift+8 (Action key Shift+8); Ctrl+Shift+9 (Action key Shift+9); Escape (Back from the search); Enter (Change the field); Space (Check the field); Ctrl+Delete (Clear the filter); Delete (Delete); Ctrl+F (Find in the list); F3 (Find next); Shift+F3 (Find previous); Right (Into the list); Ctrl+1 (Next heading level 1); Ctrl+2 (Next heading level 2); Ctrl+3 (Next heading level 3); Enter (Open); Right (Open it where it lives); Enter (Open the file in axJSON); Ctrl+Shift+1 (Previous heading level 1); Ctrl+Shift+2 (Previous heading level 2); Ctrl+Shift+3 (Previous heading level 3); F7 (Read in full); F2 (Rename); Space (Select or deselect); Shift+Space (Select to here); Shift+Home (Select to the first item); Shift+End (Select to the last item); Shift+Down (Select to the next item); Shift+Up (Select to the previous item); Ctrl+Tab (Switch between the navigator and the detail pane); Shift+F10 (The Context menu); Shift+F10 (The field's menu); Right (The next value of the field); Left (The previous value of the field); Tab (To the detail pane); Tab (To the navigator); Left (Up a level).
 - **Window**, **axKit** and **Help**: the menus of the bundle, the same in every axKit window; the axKit guide describes them, and F1, the command palette, lists every key and command. Options ends with the settings of all of axKit.

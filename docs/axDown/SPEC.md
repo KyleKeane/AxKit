@@ -71,13 +71,21 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
 - AD-2.2 The text is the file's, with line endings normalised to `\r\n` for the control; the original line ending
   is remembered and written back (AD-3.4).
 - AD-2.3 Page Up and Page Down move one screen and reach the ends through the bundle's `EditKeys.Page` (as axClaude's
-  FR-2.1): the control's own keys do nothing while the text fits. Ctrl+Up and Ctrl+Down move to the start of the
-  previous and next paragraph, a paragraph starting at the first line or at a line with text directly after a blank
-  line (Ctrl+Up from inside one goes to its start first, Ctrl+Down from the last to the end of the file), and
-  Ctrl+Shift+Up and Ctrl+Shift+Down select to there from the selection's anchor, as in Word, through the bundle's
-  `EditKeys.Paragraph` (AX-8.2): the control's own keys scroll a row and leave the caret where it is, as Notepad's do,
-  which NVDA, reading at the caret after the key, reported as the same text again. NVDA reads the row the caret
-  lands on or the selection change; the app says nothing.
+  FR-2.1): the control's own keys do nothing while the text fits. The bundle's line, paragraph and new line keys of
+  every text field (AX-8.19, 2026-11-30, `EditKeys.Move` and `EditKeys.NewLine`): Ctrl+Up and Ctrl+Down the start of
+  the previous and next logical line, the whole line however word wrap shows it (Ctrl+Up from inside one goes to its
+  start first, Ctrl+Down from the last to the end of the file); Ctrl+Shift+Up and Ctrl+Shift+Down the start of the
+  previous and next paragraph, a run of lines up to a blank line (until then on Ctrl+Up and Ctrl+Down, with Shift
+  selecting to there); Ctrl+Page Up and Ctrl+Page Down the start and the end of the paragraph; Alt+Enter a new line
+  after the paragraph and Alt+Shift+Enter one at the end of the file, the caret on it, one step for Undo. The
+  control's own Ctrl+Up and Ctrl+Down scroll a row and leave the caret where it is, as Notepad's do, which NVDA,
+  reading at the caret after the key, reported as the same text again. NVDA reads the line after Ctrl+Up and
+  Ctrl+Down; for the other keys the bundle says the line reached, or "New line 8", one announcement. In axDown's
+  own sense the heading is the parent of its lines; Ctrl+Shift+Up and Ctrl+Shift+Down by heading come with the next
+  batch of the same work (until then they go by paragraph here as in every text, and Ctrl+H by heading).
+- AD-2.3a With word wrap off the view moves one character at a time as the caret passes the right or the left edge,
+  never the Windows control's jump by a large part of the width (the maintainer's ask of 2026-11-30, bundle AX-8.9,
+  `EditKeys.KeepView`); the caret never moves for it. Home on a long line shows its start again.
 - AD-2.4 Turning word wrap off and on keeps the caret where it was. (WinForms recreates the control's handle on that
   change and loses the position; the form saves `SelectionStart` and restores it, then scrolls to the caret.) F11 (Ctrl+Shift+W until 2026-11-26)
   writes the value into the theme file (TH-6.2); another editor window follows it when next activated, the caret kept
@@ -227,7 +235,9 @@ field and back, "Between the text and the field under it", 2026-11-24; in a noti
 and buttons); Ctrl+F find, F3 and Shift+F3 next and previous; Ctrl+S save; Ctrl+Plus and Ctrl+Minus text size; Enter
 and Escape on a notice; Ctrl+Enter, the main action (AX-8.10), save as Ctrl+S (2026-11-26; the edge sound until then,
 and never a line break); Page Up and Page Down one screen in an edit control; Ctrl+Up and Ctrl+Down the previous and
-next paragraph, with Shift selecting to there (AD-2.3); Ctrl+Space edit mode or navigation mode (AD-5.3); Alt+F4 exit; Alt and F10 the menu.
+next line, Ctrl+Shift+Up and Ctrl+Shift+Down the previous and next paragraph, Ctrl+Page Up and Ctrl+Page Down the
+paragraph's start and end, Alt+Enter and Alt+Shift+Enter a new line after the paragraph and at the end (AD-2.3,
+AX-8.19); Ctrl+Space edit mode or navigation mode (AD-5.3); Alt+F4 exit; Alt and F10 the menu.
 
 Window-specific: Ctrl+N new document; Ctrl+O open; Ctrl+Shift+S save as (Ctrl+Shift+N new window and Ctrl+W show the file in File Explorer until 2026-11-26, their menu items kept without a key); Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo (AD-2.5); F12 go to line; F11 word wrap (Ctrl+G and Ctrl+Shift+W until 2026-11-26);
 Ctrl+H heading, Ctrl+1 to Ctrl+6 a heading of that level, Ctrl+K link, Ctrl+L list, Ctrl+I list item, Ctrl+Q block

@@ -25,7 +25,8 @@ letter), and a `long.md` with headings and lines longer than the window.
 2. Type a sentence; Backspace and Delete behave as in Notepad; Enter makes a line; Tab types a tab (the focus does
    not leave the editor). Ctrl+Z: "Undone", the whole sentence is gone in one step; Ctrl+Y: "Redone", it is back.
 3. Page Down moves a screen and reaches the last line; Page Up the first. In a short file both do something.
-3a. In the tutorial file, Ctrl+Down moves to the first line of the next paragraph (a line with text after a blank line), one paragraph per press however many rows it wraps to, a heading with blank lines around it being a paragraph of its own; Ctrl+Up goes to the start of the current paragraph, then to the one before; from the last paragraph Ctrl+Down goes to the end of the file. Ctrl+Shift+Down: NVDA says the text selected; Ctrl+Shift+Up: unselected. The status bar's line number follows.
+3a. In the tutorial file (bundle AX-8.19), Ctrl+Down moves to the start of the next line, one whole line per press however many rows it wraps to, and NVDA reads it; Ctrl+Up goes to the start of the current line, then to the one before. Ctrl+Shift+Down moves to the first line of the next paragraph (the lines up to a blank line), a heading with blank lines around it being a paragraph of its own, and axDown says that line once, NVDA adding nothing (no "selected" or "unselected"); Ctrl+Shift+Up goes to the start of the current paragraph, then to the one before; from the last paragraph Ctrl+Shift+Down goes to the end of the file, and once more plays the edge sound. Ctrl+Page Up and Ctrl+Page Down: the paragraph's first line said, then its last. Alt+Enter in the middle of a paragraph: "New line N", the cursor on an empty line under the paragraph; Ctrl+Z takes it out. Alt+Shift+Enter: "New line N at the end"; again: "Empty line N at the end". The status bar's line number follows.
+3b. Word wrap off (F11) on a long line: End, then type a few letters past the right edge, then Left past the left edge of the view and Home: the view moves by one character each time, never a jump; the caret stays where the keys put it.
 4. F11: "Word wrap, not checked"; a long line is now one line; the caret stays on the same character. Again:
    "Word wrap, checked"; the caret stays.
 5. Ctrl+M, Ctrl+H, Ctrl+I, Ctrl+J insert nothing.
@@ -96,7 +97,7 @@ letter), and a `long.md` with headings and lines longer than the window.
 
 1. Alt opens the menu; every item is read with its shortcut; Escape closes without changing the text.
 2. Help, Keyboard shortcuts opens the shortcuts notice, its first line naming the text's own keys; Page Down and Page Up move a screen of
-   its text, Ctrl+Down and Ctrl+Up a paragraph; h and Ctrl+H alike: "In every window of axKit, heading level 2" (the first section),
+   its text, Ctrl+Down and Ctrl+Up a line, Ctrl+Shift+Down and Ctrl+Shift+Up a paragraph; h and Ctrl+H alike: "In every window of axKit, heading level 2" (the first section),
    Shift+H back; Ctrl+F, type `wrap`, Enter: the shortcuts text is back with "wrap" selected and NVDA reads the
    line, F3: the next line with it, Ctrl+F then Escape: the text is back where it was; Escape closes the notice and
    the focus is back in the editor at the same place.

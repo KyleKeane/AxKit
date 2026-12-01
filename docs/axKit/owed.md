@@ -8,14 +8,15 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 70 owed in all.
-- Owed a hearing with NVDA: 54.
+- 71 owed in all.
+- Owed a hearing with NVDA: 55.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
 
 ## Owed a hearing with NVDA
 
+- The NVDA test record: every text field's lines, paragraphs and new line keys, and the view without word wrap (batch K1, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axChat never sends an opened conversation to another server unasked, and keeps the system prompt encrypted (batch C4b, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axChat approves the server's libraries with it and checks each process by its name at creation (batch C3c, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axChat keeps conversations when asked, opens them again, and shortens one only at the user's word (batch C4, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.

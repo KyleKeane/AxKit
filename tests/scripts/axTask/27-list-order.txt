@@ -1,6 +1,6 @@
 # Workflow: Put a list in your own order
-# axTask, docs/axTask/user-guide.md "Putting a list in your own order" and SPEC.md TK-4.9, TK-4.10: Ctrl+Shift+Up and
-# Down move the item you are on, Ctrl+Shift+Home and End to the top and the bottom, written into the list's
+# axTask, docs/axTask/user-guide.md "Putting a list in your own order" and SPEC.md TK-4.9, TK-4.10: Alt+Up and
+# Alt+Down move the item you are on, Alt+Page Up and Alt+Page Down to the top and the bottom (bundle AX-8.18, the unit and its parent, 2026-11-30), written into the list's
 # configuration as its order; Ctrl+Z takes a move back; Options, New items at the top of this list puts a new item first.
 file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
 file "tasks\Home\Apples.json" {"schema":"list.json","Title":"Apples","Done":false}
@@ -13,20 +13,22 @@ expect focus Home, list, 3 items
 keys right
 expect focus Apples
 
-# Goal: Move an item down and up in its list
-keys ctrl+shift+down
+# Goal: Move an item down in its list
+keys alt+down
 expect said Moved down: Apples, 2 of 3
 expect focus Apples
 run findstr /l /c:"\"order\"" "tasks\Home\list.json"
-keys ctrl+shift+up
+# Check: Alt+Up moves it back up
+keys alt+up
 expect said Moved up: Apples, 1 of 3
 # Check: At the top an item moves no further
-keys ctrl+shift+up
+keys alt+up
 expect said ♪ Edge
 
-# Goal: Move an item to the bottom of its list, and take it back
-keys ctrl+shift+end
+# Goal: Move an item to the bottom of its list
+keys alt+pagedown
 expect said Moved to the bottom: Apples, 3 of 3
+# Check: Ctrl+Z takes the move back
 keys up
 expect focus Cheese
 keys ctrl+z

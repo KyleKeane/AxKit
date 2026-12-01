@@ -222,9 +222,9 @@ The focus moves to Diff of a.txt (Text): +first paragraph marker.
     You hear: Log, 1 commit.
 3. Press Enter.
     You hear: lines.
-4. Press Ctrl+Down (Next section).
+4. Press Ctrl+Shift+Down (Next section).
     It reads first.
-5. Press Ctrl+Down (Next section).
+5. Press Ctrl+Shift+Down (Next section).
     It reads a.txt.
 
 ### Change the text size

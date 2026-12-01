@@ -35,7 +35,7 @@ public static class HelpText
 
         ## Terminal
           Arrow keys, Home, End, Ctrl+Home and Ctrl+End move as in any text. Page Up and Page Down move one screen.
-          {BundleKeys.Text(BundleKeys.ParagraphUp)} and {BundleKeys.Text(BundleKeys.ParagraphDown)} go to the previous or the next paragraph, the first line after a blank line; with Shift, they select to there.
+          {EditKeys.KeysLine(editable: false)}
           l: say the line number, like "Line 12 of 340".
           i and Shift+I: the next and the previous "# Input" line, a command you sent.
           o and Shift+O: the next and the previous "# Output" line, what the shell printed for it.

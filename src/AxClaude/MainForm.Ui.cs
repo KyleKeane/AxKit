@@ -62,7 +62,7 @@ internal sealed partial class MainForm
         Add(claude, new Command("What runs in the &background", AxClaudeKeys.BackgroundWork, SayBackgroundWork) { Mark = CommandMark.Read });
         claude.DropDownItems.Add(new ToolStripSeparator());
         // The keys Claude's own menus take. Up, Down, Shift+Up and Shift+Down are menu items only (FR-2.4): Ctrl+Up and
-        // Ctrl+Down move by paragraph in every edit control of the bundle, and Shift with an arrow selects text in the
+        // Ctrl+Down move by line, and Ctrl+Shift with them by paragraph, in every edit control of the bundle (AX-8.19), and Shift with an arrow selects text in the
         // message field. The sequences are ClaudeCodeKeys' (rule 12).
         var sendKey = new ToolStripMenuItem("Send &key");
         // Without a key since 2026-11-26 (Ctrl+Shift+C until then): Interrupt is Ctrl+I, and this stays in the palette.

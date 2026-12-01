@@ -64,7 +64,7 @@ public static class KeyTest
     /// <summary>
     /// "F9: Say the status": the key, then what it does. In order: a bundle key the window base handles everywhere
     /// (<paramref name="bundle"/> entries that apply); the first of the window's <paramref name="commands"/> on the key
-    /// that acts now, which is how a window's key takes a bundle key's place (Ctrl+Up by section in a list, by
+    /// that acts now, which is how a window's key takes a bundle key's place (Ctrl+Shift+Up by section in a list, by
     /// paragraph in a text); Windows' own keys for a window; <paramref name="own"/>, what the window says of a key its
     /// focused control handles itself; what a control of the <paramref name="focus"/>'s kind does with the key; and
     /// <see cref="NoCommand"/> where nothing is known.
@@ -115,8 +115,9 @@ public static class KeyTest
         var moves = press.Code is Left or Up or Right or Down or Home or End or PageUp or PageDown;
         if (text)
         {
-            // The bundle's paragraph keys in a text of several lines (AX-8.2), by the bundle's own names.
-            if (focus != KeyTestFocus.OneLineText && bundle.FirstOrDefault(key => !key.Applies && Same(key.Key, press.Text) && key.Label.Contains("aragraph", StringComparison.Ordinal)) is { } paragraph)
+            // The bundle's line, paragraph and new line keys in a text of several lines (AX-8.19), by the bundle's own names.
+            if (focus != KeyTestFocus.OneLineText && bundle.FirstOrDefault(key => !key.Applies && Same(key.Key, press.Text)
+                && (key.Label.Contains("aragraph", StringComparison.Ordinal) || key.Label.Contains(" line", StringComparison.Ordinal))) is { } paragraph)
             {
                 return paragraph.Label;
             }

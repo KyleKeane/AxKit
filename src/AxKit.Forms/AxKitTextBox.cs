@@ -7,10 +7,11 @@ namespace AxKit.Forms;
 /// The edit control of every app (docs/axKit/SPEC.md AX-8.9, 2026-11-09): a <see cref="TextBox"/> with what every
 /// field of the bundle had been given one by one, so that a new field gets it by being made and nothing else.
 /// No length cap (the control's own 32 767 characters cut a long paste short, axClaude FR-2.1); and in a multi-line
-/// control the bundle's page and paragraph keys (<see cref="EditKeys"/>, AX-8.2), after the window's own handlers,
-/// so that a window's key on the same stroke comes first (axTerminal's Ctrl+Up is its history) and the shared keys act
-/// where nothing else did. Word wrap stays the control's (on); the editors alone take it from the theme file's
-/// display settings (docs/axKit/theme.md TH-6). A line break a key puts into an editable field of several lines is
+/// control the bundle's page, line, paragraph and new line keys (<see cref="EditKeys"/>, AX-8.2, AX-8.19), after the
+/// window's own handlers, so that a window's key on the same stroke comes first (axTerminal's Ctrl+Up is its history)
+/// and the shared keys act where nothing else did. Word wrap stays the control's (on); the editors alone take it from
+/// the theme file's display settings (docs/axKit/theme.md TH-6), and with it off the view moves one character at a
+/// time as the caret passes an edge (<see cref="EditKeys.KeepView"/>, AX-8.9, 2026-11-30). A line break a key puts into an editable field of several lines is
 /// said, "new line", through the window's one announcement, unless Options, Text, Say new line is off (AX-7.8,
 /// 2026-11-11): the text and selection kept as Enter goes down, compared once the key is handled
 /// (<see cref="TypedLineBreak"/>). <c>TextBoxTests</c> fails on a plain <c>TextBox</c> made in an app
@@ -97,7 +98,8 @@ public class AxKitTextBox : TextBox
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        _beforeEnter = e.KeyCode == Keys.Enter && Multiline && !ReadOnly ? (Text, SelectionStart, SelectionLength) : null;
+        // Alt+Enter and Alt+Shift+Enter put their line in themselves and say it (EditKeys.NewLine, AX-8.19).
+        _beforeEnter = e.KeyCode == Keys.Enter && !e.Alt && Multiline && !ReadOnly ? (Text, SelectionStart, SelectionLength) : null;
         base.OnKeyDown(e);
         if (_beforeEnter is not null && e.SuppressKeyPress)
         {
@@ -106,7 +108,8 @@ public class AxKitTextBox : TextBox
             SayIfLineBreakTyped();
         }
 
-        // The page keys in every field, the paragraph keys in one of several lines (EditKeys), after the window's own.
+        // The page keys in every field, the line, paragraph and new line keys in one of several lines (EditKeys), after
+        // the window's own; Alt+Enter in a field of one line says that it has one line.
         if (!e.Handled)
         {
             EditKeys.Handle(this, e);
@@ -166,8 +169,49 @@ public class AxKitTextBox : TextBox
         }
     }
 
-    /// <summary>AX-7.8 (2026-11-11): Enter's character, or Ctrl+Enter's, handled by the control; then "new line" when it put a line break in. AX-7.9: a key's own move to another line measured.</summary>
+    // ---- the view with word wrap off, one character at a time (AX-8.9, 2026-11-30) ----
+
+    private const int EM_REPLACESEL = 0x00C2, EM_SCROLLCARET = 0x00B7;
+
+    /// <summary>Set while a message is measured for the view, so that the messages it sends itself (a key's scroll to the caret) are measured once, with it.</summary>
+    private bool _keepingView;
+
+    /// <summary>A message after which the view of a field without word wrap is kept (<see cref="EditKeys.KeepView"/>): one that can move the caret or change the text.</summary>
+    private bool KeepsView(int msg) =>
+        !WordWrap && Multiline && !_keepingView && IsHandleCreated
+        && msg is WM_KEYDOWN or WM_SYSKEYDOWN or WM_CHAR or WM_CUT or WM_PASTE or WM_CLEAR or WM_UNDO or EM_UNDO or EM_REPLACESEL or EM_SCROLLCARET;
+
+    /// <summary>
+    /// Every message, through the view's keeping when word wrap is off (AX-8.9): the view's left edge before, the
+    /// message handled, then the view scrolled from wherever the control put it, one character at a time.
+    /// </summary>
     protected override void WndProc(ref Message m)
+    {
+        if (!KeepsView(m.Msg))
+        {
+            HandleMessage(ref m);
+            return;
+        }
+
+        var before = EditKeys.ViewLeft(this);
+        _keepingView = true;
+        try
+        {
+            HandleMessage(ref m);
+        }
+        finally
+        {
+            _keepingView = false;
+        }
+
+        if (!IsDisposed && IsHandleCreated)
+        {
+            EditKeys.KeepView(this, before);
+        }
+    }
+
+    /// <summary>AX-7.8 (2026-11-11): Enter's character, or Ctrl+Enter's, handled by the control; then "new line" when it put a line break in. AX-7.9: a key's own move to another line measured.</summary>
+    private void HandleMessage(ref Message m)
     {
         if (NavigationMode && (m.Msg is WM_CUT or WM_PASTE or WM_CLEAR or WM_UNDO or EM_UNDO
             || (m.Msg == WM_CHAR && !TextModes.CharacterAllowed((char)(m.WParam.ToInt64() & 0xFFFF)))))

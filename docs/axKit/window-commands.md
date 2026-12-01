@@ -19,6 +19,7 @@ every window" or under a heading that names the windows without it; under an app
 
 ## In every window but axChat, axClip and axPass
 
+- axChat, access layer for language model servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F6. Mark: act.
 - axClaude, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F5. Mark: act.
 - axGIT, access layer for Git. Menu: axKit, Access layers. Key: Ctrl+Shift+F2. Mark: open.
 - axHelp, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F9. Mark: open.
@@ -100,8 +101,8 @@ every window" or under a heading that names the windows without it; under an app
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
 - New item. Menu: none, a key alone. Key: Ctrl+N. Mark: change. Never run by AI tools.
 - New list. Menu: none, a key alone. Key: Ctrl+Shift+N. Mark: change. Never run by AI tools.
-- Next section. Menu: none, a key alone. Key: Ctrl+Down. Mark: open. Never run by AI tools.
-- Previous section. Menu: none, a key alone. Key: Ctrl+Up. Mark: open. Never run by AI tools.
+- Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run by AI tools.
+- Previous section. Menu: none, a key alone. Key: Ctrl+Shift+Up. Mark: open. Never run by AI tools.
 - Rename. Menu: none, a key alone. Key: F2. Mark: change. Never run by AI tools.
 - Select to the first workflow. Menu: none, a key alone. Key: Shift+Home. Mark: change. Never run by AI tools.
 - Select to the last workflow. Menu: none, a key alone. Key: Shift+End. Mark: change. Never run by AI tools.
@@ -335,6 +336,7 @@ every window" or under a heading that names the windows without it; under an app
 ## axClip
 
 - Clear history. Menu: Actions. Key: Ctrl+Shift+Delete. Mark: act. Never run by AI tools.
+- axChat, access layer for language model servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F6. Mark: act. Never run by AI tools.
 - axClaude, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F5. Mark: act. Never run by AI tools.
 - axGIT, access layer for Git. Menu: axKit, Access layers. Key: Ctrl+Shift+F2. Mark: open. Never run by AI tools.
 - axHelp, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F9. Mark: open. Never run by AI tools.
@@ -613,9 +615,9 @@ every window" or under a heading that names the windows without it; under an app
 - Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run by AI tools.
 - Find previous in the text. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run by AI tools.
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
-- Next section. Menu: none, a key alone. Key: Ctrl+Down. Mark: open. Never run by AI tools.
+- Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run by AI tools.
 - Open. Menu: none, a key alone. Key: Enter. Mark: open. Never run by AI tools.
-- Previous section. Menu: none, a key alone. Key: Ctrl+Up. Mark: open. Never run by AI tools.
+- Previous section. Menu: none, a key alone. Key: Ctrl+Shift+Up. Mark: open. Never run by AI tools.
 - Select all. Menu: none, a key alone. Key: Ctrl+A. Mark: change. Never run by AI tools.
 - Select to the first file. Menu: none, a key alone. Key: Shift+Home. Mark: change. Never run by AI tools.
 - Select to the last file. Menu: none, a key alone. Key: Shift+End. Mark: change. Never run by AI tools.
@@ -715,9 +717,9 @@ every window" or under a heading that names the windows without it; under an app
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
 - New item. Menu: none, a key alone. Key: Ctrl+N. Mark: change. Never run by AI tools.
 - New list. Menu: none, a key alone. Key: Ctrl+Shift+N. Mark: change. Never run by AI tools.
-- Next section. Menu: none, a key alone. Key: Ctrl+Down. Mark: open. Never run by AI tools.
+- Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run by AI tools.
 - Open. Menu: none, a key alone. Key: Enter. Mark: open. Never run by AI tools.
-- Previous section. Menu: none, a key alone. Key: Ctrl+Up. Mark: open. Never run by AI tools.
+- Previous section. Menu: none, a key alone. Key: Ctrl+Shift+Up. Mark: open. Never run by AI tools.
 - Read in full. Menu: none, a key alone. Key: F7. Mark: read. Never run by AI tools.
 - Read the resource. Menu: none, a key alone. Key: Enter. Mark: open. Never run by AI tools.
 - Rename. Menu: none, a key alone. Key: F2. Mark: change. Never run by AI tools.
@@ -775,9 +777,9 @@ every window" or under a heading that names the windows without it; under an app
 - Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run by AI tools.
 - Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run by AI tools.
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
-- Next section. Menu: none, a key alone. Key: Ctrl+Down. Mark: open. Never run by AI tools.
+- Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run by AI tools.
 - Open. Menu: none, a key alone. Key: Enter. Mark: open. Never run by AI tools.
-- Previous section. Menu: none, a key alone. Key: Ctrl+Up. Mark: open. Never run by AI tools.
+- Previous section. Menu: none, a key alone. Key: Ctrl+Shift+Up. Mark: open. Never run by AI tools.
 - Select or deselect. Menu: none, a key alone. Key: Space. Mark: change. Never run by AI tools.
 - Select to here. Menu: none, a key alone. Key: Shift+Space. Mark: change. Never run by AI tools.
 - Select to the first file. Menu: none, a key alone. Key: Shift+Home. Mark: change. Never run by AI tools.
@@ -795,6 +797,7 @@ every window" or under a heading that names the windows without it; under an app
 - New group. Menu: Actions. Key: Ctrl+Shift+N. Mark: change. Never run by AI tools.
 - Select all entries. Menu: Actions. Key: Ctrl+A. Mark: change. Never run by AI tools.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: change. Never run by AI tools.
+- axChat, access layer for language model servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F6. Mark: act. Never run by AI tools.
 - axClaude, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F5. Mark: act. Never run by AI tools.
 - axGIT, access layer for Git. Menu: axKit, Access layers. Key: Ctrl+Shift+F2. Mark: open. Never run by AI tools.
 - axHelp, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F9. Mark: open. Never run by AI tools.
@@ -879,9 +882,9 @@ every window" or under a heading that names the windows without it; under an app
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
 - New item. Menu: none, a key alone. Key: Ctrl+N. Mark: change. Never run by AI tools.
 - New list. Menu: none, a key alone. Key: Ctrl+Shift+N. Mark: change. Never run by AI tools.
-- Next section. Menu: none, a key alone. Key: Ctrl+Down. Mark: open. Never run by AI tools.
+- Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run by AI tools.
 - Open. Menu: none, a key alone. Key: Enter. Mark: open. Never run by AI tools.
-- Previous section. Menu: none, a key alone. Key: Ctrl+Up. Mark: open. Never run by AI tools.
+- Previous section. Menu: none, a key alone. Key: Ctrl+Shift+Up. Mark: open. Never run by AI tools.
 - Read in full. Menu: none, a key alone. Key: F7. Mark: read. Never run by AI tools.
 - Rename. Menu: none, a key alone. Key: F2. Mark: change. Never run by AI tools.
 - Select all. Menu: none, a key alone. Key: Ctrl+A. Mark: change. Never run by AI tools.
@@ -988,9 +991,9 @@ every window" or under a heading that names the windows without it; under an app
 - Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run by AI tools.
 - Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run by AI tools.
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run by AI tools.
-- Next section. Menu: none, a key alone. Key: Ctrl+Down. Mark: open. Never run by AI tools.
+- Next section. Menu: none, a key alone. Key: Ctrl+Shift+Down. Mark: open. Never run by AI tools.
 - Open. Menu: none, a key alone. Key: Enter. Mark: open. Never run by AI tools.
-- Previous section. Menu: none, a key alone. Key: Ctrl+Up. Mark: open. Never run by AI tools.
+- Previous section. Menu: none, a key alone. Key: Ctrl+Shift+Up. Mark: open. Never run by AI tools.
 - Select or deselect. Menu: none, a key alone. Key: Space. Mark: change. Never run by AI tools.
 - Select to here. Menu: none, a key alone. Key: Shift+Space. Mark: change. Never run by AI tools.
 - Select to the first item. Menu: none, a key alone. Key: Shift+Home. Mark: change. Never run by AI tools.
@@ -1041,12 +1044,12 @@ every window" or under a heading that names the windows without it; under an app
 - Done or not done. Menu: Context. Key: Ctrl+Enter. Mark: change.
 - Edit the list's configuration. Menu: Context. Key: Ctrl+J. Mark: open.
 - History. Menu: Context. Key: none. Mark: read.
-- Move down in the list. Menu: Context. Key: Ctrl+Shift+Down. Mark: change.
+- Move down in the list. Menu: Context. Key: Alt+Down. Mark: change.
 - Move to a list. Menu: Context. Key: Ctrl+M. Mark: change.
 - Move to section. Menu: Context. Key: Ctrl+M. Mark: change.
-- Move to the bottom of the list. Menu: Context. Key: Ctrl+Shift+End. Mark: change.
-- Move to the top of the list. Menu: Context. Key: Ctrl+Shift+Home. Mark: change.
-- Move up in the list. Menu: Context. Key: Ctrl+Shift+Up. Mark: change.
+- Move to the bottom of the list. Menu: Context. Key: Alt+Page Down. Mark: change.
+- Move to the top of the list. Menu: Context. Key: Alt+Page Up. Mark: change.
+- Move up in the list. Menu: Context. Key: Alt+Up. Mark: change.
 - Open in axJSON. Menu: Context. Key: Ctrl+J. Mark: open.
 - Open its form. Menu: Context. Key: Enter. Mark: open.
 - Read in full. Menu: Context. Key: F7. Mark: read.
@@ -1062,8 +1065,8 @@ every window" or under a heading that names the windows without it; under an app
 - JSON. Menu: Help, Item resources. Key: none. Mark: act.
 - All tasks. Menu: Navigation. Key: Alt+0. Mark: open.
 - Find in every list. Menu: Navigation. Key: Ctrl+Shift+F. Mark: read.
-- Next section. Menu: Navigation. Key: Ctrl+Down. Mark: open.
-- Previous section. Menu: Navigation. Key: Ctrl+Up. Mark: open.
+- Next section. Menu: Navigation. Key: Ctrl+Shift+Down. Mark: open.
+- Previous section. Menu: Navigation. Key: Ctrl+Shift+Up. Mark: open.
 - Add a project folder. Menu: Options. Key: none. Mark: change.
 - Approval passphrase. Menu: Options. Key: none. Mark: act. Never run by AI tools.
 - Filter. Menu: Options. Key: none. Mark: change.

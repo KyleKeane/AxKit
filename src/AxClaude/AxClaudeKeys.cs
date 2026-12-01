@@ -52,7 +52,7 @@ public static class AxClaudeKeys
 
     // The message field, and the conversation: Enter sends a message in the field and quotes the line in the
     // conversation; Escape is the guard in the field (D20) and clears the selection or returns to the field in the
-    // conversation. Ctrl+Up and Ctrl+Down are the bundle's paragraph keys in both (FR-2.1); Send Up and Send Down
+    // conversation. Ctrl+Up and Ctrl+Down are the bundle's line keys in both, Ctrl+Shift with them its paragraph keys (FR-2.1, bundle AX-8.19); Send Up and Send Down
     // to Claude are menu items without a key since 2.4.0.
     public const Keys Enter = ConsoleKeys.Send;
     public const Keys Escape = ConsoleKeys.Guard;

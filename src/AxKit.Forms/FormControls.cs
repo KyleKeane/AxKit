@@ -45,15 +45,16 @@ public sealed class FormControls : FlowLayoutPanel
 
     /// <summary>
     /// Ctrl+Down and Ctrl+Up: the next and the previous field, from any control of the form (the maintainer,
-    /// 2026-11-23: "ctrl+up and down should go to next field in a form"); a box of several lines gives up its
-    /// paragraph keys here, which are the same keys (<see cref="BundleKeys.ParagraphDown"/>). Past the last or the
-    /// first field, the edge sound and the focus stays.
+    /// 2026-11-23: "ctrl+up and down should go to next field in a form"): the field is a form's unit, so the rule of
+    /// 2026-11-30 holds (AX-8.19); a box of several lines gives up its line keys here, which are the same keys
+    /// (<see cref="BundleKeys.LineDown"/>), and keeps its paragraph keys, Ctrl+Shift with the arrows. Past the last or
+    /// the first field, the edge sound and the focus stays.
     /// </summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        if (keyData is BundleKeys.ParagraphDown or BundleKeys.ParagraphUp)
+        if (keyData is BundleKeys.LineDown or BundleKeys.LineUp)
         {
-            MoveField(keyData == BundleKeys.ParagraphDown ? 1 : -1);
+            MoveField(keyData == BundleKeys.LineDown ? 1 : -1);
             return true;
         }
 
@@ -78,7 +79,7 @@ public sealed class FormControls : FlowLayoutPanel
 
     /// <summary>The keys every form has (rules 15 and 18), in its explanation, named from the key table.</summary>
     public static string KeysLine =>
-        $"{BundleKeys.Text(BundleKeys.ParagraphDown)} and {BundleKeys.Text(BundleKeys.ParagraphUp)} move to the next and the previous field. "
+        $"{BundleKeys.Text(BundleKeys.LineDown)} and {BundleKeys.Text(BundleKeys.LineUp)} move to the next and the previous field. "
         + $"{BundleKeys.Text(BundleKeys.ToggleMode)} turns navigation mode on, where nothing is typed: the start of a field's name, or its number, goes to it, Down and Up move between the fields, and Enter goes back to typing.";
 
     private string _typed = string.Empty;

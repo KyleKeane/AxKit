@@ -1,7 +1,7 @@
 # Workflow: Find out whether a key arrives and what it does, in an item window
 # axTask: Help, Diagnostics, Test a key (docs/axKit/SPEC.md AX-8.12). Every key is said with what it does where the
-# focus is, the navigator here, and none is carried out; Escape ends it. Ctrl+Up and Ctrl+Down are the item
-# windows' section keys in the navigator, in the bundle's paragraph keys' place (docs/axKit/item-apps.md IA-2.3a).
+# focus is, the navigator here, and none is carried out; Escape ends it. Ctrl+Shift+Up and Ctrl+Shift+Down are the item
+# windows' section keys in the navigator, in the bundle's paragraph keys' place (docs/axKit/item-apps.md IA-2.3a, AX-8.19).
 file tasks\Shopping\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
 file tasks\Shopping\Milk.json {"schema":"list.json","Title":"Milk"}
 file tasks\Shopping\Washer.json {"schema":"list.json","Title":"Washer","Done":false}
@@ -29,8 +29,8 @@ keys ctrl+slash
 expect said ! Ctrl+Slash: Ask Claude about this window, as Shift+F1
 keys ctrl+n
 expect said ! Ctrl+N: New item
-keys ctrl+up
-expect said ! Ctrl+Up: Previous section
+keys ctrl+shift+up
+expect said ! Ctrl+Shift+Up: Previous section
 keys left
 expect said ! Left: Up a level
 keys down

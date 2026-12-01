@@ -732,6 +732,9 @@ public abstract partial class AxKitForm : Form
         process = Environment.ProcessId,
         // Whether the window is on view: false for a window put away by its close (axClaude FR-9.6).
         visible = Visible,
+        // The view of a focused text without word wrap (AX-8.9): its first column and the whole characters between the
+        // caret and its right edge, "view":{"first":1,"room":0}; null elsewhere.
+        view = Control.FromChildHandle(User32.GetFocus()) is TextBoxBase text && EditKeys.View(text) is { } view ? new { first = view.First, room = view.Room } : null,
         // Between the fields no script expects side by side ("title","notice" and the status's end, "]}"), so that every
         // expectation reads as it did.
         place = PlaceNow(),

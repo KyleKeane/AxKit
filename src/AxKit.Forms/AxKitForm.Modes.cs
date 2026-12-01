@@ -64,9 +64,9 @@ public abstract partial class AxKitForm
             return true;
         }
 
-        if (keyData is BundleKeys.ParagraphUp or BundleKeys.ParagraphDown or BundleKeys.SelectParagraphUp or BundleKeys.SelectParagraphDown)
+        // The line and paragraph keys move here ahead of a window's own command on the same key (axTerminal's history).
+        if (EditKeys.Move(text, keyData))
         {
-            EditKeys.Paragraph(text, (keyData & Keys.KeyCode) == Keys.Down ? 1 : -1, keyData.HasFlag(Keys.Shift));
             return true;
         }
 
@@ -146,7 +146,7 @@ public abstract partial class AxKitForm
             }
         }
 
-        if (key is BundleKeys.ParagraphUp or BundleKeys.ParagraphDown or BundleKeys.SelectParagraphUp or BundleKeys.SelectParagraphDown)
+        if (key is BundleKeys.LineUp or BundleKeys.LineDown or BundleKeys.ParagraphUp or BundleKeys.ParagraphDown or BundleKeys.ParagraphStart or BundleKeys.ParagraphEnd)
         {
             return BundleKeys.All.First(named => named.Key == key).Name;
         }

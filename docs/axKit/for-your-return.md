@@ -247,6 +247,15 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **The text-field keys (K1)**, your rules built in the shared text box: a logical line and a paragraph defined once
+  (`AxKit.Core/TextUnits`: a paragraph is a run of lines with text up to a blank line; a blank line belongs to none;
+  with no blank line between two lines, each is its own paragraph). Ctrl+Up goes to the start of the current line
+  first, then the line before (as Word does). Alt+Enter on a blank line, or where a blank line is ready after the
+  paragraph, goes there instead of adding another. Decisions you can turn back: axTask's Move up and down moved to
+  Alt+Up and Alt+Down, and to the top or bottom to Alt+Page Up and Down (the section keys took Ctrl+Shift+Up and Down);
+  axTerminal keeps Ctrl+Up and Down for its command history (a command is that field's unit); in forms Ctrl+Up and
+  Down still move between fields; axFile keeps Alt+Enter as Properties in its lists. Owed by ear: axTerminal's screen
+  view with word wrap off, whose rows change every frame.
 - **axChat's kept conversations and the launcher, fixed after their looks** (C4b): a kept file holds a keyed hash of
   the server it was held with (no address, host or connection name); opening it on another server asks first, the
   list starting on "Keep it here unsent" (against the bundle's rule that a question starts on the confirming answer,

@@ -147,7 +147,9 @@ not know has nothing to offer. JSON Schema stays a non-goal (G3).
   select in a list, Left steps out to the object around it. It is one rule for every window, written into the key
   families (`docs/axKit/key-families.json`, "Alt with an arrow"): Alt with an arrow is for the choices of what you
   are on; Ctrl with an arrow moves the cursor; moving an item of a list is Ctrl+Shift+Up and Ctrl+Shift+Down,
-  wherever a list has it. The item windows' move of a field, which had Alt+Up and Alt+Down and did nothing any
+  wherever a list has it (since 2026-11-30, bundle AX-8.18, the unit and its parent: Alt with an arrow acts on what
+  you are on, its choices or a move, Alt+Up and Alt+Down in axTask's lists; Ctrl+Shift with an arrow moves by the
+  parent, a paragraph in a text). The item windows' move of a field, which had Alt+Up and Alt+Down and did nothing any
   more, went with it.
 - AJ-5.2 **Choose a value**, Edit → Choose a value… (Alt+Right).
   With the caret on a member, on its key, in its value or just after it: a list in place of the Go to line field,

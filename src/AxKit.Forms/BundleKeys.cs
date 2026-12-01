@@ -90,11 +90,26 @@ public static class BundleKeys
     public const Keys PageUp = Keys.PageUp;
     public const Keys PageDown = Keys.PageDown;
 
-    /// <summary>The start of the previous or next paragraph in an edit control, and with Shift the selection grown to there, through <see cref="EditKeys.Paragraph"/>.</summary>
-    public const Keys ParagraphUp = Keys.Control | Keys.Up;
-    public const Keys ParagraphDown = Keys.Control | Keys.Down;
-    public const Keys SelectParagraphUp = Keys.Control | Keys.Shift | Keys.Up;
-    public const Keys SelectParagraphDown = Keys.Control | Keys.Shift | Keys.Down;
+    /// <summary>
+    /// The text field's units (AX-8.19, the maintainer's rule of 2026-11-30: Ctrl with an arrow moves by the unit,
+    /// Ctrl+Shift by its parent, Ctrl with Page to the parent's edge), through <see cref="EditKeys.Move"/>: the start of
+    /// the previous or next logical line; in a form, the previous or next field (AX-8.10). Ctrl+Up and Ctrl+Down were the
+    /// paragraph keys until then.
+    /// </summary>
+    public const Keys LineUp = Keys.Control | Keys.Up;
+    public const Keys LineDown = Keys.Control | Keys.Down;
+
+    /// <summary>The start of the previous or next paragraph (AX-8.19); growing the selection by paragraph, these keys until 2026-11-30, went.</summary>
+    public const Keys ParagraphUp = Keys.Control | Keys.Shift | Keys.Up;
+    public const Keys ParagraphDown = Keys.Control | Keys.Shift | Keys.Down;
+
+    /// <summary>The start or the end of the paragraph the caret is in (AX-8.19).</summary>
+    public const Keys ParagraphStart = Keys.Control | Keys.PageUp;
+    public const Keys ParagraphEnd = Keys.Control | Keys.PageDown;
+
+    /// <summary>A new line after the paragraph, and at the end of the field, the caret on it (AX-8.19), through <see cref="EditKeys.NewLine"/>.</summary>
+    public const Keys NewLineAfterParagraph = Keys.Alt | Keys.Return;
+    public const Keys NewLineAtEnd = Keys.Alt | Keys.Shift | Keys.Return;
 
     /// <summary>Every key above with its name and the app keys as they hold (<see cref="AppLaunchKeys.Current"/>), for the collision test, the key test and the F1 texts.</summary>
     public static IReadOnlyList<(string Name, Keys Key)> All =>
@@ -109,10 +124,14 @@ public static class BundleKeys
     [
         ("Page up", PageUp),
         ("Page down", PageDown),
-        ("Paragraph up; in a form, the previous field", ParagraphUp),
-        ("Paragraph down; in a form, the next field", ParagraphDown),
-        ("Select to the paragraph above", SelectParagraphUp),
-        ("Select to the paragraph below", SelectParagraphDown),
+        ("Previous line; in a form, the previous field", LineUp),
+        ("Next line; in a form, the next field", LineDown),
+        ("Previous paragraph", ParagraphUp),
+        ("Next paragraph", ParagraphDown),
+        ("Start of the paragraph", ParagraphStart),
+        ("End of the paragraph", ParagraphEnd),
+        ("New line after the paragraph", NewLineAfterParagraph),
+        ("New line at the end", NewLineAtEnd),
         ("Command palette, with the keys", CommandPalette),
         ("Command palette, as F1", CommandPaletteAlso),
         ("Report", Report),

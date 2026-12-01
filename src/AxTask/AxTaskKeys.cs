@@ -25,15 +25,16 @@ public static class AxTaskKeys
     public const Keys MoveToSection = Keys.Control | Keys.M;
 
     /// <summary>
-    /// An item moved in its list's own order (SPEC.md TK-4.9; the maintainer settled it on 2026-11-21: Ctrl with an arrow
-    /// moves the cursor, Ctrl+Shift with Up or Down moves an item). The bundle's Select to the paragraph keys, which
-    /// mean nothing in a list, are taken on purpose here (KeyTests' Overrides); Home and End go to the top and bottom.
+    /// An item moved in its list's own order (SPEC.md TK-4.9): Alt with an arrow acts on the unit, here the item, one
+    /// place; Alt with Page Up or Page Down moves it to the top or the bottom of its parent, the list (the maintainer's
+    /// rule of 2026-11-30, bundle AX-8.19). Ctrl+Shift with Up, Down, Home and End from 2026-11-21 until then, when
+    /// Ctrl+Shift with Up and Down became the section keys of every navigator (<see cref="ItemKeys.PreviousSection"/>).
     /// </summary>
-    public const Keys MoveItemUp = Keys.Control | Keys.Shift | Keys.Up;
+    public const Keys MoveItemUp = Keys.Alt | Keys.Up;
 
-    public const Keys MoveItemDown = Keys.Control | Keys.Shift | Keys.Down;
-    public const Keys MoveItemToTop = Keys.Control | Keys.Shift | Keys.Home;
-    public const Keys MoveItemToBottom = Keys.Control | Keys.Shift | Keys.End;
+    public const Keys MoveItemDown = Keys.Alt | Keys.Down;
+    public const Keys MoveItemToTop = Keys.Alt | Keys.PageUp;
+    public const Keys MoveItemToBottom = Keys.Alt | Keys.PageDown;
 
     /// <summary>
     /// The eighteen keys an action of a list may have, and no other (docs/axTask/forms-framework.md AF-6.1): 1 to 9

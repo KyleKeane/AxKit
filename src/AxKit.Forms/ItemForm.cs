@@ -6,7 +6,7 @@ namespace AxKit.Forms;
 /// <summary>
 /// A line of an item app's navigator (docs/axKit/item-apps.md IA-2.2): a list (or group, or smart list) Right goes
 /// into, or an item; its key for the selection (a path), its name for type-to-find, its words, and what the app keeps
-/// with it. A section's header (IA-2.3a) has <see cref="IsSection"/>: Ctrl+Up and Ctrl+Down go from one to the next.
+/// with it. A section's header (IA-2.3a) has <see cref="IsSection"/>: Ctrl+Shift+Up and Ctrl+Shift+Down go from one to the next.
 /// </summary>
 public sealed record ItemRow(bool IsList, string Key, string Name, string Label, object? Tag = null, bool IsSection = false);
 
@@ -964,7 +964,7 @@ public abstract partial class ItemForm : AxKitForm
     }
 
     /// <summary>
-    /// Ctrl+Up, Ctrl+Down (IA-2.3a): the section header before or after the selection, as a screen reader's heading
+    /// Ctrl+Shift+Up, Ctrl+Shift+Down (IA-2.3a; Ctrl+Up and Ctrl+Down until 2026-11-30, AX-8.19): the section header before or after the selection, as a screen reader's heading
     /// keys go; the edge sound past the first or the last. NVDA reads the header as the selection moves to it.
     /// </summary>
     protected void JumpSection(int direction)

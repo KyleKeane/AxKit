@@ -126,17 +126,22 @@ expect state Line 32, Column 38 \u00B7
 keys shift+f3
 expect state Line 7, Column 84 \u00B7
 # Goal: Move by page and by paragraph
-# Page Down, Page Up, Ctrl+Down, Ctrl+Up as in axDown.
+# Page Down, Page Up, Ctrl+Shift+Down, Ctrl+Shift+Up and Ctrl+Down as in axDown (bundle AX-8.19).
 keys ctrl+home pagedown
 expect quiet 500
 keys ctrl+end pageup
 expect quiet 500
-keys ctrl+home ctrl+down
+keys ctrl+home ctrl+shift+down
 expect state Line 3, Column 1 \u00B7
-keys ctrl+down
+keys ctrl+shift+down
 expect state Line 5, Column 1 \u00B7
-keys ctrl+up
+keys ctrl+shift+up
 expect state Line 3, Column 1 \u00B7
+# Check: Ctrl+Down goes by line, and the text takes no new line
+keys ctrl+down
+expect state Line 4, Column 1 ·
+keys alt+enter
+expect said ! Read only: no new line here
 
 # Goal: Turn word wrap off and on
 # 1.6: the status bar (NVDA+End): the name, then "Line 5, Column 1 · UTF-8 · CRLF". Word wrap off and on, the caret kept.

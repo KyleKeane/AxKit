@@ -17,7 +17,7 @@ public sealed partial class TaskForm
     private bool InOrderedList() =>
         !AtTop && _smart is null && !Gathered && !IsArchiveFolder(_folder) && NotRenaming() && SelectedRow() is { Tag: ItemFile };
 
-    /// <summary>Registers the four commands of the order, in the Item menu, before the shared keys (which take Ctrl with the arrows nowhere).</summary>
+    /// <summary>Registers the four commands of the order, in the Item menu, before the shared keys (which take Alt with the arrows and Page nowhere).</summary>
     private void AddOrderCommands(ToolStripMenuItem item)
     {
         Add(item, new Command("Move &up in the list", AxTaskKeys.MoveItemUp, () => MoveInList(-1)) { When = InOrderedList, Mark = CommandMark.Change });

@@ -14,7 +14,7 @@ axKit installs all its apps at once; see the axKit guide (Help, About, axKit gui
 
 ## Write and read
 
-The window is one text field named after the file, so NVDA reads it as any text: the arrow keys move, Ctrl+Home and Ctrl+End go to the ends, Page Up and Page Down move a screen, Ctrl+Up and Ctrl+Down move by paragraph. Nothing is spoken that you did not ask for.
+The window is one text field named after the file, so NVDA reads it as any text: the arrow keys move, Ctrl+Home and Ctrl+End go to the ends, Page Up and Page Down move a screen, Ctrl+Up and Ctrl+Down move by line and Ctrl+Shift+Up and Ctrl+Shift+Down by paragraph, Alt+Enter adds a new line after the paragraph and Alt+Shift+Enter one at the end. Nothing is spoken that you did not ask for.
 
 Long lines wrap at the window's edge, so Down Arrow reads one screen line at a time. Options, Text, Word wrap (F11) turns that off, and each line of the file is then one line in the window. The setting is one for every editor of axKit, kept in the theme file (`%APPDATA%\AxKit\theme.json`, `display.wordWrap`); axDown and axPreview follow it the next time their window is active.
 

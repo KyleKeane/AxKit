@@ -171,7 +171,7 @@ Non-goals:
 
 - CH-4.1 The message field as axClaude's: Enter sends, Shift+Enter a new line; the field empties when the message is
   sent; Ctrl+Up and Ctrl+Down bring back the messages sent before (not built in stage 2: they are the bundle's
-  paragraph keys in a field of several lines, as in axClaude, where the messages sent come back from menu items; to
+  line keys in a field of several lines (bundle AX-8.19; the paragraph keys until 2026-11-30), as in axClaude, where the messages sent come back from menu items; to
   settle with stage 3). Ctrl+Enter sends as Enter does (AX-8.10 rule 3). A message is refused, and said why, while
   a reply is still coming or before a connection.
 - CH-4.2 The conversation's lines as axClaude's, with the same jump keys: the user's message under `you:`, the

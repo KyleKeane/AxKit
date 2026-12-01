@@ -10,8 +10,8 @@ that reads differently is a defect. The specifications are `docs/axKit/item-apps
 ## 1. Start and moving (IA-2, IA-3)
 
 $11a. Heading sound (bundle AX-7.9; `tests/scripts/axTask/07-heading-sound.txt`). Down from a list onto a heading such
-   as "Smart lists, heading level 1": a short rising sound before NVDA reads it; Down onto a list: none. Ctrl+Up,
-   Ctrl+Down, Ctrl+1 to Ctrl+3, Home and type-to-find onto a heading: the sound each time. Starting axTask, going into a
+   as "Smart lists, heading level 1": a short rising sound before NVDA reads it; Down onto a list: none. Ctrl+Shift+Up,
+   Ctrl+Shift+Down, Ctrl+1 to Ctrl+3, Home and type-to-find onto a heading: the sound each time. Starting axTask, going into a
    list and back: no sound for the window's own fill. With Options, Text, Sound on headings off: none. The same in
    axPass, axMCP and axAutomate on a section header.
 2. Right: "Home, 2 items, Fix the tap, due 30 October". Down: "Water plants, done".

@@ -80,8 +80,8 @@ start preview --new {temp}\text.png
 # waits for the window to be read, by which time the text is there, so the first page is the unit tests' to check.
 expect said ! Text read: 2 lines
 expect focus "value":"text.png, picture (PNG): the text Windows
-# The first line wraps, so Down goes by row; Ctrl+Down is the next paragraph, the text's first line.
-keys ctrl+down
+# The first line wraps, so Down goes by row; Ctrl+Shift+Down is the next paragraph, the text's first line.
+keys ctrl+shift+down
 expect focus Hello from axKit
 keys down
 expect focus Second line 2026

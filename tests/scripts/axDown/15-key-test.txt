@@ -38,7 +38,7 @@ keys ctrl+h
 expect said ! Ctrl+H: Next, Heading
 expect state "notice":null
 # Check: The text's own keys and a key nothing has are said by what they do
-# The text's own keys: a letter, an arrow, Enter, a paragraph key; a key nothing has.
+# The text's own keys: a letter, an arrow, Enter, a line key and a new line key; a key nothing has.
 keys a
 expect said ! A: types the letter
 keys down
@@ -46,7 +46,9 @@ expect said ! Down: moves in the text
 keys enter
 expect said ! Enter: makes a new line
 keys ctrl+down
-expect said ! Ctrl+Down: Paragraph down
+expect said ! Ctrl+Down: Next line; in a form, the next field
+keys alt+shift+enter
+expect said ! Shift+Alt+Enter: New line at the end
 keys shift+f9
 expect said ! Shift+F9: no command of this window
 # Check: A character sent without a key press is said and not typed

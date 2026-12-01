@@ -78,6 +78,14 @@ public class TextModesTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Alt_Enter_and_Alt_Shift_Enter_which_put_a_new_line_in_are_refused(bool shift)
+    {
+        Assert.Equal(NavigationKey.Refused, TextModes.InNavigation(Enter, ctrl: false, shift, alt: true));
+    }
+
+    [Theory]
     [InlineData(Left, false, false, false)]
     [InlineData(Up, false, true, false)]
     [InlineData(Down, true, true, false)]

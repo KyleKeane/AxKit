@@ -38,8 +38,8 @@ Inside one app's window:
 - Alt+digit: go to a place or view of the window.
 - Ctrl+Shift+letter: the reverse or the wider form of the same letter with Ctrl.
 - Enter with Ctrl, Shift or Alt: another form of open or confirm.
-- Ctrl with an arrow, Home or End, and Ctrl+Shift with Left or Right arrow: a bigger step.
-- Alt with an arrow: the choices of what you are on.
+- Ctrl or Ctrl+Shift with an arrow, Ctrl with Home, End, Page Up or Page Down: move by the unit, or with Shift by its parent; Page to the parent's edge.
+- Alt or Alt+Shift with an arrow, Page Up or Page Down: act on what you are on: its choices, or moving it.
 - A letter alone: in a view you read, a quick command: go to the next thing of a kind, or say something.
 
 ## From anywhere in Windows
@@ -113,7 +113,7 @@ The keys:
 - Ctrl+Shift+F2, every app: axGIT, access layer for Git.
 - Ctrl+Shift+F3, every app: axPass, access layer for KeePassXC.
 - Ctrl+Shift+F5, every app: axClaude, access layer for Claude Code.
-- Ctrl+Shift+F6, axChat: axChat, access layer for language model servers.
+- Ctrl+Shift+F6, every app: axChat, access layer for language model servers.
 - Ctrl+Shift+F9, every app: axHelp, access layer for Claude Code.
 - Ctrl+Shift+F10, every app: axMCP, access layer for MCP servers.
 
@@ -545,7 +545,7 @@ Exceptions today, which do another kind of thing:
 
 ### Enter with Ctrl, Shift or Alt: another form of open or confirm
 
-Enter with a modifier is another way of opening or saying yes. Ctrl+Enter does the most frequent action where you are: it sends the message or the command, commits, saves a form or a text, marks a task done in axTask, pauses and resumes in axMedia, copies the password in axPass, ends a process in axProcess after its question, runs a workflow in axAutomate, opens the conversation in axHelp, or previews in axFile. Shift+Enter opens what you are on another way, such as a preview. Alt+Enter shows its properties and Ctrl+Shift+Enter starts a program as administrator, as everywhere in Windows; in axClaude it sends the queued messages now, another form of Ctrl+Enter.
+Enter with a modifier is another way of opening or saying yes. Ctrl+Enter does the most frequent action where you are: it sends the message or the command, commits, saves a form or a text, marks a task done in axTask, pauses and resumes in axMedia, copies the password in axPass, ends a process in axProcess after its question, runs a workflow in axAutomate, opens the conversation in axHelp, or previews in axFile. Shift+Enter opens what you are on another way, such as a preview. In a text of several lines Alt+Enter adds a new line after the paragraph and puts the cursor on it, and Alt+Shift+Enter one at the end of the text (SPEC AX-8.19). In axFile's lists Alt+Enter shows the properties, and Ctrl+Shift+Enter starts a program as administrator, as everywhere in Windows; in axClaude it sends the queued messages now, another form of Ctrl+Enter.
 
 The keys:
 
@@ -571,33 +571,37 @@ Windows' own keys, as in every program:
 - Ctrl+Shift+Enter, axStart: Start as administrator.
 - Alt+Enter, axFile: Properties.
 
-### Ctrl with an arrow, Home or End, and Ctrl+Shift with Left or Right arrow: a bigger step
+### Ctrl or Ctrl+Shift with an arrow, Ctrl with Home, End, Page Up or Page Down: move by the unit, or with Shift by its parent; Page to the parent's edge
 
-Ctrl with an arrow takes a bigger step: Ctrl+Up and Ctrl+Down go to the previous and the next section, Ctrl+Left and Ctrl+Right go back and forward 15 seconds in a recording. Ctrl+Home and Ctrl+End go to the first and the last. With Shift too, a bigger step still: the previous or the next file.
+Ctrl with an arrow moves by the unit of what you are in, and Ctrl and Shift with it by the unit's parent (the maintainer's rule of 2026-11-30, SPEC AX-8.18 and AX-8.19). In a text, Ctrl+Up and Ctrl+Down go by the whole line, however word wrap shows it, and Ctrl+Shift+Up and Ctrl+Shift+Down by paragraph; in a list of sections, Ctrl+Shift+Up and Ctrl+Shift+Down go to the previous and the next section; in a form, Ctrl+Up and Ctrl+Down go between the fields. Ctrl with Page Up or Page Down goes to the start or the end of the parent, the paragraph in a text. Ctrl+Left and Ctrl+Right go by word in a text and back and forward 15 seconds in a recording; Ctrl+Home and Ctrl+End go to the first and the last; Ctrl+Shift+Left and Ctrl+Shift+Right the previous or the next file in axMedia.
 
 The keys:
 
-- Ctrl+Down arrow, axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Next section.
 - Ctrl+End, axClip, axStart and axTemplate: Last match.
 - Ctrl+Home, axClip, axStart and axTemplate: First match.
 - Ctrl+Left arrow, axMedia: Back 15 seconds.
 - Ctrl+Right arrow, axMedia: Forward 15 seconds.
-- Ctrl+Up arrow, axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Previous section.
+- Ctrl+Shift+Down arrow, axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Next section.
 - Ctrl+Shift+Left arrow, axMedia: Previous file.
 - Ctrl+Shift+Right arrow, axMedia: Next file.
+- Ctrl+Shift+Up arrow, axAutomate, axGIT, axMCP, axMedia, axPass, axProcess and axTask: Previous section.
 
-### Alt with an arrow: the choices of what you are on
+### Alt or Alt+Shift with an arrow, Page Up or Page Down: act on what you are on: its choices, or moving it
 
-Alt with an arrow is for the choices of what you are on, in the arrows' own directions (the maintainer's rule of 2026-11-21): Alt+Right goes into the list of them, where the arrows move and Enter chooses; Alt+Down and Alt+Up change to the next and the previous one in place; Alt+Left steps out to what is around it and offers what can be added there. axMedia's speed is Alt+Up and Alt+Down, axTerminal's recent commands Alt+Down in the command field. Ctrl with an arrow moves the cursor a bigger step, and moving an item of a list up or down is Ctrl+Shift+Up and Ctrl+Shift+Down, wherever a list has it.
+Alt with an arrow acts on what you are on, and Alt and Shift with it on its parent (the maintainer's rules of 2026-11-21 and 2026-11-30). For the choices of what you are on, in the arrows' own directions: Alt+Right goes into the list of them, where the arrows move and Enter chooses; Alt+Down and Alt+Up change to the next and the previous one in place; Alt+Left steps out to what is around it and offers what can be added there. axMedia's speed is Alt+Up and Alt+Down, axTerminal's recent commands Alt+Down in the command field. For moving it: Alt+Up and Alt+Down move an item of a list one place, Alt+Page Up and Alt+Page Down to the top or the bottom, in axTask's lists. Ctrl with an arrow moves the cursor by the unit, Ctrl and Shift by its parent.
 
 The keys:
 
+- Alt+Down arrow, axTask: Move down in the list.
 - Alt+Down arrow, axJSON: Next value.
 - Alt+Down arrow, axTerminal: Recent commands.
 - Alt+Down arrow, axMedia: Slower.
 - Alt+Left arrow, axJSON: Add a member.
+- Alt+Page Down, axTask: Move to the bottom of the list.
+- Alt+Page Up, axTask: Move to the top of the list.
 - Alt+Right arrow, axJSON: Choose a value.
 - Alt+Up arrow, axMedia: Faster.
+- Alt+Up arrow, axTask: Move up in the list.
 - Alt+Up arrow, axJSON: Previous value.
 
 ### A letter alone: in a view you read, a quick command: go to the next thing of a kind, or say something
@@ -612,9 +616,5 @@ The keys:
 
 These keys of the inventory match no group's pattern. Most are the arrows and the keys of a list or a text.
 
-- Ctrl+Shift+Down arrow: Move down in the list.
-- Ctrl+Shift+End: Move to the bottom of the list.
-- Ctrl+Shift+Home: Move to the top of the list.
-- Ctrl+Shift+Up arrow: Move up in the list.
 - Shift+Alt+Left arrow: Heading shallower.
 - Shift+Alt+Right arrow: Heading deeper.

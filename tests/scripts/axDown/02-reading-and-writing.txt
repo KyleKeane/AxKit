@@ -19,16 +19,20 @@ expect quiet 1000
 expect state Line 3, Column 11
 
 # Goal: Move by paragraph
-# 2.3a: Ctrl+Down to the next paragraph, a heading with blank lines around it being one of its own; Ctrl+Up back.
+# 2.3a, bundle AX-8.19: Ctrl+Shift+Down to the next paragraph, a heading with blank lines around it being one of its
+# own, the line reached said once; Ctrl+Shift+Up back.
 keys ctrl+home
-keys ctrl+down
+keys ctrl+shift+down
+expect said ! The first paragraph, one line.
 expect focus The first paragraph, one line.
-keys ctrl+down
+keys ctrl+shift+down
+expect said ! This line is longer than the window
 expect focus This line is longer than the window
 # Below the wrapped line the focus answer's value is a wrapped row off (see the report); the status bar's middle dot is matched as the JSON spells it, \u00B7, so the status bar's line is checked.
-keys ctrl+down
+keys ctrl+shift+down
+expect said ! ## Second heading, level 2
 expect state Line 7, Column 1 \u00B7
-keys ctrl+down
+keys ctrl+shift+down
 expect state Line 9, Column 1 \u00B7
 # Goal: Hear the line and column
 # F8, Say the status (bundle AX-7.10), from the text: the status bar's two parts as one announcement, the caret unmoved.
@@ -36,29 +40,52 @@ do Say the status
 expect said Line 9, Column 1
 expect state Line 9, Column 1 \u00B7
 # Check: Moving by paragraph stops at a paragraph's start and at the file's end
-# From inside a paragraph Ctrl+Up goes to its start first, then to the one before.
+# From inside a paragraph Ctrl+Shift+Up goes to its start first, then to the one before.
 keys down
 expect state Line 10, Column 1 \u00B7
-keys ctrl+up
-expect state Line 9, Column 1 \u00B7
-keys ctrl+up
-expect state Line 7, Column 1 \u00B7
-# From the last paragraph Ctrl+Down goes to the end of the file.
-keys ctrl+end ctrl+up
-expect state Line 14, Column 1 \u00B7
-keys ctrl+down
-expect state Line 14, Column 32 \u00B7
-expect quiet 1000
-# Goal: Select text a paragraph at a time
-# 2.3a: Ctrl+Shift+Down and Ctrl+Shift+Up select and unselect; NVDA reads the selection, axDown nothing.
-keys ctrl+home ctrl+shift+down
-expect quiet 1000
 keys ctrl+shift+up
+expect state Line 9, Column 1 \u00B7
+keys ctrl+shift+up
+expect state Line 7, Column 1 \u00B7
+# From the last paragraph Ctrl+Shift+Down goes to the end of the file, and once more plays the edge sound.
+keys ctrl+end ctrl+shift+up
+expect state Line 14, Column 1 \u00B7
+keys ctrl+shift+down
+expect state Line 14, Column 32 \u00B7
+keys ctrl+shift+down
+expect said \u266A Edge
+expect state Line 14, Column 32 \u00B7
+# Check: Ctrl+Page Up and Ctrl+Page Down go to the paragraph's start and end
+# Line 10 is the second line of the paragraph that starts on line 9: its start, then its end at "it.".
+keys ctrl+home ctrl+shift+down ctrl+shift+down ctrl+shift+down ctrl+shift+down down right
+keys ctrl+pageup
+expect said ! A paragraph of two lines,
+expect state Line 9, Column 1 \u00B7
+keys ctrl+pagedown
+expect said ! the second line of it.
+expect state Line 10, Column 23 \u00B7
+keys ctrl+pagedown
+expect said \u266A Edge
+
+# Goal: Move by line however word wrap shows it
+# Bundle AX-8.19: Ctrl+Down goes to the start of the next logical line, past every row the long line wraps to; NVDA
+# reads it, axDown says nothing. Ctrl+Up from inside a line goes to its start, then to the line before.
+keys ctrl+home ctrl+down ctrl+down ctrl+down ctrl+down
+expect state Line 5, Column 1 \u00B7
+keys ctrl+down
+expect state Line 6, Column 1 \u00B7
+expect quiet 1000
+keys ctrl+up
+expect state Line 5, Column 1 \u00B7
+keys end ctrl+up
+expect state Line 5, Column 1 \u00B7
+keys ctrl+up
+expect state Line 4, Column 1 \u00B7
 expect quiet 1000
 
 # Goal: Turn word wrap off and on
 # 2.4: word wrap off and on, the caret on the same character.
-keys ctrl+home ctrl+down ctrl+down right right right
+keys ctrl+home ctrl+shift+down ctrl+shift+down right right right
 do Word wrap
 expect said ! Word wrap, not checked
 expect focus This line is longer than the window

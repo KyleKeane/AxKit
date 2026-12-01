@@ -15,8 +15,8 @@ public sealed class KeyTestTests
         new("F4", "Send a report"),
         new("Ctrl+S", "Save"),
         new("Ctrl+F", "Find", Applies: false),
-        new("Ctrl+Up", "Paragraph up", Applies: false),
-        new("Ctrl+Shift+Down", "Select to the paragraph below", Applies: false),
+        new("Ctrl+Up", "Previous line", Applies: false),
+        new("Ctrl+Shift+Up", "Previous paragraph", Applies: false),
         new("PageDown", "Page down", Applies: false),
         new("Ctrl+Enter", "The main action", Applies: false),
     ];
@@ -49,18 +49,18 @@ public sealed class KeyTestTests
         Assert.Equal("Alt+H: opens the Help menu", Line(Press("Alt+H", 'H', alt: true), KeyTestFocus.Text, new KeyTestCommand("Alt+H", "opens the Help menu")));
     }
 
-    /// <summary>KeyTests' overrides: Ctrl+Up is the item apps' previous section in the navigator, and the bundle's paragraph key in a text.</summary>
+    /// <summary>KeyTests' overrides: Ctrl+Shift+Up is the item apps' previous section in the navigator, and the bundle's paragraph key in a text.</summary>
     [Fact]
     public void A_window_key_in_a_bundle_keys_place_is_the_windows_where_it_acts_and_the_bundles_elsewhere()
     {
-        var press = Press("Ctrl+Up", 0x26, ctrl: true);
-        Assert.Equal("Ctrl+Up: Previous section", Line(press, KeyTestFocus.List, new KeyTestCommand("Ctrl+Up", "Previous section")));
-        Assert.Equal("Ctrl+Up: Paragraph up", Line(press, KeyTestFocus.Text, new KeyTestCommand("Ctrl+Up", "Previous section", Applies: false)));
-        Assert.Equal("Ctrl+Up: Paragraph up", Line(press, KeyTestFocus.ReadOnlyText));
-        Assert.Equal("Ctrl+Shift+Down: Select to the paragraph below", Line(Press("Ctrl+Shift+Down", 0x28, ctrl: true, shift: true), KeyTestFocus.Text));
+        var press = Press("Ctrl+Shift+Up", 0x26, ctrl: true, shift: true);
+        Assert.Equal("Ctrl+Shift+Up: Previous section", Line(press, KeyTestFocus.List, new KeyTestCommand("Ctrl+Shift+Up", "Previous section")));
+        Assert.Equal("Ctrl+Shift+Up: Previous paragraph", Line(press, KeyTestFocus.Text, new KeyTestCommand("Ctrl+Shift+Up", "Previous section", Applies: false)));
+        Assert.Equal("Ctrl+Shift+Up: Previous paragraph", Line(press, KeyTestFocus.ReadOnlyText));
+        Assert.Equal("Ctrl+Up: Previous line", Line(Press("Ctrl+Up", 0x26, ctrl: true), KeyTestFocus.Text));
         // A list has no paragraphs, and a field of one line none either.
-        Assert.Equal("Ctrl+Up: no command of this window", Line(press, KeyTestFocus.List));
-        Assert.Equal("Ctrl+Up: moves in the text", Line(press, KeyTestFocus.OneLineText));
+        Assert.Equal("Ctrl+Shift+Up: no command of this window", Line(press, KeyTestFocus.List));
+        Assert.Equal("Ctrl+Shift+Up: selects text", Line(press, KeyTestFocus.OneLineText));
         // A bundle key that only a command gives a meaning says nothing it cannot know.
         Assert.Equal("Ctrl+F: no command of this window", Line(Press("Ctrl+F", 'F', ctrl: true), KeyTestFocus.List));
         Assert.Equal("Ctrl+F: Find", Line(Press("Ctrl+F", 'F', ctrl: true), KeyTestFocus.List, new KeyTestCommand("Ctrl+F", "Find")));

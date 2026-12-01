@@ -53,7 +53,7 @@ public static class TextModes
     /// <summary>
     /// What a key that is no jump letter does in navigation mode, from its virtual key code and the modifiers held.
     /// Refused: every key that types a character (a letter, a digit, a sign, Space, the number pad, Enter, Tab aside),
-    /// Backspace and Delete with or without Ctrl, Alt+Backspace, Ctrl+V, Ctrl+X, Ctrl+Z, Ctrl+Y and with Shift,
+    /// Backspace and Delete with or without Ctrl, Alt+Backspace, Alt+Enter and Alt+Shift+Enter, Ctrl+V, Ctrl+X, Ctrl+Z, Ctrl+Y and with Shift,
     /// Shift+Insert and Shift+Delete, and Ctrl+Enter, the main action, which would send what the field holds. Passes:
     /// the arrows, Home, End, Page Up and Page Down with any modifier (they move and select), Ctrl+C, Ctrl+Insert and
     /// Ctrl+A, Escape, Tab, the function keys, Alt for the menus, every other Ctrl combination (the window's commands,
@@ -70,7 +70,8 @@ public static class TextModes
 
         if (alt)
         {
-            return code == Back ? NavigationKey.Refused : NavigationKey.Passes;
+            // Alt+Backspace is the edit control's undo; Alt+Enter and Alt+Shift+Enter put a new line in (AX-8.19).
+            return code is Back or Enter ? NavigationKey.Refused : NavigationKey.Passes;
         }
 
         if (ctrl)

@@ -15,7 +15,7 @@ keys down
 refuse said ♪ Heading
 keys down
 expect said ♪ Heading
-# The section jumps (Ctrl+Up, Ctrl+Down) land on headings too.
+# The section jumps (Ctrl+Shift+Up, Ctrl+Shift+Down) land on headings too.
 do Previous section
 expect said ♪ Heading
 keys end

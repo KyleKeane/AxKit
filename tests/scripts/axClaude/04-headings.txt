@@ -162,26 +162,25 @@ keys ctrl+home pageup
 expect focus [Screen Reader Mode
 expect quiet 500
 # Goal: Skip over a run of lines in a reply
-# Step 7a: from the output marker of the long reply, Ctrl+Down: the first reply line; the next Ctrl+Down goes past the
-# numbered lines to the end of the conversation; Ctrl+Up back to the first reply line, then the marker.
+# Step 7a: from the output marker of the long reply, Ctrl+Shift+Down (bundle AX-8.19): the first reply line; the next goes past the
+# numbered lines to the end of the conversation; Ctrl+Shift+Up back to the first reply line, then the marker.
 keys alt+3
 expect said ! Output 3 Reply from Claude heading level 1
-keys ctrl+down
-expect focus "value":"claude: 1."
-keys ctrl+down
-expect focus done
-keys ctrl+up
-expect focus "value":"claude: 1."
-keys ctrl+up
-expect focus "value":"# Output 3 Reply from Claude"
-# Ctrl+Shift+Down selects (NVDA reports it, manual); Escape: "Selection cleared".
 keys ctrl+shift+down
-keys escape
-expect said ! Selection cleared
-# Check: Moving by a run of lines is not a jump to go back from
-# Ctrl+Up and Ctrl+Down are not jumps: Backspace goes back to the line before the last quick key (here Alt+3's).
-keys alt+2
+expect focus "value":"claude: 1."
+keys ctrl+shift+down
+expect focus done
+keys ctrl+shift+up
+expect focus "value":"claude: 1."
+keys ctrl+shift+up
+expect focus "value":"# Output 3 Reply from Claude"
+# Ctrl+Down goes by line: from the marker, the blank line under it (it selected by paragraph with Shift until 2026-11-30).
 keys ctrl+down
+expect focus "value":""
+# Check: Moving by a run of lines is not a jump to go back from
+# Ctrl+Shift+Up and Ctrl+Shift+Down are not jumps: Backspace goes back to the line before the last quick key (here Alt+3's).
+keys alt+2
+keys ctrl+shift+down
 keys backspace
 expect said Back to [Screen Reader Mode: on via flag]
 # Goal: Hear the line number

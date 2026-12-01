@@ -54,7 +54,7 @@ expect said · diff --git
 keys pagedown
 expect said ·
 # Goal: Move by paragraph in a commit's details
-# Ctrl+Down: the next paragraph. A diff has no blank lines (a blank context line is one space), so a commit's
+# Ctrl+Shift+Down: the next paragraph (bundle AX-8.19; Ctrl+Down until 2026-11-30, which goes by line now). A diff has no blank lines (a blank context line is one space), so a commit's
 # details, which have them, stand in: from the top to the message, then to the files.
 keys ctrl+tab
 keys alt+2
@@ -62,10 +62,17 @@ expect said ! Log, 1 commit.
 keys enter
 expect said lines
 expect focus "value":"commit 
-keys ctrl+down
+keys ctrl+shift+down
 expect said ·     first
-keys ctrl+down
+keys ctrl+shift+down
 expect said ·  a.txt
+# Check: Ctrl+Up goes back by line, and the details take no new line
+# Ctrl+Up from the start of the files line: the blank line before it, NVDA reading it; Alt+Enter in a text that cannot be
+# edited says so and changes nothing.
+keys ctrl+up
+expect focus "value":""}
+keys alt+enter
+expect said ! Read only: no new line here
 # Check: Ctrl+Tab and Alt+1 go back to the Changes list
 keys ctrl+tab
 keys alt+1

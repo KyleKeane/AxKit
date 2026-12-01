@@ -20,8 +20,8 @@ public static class HelpText
         ## The text
           Arrow keys, Home, End, Ctrl+Home, Ctrl+End, Ctrl+Left and Ctrl+Right move as in any text.
           Page Up and Page Down move one screen, or to the first or the last line.
-          {{BundleKeys.Text(BundleKeys.ParagraphUp)}} and {{BundleKeys.Text(BundleKeys.ParagraphDown)}} go to the previous or the next paragraph, the first line after a blank line.
           Shift with any of them selects.
+          {{EditKeys.KeysLine(editable: true)}}
           Undo goes back as far as the file was opened here. {{BundleKeys.Text(EditorKeys.RedoAlso)}} redoes too.
           Enter makes a new line, and Tab types a tab character. {{BundleKeys.Text(BundleKeys.MainAction)}} saves, as {{BundleKeys.Text(BundleKeys.Save)}} does.
 

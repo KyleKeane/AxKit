@@ -37,21 +37,30 @@ Starts with: Open axDown with the file long.md.
 ### Move by paragraph
 
 1. Press Ctrl+Home.
-2. Press Ctrl+Down four times.
+2. Press Ctrl+Shift+Down.
+    You hear: The first paragraph, one line.
+3. Press Ctrl+Shift+Down.
+    You hear: This line is longer than the window.
+4. Press Ctrl+Shift+Down.
+    You hear: ## Second heading, level 2.
+5. Press Ctrl+Shift+Down.
 
 ### Hear the line and column
 
 1. Press F9 (Say the status; Window menu).
     You hear: Line 9, Column 1.
 
-### Select text a paragraph at a time
+### Move by line however word wrap shows it
 
-1. Press Ctrl+Home, Ctrl+Shift+Down.
-2. Press Ctrl+Shift+Up.
+1. Press Ctrl+Home, Ctrl+Down, Ctrl+Down, Ctrl+Down, Ctrl+Down.
+2. Press Ctrl+Down.
+3. Press Ctrl+Up.
+4. Press End, Ctrl+Up.
+5. Press Ctrl+Up.
 
 ### Turn word wrap off and on
 
-1. Press Ctrl+Home, Ctrl+Down, Ctrl+Down, Right, Right, Right.
+1. Press Ctrl+Home, Ctrl+Shift+Down, Ctrl+Shift+Down, Right, Right, Right.
 2. Press F11 (Word wrap; Options menu, Text).
     You hear: Word wrap, not checked.
 3. Press F11 (Word wrap; Options menu, Text).
@@ -523,7 +532,7 @@ Starts with: Open axDown with the file format.md.
 
 ### Make the word at the caret bold and take it off again
 
-1. Press Ctrl+Down.
+1. Press Ctrl+Shift+Down.
 2. Press Ctrl+B (Bold; Actions menu, Format).
     You hear: Bold on.
 3. Press Ctrl+B (Bold; Actions menu, Format).
@@ -537,7 +546,7 @@ Starts with: Open axDown with the file format.md.
 
 ### Make several lines list items and undo it in one step
 
-1. Press Ctrl+Down.
+1. Press Ctrl+Shift+Down.
 2. Press Shift+Down, Shift+End.
 3. Choose List item in the Actions menu, Format.
     You hear: List item on, 2 lines.
@@ -571,6 +580,30 @@ Starts with: Open axDown with the file doc.md.
 4. Press Enter.
     You hear: Meeting inserted.
 5. Type "of Monday".
+
+## Add a line after a paragraph, and read a long line with word wrap off
+
+Starts with: Open axDown with the file lines.md.
+
+### Add a new line after the paragraph
+
+1. Press Alt+Enter.
+    You hear: New line 3.
+2. Press Ctrl+End.
+
+### Add a new line at the end of the text
+
+1. Press Ctrl+Home, Alt+Shift+Enter.
+    You hear: New line 5 at the end.
+2. Press Alt+Shift+Enter.
+    You hear: Empty line 5 at the end.
+
+### Read a long line with word wrap off, one character at a time
+
+1. Open axDown with the file wide.md.
+2. Press F11 (Word wrap; Options menu, Text).
+    You hear: Word wrap, not checked.
+3. Press End.
 
 ## Answer a notice and use the command palette
 

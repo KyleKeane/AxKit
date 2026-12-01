@@ -295,16 +295,16 @@ gets its page shown in place of the transcript while it holds the screen, and no
 - AT-3.7 **Enter on a line of the view** copies the line's text into the field, after a new line when the field is
   not empty, moves the focus there with the caret at the end and announces "Line copied"; no quote markers (AT-D4).
   A joined row copies as one line; a marker line copies its text like any other.
-- AT-3.8 Page Up, Page Down, Ctrl+Up and Ctrl+Down, with Shift, work in the field as in every edit control of the
-  bundle (AX-8.2).
+- AT-3.8 Page Up, Page Down, Ctrl+Shift+Up and Ctrl+Shift+Down (by paragraph), Ctrl+Page Up and Ctrl+Page Down, Alt+Enter and Alt+Shift+Enter work in the field as in every edit control of the
+  bundle (AX-8.2, AX-8.19); Ctrl+Up and Ctrl+Down are the history (AT-3.9).
 - AT-3.9 **Ctrl+Up and Ctrl+Down in the field** (asked 2026-10-23): the recent list (AT-3.6) in the field, Ctrl+Up the
   command before, the newest first, and Ctrl+Down the command after; past the newest, the last item, the draft: what
   the user typed, or the last command the user changed and left, so that Ctrl+Down to the end always gets an edit
   back (a command in the list never changes). Each move plays the recall earcon (two quick rising notes) and says the
   command once ("blank" for an empty draft), the caret at its end; at either end the edge earcon (AX-10.4). A send
   empties the draft and starts again from the newest. Plain Up and Down are the caret's, so a command of several lines
-  is edited line by line. Ctrl+Up and Ctrl+Down take the place of the bundle's paragraph keys in this field only
-  (AX-8.4's overrides); Shift with them still selects by paragraph. The first draft the same day had Up on the first
+  is edited line by line. Ctrl+Up and Ctrl+Down take the place of the bundle's line keys (AX-8.19; its paragraph keys until 2026-11-30) in this field only
+  (AX-8.4's overrides), kept on 2026-11-30 as an exception for the maintainer to weigh (a command is the field's unit); Ctrl+Shift with them goes by paragraph (by selection until then). The first draft the same day had Up on the first
   line and Down on the last, as PowerShell's line editor does; the user found it too subtle (where an edit went, which
   line one was on) and chose this.
 
@@ -399,7 +399,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   is about; Shell takes E, S being Session's.
 - AT-6.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma (the command palette with the keys, AX-10; Ctrl+Shift+P until
   2026-11-26), the control keys, Ctrl+F, F3,
-  Shift+F3, Ctrl+S, Ctrl+Plus, Ctrl+Minus, Page Up, Page Down, Ctrl+Up and Ctrl+Down with Shift, Ctrl+Space (edit mode or navigation mode in the command field, and in the terminal "Read only: there is no edit mode here", AX-8.13; in navigation mode Ctrl+Up and Ctrl+Down go by paragraph in the field, not through the history, and Enter sends nothing; in a full-screen program's screen view, keys to the program or reading the screen, AT-9.3), Alt+F4. Window-specific (`AxTerminalKeys`): Ctrl+N, Ctrl+Shift+R,
+  Shift+F3, Ctrl+S, Ctrl+Plus, Ctrl+Minus, Page Up, Page Down, Ctrl+Up and Ctrl+Down, with Shift too, Ctrl+Page Up, Ctrl+Page Down, Alt+Enter, Alt+Shift+Enter (AX-8.19), Ctrl+Space (edit mode or navigation mode in the command field, and in the terminal "Read only: there is no edit mode here", AX-8.13; in navigation mode Ctrl+Up and Ctrl+Down go by line in the field, not through the history, and Enter sends nothing; in a full-screen program's screen view, keys to the program or reading the screen, AT-9.3), Alt+F4. Window-specific (`AxTerminalKeys`): Ctrl+N, Ctrl+Shift+R,
   Ctrl+Shift+Delete (Ctrl+L and Ctrl+W until 2026-11-26), Alt+1, Alt+2, Alt+3, Ctrl+I, Shift+Escape, Alt+Down, F8, Ctrl+M, Ctrl+K, with the bundle's F7 as What is running; in
   the field Enter, Shift+Enter, Escape (Ctrl+Enter there is the bundle's main action, AX-8.10: it sends as Enter does); in the view the quick keys `i`, `o`, `h`, `1` to `6`, `p`, `s`,
   `k` with Shift, `m`, `l`, Enter, Escape, Backspace, and Ctrl+Alt with `i`, `o`, `h`, `p`, `s`, `k`. axClaude's `c`,

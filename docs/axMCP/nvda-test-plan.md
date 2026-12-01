@@ -11,8 +11,8 @@ script `tests/scripts/axMCP/01-start.txt` runs sections 1 to 4 and 6 against a f
 1. Start axMCP: NVDA reads the title "Servers, axMCP window", then the navigator
    "Servers, N servers, list" and its first row, a section header ("Claude Code, section, 2 servers") or the one row
    "No servers: Ctrl+N adds one…". Nothing else is spoken.
-2. Down through the rows: each server as "name, stdio, stopped" (or "http, not started by this version"). Ctrl+Down
-   and Ctrl+Up jump between the two section headers; the edge sound past the last.
+2. Down through the rows: each server as "name, stdio, stopped" (or "http, not started by this version"). Ctrl+Shift+Down
+   and Ctrl+Shift+Up jump between the two section headers; the edge sound past the last.
 3. Tab on a server: "Details of name" and the first line "Source: Claude Code, user scope"; Down: Command, Folder,
    Environment (the names, never a value), State. Escape back to the row.
 4. Right on an http server: "http servers need a network connection of axKit's own, which this version does not

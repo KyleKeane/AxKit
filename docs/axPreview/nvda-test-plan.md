@@ -10,7 +10,7 @@ Run with NVDA before a release, on a folder with `README.md` (headings, links, a
 2. Down Arrow reads the next line; Ctrl+Right reads words; typing a letter changes nothing and says nothing; Ctrl+V does nothing. Shift+Down selects a line; Ctrl+A, Ctrl+C: the text on the clipboard.
 3. `l`: "Line 2 of 40" (your numbers). F12: the field "Go to line (now line 2, column 1)" under the text; type `5`, Enter: "Line 5 of 40", the caret there; F12, type `x`, Enter: "Not a line number". Typing `l` into the Go to line field puts an l in the field.
 4. Ctrl+H: "Install, heading level 2" (the next heading); Ctrl+Shift+H back; Ctrl+2: the next level 2 heading; Ctrl+K: the next link; Ctrl+L: the next list; Ctrl+I: the next list item; Ctrl+Q: "No next block quote" when there is none; Ctrl+T: a table or "No next table". Alt+N, X: the Next submenu lists them with their keys.
-5. Ctrl+F, type `update`, Enter: the match selected and its line read; F3: the next; Shift+F3: back. Page Down, Page Up, Ctrl+Down, Ctrl+Up as in axDown.
+5. Ctrl+F, type `update`, Enter: the match selected and its line read; F3: the next; Shift+F3: back. Page Down, Page Up, Ctrl+Down, Ctrl+Up, Ctrl+Shift+Down, Ctrl+Shift+Up as in axDown.
 6. NVDA+End: "README.md", then "Line 5, Column 1 · UTF-8 · CRLF" (the file's values). F11: "Word wrap, not checked", the caret where it was; again: "Word wrap, checked".
 7. Ctrl+S: "Nothing to save here". Help, Keyboard shortcuts: the notice; Ctrl+H in it jumps to its headings; Escape.
 8. Ctrl+O: the Windows file picker on text files; pick `plain.txt`: the window shows it, the title "plain.txt, axPreview, <full path>"; Ctrl+H: "No next heading". Alt+S, R: "Open recent file submenu", "1. plain.txt (…)", "2. README.md (…)"; 2: README.md is back.

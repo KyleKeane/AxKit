@@ -57,7 +57,7 @@ Only in a test run, on a desktop of its own, never in your windows.
 
 ## 2. The functions
 
-A function is a command of a window (`docs/axKit/command-language.md`): 2107 in the inventory, of which 286 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
+A function is a command of a window (`docs/axKit/command-language.md`): 2125 in the inventory, of which 286 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
 
 ### The marks, and the events a command of each mark ends in
 
@@ -85,7 +85,7 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2107 in 
 - `window`, the Window menu: The other windows of axKit: a new window of any app, close all windows, say the status.
   - 38 commands in 19 apps: read 19, act 19.
 - `axkit`, the axKit menu: The services of the whole bundle: the AI tools and what they may do, Claude for AI help, the theme.
-  - 552 commands in 19 apps: open 323, act 229.
+  - 570 commands in 19 apps: open 323, act 247.
 - `help`, the Help menu: The command palette with the keys (F1), the keyboard shortcuts as a text, the user guide, sending a report (F4), about, diagnostics and the key test.
   - 299 commands in 19 apps: read 171, open 19, act 109.
 - `keys-alone`: Commands that are a key with no menu item, because their meaning depends on where the focus is: Tab between panes, Enter on a row, Right into a list, F3 for find next. An AI tool never runs these.
@@ -708,14 +708,14 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
 - `shift-select`, Shift with an arrow, Home, End or Space: select.
   - `landed`: no sound.
   - `edge`: sound `Edge`.
-- `ctrl-arrows`, Ctrl with an arrow, Home or End, and Ctrl+Shift with Left or Right arrow: a bigger step.
+- `ctrl-arrows`, Ctrl or Ctrl+Shift with an arrow, Ctrl with Home, End, Page Up or Page Down: move by the unit, or with Shift by its parent; Page to the parent's edge.
   - `landed`: no sound.
   - `landed-on-heading`: sound `Heading`.
   - `nothing-found`: sound `Nothing` or `Edge`.
   - `edge`: sound `Edge`.
   - `recalled`: sound `Recall`.
   - Note: In axTerminal's command field Ctrl+Up and Ctrl+Down go through the history: recalled, or the edge at its end.
-- `alt-arrows`, Alt with an arrow: the choices of what you are on.
+- `alt-arrows`, Alt or Alt+Shift with an arrow, Page Up or Page Down: act on what you are on: its choices, or moving it.
   - `done`: no sound.
   - `edge`: sound `Edge`.
 - `text-size`, Ctrl+Plus and Ctrl+Minus: make the text larger or smaller.

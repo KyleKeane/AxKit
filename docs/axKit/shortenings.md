@@ -56,7 +56,7 @@ four with nothing changed in a window. The other proposals change what the user 
   Example (the refusal) and *letters*: 4.
 - **Mark several tasks done at once** (20), 7: Home, Space, Down, Space, End, Space, Ctrl+Enter. Example: three
   scattered items selected. Accept.
-- **Put a list in a section from its details** (03), 6: Ctrl+Up, Down, Tab, Enter, Jobs, Escape. The long way on
+- **Put a list in a section from its details** (03), 6: Ctrl+Shift+Up, Down, Tab, Enter, Jobs, Escape. The long way on
   purpose; Ctrl+M on the list is 3. Accept, or drop the goal for Ctrl+M's.
 - **Clear fields of the selected items** (28), 6: Clear fields (2), Ctrl+Enter (refused), End, Space, Ctrl+Enter.
   Example (the refusal); *palette*: 3.
@@ -84,7 +84,7 @@ four with nothing changed in a window. The other proposals change what the user 
 - At four: **Move among the lists by their headings** (01) and **Move among the sections by their headings** (03):
   a tour of the heading keys, an edge test first. Example; accept.
 - At four: **Set a due date by typing a weekday** (01): Tab, Enter, Ctrl+A, friday. *selected*: 3.
-- At four: **Move a list back to Your lists** (03): Ctrl+Up, h, Ctrl+M, Home Enter. Example; 2 once on the list.
+- At four: **Move a list back to Your lists** (03): Ctrl+Shift+Up, h, Ctrl+M, Home Enter. Example; 2 once on the list.
 - At four: **Open a project and mark a task done in it** (05): a tour into the project. Example; accept.
 - At four: **Read which fields a list's items have** (12): Tab, End Enter, Escape, Shift+Tab. F7 on a list could
   read its details with the fields: 1. For the sitting.

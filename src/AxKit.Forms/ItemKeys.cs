@@ -17,10 +17,14 @@ public static class ItemKeys
     public const Keys Up = Keys.Left;
     public const Keys UpAlso = Keys.Back;
 
-    /// <summary>In the navigator, the section header before or after (IA-2.3a); in an edit control the same keys move by paragraph (AX-8.2), the same idea.</summary>
-    public const Keys PreviousSection = Keys.Control | Keys.Up;
+    /// <summary>
+    /// In the navigator, the section header before or after (IA-2.3a): Ctrl+Shift with an arrow moves by the parent,
+    /// the section of a list as the paragraph of a text (AX-8.19, the maintainer's rule of 2026-11-30); Ctrl+Up and
+    /// Ctrl+Down until then.
+    /// </summary>
+    public const Keys PreviousSection = Keys.Control | Keys.Shift | Keys.Up;
 
-    public const Keys NextSection = Keys.Control | Keys.Down;
+    public const Keys NextSection = Keys.Control | Keys.Shift | Keys.Down;
 
     /// <summary>Open (IA-D2): a list opens, an item's fields take the focus; in the detail pane, change the field.</summary>
     public const Keys Open = Keys.Return;

@@ -149,26 +149,28 @@ type four
 keys ctrl+home
 expect focus "value":"one"
 said
-keys ctrl+down
+keys ctrl+shift+down
 expect focus "value":"two"
-keys ctrl+down
+keys ctrl+shift+down
 expect focus "value":"four"
 # Check: The paragraph keys stay on the last paragraph and on the first, and go back the way they came
-keys ctrl+down
+keys ctrl+shift+down
 expect focus "value":"four"
-keys ctrl+up
+keys ctrl+shift+up
 expect focus "value":"four"
-keys ctrl+up
+keys ctrl+shift+up
 expect focus "value":"two"
-keys ctrl+up
+keys ctrl+shift+up
 expect focus "value":"one"
-keys ctrl+up
+keys ctrl+shift+up
 expect focus "value":"one"
-# Check: Selecting by paragraph in the field makes axClaude say nothing
-# End, then Ctrl+Shift+Up and Ctrl+Shift+Down: NVDA's "selected four" / "unselected four" is NVDA's own reading of the
-# selection (left manual); the app says nothing.
-keys ctrl+end ctrl+shift+up ctrl+shift+down
-expect quiet 1000
+# Check: Alt+Enter adds a line after the paragraph in the field
+# Bundle AX-8.19 (the paragraph keys were Ctrl+Up and Ctrl+Down, with Shift selecting, until 2026-11-30): from "two",
+# a line after "three", the paragraph's last, the caret on it.
+keys ctrl+shift+down
+keys alt+enter
+expect said ! New line 5
+expect focus "value":""
 keys ctrl+a delete
 expect focus "name":"Message to Claude","role":"Text","value":""
 # Goal: Read the keyboard shortcuts

@@ -31,8 +31,8 @@ public static class HelpText
         ## The details
           Arrow keys, Home, End, Ctrl+Home and Ctrl+End move as in any text.
           Page Up and Page Down move one screen, or to the first or the last line.
-          {BundleKeys.Text(BundleKeys.ParagraphUp)} and {BundleKeys.Text(BundleKeys.ParagraphDown)} go to the previous or the next paragraph, the first line after a blank line.
           Shift with any of them, or Ctrl+A, selects, and Ctrl+C copies.
+          {EditKeys.KeysLine(editable: false)}
         """ + BundleHelp.FilterAndSortSection() + BundleHelp.NoticesSection("axGIT", "the list and the details");
 
     /// <summary>docs/axGIT/user-guide.md, embedded by AxGit.csproj.</summary>

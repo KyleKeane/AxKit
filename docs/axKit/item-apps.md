@@ -26,8 +26,9 @@ file that axJSON opens, so the app's editor is a convenience, never the only way
 - **IA-2.3 The detail pane.** Filled silently whenever the navigator's selection changes: on an item, its fields; on a
   list, the list's details (section 4.3). Nothing is spoken until the user goes there. It is named "Fields of Fix the
   tap" or "Details of Home".
-- **IA-2.3a Sections.** A level may be in sections, each under a header row ("User lists, section, 2"); Ctrl+Up and
-  Ctrl+Down go from header to header. A header is no list: Right and Enter on it play the edge sound.
+- **IA-2.3a Sections.** A level may be in sections, each under a header row ("User lists, section, 2"); Ctrl+Shift+Up
+  and Ctrl+Shift+Down go from header to header (Ctrl+Up and Ctrl+Down until 2026-11-30, when Ctrl+Shift with an arrow
+  became the move by the parent in every window, bundle AX-8.18, AX-8.19). A header is no list: Right and Enter on it play the edge sound.
 - **IA-2.4 One announcement per move between levels**, axFile's words: "Home, 4 items, Fix the tap".
 
 ## 3. Keys
@@ -37,7 +38,7 @@ Window-specific keys, in one table per app (AX-8); the ones here are the same in
 | Key | In the navigator | In the detail pane |
 | --- | --- | --- |
 | Up, Down, Home, End | move; the edge earcon at an end | move through the fields |
-| Ctrl+Up, Ctrl+Down | the section before or after, on a level in sections (axTask's top level, TK-3a); the edge earcon past the ends | — |
+| Ctrl+Shift+Up, Ctrl+Shift+Down | the section before or after, on a level in sections (axTask's top level, TK-3a); the edge earcon past the ends | — |
 | Right | on a list: open it. On an item: nothing, the edge earcon (axFile's Right on a file) | on a choice the next value, on a check checked (IA-5.6); the edge earcon on any other field |
 | Left | up a level | on a choice the previous value, on a check unchecked (IA-5.6); the edge earcon on any other field |
 | Backspace | up a level | nothing |
@@ -51,7 +52,7 @@ Window-specific keys, in one table per app (AX-8); the ones here are the same in
 | Ctrl+Shift+N | new list here | — |
 | F2 | rename in place (the Title field; bundle AX-8.7) | no command: the knock (IA-5.3) |
 | Delete | delete the item or list (IA-D4) | no command: the knock (IA-5.3) |
-| Alt+Up, Alt+Down | — | — (the move of a field went on 2026-11-21; Alt with an arrow is for the choices of what you are on, and a move of an item of a list is Ctrl+Shift+Up and Down, wherever one is built: the maintainer's rule of that day) |
+| Alt+Up, Alt+Down | — | — (the move of a field went on 2026-11-21; Alt with an arrow acts on what you are on: its choices, or a move of an item of a list, Alt+Up and Alt+Down wherever one is built, axTask's since 2026-11-30, Ctrl+Shift+Up and Down until then, bundle AX-8.18) |
 | Ctrl+Z | undo the last change | the same |
 | F7 (the bundle's read in full; Ctrl+Q until 2026-11-26) | read the selection in full: every field, one after another; for a row whose details are lines and no fields, the row and every line (2026-11-22) | read the field or the line in full |
 | F5 | read the folder again | — |

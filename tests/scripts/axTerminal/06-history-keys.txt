@@ -44,7 +44,7 @@ expect said ! echo two --x
 
 # Goal: Read the field in navigation mode
 # The mode key in the field (docs/axKit/SPEC.md AX-8.13): navigation mode, said and in the status bar; Ctrl+Up and
-# Ctrl+Down go by paragraph there instead of through the history, Enter and typing play the edge sound and change nothing.
+# Ctrl+Down go by line there (bundle AX-8.19; by paragraph until 2026-11-30) instead of through the history, Enter and typing play the edge sound and change nothing.
 keys ctrl+space
 expect said ! Navigation mode
 expect state field in navigation mode

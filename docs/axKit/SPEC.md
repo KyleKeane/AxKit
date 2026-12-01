@@ -565,17 +565,18 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 
 - AX-6.1 `AxKit.Core` (pure, unit tested): `Dispatch` (with `Apps`, the name and verb of each app), `BundleInfo`, `AppPaths`, `Theme` (the theme file, `docs/axKit/theme.md`), `Ai` (AI help: the settings, the request to Claude Code in print mode, the answer, the prompts; `docs/axKit/ai-help.md`), `SettingsFile`, `WindowSettings` (what every window's settings hold, AX-6.5), `ConsoleSettings` (what the two console windows' settings hold besides: the console size, the recent folders, the sounds and signals, the transcript options; axClaude's and axTerminal's classes derive from it under the JSON names they had), `TextMatch` (a typed text against a name, AX-10.3) and `Accents` (the European letters taken apart and stripped without the globalization data: the executable runs with invariant globalization, where `string.Normalize` does nothing, and the test projects run the same way so that such a dependence fails in a test and not in the program; 2026-10-23),
   `Log` (per-app file name), `Updates/` (`UpdateCheck`, the release check, and `Updater`, the download and the
-  hand-over to `install.ps1`; neither needs a window), `Audio/WaveTone` (the sounds as WAV bytes), `Paragraphs` (the
-  paragraph starts of a text, for Ctrl+Up and Ctrl+Down), `WindowPlacement`, `EmbeddedText` (the embedded guides),
+  hand-over to `install.ps1`; neither needs a window), `Audio/WaveTone` (the sounds as WAV bytes), `TextUnits` (the
+  logical line and the paragraph of a text, for the line, paragraph and new line keys, AX-8.19) and `NoWrapView` (the
+  view of a text without word wrap, one character at a time, AX-8.9), `WindowPlacement`, `EmbeddedText` (the embedded guides),
   `NaturalOrder` and `MediaFiles` (File Explorer's order of names, and the sound and video kinds with the time and
   speed rules; from axFile on their second use, axMedia), `Palette` (the command palette's lines and search, AX-10), `MenuText` (a menu item's or a button's text as spoken: no mnemonic marker, no trailing dots; the palette, the notices' key line and the menu choices that announce themselves), `MarkdownOutline` (the headings, links, lists, block quotes and tables of a Markdown text, with next and previous from a caret position; axDown SPEC §9, shared since its second use), `AxKitWindows` (the window lists of the Window menu from the windows the system names, AX-9), `RecentlyClosed` (the bundle's list of closed files and folders, AX-9.4), `RecentPaths` (what every settings class does to its recent list: the newest first, once, ten at most, cleaned after loading; AX-9.5), `PathName` (the name of a path for a title or a label: the last part, or a drive's root itself), `BundleAbout` (the About sections and the embedded axKit guide, AX-9.9), and the console-to-transcript pieces that came from axClaude on their second use, axTerminal (2026-10-18, docs/axTerminal/SPEC.md §5): `Pty/` (`PtyHost`, the ConPTY host, and `StreamRecorder`), `Vt/` (`VtParser`, `Screen`, `Wcwidth`) and `Transcript/` (`Line` and `LineKind`, `LineStore`, the base of each app's model: the lines the screen writes to, the decoder, the parser and the screen itself, the bookmarks and the cap, since 2026-10-23, `TranscriptMirror` and `Utterance`), tested in `tests/AxClaude.Tests` against its recordings.
 - AX-6.2 `AxKit.Forms` (WinForms, checked with NVDA; the pure parts, `AppMessage`'s text form, `BundleKeys.Text` and
   `TextJump`, have unit tests in `tests/AxKit.Tests`): `OverlayPanel` (the notices in the
   window, with the `Notice` record callers pass), `ControlArea` and `ListKeys` (a question's answers as a list or a
   field in the message field's place, with the number and page keys of every such list), `Sounds` (wave-out devices kept
-  open for the life of the process; `Notice` for every window, `Edge`, one short low note, for a key that moves nothing; internal since 2026-11-17, played through `EventDoor` alone), `EventDoor` (the door, `docs/axKit/events.md` EV-5: a window or a control never plays a sound itself, it raises the kind of event that happened, one of the closed list `AxKit.Core/Events/EventKind`, and the kind's sound comes from the one table `EventPresenter`, so that the same kind sounds the same in every window; `EventKindTests` holds the kinds and the table to `docs/axKit/families.json`, `EventDoorTests` holds that no other file plays a sound, and the compiler refuses an app that names `Sounds`), `EditKeys.Page` (Page Up and Page Down in an edit control), `EditKeys.Paragraph`
-  (Ctrl+Up and Ctrl+Down by paragraph, with Shift selecting), `EditKeys` (the KeyDown handler that gives an edit
-  control both), `Announcer` (the UI Automation notification, AX-7.1), `TextJump` (a window's key pairs for the kinds of element in a text and the jump itself on an edit control, used by every notice text and by axDown's editor, AX-7.2), `StatusLayout`, the font
+  open for the life of the process; `Notice` for every window, `Edge`, one short low note, for a key that moves nothing; internal since 2026-11-17, played through `EventDoor` alone), `EventDoor` (the door, `docs/axKit/events.md` EV-5: a window or a control never plays a sound itself, it raises the kind of event that happened, one of the closed list `AxKit.Core/Events/EventKind`, and the kind's sound comes from the one table `EventPresenter`, so that the same kind sounds the same in every window; `EventKindTests` holds the kinds and the table to `docs/axKit/families.json`, `EventDoorTests` holds that no other file plays a sound, and the compiler refuses an app that names `Sounds`), `EditKeys.Page` (Page Up and Page Down in an edit control), `EditKeys.Move`
+  and `EditKeys.NewLine` (the line, paragraph and new line keys, AX-8.19), `EditKeys.KeepView` (the view without word
+  wrap, AX-8.9), `EditKeys` (the KeyDown handler that gives an edit control all of them), `Announcer` (the UI Automation notification, AX-7.1), `TextJump` (a window's key pairs for the kinds of element in a text and the jump itself on an edit control, used by every notice text and by axDown's editor, AX-7.2), `StatusLayout`, the font
   handling (text size and the font picker), `BundleKeys` (AX-8), `CommandPalette` (the menu bar read into the
   palette's entries, AX-10), `WindowAccessibleObject` (the window's client area as its UI Automation rectangle, so
   that NVDA+End finds the status bar), `WindowMenu` (the Window menu every window has, AX-9.1), `RecentMenu` (the "Open recent …" submenus, AX-9.5), `AppMessage` (the hand-over from a starting process to the open window of an app that keeps one window, one `WM_COPYDATA` message with a verb and paths, found through the Window menu's window list; axMedia and axPreview, docs/axMedia/SPEC.md AM-1.3, 2026-10-22; `SendTo` a window the caller found, axStart's hidden one, docs/axStart/SPEC.md AS-1.2), `TranscriptView` with `TranscriptKeys` and `QuickKey` (the read-only transcript of a console with its single-key navigation, the keys handed in by the window from its table; from axClaude on its second use, axTerminal, docs/axTerminal/SPEC.md §5),
@@ -816,11 +817,11 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   edit control, then the very start or end of its text, so that repeated presses always get there, and in a field
   of one line its start or end at once, the edge sound when already there (the maintainer's ask of 2026-11-23;
   `EditKeys.Page`; a window that gives these keys to a list under its field, the palette and the hotkey windows,
-  keeps them); Ctrl+Up and Ctrl+Down the start of the previous and next paragraph in an edit control, a paragraph
-  starting at the first line or at a line with text directly after a blank line, and Ctrl+Shift+Up and
-  Ctrl+Shift+Down the selection grown to there, as in Word (`EditKeys.Paragraph`; the EDIT control's own keys scroll a
-  row and leave the caret where it is, as Notepad's do, which a screen reader, reading at the caret after the key,
-  reports as the same text again); F4 a report to axKit's maintainer (docs/axKit/reports.md RP-2.1, 2026-11-07); F9 the status bar said by axKit itself, in a notice too (`BundleKeys.SayStatus`, AX-7.10, 2026-11-15; F8 until 2026-11-26); F7 read in full what you are on, in a notice its text (`BundleKeys.ReadInFull`, AX-8.18 rule 5, 2026-11-26); Ctrl+Space edit mode or navigation mode in an editable text of several lines (`BundleKeys.ToggleMode`, AX-8.13, 2026-11-15); Ctrl+Enter the main action of where the focus is (`BundleKeys.MainAction`, AX-8.10 rule 3, 2026-11-14); Shift+F1 a question to Claude about this window, Windows' own key for help about the thing in front (`docs/axKit/ai-help.md` AH-6, 2026-11-09), and Ctrl+Slash a further key of the same command (`BundleKeys.AskClaudeAlso`, AX-8.15, 2026-11-16); Ctrl+Period the context menu where the focus is, as Shift+F10 and the Applications key open it (`BundleKeys.ContextMenu`, AX-8.15, 2026-11-16); Alt+F4 exit; Alt and F10 the menu. Everything else is window-specific.
+  keeps them); in a text field of several lines Ctrl+Up and Ctrl+Down the start of the previous and next logical
+  line, Ctrl+Shift+Up and Ctrl+Shift+Down the start of the previous and next paragraph, Ctrl+Page Up and Ctrl+Page
+  Down the start and the end of the paragraph, Alt+Enter a new line after the paragraph and Alt+Shift+Enter one at
+  the end of the field (AX-8.19, 2026-11-30; Ctrl+Up and Ctrl+Down went by paragraph and Ctrl+Shift with them grew
+  the selection to there until then); F4 a report to axKit's maintainer (docs/axKit/reports.md RP-2.1, 2026-11-07); F9 the status bar said by axKit itself, in a notice too (`BundleKeys.SayStatus`, AX-7.10, 2026-11-15; F8 until 2026-11-26); F7 read in full what you are on, in a notice its text (`BundleKeys.ReadInFull`, AX-8.18 rule 5, 2026-11-26); Ctrl+Space edit mode or navigation mode in an editable text of several lines (`BundleKeys.ToggleMode`, AX-8.13, 2026-11-15); Ctrl+Enter the main action of where the focus is (`BundleKeys.MainAction`, AX-8.10 rule 3, 2026-11-14); Shift+F1 a question to Claude about this window, Windows' own key for help about the thing in front (`docs/axKit/ai-help.md` AH-6, 2026-11-09), and Ctrl+Slash a further key of the same command (`BundleKeys.AskClaudeAlso`, AX-8.15, 2026-11-16); Ctrl+Period the context menu where the focus is, as Shift+F10 and the Applications key open it (`BundleKeys.ContextMenu`, AX-8.15, 2026-11-16); Alt+F4 exit; Alt and F10 the menu. Everything else is window-specific.
 - AX-8.3 Window-specific keys are defined once per window, in one table (`AxClaudeKeys`, `AxDownKeys`, `AxJSONKeys`, `AxGitKeys`, `AxTerminalKeys`, `AxFileKeys`, `AxMediaKeys`, `AxPreviewKeys`, `AxStartKeys`, `AxProcessKeys`, `AxTaskKeys`, `AxPassKeys`, `AxCalcKeys`, `AxClipKeys`), as constants
   with names that say what the key does. Changing a key is a change to that one line: the menu item and the key
   handler read the table, and the F1 text's list of every key is made from the window's commands (AX-7.2a). Single-letter quick keys
@@ -832,9 +833,11 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 - AX-8.4 A unit test in `tests/AxKit.Tests` fails when a window-specific key equals a bundle-wide key, and lists the
   keys that two windows use for different actions, so that a collision between apps is seen before it is felt. A
   window key may take a bundle key's place in one control only by the user's decision, listed by name in the test's
-  `Overrides` with its spec line: axTerminal's command field, Ctrl+Up and Ctrl+Down for the history (AT-3.9, 2026-10-23);
-  the item apps' navigator, the same keys by section (item-apps IA-2.3a, 2026-10-24); axMedia, the same keys for
-  faster and slower (AM-D8, 2026-11-14), whose window has a list and no text outside a notice.
+  `Overrides` with its spec line: axTerminal's command field, Ctrl+Up and Ctrl+Down for the history (AT-3.9, 2026-10-23;
+  kept on 2026-11-30 when the keys became the lines of every text, AX-8.19, an exception for the maintainer to weigh:
+  a command is the field's unit); the item apps' navigator and axMedia's queue, Ctrl+Shift+Up and Ctrl+Shift+Down by
+  section (item-apps IA-2.3a; Ctrl+Up and Ctrl+Down from 2026-10-24 until 2026-11-30), a list having no paragraphs;
+  axFile's Alt+Enter, Properties, Windows' own key, in its lists.
 - AX-8.5 A key is never handled anywhere but through its table, and no key is intercepted that NVDA uses (AX-7.4).
   The text a menu item shows for its key comes from the tables too (`BundleKeys.Text`: "Ctrl+Shift+S", "Shift+Escape"),
   so that a key changed in its table changes in the menus by itself; only Windows' own keys (Alt+F4, the edit
@@ -868,11 +871,16 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   check box of the bundle; `CheckBoxTests` fails on a plain `CheckBox`.
 - AX-8.9 Every edit control of the bundle is `AxKit.Forms/AxKitTextBox` (2026-11-09; the user: "ensure the shared text
   fields are all coming from a single component"): no length cap (the control's own 32 767 characters cut a long paste
-  short), and in a multi-line control the bundle's page and paragraph keys (AX-8.2) after the window's own handler, so
-  that a window's key on the same stroke comes first (axTerminal's Ctrl+Up is its history). Word wrap is the
-  control's, on, everywhere but the editors, which take it from the theme file's display settings
-  (`docs/axKit/theme.md` TH-6). `TextBoxTests` fails on a plain `TextBox` and on a second subscription of the keys,
-  which would move the caret twice.
+  short), and in a multi-line control the bundle's page, line, paragraph and new line keys (AX-8.2, AX-8.19) after the
+  window's own handler, so that a window's key on the same stroke comes first (axTerminal's Ctrl+Up is its history).
+  Word wrap is the control's, on, everywhere but the editors, which take it from the theme file's display settings
+  (`docs/axKit/theme.md` TH-6). **With word wrap off the view moves one character at a time** (the maintainer's ask of
+  2026-11-30: the Windows control jumped by a large part of its width the first times the caret passed the right
+  edge, which was jarring): when the caret passes the right or the left edge, by typing, an arrow, End, Home, a paste
+  or any key, the view scrolls so that the caret stands just inside that edge, never further; the caret never moves
+  for it (`EditKeys.KeepView`, `AxKit.Core/NoWrapView`). `TextBoxTests` fails on a plain `TextBox`, on a text control
+  of another kind (a rich text box, a class of its own), on a second subscription of the keys, which would move the
+  caret twice, and on a window that acts on the line, paragraph or new line keys or the view itself.
 - AX-8.10 **Fields and forms: standard controls, used the standard way** (the user's decisions of 2026-11-14). The
   reason: a screen reader user in a field knows only that they are in a field. No visual clue tells what kind of
   form it is, and an interface used rarely must not need a remembered name or a change of mode. So a form is made of
@@ -936,8 +944,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
      closes (S-17).
   15. **Ctrl+Down and Ctrl+Up move to the next and the previous field of any form** (the maintainer, 2026-11-23:
      "ctrl+up and down should go to next field in a form"), from any of its controls, the edge sound past the first or
-     the last; in a form a box of several lines gives up its paragraph keys, which are the same keys
-     (`FormControls.ProcessCmdKey`). Every form has it, since every form is `FormControls`.
+     the last; in a form a box of several lines gives up its line keys, which are the same keys, and keeps its
+     paragraph keys on Ctrl+Shift with the arrows (`FormControls.ProcessCmdKey`; AX-8.19: the field is a form's unit). Every form has it, since every form is `FormControls`.
   16. **Every field of a form has a key, its name and its number**, by which it is focused, its text selected, or the
      form started in it (`FormControls.Key`, `Focus`, `StartIn`; the maintainer, 2026-11-23: "it should be easy
      to mark each field in a form with an uuid or number or label that can be used to select it and select its
@@ -1044,8 +1052,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        Shift+F10";
     2. a command of the window's list (docs/axKit/app-kit.md AK-2) on that key whose `When` holds now, the first in
        the list's order, by its menu item's name, with its submenu in front when it is in one: "Ctrl+B: What runs in
-       the background", "Ctrl+H: Next, Heading", "Ctrl+Up: Previous section" in an item window's navigator, where
-       the same key in a text is the bundle's "Ctrl+Up: Paragraph up" (the overrides of AX-8.4); then a key a menu
+       the background", "Ctrl+H: Next, Heading", "Ctrl+Shift+Up: Previous section" in an item window's navigator, where
+       the same key in a text is the bundle's "Ctrl+Shift+Up: Previous paragraph" (the overrides of AX-8.4); then a key a menu
        item shows that is no command of the list ("Alt+F4: Exit"), and "Alt+H: opens the Help menu" for each menu of
        the bar by its letter;
     3. Windows' own keys for a window: "Alt+F4: closes this window" (where no menu item shows the key), "F10: opens
@@ -1060,7 +1068,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        "Backspace: deletes the character before the caret", "Delete: deletes the character after the caret",
        "Ctrl+V: pastes", "Ctrl+X: cuts the selected text", "Ctrl+Z: undoes the last change of the text"; in any
        text, "Down: moves in the text", "Shift+Right: selects text", "Ctrl+A: selects all the text", "Ctrl+C: copies
-       the selected text", and in a text of several lines the bundle's paragraph keys by their names; in a list,
+       the selected text", and in a text of several lines the bundle's line, paragraph and new line keys by their names (AX-8.19); in a list,
        "Down: moves in the list" and "A: finds the next item that starts with what you type" (AX-8.6); "Space:
        checks or unchecks the box", "Enter: presses the button"; "Tab: moves to the next control", "Shift+Tab: moves
        to the previous control"; where the kind of control is not known, "Down: moves in the list or the text";
@@ -1153,9 +1161,10 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        (`TextJump.Jump`'s `before`), so a key never gives both. Where the letter lands on a heading, the heading
        sound (AX-7.9) follows and takes the tick's place on the device. Never in edit mode, never for a key with
        Ctrl or Alt, never for the moves of rule 2.
-    2. **The moves**: the arrows, Home, End, Page Up and Page Down, Ctrl with them, and the paragraph keys move, and
-       with Shift select, as in edit mode; Ctrl+Up and Ctrl+Down go by paragraph in every text, axTerminal's command
-       field included, whose history they are in edit mode (the history would replace the text).
+    2. **The moves**: the arrows, Home, End, Page Up and Page Down, Ctrl with them, and the line and paragraph keys
+       move (AX-8.19), and Shift with the arrows, Home and End selects, as in edit mode; Ctrl+Up and Ctrl+Down go by
+       line in every text, axTerminal's command field included, whose history they are in edit mode (the history
+       would replace the text). Alt+Enter and Alt+Shift+Enter, which add a line, are refused.
     3. **Copy and the commands**: Ctrl+C, Ctrl+Insert and Ctrl+A act as ever; every other key with Ctrl or Alt goes on
        to the window and the menus (the Ctrl jumps, F1, F7, F8, F9, Ctrl+M, Ctrl+Alt with a letter in a console window), and
        Escape, Tab and the function keys too.
@@ -1311,8 +1320,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
      axTask). Ctrl+Shift with the same number: its reverse. Nothing on numbers works outside the window. A place is
      Alt with a number, never Ctrl (rule 4): the Ctrl+1 to 3 kept beside Alt+1 to 3 in axClaude, axTerminal, axGIT
      and axProcess went on 2026-11-26, and axTask's All tasks moved from Ctrl+0 to Alt+0.
-  4. Alt with a letter: a menu. Alt with a number: a place of the window (AX-8.14). Alt with an arrow: the choices of
-     what you are on (axJSON's values, axMedia's speed, axTerminal's recent commands on Alt+Down).
+  4. Alt with a letter: a menu. Alt with a number: a place of the window (AX-8.14). Alt with an arrow: acts on what
+     you are on, its choices (axJSON's values, axMedia's speed, axTerminal's recent commands on Alt+Down) or moving it
+     (axTask's Move up and Move down, 2026-11-30); with Shift, on its parent (the unit and its parent, below).
   5. A function key alone: say or show. Shift with it: the reverse or another form. Five of them mean the same in
      every window, in the maintainer's order of 2026-11-26 ("f7 can be the announce, f8 can be read with details,
      and f9 can be status"), with F1 before them: **F1** shows the command palette with the keys, palette and help
@@ -1384,6 +1394,54 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   Show in File Explorer, Ctrl+Shift+W until then), so Ctrl+W and Ctrl+Shift+W are free in every window; **Enter**
   opens or confirms and **Ctrl+Enter** does the most frequent action, each window that differs a question for the
   maintainer; one **Options** menu holds the window's settings and, at its end, those of all of axKit (AX-9.1).
+
+  **The unit and its parent** (the maintainer's rules of 2026-11-30, chosen for every window through the question
+  tool): Ctrl with an arrow moves by the unit, Ctrl+Shift with it by the unit's parent; Ctrl with Page Up or Page
+  Down goes to the start or the end of the parent; Alt with an arrow acts on the unit (its choices, or moving it),
+  Alt+Shift with an arrow on its parent; Alt with Page Up or Page Down moves the thing to the top or the bottom of its
+  parent, Alt+Shift with them the parent first or last among its own. In a text field the unit is the logical line
+  and the parent the paragraph (AX-8.19); in a list of the item window the unit is the item, as Up and Down, and the
+  parent the section (`ItemKeys.PreviousSection`, Ctrl+Shift+Up and Ctrl+Shift+Down; axTask's Move up and Move down
+  on Alt+Up and Alt+Down, Move to the top and to the bottom on Alt+Page Up and Alt+Page Down, TK-4.9). Rule 4's Alt
+  with an arrow reads "acts on what you are on" from that day. axDown's headings, a list's Page keys and axJSON's
+  values come with the later batches of the same work; axTerminal's Ctrl+Up and Ctrl+Down in its command field stay
+  its history (AX-8.4), an exception the maintainer weighs.
+
+- AX-8.19 **The text field's units and their keys** (the maintainer's asks of 2026-11-30, before 6.0.0; one shared
+  piece, `AxKit.Forms/EditKeys` in `AxKitTextBox`, AX-8.9, with the definitions in `AxKit.Core/TextUnits`):
+  - **A logical line** is everything between two line breaks, however many rows word wrap shows it on; a last line
+    without a line break is a line. **A paragraph** is a run of lines with text up to a blank line, a blank line being
+    empty or holding only spaces; in a field with no blank line between two lines with text, each line is a paragraph
+    of its own (blank lines before the first text and after the last do not count, so a field ended with Enter keeps
+    its lines as paragraphs). A blank line belongs to no paragraph.
+  - **Ctrl+Down** goes to the start of the next logical line, on the last line to the end of the text; **Ctrl+Up** to
+    the start of the line the caret is in when it is past it, else to the start of the line before. With word wrap
+    on they go by the whole line where Up and Down go by the row shown. NVDA reads the line itself, as for its own
+    paragraph keys; nothing more is said.
+  - **Ctrl+Shift+Down** goes to the start of the next paragraph, on the last to the end of the text; **Ctrl+Shift+Up**
+    to the start of the paragraph the caret is in when it is past it, else of the one before (from a blank line, the
+    one above it). Growing the selection by paragraph, these keys until then, went (the maintainer accepted it);
+    Shift with the arrows still selects by row.
+  - **Ctrl+Page Up** goes to the start of the paragraph the caret is in, **Ctrl+Page Down** to its end, the end of its
+    last line; from a blank line, the start of the paragraph above it and the end of the one below it.
+  - For the four Ctrl+Shift and Ctrl+Page keys the line reached is said, one announcement ("Blank" for a blank line),
+    since they are no move keys of NVDA's. Where nothing moves (the start or the end already, no paragraph that way),
+    the edge sound alone.
+  - **Alt+Enter** puts a new line after the paragraph the caret is in and the caret on it: the caret goes to the end of
+    the paragraph's last line and a line break goes in there, so the new line belongs to the paragraph. Nothing is
+    added where an empty line is ready to type on: on a blank line the caret goes to its end; after the paragraph, a
+    blank line that is the field's last line, or is followed by another blank line, takes the caret (a line added
+    there would only leave one more blank line). **Alt+Shift+Enter** does the same at the end of the field: a line
+    break after the last line, or, when the last line is blank already, the caret to its end and nothing added. One
+    announcement: "New line 8", or "Empty line 8" where nothing was added, with "at the end" after either for
+    Alt+Shift+Enter. One Ctrl+Z takes the line out (the control's own undo; the editors' history as one step). A field
+    of one line says "A field of one line: no new line here", a text that cannot be edited "Read only: no new line
+    here", each with the refused sound, and nothing changes; navigation mode refuses both keys (AX-8.13).
+  - In a form (AX-8.10) Ctrl+Up and Ctrl+Down go to the previous and the next field, the form's unit; a box of several
+    lines there keeps its paragraph, Page and new line keys. In axTerminal's command field Ctrl+Up and Ctrl+Down are
+    the history (AX-8.4), and navigation mode gives them the lines there too, as before.
+  - The F1 texts name the keys from the table (`EditKeys.KeysLine`); the key test names them by the bundle's names
+    (AX-8.12).
 
 ### AX-9 The bundle's menus: Options, Window, axKit, Help
 

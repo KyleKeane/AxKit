@@ -472,7 +472,7 @@ Steps and keys: `docs/axKit/workflows/axDown.md` (in Claude's working folder: `w
     - Read the text line by line and word by word
     - Move by paragraph
     - Hear the line and column
-    - Select text a paragraph at a time
+    - Move by line however word wrap shows it
     - Turn word wrap off and on
     - Move by page
     - Type text, then undo and redo it
@@ -558,7 +558,11 @@ Steps and keys: `docs/axKit/workflows/axDown.md` (in Claude's working folder: `w
     - Make the selected word a link and type its address
     - Put in a table and type into its first cell
     - Put in a template of your own from the command palette, with the selected words carried into it
-20. **Answer a notice and use the command palette**
+20. **Add a line after a paragraph, and read a long line with word wrap off**
+    - Add a new line after the paragraph
+    - Add a new line at the end of the text
+    - Read a long line with word wrap off, one character at a time
+21. **Answer a notice and use the command palette**
     - Read the keyboard shortcuts
     - Find a command in the command palette
 
@@ -1131,8 +1135,8 @@ Steps and keys: `docs/axKit/workflows/axTask.md` (in Claude's working folder: `w
     - Add an item, and its Created field holds the day
     - Give a new item its due date and priority in its title
 25. **Put a list in your own order**
-    - Move an item down and up in its list
-    - Move an item to the bottom of its list, and take it back
+    - Move an item down in its list
+    - Move an item to the bottom of its list
     - Put new items at the top of a list
 26. **Set or clear fields of several items at once**
     - Set fields of the selected items

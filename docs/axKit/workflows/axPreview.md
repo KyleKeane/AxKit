@@ -73,9 +73,9 @@ command's in this version of axKit.
 
 1. Press Ctrl+Home, Page Down.
 2. Press Ctrl+End, Page Up.
-3. Press Ctrl+Home, Ctrl+Down.
-4. Press Ctrl+Down.
-5. Press Ctrl+Up.
+3. Press Ctrl+Home, Ctrl+Shift+Down.
+4. Press Ctrl+Shift+Down.
+5. Press Ctrl+Shift+Up.
 
 ### Turn word wrap off and on
 
@@ -166,7 +166,7 @@ Starts with: Open axPreview with the file notes.md.
 
 1. Open axPreview with the file text.png, in a new window.
     You hear: Text read: 2 lines.
-2. Press Ctrl+Down.
+2. Press Ctrl+Shift+Down.
 3. Press Down.
 4. Press Tab.
 5. Type "text l".

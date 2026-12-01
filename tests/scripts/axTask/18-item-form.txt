@@ -94,6 +94,26 @@ expect said ! Undone: Saved
 expect focus Fix the tap, due 30 October 2099
 run findstr /l /c:"\"Room\":\"Kitchen\"" "tasks\Home\Fix the tap.json"
 
+# Check: Alt+Enter in the notes adds a line after the paragraph and says it
+# Bundle AX-8.19: the notes are a field of several lines; with no blank line in it each line is a paragraph, so
+# Ctrl+Shift+Up goes to the line's start and Ctrl+Page Down to its end, each saying it. Escape leaves the form unsaved.
+keys enter
+expect focus "name":"Type the title"
+# A notice that Enter opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
+keys tab tab tab tab tab
+expect focus "name":"Type Notes; Enter makes a new line"
+type First line
+keys alt+enter
+expect said ! New line 2
+type Second line
+keys ctrl+shift+up
+expect said ! Second line
+keys ctrl+pagedown
+expect said ! Second line
+keys escape
+expect state "notice":null
+
 # Check: A value a field does not take is said, with the focus in its box, and the form stays
 keys enter
 keys tab

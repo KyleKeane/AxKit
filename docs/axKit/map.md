@@ -6,8 +6,8 @@ Each window has a few places where the focus can be; a waypoint is a place you a
 reached in one action, and every key that does something there, with the command it runs, where you land and what
 you hear. Moving inside a place (the arrows, Home, End, the lines of a text) is not on the map.
 
-The map covers 7 of 19 apps: axAutomate, axCalc, axDown, axJSON, axMCP, axPreview, axTask.
-Not on it yet: axChat, axClaude, axClip, axFile, axGIT, axHelp, axMedia, axPass, axProcess, axStart, axTemplate, axTerminal.
+The map covers 9 of 19 apps: axAutomate, axCalc, axClaude, axDown, axHelp, axJSON, axMCP, axPreview, axTask.
+Not on it yet: axChat, axClip, axFile, axGIT, axMedia, axPass, axProcess, axStart, axTemplate, axTerminal.
 
 ## From anywhere
 
@@ -20,6 +20,8 @@ Each app's own key opens its window on its first waypoint. It is free: no count 
 - **Ctrl+F7**: Open axPreview, on the text.
 - **Ctrl+F9**: Open axTask, on the list.
 - **Ctrl+Shift+F10**: Open axMCP, on the list.
+- **Ctrl+Shift+F5**: Open axClaude, on the field.
+- **Ctrl+Shift+F9**: Open axHelp, on the help text.
 
 ## axAutomate
 
@@ -33,7 +35,6 @@ What can be done here:
 
 - **Ctrl+A**, Select all: stays here; says "1 selected".
 - **Ctrl+Comma**: to the command palette over the list.
-- **Ctrl+Down**, Next section: stays here.
 - **Ctrl+F**, Find in the list: to a question over the list.
 - **Ctrl+J**, The workflow's file as text: stays here; says "No workflow selected".
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
@@ -42,11 +43,12 @@ What can be done here:
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+S**: stays here; says "Nothing to save here: every change is written at once".
 - **Ctrl+Shift+A**, Deselect all: stays here; says "None selected".
+- **Ctrl+Shift+Down**, Next section: stays here.
 - **Ctrl+Shift+N**, New list: stays here; says "This version views and runs the workflows; changing them comes later".
 - **Ctrl+Shift+Tab**: to the fields of the row.
+- **Ctrl+Shift+Up**, Previous section: stays here.
 - **Ctrl+Space**: stays here.
 - **Ctrl+Tab**, Switch between the navigator and the detail pane: to the fields of the row.
-- **Ctrl+Up**, Previous section: stays here.
 - **Ctrl+Z**, Undo: stays here; says "Nothing to undo: nothing changes here".
 - **Enter**, Open: stays here; says "axDown, 1 workflow, 0 folders, 02-palette, workflow, 6 steps".
 - **Escape**: stays here.
@@ -188,6 +190,83 @@ What can be done here:
 - The command palette over the conversation: Escape to the conversation.
 - A question over the conversation: Escape to the conversation.
 
+## axClaude
+
+On the conversation window. It opens on the field.
+
+### The field, a waypoint
+
+Reached from anywhere: Ctrl+Shift+F5, free; from a Windows dialog over the field: Escape; from a form over the field: Escape; from the command palette over the field: Escape; from a question over the field: Escape; from the conversation: Alt+1, Ctrl+Shift+Tab, Ctrl+Tab, Escape, F6, Shift+Tab, Tab.
+
+What can be done here:
+
+- **Alt+1**, Message field: stays here; says "Message to Claude".
+- **Alt+2**, Conversation: to the conversation.
+- **Alt+3**, Latest response: to the conversation; says "No response yet".
+- **Ctrl+Comma**: to the command palette over the field.
+- **Ctrl+F**, Find: to a question over the field.
+- **Ctrl+K**, Bookmark this line: to the conversation; says "Bookmark 1 added".
+- **Ctrl+M**, Background music on or off: stays here; says "Background music on, nothing is running".
+- **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
+- **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
+- **Ctrl+S**: to a Windows dialog over the field.
+- **Ctrl+Shift+Tab**: to the conversation.
+- **Ctrl+Space**: stays here; says "Navigation mode".
+- **Ctrl+Tab**: to the conversation.
+- **Escape**: stays here; says "Ready. Ctrl+I interrupts".
+- **F1**, Command palette: to the command palette over the field.
+- **F3**, Find next: to a question over the field.
+- **F4**, Send a report: to a form over the field; says "Report to axKit, form. A report goes to axKit's maintainer. It is encrypted on your computer and stored in a private repository on GitHub; only the maintainer can read it. Nothing in it names you unle...".
+- **F6**: to the conversation.
+- **F7**, Claude's question again: stays here; says "Claude is not asking anything".
+- **F8**, What runs in the background: stays here; says "Nothing runs in the background".
+- **F9**, Say the status: stays here; says "Claude: ready | auto mode on. {temp}\kt".
+- **Shift+F3**, Find previous: to a question over the field.
+- **Shift+Tab**: to the conversation.
+- **Tab**, Switch between the view and the field: to the conversation.
+
+### The conversation, a place
+
+Reached from the field: Alt+2, Alt+3, Ctrl+K, Ctrl+Shift+Tab, Ctrl+Tab, F6, Shift+Tab, Tab; from a Windows dialog over the conversation: Escape; from a form over the conversation: Escape; from the command palette over the conversation: Escape; from a question over the conversation: Escape.
+
+What can be done here:
+
+- **Alt+1**, Message field: to the field.
+- **Alt+2**, Conversation: stays here; says "Conversation".
+- **Alt+3**, Latest response: stays here; says "No response yet".
+- **Ctrl+Comma**: to the command palette over the conversation.
+- **Ctrl+F**, Find: to a question over the conversation.
+- **Ctrl+K**, Bookmark this line: stays here; says "Bookmark 1 added".
+- **Ctrl+M**, Background music on or off: stays here; says "Background music off".
+- **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
+- **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
+- **Ctrl+S**: to a Windows dialog over the conversation.
+- **Ctrl+Shift+Tab**: to the field.
+- **Ctrl+Space**: stays here; says "Read only: there is no edit mode here".
+- **Ctrl+Tab**: to the field.
+- **Escape**: to the field.
+- **F1**, Command palette: to the command palette over the conversation.
+- **F3**, Find next: to a question over the conversation.
+- **F4**, Send a report: to a form over the conversation; says "Report to axKit, form. A report goes to axKit's maintainer. It is encrypted on your computer and stored in a private repository on GitHub; only the maintainer can read it. Nothing in it names you unle...".
+- **F6**: to the field.
+- **F7**, Claude's question again: stays here; says "Claude is not asking anything".
+- **F8**, What runs in the background: stays here; says "Nothing runs in the background".
+- **F9**, Say the status: stays here; says "Claude: ready | auto mode on. {temp}\kt".
+- **Shift+F3**, Find previous: to a question over the conversation.
+- **Shift+Tab**: to the field.
+- **Tab**, Switch between the view and the field: to the field.
+
+### What stands over the places
+
+- A Windows dialog over the field: Escape to the field.
+- A form over the field: Escape to the field.
+- The command palette over the field: Escape to the field.
+- A question over the field: Escape to the field.
+- A Windows dialog over the conversation: Escape to the conversation.
+- A form over the conversation: Escape to the conversation.
+- The command palette over the conversation: Escape to the conversation.
+- A question over the conversation: Escape to the conversation.
+
 ## axDown
 
 On the editor. It opens on the text.
@@ -259,6 +338,41 @@ What can be done here:
 - A form over the text: Escape to the text.
 - The command palette over the text: Escape to the text.
 - A question over the text: Escape to the text.
+
+## axHelp
+
+On the hotkey window. It opens on the help text.
+
+### The help text, a waypoint
+
+Reached from anywhere: Ctrl+Shift+F9, free; from a form over the help text: Escape; from the command palette over the help text: Escape.
+
+What can be done here:
+
+- **Ctrl+Comma**: to the command palette over the help text.
+- **Ctrl+F**: stays here.
+- **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
+- **Ctrl+O**, Open the last screenshot in axPreview: stays here; says "No screenshot yet: the screenshot's hotkey takes one".
+- **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
+- **Ctrl+S**: stays here; says "Nothing to save here".
+- **Ctrl+Shift+Tab**: stays here.
+- **Ctrl+Space**: stays here; says "Read only: there is no edit mode here".
+- **Ctrl+Tab**: stays here.
+- **Escape**, Hide: to outside axKit.
+- **F1**, Command palette: to the command palette over the help text.
+- **F3**: stays here.
+- **F4**, Send a report: to a form over the help text; says "Report to axKit, form. A report goes to axKit's maintainer. It is encrypted on your computer and stored in a private repository on GitHub; only the maintainer can read it. Nothing in it names you unle...".
+- **F6**: stays here.
+- **F7**: stays here.
+- **F9**, Say the status: stays here; says "No status".
+- **Shift+F3**: stays here.
+- **Shift+Tab**: stays here.
+- **Tab**: stays here.
+
+### What stands over the places
+
+- A form over the help text: Escape to the help text.
+- The command palette over the help text: Escape to the help text.
 
 ## axJSON
 
@@ -332,7 +446,6 @@ What can be done here:
 
 - **Ctrl+A**, Select all of your servers: stays here; says "1 selected".
 - **Ctrl+Comma**: to the command palette over the list.
-- **Ctrl+Down**, Next section: stays here.
 - **Ctrl+Enter**: stays here; says "Select a tool first: Right into a server, then into Tools".
 - **Ctrl+F**, Find in the list: to a question over the list.
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
@@ -340,11 +453,12 @@ What can be done here:
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+S**: stays here; says "Nothing to save here: every change is written at once".
 - **Ctrl+Shift+A**, Deselect all: stays here; says "None selected".
+- **Ctrl+Shift+Down**, Next section: stays here.
 - **Ctrl+Shift+N**, New list: stays here; says "Servers are added with Ctrl+N at the top level".
 - **Ctrl+Shift+Tab**: to the fields of the row.
+- **Ctrl+Shift+Up**, Previous section: stays here.
 - **Ctrl+Space**: stays here.
 - **Ctrl+Tab**, Switch between the navigator and the detail pane: to the fields of the row.
-- **Ctrl+Up**, Previous section: stays here.
 - **Ctrl+Z**, Undo: stays here; says "Nothing to undo".
 - **Enter**, Open: stays here; says "A section: Down goes into it".
 - **Escape**: stays here.
@@ -553,7 +667,6 @@ What can be done here:
 - **Alt+0**, All tasks: stays here; says "All tasks, 3 items, Fix the tap, due 30 October 2099, in Home".
 - **Ctrl+A**, Select all: stays here; says "No items here to select: go into a list, Right".
 - **Ctrl+Comma**: to the command palette over the list.
-- **Ctrl+Down**, Next section: stays here.
 - **Ctrl+Enter**: stays here.
 - **Ctrl+F**, Find in the list: to a question over the list.
 - **Ctrl+H**, Hide done tasks: stays here; says "Hide done tasks, checked".
@@ -562,12 +675,13 @@ What can be done here:
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+S**: stays here; says "Nothing to save here: every change is written at once".
 - **Ctrl+Shift+A**, Deselect all: stays here; says "None selected".
+- **Ctrl+Shift+Down**, Next section: stays here.
 - **Ctrl+Shift+F**, Find in every list: to a question over the list.
 - **Ctrl+Shift+N**, New list: to a question over the list.
 - **Ctrl+Shift+Tab**: to the fields of the row.
+- **Ctrl+Shift+Up**, Previous section: stays here.
 - **Ctrl+Space**: stays here.
 - **Ctrl+Tab**, Switch between the navigator and the detail pane: to the fields of the row.
-- **Ctrl+Up**, Previous section: stays here.
 - **Ctrl+Z**, Undo: stays here; says "Nothing to undo".
 - **Enter**, Open: stays here; says "A section: Down goes into it".
 - **Escape**: stays here.

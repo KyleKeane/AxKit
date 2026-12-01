@@ -7,8 +7,8 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-931 goals counted: 87 over four actions, 87 at four, 757 within three.
-The map covers 7 apps and 58 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
+934 goals counted: 87 over four actions, 87 at four, 760 within three.
+The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
 
@@ -50,7 +50,7 @@ The map covers 7 apps and 58 nodes: 0 nodes with a waypoint more than two action
 
 - **Use the axKit menu from a conversation: Close every window at once**, 12 actions (`tests/scripts/axClaude/13-axkit-menu.txt`): Ctrl+End; Type "more"; Alt+1 (Message field); Type "Use your Bash tool to run: pin..." and Enter; Close all windows (F1, its name and Enter: 2); Close the window (Alt+F4); Tab; Tab; Enter; Close the window (Alt+F4); Enter.
 - **Move through a reply by headings and quick keys: Quote two lines in a message and send it**, 11 actions (`tests/scripts/axClaude/04-headings.txt`): Alt+1 (Message field); Type "Reply with the single word ok."; Alt+2 (Conversation); Ctrl+Home; I; Enter; Alt+2 (Conversation); Ctrl+Home; C; Enter; Ctrl+Home, Down, Down (one move), Enter.
-- **Send Claude a message and hear the reply: Move through a message by paragraph**, 10 actions (`tests/scripts/axClaude/02-conversation.txt`): Type "one"; Shift+Enter; Shift+Enter; Type "two"; Shift+Enter; Type "three"; Shift+Enter; Shift+Enter; Type "four"; Ctrl+Home, Ctrl+Down, Ctrl+Down (one move).
+- **Send Claude a message and hear the reply: Move through a message by paragraph**, 10 actions (`tests/scripts/axClaude/02-conversation.txt`): Type "one"; Shift+Enter; Shift+Enter; Type "two"; Shift+Enter; Type "three"; Shift+Enter; Shift+Enter; Type "four"; Ctrl+Home, Ctrl+Shift+Down, Ctrl+Shift+Down (one move).
 - **Answer Claude's questions and screens: Answer a question with several answers**, 8 actions (`tests/scripts/axClaude/12-questions.txt`): Alt+1 (Message field); Type "Use the AskUserQuestion tool o..." and Enter; Home, Down (one move), Enter; Home; Space; Down, Down (one move); Space; Enter.
 - **Answer Claude's questions and screens: Review answers before they go to Claude**, 8 actions (`tests/scripts/axClaude/12-questions.txt`): Review answers before they go to Claude (F1, its name and Enter: 2); Type "Use the AskUserQuestion tool o..." and Enter; Home, Down (one move), Enter; Home; Space; Enter; Home, Enter.
 - **Move through a reply by headings and quick keys: Go back to where you were before a jump**, 7 actions (`tests/scripts/axClaude/04-headings.txt`): Ctrl+Home; H; H; H; P; P; Backspace.
@@ -100,7 +100,7 @@ The map covers 7 apps and 58 nodes: 0 nodes with a waypoint more than two action
 
 - **Open, save and switch files in axDown: Start a new document when the text has changes**, 4 actions (`tests/scripts/axDown/03-files.txt`): New (Ctrl+N); Escape; New (Ctrl+N); Enter. Not counted, the example: Type "Added.".
 - **Open, save and switch files in axDown: Reload a file that another program changed**, 4 actions (`tests/scripts/axDown/03-files.txt`): Save (Ctrl+S); Tab; Tab; Enter.
-- **Give a line, a word and several lines their Markdown format, and take it away again: Make several lines list items and undo it in one step**, 4 actions (`tests/scripts/axDown/17-format.txt`): Ctrl+Down, Shift+Down, Shift+End (one move); List item, Actions, Format (F1, its name and Enter: 2); Ctrl+Z (Undo).
+- **Give a line, a word and several lines their Markdown format, and take it away again: Make several lines list items and undo it in one step**, 4 actions (`tests/scripts/axDown/17-format.txt`): Ctrl+Shift+Down, Shift+Down, Shift+End (one move); List item, Actions, Format (F1, its name and Enter: 2); Ctrl+Z (Undo).
 - **Put a template in at the caret: a link around the selected words, a table, and a template of your own: Make the selected word a link and type its address**, 4 actions (`tests/scripts/axDown/18-templates.txt`): Shift+End; Link, Actions, Insert template (F1, its name and Enter: 2); Type "https://example.org".
 - **Put a template in at the caret: a link around the selected words, a table, and a template of your own: Put in a table and type into its first cell**, 4 actions (`tests/scripts/axDown/18-templates.txt`): Ctrl+End; Table, Actions, Insert template (F1, its name and Enter: 2); Type "Name".
 - **Put a template in at the caret: a link around the selected words, a table, and a template of your own: Put in a template of your own from the command palette, with the selected words carried into it**, 4 actions (`tests/scripts/axDown/18-templates.txt`): Ctrl+Home, Down, Down, Shift+End (one move); Command palette (F1); Type "meeting" and Enter; Type "of Monday".
@@ -150,7 +150,7 @@ The map covers 7 apps and 58 nodes: 0 nodes with a waypoint more than two action
 
 - **Review and commit changes: Stage all and unstage all**, 4 actions (`tests/scripts/axGIT/03-changes.txt`): Stage all (F1, its name and Enter: 2); Unstage all (F1, its name and Enter: 2).
 - **Read the history and switch branches: Read a commit of the log**, 4 actions (`tests/scripts/axGIT/04-log-branches.txt`): Alt+2 (Log); Enter; Down, Down, Down, Down, Down, Down (one move); Ctrl+Tab (Switch between the list and the text).
-- **Use axGIT's text, notices and axKit menu: Move by paragraph in a commit's details**, 4 actions (`tests/scripts/axGIT/05-text-notices.txt`): Ctrl+Tab (Switch between the list and the text); Alt+2 (Log); Enter; Ctrl+Down, Ctrl+Down (one move).
+- **Use axGIT's text, notices and axKit menu: Move by paragraph in a commit's details**, 4 actions (`tests/scripts/axGIT/05-text-notices.txt`): Ctrl+Tab (Switch between the list and the text); Alt+2 (Log); Enter; Ctrl+Shift+Down, Ctrl+Shift+Down (one move).
 - **Agree to the reminder before the first repository opens: Read what was agreed to on this computer**, 4 actions (`tests/scripts/axGIT/06-consent.txt`): Licence (F1, its name and Enter: 2); Escape; Close the window (Alt+F4).
 - **Answer the question before git runs in a repository: Trust a repository at its question**, 4 actions (`tests/scripts/axGIT/07-the-question.txt`): Tab; Tab; Shift+Tab; Enter.
 
@@ -240,7 +240,7 @@ The map covers 7 apps and 58 nodes: 0 nodes with a waypoint more than two action
 - **Add project folders and search every list: Add a project folder by its path**, 7 actions (`tests/scripts/axTask/05-projects.txt`): Add a project folder (F1, its name and Enter: 2); Type "{temp}\nowhere" and Enter; Ctrl+A (Select all); Type "{temp}\tasks" and Enter; Ctrl+A (Select all); Type "{temp}\more" and Enter.
 - **Run the actions of a list: Fill in an action's form**, 7 actions (`tests/scripts/axTask/19-list-actions.txt`): Find what I type (F1, its name and Enter: 2); Enter; Type "the tap" and Enter; Tab; Tab; Enter.
 - **Select several items and act on all of them: Mark several tasks done at once**, 7 actions (`tests/scripts/axTask/20-selection.txt`): Home; Space; Down; Space; End; Space; Ctrl+Enter (Done or not done).
-- **Group lists into sections: Put a list in a section from its details**, 6 actions (`tests/scripts/axTask/03-sections.txt`): Previous section (Ctrl+Up); Down; Tab; Enter; Type "Jobs" and Enter; Escape.
+- **Group lists into sections: Put a list in a section from its details**, 6 actions (`tests/scripts/axTask/03-sections.txt`): Previous section (Ctrl+Shift+Up); Down; Tab; Enter; Type "Jobs" and Enter; Escape.
 - **Set or clear fields of several items at once: Clear fields of the selected items**, 6 actions (`tests/scripts/axTask/28-set-and-clear-fields.txt`): Clear fields (F1, its name and Enter: 2); Ctrl+Enter (Done or not done); End; Space; Ctrl+Enter (Done or not done).
 - **Move through tasks and change an item's fields: Open an item's fields**, 5 actions (`tests/scripts/axTask/01-navigate-and-fields.txt`): Enter; Enter; Escape; Tab; Down, Down, Down (one move).
 - **Move through tasks and change an item's fields: Add an item**, 5 actions (`tests/scripts/axTask/01-navigate-and-fields.txt`): Left; Type "s"; Right; New item (Ctrl+N); Type "Bread" and Enter.
@@ -259,11 +259,11 @@ The map covers 7 apps and 58 nodes: 0 nodes with a waypoint more than two action
 
 ### At four actions, over the ideal three
 
-- **Move through tasks and change an item's fields: Move among the lists by their headings**, 4 actions (`tests/scripts/axTask/01-navigate-and-fields.txt`): Previous section (Ctrl+Up); Next section (Ctrl+Down); Down; Next heading level 1 (Ctrl+1).
+- **Move through tasks and change an item's fields: Move among the lists by their headings**, 4 actions (`tests/scripts/axTask/01-navigate-and-fields.txt`): Previous section (Ctrl+Shift+Up); Next section (Ctrl+Shift+Down); Down; Next heading level 1 (Ctrl+1).
 - **Move through tasks and change an item's fields: Set a due date by typing a weekday**, 4 actions (`tests/scripts/axTask/01-navigate-and-fields.txt`): Tab; Enter; Ctrl+A (Select all); Type "friday" and Enter.
-- **Group lists into sections: Move among the sections by their headings**, 4 actions (`tests/scripts/axTask/03-sections.txt`): Previous section (Ctrl+Up); Next section (Ctrl+Down); Next section (Ctrl+Down); Next heading level 1 (Ctrl+1).
-- **Group lists into sections: Move a list back to Your lists**, 4 actions (`tests/scripts/axTask/03-sections.txt`): Previous section (Ctrl+Up); Type "h"; Move to section (Ctrl+M); Home, Enter.
-- **Add project folders and search every list: Open a project and mark a task done in it**, 4 actions (`tests/scripts/axTask/05-projects.txt`): Right; Next section (Ctrl+Down); Down, Home, Down, Right (one move); Ctrl+Enter (Done or not done).
+- **Group lists into sections: Move among the sections by their headings**, 4 actions (`tests/scripts/axTask/03-sections.txt`): Previous section (Ctrl+Shift+Up); Next section (Ctrl+Shift+Down); Next section (Ctrl+Shift+Down); Next heading level 1 (Ctrl+1).
+- **Group lists into sections: Move a list back to Your lists**, 4 actions (`tests/scripts/axTask/03-sections.txt`): Previous section (Ctrl+Shift+Up); Type "h"; Move to section (Ctrl+M); Home, Enter.
+- **Add project folders and search every list: Open a project and mark a task done in it**, 4 actions (`tests/scripts/axTask/05-projects.txt`): Right; Next section (Ctrl+Shift+Down); Down, Home, Down, Right (one move); Ctrl+Enter (Done or not done).
 - **Rename a list, and change the fields of its items: Read which fields a list's items have**, 4 actions (`tests/scripts/axTask/12-rename-list-and-fields.txt`): Tab; End, Enter; Escape; Shift+Tab.
 - **Rename a list, and change the fields of its items: Put a field back and find its values again**, 4 actions (`tests/scripts/axTask/12-rename-list-and-fields.txt`): Escape; Refresh (F5); Tab; Home, Down, Down, End (one move).
 - **Make a smart list of your own: Make a smart list and see its file open in axJSON**, 4 actions (`tests/scripts/axTask/14-new-smart-list.txt`): New smart list (F1, its name and Enter: 2); Type "Soon" and Enter; Close the window (Alt+F4).

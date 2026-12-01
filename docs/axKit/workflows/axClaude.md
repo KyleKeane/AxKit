@@ -96,7 +96,7 @@ You hear: Claude asks.
 6. Press Shift+Enter twice.
 7. Type "four".
 8. Press Ctrl+Home.
-9. Press Ctrl+Down twice.
+9. Press Ctrl+Shift+Down twice.
 
 ### Read the keyboard shortcuts
 
@@ -229,11 +229,9 @@ Starts with: Open axClaude with the folder keys.
 
 1. Press Alt+3 (Latest response; Navigation menu).
     You hear: Output 3 Reply from Claude heading level 1.
-2. Press Ctrl+Down twice.
-3. Press Ctrl+Up twice.
-4. Press Ctrl+Shift+Down.
-5. Press Escape.
-    You hear: Selection cleared.
+2. Press Ctrl+Shift+Down twice.
+3. Press Ctrl+Shift+Up twice.
+4. Press Ctrl+Down.
 
 ### Hear the line number
 

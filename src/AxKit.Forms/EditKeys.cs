@@ -6,13 +6,28 @@ using static AxKit.Forms.User32;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The bundle's page and paragraph keys in an edit control (AX-8.2): Page Up and Page Down one screen at a time and
-/// to the ends (Page), Ctrl+Up and Ctrl+Down to the start of the previous or next paragraph, with
-/// Shift growing the selection to there (Paragraph). The control's own keys do neither: they scroll
-/// a row and leave the caret, or nothing while the text fits. Subscribe Handle to the control's KeyDown. One class since 2026-10-25 (inventory item 11): it was three, EditKeys, EditPaging and EditParagraphs.
+/// The bundle's keys of a text field (AX-8.2, AX-8.19), the same in every field of every window: Page Up and Page Down
+/// one screen at a time and to the ends (Page); Ctrl+Up and Ctrl+Down by logical line, Ctrl+Shift+Up and
+/// Ctrl+Shift+Down by paragraph, Ctrl+Page Up and Ctrl+Page Down to the paragraph's start and end (Move); Alt+Enter a
+/// new line after the paragraph and Alt+Shift+Enter one at the end of the field (NewLine); and with word wrap off the
+/// view kept one character at a time (KeepView). The control's own keys do none of it: Page scrolls a row and
+/// leaves the caret, Ctrl+Up scrolls and leaves the caret, and the view jumps by a large part of its width. The
+/// definitions are <see cref="TextUnits"/> and <see cref="NoWrapView"/> in Core, where they are tested.
+/// <see cref="AxKitTextBox"/> calls Handle from its own KeyDown and KeepView from its WndProc, and nothing else does
+/// (<c>TextBoxTests</c>). One class since 2026-10-25 (inventory item 11): it was three, EditKeys, EditPaging and EditParagraphs.
 /// </summary>
 public static class EditKeys
 {
+    /// <summary>
+    /// The F1 texts' line of these keys, from the table, written once (AX-8.19): <paramref name="editable"/> adds the
+    /// new line keys, which a text that cannot be edited does not have.
+    /// </summary>
+    public static string KeysLine(bool editable) =>
+        $"{BundleKeys.Text(BundleKeys.LineUp)} and {BundleKeys.Text(BundleKeys.LineDown)} go to the start of the previous or the next line, the whole line however word wrap shows it; "
+        + $"{BundleKeys.Text(BundleKeys.ParagraphUp)} and {BundleKeys.Text(BundleKeys.ParagraphDown)} to the previous or the next paragraph, the lines up to a blank line; "
+        + $"{BundleKeys.Text(BundleKeys.ParagraphStart)} and {BundleKeys.Text(BundleKeys.ParagraphEnd)} to the start or the end of the paragraph you are in."
+        + (editable ? $" {BundleKeys.Text(BundleKeys.NewLineAfterParagraph)} adds a new line after the paragraph and {BundleKeys.Text(BundleKeys.NewLineAtEnd)} one at the end, the cursor on it." : string.Empty);
+
     public static void Handle(object? sender, KeyEventArgs e)
     {
         if (sender is not TextBoxBase box)
@@ -28,17 +43,13 @@ public static class EditKeys
                 EventDoor.Raise(EventKind.Edge);
             }
         }
-        else if (!box.Multiline)
+        else if (e.KeyData is BundleKeys.NewLineAfterParagraph or BundleKeys.NewLineAtEnd)
         {
-            // A field of one line has no paragraphs: its other keys are the control's.
-            return;
+            NewLine(box, e.KeyData == BundleKeys.NewLineAtEnd);
         }
-        else if (e.KeyData is BundleKeys.ParagraphUp or BundleKeys.ParagraphDown or BundleKeys.SelectParagraphUp or BundleKeys.SelectParagraphDown)
+        else if (!Move(box, e.KeyData))
         {
-            Paragraph(box, e.KeyCode == Keys.Down ? 1 : -1, e.Shift);
-        }
-        else
-        {
+            // A field of one line has no lines and paragraphs: its other keys are the control's.
             return;
         }
 
@@ -118,33 +129,83 @@ public static class EditKeys
         return true;
     }
 
-    // ---- Ctrl+Up and Ctrl+Down by paragraph (was EditParagraphs) ----
-    // Ctrl+Up and Ctrl+Down in a multi-line edit control (docs/axKit/SPEC.md AX-8.2): the caret goes to the start of
-    // the previous or next paragraph, where a paragraph starts at the first line or at a line with text directly after
-    // a blank line (the rule of axClaude's p key), and with Shift the selection grows to there from its anchor, as in
-    // Word. The EDIT control itself scrolls the view one row on Ctrl+Up and Ctrl+Down and leaves the caret where it is,
-    // as Notepad does, which a screen reader, reading at the caret after the key, reports as the same text again. The
-    // screen reader reads the new paragraph, or the change of selection, itself; nothing is announced here. The
-    // arithmetic is Paragraphs in Core, where it is tested.
+    // ---- lines and paragraphs (AX-8.19; Ctrl+Up and Ctrl+Down by paragraph from 2026-10-25, EditParagraphs) ----
+    // Ctrl+Up and Ctrl+Down go to the start of the previous or next logical line, everything between two line breaks:
+    // with word wrap on, Up and Down go by the row shown. Ctrl+Shift+Up and Ctrl+Shift+Down go to the start of the
+    // previous or next paragraph, Ctrl+Page Up and Ctrl+Page Down to the start and the end of the one the caret is in.
+    // The EDIT control's own Ctrl+Up and Ctrl+Down scroll the view one row and leave the caret where it is, as
+    // Notepad's do, which a screen reader, reading at the caret after the key, reports as the same text again. NVDA
+    // reads the line itself after Ctrl+Up and Ctrl+Down, its own keys for a move by paragraph; the other four are no
+    // move keys of NVDA's, so the line reached is said here, one announcement. Where nothing moves, the edge sound.
 
     private const int EM_SETSEL = 0x00B1;
 
     /// <summary>
-    /// Moves the caret to the start of the next (<paramref name="direction"/> 1) or previous (-1) paragraph; with
-    /// <paramref name="extend"/> the selection grows from its anchor to there instead.
+    /// The caret to where a line, paragraph or paragraph edge key goes in a field of several lines; false for any other
+    /// key or a field of one line, which the key is left to. Also from navigation mode (<c>AxKitForm.TakeNavigationKey</c>).
     /// </summary>
-    public static void Paragraph(TextBoxBase box, int direction, bool extend)
+    public static bool Move(TextBoxBase box, Keys key)
     {
+        if (!box.Multiline || key is not (BundleKeys.LineUp or BundleKeys.LineDown or BundleKeys.ParagraphUp
+            or BundleKeys.ParagraphDown or BundleKeys.ParagraphStart or BundleKeys.ParagraphEnd))
+        {
+            return false;
+        }
+
         // One copy of the text, on a key press (never per frame: it is about a millisecond at 20 000 lines).
         var text = box.Text;
-        var start = box.SelectionStart;
-        var end = start + box.SelectionLength;
-        var caret = start == end || !CaretAtEnd(box, start) ? start : end;
-        var anchor = caret == start ? end : start;
-        var target = direction < 0 ? Paragraphs.Previous(text, caret) : Paragraphs.Next(text, caret);
-        // EM_SETSEL puts the anchor at the first index and the caret at the second, whichever of the two is lower.
-        SendMessage(box.Handle, EM_SETSEL, (IntPtr)(extend ? anchor : target), (IntPtr)target);
+        var caret = SelectionEnds(box).Caret;
+        var target = key switch
+        {
+            BundleKeys.LineUp => TextUnits.PreviousLine(text, caret),
+            BundleKeys.LineDown => TextUnits.NextLine(text, caret),
+            BundleKeys.ParagraphUp => TextUnits.PreviousParagraph(text, caret),
+            BundleKeys.ParagraphDown => TextUnits.NextParagraph(text, caret),
+            BundleKeys.ParagraphStart => TextUnits.ParagraphStart(text, caret),
+            _ => TextUnits.ParagraphEnd(text, caret),
+        };
+        if (target is not int to || (to == caret && box.SelectionLength == 0))
+        {
+            EventDoor.Raise(EventKind.Edge);
+            return true;
+        }
+
+        SendMessage(box.Handle, EM_SETSEL, (IntPtr)to, (IntPtr)to);
         SendMessage(box.Handle, EM_SCROLLCARET, IntPtr.Zero, IntPtr.Zero);
+        if (key is not (BundleKeys.LineUp or BundleKeys.LineDown))
+        {
+            (box.FindForm() as AxKitForm)?.Announce(TextUnits.LineWords(text, to), true);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Alt+Enter (<paramref name="atEnd"/> false) or Alt+Shift+Enter: the caret after the paragraph, or at the end of
+    /// the field, and a line break put in there where <see cref="TextUnits.NewLine"/> says, through the control's own
+    /// replace, so that one Ctrl+Z takes it out; then one announcement, "New line 8" or "Empty line 8". A field of one
+    /// line and a text that cannot be edited say so and change nothing; navigation mode refuses the key before this.
+    /// </summary>
+    public static void NewLine(TextBoxBase box, bool atEnd)
+    {
+        var window = box.FindForm() as AxKitForm;
+        if (!box.Multiline || box.ReadOnly)
+        {
+            window?.Refuse(box.Multiline ? TextUnits.ReadOnlyText : TextUnits.OneLineField);
+            return;
+        }
+
+        var place = TextUnits.NewLine(box.Text, SelectionEnds(box).Caret, atEnd);
+        SendMessage(box.Handle, EM_SETSEL, (IntPtr)place.Caret, (IntPtr)place.Caret);
+        if (place.Insert && box is TextBox field)
+        {
+            // TextBox's Paste of a text replaces the selection and keeps the control's undo (SelectedText's setter clears it).
+            field.Paste("\r\n");
+        }
+
+        SendMessage(box.Handle, EM_SCROLLCARET, IntPtr.Zero, IntPtr.Zero);
+        var line = TextLines.Position(box.Text, box.SelectionStart).Line;
+        window?.Announce(TextUnits.NewLineWords(place.Insert, line, atEnd), true);
     }
 
     /// <summary>
@@ -179,6 +240,99 @@ public static class EditKeys
         return Math.Abs(caret.X - first.X) > 2 || Math.Abs(caret.Y - first.Y) > 2;
     }
 
+    // ---- the view with word wrap off, one character at a time (AX-8.9, the maintainer's ask of 2026-11-30) ----
+    // The EDIT control with word wrap off (ES_AUTOHSCROLL) scrolls by a large part of its width when the caret passes
+    // an edge, and has no setting for its step. So the view's left edge is measured before a message that can move the
+    // caret or the text (a key, a character, a paste, an undo, a scroll to the caret) and, once the control has done its
+    // work, the view is scrolled back from wherever the control put it to where NoWrapView says, in whole steps of the
+    // control's own unit, the font's average character width (EM_LINESCROLL). The caret never moves (root rule 1).
+
+    private const int EM_GETRECT = 0x00B2;
+    private const int EM_POSFROMCHAR = 0x00D6;
+    private const int WM_GETFONT = 0x0031;
+
+    /// <summary>How far the view is scrolled from the lines' start, in pixels: 0 with nothing scrolled or no text.</summary>
+    internal static int ViewLeft(TextBoxBase box) => box.TextLength == 0 ? 0 : FormatRect(box).Left - CharacterX(box, 0);
+
+    /// <summary>After a message that may have moved the view (<see cref="AxKitTextBox"/>'s WndProc): the view kept where <see cref="NoWrapView.Scroll"/> says, measured from <paramref name="leftBefore"/>.</summary>
+    internal static void KeepView(TextBoxBase box, int leftBefore)
+    {
+        if (!box.Focused || box.TextLength == 0 || !GetCaretPos(out var caret))
+        {
+            return;
+        }
+
+        var rect = FormatRect(box);
+        var leftAfter = rect.Left - CharacterX(box, 0);
+        if (leftAfter == leftBefore && caret.X >= rect.Left && caret.X < rect.Right)
+        {
+            // The common case, a key or a replaced row that left the view alone with the caret in it: nothing to read
+            // or scroll (axTerminal's screen view replaces rows many times a frame).
+            return;
+        }
+
+        var steps = NoWrapView.Scroll(leftBefore, leftAfter, caret.X - rect.Left + leftAfter, rect.Right - rect.Left, AverageCharacterWidth(box));
+        if (steps != 0)
+        {
+            SendMessage(box.Handle, EM_LINESCROLL, (IntPtr)steps, IntPtr.Zero);
+        }
+    }
+
+    /// <summary>
+    /// The view of a focused field without word wrap, for the window checks (the automation channel's state): its first
+    /// column, counted in average characters from 1, and the whole characters between the caret and its right edge
+    /// (<see cref="NoWrapView.Room"/>); null for a field that wraps or has no focus.
+    /// </summary>
+    internal static (int First, int Room)? View(TextBoxBase box)
+    {
+        if (!box.Multiline || box.WordWrap || !box.Focused || !GetCaretPos(out var caret))
+        {
+            return null;
+        }
+
+        var unit = Math.Max(1, AverageCharacterWidth(box));
+        var rect = FormatRect(box);
+        var left = ViewLeft(box);
+        return ((left / unit) + 1, NoWrapView.Room(left, caret.X - rect.Left + left, rect.Right - rect.Left, unit));
+    }
+
+    /// <summary>The client x of a character, from EM_POSFROMCHAR's low word, a signed number.</summary>
+    private static int CharacterX(TextBoxBase box, int index) =>
+        (short)((long)SendMessage(box.Handle, EM_POSFROMCHAR, (IntPtr)index, IntPtr.Zero) & 0xFFFF);
+
+    private static RECT FormatRect(TextBoxBase box)
+    {
+        SendRect(box.Handle, EM_GETRECT, IntPtr.Zero, out var rect);
+        return rect;
+    }
+
+    /// <summary>The font's average character width, the step of EM_LINESCROLL across; 0 when it cannot be read.</summary>
+    private static int AverageCharacterWidth(TextBoxBase box)
+    {
+        var dc = GetDC(box.Handle);
+        if (dc == IntPtr.Zero)
+        {
+            return 0;
+        }
+
+        try
+        {
+            var font = SendMessage(box.Handle, WM_GETFONT, IntPtr.Zero, IntPtr.Zero);
+            var old = font == IntPtr.Zero ? IntPtr.Zero : SelectObject(dc, font);
+            var width = GetTextMetricsW(dc, out var metrics) ? metrics.tmAveCharWidth : 0;
+            if (old != IntPtr.Zero)
+            {
+                SelectObject(dc, old);
+            }
+
+            return width;
+        }
+        finally
+        {
+            ReleaseDC(box.Handle, dc);
+        }
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     private struct POINT
     {
@@ -186,6 +340,56 @@ public static class EditKeys
         public int Y;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct TEXTMETRICW
+    {
+        public int tmHeight;
+        public int tmAscent;
+        public int tmDescent;
+        public int tmInternalLeading;
+        public int tmExternalLeading;
+        public int tmAveCharWidth;
+        public int tmMaxCharWidth;
+        public int tmWeight;
+        public int tmOverhang;
+        public int tmDigitizedAspectX;
+        public int tmDigitizedAspectY;
+        public char tmFirstChar;
+        public char tmLastChar;
+        public char tmDefaultChar;
+        public char tmBreakChar;
+        public byte tmItalic;
+        public byte tmUnderlined;
+        public byte tmStruckOut;
+        public byte tmPitchAndFamily;
+        public byte tmCharSet;
+    }
+
     [DllImport("user32.dll")]
     private static extern bool GetCaretPos(out POINT point);
+
+    /// <summary>SendMessage with a rectangle to fill: EM_GETRECT, the control's formatting rectangle.</summary>
+    [DllImport("user32.dll", EntryPoint = "SendMessageW")]
+    private static extern IntPtr SendRect(IntPtr hWnd, int msg, IntPtr wParam, out RECT lParam);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetDC(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern int ReleaseDC(IntPtr hWnd, IntPtr hdc);
+
+    [DllImport("gdi32.dll")]
+    private static extern IntPtr SelectObject(IntPtr hdc, IntPtr gdiObject);
+
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool GetTextMetricsW(IntPtr hdc, out TEXTMETRICW metrics);
 }

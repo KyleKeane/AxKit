@@ -42,28 +42,30 @@ public sealed class KeyTests
 
     /// <summary>
     /// The window keys that take a bundle key's place on purpose, each with its spec line (bundle AX-8.4). axTerminal's
-    /// command field: Ctrl+Up and Ctrl+Down go through the history instead of by paragraph (AT-3.9, the user's choice
-    /// on 2026-10-23 over Up and Down on the field's first and last line). The item apps' navigator: the same keys go by
-    /// section (docs/axKit/item-apps.md IA-2.3a, the user's ask of 2026-10-24); a list has no paragraphs.
+    /// command field: Ctrl+Up and Ctrl+Down go through the history instead of by line (AT-3.9, the user's choice on
+    /// 2026-10-23 over Up and Down on the field's first and last line; kept on 2026-11-30, when the keys became the
+    /// lines of every text, as an exception for the maintainer to weigh: a command is the field's unit). The item apps'
+    /// navigator: Ctrl+Shift+Up and Ctrl+Shift+Down go by section, the parent of a list's rows as the paragraph is a
+    /// line's (AX-8.19, the maintainer's rule of 2026-11-30; Ctrl+Up and Ctrl+Down from 2026-10-24, IA-2.3a, until
+    /// then); a list has no paragraphs. axFile: Alt+Enter shows the Properties of what is selected, Windows' own key
+    /// (AF-4, AX-8.18's exceptions), where a text field's Alt+Enter adds a line.
     /// </summary>
     private static readonly HashSet<(string Window, Keys Key)> Overrides =
     [
         ("axTerminal", Keys.Control | Keys.Up),
         ("axTerminal", Keys.Control | Keys.Down),
-        ("axTask", Keys.Control | Keys.Up),
-        ("axTask", Keys.Control | Keys.Down),
-        ("axPass", Keys.Control | Keys.Up),
-        ("axPass", Keys.Control | Keys.Down),
-        ("axMCP", Keys.Control | Keys.Up),
-        ("axMCP", Keys.Control | Keys.Down),
-        ("axAutomate", Keys.Control | Keys.Up),
-        ("axAutomate", Keys.Control | Keys.Down),
-        // axMedia: the sections, as in the other item windows (Faster and Slower until 2026-11-26, AM-D8); a list, no text.
-        ("axMedia", Keys.Control | Keys.Up),
-        ("axMedia", Keys.Control | Keys.Down),
-        // axTask: an item moved in its list's order (SPEC.md TK-4.9, the maintainer's keys of 2026-11-21); in a list.
         ("axTask", Keys.Control | Keys.Shift | Keys.Up),
         ("axTask", Keys.Control | Keys.Shift | Keys.Down),
+        ("axPass", Keys.Control | Keys.Shift | Keys.Up),
+        ("axPass", Keys.Control | Keys.Shift | Keys.Down),
+        ("axMCP", Keys.Control | Keys.Shift | Keys.Up),
+        ("axMCP", Keys.Control | Keys.Shift | Keys.Down),
+        ("axAutomate", Keys.Control | Keys.Shift | Keys.Up),
+        ("axAutomate", Keys.Control | Keys.Shift | Keys.Down),
+        // axMedia: the sections, as in the other item windows (Faster and Slower until 2026-11-26, AM-D8); a list, no text.
+        ("axMedia", Keys.Control | Keys.Shift | Keys.Up),
+        ("axMedia", Keys.Control | Keys.Shift | Keys.Down),
+        ("axFile", Keys.Alt | Keys.Return),
     ];
 
     /// <summary>
@@ -285,7 +287,8 @@ public sealed class KeyTests
         [
             // The key moves of 2026-11-26 (AX-8.18): F8 read with details and F12 go to, each a window's own; Ctrl+Delete
             // clears the filter or axCalc's field; Ctrl+G, Ctrl+Shift+F, H, Q, T and W and Shift+Escape (only axTerminal's Send Escape now) left the list with them, and Ctrl+W with the consolidations of the same day.
-            "Alt+1", "Alt+2", "Alt+3", "Alt+Down", "Alt+Up", "Ctrl+Delete", "Ctrl+Down", "Ctrl+H", "Ctrl+Shift+Enter", "F8", "F12", "Ctrl+J", "Ctrl+M", "Ctrl+Shift+N", "Ctrl+Up", "F2", "Left", "Right",
+            // The section keys moved from Ctrl+Up and Ctrl+Down to Ctrl+Shift+Up and Ctrl+Shift+Down on 2026-11-30 (AX-8.19), axMedia's named for its queue.
+            "Alt+1", "Alt+2", "Alt+3", "Alt+Down", "Alt+Up", "Ctrl+Delete", "Ctrl+Shift+Down", "Ctrl+H", "Ctrl+Shift+Enter", "F8", "F12", "Ctrl+J", "Ctrl+M", "Ctrl+Shift+N", "Ctrl+Shift+Up", "F2", "Left", "Right",
             // Tab and Shift+Tab left this list on 2026-11-22: they went round axProcess's three views until it became a navigator.
             "Apps", "Backspace", "Ctrl+1", "Ctrl+B", "Ctrl+2", "Ctrl+3", "Ctrl+4", "Ctrl+5", "Ctrl+6", "Ctrl+C", "Ctrl+D", "Ctrl+E", "Ctrl+I", "Ctrl+K", "Ctrl+L",
             // Ctrl+Shift+1 to 6: the previous heading of a level in the editors, an action of the list in axTask (forms-framework.md AF-6.1).

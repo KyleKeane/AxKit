@@ -31,11 +31,11 @@ public static class HelpText
           Shift+Enter makes a new line.
           Page Up and Page Down move one screen of the field, or to the first or the last line of the message.
           Escape does nothing; a reminder says that {BundleKeys.Text(AxClaudeKeys.Interrupt)} interrupts Claude.
-          {BundleKeys.Text(BundleKeys.ParagraphUp)} and {BundleKeys.Text(BundleKeys.ParagraphDown)} go to the previous or the next paragraph of the message; with Shift, they select to there.
+          {EditKeys.KeysLine(editable: true)}
 
         ## Conversation
           Arrow keys, Home, End, Ctrl+Home and Ctrl+End move as in any text. Page Up and Page Down move one screen.
-          {BundleKeys.Text(BundleKeys.ParagraphUp)} and {BundleKeys.Text(BundleKeys.ParagraphDown)} go to the previous or the next paragraph, the first line after a blank line; with Shift, they select to there.
+          {EditKeys.KeysLine(editable: false)}
           l: say the line number, like "Line 12 of 340".
           i and Shift+I: the next and the previous "# Input" line, a message you sent.
           o and Shift+O, or r and Shift+R: the next and the previous "# Output" line, a reply from Claude.

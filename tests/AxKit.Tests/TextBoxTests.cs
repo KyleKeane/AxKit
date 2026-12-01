@@ -46,4 +46,50 @@ public sealed class TextBoxTests
         Assert.True(made.Count == 0, "A plain TextBox where the bundle's AxKitTextBox belongs (AX-8.9): " + string.Join("; ", made));
         Assert.True(subscribed.Count == 0, "EditKeys.Handle subscribed outside AxKitTextBox, which handles the keys itself; the caret would move twice: " + string.Join("; ", subscribed));
     }
+
+    /// <summary>
+    /// The text field's keys and its view are one shared piece (AX-8.19, AX-8.9, the maintainer's ask of 2026-11-30:
+    /// "changed at the core element of the system"): no window makes a text control of another kind (a rich text box,
+    /// a class of its own on <c>TextBoxBase</c>), and no file but the shared piece's own acts on the line, paragraph and
+    /// new line keys or moves the view of a text without word wrap. A window that handled Ctrl+Up itself, as the
+    /// conversation's view did until then, would give its text another meaning of the key.
+    /// </summary>
+    [Fact]
+    public void Every_text_field_gets_the_line_paragraph_and_view_keys_from_the_shared_piece()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        // Where the keys are defined, handled, named for the key test and the crawl, or given up (a form's fields), and
+        // where the automation channel reads the view.
+        var allowed = new[] { "BundleKeys.cs", "EditKeys.cs", "AxKitTextBox.cs", "AxKitForm.Modes.cs", "AxKitForm.Places.cs", "FormControls.cs", "AxKitForm.cs" };
+        var keys = new Regex(@"\bBundleKeys\.(LineUp|LineDown|ParagraphUp|ParagraphDown|ParagraphStart|ParagraphEnd|NewLineAfterParagraph|NewLineAtEnd)\b|\bEditKeys\.(Move|NewLine|KeepView|ViewLeft|View)\b");
+        var otherKind = new Regex(@"\bRichTextBox\b|:\s*TextBoxBase\b");
+        var found = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(root, file);
+            if (relative.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") || relative.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+            {
+                continue;
+            }
+
+            var shared = relative.StartsWith(Path.Combine("src", "AxKit.Forms"), StringComparison.OrdinalIgnoreCase) && allowed.Contains(Path.GetFileName(file));
+            var number = 0;
+            foreach (var line in File.ReadLines(file))
+            {
+                number++;
+                var code = line.TrimStart();
+                if (code.StartsWith("//", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (otherKind.IsMatch(line) || (!shared && keys.IsMatch(line)))
+                {
+                    found.Add($"{relative}:{number}: {code}");
+                }
+            }
+        }
+
+        Assert.True(found.Count == 0, "A text field's keys or view handled outside the shared piece (AX-8.19, AX-8.9): " + string.Join("; ", found));
+    }
 }

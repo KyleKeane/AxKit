@@ -796,6 +796,30 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: every text field's lines, paragraphs and new line keys, and the view without word wrap (batch K1, 2026-11-30)
+
+The maintainer's key work before 6.0.0, built once in the shared text field (`docs/axKit/SPEC.md` AX-8.19, AX-8.9,
+AX-8.18's unit and its parent; `AxKit.Forms/EditKeys`, `AxKit.Core/TextUnits`, `AxKit.Core/NoWrapView`): Ctrl+Up and
+Ctrl+Down by logical line, Ctrl+Shift+Up and Ctrl+Shift+Down by paragraph (the line reached said), Ctrl+Page Up and
+Ctrl+Page Down to the paragraph's start and end, Alt+Enter and Alt+Shift+Enter a new line after the paragraph and at
+the end; with word wrap off the view one character at a time; the navigators' section keys on Ctrl+Shift+Up and
+Ctrl+Shift+Down, axTask's Move up and Move down on Alt+Up and Alt+Down, Move to the top and bottom on Alt+Page Up and
+Alt+Page Down. Held by `tests/AxKit.Tests` (`TextUnitsTests`, `NoWrapViewTests`, `TextModesTests`, `TextBoxTests`,
+`KeyTests`, `KeyTestTests`); played on the hidden desktop, without NVDA, on 2026-11-30: `axDown/19-new-line-and-the-view`
+(new), `axDown/02`, `15`, `17`, `axPreview/01`, `04`, `axGIT/05`, `axTask/09`, `18`, `27`, then every app's folder
+recorded. Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axDown`, then `axTask`, `axGIT`, `axPreview`): that NVDA reads the whole line
+   after Ctrl+Down with word wrap on, as it read the paragraph before (its own paragraph script); that Ctrl+Shift+Down
+   is heard once, axKit's line alone, with no "selected" or "unselected" of NVDA's selection script; that "New line 8"
+   after Alt+Enter is heard whole and NVDA does not read the old line over it.
+2. By ear (`docs/axDown/nvda-test-plan.md` 3a and 3b, `docs/axClaude/nvda-test-plan.md` 7a of both sections,
+   `docs/axTerminal/nvda-test-plan.md` the mode key): the view with word wrap off moving one character at a time while
+   typing past the edge and with Left past the left edge, and nothing jumping in axTerminal's screen view, whose rows
+   are replaced each frame with word wrap off; axClaude's live scripts 02 and 04, rewritten for the keys and not run
+   (they need Claude Code signed in); whether Alt+Up and Alt+Down in axTask's lists, and the section keys on
+   Ctrl+Shift, sit well under the fingers.
+
 ## Owed: axChat never sends an opened conversation to another server unasked, and keeps the system prompt encrypted (batch C4b, 2026-11-30)
 
 What the second look at axChat's kept conversations (C4, 36991f83) and the last look at C3c (1214d13b) found, fixed

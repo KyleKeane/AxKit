@@ -176,7 +176,7 @@ shared shape and says what goes (section 9), and section 8 is the work in small 
   nothing to rename, to undo or to refresh, and no second list, so F2, Ctrl+Z, F5 and Ctrl+Shift+N are no keys
   of axMedia, rather than keys that say "not here"). Since the key map was gone through (2026-11-26) one
   navigator key stays axMedia's own: Ctrl+N is New window; What is playing is the bundle's F7, the speed Alt+Up
-  and Alt+Down, and Ctrl+Up and Ctrl+Down go between sections as elsewhere. What changed for the user: Right, Left and Backspace in the queue play the edge sound (they moved the
+  and Alt+Down, and Ctrl+Shift+Up and Ctrl+Shift+Down go between sections as elsewhere (Ctrl+Up and Ctrl+Down until 2026-11-30, bundle AX-8.19). What changed for the user: Right, Left and Backspace in the queue play the edge sound (they moved the
   row before, as in any Windows list), the Context menu's item for an empty queue reads "Queue is empty", the
   words of the empty line, and the status bar says how many files are selected.
 - FW-4.10 **axGIT is made simple** (the maintainer has not used it and keeps nothing of its design): the three

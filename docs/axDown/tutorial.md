@@ -5,7 +5,7 @@ section of its own below, so each navigation key has somewhere to land, and the 
 go. `scripts to run-individual-apps\run-axDown.ps1` opens this file when it is given no other; edit it as much as you like, the repository keeps
 the original.
 
-Read it the way you read any text: Down Arrow for the next line, Ctrl+Down for the next paragraph in NVDA, NVDA's
+Read it the way you read any text: Down Arrow for the next line, Ctrl+Down for the whole next line however it wraps, Ctrl+Shift+Down for the next paragraph, NVDA's
 say-all to read on. axDown adds nothing to that reading; it speaks only when you ask it to or when a command
 finishes.
 

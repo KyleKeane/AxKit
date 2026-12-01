@@ -5,8 +5,19 @@
   allowed, the caret after that), and `Said`, "new line"; `AxKit.Forms/AxKitTextBox` asks it. The setting is the theme
   file's `display.sayNewLine` (`Theme.SayNewLine`, `SetSayNewLine`, TH-6.5); the heading sound's switch beside it is `display.headingSound` (`Theme.HeadingSound`, `SetHeadingSound`, TH-6.6), and the switch of the sounds of what opens `display.openingSounds` (`Theme.OpeningSounds`, `SetOpeningSounds`, TH-6.7, bundle AX-7.11). Tested in `TypedLineBreakTests`.
 - `TextModes` (AX-8.13, 2026-11-15): the words of the mode key ("Edit mode", "Navigation mode", "Read only: there is no edit mode here", the menu refusal "Navigation mode: press Ctrl+Space to edit", the status part and the key test's words) and the rule of navigation mode by virtual key code and modifiers (`InNavigation`: `Refused` for what types or deletes, pastes, cuts, undoes or sends; `Passes` for moves, copy and every other command), with `CharacterAllowed` for the control's own guard. `AxKit.Forms/AxKitTextBox` and the window base apply it. Tested in `TextModesTests`.
-- `Paragraphs`: where Ctrl+Up and Ctrl+Down go in a text with `\r\n` line ends: the starts of its paragraphs, the
-  first line or a line with text after a blank line, for `AxKit.Forms.EditKeys.Paragraph`.
+- `TextUnits` (AX-8.19, 2026-11-30; `Paragraphs` until then, the paragraph keys alone): the two units of a text field,
+  defined once. The logical line is everything between two line breaks (`\r\n` or a lone `\n`; a last line without
+  one is a line); the paragraph is a run of lines with text up to a blank line, empty or of spaces only, and in a text
+  with no blank line between two lines with text (`HasBlankLineBetween`; blank lines before the first text or after
+  the last part nothing) each line is one. Where each key goes: `NextLine`, `PreviousLine` (Ctrl+Down, Ctrl+Up),
+  `NextParagraph`, `PreviousParagraph` (Ctrl+Shift+Down, Ctrl+Shift+Up), `ParagraphStart`, `ParagraphEnd` (Ctrl+Page
+  Up, Ctrl+Page Down, null on a blank line with no text that way), `NewLine` with `NewLinePlace` (Alt+Enter,
+  Alt+Shift+Enter: the place and whether a line break goes in), and their words (`NewLineWords`, `LineWords`,
+  `OneLineField`, `ReadOnlyText`). For `AxKit.Forms.EditKeys`. Tested in `TextUnitsTests`.
+- `NoWrapView` (AX-8.9, 2026-11-30): the view of a text with word wrap off, one character at a time: `Scroll`, the
+  steps to scroll from where the edit control left the view to where the caret stands just inside the edge it
+  passed, or the view as it was; `Room`, for the window checks. For `AxKit.Forms.EditKeys.KeepView`. Tested in
+  `NoWrapViewTests`.
 - `TextLines` (docs/axDown/SPEC.md AD-6.4, AD-3.6; 2026-10-23): the caret's line and column in an edit control's text,
   and the index of a line and column put back, clamped to the line and never between a CR and its LF.
 - `MarkdownOutline` (docs/axDown/SPEC.md §9; from AxDown.Core): the elements of a Markdown text for navigation keys,

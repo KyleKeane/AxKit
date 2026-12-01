@@ -31,7 +31,7 @@ Run with NVDA before a release, on a folder of MP3 chapters with an MP4 video an
 1. Enter on the first chapter: "Playing <name>". Ctrl+Enter: "Paused at 0:05", the sound stops. Ctrl+Enter: "Playing". F12, then Space in the notice's field: a space is typed and nothing pauses; Escape.
 2a. Ctrl+Right again and again until the file is nearly over, then once more: the time said is the file's length, not a time past it; Go to time with a time past the end: the same.
 2. Ctrl+Right: "0:20" and the sound jumps. Ctrl+Left: "0:05". F12, type `1:00`, Enter: "1:00". F12, type `abc`, Enter: "Not a time", the notice stays; Escape.
-3. Alt+Up: "Speed 1.25"; the voice is faster at the same pitch. Twice more: "Speed 1.75". Alt+Down: "Speed 1.5". Actions, Normal speed: "Speed 1". Set 1.5, Alt+F4, start again and play: F7 ends in "speed 1.5". Ctrl+Up and Ctrl+Down in the queue: the edge sound, the speed unchanged.
+3. Alt+Up: "Speed 1.25"; the voice is faster at the same pitch. Twice more: "Speed 1.75". Alt+Down: "Speed 1.5". Actions, Normal speed: "Speed 1". Set 1.5, Alt+F4, start again and play: F7 ends in "speed 1.5". Ctrl+Shift+Up and Ctrl+Shift+Down in the queue (the section keys): the edge sound, the speed unchanged.
 4. F7: "Playing <name>, 1:12 of 45:30, speed 1.5". Ctrl+Shift+Right: "Playing <next>". Ctrl+Shift+Left: "Playing <first>". Again: "First file".
 5. F12 near the end, Enter; wait: "Playing <next>" spoken on its own, the next file plays, the selection stays where it was and the mark moves. Options, Say each file as it starts, off; the same again: nothing is spoken.
 6. On the last file, F12 near its end; wait: "End of queue" with the done chime; NVDA+End: both labels empty; NVDA+T: "axMedia". F7: "Nothing playing".

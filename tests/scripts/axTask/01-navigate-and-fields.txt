@@ -15,7 +15,7 @@ file "tasks\Course plan\list.json" {"format":"axkit-list 2","details":{"Notes":"
 file "tasks\Course plan\Week one.json" {"schema":"list.json","Title":"Week one","Done":false}
 
 # 1.1 The top level under headings (TK-3a, TK-D13): Your lists, Smart lists with All tasks, Date lists with the four by
-# due date; Ctrl+Up and Ctrl+Down by any heading, Ctrl+1 and Ctrl+Shift+1 by level 1 (TK-D14).
+# due date; Ctrl+Shift+Up and Ctrl+Shift+Down by any heading, Ctrl+1 and Ctrl+Shift+1 by level 1 (TK-D14).
 start task {temp}\tasks
 # Check: The window's command list holds every key of its own
 # The window's command list: every key of its own in the F1 text, none shadowed (docs/axKit/app-kit.md AK-2.4).

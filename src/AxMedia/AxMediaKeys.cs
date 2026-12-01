@@ -40,8 +40,8 @@ public static class AxMediaKeys
 
     /// <summary>
     /// The speed (SPEC.md AM-D8): Alt+Up faster, Alt+Down slower, the choices of what plays in place (AX-8.18 rule 4,
-    /// the maintainer's decision of 2026-11-26). Ctrl+Up and Ctrl+Down from 2026-11-14 until then, which go between
-    /// sections now, as in the other item windows; Ctrl+Shift+Period and Ctrl+Shift+Comma before that, the bundle's
+    /// the maintainer's decision of 2026-11-26). Ctrl+Up and Ctrl+Down from 2026-11-14 until then, which went between
+    /// sections, as in the other item windows, until 2026-11-30 (Ctrl+Shift with them now, AX-8.19); Ctrl+Shift+Period and Ctrl+Shift+Comma before that, the bundle's
     /// system-wide keys now (AX-8.11).
     /// </summary>
     public const Keys Faster = Keys.Alt | Keys.Up;

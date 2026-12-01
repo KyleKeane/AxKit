@@ -179,11 +179,12 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// The bundle's keys the crawl leaves alone: those that move inside a place and never to another (the page's section
-    /// 3), and the keypad's plus and minus, second keys of the text size, whose first keys are the window's commands.
+    /// 3), the new line keys, which change the text and go nowhere, and the keypad's plus and minus, second keys of the text size, whose first keys are the window's commands.
     /// </summary>
     private static readonly Keys[] NoEdges =
     [
-        BundleKeys.PageUp, BundleKeys.PageDown, BundleKeys.ParagraphUp, BundleKeys.ParagraphDown,
-        BundleKeys.SelectParagraphUp, BundleKeys.SelectParagraphDown, BundleKeys.LargerTextNumpad, BundleKeys.SmallerTextNumpad,
+        BundleKeys.PageUp, BundleKeys.PageDown, BundleKeys.LineUp, BundleKeys.LineDown, BundleKeys.ParagraphUp,
+        BundleKeys.ParagraphDown, BundleKeys.ParagraphStart, BundleKeys.ParagraphEnd, BundleKeys.NewLineAfterParagraph,
+        BundleKeys.NewLineAtEnd, BundleKeys.LargerTextNumpad, BundleKeys.SmallerTextNumpad,
     ];
 }

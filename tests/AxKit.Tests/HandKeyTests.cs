@@ -35,7 +35,8 @@ public sealed partial class HandKeyTests
         ["src/AxKit.Core/Ai/AiToolsRule.cs"] = 1,
         // One more on 2026-11-26 (Alt+O in the bundle's menus line, AX-9.1, the Options menu with the bundle's settings). Three more the same day: the rules of the keys (AX-8.18) name Ctrl+Delete, Ctrl+Space and Ctrl+Enter, and
         // AxKit.Core cannot read the tables of AxKit.Forms; the rules' patterns are written in words (Ctrl and Shift).
-        ["src/AxKit.Core/BundleHelp.cs"] = 30,
+        // Two more on 2026-11-30: the rule's line for a text names Alt+Enter and Alt+Shift+Enter (AX-8.19).
+        ["src/AxKit.Core/BundleHelp.cs"] = 32,
         ["src/AxKit.Core/ListOptions.cs"] = 2,
         ["src/AxKit.Core/Mcp/McpOffer.cs"] = 2,
         ["src/AxKit.Core/Mcp/McpTools.cs"] = 1,

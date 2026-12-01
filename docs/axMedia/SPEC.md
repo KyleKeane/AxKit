@@ -190,7 +190,7 @@ top of the window. It works entirely offline (bundle G6).
   2026-11-26), the control keys (one control, so they stay in the list), Ctrl+F, F3, Shift+F3,
   Ctrl+S ("Nothing to save here"), Ctrl+Plus, Ctrl+Minus, Alt+F4. Window-specific (`AxMediaKeys`): Enter, Delete,
   Space and the other selection keys, and Shift+F10 in the list (AM-3.5), which are the navigator's keys
-  (`ItemKeys`, `SelectionKeys`), named in the table by what they do in a queue, Ctrl+Up and Ctrl+Down between sections among them (the queue has
+  (`ItemKeys`, `SelectionKeys`), named in the table by what they do in a queue, Ctrl+Shift+Up and Ctrl+Shift+Down between sections among them (Ctrl+Up and Ctrl+Down until 2026-11-30, bundle AX-8.19; the queue has
   none, so they play the edge sound) and Ctrl+Delete, clear the filter; Ctrl+Enter, F8, Ctrl+O, Ctrl+Shift+O, Ctrl+N (New window, AX-9; Ctrl+W, File Explorer, until 2026-11-26), Ctrl+Right, Ctrl+Left,
   Ctrl+Shift+Right, Ctrl+Shift+Left, F12, Alt+Up, Alt+Down from anywhere in the window, with the bundle's F7 What is
   playing (in a notice's field they are the field's own, AX-7.2). The collision test covers the table.

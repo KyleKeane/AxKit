@@ -12,8 +12,8 @@ Requirements are numbered `TK-n.m` and decisions `TK-Dn`. In axTask's code and d
 
 A folder of lists: `Home\`, `Shopping\`, `Course plan\`, each item a file such as `Home\Fix the tap.json`, one level
 deep (TK-D4). The top level is in sections (TK-3a): **Smart lists** (All tasks, every task not done from every list
-by due date, and the saved filters), **User lists**, the user's own sections, and **Archived lists**; Ctrl+Up and
-Ctrl+Down move between them. Right or Enter goes into a list, Left back to the sections, Tab or Enter on an item to
+by due date, and the saved filters), **User lists**, the user's own sections, and **Archived lists**; Ctrl+Shift+Up and
+Ctrl+Shift+Down move between them. Right or Enter goes into a list, Left back to the sections, Tab or Enter on an item to
 its fields in the detail pane (Ctrl+Tab, Ctrl+Shift+Tab and F6 switch the panes too, the bundle's keys, AX-8.2).
 Ctrl+Enter marks a task done; Space selects an item, and Ctrl+Enter, Delete and a list's actions then act on all the
 selected ones (TK-4.4, TK-4.7).
@@ -56,15 +56,16 @@ selected ones (TK-4.4, TK-4.7).
   - **Date lists**, level 1: Overdue, Due today, Due in the next 7 days, No due date (TK-5.4).
   - **Archived lists**, level 1, only when the Archive holds any: the lists in the Archive (IA-D4), then one row
     "Archived items, 4" when the Archive holds items of its own, which opens like a list.
-- **TK-3a.2 Moving by heading** in the navigator: Ctrl+Up and Ctrl+Down go to the heading of any level before or
-  after the selection; Ctrl+1, Ctrl+2 and Ctrl+3 to the next heading of level 1, 2 or 3, Ctrl+Shift+1, Ctrl+Shift+2
+- **TK-3a.2 Moving by heading** in the navigator: Ctrl+Shift+Up and Ctrl+Shift+Down go to the heading of any level
+  before or after the selection (Ctrl+Up and Ctrl+Down until 2026-11-30, bundle AX-8.18: Ctrl+Shift with an arrow
+  moves by the parent, the section of a list's rows); Ctrl+1, Ctrl+2 and Ctrl+3 to the next heading of level 1, 2 or 3, Ctrl+Shift+1, Ctrl+Shift+2
   and Ctrl+Shift+3 to the one before, at a top level only (in a list, Ctrl+1 to Ctrl+3 are the list's action keys,
   TK-7a.1; TK-D14, TK-D20). Alt+0 is All tasks (Ctrl+0 until 2026-11-26; TK-D21). NVDA reads
   the heading's row as the selection moves; with no heading further, the edge sound. A typed letter finds a row by its
   name as in every list. On a heading, Right and Enter play the edge sound and say "A section: Down goes into it";
   Down goes on to its first row. In the detail pane of a heading: its row and what it holds. (In an edit control
-  Ctrl+Up and Ctrl+Down move by paragraph, AX-8.2; the navigator is a list, so they move by heading there, the same
-  idea.)
+  Ctrl+Shift+Up and Ctrl+Shift+Down move by paragraph, AX-8.19; the navigator is a list, so they move by heading
+  there, the same idea.)
 - **TK-3a.3 A list's section** is the field Section (`text`) of its details (`list.json`), always shown first in the
   detail pane of a list, empty for Your lists. Enter on it changes it as any field; **Context, Move to section**
   (Ctrl+M) opens one form (bundle AX-8.10), "Move <list>": the list "Choose the section" with Your lists, the sections
@@ -264,9 +265,11 @@ selected ones (TK-4.4, TK-4.7).
     `tests/scripts/axTask/28-set-and-clear-fields.txt`.
 - **TK-4.8 Filter and sort** (2026-11-22; the navigator's, bundle AX-8.17). Options → Filter… shows only the rows of the level whose name contains a text (lists at the top level, items in a list), a heading staying while a row under it passes; Options → Sort by ▸ Name puts the rows in the order of their names, under each heading among themselves, and The list's own order puts them back; Ctrl+Delete in the navigator clears the filter. Neither changes a file: the order of a list on disk and its smart lists are untouched.
 - **TK-4.9 A list's own order** (the maintainer's ask, "editable lists like axtask should have the ability to be
-  reordered", the keys settled on 2026-11-21: Ctrl with an arrow moves the cursor, Ctrl+Shift with Up or Down moves an
-  item; built 2026-11-24). In a list of the user's own, on an item: Ctrl+Shift+Up and Ctrl+Shift+Down move it one
-  place, Ctrl+Shift+Home and Ctrl+Shift+End to the top and the bottom (the Item menu's Move up, Move down, Move to
+  reordered"; built 2026-11-24; the keys of 2026-11-30, the maintainer's rule of the unit and its parent, bundle
+  AX-8.18: Alt with an arrow acts on the unit, Alt with Page moves it to the top or the bottom of its parent; Ctrl+Shift
+  with Up, Down, Home and End from 2026-11-21 until then, when Ctrl+Shift with the arrows became the section keys). In
+  a list of the user's own, on an item: Alt+Up and Alt+Down move it one place, Alt+Page Up and Alt+Page Down to the
+  top and the bottom (the Item menu's Move up, Move down, Move to
   the top, Move to the bottom), each one step for Ctrl+Z: "Moved up: Fix the tap, 3 of 12"; at an end the edge sound
   and nothing else. The order is the list's configuration's member `order`, the items' file names without ".json"
   (`AxTask.Core/ListOrder`): the items it names come in its order, the others by name after them. A move among the
@@ -380,7 +383,7 @@ On top of IA-3:
 | Ctrl+1 to Ctrl+9 | anywhere, in a list | the list's action key on the item selected (TK-7a.1) |
 | Ctrl+1, Ctrl+2, Ctrl+3 | navigator, at a top level | the next heading of level 1, 2 or 3 (TK-3a.2, TK-D14, TK-D20) |
 | Ctrl+Shift+1, Ctrl+Shift+2, Ctrl+Shift+3 | navigator, at a top level | the heading of level 1, 2 or 3 before (TK-3a.2) |
-| Ctrl+Up, Ctrl+Down | navigator | the heading before or after, of either level (TK-3a.2) |
+| Ctrl+Shift+Up, Ctrl+Shift+Down | navigator | the heading before or after, of either level (TK-3a.2) |
 | Ctrl+M | navigator, on a list | move the list to a section (TK-3a.3) |
 | Ctrl+M | navigator, on an item or with items selected | move it, or the selected items, to a list chosen in a form, or to a new one (TK-4.7) |
 | Ctrl+Shift+F | anywhere | find words in every list, the user's own and every project's (TK-7b.4) |
@@ -674,7 +677,7 @@ The process is `docs/axKit/outside-reports.md` (OR-n.m); axTask's part of it:
   has no Projects heading: projects are reached from the user's own top.
 - **TK-D14 Ctrl+1 and Ctrl+2 go by heading at a top level** (2026-11-11): the level keys of a browse mode, on the
   digits; there the list's action keys never act (they need a list), so each place gives the keys one meaning, as
-  Ctrl+Up does in a list and in a field. Ctrl+Shift+1 and Ctrl+Shift+2 go back, as Shift goes back with NVDA's
+  Ctrl+Shift+Up does in a list and in a field. Ctrl+Shift+1 and Ctrl+Shift+2 go back, as Shift goes back with NVDA's
   letters. Alt+0 is All tasks; Ctrl+3 to Ctrl+9 at the top still say "Action keys act in a list".
 - **TK-D15 The smart lists gather every project** (the user, 2026-11-11; what TK-D8 left for later): one place for
   "#ui" across projects. The user's own items are read on each fill, as before; the projects' are read off the UI
@@ -710,7 +713,7 @@ The process is `docs/axKit/outside-reports.md` (OR-n.m); axTask's part of it:
   handlers that act on its tags; nothing of that is built, and the rule of TK-D18 is the ground it stands on.
 - **TK-D20 Three heading levels; Ctrl+3 by the third** (the user, 2026-11-11): the symbols under Tags are level 3,
   reached by Ctrl+3 and Ctrl+Shift+3 at a top level as Ctrl+1 and Ctrl+2 reach theirs (TK-D14), Ctrl+3 staying
-  action key 3 in a list. Ctrl+Up and Ctrl+Down still go to the heading before or after, of any level. The names of
+  action key 3 in a list. Ctrl+Shift+Up and Ctrl+Shift+Down still go to the heading before or after, of any level. The names of
   the keys are axDown's ("Previous heading level 3"), so that the same key is the same thing in both windows.
 - **TK-D21 Ctrl+0 for a level above 1, if one ever comes** (the user, 2026-11-11): no heading above level 1 exists.
   If a level above Your lists, Smart lists and the rest is ever added, Ctrl+0 at a top

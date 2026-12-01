@@ -26,8 +26,8 @@ public static class HelpText
           What any file shows: a text file its text; a Word document, a PowerPoint presentation or an OpenDocument text its text, with its headings and slides as headings; a zip its list of files; a picture the text Windows' own reader finds in it, a second or two after it opens; a sound or video what it is; any other file the readable text inside it.
           Arrow keys, Home, End, Ctrl+Home, Ctrl+End, Ctrl+Left and Ctrl+Right move as in any text.
           Page Up and Page Down move one screen, or to the first or the last line.
-          {BundleKeys.Text(BundleKeys.ParagraphUp)} and {BundleKeys.Text(BundleKeys.ParagraphDown)} go to the previous or the next paragraph, the first line after a blank line.
           Shift with any of them selects. Typing changes nothing.
+          {EditKeys.KeysLine(editable: false)}
 
         ## The Details list
           Tab or F6 moves between the file's text and the Details list under it.

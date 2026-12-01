@@ -13,9 +13,9 @@ Starts with: Open axTask with the folder tasks.
 
 ### Move among the lists by their headings
 
-1. Press Ctrl+Up (Previous section; Navigation menu).
+1. Press Ctrl+Shift+Up (Previous section; Navigation menu).
     You hear the sound Edge.
-2. Press Ctrl+Down (Next section; Navigation menu).
+2. Press Ctrl+Shift+Down (Next section; Navigation menu).
 3. Press Down.
 4. Press Ctrl+1 (Next heading level 1).
 
@@ -219,8 +219,8 @@ Starts with: Open axTask with the folder tasks.
 
 ### Move among the sections by their headings
 
-1. Press Ctrl+Up (Previous section; Navigation menu).
-2. Press Ctrl+Down twice (Next section; Navigation menu).
+1. Press Ctrl+Shift+Up (Previous section; Navigation menu).
+2. Press Ctrl+Shift+Down twice (Next section; Navigation menu).
 3. Press Ctrl+1 (Next heading level 1).
 
 ### Make a new list in a section
@@ -233,7 +233,7 @@ Starts with: Open axTask with the folder tasks.
 
 ### Put a list in a section from its details
 
-1. Press Ctrl+Up (Previous section; Navigation menu).
+1. Press Ctrl+Shift+Up (Previous section; Navigation menu).
 2. Press Down.
 3. Press Tab.
 4. Press Enter.
@@ -244,7 +244,7 @@ Starts with: Open axTask with the folder tasks.
 
 ### Move a list back to Your lists
 
-1. Press Ctrl+Up (Previous section; Navigation menu).
+1. Press Ctrl+Shift+Up (Previous section; Navigation menu).
 2. Type "h".
 3. Press Ctrl+M (Move to section; Context menu).
 4. Press Home.
@@ -313,7 +313,7 @@ Starts with: Open axTask with the folder tasks.
 
 1. Press Right.
     You hear: tasks in alpha, 1 list, Your lists, heading level 1, 1 list.
-2. Press Ctrl+Down (Next section; Navigation menu).
+2. Press Ctrl+Shift+Down (Next section; Navigation menu).
 3. Press Down.
 4. Press Home.
 5. Press Down.
@@ -901,20 +901,15 @@ Starts with: Open axTask with the folder tasks.
 
 Starts with: Open axTask with the folder tasks.
 
-### Move an item down and up in its list
+### Move an item down in its list
 
-1. Press Ctrl+Shift+Down (Move down in the list; Context menu).
+1. Press Alt+Down (Move down in the list; Context menu).
     You hear: Moved down: Apples, 2 of 3.
-2. Press Ctrl+Shift+Up (Move up in the list; Context menu).
-    You hear: Moved up: Apples, 1 of 3.
 
-### Move an item to the bottom of its list, and take it back
+### Move an item to the bottom of its list
 
-1. Press Ctrl+Shift+End (Move to the bottom of the list; Context menu).
+1. Press Alt+Page Down (Move to the bottom of the list; Context menu).
     You hear: Moved to the bottom: Apples, 3 of 3.
-2. Press Up.
-3. Press Ctrl+Z (Undo; Actions menu).
-    You hear: Undone: Moved to the bottom: Apples, 3 of 3.
 
 ### Put new items at the top of a list
 
