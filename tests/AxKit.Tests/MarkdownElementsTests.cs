@@ -97,6 +97,19 @@ public sealed class MarkdownElementsTests
     }
 
     [Fact]
+    public void A_fence_opened_on_an_items_line_keeps_every_item_after_it()
+    {
+        // The look at 277fd6ba (High): "- ```make" opens a fence in the item; its closing line, two columns in, used to
+        // read as an opening one, and every item after it vanished for the keys and the moves.
+        var text = "- ```make\n  all:\n  ```\n- b\n  - c\n- d";
+        Assert.Equal(["```make", "b", "c", "d"], MarkdownOutline.ListItems(text).Select(item => item.Text));
+        Assert.Equal([3], MarkdownOutline.Lists(text).Select(list => list.Items.Count));
+        Assert.Equal("Level 2", MarkdownMove.ListDepth(text, text.IndexOf("- d", StringComparison.Ordinal), deeper: true).Said);
+        // An item whose first line is indented code: the line under it at its code's column is code, no item.
+        Assert.Equal(["code", "b"], MarkdownOutline.ListItems("-     code\n      - x\n- b").Select(item => item.Text));
+    }
+
+    [Fact]
     public void Block_quotes_and_tables_are_found_with_their_sizes()
     {
         var quotes = MarkdownOutline.BlockQuotes(Text);

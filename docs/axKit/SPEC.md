@@ -1451,7 +1451,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     rows that move: nothing moves past it or onto it, and on it the move says why, in the app's words or "This row
     cannot be moved". Ctrl+Page Up and Ctrl+Page Down go to the first and the last row of the section that can move,
     in any order the list is shown in (sorted by name such a row may stand between the items), and from such a row
-    the key whose edge lies the other way sounds the edge (`ListMove.SectionEdge`; the second look at 327a7a3c, M1). A move whose whole order comes out as it was writes nothing, no
+    the key whose edge lies the other way sounds the edge (`ListMove.SectionEdge`; the second look at 327a7a3c, M1);
+    from a line of the list after its rows (axFile's "Not shown: 1 hidden"), Ctrl+Page Up goes as from the last row,
+    and Ctrl+Page Down sounds the edge (the look at 277fd6ba, L3). A move whose whole order comes out as it was writes nothing, no
     step for Ctrl+Z, and sounds the edge (`OrderUnchanged`; the third look at K3, M1).
   - The keys are in every item window's table (`ItemKeys.Moves`, `ListMoveKeysTests`: no app leaves them out), taken
     from the bundle's paragraph keys on purpose for Ctrl+Page (`KeyTests`' overrides, as the section keys are).

@@ -390,6 +390,11 @@ menu Show files and folders starting with a period
 expect list "count":2
 # Manual (1.3a): that the options show unchecked and are read in Options, General, is the menu bar's (no menu mode on the test desktop); the palette's "checked" is checked by commands below.
 expect commands "Show hidden files and folders, Options, General"
+# Check: Ctrl+Page Up from the line after the entries goes to the first entry
+keys end
+expect focus Not shown: 1 hidden, 1 starting with a period
+keys ctrl+pageup
+expect focus visible-file.txt
 
 # Goal: Find a file by part of its name
 # 1.10 Find: Ctrl+F, part of a name further down, Enter: that entry; F3 the next, Shift+F3 back; "Not found".

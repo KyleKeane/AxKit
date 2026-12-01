@@ -456,16 +456,24 @@ assistant's recommendations; which commands, which keys and what is said are ope
     written as its spaces), so each line keeps its own blanks and every character of the code under the item stays
     as it was (M6); on a line that is no code, every tab of the blanks after that column is written as its spaces
     too, since a tab after the columns put in would still end at the same multiple of 4 and a child indented with a
-    tab would be left behind by a move of three columns (the last look at K2, M1); on a code line only the tabs in
+    tab would be left behind by a move of three columns (the last look at K2, M1), and on the line of the item or of
+    an item under it so are the blanks between its marker and its words, so that every item's words move by exactly
+    the move's columns and the lines under it stay under it ("-", a tab and "```make" goes two columns deeper as "-",
+    three spaces and "```make"; the look at 277fd6ba, H1); on a code line only the tabs in
     front of where its code starts are, the one across that column among them, as CommonMark reads it as spaces,
     except after a move of a multiple of four columns: then that tab ends at the same column relative to the code and
-    stays a tab (the second look at 327a7a3c, L2; after another move the code shown is the same, in other bytes). Code
-    is found against the items it is under, as CommonMark does, at any depth (the third look at K3, H1: a Makefile's
-    tab under an item of the second level): a fence indented up to three columns past the words of its item, or opened
-    on the item's own line ("- ```make", the second look at 327a7a3c, H1), its code from the fence's indentation, or
-    from the item's words; three backticks with another backtick after them on the line are inline code, no fence; an
-    indented code block four columns or more past them, after a blank line, its code from four columns past them. A
-    dash in a fenced code block is no item. An ordered item that becomes the first child of
+    stays a tab (the second look at 327a7a3c, L2; after another move the code shown is the same, in other bytes); a
+    line of code with blanks alone moves with the code, its blanks past the code's start being code (the look at
+    277fd6ba, L2). The items, their levels, the lines that go along and the code are one reading of the text's block
+    structure that the navigation keys of section 9 share (`AxKit.Core/MarkdownBlocks`, batch K3d), so that a tab or
+    a fence is read the same way by both. Code is found against the items it is under, as CommonMark does, at any
+    depth (the third look at K3, H1: a Makefile's tab under an item of the second level): a fence indented up to three
+    columns past the words of its item, or opened on the item's own line ("- ```make", the second look at 327a7a3c,
+    H1), its code from the fence's indentation, or from the item's words, closed by a run as long of its character
+    and, unclosed, ending with its item; three backticks with another backtick after them on the line are inline code,
+    no fence; an indented code block four columns or more past them, never inside a paragraph, its code from four
+    columns past them; an item whose marker five blanks or more follow starts with indented code, never a fence ("-",
+    five spaces and "```"; the look at 277fd6ba, L1). A dash in code is no item. An ordered item that becomes the first child of
     its new parent is numbered 1, its "." or ")" kept, since CommonMark reads an ordered list under an item's words
     as a list only from 1 (the second look at K2, M1, the coordinating session's decision against "not renumbered",
     on the maintainer's return page); no other number changes.
@@ -474,8 +482,9 @@ assistant's recommendations; which commands, which keys and what is said are ope
     a list with mixed markers, a fenced block with lines starting with #, and since the second look the renumbered
     first child, tabs, a line at a code block's edge and a kept selection, and since the third look at K3 code under
     an item of any depth, with generated nested lists whose every code line keeps its code through every depth
-    change, and since the second look at 327a7a3c a fence on an item's own line and a tab across the code's start;
-    `MarkdownSectionsTests` front matter,
+    change, and since the second look at 327a7a3c a fence on an item's own line and a tab across the code's start, and
+    since batch K3d a tab after a marker, five blanks after it and whitespace-only lines of code, the generated lists
+    with a tab in every place one can take; `MarkdownBlocksTests` the shared reading; `MarkdownSectionsTests` front matter,
     comments and a heading under a list item); `AxDownApp` gives them to the shell as
     `EditorApp.Moves`. **Open, for the maintainer:** the words; whether Alt+Page should go into deeper sections (now
     a line stays under its own heading); whether moving a list item should renumber the rest of an ordered list
@@ -597,21 +606,27 @@ the off-screen probe approach of axClaude checks layout and keys without disturb
 ## 9. Markdown navigation (headings since 2.1.0, the rest since 2.9.0)
 
 - `AxKit.Core/MarkdownOutline` (the bundle's since its second use, AX-6.1): from the text and a caret position, the next and previous element of each kind, outside
-  fenced code blocks (` ``` ` or `~~~`), a front matter block at the file's start (a first line `---`, not followed by
+  code (fenced blocks, ` ``` ` or `~~~` closed by a run as long of the same character, under a list item of any depth
+  or opened on the item's own line among them, and indented code, as AD-12.7 reads them: one reading of the text's
+  block structure, `AxKit.Core/MarkdownBlocks`, that the moves share, batch K3d; the look at 277fd6ba found that a
+  fence on an item's line made every item after it vanish), a front matter block at the file's start (a first line `---`, not followed by
   a blank line, Pandoc's rule, up to the next `---` or `...`) and HTML comments that start a line (`<!--` up to the
   line with `-->`, which `<!-->` and `<!--->` hold themselves), whose lines have no Markdown structure (the second
   look at K2, 2026-12-01, M5; the last look, L2 and L3); pure, tested. Headings: a line of one to six `#` followed by a space (or
-  hashes alone), after at most three spaces, unless it is indented under a list item (its spaces reach the item's
-  words), where it is the item's own; the walk up to that item ends at a line with less indentation that is no item,
-  so a heading after a lazy continuation line (an item's paragraph continued without its indentation) is a heading
-  of the text, though CommonMark would read it inside the item (the last look at K2, L5); the text without the marks and closing hashes, and the level, which the
+  hashes alone), after at most three spaces, unless it is inside a list item (its blanks reach the item's words),
+  where it is the item's own; since batch K3d a heading after a lazy continuation line (an item's paragraph continued
+  without its indentation) is inside the item when its blanks reach the item's words, as CommonMark reads it (until
+  then it was the text's, the last look at K2, L5); the text without the marks and closing hashes, and the level, which the
   level keys filter by. A setext heading (a line underlined with `=` or `-`) is no heading for these keys, the
   sections or the moves. Links: `[text](target)`, `[text][ref]`, `<https://…>` and bare addresses starting with
   http:// or https://; not images (`![alt](src)`) and nothing inside a code span. List items: a line with a bullet
-  (`-`, `*`, `+`) or a number with `.` or `)` and a space, at any indentation (a tab counted to the next multiple of
-  4); an item's words start at CommonMark's content column. Lists: a run of items of one marker
-  kind at one indentation, with everything indented deeper and the blank lines followed by more of it; an item
-  indented less or of another kind starts the next list; the items counted are the list's own, not the nested ones.
+  (`-`, `*`, `+`) or a number with `.` or `)` and a space, up to three columns past the words of the item it is in, or
+  past the margin (a tab counted to the next multiple of 4); four columns or more past them the line is indented code,
+  or the text of the paragraph before it, as CommonMark reads it (since batch K3d: a tab-indented dash at the first
+  level after a blank line is code); an item's words start at CommonMark's content column. Lists: a run of the
+  first level's items of one marker kind with nothing of the text's own between them but blank lines (their nested
+  items and other lines belong to it); an item of another kind, or one after a line of the text's own, starts the
+  next list; the items counted are the list's own, not the nested ones.
   Block quotes: a run of lines starting with `>` after at most three spaces. Tables: a header line with cells between
   pipes, a delimiter row of dashes under it, then the body lines with a pipe. The block kinds are found by line: next
   means on a line after the caret's, previous on a line before it, so a jump from inside one never lands on itself.

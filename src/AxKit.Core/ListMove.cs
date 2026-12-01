@@ -162,10 +162,17 @@ public static class ListMove
     /// first heading, of those rows; in a list without headings, of the list); -1 when the section has no item. A row
     /// that cannot move (<see cref="MoveRow.CanMove"/>) is no edge, wherever a sort put it: the edge is the last row of
     /// the section that can, or the first; from a row that cannot move past that edge, -1 rather than a step the other
-    /// way (the second look at 327a7a3c, M1: sorted by name, a file that does not read stood between the items).
+    /// way (the second look at 327a7a3c, M1: sorted by name, a file that does not read stood between the items). From
+    /// a line of the list after the rows (axFile's "Not shown"), Ctrl+Page Up goes as from the last row and Ctrl+Page
+    /// Down is the edge (the look at 277fd6ba, L3).
     /// </summary>
     public static int SectionEdge(IReadOnlyList<MoveRow> rows, int at, bool end)
     {
+        if (!end && at >= rows.Count)
+        {
+            at = rows.Count - 1;
+        }
+
         if (at < 0 || at >= rows.Count)
         {
             return -1;

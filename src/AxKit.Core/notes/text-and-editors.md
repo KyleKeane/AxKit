@@ -25,15 +25,27 @@
   `NoWrapViewTests`; the reviewer's probe confirmed the formula on eleven fonts (2026-11-30).
 - `TextLines` (docs/axDown/SPEC.md AD-6.4, AD-3.6; 2026-10-23): the caret's line and column in an edit control's text,
   and the index of a line and column put back, clamped to the line and never between a CR and its LF.
+- `MarkdownBlocks` with `BlockLine` and `LineCode` (docs/axDown/SPEC.md AD-12.7 and section 9, batch K3d, 2026-12-01):
+  the one reading of a Markdown text's block structure by columns that the outline and the moves share, so that a
+  tab or a fence is read one way everywhere (four second looks had found one more case at a time). `Read` gives each
+  logical line the list items it is inside (`Items`, a tab to the next multiple of 4, an item's content column after
+  one to four blanks, or the marker and one when five or more follow), the item it opens, whether it is a fence line,
+  a fenced line or indented code with the column where its code starts (`Code`, `CodeStart`; a fence up to three
+  columns past its item's words or on the item's own line, closed by as long a run of its character, an unclosed one
+  ending with its item; indented code four columns past the words, never inside a paragraph), the front matter and
+  comments (`Hidden`), and the block numbers the line moves keep together (`Fenced`, `Block`, `BlockName`); a
+  paragraph continues lazily. `SiblingAbove` is the level rule of the moves and the lists. Not read: block quotes as
+  containers, setext headings, other HTML blocks, and which markers may interrupt a paragraph. Tested in
+  `MarkdownBlocksTests`, and through the outline's and the moves' tests.
 - `MarkdownOutline` (docs/axDown/SPEC.md §9; from AxDown.Core): the elements of a Markdown text for navigation keys,
-  outside fenced code blocks, a leading front matter block and HTML comments (`TextLine.Raw`, the second look at K2,
-  M5): headings with a level filter (an indented # line under a list item is the item's, `UnderListItem`; setext
-  headings are none), links, list items and lists, block quotes and tables,
+  outside code, a leading front matter block and HTML comments (`BlockLine.Raw` of `MarkdownBlocks`, batch K3d; the
+  second look at K2, M5): headings with a level filter (a # line inside a list item is the item's; setext headings
+  are none), links, list items and lists (a list: the first level's items of one marker kind with nothing of the
+  text's own between them), block quotes and tables,
   each with `Next…` and `Previous…` from a caret position returning an `Element` with `Start` and `Spoken`; block
   kinds by line, links by position; `HeadingLineAt`, the caret's line when it is a heading, for the heading sound (AX-7.9);
   the paragraph as a kind (`NextParagraph`, `PreviousParagraph`, `TextUnits`' paragraph, for Ctrl+P, batch K2).
-  `ListItem.Content` is CommonMark's content column; indentation counts a tab to the next multiple of 4 (`Column`,
-  `Indentation`); `CodeBlocks` numbers each fenced block's lines for the moves, and `RawBlocks` every block whose inner lines Alt+Page keeps together, with its name (a fenced block, the front matter, a comment; the last look at K2, L1); `Extensions` and `IsMarkdownFile`, the
+  `ListItem.Content` is CommonMark's content column; `CodeBlocks` numbers each fenced block's lines for the moves, and `RawBlocks` every block whose inner lines Alt+Page keeps together, with its name (a fenced block, the front matter, a comment; the last look at K2, L1); `Extensions` and `IsMarkdownFile`, the
   Markdown file kinds, decide where the editors give the heading keys their meaning (M3) and axDown's file types.
 - `MarkdownSections` with `TextPlace` (docs/axDown/SPEC.md AD-2.3b, batch K2, 2026-11-30): a heading's section, the
   heading and everything under it up to the next heading of the same or a higher level (headings `MarkdownOutline`'s,
@@ -43,13 +55,13 @@
   `LineDown` (the line or the selection's lines, the selection kept through `MarkdownChange.Selected`; never out of a
   fenced block, `LeavesCode`), `LineToEdge` (the top or bottom of the part under its heading, or of the code block),
   `Section` and `SectionToEdge` (among the sections of its level under the same parent; each section's trailing blank
-  lines stay put), `ListDepth` (the item and the lines under it, to the item above's content column or the parent's
-  indent, by CommonMark's levels; `Shift` changes only the columns at the item's own indentation; a renumbered first
-  child, M1; `CodeStarts` finds the code under the moved item against the items it is under, at any depth, and a code
-  line keeps every character from where its code starts, the third look at K3, H1; a fence opened on an item's own
-  line, `FenceRun`, and a tab across the code's start kept after a move of a multiple of 4, the second look at
-  327a7a3c, H1 and L2). Tested in `MarkdownMoveTests`, with generated nested lists. `MarkdownOutline` does not know a
-  fence opened on an item's line: its close, three columns in or less, reads there as an opening.
+  lines stay put), `ListDepth` (the item and the lines `MarkdownBlocks` puts inside it, to the item above's content
+  column or the parent's indent, its levels, its items and its code the outline's own reading, batch K3d; a
+  renumbered first child, M1; `Shift` writes the structural blanks as spaces, the leading ones and on an item's line
+  those after its marker, so that every content column moves by the move's columns, the look at 277fd6ba, H1; a code
+  line, a whitespace-only one too, keeps every character from where its code starts, the third look at K3, H1, and
+  the look at 277fd6ba, L2; a tab across the code's start kept after a move of a multiple of 4, the second look at
+  327a7a3c, L2). Tested in `MarkdownMoveTests`, with generated nested lists that put a tab in every place one can take.
 - `MarkdownPlain` (from AxClaude.Core's `ClaudeCodeMarkdown`, moved unchanged on 2026-11-30 for axChat, its second
   use; docs/axChat/SPEC.md CH-4.2): a model's Markdown made plain to read and to hear: bold, italics and code spans
   lose their marks, never inside a code span; a fence line goes and its code stays; a table row is "Column: cell."; a

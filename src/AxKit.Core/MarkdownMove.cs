@@ -261,64 +261,70 @@ public static class MarkdownMove
     /// <summary>
     /// Alt+Right (<paramref name="deeper"/> true) or Alt+Left: the list item the caret is on, with the lines under it
     /// (its own nested items, its continuation lines and, going shallower, the siblings after it, which were under its
-    /// parent and are now under it), one level deeper or shallower. Deeper puts it under the item above it at its
-    /// level, indented to where that item's words start (CommonMark's content column: two for "- ", three for "1. ",
+    /// parent and are now under it), one level deeper or shallower. The items, their levels and the code under them are
+    /// <see cref="MarkdownBlocks"/>' reading, the outline's own (batch K3d). Deeper puts it under the item above it at
+    /// its level, indented to where that item's words start (CommonMark's content column: two for "- ", three for "1. ",
     /// a tab after the marker to the next multiple of 4); an ordered item that becomes its new parent's first child is
     /// numbered 1, its "." or ")" kept, so that it is read as a list of its own (M1). Shallower puts it at its parent's
     /// indentation. Items up to three spaces apart in front of the words of the item above are of one level (L2). Said
     /// by the level it is at now, "Level 2"; on a line that is no list item, the first item of its level (nothing to go
-    /// under), or an item of the first level, nothing. Only the columns in front of the item's own indentation change:
-    /// each line's other blanks, and every character of a code block under the item, stay as they were (M6).
+    /// under), or an item of the first level, nothing. Only the structural blanks change (<see cref="Shift"/>): every
+    /// content column moves by the move's columns, and every character of a code block under the item from where its
+    /// code starts stays as it was (M6).
     /// </summary>
     public static MarkdownChange ListDepth(string text, int caret, bool deeper)
     {
         var lines = MarkdownSections.Lines.Of(text);
-        var items = MarkdownOutline.ListItems(text).ToDictionary(item => lines.IndexOf(item.Start));
+        var read = MarkdownBlocks.Read(text);
         var line = lines.IndexOf(caret);
-        if (!items.TryGetValue(line, out var item))
+        if (read[line].Item is not { } item)
         {
             return Nothing(caret, "Not a list item: nothing changed");
         }
 
         int indent;
+        int level;
         var firstChild = false;
         if (deeper)
         {
-            var aboveLine = SiblingAbove(lines, items, line, item);
+            var aboveLine = MarkdownBlocks.SiblingAbove(read, line);
             if (aboveLine < 0)
             {
                 return Nothing(caret, "No item above it at its level to go under: nothing changed");
             }
 
-            indent = items[aboveLine].Content;
+            indent = read[aboveLine].Item!.Content;
             // No item between it and its new parent: it becomes the first child.
-            firstChild = !items.Keys.Any(other => other > aboveLine && other < line);
+            firstChild = !read.Skip(aboveLine + 1).Take(line - aboveLine - 1).Any(other => other.Item is not null);
+            level = read[line].Items.Count + 1;
         }
         else
         {
-            if (ParentOf(lines, items, line, item) is not { } parent)
+            if (read[line].Parent < 0)
             {
                 return Nothing(caret, "Level 1: nothing changed");
             }
 
-            indent = parent.Indent;
+            indent = read[read[line].Parent].Item!.Indent;
+            level = read[line].Items.Count - 1;
         }
 
         var delta = indent - item.Indent;
         var contents = new List<string>(lines.Contents);
-        var end = SubtreeEnd(lines, line, item);
-        var code = CodeStarts(lines, items, line, end, item);
+        var end = SubtreeEnd(read, line);
         for (var i = line; i < end; i++)
         {
-            if (!lines.IsBlank(i))
+            // An empty line, and a blank one outside code, keep their characters; a blank line of code moves with the
+            // code, its blanks past the code's start being code (the look at 277fd6ba, L2).
+            if (contents[i].Length > 0 && (!read[i].Blank || read[i].Code != LineCode.None))
             {
-                contents[i] = Shift(contents[i], item.Indent, delta, code[i - line]);
+                contents[i] = Shift(contents[i], read[i], item.Indent, delta);
             }
         }
 
         // An ordered item made the first child is numbered 1 (M1): "2." becomes "1.", "11)" becomes "1)".
-        var oldLead = lines.Contents[line].Length - lines.Contents[line].TrimStart(' ', '\t').Length;
-        var newLead = contents[line].Length - contents[line].TrimStart(' ', '\t').Length;
+        var oldLead = LeadEnd(lines.Contents[line]);
+        var newLead = LeadEnd(contents[line]);
         var marker = item.Marker;
         if (firstChild && char.IsAsciiDigit(marker[0]) && marker[..^1] != "1")
         {
@@ -328,126 +334,29 @@ public static class MarkdownMove
         }
 
         // The caret keeps its place in the item's words; from inside the indentation it stands at the marker, from
-        // inside a marker that changed, at its end.
+        // inside a marker that changed, at its end, from the blanks after the marker as far in, up to the words.
+        var oldWords = WordsIndex(lines.Contents[line], oldLead + item.Marker.Length);
+        var newWords = WordsIndex(contents[line], newLead + marker.Length);
         var column = caret - lines.Starts[line];
         var newColumn = column <= oldLead ? newLead
             : column < oldLead + item.Marker.Length ? Math.Min(newLead + column - oldLead, newLead + marker.Length)
-            : column - oldLead - item.Marker.Length + newLead + marker.Length;
-        var level = Level(lines, items, line, indent);
+            : column >= oldWords ? column - oldWords + newWords
+            : Math.Min(newLead + marker.Length + column - oldLead - item.Marker.Length, newWords);
         return Changed(text, lines.Join(contents), lines.StartIn(contents, line) + newColumn, $"Level {level}");
     }
 
-    /// <summary>
-    /// The line of the item above at the same level as <paramref name="item"/>: past blank lines, deeper items and
-    /// lines indented further, the nearest item whose indentation is no deeper and whose words start after this one's
-    /// indentation (CommonMark: up to three spaces in front of them is the same level, L2); -1 when its parent, a line
-    /// of no more indentation that is no item, or the text's start comes first.
-    /// </summary>
-    private static int SiblingAbove(MarkdownSections.Lines lines, Dictionary<int, ListItem> items, int line, ListItem item)
-    {
-        for (var i = line - 1; i >= 0; i--)
-        {
-            if (lines.IsBlank(i))
-            {
-                continue;
-            }
-
-            if (items.TryGetValue(i, out var found))
-            {
-                if (found.Content <= item.Indent)
-                {
-                    return -1;
-                }
-
-                if (found.Indent <= item.Indent)
-                {
-                    return i;
-                }
-
-                continue;
-            }
-
-            if (MarkdownOutline.Indentation(lines.Contents[i]) <= item.Indent)
-            {
-                return -1;
-            }
-        }
-
-        return -1;
-    }
-
-    /// <summary>The item above that this one is nested under: the nearest item whose words start at or before this one's indentation, before a line of less indentation that is no item.</summary>
-    private static ListItem? ParentOf(MarkdownSections.Lines lines, Dictionary<int, ListItem> items, int line, ListItem item)
-    {
-        for (var i = line - 1; i >= 0; i--)
-        {
-            if (lines.IsBlank(i))
-            {
-                continue;
-            }
-
-            if (items.TryGetValue(i, out var found))
-            {
-                if (found.Content <= item.Indent)
-                {
-                    return found;
-                }
-
-                continue;
-            }
-
-            if (MarkdownOutline.Indentation(lines.Contents[i]) < item.Indent)
-            {
-                return null;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>The level of the item at <paramref name="line"/> once at <paramref name="indent"/>, counting the items above it is nested under (the lines above do not change).</summary>
-    private static int Level(MarkdownSections.Lines lines, Dictionary<int, ListItem> items, int line, int indent)
-    {
-        var level = 1;
-        for (var i = line - 1; i >= 0 && indent > 0; i--)
-        {
-            if (lines.IsBlank(i))
-            {
-                continue;
-            }
-
-            if (items.TryGetValue(i, out var found))
-            {
-                if (found.Content <= indent)
-                {
-                    level++;
-                    indent = found.Indent;
-                }
-
-                continue;
-            }
-
-            if (MarkdownOutline.Indentation(lines.Contents[i]) < indent)
-            {
-                break;
-            }
-        }
-
-        return level;
-    }
-
-    /// <summary>The line after the item's own lines: those indented to its words or further, and blank lines followed by more of them.</summary>
-    private static int SubtreeEnd(MarkdownSections.Lines lines, int line, ListItem item)
+    /// <summary>The line after the item's own lines: the last line with text, or of code, that the reading puts inside the item, and one.</summary>
+    private static int SubtreeEnd(IReadOnlyList<BlockLine> read, int line)
     {
         var end = line + 1;
-        for (var i = line + 1; i < lines.Count; i++)
+        for (var i = line + 1; i < read.Count; i++)
         {
-            if (lines.IsBlank(i))
+            if (read[i].Blank && read[i].Code == LineCode.None)
             {
                 continue;
             }
 
-            if (MarkdownOutline.Indentation(lines.Contents[i]) < item.Content)
+            if (!read[i].Items.Contains(line))
             {
                 break;
             }
@@ -459,145 +368,56 @@ public static class MarkdownMove
     }
 
     /// <summary>
-    /// For each of the moved lines, <paramref name="line"/> to <paramref name="end"/>: the column where the line's code
-    /// starts when it is code, -1 when it is not (the third look at K3, H1). Found against the items of the moved lines,
-    /// as CommonMark does, so that code under an item of any depth is code: a fence is indented up to three columns past
-    /// the content column of the item it is under, and its inner lines' code starts at the fence's indentation; an
-    /// indented code block is indented four columns or more past that content column, after a blank line or another
-    /// block (never inside a paragraph), and its code starts four columns past it.
-    /// </summary>
-    private static int[] CodeStarts(MarkdownSections.Lines lines, Dictionary<int, ListItem> items, int line, int end, ListItem item)
-    {
-        var starts = new int[end - line];
-        Array.Fill(starts, -1);
-        // The content columns of the items the line is under, the moved item's at the bottom.
-        var under = new Stack<int>();
-        under.Push(item.Content);
-        var paragraph = item.Text.Length > 0;
-        // A fence opened on the item's own line ("- ```make") is the item's first block (the second look at 327a7a3c, H1).
-        var fence = FenceRun(item.Text);
-        var fenceColumn = item.Content;
-        var fenceDepth = 1;
-        paragraph &= fence.Length == 0;
-        for (var i = line + 1; i < end; i++)
-        {
-            if (lines.IsBlank(i))
-            {
-                paragraph = false;
-                continue;
-            }
-
-            var content = lines.Contents[i];
-            var indent = MarkdownOutline.Indentation(content);
-            while (under.Count > 1 && indent < under.Peek())
-            {
-                under.Pop();
-            }
-
-            var trimmed = content.TrimStart(' ', '\t');
-            var relative = indent - under.Peek();
-            if (fence.Length > 0 && under.Count >= fenceDepth)
-            {
-                if (relative <= 3 && trimmed.StartsWith(fence, StringComparison.Ordinal) && trimmed.TrimEnd().Trim(fence[0]).Length == 0)
-                {
-                    fence = string.Empty;
-                }
-                else
-                {
-                    starts[i - line] = fenceColumn;
-                }
-
-                continue;
-            }
-
-            // A fence ends with the item it is under.
-            fence = string.Empty;
-            if (relative >= 4 && !paragraph)
-            {
-                starts[i - line] = under.Peek() + 4;
-                continue;
-            }
-
-            if (relative <= 3 && FenceRun(trimmed) is { Length: > 0 } run)
-            {
-                fence = run;
-                fenceColumn = indent;
-                fenceDepth = under.Count;
-                paragraph = false;
-                continue;
-            }
-
-            if (relative <= 3 && items.TryGetValue(i, out var nested))
-            {
-                under.Push(nested.Content);
-                fence = FenceRun(nested.Text);
-                fenceColumn = nested.Content;
-                fenceDepth = under.Count;
-                paragraph = nested.Text.Length > 0 && fence.Length == 0;
-                continue;
-            }
-
-            paragraph = !trimmed.StartsWith('#');
-        }
-
-        return starts;
-    }
-
-    /// <summary>
-    /// The run of three or more backticks or tildes that <paramref name="words"/> start with when they open a fence;
-    /// empty otherwise. A backtick run followed by another backtick on the line is inline code, no fence (CommonMark).
-    /// </summary>
-    private static string FenceRun(string words)
-    {
-        if (words.Length == 0 || words[0] is not ('`' or '~'))
-        {
-            return string.Empty;
-        }
-
-        var run = words.Length - words.TrimStart(words[0]).Length;
-        return run >= 3 && !(words[0] == '`' && words.IndexOf('`', run) >= 0) ? words[..run] : string.Empty;
-    }
-
-    /// <summary>
     /// A line with <paramref name="delta"/> columns of indentation put in (more than 0) or taken out at the column
     /// <paramref name="at"/>, the moved item's own indentation (M6): the spaces go in right there, and taking out removes
-    /// the columns just in front of it, so that the blanks before and after keep their characters. Every tab of the
-    /// leading blanks that ends past the column where the change starts is written as its spaces first (a tab counted to
-    /// the next multiple of 4), since a tab after the columns put in or taken out would still end at the same multiple
-    /// of 4 and the line would not move with the item (the last look at K2, M1: a tab-indented child left behind by a
-    /// move of 3 columns); a line indented less than <paramref name="at"/> changes at the end of its blanks. On a code
-    /// line (<paramref name="codeStart"/> 0 or more) only the tabs that start before its code are: from that column on,
-    /// every character of the code stays as it was (M6; the third look at K3, H1: a Makefile's tab under an item of the
-    /// second level). A tab that runs across the code's start column, part blank and part code, is kept when the move
-    /// is a multiple of 4 columns and the tab is at or past <paramref name="at"/>, since it then ends at the same column
+    /// the columns just in front of it. Its structural blanks are written as spaces of their present width first (a
+    /// tab counted to the next multiple of 4) wherever they end past the column where the change starts: the leading
+    /// blanks of every line and, on an item's own line, the blanks between its marker and its words, so that every
+    /// content column moves by exactly <paramref name="delta"/> (a tab after the columns put in would still end at the
+    /// same multiple of 4: the last look at K2, M1, a tab-indented child; the look at 277fd6ba, H1, a tab after the
+    /// marker). On a line of code (<see cref="BlockLine.CodeStart"/> 0 or more) only the blanks in front of where its
+    /// code starts are: from that column on, every character of the code stays as it was (M6; the third look at K3,
+    /// H1). A tab that runs across the code's start column, part blank and part code, is kept when the move is a
+    /// multiple of 4 columns and the tab is at or past <paramref name="at"/>, since it then ends at the same column
     /// relative to the code; after any other move it is written as its spaces, which show the same code in other bytes
-    /// (the second look at 327a7a3c, L2).
+    /// (the second look at 327a7a3c, L2). A line indented less than <paramref name="at"/> changes at the end of its
+    /// leading blanks.
     /// </summary>
-    private static string Shift(string content, int at, int delta, int codeStart)
+    private static string Shift(string content, BlockLine read, int at, int delta)
     {
         var from = Math.Max(0, at + Math.Min(0, delta));
-        var line = TabsAsSpaces(content, from, codeStart < 0 ? int.MaxValue : codeStart, delta % 4 == 0 ? at : int.MaxValue);
+        var stop = LeadEnd(content);
+        if (read.Item is { } item)
+        {
+            stop = WordsIndex(content, stop + item.Marker.Length);
+        }
+
+        var line = TabsAsSpaces(content, stop, from, read.CodeStart < 0 ? int.MaxValue : read.CodeStart, delta % 4 == 0 ? at : int.MaxValue);
         var index = IndexOfColumn(line, at);
         return delta > 0
             ? line[..index] + new string(' ', delta) + line[index..]
             : line[..IndexOfColumn(line, from)] + line[index..];
     }
 
-    /// <summary>The line with every tab of its leading blanks that ends past <paramref name="column"/> and starts before <paramref name="until"/> written as its spaces, except one that runs across <paramref name="until"/> and starts at or past <paramref name="keepFrom"/>; the other tabs kept.</summary>
-    private static string TabsAsSpaces(string content, int column, int until, int keepFrom)
+    /// <summary>
+    /// The line with every tab among its first <paramref name="stop"/> characters that ends past
+    /// <paramref name="column"/> and starts before <paramref name="until"/> written as its spaces, except one that runs
+    /// across <paramref name="until"/> and starts at or past <paramref name="keepFrom"/>; the other characters kept (a
+    /// marker's character counts one column).
+    /// </summary>
+    private static string TabsAsSpaces(string content, int stop, int column, int until, int keepFrom)
     {
         var written = new System.Text.StringBuilder();
         var at = 0;
-        var i = 0;
-        for (; i < content.Length && content[i] is ' ' or '\t'; i++)
+        for (var i = 0; i < stop; i++)
         {
-            var next = MarkdownOutline.Column(at, content[i]);
+            var next = content[i] is ' ' or '\t' ? MarkdownBlocks.Column(at, content[i]) : at + 1;
             var across = next > until && at >= keepFrom;
             written.Append(content[i] == '\t' && next > column && at < until && !across ? new string(' ', next - at) : content[i].ToString());
             at = next;
         }
 
-        return written.Append(content, i, content.Length - i).ToString();
+        return written.Append(content, stop, content.Length - stop).ToString();
     }
 
     /// <summary>The index of the character at <paramref name="column"/> in the line's leading blanks, or of the first that is no blank when they end before it.</summary>
@@ -607,7 +427,22 @@ public static class MarkdownMove
         var at = 0;
         while (i < content.Length && content[i] is ' ' or '\t' && at < column)
         {
-            at = MarkdownOutline.Column(at, content[i]);
+            at = MarkdownBlocks.Column(at, content[i]);
+            i++;
+        }
+
+        return i;
+    }
+
+    /// <summary>The index of a line's first character that is no blank (its length when it has none).</summary>
+    private static int LeadEnd(string content) => content.Length - content.TrimStart(' ', '\t').Length;
+
+    /// <summary>The index of the first character that is no blank from <paramref name="from"/> on: an item's words, past its marker.</summary>
+    private static int WordsIndex(string content, int from)
+    {
+        var i = Math.Min(from, content.Length);
+        while (i < content.Length && content[i] is ' ' or '\t')
+        {
             i++;
         }
 

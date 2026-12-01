@@ -134,4 +134,33 @@ public sealed class ListMoveTests
         Assert.Equal(1, ListMove.SectionEdge(first, 2, end: false));
         Assert.Equal(-1, ListMove.SectionEdge([new MoveRow("x", "x.json", CanMove: false)], 0, end: true));
     }
+
+    [Fact]
+    public void Ctrl_Page_mixes_headings_and_rows_that_cannot_move_and_goes_up_from_past_the_rows()
+    {
+        // L3 of the look at 277fd6ba: x before the first heading, rows u1 to u4 that cannot move among the items.
+        MoveRow[] rows =
+        [
+            new("x", "x"), new("H1", "H1", true), new("u1", "u1", CanMove: false), new("a", "a"), new("u2", "u2", CanMove: false),
+            new("b", "b"), new("u3", "u3", CanMove: false), new("H2", "H2", true), new("u4", "u4", CanMove: false),
+            new("H3", "H3", true), new("c", "c"),
+        ];
+        Assert.Equal(0, ListMove.SectionEdge(rows, 0, end: true));
+        Assert.Equal(5, ListMove.SectionEdge(rows, 1, end: true));    // from H1, into its section
+        Assert.Equal(3, ListMove.SectionEdge(rows, 1, end: false));
+        Assert.Equal(5, ListMove.SectionEdge(rows, 3, end: true));
+        Assert.Equal(3, ListMove.SectionEdge(rows, 5, end: false));
+        Assert.Equal(5, ListMove.SectionEdge(rows, 4, end: true));    // from u2, between a and b
+        Assert.Equal(3, ListMove.SectionEdge(rows, 4, end: false));
+        Assert.Equal(-1, ListMove.SectionEdge(rows, 2, end: false));  // from u1, never a step down
+        Assert.Equal(-1, ListMove.SectionEdge(rows, 6, end: true));   // from u3, never a step up
+        Assert.Equal(-1, ListMove.SectionEdge(rows, 7, end: true));   // H2 holds only u4
+        Assert.Equal(-1, ListMove.SectionEdge(rows, 8, end: false));
+        Assert.Equal(10, ListMove.SectionEdge(rows, 9, end: true));
+        // From the list's own line after the rows (axFile's "Not shown"), Ctrl+Page Up goes as from the last row, and
+        // Ctrl+Page Down is the edge.
+        Assert.Equal(10, ListMove.SectionEdge(rows, rows.Length, end: false));
+        Assert.Equal(-1, ListMove.SectionEdge(rows, rows.Length, end: true));
+        Assert.Equal(0, ListMove.SectionEdge(Plain, Plain.Length, end: false));
+    }
 }

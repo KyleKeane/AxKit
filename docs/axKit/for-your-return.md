@@ -278,6 +278,13 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **axDown on one reading of CommonMark (K3d)**: the list moves and the outline now share one reading of Markdown's
+  columns, which ends the run of tab and fence cases the second looks kept finding. Decisions you can turn back: a tab
+  after a list dash is written as spaces when the item moves; a first-level line indented a full tab or four spaces
+  after a blank line is code (CommonMark), so "TAB- a" at the first level is no item; a dash four or more columns past
+  an item's words inside its paragraph is text, not a nested item; a heading after a lazy continuation line counts
+  inside the item when it reaches the item's words (the earlier exception reversed); a closing fence must match its
+  opening character and length; the reading leaves out block quotes and setext headings.
 - **The lists' second fixes (K3c)**: decisions you can turn back: from a row that cannot move, a Ctrl+Page key whose
   edge lies the other way gives the edge sound; three backticks followed by another backtick on the line are inline
   code, not a fence (CommonMark's rule); in axDown a tab that runs into the code stays a tab when the item moves by four

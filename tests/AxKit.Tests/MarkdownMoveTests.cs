@@ -214,10 +214,11 @@ public sealed class MarkdownMoveTests
         var text = "- a\n- b\n  ```\n  \tcode\n  ```";
         var change = MarkdownMove.ListDepth(text, text.IndexOf('b'), deeper: true);
         Assert.Equal("- a\n  - b\n    ```\n    \tcode\n    ```", Apply(text, change));
-        // Items indented with a tab: the spaces go in at the item's own column, after the tab, so that it goes deeper.
-        var tabbed = "\t- a\n\t- b";
+        // Items indented with a tab (under p: at the first level a tab's four columns would make them indented code,
+        // K3d): the spaces go in at the item's own column, after the tab, so that it goes deeper.
+        var tabbed = "- p\n\t- a\n\t- b";
         var deeper = Apply(tabbed, MarkdownMove.ListDepth(tabbed, tabbed.IndexOf('b'), deeper: true));
-        Assert.Equal("\t- a\n\t  - b", deeper);
+        Assert.Equal("- p\n\t- a\n\t  - b", deeper);
         // And back: the columns just in front of the item come out, the tab stays.
         Assert.Equal(tabbed, Apply(deeper, MarkdownMove.ListDepth(deeper, deeper.IndexOf('b'), deeper: false)));
     }
@@ -225,9 +226,10 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void The_words_column_counts_a_tab_after_the_marker_and_one_space_in_front_is_the_same_level()
     {
-        // L2: "-\ta" has its words at column 4 (the tab to the next multiple of 4).
+        // L2: "-\ta" has its words at column 4 (the tab to the next multiple of 4); the moved item's tab after its marker
+        // is written as its three spaces (K3d, H1).
         var tab = "-\ta\n-\tb";
-        Assert.Equal("-\ta\n    -\tb", Apply(tab, MarkdownMove.ListDepth(tab, tab.IndexOf('b'), deeper: true)));
+        Assert.Equal("-\ta\n    -   b", Apply(tab, MarkdownMove.ListDepth(tab, tab.IndexOf('b'), deeper: true)));
         // " * b" is beside "- a" (up to three spaces in front of a's words), so it can go under it, and it has no parent.
         var oneSpace = "- a\n * b";
         var under = MarkdownMove.ListDepth(oneSpace, oneSpace.IndexOf('b'), deeper: true);
@@ -346,11 +348,60 @@ public sealed class MarkdownMoveTests
             Apply(two, MarkdownMove.ListDepth(two, two.IndexOf('a'), deeper: true)));
     }
 
+    // ---- K3d: one reading of CommonMark's columns (2026-12-01) ----
+
+    [Fact]
+    public void A_tab_after_the_marker_moves_the_items_words_with_the_lines_under_it()
+    {
+        // H1 of the look at 277fd6ba: the tab after "-" is written as its spaces before the shift, so the item's words
+        // move by the move's columns and the fence's code with them.
+        var make = "- p\n-\t```make\n    all:\n    \tcc x.c\n    ```";
+        Assert.Equal(
+            "- p\n  -   ```make\n      all:\n      \tcc x.c\n      ```",
+            Apply(make, MarkdownMove.ListDepth(make, make.IndexOf("make", StringComparison.Ordinal), deeper: true)));
+
+        // a deeper: b (a tab after its marker) and c, b's child, move as one; c stays b's child.
+        var deeper = "- p\n- a\n  -\tb\n    - c";
+        Assert.Equal("- p\n  - a\n    - b\n      - c", Apply(deeper, MarkdownMove.ListDepth(deeper, deeper.IndexOf('a'), deeper: true)));
+
+        // b shallower: its words come out to 2, and c with them.
+        var shallower = "- a\n  -\tb\n    - c";
+        Assert.Equal("- a\n- b\n  - c", Apply(shallower, MarkdownMove.ListDepth(shallower, shallower.IndexOf('b'), deeper: false)));
+
+        // b deeper: its words go from 4 to 6, and c from 6 to 8, two columns past them as before.
+        var b = "- a\n-\tb\n      - c";
+        Assert.Equal("- a\n  -   b\n        - c", Apply(b, MarkdownMove.ListDepth(b, b.IndexOf('b'), deeper: true)));
+    }
+
+    [Fact]
+    public void Five_or_more_blanks_after_a_marker_start_indented_code_not_a_fence()
+    {
+        // L1: "-\t\t```" is an item whose first block is indented code, its code from column 6 ("  ```"); the move keeps
+        // that code, and the line under it, at 6, is code as well.
+        var text = "- p\n-\t\t```\n      x";
+        Assert.Equal("- p\n  -       ```\n        x", Apply(text, MarkdownMove.ListDepth(text, text.IndexOf("```", StringComparison.Ordinal), deeper: true)));
+        // The fence it is not: "  ```" under it opens one, which "- q" ends with its item; "- r" is an item.
+        var notFence = "-     ```\n  ```\n  - x\n- q\n- r";
+        Assert.Equal(["```", "q", "r"], MarkdownOutline.ListItems(notFence).Select(item => item.Text));
+    }
+
+    [Fact]
+    public void A_whitespace_only_line_in_a_fence_shifts_with_the_code()
+    {
+        // L2: the line of three spaces under a fence at 2 holds one space of code; it moves with the fence.
+        var text = "- a\n- b\n  ```\n  x\n   \n  ```";
+        Assert.Equal("- a\n  - b\n    ```\n    x\n     \n    ```", Apply(text, MarkdownMove.ListDepth(text, text.IndexOf('b'), deeper: true)));
+    }
+
     /// <summary>
-    /// The class of H1 closed: over generated nested lists (bullets and numbers, three levels) with fenced and indented
-    /// code at every level, every move of every item, deeper and shallower, keeps every code line's code (the characters
-    /// from the column where the code starts) and puts the code's start the move's columns further; a line outside the
-    /// moved lines keeps every character.
+    /// The class of H1 closed (batch K3d): over generated nested lists (bullets and numbers, three levels) with a tab in
+    /// every place one can take (before the marker, after it, after a space after it, five blanks or more after it,
+    /// inside fences and indented code, in whitespace-only lines of code), fences on items' own lines closed anywhere up
+    /// to three columns in, and fenced and indented code at every level: the reading of every text is the generator's;
+    /// and every move of every item, deeper and shallower, keeps every code line's code (the characters from the column
+    /// where the code starts, now the move's columns further), moves every content column of the moved items by the
+    /// move's columns, keeps every child the child of its item by the outline's own reading, and keeps every line
+    /// outside the moved lines byte for byte.
     /// </summary>
     [Fact]
     public void Every_depth_change_keeps_every_code_lines_code()
@@ -360,6 +411,23 @@ public sealed class MarkdownMoveTests
         {
             var (text, lines) = GeneratedList(random);
             var rows = text.Split('\n');
+            var read = MarkdownBlocks.Read(text);
+            for (var j = 0; j < rows.Length; j++)
+            {
+                var message = $"The reading of line {j} in:\n{text}";
+                if (lines[j].Kind == "item")
+                {
+                    Assert.True(read[j].Item is not null, message);
+                    Assert.True(read[j].Items.SequenceEqual([.. lines[j].Ancestors, j]), message);
+                }
+
+                if (lines[j].CodeStart >= 0)
+                {
+                    Assert.True(read[j].Code is LineCode.Fenced or LineCode.Indented, message);
+                    Assert.True(read[j].CodeStart == lines[j].CodeStart, message);
+                }
+            }
+
             var starts = new List<int>();
             for (int i = 0, at = 0; i < rows.Length; at += rows[i].Length + 1, i++)
             {
@@ -376,73 +444,96 @@ public sealed class MarkdownMoveTests
                 foreach (var deeper in new[] { true, false })
                 {
                     var change = MarkdownMove.ListDepth(text, starts[i] + rows[i].Length, deeper);
-                    var after = Apply(text, change).Split('\n');
+                    var afterText = Apply(text, change);
+                    var after = afterText.Split('\n');
+                    var reread = MarkdownBlocks.Read(afterText);
                     Assert.Equal(rows.Length, after.Length);
                     var delta = Columns(after[i]) - Columns(rows[i]);
+                    var moved = change.Length > 0 || change.Text.Length > 0;
                     for (var j = 0; j < rows.Length; j++)
                     {
-                        var moved = j > i && lines[j].Ancestors.Contains(i);
-                        if (lines[j].Kind != "code" || (j != i && !moved))
+                        var said = $"Line {j} after a move of line {i} (deeper {deeper}) in:\n{text}\nafter:\n{afterText}";
+                        var inMove = moved && (j == i || lines[j].Ancestors.Contains(i));
+                        if (!inMove)
                         {
-                            if (!moved && j != i)
+                            Assert.True(rows[j] == after[j], said);
+                            if (read[j].Item is not null && moved)
                             {
-                                Assert.True(rows[j] == after[j], $"Line {j} changed by a move of line {i} (deeper {deeper}) in:\n{text}");
+                                // Alt+Left takes the siblings after it under it, at their own columns, which may reach the
+                                // words of one of its children, or they stay beside it (L3 and L4 of the last look at K2).
+                                var sibling = !deeper && j > i && read[j].Parent == read[i].Parent;
+                                Assert.True(reread[j].Parent == read[j].Parent || (sibling && (reread[j].Items.Contains(i) || reread[j].Parent == reread[i].Parent)), said);
                             }
 
                             continue;
                         }
 
-                        var code = lines[j].Code;
-                        var message = $"Code of line {j} after a move of line {i} (deeper {deeper}) in:\n{text}\nafter:\n{string.Join('\n', after)}";
-                        Assert.True(after[j].EndsWith(code, StringComparison.Ordinal), message);
-                        var blanks = after[j][..^code.Length];
-                        Assert.True(blanks.Trim(' ', '\t').Length == 0, message);
-                        Assert.True(Columns(blanks) == lines[j].CodeStart + delta, message);
+                        if (lines[j].CodeStart >= 0)
+                        {
+                            var code = lines[j].Code;
+                            Assert.True(after[j].EndsWith(code, StringComparison.Ordinal), said);
+                            Assert.True(ColumnAt(after[j], after[j].Length - code.Length) == lines[j].CodeStart + delta, said);
+                            Assert.True(reread[j].Code == read[j].Code && reread[j].CodeStart == lines[j].CodeStart + delta, said);
+                        }
+
+                        if (read[j].Item is { } item)
+                        {
+                            Assert.True(reread[j].Item is { } now && now.Content == item.Content + delta, said);
+                            var parent = j != i ? read[j].Parent
+                                : deeper ? MarkdownBlocks.SiblingAbove(read, i)
+                                : read[read[i].Parent].Parent;
+                            Assert.True(reread[j].Parent == parent, said);
+                        }
                     }
                 }
             }
         }
     }
 
-    /// <summary>A generated line: what it is ("item", "fence", "code", "blank"), the item lines it is under, and for code the column where its code starts and the code.</summary>
+    /// <summary>
+    /// A generated line: what it is ("item", "fence", "code", "space" for a whitespace-only line of code, "blank"), the
+    /// item lines it is under, and for code (an item's own line too, when five blanks or more follow its marker) the
+    /// column where its code starts and the code.
+    /// </summary>
     private sealed record GeneratedLine(string Kind, List<int> Ancestors, int CodeStart = -1, string Code = "");
 
     private static readonly string[] Codes = ["all:", "\tgcc main.c", "x = 1", "  two in", "\t\tdeep", "}"];
 
+    private static readonly string[] Spaces = ["", " ", "  ", "\t", " \t"];
+
     /// <summary>A line's leading blanks in columns, a tab to the next multiple of 4.</summary>
-    private static int Columns(string line)
+    private static int Columns(string line) => ColumnAt(line, line.Length - line.TrimStart(' ', '\t').Length);
+
+    /// <summary>The column of the character at <paramref name="index"/>, a tab to the next multiple of 4 and any other character one.</summary>
+    private static int ColumnAt(string line, int index)
     {
         var column = 0;
-        foreach (var c in line)
+        for (var i = 0; i < index; i++)
         {
-            if (c is not (' ' or '\t'))
-            {
-                break;
-            }
-
-            column = c == '\t' ? ((column / 4) + 1) * 4 : column + 1;
+            column = line[i] == '\t' ? ((column / 4) + 1) * 4 : column + 1;
         }
 
         return column;
     }
 
-    /// <summary>A nested list of up to three levels, each item maybe with a fenced or an indented code block under it.</summary>
+    /// <summary>A nested list of up to three levels, its items of every form, each maybe with a fenced or an indented code block under it.</summary>
     private static (string Text, List<GeneratedLine> Lines) GeneratedList(Random random)
     {
         var rows = new List<string>();
         var lines = new List<GeneratedLine>();
 
-        void Blanks(int width, int codeStart, List<int> ancestors, string code)
+        // Blanks from the column given to the width, a tab now and then where it ends at or before the width.
+        string Blanks(int from, int width)
         {
-            // Blanks to the column where the code starts, a tab now and then where it ends at or before it.
             var blanks = new System.Text.StringBuilder();
-            var column = 0;
+            var column = from;
             while (column < width)
             {
-                if ((column % 4) == 0 && column + 4 <= width && random.Next(2) == 0)
+                var stop = ((column / 4) + 1) * 4;
+                if (stop <= width && random.Next(2) == 0)
                 {
                     blanks.Append('\t');
-                    column += 4;
+                    column = stop;
                 }
                 else
                 {
@@ -451,8 +542,16 @@ public sealed class MarkdownMoveTests
                 }
             }
 
-            rows.Add(blanks + code);
-            lines.Add(new GeneratedLine(code.Length == 0 || codeStart < 0 ? "fence" : "code", ancestors, codeStart, code));
+            return blanks.ToString();
+        }
+
+        void Code(int codeStart, List<int> ancestors, bool spaceAllowed)
+        {
+            // Now and then a whitespace-only line of code: its blanks past the code's start are its code.
+            var space = spaceAllowed && random.Next(4) == 0;
+            var code = space ? Spaces[random.Next(Spaces.Length)] : Codes[random.Next(Codes.Length)];
+            rows.Add(Blanks(0, codeStart) + code);
+            lines.Add(new GeneratedLine(space ? "space" : "code", ancestors, codeStart, code));
         }
 
         void Items(int indent, int level, List<int> ancestors)
@@ -461,44 +560,69 @@ public sealed class MarkdownMoveTests
             var count = random.Next(1, 4);
             for (var n = 1; n <= count; n++)
             {
-                var marker = numbered ? $"{n}. " : "- ";
+                var marker = numbered ? $"{n}." : "-";
                 var self = rows.Count;
-                var content = indent + marker.Length;
                 var mine = new List<int>(ancestors) { self };
-                // Now and then the item's own line opens the fence (the second look at 327a7a3c, H1); its code starts at
-                // the item's words.
-                var onItsLine = random.Next(4) == 0;
-                rows.Add(new string(' ', indent) + marker + (onItsLine ? "```item" : "item") + self);
-                lines.Add(new GeneratedLine("item", ancestors));
+                var markerEnd = indent + marker.Length;
+                var lead = Blanks(0, indent) + marker;
+                // The blanks after the marker: a space, a tab, a space and a tab, or five columns or more (indented code).
+                var form = random.Next(4);
+                var gap = form switch
+                {
+                    0 => " ",
+                    1 => "\t",
+                    2 => " \t",
+                    _ => " " + Blanks(markerEnd + 1, markerEnd + 5),
+                };
+                var words = ColumnAt(lead + gap, (lead + gap).Length);
+                if (form == 2 && words - markerEnd > 4)
+                {
+                    gap = " ";
+                    words = markerEnd + 1;
+                }
+
+                var codeFirst = form == 3;
+                var content = codeFirst ? markerEnd + 1 : words;
+                var onItsLine = !codeFirst && random.Next(4) == 0;
+                var text = (onItsLine ? "```item" : "item") + self;
+                rows.Add(lead + gap + text);
+                lines.Add(codeFirst ? new GeneratedLine("item", ancestors, content + 4, text) : new GeneratedLine("item", ancestors));
+                if (codeFirst)
+                {
+                    for (var c = random.Next(3); c > 0; c--)
+                    {
+                        Code(content + 4, mine, spaceAllowed: true);
+                    }
+                }
+
                 if (onItsLine)
                 {
+                    // Its code starts at the item's words; the closing fence anywhere up to three columns past them.
                     for (var c = random.Next(1, 4); c > 0; c--)
                     {
-                        Blanks(content, content, mine, Codes[random.Next(Codes.Length)]);
+                        Code(content, mine, spaceAllowed: true);
                     }
 
-                    // Closed at column 4 or past it: MarkdownOutline sees a fence only up to three columns in and knows no
-                    // fence opened on an item's line, so a close it saw would open a fence to it.
-                    rows.Add(new string(' ', Math.Max(content, 4)) + "```");
+                    rows.Add(Blanks(0, content + random.Next(4)) + "```");
                     lines.Add(new GeneratedLine("fence", mine));
                     rows.Add(string.Empty);
                     lines.Add(new GeneratedLine("blank", mine));
                 }
 
-                switch (onItsLine ? 2 : random.Next(3))
+                switch (random.Next(3))
                 {
                     case 0:
                         rows.Add(string.Empty);
                         lines.Add(new GeneratedLine("blank", mine));
                         var fence = content + random.Next(4);
-                        rows.Add(new string(' ', fence) + "```");
+                        rows.Add(Blanks(0, fence) + "```");
                         lines.Add(new GeneratedLine("fence", mine));
                         for (var c = random.Next(1, 4); c > 0; c--)
                         {
-                            Blanks(fence, fence, mine, Codes[random.Next(Codes.Length)]);
+                            Code(fence, mine, spaceAllowed: true);
                         }
 
-                        rows.Add(new string(' ', fence) + "```");
+                        rows.Add(Blanks(0, fence) + "```");
                         lines.Add(new GeneratedLine("fence", mine));
                         rows.Add(string.Empty);
                         lines.Add(new GeneratedLine("blank", mine));
@@ -506,9 +630,10 @@ public sealed class MarkdownMoveTests
                     case 1:
                         rows.Add(string.Empty);
                         lines.Add(new GeneratedLine("blank", mine));
-                        for (var c = random.Next(1, 4); c > 0; c--)
+                        Code(content + 4, mine, spaceAllowed: false);
+                        for (var c = random.Next(3); c > 0; c--)
                         {
-                            Blanks(content + 4, content + 4, mine, Codes[random.Next(Codes.Length)]);
+                            Code(content + 4, mine, spaceAllowed: true);
                         }
 
                         rows.Add(string.Empty);

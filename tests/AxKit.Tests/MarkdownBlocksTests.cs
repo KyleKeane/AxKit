@@ -1,0 +1,128 @@
+using AxKit.Core;
+
+namespace AxKit.Tests;
+
+/// <summary>The one reading of a Markdown text's block structure by columns (<see cref="MarkdownBlocks"/>, batch K3d), which the outline and the moves share.</summary>
+public sealed class MarkdownBlocksTests
+{
+    [Fact]
+    public void An_items_content_column_counts_a_tab_after_its_marker_to_the_next_multiple_of_4()
+    {
+        var read = MarkdownBlocks.Read("-\ta\n- b\n1.\tc\n  -\td");
+        Assert.Equal([4, 2, 4, 4], read.Select(line => line.Item!.Content));
+        Assert.Equal([0, 0, 0, 2], read.Select(line => line.Item!.Indent));
+        // d, two columns in, does not reach c's words at 4: it is beside c, at the first level.
+        Assert.Equal([3], read[3].Items);
+    }
+
+    [Fact]
+    public void A_line_is_inside_the_items_whose_words_it_reaches()
+    {
+        var read = MarkdownBlocks.Read("- a\n  - b\n    more of b\n\n  more of a\n - c\n\n   under c");
+        Assert.Equal([0], read[0].Items);
+        Assert.Equal([0, 1], read[1].Items);
+        Assert.Equal([0, 1], read[2].Items);
+        Assert.Equal([0, 1], read[3].Items);   // a blank line closes no item
+        Assert.Equal([0], read[4].Items);
+        // One space in front is beside a, as CommonMark reads it: a sibling.
+        Assert.Equal([5], read[5].Items);
+        Assert.Equal(-1, read[5].Parent);
+        Assert.Equal([5], read[7].Items);
+        Assert.Equal(1, read[2].Parent);
+        Assert.Equal(0, read[1].Parent);
+    }
+
+    [Fact]
+    public void A_paragraph_continues_lazily_and_a_block_start_ends_the_item()
+    {
+        var read = MarkdownBlocks.Read("- a\nlazy\n# heading\n- b\n> quote");
+        Assert.Equal([0], read[1].Items);
+        Assert.Empty(read[2].Items);
+        Assert.Empty(read[4].Items);
+        // Indented far past an item's words inside its paragraph: the paragraph's text, no item and no code.
+        var far = MarkdownBlocks.Read("- a\n        - b");
+        Assert.Null(far[1].Item);
+        Assert.Equal(LineCode.None, far[1].Code);
+        Assert.Equal([0], far[1].Items);
+    }
+
+    [Fact]
+    public void A_fence_opens_three_columns_past_its_items_words_at_most_and_closes_with_as_long_a_run()
+    {
+        var read = MarkdownBlocks.Read("- a\n  - b\n\n     ```js\n     - x\n    ~~~\n     ````\n- c");
+        Assert.Equal(LineCode.Fence, read[3].Code);
+        Assert.Equal([LineCode.Fenced, LineCode.Fenced], [read[4].Code, read[5].Code]);
+        Assert.Equal(5, read[4].CodeStart);
+        Assert.Null(read[4].Item);
+        Assert.Equal(LineCode.Fence, read[6].Code);
+        Assert.NotNull(read[7].Item);
+        Assert.Equal(0, read[4].Fenced);
+        Assert.Equal(MarkdownBlocks.CodeBlockName, read[4].BlockName);
+        // Four columns past b's words it is indented code, not a fence.
+        var indented = MarkdownBlocks.Read("- a\n  - b\n\n        ```\n- c");
+        Assert.Equal(LineCode.Indented, indented[3].Code);
+        Assert.Equal(8, indented[3].CodeStart);
+    }
+
+    [Fact]
+    public void A_fence_on_an_items_own_line_holds_the_lines_under_it_and_ends_with_the_item()
+    {
+        var read = MarkdownBlocks.Read("- ```make\n  all:\n  \tcc x.c\n- b\n  ```");
+        Assert.NotNull(read[0].Item);
+        Assert.Equal(LineCode.Fence, read[0].Code);
+        Assert.Equal([2, 2], [read[1].CodeStart, read[2].CodeStart]);
+        // Unclosed, it ends with its item: b is an item and the line under it opens a fence of its own.
+        Assert.NotNull(read[3].Item);
+        Assert.Equal(LineCode.Fence, read[4].Code);
+        // Backticks with another backtick after them are inline code: the item's words.
+        Assert.Equal(LineCode.None, MarkdownBlocks.Read("- ```x``` y")[0].Code);
+    }
+
+    [Fact]
+    public void Five_blanks_or_more_after_a_marker_make_the_items_first_block_indented_code()
+    {
+        foreach (var text in new[] { "-     ```\n      x\n  - y", "-\t\t```\n      x\n  - y" })
+        {
+            var read = MarkdownBlocks.Read(text);
+            Assert.Equal(2, read[0].Item!.Content);
+            Assert.Equal(LineCode.Indented, read[0].Code);
+            Assert.Equal(6, read[0].CodeStart);
+            Assert.Equal(LineCode.Indented, read[1].Code);
+            Assert.Equal([0, 2], read[2].Items);
+        }
+    }
+
+    [Fact]
+    public void Indented_code_needs_a_line_that_is_no_paragraph_before_it()
+    {
+        var read = MarkdownBlocks.Read("para\n    not code\n\n    code\n\n    more\nafter");
+        Assert.Equal(LineCode.None, read[1].Code);
+        Assert.Equal([LineCode.Indented, LineCode.Indented, LineCode.Indented], [read[3].Code, read[4].Code, read[5].Code]);
+        Assert.Equal(4, read[3].CodeStart);
+        Assert.Equal(LineCode.None, read[6].Code);
+        // At the first level a tab is four columns: a tab-indented dash after a blank line is code, no item.
+        Assert.Null(MarkdownBlocks.Read("\t- a")[0].Item);
+    }
+
+    [Fact]
+    public void Front_matter_and_comments_hide_their_lines_and_name_their_blocks()
+    {
+        var read = MarkdownBlocks.Read("---\ntitle: x\n---\n<!--\n- hidden\n-->\n- item");
+        Assert.True(read[1].Hidden);
+        Assert.Equal(MarkdownBlocks.FrontMatterName, read[1].BlockName);
+        Assert.True(read[4].Hidden);
+        Assert.Null(read[4].Item);
+        Assert.Equal(MarkdownBlocks.CommentName, read[4].BlockName);
+        Assert.NotNull(read[6].Item);
+    }
+
+    [Fact]
+    public void The_sibling_above_is_the_item_of_the_nearest_line_at_its_level_under_the_same_parent()
+    {
+        var read = MarkdownBlocks.Read("- a\n  - x\n\n    more\n- b\n\ntext\n- c\n  - y\n  - z");
+        Assert.Equal(0, MarkdownBlocks.SiblingAbove(read, 4));
+        Assert.Equal(-1, MarkdownBlocks.SiblingAbove(read, 7));   // text of the first level between
+        Assert.Equal(8, MarkdownBlocks.SiblingAbove(read, 9));
+        Assert.Equal(-1, MarkdownBlocks.SiblingAbove(read, 8));   // its parent's own line
+    }
+}

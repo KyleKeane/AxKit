@@ -796,6 +796,22 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axDown's list moves and outline on one reading of the columns (batch K3d, 2026-12-01)
+
+What the look at 277fd6ba found, fixed by one structure in place of a fifth patch: axDown's list moves and its
+navigation keys read list items, fences and indented code through one reading of the text's block structure by
+columns (`AxKit.Core/MarkdownBlocks`; `docs/axDown/SPEC.md` AD-12.7 and section 9). A tab after a list marker now
+moves with the item (H1); a fence opened on an item's own line no longer makes every item after it vanish for the
+keys and the moves (High); five blanks after a marker start code, never a fence (L1); a line of code with blanks
+alone moves with the code (L2); in axFile, Ctrl+Page Up from the "Not shown" line goes to the first entry (L3,
+`docs/axKit/SPEC.md` AX-8.18). Held by `MarkdownBlocksTests` (new), `MarkdownMoveTests` (the generated lists with a
+tab in every place, checked through the reading), `MarkdownElementsTests` and `ListMoveTests`, each finding's test
+seen failing on the old code; played on the hidden desktop, without NVDA: the scripts of axDown, axPreview and axFile
+(axFile 01 with its new check). Still owed:
+
+1. With NVDA listening: `.\nvda-pass.ps1 axFile` (01): Ctrl+Page Up on "Not shown: 1 hidden, 1 starting with a
+   period" reads the first entry.
+
 ## Owed: the lists' fixes after the second look at 327a7a3c (batch K3c, 2026-12-01)
 
 What the second look at 327a7a3c found, fixed: axDown's deeper and shallower list moves know a fence opened on an
