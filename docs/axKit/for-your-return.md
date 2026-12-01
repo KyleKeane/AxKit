@@ -74,8 +74,8 @@ Updated 2026-11-28, early morning.
   into the screen parsers, and a new Claude Code version is verified on the stream alone.
 - **Claude Code in axChat, the design** (`docs/axChat/claude-code-source.md`, 2026-12-01): the inventory found sign-in
   documented as `claude auth login`, with `claude auth status` saying by its exit code whether you are signed in. My
-  decisions, section 2, yours to turn back: the AI tools off for a Claude Code connection unless that connection turns
-  them on (axHelp's does); the offered command retired (over the stream it never ran); a login code pasted by hand not
+  decisions, section 2, yours to turn back: the AI tools kept on for a Claude Code connection as
+  today, the default for every connection left for your sitting with Fable; the offered command retired (over the stream it never ran); a login code pasted by hand not
   taken in 6.0.0 (the notice says to sign in from a terminal then); Claude Code's own session files said plainly, since
   axChat cannot change them; the raw recording kept as a Developer item. Open, section 3: the Microsoft Store copy needs
   a measurement, or 6.0.0 says Claude Code is not there yet; with the screen gone there is no way back if a Claude Code

@@ -18,9 +18,9 @@ this move. Each step below is built as a batch with its second look (`docs/axKit
 - CC-2.2 axChat stays never read by AI help and the AI tools, whatever the source (`McpTools.NeverReadApps`). The
   relay's pipe (the secret-gated pipe Claude Code's permission questions come back through, served for the child alone)
   is not the AI tools' pipe; the rule and its tests tell the two apart.
-- CC-2.3 The AI tools (axKit's MCP server, that lets Claude read other windows) are off for a Claude Code connection
-  unless that connection turns them on, said in the connection's form with the AI caution (rule 11); never on in a
-  conversation over a local server. axHelp's connection turns them on, as AI help's conversation has them today.
+- CC-2.3 The AI tools (axKit's MCP server, that lets Claude read other windows) stay as today until the design sitting
+  with Fable (CC-3.4): on for a Claude Code connection, as every axClaude window has them since 2026-11-26 (axClaude
+  FR-9.7), and none for a local model, whose tool calls are shown and never carried out (CH-6.3).
 - CC-2.4 The offered command (`axkit_offer_command`, a command Claude asks the user to run, sent as a `!` line on the
   screen) retires: over the stream it never ran, and inside axChat no AI may reach the window. Its event kind and
   scripts go with it.
@@ -54,6 +54,10 @@ this move. Each step below is built as a batch with its second look (`docs/axKit
   is used.
 - CC-3.3 Owed before the release: the stream's NVDA section of axClaude's test plan (unheard), and the maintainer's own
   use of the stream for real work.
+- CC-3.4 For the design sitting with Fable (the maintainer, 2026-12-01: "very tempted to just have them enabled by
+  default for all connections, but that is a big decision with important implications"): the AI tools on by default for
+  every connection, or switched per connection, or one switch for all; what a local model may do with them; how the
+  user hears which connection has them.
 
 ## 4. The order of the batches
 
