@@ -93,9 +93,9 @@ public sealed partial class ChatForm
     /// <summary>Session, Connect to (CH-2.4): the kept connections in the field's place, the one used last selected, and the form last; with none kept, the form.</summary>
     private void ConnectTo()
     {
-        if (_transcript.Working)
+        if (Replying)
         {
-            Refuse("A reply is still coming: " + BundleKeys.Text(AxChatKeys.Stop) + " stops it first");
+            Refuse(ReplyComingWords);
             return;
         }
 
@@ -240,9 +240,9 @@ public sealed partial class ChatForm
             return;
         }
 
-        if (_transcript.Working)
+        if (Replying)
         {
-            Refuse("A reply is still coming: " + BundleKeys.Text(AxChatKeys.Stop) + " stops it first");
+            Refuse(ReplyComingWords);
             return;
         }
 

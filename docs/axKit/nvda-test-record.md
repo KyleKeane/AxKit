@@ -796,6 +796,20 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axChat takes no connection while a reply is coming (batch C4d, 2026-11-30)
+
+What the second look at batch C4c (9c4700b6) found, fixed (`docs/axChat/SPEC.md` CH-2.4a, CH-5.2, CH-5.3): a Go or
+a server start that answers while a reply is coming is not taken and asks nothing, "A reply is still coming: Ctrl+I
+stops it first; still connected as before"; "nothing fits" when the prompt reaches the whole context; an old file
+written again on opening keeps its last-write time; the shortening's Send it refused because the connection changed
+puts the message back, and its question says "the conversation without the oldest exchange"; Ctrl+N refused while an
+opening is read. Held by `tests/AxChat.Tests` (`KeptFourthLookTests`); played on the hidden desktop, without NVDA, on
+2026-11-30: `tests/scripts/axChat` whole (03 with the connection refused while a reply comes, the stand-in's model
+list five seconds late). Still owed:
+
+1. With NVDA listening (`.\nvda-pass.ps1 axChat`): script 03's last check; whether the refusal is heard over the
+   reply's speech (docs/axChat/nvda-test-plan.md section 4a, step 5).
+
 ## Owed: axChat never adds a reply to a conversation opened while it came, and offers what fits the whole context (batch C4c, 2026-11-30)
 
 What the second look at batch C4b (b8e9c3ba) found, fixed (`docs/axChat/SPEC.md` CH-2.4a, CH-5.1 to CH-5.3): an

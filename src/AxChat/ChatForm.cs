@@ -176,7 +176,7 @@ public sealed partial class ChatForm : ConversationForm
             return;
         }
 
-        SetStatus(_transcript.Working ? "Replying" : "Ready", $"{connection.Dialect.Name}, model {ModelChoice.Shown(connection.Model)}");
+        SetStatus(Replying ? "Replying" : "Ready", $"{connection.Dialect.Name}, model {ModelChoice.Shown(connection.Model)}");
     }
 
     // ---- what the window base asks for ----
@@ -185,7 +185,7 @@ public sealed partial class ChatForm : ConversationForm
 
     /// <summary>Numbers and fixed words only (CH-7.4): never an address, a key, a message or a reply.</summary>
     protected override IEnumerable<string> DiagnosticsLines =>
-        [$"Connection: {(_connection is null ? "none" : _connection.Started ? "the server axChat started" : _connection.Local ? "this computer or the local network" : "the internet")}, exchanges {_transcript.ExchangeCount}, {(_transcript.Working ? "replying" : "idle")}, the server axChat starts {(_server is null ? "not running" : "running")}, the watchdog {(_lastViolation is { } last ? "stopped it: " + last.Violation.Problem : "found nothing")}, {_settings.Connections.Count} connections kept"];
+        [$"Connection: {(_connection is null ? "none" : _connection.Started ? "the server axChat started" : _connection.Local ? "this computer or the local network" : "the internet")}, exchanges {_transcript.ExchangeCount}, {(Replying ? "replying" : "idle")}, the server axChat starts {(_server is null ? "not running" : "running")}, the watchdog {(_lastViolation is { } last ? "stopped it: " + last.Violation.Problem : "found nothing")}, {_settings.Connections.Count} connections kept"];
 
     protected override void SaveCommand() => SaveConversation();
 
@@ -231,9 +231,9 @@ public sealed partial class ChatForm : ConversationForm
     /// </summary>
     private void ShowConnectForm(string? failure, ChatDialect? dialectTyped = null, string? addressTyped = null)
     {
-        if (_transcript.Working)
+        if (Replying)
         {
-            Refuse("A reply is still coming: " + BundleKeys.Text(AxChatKeys.Stop) + " stops it first");
+            Refuse(ReplyComingWords);
             return;
         }
 
@@ -368,6 +368,13 @@ public sealed partial class ChatForm : ConversationForm
     /// </summary>
     private void Offer(Connection connection, IReadOnlyList<string> models, string preferred, bool takeKept)
     {
+        if (Replying)
+        {
+            // M1: no list in the field's place while a reply is coming, only to be refused at the choice (Connect).
+            Refuse(ConnectionNotTakenWords);
+            return;
+        }
+
         if (takeKept && models.Contains(preferred, StringComparer.Ordinal))
         {
             Connect(connection with { Model = preferred });
@@ -402,10 +409,18 @@ public sealed partial class ChatForm : ConversationForm
     /// after the question Ctrl+N asks, which starts on its confirming answer, so that a conversation never goes to
     /// another server unasked, and No keeps the connection as it was. A conversation opened, or one whose server is no
     /// longer connected, is connected at once, since connecting sends nothing of it, and the question of an opened
-    /// conversation follows (the second look at C4, H1): nothing is sent there before the user answers Send it.
+    /// conversation follows (the second look at C4, H1): nothing is sent there before the user answers Send it. While a
+    /// reply is coming no connection is taken and nothing is asked (the second look at C4c, M1): a Go or a server start
+    /// that answers off the window's thread meanwhile is refused, and the connection stays as it was.
     /// </summary>
     private void Connect(Connection next)
     {
+        if (Replying)
+        {
+            Refuse(ConnectionNotTakenWords);
+            return;
+        }
+
         if (_conversation.Turns.Count == 0 || HeldWith(next))
         {
             Connected(next);
@@ -422,11 +437,21 @@ public sealed partial class ChatForm : ConversationForm
             $"This conversation was held with the server at {HostOf(current)}. A connection to {HostOf(next)} starts a new one, so that nothing of it is sent to another server. {(IsKept ? "The conversation stays kept: Session, Open a conversation brings it back." : "The conversation is kept nowhere: save it as text first (Session) to keep it.")} No stays connected as before.",
             "&New conversation", () =>
             {
+                if (Replying)
+                {
+                    // M1: the question answered after a reply began: the conversation and the connection stay.
+                    Refuse(ConnectionNotTakenWords);
+                    return;
+                }
+
                 ClearConversation();
                 Connected(next);
             },
             "&No", () => Announce(EventKind.Cancelled, StillConnectedWords, true)));
     }
+
+    /// <summary>What a connection that answered while a reply is coming gets (M1): it is not taken, and the stop key stops the reply first.</summary>
+    private string ConnectionNotTakenWords => ReplyComingWords + "; " + (_connection is null ? "not connected" : "still connected as before");
 
     /// <summary>
     /// Connected (CH-2.2): the connection kept by its name for the next start (CH-2.4, without a key), the caution
@@ -796,7 +821,7 @@ public sealed partial class ChatForm : ConversationForm
         }
 
         var words = $"{connection.Dialect.Name}, model {ModelChoice.Shown(connection.Model)}";
-        if (_transcript.Working)
+        if (Replying)
         {
             words += $". Replying for {_replyClock.Elapsed.TotalSeconds:0} seconds";
         }
@@ -821,7 +846,14 @@ public sealed partial class ChatForm : ConversationForm
     {
         if (Replying)
         {
-            Refuse("A reply is still coming: " + BundleKeys.Text(AxChatKeys.Stop) + " stops it first");
+            Refuse(ReplyComingWords);
+            return;
+        }
+
+        if (_opening)
+        {
+            // L5: the conversation shown is about to be replaced by the one being opened.
+            Refuse("A kept conversation is being opened: a new conversation waits until it is shown");
             return;
         }
 

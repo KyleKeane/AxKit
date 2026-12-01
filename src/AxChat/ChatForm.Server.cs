@@ -39,9 +39,9 @@ public sealed partial class ChatForm
     /// </summary>
     private void StartServer(string? keptModel)
     {
-        if (_transcript.Working)
+        if (Replying)
         {
-            Refuse("A reply is still coming: " + BundleKeys.Text(AxChatKeys.Stop) + " stops it first");
+            Refuse(ReplyComingWords);
             return;
         }
 

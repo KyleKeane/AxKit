@@ -57,9 +57,10 @@ public static class ContextShortening
         }
 
         // The second look at C4b, M-b: without every exchange it fits the whole context, if not three quarters: every
-        // one is offered, and the offer says the reply will have little room (LittleRoom). M3: over the whole context
-        // even without every exchange, the system prompt and the message cannot fit: nothing is offered.
-        return remaining * overflow.PromptTokens <= (long)overflow.ContextTokens * total ? exchanges.Count : 0;
+        // one is offered, and the offer says the reply will have little room (LittleRoom). M3: at or over the whole
+        // context even without every exchange, the system prompt and the message cannot fit: nothing is offered. The
+        // bound is exclusive (the second look at C4c, L1): llama.cpp refuses a prompt that reaches the context size.
+        return remaining * overflow.PromptTokens < (long)overflow.ContextTokens * total ? exchanges.Count : 0;
     }
 
     /// <summary>
@@ -92,7 +93,7 @@ public static class ContextShortening
     /// </summary>
     public static string Offer(int leaveOut, int sent, ContextOverflow overflow, bool systemPrompt, bool littleRoom = false)
     {
-        var left = leaveOut == 1 ? "the oldest exchange" : $"the {leaveOut} oldest exchanges";
+        var left = Oldest(leaveOut);
         var kept = sent - leaveOut;
         var rest = kept == 0 ? "your message alone would be sent" : kept == 1 ? "1 exchange and your message would be sent" : $"{kept} exchanges and your message would be sent";
         var prompt = systemPrompt ? ", after the connection's system prompt, which is always sent" : string.Empty;
@@ -111,6 +112,9 @@ public static class ContextShortening
         var shorten = systemPrompt.Trim().Length > 0 ? ". The system prompt is always sent: Session, Connections changes it" : string.Empty;
         return $"{what} longer than the model takes: {why}{shorten}";
     }
+
+    /// <summary>What is left out, in words: "the oldest exchange" or "the 3 oldest exchanges".</summary>
+    public static string Oldest(int leaveOut) => leaveOut == 1 ? "the oldest exchange" : $"the {leaveOut} oldest exchanges";
 
     /// <summary>The button's words: "Send without the oldest exchange" or "... the 3 oldest exchanges".</summary>
     public static string Verb(int leaveOut) => leaveOut == 1 ? "&Send without the oldest exchange" : $"&Send without the {leaveOut} oldest exchanges";

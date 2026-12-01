@@ -401,10 +401,44 @@ public static class KeptConversations
 
         if (UserSecret.Unprotect(text.Trim(), Purpose) is null)
         {
-            Rewrite(folder, fileName, conversation);
+            KeepLastWritten(Path.Combine(folder, fileName), () => Rewrite(folder, fileName, conversation));
         }
 
         return conversation;
+    }
+
+    /// <summary>
+    /// A rewrite that changes nothing of the conversation (its purpose added, L-c) keeps the file's last-write time,
+    /// so that Keep conversations for counts from the conversation's own last write and opening a file never renews it
+    /// (the second look at C4c, L2). A time that cannot be read or set leaves the file as the rewrite left it.
+    /// </summary>
+    private static void KeepLastWritten(string path, Func<string?> rewrite)
+    {
+        DateTime written;
+        try
+        {
+            written = File.GetLastWriteTimeUtc(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            rewrite();
+            return;
+        }
+
+        if (rewrite() is not null)
+        {
+            return;
+        }
+
+        try
+        {
+            // Data written, the kept conversations: the file's last-write time put back after its purpose was added.
+            File.SetLastWriteTimeUtc(path, written);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The rewrite stands; the file only counts as written now for its retention.
+        }
     }
 
     /// <summary>A kept file's text, read beside a window's hold and a write in progress alike; null when it is not there or cannot be read.</summary>

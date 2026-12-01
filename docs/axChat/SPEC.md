@@ -127,7 +127,11 @@ Non-goals:
   sent to <host> unless you say so", the second look at C4b, L-f), and **Send it to <host>**,
   which takes that server as the conversation's, writes the line "It goes on with ..., at your word" and its caution,
   and sends the message waiting when the question came from Enter. A connection while the conversation's server is no
-  longer connected (stopped) is taken at once and asks the same, since connecting sends nothing of it.
+  longer connected (stopped) is taken at once and asks the same, since connecting sends nothing of it. **No
+  connection while a reply is coming** (the second look at C4c, M1): a Go or a server start that answers off the
+  window's thread while a reply is coming is not taken and asks nothing, "A reply is still coming: Ctrl+I stops it
+  first; still connected as before" (or "...; not connected"), and so is New conversation answered after a reply began;
+  the message waiting for its reply stays in its conversation.
 - CH-2.5 The model is changed in a conversation with Session, Choose the model (the list of CH-2.2); the change holds
   from the next message. Built (2026-11-30, batch C2): the server's model list is asked again, off the window's
   thread, and offered in the field's place with the model in use selected; Escape says "The model stays <model>".
@@ -241,8 +245,9 @@ Non-goals:
   sent as leave a quarter of the model's context for the reply; when no number of them leaves that quarter but
   leaving out every one fits the whole context, every one, and the offer says "Even so, the model will have little
   room to reply: its reply may be cut off at the length limit" (the second look at C4b, M-b,
-  `ContextShortening.LittleRoom`); none when even leaving out every one would not fit the whole context (the second
-  look at C4, M3: only what can fit is offered); without numbers, the oldest one, and the offer comes
+  `ContextShortening.LittleRoom`); none when even leaving out every one would not fit the whole context, a prompt
+  that reaches the context size counting as not fitting, since llama.cpp refuses it (the second look at C4, M3: only
+  what can fit is offered; the bound exclusive since the second look at C4c, L1); without numbers, the oldest one, and the offer comes
   again if the server still refuses. With a system prompt the offer says it is sent always ("..., after the
   connection's system prompt, which is always sent"). With nothing to leave out, or nothing that can fit, the
   failure says "The message alone is longer than the model takes: nothing earlier is left to leave out" (or "...:
@@ -255,7 +260,10 @@ Non-goals:
   conversation fits the model; it stays here, marked not sent"), are kept so in the kept file, and the message goes
   again in an exchange block of its own; the failed one stays with its Failed line. Sent to a server the
   conversation was not held with (an opened one), it asks CH-2.4a's question first, whose Keep it here unsent puts the
-  message back (the second look at C4b, L-a).
+  message back (the second look at C4b, L-a), as does its Send it refused because the connection changed meanwhile
+  ("The connection changed meanwhile: the conversation stays here, not sent. The message is back in the field"); its
+  text says that Send it sends "the conversation without the oldest exchange" (or "the 3 oldest exchanges"), not the
+  whole conversation (the second look at C4c, L3).
 - CH-5.3 Conversations are kept in `Documents\axKit\axChat\conversations`, one JSON file each, named by its first
   message and the date, and are opened again from Session, Open a conversation, where they go on. Options, Keep
   conversations turns the keeping off (section 7: on or off at first is the maintainer's choice). A kept
@@ -270,7 +278,8 @@ Non-goals:
   at C4, M2: the connection's name, which holds the host at first, is no longer kept; a file of batch C4 that holds it
   is read without it), never a key, an address, a host or the connection's name. Its JSON is protected for its own
   purpose (`KeptConversations.Purpose`, L5; a file of batch C4, protected without one, is read as before, and written
-  again with it as its window opens it, `KeptConversations.ReadHeld`, the second look at C4b, L-c; a key kept without
+  again with it as its window opens it, `KeptConversations.ReadHeld`, the second look at C4b, L-c, keeping the time the
+  file was last written, so that opening it never renews its retention, the second look at C4c, L2; a key kept without
   its purpose likewise as it is read). An opened conversation's file keeps its own dialect's and model's names until
   the conversation is held again with a server (L-e). While keeping is on the conversation is written after each reply and when exchanges are
   left out, off the window's thread, one step after another (`KeepingSteps`; a step never throws: whatever fails
@@ -299,7 +308,9 @@ Non-goals:
   itself (a conversation opened goes on in the same file). *A reply and an opening never overlap* (the second look at
   C4b, M-a): Open a conversation, Enter on one, and the opening's last step are each refused while a reply is coming
   ("A reply is still coming: Ctrl+I stops it first"); while an opening is read a message is refused ("A kept
-  conversation is being opened: the message stays in the field"); a reply is added only to the conversation it was
+  conversation is being opened: the message stays in the field"), and so are a second opening ("A kept conversation
+  is being opened already", the second look at C4c, L6) and Ctrl+N ("A kept conversation is being opened: a new
+  conversation waits until it is shown", L5); a reply is added only to the conversation it was
   asked in (`Conversation.Identity`): a conversation cleared under a reply stops it, and its end adds and keeps
   nothing ("The reply to the conversation before ended; it is not part of this one"). Turning keeping on while the conversation shown was removed
   says that it is not kept again, from the next conversation on (L3). Delete asks "Remove this

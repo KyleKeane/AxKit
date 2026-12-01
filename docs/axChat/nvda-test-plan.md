@@ -38,6 +38,7 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 2. Shift+F1: the refusal's sound and "AI help is not offered in axChat: what this window holds stays on this computer". Nothing else opens.
 3. F4: the report form's text said as it opens, with "Nothing of the conversation is in this report: axChat adds its commands and the titles of its notices alone." Tab to the check box, check it, Tab: what is sent holds no line of the reply. Escape.
 4. Ctrl+N and Enter: "New conversation"; Alt+2: the caution stands in the new conversation.
+5. No connection while a reply is coming (the second look at C4c, M1; window script 03 plays it with a model list answered five seconds late): Session, Connect to, the form, an address whose server answers slowly, Go ("Connecting"); at once a message, Enter, the reply heard. When the model list answers: the refusal's sound and "A reply is still coming: Ctrl+I stops it first; still connected as before", no question; the reply goes on. Ctrl+I: "Stopped".
 
 ## 5. Options
 

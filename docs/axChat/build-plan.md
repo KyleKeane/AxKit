@@ -118,3 +118,9 @@ Claude Code's stream as a source of axChat) wait for that sitting.
   CH-2.4a's question, no plain system prompt of C4 read or kept in a `.bad` copy, old blobs written again with their
   purpose, the marks' key replaced only when DPAPI refused it, an opened file keeps its own names until held again, the
   question's and the guide's words. Owed: its NVDA hearing.
+- 2026-11-30: C4c committed (9c4700b6). C4d built in the shared checkout, not yet committed
+  (`C:\Temp\axkit-tools\brief-axchat4d.md`), the second look at C4c: no connection taken and nothing asked while a
+  reply is coming (`Connect` and `Offer`, M1; script 03 with the stand-in's `late-` model list); "nothing fits" at the
+  whole context (L1); an old file written again on opening keeps its last-write time (L2); the shortening's refused
+  Send it puts the message back and its question names what is sent (L3); `Replying` everywhere (L4); Ctrl+N refused
+  while an opening is read (L5); the spec's words (L6). Owed: its NVDA hearing.

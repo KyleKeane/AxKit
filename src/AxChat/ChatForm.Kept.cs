@@ -651,15 +651,17 @@ public sealed partial class ChatForm
     /// after one, and at each message while it is not answered Send it. The list starts on the safe answer, Keep it
     /// here unsent, which sends nothing. Send it to the host takes the connection's server as the conversation's, and,
     /// with <paramref name="sendAfter"/>, sends the message waiting (from Enter, or the shortening's, L-a); Keep it here
-    /// runs <paramref name="keptHere"/> first, whose words say where the message went.
+    /// runs <paramref name="keptHere"/> first, whose words say where the message went, as does a Send it refused because
+    /// the connection changed meanwhile (the second look at C4c, L3). <paramref name="what"/> names what Send it sends:
+    /// the whole conversation, or the shortening's conversation without its oldest exchanges.
     /// </summary>
-    private void AskSendElsewhere(Connection connection, Action? sendAfter, string before = "", Func<string>? keptHere = null)
+    private void AskSendElsewhere(Connection connection, Action? sendAfter, string before = "", Func<string>? keptHere = null, string what = "the whole conversation")
     {
         var host = HostOf(connection);
         var send = sendAfter is not null ? "now, with your message" : "with your next message";
         ShowNotice(Notice.Ask($"This conversation was held with another server: send it to {host}?",
-            $"{before}The conversation shown was held with {_heldWords}. Nothing of it is sent to {host} unless you say so. Keep it here unsent sends nothing: the conversation stays shown, and your next message asks again. Send it to {host} sends the whole conversation there {send}.",
-            $"&Send it to {host}", () => SendElsewhere(connection, sendAfter),
+            $"{before}The conversation shown was held with {_heldWords}. Nothing of it is sent to {host} unless you say so. Keep it here unsent sends nothing: the conversation stays shown, and your next message asks again. Send it to {host} sends {what} there {send}.",
+            $"&Send it to {host}", () => SendElsewhere(connection, sendAfter, keptHere),
             "&Keep it here unsent", () =>
             {
                 var where = keptHere?.Invoke() ?? string.Empty;
@@ -669,11 +671,13 @@ public sealed partial class ChatForm
     }
 
     /// <summary>Send it (H1): the conversation is now held with the connection's server; its caution written, and the message waiting sent when the question came from a sending.</summary>
-    private void SendElsewhere(Connection connection, Action? sendAfter)
+    private void SendElsewhere(Connection connection, Action? sendAfter, Func<string>? keptHere)
     {
         if (!ReferenceEquals(_connection, connection))
         {
-            Refuse("The connection changed meanwhile: the conversation stays here, not sent");
+            // L3: as Keep it here, the message waiting goes back (the shortening's), and the words say where.
+            var where = keptHere?.Invoke() ?? string.Empty;
+            Refuse("The connection changed meanwhile: the conversation stays here, not sent" + where);
             return;
         }
 
@@ -697,7 +701,7 @@ public sealed partial class ChatForm
     private void OfferShortening(int leaveOut, ContextOverflow overflow)
     {
         var sent = Conversation.SentExchanges(_conversation.Turns).Count;
-        var left = leaveOut == 1 ? "the oldest exchange" : $"the {leaveOut} oldest exchanges";
+        var left = ContextShortening.Oldest(leaveOut);
         var littleRoom = ContextShortening.LittleRoom(_conversation.Turns, _conversation.SystemPrompt, overflow, leaveOut);
         ShowNotice(Notice.Ask($"Too long for the model: send it without {left}?", ContextShortening.Offer(leaveOut, sent, overflow, _conversation.SystemPrompt.Trim().Length > 0, littleRoom), ContextShortening.Verb(leaveOut),
             () => SendShortened(leaveOut),
@@ -731,7 +735,7 @@ public sealed partial class ChatForm
         if (!HeldWith(connection))
         {
             // L-a: as at Enter, the conversation goes to another server only at the user's word.
-            AskSendElsewhere(connection, () => SendShortened(leaveOut), keptHere: TakeBack);
+            AskSendElsewhere(connection, () => SendShortened(leaveOut), keptHere: TakeBack, what: "the conversation without " + ContextShortening.Oldest(leaveOut));
             return;
         }
 

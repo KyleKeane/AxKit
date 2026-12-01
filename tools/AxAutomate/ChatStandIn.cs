@@ -14,7 +14,9 @@
 // so that GET <that address>/v1/models is answered with <models recording>.http and POST
 // <that address>/v1/chat/completions with <reply recording>.http ("models/reply-lines", "models-no-key/reply-short",
 // "models/bad-request"); a reply of several recordings joined by '+' answers the address's chat requests in turn,
-// the last for every one after it ("models/reply-short+too-long+reply-short"). An address of llama.cpp's router, http://127.0.0.1:<port>/router (docs/axChat/SPEC.md
+// the last for every one after it ("models/reply-short+too-long+reply-short"). A models recording written
+// "late-<recording>" is answered with <recording> five seconds late ("late-models/reply-short"): a Go that takes a
+// while, so that a script can send a message meanwhile (docs/axChat/SPEC.md CH-2.4a). An address of llama.cpp's router, http://127.0.0.1:<port>/router (docs/axChat/SPEC.md
 // CH-10.3), is answered with tests/fixtures/chat/llama-router as the router answered: its model list, a load, an
 // unload, a load that fails, its chat list and a reply, with the little state a load and an unload change
 // (tools/LlamaStandIn/RouterState.cs, which the stand-in of llama-server plays too). Any other request gets a 404 of
@@ -42,6 +44,12 @@ internal sealed class ChatStandIn : IDisposable
 
     /// <summary>The path an address of llama.cpp's router starts with (<c>http://127.0.0.1:&lt;port&gt;/router</c>).</summary>
     private const string RouterPrefix = "/router";
+
+    /// <summary>A models recording written so is answered <see cref="LateMs"/> late: a Go that takes a while.</summary>
+    private const string LatePrefix = "late-";
+
+    /// <summary>How late a <see cref="LatePrefix"/> recording is answered, in milliseconds.</summary>
+    private const int LateMs = 5000;
 
     /// <summary>The router's recordings, tests/fixtures/chat/llama-router.</summary>
     private readonly string _routerFolder;
@@ -123,6 +131,12 @@ internal sealed class ChatStandIn : IDisposable
                 // an unload change (LlamaStandIn's RouterState, which the stand-in of llama-server plays too).
                 var routed = request.Path == RouterPrefix || request.Path.StartsWith(RouterPrefix + "/", StringComparison.Ordinal);
                 var name = routed ? _router.Recording(method, request.Path[RouterPrefix.Length..], request.Body) : Recording(method, request.Path);
+                var late = !routed && name is not null && name.StartsWith(LatePrefix, StringComparison.Ordinal);
+                if (late)
+                {
+                    name = name![LatePrefix.Length..];
+                }
+
                 var file = name is null ? null : Path.Combine(routed ? _routerFolder : _folder, name + ".http");
                 if (file is null || !File.Exists(file))
                 {
@@ -132,9 +146,9 @@ internal sealed class ChatStandIn : IDisposable
                     return;
                 }
 
-                _say($"   chat stand-in: {method} answered with {name}");
+                _say($"   chat stand-in: {method} answered with {name}{(late ? ", late" : string.Empty)}");
                 var bytes = await File.ReadAllBytesAsync(file, _stop.Token);
-                var started = Environment.TickCount64;
+                var started = Environment.TickCount64 + (late ? LateMs : 0);
                 foreach (var line in await File.ReadAllLinesAsync(file + ".chunks.txt", _stop.Token))
                 {
                     if (line.Length == 0 || !char.IsDigit(line[0]))

@@ -505,7 +505,9 @@ the connection form, `http://127.0.0.1:<port>/<models recording>/<reply recordin
 the first, a message with the second (`models/reply-lines` for a reply of eight seconds to stop, `models-no-key/...`
 for a key refused at Go, `models/bad-request` for a refused message). A reply of several recordings joined by `+`
 answers the address's messages in turn, the last for every one after it (`models/reply-short+too-long+reply-short`,
-axChat's script 11). Any other request gets a 404 of the stand-in's own. Nothing leaves the computer, so the script's `# Needs:` line names no network and the script is not live; the
+axChat's script 11). A models recording written `late-<recording>` is answered with that recording five seconds
+late (`late-models/reply-short`, axChat's script 03): a Go that takes a while, so that a message can be sent
+meanwhile. Any other request gets a 404 of the stand-in's own. Nothing leaves the computer, so the script's `# Needs:` line names no network and the script is not live; the
 listener is in the runner's process and goes with the script, so nothing outlives it.
 
 An address under `/router` (`http://127.0.0.1:<port>/router`) is llama.cpp's router (docs/axChat/SPEC.md CH-10.3):
