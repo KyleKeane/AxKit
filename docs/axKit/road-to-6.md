@@ -48,6 +48,11 @@ from a look is fixed before the next batch; a chain ends when a look finds neith
    stream mode"; deleted for 6.0.0; sign-in through Claude Code's own documented command): an inventory of the screen
    source first, then a batch that gives the stream what only the screen has (sign-in, the Microsoft Store copy, AI
    help's conversation), then a batch that removes the screen source, its parser, tests, recordings and verification.
+   Widened the same day (his second answer): in 6.0.0 Claude Code becomes a source inside axChat, over its stream, and
+   axClaude retires in the same release. The design is written in `docs/axChat` before any build (from the inventory,
+   checked against `spin-out.md` section 8): each conversation bound to one source and named; nothing of one source's
+   conversation reaching another; axChat never read by AI help or the AI tools, for every source; Claude Code's
+   permissions, questions and tools with their AI cautions (rule 11).
 
 Done when: each is committed with its look clean of High and Medium.
 

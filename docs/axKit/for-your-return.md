@@ -72,6 +72,13 @@ Updated 2026-11-28, early morning.
   Stage A item 4 of `road-to-6.md`: an inventory, then the stream given sign-in, the Microsoft Store copy and AI
   help's conversation, then the screen source, its parser, tests and recordings removed. Until it is done, no work goes
   into the screen parsers, and a new Claude Code version is verified on the stream alone.
+- **Your second answer of 2026-12-01**: Claude Code becomes a source inside axChat in 6.0.0, and axClaude retires in
+  the same release (my recommendation was after 6.0.0, designed first; you chose now). My decisions, yours to turn
+  back: each conversation is bound to one source and the window names it (title and status); nothing of one source's
+  conversation reaches another; axChat stays never read by AI help and the AI tools, whatever the source (so a Claude
+  Code conversation is no longer readable by them, as axClaude's is today); Claude Code's permissions, questions and
+  tools keep their AI cautions; the design is written before any build. The work comes after axChat's https batch and
+  is the largest of the release.
 - **Your answers of 2026-12-01 morning**: the firewall rule is offered, not required (axChat shows the command and
   says what is not covered without it); https to every server, this computer included, with Windows' verification or
   a fingerprint pinned after one question; axChat makes and pins a certificate for the server it starts. That settles
