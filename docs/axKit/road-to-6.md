@@ -85,7 +85,8 @@ and the page is generated.
 
 For each app, the review axChat had: its threat model written (what it trusts, what is the operating system's
 boundary), a read-only look at its data paths against its declaration, the findings fixed, a second look until clean.
-In order of what they touch: axPass, axClip, axClaude, axTerminal, axGIT (parked, but its trust is the most exposed),
+In order of what they touch: axPass, axClip, axChat's Claude Code connection (axClaude retires in 6.0.0, stage A item
+4), axTerminal, axGIT (parked, but its trust is the most exposed),
 axFile, axMCP and the AI tools, axHelp, then the rest. Done when: every app's chain ends clean.
 
 ### Stage E: documents and procedures into code (a specification for Fable first, then the assistant)
