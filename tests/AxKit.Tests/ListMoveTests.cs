@@ -90,4 +90,16 @@ public sealed class ListMoveTests
         // A section of two moved up past x, b hidden: right after a, the shown row now before them.
         Assert.Equal(["a", "c", "d", "b", "x"], ListMove.Among(["a", "b", "x", "c", "d"], ["a", "c", "d", "x"], ["c", "d"]));
     }
+
+    [Fact]
+    public void A_section_move_among_the_rows_shown_carries_its_hidden_rows()
+    {
+        // The third look at K3, L1, the reviewer's probe: H1 with a and the hidden x moved below H2; x goes with its
+        // section instead of staying before H2, where it would have fallen out of every section.
+        Assert.Equal(["H2", "b", "H1", "a", "x"], ListMove.Among(["H1", "a", "x", "H2", "b"], ["H2", "b", "H1", "a"], ["H1", "a"], headings: ["H1", "H2"]));
+        // The last section moved up: its hidden row y goes along too.
+        Assert.Equal(["H2", "b", "y", "H1", "a"], ListMove.Among(["H1", "a", "H2", "b", "y"], ["H2", "b", "H1", "a"], ["H2", "b"], headings: ["H1", "H2"]));
+        // An item move is unchanged by headings: the hidden x keeps its place.
+        Assert.Equal(["H1", "x", "c", "a", "H2"], ListMove.Among(["H1", "a", "x", "c", "H2"], ["H1", "c", "a", "H2"], ["a"], headings: ["H1", "H2"]));
+    }
 }

@@ -277,6 +277,199 @@ public sealed class MarkdownMoveTests
     }
 
     [Fact]
+    public void A_code_line_under_an_item_of_any_depth_keeps_its_characters()
+    {
+        // The third look at K3, H1, the reviewer's case: a Makefile under an item of the second level (its fence at 4
+        // columns, past the 3 a fence of the first level has); the tab before gcc stays a tab, deeper and shallower.
+        var make = "- a\n  - x\n  - b\n\n    ```make\n    all:\n    \tgcc main.c\n    ```";
+        var b = make.IndexOf("- b", StringComparison.Ordinal) + 2;
+        Assert.Equal(
+            "- a\n  - x\n    - b\n\n      ```make\n      all:\n      \tgcc main.c\n      ```",
+            Apply(make, MarkdownMove.ListDepth(make, b, deeper: true)));
+        Assert.Equal(
+            "- a\n  - x\n- b\n\n  ```make\n  all:\n  \tgcc main.c\n  ```",
+            Apply(make, MarkdownMove.ListDepth(make, b, deeper: false)));
+
+        // An indented code block of tabs: the code starts four columns past b's words (6); the tabs before it become
+        // spaces (the one across column 6 is read as spaces by CommonMark too), the tab after it stays.
+        var indented = "- a\n- b\n\n\t\t\tcode";
+        Assert.Equal(
+            "- a\n  - b\n\n" + new string(' ', 10) + "\tcode",
+            Apply(indented, MarkdownMove.ListDepth(indented, indented.IndexOf('b'), deeper: true)));
+        var back = "- a\n  - b\n\n\t\t\tcode";
+        Assert.Equal(
+            "- a\n- b\n\n" + new string(' ', 6) + "\tcode",
+            Apply(back, MarkdownMove.ListDepth(back, back.IndexOf('b'), deeper: false)));
+
+        // A line indented as far inside a paragraph is no code: its tabs go to spaces and it moves with the item.
+        var lazy = "- a\n- b\n\t\tmore";
+        Assert.Equal("- a\n  - b\n" + new string(' ', 10) + "more", Apply(lazy, MarkdownMove.ListDepth(lazy, lazy.IndexOf('b'), deeper: true)));
+    }
+
+    /// <summary>
+    /// The class of H1 closed: over generated nested lists (bullets and numbers, three levels) with fenced and indented
+    /// code at every level, every move of every item, deeper and shallower, keeps every code line's code (the characters
+    /// from the column where the code starts) and puts the code's start the move's columns further; a line outside the
+    /// moved lines keeps every character.
+    /// </summary>
+    [Fact]
+    public void Every_depth_change_keeps_every_code_lines_code()
+    {
+        var random = new Random(31);
+        for (var round = 0; round < 300; round++)
+        {
+            var (text, lines) = GeneratedList(random);
+            var rows = text.Split('\n');
+            var starts = new List<int>();
+            for (int i = 0, at = 0; i < rows.Length; at += rows[i].Length + 1, i++)
+            {
+                starts.Add(at);
+            }
+
+            for (var i = 0; i < lines.Count; i++)
+            {
+                if (lines[i].Kind != "item")
+                {
+                    continue;
+                }
+
+                foreach (var deeper in new[] { true, false })
+                {
+                    var change = MarkdownMove.ListDepth(text, starts[i] + rows[i].Length, deeper);
+                    var after = Apply(text, change).Split('\n');
+                    Assert.Equal(rows.Length, after.Length);
+                    var delta = Columns(after[i]) - Columns(rows[i]);
+                    for (var j = 0; j < rows.Length; j++)
+                    {
+                        var moved = j > i && lines[j].Ancestors.Contains(i);
+                        if (lines[j].Kind != "code" || (j != i && !moved))
+                        {
+                            if (!moved && j != i)
+                            {
+                                Assert.True(rows[j] == after[j], $"Line {j} changed by a move of line {i} (deeper {deeper}) in:\n{text}");
+                            }
+
+                            continue;
+                        }
+
+                        var code = lines[j].Code;
+                        var message = $"Code of line {j} after a move of line {i} (deeper {deeper}) in:\n{text}\nafter:\n{string.Join('\n', after)}";
+                        Assert.True(after[j].EndsWith(code, StringComparison.Ordinal), message);
+                        var blanks = after[j][..^code.Length];
+                        Assert.True(blanks.Trim(' ', '\t').Length == 0, message);
+                        Assert.True(Columns(blanks) == lines[j].CodeStart + delta, message);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>A generated line: what it is ("item", "fence", "code", "blank"), the item lines it is under, and for code the column where its code starts and the code.</summary>
+    private sealed record GeneratedLine(string Kind, List<int> Ancestors, int CodeStart = -1, string Code = "");
+
+    private static readonly string[] Codes = ["all:", "\tgcc main.c", "x = 1", "  two in", "\t\tdeep", "}"];
+
+    /// <summary>A line's leading blanks in columns, a tab to the next multiple of 4.</summary>
+    private static int Columns(string line)
+    {
+        var column = 0;
+        foreach (var c in line)
+        {
+            if (c is not (' ' or '\t'))
+            {
+                break;
+            }
+
+            column = c == '\t' ? ((column / 4) + 1) * 4 : column + 1;
+        }
+
+        return column;
+    }
+
+    /// <summary>A nested list of up to three levels, each item maybe with a fenced or an indented code block under it.</summary>
+    private static (string Text, List<GeneratedLine> Lines) GeneratedList(Random random)
+    {
+        var rows = new List<string>();
+        var lines = new List<GeneratedLine>();
+
+        void Blanks(int width, int codeStart, List<int> ancestors, string code)
+        {
+            // Blanks to the column where the code starts, a tab now and then where it ends at or before it.
+            var blanks = new System.Text.StringBuilder();
+            var column = 0;
+            while (column < width)
+            {
+                if ((column % 4) == 0 && column + 4 <= width && random.Next(2) == 0)
+                {
+                    blanks.Append('\t');
+                    column += 4;
+                }
+                else
+                {
+                    blanks.Append(' ');
+                    column++;
+                }
+            }
+
+            rows.Add(blanks + code);
+            lines.Add(new GeneratedLine(code.Length == 0 || codeStart < 0 ? "fence" : "code", ancestors, codeStart, code));
+        }
+
+        void Items(int indent, int level, List<int> ancestors)
+        {
+            var numbered = random.Next(2) == 0;
+            var count = random.Next(1, 4);
+            for (var n = 1; n <= count; n++)
+            {
+                var marker = numbered ? $"{n}. " : "- ";
+                var self = rows.Count;
+                rows.Add(new string(' ', indent) + marker + "item" + self);
+                lines.Add(new GeneratedLine("item", ancestors));
+                var content = indent + marker.Length;
+                var mine = new List<int>(ancestors) { self };
+                switch (random.Next(3))
+                {
+                    case 0:
+                        rows.Add(string.Empty);
+                        lines.Add(new GeneratedLine("blank", mine));
+                        var fence = content + random.Next(4);
+                        rows.Add(new string(' ', fence) + "```");
+                        lines.Add(new GeneratedLine("fence", mine));
+                        for (var c = random.Next(1, 4); c > 0; c--)
+                        {
+                            Blanks(fence, fence, mine, Codes[random.Next(Codes.Length)]);
+                        }
+
+                        rows.Add(new string(' ', fence) + "```");
+                        lines.Add(new GeneratedLine("fence", mine));
+                        rows.Add(string.Empty);
+                        lines.Add(new GeneratedLine("blank", mine));
+                        break;
+                    case 1:
+                        rows.Add(string.Empty);
+                        lines.Add(new GeneratedLine("blank", mine));
+                        for (var c = random.Next(1, 4); c > 0; c--)
+                        {
+                            Blanks(content + 4, content + 4, mine, Codes[random.Next(Codes.Length)]);
+                        }
+
+                        rows.Add(string.Empty);
+                        lines.Add(new GeneratedLine("blank", mine));
+                        break;
+                }
+
+                if (level < 3 && random.Next(2) == 0)
+                {
+                    Items(content, level + 1, mine);
+                }
+            }
+        }
+
+        Items(0, 1, []);
+        return (string.Join('\n', rows), lines);
+    }
+
+    [Fact]
     public void Alt_Page_keeps_a_line_inside_its_front_matter_or_comment()
     {
         // The last look at K2, L1: front matter and a comment hold their lines as a code block does.

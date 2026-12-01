@@ -5,6 +5,7 @@
 file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
 file "tasks\Home\Fix the tap.json" {"schema":"list.json","Title":"Fix the tap","Done":false}
 file tasks\Home\Broken.json { "format": "axkit-item 1", "fields": [ nope
+file expected-list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
 
 start task {temp}\tasks
 expect state "title":"Lists, axTask
@@ -15,6 +16,20 @@ type Home
 expect focus Home, list
 keys right
 expect said ! Home, 1 item, 1 not readable, Fix the tap
+keys down
+expect focus Broken.json, not readable as an item, Enter opens it in axJSON
+# Check: A damaged item's file takes no part in the list's order
+# Bundle AX-8.18, TK-4.6 (the third look at K3, M1): on it the move says why; nothing moves past it, Ctrl+Page Down
+# stops before it, and the list's configuration is not written.
+keys alt+up
+expect said ! This file could not be read; it cannot be moved
+keys up
+expect focus Fix the tap
+keys alt+down
+expect said ♪ Edge
+keys ctrl+pagedown
+expect said ♪ Edge
+run fc /b "tasks\Home\list.json" expected-list.json
 keys down
 expect focus Broken.json, not readable as an item, Enter opens it in axJSON
 # Check: Rename and Delete leave a damaged item's file alone

@@ -7,8 +7,9 @@ namespace AxAutomate.Core;
 /// in a question that ended on the answer before the one landed on), pure: the window's channel answers <c>last</c>
 /// with its last word (<c>word</c>: the row a list sent its focus for again, or its last announcement, whichever came
 /// later), when it came (<c>at</c>, ms of the window's clock), when its last key was posted (<c>keyAt</c>) and the row
-/// its list rests on (<c>selected</c>). The check holds when the word came after the last key and names that row (the
-/// one holds the other: a hotkey window's words add the row's place to the row). Tested in <c>LastWordTests</c>.
+/// its list rests on (<c>selected</c>). The check holds when the word came after the last key and names that row whole
+/// (<see cref="Names"/>). It checks axKit's own resend, not what NVDA heard: that hearing stays owed. Tested in
+/// <c>LastWordTests</c>.
 /// </summary>
 public static class LastWord
 {
@@ -27,13 +28,21 @@ public static class LastWord
             var selected = Text(root, "selected");
             return word.Length > 0 && selected.Length > 0
                 && Number(root, "at") >= Number(root, "keyAt")
-                && (word.Contains(selected, StringComparison.OrdinalIgnoreCase) || selected.Contains(word, StringComparison.OrdinalIgnoreCase));
+                && Names(word, selected);
         }
         catch (JsonException)
         {
             return false;
         }
     }
+
+    /// <summary>
+    /// Whether the word names the row, whole: the row itself, or the row with what a hotkey window adds after a comma
+    /// ("Notepad, 3 of 5"). Never a part of it either way (the third look at K3, L3): "Yes" said while the list rests on
+    /// "Yes, and don't ask again" is the answer before, not the one landed on.
+    /// </summary>
+    private static bool Names(string word, string selected) =>
+        word == selected || word.StartsWith(selected + ", ", StringComparison.Ordinal);
 
     private static string Text(JsonElement root, string name) =>
         root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() ?? string.Empty : string.Empty;

@@ -26,6 +26,18 @@ public sealed class LastWordTests
     }
 
     [Fact]
+    public void Only_the_whole_row_holds_never_a_part_of_it()
+    {
+        // The third look at K3, L3: "Yes" said while the list rests on "Yes, and don't ask again" is the answer before.
+        Assert.False(LastWord.Rests("""{"word":"Yes","at":900,"keyAt":850,"selected":"Yes, and don't ask again"}"""));
+        // A row whose name holds another's: "Notepad 2" is not "Notepad", with a place added or not.
+        Assert.False(LastWord.Rests("""{"word":"Notepad 2, 3 of 5","at":900,"keyAt":850,"selected":"Notepad"}"""));
+        Assert.False(LastWord.Rests("""{"word":"Notepad","at":900,"keyAt":850,"selected":"Notepad 2"}"""));
+        // A word that only holds the row somewhere inside it.
+        Assert.False(LastWord.Rests("""{"word":"Moved down: Cheese, 3 of 3","at":900,"keyAt":850,"selected":"Cheese"}"""));
+    }
+
+    [Fact]
     public void The_capture_logs_focus_lines_are_no_speech()
     {
         // The add-on logs every focus NVDA takes (tools/nvda-capture); the runner reads speech alone.

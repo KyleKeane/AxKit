@@ -108,8 +108,9 @@ shared shape and says what goes (section 9), and section 8 is the work in small 
   read-only variant with a list of details under it.
 - Apps today: axDown, axJSON, axPreview. They share the whole shell already; each gives its jumps, its commands,
   and its offers.
-- FW-4.4 **The options of a place** (`EditorOffer`: Alt+Right the list of them, Alt+Down and Alt+Up the next and
-  the previous, Alt+Left add one; axJSON's AJ-5) are the type's, open to every editor. axDown has none yet; what
+- FW-4.4 **The options of a place** (`EditorOffer`, each with the key its app gives it in its own table; axJSON's
+  AJ-5, since 2026-11-30 Ctrl+P the list of them, Ctrl+D and Ctrl+Shift+D the next and the previous, Ctrl+M add a
+  member) are the type's, open to every editor. axDown has none yet; what
   it would offer (a heading's level, a link's target, a list item's check) is a later item.
 - Nothing structural is left to do in this type.
 

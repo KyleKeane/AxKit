@@ -242,8 +242,10 @@ including while the user works, because nothing takes the foreground.
     through the channel's `press`, none handled before the next arrives, as a fast run of arrows; with NVDA it presses
     them as `keys` does. `expect last` asks the channel's `last` (the window's last word: a list's resting row sent
     again, or its last announcement, whichever came later; when it came; when the last key was posted; the row its list
-    rests on) and passes, within 5 s, when the word came after the last key and names that row
-    (`AxAutomate.Core/LastWord`). The resting row is kept off the timeline, so traces and the other expectations read
+    rests on) and passes, within 5 s, when the word came after the last key and names that row whole: the row itself,
+    or the row with a hotkey window's place after a comma, never a part of it (`AxAutomate.Core/LastWord`; the third
+    look at K3, L3). It checks axKit's own resend, the word the window gave, not what NVDA heard: that hearing stays
+    owed (`docs/axKit/owed.md`). The resting row is kept off the timeline, so traces and the other expectations read
     as before. With NVDA the capture add-on also logs every focus NVDA takes as a "focus" line, which the runner never
     takes for speech (`Speech.Heard`).
   - `do <name>` (2026-11-15, `user-workflows.md` WF-4): runs a command of the current window by its name, the way a

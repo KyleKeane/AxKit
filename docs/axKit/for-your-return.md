@@ -72,6 +72,14 @@ Updated 2026-11-28, early morning.
   Stage A item 4 of `road-to-6.md`: an inventory, then the stream given sign-in, the Microsoft Store copy and AI
   help's conversation, then the screen source, its parser, tests and recordings removed. Until it is done, no work goes
   into the screen parsers, and a new Claude Code version is verified on the stream alone.
+- **Claude Code in axChat, the design** (`docs/axChat/claude-code-source.md`, 2026-12-01): the inventory found sign-in
+  documented as `claude auth login`, with `claude auth status` saying by its exit code whether you are signed in. My
+  decisions, section 2, yours to turn back: the AI tools off for a Claude Code connection unless that connection turns
+  them on (axHelp's does); the offered command retired (over the stream it never ran); a login code pasted by hand not
+  taken in 6.0.0 (the notice says to sign in from a terminal then); Claude Code's own session files said plainly, since
+  axChat cannot change them; the raw recording kept as a Developer item. Open, section 3: the Microsoft Store copy needs
+  a measurement, or 6.0.0 says Claude Code is not there yet; with the screen gone there is no way back if a Claude Code
+  version breaks the stream; your own use of the stream and its NVDA hearing are owed before the release.
 - **Your second answer of 2026-12-01**: Claude Code becomes a source inside axChat in 6.0.0, and axClaude retires in
   the same release (my recommendation was after 6.0.0, designed first; you chose now). My decisions, yours to turn
   back: each conversation is bound to one source and the window names it (title and status); nothing of one source's
@@ -270,6 +278,11 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **The lists' fixes (K3b)**: decisions you can turn back: in axDown, on a code line under a moved item, the one tab
+  that crosses the column where the code starts becomes spaces (CommonMark reads it so; every character of the code
+  is kept); the words "This file could not be read; it cannot be moved" (axTask) and "This row cannot be moved"
+  (others); Ctrl+Page Down stops at the last item before an unreadable row; the hotkey windows also stay silent while
+  a notice shows.
 - **Every list's moves (K3)**: decisions you can turn back: the freed keys, axMedia Ctrl+U and Ctrl+Shift+U for faster
   and slower, axJSON Ctrl+P (choose a value), Ctrl+D and Ctrl+Shift+D (next and previous value), Ctrl+M (add a
   member); an item never moves past a heading, and rows before the first heading stay first; axMedia's queue can be

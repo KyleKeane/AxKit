@@ -28,6 +28,20 @@ keys ctrl+delete
 expect said ! Filter cleared
 expect list "Home, list, 3 items","Shopping, list, 1 item"
 
+# Check: The palette says nothing over the notice of the command it ran
+# Bundle AX-10.4, AX-7.14 (the third look at K3, M2): an arrow and Enter in one burst; Filter's notice opens, and the
+# word the palette's list rested on is never said over it.
+keys f1
+expect state "notice":"Command palette"
+type filter
+expect said 1 of
+burst up enter
+expect focus "name":"Name contains"
+refuse said No commands match
+refuse said 1 of
+keys escape
+expect state "notice":null
+
 # Goal: Put a list's items in the order of their names
 # In Home: Options, Sort by, Name; then the list's own order again.
 type h

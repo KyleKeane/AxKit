@@ -229,7 +229,8 @@ public abstract class HotkeyForm : AxKitForm
     /// <summary>The first match and the count, or that nothing matches, after the typing paused (AS-3.2).</summary>
     private void SayFirst()
     {
-        if (SearchField.Text.Trim().Length == 0)
+        // Never after the window hid or over a notice the match opened (the third look at K3, M2).
+        if (!Visible || NoticeOpen || SearchField.Text.Trim().Length == 0)
         {
             return;
         }
@@ -246,10 +247,11 @@ public abstract class HotkeyForm : AxKitForm
     {
         _speak.Stop();
         Matches.MoveFromField(target, MatchCount);
-        // Nothing when the window hid meanwhile (an Enter in the same burst started the match).
+        // Nothing when the window hid meanwhile (an Enter in the same burst started the match), nor over a notice the
+        // match opened (the third look at K3, M2).
         Matches.AtRest(() =>
         {
-            if (Visible)
+            if (Visible && !NoticeOpen)
             {
                 Announce(MatchCount > 0 && Matches.SelectedIndex >= 0 ? SpokenMatch(Matches.SelectedIndex) : NothingSaid, true);
             }

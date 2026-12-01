@@ -230,8 +230,13 @@ public sealed partial class MediaForm : ItemForm
         // The rows' keys to their files' places in the queue, as the rows were last made.
         var placeOf = Rows.Where(row => row.Tag is int).ToDictionary(row => row.Key, row => ((int)row.Tag!).ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparer.OrdinalIgnoreCase);
         var all = Enumerable.Range(0, _queue.Count).Select(i => i.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToList();
-        var order = ListMove.Among(all, [.. moved.Keys.Select(key => placeOf[key])], [.. moved.Moved.Select(key => placeOf[key])])
-            .Select(place => int.Parse(place, System.Globalization.CultureInfo.InvariantCulture)).ToList();
+        var places = ListMove.Among(all, [.. moved.Keys.Select(key => placeOf[key])], [.. moved.Moved.Select(key => placeOf[key])]);
+        if (OrderUnchanged(all, places))
+        {
+            return;
+        }
+
+        var order = places.Select(place => int.Parse(place, System.Globalization.CultureInfo.InvariantCulture)).ToList();
         var from = int.Parse(placeOf[moved.Moved[0]], System.Globalization.CultureInfo.InvariantCulture);
         if (!_queue.Reorder(order))
         {

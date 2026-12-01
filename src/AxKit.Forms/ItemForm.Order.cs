@@ -58,10 +58,36 @@ public abstract partial class ItemForm
         }
     }
 
-    /// <summary>The rows of a list as the moves see them: the navigator's rows, or the second pane's lines by their index.</summary>
+    /// <summary>
+    /// Whether a row of the navigator takes part in the moves; every row by default. A row that cannot (axTask's file
+    /// that does not read as an item, after the items) ends the rows that move: nothing moves past it or onto it, and
+    /// Ctrl+Page Down stops before it (the third look at K3, M1).
+    /// </summary>
+    protected virtual bool CanMove(ItemRow row) => true;
+
+    /// <summary>The words where the row you are on cannot move and the app said nothing of its own in <see cref="OrderRefused"/>.</summary>
+    private const string CannotMove = "This row cannot be moved";
+
+    /// <summary>The rows of a list as the moves see them: the navigator's rows up to the first that cannot move (<see cref="CanMove"/>), or the second pane's lines by their index.</summary>
     private IReadOnlyList<MoveRow> MoveRowsOf(AxKitList list) => list == Navigator
-        ? [.. _rows.Select(row => new MoveRow(row.Key, row.Name, row.IsSection))]
+        ? [.. _rows.TakeWhile(CanMove).Select(row => new MoveRow(row.Key, row.Name, row.IsSection))]
         : [.. list.Items.Cast<object>().Select((line, index) => new MoveRow(index.ToString(System.Globalization.CultureInfo.InvariantCulture), line.ToString() ?? string.Empty))];
+
+    /// <summary>
+    /// For an app's <see cref="WriteOrder"/>: whether the whole order it worked out is the order it had, in which case
+    /// the edge sound is heard and the app writes nothing, no step for Ctrl+Z and no words of a move (the third look at
+    /// K3, M1: "Moved down" was said once while nothing moved). Names are matched without case.
+    /// </summary>
+    protected static bool OrderUnchanged(IReadOnlyList<string> before, IReadOnlyList<string> after)
+    {
+        if (!before.SequenceEqual(after, StringComparer.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        EventDoor.Raise(EventKind.Edge);
+        return true;
+    }
 
     /// <summary>
     /// One of the eight moves in the list in hand (the menus' Move items call it too): refused with the app's words
@@ -78,6 +104,12 @@ public abstract partial class ItemForm
         }
 
         var rows = MoveRowsOf(list);
+        if (list == Navigator && list.SelectedIndex >= rows.Count && list.SelectedIndex < _rows.Count)
+        {
+            Refuse(CannotMove);
+            return;
+        }
+
         if (ListMove.Refused(rows, list.SelectedIndex, kind) is { } refused)
         {
             Refuse(refused);
@@ -97,7 +129,9 @@ public abstract partial class ItemForm
     private void GoToSectionEdge(bool end)
     {
         var list = ListInHand;
-        var to = ListMove.SectionEdge(MoveRowsOf(list), list.SelectedIndex, end);
+        var rows = MoveRowsOf(list);
+        // From a row that cannot move, after the ones that can: the section of the last that can.
+        var to = ListMove.SectionEdge(rows, Math.Min(list.SelectedIndex, rows.Count - 1), end);
         if (to < 0 || to == list.SelectedIndex)
         {
             EventDoor.Raise(EventKind.Edge);

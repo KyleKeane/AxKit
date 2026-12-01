@@ -179,7 +179,10 @@ selected ones (TK-4.4, TK-4.7).
     (`ItemFolder.UnreadableRow`), and the list's name says how many: "Home, 3 items, 1 not readable". Enter or Ctrl+J
     opens the file in axJSON, Ctrl+E shows it in axFile. F2 and Delete say "Not readable as an item: Enter opens it
     in axJSON, Ctrl+E shows it in axFile" and change nothing; Ctrl+Enter sounds the edge, and Space, which selects
-    items, says the same sentence. The detail pane holds the row's
+    items, says the same sentence. It takes no part in the list's order (TK-4.9; the third look at K3, M1): on it
+    Alt with an arrow or Page says "This file could not be read; it cannot be moved", an item after which it comes
+    moves no further down (the edge sound, nothing written), and Ctrl+Page Down stops at the last item before it.
+    The detail pane holds the row's
     words, what to do, and the file's path. A file that is not `.json` is still only counted (IA-4.6).
   - A list that gathers items (All tasks, a date list, a tag's list, a smart list of the user's) says in its name how
     many files it could not read, "Due today, 2 items, 1 not readable", and ends with one row that says where:

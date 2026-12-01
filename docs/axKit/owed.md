@@ -8,8 +8,8 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 76 owed in all.
-- Owed a hearing with NVDA: 60.
+- 78 owed in all.
+- Owed a hearing with NVDA: 62.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
@@ -17,6 +17,7 @@ dated pass; then the script writes this page again.
 ## Owed a hearing with NVDA
 
 - The NVDA test record: the moves of every list, the keys that made way for them, and the last word after a burst of arrows (batch K3, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
+- The NVDA test record: the moves of every list after their second look (batch K3b, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axDown's moves and jumps after their second look (batch K2b, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axChat takes no connection while a reply is coming (batch C4d, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axChat never adds a reply to a conversation opened while it came, and offers what fits the whole context (batch C4c, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
@@ -73,6 +74,7 @@ dated pass; then the script writes this page again.
 - R-56: the sentence of the AI tools submenu when the setting was changed outside axKit or its key is gone.
 - R-57: the end of the sentence after a report is sent, which says how many waiting reports were not sent.
 - R-61: axMCP's notice that reads a server's whole command line before it is agreed to.
+- R-66: a damaged item named in its list in axTask (leaves when `tests/scripts/axTask/10-damaged-item.txt` has passed with NVDA).
 - R-72: the first press of an action key of a list that moves or opens, in axTask (leaves when `tests/scripts/axTask/04-action-keys.txt` has passed with NVDA).
 - R-95: the refused sound in the apps that refused in silence until 2026-11-25, and the switches' checked and not checked.
 - R-101: axFile's Windows menu opens with its first item read, now tracked through NativeMenu.Track.
@@ -111,6 +113,5 @@ No longer owed: the script each names passed with NVDA listening (`docs/axKit/wo
 - R-63: the notice of an item window when the settings cannot be saved. Heard: `tests/scripts/axTask/11-settings-not-saved.txt` passed with NVDA at 27581744.
 - R-63: the system line of a console window when the settings cannot be saved. Heard: `tests/scripts/axTerminal/12-settings-not-saved.txt` passed with NVDA at 27581744.
 - R-64: the sentence that a remembered path is on the network and was not opened. Heard: `tests/scripts/axFile/10-settings-changed-outside.txt` passed with NVDA at 27581744.
-- R-66: a damaged item named in its list in axTask. Heard: `tests/scripts/axTask/10-damaged-item.txt` passed with NVDA at 27581744.
 - R-69: the sentence of axClip at its first showing when the kept history could not be read. Heard: `tests/scripts/axClip/03-history-not-read.txt` passed with NVDA at 27581744.
 - R-74: the details of a started server in axMCP with their error lines. Heard: `tests/scripts/axMCP/01-start.txt` passed with NVDA at 27581744.

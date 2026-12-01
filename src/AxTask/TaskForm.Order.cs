@@ -39,8 +39,19 @@ public sealed partial class TaskForm
             return "Items are moved in a list of yours: open one first";
         }
 
+        if (SelectedRow() is { Tag: UnreadableTag })
+        {
+            return UnreadableCannotMove;
+        }
+
         return SortedRefusal();
     }
+
+    /// <summary>The words on a file that does not read as an item (TK-4.6): it has no place in the list's order.</summary>
+    private const string UnreadableCannotMove = "This file could not be read; it cannot be moved";
+
+    /// <summary>A file that does not read as an item takes no part in the moves (TK-4.6, after the items): nothing moves past it or onto it, and Ctrl+Page Down stops before it.</summary>
+    protected override bool CanMove(ItemRow row) => row.Tag is not UnreadableTag;
 
     /// <summary>The item you are on moved in its list (TK-4.9): the new order written as one step, hidden done tasks kept in their places.</summary>
     protected override void WriteOrder(AxKitList list, ListMoved moved)
@@ -61,6 +72,11 @@ public sealed partial class TaskForm
         var shown = moved.Keys.Select(StemOf).ToList();
         var all = ItemFolder.Read(folder).Items.Select(file => StemOf(file.Path)).ToList();
         var order = ListMove.Among(all, shown, [.. moved.Moved.Select(StemOf)]);
+        if (OrderUnchanged(all, order))
+        {
+            return;
+        }
+
         var listFile = Path.Combine(folder, ItemDocument.ListFile);
         var written = ListOrder.WithOrder(config.Config, order).ToText();
         Commit(new Step([FileChange.Write(listFile, config.Text, written)], moved.Said), item.Path);

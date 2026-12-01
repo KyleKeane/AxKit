@@ -183,10 +183,28 @@ public static class ListMove
     /// done tasks hidden, a filter): <paramref name="moved"/> leave their places in <paramref name="all"/> and go, in
     /// their order, right after the shown row now before them, or right before the one now after them when they are
     /// first. Names are matched without case; a row of <paramref name="all"/> the list did not show keeps its place
-    /// among the others.
+    /// among the others, except in a section move: when the first row moved is one of <paramref name="headings"/>, every
+    /// row of <paramref name="all"/> from it up to the next heading goes with it, the hidden ones too, so that none is
+    /// left under the section before (the third look at K3, L1). axTask's and axMedia's orders have no headings today.
     /// </summary>
-    public static List<string> Among(IReadOnlyList<string> all, IReadOnlyList<string> shownAfter, IReadOnlyList<string> moved)
+    public static List<string> Among(IReadOnlyList<string> all, IReadOnlyList<string> shownAfter, IReadOnlyList<string> moved, IReadOnlyCollection<string>? headings = null)
     {
+        var headingSet = new HashSet<string>(headings ?? [], StringComparer.OrdinalIgnoreCase);
+        if (moved.Count > 0 && headingSet.Contains(moved[0]))
+        {
+            var start = all.ToList().FindIndex(name => name.Equals(moved[0], StringComparison.OrdinalIgnoreCase));
+            if (start >= 0)
+            {
+                var end = start + 1;
+                while (end < all.Count && !headingSet.Contains(all[end]))
+                {
+                    end++;
+                }
+
+                moved = [.. all.Skip(start).Take(end - start)];
+            }
+        }
+
         var movedSet = new HashSet<string>(moved, StringComparer.OrdinalIgnoreCase);
         var rest = all.Where(name => !movedSet.Contains(name)).ToList();
         int IndexOf(string wanted) => rest.FindIndex(other => other.Equals(wanted, StringComparison.OrdinalIgnoreCase));

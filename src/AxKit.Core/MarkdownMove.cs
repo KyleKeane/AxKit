@@ -307,12 +307,12 @@ public static class MarkdownMove
         var delta = indent - item.Indent;
         var contents = new List<string>(lines.Contents);
         var end = SubtreeEnd(lines, line, item);
-        var code = MarkdownOutline.CodeBlocks(text);
+        var code = CodeStarts(lines, items, line, end, item);
         for (var i = line; i < end; i++)
         {
             if (!lines.IsBlank(i))
             {
-                contents[i] = Shift(contents[i], item.Indent, delta, inCode: code[i] >= 0);
+                contents[i] = Shift(contents[i], item.Indent, delta, code[i - line]);
             }
         }
 
@@ -459,46 +459,110 @@ public static class MarkdownMove
     }
 
     /// <summary>
+    /// For each of the moved lines, <paramref name="line"/> to <paramref name="end"/>: the column where the line's code
+    /// starts when it is code, -1 when it is not (the third look at K3, H1). Found against the items of the moved lines,
+    /// as CommonMark does, so that code under an item of any depth is code: a fence is indented up to three columns past
+    /// the content column of the item it is under, and its inner lines' code starts at the fence's indentation; an
+    /// indented code block is indented four columns or more past that content column, after a blank line or another
+    /// block (never inside a paragraph), and its code starts four columns past it.
+    /// </summary>
+    private static int[] CodeStarts(MarkdownSections.Lines lines, Dictionary<int, ListItem> items, int line, int end, ListItem item)
+    {
+        var starts = new int[end - line];
+        Array.Fill(starts, -1);
+        // The content columns of the items the line is under, the moved item's at the bottom.
+        var under = new Stack<int>();
+        under.Push(item.Content);
+        var paragraph = item.Text.Length > 0;
+        var fence = string.Empty;
+        var fenceColumn = 0;
+        var fenceDepth = 0;
+        for (var i = line + 1; i < end; i++)
+        {
+            if (lines.IsBlank(i))
+            {
+                paragraph = false;
+                continue;
+            }
+
+            var content = lines.Contents[i];
+            var indent = MarkdownOutline.Indentation(content);
+            while (under.Count > 1 && indent < under.Peek())
+            {
+                under.Pop();
+            }
+
+            var trimmed = content.TrimStart(' ', '\t');
+            var relative = indent - under.Peek();
+            if (fence.Length > 0 && under.Count >= fenceDepth)
+            {
+                if (relative <= 3 && trimmed.StartsWith(fence, StringComparison.Ordinal) && trimmed.TrimEnd().Trim(fence[0]).Length == 0)
+                {
+                    fence = string.Empty;
+                }
+                else
+                {
+                    starts[i - line] = fenceColumn;
+                }
+
+                continue;
+            }
+
+            // A fence ends with the item it is under.
+            fence = string.Empty;
+            if (relative >= 4 && !paragraph)
+            {
+                starts[i - line] = under.Peek() + 4;
+                continue;
+            }
+
+            var run = trimmed.Length - trimmed.TrimStart(trimmed.Length > 0 ? trimmed[0] : ' ').Length;
+            if (relative <= 3 && trimmed.Length > 0 && trimmed[0] is '`' or '~' && run >= 3)
+            {
+                fence = trimmed[..run];
+                fenceColumn = indent;
+                fenceDepth = under.Count;
+                paragraph = false;
+                continue;
+            }
+
+            if (relative <= 3 && items.TryGetValue(i, out var nested))
+            {
+                under.Push(nested.Content);
+                paragraph = nested.Text.Length > 0;
+                continue;
+            }
+
+            paragraph = !trimmed.StartsWith('#');
+        }
+
+        return starts;
+    }
+
+    /// <summary>
     /// A line with <paramref name="delta"/> columns of indentation put in (more than 0) or taken out at the column
     /// <paramref name="at"/>, the moved item's own indentation (M6): the spaces go in right there, and taking out removes
-    /// the columns just in front of it, so that the blanks before and after keep their characters. A tab across the
-    /// column where the change is made is written as its spaces first (a tab counted to the next multiple of 4); a line
-    /// indented less than <paramref name="at"/> changes at the end of its blanks. On a line that is no fenced code
-    /// (<paramref name="inCode"/> false) every tab of the leading blanks after that column is written as its spaces too,
-    /// since a tab after the columns put in or taken out would still end at the same multiple of 4 and the line would
-    /// not move with the item (the last look at K2, M1: a tab-indented child left behind by a move of 3 columns); a code
-    /// line keeps its characters after the column.
+    /// the columns just in front of it, so that the blanks before and after keep their characters. Every tab of the
+    /// leading blanks that ends past the column where the change starts is written as its spaces first (a tab counted to
+    /// the next multiple of 4), since a tab after the columns put in or taken out would still end at the same multiple
+    /// of 4 and the line would not move with the item (the last look at K2, M1: a tab-indented child left behind by a
+    /// move of 3 columns); a line indented less than <paramref name="at"/> changes at the end of its blanks. On a code
+    /// line (<paramref name="codeStart"/> 0 or more) only the tabs that start before its code are: from that column on,
+    /// every character of the code stays as it was (M6; the third look at K3, H1: a Makefile's tab under an item of the
+    /// second level).
     /// </summary>
-    private static string Shift(string content, int at, int delta, bool inCode)
+    private static string Shift(string content, int at, int delta, int codeStart)
     {
         var from = Math.Max(0, at + Math.Min(0, delta));
-        var line = inCode ? TabAsSpaces(TabAsSpaces(content, from), at) : TabsAsSpaces(content, from);
+        var line = TabsAsSpaces(content, from, codeStart < 0 ? int.MaxValue : codeStart);
         var index = IndexOfColumn(line, at);
         return delta > 0
             ? line[..index] + new string(' ', delta) + line[index..]
             : line[..IndexOfColumn(line, from)] + line[index..];
     }
 
-    /// <summary>The line with the tab of its leading blanks that spans across <paramref name="column"/> written as spaces; the line itself when none does.</summary>
-    private static string TabAsSpaces(string content, int column)
-    {
-        var at = 0;
-        for (var i = 0; i < content.Length && content[i] is ' ' or '\t' && at < column; i++)
-        {
-            var next = MarkdownOutline.Column(at, content[i]);
-            if (content[i] == '\t' && next > column)
-            {
-                return content[..i] + new string(' ', next - at) + content[(i + 1)..];
-            }
-
-            at = next;
-        }
-
-        return content;
-    }
-
-    /// <summary>The line with every tab of its leading blanks that ends past <paramref name="column"/> written as its spaces; the tabs before the column kept.</summary>
-    private static string TabsAsSpaces(string content, int column)
+    /// <summary>The line with every tab of its leading blanks that ends past <paramref name="column"/> and starts before <paramref name="until"/> written as its spaces; the other tabs kept.</summary>
+    private static string TabsAsSpaces(string content, int column, int until)
     {
         var written = new System.Text.StringBuilder();
         var at = 0;
@@ -506,7 +570,7 @@ public static class MarkdownMove
         for (; i < content.Length && content[i] is ' ' or '\t'; i++)
         {
             var next = MarkdownOutline.Column(at, content[i]);
-            written.Append(content[i] == '\t' && next > column ? new string(' ', next - at) : content[i].ToString());
+            written.Append(content[i] == '\t' && next > column && at < until ? new string(' ', next - at) : content[i].ToString());
             at = next;
         }
 

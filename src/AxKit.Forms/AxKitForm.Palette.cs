@@ -47,6 +47,14 @@ public abstract partial class AxKitForm
         FillPalette();
     }
 
+    /// <summary>
+    /// Whether the notice showing is the palette (its field's keys are the palette's): a word of the palette that waits,
+    /// for the pause after typing or for the end of a burst, is said only then, never over the notice a command it ran
+    /// opened (the third look at K3, M2: a Down and an Enter in one burst had "Filter..., 1 of 3" said over Filter's field).
+    /// </summary>
+    private bool PaletteShows() =>
+        NoticeOpen && Overlay.Shown?.Input?.KeyHook is { } hook && hook.Equals((Func<Keys, bool>)OnPaletteKey);
+
     private void OnPaletteTyped()
     {
         _paletteSpeak.Stop();
@@ -69,7 +77,7 @@ public abstract partial class AxKitForm
     private void SayFirstPaletteMatch()
     {
         _paletteSpeak.Stop();
-        if (!NoticeOpen || Overlay.InputText.Trim().Length == 0)
+        if (!PaletteShows() || Overlay.InputText.Trim().Length == 0)
         {
             return;
         }
@@ -100,12 +108,12 @@ public abstract partial class AxKitForm
         // At an end nothing moves: the edge earcon, and then the match again, so that the last thing heard is the
         // position and not the typed text (AX-10.4); the list under the field does it, as the hotkey windows' does.
         // Said once the keys of a burst are handled, the match the list rests on, once per burst (AX-7.14); nothing
-        // when the palette closed meanwhile.
+        // when the palette closed meanwhile, even with the notice of the command it ran open in its place.
         Overlay.MoveMatch(wanted, _paletteShown.Count);
         var palette = _paletteShown;
         Overlay.MatchesAtRest(() =>
         {
-            if (!NoticeOpen || !ReferenceEquals(palette, _paletteShown))
+            if (!PaletteShows() || !ReferenceEquals(palette, _paletteShown))
             {
                 return;
             }

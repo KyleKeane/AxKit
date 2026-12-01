@@ -1445,7 +1445,11 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   - The selection stays on the moved item, and one announcement says what moved and its new place: "Moved up: Fix
     the tap, 3 of 12", "Moved to the top: Bread, 1 of 4 in Groceries", "Section moved down: Home, 2 of 3"; where nothing
     is passed, the edge sound alone. A row the list does not show (a filter, axTask's hidden done tasks) keeps its
-    place among the others (`ListMove.Among`).
+    place among the others (`ListMove.Among`); a section's move carries the hidden rows of its section with it.
+  - A row that takes no part in the order (`CanMove`: axTask's file that does not read as an item, TK-4.6) ends the
+    rows that move: nothing moves past it or onto it, Ctrl+Page Down stops before it, and on it the move says why, in
+    the app's words or "This row cannot be moved". A move whose whole order comes out as it was writes nothing, no
+    step for Ctrl+Z, and sounds the edge (`OrderUnchanged`; the third look at K3, M1).
   - The keys are in every item window's table (`ItemKeys.Moves`, `ListMoveKeysTests`: no app leaves them out), taken
     from the bundle's paragraph keys on purpose for Ctrl+Page (`KeyTests`' overrides, as the section keys are).
 
@@ -1786,7 +1790,10 @@ for the command palette? that seems like something very important and i want it 
   the command acts where the user was; a checked setting run this way says its new state, "Word wrap, not checked",
   since no menu shows it. Enter on a line of the text says the line again and the palette stays. Enter with nothing
   matching says "No commands match …" and the palette stays. **Escape**
-  closes the palette with the focus back and nothing run.
+  closes the palette with the focus back and nothing run. A word of the palette that waits, the first match after
+  the pause in typing or the row a burst of keys rests on (AX-7.14), is said only while the palette shows: never
+  after it closed, over the notice the command it ran opened (the third look at K3, M2: a Down and an Enter in one
+  burst had the palette's row said over Filter's field); the hotkey windows' list the same, never while a notice shows.
 - AX-10.5 **Commands only.** The palette holds the window's commands and nothing else, in every app (the maintainer's
   decision of 2026-11-23). Until then a window could add entries of its own after the commands, and axFile added the
   folder's entries, "notes.md, file", "docs, folder". Asked whether every navigator should offer its rows there, he

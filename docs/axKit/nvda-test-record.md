@@ -823,6 +823,23 @@ the scripts of every app whose lists or keys changed. Still owed:
    axJSON's choices on Ctrl+P, Ctrl+D, Ctrl+Shift+D and Ctrl+M (docs/axJSON/nvda-test-plan.md 3a; Ctrl+M types no
    line break).
 
+## Owed: the moves of every list after their second look (batch K3b, 2026-12-01)
+
+What the second look at batch K3 (0ccce427) found, fixed: axDown's deeper and shallower list moves keep every
+character of the code under an item of any depth, a Makefile's tab included (`docs/axDown/SPEC.md` AD-12.7); in
+axTask a file that does not read as an item takes no part in a move ("This file could not be read; it cannot be
+moved" on it, the edge sound past it, Ctrl+Page Down stops before it, nothing written; `docs/axTask/SPEC.md` TK-4.6);
+a move that leaves the order as it was writes nothing and sounds the edge, in every list; the command palette and the
+hotkey windows say no word after they closed, over the notice of the command they ran (`docs/axKit/SPEC.md` AX-10.4);
+`expect last` holds a word to the whole row. Held by `MarkdownMoveTests` (with generated nested lists), `ListMoveTests`
+and `LastWordTests`; played on the hidden desktop, without NVDA: axTask 10 and 22 with their new checks, and the
+scripts of the apps whose lists changed. Still owed:
+
+1. With NVDA listening: `.\nvda-pass.ps1 axTask` (10, 22): the refusal on a damaged item's file and the edge after it;
+   after F1, "filter", and Up with Enter at once, NVDA reads Filter's field and nothing of the palette after it.
+2. By ear, as `expect last` checks only axKit's own resend: the last word after a burst is the row landed on (the
+   section of batch K3 above, item 2).
+
 ## Owed: axDown's moves and jumps after their second look (batch K2b, 2026-12-01)
 
 What the second look at batch K2 (0cb588b3) found, fixed (`docs/axDown/SPEC.md` AD-2.3b, AD-12.7, section 9): the

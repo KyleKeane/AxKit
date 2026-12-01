@@ -453,17 +453,24 @@ assistant's recommendations; which commands, which keys and what is said are ope
     above at its level "No item above it at its level to go under: nothing changed"; at the first level "Level 1:
     nothing changed". Only the indentation changes, at the item's own column: deeper puts the spaces in there and
     keeps the rest of each line, shallower takes out the columns just in front of it (a tab across that column
-    written as its spaces), so each line keeps its own blanks and every character of a fenced block under the item
-    stays as it was (M6); on a line that is no fenced code, every tab of the blanks after that column is written as
-    its spaces too, since a tab after the columns put in would still end at the same multiple of 4 and a child
-    indented with a tab would be left behind by a move of three columns (the last look at K2, M1). A dash in a fenced code block is no item. An ordered item that becomes the first child of
+    written as its spaces), so each line keeps its own blanks and every character of the code under the item stays
+    as it was (M6); on a line that is no code, every tab of the blanks after that column is written as its spaces
+    too, since a tab after the columns put in would still end at the same multiple of 4 and a child indented with a
+    tab would be left behind by a move of three columns (the last look at K2, M1); on a code line only the tabs in
+    front of where its code starts are, the one across that column among them, as CommonMark reads it as spaces. Code
+    is found against the items it is under, as CommonMark does, at any depth (the third look at K3, H1: a Makefile's
+    tab under an item of the second level): a fence indented up to three columns past the words of its item, its code
+    from the fence's indentation; an indented code block four columns or more past them, after a blank line, its code
+    from four columns past them. A dash in a fenced code block is no item. An ordered item that becomes the first child of
     its new parent is numbered 1, its "." or ")" kept, since CommonMark reads an ordered list under an item's words
     as a list only from 1 (the second look at K2, M1, the coordinating session's decision against "not renumbered",
     on the maintainer's return page); no other number changes.
   - In code: each move a pure function of `AxKit.Core/MarkdownMove` to one `MarkdownChange`, on the sections of
     `MarkdownSections` (`MarkdownMoveTests`: nested headings, a section at the end without a final line break, CRLF,
     a list with mixed markers, a fenced block with lines starting with #, and since the second look the renumbered
-    first child, tabs, a line at a code block's edge and a kept selection; `MarkdownSectionsTests` front matter,
+    first child, tabs, a line at a code block's edge and a kept selection, and since the third look at K3 code under
+    an item of any depth, with generated nested lists whose every code line keeps its code through every depth
+    change; `MarkdownSectionsTests` front matter,
     comments and a heading under a list item); `AxDownApp` gives them to the shell as
     `EditorApp.Moves`. **Open, for the maintainer:** the words; whether Alt+Page should go into deeper sections (now
     a line stays under its own heading); whether moving a list item should renumber the rest of an ordered list

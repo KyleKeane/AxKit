@@ -26,5 +26,6 @@ Part of the notes of `src/AxKit.Forms` (the index is `src/AxKit.Forms/CLAUDE.md`
     - a notice whose `OverlayInput` has `Changed` and `ListName`, so that `OverlayPanel` shows `_matches`, an `AxKitList` with its `Field` set, under the field (`SetMatches`, `MatchIndex`, `MoveMatch`, `MatchPage`);
     - the field's `KeyHook` moves through the matches;
     - the 300 ms `_paletteSpeak` timer says the first match;
+    - a word that waits (that timer's, and the row a burst rests on, `MatchesAtRest`) is said only while `PaletteShows`, the notice showing being the palette by its field's `KeyHook`: never over the notice the command it ran opened (the third look at K3, M2);
     - Run is a `StaysOpen` choice that closes the notice itself and posts the entry's action, so that the focus is back where it was (the notice rule) before the command runs.
   - No window adds entries of its own since 2026-11-23 (the maintainer's word: commands only; axFile's folder entries and the hook for them went).
