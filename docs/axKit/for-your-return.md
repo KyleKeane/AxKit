@@ -66,8 +66,11 @@ Updated 2026-11-28, early morning.
   shortening. Both axChat review chains ended with a clean last look; their Lows are items. Your key rules are
   built for every text field (K1) and in axDown (K2, with its fixes K2b): Ctrl and Alt with the arrows and Page,
   Alt+Enter, the no-wrap scroll. Still to do before the release: the lists (K3) and axJSON (K4), then the release
-  preparation. Decisions waiting for you: the firewall rule for the server (my recommendation: required before it
-  starts), the two network questions (`.local`, internal https), and the entries below marked as yours to turn back.
+  preparation. Decisions waiting for you: the entries below marked as yours to turn back.
+- **Your answers of 2026-12-01 morning**: the firewall rule is offered, not required (axChat shows the command and
+  says what is not covered without it); https to every server, this computer included, with Windows' verification or
+  a fingerprint pinned after one question; axChat makes and pins a certificate for the server it starts. That settles
+  the `.local` and internal-https questions. Built as axChat batch C5, before 6.0.0.
 - **Fable and Opus**: on 2026-11-28 you said Fable's credits were nearly spent. Every remaining fix batch has
   its written brief with the decisions in it, and the state, the order and the process are in
   `C:\Temp\axkit-tools\HANDOFF.md`, so that Opus can run them; the design work on branches (the graph's

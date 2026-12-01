@@ -39,6 +39,8 @@ with it, `docs/axClaude/stream-mode.md`), and a sound for each new kind of event
 
 ## Still to come
 
+The order to 6.0.0 and the standard after it are in `road-to-6.md`.
+
 - **A GitHub app over the gh tool** (the user's decision of 2026-11-14, when axTask's GitHub lists were removed and
   axTask became local only): a later project, an access layer over GitHub's own command-line tool.
 - **axChat, a chat app over REST chat APIs** (asked 2026-11-25, high priority; its first stage, the window over llama.cpp's server, built 2026-11-30, the rest in `docs/axChat/build-plan.md`; specified in `docs/axChat/SPEC.md`,
