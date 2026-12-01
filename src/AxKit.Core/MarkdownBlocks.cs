@@ -45,6 +45,12 @@ public sealed record BlockLine(
 
     /// <summary>The line of the item it is directly under: an item's parent, a line's own item; -1 for none.</summary>
     public int Parent => Items.Count == 0 ? -1 : Item is null ? Items[^1] : Items.Count > 1 ? Items[^2] : -1;
+
+    /// <summary>On a setext heading's underline ("===" or "---" under a paragraph, batch K3e, L1), the heading's level, 1 or 2; 0 on any other line.</summary>
+    public int Setext { get; init; }
+
+    /// <summary>On a setext heading's underline, the line of the heading's first line of words; -1 on any other line.</summary>
+    public int SetextFrom { get; init; } = -1;
 }
 
 /// <summary>
@@ -59,8 +65,11 @@ public sealed record BlockLine(
 /// no backtick in the info string), closes with a run as long of the same character, and an unclosed one ends with its
 /// item; an indented code block is four columns or more past that content column, never inside a paragraph, its code
 /// from four columns past it. Front matter at the text's start and HTML comments that start a line hide their lines.
-/// Not read: block quotes as containers, setext headings, HTML blocks other than comments, and CommonMark's rules on
-/// which list items may interrupt a paragraph (any marker starts an item here). Pure, tested in
+/// Since batch K3e: a thematic break ("* * *", "- - -") is no item (M1); a block start continues a paragraph lazily
+/// when it is four columns or more past the words of the last item it reaches (M2); a paragraph's line followed in the
+/// same container by "===" or "---" (no blanks between the marks) is a setext heading of level 1 or 2 (L1); and in
+/// a paragraph only a bullet or "1." / "1)" with words after it interrupts it as an item, in a list's own place any
+/// marker does (L2). Not read: block quotes as containers and HTML blocks other than comments. Pure, tested in
 /// <c>MarkdownBlocksTests</c>.
 /// </summary>
 public static class MarkdownBlocks
@@ -92,6 +101,7 @@ public static class MarkdownBlocks
         var fence = string.Empty;
         var fenceColumn = 0;
         var fenced = -1;
+        var paragraphStart = -1;
         var raw = frontMatterEnd > 0 ? 0 : -1;
         for (var i = 0; i < split.Count; i++)
         {
@@ -134,8 +144,9 @@ public static class MarkdownBlocks
                 matched++;
             }
 
-            // A paragraph's line indented less than its item's words continues it, unless the line starts a block.
-            if (matched < open.Count && leaf == Leaf.Paragraph && !StartsBlock(start, line, trimmed))
+            // A paragraph's line indented less than its item's words continues it, unless the line starts a block, which
+            // it can only less than four columns past the words of the last item it reaches (K3e, M2).
+            if (matched < open.Count && leaf == Leaf.Paragraph && !(indent - ContentOf(open, matched) < 4 && StartsBlock(start, line, trimmed)))
             {
                 lines.Add(Plain(start, line, open));
                 continue;
@@ -175,6 +186,15 @@ public static class MarkdownBlocks
                 continue;
             }
 
+            // "===" or "---" under a paragraph of the same container underlines it: a setext heading (K3e, L1). A lazy
+            // line reaches no paragraph here: a block start above closed it, and anything else continued it.
+            if (leaf == Leaf.Paragraph && SetextLevel(trimmed) is > 0 and var setext)
+            {
+                leaf = Leaf.None;
+                lines.Add(Plain(start, line, open) with { Setext = setext, SetextFrom = paragraphStart });
+                continue;
+            }
+
             if (FenceRun(trimmed) is { Length: > 0 } opening)
             {
                 (leaf, leafDepth, fence, fenceColumn) = (Leaf.Fence, matched, opening, indent);
@@ -195,7 +215,15 @@ public static class MarkdownBlocks
                 continue;
             }
 
-            if (ParseItem(start, line) is { } item)
+            if (IsBreak(trimmed))
+            {
+                leaf = Leaf.None;
+                lines.Add(Plain(start, line, open));
+                continue;
+            }
+
+            // Inside a paragraph of its own container only a bullet or "1." with words starts an item (K3e, L2).
+            if (ParseItem(start, line) is { } item && (leaf != Leaf.Paragraph || Interrupts(item)))
             {
                 open.Add((i, item));
                 leafDepth = open.Count;
@@ -220,6 +248,7 @@ public static class MarkdownBlocks
                 else
                 {
                     leaf = HeadingLevel(item.Text) > 0 ? Leaf.None : Leaf.Paragraph;
+                    paragraphStart = i;
                 }
 
                 lines.Add(new BlockLine(start, line, Lines(open), item, code, codeStart, Hidden: false, -1, -1, string.Empty));
@@ -232,7 +261,7 @@ public static class MarkdownBlocks
             }
             else if (leaf != Leaf.Paragraph)
             {
-                (leaf, leafDepth) = (Leaf.Paragraph, matched);
+                (leaf, leafDepth, paragraphStart) = (Leaf.Paragraph, matched, i);
             }
 
             lines.Add(Plain(start, line, open));
@@ -306,7 +335,7 @@ public static class MarkdownBlocks
     /// The list item a line opens, at any indentation: a bullet (<c>-</c>, <c>*</c>, <c>+</c>) or up to nine digits with
     /// <c>.</c> or <c>)</c>, then a blank or the line's end; null otherwise. Its content column (CommonMark 5.2): after
     /// the blanks that follow the marker, counted by tab stops; none (an empty item) or five and more (code inside the
-    /// item) give the marker's end and one.
+    /// item) give the marker's end and one. A thematic break ("* * *", "- - -") is none (K3e, M1).
     /// </summary>
     internal static ListItem? ParseItem(int start, string s)
     {
@@ -318,7 +347,7 @@ public static class MarkdownBlocks
             i++;
         }
 
-        if (i >= s.Length)
+        if (i >= s.Length || IsBreak(s[i..]))
         {
             return null;
         }
@@ -411,6 +440,25 @@ public static class MarkdownBlocks
         var marks = trimmed.Where(c => c is not (' ' or '\t')).ToList();
         return marks.Count >= 3 && marks[0] is ('-' or '*' or '_') && marks.All(c => c == marks[0]);
     }
+
+    /// <summary>
+    /// 1 for a setext underline of <c>=</c>, 2 for one of <c>-</c> (one or more of the same mark, blanks after them
+    /// allowed and none between them, CommonMark 4.3); 0 for anything else. The caller holds it to under four columns.
+    /// </summary>
+    internal static int SetextLevel(string trimmed)
+    {
+        var marks = trimmed.TrimEnd(' ', '\t');
+        return marks.Length == 0 || marks.Trim(marks[0]).Length > 0 ? 0 : marks[0] switch
+        {
+            '=' => 1,
+            '-' => 2,
+            _ => 0,
+        };
+    }
+
+    /// <summary>Whether an item may interrupt a paragraph (CommonMark 5.2): a bullet, or a number that is 1, with words after it.</summary>
+    private static bool Interrupts(ListItem item) =>
+        item.Text.Length > 0 && (!char.IsAsciiDigit(item.Marker[0]) || item.Marker[..^1].TrimStart('0') == "1");
 
     /// <summary>The content column of the innermost of the first <paramref name="depth"/> open items; 0 for none.</summary>
     private static int ContentOf(List<(int Line, ListItem Item)> open, int depth) => depth > 0 ? open[depth - 1].Item.Content : 0;

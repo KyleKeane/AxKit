@@ -34,13 +34,16 @@
   columns past its item's words or on the item's own line, closed by as long a run of its character, an unclosed one
   ending with its item; indented code four columns past the words, never inside a paragraph), the front matter and
   comments (`Hidden`), and the block numbers the line moves keep together (`Fenced`, `Block`, `BlockName`); a
-  paragraph continues lazily. `SiblingAbove` is the level rule of the moves and the lists. Not read: block quotes as
-  containers, setext headings, other HTML blocks, and which markers may interrupt a paragraph. Tested in
-  `MarkdownBlocksTests`, and through the outline's and the moves' tests.
+  paragraph continues lazily, a block start only less than four columns past the words of the last item it reaches
+  ending it (batch K3e, M2). Since K3e also: a thematic break is no item and ends a paragraph (M1); a setext heading's
+  underline carries `Setext` (its level) and `SetextFrom` (its first line of words) (L1); in a paragraph of its own
+  container only a bullet or "1." with words starts an item (L2). `SiblingAbove` is the level rule of the moves and
+  the lists. Not read: block quotes as containers and other HTML blocks. Tested in `MarkdownBlocksTests`, and
+  through the outline's and the moves' tests.
 - `MarkdownOutline` (docs/axDown/SPEC.md §9; from AxDown.Core): the elements of a Markdown text for navigation keys,
   outside code, a leading front matter block and HTML comments (`BlockLine.Raw` of `MarkdownBlocks`, batch K3d; the
   second look at K2, M5): headings with a level filter (a # line inside a list item is the item's; setext headings
-  are none), links, list items and lists (a list: the first level's items of one marker kind with nothing of the
+  are headings since batch K3e, at their first line of words, `Heading.Underline` where the underline starts), links, list items and lists (a list: the first level's items of one marker kind with nothing of the
   text's own between them), block quotes and tables,
   each with `Next…` and `Previous…` from a caret position returning an `Element` with `Start` and `Spoken`; block
   kinds by line, links by position; `HeadingLineAt`, the caret's line when it is a heading, for the heading sound (AX-7.9);
@@ -61,7 +64,10 @@
   those after its marker, so that every content column moves by the move's columns, the look at 277fd6ba, H1; a code
   line, a whitespace-only one too, keeps every character from where its code starts, the third look at K3, H1, and
   the look at 277fd6ba, L2; a tab across the code's start kept after a move of a multiple of 4, the second look at
-  327a7a3c, L2). Tested in `MarkdownMoveTests`, with generated nested lists that put a tab in every place one can take.
+  327a7a3c, L2; a number that gets shorter takes spaces after it, and Alt+Left numbers the ordered sibling it takes
+  under it 1, batch K3e, H1 and L2); the line moves carry a setext heading's underline with its words (K3e, L1).
+  Tested in `MarkdownMoveTests`, with generated nested lists that put a tab in every place one can take and numbers
+  of one to three digits; `SiblingsLeftBehind` there names the Alt+Left fault left for its item.
 - `MarkdownPlain` (from AxClaude.Core's `ClaudeCodeMarkdown`, moved unchanged on 2026-11-30 for axChat, its second
   use; docs/axChat/SPEC.md CH-4.2): a model's Markdown made plain to read and to hear: bold, italics and code spans
   lose their marks, never inside a code span; a fence line goes and its code stays; a table row is "Column: cell."; a

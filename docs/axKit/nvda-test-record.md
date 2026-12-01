@@ -796,6 +796,21 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: underlined headings, rules and wrapped numbers in axDown's reading (batch K3e, 2026-12-01)
+
+What the second look at ee44004a found in the one reading of Markdown (`AxKit.Core/MarkdownBlocks`;
+`docs/axDown/SPEC.md` AD-12.7 and section 9): Alt+Right on "10." made "1." now puts a space after it, so its words
+stay with the lines under it (H1); "* * *" and "- - -" are rules, no list items (M1); a dash four columns in under an
+item's words it does not reach continues them (M2); a title underlined with `===` or `---` is a heading for the
+heading keys, the heading sound, Ctrl+Page and the moves, which carry the underline with it (L1); in a paragraph only
+a bullet or "1." with words starts an item, and Alt+Left numbers the numbered sibling it takes under it 1 (L2). Held
+by `MarkdownBlocksTests`, `MarkdownMoveTests` (the generated lists with numbers of one to three digits) and
+`MarkdownSectionsTests`, each finding's test seen failing on the old code; played on the hidden desktop, without
+NVDA: the scripts of axDown (22, new, a README with underlined headings) and axPreview. Still owed:
+
+1. With NVDA listening: `.\nvda-pass.ps1 axDown` (22): the heading sound before NVDA reads "Install" on Down, none
+   on its underline, and Ctrl+Shift+Down said "Install, heading level 2".
+
 ## Owed: axDown's list moves and outline on one reading of the columns (batch K3d, 2026-12-01)
 
 What the look at 277fd6ba found, fixed by one structure in place of a fifth patch: axDown's list moves and its

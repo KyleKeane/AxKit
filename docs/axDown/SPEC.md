@@ -93,7 +93,8 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   everything under it, deeper headings with their content, up to the next heading of the same or a higher level, or
   the end of the file; the lines before the first heading are a section of no heading. A line starting with # in a
   fenced code block, a front matter block or an HTML comment, or indented under a list item, is no heading, and a
-  setext heading is none either (section 9). **Ctrl+Shift+Down** and **Ctrl+Shift+Up** go to the next and the
+  setext heading (words underlined with `=` or `-`) is one since batch K3e, its section starting at its words
+  (section 9). **Ctrl+Shift+Down** and **Ctrl+Shift+Up** go to the next and the
   previous heading of any level, exactly as Ctrl+H and Ctrl+Shift+H, said the same way ("Install, heading level 2",
   "No next heading"; the maintainer accepted the overlap as useful). **Ctrl+Page Up** goes to the first line of the
   section the caret is in, its heading (the innermost section: inside a level 3 heading's text, that heading), said
@@ -423,7 +424,10 @@ assistant's recommendations; which commands, which keys and what is said are ope
     the next line or above the one before: "Moved below line 12", the passed line's number now; "3 lines moved above
     line 4"; at the ends "The last line: nothing moved", "The first line: nothing moved". A line inside a fenced code
     block never leaves it: at the block's edge "The top of the code block: nothing moved" or "The bottom of the code
-    block: nothing moved" (L4).
+    block: nothing moved" (L4). A setext heading's lines, its words and its underline, move as one and are passed as
+    one, so that a move never parts a heading from its underline; the sentence counts the lines the caret or the
+    selection touched, and names the passed heading's first line going up and its underline going down (batch K3e,
+    L1).
   - **Shift+Alt+Down** and **Shift+Alt+Up** move the heading section the caret is in (the innermost: inside a level 3
     heading's text, that level 3 section), with everything it holds, past the next or the previous section of the
     same level under the same heading of a higher level: never into a deeper level, never out of its parent. "Moved
@@ -434,7 +438,8 @@ assistant's recommendations; which commands, which keys and what is said are ope
     is under its heading, up to the next heading of any level, so that it stays under the same heading: above the
     first line with text there, or below the last. "Moved to the top of the section Notes" (before the first heading
     "of the text before the first heading"); there already, "At the top of the section Notes: nothing moved"; on a
-    heading line "On a heading: nothing moved" (Shift+Alt+Page Up and Down move a section). A line inside a fenced
+    heading line, a setext heading's underline among them, "On a heading: nothing moved" (Shift+Alt+Page Up and Down
+    move a section); the top is below a setext heading's underline (K3e, L1). A line inside a fenced
     code block goes to the top or the bottom of the block's own lines: "Moved to the top of the code block" (L4);
     so does a line of the front matter, between its "---" lines, and of an HTML comment, between its opening and
     closing lines: "Moved to the bottom of the front matter", "Moved to the top of the comment" (the last look at
@@ -476,7 +481,13 @@ assistant's recommendations; which commands, which keys and what is said are ope
     five spaces and "```"; the look at 277fd6ba, L1). A dash in code is no item. An ordered item that becomes the first child of
     its new parent is numbered 1, its "." or ")" kept, since CommonMark reads an ordered list under an item's words
     as a list only from 1 (the second look at K2, M1, the coordinating session's decision against "not renumbered",
-    on the maintainer's return page); no other number changes.
+    on the maintainer's return page). A number that gets shorter ("10." to "1.") takes as many spaces after it, so
+    that the item's words move by the move's columns and the lines under it stay under it, a code block's bytes kept;
+    where that would make five blanks after the marker (indented code), or the item has no words, its blanks stay and
+    the item's words and the lines under it move by as many columns less (batch K3e, H1). Alt+Left numbers the
+    ordered sibling after it that it takes under it as its first item 1 the same way, its words where they were, since
+    right under the item's words "2." would be read as their text (K3e, L2); when the spaces would make five blanks,
+    it stays as it is. No other number changes.
   - In code: each move a pure function of `AxKit.Core/MarkdownMove` to one `MarkdownChange`, on the sections of
     `MarkdownSections` (`MarkdownMoveTests`: nested headings, a section at the end without a final line break, CRLF,
     a list with mixed markers, a fenced block with lines starting with #, and since the second look the renumbered
@@ -484,8 +495,9 @@ assistant's recommendations; which commands, which keys and what is said are ope
     an item of any depth, with generated nested lists whose every code line keeps its code through every depth
     change, and since the second look at 327a7a3c a fence on an item's own line and a tab across the code's start, and
     since batch K3d a tab after a marker, five blanks after it and whitespace-only lines of code, the generated lists
-    with a tab in every place one can take; `MarkdownBlocksTests` the shared reading; `MarkdownSectionsTests` front matter,
-    comments and a heading under a list item); `AxDownApp` gives them to the shell as
+    with a tab in every place one can take, and since batch K3e numbers of one, two and three digits and setext
+    headings; `MarkdownBlocksTests` the shared reading; `MarkdownSectionsTests` front matter,
+    comments, a heading under a list item and setext headings); `AxDownApp` gives them to the shell as
     `EditorApp.Moves`. **Open, for the maintainer:** the words; whether Alt+Page should go into deeper sections (now
     a line stays under its own heading); whether moving a list item should renumber the rest of an ordered list
     (only the first child is numbered 1 now, M1).
@@ -617,13 +629,20 @@ the off-screen probe approach of axClaude checks layout and keys without disturb
   where it is the item's own; since batch K3d a heading after a lazy continuation line (an item's paragraph continued
   without its indentation) is inside the item when its blanks reach the item's words, as CommonMark reads it (until
   then it was the text's, the last look at K2, L5); the text without the marks and closing hashes, and the level, which the
-  level keys filter by. A setext heading (a line underlined with `=` or `-`) is no heading for these keys, the
-  sections or the moves. Links: `[text](target)`, `[text][ref]`, `<https://…>` and bare addresses starting with
+  level keys filter by. Since batch K3e (L1, until then none) a setext heading is one for these keys, the heading
+  sound, the sections and the moves: a paragraph's lines followed, in the same container and up to three columns in,
+  by a line of `=` (level 1) or `-` (level 2) with no blanks between the marks; it starts at the paragraph's first
+  line, which plays the heading sound, its text the paragraph's lines joined, and its underline is no rule and no
+  item. A rule (`* * *`, `- - -`, `***`) is no list item and ends a paragraph (K3e, M1). Links: `[text](target)`, `[text][ref]`, `<https://…>` and bare addresses starting with
   http:// or https://; not images (`![alt](src)`) and nothing inside a code span. List items: a line with a bullet
   (`-`, `*`, `+`) or a number with `.` or `)` and a space, up to three columns past the words of the item it is in, or
   past the margin (a tab counted to the next multiple of 4); four columns or more past them the line is indented code,
   or the text of the paragraph before it, as CommonMark reads it (since batch K3d: a tab-indented dash at the first
-  level after a blank line is code); an item's words start at CommonMark's content column. Lists: a run of the
+  level after a blank line is code; since batch K3e, M2, a dash four columns past the margin under an item whose
+  words it does not reach continues that item's words); an item's words start at CommonMark's content column; in a
+  paragraph only a bullet, `1.` or `1)` with words after it starts an item ("1986. A great year" in a wrapped
+  paragraph stays its text, and so does "2." under an item's words), while past an item whose words a line does
+  not reach any marker does (K3e, L2). Lists: a run of the
   first level's items of one marker kind with nothing of the text's own between them but blank lines (their nested
   items and other lines belong to it); an item of another kind, or one after a line of the text's own, starts the
   next list; the items counted are the list's own, not the nested ones.

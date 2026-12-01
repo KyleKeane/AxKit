@@ -704,6 +704,25 @@ Starts with: Open axDown with the file notes.txt.
 5. Press Ctrl+Z (Undo; Actions menu).
     You hear: Undone.
 
+## Headings underlined with = or - in a README
+
+Starts with: Open axDown with the file README.md.
+
+### Go to a heading underlined with dashes
+
+1. Press Ctrl+Home, Ctrl+Shift+Down.
+    You hear: Install, heading level 2.
+
+### Move a heading up with its underline
+
+1. Press F12 (Go to line; Navigation menu).
+2. Type "7".
+3. Press Enter.
+4. Press Alt+Up (Line up; Actions menu, Move).
+    You hear: Moved above line 7.
+5. Press Ctrl+Z (Undo; Actions menu).
+    You hear: Undone.
+
 ## Answer a notice and use the command palette
 
 Starts with: Open axDown with the file notes.md.

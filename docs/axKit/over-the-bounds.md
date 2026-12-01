@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-947 goals counted: 87 over four actions, 94 at four, 766 within three.
+949 goals counted: 87 over four actions, 95 at four, 767 within three.
 The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -111,6 +111,7 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 - **Move lines, heading sections and list items, and jump by heading, section and paragraph: Make a list item deeper and shallower**, 4 actions (`tests/scripts/axDown/20-moves-and-jumps.txt`): F12 (Go to line); Type "20" and Enter; Alt+Right (List item deeper); Alt+Left (List item shallower).
 - **Move lines, heading sections and list items, and jump by heading, section and paragraph: Move by paragraph**, 4 actions (`tests/scripts/axDown/20-moves-and-jumps.txt`): Ctrl+Home; Ctrl+P (Paragraph); Ctrl+P (Paragraph); Ctrl+Shift+P (Paragraph).
 - **The heading keys in a Markdown file alone, and what a move leaves as it was: Make a numbered item the first under the one above**, 4 actions (`tests/scripts/axDown/21-markdown-files-and-moves.txt`): F12 (Go to line); Type "9" and Enter; Alt+Right (List item deeper); Ctrl+Z (Undo).
+- **Headings underlined with = or - in a README: Move a heading up with its underline**, 4 actions (`tests/scripts/axDown/22-setext-headings.txt`): F12 (Go to line); Type "7" and Enter; Alt+Up (Line up); Ctrl+Z (Undo).
 
 ## axFile
 

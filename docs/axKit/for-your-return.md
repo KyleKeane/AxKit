@@ -278,6 +278,12 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **axDown's CommonMark fixes (K3e)**: decisions you can turn back: when Alt+Right renumbers "10." to "1.", a space goes
+  after the 1 so the words stay with the lines under them (with five or more blanks it moves them one column less);
+  Alt+Left numbers the next numbered item it takes under the moved one 1, as Alt+Right does; an empty item moved under
+  a paragraph line may read as text until words are typed (not refused, so typing "- " and Alt+Right still works); the
+  heading sound plays on an underlined heading's words, not its underline; only a dash, a star, a plus or "1." with
+  words starts a list inside a paragraph ("1986." at a wrapped line's start stays text).
 - **axDown on one reading of CommonMark (K3d)**: the list moves and the outline now share one reading of Markdown's
   columns, which ends the run of tab and fence cases the second looks kept finding. Decisions you can turn back: a tab
   after a list dash is written as spaces when the item moves; a first-level line indented a full tab or four spaces

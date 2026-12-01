@@ -576,7 +576,10 @@ Steps and keys: `docs/axKit/workflows/axDown.md` (in Claude's working folder: `w
 22. **The heading keys in a Markdown file alone, and what a move leaves as it was**
     - Move by paragraph in a text file
     - Make a numbered item the first under the one above
-23. **Answer a notice and use the command palette**
+23. **Headings underlined with = or - in a README**
+    - Go to a heading underlined with dashes
+    - Move a heading up with its underline
+24. **Answer a notice and use the command palette**
     - Read the keyboard shortcuts
     - Find a command in the command palette
 

@@ -20,10 +20,13 @@ public abstract record Element(int Start)
     public abstract string Spoken { get; }
 }
 
-/// <summary>A heading: its level (1 to 6), its text without the marks, and the line as written.</summary>
+/// <summary>A heading: its level (1 to 6), its text without the marks, and the line as written (a setext heading's first line).</summary>
 public sealed record Heading(int Start, int Level, string Text, string Line) : Element(Start)
 {
     public override string Spoken => $"{Text}, heading level {Level}";
+
+    /// <summary>A setext heading's underline: where its line starts; -1 for a heading of number signs (K3e, L1).</summary>
+    public int Underline { get; init; } = -1;
 }
 
 /// <summary>A link: where it ends, its text (the address itself for a bare or an angle-bracketed one) and its target.</summary>
@@ -72,8 +75,9 @@ public sealed record Table(int Start, int Rows, int Columns) : Element(Start)
 /// links, lists and their items, block quotes and tables, each with a next and a previous from a caret position. The
 /// block kinds are found by line: next means on a line after the caret's, previous on a line before it, so a jump from
 /// inside one never lands on itself. Links are inline: next starts after the caret, previous ends at or before it.
-/// Only ATX headings (a line starting with #) are headings; a setext heading (a line underlined with = or -) is not.
-/// Pure: the text in, positions and spoken texts out; the window moves the caret.
+/// Headings are of number signs (ATX) and, since batch K3e (L1), setext: a paragraph underlined with = (level 1) or -
+/// (level 2), which starts at its paragraph's first line. Pure: the text in, positions and spoken texts out; the
+/// window moves the caret.
 /// </summary>
 public static class MarkdownOutline
 {
@@ -92,11 +96,22 @@ public static class MarkdownOutline
     public static IReadOnlyList<Heading> Headings(string text)
     {
         var headings = new List<Heading>();
-        foreach (var line in Lines(text))
+        var lines = Lines(text);
+        for (var i = 0; i < lines.Count; i++)
         {
+            var line = lines[i];
             // A line inside a list item is the item's own, no heading of the text's sections (M5).
             if (line.Raw || line.Items.Count > 0)
             {
+                continue;
+            }
+
+            // A setext heading (K3e, L1): its paragraph's lines, joined by a space, at its first line.
+            if (line.Setext > 0)
+            {
+                var first = lines[line.SetextFrom];
+                var words = string.Join(' ', lines.Skip(line.SetextFrom).Take(i - line.SetextFrom).Select(other => other.Text.Trim()));
+                headings.Add(new Heading(first.Start, line.Setext, words, first.Text) { Underline = line.Start });
                 continue;
             }
 
@@ -138,21 +153,42 @@ public static class MarkdownOutline
 
     /// <summary>
     /// The start of the caret's line when that line is a heading, outside a fenced code block; -1 otherwise (AX-7.9,
-    /// the heading sound). The line itself is looked at first, so that a line that cannot be one costs no read of the
-    /// whole text.
+    /// the heading sound). A setext heading's is its first line of words (K3e, L1). The line itself, and for a setext
+    /// heading the lines of words after it, are looked at first, so that a line that cannot be one costs no read of
+    /// the whole text.
     /// </summary>
     public static int HeadingLineAt(string text, int caret)
     {
         var start = LineStart(text, caret);
-        var end = text.IndexOf('\n', start);
-        var line = text.AsSpan(start, (end < 0 ? text.Length : end) - start).TrimEnd('\r');
+        var line = LineAt(text, start, out var next);
         var trimmed = line.TrimStart(' ');
-        if (line.Length - trimmed.Length > 3 || MarkdownBlocks.HeadingLevel(trimmed) == 0)
+        if (line.Length - trimmed.Length > 3 || trimmed.IsWhiteSpace())
         {
             return -1;
         }
 
-        return Headings(text).Any(heading => heading.Start == start) ? start : -1;
+        var maybe = MarkdownBlocks.HeadingLevel(trimmed) > 0;
+        while (!maybe && next >= 0)
+        {
+            // The lines after it up to a blank one: one of them may underline it.
+            var after = LineAt(text, next, out next);
+            if (after.IsWhiteSpace())
+            {
+                break;
+            }
+
+            maybe = MarkdownBlocks.SetextLevel(after.TrimStart(" \t").ToString()) > 0;
+        }
+
+        return maybe && Headings(text).Any(heading => heading.Start == start) ? start : -1;
+    }
+
+    /// <summary>The line starting at <paramref name="start"/> without its "\r", and where the next one starts (-1 at the text's end).</summary>
+    private static ReadOnlySpan<char> LineAt(string text, int start, out int next)
+    {
+        var end = text.IndexOf('\n', start);
+        next = end < 0 ? -1 : end + 1;
+        return text.AsSpan(start, (end < 0 ? text.Length : end) - start).TrimEnd('\r');
     }
 
     /// <summary>The heading without its opening marks, trailing closing hashes and surrounding spaces.</summary>

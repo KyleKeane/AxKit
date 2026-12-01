@@ -116,10 +116,24 @@ public sealed class MarkdownSectionsTests
     }
 
     [Fact]
-    public void A_setext_heading_is_no_section_edge()
+    public void A_setext_heading_is_a_section_edge_and_has_the_heading_sound()
     {
-        // L4: only the # headings are; a line underlined with = is the section's text.
-        Assert.Equal(["H"], MarkdownOutline.Headings("# H\n\nTitle\n=====\nbody").Select(heading => heading.Text));
+        // K3e, L1 (until then L4 of the second look at K2 left them out): a line underlined with = is a heading of level
+        // 1, with - of level 2, for the sections, Ctrl+Page and the heading sound, which its words' line plays.
+        var text = "# H\n\nTitle\n=====\nbody\n\nSub\n---";
+        Assert.Equal([(1, "H"), (1, "Title"), (2, "Sub")], MarkdownOutline.Headings(text).Select(heading => (heading.Level, heading.Text)));
+        var title = text.IndexOf("Title", StringComparison.Ordinal);
+        Assert.Equal(title, MarkdownSections.SectionStart(text, text.IndexOf("body", StringComparison.Ordinal))!.Start);
+        Assert.Equal("Title, heading level 1", MarkdownSections.SectionStart(text, text.IndexOf("body", StringComparison.Ordinal))!.Spoken);
+        Assert.Equal(title, MarkdownOutline.HeadingLineAt(text, title + 2));
+        Assert.Equal(-1, MarkdownOutline.HeadingLineAt(text, text.IndexOf("====", StringComparison.Ordinal)));
+        // A heading of two lines plays it on its first line, which its jump lands on.
+        var two = "Two\nlines\n---\n";
+        Assert.Equal(0, MarkdownOutline.HeadingLineAt(two, 1));
+        Assert.Equal(-1, MarkdownOutline.HeadingLineAt(two, 5));
+        // Ctrl+Page Down in a section of the heading alone ends at its underline, said by the heading.
+        var alone = "Sub\n---\n\n# Next";
+        Assert.Equal("Sub, heading level 2", MarkdownSections.SectionEnd(alone, 0)!.Spoken);
     }
 
     [Fact]

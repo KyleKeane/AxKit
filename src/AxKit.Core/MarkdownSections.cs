@@ -12,7 +12,8 @@ public sealed record TextPlace(int Start, string Text) : Element(Start)
 /// content, up to the next heading of the same or a higher level (a smaller number of signs), or the end of the text;
 /// the lines before the first heading are a section of no heading. Headings are <see cref="MarkdownOutline"/>'s, so a
 /// line starting with # inside a fenced code block, a front matter block or an HTML comment, or one indented under a
-/// list item, is no heading, and neither is a setext heading (the second look at K2, M5 and L4). The text's lines are its logical lines
+/// list item, is no heading (the second look at K2, M5); a setext heading is one since batch K3e (L1), from its first
+/// line of words to its underline. The text's lines are its logical lines
 /// (<see cref="TextUnits"/>), each with the line break after it, which stays where it is when lines move. Pure and
 /// tested (<c>MarkdownSectionsTests</c>); <see cref="MarkdownMove"/> moves by these, and the editor shell's
 /// Ctrl+Page Up and Ctrl+Page Down go to <see cref="SectionStart"/> and <see cref="SectionEnd"/>.
@@ -87,12 +88,20 @@ public static class MarkdownSections
         }
     }
 
-    /// <summary>A heading on its line: its line's index, its level and its text.</summary>
-    internal sealed record HeadingLine(int Line, int Level, string Text, string Spoken);
+    /// <summary>A heading on its lines: its first line's index, its level, its text, and its last line's index (a setext heading's underline; the first line for one of number signs).</summary>
+    internal sealed record HeadingLine(int Line, int Level, string Text, string Spoken, int Last)
+    {
+        /// <summary>Whether the heading's lines include <paramref name="line"/>.</summary>
+        public bool Holds(int line) => line >= Line && line <= Last;
+    }
 
     /// <summary>The headings of the text by line, outside fenced code blocks.</summary>
     internal static List<HeadingLine> Headings(string text, Lines lines) =>
-        [.. MarkdownOutline.Headings(text).Select(heading => new HeadingLine(lines.IndexOf(heading.Start), heading.Level, heading.Text, heading.Spoken))];
+        [.. MarkdownOutline.Headings(text).Select(heading =>
+        {
+            var line = lines.IndexOf(heading.Start);
+            return new HeadingLine(line, heading.Level, heading.Text, heading.Spoken, heading.Underline < 0 ? line : lines.IndexOf(heading.Underline));
+        })];
 
     /// <summary>
     /// The section a line is in: the nearest heading at or above it (null before the first heading), the section's
@@ -158,7 +167,7 @@ public static class MarkdownSections
             return null;
         }
 
-        var said = headings.FirstOrDefault(heading => heading.Line == last)?.Spoken ?? TextUnits.LineWords(text, lines.Starts[last]);
+        var said = headings.FirstOrDefault(heading => heading.Holds(last))?.Spoken ?? TextUnits.LineWords(text, lines.Starts[last]);
         return new TextPlace(to, said);
     }
 }

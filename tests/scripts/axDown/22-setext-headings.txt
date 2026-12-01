@@ -1,0 +1,63 @@
+# Workflow: Headings underlined with = or - in a README
+# axDown, docs/axDown/SPEC.md section 9, AD-2.3b and AD-12.7, batch K3e (2026-12-01): a title underlined with = is a
+# heading of level 1, with - of level 2, for the heading keys, the heading sound on its words' line, Ctrl+Page and the
+# line moves, which carry the underline with the words (L1); "* * *" is a rule, no list item to go under (M1).
+file README.md Project\n=======\n\nAbout it.\n\nInstall\n-------\nRun it.\n\n* * *\n- one\n- two
+
+start down {temp}\README.md
+expect focus README.md
+
+# Goal: Go to a heading underlined with dashes
+keys ctrl+home ctrl+shift+down
+expect said ! Install, heading level 2
+expect state Line 6, Column 1 ·
+# Check: The title underlined with equals signs is a heading of level 1
+keys ctrl+shift+up
+expect said ! Project, heading level 1
+# Check: The heading sound plays on the words' line, not on the underline
+keys f12
+type 4
+keys enter
+said
+keys down
+refuse said ♪ Heading
+keys down
+expect said ♪ Heading
+expect focus {"name":"README.md","role":"Text","value":"Install"}
+said
+keys down
+refuse said ♪ Heading
+expect focus {"name":"README.md","role":"Text","value":"-------"}
+# Check: Ctrl+Page Up from the section's text goes to the heading's words
+keys down ctrl+pageup
+expect said ! Install, heading level 2
+expect state Line 6, Column 1 ·
+
+# Goal: Move a heading up with its underline
+keys f12
+type 7
+keys enter
+keys alt+up
+expect said ! Moved above line 7
+expect state Line 6, Column 1 ·
+expect focus {"name":"README.md","role":"Text","value":"-------"}
+keys ctrl+z
+expect said ! Undone
+# Check: A line passes the heading and its underline as one
+keys f12
+type 8
+keys enter
+keys alt+up
+expect said ! Moved above line 7
+expect state Line 6, Column 1 ·
+expect focus {"name":"README.md","role":"Text","value":"Run it."}
+keys ctrl+z
+expect said ! Undone
+# Check: A rule is no list item to go under
+keys f12
+type 11
+keys enter
+said
+keys alt+right
+expect said ♪ Edge
+expect said ! No item above it at its level to go under: nothing changed

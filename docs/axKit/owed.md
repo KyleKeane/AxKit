@@ -8,14 +8,15 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 80 owed in all.
-- Owed a hearing with NVDA: 64.
+- 81 owed in all.
+- Owed a hearing with NVDA: 65.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
 
 ## Owed a hearing with NVDA
 
+- The NVDA test record: underlined headings, rules and wrapped numbers in axDown's reading (batch K3e, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axDown's list moves and outline on one reading of the columns (batch K3d, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the lists' fixes after the second look at 327a7a3c (batch K3c, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the moves of every list, the keys that made way for them, and the last word after a burst of arrows (batch K3, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.

@@ -125,4 +125,77 @@ public sealed class MarkdownBlocksTests
         Assert.Equal(8, MarkdownBlocks.SiblingAbove(read, 9));
         Assert.Equal(-1, MarkdownBlocks.SiblingAbove(read, 8));   // its parent's own line
     }
+
+    // ---- K3e: the second look at ee44004a (2026-12-01) ----
+
+    [Fact]
+    public void A_thematic_break_is_no_item_and_ends_a_paragraph()
+    {
+        // M1: "* * *" and "- - -" are breaks (CommonMark 4.1 wins over 5.2), no items "* *" and "- -".
+        var read = MarkdownBlocks.Read("* * *\n- a\n- b");
+        Assert.Null(read[0].Item);
+        Assert.Equal(["a", "b"], MarkdownOutline.ListItems("* * *\n- a\n- b").Select(item => item.Text));
+        // Under a paragraph line "- - -" (blanks between its marks, so no setext underline) is a break too.
+        Assert.Empty(MarkdownOutline.ListItems("Some text\n- - -\nMore"));
+        Assert.Empty(MarkdownOutline.Headings("Some text\n- - -\nMore"));
+        // A break is no paragraph: the line after it, four columns in, is indented code.
+        Assert.Equal(LineCode.Indented, MarkdownBlocks.Read("text\n***\n    code")[2].Code);
+    }
+
+    [Fact]
+    public void A_block_start_four_columns_past_the_items_words_continues_the_paragraph()
+    {
+        // M2, the reviewer's case: line 2 reaches no item's words (7) and is four columns in at the first level, where it
+        // can start no item and no indented code inside a paragraph: it continues item 10's words lazily.
+        var read = MarkdownBlocks.Read("   10. text of ten\n    - not an item in CommonMark\n- b");
+        Assert.Equal("text of ten", read[0].Item!.Text);
+        Assert.Equal([0], read[0].Items);
+        Assert.Null(read[1].Item);
+        Assert.Equal(LineCode.None, read[1].Code);
+        Assert.Equal([0], read[1].Items);
+        Assert.Equal("b", read[2].Item!.Text);
+        Assert.Equal([2], read[2].Items);
+    }
+
+    [Fact]
+    public void A_paragraph_underlined_with_equals_or_dashes_is_a_setext_heading()
+    {
+        // L1: level 1 for "=", level 2 for "-"; the dashes are no break and no item; a heading of two lines is one.
+        var read = MarkdownBlocks.Read("Title\n=====\n\nSub\n---\n- a");
+        Assert.Equal([1, 2], new[] { read[1].Setext, read[4].Setext });
+        Assert.Equal([0, 3], new[] { read[1].SetextFrom, read[4].SetextFrom });
+        Assert.Null(read[4].Item);
+        Assert.NotNull(read[5].Item);
+        Assert.Equal(
+            [(1, "Title"), (2, "Sub"), (2, "Two lines")],
+            MarkdownOutline.Headings("Title\n=====\n\nSub\n---\n\nTwo\nlines\n  -\n").Select(heading => (heading.Level, heading.Text)));
+        // Not one: blanks between the marks, four columns in, after a blank line, or a lazy line of an item's paragraph.
+        Assert.Empty(MarkdownOutline.Headings("a\n= =\n\nb\n    ---\n\n---\nc\n\n- d\n==="));
+        // Under an item's words, in the item: the item's own, no heading of the text's sections, and no item either.
+        var inItem = MarkdownBlocks.Read("- a\n  ---\n- b");
+        Assert.Equal(2, inItem[1].Setext);
+        Assert.Empty(MarkdownOutline.Headings("- a\n  ---\n- b"));
+        Assert.Equal(["a", "b"], MarkdownOutline.ListItems("- a\n  ---\n- b").Select(item => item.Text));
+    }
+
+    [Fact]
+    public void Only_a_bullet_or_1_with_words_interrupts_a_paragraph()
+    {
+        // L2: "1986." in a hard-wrapped paragraph stays its text, and so does "2." three columns in under a's words.
+        Assert.Empty(MarkdownOutline.ListItems("The year was\n1986. A great year"));
+        var nested = MarkdownBlocks.Read("1. a\n   2. b");
+        Assert.Null(nested[1].Item);
+        Assert.Equal([0], nested[1].Items);
+        // A bullet, "1." and "1)" with words do; an empty bullet does not (here the underline of a setext heading).
+        Assert.Equal(["x", "y", "z"], MarkdownOutline.ListItems("t\n- x\n\nt\n1. y\n\nt\n1) z").Select(item => item.Text));
+        Assert.Empty(MarkdownOutline.ListItems("t\n-\n\nt\n1."));
+        // In a list's own place, past an item whose words a line does not reach, any marker starts one.
+        Assert.Equal(["Foo", "bar"], MarkdownOutline.ListItems("- Foo\n1986. bar").Select(item => item.Text));
+        // An ordered item made the first child is numbered 1 by Alt+Right (M1 of K2b), so it is read as one.
+        var text = "1. a\n2. b";
+        var change = MarkdownMove.ListDepth(text, text.IndexOf('b'), deeper: true);
+        var after = MarkdownBlocks.Read(text[..change.Start] + change.Text + text[(change.Start + change.Length)..]);
+        Assert.Equal([0, 1], after[1].Items);
+        Assert.NotNull(after[1].Item);
+    }
 }

@@ -41,6 +41,7 @@ $11a. Heading sound (bundle AX-7.9; `tests/scripts/axTask/07-heading-sound.txt`)
 ## 2. Changing (IA-5, TK-4)
 
 1a. The moves (TK-4.9, bundle AX-8.18, K3): in Home, on its first item, Alt+Down: "Moved down: <title>, 2 of <n>", the item still selected and read once; Alt+Page Down: "Moved to the bottom: …"; Ctrl+Z: "Undone: …". Ctrl+Page Up and Ctrl+Page Down: the first and the last item, read by NVDA. Alt+Shift+Down: the refused sound and "This list has no sections". Options, Sort by, Name, then Alt+Up: "This list is sorted by name; its order cannot be changed"; back to The list's own order. Left, Alt+Down on a list: "Items are moved in a list of yours: open one first". Hold Down for a second in a list of ten or more items (a burst, bundle AX-7.14): the last item NVDA reads is the one the list rests on.
+
 1. On Fix the tap, Ctrl+Enter: "Done: Fix the tap"; Ctrl+Enter: "Not done: Fix the tap". Ctrl+J: axJSON shows the item as its values, `"Done": false` among them, and `"schema": "list.json"` first.
 2. In its fields, Enter on Due: the item's form with the focus in Due's box; type `+3`, Enter: "Saved", and the focus is back on Due in the fields, read with the date three days from today. Enter again, type `30 Febuary`, Enter: "Due: Not a date: …"
    and the form stays, the focus in Due's box; Escape.

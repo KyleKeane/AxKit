@@ -39,7 +39,7 @@ letter), and a `long.md` with headings and lines longer than the window.
 5b. Heading sound (bundle AX-7.9; `tests/scripts/axDown/13-heading-sound.txt`). In a Markdown file, Down onto a
    heading's line: a short rising sound, then NVDA reads the heading; Down off it, and onto a plain line: no sound.
    Ctrl+Home onto a first-line heading and the heading jumps (Navigation, Next, Heading): the sound first. A `#` line in a
-   fenced code block: no sound. A long heading wrapped over two rows sounds once. Options, Text, Sound on headings:
+   fenced code block: no sound. A title underlined with `===` or `---` (`tests/scripts/axDown/22-setext-headings.txt`): the sound on the title's line, none on the underline. A long heading wrapped over two rows sounds once. Options, Text, Sound on headings:
    "Sound on headings, not checked", and Down onto a heading is silent; again: "Sound on headings, checked". In axPreview the same on
    a Markdown file, and in any notice's text (Help, Keyboard shortcuts) h and Down onto a heading line. By ear: is the sound over before NVDA
    starts, and does it carry over speech at your rate?
