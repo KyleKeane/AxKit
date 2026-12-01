@@ -96,9 +96,13 @@ axFile, axMCP and the AI tools, axHelp, then the rest. Done when: every app's ch
   checked against the root notes.
 - **The quality gates page**: every test and check, what it holds and since when, generated from the test classes
   themselves, so that "what guards this?" has one answer.
+- **The checklists locked in**: `working-process.md` section 9 lists, stage by stage (every session, batch, commit,
+  push, release and major release), what must be done and what enforces it today; Stage E gives every line marked by
+  hand its lock (section 9.7 names the first six), or writes why it stays by hand. The specification for the design
+  sitting with Fable starts from that section.
 
-Done when: both inventories are pages held by tests, every recurring manual step has its tool, and the review process
-runs from the management repository.
+Done when: both inventories are pages held by tests, every recurring manual step has its tool, every line of
+`working-process.md` section 9 is enforced or says why not, and the review process runs from the management repository.
 
 ### Stage F: the release preparation (the assistant; the maintainer's word to publish)
 
@@ -111,6 +115,9 @@ try first" and "Owed your ear" filled. Then 6.0.0 waits for the maintainer's wor
 
 From 6.0.0 on, new work cannot drift, because the checks refuse it rather than a reviewer catching it:
 
+- Every major release runs the consolidation of `working-process.md` section 9.6 (the inventory, the audit of every
+  app, the pruning of documents, working files and memories, the next road written), and `release.ps1` refuses a
+  major version without its record.
 - `push-check.ps1` refuses a change that adds an outside call, a write, a program start, a key, a window or a workflow
   without its declaration (the data map, the key tables, the workflow graph), and a new app made without
   `tools/new-app.ps1`'s declarations.
@@ -122,3 +129,4 @@ From 6.0.0 on, new work cannot drift, because the checks refuse it rather than a
 ## 4. Where it stands
 
 - 2026-12-01: written. Stage A running (K3). Stages C and E wait for their specifications with Fable.
+- 2026-12-01: K3 committed (0ccce427). The checklists by stage written (`working-process.md` section 9); Stage E locks them.

@@ -148,3 +148,90 @@ tool to step away; it takes the keyboard (and so waits for 20 seconds without in
 add-on is not the repository's), and Windows' voice repeats the warning until it is over (`docs/axKit/automation.md`
 section 3). Ask the user for a pass by ear only for what it cannot hear: sound and video quality, the Start menu and
 Explorer, and how a change feels.
+
+## 9. The checklists, stage by stage
+
+The rhythm of the work, written at the maintainer's word of 2026-12-01: "lock things in so there are processes that are
+mechanically enforced to ensure our progress is maintained and sustainable". Each line says what holds it today:
+**enforced** (a hook, a script or a test refuses without it, named) or **by hand** (done from this list; each one is
+made enforced by Stage E of `road-to-6.md`). A step moves from by hand to enforced here in the same commit as its lock.
+
+### 9.1 Every session
+
+- `tools/session-start.ps1` and acting on each line that is not ok: **enforced** (Claude Code's SessionStart hook in
+  `.claude/settings.json` runs it; the acting on its lines is by hand).
+- A changed outside program verified (`tools/upstream.ps1 -Verify`) before other work: **by hand**.
+- Reading `road-to-6.md`, this file, the handoff and the ledger first: **by hand**.
+
+### 9.2 Every batch, before its commit
+
+- The brief written, with the maintainer's decisions quoted: **by hand**.
+- One builder at a time; agents never commit or touch the lists: **by hand** (the rules of section 3).
+- The assistant's own test run of every app touched, AxKit always: **by hand** (the push check runs them all later).
+- Window scripts of the touched apps on the hidden desktop, recorded: **by hand** at the batch;
+  **enforced** at a release (`tools/window-passes.ps1 -Check` in `release.ps1`).
+- The accessibility review of a window change (the `accessibility-review` skill): **by hand**.
+- The spec, the guide and the F1 text changed with the behaviour: **partly enforced** (`KeyTests` for the F1 text and
+  the keys, `doc-checks`); the rest by hand.
+- The CHANGELOG line, the return page's decisions, the items: **by hand**; `ChangelogTests` holds the file's form.
+- Generated pages current (`tools/pages.ps1`): **enforced** (`test.ps1`'s quick checks and the push check).
+
+### 9.3 Every commit
+
+- Through `tools/commit.ps1`, naming its item: **enforced** (the commit-msg hook, `tools/item-of-commit.ps1`).
+- No personal data, no secret: **enforced** (`PrivacyTests`).
+- The rules of the bundle (keys, lists, no second window, references, outside calls, events): **enforced** (`KeyTests`,
+  `ListTests`, `SecondWindowTests`, `LayoutTests`, `LocalFirstTests`, `EventDoorTests`, `DataFlowTests` for axChat).
+
+### 9.4 Every push
+
+- Every test project and quick check on a clean copy of HEAD: **enforced** (the pre-push hook, `tools/push-check.ps1`).
+- Every commit of the push names its item: **enforced** (`tools/push-check.ps1`).
+- The lists synced to the repositories beside this one: **enforced** (the pre-push hook, `tools/sync-repos.ps1`).
+- Reports and the list agree: **enforced** (`tools/reports-check.ps1` in the push).
+- GitHub's build watched and a red build fixed at once: **by hand** (session-start's build line names a red one).
+- The second look at the pushed commit, and its chain run until a look finds no High and no Medium: **by hand**.
+- The batch log's line (start, end, builder minutes, findings): **by hand**.
+
+### 9.5 Every release (a patch or a minor version)
+
+- `main` not behind `origin/main`, the tree clean, the tag new, outside calls commented, the tests passing, GitHub's
+  build green, no window changed after its last recorded pass: **enforced** (`release.ps1` refuses).
+- `.\release.ps1 -Rehearse <version> -WithTests` first: **by hand**.
+- The full NVDA pass (`nvda-pass.ps1`), the capture add-on the repository's: **by hand** (the add-on check is enforced
+  by `nvda-pass.ps1`; that a pass ran is not, yet).
+- Every owed hearing settled or knowingly carried (`owed.md`): **by hand**.
+- The live checks with Claude Code (Haiku, a temp folder) for what changed in axClaude: **by hand**.
+- The return page's "What to try first" and "Owed your ear": **by hand**.
+- The maintainer's word: **by hand**, always (section 4).
+
+### 9.6 Every major release (6.0.0, 7.0.0, ...), on top of 9.5
+
+The consolidation of 2026-12-01, made a rhythm: before a major version, the whole system is inventoried, audited and
+pruned, so that the next major starts from one clean source for everything.
+
+- Every app's data declared and held by tests (the data map, Stage C), and every app's security and privacy look run
+  until clean (Stage D): **by hand** until Stage C's tests exist.
+- The inventory of documents and of procedures current (Stage E): every document with its writer and owner, every
+  procedure with what enforces it; the steps still by hand in this section listed, each with its item: **by hand**.
+- The documentation pruned: finished plans deleted (git is the archive), every running log turned into a current
+  state, the root `CLAUDE.md` well under its limit with detail in linked documents, the working files and briefs of
+  finished work archived, the assistant's memories pruned of what is no longer true: **by hand**.
+- `road-to-6.md` (or the next major's road) closed with where it ended, and the next road written: **by hand**.
+- The key map, the workflow graph and the outside-calls page read whole for drift: **by hand** (each is generated and
+  checked; the reading for sense is not).
+
+### 9.7 What Stage E locks in
+
+Stage E of `road-to-6.md` takes every **by hand** line above and gives it its lock, or states why it stays by hand (the
+maintainer's word, a hearing by ear). The first locks, in the order of what has been missed before:
+
+1. `release.ps1` refuses a release without a full NVDA pass recorded on this build's commit, and with an owed hearing
+   not carried knowingly.
+2. `release.ps1` refuses a major version without a consolidation record (9.6) dated after the last major's release.
+3. The push check refuses a commit of a batch whose pushed predecessor has no second look recorded in the batch log, or
+   a chain with an open High or Medium.
+4. `tools/session-start.ps1` refuses to call itself ok while an outside program is unverified.
+5. The batch log written by `tools/commit.ps1` and by a small look-recording tool, never by hand.
+6. A page of every lock, generated from the checks themselves (the quality-gates page), so that this section is a view
+   of that data and cannot drift from it.
