@@ -46,8 +46,10 @@
   lines stay put), `ListDepth` (the item and the lines under it, to the item above's content column or the parent's
   indent, by CommonMark's levels; `Shift` changes only the columns at the item's own indentation; a renumbered first
   child, M1; `CodeStarts` finds the code under the moved item against the items it is under, at any depth, and a code
-  line keeps every character from where its code starts, the third look at K3, H1). Tested in `MarkdownMoveTests`,
-  with generated nested lists.
+  line keeps every character from where its code starts, the third look at K3, H1; a fence opened on an item's own
+  line, `FenceRun`, and a tab across the code's start kept after a move of a multiple of 4, the second look at
+  327a7a3c, H1 and L2). Tested in `MarkdownMoveTests`, with generated nested lists. `MarkdownOutline` does not know a
+  fence opened on an item's line: its close, three columns in or less, reads there as an opening.
 - `MarkdownPlain` (from AxClaude.Core's `ClaudeCodeMarkdown`, moved unchanged on 2026-11-30 for axChat, its second
   use; docs/axChat/SPEC.md CH-4.2): a model's Markdown made plain to read and to hear: bold, italics and code spans
   lose their marks, never inside a code span; a fence line goes and its code stays; a table row is "Column: cell."; a

@@ -182,7 +182,9 @@ selected ones (TK-4.4, TK-4.7).
     items, says the same sentence. It takes no part in the list's order (TK-4.9; the third look at K3, M1): on it
     Alt with an arrow or Page says "This file could not be read; it cannot be moved", an item after which it comes
     moves no further down (the edge sound, nothing written), and Ctrl+Page Down stops at the last item before it.
-    The detail pane holds the row's
+    Sorted by name it can stand between the items, and Ctrl+Page Up and Ctrl+Page Down still go to the first and the
+    last item, never onto it; from it, the key whose item lies the other way sounds the edge (the second look at
+    327a7a3c, M1). The detail pane holds the row's
     words, what to do, and the file's path. A file that is not `.json` is still only counted (IA-4.6).
   - A list that gathers items (All tasks, a date list, a tag's list, a smart list of the user's) says in its name how
     many files it could not read, "Due today, 2 items, 1 not readable", and ends with one row that says where:

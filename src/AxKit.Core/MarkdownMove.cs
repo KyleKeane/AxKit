@@ -474,9 +474,11 @@ public static class MarkdownMove
         var under = new Stack<int>();
         under.Push(item.Content);
         var paragraph = item.Text.Length > 0;
-        var fence = string.Empty;
-        var fenceColumn = 0;
-        var fenceDepth = 0;
+        // A fence opened on the item's own line ("- ```make") is the item's first block (the second look at 327a7a3c, H1).
+        var fence = FenceRun(item.Text);
+        var fenceColumn = item.Content;
+        var fenceDepth = 1;
+        paragraph &= fence.Length == 0;
         for (var i = line + 1; i < end; i++)
         {
             if (lines.IsBlank(i))
@@ -516,10 +518,9 @@ public static class MarkdownMove
                 continue;
             }
 
-            var run = trimmed.Length - trimmed.TrimStart(trimmed.Length > 0 ? trimmed[0] : ' ').Length;
-            if (relative <= 3 && trimmed.Length > 0 && trimmed[0] is '`' or '~' && run >= 3)
+            if (relative <= 3 && FenceRun(trimmed) is { Length: > 0 } run)
             {
-                fence = trimmed[..run];
+                fence = run;
                 fenceColumn = indent;
                 fenceDepth = under.Count;
                 paragraph = false;
@@ -529,7 +530,10 @@ public static class MarkdownMove
             if (relative <= 3 && items.TryGetValue(i, out var nested))
             {
                 under.Push(nested.Content);
-                paragraph = nested.Text.Length > 0;
+                fence = FenceRun(nested.Text);
+                fenceColumn = nested.Content;
+                fenceDepth = under.Count;
+                paragraph = nested.Text.Length > 0 && fence.Length == 0;
                 continue;
             }
 
@@ -537,6 +541,21 @@ public static class MarkdownMove
         }
 
         return starts;
+    }
+
+    /// <summary>
+    /// The run of three or more backticks or tildes that <paramref name="words"/> start with when they open a fence;
+    /// empty otherwise. A backtick run followed by another backtick on the line is inline code, no fence (CommonMark).
+    /// </summary>
+    private static string FenceRun(string words)
+    {
+        if (words.Length == 0 || words[0] is not ('`' or '~'))
+        {
+            return string.Empty;
+        }
+
+        var run = words.Length - words.TrimStart(words[0]).Length;
+        return run >= 3 && !(words[0] == '`' && words.IndexOf('`', run) >= 0) ? words[..run] : string.Empty;
     }
 
     /// <summary>
@@ -549,20 +568,23 @@ public static class MarkdownMove
     /// move of 3 columns); a line indented less than <paramref name="at"/> changes at the end of its blanks. On a code
     /// line (<paramref name="codeStart"/> 0 or more) only the tabs that start before its code are: from that column on,
     /// every character of the code stays as it was (M6; the third look at K3, H1: a Makefile's tab under an item of the
-    /// second level).
+    /// second level). A tab that runs across the code's start column, part blank and part code, is kept when the move
+    /// is a multiple of 4 columns and the tab is at or past <paramref name="at"/>, since it then ends at the same column
+    /// relative to the code; after any other move it is written as its spaces, which show the same code in other bytes
+    /// (the second look at 327a7a3c, L2).
     /// </summary>
     private static string Shift(string content, int at, int delta, int codeStart)
     {
         var from = Math.Max(0, at + Math.Min(0, delta));
-        var line = TabsAsSpaces(content, from, codeStart < 0 ? int.MaxValue : codeStart);
+        var line = TabsAsSpaces(content, from, codeStart < 0 ? int.MaxValue : codeStart, delta % 4 == 0 ? at : int.MaxValue);
         var index = IndexOfColumn(line, at);
         return delta > 0
             ? line[..index] + new string(' ', delta) + line[index..]
             : line[..IndexOfColumn(line, from)] + line[index..];
     }
 
-    /// <summary>The line with every tab of its leading blanks that ends past <paramref name="column"/> and starts before <paramref name="until"/> written as its spaces; the other tabs kept.</summary>
-    private static string TabsAsSpaces(string content, int column, int until)
+    /// <summary>The line with every tab of its leading blanks that ends past <paramref name="column"/> and starts before <paramref name="until"/> written as its spaces, except one that runs across <paramref name="until"/> and starts at or past <paramref name="keepFrom"/>; the other tabs kept.</summary>
+    private static string TabsAsSpaces(string content, int column, int until, int keepFrom)
     {
         var written = new System.Text.StringBuilder();
         var at = 0;
@@ -570,7 +592,8 @@ public static class MarkdownMove
         for (; i < content.Length && content[i] is ' ' or '\t'; i++)
         {
             var next = MarkdownOutline.Column(at, content[i]);
-            written.Append(content[i] == '\t' && next > column && at < until ? new string(' ', next - at) : content[i].ToString());
+            var across = next > until && at >= keepFrom;
+            written.Append(content[i] == '\t' && next > column && at < until && !across ? new string(' ', next - at) : content[i].ToString());
             at = next;
         }
 

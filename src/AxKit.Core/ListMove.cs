@@ -1,7 +1,7 @@
 namespace AxKit.Core;
 
-/// <summary>A row of a list as the moves see it: its key, the name the words give it, and whether it is a section's heading.</summary>
-public sealed record MoveRow(string Key, string Name, bool IsSection = false);
+/// <summary>A row of a list as the moves see it: its key, the name the words give it, whether it is a section's heading, and whether it takes part in the moves (axTask's file that does not read as an item does not).</summary>
+public sealed record MoveRow(string Key, string Name, bool IsSection = false, bool CanMove = true);
 
 /// <summary>
 /// The eight moves of a list (docs/axKit/SPEC.md AX-8.18, "The unit and its parent"): Alt with Up or Down moves the
@@ -159,7 +159,10 @@ public static class ListMove
     /// <summary>
     /// Ctrl+Page Up and Ctrl+Page Down in a list (AX-8.18: Page goes to the edge of the parent): the first or the last
     /// item of the section the row at <paramref name="at"/> is in (on a heading, of the section it heads; before the
-    /// first heading, of those rows; in a list without headings, of the list); -1 when the section has no item.
+    /// first heading, of those rows; in a list without headings, of the list); -1 when the section has no item. A row
+    /// that cannot move (<see cref="MoveRow.CanMove"/>) is no edge, wherever a sort put it: the edge is the last row of
+    /// the section that can, or the first; from a row that cannot move past that edge, -1 rather than a step the other
+    /// way (the second look at 327a7a3c, M1: sorted by name, a file that does not read stood between the items).
     /// </summary>
     public static int SectionEdge(IReadOnlyList<MoveRow> rows, int at, bool end)
     {
@@ -170,12 +173,19 @@ public static class ListMove
 
         var first = HeadingOf(rows, at) + 1;
         var after = NextHeading(rows, at);
-        if (first >= after)
+        var to = end ? after - 1 : first;
+        while (to >= first && to < after && !rows[to].CanMove)
+        {
+            to += end ? -1 : 1;
+        }
+
+        if (to < first || to >= after)
         {
             return -1;
         }
 
-        return end ? after - 1 : first;
+        // Ctrl+Page Down never goes up, nor Ctrl+Page Up down from a row of the section (from its heading it goes in).
+        return (end && to < at) || (!end && to > at && at >= first) ? -1 : to;
     }
 
     /// <summary>
@@ -185,12 +195,15 @@ public static class ListMove
     /// first. Names are matched without case; a row of <paramref name="all"/> the list did not show keeps its place
     /// among the others, except in a section move: when the first row moved is one of <paramref name="headings"/>, every
     /// row of <paramref name="all"/> from it up to the next heading goes with it, the hidden ones too, so that none is
-    /// left under the section before (the third look at K3, L1). axTask's and axMedia's orders have no headings today.
+    /// left under the section before (the third look at K3, L1), and the section goes in front of the next heading after
+    /// the shown row before it, or last, so that it never lands between a section and that section's hidden rows (the
+    /// second look at 327a7a3c, L1). No caller passes headings yet: axTask's and axMedia's orders have none today.
     /// </summary>
     public static List<string> Among(IReadOnlyList<string> all, IReadOnlyList<string> shownAfter, IReadOnlyList<string> moved, IReadOnlyCollection<string>? headings = null)
     {
         var headingSet = new HashSet<string>(headings ?? [], StringComparer.OrdinalIgnoreCase);
-        if (moved.Count > 0 && headingSet.Contains(moved[0]))
+        var section = moved.Count > 0 && headingSet.Contains(moved[0]);
+        if (section)
         {
             var start = all.ToList().FindIndex(name => name.Equals(moved[0], StringComparison.OrdinalIgnoreCase));
             if (start >= 0)
@@ -211,9 +224,15 @@ public static class ListMove
         var firstMoved = shownAfter.ToList().FindIndex(movedSet.Contains);
         var before = firstMoved > 0 ? shownAfter.Take(firstMoved).LastOrDefault(name => !movedSet.Contains(name)) : null;
         var after = firstMoved >= 0 ? shownAfter.Skip(firstMoved).FirstOrDefault(name => !movedSet.Contains(name)) : null;
-        var at = before is not null && IndexOf(before) is >= 0 and var b ? b + 1
+        var at = before is not null && IndexOf(before) is >= 0 and var b ? (section ? NextHeadingFrom(b + 1) : b + 1)
             : after is not null && IndexOf(after) is >= 0 and var a ? a
             : rest.Count;
+        int NextHeadingFrom(int from)
+        {
+            var next = rest.FindIndex(from, headingSet.Contains);
+            return next < 0 ? rest.Count : next;
+        }
+
         rest.InsertRange(at, moved);
         return rest;
     }

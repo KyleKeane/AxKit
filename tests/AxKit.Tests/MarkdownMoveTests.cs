@@ -306,6 +306,46 @@ public sealed class MarkdownMoveTests
         Assert.Equal("- a\n  - b\n" + new string(' ', 10) + "more", Apply(lazy, MarkdownMove.ListDepth(lazy, lazy.IndexOf('b'), deeper: true)));
     }
 
+    [Fact]
+    public void A_fence_opened_on_an_items_own_line_is_code()
+    {
+        // The second look at 327a7a3c, H1: "- ```make" opens a fence in the item (CommonMark), so the tab before cc stays.
+        var make = "- a\n- ```make\n  all:\n  \tcc x.c\n  ```";
+        var item = make.IndexOf("- ```", StringComparison.Ordinal);
+        var deeper = "- a\n  - ```make\n    all:\n    \tcc x.c\n    ```";
+        Assert.Equal(deeper, Apply(make, MarkdownMove.ListDepth(make, item, deeper: true)));
+        Assert.Equal(make, Apply(deeper, MarkdownMove.ListDepth(deeper, deeper.IndexOf("- ```", StringComparison.Ordinal), deeper: false)));
+
+        // A nested item whose own line opens the fence, moved with its parent, deeper and shallower.
+        var nested = "- p\n- a\n  - ```\n    \tcc x.c\n    ```";
+        Assert.Equal("- p\n  - a\n    - ```\n      \tcc x.c\n      ```", Apply(nested, MarkdownMove.ListDepth(nested, nested.IndexOf('a'), deeper: true)));
+        var back = "- p\n  - a\n    - ```\n      \tcc x.c\n      ```";
+        Assert.Equal("- p\n- a\n  - ```\n    \tcc x.c\n    ```", Apply(back, MarkdownMove.ListDepth(back, back.IndexOf('a'), deeper: false)));
+
+        // Three backticks with another backtick after them are inline code, no fence: the next line is the item's words.
+        var inline = "- a\n- ```x``` y\n  \tz";
+        Assert.Equal("- a\n  - ```x``` y\n      z", Apply(inline, MarkdownMove.ListDepth(inline, inline.IndexOf('x'), deeper: true)));
+    }
+
+    [Fact]
+    public void A_tab_across_the_codes_start_stays_a_tab_after_a_move_of_four_columns()
+    {
+        // The second look at 327a7a3c, L2: the fence at 6, so the second tab (4 to 8) is part blank, part code; a move of
+        // 4 columns keeps it a tab, ending at the same column relative to the code. A move of 2 writes it as spaces.
+        var text = "-   p\n-   a\n\n      ```\n\t\tx\n      ```";
+        Assert.Equal(
+            "-   p\n    -   a\n\n          ```\n        \tx\n          ```",
+            Apply(text, MarkdownMove.ListDepth(text, text.IndexOf('a'), deeper: true)));
+        var back = "-   p\n    -   a\n\n          ```\n\t\t\tx\n          ```";
+        Assert.Equal(
+            "-   p\n-   a\n\n      ```\n    \tx\n      ```",
+            Apply(back, MarkdownMove.ListDepth(back, back.IndexOf('a'), deeper: false)));
+        var two = "- p\n- a\n\n     ```\n\t\tx\n     ```";
+        Assert.Equal(
+            "- p\n  - a\n\n       ```\n" + new string(' ', 10) + "x\n       ```",
+            Apply(two, MarkdownMove.ListDepth(two, two.IndexOf('a'), deeper: true)));
+    }
+
     /// <summary>
     /// The class of H1 closed: over generated nested lists (bullets and numbers, three levels) with fenced and indented
     /// code at every level, every move of every item, deeper and shallower, keeps every code line's code (the characters
@@ -423,11 +463,29 @@ public sealed class MarkdownMoveTests
             {
                 var marker = numbered ? $"{n}. " : "- ";
                 var self = rows.Count;
-                rows.Add(new string(' ', indent) + marker + "item" + self);
-                lines.Add(new GeneratedLine("item", ancestors));
                 var content = indent + marker.Length;
                 var mine = new List<int>(ancestors) { self };
-                switch (random.Next(3))
+                // Now and then the item's own line opens the fence (the second look at 327a7a3c, H1); its code starts at
+                // the item's words.
+                var onItsLine = random.Next(4) == 0;
+                rows.Add(new string(' ', indent) + marker + (onItsLine ? "```item" : "item") + self);
+                lines.Add(new GeneratedLine("item", ancestors));
+                if (onItsLine)
+                {
+                    for (var c = random.Next(1, 4); c > 0; c--)
+                    {
+                        Blanks(content, content, mine, Codes[random.Next(Codes.Length)]);
+                    }
+
+                    // Closed at column 4 or past it: MarkdownOutline sees a fence only up to three columns in and knows no
+                    // fence opened on an item's line, so a close it saw would open a fence to it.
+                    rows.Add(new string(' ', Math.Max(content, 4)) + "```");
+                    lines.Add(new GeneratedLine("fence", mine));
+                    rows.Add(string.Empty);
+                    lines.Add(new GeneratedLine("blank", mine));
+                }
+
+                switch (onItsLine ? 2 : random.Next(3))
                 {
                     case 0:
                         rows.Add(string.Empty);

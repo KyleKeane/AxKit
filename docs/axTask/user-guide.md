@@ -461,7 +461,8 @@ F1 lists every key, after a short section, "How the keys go", on the rules of th
   hand) is a row at the end of its list: "Broken.json, not readable as an item, Enter opens it in axJSON". Enter or
   Ctrl+J opens the file in axJSON to mend, Ctrl+E shows it in axFile; F2 and Delete leave it alone, and it is not
   moved in the list's order: on it Alt with an arrow says "This file could not be read; it cannot be moved", and the
-  items move and Ctrl+Page Down goes only up to the last item before it. The list's name
+  items move and Ctrl+Page Down goes only up to the last item before it. Sorted by name it can stand among the items;
+  Ctrl+Page Up and Ctrl+Page Down still go to the first and the last item, never onto it. The list's name
   says how many there are ("Home, 3 items, 1 not readable"). All tasks, the date lists, the tags and your smart
   lists cannot show such an item, so their name says how many they could not read and their last row says where:
   "1 item not readable, in Home". Go to that list to find the file.

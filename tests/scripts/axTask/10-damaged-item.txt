@@ -37,6 +37,21 @@ keys f2
 expect said ! Not readable as an item: Enter opens it in axJSON
 keys delete
 expect said ! Not readable as an item: Enter opens it in axJSON
+# Check: Sorted by name, Ctrl+Page goes past a damaged item's file to the items
+# Bundle AX-8.18, TK-4.6 (the second look at 327a7a3c, M1): by name Broken.json comes first; from it Ctrl+Page Down
+# goes to the last item, and from that item Ctrl+Page Up stays there, never on the damaged file.
+menu Name, Options, Sort by
+expect said ! Sorted by name
+keys home
+expect focus Broken.json, not readable as an item
+keys ctrl+pagedown
+expect focus Fix the tap
+keys ctrl+pageup
+expect said ♪ Edge
+menu The list's own order, Options, Sort by
+expect said ! Sorted by the list's own order
+keys end
+expect focus Broken.json, not readable as an item, Enter opens it in axJSON
 # Goal: Open a damaged item's file in axJSON
 keys enter
 adopt

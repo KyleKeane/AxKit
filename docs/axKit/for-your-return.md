@@ -278,6 +278,10 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **The lists' second fixes (K3c)**: decisions you can turn back: from a row that cannot move, a Ctrl+Page key whose
+  edge lies the other way gives the edge sound; three backticks followed by another backtick on the line are inline
+  code, not a fence (CommonMark's rule); in axDown a tab that runs into the code stays a tab when the item moves by four
+  columns, and becomes spaces after other moves (the code looks the same, the bytes differ).
 - **The lists' fixes (K3b)**: decisions you can turn back: in axDown, on a code line under a moved item, the one tab
   that crosses the column where the code starts becomes spaces (CommonMark reads it so; every character of the code
   is kept); the words "This file could not be read; it cannot be moved" (axTask) and "This row cannot be moved"

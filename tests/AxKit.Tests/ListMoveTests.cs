@@ -101,5 +101,37 @@ public sealed class ListMoveTests
         Assert.Equal(["H2", "b", "y", "H1", "a"], ListMove.Among(["H1", "a", "H2", "b", "y"], ["H2", "b", "H1", "a"], ["H2", "b"], headings: ["H1", "H2"]));
         // An item move is unchanged by headings: the hidden x keeps its place.
         Assert.Equal(["H1", "x", "c", "a", "H2"], ListMove.Among(["H1", "a", "x", "c", "H2"], ["H1", "c", "a", "H2"], ["a"], headings: ["H1", "H2"]));
+        // The second look at 327a7a3c, L1: H1 moved below H2 goes after H2's hidden b2, not between H2's rows.
+        Assert.Equal(["H2", "b1", "b2", "H1", "a1"], ListMove.Among(["H1", "a1", "H2", "b1", "b2"], ["H2", "b1", "H1", "a1"], ["H1", "a1"], headings: ["H1", "H2"]));
+        // Moved past H2 to before H3: in front of H3, after H2's hidden row.
+        Assert.Equal(["H2", "b", "y", "H1", "a", "H3"], ListMove.Among(["H1", "a", "H2", "b", "y", "H3"], ["H2", "b", "H1", "a", "H3"], ["H1", "a"], headings: ["H1", "H2", "H3"]));
+        // Moved first: a hidden row before the first heading stays with those rows.
+        Assert.Equal(["x", "w", "H2", "b", "H1", "a"], ListMove.Among(["x", "w", "H1", "a", "H2", "b"], ["x", "H2", "b", "H1", "a"], ["H2", "b"], headings: ["H1", "H2"]));
+    }
+
+    [Fact]
+    public void Ctrl_Page_stops_at_the_rows_that_can_move_in_any_order()
+    {
+        // The second look at 327a7a3c, M1: sorted by name, the file that does not read (banana.json) is between the
+        // items; Ctrl+Page Down goes from apple to cherry, and from cherry it is the edge, never a step up to apple.
+        MoveRow[] sorted = [new("apple", "apple"), new("banana", "banana.json", CanMove: false), new("cherry", "cherry")];
+        Assert.Equal(2, ListMove.SectionEdge(sorted, 0, end: true));
+        Assert.Equal(2, ListMove.SectionEdge(sorted, 2, end: true));
+        Assert.Equal(0, ListMove.SectionEdge(sorted, 2, end: false));
+        Assert.Equal(2, ListMove.SectionEdge(sorted, 1, end: true));
+        Assert.Equal(0, ListMove.SectionEdge(sorted, 1, end: false));
+
+        // In the list's own order such rows come last: Ctrl+Page Down stops before them, and from one of them it is
+        // the edge; Ctrl+Page Up still goes to the first item.
+        MoveRow[] own = [new("a", "a"), new("b", "b"), new("x", "x.json", CanMove: false), new("y", "y.json", CanMove: false)];
+        Assert.Equal(1, ListMove.SectionEdge(own, 0, end: true));
+        Assert.Equal(-1, ListMove.SectionEdge(own, 3, end: true));
+        Assert.Equal(0, ListMove.SectionEdge(own, 3, end: false));
+
+        // Sorted with the unreadable row first: Ctrl+Page Up from it is the edge, not a step down.
+        MoveRow[] first = [new("a", "a.json", CanMove: false), new("b", "b"), new("c", "c")];
+        Assert.Equal(-1, ListMove.SectionEdge(first, 0, end: false));
+        Assert.Equal(1, ListMove.SectionEdge(first, 2, end: false));
+        Assert.Equal(-1, ListMove.SectionEdge([new MoveRow("x", "x.json", CanMove: false)], 0, end: true));
     }
 }

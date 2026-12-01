@@ -796,6 +796,19 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: the lists' fixes after the second look at 327a7a3c (batch K3c, 2026-12-01)
+
+What the second look at 327a7a3c found, fixed: axDown's deeper and shallower list moves know a fence opened on an
+item's own line ("- ```make") and keep its code's tabs, and keep a tab across the code's start after a move of four
+columns (`docs/axDown/SPEC.md` AD-12.7); in axTask sorted by name, Ctrl+Page Up and Ctrl+Page Down go to the first
+and the last item past a file that does not read as an item (`docs/axTask/SPEC.md` TK-4.6, `docs/axKit/SPEC.md`
+AX-8.18). Held by `MarkdownMoveTests` (the generated lists now with fences on item lines) and `ListMoveTests`;
+played on the hidden desktop, without NVDA: axTask 10 with its new check (seen failing on the old build), and the
+scripts of axTask, axDown, axFile and axMedia. Still owed:
+
+1. With NVDA listening: `.\nvda-pass.ps1 axTask` (10): sorted by name, Ctrl+Page Down from Broken.json reads the
+   last item.
+
 ## Owed: the moves of every list, the keys that made way for them, and the last word after a burst of arrows (batch K3, 2026-11-30)
 
 What batch K3 built (`docs/axKit/SPEC.md` AX-8.18, "The moves of every list", AX-7.14; `docs/axKit/framework.md`

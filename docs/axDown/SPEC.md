@@ -457,11 +457,15 @@ assistant's recommendations; which commands, which keys and what is said are ope
     as it was (M6); on a line that is no code, every tab of the blanks after that column is written as its spaces
     too, since a tab after the columns put in would still end at the same multiple of 4 and a child indented with a
     tab would be left behind by a move of three columns (the last look at K2, M1); on a code line only the tabs in
-    front of where its code starts are, the one across that column among them, as CommonMark reads it as spaces. Code
+    front of where its code starts are, the one across that column among them, as CommonMark reads it as spaces,
+    except after a move of a multiple of four columns: then that tab ends at the same column relative to the code and
+    stays a tab (the second look at 327a7a3c, L2; after another move the code shown is the same, in other bytes). Code
     is found against the items it is under, as CommonMark does, at any depth (the third look at K3, H1: a Makefile's
-    tab under an item of the second level): a fence indented up to three columns past the words of its item, its code
-    from the fence's indentation; an indented code block four columns or more past them, after a blank line, its code
-    from four columns past them. A dash in a fenced code block is no item. An ordered item that becomes the first child of
+    tab under an item of the second level): a fence indented up to three columns past the words of its item, or opened
+    on the item's own line ("- ```make", the second look at 327a7a3c, H1), its code from the fence's indentation, or
+    from the item's words; three backticks with another backtick after them on the line are inline code, no fence; an
+    indented code block four columns or more past them, after a blank line, its code from four columns past them. A
+    dash in a fenced code block is no item. An ordered item that becomes the first child of
     its new parent is numbered 1, its "." or ")" kept, since CommonMark reads an ordered list under an item's words
     as a list only from 1 (the second look at K2, M1, the coordinating session's decision against "not renumbered",
     on the maintainer's return page); no other number changes.
@@ -470,7 +474,8 @@ assistant's recommendations; which commands, which keys and what is said are ope
     a list with mixed markers, a fenced block with lines starting with #, and since the second look the renumbered
     first child, tabs, a line at a code block's edge and a kept selection, and since the third look at K3 code under
     an item of any depth, with generated nested lists whose every code line keeps its code through every depth
-    change; `MarkdownSectionsTests` front matter,
+    change, and since the second look at 327a7a3c a fence on an item's own line and a tab across the code's start;
+    `MarkdownSectionsTests` front matter,
     comments and a heading under a list item); `AxDownApp` gives them to the shell as
     `EditorApp.Moves`. **Open, for the maintainer:** the words; whether Alt+Page should go into deeper sections (now
     a line stays under its own heading); whether moving a list item should renumber the rest of an ordered list

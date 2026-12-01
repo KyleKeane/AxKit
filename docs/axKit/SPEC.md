@@ -1445,10 +1445,13 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   - The selection stays on the moved item, and one announcement says what moved and its new place: "Moved up: Fix
     the tap, 3 of 12", "Moved to the top: Bread, 1 of 4 in Groceries", "Section moved down: Home, 2 of 3"; where nothing
     is passed, the edge sound alone. A row the list does not show (a filter, axTask's hidden done tasks) keeps its
-    place among the others (`ListMove.Among`); a section's move carries the hidden rows of its section with it.
+    place among the others (`ListMove.Among`); a section's move carries the hidden rows of its section with it, and
+    goes in front of the next heading, never between a section and its hidden rows.
   - A row that takes no part in the order (`CanMove`: axTask's file that does not read as an item, TK-4.6) ends the
-    rows that move: nothing moves past it or onto it, Ctrl+Page Down stops before it, and on it the move says why, in
-    the app's words or "This row cannot be moved". A move whose whole order comes out as it was writes nothing, no
+    rows that move: nothing moves past it or onto it, and on it the move says why, in the app's words or "This row
+    cannot be moved". Ctrl+Page Up and Ctrl+Page Down go to the first and the last row of the section that can move,
+    in any order the list is shown in (sorted by name such a row may stand between the items), and from such a row
+    the key whose edge lies the other way sounds the edge (`ListMove.SectionEdge`; the second look at 327a7a3c, M1). A move whose whole order comes out as it was writes nothing, no
     step for Ctrl+Z, and sounds the edge (`OrderUnchanged`; the third look at K3, M1).
   - The keys are in every item window's table (`ItemKeys.Moves`, `ListMoveKeysTests`: no app leaves them out), taken
     from the bundle's paragraph keys on purpose for Ctrl+Page (`KeyTests`' overrides, as the section keys are).
