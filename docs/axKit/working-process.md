@@ -256,6 +256,6 @@ errors the next time"). A snag that comes back without its tool is a defect of t
 | A wait for the build matched an earlier subject or a short id and never ended (12-01) | `tools/push-and-watch.ps1` waits by the full id read before the push, with a time limit |
 | A push started with a plain `&` in the shell (12-01) | `tools/push-and-watch.ps1` as a tracked background task |
 | A commit refused for item words that named no item or a done one (12-01) | `tools/commit.ps1` names the nearest titles; copy the title's words exactly, and a done item's work goes under the review's item |
-| A test passed here and failed on GitHub, a raw string literal compared with `\n` in a file checked out with CRLF (12-01) | Tests compare after `ReplaceLineEndings`; the push check to run on a fresh checkout (its item) |
+| A test passed here and failed on GitHub, a raw string literal compared with `\n` in a file checked out with CRLF (12-01) | Tests compare after `ReplaceLineEndings`; the push check always runs on a fresh checkout of HEAD |
 | A probe written into another probe's folder (12-01) | Probes go into a new folder of their own (section 3) |
 | A regex leftover (`$1`) hid a lost step in a document for weeks (found 12-01) | `RegexLeftoverTests` |

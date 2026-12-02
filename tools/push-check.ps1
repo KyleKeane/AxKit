@@ -47,10 +47,13 @@ function Get-TreeChanges {
 # What is pushed is the commits, not the files on disk: with changes not committed (work in progress, or another
 # session's) or files never added, the checks run on a clean copy of HEAD, a worktree in the temporary folder, and
 # this script is run again there (2026-11-24: an edit made while a push was being checked broke the build the check
-# was testing).
+# was testing). Since 2026-12-01 the checks always run in the clean copy, also when the tree is clean: a file a
+# builder wrote with LF stays LF on disk until git touches it, while GitHub's checkout gives CRLF, and a test that
+# passed here failed on GitHub (c819ad0e, a raw string literal compared with "\n"). The copy is checked out as GitHub
+# checks it out.
 $tree = Get-TreeChanges
 # In the clean copy itself (AXKIT_PUSH_COPY, set below) no second copy is made, whatever a check leaves there.
-if ($tree.Count -gt 0 -and -not $env:AXKIT_PUSH_COPY) {
+if (-not $env:AXKIT_PUSH_COPY) {
     # The copy is named by the checkout and by this process (tools\run-folder.ps1), so that two sessions pushing from
     # one checkout do not take each other's copy away; it is removed when the checks end. A copy left by a run that
     # was stopped is removed by the function, and git then forgets the worktree that was there.
