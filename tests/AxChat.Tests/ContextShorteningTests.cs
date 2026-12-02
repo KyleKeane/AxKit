@@ -90,7 +90,7 @@ public sealed class ContextShorteningTests
         Assert.Equal(2, ContextShortening.Count(conversation.Turns, string.Empty, new ContextOverflow(2000, 2048)));
         // A context of 1024: 768 tokens, 192 characters: three left out (200 left) are not enough, four (100) are.
         Assert.Equal(4, ContextShortening.Count(conversation.Turns, string.Empty, new ContextOverflow(2000, 1024)));
-        // Not enough even with all of them left out: none is offered (the second look at C4, M3).
+        // Not enough even with all of them left out: none is offered.
         Assert.Equal(0, ContextShortening.Count(conversation.Turns, string.Empty, new ContextOverflow(20000, 2048)));
         // The system prompt is always sent: it counts and is never left out.
         Assert.Equal(3, ContextShortening.Count(conversation.Turns, new string('s', 100), new ContextOverflow(2400, 2048)));
@@ -213,5 +213,66 @@ public sealed class ContextShorteningTests
         Assert.Equal(["Answer in French.", "", ""], kept.Select(connection => connection.SystemPrompt));
         Assert.NotNull(Connections.SystemPromptProblem(new string('x', Connections.MaxSystemPromptLength + 1)));
         Assert.Null(Connections.SystemPromptProblem("Answer in French."));
+    }
+
+    [Fact]
+    public void The_offer_says_the_system_prompt_is_always_sent_and_the_failure_names_it()
+    {
+        Assert.Contains("after the connection's system prompt, which is always sent", ContextShortening.Offer(1, 2, new ContextOverflow(3000, 2048), systemPrompt: true));
+        Assert.DoesNotContain("system prompt", ContextShortening.Offer(1, 2, new ContextOverflow(3000, 2048), systemPrompt: false));
+        Assert.Equal("The system prompt and the message are longer than the model takes: even without every earlier exchange. The system prompt is always sent: Session, Connections changes it", ContextShortening.NothingFits("Answer briefly.", exchangesSent: true));
+        Assert.Equal("The message alone is longer than the model takes: nothing earlier is left to leave out", ContextShortening.NothingFits(string.Empty, exchangesSent: false));
+    }
+
+    [Fact]
+    public void Nothing_is_offered_when_even_leaving_out_every_exchange_cannot_fit()
+    {
+        // A system prompt of 10000 characters alone is far over a context of 1000 tokens.
+        var turns = new List<Turn>
+        {
+            new(Role.User, new string('a', 100), 1), new(Role.Assistant, new string('b', 100), 1),
+            new(Role.User, new string('c', 100), 2), new(Role.Assistant, new string('d', 100), 2),
+            new(Role.User, new string('e', 100), 3),
+        };
+
+        Assert.Equal(0, ContextShortening.Count(turns, new string('s', 10000), new ContextOverflow(5000, 1000)));
+        // A message far longer than the context, with no system prompt: nothing fits either.
+        Assert.Equal(0, ContextShortening.Count(turns, string.Empty, new ContextOverflow(50000, 1000)));
+        // Leaving one out is enough: one is offered.
+        Assert.Equal(1, ContextShortening.Count(turns, string.Empty, new ContextOverflow(1500, 1500)));
+    }
+
+    [Fact]
+    public void Every_exchange_is_offered_when_that_fits_the_whole_context_but_not_three_quarters()
+    {
+        // An exchange of 200 characters and a message of 800, 1100 tokens of 1000. Without the exchange the message
+        // is 880 tokens: over three quarters (750), under the whole context.
+        List<Turn> turns = [new(Role.User, new string('a', 100), 1), new(Role.Assistant, new string('b', 100), 1), new(Role.User, new string('c', 800), 2)];
+        var overflow = new ContextOverflow(1100, 1000);
+
+        Assert.Equal(1, ContextShortening.Count(turns, string.Empty, overflow));
+        Assert.True(ContextShortening.LittleRoom(turns, string.Empty, overflow, 1));
+        Assert.Contains("the model will have little room to reply", ContextShortening.Offer(1, 1, overflow, systemPrompt: false, littleRoom: true));
+        Assert.DoesNotContain("little room", ContextShortening.Offer(1, 1, overflow, systemPrompt: false));
+
+        // Over the whole context even without every exchange: nothing is offered.
+        Assert.Equal(0, ContextShortening.Count(turns, string.Empty, new ContextOverflow(1300, 1000)));
+        // Under three quarters: room enough.
+        List<Turn> room = [new(Role.User, new string('a', 400), 1), new(Role.Assistant, new string('b', 400), 1), new(Role.User, new string('c', 200), 2)];
+        Assert.Equal(1, ContextShortening.Count(room, string.Empty, overflow));
+        Assert.False(ContextShortening.LittleRoom(room, string.Empty, overflow, 1));
+    }
+
+    [Fact]
+    public void Leaving_out_every_exchange_is_not_offered_when_the_rest_reaches_the_whole_context()
+    {
+        // An exchange of 200 characters and a message of 800, 1250 tokens of 1000: without the exchange the message is
+        // exactly 1000 tokens, the whole context, which llama.cpp refuses (n_prompt_tokens must be under n_ctx).
+        List<Turn> turns = [new(Role.User, new string('a', 100), 1), new(Role.Assistant, new string('b', 100), 1), new(Role.User, new string('c', 800), 2)];
+
+        Assert.Equal(0, ContextShortening.Count(turns, string.Empty, new ContextOverflow(1250, 1000)));
+        // One token under the whole context: offered, with little room.
+        Assert.Equal(1, ContextShortening.Count(turns, string.Empty, new ContextOverflow(1249, 1000)));
+        Assert.True(ContextShortening.LittleRoom(turns, string.Empty, new ContextOverflow(1249, 1000), 1));
     }
 }

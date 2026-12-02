@@ -15,15 +15,8 @@ Starts with: Open axChat.
 
 1. Press Tab.
 2. Press Ctrl+A.
-3. Type "https://127.0.0.1:39931/models/reply-short".
+3. Type "http://127.0.0.1:39931/models/reply-short".
 4. Press Enter.
-
-### Trust the certificate of your own server once
-
-1. Press Enter.
-    You hear: The certificate of 127.0.0.1 was not trusted, so axChat did not connect to it.
-2. Press Enter.
-3. Press Alt+T.
     You hear the sound Ready.
     You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
 
@@ -103,14 +96,13 @@ Starts with: Open axChat.
 ### Hear that the key was not accepted
 
 1. Press Enter.
-2. Press Alt+T.
     You hear the sound Notice.
     You hear: The key was not accepted. The server said: Invalid API Key.
 
 ### Hear a request the server refused
 
 1. Press Ctrl+A.
-2. Type "https://127.0.0.1:39934/models/bad-request".
+2. Type "http://127.0.0.1:39934/models/bad-request".
 3. Press Enter.
     You hear: Connected to llama.cpp server.
 4. Type "Hello there.".
@@ -127,10 +119,9 @@ Starts with: Open axChat.
 
 Starts with: Open axChat.
 
-### Approve the server program
+### Start llama.cpp's server from the menu
 
 1. Choose Start the server in the Session menu.
-2. Press Enter.
     You hear: Starting llama.cpp's server.
 
 ### Start the server
@@ -138,6 +129,12 @@ Starts with: Open axChat.
 1. Press End.
 2. Press Enter.
     You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Hear where the server listens and whether a firewall rule holds it
+
+1. Press F7 (Safety; Session menu).
+    You hear: llama.cpp's server is running and listens on this computer alone, 127.0.0.1.
+    You hear: outgoing traffic of LlamaStandIn.exe.
 
 ### Stop the server
 
@@ -175,8 +172,6 @@ Starts with: Open axChat.
     You hear: qwen2.5-0.5b-instruct-q4_k_m is unloaded.
 
 ## Open a kept connection by its name
-
-Starts with: Open axChat with "Second server". Close the window.
 
 ### Open a kept connection by its name
 
@@ -233,25 +228,6 @@ Starts with: Open axChat.
 2. Press Enter.
     You hear: The color of the rainbow is red. Done.
 
-## Hear the watchdog stop the server
-
-Starts with: Open axChat.
-
-### Approve a server program that has changed
-
-1. Choose Start the server in the Session menu.
-2. Press Enter.
-    You hear: Starting llama.cpp's server.
-3. Press End.
-4. Press Enter.
-    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
-
-### Hear what the watchdog found
-
-1. Press F7 (Safety; Session menu).
-    You hear something with "The watchdog is off" in it.
-    You hear something with "the watchdog stopped llama.cpp's server: one of its processes held a connection" in it.
-
 ## Keep a conversation and open it again
 
 Starts with: Open axChat.
@@ -286,16 +262,16 @@ Starts with: Open axChat.
 2. Press Enter.
     You hear: Done.
 
-### Open a kept conversation while connected to another server
+### Open a kept conversation on another connection
 
 1. Choose Open a conversation in the Session menu.
-2. Press Enter twice.
-    You hear: Kept here and not sent to 127.0.0.1:39940.
+2. Press Enter.
+    You hear: exchanges; it goes on with 127.0.0.1:39940, model qwen2.5-0.5b-instruct-q4_k_m.
 
-### Send the opened conversation to the server in use, at your word
+### Go on with it on the connection in use
 
-1. Press Enter.
-2. Press Alt+S.
+1. Type "Name one more colour.".
+2. Press Enter.
     You hear: Done.
 3. Press Alt+2 (Conversation; Navigation menu).
 4. Press Alt+1 (Message field; Navigation menu).
@@ -323,21 +299,3 @@ Starts with: Open axChat.
 2. Press Enter.
 3. Press Escape.
     You hear: Not sent. The message is back in the field.
-
-## Hear that a server's certificate changed
-
-Starts with: Open axChat with "Old server".
-
-### Hear that the server's certificate changed
-
-1. Type "Hello there.".
-2. Press Enter.
-    You hear: its certificate is not trusted, so the connection was stopped before the request went out.
-
-### Forget the trusted certificate
-
-1. Choose Connections in the Session menu.
-2. Press End.
-3. Press Enter.
-4. Press Alt+T.
-    You hear: The trusted certificate of llama.cpp server, 127.0.0.1 is forgotten: the next connection asks again.

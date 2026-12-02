@@ -11,13 +11,9 @@ start chat
 expect state "notice":"Connect"
 keys tab
 keys ctrl+a
-type https://127.0.0.1:39938/router
+type http://127.0.0.1:39938/router
 wait 1100
 keys enter
-# CH-7.2: the stand-in's own certificate, trusted once (script 01 says the question whole).
-expect state "notice":"Trust this certificate for 127.0.0.1?"
-wait 1100
-keys alt+t
 expect focus Choose the model
 keys end
 wait 1100

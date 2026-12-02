@@ -123,4 +123,27 @@ public sealed class ChatTranscriptTests
         transcript.Send("Again", "the model");
         Assert.Equal("# Input 1", transcript.Lines[0].Text);
     }
+
+    [Fact]
+    public void The_caution_is_written_for_each_new_model_and_again_after_a_new_conversation()
+    {
+        var transcript = new ChatTranscript();
+        Assert.True(transcript.AddCaution("model-a"));
+        Assert.False(transcript.AddCaution("model-a"));
+        Assert.True(transcript.AddCaution("model-b"));
+        Assert.Equal(2, transcript.Lines.Count(line => line.Text.StartsWith("System: Every reply under ai:", StringComparison.Ordinal)));
+
+        transcript.Clear();
+        Assert.True(transcript.AddCaution("model-b"));
+        Assert.Equal("System: " + AxKit.Core.AiCaution.Replies("model-b"), Assert.Single(transcript.Lines).Text);
+    }
+
+    [Fact]
+    public void A_message_taken_back_that_could_not_go_into_the_field_is_written_out()
+    {
+        var transcript = new ChatTranscript();
+        transcript.AddTakenBack("First line\r\nsecond line");
+
+        Assert.Equal(["System: " + ChatTranscript.TakenBackLine, "First line", "second line"], transcript.Lines.Select(line => line.Text));
+    }
 }

@@ -11,7 +11,7 @@ namespace AxChat.Tests;
 /// </summary>
 public sealed class LauncherTests
 {
-    private static readonly LaunchPlan Plan = new(@"C:\llama\llama-server.exe", 50123, @"C:\models", @"C:\settings\axChat-models.ini", 1, @"C:\start\server-key.pem", @"C:\start\server-certificate.pem");
+    private static readonly LaunchPlan Plan = new(@"C:\llama\llama-server.exe", 50123, @"C:\models", @"C:\settings\axChat-models.ini", 1);
 
     private static string Help() => File.ReadAllText(Path.Combine(Fixtures.Folder(), "chat", "llama-router", "help.txt"));
 
@@ -20,19 +20,8 @@ public sealed class LauncherTests
     {
         Assert.Equal(
             ["--host", "127.0.0.1", "--port", "50123", "--cors-origins", "localhost", "--no-ui", "--offline",
-             "--models-dir", @"C:\models", "--models-preset", @"C:\settings\axChat-models.ini", "--models-max", "1",
-             "--ssl-key-file", @"C:\start\server-key.pem", "--ssl-cert-file", @"C:\start\server-certificate.pem"],
+             "--models-dir", @"C:\models", "--models-preset", @"C:\settings\axChat-models.ini", "--models-max", "1"],
             LlamaServer.Arguments(Plan));
-    }
-
-    [Fact]
-    public void The_server_axChat_starts_is_reached_over_https_and_b12810_knows_both_options_of_its_certificate()
-    {
-        // Batch C5: https on this computer too; the option check (CH-10.2) covers the two options of the key files.
-        Assert.Equal("https://127.0.0.1:50123/", LlamaServer.Address(50123).AbsoluteUri);
-        var known = LlamaServer.HelpOptions(Help());
-        Assert.Contains("--ssl-key-file", known);
-        Assert.Contains("--ssl-cert-file", known);
     }
 
     [Fact]
@@ -42,7 +31,7 @@ public sealed class LauncherTests
 
         Assert.DoesNotContain("-m", arguments);
         Assert.DoesNotContain("--model", arguments);
-        // The second look at C2, H2 and H3: the key is in the environment, never on the command line or in a file.
+        // The key is in the environment, never on the command line or in a file.
         Assert.DoesNotContain("--api-key", arguments);
         Assert.DoesNotContain("--api-key-file", arguments);
         Assert.True(LlamaServer.IsForbidden("--api-key") && LlamaServer.IsForbidden("--api-key-file"));
@@ -56,7 +45,7 @@ public sealed class LauncherTests
     [InlineData(40, "16")]
     public void No_start_ever_passes_an_option_axKit_never_passes_or_no_limit_of_models(int modelsMax, string passed)
     {
-        // The second look at C2, L2: 0 is no limit to the router.
+        // 0 is no limit to the router.
         var arguments = LlamaServer.Arguments(Plan with { ModelsMax = modelsMax });
 
         Assert.DoesNotContain(arguments, LlamaServer.IsForbidden);
@@ -66,13 +55,12 @@ public sealed class LauncherTests
     [Fact]
     public void The_working_folder_is_the_programs_own_never_the_model_folder()
     {
-        // The second look at C2, H1: ggml loads a backend library from the working folder, and the model folder is
-        // anyone's to fill; the help's run and the server's start are the same start (ServerProcess.StartApproved),
-        // whose working folder is the folder of the path it starts from, the held program's native path.
-        var start = ProgramFile.StartPath(@"\Device\HarddiskVolume3\llama\llama-server.exe");
+        // ggml loads a backend library from the working folder, and the model folder is anyone's to fill; the help's
+        // run and the server's start are the same start (ServerProcess.StartInfo).
+        var start = ServerProcess.StartInfo(Plan.Program, LlamaServer.Arguments(Plan), new Dictionary<string, string>(), readOutput: false);
 
-        Assert.Equal(@"\\.\GLOBALROOT\Device\HarddiskVolume3\llama", ProgramFile.StartFolder(start));
-        Assert.NotEqual(ProgramFile.StartFolder(start), Plan.ModelsFolder);
+        Assert.Equal(@"C:\llama", start.WorkingDirectory);
+        Assert.NotEqual(start.WorkingDirectory, Plan.ModelsFolder);
     }
 
     [Fact]
@@ -143,14 +131,14 @@ public sealed class LauncherTests
     [Fact]
     public void A_program_that_prints_no_help_lacks_every_option()
     {
-        Assert.Equal(10, LlamaServer.Missing(string.Empty, LlamaServer.Arguments(Plan)).Count);
+        Assert.Equal(8, LlamaServer.Missing(string.Empty, LlamaServer.Arguments(Plan)).Count);
     }
 
     [Fact]
     public void The_environment_holds_the_allowed_names_and_the_starts_key_alone()
     {
-        // The second look at C2, M1 (an allow-list, not a deny-list) and H2 (the key in LLAMA_API_KEY, which the router
-        // hands to its model processes, so that they refuse a caller without it).
+        // An allow-list, not a deny-list, and the key in LLAMA_API_KEY, which the router hands to its model processes,
+        // so that they refuse a caller without it.
         var parent = new Dictionary<string, string?>
         {
             ["Path"] = @"C:\Windows",
@@ -183,8 +171,8 @@ public sealed class LauncherTests
     [Fact]
     public void The_path_holds_windows_own_folders_alone()
     {
-        // The last look at C3c (1214d13b), M1: a folder of the parent's PATH could hand the loader a library outside the
-        // approved set; the server and its help get Windows' own folders alone.
+        // A folder of the parent's PATH could hand the loader a library from anywhere; the server and its help get
+        // Windows' own folders alone.
         var parent = new Dictionary<string, string?>
         {
             ["Path"] = @"C:\gpu\bin;C:\elsewhere\planted;C:\Windows\System32",
@@ -204,8 +192,7 @@ public sealed class LauncherTests
     [Fact]
     public void The_profiles_folders_of_settings_stay_out_and_the_help_gets_no_key()
     {
-        // The second look at C3, L8 (USERPROFILE stays: b12810's router does not start without it, tried by hand) and
-        // L1 (the help needs no key).
+        // USERPROFILE stays: b12810's router does not start without it, tried by hand. The help needs no key.
         var parent = new Dictionary<string, string?>
         {
             ["APPDATA"] = @"C:\profile\AppData\Roaming",
@@ -252,8 +239,10 @@ public sealed class LauncherTests
     [Fact]
     public void The_server_is_reached_on_this_computer_alone()
     {
-        Assert.Equal("https://127.0.0.1:50123/", LlamaServer.Address(50123).AbsoluteUri);
-        Assert.True(AddressRule.IsLocal(LlamaServer.Address(50123).Host));
+        // Plain http: the path is this computer's loopback and has no wire.
+        Assert.Equal("http://127.0.0.1:50123/", LlamaServer.Address(50123).AbsoluteUri);
+        Assert.NotNull(AddressRule.Check(LlamaServer.Address(50123).AbsoluteUri).Address);
+        Assert.DoesNotContain(LlamaServer.Arguments(Plan), argument => argument.StartsWith("--ssl", StringComparison.Ordinal));
     }
 
     [Fact]

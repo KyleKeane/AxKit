@@ -26,25 +26,6 @@ public static class ChatErrors
     /// <summary>The server could not be reached: no connection, a refused one, a name not found.</summary>
     public static string Unreachable(string host, string why) => $"The server at {host} could not be reached: {why}";
 
-    /// <summary>
-    /// A connection whose secure handshake failed before any certificate was seen (the second look at 28cff993, C5c, M1):
-    /// a server that speaks plain http at an https address. Said in place of <see cref="CertificateNotTrusted"/>, since
-    /// there is no certificate to trust.
-    /// </summary>
-    public static string NoHttps(string host) => $"The server at {host} did not answer over https. axChat speaks only https; a server without it is not used.";
-
-    /// <summary>Why a connection was stopped before anything was sent: the server's certificate was neither verified by Windows nor the one trusted for it (CH-7.2, C5).</summary>
-    public const string CertificateNotTrusted = "its certificate is not trusted, so the connection was stopped before the request went out";
-
-    /// <summary>Why a connection was stopped when the server's handshake gave no certificate at all (the second look at 3f36a19a, L6): there is none to trust or not.</summary>
-    public const string NoCertificate = "the server gave no certificate, so the connection was stopped before the request went out";
-
-    /// <summary>
-    /// Why a connection failed whose certificate was taken (the second look at 1efae85d, L3): the secure handshake failed
-    /// after it, the server asking for a certificate of the client's or ending the handshake with an alert.
-    /// </summary>
-    public const string SecureConnectionFailed = "the secure connection failed after its certificate was accepted, before the request went out";
-
     /// <summary>The model list did not come within its time (CH-2.2).</summary>
     public static string NoAnswerIn(int seconds) => $"The server did not answer within {seconds} seconds";
 

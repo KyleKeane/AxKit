@@ -69,30 +69,33 @@ when you send a report; axChat's last below:
   where this copy cannot send at all, the notice offers to copy the report, not encrypted, to your own
   clipboard. GitHub's privacy statement applies to what is posted: <https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement>.
 - **axChat, your conversation with a language model** (`docs/axChat/SPEC.md` CH-7). axChat talks to the chat server
-  you name in its connection form, llama.cpp's server on your computer (`https://127.0.0.1:9931` at first) or any
-  server of the OpenAI-compatible API, and to no other address. Nothing is sent before you press Go or open a kept
+  you name in its connection form, on your computer or your local network alone: llama.cpp's server on your computer
+  (`http://127.0.0.1:9931` at first) or any server of the OpenAI-compatible API at a local address, and to no other
+  address. Nothing is sent before you press Go or open a kept
   connection (at the start, the one you used last), and nothing while the window is idle but the once-a-second look
   at a model you asked the server to load or unload. Go sends one `GET <your address>/v1/models`, the server's list of models; each message you send
   is one `POST <your address>/v1/chat/completions` that carries the whole conversation of that window so far (the
   servers remember nothing between requests), and the reply is read as the server writes it. The requests carry
-  `User-Agent: AxKit/<version>` and, when you typed one, your key as `Authorization: Bearer <key>`. Every request is
-  `https://` (since batch C5, 2026-12-01): plain `http://` is refused for every address, your computer and your local
-  network included, so that nothing of a conversation crosses any network in the clear. A server's certificate is
-  taken when Windows verifies it; any other stops the connection before the request goes out and is asked about once,
-  with its fingerprint, and the one you trust is kept with the connection in `%APPDATA%\AxKit\axChat.json` (its
-  fingerprint, sealed), a different one later refused. A server on your computer or local network is reached directly, never through
-  a proxy; a server on the internet through your system's proxy, as your browser reaches it. No redirect is followed.
-  What the server does with your words is its own: a server on your computer keeps them on your computer; a service
-  on the internet receives them under its own terms. axChat keeps no conversation until you turn on Options, Keep
+  `User-Agent: AxKit/<version>` and, when you typed one, your key as `Authorization: Bearer <key>`. **axChat
+  reaches this computer and your local network alone** (since 2026-12-02): an address is taken only when it is
+  `localhost` or in 127.0.0.0/8, ::1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, fc00::/7, fe80::/10
+  or 100.64.0.0/10 (the range Tailscale gives the computers of a tailnet); a name is asked of Windows' resolver at Go
+  and again each time axChat connects, and is taken only while every address it resolves to is in those ranges;
+  every other address is refused before anything is sent. Plain `http://` goes to this computer alone (127.0.0.0/8,
+  ::1, `localhost`, or a name whose every address is one of those), a path that never leaves it; a server on your
+  network needs `https://` with a certificate Windows itself trusts, so that nothing of a conversation crosses the
+  network unencrypted, and plain http to it is refused before anything is sent, by the same check at each
+  connection. An https server's certificate is Windows' own to verify, and axChat asks nothing about it and keeps
+  none. The server is reached directly, never through a proxy, and no redirect is followed. What a server does with
+  your words is its own: a server on your computer keeps them on your computer; one on your local network is a
+  computer of that network's. axChat keeps no conversation until you turn on Options, Keep
   conversations (off at first): until then a conversation lives in the window until you close it, and is written to a
   file only when you choose Session, Save conversation as text. While it is on, each conversation is one file in
   `Documents\axKit\axChat\conversations`, written after each reply, encrypted for your Windows account alone (DPAPI),
   so that it holds no readable text and opens for no other account or computer; its name is the date and time it
-  started and a number, never a word of it; it holds the messages and replies, the names of the kind of server and
-  the model, and the server it was held with as a mark, a hash of its address made with a key kept for your Windows
-  account alone (DPAPI) in `%LOCALAPPDATA%\AxKit\axChat-server-mark.key`, from which the address cannot be read back;
-  never a key, an address, a host or the connection's name. A conversation you open again is never sent to another
-  server than the one it was held with before you answer Send it in axChat's question. It is removed at axChat's
+  started and a number, never a word of it; inside the encrypted file are the messages and replies and the names of
+  the connection, the kind of server and the model; never a key or an address. A conversation you open again goes on
+  with the connection you are using. It is removed at axChat's
   start once it was last written longer ago than Options, Keep conversations for (a week, a month, a year or until
   removed; a month at first), or when you remove it (Delete in Session, Open a conversation), and turning the option
   off writes nothing more. The
@@ -106,8 +109,7 @@ when you send a report; axChat's last below:
   tokens), never a message, a reply, an address or a key.
 - **llama.cpp's server, started by axChat** (`docs/axChat/SPEC.md` CH-10). On Session, Start the server, or when the
   connection to it is the one axChat opens (after a question at a plain start), axChat starts the `llama-server.exe`
-  you chose and approved, with every library in its folder, by their SHA-256 (a file changed, added or removed is
-  asked about again), from your installation of llama.cpp, as
+  you chose, from your installation of llama.cpp, as
   a program of its own, in its own folder: first with `--help` alone, to check that it knows every option below, then
   as the server of your model folder with exactly `--host 127.0.0.1` (your computer alone), a free port,
   `--cors-origins localhost` (web pages cannot call it), `--no-ui` (its own web page is off), `--offline`, your model
@@ -117,27 +119,19 @@ when you send a report; axChat's last below:
   in `LLAMA_API_KEY`, which it hands to the processes it starts for its models, so that neither it nor they answer
   anything but their health without the key (a program of your own Windows account can read a process's environment,
   so the key keeps out other accounts, not your own programs); its search path for libraries is its own folder and
-  Windows' own folders alone, never a folder of your `PATH`. Only the program and libraries you approved are
-  started: the program is started paused and inside its job, checked to be that very file with no library added, and
-  only then let run, and every one of those files is held unchanged while it runs. It serves https with a certificate
-  axChat makes for it (self-signed, for 127.0.0.1 and ::1), kept with its key in
-  `%LOCALAPPDATA%\AxKit\axChat-server-certificate.key`, encrypted for your Windows account; at each start the key and
-  the certificate are written into a folder of that start alone under `%LOCALAPPDATA%\AxKit\axChat-server-start`, which
-  only your account may open, and removed as soon as the server answered, or when the start ends otherwise. Session,
-  Block the server's traffic shows the command of a Windows Firewall rule that blocks its program from anything but
-  your computer's loopback, for you to run as administrator; axChat runs nothing of it. axChat then talks to it on 127.0.0.1 as to any chat server: its health
-  while it starts, once its models without the key (which it must refuse), its models, a load and an unload on
-  Session, Models, and your conversation; never its request that downloads a model or the one that removes one. Its
-  output is not read or kept. While it runs, axChat's watchdog reads Windows' tables of sockets and the server's
-  processes every two seconds (no request) and stops it and its processes, and says why, if at a check one of them
-  listens anywhere but 127.0.0.1 or ::1, connects anywhere outside your computer, or runs another file, if a library
-  was added to its folder, or if anything cannot be checked. It sees no listener but 127.0.0.1 or ::1 and no outside
-  connection at its checks, every 2 seconds; a connection that opens and closes between checks, a name looked up
-  through Windows, a process started outside its job, a library added and loaded between checks, or one added in the
-  moment between the check before the start and its load is not seen, and
-  code already running inside the server can hide from any check: a firewall rule or a sandbox (your decision) covers
-  those (`docs/axChat/SPEC.md` CH-10.6; every part
-  and what it touches, `docs/axChat/data-flow.md`). It and the processes it starts for its models end when the window closes, at Session,
+  Windows' own folders alone, never a folder of your `PATH`. axChat does not check the program's files against a
+  fingerprint and does not watch the server while it runs: it does not defend against a program already running on
+  your computer as you, which reads what you read; Windows holds that line (its firewall, BitLocker, your account's
+  boundary; `docs/axKit/SPEC.md` AX-11.13). Session, Block the server's traffic shows the command of a Windows
+  Firewall rule that blocks the server's program from anything but your computer's loopback, for you to run as
+  administrator; axChat runs nothing of it, and Session, Safety (F7) says whether such a rule is there, read from
+  Windows' registry, which axChat only reads. axChat then talks to the server on 127.0.0.1, over plain http, a path
+  that never leaves your computer, as to any chat server: its health while it starts; then, before its key goes to
+  it, a look at Windows' table of listening ports (no request), which must show its port listening on your computer
+  alone, and once its models without the key, which it must refuse (it is stopped, and that is said, if either
+  fails); its models, a load and an unload on Session, Models, and your conversation; never its request that
+  downloads a model or the one that removes one. Its output is not read or kept (`docs/axChat/SPEC.md` CH-10.1,
+  CH-10.6; every part and what it touches, `docs/axChat/data-flow.md`). It and the processes it starts for its models end when the window closes, at Session,
   Stop the server, and when axKit ends.
 
 axTask is local only and makes no network request. A list can keep a history of its changes, off until you turn it

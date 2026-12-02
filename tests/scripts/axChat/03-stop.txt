@@ -3,16 +3,12 @@
 # (docs/axChat/SPEC.md CH-4.5; its nvda-test-plan.md section 3). The stand-in plays a reply of eight seconds.
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39933
-file home\AxKit\axChat.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "https://127.0.0.1:39933/models/reply-lines"}
+file home\AxKit\axChat.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "http://127.0.0.1:39933/models/reply-lines"}
 
 start chat
 expect state "notice":"Connect"
 wait 1100
 keys enter
-# CH-7.2: the stand-in's own certificate, trusted once (script 01 says the question whole).
-expect state "notice":"Trust this certificate for 127.0.0.1?"
-wait 1100
-keys alt+t
 expect said Connected to llama.cpp server
 
 # Check: Nothing to stop before a message
@@ -45,17 +41,17 @@ keys enter
 expect said ♪ Responding
 
 # Check: A kept conversation is not opened while a reply is coming
-# The second look at C4b (M-a): a reply never ends in a conversation opened while it came; the stop key stops it first.
+# A reply never ends in a conversation opened while it came; the stop key stops it first.
 do Open a conversation...
 expect said A reply is still coming: Ctrl+I stops it first
 keys ctrl+i
 # The window's own "Stopped" (an announcement, "!"), never the conversation's line "stopped" that Alt+2 read above:
 # a bare "Stopped" matched that focus entry at once, and Connect to then came while the reply still ran and was
-# refused, as it must be (the failure of 2026-12-01, batch C5).
+# refused, as it must be (the failure of 2026-12-01).
 expect said ! Stopped
 
 # Check: A connection that answers while a reply is coming is not taken
-# The second look at 9c4700b6 (M1): a Go answers off the window's thread; while a reply is coming its connection is
+# A Go answers off the window's thread; while a reply is coming its connection is
 # refused, and nothing is asked. The stand-in answers late-models five seconds late, the message sent meanwhile.
 do Connect to...
 expect focus Connect to
@@ -66,7 +62,7 @@ keys enter
 expect state "notice":"Connect"
 keys tab
 keys ctrl+a
-type https://127.0.0.1:39933/late-models/reply-short
+type http://127.0.0.1:39933/late-models/reply-short
 wait 1100
 keys enter
 expect said Connecting

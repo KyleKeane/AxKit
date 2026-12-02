@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Security.Cryptography;
 using AxChat.Core;
 using AxKit.Core;
 using AxKit.Core.Events;
@@ -11,9 +10,10 @@ namespace AxChat;
 /// <summary>
 /// The llama.cpp server axChat starts itself, and its models (SPEC.md CH-10): Session, Start the server and Stop the
 /// server, the server program and the model folder chosen with the Windows pickers, Session, Models with Load, Unload
-/// and Use it in this conversation. The launcher's rules are <see cref="LlamaServer"/>'s, the process
-/// <see cref="ServerProcess"/>'s and the router's words <see cref="RouterModels"/>'; the window starts, says and
-/// shows. What the user hears is raised at the door (root rule 13): the start and the end, a model loading and loaded.
+/// and Use it in this conversation, Session, Safety and Block the server's traffic. The launcher's rules are
+/// <see cref="LlamaServer"/>'s, the process <see cref="ServerProcess"/>'s and the router's words
+/// <see cref="RouterModels"/>'; the window starts, says and shows. What the user hears is raised at the door (root
+/// rule 13): the start and the end, a model loading and loaded.
 /// </summary>
 public sealed partial class ChatForm
 {
@@ -34,9 +34,11 @@ public sealed partial class ChatForm
     /// <summary>
     /// Session, Start the server (CH-10.1, CH-10.2): the program and the model folder from the settings, chosen with the
     /// pickers when there are none; then, off the window's thread, the build's <c>--help</c> read and the start refused
-    /// when it lacks an option axChat passes, the preset written, the key handed over in a file removed once the server
-    /// answers, and the connection made to it with <paramref name="keptModel"/> (a kept connection's model) taken when
-    /// it lists it. A running server is connected to again.
+    /// when it lacks an option axChat passes, the preset written, the server started with a new key in its
+    /// environment; once its health answers, its port checked to listen on this computer alone and a request without
+    /// the key checked to be refused, else it is stopped with words; then the connection made to it with
+    /// <paramref name="keptModel"/> (a kept connection's model) taken when it lists it. A running server is connected
+    /// to again.
     /// </summary>
     private void StartServer(string? keptModel)
     {
@@ -64,14 +66,9 @@ public sealed partial class ChatForm
             return;
         }
 
-        if (_settings.ServerProgram.Length == 0)
+        if (_settings.ServerProgram.Length == 0 && !ChooseServerProgram())
         {
-            // CH-10.6: the start goes on once the program chosen is approved, its hash taken off the window's thread.
-            if (!ChooseServerProgram(() => StartServer(keptModel)))
-            {
-                Announce(EventKind.Cancelled, "Not started: no server program is chosen", true);
-            }
-
+            Announce(EventKind.Cancelled, "Not started: no server program is chosen", true);
             return;
         }
 
@@ -82,7 +79,6 @@ public sealed partial class ChatForm
         }
 
         var program = _settings.ServerProgram;
-        var approved = _settings.ServerFiles.ToList();
         var folder = _settings.ModelsFolder;
         var chatModel = keptModel is { Length: > 0 } ? keptModel : _settings.ChatModel;
         var modelsMax = _settings.ModelsMax;
@@ -90,19 +86,12 @@ public sealed partial class ChatForm
         Announce(EventKind.Busy, "Starting " + ServerName, false);
         Do(async () =>
         {
-            Launched? started = null;
             try
             {
-                started = await Task.Run(() => Launch(program, approved, folder, chatModel, modelsMax, violation => BeginInvokeSafe(() => Violated(violation))));
+                var started = await Task.Run(() => Launch(program, folder, chatModel, modelsMax));
                 if (IsDisposed)
                 {
                     started.Server?.Dispose();
-                    return;
-                }
-
-                if (started.Unapproved is { } files)
-                {
-                    AskApproval(program, approved, files, keptModel);
                     return;
                 }
 
@@ -117,20 +106,9 @@ public sealed partial class ChatForm
                 var server = started.Server!;
                 _server = server;
                 WatchServer(server);
-                // C5: a server that ends before it answered takes its key files with it at once, not at the health's next look.
-                var keyFilesOfStart = started.KeyFiles;
-                _ = server.Ended.ContinueWith(_ => keyFilesOfStart?.Dispose(), TaskScheduler.Default);
                 var clock = Stopwatch.StartNew();
-                var address = LlamaServer.Address(started.Port);
-                // CH-7.2, CH-10.1 (C5): axChat's own certificate, and no other, is trusted for its server, while it runs
-                // (C5b, L6: its pin goes when it ends, and no connection keeps it).
-                var ownFingerprint = started.Fingerprint!;
-                _trust.PinOwn(address, ownFingerprint);
-                _ = server.Ended.ContinueWith(_ => _trust.UnpinOwn(address, ownFingerprint), TaskScheduler.Default);
+                var address = LlamaServer.Address(server.Port);
                 var ready = await WaitForServer(server, address);
-                // The key files go as soon as the server answered, or did not (and at every other end, below), off the
-                // window's thread (root rule 3).
-                await Task.Run(() => started.KeyFiles?.Dispose());
                 if (IsDisposed || !ReferenceEquals(_server, server))
                 {
                     return;
@@ -140,42 +118,28 @@ public sealed partial class ChatForm
                 {
                     if (!server.HasExited)
                     {
-                        _server = null;
-                        server.Dispose();
-                        Announce(EventKind.Failed, $"{ServerName} did not answer within {ServerAnswerTime.TotalSeconds:0} seconds, and is stopped", true);
+                        StopAtStart(server, $"{ServerName} did not answer within {ServerAnswerTime.TotalSeconds:0} seconds, and is stopped", "it did not answer in time");
                     }
 
                     return;
                 }
 
                 Log.Info($"axChat: the server axChat started answered in {clock.ElapsedMilliseconds} ms");
-                // CH-10.6 (the second look at C2, M3): before its key goes to it, the port is the job's, and a request
-                // without the key is refused; else it is stopped and that is said (Violated).
-                var serving = await Task.Run(() => server.Watchdog!.Serving());
+                // CH-10.1: its port listens on this computer alone, by Windows' own table, before its key goes to it.
+                var hereAlone = await Task.Run(() => ServerProcess.ListensHereAlone(ServerProcess.ListenersNow(), server.Port));
                 if (IsDisposed || !ReferenceEquals(_server, server))
                 {
                     return;
                 }
 
-                if (!serving)
+                if (!hereAlone)
                 {
-                    // A violation was said (Violated), or the server ended by itself (WatchServer says it); else it is
-                    // stopped here and that is said, never left running unchecked (the second look at C3, M4).
-                    if (server.Watchdog!.Violation is null && !server.HasExited)
-                    {
-                        _server = null;
-                        server.Stop();
-                        var words = $"{ServerName} was stopped before its key was sent: its check at the start could not be made";
-                        Log.Info("axChat: the server was stopped: its check at the start was not made");
-                        _transcript.AddSystemLine(words);
-                        UpdateStatus();
-                        Announce(EventKind.Failed, words, true);
-                    }
-
+                    StopAtStart(server, ServerProcess.NotHereAloneWords, "its port does not listen on this computer alone");
                     return;
                 }
 
-                var open = await Task.Run(() => ChatRun.ModelsAsync(Http(local: true), address, null, _closing.Token));
+                // A request without the key is refused, so that no other account of this computer reaches the server.
+                var open = await Task.Run(() => ChatRun.ModelsAsync(Http, address, null, _closing.Token));
                 if (IsDisposed || !ReferenceEquals(_server, server))
                 {
                     return;
@@ -183,113 +147,70 @@ public sealed partial class ChatForm
 
                 if (!ChatKeys.Refused(open.Status))
                 {
-                    server.Stop();
-                    Violated(new WatchViolation(WatchProblem.TakesNoKey, server.Id, started.Port, LlamaServer.Host) { AtStart = true });
+                    StopAtStart(server, $"{ServerName} was stopped before its key was sent: it did not refuse a request without the key", "it did not refuse a request without the key");
                     return;
                 }
 
-                ConnectToServer(server, chatModel, started.Key, started.Port);
+                ConnectToServer(server, chatModel, started.Key);
             }
             finally
             {
                 _serverStarting = false;
-                // C5: the start's key files removed at every end of it, a refusal, a window closed and an exception
-                // included (Dispose is once: again it does nothing), off the window's thread.
-                if (started?.KeyFiles is { } keyFiles)
-                {
-                    await Task.Run(keyFiles.Dispose);
-                }
             }
         });
     }
 
-    /// <summary>What a start came to: the server with its port and its key, or why it was not started, or the files of a set not approved (<see cref="Unapproved"/>, CH-10.6); <see cref="KeyFiles"/>, the start's key files, which the window removes as soon as the server answered and at every other end (C5), and <see cref="Fingerprint"/>, the server's certificate's, which the window trusts for it alone.</summary>
-    private sealed record Launched(ServerProcess? Server, int Port, string? Key, string? Problem, IReadOnlyList<ServerFile>? Unapproved = null, ServerKeyFiles? KeyFiles = null, string? Fingerprint = null);
+    /// <summary>A server that failed a check of its start stopped, and that said, written into the conversation and logged in fixed words (CH-7.4).</summary>
+    private void StopAtStart(ServerProcess server, string words, string logWords)
+    {
+        _server = null;
+        server.Stop();
+        Log.Info("axChat: the server was stopped at its start: " + logWords);
+        _transcript.AddSystemLine(words);
+        UpdateStatus();
+        Announce(EventKind.Failed, words, true);
+    }
+
+    /// <summary>What a start came to: the server with its key, or why it was not started.</summary>
+    private sealed record Launched(ServerProcess? Server, string? Key, string? Problem);
 
     /// <summary>
-    /// The start itself, off the window's thread (root rule 3): the program and the folder checked; the program and
-    /// every library in its folder held and hashed (<see cref="HeldProgram"/>) and compared with the set approved
-    /// (CH-10.6), held open for reading alone from then until the server has ended (or the start was refused), so that
-    /// none can be changed nor replaced; its help, without the key; a new key for this start in the environment alone;
-    /// the build's options read from its help, a free port, the preset, then the server started from the held program
-    /// and checked to be it, watched from its start; every refusal in words.
+    /// The start itself, off the window's thread (root rule 3): the program and the folder checked; the build's help
+    /// read, without the key; a new key for this start, in the server's environment and in this window's memory alone;
+    /// a free port, the preset, the options checked against the help, then the server started; every refusal in words.
     /// </summary>
-    private static Launched Launch(string program, IReadOnlyList<ServerFile> approved, string folder, string chatModel, int modelsMax, Action<WatchViolation> violated)
+    private static Launched Launch(string program, string folder, string chatModel, int modelsMax)
     {
         if ((LlamaServer.ProgramProblem(program) ?? LlamaServer.FolderProblem(folder)) is { } problem)
         {
-            return new Launched(null, 0, null, problem);
+            return new Launched(null, null, problem);
         }
 
-        HeldProgram? held;
-        try
-        {
-            held = HeldProgram.Hold(program);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return new Launched(null, 0, null, HeldProgram.UnreadableWords);
-        }
-        catch (InvalidOperationException ex) when (HeldProgram.IsRefusal(ex.Message))
-        {
-            return new Launched(null, 0, null, ex.Message);
-        }
-
-        try
-        {
-            if (ProgramApproval.State(approved, held.Files) != ApprovalState.Approved)
-            {
-                return new Launched(null, 0, null, null, held.Files);
-            }
-
-            var launched = LaunchApproved(program, held, folder, chatModel, modelsMax, violated);
-            if (launched.Server is not null)
-            {
-                // The server holds the approved files now, for its whole life (the second look at C3, H2; the third, H-d).
-                held = null;
-            }
-
-            return launched;
-        }
-        finally
-        {
-            held?.Dispose();
-        }
-    }
-
-    /// <summary>The start of an approved program, from its held files (<see cref="Launch"/>), which the server keeps once started.</summary>
-    private static Launched LaunchApproved(string program, HeldProgram held, string folder, string chatModel, int modelsMax, Action<WatchViolation> violated)
-    {
         var parent = Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>()
             .Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string)).ToList();
-        // The help gets the environment without the key (the second look at C3, L1).
-        var (help, helpProblem) = ServerProcess.HelpAsync(held, LlamaServer.CleanEnvironment(parent), CancellationToken.None).GetAwaiter().GetResult();
+        var (help, helpProblem) = ServerProcess.HelpAsync(program, LlamaServer.CleanEnvironment(parent), CancellationToken.None).GetAwaiter().GetResult();
         if (help is null)
         {
-            return new Launched(null, 0, null, helpProblem);
+            return new Launched(null, null, helpProblem);
         }
-
-        // CH-10.1 (the second look at C2, H2, H3): a new key for each start, in the server's environment and in this
-        // window's memory alone.
-        var key = LlamaServer.NewKey();
-        var environment = LlamaServer.Environment(parent, key);
 
         if (!LlamaServer.TakesKeyFromEnvironment(help))
         {
-            return new Launched(null, 0, null, LlamaServer.NoKeyVariableWords);
+            return new Launched(null, null, LlamaServer.NoKeyVariableWords);
         }
 
+        var key = LlamaServer.NewKey();
         var port = LlamaServer.FreePort(LlamaServer.UsedPorts(), Random.Shared);
         if (port == 0)
         {
-            return new Launched(null, 0, null, "No free port was found for the server");
+            return new Launched(null, null, "No free port was found for the server");
         }
 
         var presetFile = Path.Combine(AppPaths.SettingsFolder, ModelPreset.FileName);
         var (preset, presetProblem) = ModelPreset.Text(ModelPreset.FromChoices(ModelPreset.FilesIn(folder), chatModel));
         if (preset is null)
         {
-            return new Launched(null, 0, null, presetProblem);
+            return new Launched(null, null, presetProblem);
         }
 
         try
@@ -301,58 +222,28 @@ public sealed partial class ChatForm
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            return new Launched(null, 0, null, "axChat's preset of the models could not be written");
+            return new Launched(null, null, "axChat's preset of the models could not be written");
         }
 
-        // C5: https on this computer too: axChat's own certificate for its server, its key written for this start alone
-        // into a folder only this account may open, removed as soon as the server answered and at every other end.
-        string fingerprint;
-        ServerKeyFiles? keyFiles;
-        using (var certificate = ServerCertificate.LoadOrMake(AppPaths.ChatServerCertificateFile, DateTimeOffset.Now))
+        var plan = new LaunchPlan(program, port, folder, presetFile, modelsMax);
+        var arguments = LlamaServer.Arguments(plan);
+        var missing = LlamaServer.Missing(help, arguments);
+        if (missing.Count > 0 || arguments.Any(LlamaServer.IsForbidden))
         {
-            if (certificate is null)
-            {
-                return new Launched(null, 0, null, ServerCertificate.NotKeptWords);
-            }
-
-            fingerprint = ServerTrust.Fingerprint(certificate);
-            try
-            {
-                ServerKeyFiles.Sweep(AppPaths.ChatServerStartFolder);
-                keyFiles = ServerKeyFiles.Write(certificate, AppPaths.ChatServerStartFolder);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or InvalidOperationException)
-            {
-                return new Launched(null, 0, null, ServerCertificate.NotKeptWords);
-            }
+            return new Launched(null, null, LlamaServer.MissingWords(missing));
         }
 
         try
         {
-            var plan = new LaunchPlan(program, port, folder, presetFile, modelsMax, keyFiles.KeyFile, keyFiles.CertificateFile);
-            var arguments = LlamaServer.Arguments(plan);
-            var missing = LlamaServer.Missing(help, arguments);
-            if (missing.Count > 0 || arguments.Any(LlamaServer.IsForbidden))
-            {
-                return new Launched(null, 0, null, LlamaServer.MissingWords(missing));
-            }
-
-            var launched = new Launched(ServerProcess.Launch(plan, held, environment, violated), port, key, null, KeyFiles: keyFiles, Fingerprint: fingerprint);
-            // The window removes them now, once the server answered.
-            keyFiles = null;
-            return launched;
+            return new Launched(ServerProcess.Launch(plan, LlamaServer.Environment(parent, key)), key, null);
         }
-        catch (InvalidOperationException ex) when (ServerProcess.RefusalWords.Contains(ex.Message))
+        catch (InvalidOperationException ex) when (ex.Message == ServerProcess.NoJobWords)
         {
-            return new Launched(null, 0, null, ex.Message);
+            return new Launched(null, null, ex.Message);
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
-            return new Launched(null, 0, null, "Windows did not start the server program");
-        }
-        finally
-        {
-            keyFiles?.Dispose();
+            return new Launched(null, null, "Windows did not start the server program");
         }
     }
 
@@ -362,7 +253,7 @@ public sealed partial class ChatForm
         var until = DateTime.UtcNow + ServerAnswerTime;
         while (DateTime.UtcNow < until && !server.HasExited && !_closing.IsCancellationRequested)
         {
-            if (await Task.Run(() => RouterRun.HealthyAsync(Http(local: true), address, _closing.Token)))
+            if (await Task.Run(() => RouterRun.HealthyAsync(Http, address, _closing.Token)))
             {
                 return true;
             }
@@ -412,118 +303,37 @@ public sealed partial class ChatForm
         });
 
     /// <summary>
-    /// A set of the server's files not approved, or changed since its approval (CH-10.6): asked before anything of it
-    /// runs, its help included, with what changed, the fingerprint in full and the files listed after the question;
-    /// Approve keeps the new set and starts again, which reads the files once more.
-    /// </summary>
-    private void AskApproval(string program, IReadOnlyList<ServerFile> approved, IReadOnlyList<ServerFile> files, string? keptModel)
-    {
-        var state = ProgramApproval.State(approved, files);
-        // CH-7.4: fixed words only.
-        Log.Info($"axChat: the server program was not started: {(state == ApprovalState.Changed ? "changed since its approval" : "not approved yet")}");
-        ShowNotice(Notice.Ask(state == ApprovalState.Changed ? "The server program has changed" : "Approve the server program?",
-            ProgramApproval.QuestionWords(state, approved, files),
-            "&Approve and start", () =>
-            {
-                if (_settings.ServerProgram != program)
-                {
-                    Refuse("Another server program was chosen meanwhile: Session, Start the server");
-                    return;
-                }
-
-                _settings.ServerFiles = files.ToList();
-                SaveSettings();
-                _transcript.AddSystemLine(ProgramApproval.ApprovedWords(files));
-                StartServer(keptModel);
-            },
-            "&No", () => Announce(EventKind.Cancelled, "Not started: the server program is not approved", true)));
-    }
-
-    /// <summary>
-    /// The watchdog found a violation and has stopped the server and its job (CH-10.6): the reason written into the
-    /// conversation as a line of axChat's own, said, and logged in fixed words with numbers; a connection to the
-    /// server is gone. On the window's thread.
-    /// </summary>
-    private void Violated(WatchViolation violation)
-    {
-        if (IsDisposed)
-        {
-            return;
-        }
-
-        var words = violation.Said;
-        _lastViolation = (violation, DateTime.Now);
-        // CH-7.4: fixed words and numbers; the start's check and the watchdog told apart (the second look at C3, L6).
-        Log.Info($"axChat: {violation.StoppedBy} stopped the server: {violation.LogWords}");
-        var replying = _transcript.Working && _run is not null;
-        if (replying)
-        {
-            // The reply's end says these words in place of its own, so that its "Stopped" never cuts them short.
-            _stoppedBecause = words;
-            _run!.Cancel();
-        }
-
-        if (_server?.Watchdog?.Violation == violation)
-        {
-            _server = null;
-        }
-
-        if (_connection is { Started: true })
-        {
-            _connection = null;
-            SetTitle(null);
-        }
-
-        _transcript.AddSystemLine(words);
-        UpdateStatus();
-        if (!replying)
-        {
-            Announce(EventKind.ProgramEnded, words, true);
-        }
-    }
-
-    /// <summary>The violation that stopped the server last, and when; null while none did.</summary>
-    private (WatchViolation Violation, DateTime At)? _lastViolation;
-
-    /// <summary>The words of a stop by the watchdog while a reply came, which the reply's end says in place of its own; null otherwise.</summary>
-    private string? _stoppedBecause;
-
-    /// <summary>An action on the window's thread from another; nothing once the window has closed.</summary>
-    private void BeginInvokeSafe(Action action)
-    {
-        try
-        {
-            if (!IsDisposed)
-            {
-                BeginInvoke(action);
-            }
-        }
-        catch (InvalidOperationException)
-        {
-            // The window closed meanwhile.
-        }
-    }
-
-    /// <summary>
-    /// Session, Safety (F7; CH-10.6): the watchdog's state said on demand, never on a quiet check: watching, how many
-    /// checks and how long ago the last, how many processes; or what stopped the server last; and the approved
-    /// program with how many libraries and their fingerprint in short.
+    /// Session, Safety (F7; CH-10.6), said on demand, each fact read as it is asked, off the window's thread: whether
+    /// the server axChat started is running and listens on this computer alone (Windows' table of listeners); whether
+    /// Windows Firewall has an active rule that blocks the server program's outgoing traffic (the registry, read
+    /// only; "not known" when it cannot be read); and where the rule is shown.
     /// </summary>
     private void SaySafety()
     {
-        var watch = _server is { HasExited: false, Watchdog: { } watchdog } ? watchdog.StateWords(DateTime.Now)
-            : _lastViolation is { } last ? $"The watchdog is off. At {last.At:HH:mm} {last.Violation.StoppedBy} stopped llama.cpp's server: {last.Violation.Words}"
-            : "The watchdog is off: no server started by axChat is running";
-        var files = _settings.ServerFiles;
-        var program = _settings.ServerProgram.Length == 0 ? "No server program is chosen"
-            : ProgramApproval.IsSound(files) ? $"The approved server program is {Path.GetFileName(_settings.ServerProgram)} with {ProgramApproval.Libraries(files.Count - 1)}, their fingerprint begins {ProgramApproval.Short(ProgramApproval.Fingerprint(files))}"
-            : $"The server program {Path.GetFileName(_settings.ServerProgram)} is not approved yet: Start the server asks";
-        Announce(EventKind.Said, watch + ". " + program + ". " + ServerCertificate.SafetyWords + ". " + FirewallRule.SafetyWords, true);
+        var server = _server is { HasExited: false } running ? running : null;
+        var program = _settings.ServerProgram;
+        Do(async () =>
+        {
+            var (hereAlone, blocked) = await Task.Run(() =>
+                (server is not null && ServerProcess.ListensHereAlone(ServerProcess.ListenersNow(), server.Port),
+                 program.Length == 0 ? null : FirewallRule.RulesNow() is { } rules ? FirewallRule.Blocks(rules, program) : (bool?)null));
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            var serverWords = server is null ? "No server started by axChat is running"
+                : hereAlone ? $"{ServerName} is running and listens on this computer alone, 127.0.0.1"
+                : $"{ServerName} is running, and its port does not listen on this computer alone: Session, Stop the server stops it";
+            var ruleWords = program.Length == 0 ? "No server program is chosen yet, so there is no Windows Firewall rule to look for"
+                : FirewallRule.SafetyWords(blocked, Path.GetFileName(program));
+            Announce(EventKind.Said, serverWords + ". " + ruleWords, true);
+        });
     }
 
     /// <summary>
-    /// Session, Block the server's traffic (CH-10.6, batch C5): the Windows Firewall rule offered for the server program
-    /// chosen, in a notice with the exact command and Copy the command; axChat runs nothing and checks nothing of it.
+    /// Session, Block the server's traffic (CH-10.6): the Windows Firewall rule offered for the server program chosen,
+    /// in a notice with the exact command and Copy the command; axChat runs nothing of it.
     /// </summary>
     private void ShowFirewallRule()
     {
@@ -544,29 +354,23 @@ public sealed partial class ChatForm
     /// <summary>
     /// The connection to the server axChat started (CH-10.1): its models asked with its key, the kept or the preset's
     /// chat model taken when it lists it, else offered as Go offers them; the connection is kept as "llama.cpp server,
-    /// started by axChat".
+    /// started by axChat". Without <paramref name="key"/>, a server started before is connected to again with the key
+    /// of its start.
     /// </summary>
-    private void ConnectToServer(ServerProcess server, string? preferred, string? key = null, int port = 0)
+    private void ConnectToServer(ServerProcess server, string? preferred, string? key = null)
     {
-        if (port == 0)
+        key ??= _lastServerKey;
+        if (key is null)
         {
-            // A server started before: its port and key are the connection's, or were the last one's.
-            if (_lastServerAddress is null || _lastServerKey is null)
-            {
-                Announce(EventKind.Failed, "The server's address is not known: Session, Stop the server, then Start the server", true);
-                return;
-            }
-
-            port = _lastServerAddress.Port;
-            key = _lastServerKey;
+            Announce(EventKind.Failed, "The server's key is not known: Session, Stop the server, then Start the server", true);
+            return;
         }
 
-        var address = LlamaServer.Address(port);
-        _lastServerAddress = address;
+        var address = LlamaServer.Address(server.Port);
         _lastServerKey = key;
         Do(async () =>
         {
-            var answer = await Task.Run(() => ChatRun.ModelsAsync(Http(local: true), address, key, _closing.Token));
+            var answer = await Task.Run(() => ChatRun.ModelsAsync(Http, address, key, _closing.Token));
             if (IsDisposed || !ReferenceEquals(_server, server))
             {
                 return;
@@ -580,13 +384,11 @@ public sealed partial class ChatForm
             }
 
             var model = preferred is { Length: > 0 } ? preferred : string.Empty;
-            Offer(new Connection(Dialects.LlamaCpp, address, key, true, string.Empty, Started: true), answer.Models ?? [], model, takeKept: model.Length > 0);
+            Offer(new Connection(Dialects.LlamaCpp, address, key, string.Empty, Started: true), answer.Models ?? [], model, takeKept: model.Length > 0);
         });
     }
 
-    /// <summary>The address and the key of the server axChat started last, for a connection to it again.</summary>
-    private Uri? _lastServerAddress;
-
+    /// <summary>The key of the server axChat started last, in memory alone, for a connection to it again.</summary>
     private string? _lastServerKey;
 
     /// <summary>Session, Stop the server (CH-10.1): the server and its model processes ended at once; a connection to it is gone.</summary>
@@ -613,12 +415,8 @@ public sealed partial class ChatForm
         Announce(EventKind.Done, ServerName + " is stopped", true);
     }
 
-    /// <summary>
-    /// Session, Choose the server program (CH-10.1, CH-10.6): the Windows file picker; the file chosen is approved: its
-    /// SHA-256 taken off the window's thread, kept in the settings, written into the conversation in full and said in
-    /// short; then <paramref name="then"/> (a start that waited for it). True when one was chosen.
-    /// </summary>
-    private bool ChooseServerProgram(Action? then = null)
+    /// <summary>Session, Choose the server program (CH-10.1): the Windows file picker; the file chosen is kept in the settings and said. True when one was chosen.</summary>
+    private bool ChooseServerProgram()
     {
         var start = _settings.ServerProgram.Length > 0 ? Path.GetDirectoryName(_settings.ServerProgram) : null;
         if (ChooseFile("Choose llama.cpp's server, llama-server.exe", "llama.cpp's server (llama-server.exe)|llama-server.exe|Programs (*.exe)|*.exe", start) is not { } chosen)
@@ -635,47 +433,9 @@ public sealed partial class ChatForm
         }
 
         _settings.ServerProgram = chosen;
-        _settings.ServerFiles = [];
         SaveSettings();
-        Do(async () =>
-        {
-            var (files, problem) = await Task.Run(() => FilesOf(chosen));
-            if (IsDisposed || _settings.ServerProgram != chosen)
-            {
-                return;
-            }
-
-            if (files is null)
-            {
-                Refuse(problem + ". The server program is not approved");
-                return;
-            }
-
-            _settings.ServerFiles = files.ToList();
-            SaveSettings();
-            _transcript.AddSystemLine(ProgramApproval.ApprovedWords(files));
-            Announce(EventKind.Done, $"The server program is {Path.GetFileName(chosen)}, approved with {ProgramApproval.Libraries(files.Count - 1)}; their fingerprint begins {ProgramApproval.Short(ProgramApproval.Fingerprint(files))}", true);
-            then?.Invoke();
-        });
+        Announce(EventKind.Done, "The server program is " + Path.GetFileName(chosen), true);
         return true;
-    }
-
-    /// <summary>The program and the libraries of its folder, each by name and SHA-256 (<see cref="HeldProgram"/>), held only while they are read; or why they could not be read.</summary>
-    private static (IReadOnlyList<ServerFile>? Files, string? Problem) FilesOf(string program)
-    {
-        try
-        {
-            using var held = HeldProgram.Hold(program);
-            return (held.Files, null);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return (null, HeldProgram.UnreadableWords);
-        }
-        catch (InvalidOperationException ex) when (HeldProgram.IsRefusal(ex.Message))
-        {
-            return (null, ex.Message);
-        }
     }
 
     /// <summary>Session, Choose the model folder (CH-10.1): the Windows folder picker; true when one was chosen.</summary>
@@ -707,7 +467,7 @@ public sealed partial class ChatForm
         Announce(EventKind.Busy, "Asking the server for its models", false);
         Do(async () =>
         {
-            var answer = await Task.Run(() => RouterRun.ListAsync(Http(connection.Local), connection.Address, connection.Key, _closing.Token));
+            var answer = await Task.Run(() => RouterRun.ListAsync(Http, connection.Address, connection.Key, _closing.Token));
             if (IsDisposed || !ReferenceEquals(_connection, connection))
             {
                 return;
@@ -777,7 +537,7 @@ public sealed partial class ChatForm
     {
         var shown = ModelChoice.Shown(model);
         Announce(EventKind.Busy, (load ? "Loading " : "Unloading ") + shown, true);
-        var http = Http(connection.Local);
+        var http = Http;
         Do(async () =>
         {
             var (failure, status) = await Task.Run(() => RouterRun.ActAsync(http, connection.Address, connection.Key, model, load, _closing.Token));

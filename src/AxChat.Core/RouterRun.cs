@@ -134,7 +134,7 @@ public static class RouterRun
         }
         catch (HttpRequestException ex)
         {
-            return (0, string.Empty, ChatRun.Unreachable(address, ex, request));
+            return (0, string.Empty, ChatRun.Unreachable(address, ex));
         }
         catch (IOException)
         {

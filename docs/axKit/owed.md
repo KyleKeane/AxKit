@@ -8,8 +8,8 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 91 owed in all.
-- Owed a hearing with NVDA: 75.
+- 87 owed in all.
+- Owed a hearing with NVDA: 71.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
@@ -22,8 +22,7 @@ dated pass; then the script writes this page again.
 - The NVDA test record: axClaude's stream as the default, and the way back to the screen in Options (the gate G0, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axDown's moves refused where they would change the meaning, and the heading commands on underlined headings (batch K3f, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axDown's moves read once, blank lines after indented code, and the heading commands read again (batch K3g, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: axChat's https to every server, the certificate question, and the firewall rule offered (batch C5, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: axChat's trust question in its order, a refusal said only for the certificate, one pin per server (batch C5b, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
+- The NVDA test record: axChat pruned: the plain start, the local network alone, Safety's two facts, a kept conversation opened with no question (batch P1, 2026-12-02). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axJSON's moves from anywhere on a value's line, and the caret of a selection (batch K4b, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axJSON's moves and jumps by value (batch K4, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: underlined headings, rules and wrapped numbers in axDown's reading (batch K3e, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
@@ -37,10 +36,7 @@ dated pass; then the script writes this page again.
 - The NVDA test record: axDown's moves and jumps, and the view's step taken from the control (batch K2 and the second look at K1, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: every text field's lines, paragraphs and new line keys, and the view without word wrap (batch K1, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axChat never sends an opened conversation to another server unasked, and keeps the system prompt encrypted (batch C4b, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: axChat approves the server's libraries with it and checks each process by its name at creation (batch C3c, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axChat keeps conversations when asked, opens them again, and shortens one only at the user's word (batch C4, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: axChat starts only the approved file, and its watchdog says exactly what it checks (batch C3b, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: axChat's watchdog stops the server and says why; the approved program (batch C3, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axChat starts llama.cpp's server, manages its models and keeps its connections (batch C2, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axChat's conversation stays in its window, and every reply ends (batch C1b, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axChat, a reply from a local model heard and stopped (batch C1, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.

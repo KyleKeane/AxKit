@@ -892,37 +892,29 @@ axDown (22, one check more) and axPreview. Still owed:
 2. By ear, `docs/axDown/nvda-test-plan.md` section 10a, step 5c: whether "written with number signs it would not" is
    a clear enough remedy, and whether "It would still read as a heading" says enough.
 
-## Owed: axChat's https to every server, the certificate question, and the firewall rule offered (batch C5, 2026-12-01)
+## Owed: axChat pruned: the plain start, the local network alone, Safety's two facts, a kept conversation opened with no question (batch P1, 2026-12-02)
 
-What batch C5 built (`docs/axChat/SPEC.md` CH-7.2, CH-10.1, CH-10.7): plain http refused for every address with why;
-a certificate Windows cannot verify asked about once ("Trust this certificate for 127.0.0.1?", its list on Do not
-trust), pinned with the connection and sealed, a changed one refused with both fingerprints; the server axChat starts
-given axChat's own certificate through key files removed once it answered; Session, Block the server's traffic with
-the firewall rule's command and Copy. Held by `CertificateTests` (new, a real TLS handshake on the loopback),
-`AddressRuleTests`, `LauncherTests`; played on the hidden desktop, without NVDA: every axChat script over https (12
-new). Still owed:
+What batch P1 took out and changed (`docs/axChat/SPEC.md` CH-2.4a, CH-5.3, CH-7.2, CH-10.1, CH-10.6; the maintainer's
+decisions of 2026-12-02): the server started plainly, with no question about its files and no watchdog; an address
+beyond this computer and the local network, and plain http to the network, each refused with its words; no
+certificate question; F7 saying where the
+server listens and the firewall rule's state; a kept conversation opened on the connection in use. Held by
+`ServerProcessTests`, `FirewallRuleTests`, `AddressRuleTests`, `KeptConversationsTests`; played on the hidden desktop,
+without NVDA: the ten axChat scripts (09 and 12 are gone with what they played). The hearings owed for what was taken
+out (the trust question, the approval question, the watchdog's words, "send it to <host>?", one window per kept file)
+are withdrawn with it, here and in the sections of C4b, C5c and T1b. Still owed:
 
-1. With NVDA listening: `.\nvda-pass.ps1 axChat` (01, 04, 12): the trust question read whole as it opens, its
-   fingerprint in groups of four not cut; the changed certificate's words with both fingerprints; the plain http
-   refusal said whole.
-2. By ear, `docs/axChat/nvda-test-plan.md` sections 1 step 3 and 4b: whether sixteen groups of four are too long to
-   hear at once (a shorter form, the first and the last groups, is the maintainer's choice), and whether the firewall
-   notice reads well with the command last.
-
-## Owed: axChat's trust question in its order, a refusal said only for the certificate, one pin per server (batch C5b, 2026-12-01)
-
-What the second look at 3923521d found (`docs/axChat/SPEC.md` CH-7.2, CH-10.1, CH-10.7): the trust question's buttons
-stand Do not trust first, then Trust this certificate, so that Tab goes in the order the words say; a refused
-certificate is the reason only when the request failed for it; the pin is one per host and port across the kept
-connections; a request that is not https is refused at the moment it is sent; pins in a file never sealed are not
-used; the start's key folders are named by their process; axChat's own server's pin goes when it ends. Held by
-`CertificateTests` (eight new); played on the hidden desktop, without NVDA: every axChat script (01, one check more).
-Still owed:
-
-1. With NVDA listening: `.\nvda-pass.ps1 axChat` (01): "Do not trust, button" after Tab from the question's words,
-   "Trust this certificate, button" after the next Tab.
-2. By ear, `docs/axChat/nvda-test-plan.md` section 4b, step 3a: a server down after Do not trust says "could not be
-   reached" with the socket's words.
+1. With NVDA listening: `.\nvda-pass.ps1 axChat` (01, 04, 05, 10): the connection form's text; the refusals "axChat
+   reaches this computer and your local network alone: ... is not on it" and "axChat speaks plain http to this
+   computer alone: ... is on your network, so it needs https" said whole; "The server program is ..." and
+   "Starting llama.cpp's server" in their order, neither cut; the notice "Start llama.cpp's server?" at a plain
+   start read with its text, on its confirming answer; F7's two sentences said whole, once; "Opened the conversation
+   of ...; it goes on with ..." said whole.
+2. By ear, `docs/axChat/nvda-test-plan.md` sections 4 step 2, 6 step 1, 10 and 11 steps 7 and 8: whether F7's words
+   are short enough to hear at once, and whether the firewall notice reads well with the command last.
+3. By the maintainer, as administrator (section 10 step 3): with the rule added, F7 says "has an active rule", and
+   the server still answers; the Block rule's form in the registry has not been measured (no Block rule was on the
+   development computer).
 
 ## Owed: axJSON's moves from anywhere on a value's line, and the caret of a selection (batch K4b, 2026-12-01)
 
@@ -1162,28 +1154,6 @@ with the encrypted prompt); b12810's `--help` read by hand through the new start
    kept file (no script starts a second window), a kept file removed in File Explorer while it is shown, and the
    failure that names the system prompt against the real llama-server with a small context.
 
-## Owed: axChat approves the server's libraries with it and checks each process by its name at creation (batch C3c, 2026-11-30)
-
-What the third look at axChat's third batch found, fixed (`docs/axChat/SPEC.md` CH-10.6; local-system.md sections 4
-and 6): the approval covers the program and every library in its folder, held from the hash to the server's end, a
-file changed, added or removed asked about again with what changed by name and the files listed after the question;
-every process compared by the native name Windows recorded at its creation (a stream of the file and a link to it
-elsewhere are other programs); a process whose name Windows will not give a violation at once; the server and its
-help created in their job, from the held program's native path under Windows' global root; F7 and the user guide
-saying the threat model. Held by `tests/AxChat.Tests` (`ApprovedStartTests`, `WatchdogTests`, `LauncherTests`,
-`ConnectionsTests`) and `tests/AxKit.Tests/ChildJobTests`; played on the hidden desktop, without NVDA, on 2026-11-30:
-`tests/scripts/axChat` 05 (the first question, the approval line, F7) and 09 (the question that names what changed)
-against the runner's stand-in; the real llama-server b12810 started once by hand through the launcher (router, a
-model process and their console hosts all passed by name; every library refused a write while it ran; nothing left
-after the stop). Still owed:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 05 and 09; whether the question's first sentence is heard
-   whole before the list of files, whether reading down into the list (one file a line with its SHA-256) is usable,
-   and whether F7's longer limits are still bearable to hear.
-2. By ear, against the real llama-server b12810 (docs/axChat/nvda-test-plan.md section 10, steps 2 and 4): a file
-   named `ggml-cpu-test.dll` copied into the folder asked about by name; `llama.dll` refused a rename while the server
-   runs.
-
 ## Owed: axChat keeps conversations when asked, opens them again, and shortens one only at the user's word (batch C4, 2026-11-30)
 
 axChat's fourth batch (`docs/axChat/SPEC.md` CH-5.1 to CH-5.3; local-system.md D1, D4): Options, Keep conversations
@@ -1201,40 +1171,6 @@ played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChat
 2. By ear (docs/axChat/nvda-test-plan.md sections 11 and 12): the removal of old files said once at the start while
    the connection form or the opening is said (it may be cut short; a script cannot age a file), the row of a file
    another account wrote, and the shortening against the real llama-server with a model of a small context.
-
-## Owed: axChat starts only the approved file, and its watchdog says exactly what it checks (batch C3b, 2026-11-30)
-
-What the second look at axChat's third batch found, fixed (`docs/axChat/SPEC.md` CH-10.1, CH-10.6): the server
-started suspended from the held file and checked by its file identity before it runs, the file held for the server's
-life, whatever the watchdog cannot read a violation, a stop at the start said as "stopped before its key was sent",
-F7's words saying what the checks saw and what they cannot see, the help without the key. Held by
-`tests/AxChat.Tests` (`ApprovedStartTests`, `WatchdogTests`, `DataFlowTests`, `LauncherTests`) and
-`tests/AxKit.Tests/ChildJobTests`; played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChat`
-05 (F7's longer words) and 09 (F7 says who stopped the server) against the runner's stand-in. Still owed:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 05 and 09; whether F7's longer words (what the checks saw,
-   then what they cannot see) are heard whole and are not too long to listen to.
-2. By ear, against the real llama-server b12810 (docs/axChat/nvda-test-plan.md section 10, step 4): the approved file
-   refused a rename while the server runs; a long conversation with a model loaded and unloaded without a false stop
-   (a model process the watchdog cannot ask, the console host, the router's children, all by file identity).
-
-## Owed: axChat's watchdog stops the server and says why; the approved program (batch C3, 2026-11-30)
-
-axChat's third batch (`docs/axChat/SPEC.md` CH-10.6, CH-1.3; the second look at C2's findings): the server program
-approved by its SHA-256 and asked about when it changed, the watchdog over the server's job (listeners on 127.0.0.1
-alone, no connection outside the loopback, no other program on a model process or the server's port, every process
-the approved program), Session, Safety on F7, the question "Start llama.cpp's server?" at a plain start, the key in
-`LLAMA_API_KEY`. Held by `tests/AxChat.Tests` (`WatchdogTests`, `DataFlowTests`, `LauncherTests`, `RouterTests`) and
-`tests/AxKit.Tests` (`ChildJobTests`, `McpTests`); played on the hidden desktop, without NVDA, on 2026-11-30:
-`tests/scripts/axChat` 05 and 09 against the runner's stand-in of llama-server. Still owed:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 05 and 09; whether the notices "Approve the server
-   program?", "The server program has changed" and "Start llama.cpp's server?" are read with their text and start on
-   their confirming answer, whether "llama.cpp's server was stopped: ..." is heard whole over whatever was being said,
-   and whether F7's words are heard whole.
-2. By ear, against the real llama-server b12810 (docs/axChat/nvda-test-plan.md sections 6 and 10): a model process
-   refusing a caller without the key; a program connected to a model process stopping the server; no false stop over
-   a long conversation with a model loaded and unloaded (the console host and the model processes in the job).
 
 ## Owed: axChat starts llama.cpp's server, manages its models and keeps its connections (batch C2, 2026-11-30)
 

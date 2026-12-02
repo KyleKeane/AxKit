@@ -31,7 +31,7 @@ public static class ChatRun
         using var request = Request(HttpMethod.Get, AddressRule.Join(address, OpenAiChat.ModelsPath), key);
         try
         {
-            // Outside call, network, Chat servers: the model list of the server at the address the user gave, after Go (CH-2.2).
+            // Outside call, network, Chat servers: the model list of the server at the address the user gave, on this computer or the local network, after Go (CH-2.2).
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
             var body = await ReadLimited(response, limit.Token).ConfigureAwait(false);
             var status = (int)response.StatusCode;
@@ -53,7 +53,7 @@ public static class ChatRun
         }
         catch (HttpRequestException ex)
         {
-            return new ModelsAnswer(null, Unreachable(address, ex, request), 0);
+            return new ModelsAnswer(null, Unreachable(address, ex), 0);
         }
         catch (IOException)
         {
@@ -122,7 +122,7 @@ public static class ChatRun
         }
         catch (HttpRequestException ex) when (status == 0)
         {
-            take(ChatEvent.Failure(Unreachable(address, ex, request)));
+            take(ChatEvent.Failure(Unreachable(address, ex)));
             return status;
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException)
@@ -138,8 +138,8 @@ public static class ChatRun
         }
         catch (Exception)
         {
-            // The last guard (the second look at C1, M1): whatever else the answer threw, the reply still gets its one
-            // end, so the window never waits for it. Only the kind is handed on, never the exception's words.
+            // The last guard: whatever else the answer threw, the reply still gets its one end, so the window never
+            // waits for it. Only the kind is handed on, never the exception's words.
             take(ChatEvent.Failure(ChatErrors.Unreadable));
             return status;
         }
@@ -165,8 +165,8 @@ public static class ChatRun
             }
             catch (Exception ex) when ((ex is IOException or HttpRequestException) && end is not null && !stop.IsCancellationRequested)
             {
-                // The server's finish was read and the connection dropped before its [DONE] (the second look at C1,
-                // M3): the reply is whole, and it ends as the server said.
+                // The server's finish was read and the connection dropped before its [DONE]: the reply is whole, and
+                // it ends as the server said.
                 break;
             }
 
@@ -240,22 +240,14 @@ public static class ChatRun
         response.Headers.RetryAfter?.Delta is { } delta ? (int)Math.Ceiling(delta.TotalSeconds) : null;
 
     /// <summary>
-    /// The words of a connection that failed, in the socket's words when there are some; a certificate refused in
-    /// axChat's (<see cref="ChatErrors.CertificateNotTrusted"/>, C5); a secure handshake that failed before the trust
-    /// check saw a certificate (<see cref="ServerTrust.Checked"/>) as a server that does not answer over https
-    /// (<see cref="ChatErrors.NoHttps"/>, the second look at 28cff993, C5c, M1); and one that failed after the check took
-    /// the certificate as a secure connection that failed (<see cref="ChatErrors.SecureConnectionFailed"/>, the second
-    /// look at 1efae85d, L3): the certificate's words only when the check refused it, and a check given no certificate
-    /// as that (<see cref="ChatErrors.NoCertificate"/>, the second look at 3f36a19a, L6).
+    /// The words of a connection that failed: the socket's words, or Windows' of an https certificate it does not
+    /// verify, when there are some; a host refused as it was connected to (a name that no longer resolves to
+    /// addresses the rule takes for its scheme) in the address rule's own words as they are
+    /// (<see cref="AddressRule.IsRefusal"/>).
     /// </summary>
-    public static string Unreachable(Uri address, HttpRequestException ex, HttpRequestMessage request) =>
-        ex.InnerException is not System.Security.Authentication.AuthenticationException
-            ? ChatErrors.Unreachable(address.Host, (ex.InnerException?.Message ?? ex.Message).TrimEnd('.'))
-            : ServerTrust.GaveNoCertificate(request)
-                ? ChatErrors.Unreachable(address.Host, ChatErrors.NoCertificate)
-                : ServerTrust.RefusedFor(request)
-                    ? ChatErrors.Unreachable(address.Host, ChatErrors.CertificateNotTrusted)
-                    : ServerTrust.Checked(request)
-                        ? ChatErrors.Unreachable(address.Host, ChatErrors.SecureConnectionFailed)
-                        : ChatErrors.NoHttps(address.Host);
+    public static string Unreachable(Uri address, HttpRequestException ex)
+    {
+        var why = ex.InnerException?.Message ?? ex.Message;
+        return AddressRule.IsRefusal(why, address.Host) ? why : ChatErrors.Unreachable(address.Host, why.TrimEnd('.'));
+    }
 }

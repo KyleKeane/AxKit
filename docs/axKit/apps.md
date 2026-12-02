@@ -189,7 +189,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Code: `src/AxChat` (the window), `src/AxChat.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxChat.Tests`.
 - Documents: `docs/axChat/` (`build-plan.md`, `claude-code-source.md`, `data-flow.md`, `local-system-sources.md`, `local-system.md`, `nvda-test-plan.md`, `SPEC.md`, `spin-out.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axChat/`, 12 scripts (their workflows are in `docs/axKit/workflows/axChat.md`).
+- Automated checks: `tests/scripts/axChat/`, 10 scripts (their workflows are in `docs/axKit/workflows/axChat.md`).
 - Run from the sources: `scripts to run-individual-apps/run-axChat.ps1`, or `run.ps1 -App chat`.
 
 ## Access layers: utilities

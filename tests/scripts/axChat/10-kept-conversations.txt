@@ -5,18 +5,14 @@
 # (docs/axChat/SPEC.md CH-5.3; its nvda-test-plan.md section 11).
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39940
-file home\AxKit\axChat.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "https://127.0.0.1:39940/models/reply-short"}
+file home\AxKit\axChat.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "http://127.0.0.1:39940/models/reply-short"}
 
 start chat
 expect state "notice":"Connect"
 keys tab
-expect focus "value":"https://127.0.0.1:39940/models/reply-short"
+expect focus "value":"http://127.0.0.1:39940/models/reply-short"
 wait 1100
 keys enter
-# CH-7.2: the stand-in's own certificate, trusted once (script 01 says the question whole).
-expect state "notice":"Trust this certificate for 127.0.0.1?"
-wait 1100
-keys alt+t
 expect said Connected to llama.cpp server
 
 # Check: Nothing is kept while keeping is off
@@ -39,7 +35,7 @@ expect said Done
 # D1: encrypted for the account; a file's name is no secret, so it holds the date, the time and a number alone.
 wait 500
 run dir /b "home\Documents\axKit\axChat\conversations\????-??-?? ???? 1.axchat"
-run findstr /m /i /c:"rainbow" /c:"colours" /c:"qwen" /c:"127.0.0.1" home\Documents\axKit\axChat\conversations\*.axchat && exit 1 || exit 0
+run findstr /m /i /c:"rainbow" /c:"colours" /c:"qwen" /c:"llama.cpp" home\Documents\axKit\axChat\conversations\*.axchat && exit 1 || exit 0
 
 # Goal: Start a new conversation while the one before is kept
 # CH-4.8: no question, since Session, Open a conversation brings it back.
@@ -86,44 +82,33 @@ keys enter
 expect state "notice":"Connect"
 keys tab
 keys ctrl+a
-type https://127.0.0.1:39940/models/reply-lines
+type http://127.0.0.1:39940/models/reply-lines
 wait 1100
 keys enter
 expect said Connected to llama.cpp server
 
-# Goal: Open a kept conversation while connected to another server
-# CH-2.4a, the second look at C4 (H1): an opened conversation never reaches another server silently; the question
-# starts on Keep it here unsent, which sends nothing.
+# Goal: Open a kept conversation on another connection
+# CH-5.3: a kept conversation opens on the connection in use, with no question: every connection is on this computer
+# or the local network. Its first line says which connection it was held on, the next where it goes on.
 do Open a conversation...
 expect focus Open a conversation, Delete removes one
 wait 1100
 keys enter
-expect state "notice":"This conversation was held with another server: send it to 127.0.0.1:39940?"
-wait 1100
-keys enter
-expect said Kept here and not sent to 127.0.0.1:39940
+expect said exchanges; it goes on with 127.0.0.1:39940, model qwen2.5-0.5b-instruct-q4_k_m
+expect state "notice":null
 
-# Check: A message asks again while it is not answered, and Keep it here sends nothing
+# Check: The opened conversation says which connection it was held on and where it goes on
+keys alt+2
+expect text held on llama.cpp server, 127.0.0.1, model qwen2.5-0.5b-instruct-q4_k_m
+expect text System: It goes on with llama.cpp server at 127.0.0.1:39940, model qwen2.5-0.5b-instruct-q4_k_m
+keys alt+1
+
+# Goal: Go on with it on the connection in use
 wait 1100
 type Name one more colour.
 keys enter
-expect state "notice":"This conversation was held with another server: send it to 127.0.0.1:39940?"
-wait 1100
-keys enter
-expect said Kept here and not sent to 127.0.0.1:39940
-keys alt+2
-refuse text you: Name one more colour.
-keys alt+1
-
-# Goal: Send the opened conversation to the server in use, at your word
-wait 1100
-keys enter
-expect state "notice":"This conversation was held with another server: send it to 127.0.0.1:39940?"
-wait 1100
-keys alt+s
 expect said Done
 keys alt+2
-expect text It goes on with llama.cpp server at 127.0.0.1:39940, model qwen2.5-0.5b-instruct-q4_k_m, at your word
 expect text you: Name one more colour.
 keys alt+1
 

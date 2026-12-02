@@ -16,14 +16,8 @@ public static class ChatKeys
     /// <summary>Whether an answer's status says the server refused the key (401, 403): a kept key is then forgotten, at Go and at a reply alike (CH-2.3).</summary>
     public static bool Refused(int status) => status is 401 or 403;
 
-    /// <summary>
-    /// The purpose a key is protected for (DPAPI's extra entropy, <see cref="UserSecret"/>; the second look at C4, L5):
-    /// a blob of another of axChat's purposes is no key. A key kept before 2026-11-30 has none and is read as before.
-    /// </summary>
+    /// <summary>The purpose a key is protected for (DPAPI's extra entropy, <see cref="UserSecret"/>): a blob of another of axChat's purposes is no key.</summary>
     public const string Purpose = "axChat key";
-
-    /// <summary>A key file's text unprotected: for <see cref="Purpose"/>, or, kept before it had one, without; null when this account cannot read it.</summary>
-    public static string? Unsealed(string text) => UserSecret.Unprotect(text.Trim(), Purpose) ?? UserSecret.Unprotect(text.Trim());
 
     /// <summary>The file of an address's key.</summary>
     public static string FileFor(string folder, Uri address) => Path.Combine(folder, NameFor(address));
@@ -45,7 +39,7 @@ public static class ChatKeys
         try
         {
             return Directory.Exists(folder)
-                ? Directory.GetFiles(folder, "*.key").Where(file => Unsealed(File.ReadAllText(file)) is not null)
+                ? Directory.GetFiles(folder, "*.key").Where(file => UserSecret.Unprotect(File.ReadAllText(file).Trim(), Purpose) is not null)
                     .Select(file => Path.GetFileName(file).ToLowerInvariant()).ToHashSet(StringComparer.Ordinal)
                 : new HashSet<string>();
         }
@@ -55,33 +49,13 @@ public static class ChatKeys
         }
     }
 
-    /// <summary>
-    /// The key kept for the address; null when none is, or the file is not this account's. A key kept without its
-    /// purpose (before 2026-11-30) is written again with it as it is read (the second look at C4b, L-c).
-    /// </summary>
+    /// <summary>The key kept for the address; null when none is, or the file is not this account's.</summary>
     public static string? Read(string folder, Uri address)
     {
         var file = FileFor(folder, address);
         try
         {
-            if (!File.Exists(file))
-            {
-                return null;
-            }
-
-            var text = File.ReadAllText(file);
-            if (UserSecret.Unprotect(text.Trim(), Purpose) is { } key)
-            {
-                return key;
-            }
-
-            var old = UserSecret.Unprotect(text.Trim());
-            if (old is not null)
-            {
-                Keep(folder, address, old);
-            }
-
-            return old;
+            return File.Exists(file) ? UserSecret.Unprotect(File.ReadAllText(file).Trim(), Purpose) : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

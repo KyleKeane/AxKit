@@ -98,7 +98,6 @@ Steps and keys: `docs/axKit/workflows/axChat.md` (in Claude's working folder: `w
 
 1. **Connect to a model on a local server**
     - Connect to llama.cpp's server
-    - Trust the certificate of your own server once
     - Hear the model and the tokens
     - Connect again from the menu
 2. **Ask the model and hear its reply**
@@ -115,8 +114,9 @@ Steps and keys: `docs/axKit/workflows/axChat.md` (in Claude's working folder: `w
     - Hear a request the server refused
     - Hear that the model is still loading
 5. **Start llama.cpp's server from axChat and stop it**
-    - Approve the server program
+    - Start llama.cpp's server from the menu
     - Start the server
+    - Hear where the server listens and whether a firewall rule holds it
     - Stop the server
     - Start it again with the chat model loaded at its start
     - Start the server at the next start after its question
@@ -132,24 +132,18 @@ Steps and keys: `docs/axKit/workflows/axChat.md` (in Claude's working folder: `w
 8. **Choose the model of the conversation**
     - Choose another model
     - Ask the model chosen
-9. **Hear the watchdog stop the server**
-    - Approve a server program that has changed
-    - Hear what the watchdog found
-10. **Keep a conversation and open it again**
+9. **Keep a conversation and open it again**
     - Turn on Keep conversations
     - Send a message whose conversation is kept
     - Start a new conversation while the one before is kept
     - Open the kept conversation
     - Go on in the kept conversation
-    - Open a kept conversation while connected to another server
-    - Send the opened conversation to the server in use, at your word
+    - Open a kept conversation on another connection
+    - Go on with it on the connection in use
     - Remove a kept conversation
-11. **Send a conversation too long for the model without its oldest exchanges**
+10. **Send a conversation too long for the model without its oldest exchanges**
     - Send it again without the oldest exchange
     - Decline, and the message is back in the field
-12. **Hear that a server's certificate changed**
-    - Hear that the server's certificate changed
-    - Forget the trusted certificate
 
 ## axClaude
 

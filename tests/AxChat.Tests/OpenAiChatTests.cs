@@ -136,4 +136,35 @@ public sealed class OpenAiChatTests
         var events = OpenAiChat.ReadWhole("""{"choices":[{"index":0,"message":{"role":"assistant","content":"Hello."},"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":2}}""");
         Assert.Equal([ChatEvent.Words("Hello."), ChatEvent.Ended(FinishReason.Ended), new ChatEvent(ChatEventKind.Usage, TokensIn: 3, TokensOut: 2)], events);
     }
+
+    [Fact]
+    public void A_tool_call_or_a_choice_that_is_no_object_gives_nothing_and_never_throws()
+    {
+        Assert.Empty(OpenAiChat.Read(new StreamEvent(string.Empty, "{\"choices\":[{\"delta\":{\"tool_calls\":[\"x\", 3]}}]}")));
+        Assert.Equal([ChatEvent.Failure("The server's answer was no chat reply")], OpenAiChat.ReadWhole("{\"choices\":[7]}"));
+        Assert.Equal([ChatEvent.Failure("The server's answer was no chat reply")], OpenAiChat.ReadWhole("{\"choices\":[{\"message\":\"words\"}]}"));
+    }
+
+    [Theory]
+    [InlineData("""{"error":{"message":"Rate limit: maximum context length is 99999999999 tokens"}}""")]
+    [InlineData("""{"error":{"message":"The limiter says the context size has been exceeded for this hour"}}""")]
+    [InlineData("""{"error":{"message":"Your quota: maximum context length is 8192 tokens","type":"rate_limit_error"}}""")]
+    public void Words_that_only_look_like_a_too_long_conversation_are_no_overflow(string body)
+    {
+        Assert.Null(OpenAiChat.Overflow(body));
+    }
+
+    [Fact]
+    public void A_number_past_an_int_is_no_number()
+    {
+        Assert.Equal(new ContextOverflow(0, 8192), OpenAiChat.Overflow("""{"error":{"message":"This model's maximum context length is 8192 tokens. However, your messages resulted in 99999999999 tokens.","code":"context_length_exceeded"}}"""));
+        Assert.Equal(new ContextOverflow(6029, 0), OpenAiChat.Overflow("""{"error":{"code":400,"message":"the request exceeds the available context size, try increasing it","type":"exceed_context_size_error","n_prompt_tokens":6029,"n_ctx":99999999999}}"""));
+    }
+
+    [Fact]
+    public void The_streams_error_as_a_plain_string_is_read_only_as_llama_cpp_writes_it()
+    {
+        Assert.Equal(new ContextOverflow(0, 0), OpenAiChat.Overflow("""{"error":"Context size has been exceeded."}"""));
+        Assert.Null(OpenAiChat.Overflow("""{"error":"Context size has been exceeded? No, a rate limit."}"""));
+    }
 }

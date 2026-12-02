@@ -5,10 +5,9 @@ using AxKit.TestShared;
 namespace AxChat.Tests;
 
 /// <summary>
-/// The kept connections (<see cref="Connections"/>, SPEC.md CH-2.4, CH-2.5, CH-1.3) and the settings that hold them, and
-/// the key of the server axChat starts (<see cref="ServerProcess"/>, CH-10.1): kept by name with the dialect, the
-/// address and the model and never a key; renamed, removed, made sound from a file; the server's key kept with DPAPI and
-/// handed over in a file that is removed.
+/// The kept connections (<see cref="Connections"/>, SPEC.md CH-2.4, CH-2.5, CH-1.3) and the settings that hold them:
+/// kept by name with the dialect, the address and the model and never a key; renamed, removed, made sound from a
+/// file; the system prompt encrypted in the settings file.
 /// </summary>
 public sealed class ConnectionsTests : IDisposable
 {
@@ -98,15 +97,33 @@ public sealed class ConnectionsTests : IDisposable
             null,
             new KeptConnection { Name = "", Address = "https://127.0.0.1:9931" },
             new KeptConnection { Name = "GOOD", Address = "https://127.0.0.1:9932" },
-            new KeptConnection { Name = "no address", Address = "ftp://api.example.com" },
-            // C5: a plain http connection of an earlier version stays, with its name and prompt; its opening refuses it with why.
-            new KeptConnection { Name = "plain far", Address = "http://api.example.com" },
-            new KeptConnection { Name = Connections.StartedName, Address = "https://127.0.0.1:1", Started = true },
+            new KeptConnection { Name = "no address", Address = "ftp://127.0.0.1" },
+            // An address in numbers outside the local network is one the form would refuse.
+            new KeptConnection { Name = "far", Address = "https://93.184.216.34" },
+            // A name stays: whether it is local is asked when it is connected to.
+            new KeptConnection { Name = "by name", Address = "http://studio.local:1234" },
+            new KeptConnection { Name = Connections.StartedName, Address = "http://127.0.0.1:1", Started = true },
             new KeptConnection { Name = "second started", Started = true },
         ]);
 
-        Assert.Equal(["good", "plain far", Connections.StartedName], sound.Select(connection => connection.Name));
+        Assert.Equal(["good", "by name", Connections.StartedName], sound.Select(connection => connection.Name));
         Assert.Equal(string.Empty, sound[2].Address);
+    }
+
+    [Fact]
+    public void The_settings_file_holds_no_plain_text_of_a_system_prompt_and_reads_it_back()
+    {
+        var path = Path.Combine(_temp.Path, "axChat.json");
+        var settings = ChatSettings.Load(path, out _);
+        settings.Connections.Add(new KeptConnection { Name = "Work", Dialect = "llama.cpp server", Address = "http://127.0.0.1:9931", SystemPrompt = "Answer as the lighthouse keeper would." });
+        settings.Save(path);
+
+        var text = File.ReadAllText(path);
+        Assert.DoesNotContain("lighthouse", text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"systemPrompt\"", text, StringComparison.OrdinalIgnoreCase);
+
+        var back = ChatSettings.Load(path, out _);
+        Assert.Equal("Answer as the lighthouse keeper would.", Assert.Single(back.Connections).SystemPrompt);
     }
 
     [Fact]
@@ -143,36 +160,9 @@ public sealed class ConnectionsTests : IDisposable
     [Fact]
     public void A_models_max_of_0_which_the_router_reads_as_no_limit_is_1()
     {
-        // The second look at C2, L2.
         var path = Path.Combine(_temp.Path, "axChat.json");
         File.WriteAllText(path, "{\"modelsMax\": 0}");
 
         Assert.Equal(1, ChatSettings.Load(path, out _).ModelsMax);
-    }
-
-    [Fact]
-    public async Task A_program_that_ends_by_itself_is_seen_ended_and_not_as_a_stop_asked()
-    {
-        // whoami.exe takes none of the server's options and ends at once with an error: an end by itself, seen even
-        // though nobody waited for it when it came (Ended is a task), and not a stop (the window says it, CH-10.1).
-        // A copy in a folder of its own: every library of the program's folder is held and hashed (the third look at C3, H-d).
-        var program = Path.Combine(_temp.Path, "llama", "llama-server.exe");
-        Directory.CreateDirectory(Path.GetDirectoryName(program)!);
-        File.Copy(Path.Combine(Environment.SystemDirectory, "whoami.exe"), program);
-        var plan = new LaunchPlan(program, 50123, _temp.Path, Path.Combine(_temp.Path, "none.ini"), 1, Path.Combine(_temp.Path, "none-key.pem"), Path.Combine(_temp.Path, "none-certificate.pem"));
-        var violations = new List<WatchViolation>();
-        var server = ServerProcess.Launch(plan, HeldProgram.Hold(plan.Program), LlamaServer.Environment(Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>().Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string)), "fixture-key-not-secret"), violations.Add);
-        await Task.Delay(500);
-
-        var code = await server.Ended.WaitAsync(TimeSpan.FromSeconds(10));
-
-        Assert.NotEqual(0, code);
-        Assert.False(server.StopAsked);
-        Assert.True(server.HasExited);
-        Assert.Equal([], server.ProcessIds() ?? [-1]);
-        // A program that ended before its first check was never found wrong: whoami holds no socket.
-        Assert.Empty(violations);
-        server.Dispose();
-        Assert.True(server.StopAsked);
     }
 }

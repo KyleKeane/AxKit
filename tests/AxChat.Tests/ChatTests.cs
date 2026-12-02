@@ -39,6 +39,36 @@ public sealed class ChatTests : IDisposable
     }
 
     [Fact]
+    public void A_reply_asked_before_a_kept_conversation_was_opened_is_not_its_own()
+    {
+        // A message sent, then a kept conversation opened in its place while the reply came, then the reply's end. The
+        // window adds a reply only while its conversation is still the one shown.
+        var conversation = new Conversation();
+        conversation.AddMessage("Name three colours.", 1);
+        var askedIn = conversation.Identity;
+
+        conversation.Clear();
+        conversation.Load([new Turn(Role.User, "kept question"), new Turn(Role.Assistant, "kept answer")]);
+
+        Assert.False(conversation.IsStill(askedIn));
+        Assert.Equal(["kept question", "kept answer"], conversation.Turns.Select(turn => turn.Text));
+
+        // A load alone (no clear before it) is another conversation too, and so is a new one after Ctrl+N.
+        var opened = conversation.Identity;
+        conversation.Load([new Turn(Role.User, "kept question"), new Turn(Role.Assistant, "kept answer")]);
+        Assert.False(conversation.IsStill(opened));
+        var again = conversation.Identity;
+        conversation.Clear();
+        Assert.False(conversation.IsStill(again));
+
+        // A reply in the same conversation is its own.
+        conversation.AddMessage("one more", 1);
+        var same = conversation.Identity;
+        conversation.AddReply("an answer");
+        Assert.True(conversation.IsStill(same));
+    }
+
+    [Fact]
     public void One_model_is_taken_several_are_offered_none_gives_the_default()
     {
         Assert.Equal(("a", (IReadOnlyList<string>)[], 0), ModelChoice.Of(["a"], ""));
@@ -62,7 +92,8 @@ public sealed class ChatTests : IDisposable
     {
         Assert.Equal(["llama.cpp server", "OpenAI-compatible server"], Dialects.Presets.Select(dialect => dialect.Name));
         Assert.All(Dialects.Presets, dialect => Assert.Equal(OpenAiChat.Name, dialect.Protocol));
-        Assert.Equal("https://127.0.0.1:9931", Dialects.LlamaCpp.DefaultAddress);
+        Assert.Equal("http://127.0.0.1:9931", Dialects.LlamaCpp.DefaultAddress);
+        Assert.NotNull(AddressRule.Check(Dialects.LlamaCpp.DefaultAddress).Address);
         Assert.Equal("", Dialects.OpenAiCompatible.DefaultAddress);
         Assert.Same(Dialects.OpenAiCompatible, Dialects.Find("openai-compatible server"));
         Assert.Same(Dialects.LlamaCpp, Dialects.Find("a dialect of a later version"));
@@ -88,6 +119,33 @@ public sealed class ChatTests : IDisposable
     }
 
     [Fact]
+    public void A_key_is_refused_by_401_and_403_alone()
+    {
+        Assert.True(ChatKeys.Refused(401));
+        Assert.True(ChatKeys.Refused(403));
+        Assert.False(ChatKeys.Refused(400));
+        Assert.False(ChatKeys.Refused(0));
+    }
+
+    [Fact]
+    public void The_kept_keys_are_read_once_by_their_names()
+    {
+        var folder = Path.Combine(Folder, "keys");
+        var address = AddressRule.Check("http://127.0.0.1:9931").Address!;
+        Assert.Empty(ChatKeys.KeptNames(folder));
+
+        Assert.True(ChatKeys.Keep(folder, address, "fixture-key-not-secret"));
+        File.WriteAllText(Path.Combine(folder, "0123456789abcdef0123456789abcdef.key"), "not this account's");
+        // A blob of this account's protected for no purpose, or for another, is no key.
+        File.WriteAllText(Path.Combine(folder, "1123456789abcdef0123456789abcdef.key"), UserSecret.Protect("fixture-key-not-secret"));
+        var kept = ChatKeys.KeptNames(folder);
+
+        // Only the key this account can read is named; the name is the file's, found without the disk.
+        Assert.Equal([ChatKeys.NameFor(address)], kept);
+        Assert.Equal(ChatKeys.FileFor(folder, address), Path.Combine(folder, ChatKeys.NameFor(address)));
+    }
+
+    [Fact]
     public void The_settings_keep_the_connection_without_a_key_and_drop_an_address_the_form_would_refuse()
     {
         var path = Path.Combine(Folder, "axChat.json");
@@ -97,18 +155,18 @@ public sealed class ChatTests : IDisposable
         Assert.False(settings.ShowThinking);
 
         settings.Dialect = "llama.cpp server";
-        settings.Address = "https://127.0.0.1:9931";
+        settings.Address = "http://127.0.0.1:9931";
         settings.Model = "qwen";
         settings.Save(path);
         var text = File.ReadAllText(path);
         Assert.DoesNotContain("key", text, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal("https://127.0.0.1:9931", ChatSettings.Load(path, out _).Address);
-
-        File.WriteAllText(path, text.Replace("https://127.0.0.1:9931", "ftp://api.example.com", StringComparison.Ordinal));
-        Assert.Equal("", ChatSettings.Load(path, out _).Address);
-        // C5: a plain http address of an earlier version is offered again, for the form to refuse with why.
-        File.WriteAllText(path, text.Replace("https://127.0.0.1:9931", "http://127.0.0.1:9931", StringComparison.Ordinal));
         Assert.Equal("http://127.0.0.1:9931", ChatSettings.Load(path, out _).Address);
+
+        File.WriteAllText(path, text.Replace("http://127.0.0.1:9931", "ftp://127.0.0.1", StringComparison.Ordinal));
+        Assert.Equal("", ChatSettings.Load(path, out _).Address);
+        // An address outside this computer and the local network is not offered again either.
+        File.WriteAllText(path, text.Replace("http://127.0.0.1:9931", "https://93.184.216.34", StringComparison.Ordinal));
+        Assert.Equal("", ChatSettings.Load(path, out _).Address);
     }
 
     [Fact]

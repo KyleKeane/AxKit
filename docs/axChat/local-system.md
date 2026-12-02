@@ -33,8 +33,8 @@ first build is axChat's own (`SPEC.md` section 8, stages 1 and 2).
   stop execution if anything is violated."
 
 No system is bulletproof in the absolute. What this design promises is narrower and testable: every boundary is
-written down (section 3), tested in code, watched while the chain runs (section 6), and stopped and reported when it
-is crossed. Each claim about data is one the tests or the watchdog can show to hold.
+written down (section 3) and tested in code, and what axKit leaves to Windows is said (section 6). Each claim about
+data is one the tests can show to hold.
 
 ## 2. The rules for data (binding on every part)
 
@@ -43,8 +43,8 @@ is crossed. Each claim about data is one the tests or the watchdog can show to h
   encrypted for his Windows account (DPAPI, `AxKit.Core/UserSecret`) where axKit writes it. No part of it enters a
   log, a report (F4), Copy diagnostics, a crash dump axKit writes, or the repository.
 - **D2 Nothing leaves the computer.** axKit's own code makes no network request in the chain except to the llama.cpp
-  server it started on 127.0.0.1, over https with axChat's own certificate since batch C5 (2026-12-01: nothing of a
-  conversation crosses any network in the clear, the loopback included; SPEC.md CH-7.2) (a new kind of contact for root rule 8, stated in PRIVACY.md, SECURITY.md, README.md,
+  server it started on 127.0.0.1, over plain http, a path with no wire (axChat reaches this computer and the local
+  network alone, SPEC.md CH-7.2) (a new kind of contact for root rule 8, stated in PRIVACY.md, SECURITY.md, README.md,
   docs/axKit/README.md and AX-11.11 with its first build). No program of the chain is started with an option that
   downloads, tunnels, shares or fetches (section 5).
 - **D3 Read in place.** A collection's files are read where they lie and never copied; what axKit keeps of them is the
@@ -73,8 +73,8 @@ which the file takes each row as it is built.
 | --- | --- | --- | --- | --- |
 | The user's records (a collection's folder) | (the source) | nothing (read in place) | | copied, moved, uploaded |
 | axKit's text reader (plain text, Markdown, CSV, HTML, .docx as ZIP and XML) | the record | passages in memory | | runs scripts, fetches links, renders images |
-| Windows' text readers (IFilters: .pdf, old Office), in a child process with a time limit | the record | text to axKit through a pipe | | the network (by the watchdog) |
-| A converter the user added (pandoc), in a child process | the record | text to axKit through a pipe | | the network (pandoc `--sandbox`; the watchdog) |
+| Windows' text readers (IFilters: .pdf, old Office), in a child process with a time limit | the record | text to axKit through a pipe | | the network (a firewall rule, section 6) |
+| A converter the user added (pandoc), in a child process | the record | text to axKit through a pipe | | the network (pandoc `--sandbox`; a firewall rule, section 6) |
 | The intake check (axKit's own, section 7) | the record and its text | findings (encrypted) | AMSI (in-process, Windows) | sends a sample anywhere |
 | Microsoft Defender's scan (optional, the user's choice) | the record | its verdict | Microsoft's cloud, by Defender's own settings (stated, section 5) | |
 | The index (AxChat.Core, SQLite from Windows) | passages | the collection's file (encrypted) | the llama.cpp server, for vectors | |
@@ -93,29 +93,19 @@ which the file takes each row as it is built.
   127.0.0.1 --port <free port>`, `--cors-origins localhost` (the default allows every web origin, so any page in a
   browser could call the server), `--no-ui` (the built-in web UI carries sign-in and sharing), `--offline`,
   `--models-dir <the user's model folder>`, `--models-preset <axKit's INI>`, `--models-max` as memory allows (1 to 16,
-  never 0, which is no limit), `--ssl-key-file` and `--ssl-cert-file` (batch C5: https on this computer too, with a
-  self-signed certificate axChat makes for 127.0.0.1 and ::1 and keeps with DPAPI; its key files written for each
-  start into a folder only the account may open and removed as soon as `/health` answered and at every other end of
-  the start; axChat pins that certificate's fingerprint for its server; b12810 is built with BoringSSL, so it serves
-  TLS with them), its working folder the program's own (ggml loads its backends from the working folder,
+  never 0, which is no limit), its working folder the program's own (ggml loads its backends from the working folder,
   so never the model folder), and an environment of a fixed list of Windows' names alone with the key: a new random one
   for each start, kept in axKit's memory alone, in `LLAMA_API_KEY`, which the router hands to its model processes, so
-  that they too refuse a caller without it (the second look at batch C2, 2026-11-30, H1 to H3 and M1: with the key in
-  `--api-key-file` the model processes took any caller of this computer, and their prompt cache let a conversation be
-  guessed back; a library in the model folder was loaded; `GGML_BACKEND_PATH` or a proxy came in by the environment).
-  The program started is the code approved (the second look at C3, H1 and H2; the third, H-b, H-d, M-a, M-b): the
-  program and every library in its folder held and hashed, unchanged for the server's life; the server created
-  suspended and in its job from its creation, from the held program's native path under Windows' global root (no
-  drive letter of the session), its image checked by the native name Windows recorded at its creation and then by its
-  file identity, its folder's libraries checked to be the ones held, then let run; the `--help` run the same start,
-  its output through a pipe it alone inherits. The key in the environment is never on disk, but a program of
-  the same Windows account can read a process's environment, so it keeps out other accounts, not this one (L4); the
-  help runs without it (L1); the profile's folders of settings stay out of the environment, `USERPROFILE` stays
-  (b12810's router needs it, L8). It never passes `-hf`, `-mu`, `-dr`, a `--*-default` preset, `--connect`, `--tools`, `--agent`, any MCP option,
+  that they too refuse a caller without it (with the key in `--api-key-file` the model processes took any caller of
+  this computer). The start is a plain one, in a Windows job that ends the server with the window; the `--help` run
+  is the same start, its output read; once the server answers, axChat checks that its port listens on this computer
+  alone (section 6). The key in the environment is never on disk, but a program of the same Windows account can read
+  a process's environment, so it keeps out other accounts, not this one; the help runs without it; the profile's
+  folders of settings stay out of the environment, `USERPROFILE` stays (b12810's router needs it). It never passes `-hf`, `-mu`, `-dr`, a `--*-default` preset, `--connect`, `--tools`, `--agent`, any MCP option,
   `--api-key` or `--api-key-file`, and axKit never calls the router's `POST /models` or `DELETE /models` (by a reading
   of b12810's source, `POST /models` starts a download that does not honour `--offline`; open point 9.1). The model
-  processes take an `image_url` of a request and may fetch a public picture (the second look at C2, L3): axChat sends
-  none, and the watchdog stops the server at any connection of theirs outside the loopback.
+  processes take an `image_url` of a request and may fetch a public picture: axChat sends none, and the Windows
+  Firewall rule (section 6) is what keeps the program itself from the network.
 - **Choosing and managing models** in axChat (Session, Models): the router's `GET /models` (name, state), Load and
   Unload (`POST /models/load`, `POST /models/unload`), the model of a conversation by the request's `model` field; the
   INI preset written by axKit from the user's choices (which file is the chat model, which the embedding model, which
@@ -158,70 +148,24 @@ intake, axPreview and axChat use any of them alike. The user picks a method per 
 a method missing on the computer is said, never a silent fallback to another. The design of this family is part of
 S1's specification (`build-plan.md`); axPreview's OCR moves onto it when it is built.
 
-## 6. The chain of custody and the watchdog
+## 6. What is defended, and by whom
 
-- **The custody record.** One append-only file per collection (encrypted), each entry sealed to the one before it by a
-  hash, so that a gap or a change shows: intake (the file's pseudonymous id, its SHA-256, size and date), conversion
-  (the tool, its version and the executable's hash, the text's hash), the intake check (each finding's id), the index
-  (the passages' hashes), each answer that used a passage (the conversation's id, the passage's hash), each removal
-  under a retention. A check reads the chain whole at each opening and says where it breaks.
-- **The watchdog.** While any program of the chain runs, axKit checks, and on any violation stops that program, stops
-  the chain, writes the reason in the custody record and says it:
-  - the llama.cpp server listens on 127.0.0.1 alone (its listening sockets, `GetExtendedTcpTable`);
-  - no program of the chain holds a connection to any address but 127.0.0.1 (the same table, by process id);
-  - each executable it starts has the SHA-256 the user approved when he added it (a new build is approved anew);
-  - a child that outlives its time limit is stopped.
-  Built for the llama.cpp server on 2026-11-30 (batch C3, `SPEC.md` CH-10.6): every two seconds over the processes of
-  its job, by Windows' socket tables (`GetExtendedTcpTable`, `GetExtendedUdpTable`): every listener on 127.0.0.1 or ::1
-  alone, no connection but to the loopback, no program outside the job connected to a model process (they listen
-  without a key of their own) or listening on the server's port, every process the approved program (or Windows'
-  console host); the program's SHA-256 approved when the user chose it, the file held unchanged from the check to the
-  start, a changed file asked about again; once the server answered, its port its own and a request without the key
-  refused before the key is sent. On a violation the server and its job are stopped, the reason said, written into the
-  conversation and logged in fixed words with numbers; the custody record waits for S1, the firewall rule and the
-  converters' children for their stages. Since the second look at C3 (batch C3b, the same day): the server started
-  suspended from the held file and checked by its file identity before it runs and before it is in its job (H1); the
-  file held for the server's whole life and every process of the job compared by file identity, never by path (H2);
-  whatever the watchdog cannot read is a violation, never a pass: a process of the job whose file Windows will not
-  say at two checks in a row (H5), no full list of the job's processes or an empty one while the server runs (M4), any
-  error in a check (L5); a stop at the start said as the start's (L6). Every word says exactly what is checked (M2,
-  M3): "no listener but 127.0.0.1 or ::1, and no outside connection seen at its checks, every 2 seconds".
-  Since the third look at C3 (batch C3c, the same day): the approval is of the program and every library in its folder
-  (each by name and SHA-256, said as one fingerprint, the list read on request; a file added, removed or changed asks
-  again), every one of those files held from the hash to the server's end (H-d); every process of the job compared by
-  the native name Windows recorded at its creation, never by reopening a path, a name with a stream being another
-  program (H-a, H-b); a live process whose name Windows will not give a violation at once, an ended one passed over
-  (H-c); the server and its help in their job from their creation, started from the held program's native path under
-  Windows' global root (M-a, M-b); a library added to the folder while the server runs a violation at the next check.
-  **The threat model** (the coordinating session, 2026-11-30): the approval and the start guard against the server's
-  code being swapped, replaced or added to before and while it runs; the watchdog watches the sockets and the processes
-  the job holds at its checks. Code already running inside the server with the user's own rights can defeat any check
-  the same account makes (a stream, a rename, a chain of hidden processes, a connection between checks): that is the
-  operating system's boundary, a firewall rule or a sandbox, the maintainer's decision on his return page. A finding
-  that needs hostile code already running inside the job is Low for this chain.
-  **What it cannot see** (the coordinating session's frame, 2026-11-30): a watchdog that watches a hostile program
-  from outside never sees everything: a connection that opens and closes between two checks, a name looked up through
-  Windows' DNS service (made by Windows' own service, not the server's process), a process started through Windows
-  outside the job (a WMI call), a library added to the folder and loaded before the next check, or added in the moment
-  between the check before the start and its load, a library the loader takes from Windows' own folders (since the
-  last look at C3c the server's `PATH` holds those alone, and a name Windows has is taken from System32 first). Only the operating system covers
-  these, by a firewall rule or a sandbox: the maintainer's decision, written on his return page.
-- **The firewall as backstop.** An outbound block rule for `llama-server.exe` and each converter needs administrator
-  rights, so axKit shows the exact command and the user runs it. Built for the llama.cpp server in batch C5
-  (2026-12-01, SPEC.md CH-10.7; the maintainer's answer: offered, not required): Session, Block the server's traffic
-  shows `New-NetFirewallRule -DisplayName "axKit: axChat's server" -Direction Outbound -Action Block -Program
-  '<path>' -RemoteAddress 0.0.0.0-127.0.0.0,127.0.0.2-255.255.255.255,::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`
-  with Copy; axChat runs nothing, and whether the rule is there is not checked yet (it would need a program start
-  or COM; the maintainer's item allows a check later). *Measured, by hand, 2026-12-01*: whether an outbound block
-  rule for a program also blocks its loopback traffic (the router's connections to its model processes, its replies
-  to axChat) could not be measured: the builder's account has no administrator rights (`IsInRole(Administrator)`
-  false, medium integrity), and New-NetFirewallRule needs them. So the command leaves 127.0.0.1 and ::1 out of the
-  block in either case (`-RemoteAddress` with every other address), which is right whatever Windows does with
-  loopback traffic; a measurement by the maintainer, as administrator, can drop the ranges if Windows never applies
-  the rule to the loopback. Without the rule, F7 and the guide say plainly what is not covered: a connection between
-  two of the watchdog's checks, and code already running inside the server.
-- **Disk encryption** (BitLocker or device encryption) is Windows': the user guide says what it protects and how to
-  see that it is on.
+- **The threat model** (the maintainer's decision of 2026-12-02; bundle SPEC AX-11.13): axKit does not defend against
+  code already running as the user: such code reads what the user reads. axKit keeps secrets from other accounts
+  (DPAPI), from the network, and from its own logs, reports and AI tools. Windows holds the rest: the firewall,
+  BitLocker, the account's boundary.
+- **What axChat does for the server it starts** (`SPEC.md` CH-10): the exact options of section 4 and no other, a clean
+  environment, a new random key for each start, 127.0.0.1 alone, a Windows job that ends the server and its model
+  processes with the window, and one check once the server answers: its port listens on this computer alone, else it
+  is stopped with words. There is no approval of the program's files by hash, no start from held files and no
+  watchdog: each guarded against code already running as the user, which the sentence above leaves to Windows.
+- **The firewall is the control.** An outbound block rule for `llama-server.exe` needs administrator rights, so axChat
+  shows the exact command and the user runs it (Session, Block the server's traffic, CH-10.6). F7 says whether such a
+  rule is there, read from the registry, or "not known" when it cannot be read.
+- **Disk encryption** (BitLocker or device encryption) is Windows': it keeps what is on the disk from someone who has
+  the disk and not the sign-in.
+- **Not built, for the later stages**: a custody record per collection (one append-only file, each entry sealed to the
+  one before it by a hash) and a time limit for each converter's child process.
 
 ## 7. The intake check and the review lists
 
@@ -250,10 +194,9 @@ S1's specification (`build-plan.md`); axPreview's OCR moves onto it when it is b
 1. axChat on the llama.cpp server (`SPEC.md` stages 1 and 2; batch C1): the openai-chat protocol from recordings, the
    window, a reply heard and stopped, the rule-8 documents.
 2. The launcher and model management (section 4), the data-flow file and its page and test (section 3). The launcher
-   and model management built on 2026-11-30 (batch C2, `SPEC.md` CH-10); the data-flow file, the approved program
-   and the watchdog's first checks for the server built the same day (batch C3, CH-10.6).
+   and model management built on 2026-11-30 (batch C2, `SPEC.md` CH-10); the data-flow file the same day (batch C3).
 3. Collections: the readers, the index on SQLite with FTS5 and vectors, answers with sources (D6).
-4. The intake check, the two lists in axTask, the custody record and the watchdog (sections 6 and 7).
+4. The intake check, the two lists in axTask and the custody record (sections 6 and 7).
 5. The converters the user adds (pandoc first), each with its one place and its approved hash.
 6. Kept conversations, the context's shortening, the other protocols (`SPEC.md` stages 4 and 5).
 

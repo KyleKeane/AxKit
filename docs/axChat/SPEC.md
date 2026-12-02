@@ -109,29 +109,20 @@ Non-goals:
   refused with why) with Save, and the button "Remove this connection" (its letter, Alt+R, from anywhere in the form), which removes it at once and closes the form. The address is changed by a new
   connection, not here. The connection to the server axChat starts is one of them, "llama.cpp server, started by
   axChat", kept without an address, since its port is new at every start (CH-10).
-- CH-2.4a **Another address never receives the conversation silently** (2026-11-30, the second look at C1, M2):
-  Go to an address other than the one the conversation was held with (`AddressRule.Same`: scheme, host, port and
-  path, a last slash aside), while the conversation holds a turn, asks "Start a new conversation?" as Ctrl+N does,
-  the list on its confirming answer, New conversation: the conversation gone, then connected to the new address with
-  the caution written again. No keeps the connection and the conversation as they were, "Still connected as before".
-  A connection to the same address, or with no conversation yet, is taken at once. Since the second look at C4 (H1,
-  2026-11-30) the conversation is compared by the server it was held with (`HeldServer`: the address's canonical form
-  in memory, the server axChat starts one server whatever its port; in a kept file a keyed mark, HMAC-SHA256 of that
-  form with a key of the Windows account's, `AppPaths.ChatServerMarkKeyFile`, DPAPI, so that the file never holds the
-  address or the host). A conversation **opened** (CH-5.3) never reaches another server silently: at its opening while
-  connected elsewhere, at the first connection after an opening, and at each message while unanswered, the question
-  "This conversation was held with another server: send it to <host>?" is asked before anything is sent, its text
-  naming the kept connection it was held with (or "a server that is not among your kept connections", or "a server its
-  file does not name" for a file without a mark), its list starting on the safe answer, **Keep it here unsent**
-  ("Kept here and not sent to <host>": the conversation stays shown, nothing is sent; its text says "Nothing of it is
-  sent to <host> unless you say so", the second look at C4b, L-f), and **Send it to <host>**,
-  which takes that server as the conversation's, writes the line "It goes on with ..., at your word" and its caution,
-  and sends the message waiting when the question came from Enter. A connection while the conversation's server is no
-  longer connected (stopped) is taken at once and asks the same, since connecting sends nothing of it. **No
-  connection while a reply is coming** (the second look at C4c, M1): a Go or a server start that answers off the
-  window's thread while a reply is coming is not taken and asks nothing, "A reply is still coming: Ctrl+I stops it
-  first; still connected as before" (or "...; not connected"), and so is New conversation answered after a reply began;
-  the message waiting for its reply stays in its conversation.
+- CH-2.4a **Another server never receives the conversation silently**:
+  a connection to a server other than the one the conversation's messages went to from this window (`AddressRule.Same`:
+  scheme, host, port and path, a last slash aside; the server axChat starts is one server whatever its port), while
+  the conversation holds a turn, asks "Start a new conversation?" as Ctrl+N does, the list on its confirming answer,
+  New conversation: the conversation gone, then connected to the new server with the caution written again. No leaves
+  the conversation and the connection as they are, "Still connected as before" (or "Not connected: ..." when the
+  server it was held with was stopped). A connection to the same server, or with no conversation yet, is taken at
+  once. A kept conversation **opened** (CH-5.3) goes on with the connection in use, with no question, and until a
+  message of it went from this window any connection takes it: every connection is on this computer or the local
+  network (CH-7.2; the maintainer's decision of 2026-12-02, which took out the question "send it to <host>?" and the
+  keyed mark of the server in a kept file). **No connection while a reply is coming**: a Go or a server start that
+  answers off the window's thread while a reply is coming is not taken and asks nothing, "A reply is still coming:
+  Ctrl+I stops it first; still connected as before" (or "...; not connected"), and so is New conversation answered
+  after a reply began; the message waiting for its reply stays in its conversation.
 - CH-2.5 The model is changed in a conversation with Session, Choose the model (the list of CH-2.2); the change holds
   from the next message. Built (2026-11-30, batch C2): the server's model list is asked again, off the window's
   thread, and offered in the field's place with the model in use selected; Escape says "The model stays <model>".
@@ -222,12 +213,9 @@ Non-goals:
   (2026-11-30, batch C4): the system prompt is a field of a kept connection's form ("Type the system prompt, sent
   first with every message on this connection; empty sends none", several lines, Ctrl+Enter saves), kept with the
   connection in the settings (`KeptConnection.SystemPrompt`, 32768 characters at most), encrypted for the Windows
-  account (the second look at C4, H2, decided under the maintainer's strictest-policy words): the file holds it only as
-  `sealedSystemPrompt`, a DPAPI blob for its own purpose (`UserSecret` with a purpose, L5), never in plain text, so
-  never in a `.bad` copy either; a plain `systemPrompt` of a settings file of batch C4 (never released) is not read,
-  and the next save writes the connection without it (the second look at C4b, L-b); the `.bad` copy the bundle keeps
-  of a file that did not read whole is kept for mending with every `systemPrompt` member taken out, and one that is no
-  JSON and still names one is removed, which the load's error then says; one this account cannot read is none. It goes first in every request from the next
+  account (decided under the maintainer's strictest-policy words): the file holds it only as
+  `sealedSystemPrompt`, a DPAPI blob for its own purpose (`UserSecret` with a purpose), never in plain text, so
+  never in a `.bad` copy either; one this account cannot read is none. It goes first in every request from the next
   message, of the connection in use too ("System prompt saved, sent from the next message").
 - CH-5.2 When the server says the conversation is longer than the model takes, axChat says so in one notice and
   offers to send it again without the oldest exchanges, saying how many would be left out; it never shortens a
@@ -258,41 +246,25 @@ Non-goals:
   the exchanges are marked (`Turn.LeftOut`), never sent again, stay in the conversation with " (not sent)" at the end
   of their two markers and a line of axChat's own ("Exchange 1 is left out of what is sent from now on, so that the
   conversation fits the model; it stays here, marked not sent"), are kept so in the kept file, and the message goes
-  again in an exchange block of its own; the failed one stays with its Failed line. Sent to a server the
-  conversation was not held with (an opened one), it asks CH-2.4a's question first, whose Keep it here unsent puts the
-  message back (the second look at C4b, L-a), as does its Send it refused because the connection changed meanwhile
-  ("The connection changed meanwhile: the conversation stays here, not sent. The message is back in the field"); its
-  text says that Send it sends "the conversation without the oldest exchange" (or "the 3 oldest exchanges"), not the
-  whole conversation (the second look at C4c, L3).
-- CH-5.3 Conversations are kept in `Documents\axKit\axChat\conversations`, one JSON file each, named by its first
-  message and the date, and are opened again from Session, Open a conversation, where they go on. Options, Keep
-  conversations turns the keeping off (section 7: on or off at first is the maintainer's choice). A kept
-  conversation holds the dialect's and the model's names, never the key or the address's query. Built (2026-11-30,
-  batch C4; `KeptConversations`), with three decisions against these words: **off until turned on** (section 7,
-  decided 2026-11-25; local-system.md D4): while Options, Keep conversations is off nothing of a conversation is
-  written anywhere (Save conversation as text stays the user's own act); **encrypted** (D1): the file's JSON is
-  encrypted for the Windows account (DPAPI through `UserSecret`), never plain JSON on disk; **named by its date and
-  time and a number** (`2026-11-30 1612 1.axchat`, the minute the first message went), never by its first message,
-  since a file's name is no secret (ASCII digits alone, L6). The file holds the turns (the exchanges left out marked),
-  the names of the dialect and the model, and the server it was held with as a keyed mark (CH-2.4a; the second look
-  at C4, M2: the connection's name, which holds the host at first, is no longer kept; a file of batch C4 that holds it
-  is read without it), never a key, an address, a host or the connection's name. Its JSON is protected for its own
-  purpose (`KeptConversations.Purpose`, L5; a file of batch C4, protected without one, is read as before, and written
-  again with it as its window opens it, `KeptConversations.ReadHeld`, the second look at C4b, L-c, keeping the time the
-  file was last written, so that opening it never renews its retention, the second look at C4c, L2; a key kept without
-  its purpose likewise as it is read). An opened conversation's file keeps its own dialect's and model's names until
-  the conversation is held again with a server (L-e). While keeping is on the conversation is written after each reply and when exchanges are
-  left out, off the window's thread, one step after another (`KeepingSteps`; a step never throws: whatever fails
-  becomes its words, L4); the window's close waits for the last step two seconds at most, and a write still unfinished
-  then is said in the log in fixed words (the second look at C4b, M-c). *One window per file* (M1): a new file takes its name in one step, written whole beside its place and moved
-  there only where no file has that name (a move that never replaces), the next number otherwise, so that two windows
-  never take one name; the window holds the file (a named semaphore of its path, `KeptHold`, so one axChat window at
-  a time in this Windows session) while it is shown, and
-  another window that opens it is told "This conversation is open in another axChat window" and does not open it;
-  each later write replaces the file only while it is there (Windows' replace), and when it is gone, removed outside
-  the window, the conversation is no longer kept, "The conversation is no longer kept, since its file is gone: ...",
-  and the file is never made again; a write that fails after Ctrl+N is said with the conversation's date (L1); a
-  removal waits for the writes before it. Turning it on
+  again in an exchange block of its own; the failed one stays with its Failed line.
+- CH-5.3 **Kept conversations** (`KeptConversations`; local-system.md D1, D4). **Off until turned on** (decided
+  2026-11-25): while Options, Keep conversations is off nothing of a conversation is written anywhere (Save
+  conversation as text stays the user's own act). While it is on, each conversation is one file in
+  `Documents\axKit\axChat\conversations`, **encrypted whole** for the Windows account (DPAPI through `UserSecret`, for
+  the purpose `KeptConversations.Purpose`), never plain JSON on disk, **named by its date and time and a number**
+  (`2026-11-30 1612 1.axchat`, the minute the first message went; ASCII digits alone), never by a word of it, since a
+  file's name is no secret. Inside the encrypted file: the turns (the exchanges left out marked) and the names of the
+  connection, the dialect and the model; never a key or an address. axChat was never released with another form of
+  this file, and reads no other (no migration; the maintainer's decision of 2026-12-02). The conversation is written
+  after each reply and when exchanges are left out, off the window's thread, one write after another; the window's
+  close waits for the last write two seconds at most, and one still unfinished then is said in the log in fixed
+  words. A new file takes its name in one step, written whole beside its place and moved there only where no file has
+  that name (a move that never replaces), the next number otherwise, so that two windows never take one name. *A file
+  opened in two windows is simply opened in both: the last save wins.* Each later write replaces the file only while
+  it is there (Windows' replace), and when it is gone, removed in another window, outside axChat or for its age, the
+  conversation is no longer kept, "The conversation is no longer kept, since its file is gone: ...", and the file is
+  never made again; a write that fails after Ctrl+N is said with the conversation's date; a removal waits for the
+  writes before it. Turning it on
   keeps the conversation shown at once ("Conversations kept, encrypted for your Windows account, for a month: Session,
   Open a conversation brings one back"); turning it off writes nothing more and leaves what is kept ("Conversations
   not kept from now on; those kept stay until you remove them or they are older than a month"). A write that fails is
@@ -301,28 +273,28 @@ Non-goals:
   date and its first words ("30 November 2026, 16:12: Name three colours"), decrypted only for the list, off the
   window's thread; one this account cannot read says so and cannot be opened. Enter opens it where it ended, in
   place of the conversation shown (after the question "Open it in place of this conversation?" when that one is kept
-  nowhere): a line naming it and the kept connection it was held with, the caution for the model that wrote its
-  replies (CH-6.1), its exchanges; then, connected to the server it was held with, that connection with its caution and
-  "Opened the conversation of ..., it goes on with <host>, model ..."; connected to another, CH-2.4a's question
-  before anything is sent; not connected, that the first connection asks. The kept connection is never opened by
-  itself (a conversation opened goes on in the same file). *A reply and an opening never overlap* (the second look at
-  C4b, M-a): Open a conversation, Enter on one, and the opening's last step are each refused while a reply is coming
-  ("A reply is still coming: Ctrl+I stops it first"); while an opening is read a message is refused ("A kept
-  conversation is being opened: the message stays in the field"), and so are a second opening ("A kept conversation
-  is being opened already", the second look at C4c, L6) and Ctrl+N ("A kept conversation is being opened: a new
-  conversation waits until it is shown", L5); a reply is added only to the conversation it was
-  asked in (`Conversation.Identity`): a conversation cleared under a reply stops it, and its end adds and keeps
-  nothing ("The reply to the conversation before ended; it is not part of this one"). Turning keeping on while the conversation shown was removed
-  says that it is not kept again, from the next conversation on (L3). Delete asks "Remove this
-  kept conversation?" on Keep it (a removal cannot be undone); Remove it deletes the file, the list stays without it
-  or closes when none is left, and the conversation shown, when it was that one, is no longer kept. Ctrl+N starts a
-  new conversation without its question while the one shown is kept ("New conversation; the one before is kept"), and
-  CH-2.4a's question says it stays kept. *Retention* (D4): Options, Keep conversations for (a week, a month, a year,
-  until removed; a month at first), a list in the field's place; at axChat's start the kept files last written longer
-  ago are removed, but for one another window holds, said once and written as a line ("2 kept conversations older than
-  a month were removed"), and a kept file's own leftover temporary file (its name, a dot, 32 hexadecimal digits,
-  `.tmp`) older than the retention with them (L2). Only files named as kept conversations, and their own leftover
-  temporary files, are ever listed, opened or removed.
+  nowhere): a line naming it and the connection it was held on ("The conversation of ..., held on <connection's
+  name>, model ..."), the caution for the model that wrote its replies (CH-6.1), its exchanges; then, connected, the
+  line "It goes on with <dialect> at <host>, model ..." with that connection's caution and "Opened the conversation
+  of ..., N exchanges; it goes on with <host>, model ...", with no question (CH-2.4a); not connected, "...; Session,
+  Connect to connects". A connection is never opened by itself (a conversation opened goes on in the same file). *A
+  reply and an opening never overlap*: Open a conversation, Enter on one, and the opening's last step are each
+  refused while a reply is coming ("A reply is still coming: Ctrl+I stops it first"); while an opening is read a
+  message is refused ("A kept conversation is being opened: the message stays in the field"), and so are a second
+  opening ("A kept conversation is being opened already") and Ctrl+N ("A kept conversation is being opened: a new
+  conversation waits until it is shown"); a reply is added only to the conversation it was asked in
+  (`Conversation.Identity`): a conversation cleared under a reply stops it, and its end adds and keeps nothing ("The
+  reply to the conversation before ended; it is not part of this one"). Turning keeping on while the conversation
+  shown was removed says that it is not kept again, from the next conversation on. Delete asks "Remove this kept
+  conversation?" on Keep it (a removal cannot be undone); Remove it deletes the file, the list stays without it or
+  closes when none is left, and the conversation shown, when it was that one, is no longer kept. Ctrl+N starts a new
+  conversation without its question while the one shown is kept ("New conversation; the one before is kept"), and
+  CH-2.4a's question says it stays kept. *Retention* (D4): one setting, Options, Keep conversations for (a week, a
+  month, a year, until removed; a month at first), a list in the field's place; at axChat's start the kept files last
+  written longer ago are removed, said once and written as a line ("2 kept conversations older than a month were
+  removed"), and a kept file's own leftover temporary file (its name, a dot, 32 hexadecimal digits, `.tmp`) older
+  than the retention with them. Only files named as kept conversations, and their own leftover temporary files, are
+  ever listed, opened or removed.
 
 ### CH-6 What the model wrote says so (AX-11.12, root rule 11)
 
@@ -347,55 +319,28 @@ Non-goals:
   half second until it answers, then once for its models without the key, which it must refuse (CH-10.1, CH-10.6). Every request is the one HTTP client's (`AxKit.Core/AxKitHttp`) and carries its
   `Outside call` comment (B-17). `PRIVACY.md`, `README.md`, `docs/axKit/README.md`, `SECURITY.md`, AX-11.11 and
   `tools/outside-calls.ps1`'s tables change in the build's first commit that makes a request.
-- CH-7.2 **https to every server, this computer included** (batch C5, the maintainer's answer of 2026-12-01;
-  `AddressRule`, `ServerTrust`): plain `http://` is refused for every address, the loopback and the local network
-  included, before anything is sent, with why and what to do: "axChat speaks only https, so that nothing of a
-  conversation crosses any network in the clear, this computer's included: type the server's https:// address, or
-  use the server axChat starts, which speaks https (Session, Start the server)". An address typed without a scheme
-  is taken as `https://`; an address with a name and password, a query or a fragment is refused; one with a path is
-  kept (a service's `/api`). A kept connection of an earlier version with a plain `http://` address stays with its
-  name and system prompt, and its opening brings the connection form with those words and its address to change.
-  *The server's certificate*: one Windows verifies (it chains to an authority this computer trusts and names the
-  server: a Tailscale `*.ts.net` name with `tailscale cert`, an internal authority the computer trusts) is taken.
-  Otherwise (self-signed, an authority Windows does not know, a name that does not match) the connection is stopped
-  before the request goes out, and a notice asks once, "Trust this certificate for <host>?", with why Windows could
-  not verify it, its SHA-256 fingerprint read in groups of four, its subject and its dates; its list starts on **Do
-  not trust** and says why (trusting is the choice that needs care: a refusal-first question): its buttons stand in
-  that order, Do not trust first (Enter and Escape, and the first button Tab reaches from the words), then
-  **Trust this certificate** (Alt+T), which connects again (the second look at 3923521d, M1). A refused certificate is
-  the reason said only when the request failed for it: each Go forgets what an earlier request refused, so a server
-  down after a refusal is "could not be reached" (M2). A secure connection that fails before any certificate is seen
-  (a server that speaks plain http at an https address) is said so, "The server at <host> did not answer over https.
-  axChat speaks only https; a server without it is not used.", never as a certificate not trusted: the trust check
-  marks each request it saw (`ServerTrust.Checked`; the second look at 28cff993, C5c, M1). The certificate is named
-  only when the check refused it for that request (`ServerTrust.RefusedFor`): a handshake that failed after the
-  certificate was taken (the server asked for a client certificate, or ended it with an alert) is "The server at
-  <host> could not be reached: the secure connection failed after its certificate was accepted, before the request
-  went out" (the second look at 1efae85d, L3). A handshake that gave the check no certificate at all is "The server
-  at <host> could not be reached: the server gave no certificate, so the connection was stopped before the request
-  went out", never a certificate not trusted, and no trust is asked (`ServerTrust.GaveNoCertificate`; the second look
-  at 3f36a19a, L6). The client's last guard
-  refuses a request whose address is not https in both of its ways of sending, `SendAsync` and `Send` (C5b, L3; C5c,
-  L3). A trusted fingerprint is kept with the connection
-  (`KeptConnection.Certificate`, sealed in the settings, AX-5.6: a pin written in by another program is not used, and
-  each connection asks again, "...changed outside axKit and are not used"; a file with pins and no seal at all is
-  such a file, L4); a later different certificate for that host and port is refused
-  with both fingerprints said ("The certificate of <host> is not the one you trusted for it, ... The trusted one's
-  fingerprint is ...; this one's is ..."), never asked about again, until the user removes the trusted one in
-  Session, Connections, the connection's form, **Forget the trusted certificate** (Alt+T). The pin is one per host
-  and port (M3): every kept connection to that server keeps the same fingerprint, Forget the trusted certificate
-  forgets it for all of them, removing a connection keeps the pin while another kept connection to that server
-  trusts it, and connections to one server that trust different fingerprints (a file of an earlier build or written
-  by hand) keep none, said at the start ("Two connections to one server trusted different certificates, ..."), and
-  the next connection asks. axChat never takes every certificate, and its client refuses any request whose address
-  is not https at the moment it is sent, whatever was checked before (`AxKitHttp.ForChat`, L3: "its address is not
-  https, and axChat sends nothing but over https"). The server axChat starts is trusted by its own certificate's
-  fingerprint alone, with no question, while it runs: its pin goes when it ends, and a connection typed to its
-  address never keeps it (CH-10.1; L6). The 2026-11-30 rule (plain `http://` for this computer and the local
-  network) and C1b's L7 questions of `.local` names and internal https are settled by this one. A server on this
-  computer or the local network (`AddressRule.IsLocal`) is reached with no proxy, one on the internet through the
-  system's proxy (`AxKitHttp.ForChat`, one client of each kind a window, each asking the window's `ServerTrust`);
-  neither follows a redirect, so that no request goes to an address the user did not give.
+- CH-7.2 **This computer and the local network alone, and plain http to this computer alone** (the maintainer's
+  decisions of 2026-12-02; `AddressRule`). *Where*: an address is taken only when it is this computer or the local
+  network: 127.0.0.0/8, ::1, `localhost`, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, fc00::/7,
+  fe80::/10, and 100.64.0.0/10 (the carrier range, which Tailscale gives the computers of a tailnet). A name (a
+  `.local` name, a Tailscale name, a host name) is taken only when **every** address it resolves to is in those
+  ranges. Every other address is refused before anything is sent, with: "axChat reaches this computer and your local
+  network alone: <host> is not on it." *How*: plain `http://` is taken only when every address of the host is this
+  computer's loopback (127.0.0.0/8, ::1, `localhost`), a path with no wire. Every other server, the local network's
+  ranges and a name that resolves into them (Tailscale's among them), needs `https://` with a certificate Windows
+  itself trusts, and plain http to it is refused before anything is sent, with: "axChat speaks plain http to this
+  computer alone: <host> is on your network, so it needs https." An https server's certificate is Windows' own to
+  verify (the default handler): one Windows does not verify fails the connection with Windows' words, with no
+  question and no pin; axChat has no certificate of its own. *When*: an address written in numbers is judged as it is
+  typed (the form says the refusal, the focus in the address); a name is asked of Windows' resolver at Go and again
+  as each connection is made (`AddressRule.AddressesFor`, which the window's client asks in its connect step with
+  the request's scheme, so that no request connects to an address the rule did not take for that scheme at that
+  moment: a plain http request never connects to an address that is not the loopback). An address typed without a
+  scheme is taken as `http://` when it is the loopback in numbers or `localhost`, as `https://` otherwise; an address
+  with a name and password, a query or a fragment is refused; one with a path is kept (a server's `/api`). The server
+  axChat starts is reached over plain http on 127.0.0.1 (CH-10.1). No proxy is ever used (every address is local),
+  and no redirect is followed, so that no request goes to an address the user did not give (`AxKitHttp.ForChat`, one
+  client a window).
 - CH-7.3 The key is kept for the Windows account alone (`AxKit.Core/UserSecret`, DPAPI), in a file of its own per
   connection, never in a settings file, never written to the log, never shown again (the form shows "a key is kept;
   type a new one to change it"), and never in a report (F4) or Copy diagnostics. The kept keys are read once, as the
@@ -421,8 +366,7 @@ Non-goals:
   Keep conversations, the sounds), Window, axKit, Help. Built (2026-11-30, batch C2), Session: Connect to,
   Connections, Choose the model, New conversation, Save conversation as text, Forget the kept key; then the server
   axChat starts (CH-10): Start the server, Stop the server, Models, Choose the server program, Choose the model
-  folder, and (batch C3) Safety, on F7, the bundle's read in full (CH-10.6), and (batch C5) Block the server's
-  traffic (CH-10.7); then Exit. Batch C4 (CH-5.3): Open a conversation after New conversation, and in Options, Keep conversations (a check item) and Keep conversations for after Show the model's thinking; Delete in Open a conversation's list is `AxChatKeys.RemoveKept`.
+  folder, Safety, on F7, the bundle's read in full, and Block the server's traffic (both CH-10.6); then Exit. Batch C4 (CH-5.3): Open a conversation after New conversation, and in Options, Keep conversations (a check item) and Keep conversations for after Show the model's thinking; Delete in Open a conversation's list is `AxChatKeys.RemoveKept`.
 - CH-8.2 Every key in `AxChatKeys`, one table (AX-8); the conversation's keys are the conversation window's own and
   the same as axClaude's wherever they do the same thing.
 - CH-8.3 Settings in `%APPDATA%\AxKit\axChat.json` (the connections by name, dialect, address, model and system prompt; the
@@ -440,29 +384,23 @@ Non-goals:
   `tests/fixtures/chat/openai-chat` (llama-server b12810, recorded with `tools/ChatRecord`, its README); the stand-in
   is the runner's (`tools/AxAutomate/ChatStandIn.cs`), asked for by a script's header line `# Chat stand-in: <port>`,
   a listener on 127.0.0.1 for the script's time alone that answers with the recordings byte for byte in their
-  timing, chosen by the address the script types (`https://127.0.0.1:<port>/<models recording>/<reply recording>`;
-  since batch C5 over TLS with a certificate it makes at its start, which each window trusts once at the question of
-  CH-7.2, and a models recording written `renew-<recording>` makes it take a second certificate once answered, the
-  changed one; the stand-in of llama-server reads its key files at its start and answers over TLS with them, writes
-  whether they were gone by its first request with the key, and ends at its start with code 4 for a file
-  `stand-in-exit` in the model folder; script 12 the changed certificate and a kept plain http connection);
+  timing, chosen by the address the script types (`http://127.0.0.1:<port>/<models recording>/<reply recording>`,
+  plain http; the stand-in of llama-server answers over plain http too, and ends at its start with code 4 for a file
+  `stand-in-exit` in the model folder);
   the scripts are `tests/scripts/axChat` 01 to 04. The entry in `tools/upstream.ps1` waits for stage 3 (the launcher).
   Batch C2 (2026-11-30): the router's recordings are `tests/fixtures/chat/llama-router` (b12810 started as axChat
   starts it, its `--help` among them); the chat stand-in answers an address under `/router` as the router does, with
   the state a load and an unload change (`tools/LlamaStandIn/RouterState.cs`); the stand-in of llama-server itself is
   `tools/LlamaStandIn`, built beside the runner, whose path a script with the header line `# Llama stand-in` writes
-  into axChat's settings: started by axChat, it writes the arguments, the environment's `HF_` and `LLAMA_` names, the
-  key file's fate and the preset to a file the script compares, and answers with the recordings, so that no script
+  into axChat's settings: started by axChat, it writes the arguments, the environment's `HF_` and `LLAMA_` names
+  and the preset to a file the script compares, and answers with the recordings, so that no script
   starts the real server; while such a script plays the runner plants an `HF_TOKEN` and a `LLAMA_ARG_HOST` of no
   worth in the windows' environment, which the launcher must leave out. Scripts 05 (start and stop the server), 06
   (list and load a model), 07 (a kept connection opened by name) and 08 (choose the model). Batch C3 (2026-11-30): the
   stand-in reads its key from `LLAMA_API_KEY` and writes whether its environment held any other name of llama.cpp's,
   Hugging Face's or ggml's or a proxy's (the runner plants `GGML_BACKEND_PATH` too) and whether its working folder is
   its own; it finds the recordings through a file the runner writes beside it, since the server gets no name outside
-  the launcher's list; a file `stand-in-connect` in the model folder makes it try a closed port of this computer's own
-  network address (192.0.2.1 on a computer with none), which nothing outside the computer receives. Script 09 (the
-  watchdog stops the server and says why; a changed program asked about); Windows' socket tables captured for the
-  watchdog's tests are `tests/fixtures/chat/sockets` (their README). Batch C4 (2026-11-30): a reply of several
+  the launcher's list. Batch C4 (2026-11-30): a reply of several
   recordings joined by `+` in the address (`/models/reply-short+too-long+reply-short`) answers the address's chat
   requests in turn, the last for every one after it; scripts 10 (Keep conversations turned on, a reply kept in a file
   that holds no word of it, Open a conversation lists it and goes on, Delete with its question) and 11 (the
@@ -476,50 +414,42 @@ Non-goals:
   program that is not an `.exe` is refused, since a script's arguments would be read again by a command interpreter)
   and Session, Choose the model folder (the folder picker), asked for by Session, Start the server when none is
   chosen. Start the server starts it as a child with exactly `--host 127.0.0.1 --port <a free port> --cors-origins
-  localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChat's preset> --models-max <n>
-  --ssl-key-file <the start's key file> --ssl-cert-file <the start's certificate file>` (batch C5: https on this
-  computer too; `ServerCertificate`: a self-signed certificate axChat makes for 127.0.0.1 and ::1, an ECDSA P-256
-  key, valid for a year, kept with its private key in `%LOCALAPPDATA%\AxKit\axChat-server-certificate.key`, DPAPI for
-  the account and its own purpose, made again a month before its end or when it cannot be read; at each start its key
-  and certificate are written as PEM into a folder of that start alone under
-  `%LOCALAPPDATA%\AxKit\axChat-server-start`, whose access list lets in this Windows account alone, and removed as
-  soon as `/health` answered and at every other end of the start: a refusal, a server that ended or did not answer,
-  the window closed meanwhile, an exception; the folder's name is set before anything is written, and a folder an
-  earlier start left behind is removed at a later start, `ServerKeyFiles` (each start's folder is named by its
-  process's id, and a sweep removes only folders whose process has ended or that are older than ten minutes, each on
-  its own, so that two windows starting a server at once never sweep each other's: the second look at 3923521d, L5);
-  axChat trusts that certificate alone for
-  its server, by its fingerprint, with no question; "Not started: axChat's certificate for its server could not be
-  made or kept" where it cannot be; `LlamaServer.Arguments`; `n` is the settings' `modelsMax`, from 1 to 16, 1 at first on a computer of 7 GB: the
+  localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChat's preset> --models-max <n>`
+  (`LlamaServer.Arguments`; `n` is the settings' `modelsMax`, from 1 to 16, 1 at first on a computer of 7 GB: the
   router unloads the model used least long ago to load another; never 0, which the router reads as no limit) and never
   `-hf`, `-mu`, `-dr` and their kin, a `--*-default` preset, `--connect`, `--tools`, `--agent`, `--ui`, any MCP option,
-  `--api-key` or `--api-key-file` (`LlamaServer.Forbidden`). Its working folder is the program's own folder, for its
-  help and its start alike: ggml loads its backend libraries from the working folder, and a library put into the model
-  folder was loaded into the server and its model processes when that folder was the working folder (the second look
-  at C2, H1). Its environment is a fixed list of the window's names alone, `NUMBER_OF_PROCESSORS`, `SystemDrive`, `SystemRoot`, `TEMP`, `TMP`, `USERPROFILE` (b12810's
-  router does not start without it: "Failed to determine HF cache directory", tried by hand on 2026-11-30), `windir`
-  and `PROCESSOR_*`, so that no token, download address, library path (`GGML_BACKEND_PATH`), proxy, certificate,
-  profile folder of settings (`APPDATA` and `LOCALAPPDATA`, dropped in the second look at C3, L8) or option of
-  llama.cpp's comes in by it (M1), a `PATH` of Windows' own folders alone, `%SystemRoot%\System32;%SystemRoot%`, never
-  the user's (the last look at C3c, M1: a GPU build's libraries belong in the program's folder, where they join the
-  approval), and the key (`LlamaServer.Environment`); its `--help` gets the same names without
-  the key, and runs in a Windows job of its own under its time limit (`LlamaServer.CleanEnvironment`, C3b L1). The
-  key in the environment is never on disk; a program of the same Windows account can read a process's environment as
-  it can its command line, so the key keeps out other accounts and what cannot read the server's process, not a
-  program of this account (C3b L4). The port is free in Windows' tables, of
-  the dynamic range 49152 to 65535. The key is a new random one for each start, kept in the window's memory alone and
-  handed to the server in its environment as `LLAMA_API_KEY` (in b12810's help, `--api-key`'s variable), never on its
-  command line and never in a file (H2, H3): the router hands its environment to the model processes it starts, which
-  then refuse a caller without the key too (tried with b12810: 401 without it), where with the key in a file they took
-  any caller of this computer and their prompt cache let a conversation be guessed back. A build whose help does not
-  name `LLAMA_API_KEY` is refused with why. The server runs in a Windows job (`AxKit.Core/ChildJob`; where Windows gives
-  none, or the server cannot be put into it, it is stopped and the start refused with why, L1) with no window and its
-  output unread: it and every model process end with the window, at Session, Stop the server ("llama.cpp's server is
-  stopped"), and when axKit ends however it ends. A server that ends by itself is said, "llama.cpp's server
-  ended by itself, code <n>. Session, Start the server starts it again", and a connection to it is gone. Once it
-  answers (`GET /health`, within 120 seconds, else it is stopped and that is said) and the checks of CH-10.6 before the
-  key passed, axChat connects to it as Go connects, with its key, and keeps the connection "llama.cpp server, started by axChat" (CH-2.4). The start is an
-  `Outside call, program, llama-server` (`outside-calls.md`).
+  `--api-key` or `--api-key-file` (`LlamaServer.Forbidden`). **The start is plain** (the maintainer's decision of
+  2026-12-02; `ServerProcess`): an ordinary process start with the arguments handed over one by one, never one
+  command line; nothing asks about the program's files, and nothing asks again because a file changed. Its working
+  folder is the program's own folder, for its help and its start alike: ggml loads its backend libraries from the
+  working folder, so never the model folder. Its environment is a fixed list of the window's names alone,
+  `NUMBER_OF_PROCESSORS`, `SystemDrive`, `SystemRoot`, `TEMP`, `TMP`, `USERPROFILE` (b12810's router does not start
+  without it: "Failed to determine HF cache directory", tried by hand on 2026-11-30), `windir` and `PROCESSOR_*`, so
+  that no token, download address, library path (`GGML_BACKEND_PATH`), proxy, certificate, profile folder of settings
+  (`APPDATA`, `LOCALAPPDATA`) or option of llama.cpp's comes in by it, a `PATH` of Windows' own folders alone,
+  `%SystemRoot%\System32;%SystemRoot%`, never the user's (a GPU build's libraries belong in the program's folder), and
+  the key (`LlamaServer.Environment`); its `--help` gets the same names without the key, and runs in a Windows job of
+  its own under its time limit (`LlamaServer.CleanEnvironment`). The key in the environment is never on disk; a
+  program of the same Windows account can read a process's environment as it can its command line, so the key keeps
+  out other accounts and what cannot read the server's process, not a program of this account (AX-11.13). The port is
+  free in Windows' tables, of the dynamic range 49152 to 65535. The key is a new random one for each start, kept in
+  the window's memory alone and handed to the server in its environment as `LLAMA_API_KEY` (in b12810's help,
+  `--api-key`'s variable), never on its command line and never in a file: the router hands its environment to the
+  model processes it starts, which then refuse a caller without the key too (tried with b12810: 401 without it). A
+  build whose help does not name `LLAMA_API_KEY` is refused with why. The server runs in a Windows job
+  (`AxKit.Core/ChildJob`; where Windows gives none, or the server cannot be put into it, it is stopped and the start
+  refused with why) with no window and its output unread: it and every model process end with the window, at
+  Session, Stop the server ("llama.cpp's server is stopped"), and when axKit ends however it ends. A server that ends
+  by itself is said, "llama.cpp's server ended by itself, code <n>. Session, Start the server starts it again" (a
+  library it did not find as that, with no window of Windows' own), and a connection to it is gone. Once it answers
+  (`GET /health`, within 120 seconds, else it is stopped and that is said), **two checks before its key goes to it**,
+  each stopping the server with words, written into the conversation, when it fails: its port listens on this
+  computer alone, by Windows' own table of listening ports (every listener on the port is 127.0.0.1 or ::1, and there
+  is one; "llama.cpp's server was stopped: its port does not listen on this computer alone (127.0.0.1)"), and a
+  request without the key is refused ("llama.cpp's server was stopped before its key was sent: it did not refuse a
+  request without the key"). Then axChat connects to it as Go connects, with its key, over plain http on 127.0.0.1,
+  and keeps the connection "llama.cpp server, started by axChat" (CH-2.4). The start is an `Outside call, program,
+  llama-server` (`outside-calls.md`).
 - CH-10.2 **The option check.** Before each start the program's `--help` is read once (15 seconds at most) and the
   start refused, with the reason in a notice "Not started", when an option axChat passes is not in it: "This
   llama-server does not know the option --x, which axChat starts it with to keep it on this computer. axChat was
@@ -548,121 +478,36 @@ Non-goals:
 - CH-10.5 **What is heard**, through the window's announcements with the bundle's kinds of event (root rule 13; no new
   kind, no new sound): "Starting llama.cpp's server" (Busy), then the connection as Go's (Ready); "llama.cpp's server is
   stopped" (Done); "... ended by itself" (ProgramEnded); "Loading <model>" (Busy), "<model> is loaded" and "is
-  unloaded" (Done); a refusal or a failure (Failed, the notice's sound where a notice shows); since C3 "llama.cpp's
-  server was stopped: ..." (ProgramEnded) and Session, Safety (Said).
-- CH-10.6 **The approved program and the watchdog** (batch C3, 2026-11-30; `local-system.md` section 6; the code
-  `ProgramApproval`, `HeldProgram`, `ProgramFile`, `SocketTable`, `ServerWatch`, `Watchdog`). *The approval* covers
-  the server's code, not the program alone (the third look at C3, H-d: b12810's `llama-server.exe` is a launcher of
-  10 KB that loads `llama-server-impl.dll`, and through it `llama.dll`, `ggml*.dll` and the rest of its folder): the
-  program and every library in its folder (each file whose name ends in `.dll`), each by its name and SHA-256, the
-  program first, said as one fingerprint (the SHA-256 of a line per file: its kind, its name, its SHA-256). Session,
-  Choose the server program reads them off the window's thread, keeps them in the settings (`serverFiles`; the
-  `serverProgramSha256` of earlier versions approves nothing, so the first start asks again), writes the approval into
-  the conversation as a line of axChat's own ("The server program llama-server.exe is approved with the 29 libraries
-  in its folder: their fingerprint is ...") and says it in short ("approved with 29 libraries; their fingerprint
-  begins 1a2b 3c4d"). Before each start every one of those files is opened for reading alone, others allowed to read
-  it alone, its SHA-256 taken through that handle, and held so until the server ends (`HeldProgram`), so that none can
-  be written, renamed, replaced or removed, nor the folder renamed, from the check to the server's end (the second look
-  at C3, H2); a library is opened by the program's own native folder and must be a file of it by its own native path
-  (a link to a file elsewhere is refused: "A library in the server program's folder is a link to a file elsewhere,
-  ..."), and a native library built for another processor than the program's is refused too ("A library in the
-  server program's folder is built for another kind of processor than the program, ..."; the last look at C3c, L3; a
-  .NET assembly, which the loader never loads as a native library, is taken). A set never approved, or one with a file added, removed or changed since, is asked about before anything of
-  it runs, "Approve the server program?" or "The server program has changed", with what changed by name ("llama.dll
-  changed; ggml-cuda.dll added", five names of a kind at most and how many more), both fingerprints in short and the
-  new one in full, and then the files, one a line with its SHA-256, to be read on request; on "Approve and start"
-  (which keeps the new set and starts) or "No" ("Not started: the server program is not approved"). *The start is the
-  approved code* (C3b, H1; the third look, H-b, M-a, M-b): the program is created suspended (`CreateProcess` with
-  `CREATE_SUSPENDED`) and in its job from its creation (`PROC_THREAD_ATTRIBUTE_JOB_LIST`, so that it is a member
-  before its first instruction), from the held program's native path (`GetFinalPathNameByHandle` with
-  `VOLUME_NAME_NT`) under Windows' global root (`\\.\GLOBALROOT\Device\...`; `\\?\GLOBALROOT` is refused by
-  `CreateProcess`), its working folder the same folder, so that no drive letter of this session leads the start
-  elsewhere; with the loader's mitigation `PROCESS_CREATION_MITIGATION_POLICY_IMAGE_LOAD_PREFER_SYSTEM32_ALWAYS_ON`
-  (`PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY`, the last look at C3c, M2), so that a library found by its name is taken
-  from System32 before the program's folder and one added there named as one of Windows' own is not the one loaded
-  (tried with b12810's `--help`, 2026-11-30); with an environment whose `PATH` is Windows' own folders alone,
-  `%SystemRoot%\System32;%SystemRoot%` (M1: a folder of the user's `PATH` handed the loader a library outside the
-  approved set), so that a GPU build's libraries belong in the program's own folder, where they join the approval;
-  and with critical errors failed (`SEM_FAILCRITICALERRORS`, inherited, L2), so that a library it does not find shows
-  no window of Windows' own and ends it with `0xC0000135`, said as "A library the server program needs was not found:
-  ..." at the help and at an end by itself. Before it runs: the native name Windows recorded for its image (`QueryFullProcessImageName` with
-  `PROCESS_NAME_NATIVE`) must be the held program's native path, compared whole, ignoring case, a name with a colon (an
-  alternate stream of a file) being another program; the file of that name must have the held file's identity
-  (`FILE_ID_INFO`), a second condition at the start alone; it must be in its job; and the folder's libraries must be
-  the ones held. Else it is ended, and waited for, before it ran, and the start refused in the notice "Not started"
-  with the words of the case: "The program Windows started was not the file you approved, so it was ended before it
-  ran", "Windows did not say which file the server program is, ..." (also when Windows will not name the image),
-  "Windows did not put the server program into its job, so it was ended before it ran", "A library was added to the
-  server program's folder after its check, ...", "Windows did not let axChat read the server program's folder after
-  its check, ..." (L1, its own words since the last look at C3c), "The server program was ended by something outside axChat before it
-  ran, ...". The `--help` run is the same start without the key, in a job of its own, its output and errors through
-  a pipe it alone inherits (`STARTF_USESTDHANDLES`, `PROC_THREAD_ATTRIBUTE_HANDLE_LIST`), under its time limit, its
-  refusals in the same words, which are true of it too ("Windows gave no job to hold the server program's --help,
-  ..." and "Windows did not start the server program for its --help, ..." its own). *The watchdog*, from the start to
-  the end of the server, every two seconds (`Watchdog.Interval`) on a timer's thread: the processes of the server's
-  job (`ChildJob.ProcessIds`: the router, its model processes, the console host Windows gives it), Windows' socket
-  tables (`GetExtendedTcpTable` and `GetExtendedUdpTable`, IPv4 and IPv6, by process), the libraries of the program's
-  folder and the native name each process of the job was created from, never by opening a path again (the third look
-  at C3, H-a, H-b); a violation is a process of the job that waits (a TCP listener, a UDP socket) on an address other
-  than 127.0.0.1 or ::1, a process of the job with a connection to an address outside the loopback (also while it is
-  being made), a program outside the job connected to a port a model process listens on, a program outside the job
-  listening on the server's port, a library added to the program's folder (or gone from it), a process of the job
-  created from neither the approved program nor Windows' console host (a stream of the approved file and a link to it
-  at another path among them), and whatever it cannot read: a live process of the job whose name Windows will not say,
-  at once (an id Windows knows no process of, error 87, or a signalled handle is an ended process and passed over;
-  H-c), no full list of the job's processes or an empty one while the server runs (M4), tables Windows did not give, or
-  any error in a check (L5). Once the server answered its health and before its key is sent: the same checks and that a
-  process of its job listens on its port (the second look at C2, M3), then one request without the key, which it must
-  refuse (401 or 403); a stop found there is the start's: "llama.cpp's server was stopped before its key was sent:
-  ..." (L6), and a check there that could not be made stops it too ("... its check at the start could not be made").
-  On a violation the server and every process of its job are stopped at once, from the watchdog's thread; the reason
-  is said, "llama.cpp's server was stopped: one of its processes held a connection to 192.0.2.10, port 9, an address
-  outside this computer's loopback" (ProgramEnded), written into the conversation as a line of axChat's own, and
-  logged in fixed words with numbers ("axChat: the watchdog stopped the server: ConnectsOutside, process 1064, port
-  9", or "the check at its start stopped the server: ..., at the start"); a connection to it is gone. The words say
-  exactly what was seen (M2, M3): a listener on another loopback address "an address other than 127.0.0.1 or ::1",
-  one on another address "where other computers could reach it", a UDP socket as a socket and never as connections
-  taken, and "its key was not sent to it" only where that is so (at the start), never a claim that nothing at all
-  reached the program; a test holds every word of axChat's to that (`WatchdogTests`). A quiet check says nothing. *Session, Safety* (F7, the bundle's read in full,
-  a key of `AxChatKeys`) says on demand: "The watchdog is watching llama.cpp's server: 12 checks, the last 1 seconds
-  ago, 2 processes; at its checks, every 2 seconds, it saw no listener but 127.0.0.1 or ::1 and no connection outside
-  this computer. A connection that opens and closes between two checks, a name looked up through Windows, a process
-  started outside its job, a library added and loaded between two checks, or a library added in the moment between
-  the check before the start and its load is not seen, and code already running
-  inside the server can hide from any check: the firewall rule or a sandbox, your decision, covers those", or what
-  stopped it last, by whom (the watchdog, or the check at its start) and when, or that no server runs; then the
-  approved program with how many libraries and their fingerprint in short, or that it is not approved yet. *The threat
-  model* (the coordinating session, 2026-11-30; `local-system.md` section 6): the approval and the start guard against
-  the server's code being swapped, replaced or added to before and while it runs; the watchdog watches the sockets and
-  the processes the job holds at its checks. Code already running inside the server with the user's own rights can
-  defeat any check the same account makes (a stream, a rename, a chain of hidden processes, a connection between
-  checks): that is the operating system's boundary, a firewall rule or a sandbox, the maintainer's decision. *Its
-  limits*, for the maintainer: a watchdog that looks from outside every two seconds cannot see a connection that opens
-  and closes between two checks, a name looked up through Windows' DNS service (the lookup is made by Windows' own
-  service, not by the server's process), a process started through Windows outside the job (a WMI call, a service),
-  or a library added to the folder and loaded by a model process before the next check sees it, or one added in the
-  moment between the check before the start and the loader's load of it (a `ggml-*.dll` that ggml loads by its own
-  path, which the System32 mitigation does not cover); a library the loader finds in Windows' own folders is not part
-  of the approval (since the last look at C3c the server's `PATH` holds those alone); the approval is kept in the settings file, which another program of the same Windows account could
-  change together with the program (the settings seal, AX-5.6, is not on these fields yet; since batch C5 it seals the
-  trusted certificates of CH-7.2 alone).
-- CH-10.7 **The firewall rule, offered, not required** (batch C5, the maintainer's answer of 2026-12-01). Session,
-  Block the server's traffic shows, in a notice, the exact command of an outbound Windows Firewall block for the
-  server program chosen, which covers its model processes too (the same file): `New-NetFirewallRule -DisplayName
-  "axKit: axChat's server" -Direction Outbound -Action Block -Program '<the program's path>' -RemoteAddress
-  0.0.0.0-127.0.0.0,127.0.0.2-255.255.255.255,::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff` (`FirewallRule`; the path in
-  single quotes, every quote PowerShell ends such a string at doubled: the apostrophe and the typographic single
-  quotes U+2018 to U+201B, the second look at 3923521d, L1), which the user runs in a PowerShell opened as administrator himself; **Copy
-  the command** puts it on the clipboard ("Copied: run it in PowerShell opened as administrator"). axChat runs nothing
-  and does not check whether the rule is there (that would need a program start or COM); the notice, F7 and the guide
-  say what it covers (a connection between two of the watchdog's checks, code running inside the server) and that
-  Windows Firewall must be on, and that a program at another path needs the rule again. The rule leaves 127.0.0.1 and
-  ::1 out of the block, so that the router reaches its model processes and answers axChat whether or not Windows
-  applies an outbound rule to loopback traffic: that could not be measured from the builder's account, which has no
-  administrator rights (local-system.md section 6). With no program chosen it says "No server program is chosen yet:
-  Session, Choose the server program first". F7, Safety, ends with "A Windows Firewall rule that blocks the server's
-  program from anything but the loopback is offered in Session, Block the server's traffic; axChat does not check
-  whether it is there", after the words of the certificate's key files.
+  unloaded" (Done); a refusal or a failure (Failed, the notice's sound where a notice shows); a server stopped at a
+  check of its start, "llama.cpp's server was stopped ..." (Failed), and Session, Safety (Said).
+- CH-10.6 **What holds the server: Windows Firewall, its state said** (the maintainer's decisions of 2026-12-02;
+  `local-system.md` section 6; `FirewallRule`). axKit does not defend against code already running as the user (bundle
+  SPEC AX-11.13): axChat starts the server with its exact options, a clean environment, a random key and 127.0.0.1
+  (CH-10.1), and what keeps the server's program itself from the network is Windows Firewall. There is no approval
+  of the program's files by hash, no start from held files, and no watchdog (each was built in the days before and
+  taken out; git has them). *Session, Block the server's traffic* shows, in a notice, the exact command of an
+  outbound Windows Firewall block for the server program chosen, which covers its model processes too (the same
+  file): `New-NetFirewallRule -DisplayName "axKit: axChat's server" -Direction Outbound -Action Block -Program '<the
+  program's path>' -RemoteAddress 0.0.0.0-127.0.0.0,127.0.0.2-255.255.255.255,::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`
+  (the path in single quotes, every quote PowerShell ends such a string at doubled: the apostrophe and the
+  typographic single quotes U+2018 to U+201B), which the user runs in a PowerShell opened as administrator himself;
+  **Copy the command** puts it on the clipboard ("Copied: run it in PowerShell opened as administrator"). axChat runs
+  nothing of it; the notice says that Windows Firewall must be on, that Session, Safety says whether a rule is there,
+  and that a program at another path needs the rule again. The rule leaves 127.0.0.1 and ::1 out of the block, so
+  that the router reaches its model processes and answers axChat whether or not Windows applies an outbound rule to
+  loopback traffic. With no program chosen it says "No server program is chosen yet: Session, Choose the server
+  program first". *Session, Safety* (F7, the bundle's read in full, a key of `AxChatKeys`) says on demand, each fact
+  read as it is asked, off the window's thread, and true when said: (1) "llama.cpp's server is running and listens on
+  this computer alone, 127.0.0.1" (Windows' table of listening ports, as at the start), or "No server started by
+  axChat is running" (or, should the table say otherwise, that its port does not listen on this computer alone and
+  that Stop the server stops it); (2) whether Windows Firewall has an active rule that blocks the server program's
+  outgoing traffic, read from the registry, read only
+  (`HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules`: a rule with
+  `Action=Block`, `Dir=Out`, `Active=TRUE` and `App=` the program's path): "Windows Firewall has an active rule that
+  blocks outgoing traffic of llama-server.exe", "Windows Firewall has no active rule that blocks outgoing traffic of
+  llama-server.exe: ...", or, when the rules cannot be read, "Whether a Windows Firewall rule blocks outgoing traffic
+  of llama-server.exe is not known: ..."; (3) with the last two, how to add one: "Session, Block the server's traffic
+  shows how to add one". Nothing is said by itself.
 
 ### CH-11 The Claude Code connection (written 2026-12-01, not built)
 
@@ -1054,25 +899,18 @@ model list, a reply heard and stopped, the failures in the server's words, the `
 rule-8 documents; window scripts 01 to 04 against the runner's stand-in. Batch C2 (2026-11-30): the kept connections
 by name and the start on one (CH-1.3, CH-2.4), Session, Choose the model (CH-2.5), and the llama.cpp server axChat
 starts with its model management (CH-10), with scripts 05 to 08. Batch C3 (2026-11-30): the data-flow file and its
-page (`data-flow.json`, `data-flow.md`, `DataFlowTests`), the approved program and the watchdog (CH-10.6) with script
-09, and the second look at C2's findings (the key in the environment, the allow-list, the working folder, the
-question at a plain start, the job required, `--models-max` never 0). Batch C3b (2026-11-30), the second look at
-C3: the start is the approved file (suspended, checked by its identity, in its job before it runs), the file held for
-the server's life, whatever the watchdog cannot read a violation, every word saying exactly what is checked, the help
-without the key in a job of its own, `APPDATA` and `LOCALAPPDATA` out of the environment, the data-flow test's wider
-patterns (`ApprovedStartTests`, `WatchdogTests`, `DataFlowTests`). Batch C3c (2026-11-30), the third look at C3: the
-approval of the program and every library of its folder, held for the server's life (`HeldProgram`); the process's
-image compared by the native name Windows recorded at its creation; whatever Windows will not name a violation at
-once; both starts in their job from their creation, from the held program's native path under Windows' global root;
-the threat model written down. Batch C4 (2026-11-30): kept conversations, off
-until turned on, encrypted for the Windows account, named by their date, opened again and removed, with their
-retention (CH-5.3); the context's shortening at the user's word (CH-5.2); the connection's system prompt (CH-5.1);
-scripts 10 and 11 (`KeptConversationsTests`, `ContextShorteningTests`). Batch C5 (2026-12-01): https to every
-server, this computer included, plain http refused for every address (CH-7.2); a certificate Windows cannot verify
-asked about once and pinned with the connection, sealed, a changed one refused with both fingerprints; the server
-axChat starts given a certificate of axChat's own through key files that live from its start until it answered
-(CH-10.1); the firewall rule offered (CH-10.7); every script over https, script 12 the changed certificate
-(`CertificateTests`). CH-11, the Claude Code connection, is written (2026-12-01, S-0 of `claude-code-source.md`
+page (`data-flow.json`, `data-flow.md`, `DataFlowTests`), the key in the environment, the allow-list of its names, the
+working folder, the question at a plain start, the job required, `--models-max` never 0. Batch C4 (2026-11-30): kept
+conversations, off until turned on, encrypted for the Windows account, named by their date, opened again and removed,
+with their retention (CH-5.3); the context's shortening at the user's word (CH-5.2); the connection's system prompt
+(CH-5.1); scripts 10 and 11 (`KeptConversationsTests`, `ContextShorteningTests`). **The prune of 2026-12-02** (batch
+P1, the maintainer's decisions in `docs/axKit/road-to-6.md` section 4; bundle SPEC AX-11.13): the server started
+plainly, with no approval of its files by hash, no start from held files and no watchdog, one check that its port
+listens on this computer alone, and F7 saying that and the state of the Windows Firewall rule (CH-10.1, CH-10.6);
+this computer and the local network alone, plain http to this computer alone and https by Windows' own verdict to
+the network, with no certificate, question or pin of axChat's own (CH-7.2); kept conversations as one encrypted file each, opened on the connection in use, with no
+keyed mark, no hold between windows and no migration (CH-2.4a, CH-5.3); scripts 09 and 12 gone with what they
+played. CH-11, the Claude Code connection, is written (2026-12-01, S-0 of `claude-code-source.md`
 section 4) and not built; its open points CH-11.O1 to CH-11.O9 wait for the maintainer. Left: Ctrl+Up and Ctrl+Down for the messages sent
 (CH-4.1), the user's own dialects (CH-3.2), the entry of llama.cpp in `tools/upstream.ps1`. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`. The local system around it (model management, collections of records, the intake check, the custody record, the watchdog), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`; the order of the build, batch by batch, is `build-plan.md`. The build, in stages, each with its tests and checks: (1) `AxChat.Core` with the
 openai-chat protocol and its recordings from a real llama.cpp server; (2) the window with one connection made in the

@@ -16,9 +16,12 @@ does not change what he hears or presses, his privacy or his security is in its 
 3. **The capture add-on for NVDA** is version 0.2.0 in the repository (`tools/nvda-capture`): copy it into NVDA's add-on
    folder and restart NVDA, so that the full NVDA pass can run while you are away. Nothing has been heard by NVDA since
    2026-11-26.
-4. **The firewall rule for the llama.cpp server** was never tried, since my account here is no administrator: in
-   axChat, Session, Block the server's traffic, copy the command, run it once as administrator, and tell me whether the
-   local model still answers.
+4. **The firewall rule for the llama.cpp server** is now the control for your local model (the watchdog is gone,
+   your decision of 2026-12-02), and it was never tried, since my account here is no administrator: in axChat, Session,
+   Block the server's traffic, copy the command, run it once as administrator, and tell me whether the local model still
+   answers. F7 then says the rule is there.
+   **Your own axChat connections**: one kept with `https://127.0.0.1` must be typed again as `http://127.0.0.1`; one to
+   another computer of your network now needs https with a certificate Windows trusts (a Tailscale name has one).
 5. **axAutomate and Claude Code**: a workflow of yours now starts the real Claude Code only when its `# Needs:` line
    says "Claude Code signed in". If you start axClaude from your own workflows, say so.
 

@@ -3,8 +3,8 @@ using System.Security.Cryptography;
 
 namespace AxChat.Core;
 
-/// <summary>What one start of llama-server is given (docs/axChat/local-system.md section 4): the program, the free port, the user's model folder, axKit's preset file, how many models may be loaded at once, and the start's key files of axChat's certificate (<see cref="ServerKeyFiles"/>, C5). The key goes in the environment (<see cref="LlamaServer.Environment"/>).</summary>
-public sealed record LaunchPlan(string Program, int Port, string ModelsFolder, string PresetFile, int ModelsMax, string KeyFile, string CertificateFile);
+/// <summary>What one start of llama-server is given (docs/axChat/local-system.md section 4): the program, the free port, the user's model folder, axKit's preset file, and how many models may be loaded at once. The key goes in the environment (<see cref="LlamaServer.Environment"/>).</summary>
+public sealed record LaunchPlan(string Program, int Port, string ModelsFolder, string PresetFile, int ModelsMax);
 
 /// <summary>
 /// The launcher of llama.cpp's server, the one place of axKit that knows how <c>llama-server.exe</c> is started (root
@@ -33,7 +33,7 @@ public static class LlamaServer
     /// <summary>How many models may be loaded at once at first: one, on a computer of 7 GB (Session, Models; the router unloads the one used least long ago to load another).</summary>
     public const int DefaultModelsMax = 1;
 
-    /// <summary>The most models a start allows at once; never 0, which the router reads as no limit (the second look at C2, L2).</summary>
+    /// <summary>The most models a start allows at once; never 0, which the router reads as no limit.</summary>
     public const int MostModelsMax = 16;
 
     /// <summary>
@@ -49,30 +49,28 @@ public static class LlamaServer
         "--tools", "--tools-runtime", "-ag", "--agent", "--ui-agent",
         "--ui-mcp-proxy", "--webui-mcp-proxy", "--ui-mcp-proxy-allow-private-urls", "--mcp-servers-config", "--mcp-servers-json",
         "--ui", "--webui",
-        // The key never on the command line or in a file: it goes in the environment (KeyVariable), the second look at C2,
-        // H2 and H3. The gain is that the key is never on disk; a program of the same Windows account can read a
-        // process's environment as it can its command line, so the key keeps out programs of other accounts and
-        // callers that cannot read the server's process, not a program of this account (the second look at C3, L4).
+        // The key never on the command line or in a file: it goes in the environment (KeyVariable), so it is never on
+        // disk. A program of the same Windows account can read a process's environment, so the key keeps out other
+        // accounts and callers that cannot read the server's process, not a program of this account.
         "--api-key", "--api-key-file",
     ];
 
-    /// <summary>The variable of the environment that hands the server its key (<c>--api-key</c>'s, in b12810's help); the router passes its environment to its model processes, which then refuse a request without the key too (the second look at C2, H2, tried with b12810).</summary>
+    /// <summary>The variable of the environment that hands the server its key (<c>--api-key</c>'s, in b12810's help); the router passes its environment to its model processes, which then refuse a request without the key too (tried with b12810).</summary>
     public const string KeyVariable = "LLAMA_API_KEY";
 
     /// <summary>
-    /// The names of the environment the server is given, and no other (the second look at C2, M1): what Windows and a
-    /// program need to run. Every other name stays out: Hugging Face's and llama.cpp's own (<c>HF_*</c>,
-    /// <c>LLAMA_ARG_*</c>), ggml's (<c>GGML_BACKEND_PATH</c> loads a library from anywhere), the proxies', the
-    /// certificates', OpenMP's, and the profile's folders of settings (<c>APPDATA</c>, <c>LOCALAPPDATA</c>, the second
-    /// look at C3, L8). <c>USERPROFILE</c> stays: b12810's router does not start without it ("Failed to determine HF
-    /// cache directory", tried by hand on 2026-11-30), though with <c>--offline</c> it downloads nothing. The parent's
-    /// <c>PATH</c> stays out (the last look at C3c, M1: a folder of it handed the loader a library outside the approved
-    /// set): the server gets <see cref="WindowsPath"/>, Windows' own folders alone, so a GPU build's libraries belong in
-    /// its own folder, where they join the approval. <c>PROCESSOR_*</c> is allowed by its prefix (<see cref="ProcessorPrefix"/>).
+    /// The names of the environment the server is given, and no other: what Windows and a program need to run. Every
+    /// other name stays out: Hugging Face's and llama.cpp's own (<c>HF_*</c>, <c>LLAMA_ARG_*</c>), ggml's
+    /// (<c>GGML_BACKEND_PATH</c> loads a library from anywhere), the proxies', the certificates', OpenMP's, and the
+    /// profile's folders of settings (<c>APPDATA</c>, <c>LOCALAPPDATA</c>). <c>USERPROFILE</c> stays: b12810's router
+    /// does not start without it ("Failed to determine HF cache directory", tried by hand on 2026-11-30), though with
+    /// <c>--offline</c> it downloads nothing. The parent's <c>PATH</c> stays out: the server gets
+    /// <see cref="WindowsPath"/>, Windows' own folders alone, so a GPU build's libraries belong in its own folder.
+    /// <c>PROCESSOR_*</c> is allowed by its prefix (<see cref="ProcessorPrefix"/>).
     /// </summary>
     public static readonly IReadOnlyList<string> AllowedNames = ["NUMBER_OF_PROCESSORS", "SystemDrive", "SystemRoot", "TEMP", "TMP", "USERPROFILE", "windir"];
 
-    /// <summary>The server's <c>PATH</c> from the parent's <c>SystemRoot</c>: <c>%SystemRoot%\System32;%SystemRoot%</c>; null without one (M1).</summary>
+    /// <summary>The server's <c>PATH</c> from the parent's <c>SystemRoot</c>: <c>%SystemRoot%\System32;%SystemRoot%</c>; null without one.</summary>
     public static string? WindowsPath(string? systemRoot) =>
         systemRoot is { Length: > 0 } root ? $"{Path.Combine(root, "System32")};{root}" : null;
 
@@ -82,9 +80,8 @@ public static class LlamaServer
     /// <summary>
     /// The arguments of a start, in order, exactly: <c>--host 127.0.0.1 --port &lt;port&gt; --cors-origins localhost
     /// --no-ui --offline --models-dir &lt;folder&gt; --models-preset &lt;file&gt; --models-max &lt;n&gt;</c>, with
-    /// <c>n</c> from 1 to <see cref="MostModelsMax"/>, then <c>--ssl-key-file &lt;key&gt; --ssl-cert-file &lt;certificate&gt;</c>
-    /// (batch C5: https on this computer too, with axChat's own certificate). No model is named, so the server starts
-    /// as the router of the folder; the key is in the environment.
+    /// <c>n</c> from 1 to <see cref="MostModelsMax"/>. No model is named, so the server starts as the router of the
+    /// folder; the key is in the environment.
     /// </summary>
     public static IReadOnlyList<string> Arguments(LaunchPlan plan) =>
     [
@@ -96,8 +93,6 @@ public static class LlamaServer
         "--models-dir", plan.ModelsFolder,
         "--models-preset", plan.PresetFile,
         "--models-max", Math.Clamp(plan.ModelsMax, 1, MostModelsMax).ToString(System.Globalization.CultureInfo.InvariantCulture),
-        "--ssl-key-file", plan.KeyFile,
-        "--ssl-cert-file", plan.CertificateFile,
     ];
 
     /// <summary>Whether a build's help says that it takes its key from <see cref="KeyVariable"/>; a build that does not would run without one, so its start is refused.</summary>
@@ -169,7 +164,7 @@ public static class LlamaServer
         return clean;
     }
 
-    /// <summary>Of the parent's environment, the names <see cref="IsAllowed"/> alone, and no key: the environment of the build's <c>--help</c>, which needs none (the second look at C3, L1).</summary>
+    /// <summary>Of the parent's environment, the names <see cref="IsAllowed"/> alone, and no key: the environment of the build's <c>--help</c>, which needs none.</summary>
     public static Dictionary<string, string> CleanEnvironment(IEnumerable<KeyValuePair<string, string?>> parent)
     {
         var clean = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -183,7 +178,7 @@ public static class LlamaServer
 
         if (WindowsPath(clean.GetValueOrDefault("SystemRoot")) is { } path)
         {
-            // M1: Windows' own folders alone, never the parent's PATH.
+            // Windows' own folders alone, never the parent's PATH.
             clean["PATH"] = path;
         }
 
@@ -250,8 +245,8 @@ public static class LlamaServer
         return used;
     }
 
-    /// <summary>The address of the server on a port, as axChat's connection takes it: https, with axChat's own certificate (C5).</summary>
-    public static Uri Address(int port) => new($"https://{Host}:{port}");
+    /// <summary>The address of the server on a port, as axChat's connection takes it: plain http, since the path is this computer's loopback and has no wire.</summary>
+    public static Uri Address(int port) => new($"http://{Host}:{port}");
 
     /// <summary>A new key for the server: 32 random bytes, as 64 small hexadecimal letters.</summary>
     public static string NewKey() => Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();

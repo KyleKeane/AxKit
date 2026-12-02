@@ -4,24 +4,13 @@
 # them and holds each one's system prompt (docs/axChat/SPEC.md CH-1.3, CH-2.4, CH-5.1; its nvda-test-plan.md section 8).
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39937
-file home\AxKit\axChat.json {"checkForUpdates": false, "connections": [{"name": "Work model", "dialect": "llama.cpp server", "address": "https://127.0.0.1:39937/models/reply-short", "model": ""}, {"name": "Second server", "dialect": "llama.cpp server", "address": "https://127.0.0.1:39937/models/reply-lines", "model": ""}]}
-
-# CH-7.2: the stand-in's own certificate, trusted once at a first opening (script 01 says the question whole); kept
-# with the connection, it covers every kept connection to that server at the next start.
-start chat "Second server"
-expect said Opening Second server
-expect state "notice":"Trust this certificate for 127.0.0.1?"
-wait 1100
-keys alt+t
-expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
-close
+file home\AxKit\axChat.json {"checkForUpdates": false, "connections": [{"name": "Work model", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39937/models/reply-short", "model": ""}, {"name": "Second server", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39937/models/reply-lines", "model": ""}]}
 
 # Goal: Open a kept connection by its name
 # CH-1.3: no form; the kept connection is asked for its models with its kept key, if any.
 start chat "Work model"
 expect said Opening Work model
 expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
-refuse state "notice":"Trust this certificate for 127.0.0.1?"
 expect focus "name":"Message"
 refuse state "notice":"Connect"
 
@@ -74,7 +63,7 @@ keys ctrl+enter
 expect said System prompt saved
 
 # Check: The settings file holds the system prompt encrypted, never in plain text
-# CH-5.1, the second look at C4 (H2): the file holds it as a DPAPI blob of its own purpose.
+# CH-5.1: the file holds it as a DPAPI blob of its own purpose.
 run findstr /m /c:"sealedSystemPrompt" home\AxKit\axChat.json
 run findstr /m /i /c:"one sentence" home\AxKit\axChat.json && exit 1 || exit 0
 

@@ -28,8 +28,8 @@ public sealed partial class ChatForm : ConversationForm
 
     private const string StillConnectedWords = "Still connected as before";
 
-    /// <summary>A server the window talks to, after Go: its dialect, its address as checked, the key (null for none), whether it is on this computer or the local network, the model (empty for none), and whether it is the server axChat started (CH-10).</summary>
-    private sealed record Connection(ChatDialect Dialect, Uri Address, string? Key, bool Local, string Model, bool Started = false);
+    /// <summary>A server the window talks to, after Go: its dialect, its address as checked, the key (null for none), the model (empty for none), and whether it is the server axChat started (CH-10).</summary>
+    private sealed record Connection(ChatDialect Dialect, Uri Address, string? Key, string Model, bool Started = false);
 
     private readonly ChatSettings _settings;
     private readonly ChatTranscript _transcript;
@@ -40,28 +40,31 @@ public sealed partial class ChatForm : ConversationForm
     private readonly ToolStripMenuItem _speakItem;
     private Connection? _connection;
 
-    /// <summary>The trust of the servers' certificates (CH-7.2, batch C5): each kept connection's trusted certificate pinned, and the certificate a connection refused, for the question.</summary>
-    private readonly ServerTrust _trust = new();
+    /// <summary>This window's HTTP client (CH-7.1), made at its first use.</summary>
+    private HttpClient? _http;
 
-    /// <summary>This window's two clients (CH-7.1), made at their first use, each asking <see cref="_trust"/> before anything is sent.</summary>
-    private HttpClient? _httpLocal;
-
-    private HttpClient? _httpRemote;
-
-    /// <summary>The client for a server on this computer or the local network (no proxy), or for one on the internet.</summary>
-    private HttpClient Http(bool local) =>
-        local ? _httpLocal ??= AxKitHttp.ForChat(local: true, _trust.Check) : _httpRemote ??= AxKitHttp.ForChat(local: false, _trust.Check);
+    /// <summary>
+    /// The window's client (CH-7.2): no proxy, and each connection made only to a host whose every address is, at
+    /// that moment, this computer's loopback for plain http, or this computer or the local network for https
+    /// (<see cref="AddressRule.AddressesFor"/>); any other is refused before anything is sent.
+    /// </summary>
+    private HttpClient Http =>
+        _http ??= AxKitHttp.ForChat((host, https) =>
+        {
+            var (addresses, refusal) = AddressRule.AddressesFor(host, https, AddressRule.Resolve);
+            return addresses ?? throw new HttpRequestException(refusal);
+        });
 
     /// <summary>The request running, cancelled by the stop key; null while none runs.</summary>
     private CancellationTokenSource? _run;
 
-    /// <summary>The <see cref="Conversation.Identity"/> the request running was sent in (M-a): its reply is added to that conversation alone.</summary>
+    /// <summary>The <see cref="Conversation.Identity"/> the request running was sent in: its reply is added to that conversation alone.</summary>
     private int _runFor;
 
-    /// <summary>A kept conversation is being opened, read off the window's thread (M-a): no message is sent until it is shown or refused.</summary>
+    /// <summary>A kept conversation is being opened, read off the window's thread: no message is sent until it is shown or refused.</summary>
     private bool _opening;
 
-    /// <summary>A reply is coming, or a request has not ended yet (a conversation cleared under it, M-a): no message is sent and nothing opened meanwhile.</summary>
+    /// <summary>A reply is coming, or a request has not ended yet (a conversation cleared under it): no message is sent and nothing opened meanwhile.</summary>
     private bool Replying => _transcript.Working || _run is not null;
 
     /// <summary>1 while a batch of arrived events is waiting to be taken on the window's thread.</summary>
@@ -89,7 +92,6 @@ public sealed partial class ChatForm : ConversationForm
         _transcript = transcript;
         _openName = openName;
         _transcript.ShowThinking = settings.ShowThinking;
-        PinKeptCertificates();
         SetTitle(null);
 
         // ---- menus and keys (CH-8.1): one command list (docs/axKit/app-kit.md AK-2), each key from the tables ----
@@ -109,9 +111,9 @@ public sealed partial class ChatForm : ConversationForm
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Mo&dels...", null, (_, _) => ShowModels()), CommandMark.Open));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Choose the server p&rogram...", null, (_, _) => ChooseServerProgram()), CommandMark.Change));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Choose the model fo&lder...", null, (_, _) => ChooseModelFolder()), CommandMark.Change));
-        // CH-10.6: the watchdog's state on demand, the window's own reading on the bundle's read in full key.
+        // CH-10.6: where the server listens and whether a firewall rule holds it, on demand, on the bundle's read in full key.
         Add(session, new Command("S&afety", AxChatKeys.Safety, SaySafety) { Mark = CommandMark.Read });
-        // CH-10.6 (C5): the firewall rule offered, never run by axChat: a notice with the command and Copy.
+        // CH-10.6: the firewall rule offered, never run by axChat: a notice with the command and Copy.
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Block the server's traffic...", null, (_, _) => ShowFirewallRule()), CommandMark.Open));
         session.DropDownItems.Add(new ToolStripSeparator());
         session.DropDownItems.Add(CreateExitItem());
@@ -200,7 +202,7 @@ public sealed partial class ChatForm : ConversationForm
 
     /// <summary>Numbers and fixed words only (CH-7.4): never an address, a key, a message or a reply.</summary>
     protected override IEnumerable<string> DiagnosticsLines =>
-        [$"Connection: {(_connection is null ? "none" : _connection.Started ? "the server axChat started" : _connection.Local ? "this computer or the local network" : "the internet")}, exchanges {_transcript.ExchangeCount}, {(Replying ? "replying" : "idle")}, the server axChat starts {(_server is null ? "not running" : "running")}, the watchdog {(_lastViolation is { } last ? "stopped it: " + last.Violation.Problem : "found nothing")}, {_settings.Connections.Count} connections kept"];
+        [$"Connection: {(_connection is null ? "none" : _connection.Started ? "the server axChat started" : "this computer or the local network")}, exchanges {_transcript.ExchangeCount}, {(Replying ? "replying" : "idle")}, the server axChat starts {(_server is null ? "not running" : "running")}, {_settings.Connections.Count} connections kept"];
 
     protected override void SaveCommand() => SaveConversation();
 
@@ -224,17 +226,19 @@ public sealed partial class ChatForm : ConversationForm
         // CH-10.1: the server axChat started ends with its window, and every model process with it.
         _server?.Dispose();
         _server = null;
-        // M1: the kept file shown is held no longer, after the writes before it.
-        LetGoOfKept();
         base.OnFormClosing(e);
     }
 
-    /// <summary>M-c: the last keep is waited for, two seconds at most, before the window is gone and the process may end.</summary>
+    /// <summary>The last write of a kept conversation is waited for, two seconds at most, before the window is gone and the process may end.</summary>
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
-        SettleKeeping();
-        _httpLocal?.Dispose();
-        _httpRemote?.Dispose();
+        if (!_keeping.Wait(TimeSpan.FromSeconds(2)))
+        {
+            // CH-7.4: fixed words alone.
+            Log.Info("axChat: a kept conversation's write was still unfinished when the window closed");
+        }
+
+        _http?.Dispose();
         base.OnFormClosed(e);
     }
 
@@ -286,7 +290,7 @@ public sealed partial class ChatForm : ConversationForm
         address.TextChanged += (_, _) => key.AccessibleName = KeyFieldName(address.Text, kept);
 
         var text = failure is null
-            ? "Connect to a chat server. Choose the kind of server, check its address, type its key if it needs one, and press Go: axChat asks the server for its models. Nothing is sent before Go."
+            ? "Connect to a chat server on this computer or your local network. Choose the kind of server, check its address, type its key if it needs one, and press Go: axChat asks the server for its models. Nothing is sent before Go."
             : $"Not connected. {failure}. Change what is needed and press Go again.";
         if (failure is not null)
         {
@@ -316,7 +320,6 @@ public sealed partial class ChatForm : ConversationForm
         var (checkedAddress, refusal) = AddressRule.Check(addressText);
         if (checkedAddress is not { } address)
         {
-            // A kept connection of an earlier version with a plain http address (C5): the form, with why.
             ShowConnectForm(refusal, dialect, addressText);
             return;
         }
@@ -328,22 +331,29 @@ public sealed partial class ChatForm : ConversationForm
             return;
         }
 
-        var local = AddressRule.IsLocal(address.Host);
         _connecting = true;
         Announce(EventKind.Busy, "Connecting", false);
         Do(async () =>
         {
             ModelsAnswer answer;
-            string? kept;
+            string? kept = null;
             var clock = Stopwatch.StartNew();
             try
             {
-                // Root rule 3: the kept key is read off the window's thread, as the request runs.
-                kept = await Task.Run(() => ChatKeys.Read(AppPaths.ChatKeysFolder, address));
-                var key = typedKey.Length > 0 ? typedKey : kept;
-                // C5b, M2: a refusal noted by an earlier request is no reason for this one's failure.
-                _trust.ForgetRefused(address);
-                answer = await Task.Run(() => ChatRun.ModelsAsync(Http(local), address, key, _closing.Token));
+                // CH-7.2: a name is taken only when every address it resolves to is this computer or the local
+                // network, and for plain http this computer alone; asked here for the refusal's own words, and again
+                // by the client as it connects.
+                if ((await Task.Run(() => AddressRule.AddressesFor(address.Host, address.Scheme == Uri.UriSchemeHttps, AddressRule.Resolve))).Refusal is { } notTaken)
+                {
+                    answer = new ModelsAnswer(null, notTaken, 0);
+                }
+                else
+                {
+                    // Root rule 3: the kept key is read off the window's thread, as the request runs.
+                    kept = await Task.Run(() => ChatKeys.Read(AppPaths.ChatKeysFolder, address));
+                    var key = typedKey.Length > 0 ? typedKey : kept;
+                    answer = await Task.Run(() => ChatRun.ModelsAsync(Http, address, key, _closing.Token));
+                }
             }
             finally
             {
@@ -357,22 +367,6 @@ public sealed partial class ChatForm : ConversationForm
 
             // CH-7.4: numbers and fixed words only.
             Log.Info($"axChat: the model list answered {answer.Status} in {clock.ElapsedMilliseconds} ms, {answer.Models?.Count ?? 0} models");
-            if (answer.Failure is { } refusal && refusal.Contains(ChatErrors.CertificateNotTrusted, StringComparison.Ordinal) && _trust.Refused(address) is { } seen)
-            {
-                // CH-7.2 (C5): a certificate Windows could not verify is asked about once; one other than the trusted
-                // one is refused with both fingerprints, never asked again.
-                if (seen.State == TrustState.Unknown)
-                {
-                    AskTrust(seen, address, () => Go(dialect, addressText, typedKey, keptModel), () => ShowConnectForm(TrustRefusedWords(address), dialect, addressText));
-                }
-                else
-                {
-                    ShowConnectForm(ServerTrust.ChangedWords(address.Host, seen), dialect, addressText);
-                }
-
-                return;
-            }
-
             if (answer.Failure is { } failure)
             {
                 if (ChatKeys.Refused(answer.Status) && typedKey.Length == 0 && kept is not null)
@@ -395,7 +389,7 @@ public sealed partial class ChatForm : ConversationForm
             var preferred = keptModel is { Length: > 0 } ? keptModel
                 : address.AbsoluteUri == AddressRule.Check(_settings.Address).Address?.AbsoluteUri && _settings.Model.Length > 0 ? _settings.Model
                 : dialect.DefaultModel;
-            Offer(new Connection(dialect, address, used, local, string.Empty), answer.Models ?? [], preferred, keptModel is { Length: > 0 });
+            Offer(new Connection(dialect, address, used, string.Empty), answer.Models ?? [], preferred, keptModel is { Length: > 0 });
         });
     }
 
@@ -408,7 +402,7 @@ public sealed partial class ChatForm : ConversationForm
     {
         if (Replying)
         {
-            // M1: no list in the field's place while a reply is coming, only to be refused at the choice (Connect).
+            // No list in the field's place while a reply is coming, only to be refused at the choice (Connect).
             Refuse(ConnectionNotTakenWords);
             return;
         }
@@ -442,14 +436,12 @@ public sealed partial class ChatForm : ConversationForm
     }
 
     /// <summary>
-    /// The connection taken (CH-2.4a): to the server the conversation was held with (the server axChat starts counts as
-    /// one whatever its port), or with no conversation yet, at once; from the server it was held with to another, only
-    /// after the question Ctrl+N asks, which starts on its confirming answer, so that a conversation never goes to
-    /// another server unasked, and No keeps the connection as it was. A conversation opened, or one whose server is no
-    /// longer connected, is connected at once, since connecting sends nothing of it, and the question of an opened
-    /// conversation follows (the second look at C4, H1): nothing is sent there before the user answers Send it. While a
-    /// reply is coming no connection is taken and nothing is asked (the second look at C4c, M1): a Go or a server start
-    /// that answers off the window's thread meanwhile is refused, and the connection stays as it was.
+    /// The connection taken (CH-2.4a): with no conversation yet, with one no message of which went from this window
+    /// (a kept one just opened), or to the server its messages went to (the server axChat starts counts as one
+    /// whatever its port), at once; to another server only after the question Ctrl+N asks, which starts on its
+    /// confirming answer, so that a conversation never goes to another server unasked, and No leaves the connection
+    /// as it was. While a reply is coming no connection is taken and nothing is asked: a Go or a server start that
+    /// answers off the window's thread meanwhile is refused, and the connection stays as it was.
     /// </summary>
     private void Connect(Connection next)
     {
@@ -459,25 +451,20 @@ public sealed partial class ChatForm : ConversationForm
             return;
         }
 
-        if (_conversation.Turns.Count == 0 || HeldWith(next))
+        if (_conversation.Turns.Count == 0 || _heldWith is not { } held || SameServer(held, next))
         {
             Connected(next);
             return;
         }
 
-        if (_connection is not { } current || !HeldWith(current))
-        {
-            Connected(next, askFirst: true);
-            return;
-        }
-
+        var stays = _connection is null ? NotConnectedWords : StillConnectedWords;
         ShowNotice(Notice.Ask("Start a new conversation?",
-            $"This conversation was held with the server at {HostOf(current)}. A connection to {HostOf(next)} starts a new one, so that nothing of it is sent to another server. {(IsKept ? "The conversation stays kept: Session, Open a conversation brings it back." : "The conversation is kept nowhere: save it as text first (Session) to keep it.")} No stays connected as before.",
+            $"This conversation was held with the server at {HostOf(held)}. A connection to {HostOf(next)} starts a new one, so that nothing of it is sent to another server. {(IsKept ? "The conversation stays kept: Session, Open a conversation brings it back." : "The conversation is kept nowhere: save it as text first (Session) to keep it.")} No leaves the conversation and the connection as they are.",
             "&New conversation", () =>
             {
                 if (Replying)
                 {
-                    // M1: the question answered after a reply began: the conversation and the connection stay.
+                    // The question answered after a reply began: the conversation and the connection stay.
                     Refuse(ConnectionNotTakenWords);
                     return;
                 }
@@ -485,19 +472,17 @@ public sealed partial class ChatForm : ConversationForm
                 ClearConversation();
                 Connected(next);
             },
-            "&No", () => Announce(EventKind.Cancelled, StillConnectedWords, true)));
+            "&No", () => Announce(EventKind.Cancelled, stays, true)));
     }
 
-    /// <summary>What a connection that answered while a reply is coming gets (M1): it is not taken, and the stop key stops the reply first.</summary>
+    /// <summary>What a connection that answered while a reply is coming gets: it is not taken, and the stop key stops the reply first.</summary>
     private string ConnectionNotTakenWords => ReplyComingWords + "; " + (_connection is null ? "not connected" : "still connected as before");
 
     /// <summary>
     /// Connected (CH-2.2): the connection kept by its name for the next start (CH-2.4, without a key), the caution
-    /// written for a model the conversation has none for (CH-6.1), the words said, the focus in the field. With
-    /// <paramref name="askFirst"/>, the conversation shown was held with another server: the words open CH-2.4a's
-    /// question instead, and nothing of it is sent before its answer (H1).
+    /// written for a model the conversation has none for (CH-6.1), the words said, the focus in the field.
     /// </summary>
-    private void Connected(Connection connection, bool askFirst = false)
+    private void Connected(Connection connection)
     {
         _connection = connection;
         _conversation.Model = connection.Model;
@@ -512,13 +497,6 @@ public sealed partial class ChatForm : ConversationForm
         UpdateStatus();
         EventDoor.Raise(EventKind.Ready);
         Input.Focus();
-        if (askFirst)
-        {
-            _transcript.AddSystemLine($"The conversation shown was held with another server: nothing of it is sent to {HostOf(connection)} unless you say so");
-            AskSendElsewhere(connection, sendAfter: null, $"Connected to {connection.Dialect.Name}, model {model}. ");
-            return;
-        }
-
         Announce(EventKind.Ready, $"Connected to {connection.Dialect.Name}, model {model}", true);
     }
 
@@ -542,7 +520,7 @@ public sealed partial class ChatForm : ConversationForm
 
         if (_opening)
         {
-            // M-a: the conversation shown is about to be replaced; the message stays in the field.
+            // The conversation shown is about to be replaced; the message stays in the field.
             Refuse(OpeningWords);
             return;
         }
@@ -550,13 +528,6 @@ public sealed partial class ChatForm : ConversationForm
         if (text.Trim().Length == 0)
         {
             Refuse("Type a message");
-            return;
-        }
-
-        if (_conversation.Turns.Count > 0 && !HeldWith(connection))
-        {
-            // CH-2.4a, H1: a conversation held with another server goes to this one only at the user's word; the message stays in the field.
-            AskSendElsewhere(connection, sendAfter: SendMessage);
             return;
         }
 
@@ -571,8 +542,9 @@ public sealed partial class ChatForm : ConversationForm
     /// </summary>
     private void StartRequest(Connection connection, string text, bool again)
     {
-        // CH-2.4a: the conversation is held with the server it is sent to; its kept file holds that server's mark.
-        HoldWith(connection);
+        // CH-2.4a: the conversation is held with the server it is sent to, and kept under that connection's name.
+        _heldWith = connection;
+        _keptAs = (_settings.LastConnection, connection.Dialect.Name, connection.Model);
         _transcript.Send(text, "the model");
         if (again)
         {
@@ -599,11 +571,11 @@ public sealed partial class ChatForm : ConversationForm
         EventDoor.Raise(EventKind.Sent);
         EventDoor.Working(true);
         UpdateStatus();
-        var http = Http(connection.Local);
+        var http = Http;
         Do(async () =>
         {
-            // The second guard (the second look at C1, M1): a request that ends without its end event, whatever the
-            // reason, still ends the reply, so that the window never waits for it.
+            // The second guard: a request that ends without its end event, whatever the reason, still ends the reply,
+            // so that the window never waits for it.
             var ended = false;
             var status = 0;
             try
@@ -672,7 +644,7 @@ public sealed partial class ChatForm : ConversationForm
 
         if (!_conversation.IsStill(_runFor))
         {
-            // M-a: the conversation this reply was asked in is no longer shown: nothing of it reaches the one shown.
+            // The conversation this reply was asked in is no longer shown: nothing of it reaches the one shown.
             if (batch.Any(one => one.Kind is ChatEventKind.Finished or ChatEventKind.Failed))
             {
                 EndedElsewhere();
@@ -719,7 +691,7 @@ public sealed partial class ChatForm : ConversationForm
         // Not disposed: the request may still hold its token for a moment after its last event; nothing else holds it.
         _run = null;
         var reply = _transcript.ReplySource;
-        if (end is { Kind: ChatEventKind.Failed, Overflow: { } overflow } && reply.Trim().Length == 0 && _stoppedBecause is null)
+        if (end is { Kind: ChatEventKind.Failed, Overflow: { } overflow } && reply.Trim().Length == 0)
         {
             // CH-5.2: the conversation is longer than the model takes. The message stays while the user is asked
             // whether to send it again without the oldest exchanges; nothing is left out without his word.
@@ -731,7 +703,7 @@ public sealed partial class ChatForm : ConversationForm
                 return;
             }
 
-            // M3: nothing is offered that cannot fit; the words name the system prompt when there is one.
+            // Nothing is offered that cannot fit; the words name the system prompt when there is one.
             end = end with { Text = end.Text + ". " + ContextShortening.NothingFits(_conversation.SystemPrompt, Conversation.SentExchanges(_conversation.Turns).Count > 0) };
         }
 
@@ -752,13 +724,6 @@ public sealed partial class ChatForm : ConversationForm
 
         Log.Info($"axChat: the reply ended, {(end.Kind == ChatEventKind.Failed ? "failed" : end.Why.ToString())}, {_lastReplyTook.Value.TotalMilliseconds:0} ms, {_transcript.TokensOut} tokens");
         var before = lastWords is null ? string.Empty : lastWords + " ";
-        if (_stoppedBecause is { } why)
-        {
-            // CH-10.6: the watchdog stopped the server while this reply came; its words are the end's.
-            _stoppedBecause = null;
-            Announce(EventKind.ProgramEnded, why + backInField, true);
-            return;
-        }
         if (end.Kind == ChatEventKind.Failed)
         {
             // One line of failure is said with no sound (the kind's words, docs/axKit/families.json).
@@ -785,7 +750,7 @@ public sealed partial class ChatForm : ConversationForm
     }
 
     /// <summary>
-    /// The end of a reply whose conversation left the window while it came (M-a): the request's state ended, nothing of
+    /// The end of a reply whose conversation left the window while it came: the request's state ended, nothing of
     /// the reply added, kept or taken back into the conversation shown, and the end said in fixed words.
     /// </summary>
     private void EndedElsewhere()
@@ -795,18 +760,10 @@ public sealed partial class ChatForm : ConversationForm
         _run = null;
         Log.Info("axChat: a reply ended after its conversation left the window; it was not added to another");
         UpdateStatus();
-        if (_stoppedBecause is { } why)
-        {
-            // CH-10.6: the watchdog's words are the end's, as at any reply's end.
-            _stoppedBecause = null;
-            Announce(EventKind.ProgramEnded, why, true);
-            return;
-        }
-
         Announce(EventKind.Cancelled, "The reply to the conversation before ended; it is not part of this one", false);
     }
 
-    /// <summary>What a message gets while a kept conversation is being opened (M-a).</summary>
+    /// <summary>What a message gets while a kept conversation is being opened.</summary>
     private const string OpeningWords = "A kept conversation is being opened: the message stays in the field";
 
     /// <summary>
@@ -890,7 +847,7 @@ public sealed partial class ChatForm : ConversationForm
 
         if (_opening)
         {
-            // L5: the conversation shown is about to be replaced by the one being opened.
+            // The conversation shown is about to be replaced by the one being opened.
             Refuse("A kept conversation is being opened: a new conversation waits until it is shown");
             return;
         }
@@ -926,20 +883,17 @@ public sealed partial class ChatForm : ConversationForm
         Announce(EventKind.Done, said, true);
     }
 
-    /// <summary>The conversation and its lines gone (CH-4.8, CH-2.4a); the connection stays. A conversation kept stays in its file, which this window holds no longer; the next one gets a file of its own (CH-5.3).</summary>
+    /// <summary>The conversation and its lines gone (CH-4.8, CH-2.4a); the connection stays. A conversation kept stays in its file; the next one gets a file of its own (CH-5.3).</summary>
     private void ClearConversation()
     {
-        // M-a: a reply still coming belongs to the conversation that goes: it is stopped, and its end adds nothing here.
+        // A reply still coming belongs to the conversation that goes: it is stopped, and its end adds nothing here.
         _run?.Cancel();
         _conversation.Clear();
         _transcript.Clear();
-        LetGoOfKept();
         _keptFile = null;
         _startedAt = null;
         _heldWith = null;
-        _heldMark = null;
-        _heldNames = null;
-        _heldWords = "another server";
+        _keptAs = (string.Empty, string.Empty, string.Empty);
     }
 
     /// <summary>Who the caution names (CH-6.1): the model as said, or the server's model when none is named.</summary>
@@ -1015,7 +969,7 @@ public sealed partial class ChatForm : ConversationForm
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // CH-7.4 (the second look at C4, L4): the log gets fixed words alone, never the path or the reason; the window says both.
+                // CH-7.4: the log gets fixed words alone, never the path or the reason; the window says both.
                 Log.Info("axChat: a conversation could not be saved as text");
                 var words = $"{path} could not be written: {ex.Message}";
                 _transcript.AddSystemLine(words);

@@ -197,10 +197,10 @@
   a build without it. Tested in `ReportSenderTests`.
 - `AxKitHttp` (AX-11.11, 2026-11-07): the one place of axKit's own HTTP clients, with the User-Agent `AxKit/<version>`;
   from the updater on its second use. `Client`, the updater's and the report sender's; since 2026-11-30 axChat's
-  (docs/axChat/SPEC.md CH-7.2), `ForChat` (batch C5: a new client for each window and kind, no proxy for a server on
-  this computer or the local network, the system's proxy for one on the internet, neither following a redirect, the
-  server's certificate taken only where the window's `ServerTrust.Check` says so, axChat's https alone, and a request
-  whose address is not https refused at the moment it is sent, `NotHttpsWords`, C5b, L3). A
+  (docs/axChat/SPEC.md CH-7.2), `ForChat` (a new client for each window: no proxy, no redirect, and each connection
+  made by its `ConnectCallback` only to the addresses the caller's rule gives for the host and the request's scheme
+  at that moment, axChat's `AddressRule.AddressesFor`: plain http to this computer alone, https to the local network,
+  by Windows' own verdict). A
   new place that makes a request is a decision of root rule 8 with its documents, and `LocalFirstTests` lists it.
 - `MediaFiles` (docs/axMedia/SPEC.md AM-4; from AxFile.Core, axMedia, 2026-10-22): the rules of sound and video files
   that need no engine, the extension sets with `IsMedia`, the time format and the typed time, the speed steps.

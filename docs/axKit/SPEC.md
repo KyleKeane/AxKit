@@ -460,8 +460,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   (docs/axTerminal/SPEC.md AT-8.1a); axGIT's answers to its question (docs/axGIT/SPEC.md AG-8.1a); AI help's `enabled`,
   `folders`, `claudePath` and `workingFolder` (docs/axKit/ai-help.md AH-1.1a); axClaude's `claudePath`
   (docs/axClaude/SPEC.md Appendix C); axMCP's `servers` (docs/axMCP/SPEC.md MP-8.2); axFile's `programs`
-  (docs/axFile/SPEC.md AF-8.1a); axChat's certificates trusted for its connections, each with its address
-  (docs/axChat/SPEC.md CH-7.2, batch C5); and the agreements in `consent.json` (AX-11.5). The AI tools' setting has had its own
+  (docs/axFile/SPEC.md AF-8.1a); and the agreements in `consent.json` (AX-11.5). The AI tools' setting has had its own
   seal since 3.7.0 (docs/axKit/mcp.md MC-6.1), with its own file and key, unchanged; it takes the HMAC from this piece.
   axTask's accepted action keys (docs/axTask/SPEC.md TK-7a.3, `repairs.md` R-72) use the same key another way: each
   entry of `acceptedActionKeys` is itself a seal, of one list's key and action, so there is no field to refuse and
@@ -1976,12 +1975,15 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   traffic; it reads what the program prints and passes on what the user types. axKit's own code makes network requests
   in three places (AX-12; also three from 2026-11-07 to 2026-11-14, while axTask had GitHub lists, docs/axKit/reports.md
   RP-7). The third since 2026-11-30 is axChat (docs/axChat/SPEC.md CH-7), an access layer over language model servers
-  that starts no program: to the chat server whose address the user typed in its connection form and to no other,
+  whose one program is llama.cpp's server, started at the user's command (CH-10): to the chat server whose address
+  the user typed in its connection form, on this computer or the local network alone, and to no other,
   nothing before the user's Go and nothing while the window is idle: on Go one `GET <address>/v1/models`, and for each
   message the user sends one `POST <address>/v1/chat/completions` with the conversation of that window, the reply
-  read as it comes; over `https://` alone since batch C5, this computer and the local network included, a certificate
-  Windows cannot verify asked about once and pinned with the connection (CH-7.2), a local server reached with
-  no proxy, no redirect followed (`AxKitHttp.ForChat`, one client of each kind a window), the user's key sent only there as
+  read as it comes; since 2026-12-02 only to an address of this computer or the local network (the ranges of CH-7.2,
+  a name only while every address it resolves to is in them, asked again as each connection is made; every other
+  address refused before anything is sent), over plain http to this computer's loopback alone and https to every
+  other server (plain http to the network refused the same way), a certificate by Windows' own verdict, with
+  no proxy, no redirect followed (`AxKitHttp.ForChat`, one client a window), the user's key sent only there as
   `Authorization: Bearer` and kept with DPAPI for the Windows account alone (CH-7.3). The other two, over HTTPS to
   GitHub: the updater (AX-3), the update check and the download the
   user chooses, which the updater takes only from this repository's release address; and the report sender
@@ -2069,6 +2071,11 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   Code's own output, shown as it comes, under the access layer's consent (AX-11.4). These are reminders in plain
   words, as the consent notices are (AX-11.10), not legal advice. A new feature of this kind brings its caution in
   the same commit, in these terms, and a line here.
+- AX-11.13 **What axKit defends against (2026-12-02, the maintainer's decision).** axKit does not defend against code
+  already running as the user: such code reads what the user reads. axKit keeps secrets from other accounts (DPAPI),
+  from the network, and from its own logs, reports and AI tools. Windows holds the rest: the firewall, BitLocker, the
+  account's boundary. Every review judges by this sentence.
+
 ### AX-12 Reports from every window
 
 The design is `docs/axKit/reports.md` (RP-n, 2026-11-07); this section fixes what the bundle promises.

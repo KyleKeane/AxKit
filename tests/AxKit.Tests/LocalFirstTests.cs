@@ -11,8 +11,12 @@ namespace AxKit.Tests;
 /// </summary>
 public sealed class LocalFirstTests
 {
-    /// <summary>The three places (axChat's in its two files of requests), and the one HTTP client they share, from the repository's root.</summary>
-    private static readonly string[] NetworkPlaces = ["src/AxKit.Core/Updates/", "src/AxKit.Core/Reports/", "src/AxKit.Core/AxKitHttp.cs", "src/AxChat.Core/ChatRun.cs", "src/AxChat.Core/RouterRun.cs"];
+    /// <summary>
+    /// The three places (axChat's in its two files of requests and, since 2026-12-02, its address rule, which asks
+    /// Windows' resolver for a server's name so that only local addresses are connected to, CH-7.2), and the one HTTP
+    /// client they share, from the repository's root.
+    /// </summary>
+    private static readonly string[] NetworkPlaces = ["src/AxKit.Core/Updates/", "src/AxKit.Core/Reports/", "src/AxKit.Core/AxKitHttp.cs", "src/AxChat.Core/ChatRun.cs", "src/AxChat.Core/RouterRun.cs", "src/AxChat.Core/AddressRule.cs"];
 
     [Fact]
     public void Only_the_updater_the_report_sender_and_axChat_reach_the_network()

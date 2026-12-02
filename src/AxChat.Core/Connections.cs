@@ -5,7 +5,7 @@ namespace AxChat.Core;
 
 /// <summary>
 /// A connection kept by its name (SPEC.md CH-2.4), in the settings: the dialect's name, the address, the model and the
-/// system prompt (CH-5.1), the prompt encrypted (the second look at C4, H2), never a key (CH-7.3: <see cref="ChatKeys"/>) and never a message. <see cref="Started"/> marks the connection to
+/// system prompt (CH-5.1), the prompt encrypted, never a key (CH-7.3: <see cref="ChatKeys"/>) and never a message. <see cref="Started"/> marks the connection to
 /// the llama.cpp server axChat itself starts (CH-10), whose address is a new port at every start and so is not kept.
 /// </summary>
 public sealed class KeptConnection
@@ -24,18 +24,8 @@ public sealed class KeptConnection
     public bool Started { get; set; }
 
     /// <summary>
-    /// The SHA-256 fingerprint of the certificate the user trusted for this connection's server when Windows could not
-    /// verify it (CH-7.2, batch C5; <see cref="ServerTrust"/>), small hexadecimal letters; empty for none (Windows
-    /// verifies the server's, or it is the server axChat starts, whose own certificate it knows). Sealed in the settings
-    /// (<see cref="ChatSettings"/>'s seal), so that a pin changed outside axKit is not used; removed in the
-    /// connection's form (Forget the trusted certificate).
-    /// </summary>
-    public string Certificate { get; set; } = string.Empty;
-
-    /// <summary>
     /// The system prompt sent before every conversation on this connection (CH-5.1; Session, Connections), empty at
-    /// first. In memory alone: the settings file holds it only encrypted, as <see cref="SealedSystemPrompt"/> (the
-    /// second look at C4, H2).
+    /// first. In memory alone: the settings file holds it only encrypted, as <see cref="SealedSystemPrompt"/>.
     /// </summary>
     [JsonIgnore]
     public string SystemPrompt
@@ -51,7 +41,7 @@ public sealed class KeptConnection
     /// </summary>
     public string? SealedSystemPrompt { get; set; }
 
-    /// <summary>The purpose the system prompt is protected for (DPAPI's extra entropy, the second look at C4, L5).</summary>
+    /// <summary>The purpose the system prompt is protected for (DPAPI's extra entropy).</summary>
     public const string PromptPurpose = "axChat system prompt";
 
     private string _systemPrompt = string.Empty;
@@ -74,7 +64,7 @@ public sealed class KeptConnection
 
         if (SealedSystemPrompt is null || _sealedText != _systemPrompt)
         {
-            // Data written, the settings: the system prompt encrypted for this Windows account before the settings are saved (H2).
+            // Data written, the settings: the system prompt encrypted for this Windows account before the settings are saved.
             SealedSystemPrompt = UserSecret.Protect(_systemPrompt, PromptPurpose);
             _sealedText = _systemPrompt;
         }
@@ -82,8 +72,7 @@ public sealed class KeptConnection
 
     /// <summary>
     /// The system prompt read from the file at the load: decrypted from <see cref="SealedSystemPrompt"/>; one this
-    /// account cannot read, or one too long, is none, and is not written again. A plain <c>systemPrompt</c> of batch C4
-    /// (never released) is not read: the next save writes the connection without it (the second look at C4b, L-b).
+    /// account cannot read, or one too long, is none, and is not written again.
     /// </summary>
     public void Unseal()
     {
@@ -132,13 +121,10 @@ public static class Connections
     /// <summary>
     /// A connection that answered, kept (CH-2.4): one to the same dialect and address (to the server axChat starts, when
     /// <paramref name="started"/>) is brought up to date with the model and keeps its name; another is added under its
-    /// first name, a number after it when the name is taken. Either way it keeps <paramref name="certificate"/>, the
-    /// fingerprint trusted for its server (empty for none; never for the server axChat starts). Returns the kept
-    /// connection's name.
+    /// first name, a number after it when the name is taken. Returns the kept connection's name.
     /// </summary>
-    public static string Keep(List<KeptConnection> kept, string dialect, string address, string model, bool started, string certificate = "")
+    public static string Keep(List<KeptConnection> kept, string dialect, string address, string model, bool started)
     {
-        certificate = started || !ServerTrust.IsFingerprint(certificate) ? string.Empty : certificate;
         var same = started
             ? kept.FirstOrDefault(connection => connection.Started)
             : kept.FirstOrDefault(connection => !connection.Started && string.Equals(connection.Dialect, dialect, StringComparison.OrdinalIgnoreCase)
@@ -147,7 +133,6 @@ public static class Connections
         {
             same.Model = model;
             same.Dialect = dialect;
-            same.Certificate = certificate;
             return same.Name;
         }
 
@@ -158,7 +143,7 @@ public static class Connections
             name = $"{first} {number}";
         }
 
-        kept.Add(new KeptConnection { Name = name, Dialect = dialect, Address = started ? string.Empty : address, Model = model, Started = started, Certificate = certificate });
+        kept.Add(new KeptConnection { Name = name, Dialect = dialect, Address = started ? string.Empty : address, Model = model, Started = started });
         return name;
     }
 
@@ -205,48 +190,6 @@ public static class Connections
     public static bool Remove(List<KeptConnection> kept, string name) =>
         Find(kept, name) is { } connection && kept.Remove(connection);
 
-    /// <summary>The kept connections to the server at an address's host and port (<see cref="ServerTrust.KeyOf"/>), an https address; the server axChat starts never among them.</summary>
-    public static IEnumerable<KeptConnection> OnServer(IEnumerable<KeptConnection> kept, Uri address) =>
-        kept.Where(connection => !connection.Started && AddressRule.Check(connection.Address).Address is { } one
-            && string.Equals(ServerTrust.KeyOf(one), ServerTrust.KeyOf(address), StringComparison.Ordinal));
-
-    /// <summary>
-    /// The certificate the kept connections to an address's server trust (CH-7.2; the second look at 3923521d, M3):
-    /// one per host and port, as the window pins it; empty for none.
-    /// </summary>
-    public static string CertificateFor(IEnumerable<KeptConnection> kept, Uri address) =>
-        OnServer(kept, address).Select(connection => connection.Certificate).FirstOrDefault(certificate => certificate.Length > 0) ?? string.Empty;
-
-    /// <summary>Every kept connection to an address's server given the same trusted certificate, or none for an empty or unsound one: one pin per host and port (M3).</summary>
-    public static void ShareCertificate(IEnumerable<KeptConnection> kept, Uri address, string certificate)
-    {
-        foreach (var connection in OnServer(kept, address))
-        {
-            connection.Certificate = ServerTrust.IsFingerprint(certificate) ? certificate : string.Empty;
-        }
-    }
-
-    /// <summary>
-    /// The trusted certificates of connections to one server's host and port that disagree, all taken away (M3: a file
-    /// of an earlier build or written by hand), so that no pin is a choice between them and the next connection asks;
-    /// true when there were some.
-    /// </summary>
-    public static bool UseNoDisagreeing(List<KeptConnection> kept)
-    {
-        var found = false;
-        foreach (var connection in kept.Where(connection => connection.Certificate.Length > 0).ToList())
-        {
-            if (AddressRule.Check(connection.Address).Address is { } address
-                && OnServer(kept, address).Any(other => other.Certificate.Length > 0 && other.Certificate != connection.Certificate))
-            {
-                ShareCertificate(kept, address, string.Empty);
-                found = true;
-            }
-        }
-
-        return found;
-    }
-
     /// <summary>
     /// The list of a settings file made sound: an entry without a name, with a name taken before it, a name too long, an
     /// address the form would refuse, or a second connection to the server axChat starts, is left out.
@@ -267,19 +210,18 @@ public static class Connections
             connection.Model ??= string.Empty;
             if (connection.SealedSystemPrompt is not null || connection.SystemPrompt.Length == 0)
             {
-                // A file's connection: its prompt decrypted (H2); a plain one is never read (L-b).
+                // A file's connection: its prompt decrypted.
                 connection.Unseal();
             }
             else if (SystemPromptProblem(connection.SystemPrompt) is not null)
             {
                 connection.SystemPrompt = string.Empty;
             }
-            // C5: a fingerprint as axChat writes it, or none.
-            connection.Certificate = connection.Started || !ServerTrust.IsFingerprint(connection.Certificate) ? string.Empty : connection.Certificate;
+
             var bad = connection.Name.Length == 0 || connection.Name.Length > MaxNameLength || connection.Name.Any(char.IsControl)
                 || Find(sound, connection.Name) is not null
                 || connection.Model.Length > ChatSettings.MaxAddressLength
-                || (connection.Started ? sound.Any(other => other.Started) : AddressRule.Read(connection.Address).Address is null || connection.Address.Length > ChatSettings.MaxAddressLength);
+                || (connection.Started ? sound.Any(other => other.Started) : AddressRule.Check(connection.Address).Address is null || connection.Address.Length > ChatSettings.MaxAddressLength);
             if (!bad)
             {
                 if (connection.Started)

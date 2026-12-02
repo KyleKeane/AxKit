@@ -74,4 +74,34 @@ public sealed class StreamLinesTests
         Assert.NotEmpty(events);
         Assert.False(lines.Done);
     }
+
+    [Fact]
+    public void A_carriage_return_alone_ends_a_line()
+    {
+        // The standard ends a line with CRLF, LF or CR alone; a CRLF split across two reads is one end.
+        var lines = new StreamLines();
+        Assert.Equal([new StreamEvent(string.Empty, "x"), new StreamEvent(string.Empty, "y")], lines.Feed(Encoding.UTF8.GetBytes("data: x\r\rdata: y\r\r")));
+
+        var split = new StreamLines();
+        var events = new List<StreamEvent>();
+        events.AddRange(split.Feed(Encoding.UTF8.GetBytes("data: a\r")));
+        events.AddRange(split.Feed(Encoding.UTF8.GetBytes("\ndata: b\r\n\r")));
+        events.AddRange(split.Feed(Encoding.UTF8.GetBytes("\n")));
+        Assert.Equal([new StreamEvent(string.Empty, "a\nb")], events);
+    }
+
+    [Fact]
+    public void A_byte_order_mark_at_the_start_is_dropped()
+    {
+        var lines = new StreamLines();
+        Assert.Equal([new StreamEvent(string.Empty, "x")], lines.Feed([0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes("data: x\n\n")]));
+    }
+
+    [Fact]
+    public void Nothing_after_done_is_an_event()
+    {
+        var lines = new StreamLines();
+        Assert.Empty(lines.Feed(Encoding.UTF8.GetBytes("data: [DONE]\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"late\"}}]}\n\n")));
+        Assert.True(lines.Done);
+    }
 }

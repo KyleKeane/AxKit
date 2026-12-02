@@ -4,18 +4,14 @@
 # recorded replies of llama.cpp's server in their recorded timing.
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39932
-file home\AxKit\axChat.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "https://127.0.0.1:39932/models/reply-short"}
+file home\AxKit\axChat.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "http://127.0.0.1:39932/models/reply-short"}
 
 start chat
 expect state "notice":"Connect"
 keys tab
-expect focus "value":"https://127.0.0.1:39932/models/reply-short"
+expect focus "value":"http://127.0.0.1:39932/models/reply-short"
 wait 1100
 keys enter
-# CH-7.2: the stand-in's own certificate, trusted once (script 01 says the question whole).
-expect state "notice":"Trust this certificate for 127.0.0.1?"
-wait 1100
-keys alt+t
 expect said Connected to llama.cpp server
 
 # Goal: Send a message and hear the reply
@@ -64,7 +60,7 @@ keys escape
 expect said Enter sends the message; Ctrl+I stops a reply
 
 # Check: A report from axChat carries nothing of the conversation
-# CH-7.5, docs/axKit/reports.md RP-4.2 (the second look at C1, H1): axChat's window records no announcement, so the
+# CH-7.5, docs/axKit/reports.md RP-4.2: axChat's window records no announcement, so the
 # reply and its Done are in no report, not even in the fuller form; the form says so as it opens.
 keys f4
 expect state "notice":"Report to axKit"
@@ -98,7 +94,7 @@ keys enter
 expect state "notice":"Connect"
 keys tab
 keys ctrl+a
-type https://127.0.0.1:39932/models/reply-lines
+type http://127.0.0.1:39932/models/reply-lines
 wait 1100
 keys enter
 expect state "notice":"Start a new conversation?"
@@ -121,7 +117,7 @@ keys alt+2
 refuse text you: Name three colours
 
 # Check: The new conversation carries the caution again
-# CH-6.1: the conversation and its saved text always carry AiCaution's words (the second look at C1, L1).
+# CH-6.1: the conversation and its saved text always carry AiCaution's words.
 expect text Every reply under ai: is written by qwen2.5-0.5b-instruct-q4_k_m, an AI model.
 
 # Check: Another address with a conversation, and Yes starts a new one there
@@ -139,7 +135,7 @@ keys enter
 expect state "notice":"Connect"
 keys tab
 keys ctrl+a
-type https://127.0.0.1:39932/models/reply-lines
+type http://127.0.0.1:39932/models/reply-lines
 wait 1100
 keys enter
 expect state "notice":"Start a new conversation?"
