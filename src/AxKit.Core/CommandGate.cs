@@ -120,7 +120,7 @@ public sealed record CommandState
     /// <summary>Condition 7: the app serves no AI tool (axPass, axClip, axChatLocal).</summary>
     public bool AppServesNoAiTool { get; init; }
 
-    /// <summary>Condition 10: Let AI tools read and open axKit is off, its sealed file is not whole, or the client is not paired.</summary>
+    /// <summary>Condition 10: Let AI tools read and open axKit is off, or the client is not paired.</summary>
     public bool AiToolsOff { get; init; }
 
     /// <summary>Condition 10: Let AI tools run commands is off.</summary>

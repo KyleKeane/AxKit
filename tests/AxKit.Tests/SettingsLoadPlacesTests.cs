@@ -39,8 +39,8 @@ public sealed class SettingsLoadPlacesTests
         ["src/AxKit.Core/BundleSettings.cs"] = (1, ChangedAtOnce + " (bundle.json; its own summary says read again at every use)"),
         ["src/AxKit.Core/Ai/AiSettings.cs"] = (1, ChangedAtOnce + " (ai-help.json; every flow of AI help loads it afresh)"),
         ["src/AxKit.Core/Ai/AiFolderCheck.cs"] = (1, ChangedAtOnce + " (Accept; NewOrChanged reads)"),
-        ["src/AxKit.Core/Consent.cs"] = (1, ChangedAtOnce + " (Write; Read and Problem read)"),
-        ["src/AxKit.Core/Mcp/McpAccess.cs"] = (1, ChangedAtOnce + " (ToChange; Load and Problem read)"),
+        ["src/AxKit.Core/Consent.cs"] = (1, ChangedAtOnce + " (Write; Read reads)"),
+        ["src/AxKit.Core/Mcp/McpAccess.cs"] = (1, ChangedAtOnce + " (ToChange; Load reads)"),
         ["src/AxKit.Core/RecentlyClosed.cs"] = (1, ChangedAtOnce + " (Write; Read reads)"),
         ["src/AxKit.Core/Reports/ReportSender.cs"] = (2, ChangedAtOnce + " (the reporter id, and the send's last time and block list)"),
         ["src/AxKit.Core/Reports/ReportWritten.cs"] = (1, ChangedAtOnce + " (Add; Names reads)"),
@@ -78,8 +78,8 @@ public sealed class SettingsLoadPlacesTests
     {
         // ToggleEventLog and the update check's switch.
         ["BundleSettings"] = new(StringComparer.Ordinal) { ["src/AxKit.Forms/AxKitForm.cs"] = 2 },
-        // The switch, turning on, the readiness (which seals a file changed outside axKit), the working folder, the
-        // program, the folders' notice (which seals too), adding and removing a folder.
+        // The switch, turning on, the readiness, the working folder, the program, the folders' notice,
+        // adding and removing a folder.
         ["AiSettings"] = new(StringComparer.Ordinal) { ["src/AxKit.Forms/AiHelpFlow.cs"] = 8 },
     };
 

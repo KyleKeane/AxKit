@@ -6,7 +6,7 @@ namespace AxTask.Tests;
 
 /// <summary>
 /// What the actions of a list share with the action keys they grew from (docs/axKit/reports.md RP-8, SPEC.md
-/// TK-7a): a set applied and said, the open rule, the acceptance under the seal, and the program an action names.
+/// TK-7a): a set applied and said, the open rule, the acceptance of an action, and the program an action names.
 /// The actions themselves are <see cref="ListActionsTests"/>'.
 /// </summary>
 public sealed class ActionKeysTests
@@ -38,13 +38,11 @@ public sealed class ActionKeysTests
     }
 
     /// <summary>
-    /// The action keys of the earlier format come through the conversion as the same keys and the same actions, and
-    /// so with the acceptances given then (TK-7a.3): the mark the window makes of a converted action on Ctrl+digit is
-    /// the mark that was sealed before. A list made as a GitHub list before 2026-11-14 (TK-7a.2) keeps its
-    /// <c>github</c> member, which means nothing.
+    /// The action keys of the earlier format come through the conversion as the same keys and the same actions.
+    /// A list made as a GitHub list before 2026-11-14 (TK-7a.2) keeps its <c>github</c> member, which means nothing.
     /// </summary>
     [Fact]
-    public void An_acceptance_of_a_key_of_the_earlier_format_stands_after_the_conversion()
+    public void The_keys_of_the_earlier_format_come_through_the_conversion()
     {
         const string text = """
             {
@@ -63,55 +61,12 @@ public sealed class ActionKeysTests
         Assert.All(actions, action => Assert.Null(action.NotUnderstood));
         Assert.Equal("Kind", Assert.Single(TaskRules.TemplateOf(list)).Title);
         Assert.Contains("owner/repo", converted, StringComparison.Ordinal);
-
-        // What the window seals over for a move and an open on Ctrl+digit is what the earlier file held, to the letter.
-        var later = actions[2];
-        var open = actions[1];
-        Assert.Equal("{\"name\":\"Later\",\"move\":\"../Later\"}", new ListAction(later.Name, Move: later.To).ToJson().ToJsonString());
-        Assert.Equal("{\"name\":\"Open on GitHub\",\"open\":\"Issue\"}", new ListAction(open.Name, Open: open.Open).ToJson().ToJsonString());
     }
 
-    // ---- an acceptance is kept under the seal (TK-7a.3, AF-7.2; bundle repairs.md R-72) ----
+    // ---- an acceptance is kept as a mark (TK-7a.3, AF-7.2) ----
 
     [Fact]
-    public void An_acceptance_is_for_one_list_one_key_and_one_action_and_is_kept_under_the_seal()
-    {
-        using var temp = new TempFolder("axtask-keys");
-        var path = Path.Combine(temp.Path, "axTask.json");
-        var home = Path.Combine(temp.Path, "tasks", "Home");
-        var move = new ListAction("Later", Move: "../Later");
-        var settings = TaskSettings.Load(path, out _);
-        Assert.False(settings.AcceptsActionKey(path, home, 2, move));
-
-        // An acceptance of a Ctrl+digit key as it was kept before 2026-11-21.
-        settings.AcceptedActionKeys.Add(TaskSettings.ActionKeyMark(path, home, 2, move));
-        settings.Save(path);
-        var back = TaskSettings.Load(path, out _);
-        Assert.True(back.AcceptsActionKey(path, home.ToUpperInvariant() + Path.DirectorySeparatorChar, 2, move));
-
-        // Another list, another key, another target, another kind and another name are each not accepted.
-        Assert.False(back.AcceptsActionKey(path, Path.Combine(temp.Path, "tasks", "Work"), 2, move));
-        Assert.False(back.AcceptsActionKey(path, home, 3, move));
-        Assert.False(back.AcceptsActionKey(path, home, 2, move with { Move = "../Archive" }));
-        Assert.False(back.AcceptsActionKey(path, home, 2, new ListAction("Later", Open: "../Later")));
-        Assert.False(back.AcceptsActionKey(path, home, 2, move with { Name = "Sooner" }));
-
-        // Nothing of the list is readable in the file, and a line written into it by hand accepts nothing.
-        Assert.DoesNotContain("Later", File.ReadAllText(path), StringComparison.Ordinal);
-        var open = new ListAction("Shell", Open: "terminal");
-        back.AcceptedActionKeys.Add(ActionKeys.MarkText(home, 5, open));
-        back.AcceptedActionKeys.Add(Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(ActionKeys.MarkText(home, 5, open)))));
-        Assert.False(back.AcceptsActionKey(path, home, 5, open));
-
-        // The settings of another install (another key) accept nothing of this file's.
-        using var other = new TempFolder("axtask-keys");
-        var otherPath = Path.Combine(other.Path, "axTask.json");
-        File.Copy(path, otherPath);
-        Assert.False(TaskSettings.Load(otherPath, out _).AcceptsActionKey(otherPath, home, 2, move));
-    }
-
-    [Fact]
-    public void An_action_that_runs_a_program_is_accepted_whole_and_any_change_to_it_is_not()
+    public void An_action_is_accepted_whole_for_one_list_and_any_change_to_it_is_not()
     {
         using var temp = new TempFolder("axtask-keys");
         var path = Path.Combine(temp.Path, "axTask.json");
@@ -120,37 +75,42 @@ public sealed class ActionKeysTests
             $$"""{ "format": "axkit-list 2", "actions": [ { "name": "Answer", "does": "run", "program": "gh", "arguments": {{arguments}} } ] }"""))[0];
         var action = Action("""["issue", "view", "{Number}"]""");
         var settings = TaskSettings.Load(path, out _);
-        Assert.False(settings.AcceptsAction(path, ListActions.MarkText(home, action)));
+        Assert.False(settings.AcceptsAction(ListActions.MarkText(home, action)));
 
-        Assert.True(settings.AcceptAction(path, ListActions.MarkText(home, action)));
-        Assert.False(settings.AcceptAction(path, ListActions.MarkText(home, action)));
+        Assert.True(settings.AcceptAction(ListActions.MarkText(home, action)));
+        Assert.False(settings.AcceptAction(ListActions.MarkText(home, action)));
         settings.Save(path);
         var back = TaskSettings.Load(path, out _);
-        Assert.True(back.AcceptsAction(path, ListActions.MarkText(home, Action("""["issue", "view", "{Number}"]"""))));
+        Assert.True(back.AcceptsAction(ListActions.MarkText(home.ToUpperInvariant() + Path.DirectorySeparatorChar, Action("""["issue", "view", "{Number}"]"""))));
         // An argument changed in the file asks again; so does the same action in another list.
-        Assert.False(back.AcceptsAction(path, ListActions.MarkText(home, Action("""["issue", "close", "{Number}"]"""))));
-        Assert.False(back.AcceptsAction(path, ListActions.MarkText(Path.Combine(temp.Path, "tasks", "Work"), action)));
-        // Nothing of the action is readable in the settings, and its mark written in by hand accepts nothing.
+        Assert.False(back.AcceptsAction(ListActions.MarkText(home, Action("""["issue", "close", "{Number}"]"""))));
+        Assert.False(back.AcceptsAction(ListActions.MarkText(Path.Combine(temp.Path, "tasks", "Work"), action)));
+        // Nothing of the list or the action is readable in the settings: the mark is a hash, not the text.
         Assert.DoesNotContain("issue", File.ReadAllText(path), StringComparison.Ordinal);
-        var fresh = TaskSettings.Load(Path.Combine(temp.Path, "other.json"), out _);
+        Assert.DoesNotContain("Home", File.ReadAllText(path), StringComparison.Ordinal);
+        Assert.Matches("^[0-9a-f]{64}$", Assert.Single(back.AcceptedActionKeys));
+
+        // The file is plain data (bundle AX-5.6): the same file read elsewhere holds the same acceptance, and the
+        // text itself written into the list by hand is no mark.
+        var otherPath = Path.Combine(temp.Path, "other.json");
+        File.Copy(path, otherPath);
+        Assert.True(TaskSettings.Load(otherPath, out _).AcceptsAction(ListActions.MarkText(home, action)));
+        var fresh = new TaskSettings();
         fresh.AcceptedActionKeys.Add(ListActions.MarkText(home, action));
-        Assert.False(fresh.AcceptsAction(Path.Combine(temp.Path, "other.json"), ListActions.MarkText(home, action)));
+        Assert.False(fresh.AcceptsAction(ListActions.MarkText(home, action)));
     }
 
     [Fact]
     public void The_acceptances_are_kept_to_a_limit_the_oldest_going_first()
     {
-        using var temp = new TempFolder("axtask-keys");
-        var path = Path.Combine(temp.Path, "axTask.json");
-        var settings = TaskSettings.Load(path, out _);
-        var first = new ListAction("First", Move: "../Later");
-        settings.AcceptedActionKeys.Add(TaskSettings.ActionKeyMark(path, temp.Path, 1, first));
+        var settings = new TaskSettings();
+        Assert.True(settings.AcceptAction("the first action"));
         settings.AcceptedActionKeys.AddRange(Enumerable.Range(0, TaskSettings.MaxAcceptedActionKeys - 1).Select(i => "mark " + i));
-        Assert.True(settings.AcceptsActionKey(path, temp.Path, 1, first));
-        Assert.True(settings.AcceptAction(path, "the newest action"));
+        Assert.True(settings.AcceptsAction("the first action"));
+        Assert.True(settings.AcceptAction("the newest action"));
         Assert.Equal(TaskSettings.MaxAcceptedActionKeys, settings.AcceptedActionKeys.Count);
-        Assert.False(settings.AcceptsActionKey(path, temp.Path, 1, first));
-        Assert.True(settings.AcceptsAction(path, "the newest action"));
+        Assert.False(settings.AcceptsAction("the first action"));
+        Assert.True(settings.AcceptsAction("the newest action"));
     }
 
     // ---- the program a run action names (forms-framework.md AF-3.2, AF-4.3) ----

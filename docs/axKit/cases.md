@@ -7,10 +7,9 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 ## Where it stands
 
-- 64 cases, 55 with a proof, 9 without.
-- A settings file: 19.
-- A sealed setting: 11.
-- A key: 4.
+- 63 cases, 54 with a proof, 9 without.
+- A settings file: 31.
+- A key: 2.
 - A remembered path: 3.
 - A data folder or file: 9.
 - An outside program: 7.
@@ -158,13 +157,97 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Proved by: `AxKit.Tests/ThemeTests.A_hex_colour_is_read_system_in_any_case_and_a_bad_value_is_system_and_counted`.
 - From: TH-3.4.
 
-**C-64, every app.**
+**C-33, every app.**
 
 - Does: An entry of the app keys file that names no app, names one a second time, is no key, is not Ctrl with a function key for a standalone app or Ctrl+Shift with one for an access layer, is a bundle key or is another app's key is skipped, and its app keeps its default key; a file that is no JSON object gives every default. Each is a line of axKit.log with its reason; nothing breaks.
 - Says: nothing in the window: the log holds the reason
 - The file: `AppPaths.AppKeysFile`.
 - Proved by: `AxKit.Tests/AppLaunchKeysTests.Each_refused_entry_is_skipped_with_its_reason_and_its_app_keeps_its_default`.
 - From: AX-8.18.
+
+### A settings file: changed outside axKit
+
+**C-20, axTerminal.**
+
+- Does: The file is plain data: a shell or a command line written into it by hand or by another program is used as the file says. The first start of a shell by a command line of the user's asks, and the agreement is for that command line alone.
+- Says: nothing at the load; the question before a command line's first start names the command line
+- Proved by: `AxTerminal.Tests/TerminalSettingsTests.The_file_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over`.
+- From: AX-5.6.
+
+**C-21, axGIT.**
+
+- Does: The file is plain data: an answer to the one question written into it by hand or by another program counts for the repository and the .git it names, and for no other; an entry without an identity counts for nothing.
+- Says: nothing: a repository the file names with its .git is not asked about again
+- Proved by: `AxGit.Tests/GitSettingsTests.The_file_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over`.
+- From: AX-5.6.
+
+**C-23, axFile.**
+
+- Does: The file is plain data: a program of Open with written into it by hand or by another program is offered under the name the file gives it, and started when the user chooses it.
+- Says: nothing: the program is in Open with a custom program under its name
+- Proved by: `AxFile.Tests/FileSettingsTests.The_file_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over`.
+- From: AX-5.6.
+
+**C-24, axMCP.**
+
+- Does: The file is plain data: a server written into it by hand or by another program is listed under Your servers. Its first start asks, and the notice reads the whole command line and the folder.
+- Says: nothing at the load; Before axMCP starts <server> (the notice's title, then the command line) at its first start
+- Proved by: `AxMCP.Tests/MCPTests.A_missing_settings_file_gives_the_defaults_and_a_read_one_is_cleaned`.
+- From: AX-5.6.
+
+**C-25, axClaude.**
+
+- Does: The file is plain data: the place of Claude Code and the trusted folders written into it by hand or by another program are used as the file says.
+- Says: nothing: the program the file names is started as Claude Code, and a folder it names is not asked about
+- Proved by: `AxClaude.Tests/FolderTrustTests.The_file_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over`.
+- From: AX-5.6.
+
+**C-26, every app.**
+
+- Does: AI help's settings are plain data: the switch, the folders Claude may read, the place of Claude Code and the working folder are used as the file says, whoever wrote them.
+- Says: nothing
+- The file: `AppPaths.AiHelpFile`.
+- Proved by: `AxKit.Tests/AiTests.The_settings_round_trip_and_a_relative_claude_path_is_taken_from_the_settings_folder`.
+- From: AX-5.6.
+
+**C-27, every app.**
+
+- Does: The consent file is plain data: an agreement it holds counts, whoever wrote it, and one taken out of it is asked again.
+- Says: nothing; the question of an agreement that is not in the file
+- The file: `AppPaths.ConsentFile`.
+- Proved by: `AxKit.Tests/ConsentTests.Members_this_version_does_not_know_are_kept_in_the_consent_file_and_in_the_recently_closed_list`.
+- From: AX-5.6.
+
+**C-28, every app.**
+
+- Does: The AI tools' setting is plain data: the two switches and the paired tools are as the file says, whoever wrote it; a paired tool without its program is dropped.
+- Says: nothing
+- The file: `AppPaths.McpFile`.
+- Proved by: `AxKit.Tests/McpTests.The_setting_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over`.
+- From: AX-5.6.
+
+**C-29, axHelp.**
+
+- Does: The list of the files accepted in Claude's working folder is plain data: a file it names with the hash the file has now is not asked about.
+- Says: nothing
+- The file: `AppPaths.AiFolderFilesFile`.
+- Proved by: `AxKit.Tests/AiFolderCheckTests.The_accepted_list_is_for_one_folder_and_is_plain_data`.
+- From: AX-5.6.
+
+**C-30, every app.**
+
+- Does: The list of the reports the report form wrote is plain data: a waiting report it names is sent with the next send, and without the file the list is not kept yet, so every waiting report goes as before the list.
+- Says: nothing
+- The file: `AppPaths.ReportsWrittenFile`.
+- Proved by: `AxKit.Tests/ReportSenderTests.The_list_is_plain_data_what_it_names_counts_and_without_it_the_list_is_not_kept_yet`.
+- From: AX-5.6.
+
+**C-32, axTask.**
+
+- Does: The acceptances of a list's actions are marks in the settings file, plain data: a mark the file holds is an acceptance, and an action whose mark is not there says what it does or asks before it acts. A mark kept by a version before 6.0.0 no longer counts, so each such action asks once more.
+- Says: <how> in this list now <what it does>. Press it again to do it. (a move or an open); Run <name>? (a program)
+- Proved by: `AxTask.Tests/ActionKeysTests.An_action_is_accepted_whole_for_one_list_and_any_change_to_it_is_not`.
+- From: AX-5.6.
 
 ### A settings file: written by two windows
 
@@ -175,13 +258,20 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Proved by: `AxKit.Tests/SettingsFileTests.A_save_keeps_what_another_window_saved_since_this_one_loaded_the_file`.
 - From: R-62.
 
+**C-31, axTerminal.**
+
+- Does: A save keeps the shells another window saved since this one loaded the file.
+- Says: nothing: the merge needs no answer
+- Proved by: `AxTerminal.Tests/TerminalSettingsTests.A_save_keeps_another_windows_shells`.
+- From: R-62.
+
 ### A settings file: from a newer version
 
 **C-9, every app.**
 
-- Does: Members this version does not know are kept and written back as they were, under no seal.
+- Does: Members this version does not know are kept and written back as they were.
 - Says: nothing: the newer version finds its settings again
-- Proved by: `AxTerminal.Tests/TerminalSealTests.A_member_this_version_does_not_know_is_kept_and_is_under_no_seal`.
+- Proved by: `AxTerminal.Tests/TerminalSettingsTests.A_member_this_version_does_not_know_is_kept`.
 - From: R-67.
 
 **C-10, every app.**
@@ -192,123 +282,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Proved by: `AxKit.Tests/ConsentTests.Members_this_version_does_not_know_are_kept_in_the_consent_file_and_in_the_recently_closed_list`.
 - From: R-67.
 
-## A sealed setting
-
-### A sealed setting: changed outside axKit
-
-**C-20, axTerminal.**
-
-- Does: Starts the default shell, uses none of the shells of the file, keeps the other settings, and keeps the file as it was found beside it with .changed at the end of its name; said once, as a system line.
-- Says: Your shells in axTerminal's settings were changed outside axKit and are not used. Add them again from Session, Add a shell. The file as it was found is kept beside it, with .changed at the end of its name.
-- The words in the code: `TerminalSettings.ShellsNotUsed` and `SettingsSeal.CopyKept`.
-- Proved by: `AxTerminal.Tests/TerminalSealTests.A_command_line_changed_by_hand_is_not_used_and_the_other_settings_stay`.
-- From: R-53.
-
-**C-21, axGIT.**
-
-- Does: Keeps no answer to its question, so every repository is asked about again before git runs in it, keeps the other settings, and keeps the file as it was found beside it with .changed at the end of its name.
-- Says: The repositories you told axGIT to run git in were changed outside axKit and are not used: axGIT asks again before it runs git in any of them. The file as it was found is kept beside it, with .changed at the end of its name.
-- The words in the code: `GitSettings.TrustNotUsed` and `SettingsSeal.CopyKept`.
-- Proved by: `AxGit.Tests/GitSealTests.A_repository_added_by_hand_is_not_trusted_and_the_other_settings_stay`.
-- From: R-53.
-
-**C-23, axFile.**
-
-- Does: Offers none of the custom programs of Open with, keeps the other settings, and keeps the file as it was found beside it with .changed at the end of its name.
-- Says: Your programs of Open with in axFile's settings were changed outside axKit and are not used. Add them again from Options, Add a program to Open with. The file as it was found is kept beside it, with .changed at the end of its name.
-- The words in the code: `FileSettings.ProgramsNotUsed` and `SettingsSeal.CopyKept`.
-- Proved by: `AxFile.Tests/FileSealTests.A_program_changed_by_hand_is_not_used_and_the_other_settings_stay`.
-- From: R-53.
-
-**C-24, axMCP.**
-
-- Does: Lists none of the user's own servers, keeps the other settings, and keeps the file as it was found beside it with .changed at the end of its name.
-- Says: Your servers in axMCP's settings were changed outside axKit and are not used. Add them again with Ctrl+N at the top level. The file as it was found is kept beside it, with .changed at the end of its name.
-- The words in the code: `MCPSettings.ServersNotUsed` and `SettingsSeal.CopyKept`.
-- Proved by: `AxMCP.Tests/MCPSealTests.A_file_from_before_the_seal_is_accepted_sealed_by_the_next_save_and_then_must_keep_its_seal`.
-- From: R-53.
-
-**C-25, axClaude.**
-
-- Does: Does not use the place of Claude Code named in the file and looks for Claude Code in the usual places; the other settings stay.
-- Says: The place of Claude Code in axClaude's settings, claudePath, was changed outside axKit and is not used: axClaude looks for Claude Code in the usual places. If it is not found, choose it again with Locate claude.exe in the notice that says so. The file as it was found is kept beside it, with .changed at the end of its name.
-- The words in the code: `AppSettings.ClaudePathNotUsed` and `SettingsSeal.CopyKept`.
-- Proved by: `AxClaude.Tests/SettingsSealTests.A_path_changed_by_hand_is_not_used_and_the_other_settings_stay`.
-- From: R-53.
-
-**C-26, every app.**
-
-- Does: AI help reads as off, with no folder Claude may read, the usual search for Claude Code and the default working folder; the model is kept. The next thing that needs the settings shows the notice AI help and does not go on with what was asked.
-- Says: AI help's settings were changed outside axKit and are not used: Claude is off, it may read no folder of yours, and Claude Code and its working folder are the usual ones. Turn Claude on and add the folders again from the axKit menu, Claude. The file as it was found is kept beside it, with .changed at the end of its name.
-- The words in the code: `AiSettings.NotUsed` and `SettingsSeal.CopyKept`.
-- The file: `AppPaths.AiHelpFile`.
-- Proved by: `AxKit.Tests/SettingsSealTests.AI_help_from_before_the_seal_is_accepted_sealed_by_the_next_save_and_then_must_keep_its_seal`.
-- From: R-53.
-
-**C-27, every app.**
-
-- Does: An agreement that something other than axKit wrote into the consent file is no agreement: nothing counts as agreed, and each access layer asks again.
-- Says: The record of what you agreed to was changed outside axKit and is not used, so axKit asks again.
-- The words in the code: `Consent.NotUsed`.
-- The file: `AppPaths.ConsentFile`.
-- Proved by: `AxKit.Tests/SettingsSealTests.A_consent_another_program_added_is_not_the_users_agreement`.
-- From: R-53.
-
-**C-28, every app.**
-
-- Does: The AI tools read as off with no paired tool; the axKit menu's AI tools submenu says why at every opening until the tools are turned on again or forgotten, and the log holds it once in a process.
-- Says: The AI tools' setting was changed outside axKit, or its key is gone: AI tools are off, and every AI tool must be allowed again.
-- The words in the code: `McpAccess.ChangedOutside`.
-- The file: `AppPaths.McpFile`.
-- Proved by: `AxKit.Tests/McpTests.A_file_counts_only_with_its_seal`.
-- From: R-56.
-
-**C-29, axHelp.**
-
-- Does: The list of the files accepted in Claude's working folder is not used when it was changed by hand or by another program: every obeyed file is asked about again.
-- Says: The list of files accepted in Claude's working folder was changed outside axKit and is not used: every such file is asked about again. (in the log; the window shows the notice of the files)
-- The words in the code: `AiFolderCheck.ListNotUsed`.
-- The file: `AppPaths.AiFolderFilesFile`.
-- Proved by: `AxKit.Tests/AiFolderCheckTests.The_accepted_list_is_for_one_folder_and_refuses_a_hand_edit`.
-- From: R-54.
-
-**C-30, every app.**
-
-- Does: The list of the reports the report form wrote is not used when it was changed outside axKit, and taking the file away does not bring back the time before it: no report saved before then is sent.
-- Says: The list of the reports axKit's report form wrote was changed outside axKit and is not used: reports saved before now are not sent. (in the log; the window says how many files were not sent)
-- The words in the code: `ReportWritten.ListNotUsed`.
-- The file: `AppPaths.ReportsWrittenFile`.
-- Proved by: `AxKit.Tests/ReportSenderTests.The_list_refuses_a_hand_edit_and_taking_it_away_does_not_bring_back_the_time_before_it`.
-- From: R-57.
-
-### A sealed setting: written by two windows
-
-**C-31, axTerminal.**
-
-- Does: A save takes another window's shells from the file only when the file's seal checks; from a file whose seal does not check it takes nothing.
-- Says: nothing: the merge needs no answer
-- Proved by: `AxTerminal.Tests/TerminalSealTests.A_save_takes_nothing_from_a_file_whose_seal_does_not_check`.
-- From: R-62.
-
 ## A key
-
-### A key: missing
-
-**C-33, every app.**
-
-- Does: A sealed file whose key file is gone is refused: its sealed settings are at their defaults until they are set again through axKit.
-- Says: the refusal sentence of each sealed file, as in its own row
-- Proved by: `AxKit.Tests/SettingsSealTests.A_sealed_file_without_its_key_file_is_refused`.
-- From: AX-5.6.
-
-### A key: cannot be opened
-
-**C-32, every app.**
-
-- Does: A key file of the settings' seal that is there and cannot be read refuses every sealed setting until a save makes a new key.
-- Says: the refusal sentence of each sealed file, as in its own row
-- Proved by: `AxKit.Tests/SettingsSealTests.A_key_file_that_cannot_be_read_refuses_everything_until_a_save_makes_a_new_one`.
-- From: AX-5.6.
 
 ### A key: held by another program
 
@@ -350,7 +324,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 - Does: Another repository put at the path of one answered for (a clone made again): the answer was for the .git it was given for: the one question comes again, and no git runs in it until it is answered (a share or a drive whose identities do not last is asked at every opening).
 - Says: Run git in this repository? (the question's title, then its words)
-- Proved by: `AxGit.Tests/GitSealTests.An_answer_holds_only_for_the_git_folder_it_was_given_for`.
+- Proved by: `AxGit.Tests/GitSettingsTests.An_answer_holds_only_for_the_git_folder_it_was_given_for`.
 - From: R-53.
 
 ## A data folder or file
@@ -406,7 +380,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-45, axTask.**
 
-- Does: An action key of a list that moves or opens, and that this install neither wrote nor accepted, says what it now does at the first press and acts at the second; a key that sets fields acts at once.
+- Does: An action key of a list that moves or opens, and that the user has not accepted, says what it now does at the first press and acts at the second; a key that sets fields acts at once.
 - Says: Ctrl+<digit> in this list now <what it does>. Press it again to do it.
 - Proved by: `AxTask.Tests/ListActionsTests.An_action_that_moves_or_opens_asks_first_and_one_that_sets_fields_does_not`.
 - From: R-72.

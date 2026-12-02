@@ -10,15 +10,16 @@ namespace AxChatLocal.Core;
 /// 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, fc00::/7 and 100.64.0.0/10 (the carrier range, which
 /// Tailscale gives its computers). The IPv6 link-local range fe80::/10 is not among them: such an address needs its
 /// zone (which network adapter), loses it on the way to the connection, and is then not reached reliably; typed in
-/// numbers it is refused, and among a name's addresses it is left out. A name (a <c>.local</c> name, a Tailscale
-/// name, a host name) is taken only when every other address it resolves to is in those ranges; everything else is
-/// refused with
+/// numbers it is refused with words of its own (<see cref="LinkLocalWords"/>), among a name's addresses it is left
+/// out, and a name left with such addresses alone is refused with the same words. A name (a <c>.local</c> name, a
+/// Tailscale name, a host name) is taken only when every other address it resolves to is in those ranges; everything
+/// else is refused with
 /// <see cref="NotLocalWords"/>. Plain <c>http://</c> is taken only when every address of the host is this computer's
 /// loopback (127.0.0.0/8, ::1, <c>localhost</c>); a server on the network needs <c>https://</c>, with a certificate
-/// Windows itself trusts, and plain http to it is refused with <see cref="PlainHttpWords"/>. Both rules are asked
-/// again as each connection is made (<see cref="AddressesFor"/>, which the window's HTTP client asks as it connects).
-/// Without a scheme <c>http://</c> is taken for the loopback in numbers and <c>localhost</c>, <c>https://</c> for
-/// everything else. An address may have a path (a server's <c>/api</c>), never a name and password, a query or a
+/// Windows itself trusts, and plain http to it is refused with <see cref="PlainHttpWords"/>. A name's addresses are
+/// asked as each connection is made, and there alone (<see cref="AddressesFor"/>, which the window's HTTP client asks
+/// as it connects). An address is always typed with its scheme: without <c>http://</c> or <c>https://</c> in front
+/// it is refused with <see cref="NoSchemeWords"/>, and none is guessed. An address may have a path (a server's <c>/api</c>), never a name and password, a query or a
 /// fragment. <see cref="Check"/> reads and does not resolve.
 /// </summary>
 public static class AddressRule
@@ -29,11 +30,17 @@ public static class AddressRule
     /// <summary>The words of a plain http address refused because it is not this computer's own.</summary>
     public static string PlainHttpWords(string host) => $"axChatLocal speaks plain http to this computer alone: {host} is on your network, so it needs https";
 
+    /// <summary>The words of an IPv6 link-local address (fe80::/10), typed in numbers or all a name resolves to.</summary>
+    public const string LinkLocalWords = "A link-local address is not taken: use the server's other address";
+
+    /// <summary>The words of a text without <c>http://</c> or <c>https://</c> in front.</summary>
+    public const string NoSchemeWords = "Type the address with http:// or https:// in front, such as http://127.0.0.1:9931";
+
     /// <summary>The words of a text that is no address.</summary>
     private static string NoAddressWords(string typed) => $"{typed} is no address: type it as http:// or https:// and the server's name or address, such as http://127.0.0.1:9931";
 
-    /// <summary>Whether words are one of the two refusals of this rule for a host, which are said as they are.</summary>
-    public static bool IsRefusal(string words, string host) => words == NotLocalWords(host) || words == PlainHttpWords(host);
+    /// <summary>Whether words are one of the refusals of this rule for a host, which are said as they are.</summary>
+    public static bool IsRefusal(string words, string host) => words == NotLocalWords(host) || words == PlainHttpWords(host) || words == LinkLocalWords;
 
     /// <summary>
     /// The address made plain (<c>http://127.0.0.1:9931</c>, a path kept without its last slash), or why it is refused,
@@ -49,28 +56,15 @@ public static class AddressRule
             return (null, "Type the server's address, such as http://127.0.0.1:9931");
         }
 
-        if (!text.Contains("://", StringComparison.Ordinal))
+        if (!text.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !text.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
         {
-            if (text.StartsWith("http:", StringComparison.OrdinalIgnoreCase) || text.StartsWith("https:", StringComparison.OrdinalIgnoreCase))
-            {
-                // A scheme mistyped (http:/name, https:name): refused here, or "http" itself would be taken as the
-                // server's name and looked up.
-                return (null, NoAddressWords(text));
-            }
-
-
-            // No scheme: plain http for this computer written in numbers or as localhost, https for everything else.
-            text = (Uri.TryCreate("http://" + text, UriKind.Absolute, out var guess) && IsThisComputer(guess.Host) ? "http://" : "https://") + text;
+            // An address is always typed with its scheme: none is guessed.
+            return (null, NoSchemeWords);
         }
 
         if (!Uri.TryCreate(text, UriKind.Absolute, out var uri) || uri.Host.Length == 0)
         {
-            return (null, NoAddressWords(typed.Trim()));
-        }
-
-        if (uri.Scheme is not ("http" or "https"))
-        {
-            return (null, "An address starts with http:// or https://");
+            return (null, NoAddressWords(text));
         }
 
         if (uri.UserInfo.Length > 0)
@@ -85,6 +79,11 @@ public static class AddressRule
 
         if (IPAddress.TryParse(HostName(uri.Host), out var number))
         {
+            if (number.IsIPv6LinkLocal)
+            {
+                return (null, LinkLocalWords);
+            }
+
             if (!IsLocal(number))
             {
                 return (null, NotLocalWords(uri.Host));
@@ -131,19 +130,22 @@ public static class AddressRule
     /// The addresses a request to a host may connect to, or why none: the address itself for one written in numbers,
     /// the loopback for <c>localhost</c>, else what <paramref name="resolve"/> gives for the name without its IPv6
     /// link-local addresses (fe80::/10: a name of the local network often has one beside its others; it is not
-    /// connected to, and is no reason to refuse the name). Refused with
+    /// connected to, and is no reason to refuse the name). Refused with <see cref="LinkLocalWords"/> for a link-local
+    /// address in numbers and for a name left with link-local addresses alone, with
     /// <see cref="NotLocalWords"/> when one of them is not local, and, for plain http (<paramref name="https"/>
     /// false), with <see cref="PlainHttpWords"/> when one of them is not this computer's loopback. Empty, with no
-    /// refusal, when the name resolves to nothing, or to link-local addresses alone. Pure but for <paramref name="resolve"/> (<see cref="Resolve"/> in
+    /// refusal, when the name resolves to nothing. Pure but for <paramref name="resolve"/> (<see cref="Resolve"/> in
     /// the window, a table in the tests).
     /// </summary>
     public static (IPAddress[]? Addresses, string? Refusal) AddressesFor(string host, bool https, Func<string, IPAddress[]> resolve)
     {
         var name = HostName(host);
-        IPAddress[] addresses = IPAddress.TryParse(name, out var number) ? [number]
+        IPAddress[] all = IPAddress.TryParse(name, out var number) ? [number]
             : name.Equals("localhost", StringComparison.OrdinalIgnoreCase) ? [IPAddress.Loopback, IPAddress.IPv6Loopback]
-            : [.. resolve(name).Where(address => !address.IsIPv6LinkLocal)];
-        return !addresses.All(IsLocal) ? (null, NotLocalWords(host))
+            : resolve(name);
+        IPAddress[] addresses = [.. all.Where(address => !address.IsIPv6LinkLocal)];
+        return all.Length > 0 && addresses.Length == 0 ? (null, LinkLocalWords)
+            : !addresses.All(IsLocal) ? (null, NotLocalWords(host))
             : !https && !addresses.All(IsLoopback) ? (null, PlainHttpWords(host))
             : (addresses, null);
     }
@@ -153,7 +155,7 @@ public static class AddressRule
     {
         try
         {
-            // Outside call, network, Chat servers: the addresses of the server's name, asked of Windows' resolver at Go and as each connection is made, so that a name is taken only while every address of it is local (CH-7.2).
+            // Outside call, network, Chat servers: the addresses of the server's name, asked of Windows' resolver as each connection is made, so that a name is taken only while every address of it is local (CH-7.2).
             return Dns.GetHostAddresses(name);
         }
         catch (Exception ex) when (ex is SocketException or ArgumentException)
@@ -164,13 +166,6 @@ public static class AddressRule
 
     /// <summary>A host as a name or a number alone: no brackets of an IPv6 address, no last dot.</summary>
     private static string HostName(string host) => host.Trim('[', ']').TrimEnd('.');
-
-    /// <summary>Whether a host is this computer without a lookup: <c>localhost</c>, or a loopback address in numbers.</summary>
-    private static bool IsThisComputer(string host)
-    {
-        var name = HostName(host);
-        return name.Equals("localhost", StringComparison.OrdinalIgnoreCase) || (IPAddress.TryParse(name, out var number) && IsLoopback(number));
-    }
 
     /// <summary>
     /// Whether two checked addresses name the same server (CH-2.4a): the same scheme, host, port and path, a last

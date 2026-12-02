@@ -114,10 +114,20 @@ public sealed class ConsentTests
         AxKit.TestShared.SettingsText.Change(consent, whole => whole["aNewerMember"] = "kept");
         Consent.Record(consent, "axPass", "KeePassXC", "1", new DateTime(2026, 11, 16));
         Assert.Contains("\"aNewerMember\": \"kept\"", File.ReadAllText(consent));
-        // The seal covers the agreements alone: both still count.
         Assert.True(Consent.Given(consent, "axGIT", "Git"));
         Assert.True(Consent.Given(consent, "axPass", "KeePassXC"));
-        Assert.Null(Consent.Problem(consent));
+
+        // Bundle AX-5.6: the file is plain data. An agreement written into it counts, a seal an earlier version
+        // wrote is passed over, and one taken out is asked again.
+        AxKit.TestShared.SettingsText.Change(consent, whole =>
+        {
+            whole["seal"] = "c2VhbCBvZiBhbiBlYXJsaWVyIHZlcnNpb24=";
+            whole["items"]!.AsArray().RemoveAt(0);
+            whole["items"]!.AsArray().Add(new System.Text.Json.Nodes.JsonObject { ["app"] = "axTerminal", ["target"] = "cmd", ["version"] = "1", ["when"] = "2026-11-16T00:00:00" });
+        });
+        Assert.False(Consent.Given(consent, "axGIT", "Git"));
+        Assert.True(Consent.Given(consent, "axPass", "KeePassXC"));
+        Assert.True(Consent.Given(consent, "axTerminal", "cmd"));
 
         var closed = Path.Combine(temp.Path, "recently-closed.json");
         RecentlyClosed.Write(closed, [new("axDown", @"C:\work\a.md")]);

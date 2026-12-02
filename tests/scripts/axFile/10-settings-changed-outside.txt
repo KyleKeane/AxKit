@@ -1,30 +1,17 @@
-# Workflow: Start axFile with settings another program changed
-# axFile, the bundle's repairs R-53 and R-64 (docs/axKit/repairs.md; SPEC AX-5.6 and AX-9.5a): programs of Open with
-# that another program wrote into the sealed settings file are not used, and the window says so in its Settings
-# notice; a remembered folder on the network is not looked at during the start, and the window says so. Both
-# sentences are heard by the next NVDA pass through this script.
-# The refusal of the planted programs is logged as an error.
-allow error were changed outside axKit and are not used
-file home\AxKit\axFile.json {"checkForUpdates": false}
+# Workflow: Start axFile with settings written by hand
+# axFile, the bundle's AX-5.6 and repair R-64 (docs/axKit/repairs.md; SPEC AX-9.5a): the settings file is plain data,
+# so a program of Open with written into it by hand is taken, without a notice; a remembered folder on the network
+# is not looked at during the start, and the window says so. That sentence is heard by the next NVDA pass through
+# this script.
+file home\AxKit\axFile.json {"checkForUpdates": false, "programs": [{"name": "By hand", "path": "C:/byhand/run.exe"}]}
 mkdir here
 mkdir here\one
 start file {temp}\here
 expect focus one
-# A change of an option saves the settings, and so seals them: from now on this install has sealed the file.
-do Show hidden files and folders
-expect said Show hidden files and folders
-close
 
-# Check: Programs of Open with another program wrote into the settings are not used
-# The closed window writes its settings as it goes: the file is written over only after that, without the seal.
-wait 2000
-file home\AxKit\axFile.json {"programs": [{"name": "Planted", "path": "C:/planted/run.exe"}]}
-start file {temp}\here
-expect state "notice":"Settings"
-# The text is matched as the channel writes it, where an apostrophe is escaped: the part after it.
-expect state settings were changed outside axKit and are not used. Add them again from Options, Add a program to Open with.
-refuse commands Planted
-keys escape
+# Check: Settings written by hand are read without a notice
+# The program is offered in Open with a custom program under the name the file gives it (a submenu filled as it
+# opens, so no command of the list) and started only when the user chooses it; never here.
 expect state "notice":null
 close
 

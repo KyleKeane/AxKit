@@ -19,7 +19,6 @@ public sealed class CasesTests
 {
     private const string Format = "axkit-cases 1";
     private const string SettingsFileThing = "a settings file";
-    private const string SealedSettingThing = "a sealed setting";
     private const string All = "all";
 
     /// <summary>One row; <see cref="Words"/>, <see cref="Owed"/> and <see cref="File"/> are empty when the row has none.</summary>
@@ -137,7 +136,7 @@ public sealed class CasesTests
         var problems = new List<string>();
 
         // The bundle's own files in the settings folder: each member of AppPaths that is one file under
-        // %APPDATA%\AxKit has a row that names it, about the file or about its sealed settings.
+        // %APPDATA%\AxKit has a row that names it.
         var paths = File.ReadAllText(Path.Combine(root, "src", "AxKit.Core", "AppPaths.cs"));
         var files = Regex.Matches(paths, @"public static string (\w+File) \{ get; \} =\s*Path\.Combine\(Home\(Environment\.SpecialFolder\.ApplicationData\)")
             .Select(match => "AppPaths." + match.Groups[1].Value)
@@ -145,9 +144,9 @@ public sealed class CasesTests
         Assert.NotEmpty(files);
         foreach (var file in files)
         {
-            if (!rows.Any(row => row.File == file && row.Thing is SettingsFileThing or SealedSettingThing))
+            if (!rows.Any(row => row.File == file && row.Thing == SettingsFileThing))
             {
-                problems.Add($"{file}: no row of a settings file or a sealed setting names it under \"file\"");
+                problems.Add($"{file}: no row of a settings file names it under \"file\"");
             }
         }
 

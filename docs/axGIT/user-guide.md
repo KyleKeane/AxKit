@@ -84,7 +84,7 @@ Each menu with its commands and their keys, as the window lists them:
 
 Everything you change is kept in `%APPDATA%\AxKit\axGIT.json`: the font and text size, the update check and the recent repositories. Options, Developer, Open settings file opens it in axJSON.
 
-The repositories you told axGIT to run git in (`trusted`) are sealed in that file: they decide whether git runs in a repository without the question, so they count only as axGIT wrote them. If you change them in the file by hand, or another program does, axGIT keeps none, keeps your other settings, and says once: "The repositories you told axGIT to run git in were changed outside axKit and are not used: axGIT asks again before it runs git in any of them." The file as it was found is kept beside it, with `.changed` at the end of its name (`axGIT.json.changed`). The seal's key is kept by Windows for your account; a program running as you could ask Windows for it, so the seal protects against a file changed by another program or by hand, a profile copied or synced from another computer, and an AI tool writing files, and not against a program that sets out to forge it.
+The repositories you told axGIT to run git in (`trusted`) are plain settings in that file, each with the identity of its `.git`: a file put back from a backup counts as it stands, and taking a repository out of the list makes axGIT ask about it again.
 
 ## Updates
 

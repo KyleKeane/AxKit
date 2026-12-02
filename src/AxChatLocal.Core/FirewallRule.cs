@@ -45,40 +45,26 @@ public static class FirewallRule
         return quoted.ToString();
     }
 
+    /// <summary>The name the offered command gave its rule before the app was renamed: such a rule counts too.</summary>
+    public const string EarlierDisplayName = "axKit: axChat's server";
+
     /// <summary>
-    /// Whether one of Windows Firewall's rules, as the registry holds them
-    /// (<c>v2.33|Action=Block|Active=TRUE|Dir=Out|App=C:\llama\llama-server.exe|Name=...|</c>, fields between bars in
-    /// any order, a path sometimes with a variable such as <c>%SystemRoot%</c>), is an active outbound block for
-    /// <paramref name="program"/>: <c>Action=Block</c>, <c>Dir=Out</c>, <c>Active=TRUE</c> and <c>App=</c> its path,
-    /// any case, and nothing that narrows it (<see cref="Narrows"/>): a rule for one protocol, some ports, other
-    /// remote addresses than the offered command's, a profile, a service or an interface type blocks a part of the
-    /// program's traffic and is not counted. A path is compared after the names every account shares
-    /// (<see cref="MachineNames"/>) are put in; one with a per cent sign left is not counted, since Windows Firewall
-    /// reads a rule outside every account, where a name of this account alone stands for nothing. Pure but for
-    /// those names' values.
+    /// Whether the rule axChatLocal offers is among Windows Firewall's rules, as the registry holds them
+    /// (<c>v2.33|Action=Block|Active=TRUE|Dir=Out|App=C:\llama\llama-server.exe|Name=axKit: axChatLocal's server|</c>,
+    /// fields between bars in any order): a rule named as the offered command names it (<see cref="DisplayName"/>, or
+    /// <see cref="EarlierDisplayName"/>) with <c>Active=TRUE</c>, <c>Dir=Out</c>, <c>Action=Block</c> and <c>App=</c>
+    /// the program's path, any case. It looks for that rule, by its name and the program's path, and judges no other
+    /// rule of the user's. Pure.
     /// </summary>
     public static bool Blocks(IEnumerable<string> rules, string program)
     {
-        var path = Path.GetFullPath(program);
         foreach (var rule in rules)
         {
             var fields = rule.Split('|');
-            var app = fields.FirstOrDefault(field => field.StartsWith("App=", StringComparison.OrdinalIgnoreCase));
-            if (app is null || !Has(fields, "Action=Block") || !Has(fields, "Dir=Out") || !Has(fields, "Active=TRUE") || Narrows(fields))
+            if ((Has(fields, "Name=" + DisplayName) || Has(fields, "Name=" + EarlierDisplayName))
+                && Has(fields, "Active=TRUE") && Has(fields, "Dir=Out") && Has(fields, "Action=Block") && Has(fields, "App=" + program))
             {
-                continue;
-            }
-
-            try
-            {
-                if (Expanded(app[4..]) is { } named && string.Equals(Path.GetFullPath(named), path, StringComparison.OrdinalIgnoreCase))
-                {
-                    return true;
-                }
-            }
-            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
-            {
-                // A rule whose path is no path is no rule for this program.
+                return true;
             }
         }
 
@@ -86,60 +72,6 @@ public static class FirewallRule
     }
 
     private static bool Has(string[] fields, string field) => fields.Contains(field, StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>The fields of a rule that say nothing of which traffic it blocks: what it does, for which program, and its name, description and group.</summary>
-    private static readonly string[] PlainFields = ["Action", "Active", "Dir", "App", "Name", "Desc", "EmbedCtxt"];
-
-    /// <summary>
-    /// Whether a rule's fields hold one that narrows it to a part of the program's traffic. The list is of the fields
-    /// that do not (<see cref="PlainFields"/>), so that a field this class does not know counts as narrowing:
-    /// <c>Protocol</c>, <c>LPort</c>, <c>RPort</c>, <c>Profile</c>, <c>Svc</c>, <c>IFType</c>, a local address, a
-    /// user, a package and whatever Windows adds later. The remote addresses (<c>RA4</c>, <c>RA6</c>) may be none, or
-    /// exactly the offered command's (<see cref="RemoteAddresses"/>).
-    /// </summary>
-    private static bool Narrows(string[] fields)
-    {
-        var remote = new List<string>();
-        foreach (var field in fields)
-        {
-            var equals = field.IndexOf('=', StringComparison.Ordinal);
-            if (equals < 0)
-            {
-                // The version first, and the empty text after the last bar.
-                continue;
-            }
-
-            var name = field[..equals];
-            if (name.Equals("RA4", StringComparison.OrdinalIgnoreCase) || name.Equals("RA6", StringComparison.OrdinalIgnoreCase))
-            {
-                remote.Add(field[(equals + 1)..]);
-            }
-            else if (!PlainFields.Contains(name, StringComparer.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return remote.Count > 0
-            && !(remote.Count == RemoteAddresses.Count && RemoteAddresses.All(address => remote.Contains(address, StringComparer.OrdinalIgnoreCase)));
-    }
-
-    /// <summary>The environment names that stand for the same folder in every account of a computer, which a rule's path may be written with (<c>%SystemRoot%</c>, <c>%ProgramFiles%</c>).</summary>
-    private static readonly string[] MachineNames = ["SystemRoot", "windir", "SystemDrive", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "ProgramData"];
-
-    /// <summary>A rule's path with the <see cref="MachineNames"/> put in; null when a per cent sign is left (another name, or a path with the sign in it), which is then no path this class can compare.</summary>
-    private static string? Expanded(string path)
-    {
-        foreach (var name in MachineNames)
-        {
-            if (System.Environment.GetEnvironmentVariable(name) is { Length: > 0 } value)
-            {
-                path = path.Replace("%" + name + "%", value, StringComparison.OrdinalIgnoreCase);
-            }
-        }
-
-        return path.Contains('%', StringComparison.Ordinal) ? null : path;
-    }
 
     /// <summary>Windows Firewall's rules now, each as its text, read from the registry (<see cref="RulesKey"/>, read only); null when they cannot be read.</summary>
     public static IReadOnlyList<string>? RulesNow()

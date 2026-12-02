@@ -157,7 +157,7 @@ The conditions:
    "The window has no command <name>". A client never widens its own access. (`CommandPalette.NeverForAiTools`.)
 9. **Never for AI tools: a key with no menu item.** Its meaning depends on the focus, which the client does not hold
    (`mcp.md` MC-D5). It is not listed.
-10. **The two switches.** Let AI tools read and open axKit must be on, its sealed file whole, and the client paired by
+10. **The two switches.** Let AI tools read and open axKit must be on, and the client paired by
     the user's own Allow; otherwise every tool is refused. Let AI tools run commands must be on as well; otherwise:
     "The user has not allowed AI tools to run commands in axKit. The user allows it in any axKit window: axKit menu,
     AI tools, Let AI tools run commands." Both are off at first, and turning the first off turns the second off.
@@ -230,7 +230,7 @@ Each origin, by function and file, down to the code that runs the command.
   CL-4.2. The older `menu` step: `AutomationChannel.Menu`, the first line of `CommandPalette.Commands` that starts
   with the text, its action, `PerformClick`.
 - CL-4.6 **An AI tool.** The client starts `AxKit.exe mcp` (`McpBroker`), which reaches the window's pipe
-  (`McpChannel`: both ends proved, the setting, the pairing); `McpChannel.Run` reads the switch from the sealed file
+  (`McpChannel`: the setting, the pairing); `McpChannel.Run` reads the switch from the setting's file
   and calls `AxKitForm.McpRunCommand` (`AxKitForm.Mcp.cs`) on the window's thread: the gate's conditions of the
   window (`CommandGate.Window` with the facts of `McpGateState`: the app, the switch, the key test, a notice, a
   Windows dialog, the user's hands, in that order; the words of each from `McpRun.Refusal`), then `ToolEntries`

@@ -212,7 +212,8 @@ gets its page shown in place of the transcript while it holds the screen, and no
   "<name> is a shell of your own, started with the command line <line>"): another command line, under Custom or
   under the same name, asks again, and so does every custom or user's shell agreed to in 5.9.0 or earlier, once, since that
   agreement was for the name "Custom shell" alone. The system line of the start names the command line (AT-4.3).
-  The command lines themselves are under the settings' seal (AT-8.1a).
+  The command lines themselves are plain data in the settings file (AT-8.1a): this question is what stands before
+  the first start of one.
 - AT-1.7 **The shell ends** (`exit` typed, a crash): the system line `The shell ended with code 0`, the announcement
   "The shell ended", the status `Shell ended`; Enter in the field then keeps its text and announces "The shell ended.
   Ctrl+Shift+R starts it again" (axClaude FR-2.1). Closing the window ends the shell and whatever runs in it; while a
@@ -432,12 +433,11 @@ file). The speech of output (AT-5.3) and the texts of the notices are the rest.
   `soundOnBell` on, `clickOnNewLine` on, `workingMusic` off, `backgroundAlert` off, `flashTaskbar` on, `outputSpeech`
   `none`, `announceQuestions` on, `announceDone` on, `markerTimeStamps` off, `showMarkers` on, `joinWrappedLines` on, `maxTranscriptLines` 20000, and the
   window base's font, update check and window fields. Unknown or out-of-range values fall back to the defaults.
-- AT-8.1a **The shells are sealed** (bundle AX-5.6, 2026-11-16, `repairs.md` R-53): `shell`, `customShell` and
-  `userShells` are under the file's `seal`, written at every save. A file whose seal does not check starts the
-  machine's default shell, holds no custom command line and no shells of the user's, keeps every other setting, and
-  says once, as a system line at the start: "Your shells in axTerminal's settings were changed outside axKit and are
-  not used. Add them again from Session, Add a shell." A file from before the seal is accepted and sealed at its next
-  save, which the first start of a shell is. `TerminalSettings`, tested in `TerminalSealTests`.
+- AT-8.1a **The shells are plain data** (bundle AX-5.6, the maintainer's decision of 2026-12-02): `shell`,
+  `customShell` and `userShells` are used as the file holds them, whoever wrote them, a hand edit and a restored
+  backup included; the `seal` an earlier version wrote into the file is passed over. The first start of a custom
+  shell or a shell of the user's asks for its command line (AT-1.6b). `TerminalSettings`, tested in
+  `TerminalSettingsTests`.
 - AT-8.2 The log is `%LOCALAPPDATA%\AxKit\logs\axTerminal.log`: the shell's start with its command line and folder,
   its exit code, restarts, errors; never a command or a line of output (a command can hold a secret). Options →
   Developer → Record raw stream writes the console stream to a `.vt` file in the PtyCapture format for a fixture

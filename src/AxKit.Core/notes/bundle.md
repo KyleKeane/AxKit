@@ -20,7 +20,7 @@
   the web page, the `winget install` line).
 - `BundleInfo`: the version, read from the executable.
 - `AppPaths` (AX-5.1): settings, logs, updates and the recently closed list under the `AxKit` folders; `ChatKeysFolder` (2026-11-30, docs/axChatLocal/SPEC.md CH-7.3), axChatLocal's keys under the local folder, one DPAPI file a server address; `UserFolder` (AX-5.11), what the user writes, in Documents, with `TemplatesRoot`, `TasksFolder` and `ChatConversationsFolder` (axChatLocal's kept conversations, CH-5.3, encrypted files written only while their option is on) in it, and `TakeOverUserFolders`, the first start's move of the earlier folders into it (guarded by `IsTaskFolder` and `NamesFolder`); `ConsentFile`;
-  `SettingsFolder` and `SettingsSealFile` (AX-5.6);
+  `SettingsFolder`;
   `TakeOverOldFolders` (AX-5.4, 2026-11-05), the Axit folders of up to 4.0.0 moved into them on the first start
   through `TakeOverFolder` (since 2026-11-27 the whole folder in one rename when the new one is not there, entry by
   entry only into a folder that exists, and nothing for a path that is not whole; `DocumentsFolderFor` gives
@@ -28,8 +28,7 @@
   keeps one process of a background app (axStart, axClip, axHelp, axDescribe), marked with the run's folder in a test
   run so that the run's app and the user's own never count as one.
 - `Ai` (docs/axKit/ai-help.md, 2026-11-09): `AiSettings` (AH-1.1: `ai-help.json`, the switch, the folders Claude
-  may read, the model, `claudePath`, and `WorkingFolder` (the switch, the folders, `claudePath` and the working
-  folder under the bundle's seal, AH-1.1a, `notes/safety.md`; a refused file gives Claude off and no folders) with `DefaultWorkingFolder`, `Documents\axKit\Claude` or the
+  may read, the model, `claudePath`, and `WorkingFolder` (plain data, bundle AX-5.6: what the file says is used) with `DefaultWorkingFolder`, `Documents\axKit\Claude` or the
   test run's home, `EnsureWorkingFolder`, AH-2.1, AH-D6, 5.6.0), `AiRequest` (the command line of `claude -p`, the
   process started in the working folder with every allowed folder as `--add-dir`, the run with the prompt on standard
   input; `Line` is `ClaudeCodeProgram.LineFor` over `Arguments`, and a refused line, a `claude.cmd` with a folder
@@ -54,10 +53,9 @@
   the file over, since 2026-11-27), `Withdraw`, `WithdrawAll` (Forget AI tools), `Line` for About, Licence;
   the targets' words and addresses (`ClaudeCode`, `Git`, `KeePassXC`, `Shell` per shell, `Server` per host, `AiTool`,
   `For` from an installed program's name, which throws for a name it does not know). Tested in `ConsentTests`.
-  Under the bundle's seal since 2026-11-16 (AX-5.6, R-53; `notes/safety.md`): `Read` gives nothing when the seal does
-  not check, `Problem` gives the sentence `NotUsed` for the question that follows, every write seals (app, target,
-  version; not the date); `CommandLineShell`, the target of axTerminal's custom shell and the user's shells, names
-  the command line, so that one line's agreement is not another's. Tested in `SettingsSealTests`. `ConsentTarget.Name`
+  The file is plain data (AX-5.6, 2026-12-02; `notes/safety.md`): an agreement it holds counts, whoever wrote it.
+  `CommandLineShell`, the target of axTerminal's custom shell and the user's shells, names
+  the command line, so that one line's agreement is not another's. `ConsentTarget.Name`
   (R-61) is what the notice's sentences call the program: `Program` itself unless the target is longer than a name
   (axMCP's `ServerConsent`, whose target holds the whole of what would run).
 - `Theme` with `ThemeColor` (docs/axKit/theme.md, 2026-11-09): the theme file `%APPDATA%\AxKit\theme.json`, one for the
@@ -84,12 +82,12 @@
   (`WithoutWhatDoesNotRead`); a file that is there and cannot be opened is tried again, then never saved over in
   that process (`NotRead`, R-51). `Heading` is the sentence a window says before a load's error text: that the file
   was read except for the settings named (`PartlyReadHeading`), or that it could not be read and the defaults are
-  used (`NotReadHeading`). `Save` returns whether it wrote, for `SettingsSeal.Remember`. A save keeps what
+  used (`NotReadHeading`). `Save` returns whether it wrote. A save keeps what
   another window saved meanwhile (AX-5.7, R-62): `Views` holds this window's settings per file as JSON (set by `Load`
   and by each `Save`, or by an app's own load through `TakeView` after it put the values in order; `Read` reads a
   file without touching the view, for a window that only looks at what another saved: a `Load` there made the next
   save undo the other window's changes, the second look at 07535342, M1 and L3; `Load` and `TakeView` only where a settings object is first made, `SettingsLoadPlacesTests`; only `TakeView` lifts `NotRead`, never `Read`, and `PassedOver` asks it, the second look at 1efae85d, H1; only a load that could not open the file sets it, `PassOver`, called by `Load` and axClaude's `AppSettings.Load`, never by `Read`, the second look at 3f36a19a, H1; `Save`'s `first`, a step on the window's settings inside the mutex, L1, and its `alwaysMine`, the members written as the window holds them whatever the view, axClaude's trusted folders, H2 of the look at 3f36a19a), `Merged` takes the file's value of every top-level member this window did not change, whole
-  (no list merging); a sealed class hands `Save` its seal check for the file and its sealing for what is written.
+  (no list merging).
   `NotWritten` and `NotWrittenOnce` are the sentence of a file that could not be written (AX-5.9, R-63);
   `PassedOverSaid` and `PassedOverOnce` the sentence of a save passed over, said by `AxKitForm.SaveSettings` once a
   run (H1 of the look at 3f36a19a). `BundleSettings.Read` and `AiSettings.Read` look without the view (L4).
@@ -130,6 +128,6 @@
   people say them; `CommandText` is how every command is written, by its name and key, an entry of a numbered list of
   the user's things by its menus and its number ("Session, Open recent file, entry 2", 2026-11-25). The window base
   fills one (`AxKitForm.Recent`). Tested in `RecentActionsTests`.
-- `Ai/AiFolderCheck` (docs/axKit/ai-help.md AH-7.8, repairs R-54, 2026-11-16): the files in Claude's working folder that Claude Code obeys and axKit did not write, found by name and place (`.mcp.json`; the two settings files for their `hooks` member alone, hashed by that member's text; every file under `.claude\skills`, `commands`, `output-styles`, `plugins`, `agents`, `rules` but axKit's two rules and a file the caller wrote that still holds its text), each with a SHA-256. `NewOrChanged` compares them with the accepted list (`AppPaths.AiFolderFilesFile`, by folder, under `SettingsSeal`; a refused list is empty), `Accept` writes the user's Start anyway, `NoticeTitle` and `NoticeText` are the notice's words. axHelp's window asks (HE-2.9); never flag `CLAUDE.md`, or a settings file for its permission answers. `AiRequest.Arguments` carries `--strict-mcp-config` and `--settings <AppPaths.ClaudeNoHooksFile>` (AH-2.6), so a question obeys no hook and no server of the folder. Tested in `AiFolderCheckTests` and `AiTests`.
+- `Ai/AiFolderCheck` (docs/axKit/ai-help.md AH-7.8, repairs R-54, 2026-11-16): the files in Claude's working folder that Claude Code obeys and axKit did not write, found by name and place (`.mcp.json`; the two settings files for their `hooks` member alone, hashed by that member's text; every file under `.claude\skills`, `commands`, `output-styles`, `plugins`, `agents`, `rules` but axKit's two rules and a file the caller wrote that still holds its text), each with a SHA-256. `NewOrChanged` compares them with the accepted list (`AppPaths.AiFolderFilesFile`, by folder, a plain file, AX-5.6), `Accept` writes the user's Start anyway, `NoticeTitle` and `NoticeText` are the notice's words. axHelp's window asks (HE-2.9); never flag `CLAUDE.md`, or a settings file for its permission answers. `AiRequest.Arguments` carries `--strict-mcp-config` and `--settings <AppPaths.ClaudeNoHooksFile>` (AH-2.6), so a question obeys no hook and no server of the folder. Tested in `AiFolderCheckTests` and `AiTests`.
 
 - `CustomSounds.MaxBytes` (2026-11-27): a sound file over 64 MB is refused by its length in `Or`, before any of it is read.

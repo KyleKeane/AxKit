@@ -271,12 +271,11 @@ mode each is simply absent, and the window says so where the user would look for
 - SM-7.1 **The folder's trust.** The interactive program asks before it works in a folder it has not seen; the
   stream does not ask (measured: twenty cases in new folders, no question). A project's own settings can name
   programs for Claude Code to run. So before the first start of the stream source in a folder, the window asks,
-  in a notice, with No as the default, and remembers a yes for that folder under the settings' seal, as axGIT
-  remembers a trusted repository: built 2026-12-01 at the maintainer's decision CC-D5 (axClaude's sealed
-  `trustedFolders`, the rule `AxClaude.Core/Streaming/FolderTrust`, which M1 of docs/axChatLocal/claude-code-source.md
+  in a notice, with No as the default, and remembers a yes for that folder in the settings, as axGIT
+  remembers a trusted repository: built 2026-12-01 at the maintainer's decision CC-D5 (axClaude's
+  `trustedFolders`, plain data since 2026-12-02, bundle AX-5.6; the rule `AxClaude.Core/Streaming/FolderTrust`, which M1 of docs/axChatLocal/claude-code-source.md
   moves into `AxKit.ClaudeCode` unchanged). The question is asked only for a folder not yet trusted; Session, Forget
-  this folder's trust, takes a yes back for the window's folder; a list changed outside axKit, or in a file without a
-  seal, trusts no folder and says so. Each change of the list is made over the list as the file has it at the save,
+  this folder's trust, takes a yes back for the window's folder. Each change of the list is made over the list as the file has it at the save,
   inside the save's mutex, so another window never writes a forgotten folder back and a trust and a forget one after
   the other end as the last says; the window asks and Forget checks over the file's list as it is then, read off the
   window's thread, so a folder another window forgot is not trusted here (the second look at 1efae85d, M1 and L1).
@@ -572,7 +571,7 @@ off: they are the maintainer's to change by ear once the mode can be used, and e
 1. Whether this is the seam: one model with two sources, the screen's machinery left where it is. Decided
    2026-11-17: yes, and the first stage built at once.
 2. The trust question's words, and whether a yes is remembered for a folder or asked at every first start. Decided
-   2026-12-01 (CC-D5): remembered for each folder under the seal, with a command to forget it (SM-7.1); the words
+   2026-12-01 (CC-D5): remembered for each folder, with a command to forget it (SM-7.1); the words
    stay the maintainer's to hear.
 3. The permission question's answers and their words (four since 2026-11-26, with "No, and tell Claude why"); whether "do not ask again in this session" is offered
    at all.
@@ -722,7 +721,7 @@ was: its stand-in scripts pass unchanged, and nothing of its code runs different
   "Start Claude Code in this folder?", with why the window asks and the folder. Enter and Escape are no ("Do not
   start"); the yes is its own button. A no leaves a line that says so, and the next start asks again. As built that
   day, a yes held for the folder while the window was open; since 2026-12-01 (CC-D5, point 2 of section 12) it is
-  remembered for the folder under the settings' seal, and Session, Forget this folder's trust, takes it back.
+  remembered for the folder in the settings, and Session, Forget this folder's trust, takes it back.
 - The pipe (SM-7.3): `AskChannel`, the window's end, new for each start of Claude Code, open to this Windows account
   alone, its name and secret given to Claude Code's environment and written nowhere. One connection is one
   question; its thread waits for the answer as long as the user takes. Stopping Claude stops the pipe, and a

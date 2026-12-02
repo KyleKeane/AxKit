@@ -87,8 +87,8 @@ when you send a report; axChatLocal's last below:
   network unencrypted, and plain http to it is refused before anything is sent, by the same check at each
   connection. An https server's certificate is Windows' own to verify, and axChatLocal asks nothing about it and keeps
   none. For that verdict Windows fetches nothing from an address the certificate names: a missing issuer's
-  certificate is not downloaded and revocation is not asked; Windows may still ask Microsoft about a root
-  certificate it does not know. The server is reached directly, never through a proxy, no redirect is followed, and
+  certificate is not downloaded and revocation is not asked; a root certificate this computer does not
+  have yet is not fetched either. The server is reached directly, never through a proxy, no redirect is followed, and
   no cookie a server sets is kept. What a server does with
   your words is its own: a server on your computer keeps them on your computer; one on your local network is a
   computer of that network's. axChatLocal keeps no conversation until you turn on Options, Keep
@@ -283,10 +283,9 @@ turning the access off ends access at the next call and turns Let AI tools run c
 ## What stays on your computer
 
 - **Settings**: `%APPDATA%\AxKit`, one file per app.
-- **The settings' seal**: `%LOCALAPPDATA%\AxKit\settings-seal.key`, a key made on this computer and kept encrypted for
-  your Windows account, with the names of the settings files it has sealed. With it axKit knows whether a setting that
-  decides what is run or read was written by axKit. A file refused for a changed setting is kept beside the settings
-  file with `.changed` at the end of its name.
+- **Two key files of earlier versions**: `%LOCALAPPDATA%\AxKit\settings-seal.key` and `mcp.key` beside it, made by
+  5.9.0 to 5.10.0 for a seal on the settings. This version neither reads nor writes them; you can delete them, and
+  the `.changed` copies of settings files those versions left beside the settings.
 - **The files you accepted in Claude's working folder**: `%APPDATA%\AxKit\ai-folder-files.json`, with the folder, each
   file's path and a hash of it, never a file's text.
 - **The list of reports axKit wrote**: `%APPDATA%\AxKit\reports-written.json`, the file name and the id of each report

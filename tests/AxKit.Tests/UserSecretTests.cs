@@ -18,14 +18,16 @@ public sealed class UserSecretTests
     [Fact]
     public void A_text_protected_for_a_purpose_comes_back_only_for_that_purpose()
     {
-        var kept = UserSecret.Protect("a conversation", "axChatLocal conversation");
+        var kept = UserSecret.Protect("a conversation", AxChatLocal.Core.KeptConversations.Purpose);
 
-        Assert.Equal("a conversation", UserSecret.Unprotect(kept, "axChatLocal conversation"));
-        Assert.Null(UserSecret.Unprotect(kept, "axChatLocal key"));
+        Assert.Equal("a conversation", UserSecret.Unprotect(kept, AxChatLocal.Core.KeptConversations.Purpose));
+        Assert.Null(UserSecret.Unprotect(kept, AxChatLocal.Core.ChatKeys.Purpose));
+        Assert.Null(UserSecret.Unprotect(kept, AxChatLocal.Core.KeptConnection.PromptPurpose));
+        Assert.Equal(["axChatLocal conversation", "axChatLocal key", "axChatLocal system prompt"], [AxChatLocal.Core.KeptConversations.Purpose, AxChatLocal.Core.ChatKeys.Purpose, AxChatLocal.Core.KeptConnection.PromptPurpose]);
         Assert.Null(UserSecret.Unprotect(kept));
         // One without a purpose is read as before, and not for a purpose.
         var plain = UserSecret.Protect("a token");
         Assert.Equal("a token", UserSecret.Unprotect(plain, null));
-        Assert.Null(UserSecret.Unprotect(plain, "axChatLocal key"));
+        Assert.Null(UserSecret.Unprotect(plain, AxChatLocal.Core.ChatKeys.Purpose));
     }
 }

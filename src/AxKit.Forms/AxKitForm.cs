@@ -198,7 +198,7 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>The settings file could not be read and the defaults are in use, or some of its values were not understood and the rest is in use (AX-5.3; <c>SettingsFile.Heading</c> says which): a notice at the first showing, unless the window says it another way (the console windows write a system line).</summary>
     protected virtual void SettingsNotRead(string error) =>
-        ShowNotice(Notice.Plain("Settings", SettingsSeal.IsRefusal(error) ? error : $"{SettingsFile.Heading(error)}\n{error}").ByItself());
+        ShowNotice(Notice.Plain("Settings", $"{SettingsFile.Heading(error)}\n{error}").ByItself());
 
     // ---- the menus every window has (AX-6.5, AX-9) ----
 

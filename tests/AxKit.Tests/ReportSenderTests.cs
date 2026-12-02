@@ -367,33 +367,20 @@ public sealed class ReportSenderTests : IDisposable
     }
 
     [Fact]
-    public async Task The_list_refuses_a_hand_edit_and_taking_it_away_does_not_bring_back_the_time_before_it()
+    public void The_list_is_plain_data_what_it_names_counts_and_without_it_the_list_is_not_kept_yet()
     {
         Save("Mine", "my words");
-        Plant("Planted.json", "planted");
+        var planted = Plant("Planted.json", "planted");
+        Assert.False(ReportWritten.Holds(ReportWritten.Names(_written), planted, null));
 
-        // A name written into the list by hand: the seal does not check, the list counts as empty, nothing goes.
+        // Bundle AX-5.6: a name in the list counts, whoever wrote it; a seal an earlier version wrote is passed over.
         var text = File.ReadAllText(_written);
-        File.WriteAllText(_written, text.Replace("\"mine.json\"", "\"mine.json\", \"planted.json\"", StringComparison.Ordinal));
-        Assert.Empty(ReportWritten.Names(_written)!);
-        var edited = new Fake();
-        var outcome = await Send(edited);
-        Assert.Equal(0, outcome.Sent);
-        Assert.Equal(2, outcome.NotOfTheForm);
-        Assert.Empty(edited.Requests);
+        File.WriteAllText(_written, text.Replace("\"mine.json\"", "\"mine.json\", \"planted.json\"", StringComparison.Ordinal).Replace("{", "{ \"seal\": \"c2VhbA==\",", StringComparison.Ordinal));
+        Assert.True(ReportWritten.Holds(ReportWritten.Names(_written), planted, null));
 
-        // The list deleted: this install kept one, so it is kept and empty, never "not kept yet".
+        // The list deleted: it is not kept yet, as before the first report this version saved (RP-6.9).
         File.Delete(_written);
-        Assert.Empty(ReportWritten.Names(_written)!);
-        var deleted = new Fake();
-        Assert.Equal(2, (await Send(deleted)).NotOfTheForm);
-        Assert.Empty(deleted.Requests);
-
-        // The next report of the form's is on the list again and goes; the others stay.
-        Save("Next", "next words", minutesAgo: 1);
-        var next = await Send(new Fake().Answer(HttpStatusCode.NotFound, "no blocklist").Answer(HttpStatusCode.Created, Issue(61)));
-        Assert.Equal(1, next.Sent);
-        Assert.Equal(2, next.NotOfTheForm);
+        Assert.Null(ReportWritten.Names(_written));
     }
 
     [Fact]

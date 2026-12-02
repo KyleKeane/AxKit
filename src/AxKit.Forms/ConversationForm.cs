@@ -305,7 +305,7 @@ public abstract class ConversationForm : AxKitForm
 
     /// <summary>A settings file that could not be read is a system line, not a notice over the start of the program.</summary>
     protected override void SettingsNotRead(string error) =>
-        Model.AddSystemLine(SettingsSeal.IsRefusal(error) ? error : SettingsFile.Heading(error) + " " + error);
+        Model.AddSystemLine(SettingsFile.Heading(error) + " " + error);
 
     /// <summary>A sentence about the start is a system line (AX-9.5a).</summary>
     protected override void StartNote(string sentence) => Model.AddSystemLine(sentence);

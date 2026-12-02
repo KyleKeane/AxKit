@@ -34,8 +34,9 @@ public sealed record KeptEntry(string FileName, DateTime Started, string FirstWo
 /// (<c>2026-11-30 1612 1.axchatlocal</c>), never by a word of it, since a file's name is no secret. A new file takes its
 /// name only where no file has it (<see cref="WriteNew"/>); a rewrite replaces a file that is there and never makes
 /// one again, so that a conversation removed stays removed (<see cref="Rewrite"/>). Two windows may open one file:
-/// the last save wins. Only files named so are listed, opened, removed by their age or removed at the user's word;
-/// nothing else in the folder is touched but a kept file's own leftover temporary file. Every read and write is the
+/// the last save wins, and of two saves of one conversation at the same instant one can fail and says so, since a
+/// kept file has one temporary name (<see cref="TemporaryOf"/>). Only files named so are listed, opened, removed by
+/// their age or removed at the user's word; nothing else in the folder is touched but a kept file's own temporary file. Every read and write is the
 /// caller's to run off the window's thread (root rule 3), and none of them throws.
 /// </summary>
 public static class KeptConversations
@@ -48,8 +49,8 @@ public static class KeptConversations
     /// <summary>The longest first words a row shows.</summary>
     public const int FirstWordsLength = 80;
 
-    /// <summary>The purpose a kept file is protected for (DPAPI's extra entropy): a blob of another of axChatLocal's purposes is no conversation. Its words hold the name the app had until 2026-12-02: the purpose is part of the protection, and a conversation kept before the rename opens only with it.</summary>
-    public const string Purpose = "axChat conversation";
+    /// <summary>The purpose a kept file is protected for (DPAPI's extra entropy): a blob of another of axChatLocal's purposes is no conversation.</summary>
+    public const string Purpose = "axChatLocal conversation";
 
     /// <summary>What a rewrite answers when the file is not there any more: removed in another window, outside axChatLocal, or for its age.</summary>
     public const string GoneWords = "its file is gone: it was removed outside this window, or for its age";
@@ -60,8 +61,8 @@ public static class KeptConversations
     /// <summary>The name of a kept file: the date, the time to the minute, a number, the extension; ASCII digits alone.</summary>
     private static readonly Regex NamePattern = new(@"^([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{4}) ([0-9]{1,6})\.axchatlocal$", RegexOptions.CultureInvariant);
 
-    /// <summary>A kept file's own temporary file, left by a write that ended in the middle: its name, a dot, 32 hexadecimal digits, ".tmp".</summary>
-    private static readonly Regex TemporaryPattern = new(@"^(.+\.axchatlocal)\.[0-9a-f]{32}\.tmp$", RegexOptions.CultureInvariant);
+    /// <summary>A kept file's one temporary file, which every write of it writes first and writes over: its path and ".tmp".</summary>
+    public static string TemporaryOf(string path) => path + ".tmp";
 
     /// <summary>The kept name of a start and a number: "2026-11-30 1612 1.axchatlocal". Pure: no word of the conversation is in it.</summary>
     public static string NameOf(DateTime started, int number) =>
@@ -208,7 +209,7 @@ public static class KeptConversations
         }
 
         var path = Path.Combine(folder, fileName);
-        var temporary = $"{path}.{Guid.NewGuid():N}.tmp";
+        var temporary = TemporaryOf(path);
         try
         {
             var bytes = Encoding.UTF8.GetBytes(Encrypted(conversation));
@@ -253,7 +254,7 @@ public static class KeptConversations
             return GoneWords;
         }
 
-        var temporary = $"{path}.{Guid.NewGuid():N}.tmp";
+        var temporary = TemporaryOf(path);
         try
         {
             WriteTemporary(temporary, Encoding.UTF8.GetBytes(Encrypted(conversation)));
@@ -279,7 +280,7 @@ public static class KeptConversations
     private static void WriteTemporary(string temporary, byte[] bytes)
     {
         // Data written, the kept conversations: the encrypted text beside its file, before it takes the file's place.
-        using var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        using var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None);
         stream.Write(bytes);
         stream.Flush(flushToDisk: true);
     }
@@ -293,7 +294,7 @@ public static class KeptConversations
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // The write's own failure is the one to say; the retention removes what is left.
+            // The write's own failure is the one to say; the file's next write writes over what is left.
         }
     }
 
@@ -378,13 +379,10 @@ public static class KeptConversations
             ? [.. files.Where(file => IsKeptName(file.Name) && file.WrittenUtc < cutoff).Select(file => file.Name)]
             : [];
 
-    /// <summary>
-    /// Removes the kept files older than the retention (at axChatLocal's start), and a kept file's leftover temporary file
-    /// older than it; the number of kept files removed.
-    /// </summary>
+    /// <summary>Removes the kept files older than the retention (at axChatLocal's start), each with its temporary file; the number of kept files removed.</summary>
     public static int RemoveExpired(string folder, KeepFor keep, DateTime nowUtc)
     {
-        if (Cutoff(nowUtc, keep) is not { } cutoff || !Directory.Exists(folder))
+        if (Cutoff(nowUtc, keep) is null || !Directory.Exists(folder))
         {
             return 0;
         }
@@ -392,17 +390,7 @@ public static class KeptConversations
         try
         {
             var files = NamesIn(folder).Select(name => (name, File.GetLastWriteTimeUtc(Path.Combine(folder, name)))).ToList();
-            var removed = Expired(files, nowUtc, keep).Count(name => Remove(folder, name) is null);
-            foreach (var temporary in Directory.GetFiles(folder, "*.tmp").Select(Path.GetFileName).OfType<string>())
-            {
-                if (TemporaryPattern.Match(temporary) is { Success: true } match && IsKeptName(match.Groups[1].Value)
-                    && File.GetLastWriteTimeUtc(Path.Combine(folder, temporary)) < cutoff)
-                {
-                    Discard(Path.Combine(folder, temporary));
-                }
-            }
-
-            return removed;
+            return Expired(files, nowUtc, keep).Count(name => Remove(folder, name) is null);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -415,8 +403,8 @@ public static class KeptConversations
         count == 1 ? $"1 kept conversation older than {Words(keep)} was removed" : $"{count} kept conversations older than {Words(keep)} were removed";
 
     /// <summary>
-    /// Removes one kept conversation, its file deleted (CH-5.3, D4), and with it the temporary files a write of that
-    /// file left when it ended in the middle, which hold the conversation too. Null when it was there and is gone;
+    /// Removes one kept conversation, its file deleted (CH-5.3, D4), and with it the temporary file a write of that
+    /// file left when it ended in the middle, which holds the conversation too. Null when it was there and is gone;
     /// else why not: that it is gone already, or the system's words.
     /// </summary>
     public static string? Remove(string folder, string fileName)
@@ -436,31 +424,12 @@ public static class KeptConversations
                 File.Delete(path);
             }
 
-            DiscardTemporaries(folder, fileName);
+            Discard(TemporaryOf(path));
             return there ? null : "it is gone already";
         }
         catch (Exception ex)
         {
             return ex.Message;
-        }
-    }
-
-    /// <summary>The temporary files of one kept file discarded; one that cannot be removed now is left to the retention, without a word (the removal itself is what is said).</summary>
-    private static void DiscardTemporaries(string folder, string fileName)
-    {
-        try
-        {
-            foreach (var temporary in Directory.GetFiles(folder, "*.tmp"))
-            {
-                if (TemporaryPattern.Match(Path.GetFileName(temporary)) is { Success: true } match && string.Equals(match.Groups[1].Value, fileName, StringComparison.OrdinalIgnoreCase))
-                {
-                    Discard(temporary);
-                }
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // The folder cannot be listed now.
         }
     }
 

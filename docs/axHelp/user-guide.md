@@ -151,12 +151,11 @@ setting at its default and every other setting as you had it, and it names the v
 were not understood and are at their defaults", then the names. A copy of the file as it was is kept beside it, with .bad
 at the end of its name.
 
-A setting that decides what is run or what Claude may read counts only as axKit wrote it: the place of Claude Code,
-the switch Use Claude in axKit, the folders Claude may read and Claude's working folder, and in the other apps a
-shell, a server, a program or a trusted repository. When such a setting was changed in its settings file outside
-axKit, by hand or by another program, it is not used: it is at its default, the app says that it was changed outside
-axKit and is not used, and your other settings stay. The file as it was found is kept beside it, with .changed at the
-end of its name.
+A settings file is plain data: what it says is used, whoever wrote it. A setting you change in the file by hand, or
+a file you put back from a backup, counts as it stands: the place of Claude Code, the switch Use Claude in axKit, the
+folders Claude may read and Claude's working folder, and in the other apps a shell, a server, a program or a
+repository you answered for. Starting a program a settings file names still asks the first time, where the app asks
+before it starts one.
 
 ## About
 

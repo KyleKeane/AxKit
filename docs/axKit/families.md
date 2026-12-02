@@ -366,7 +366,7 @@ Something wants an answer or your attention, and you did not start it at that mo
   - Heard: sound `Notice`.
   - Said: 'Claude asks to use axKit', with a consent box; Deny is the default.
   - In: Every window.
-- `notice-by-itself`: A notice opened that no command of yours asked for: an update was found at start, the settings could not be read or saved or were changed outside axKit, a hotkey is taken, a program is missing, the folder is gone, a repository wants to be trusted, the window met an unexpected error.
+- `notice-by-itself`: A notice opened that no command of yours asked for: an update was found at start, the settings could not be read or saved, a hotkey is taken, a program is missing, the folder is gone, a repository wants to be trusted, the window met an unexpected error.
   - Started by: `job`, `timer`, `system`, `program`, `other-window`.
   - Heard: sound `Notice`.
   - Said: The notice's own text. Enter, Escape and the other keys that answer it are held for a second after it shows, and again for a second after you come back to it, so that a key already on its way answers nothing.

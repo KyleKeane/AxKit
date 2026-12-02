@@ -15,19 +15,17 @@ public sealed class AcceptedFolder
     public List<ObeyedFile> Files { get; set; } = [];
 }
 
-/// <summary>The accepted files of every working folder (<see cref="AppPaths.AiFolderFilesFile"/>), with the settings' seal over all of it.</summary>
+/// <summary>The accepted files of every working folder (<see cref="AppPaths.AiFolderFilesFile"/>).</summary>
 public sealed class AiFolderAccepted
 {
     public List<AcceptedFolder> Folders { get; set; } = [];
-
-    public string Seal { get; set; } = string.Empty;
 }
 
 /// <summary>
 /// The files in Claude's working folder that can make Claude Code run something by itself and that axKit did not
 /// write (docs/axKit/ai-help.md AH-7.8; repairs.md R-54): found by name and place alone, each with a hash, and
-/// compared with the list the user last accepted, which is kept under the settings' seal
-/// (<see cref="SettingsSeal"/>). Pure but for the files it is given; no network, no reasoning. What counts:
+/// compared with the list the user last accepted, a plain file (bundle AX-5.6). Pure but for the files it is given;
+/// no network, no reasoning. What counts:
 /// <c>.mcp.json</c>; <c>.claude\settings.json</c> and <c>.claude\settings.local.json</c> only for their
 /// <c>hooks</c> member (or when they are no JSON), since their other members are the user's answers and change in
 /// normal use; every file under <c>.claude\skills</c>, <c>commands</c>, <c>output-styles</c>, <c>plugins</c>,
@@ -120,8 +118,8 @@ public static class AiFolderCheck
 
     /// <summary>
     /// The user's "Start anyway and remember these files": the files join the folder's accepted list as they were
-    /// shown, so that one changed since is named again, and the list is written with its seal. False when it could
-    /// not be written; the answer still counts for this start.
+    /// shown, so that one changed since is named again, and the list is written. False when it could not be
+    /// written; the answer still counts for this start.
     /// </summary>
     public static bool Accept(string folder, string acceptedFile, IReadOnlyList<ObeyedFile> files)
     {
@@ -141,14 +139,7 @@ public static class AiFolderCheck
                 entry.Files.Add(file);
             }
 
-            list.Seal = SettingsSeal.Of(acceptedFile, SealedText(list));
-            if (!SettingsFile.Save(acceptedFile, list))
-            {
-                return false;
-            }
-
-            SettingsSeal.Remember(acceptedFile);
-            return true;
+            return SettingsFile.Save(acceptedFile, list);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -185,48 +176,20 @@ public static class AiFolderCheck
         return text.ToString();
     }
 
-    /// <summary>What the log says when the list's seal does not check; the list is then empty, and every file is asked about again.</summary>
-    public const string ListNotUsed = "The list of files accepted in Claude's working folder was changed outside axKit and is not used: every such file is asked about again.";
-
     /// <summary>
-    /// The accepted list read; empty when it is missing, cannot be read, or its seal does not check. Loaded with this
-    /// window's view of the file when it is changed and saved next (<paramref name="toChange"/>), read without it when
-    /// it is only looked at (R-62, <see cref="SettingsFile.Read{T}"/>).
+    /// The accepted list read; empty when it is missing or cannot be read. Loaded with this window's view of the file
+    /// when it is changed and saved next (<paramref name="toChange"/>), read without it when it is only looked at
+    /// (R-62, <see cref="SettingsFile.Read{T}"/>).
     /// </summary>
     private static AiFolderAccepted Load(string acceptedFile, bool toChange)
     {
-        string? error;
-        var list = toChange ? SettingsFile.Load<AiFolderAccepted>(acceptedFile, out error) : SettingsFile.Read<AiFolderAccepted>(acceptedFile, out error, out _);
+        var list = toChange ? SettingsFile.Load<AiFolderAccepted>(acceptedFile, out _) : SettingsFile.Read<AiFolderAccepted>(acceptedFile, out _, out _);
         list.Folders = (list.Folders ?? []).Where(entry => entry is { Folder: not null, Files: not null } && entry.Files.All(file => file is { Path: not null, Hash: not null })).ToList();
-        if (!SettingsSeal.Checks(acceptedFile, list.Seal, SealedText(list), SealedText(new AiFolderAccepted())))
-        {
-            SettingsSeal.Refused(error, ListNotUsed);
-            list.Folders = [];
-        }
-
         return list;
     }
 
     private static AcceptedFolder? AcceptedOf(AiFolderAccepted list, string folder) =>
         list.Folders.FirstOrDefault(entry => Same(entry.Folder, Path.GetFullPath(folder)));
-
-    /// <summary>The sealed text: each folder, the number of its files, then each file's path and hash.</summary>
-    private static string SealedText(AiFolderAccepted list)
-    {
-        var fields = new List<string?>();
-        foreach (var entry in list.Folders)
-        {
-            fields.Add(entry.Folder);
-            fields.Add(entry.Files.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            foreach (var file in entry.Files)
-            {
-                fields.Add(file.Path);
-                fields.Add(file.Hash);
-            }
-        }
-
-        return SettingsSeal.Text(fields);
-    }
 
     /// <summary>axKit's two rule files, which the self-repair keeps at axKit's text before every start (AH-7.7).</summary>
     private static bool IsAxKits(string relative) =>

@@ -796,6 +796,26 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: the seals removed, and axChatLocal's address always typed with its scheme (batch Q2a, 2026-12-02)
+
+The maintainer's decision that axKit does not seal its own files or prove itself to itself (`docs/axKit/SPEC.md`
+AX-5.6, AX-11.13; `docs/axKit/mcp.md` MC-6.1, MC-6.3): a settings file is plain data, the refusal sentences "...
+changed outside axKit and are not used" are gone from every window with their `.changed` copies, and the AI tools'
+pipe asks no proof of either end. With it six simplifications of axChatLocal (`docs/axChatLocal/SPEC.md` CH-5.3,
+CH-7.2, CH-10.1, CH-10.6). Held by each settings class's test that its file is plain data, `McpTests`,
+`AddressRuleTests`, `FirewallRuleTests`, `LauncherTests` and `KeptConversationsTests`; the window scripts are played
+on the hidden desktop by the coordinator after the commit. Nothing new is said by the first part: sentences went.
+Still owed:
+
+1. With NVDA listening, `.\nvda-pass.ps1 axChatLocal`, or by hand following `docs/axChatLocal/nvda-test-plan.md`
+   section 4b: an address typed without `http://` or `https://`, Enter: "Type the address with http:// or https:// in
+   front, such as http://127.0.0.1:9931", heard whole, the focus in the address field.
+2. By ear, with a server whose name has link-local addresses alone, or `https://[fe80::1]` typed: "A link-local
+   address is not taken: use the server's other address", in the form for the number, after "Connecting" as "Not
+   connected. ..." for the name.
+3. By ear, once: an action of an axTask list accepted before this version asks once more (its first press says what
+   it does, or "Run <name>?" comes), and not again after it is accepted.
+
 ## Owed: axChatLocal fetches nothing for a certificate, counts only a whole firewall rule, and says what Windows did not let it read (batch P1c, 2026-12-02)
 
 What the second look at 763c7ddf found (`docs/axChatLocal/SPEC.md` CH-7.2, CH-10.1, CH-10.6): for an https server's

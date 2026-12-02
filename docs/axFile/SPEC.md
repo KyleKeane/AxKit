@@ -228,7 +228,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
   folder shown, "Added to Favorites", or unpins it when it is one, "Removed from Favorites"; the browsers' bookmark
   key. **Navigation → Favorites ▸** lists them as "1. name (path)" (AX-9.5) in the order they were added, those that
   still exist, or "No favorites yet", with the key's item under a separator; choosing one shows the folder and it
-  joins the recent list. The favorites are a setting (`favorites`, AF-8.1, not sealed), so every window and the next
+  joins the recent list. The favorites are a setting (`favorites`, AF-8.1), so every window and the next
   start have them. The same folders are the **Favorites list**, the window's second pane (AF-9.1, since 2026-11-23),
   where a folder Ctrl+D adds is selected, so that Tab lands on it.
 - AF-3.10 **This PC** (asked 2026-10-21): the level above the drives. Backspace or Left at a drive's root shows it,
@@ -555,11 +555,10 @@ and a typed name no entry starts with (AF-3.6).
   `name` and a `path`, AF-4.11; an entry without either is dropped), and the window base's font, update check and
   window fields. The player's keys of an older file (`speed`, `seekSeconds`, `sayEachFile`) are axMedia's now
   (`axMedia.json`, with its own defaults) and are ignored here.
-- AF-8.1a **The user's own programs are sealed** (bundle AX-5.6, 2026-11-16, `repairs.md` R-53): the file's `seal`
-  covers every program's name and path. A file whose seal does not check offers none of them, keeps every other
-  setting, and says once, as a notice at the start: "Your programs of Open with in axFile's settings were changed
-  outside axKit and are not used. Add them again from Options, Add a program to Open with." A file from before the
-  seal is accepted and sealed at its next save. `FileSettings`, tested in `FileSealTests`.
+- AF-8.1a **The user's own programs are plain data** (bundle AX-5.6, the maintainer's decision of 2026-12-02): a
+  program the file names is offered in Open with a custom program under the name the file gives it, whoever wrote
+  it, and is started when the user chooses it; the `seal` an earlier version wrote is passed over. `FileSettings`,
+  tested in `FileSettingsTests`.
 - AF-8.2 The log is `%LOCALAPPDATA%\AxKit\logs\axFile.log`: the start, the exit, the errors of the operations with
   Windows' message; no names of files or folders.
 

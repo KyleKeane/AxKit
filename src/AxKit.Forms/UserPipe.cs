@@ -60,9 +60,6 @@ public static class UserPipe
         return line.Length > 0 ? line.ToString() : null;
     }
 
-    /// <summary>The process that serves a pipe this process connected to; null when Windows cannot say.</summary>
-    public static uint? ServerOf(NamedPipeClientStream pipe) => AxKit.Core.ThisProgram.ServerOf(pipe);
-
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool GetNamedPipeClientProcessId(nint pipe, out uint processId);
 }

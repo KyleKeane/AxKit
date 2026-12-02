@@ -204,8 +204,8 @@ What it needs:
 What is made anew there, never copied:
 
 - [ ] The AI tools: turned on from any window's axKit menu, AI tools, which registers the `axkit` MCP server in this
-  computer's Claude Code; each client is paired again, with a new pairing key in `%LOCALAPPDATA%\AxKit\mcp.key`
-  (`docs/axKit/mcp.md` section 3).
+  computer's Claude Code; each client is paired again
+  (`docs/axKit/mcp.md` MC-6.4).
 - [ ] Partner Center's browser profile, `%LOCALAPPDATA%\AxKit-release\edge-profile`, signed in again in the browser
   (`docs/axKit/store-setup.md` section 6), if the Store's uploads are made from this computer.
 - [ ] The hotkey apps (axStart, axClip, axHelp), started and set up again on this computer.

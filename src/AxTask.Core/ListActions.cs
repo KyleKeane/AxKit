@@ -138,11 +138,12 @@ public static class ListActions
     }
 
     /// <summary>
-    /// What an acceptance of an action is for (AF-7.2), as one text for the seal: the list's folder whatever its
-    /// case, and the whole action as the file holds it. Another list or any change to the action is another text.
+    /// What an acceptance of an action is for (AF-7.2), as one text: the list's folder whatever its case, a line
+    /// break, and the whole action as the file holds it, on one line. Another list or any change to the action is
+    /// another text.
     /// </summary>
     public static string MarkText(string listFolder, ConfiguredAction action) =>
-        SettingsSeal.Text([Path.TrimEndingDirectorySeparator(Path.GetFullPath(listFolder)).ToLowerInvariant(), "action", action.Source.ToJsonString()]);
+        Path.TrimEndingDirectorySeparator(Path.GetFullPath(listFolder)).ToLowerInvariant() + "\n" + action.Source.ToJsonString();
 
     /// <summary>The list's actions in the file's order; none for a list without a configuration or without actions.</summary>
     public static IReadOnlyList<ConfiguredAction> Read(ListConfig? config)

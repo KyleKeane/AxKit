@@ -6,8 +6,8 @@ namespace AxClaude.Tests;
 
 /// <summary>
 /// The trust of a folder for Claude Code over its stream, remembered per folder (docs/axClaude/stream-mode.md SM-7.1;
-/// the maintainer's decision CC-D5 of 2026-12-01): the rule (<see cref="FolderTrust"/>) and its list in the sealed
-/// settings, where a folder written in by another program is not trusted.
+/// the maintainer's decision CC-D5 of 2026-12-01): the rule (<see cref="FolderTrust"/>) and its list in the
+/// settings, a plain file (bundle AX-5.6).
 /// </summary>
 public sealed class FolderTrustTests
 {
@@ -36,35 +36,30 @@ public sealed class FolderTrustTests
     }
 
     [Fact]
-    public void Trusted_folders_are_kept_under_the_seal()
+    public void Trusted_folders_are_kept_in_the_settings()
     {
         using var temp = new TempFolder("axclaude-trust");
         var path = Path.Combine(temp.Path, "axClaude.json");
         var settings = new AppSettings { TrustedFolders = [@"C:\work"] };
         settings.Save(path);
-        Assert.True(SettingsText.HasSeal(path));
 
         var loaded = AppSettings.Load(path, out var error);
         Assert.Null(error);
         Assert.Equal([@"C:\work"], loaded.TrustedFolders);
-
-        // A folder written in by another program is not trusted, nor is any other of the list.
-        SettingsText.Change(path, whole => whole["trustedFolders"] = new System.Text.Json.Nodes.JsonArray(@"C:\work", @"C:\elsewhere"));
-        loaded = AppSettings.Load(path, out error);
-        Assert.Empty(loaded.TrustedFolders);
-        Assert.StartsWith(AppSettings.TrustedFoldersNotUsed, error, StringComparison.Ordinal);
-        Assert.True(SettingsSeal.IsRefusal(error!));
     }
 
+    /// <summary>Bundle AX-5.6: what the file says is used, whoever wrote it; a seal an earlier version wrote is passed over.</summary>
     [Fact]
-    public void Trusted_folders_in_a_file_without_a_seal_are_not_used()
+    public void The_file_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over()
     {
         using var temp = new TempFolder("axclaude-trust");
-        var path = temp.File("axClaude.json", """{"trustedFolders": ["C:\\work"], "speakToolCalls": true}""");
+        var path = temp.File("axClaude.json", """{"trustedFolders": ["C:\\work", "C:\\elsewhere"], "claudePath": "C:\\tools\\claude.exe", "seal": "c2VhbCBvZiBhbiBlYXJsaWVyIHZlcnNpb24=", "speakToolCalls": true}""");
         var loaded = AppSettings.Load(path, out var error);
-        Assert.Empty(loaded.TrustedFolders);
+        Assert.Null(error);
+        Assert.Equal([@"C:\work", @"C:\elsewhere"], loaded.TrustedFolders);
+        Assert.Equal(@"C:\tools\claude.exe", loaded.ClaudePath);
         Assert.True(loaded.SpeakToolCalls);
-        Assert.StartsWith(AppSettings.TrustedFoldersNotUsed, error, StringComparison.Ordinal);
+        Assert.False(File.Exists(path + ".changed"));
     }
 
     /// <summary>A trust forgotten in one window is not written back by another that still held it: each change goes over the file's list as the save finds it (<see cref="AppSettings.ChangeTrust"/>).</summary>
@@ -164,13 +159,12 @@ public sealed class FolderTrustTests
     /// <summary>
     /// Another axClaude window, in a process of its own, saves the file: the file changes and nothing of this
     /// process's view of it does (R-62's view is a process's own). Its save as that process writes it: the file's
-    /// settings, its change, sealed.
+    /// settings and its change.
     /// </summary>
     private static void AnotherProcessSaves(string path, string folder, bool trust)
     {
         var theirs = AppSettings.Saved(path)!;
         theirs.ChangeTrust(folder, trust);
-        theirs.Seal = SettingsSeal.Of(path, SettingsSeal.Text([theirs.ClaudePath, .. theirs.TrustedFolders]));
         File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(theirs, SettingsFile.JsonOptions));
         Assert.Equal(trust, FolderTrust.IsTrusted(AppSettings.Saved(path)!.TrustedFolders, folder));
     }

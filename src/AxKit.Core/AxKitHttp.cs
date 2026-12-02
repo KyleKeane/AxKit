@@ -32,8 +32,8 @@ public static class AxKitHttp
     /// nothing (CH-7.2): a certificate names addresses of its own (its issuer's certificate, its revocation list, its
     /// OCSP answer), which Windows would otherwise ask from this process, past the caller's rule; so no missing
     /// issuer is downloaded and revocation is not asked. The verdict is still Windows' own, from the certificates
-    /// the server sent and the ones this computer has. What this does not turn off: Windows may ask Microsoft about
-    /// a root certificate it does not know.
+    /// the server sent and the ones this computer has: a root certificate this computer does not have yet is not
+    /// fetched either.
     /// </summary>
     public static HttpClient ForChat(Func<string, bool, IPAddress[]> addressesOf) =>
         Create(new SocketsHttpHandler

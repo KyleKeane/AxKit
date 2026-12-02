@@ -134,16 +134,9 @@ internal sealed class ConsentList
 {
     public List<ConsentRecord> Items { get; set; } = [];
 
-    /// <summary>The seal over the agreements (AX-5.6, AX-11.5): written at every write, checked at every read.</summary>
-    public string Seal { get; set; } = string.Empty;
-
-    /// <summary>The members of the file this version does not know, kept and written back (AX-5.8; repairs.md R-67); under no seal.</summary>
+    /// <summary>The members of the file this version does not know, kept and written back (AX-5.8; repairs.md R-67).</summary>
     [System.Text.Json.Serialization.JsonExtensionData]
     public Dictionary<string, System.Text.Json.JsonElement>? OtherMembers { get; set; }
-
-    /// <summary>The sealed fields: each agreement as its app, its target and axKit's version; not the date, which reads differently in another time zone.</summary>
-    public string SealedText() =>
-        SettingsSeal.Text((Items ?? []).SelectMany(item => new[] { item?.App, item?.Target, item?.Version }));
 }
 
 /// <summary>
@@ -158,32 +151,15 @@ public static class Consent
     /// <summary>The App of an update's acceptance (AX-11.7).</summary>
     public const string UpdateApp = "Update";
 
-    /// <summary>What a window says with its question when <see cref="Problem"/> finds the file changed outside axKit (AX-11.5, repairs.md R-53).</summary>
-    public const string NotUsed = "The record of what you agreed to was changed outside axKit and is not used, so axKit asks again.";
-
     /// <summary>
-    /// The agreements axKit wrote: none when the file's seal does not check (<see cref="SettingsSeal"/>), since an
-    /// agreement another program wrote into the file is not the user's. A file from before the seal counts as it is
-    /// until the next agreement is recorded, which seals it.
+    /// The agreements the file holds. The file is plain data (AX-5.6): what it says counts, whoever wrote it, a hand
+    /// edit and a restored backup included.
     /// </summary>
     public static IReadOnlyList<ConsentRecord> Read(string file)
     {
         // Read, not loaded: a look takes no view of the file (R-62); Write loads it with the view before it changes it.
         var list = SettingsFile.Read<ConsentList>(file, out _, out _);
-        if (SettingsSeal.Checks(file, list.Seal, list.SealedText(), new ConsentList().SealedText()))
-        {
-            return [.. (list.Items ?? []).Where(item => item is not null)];
-        }
-
-        SettingsSeal.Refused(null, NotUsed);
-        return [];
-    }
-
-    /// <summary><see cref="NotUsed"/> when the file holds agreements that are not used, for the question that follows; null otherwise.</summary>
-    public static string? Problem(string file)
-    {
-        var list = SettingsFile.Read<ConsentList>(file, out _, out _);
-        return SettingsSeal.Checks(file, list.Seal, list.SealedText(), new ConsentList().SealedText()) ? null : NotUsed;
+        return [.. (list.Items ?? []).Where(item => item is not null)];
     }
 
     public static bool Given(string file, string app, string target) => Read(file).Any(item => Same(item, app, target));
@@ -233,10 +209,8 @@ public static class Consent
             List<ConsentRecord> agreed = [.. items];
             var list = SettingsFile.Load<ConsentList>(file, out _);
             list.Items = agreed;
-            list.Seal = SettingsSeal.Of(file, list.SealedText());
             if (SettingsFile.Save(file, list))
             {
-                SettingsSeal.Remember(file);
                 return true;
             }
 

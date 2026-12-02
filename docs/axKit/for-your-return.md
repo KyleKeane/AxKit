@@ -25,6 +25,14 @@ does not change what he hears or presses, his privacy or his security is in its 
 5. **axAutomate and Claude Code**: a workflow of yours now starts the real Claude Code only when its `# Needs:` line
    says "Claude Code signed in". If you start axClaude from your own workflows, say so.
 
+6. **The seals are gone (your decision of 2026-12-02)**, so these now rest on the settings file alone, with no question
+   beyond the first agreement where one existed: the program started as Claude Code (the path in axClaude's and AI
+   help's settings), axFile's Open with programs, the repositories axGIT trusts, the folders trusted for Claude Code,
+   axTask's accepted list actions, the accepted files of Claude's working folder; and a line written into the consent
+   file counts as an agreement. That is the plain-data rule you chose; say if any of these should ask again.
+   The AI tools' pipe now answers any program of your account; the two switches hold in each window, but the pairing
+   question and the log sit in the broker. I am moving the log to the window so that every call is logged whoever asks.
+
 ## Owed your ear (each is new since 2026-11-26)
 
 6. **A fast run of arrows** in a list or a question's answers: the item you land on is said last (your report).

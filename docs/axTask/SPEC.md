@@ -442,7 +442,7 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   its own with hidden characters written out, its input (not shown when it holds what was typed unseen) and what is
   set after; "axKit does not know what this program does or reaches. Running it is your own choice."; the answers
   Cancel, where Enter is, Run it once, and Run it, and do not ask again for this action, whose acceptance is the
-  seal of TK-7a.3 over the list's folder and the whole action (`ListActions.MarkText`). A run asked for by an AI
+  mark of TK-7a.3 of the list's folder and the whole action (`ListActions.MarkText`). A run asked for by an AI
   tool is asked about whatever was accepted, and an action with a field typed unseen is never offered to the AI
   tools (AF-7.5). The run is off the window's thread, one at a time, in a job that ends with the window: "Running
   <name>", then the done chime (`EventKind.TurnDone`, the sound of a finished command everywhere; the maintainer's
@@ -476,13 +476,12 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   an AI tool (TK-8) is said at its first run and done at its second like any other, and is never accepted by that,
   nor by the user's one press after an AI tool's (2026-11-27; until then two runs by an AI tool accepted a move or
   an open for good, unlike a `run` or a `terminal` action, which always ask for an AI tool). The acceptances are kept in axTask's settings as
-  `acceptedActionKeys`, the newest 500: each is the bundle's seal (AX-5.6, `SettingsSeal.Of`) over the list's
-  folder and the whole action as the file holds it (`ListActions.MarkText`; for a Ctrl+digit key accepted before
-  2026-11-21 the list's folder, the digit and the action as the earlier file held it, `ActionKeys.MarkText`, which
-  still counts, so that the conversion of a list asks about nothing again), so that a line
-  written into the settings file accepts nothing, the file says nothing of a list, and another computer's
-  acceptances do not count on this one. Where the seal has no key, the second press still acts and nothing is
-  kept. A list made before this version is asked about once for each such key. The item of Context, Actions of
+  `acceptedActionKeys`, the newest 500: each is a mark, the SHA-256 of the list's
+  folder and the whole action as the file holds it (`ListActions.MarkText`, `TaskSettings.Mark`), so that the file
+  says nothing of a list. The settings file is plain data (bundle AX-5.6, the maintainer's decision of 2026-12-02):
+  a mark it holds is an acceptance, whoever wrote it, and a file put back from a backup counts as it stands. The
+  acceptances of 5.9.0 to 5.10.0 were kept under the key of the settings' seal, which is gone: each action accepted
+  then asks once more, a Ctrl+digit key accepted before 2026-11-21 among them. The item of Context, Actions of
   this list, does the same as the key. Tested in `ActionKeysTests`; the window in `tests/scripts/axTask/04-action-keys`.
 - **TK-7a.2 axTask is local only; the GitHub lists are gone** (the user's decision, 2026-11-14; RP-7, RP-D10).
   axTask makes no network request and keeps no token. From 2026-11-07 to 2026-11-14 a list whose `list.json` had

@@ -8,7 +8,7 @@ namespace AxKit.Forms;
 /// The setting up of the AI tools' access from a window (docs/axKit/mcp.md MC-6): what the items of the axKit menu's
 /// AI tools submenu do (the two switches, Add axKit to Claude Code, Forget AI tools, Read the log) and the pairing
 /// notice a new AI tool is answered with. A window holds one of these (<c>AxKitForm.Mcp.cs</c> makes the submenu and
-/// calls it). It keeps nothing itself: the switches and the pairings are in the sealed setting (<see cref="McpAccess"/>);
+/// calls it). It keeps nothing itself: the switches and the pairings are in the AI tools' setting (<see cref="McpAccess"/>);
 /// it asks of the window its notices, its announcements and the consent. What an AI tool reads and runs in the window
 /// stays in the window base (docs/axKit/repairs.json R-15: out of the window base, 2026-11-14).
 /// </summary>
@@ -56,8 +56,8 @@ internal sealed class AiToolsSetup
     }
 
     /// <summary>
-    /// MC-7.2: Let AI tools run commands, on or off at once and said; sealed in the AI tools' setting with the rest, so
-    /// that no file written by hand or by an AI tool turns it on. Said with what it needs while the access itself is off.
+    /// MC-7.2: Let AI tools run commands, on or off at once and said; kept in the AI tools' setting with the rest.
+    /// Said with what it needs while the access itself is off.
     /// </summary>
     public void ToggleRunCommands()
     {

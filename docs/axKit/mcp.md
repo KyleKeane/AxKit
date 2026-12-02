@@ -123,7 +123,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   (checked while on), "Add axKit to Claude Code", "Forget AI tools" and "Read the log". Turning it on asks once, a
   notice saying what it allows (and since 2026-11-11 whether Let AI tools run commands, MC-7.2, is on or off as it
   stands, since it can be turned on while the access is off and then counts from Turn on), with **Turn on and add to Claude Code** (the default, when Claude Code is found),
-  Turn on only, and Cancel; turning it on makes the key (MC-6.3). Adding to Claude Code (MC-6.8) runs Claude Code's
+  Turn on only, and Cancel. Adding to Claude Code (MC-6.8) runs Claude Code's
   own `claude mcp add` for this user's every folder with this very `AxKit.exe` and the argument `mcp`; without
   Claude Code the notice gives that command line to copy. Turning it off needs no question and says "AI tools off";
   since 2026-11-11 it turns Let AI tools run commands (MC-7.2) off with it, and says so, so that turning the access on
@@ -131,24 +131,22 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   "Forget AI tools" forgets every paired client at once and turns Let AI tools run commands off (every permission back,
   MC-D9); "Read the log" opens the audit log in axPreview. Off, every window refuses every
   connection before anything else, so that turning it off in one window ends every client's access at its next call.
-  The file carries a seal, HMAC-SHA256 of the setting and the clients under the key (MC-6.3); a file whose seal does
-  not check, written by hand or by an AI tool's own file writing, reads as off with no clients, so that turning the
-  access on or pairing takes code that runs as the user, not a written file (the review of 2026-10-24). The window
-  says so when the AI tools submenu opens (2026-11-16, `repairs.md` R-56): "The AI tools' setting was changed outside
-  axKit, or its key is gone: AI tools are off, and every AI tool must be allowed again."; the log holds it once.
+  The file is plain data (bundle AX-5.6, the maintainer's decision of 2026-12-02): what it says is used, whoever
+  wrote it, a hand edit and a restored backup included; the seal it carried from 3.7.0 until then is passed over, and
+  its key file, `%LOCALAPPDATA%\AxKit\mcp.key`, is no longer read or written. A paired tool the file names without
+  its program is dropped.
   A change that was not written is never said as made (2026-11-27): when the file could not be opened at the read
   just before (another program held it, `repairs.md` R-51), the write is passed over and the window shows "The AI
   tools' setting was not changed: the setting's file could not be opened a moment ago, so it is left as it was. Try
   again." in place of "AI tools off", the forgetting or the run switch's words (`McpAccess.Write`). What another
-  window wrote meanwhile is kept only from a file whose seal checks, and what is written then is sealed anew.
+  window wrote meanwhile is kept (bundle AX-5.7).
 - MC-6.2 **The windows' pipes**: every window serves its own pipe, `\\.\pipe\AxKit-mcp-<user SID>-<random>`, for the
   current user alone and refused over the network (the access list of S-11). The broker finds them by listing the
   pipes with that prefix, so no file names them. A window of axPass, axClip or axChatLocal serves none (MC-4.1, MC-4.2, MC-4.6): those apps
   are not reachable at all in this stage. The test channel stays apart (MC-1.3). A test run's windows name their pipe
   `...-run<mark>-<random>`, the mark twelve hex digits of the run's folder (`AppPaths.RunMark`, the same as its
   mutexes'), and a broker lists only the pipes of its own kind (`McpPipeName.SameKind`): the user's broker the user's
-  windows, a run's broker that run's (2026-11-12: a run's broker had knocked on the user's own windows, which refused
-  it by MC-6.3 and logged every knock). A window's id is the pipe's random part either way. A window put away by
+  windows, a run's broker that run's (2026-11-12: a run's broker had knocked on the user's own windows). A window's id is the pipe's random part either way. A window put away by
   its own close and running on (axClaude's `--hide-on-close`, axHelp's conversation while hidden; `AxKitForm.PutAway`,
   2026-11-15) answers every request, the broker's `hello` included, with "This window is hidden", so `axkit_windows`
   leaves it out and nothing reads or runs anything in it until its user brings it back. So does every window that
@@ -156,14 +154,18 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   was read or done."): a hotkey window running in the background (axStart, axHelp, axTemplate's launcher) is no open
   window to the AI tools, so that the pairing notice (MC-6.4), the question of MC-6.5a and a drafted report
   (MC-9.11) never open where nobody sees or hears them. A window that is minimized is shown, and answers.
-- MC-6.3 **Both ends prove who they are**: the window answers only a client whose process runs this very program file
-  (`GetNamedPipeClientProcessId`, its image path, as the hand-over checks, S-13), and the broker talks only to a pipe
-  whose server process runs it (`GetNamedPipeServerProcessId`): a broker reads only the windows of its own
-  AxKit.exe, so a checkout's build and an installed one, side by side, each have their own windows and client entry. Then the window sends a fresh random challenge and the
-  broker answers it with HMAC-SHA256 under the key, `%LOCALAPPDATA%\AxKit\mcp.key`: 32 random bytes kept with DPAPI for
-  this user (`UserSecret`); then the broker sends a challenge of its own and the window answers it, so that a pipe of
-  another user's copy of the same `AxKit.exe` cannot pass for this user's window. The key itself never crosses the
-  pipe; the broker connects at the Identification level, so a window can never act as the user it serves. A line
+- MC-6.3 **One request, one answer, on a pipe of this account's alone**: the broker connects to a window's pipe, writes
+  one line and reads one line; the window reads the line, asks the setting, and answers. Neither end asks the other
+  to prove itself (the maintainer's decision of 2026-12-02): the pipe's access list lets in this Windows account
+  alone and refuses the network (MC-6.2), the account's boundary is Windows', and a program of the same account is
+  outside the threat model (bundle AX-11.13). Until then the window answered only a process running this very program
+  file, the broker spoke only to a pipe served by it, and each end answered a challenge of the other's with an HMAC
+  under a key in `%LOCALAPPDATA%\AxKit\mcp.key`; that file is no longer read or written. What follows from it: a
+  broker reads the windows of every AxKit.exe of this account that is not a test run's (MC-6.2), a checkout's build
+  and an installed one side by side included, and a program of this account can ask a window's pipe directly, where
+  the two switches, the never-read apps, the question before a command that acts outside its window and the hidden
+  windows' refusal still hold, and the pairing, the rate limit and the log, which are the broker's, do not. The
+  broker connects at the Identification level, so a window can never act as the user it serves. A line
   longer than 64 KB is not read; a request waits at most ten seconds for the window's thread; whatever fails is the
   call's answer and never ends the window's process or the broker.
 - MC-6.4 **Pairing**: a client is known by the program file of the broker's parent process (the client that started
@@ -192,7 +194,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   given (cmd, PowerShell, Windows Script Host, Python, mshta, rundll32, Explorer: `McpAccess.RefusedHosts`) is never
   paired. The name is the client's own word, its hidden characters made visible (`DisplayText`), and so is the
   program's path in the notice (`McpAccess.PairingAsks`, 2026-11-27). What a window
-  announces is kept for `axkit_window_said` only from the first call that proved the key, never from before.
+  announces is kept for `axkit_window_said` only from the first call answered while the access is on, never from before.
   The limits, said plainly: a pairing trusts every process of that program file (every script `node` runs, when the
   client is a `node` program), and a program of the same user can start `AxKit.exe mcp` itself, even with a forged
   parent process that names a paired client. Against code already running as the user there is no absolute
@@ -304,7 +306,7 @@ document. In each script it turns the access on in the window's menu, answers th
 turns Let AI tools run commands on, by the very steps of `tests/scripts/mcp/02-run-commands.txt`, and writes nothing
 into a settings file; it runs only commands the tools run without asking (never an act command, whose question only
 the user answers, MC-7.3), and each is said in the window as it runs (MC-7.5). Its broker is started with the run's
-home folder, so it reads the run's own `mcp.json` and key and lists only the run's own windows (MC-6.2, MC-6.3): never
+home folder, so it reads the run's own `mcp.json` and lists only the run's own windows (MC-6.2): never
 the user's windows, setting or pairing. The mode is described in `docs/axKit/automation.md`.
 
 ## 8. Running a window's command (2026-11-11, the branch `push2/mcp-run`)
@@ -340,8 +342,7 @@ menu, the palette and the automated checks in the table of `command-language.md`
   now shows the user with its text, or that a Windows dialog waits for the user. The window's pipe answers it as
   every request (MC-6.3); the broker waits up to 25 s for it.
 - MC-7.2 **The switch**: axKit menu, AI tools, **Let AI tools run commands** (U), off by default, checked while on, one
-  for the bundle, kept in the AI tools' sealed setting (`mcp.json`, `runCommands`, part of the seal: a file turned on
-  by hand or by an AI tool's own file writing reads as off, MC-6.1). Turning it on or off is said at once ("AI tools
+  for the bundle, kept in the AI tools' setting (`mcp.json`, `runCommands`; plain data, MC-6.1). Turning it on or off is said at once ("AI tools
   may run commands: each is said as it runs, and one that acts outside its window asks you first. They may also add
   items to your axTask lists, each said as it is added", the second sentence since 2026-11-11, MC-8; "AI tools may no
   longer run commands"); the "Turn on AI tools?" notice says the same of it ("They run a window's commands and add
@@ -402,10 +403,10 @@ menu, the palette and the automated checks in the table of `command-language.md`
   again in the same window within 5 s of the last, `McpRun.Chimes`); its words are then in the
   window's recent actions and in `axkit_window_said`, not spoken. The run is in the window's recent actions as a
   command is (reports RP-4.1), and every call is a line of the audit log (MC-6.6).
-- MC-7.6 **What a client can reach**: nothing it could not already read. The tool goes through the same pipe, the same
-  proof of the key both ways and the same pairing as the reads; a window id is a pipe's random part; a window of
-  another build or another user is never asked (MC-6.3). The broker checks the switch for its answer's words, and
-  the window's process checks it again from the sealed file at every run (on the pipe's thread, so that the window's
+- MC-7.6 **What a client can reach**: nothing it could not already read. The tool goes through the same pipe and the same
+  pairing as the reads; a window id is a pipe's random part; a window of another user or of a test run is never
+  asked (MC-6.2). The broker checks the switch for its answer's words, and
+  the window's process checks it again from the setting's file at every run (on the pipe's thread, so that the window's
   thread never waits on the file, bundle rule 3), which is the check that counts. A command that would bring into a
   window what the tools could not read before (axPreview's Read the clipboard's picture) is marked act, so it runs only
   on the user's Run (MC-D7).
@@ -471,7 +472,7 @@ Decisions taken for the user while away (2026-11-11), each one line to reverse:
 - MC-D1 One tool, `axkit_window_run`, by the command's label (and its menus where two share one), rather than one
   tool per command (MC-3.2): the commands differ by window and change with the app, and one tool keeps `tools/list`
   short; MC-3.2 stays the later shape if clients need typed arguments.
-- MC-D2 Off by default behind its own switch in the axKit menu's AI tools, sealed with the access setting; the pairing
+- MC-D2 Off by default behind its own switch in the axKit menu's AI tools, kept with the access setting; the pairing
   applies on top. Turning it on asks nothing more than the menu item, since it is the user's own key and is said.
 - MC-D3 Never while a notice or a Windows dialog shows; an act command asks the user first with Deny the default
   (MC-3.3 as specified); everything else runs on the client's word and is heard.
@@ -512,8 +513,8 @@ lists without driving the window. axTask's own side is `docs/axTask/SPEC.md` sec
   `McpChangeRefusal`) and hands the rest to the app's own `McpAppRequest`, an override in the app's window, so that
   the shared code names no app's types (M2). With no window of the app open, nothing happens: "No axTask window is
   open, and the tool works through one: axkit_open with the app task opens it on the user's own lists; then call
-  axkit_task_lists again." The same pipe, the same proof of the key both ways, the same pairing and the same log as
-  every tool (MC-6.3, MC-6.4, MC-6.6).
+  axkit_task_lists again." The same pipe, the same pairing and the same log as every tool (MC-6.3, MC-6.4,
+  MC-6.6).
 - MC-8.2 **The tools.** `axkit_task_lists` (read): the lists the axTask window reaches, its top folder's and its
   projects', each with its name, place, items and tasks not done (TK-8.1). `axkit_task_items` (read): one list's
   items by the list's name, each with its title, whether it is done and its fields (title, type, value); done items
@@ -522,7 +523,7 @@ lists without driving the window. axTask's own side is `docs/axTask/SPEC.md` sec
   fields of the list's configuration as New item makes it (TK-8.3); a field the list does not have is refused with
   the fields it has (MC-D13).
 - MC-8.3 **Allowed.** The reads need only the access and the pairing. An add needs Let AI tools run commands as well
-  (MC-7.2, the same switch: it is a change), read again by the window from the sealed file off its thread (MC-7.6); off,
+  (MC-7.2, the same switch: it is a change), read again by the window from the setting's file off its thread (MC-7.6); off,
   it answers as `axkit_window_run` does. It is refused while the window shows a notice or a Windows dialog, in the
   window in front within 3 s of the user's input (MC-7.8, since filling the list may move the selection), and while a
   rename is open in the axTask window. An add never asks first (MC-D11).

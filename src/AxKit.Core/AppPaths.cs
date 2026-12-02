@@ -155,10 +155,6 @@ public static class AppPaths
         return !exists(now) && exists(earlier) ? earlier : now;
     }
 
-    /// <summary>The key of the settings' seal and the names of the sealed files (AX-5.6), kept with DPAPI; beside the AI tools' key, never roamed.</summary>
-    public static string SettingsSealFile { get; } =
-        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "settings-seal.key");
-
     /// <summary>The bundle's one list of recently closed files and folders, for the Window menu (AX-9.4).</summary>
     public static string RecentlyClosedFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "recently-closed.json");
@@ -190,10 +186,6 @@ public static class AppPaths
     /// <summary>The AI tools' access (docs/axKit/mcp.md MC-6.1): on or off, and the clients the user paired.</summary>
     public static string McpFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "mcp.json");
-
-    /// <summary>The key the broker proves itself with to the windows (MC-6.3), kept with DPAPI; never roamed, so under the local folder.</summary>
-    public static string McpKeyFile { get; } =
-        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "mcp.key");
 
     /// <summary>
     /// axChatLocal's keys for its servers (docs/axChatLocal/SPEC.md CH-7.3): one file a connection, each kept with DPAPI for this
@@ -239,7 +231,7 @@ public static class AppPaths
     public static string ClaudeNoHooksFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "claude-no-hooks.json");
 
-    /// <summary>The files in Claude's working folder the user accepted (AH-7.8), each with its hash, under the settings' seal.</summary>
+    /// <summary>The files in Claude's working folder the user accepted (AH-7.8), each with its hash.</summary>
     public static string AiFolderFilesFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "ai-folder-files.json");
 

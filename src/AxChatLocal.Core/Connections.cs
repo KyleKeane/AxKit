@@ -41,8 +41,8 @@ public sealed class KeptConnection
     /// </summary>
     public string? SealedSystemPrompt { get; set; }
 
-    /// <summary>The purpose the system prompt is protected for (DPAPI's extra entropy). Its words hold the name the app had until 2026-12-02: the purpose is part of the protection, and a prompt kept before the rename opens only with it.</summary>
-    public const string PromptPurpose = "axChat system prompt";
+    /// <summary>The purpose the system prompt is protected for (DPAPI's extra entropy).</summary>
+    public const string PromptPurpose = "axChatLocal system prompt";
 
     private string _systemPrompt = string.Empty;
 

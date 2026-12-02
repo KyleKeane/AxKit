@@ -259,7 +259,9 @@ Non-goals:
   close waits for the last write two seconds at most, and one still unfinished then is said in the log in fixed
   words. A new file takes its name in one step, written whole beside its place and moved there only where no file has
   that name (a move that never replaces), the next number otherwise, so that two windows never take one name. *A file
-  opened in two windows is simply opened in both: the last save wins.* Each later write replaces the file only while
+  opened in two windows is simply opened in both: the last save wins. A kept file has one temporary name, its own
+  with `.tmp` after it, which every write of it writes over; of two windows saving one conversation at the same
+  instant one save can fail, and says so.* Each later write replaces the file only while
   it is there (Windows' replace), and when it is gone, removed in another window, outside axChatLocal or for its age, the
   conversation is no longer kept, "The conversation is no longer kept, since its file is gone: ...", and the file is
   never made again; a write that fails after Ctrl+N is said with the conversation's date; a removal waits for the
@@ -291,9 +293,8 @@ Non-goals:
   CH-2.4a's question says it stays kept. *Retention* (D4): one setting, Options, Keep conversations for (a week, a
   month, a year, until removed; a month at first), a list in the field's place; at axChatLocal's start the kept files last
   written longer ago are removed, said once and written as a line ("2 kept conversations older than a month were
-  removed"), and a kept file's own leftover temporary file (its name, a dot, 32 hexadecimal digits, `.tmp`) older
-  than the retention with them. Only files named as kept conversations, and their own leftover temporary files, are
-  ever listed, opened or removed.
+  removed"), each with its own temporary file. Only files named as kept conversations, and each one's own temporary
+  file, are ever listed, opened or removed.
 
 ### CH-6 What the model wrote says so (AX-11.12, root rule 11)
 
@@ -323,8 +324,10 @@ Non-goals:
   network: 127.0.0.0/8, ::1, `localhost`, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, fc00::/7
   and 100.64.0.0/10 (the carrier range, which Tailscale gives the computers of a tailnet); not the IPv6 link-local
   range fe80::/10, whose addresses lose their zone on the way and are then not reached reliably: typed in numbers
-  such an address is refused, and among the addresses of a name it is left out, never connected to and no reason to
-  refuse the name (a `.local` name often has one beside its others). A name (a
+  such an address is refused with words of its own ("A link-local address is not taken: use the server's other
+  address"), among the addresses of a name it is left out, never connected to and no reason to refuse the name (a
+  `.local` name often has one beside its others), and a name left with such addresses alone is refused with the same
+  words. A name (a
   `.local` name, a Tailscale name, a host name) is taken only when **every** other address it resolves to is in those
   ranges. Every other address is refused before anything is sent, with: "axChatLocal reaches this computer and your local
   network alone: <host> is not on it." *How*: plain `http://` is taken only when every address of the host is this
@@ -336,13 +339,15 @@ Non-goals:
   question and no pin; axChatLocal has no certificate of its own. For that verdict Windows fetches nothing from an address
   the certificate names: a missing issuer's certificate is not downloaded and revocation is not asked
   (`AxKitHttp.ForChat`; `AxKitHttpTests`), since those addresses are the server's to choose and not the rule's;
-  Windows may still ask Microsoft about a root certificate it does not know. *When*: an address written in numbers is judged as it is
-  typed (the form says the refusal, the focus in the address); a name is asked of Windows' resolver at Go and again
-  as each connection is made (`AddressRule.AddressesFor`, which the window's client asks in its connect step with
+  a root certificate this computer does not have yet is not fetched either. *When*: an address written in numbers is judged as it is
+  typed (the form says the refusal, the focus in the address); a name is asked of Windows' resolver as each
+  connection is made, and there alone, and a name the rule refuses comes back from the connection in the rule's own
+  words (`AddressRule.AddressesFor`, which the window's client asks in its connect step with
   the request's scheme, so that no request connects to an address the rule did not take for that scheme at that
-  moment: a plain http request never connects to an address that is not the loopback). An address typed without a
-  scheme is taken as `http://` when it is the loopback in numbers or `localhost`, as `https://` otherwise; a scheme
-  mistyped (`http:/name`, `https:name`) is refused as no address, never taken as a name to look up; an address
+  moment: a plain http request never connects to an address that is not the loopback). An address is always typed
+  with its scheme (the maintainer's decision of 2026-12-02): a text without `http://` or `https://` in front, a
+  scheme mistyped among them (`http:/name`, `https:name`), is refused with "Type the address with http:// or https://
+  in front, such as http://127.0.0.1:9931", and no scheme is guessed and nothing looked up; an address
   with a name and password, a query or a fragment is refused; one with a path is kept (a server's `/api`). The server
   axChatLocal starts is reached over plain http on 127.0.0.1 (CH-10.1). No proxy is ever used (every address is local),
   no redirect is followed, so that no request goes to an address the user did not give, and no cookie a server sets
@@ -424,7 +429,8 @@ Non-goals:
   (`LlamaServer.Arguments`; `n` is the settings' `modelsMax`, from 1 to 16, 1 at first on a computer of 7 GB: the
   router unloads the model used least long ago to load another; never 0, which the router reads as no limit) and never
   `-hf`, `-mu`, `-dr` and their kin, a `--*-default` preset, `--connect`, `--tools`, `--agent`, `--ui`, any MCP option,
-  `--api-key` or `--api-key-file` (`LlamaServer.Forbidden`). **The start is plain** (the maintainer's decision of
+  `--api-key` or `--api-key-file`: the eight options of `LlamaServer.Arguments` are the list, held exactly by
+  `LauncherTests`. **The start is plain** (the maintainer's decision of
   2026-12-02; `ServerProcess`): an ordinary process start with the arguments handed over one by one, never one
   command line; nothing asks about the program's files, and nothing asks again because a file changed. Its working
   folder is the program's own folder, for its help and its start alike: ggml loads its backend libraries from the
@@ -511,12 +517,10 @@ Non-goals:
   its port listens on this computer alone is not known: Windows did not let axChatLocal read its table of listeners");
   (2) whether Windows Firewall has an active rule that blocks the server program's
   outgoing traffic, read from the registry, read only
-  (`HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules`: a rule with
-  `Action=Block`, `Dir=Out`, `Active=TRUE` and `App=` the program's path, and nothing that narrows it: a rule with a
-  protocol, a port, a profile, a service, an interface type, another remote address than the command's above, or any
-  field `FirewallRule` does not know, blocks a part of the traffic and is not counted; nor is a rule whose path still
-  holds a per cent sign after the names every account shares, such as `%SystemRoot%` and `%ProgramFiles%`, are put
-  in, since Windows Firewall reads a rule outside every account): "Windows Firewall has an active rule that
+  (`HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules`: the rule
+  axChatLocal offers, found by its name and the program's path: a rule named as the command above names it, "axKit:
+  axChatLocal's server", or "axKit: axChat's server" as the command named it before the rename, with `Active=TRUE`,
+  `Dir=Out`, `Action=Block` and `App=` the program's path; no other rule of the user's is judged): "Windows Firewall has an active rule that
   blocks outgoing traffic of llama-server.exe; it holds while Windows Firewall is on", "Windows Firewall has no active rule that blocks outgoing traffic of
   llama-server.exe: ...", or, when the rules cannot be read, "Whether a Windows Firewall rule blocks outgoing traffic
   of llama-server.exe is not known: ..."; (3) with the last two, how to add one: "Session, Block the server's traffic

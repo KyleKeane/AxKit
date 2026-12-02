@@ -251,7 +251,7 @@ public static class Dispatch
         },
         new("axChatLocal", AxChatLocal, "AxChatLocal", AppGroup.Ai, Opens.Nothing)
         {
-            Description = "axChatLocal, access layer for language model servers: a conversation with a language model on a local server or any chat API, heard as it is written", AccessLayerFor = "language model servers", Icon = new("Ai", 40, 100, 90),
+            Description = "axChatLocal, access layer for language model servers: a conversation with a language model on this computer or your local network, heard as it is written", AccessLayerFor = "language model servers", Icon = new("Ai", 40, 100, 90),
         },
         new("axHelp", AxHelp, "AxHelp", AppGroup.Utilities, Opens.Nothing)
         {
@@ -331,7 +331,7 @@ public static class Dispatch
           AxKit help [--hidden | <picture>]  axHelp, your conversation with Claude from anywhere: its hotkeys; a picture file put into the conversation (AxKit describe is the same)
           axKit automate [<folder>]   axAutomate, workflows that drive the windows of axKit
           axKit template              axTemplate, your templates, put in anywhere
-          axKit chatlocal             axChatLocal, a conversation with a language model on a local server or any chat API, heard as it is written
+          axKit chatlocal             axChatLocal, a conversation with a language model on this computer or your local network, heard as it is written
           AxKit <folder>               the same as AxKit claude <folder>
           AxKit <file>                 the same as AxKit down <file>, AxKit json <file> for a .json file, AxKit pass <file> for a .kdbx file, or AxKit media <file> for a sound or video file
           AxKit                        axClaude on the current folder

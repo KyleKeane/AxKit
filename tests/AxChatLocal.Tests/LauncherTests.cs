@@ -34,7 +34,6 @@ public sealed class LauncherTests
         // The key is in the environment, never on the command line or in a file.
         Assert.DoesNotContain("--api-key", arguments);
         Assert.DoesNotContain("--api-key-file", arguments);
-        Assert.True(LlamaServer.IsForbidden("--api-key") && LlamaServer.IsForbidden("--api-key-file"));
     }
 
     [Theory]
@@ -43,12 +42,11 @@ public sealed class LauncherTests
     [InlineData(1, "1")]
     [InlineData(4, "4")]
     [InlineData(40, "16")]
-    public void No_start_ever_passes_an_option_axKit_never_passes_or_no_limit_of_models(int modelsMax, string passed)
+    public void No_start_ever_passes_no_limit_of_models(int modelsMax, string passed)
     {
         // 0 is no limit to the router.
         var arguments = LlamaServer.Arguments(Plan with { ModelsMax = modelsMax });
 
-        Assert.DoesNotContain(arguments, LlamaServer.IsForbidden);
         Assert.Equal(passed, arguments[arguments.ToList().IndexOf("--models-max") + 1]);
     }
 
@@ -71,30 +69,6 @@ public sealed class LauncherTests
 
         Assert.False(LlamaServer.TakesKeyFromEnvironment(older));
         Assert.Contains("LLAMA_API_KEY", LlamaServer.NoKeyVariableWords, StringComparison.Ordinal);
-    }
-
-    [Theory]
-    [InlineData("-hf")]
-    [InlineData("--hf-repo")]
-    [InlineData("-mu")]
-    [InlineData("-dr")]
-    [InlineData("--connect")]
-    [InlineData("--tools")]
-    [InlineData("--agent")]
-    [InlineData("--mcp-servers-json")]
-    [InlineData("--ui-mcp-proxy")]
-    [InlineData("--gpt-oss-20b-default")]
-    [InlineData("--embd-gemma-default")]
-    public void The_options_that_download_tunnel_or_run_tools_are_refused(string option) =>
-        Assert.True(LlamaServer.IsForbidden(option));
-
-    [Fact]
-    public void Every_option_refused_is_one_the_tested_build_has()
-    {
-        // The list names real options: a misspelt entry would refuse nothing.
-        var options = LlamaServer.HelpOptions(Help());
-
-        Assert.All(LlamaServer.Forbidden, option => Assert.Contains(option, options));
     }
 
     [Fact]

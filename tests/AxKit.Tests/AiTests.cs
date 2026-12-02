@@ -147,6 +147,20 @@ public sealed class AiTests
         Assert.Null(loaded.FindClaude());
         File.WriteAllText(Path.Combine(temp.Path, "fake-claude.cmd"), "@echo off");
         Assert.Equal(Path.Combine(temp.Path, "fake-claude.cmd"), loaded.FindClaude());
+
+        // Bundle AX-5.6: the file is plain data. A hand edit is used, and a seal an earlier version wrote is passed over.
+        AxKit.TestShared.SettingsText.Change(path, whole =>
+        {
+            whole["seal"] = "c2VhbCBvZiBhbiBlYXJsaWVyIHZlcnNpb24=";
+            whole["folders"]!.AsArray().Add(@"C:\by-hand");
+            whole["enabled"] = false;
+        });
+        var edited = AiSettings.Read(path, out error);
+        Assert.Null(error);
+        Assert.False(edited.Enabled);
+        Assert.Equal([@"C:\notes", @"C:\work", @"C:\by-hand"], edited.Folders);
+        Assert.Equal(Path.Combine(temp.Path, "claude"), edited.WorkingFolder);
+        Assert.False(File.Exists(path + ".changed"));
     }
 
     [Fact]

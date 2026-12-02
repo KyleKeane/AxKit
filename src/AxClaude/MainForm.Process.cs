@@ -257,7 +257,7 @@ internal sealed partial class MainForm
     /// <summary>
     /// Claude Code's arguments for axKit's AI tools (FR-9.7, docs/axKit/mcp.md MC-6.9): in every window, screen and
     /// stream alike, since 2026-11-26 (until then only in a window started with <c>--ai-tools</c>, axHelp's
-    /// conversation), and only while the user has the AI tools on, read from the sealed setting at this start. When the
+    /// conversation), and only while the user has the AI tools on, read from the AI tools' setting at this start. When the
     /// user's own Claude Code file already names the server <c>axkit</c> (MC-6.8, the user added axKit himself), that
     /// entry gives the tools and nothing is added; the log says only that it was found. Otherwise the file that names
     /// this very program file is written when it is missing or names another, and <c>--mcp-config</c> points Claude

@@ -119,12 +119,7 @@ internal sealed class AiHelpFlow
     /// <summary>The switch (AH-1.1): off at once, said; on through <see cref="TurnOnAi"/>.</summary>
     public void ToggleAiHelp()
     {
-        var settings = AiSettings.Load(AiSettings.DefaultPath, out var problem);
-        if (ChangedOutside(settings, problem))
-        {
-            return;
-        }
-
+        var settings = AiSettings.Load(AiSettings.DefaultPath, out _);
         if (settings.Enabled)
         {
             settings.Enabled = false;
@@ -161,23 +156,6 @@ internal sealed class AiHelpFlow
         }
     }
 
-    /// <summary>
-    /// AH-1.1a: the file's switch, folders, program or working folder were changed outside axKit and are not used. Said
-    /// once, as a notice: the settings are saved as they are now in use (Claude off, no folders), which seals them, and
-    /// what was asked for is not done, so that nothing goes on as if the folders were still there.
-    /// </summary>
-    private bool ChangedOutside(AiSettings settings, string? problem)
-    {
-        if (problem is null || !SettingsSeal.IsRefusal(problem))
-        {
-            return false;
-        }
-
-        SaveAi(settings);
-        _form.ShowNotice(Notice.Plain("AI help", problem));
-        return true;
-    }
-
     private bool SaveAi(AiSettings settings)
     {
         try
@@ -202,11 +180,6 @@ internal sealed class AiHelpFlow
     {
         settings = AiSettings.Load(AiSettings.DefaultPath, out var problem);
         claude = string.Empty;
-        if (ChangedOutside(settings, problem))
-        {
-            return false;
-        }
-
         if (problem is not null)
         {
             Log.Error("AI help: the settings file was not read: " + problem);
@@ -348,17 +321,11 @@ internal sealed class AiHelpFlow
 
     /// <summary>
     /// axKit, Claude, Choose Claude's working folder (AH-1.1b): the folder Claude Code starts in, through Windows' folder
-    /// picker, saved and sealed with the other settings (AH-1.1a, R-53), since a hand edit of the sealed file is refused.
-    /// Cancel keeps the folder and says which it is.
+    /// picker, saved with the other settings. Cancel keeps the folder and says which it is.
     /// </summary>
     public void ChooseWorkingFolder()
     {
-        var settings = AiSettings.Load(AiSettings.DefaultPath, out var problem);
-        if (ChangedOutside(settings, problem))
-        {
-            return;
-        }
-
+        var settings = AiSettings.Load(AiSettings.DefaultPath, out _);
         var now = settings.ResolvedWorkingFolder();
         var folder = _form.ChooseFolder("Choose Claude's working folder", Directory.Exists(now) ? now : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
         if (folder is null)
@@ -376,16 +343,11 @@ internal sealed class AiHelpFlow
 
     /// <summary>
     /// axKit, Claude, Choose Claude Code's program (AH-1.1b): Claude Code's program file when it is not where axKit
-    /// looks, through Windows' file picker, saved and sealed. Cancel keeps it and says which is used.
+    /// looks, through Windows' file picker, saved. Cancel keeps it and says which is used.
     /// </summary>
     public void ChooseClaudeProgram()
     {
-        var settings = AiSettings.Load(AiSettings.DefaultPath, out var problem);
-        if (ChangedOutside(settings, problem))
-        {
-            return;
-        }
-
+        var settings = AiSettings.Load(AiSettings.DefaultPath, out _);
         var found = settings.FindClaude();
         var path = _form.ChooseFile("Choose Claude Code's program", "Claude Code (claude.exe, claude.cmd)|claude.exe;claude.cmd|Programs (*.exe, *.cmd)|*.exe;*.cmd",
             found is null ? null : Path.GetDirectoryName(found));
@@ -407,12 +369,7 @@ internal sealed class AiHelpFlow
     /// <summary>axKit, AI help, Folders Claude may read: the list as a notice, with Add and Remove.</summary>
     public void ShowAiFolders()
     {
-        var settings = AiSettings.Load(AiSettings.DefaultPath, out var problem);
-        if (ChangedOutside(settings, problem))
-        {
-            return;
-        }
-
+        var settings = AiSettings.Load(AiSettings.DefaultPath, out _);
         var list = settings.Folders.Count == 0
             ? "No folders yet: beyond its working folder, Claude reads nothing of yours until you add one. A question about a window or a screen needs none."
             : string.Join("\n", settings.Folders.Select((folder, index) => $"{index + 1}. {folder}"));

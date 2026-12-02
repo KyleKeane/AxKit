@@ -136,11 +136,11 @@ opens in the editor for its type (AG-1.4, AG-D1).
     Cancel says "Not opened" and runs nothing. Trust opens the repository (AG-1.6b).
   - **What is kept.** The answer is kept by the repository's path and the identity of its `.git` entry
     (`FolderIdentity`: the file system, the volume's serial number and the 128-bit file ID, and whether it lies on
-    another computer; `GitSettings.Trust`, under the seal of AG-8.1a), and nothing else: asked again when either
+    another computer; `GitSettings.Trust`, AG-8.1a), and nothing else: asked again when either
     changes (another clone at the same path). A drive whose identities do not last (anything but NTFS and ReFS on
     this computer) keeps no answer: such a repository is asked about at every opening. A repository on another
-    computer is not opened at all, and nothing is asked (AG-1.6f). A file of before the prune, whose trusts were kept with a mark of what axGIT's own reading found, keeps
-    its seal and its trusts are dropped: each repository is asked once more.
+    computer is not opened at all, and nothing is asked (AG-1.6f). The trusts of a file of before the prune, kept with a mark of what axGIT's own reading found,
+    are dropped: each repository is asked once more.
   - **The guarantee**, for the next look: before the question axGIT runs no git in the repository; after it, every
     git process axGIT starts runs no hook, and none starts but git's own questions (its settings, its git folder,
     its hooks folder) while a setting of the repository's own scopes, as git itself reports them, is not on the list
@@ -258,7 +258,7 @@ opens in the editor for its type (AG-1.4, AG-D1).
   setting: axGIT types no command for it". The user reads the command there and presses Enter. Only in a folder on a
   drive of this computer, as axTask's terminal actions (S-5). Elsewhere in the details, or with the caret on no hook
   or setting, the key says why it does nothing.
-- AG-1.6e **Tests** (`GitSessionTests`, `GitTrustTests`, `GitRepositoryHooksTests`, `GitSealTests`, `GitTextsTests`,
+- AG-1.6e **Tests** (`GitSessionTests`, `GitTrustTests`, `GitRepositoryHooksTests`, `GitSettingsTests`, `GitTextsTests`,
   `RepositoryFilesTests`; against git itself, each with a control that runs the same as a console does and leaves its
   mark): before the answer every command axGIT has is refused and no git process starts, in a repository with a
   marker in every hook and program and an include naming a file on this computer's own share, and after it the
@@ -570,16 +570,15 @@ one). A failure that git explains in one line is announced as "Failed: <line>"; 
 ### AG-8 Settings, status
 
 - AG-8.1 `%APPDATA%\AxKit\axGIT.json` (AX-5.3; `GitSettings`): `fontFamily`, `fontSize`, `fontBold`,
-  `checkForUpdates`, `recentRepositories` (ten, newest first), `trusted`, `seal`, `window`. The defaults are the
+  `checkForUpdates`, `recentRepositories` (ten, newest first), `trusted`, `window`. The defaults are the
   Windows font, the update check on, no repositories.
-- AG-8.1a **The answers to the question are sealed** (bundle AX-5.6, 2026-11-16): `trusted` is a list of `{"path",
-  "identity"}`, the repository's root and the identity of its `.git` ("NTFS 9CC676A6C6768076 0000…", AG-1.6), and
-  `seal` covers the list; an identity changed or taken out by hand is refused. A file whose seal does not check keeps
-  no answer, keeps every other setting, and says once: "The repositories you told axGIT to run git in were changed
-  outside axKit and are not used: axGIT asks again before it runs git in any of them." A file of before 2026-11-30
-  holds trusts with a mark (`risks`) of what axGIT's own reading found, and one of 5.9.0 or earlier bare paths
-  (`trustedRepositories`): each keeps its seal, so the update brings no refusal, and its trusts are dropped: each
-  repository is asked once more. `GitSettings`, tested in `GitSealTests`.
+- AG-8.1a **The answers to the question are plain data** (bundle AX-5.6, the maintainer's decision of 2026-12-02):
+  `trusted` is a list of `{"path", "identity"}`, the repository's root and the identity of its `.git` ("NTFS
+  9CC676A6C6768076 0000…", AG-1.6). An answer the file holds counts for that repository and that `.git`, whoever
+  wrote it; one without an identity counts for nothing; the `seal` an earlier version wrote is passed over. A file of
+  before 2026-11-30 holds trusts with a mark (`risks`) of what axGIT's own reading found, and one of 5.9.0 or earlier
+  bare paths (`trustedRepositories`): its trusts are dropped, and each repository is asked once more. `GitSettings`,
+  tested in `GitSettingsTests`.
 - AG-8.2 The log is `%LOCALAPPDATA%\AxKit\logs\axGIT.log`: every git command by its subcommand ("git commit") with its
   exit code and duration, never its arguments (a commit's message, the paths; until 2026-10-23 the whole argument
   list was logged) nor its output beyond the first line of an error, which is written without the sign-in of any

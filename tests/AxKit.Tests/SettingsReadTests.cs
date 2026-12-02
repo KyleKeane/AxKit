@@ -20,12 +20,10 @@ public sealed class SettingsReadTests
     [
         "SettingsFile.Read",
         "Consent.Read",
-        "Consent.Problem",
         "RecentlyClosed.Read",
         "ReportWritten.Names",
         "AiFolderCheck.NewOrChanged",
         "McpAccess.Load",
-        "McpAccess.Problem",
     ];
 
     private static void ReadBy(string reader, string path)
@@ -39,9 +37,6 @@ public sealed class SettingsReadTests
             case "Consent.Read":
                 Consent.Read(path);
                 break;
-            case "Consent.Problem":
-                Consent.Problem(path);
-                break;
             case "RecentlyClosed.Read":
                 RecentlyClosed.Read(path);
                 break;
@@ -52,10 +47,7 @@ public sealed class SettingsReadTests
                 AiFolderCheck.NewOrChanged(folder, path, []);
                 break;
             case "McpAccess.Load":
-                McpAccess.Load(path, null);
-                break;
-            case "McpAccess.Problem":
-                McpAccess.Problem(path, null);
+                McpAccess.Load(path);
                 break;
             default:
                 throw new ArgumentException("No such reader: " + reader);

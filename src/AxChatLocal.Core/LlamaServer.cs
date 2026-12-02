@@ -36,25 +36,6 @@ public static class LlamaServer
     /// <summary>The most models a start allows at once; never 0, which the router reads as no limit.</summary>
     public const int MostModelsMax = 16;
 
-    /// <summary>
-    /// The options axKit never passes (local-system.md section 4 and its sources file, 1.2 and 1.5): the downloads
-    /// (<c>-hf</c>, <c>-mu</c>, <c>-dr</c> and their kin), the tunnel (<c>--connect</c>), the tools, the agent and the
-    /// MCP options; every option ending in <c>-default</c> is refused as well (<see cref="IsForbidden"/>).
-    /// </summary>
-    public static readonly IReadOnlyList<string> Forbidden =
-    [
-        "-hf", "-hfr", "--hf-repo", "-hff", "--hf-file", "-hft", "--hf-token", "-hfd", "-hfrd", "--hf-repo-draft", "--spec-draft-hf",
-        "-mu", "--model-url", "-mmu", "--mmproj-url", "-dr", "--docker-repo",
-        "--connect", "--connect-code",
-        "--tools", "--tools-runtime", "-ag", "--agent", "--ui-agent",
-        "--ui-mcp-proxy", "--webui-mcp-proxy", "--ui-mcp-proxy-allow-private-urls", "--mcp-servers-config", "--mcp-servers-json",
-        "--ui", "--webui",
-        // The key never on the command line or in a file: it goes in the environment (KeyVariable), so it is never on
-        // disk. A program of the same Windows account can read a process's environment, so the key keeps out other
-        // accounts and callers that cannot read the server's process, not a program of this account.
-        "--api-key", "--api-key-file",
-    ];
-
     /// <summary>The variable of the environment that hands the server its key (<c>--api-key</c>'s, in b12810's help); the router passes its environment to its model processes, which then refuse a request without the key too (tried with b12810).</summary>
     public const string KeyVariable = "LLAMA_API_KEY";
 
@@ -81,7 +62,9 @@ public static class LlamaServer
     /// The arguments of a start, in order, exactly: <c>--host 127.0.0.1 --port &lt;port&gt; --cors-origins localhost
     /// --no-ui --offline --models-dir &lt;folder&gt; --models-preset &lt;file&gt; --models-max &lt;n&gt;</c>, with
     /// <c>n</c> from 1 to <see cref="MostModelsMax"/>. No model is named, so the server starts as the router of the
-    /// folder; the key is in the environment.
+    /// folder; the key is in the environment, never on the command line or in a file. These eight are the list: a
+    /// start passes no other option (no download, tunnel, tool, agent or MCP option), and <c>LauncherTests</c> holds
+    /// the list exactly.
     /// </summary>
     public static IReadOnlyList<string> Arguments(LaunchPlan plan) =>
     [
@@ -102,10 +85,6 @@ public static class LlamaServer
     /// <summary>The words of a start refused because the build does not take its key from the environment.</summary>
     public static string NoKeyVariableWords =>
         $"This llama-server does not say that it takes its key from {KeyVariable}, which axChatLocal starts it with so that nothing on this computer reaches it without the key. axChatLocal was tested with build {TestedBuild}; a build of that age or newer is needed";
-
-    /// <summary>Whether an option is one axKit never passes (<see cref="Forbidden"/>, or a <c>--*-default</c> preset that can download a model).</summary>
-    public static bool IsForbidden(string option) =>
-        Forbidden.Contains(option, StringComparer.Ordinal) || (option.StartsWith("--", StringComparison.Ordinal) && option.EndsWith("-default", StringComparison.Ordinal));
 
     /// <summary>
     /// The options a build's <c>--help</c> lists: every word that starts with a dash at the head of a line that starts

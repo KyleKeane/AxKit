@@ -340,20 +340,12 @@ public sealed partial class ChatForm : ConversationForm
             var clock = Stopwatch.StartNew();
             try
             {
-                // CH-7.2: a name is taken only when every address it resolves to is this computer or the local
-                // network, and for plain http this computer alone; asked here for the refusal's own words, and again
-                // by the client as it connects.
-                if ((await Task.Run(() => AddressRule.AddressesFor(address.Host, address.Scheme == Uri.UriSchemeHttps, AddressRule.Resolve))).Refusal is { } notTaken)
-                {
-                    answer = new ModelsAnswer(null, notTaken, 0);
-                }
-                else
-                {
-                    // Root rule 3: the kept key is read off the window's thread, as the request runs.
-                    kept = await Task.Run(() => ChatKeys.Read(AppPaths.ChatKeysFolder, address));
-                    var key = typedKey.Length > 0 ? typedKey : kept;
-                    answer = await Task.Run(() => ChatRun.ModelsAsync(Http, address, key, _closing.Token));
-                }
+                // CH-7.2: the address rule is asked by the client as it connects, and there alone; a host it refuses
+                // comes back as the request's failure, in the rule's own words.
+                // Root rule 3: the kept key is read off the window's thread, as the request runs.
+                kept = await Task.Run(() => ChatKeys.Read(AppPaths.ChatKeysFolder, address));
+                var key = typedKey.Length > 0 ? typedKey : kept;
+                answer = await Task.Run(() => ChatRun.ModelsAsync(Http, address, key, _closing.Token));
             }
             finally
             {

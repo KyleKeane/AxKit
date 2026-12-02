@@ -313,8 +313,7 @@ public sealed partial class TaskForm
     /// yes when the user accepted it before. Otherwise the first press says what it does in this list and does
     /// nothing; the same action run again, still the same in the file, accepts it, for good where the settings can
     /// be saved, and acts. A configuration that came from elsewhere or was rewritten so never moves an item or opens
-    /// a program or an address at the first press. An acceptance of the action keys there were before 2026-11-21
-    /// stands (the key's digit and the action as it was then, <see cref="ActionKeys.MarkText"/>). An acceptance is
+    /// a program or an address at the first press. An acceptance is
     /// the user's own two presses: a run made for an AI tool (<paramref name="forAiTool"/>) is said and done the same
     /// way, the first saying and the second acting, but it never accepts the action for good, and neither does the
     /// user's one press after an AI tool's (until 2026-11-27 an AI tool that ran a move or an open twice had
@@ -323,8 +322,7 @@ public sealed partial class TaskForm
     private bool AcceptedOrAsked(ConfiguredAction action, string folder, string how, bool pressed, bool forAiTool)
     {
         var mark = ListActions.MarkText(folder, action);
-        var before = action.Does == ListActions.MoveKind ? new ListAction(action.Name, Move: action.To) : new ListAction(action.Name, Open: action.Open);
-        if (_settings.AcceptsAction(SettingsPath, mark) || (action.Key is >= 1 and <= 9 && _settings.AcceptsActionKey(SettingsPath, folder, action.Key.Value, before)))
+        if (_settings.AcceptsAction(mark))
         {
             return true;
         }
@@ -332,7 +330,7 @@ public sealed partial class TaskForm
         if (_askedAction == mark)
         {
             _askedAction = null;
-            if (!forAiTool && !_askedActionForAiTool && _settings.AcceptAction(SettingsPath, mark))
+            if (!forAiTool && !_askedActionForAiTool && _settings.AcceptAction(mark))
             {
                 SaveSettings();
             }
@@ -476,7 +474,7 @@ public sealed partial class TaskForm
         }
 
         var mark = ListActions.MarkText(folder, action);
-        if (!forAiTool && _settings.AcceptsAction(SettingsPath, mark))
+        if (!forAiTool && _settings.AcceptsAction(mark))
         {
             HandOver();
             return;
@@ -505,7 +503,7 @@ public sealed partial class TaskForm
             new OverlayChoice("Put it there &once", HandOver),
             new OverlayChoice("Put it there, and do not &ask again for this action", () =>
             {
-                if (_settings.AcceptAction(SettingsPath, mark))
+                if (_settings.AcceptAction(mark))
                 {
                     SaveSettings();
                 }
@@ -560,7 +558,7 @@ public sealed partial class TaskForm
         }
 
         var mark = ListActions.MarkText(folder, action);
-        if (!forAiTool && _settings.AcceptsAction(SettingsPath, mark))
+        if (!forAiTool && _settings.AcceptsAction(mark))
         {
             RunNow(action, item, program, line, run);
             return;
@@ -607,7 +605,7 @@ public sealed partial class TaskForm
             new OverlayChoice("Run it &once", () => RunNow(action, item, program, line, run)),
             new OverlayChoice("Run it, and do not &ask again for this action", () =>
             {
-                if (_settings.AcceptAction(SettingsPath, mark))
+                if (_settings.AcceptAction(mark))
                 {
                     SaveSettings();
                 }

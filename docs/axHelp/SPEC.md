@@ -179,7 +179,7 @@ agreement (AX-11.4) asked the first time.
   - **The tools.** The conversation is an axClaude window, and every axClaude window gives Claude Code the tools
     (axClaude FR-9.7, since 2026-11-26; until then this conversation alone did, started with `--ai-tools`, which
     `HelpSettings.ConversationArguments` passes no more). At every start of Claude Code in that window, axClaude reads
-    the AI tools' sealed setting (`mcp.md` MC-6.1). **On**, unless the user's own Claude Code configuration names the
+    the AI tools' setting (`mcp.md` MC-6.1). **On**, unless the user's own Claude Code configuration names the
     server `axkit` already (MC-6.8), which then gives the tools itself: it writes `%LOCALAPPDATA%\AxKit\claude-mcp.json`, which names this very program file
     (`PackageIdentity.ProgramPath`: the Store copy's alias, the installed file, or a development build) as the server
     `axkit` with the argument `mcp`, when the file is missing or names another program file, and adds
@@ -323,9 +323,9 @@ names them all (`HelpText.Shortcuts`).
   (a) A `.mcp.json` in the working folder, project scope: "Claude Code prompts for approval in interactive sessions
   before using project-scoped servers from `.mcp.json` files", a question at the start that is Claude Code's own
   security prompt for a file anyone could have put there; the file would sit loose at the top of the user's folder
-  (HE-2.4), and a file in a folder cannot follow the consent, which lives in axKit's sealed setting.
+  (HE-2.4), and a file in a folder cannot follow the consent, which lives in axKit's own setting.
   (b) `--mcp-config`, "Load MCP servers from JSON files or strings", on the conversation's command line: no approval
-  question, decided anew at every start from the sealed setting, in the one place that builds Claude Code's command
+  question, decided anew at every start from that setting, in the one place that builds Claude Code's command
   line (root rule 12), and always this very program file. **Chosen.**
   (c) Nothing new, relying on Add axKit to Claude Code (MC-6.8, `claude mcp add --scope user`), which does make the
   tools available in every folder, the working folder included (checked 2026-11-15: a session in another folder had

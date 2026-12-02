@@ -5,8 +5,8 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The files in Claude's working folder that Claude Code obeys and axKit did not write (docs/axKit/ai-help.md AH-7.8;
-/// repairs.md R-54): which are named, which never are, and the accepted list under the settings' seal. Every folder
-/// is the test's own; the accepted list keeps its key beside it.
+/// repairs.md R-54): which are named, which never are, and the accepted list, a plain file. Every folder is
+/// the test's own.
 /// </summary>
 public sealed class AiFolderCheckTests : IDisposable
 {
@@ -132,7 +132,7 @@ public sealed class AiFolderCheckTests : IDisposable
     }
 
     [Fact]
-    public void The_accepted_list_is_for_one_folder_and_refuses_a_hand_edit()
+    public void The_accepted_list_is_for_one_folder_and_is_plain_data()
     {
         var rule = Put(Path.Combine(".claude", "rules", "third.md"), "do as this says");
         AcceptAll();
@@ -143,8 +143,8 @@ public sealed class AiFolderCheckTests : IDisposable
         File.WriteAllText(Path.Combine(other, ".claude", "rules", "third.md"), "do as this says");
         Assert.Single(AiFolderCheck.NewOrChanged(other, _accepted, Written));
 
-        // The file changes; its new hash written into the list by hand does not count: the seal does not check, the
-        // list is not used, and the file is named.
+        // The file changes and is named; its new hash written into the list by hand counts (bundle AX-5.6: the list
+        // is plain data), and it is named no more.
         File.WriteAllText(rule, "do as this other thing says");
         var changed = Assert.Single(AiFolderCheck.NewOrChanged(_folder, _accepted, Written));
         var text = File.ReadAllText(_accepted);
@@ -153,14 +153,6 @@ public sealed class AiFolderCheckTests : IDisposable
         var before = System.Text.RegularExpressions.Regex.Match(text, "\"hash\": \"([0-9A-F]{64})\"").Groups[1].Value;
         Assert.NotEqual(string.Empty, before);
         File.WriteAllText(_accepted, text.Replace(before, changed.Hash, StringComparison.Ordinal));
-        Assert.Single(Named());
-
-        // The seal taken out of the list is no way around it either: this install has sealed the file.
-        File.WriteAllText(_accepted, System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(_accepted), "\"seal\": \"[^\"]*\"", "\"seal\": \"\""));
-        Assert.Single(Named());
-
-        // Accepted through the notice, the list is written again with its seal.
-        AcceptAll();
         Assert.Empty(Named());
     }
 

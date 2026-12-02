@@ -33,7 +33,7 @@ public abstract partial class AxKitForm
     /// act asks the user (MC-7.3), and any other is posted to run as its menu item would, after the words that say who
     /// ran it (MC-7.5). Posted, so that the pipe's answer never waits on a command that shows a Windows dialog; the
     /// ticket finds what came of it (<see cref="McpAfterRun"/>). <paramref name="allowed"/> is the switch as the pipe's
-    /// thread read it from the sealed file just before (MC-7.6), so that the window's thread never waits on the file.
+    /// thread read it from the setting's file just before (MC-7.6), so that the window's thread never waits on the file.
     /// The palette's entries are searched (<see cref="ToolEntries"/>, AK-2.5): every menu item, a setting or a recent
     /// file among them, with its mark (an item with none is act, and asks); the AI tools' own switches are not there.
     /// </summary>
@@ -798,12 +798,6 @@ public abstract partial class AxKitForm
             var settings = McpAccess.Load();
             access.Checked = settings.Enabled;
             run.Checked = settings.RunCommands;
-            // R-56: off because the file was changed outside axKit or the key is gone: said as the submenu opens,
-            // every time until the user turns the tools on again or forgets them, which writes the file anew.
-            if (McpAccess.Problem() is { } problem)
-            {
-                Announce(problem, true);
-            }
         });
         return menu;
     }

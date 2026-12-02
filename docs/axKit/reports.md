@@ -359,7 +359,7 @@ levers are built now.
 - **RP-6.9 Only what the report form wrote is sent** (2026-11-16, `repairs.md` R-57). The sender used to send every
   waiting item file it found in the reports folder, so an item another program put there, holding anything, would
   have gone out with the user's next report. axKit now keeps the names of the report files its own form saved, in
-  `%APPDATA%\AxKit\reports-written.json` under the settings' seal (bundle AX-5.6, `SettingsSeal`;
+  `%APPDATA%\AxKit\reports-written.json`, a plain file (bundle AX-5.6;
   `AxKit.Core/Reports/ReportWritten`): the name is written when the report is saved (`ReportFiles.Save`, the name
   first, then the item; when the list cannot be written the report is saved all the same and waits). The sender
   sends only waiting items whose file name is on the list (`ReportFiles.UnsentOfTheForm`); the others stay where
@@ -377,9 +377,9 @@ levers are built now.
   **Reports from before the list.** A report an earlier version saved and could not send is on no list. The list
   counts as "not kept yet" until the first report this version saves; until then the sender sends as before, and
   that first save takes the names of the reports that wait in the folder at that moment onto the list, so that
-  none is left behind. After that, a list that is deleted, or whose seal does not check, counts as kept and empty
-  (`SettingsSeal.WasSealed`): taking the list away does not bring the earlier time back. No network contact is
-  added or changed. `ReportSenderTests`, `SettingsSealTests`.
+  none is left behind. The list is plain data (the maintainer's decision of 2026-12-02): a waiting report it names
+  is sent, whoever wrote the name, and a list that is deleted is not kept yet again, so that the next send takes
+  every waiting report, as before the list. No network contact is added or changed. `ReportSenderTests`.
 
 ## 7. The maintainer's side: the GitHub lists of axTask, removed
 

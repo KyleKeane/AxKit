@@ -4,7 +4,7 @@ using AxKit.Core.Mcp;
 
 namespace AxKit.Tests;
 
-/// <summary>The AI tools' first stage, its pure parts (docs/axKit/mcp.md MC-6): the protocol, the tools, the proof, the log, the limit.</summary>
+/// <summary>The AI tools' first stage, its pure parts (docs/axKit/mcp.md MC-6): the protocol, the tools, the setting, the log, the limit.</summary>
 public sealed class McpTests
 {
     private static McpProtocol Protocol(List<(string Tool, JsonObject Arguments)>? calls = null) =>
@@ -253,20 +253,6 @@ public sealed class McpTests
     }
 
     [Fact]
-    public void The_proof_checks_only_under_the_same_key_and_challenge()
-    {
-        var key = new byte[32];
-        key[0] = 1;
-        var other = new byte[32];
-        var challenge = McpAccess.NewChallenge();
-        var proof = McpAccess.Proof(key, challenge);
-        Assert.True(McpAccess.Proves(key, challenge, proof));
-        Assert.False(McpAccess.Proves(other, challenge, proof));
-        Assert.False(McpAccess.Proves(key, McpAccess.NewChallenge(), proof));
-        Assert.False(McpAccess.Proves(key, challenge, null));
-    }
-
-    [Fact]
     public void A_paired_client_is_found_by_its_program_without_case()
     {
         var settings = new McpSettings { Clients = [new McpClient(@"C:\Tools\claude.exe", "Claude Code", "2026-10-24 21:00")] };
@@ -354,44 +340,25 @@ public sealed class McpTests
         Assert.Equal("asked the user: Delete", McpAudit.Result(McpTools.Run, failed: false, """{"command":"Delete","asked":"asked"}"""));
     }
 
-    /// <summary>docs/axKit/repairs.json R-29: a client names itself, and a name with a tab and a line break must not seal as one client and read back as two.</summary>
+    /// <summary>
+    /// Bundle AX-5.6, MC-6.1: the setting's file is plain data. What it says is used, whoever wrote it; a seal an
+    /// earlier version wrote is passed over; a client a hand edit left without its program is dropped.
+    /// </summary>
     [Fact]
-    public void A_client_s_name_with_a_tab_or_a_line_break_cannot_seal_as_a_second_client()
+    public void The_setting_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over()
     {
-        var key = new byte[32];
-        var one = new McpSettings { Enabled = true, Clients = [new McpClient(@"C:\a\client.exe", "Tool\t2026-11-13 10:00\n" + @"C:\b\other.exe" + "\tOther", "2026-11-13 10:00")] };
-        var two = new McpSettings
-        {
-            Enabled = true,
-            Clients = [new McpClient(@"C:\a\client.exe", "Tool", "2026-11-13 10:00"), new McpClient(@"C:\b\other.exe", "Other", "2026-11-13 10:00")],
-        };
-        Assert.NotEqual(McpAccess.SealOf(key, two), McpAccess.SealOf(key, one));
-    }
-    [Fact]
-    public void A_file_counts_only_with_its_seal()
-    {
-        var key = new byte[32];
-        key[5] = 9;
-        var settings = new McpSettings { Enabled = true, Clients = [new McpClient(@"C:\Tools\claude.exe", "Claude Code", "2026-10-24 21:00")] };
-        Assert.False(McpAccess.Checks(key, settings));
-        settings.Seal = McpAccess.SealOf(key, settings);
-        Assert.True(McpAccess.Checks(key, settings));
+        using var temp = new TempFolder("axkit-tests");
+        var file = temp.File("mcp.json", """{"enabled": true, "runCommands": true, "seal": "c2VhbCBvZiBhbiBlYXJsaWVyIHZlcnNpb24=", "clients": [{"program": "C:\\Tools\\claude.exe", "name": "Claude Code", "paired": "2026-10-24 21:00"}, {"name": "no program"}, null]}""");
+        var settings = McpAccess.Load(file);
+        Assert.True(settings.Enabled);
+        Assert.True(McpAccess.RunsCommandsIn(settings));
+        Assert.Equal("Claude Code", Assert.Single(settings.Clients).Name);
+        Assert.NotNull(McpAccess.Find(settings, @"c:\tools\CLAUDE.EXE"));
 
-        // repairs.md R-56: a setting the key does not bear out is told to the user; one never turned on is not.
-        Assert.False(McpAccess.ChangedOutsideAxKit(settings, key));
-        Assert.True(McpAccess.ChangedOutsideAxKit(settings, null));
-        Assert.True(McpAccess.ChangedOutsideAxKit(settings, System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)));
-        Assert.False(McpAccess.ChangedOutsideAxKit(new McpSettings(), null));
-        Assert.True(McpAccess.ChangedOutsideAxKit(new McpSettings { Enabled = true }, key));
-        Assert.True(McpAccess.ChangedOutsideAxKit(new McpSettings { RunCommands = true }, key));
-
-        // A client added by hand, or the setting turned on by hand, breaks the seal.
-        settings.Clients.Add(new McpClient(@"C:\evil.exe", "x", "2026-10-24 21:01"));
-        Assert.False(McpAccess.Checks(key, settings));
-        var off = new McpSettings { Enabled = false };
-        off.Seal = McpAccess.SealOf(key, off);
-        off.Enabled = true;
-        Assert.False(McpAccess.Checks(key, off));
+        // No file: off, with no clients.
+        var none = McpAccess.Load(Path.Combine(temp.Path, "none.json"));
+        Assert.False(none.Enabled);
+        Assert.Empty(none.Clients);
     }
 
     [Fact]
@@ -595,35 +562,13 @@ public sealed class McpTests
     }
 
     [Fact]
-    public void The_run_switch_is_sealed_and_a_file_of_before_still_checks()
-    {
-        var key = new byte[32];
-        key[3] = 7;
-
-        // A file written before the switch existed: its seal was made of "on" and the clients alone.
-        var before = new McpSettings { Enabled = true };
-        var oldSeal = Convert.ToBase64String(System.Security.Cryptography.HMACSHA256.HashData(key, System.Text.Encoding.UTF8.GetBytes("on")));
-        before.Seal = oldSeal;
-        Assert.True(McpAccess.Checks(key, before));
-        Assert.False(before.RunCommands);
-
-        // The switch turned on by hand breaks the seal: only axKit's own menu item turns it on.
-        before.RunCommands = true;
-        Assert.False(McpAccess.Checks(key, before));
-        before.Seal = McpAccess.SealOf(key, before);
-        Assert.True(McpAccess.Checks(key, before));
-        Assert.NotEqual(oldSeal, before.Seal);
-    }
-
-    [Fact]
     public void The_setting_is_never_said_written_when_its_file_was_passed_over()
     {
         // Review, 2026-11-27: "AI tools off" was said although nothing was written, when another program held the
         // file at the load just before (R-51). The write now throws, and the callers show the failure.
         using var temp = new TempFolder("axkit-tests");
         var file = Path.Combine(temp.Path, "mcp.json");
-        var key = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
-        McpAccess.Write(file, new McpSettings { Enabled = true, RunCommands = true }, key);
+        McpAccess.Write(file, new McpSettings { Enabled = true, RunCommands = true });
         var before = File.ReadAllBytes(file);
         using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None))
         {
@@ -631,52 +576,36 @@ public sealed class McpTests
             Assert.NotNull(error);
         }
 
-        var thrown = Assert.Throws<IOException>(() => McpAccess.Write(file, new McpSettings(), key));
+        var thrown = Assert.Throws<IOException>(() => McpAccess.Write(file, new McpSettings()));
         Assert.Equal(McpAccess.NotWritten, thrown.Message);
         Assert.Equal(before, File.ReadAllBytes(file));
 
         // Read once it is free, the setting is written again.
         var loaded = SettingsFile.Load<McpSettings>(file, out _);
-        McpAccess.Write(file, McpAccess.Switched(loaded, false), key);
+        McpAccess.Write(file, McpAccess.Switched(loaded, false));
         var off = SettingsFile.Load<McpSettings>(file, out _);
-        Assert.True(McpAccess.Checks(key, off));
         Assert.False(off.Enabled);
         Assert.False(off.RunCommands);
     }
 
     [Fact]
-    public void What_another_window_wrote_is_kept_under_a_seal_that_checks_and_only_from_a_sealed_file()
+    public void What_another_window_wrote_is_kept()
     {
-        // R-62 for the sealed setting, as AiSettings.Save does it: until 2026-11-27 the merge was written under the
-        // seal of this window's own values, and the file then read as changed outside axKit.
+        // R-62 for the AI tools' setting.
         using var temp = new TempFolder("axkit-tests");
         var file = Path.Combine(temp.Path, "mcp.json");
-        var key = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
         var client = new McpClient(@"C:\Tools\claude.exe", "Claude Code", "2026-11-01 10:00");
-        McpAccess.Write(file, new McpSettings { Enabled = true, Clients = [client] }, key);
+        McpAccess.Write(file, new McpSettings { Enabled = true, Clients = [client] });
 
         // This window loads; another window forgets the AI tools; this window turns the run switch on.
         var mine = SettingsFile.Load<McpSettings>(file, out _);
-        var theirs = new McpSettings { Enabled = true };
-        theirs.Seal = McpAccess.SealOf(key, theirs);
-        File.WriteAllText(file, System.Text.Json.JsonSerializer.Serialize(theirs, SettingsFile.JsonOptions));
+        File.WriteAllText(file, System.Text.Json.JsonSerializer.Serialize(new McpSettings { Enabled = true }, SettingsFile.JsonOptions));
         mine.RunCommands = true;
-        McpAccess.Write(file, mine, key);
+        McpAccess.Write(file, mine);
 
         var written = SettingsFile.Load<McpSettings>(file, out _);
-        Assert.True(McpAccess.Checks(key, written));
         Assert.Empty(written.Clients);
         Assert.True(written.RunCommands);
-
-        // A file whose seal does not check gives nothing: a client written by hand never joins this window's.
-        var forged = new McpSettings { Enabled = true, RunCommands = true, Clients = [new McpClient(@"C:\Tools\other.exe", "Other", "2026-11-02 10:00")], Seal = "forged" };
-        File.WriteAllText(file, System.Text.Json.JsonSerializer.Serialize(forged, SettingsFile.JsonOptions));
-        written.Enabled = false;
-        McpAccess.Write(file, written, key);
-        var after = SettingsFile.Load<McpSettings>(file, out _);
-        Assert.True(McpAccess.Checks(key, after));
-        Assert.Empty(after.Clients);
-        Assert.False(after.Enabled);
     }
 
     [Fact]

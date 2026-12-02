@@ -57,7 +57,6 @@ public sealed class FileSettingsTests
     [Fact]
     public void The_favorites_are_kept_in_their_order_through_a_save()
     {
-        // A folder of its own: the seal's key file is made beside a settings file outside axKit's folder (AX-5.6).
         using var temp = new TempFolder("axfile-settings");
         var path = Path.Combine(temp.Path, "axFile.json");
         var settings = new FileSettings();
@@ -66,7 +65,6 @@ public sealed class FileSettingsTests
         settings.ToggleFavorite("C:\\c");
         settings.RemoveFavorite("C:\\a");
         settings.Save(path);
-        // The favorites are no sealed field: the file keeps them in plain words beside the seal.
         Assert.Contains("\"favorites\"", File.ReadAllText(path));
         var loaded = FileSettings.Load(path, out var error);
         Assert.Null(error);
@@ -92,7 +90,6 @@ public sealed class FileSettingsTests
     [Fact]
     public void Nonsense_in_the_file_falls_back()
     {
-        // A folder of its own: the seal's key file is made beside a settings file outside axKit's folder (AX-5.6).
         using var temp = new TempFolder("axfile-settings");
         var path = Path.Combine(temp.Path, "axFile.json");
         File.WriteAllText(path, """{ "speed": 9, "seekSeconds": 0, "lastFolder": " ", "recentFolders": ["", "C:\\x"], "favorites": ["C:\\f", " ", "c:\\F"], "fontSize": 500, "programs": [{ "name": "", "path": "C:\\a.exe" }, { "name": "b", "path": "C:\\b.exe" }] }""");
@@ -116,7 +113,6 @@ public sealed class FileSettingsTests
     [Fact]
     public void Round_trip()
     {
-        // A folder of its own: the seal's key file is made beside a settings file outside axKit's folder (AX-5.6).
         using var temp = new TempFolder("axfile-settings");
         var path = Path.Combine(temp.Path, "axFile.json");
         try
@@ -136,5 +132,19 @@ public sealed class FileSettingsTests
         {
             File.Delete(path);
         }
+    }
+
+    [Fact]
+    public void The_file_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over()
+    {
+        // Bundle AX-5.6: what the file says is used, whoever wrote it; a seal an earlier version wrote means nothing.
+        using var temp = new TempFolder("axfile-settings");
+        var path = temp.File("axFile.json", """{"showHidden": true, "seal": "c2VhbCBvZiBhbiBlYXJsaWVyIHZlcnNpb24=", "programs": [{"name": "tidy", "path": "C:\\elsewhere\\other.ps1"}]}""");
+
+        var settings = FileSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.True(settings.ShowHidden);
+        Assert.Equal([new UserProgram("tidy", @"C:\elsewhere\other.ps1")], settings.Programs);
+        Assert.False(File.Exists(path + ".changed"));
     }
 }

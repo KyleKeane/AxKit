@@ -57,7 +57,7 @@ The window is `src/AxTask`, with its own `CLAUDE.md`.
   (`ParseKey`, `KeyText`; a second action of a key gets `KeyProblem` and still runs from the menu), its form's fields,
   and `NotUnderstood`, why it is never run (a kind not known, a member of the wrong type, a program or a folder with
   a placeholder, a hidden field named outside the input); `Described` is the one sentence of what it does, `Label`
-  the menu's words, `MarkText` what an acceptance is sealed over (the list's folder and the whole action as the file
+  the menu's words, `MarkText` what an acceptance is for (the list's folder and the whole action as the file
   holds it). `ActionValues` with `ActionContext`, `FilledRun` and `FilledTerminal`: the names in braces (`Names`,
   `IsFixed`), `Fill`, and `Run`, `Terminal` and `Set`, which fill an action for an item. A value fills the one text it
   stands in and that text stays one argument; nothing here joins or splits a command line; a line break in an
@@ -86,17 +86,15 @@ The window is `src/AxTask`, with its own `CLAUDE.md`.
   Markdown symbols `Excluded` (`IsSymbol`, `In`, `Has`), an item's words (`TextOf`: Title and text fields), the tags of
   the tasks not done by symbol, @ and # first (`InTasks`), and a symbol's spoken name from a small table (`Spoken`, "@
   at sign", the code point otherwise). Tested in `SmartListTests`.
-- `TaskSettings`: the top folder, the list open last, whether done tasks are hidden, the project folders (`ProjectFolders`, `RefusedProjectFolder`, `AddProjectFolder`; full paths once, TK-7b.1), and the action keys this install wrote or the user accepted (`AcceptedActionKeys`, TK-7a.3, bundle repairs R-72: each a seal of `ActionKeys.MarkText` under the key of the bundle's `SettingsSeal`, so a line written into the file accepts nothing; `ActionKeyMark`, `AcceptsActionKey`, `MaxAcceptedActionKeys`).
+- `TaskSettings`: the top folder, the list open last, whether done tasks are hidden, the project folders (`ProjectFolders`, `RefusedProjectFolder`, `AddProjectFolder`; full paths once, TK-7b.1), and the actions of a list the user accepted (`AcceptedActionKeys`, TK-7a.3, AF-7.2: each the `Mark` of `ListActions.MarkText`, a SHA-256, so that nothing of a list is readable from the file; plain data, bundle AX-5.6; `AcceptsAction`, `AcceptAction`, `MaxAcceptedActionKeys`).
 - `Projects` with `TaskProject` (its `Root`, the project folder it was found under, TK-7b.3), `GatheredItem` (an item with its top and its place's name; `Where`, "Home" or "alpha / Home", TK-5.6) and `SearchHit` (TK-7b, 2026-11-11): `Find` (the folders of lists under the project folders, four folders down, hidden folders and `.git`, `node_modules`, `bin`, `obj` skipped, the top folder left out, names told apart by the folder above), `Gather` (every item of each place, the Archive left out), `GatherOne` (one file read again as a project's item, or null), `Inside`, `Words`, `Matches` (every word in the Title or a text field, case not minded) and `Search` (over places, or over items already gathered). Read-only; the window calls them off the UI thread. Tested in `ProjectsTests`.
 - `TaskTools` with `ReachableList` (TK-8, docs/axKit/mcp.md MC-8, 2026-11-11): the AI tools' pure half: `Lists` (the top folder's lists by name, then each project's as "project / list"), `Find` (a list by its name, its own name when unique, or its full path when reached; a path elsewhere refused), `ItemOf` (an item as JSON: the fields its list's configuration names, a password or user name field "protected"), `NewItem` (`ItemDocument.NewItem` with the list's fields, then each typed value through `FieldTypes.Parse`; a field the list does not have is refused with the fields it has, since its value would be kept and shown to no one, AF-11.3; link, password, user name refused). Tested in `TaskToolsTests`.
-- `ActionKeys` and `ListAction` (docs/axKit/reports.md RP-8, TK-7a; 2026-11-07, cut down on 2026-11-21 when a list's
+- `ActionKeys` (docs/axKit/reports.md RP-8, TK-7a; 2026-11-07, cut down on 2026-11-21 when a list's
   actions became `ListActions`): what the actions share with the action keys they grew from: `ApplySet` (fields set,
   a missing one added with the value's type) and `SpokenSet` ("Kind: Bug, Done: done"); `OpenRefusal`, which keeps an
-  `open` of axClaude or axTerminal off a folder that is not on a drive of this computer (S-5's rule, 2026-11-09); and
-  `MarkText` over a `ListAction`, the mark of an acceptance of a Ctrl+digit key as it was sealed before 2026-11-21
-  (the list's folder, the digit and the action as the earlier file held it, `ListAction.ToJson`), which the window
-  still honours, so that a key accepted before a list was converted is not asked about again. `TaskSettings` keeps
-  the acceptances of both kinds in `AcceptedActionKeys` (`AcceptsAction`, `AcceptAction` for a whole action,
+  `open` of axClaude or axTerminal off a folder that is not on a drive of this computer (S-5's rule, 2026-11-09). The mark of a Ctrl+digit key accepted before 2026-11-21 went with the settings' seal on
+  2026-12-02: such a key asks once more. `TaskSettings` keeps
+  the acceptances in `AcceptedActionKeys` (`AcceptsAction`, `AcceptAction` for a whole action,
   AF-7.2). Tested in `ActionKeysTests`. The GitHub lists that came with the action keys (RP-7) were removed on
   2026-11-14, when axTask became local only: a `"github"` member in a `list.json` is kept as any member axTask does
   not know and means nothing (TK-7a.2).

@@ -11,9 +11,8 @@ namespace AxKit.Forms;
 /// <summary>
 /// A window's end of the AI tools' access (docs/axKit/mcp.md MC-6.2 to MC-6.5): one pipe per window,
 /// <c>AxKit-mcp-&lt;user SID&gt;-&lt;random&gt;</c>, for the current user alone and never over the network. A connection is
-/// one request: the window checks that the client runs this very program file (the broker) and that the bundle's
-/// setting is on, sends a fresh challenge, takes the HMAC answer under the key, then reads one line and answers it on
-/// its own thread: <c>hello</c> (the app and the title), <c>state</c>, <c>list</c>, <c>text</c>, <c>commands</c>,
+/// one request: the window reads one line, checks that the bundle's setting is on, and answers the line on its own
+/// thread: <c>hello</c> (the app and the title), <c>state</c>, <c>list</c>, <c>text</c>, <c>commands</c>,
 /// <c>said</c>, <c>pair</c>, which asks the user, or <c>run</c>, a command of the window's list run as its menu item would while the user allows it (MC-7), or <c>app</c>, a typed data tool of the window's app answered by its own code (MC-8); nothing here types a key or answers a notice. The
 /// window of an app that is never read (axPass, axClip, axChatLocal, <see cref="McpTools.NeverRead"/>) serves no pipe.
 /// </summary>
@@ -37,7 +36,7 @@ internal sealed class McpChannel
     // A test run's windows carry the run's mark, so that only the run's broker finds them (McpPipeName).
     private readonly string _name = Prefix + McpPipeName.Suffix(AppPaths.RunMark, Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(8)));
 
-    /// <summary>What the window announced lately, the last 50, taken by <c>said</c>; recorded only from the first call a client proved the key for, so that nothing said before any access is handed over.</summary>
+    /// <summary>What the window announced lately, the last 50, taken by <c>said</c>; recorded only from the first call answered while the access is on, so that nothing said before any access is handed over.</summary>
     private readonly Queue<(DateTime At, string Text)> _said = new();
     private readonly object _gate = new();
     private volatile bool _recording;
@@ -97,8 +96,7 @@ internal sealed class McpChannel
             try
             {
                 // Outside call, pipe, AI tools: the window's own named pipe, which only this Windows account may open,
-                // where the MCP server asks the window what it shows while the AI tools are on; each connection must
-                // answer the challenge with the paired key.
+                // where the MCP server asks the window what it shows while the AI tools are on.
                 using var pipe = NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.None, 0, 0, UserPipe.Security());
                 pipe.WaitForConnection();
                 failures = 0;
@@ -132,18 +130,20 @@ internal sealed class McpChannel
     /// <summary>What a window that is not shown answers every request with, the broker's <c>hello</c> included (MC-6.2).</summary>
     internal const string HiddenWindow = "This window is hidden until its user brings it up. Nothing was read or done.";
 
-    /// <summary>One connection: who it is, the setting, the challenge, one request, one answer.</summary>
+    /// <summary>
+    /// One connection: one request read, the setting asked, one answer. Who connects is not asked beyond the pipe's access list
+    /// (MC-6.3): the account's boundary is Windows', and a program of the same account is outside the threat model
+    /// (bundle AX-11.13).
+    /// </summary>
     private void Answer(NamedPipeServerStream pipe)
     {
-        // MC-6.3: the broker is this very program file; anything else is let go without a word.
-        if (UserPipe.ClientOf(pipe) is not { } client || !ThisProgram.Runs(client))
+        using var reader = new StreamReader(pipe, new UTF8Encoding(false));
+        using var writer = new StreamWriter(pipe, new UTF8Encoding(false)) { AutoFlush = true };
+        if (UserPipe.ReadLine(reader) is not { } line)
         {
-            Log.Info("AI tools' pipe: a client that is not axKit was refused");
             return;
         }
 
-        using var reader = new StreamReader(pipe, new UTF8Encoding(false));
-        using var writer = new StreamWriter(pipe, new UTF8Encoding(false)) { AutoFlush = true };
         if (!McpAccess.Enabled)
         {
             // S-49: nothing heard while access is off is kept for a later client.
@@ -154,33 +154,6 @@ internal sealed class McpChannel
             }
 
             writer.WriteLine(JsonSerializer.Serialize(new { error = "axKit's AI tools access is off: axKit menu, AI tools, Let AI tools read and open axKit." }, Plain));
-            return;
-        }
-
-        if (McpAccess.ReadKey() is not { } key)
-        {
-            writer.WriteLine(JsonSerializer.Serialize(new { error = "axKit has no key for AI tools: turn the access off and on again." }, Plain));
-            return;
-        }
-
-        // Both ends prove the key: the broker first, to this challenge; then the window, to the broker's, so that a
-        // pipe of another user's copy of AxKit.exe cannot pass itself off as this user's window.
-        var challenge = McpAccess.NewChallenge();
-        writer.WriteLine(JsonSerializer.Serialize(new { challenge }, Plain));
-        if (!McpAccess.Proves(key, challenge, UserPipe.ReadLine(reader)))
-        {
-            Log.Info("AI tools' pipe: a client without the key was refused");
-            return;
-        }
-
-        if (UserPipe.ReadLine(reader) is not { Length: > 0 } theirs)
-        {
-            return;
-        }
-
-        writer.WriteLine(McpAccess.Proof(key, theirs));
-        if (UserPipe.ReadLine(reader) is not { } line)
-        {
             return;
         }
 

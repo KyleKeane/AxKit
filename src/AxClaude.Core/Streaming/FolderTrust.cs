@@ -5,8 +5,8 @@ namespace AxClaude.Core.Streaming;
 /// maintainer's decision CC-D5 of 2026-12-01, docs/axChatLocal/claude-code-source.md): Claude Code's own screen asks before
 /// it works in a folder it has not seen, its stream does not, so the window asks; a "yes, I trust this folder" is
 /// remembered for that folder, and the window asks again only for a folder not yet trusted, or one whose trust the user
-/// forgot. The list is a list of folders' full paths, kept in the window's sealed settings (axClaude's <c>AppSettings.TrustedFolders</c>,
-/// under the seal of AX-5.6, so that a folder written in by another program is not trusted). Pure, over a list handed
+/// forgot. The list is a list of folders' full paths, kept in the window's settings (axClaude's <c>AppSettings.TrustedFolders</c>,
+/// plain data, bundle AX-5.6). Pure, over a list handed
 /// in and given back, so that the step M1 of claude-code-source.md moves it into AxKit.ClaudeCode unchanged; tested in
 /// <c>FolderTrustTests</c>.
 /// </summary>

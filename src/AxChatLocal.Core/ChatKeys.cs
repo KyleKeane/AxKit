@@ -18,8 +18,8 @@ public static class ChatKeys
     /// <summary>Whether an answer's status says the server refused the key (401, 403): a kept key is then forgotten, at Go and at a reply alike (CH-2.3).</summary>
     public static bool Refused(int status) => status is 401 or 403;
 
-    /// <summary>The purpose a key is protected for (DPAPI's extra entropy, <see cref="UserSecret"/>): a blob of another of axChatLocal's purposes is no key. Its words hold the name the app had until 2026-12-02: the purpose is part of the protection, and a key kept before the rename opens only with it.</summary>
-    public const string Purpose = "axChat key";
+    /// <summary>The purpose a key is protected for (DPAPI's extra entropy, <see cref="UserSecret"/>): a blob of another of axChatLocal's purposes is no key.</summary>
+    public const string Purpose = "axChatLocal key";
 
     /// <summary>The file of an address's key.</summary>
     public static string FileFor(string folder, Uri address) => Path.Combine(folder, NameFor(address));

@@ -147,4 +147,104 @@ public sealed class TerminalSettingsTests
         Assert.Equal("&1. Remove R&&D", ShellMenuLabels.Remove(0, new UserShell("R&D", "x")));
         Assert.Null(ShellMenuLabels.Mnemonic("R&&D"));
     }
+
+    private static string Saved(TempFolder temp)
+    {
+        var path = Path.Combine(temp.Path, "axTerminal.json");
+        var settings = new TerminalSettings { Shell = "custom", CustomShell = "cmd.exe /k", OutputSpeech = OutputSpeechMode.None };
+        settings.UserShells.Add(new UserShell("Dev cmd", "cmd.exe /k"));
+        settings.UserShellName = "Dev cmd";
+        settings.RememberFolder(@"C:\work");
+        settings.Save(path);
+        return path;
+    }
+
+    [Fact]
+    public void The_file_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over()
+    {
+        // Bundle AX-5.6: what the file says is used, whoever wrote it; a seal an earlier version wrote means nothing.
+        using var temp = new TempFolder("axterminal-tests");
+        var path = Saved(temp);
+        SettingsText.Change(path, whole =>
+        {
+            whole["seal"] = "c2VhbCBvZiBhbiBlYXJsaWVyIHZlcnNpb24=";
+            whole["userShells"]![0]!["commandLine"] = "pwsh -NoLogo";
+            whole["customShell"] = "cmd.exe /q";
+        });
+
+        var settings = TerminalSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.Equal("custom", settings.Shell);
+        Assert.Equal("cmd.exe /q", settings.CustomShell);
+        Assert.Equal([new UserShell("Dev cmd", "pwsh -NoLogo")], settings.UserShells);
+        Assert.False(File.Exists(path + ".changed"));
+    }
+
+    [Fact]
+    public void A_consent_for_one_command_line_is_not_a_consent_for_another()
+    {
+        // AT-1.6b: the first start of a shell a settings file names asks, for that very command line.
+        using var temp = new TempFolder("axterminal-tests");
+        var file = Path.Combine(temp.Path, "consent.json");
+        var agreed = AxKit.Core.ConsentTarget.CommandLineShell("Dev cmd", "cmd.exe /k");
+        AxKit.Core.Consent.Record(file, "axTerminal", agreed.Program, "5.9.0", new DateTime(2026, 11, 16));
+
+        Assert.True(AxKit.Core.Consent.Given(file, "axTerminal", AxKit.Core.ConsentTarget.CommandLineShell("Dev cmd", "cmd.exe /k").Program));
+        Assert.False(AxKit.Core.Consent.Given(file, "axTerminal", AxKit.Core.ConsentTarget.CommandLineShell("Dev cmd", @"C:\elsewhere\other.exe").Program));
+        Assert.False(AxKit.Core.Consent.Given(file, "axTerminal", AxKit.Core.ConsentTarget.CommandLineShell("Custom shell", "cmd.exe /k").Program));
+        // The agreement by name alone, as it was recorded before 2026-11-16, is not one for any command line.
+        AxKit.Core.Consent.Record(file, "axTerminal", "Custom shell", "5.9.0", new DateTime(2026, 11, 16));
+        Assert.False(AxKit.Core.Consent.Given(file, "axTerminal", AxKit.Core.ConsentTarget.CommandLineShell("Custom shell", "pwsh -NoProfile").Program));
+        // The question names the command line.
+        Assert.Contains("cmd.exe /k", agreed.Program);
+        Assert.Contains("cmd.exe /k", agreed.Work);
+    }
+
+    [Fact]
+    public void A_save_keeps_another_windows_shells()
+    {
+        // R-62 (bundle AX-5.7): the other window's save, made first.
+        using var temp = new TempFolder("axterminal-tests");
+        var path = Saved(temp);
+        var before = File.ReadAllText(path);
+        var other = TerminalSettings.Load(path, out _);
+        other.UserShells.Add(new UserShell("Plain", "powershell -NoProfile"));
+        other.OutputSpeech = OutputSpeechMode.All;
+        other.Save(path);
+        var theirs = File.ReadAllText(path);
+        File.WriteAllText(path, before);
+
+        // This window loaded the file before that save, and changes another setting.
+        var mine = TerminalSettings.Load(path, out _);
+        File.WriteAllText(path, theirs);
+        mine.CustomShell = "pwsh -NoLogo";
+        mine.Save(path);
+
+        var now = TerminalSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.Equal("pwsh -NoLogo", now.CustomShell);
+        Assert.Equal([new UserShell("Dev cmd", "cmd.exe /k"), new UserShell("Plain", "powershell -NoProfile")], now.UserShells);
+        Assert.Equal(OutputSpeechMode.All, now.OutputSpeech);
+    }
+
+    [Fact]
+    public void A_member_this_version_does_not_know_is_kept()
+    {
+        // R-67 (bundle AX-5.8): a setting a newer version wrote stays in the file through a load and a save.
+        using var temp = new TempFolder("axterminal-tests");
+        var path = Saved(temp);
+        SettingsText.Change(path, whole => whole["aNewerSetting"] = new System.Text.Json.Nodes.JsonObject { ["level"] = 3 });
+
+        var settings = TerminalSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.Single(settings.UserShells);
+        settings.OutputSpeech = OutputSpeechMode.All;
+        settings.Save(path);
+
+        var whole = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        Assert.Equal(3, whole["aNewerSetting"]!["level"]!.GetValue<int>());
+        Assert.False(whole.ContainsKey("otherMembers"));
+        Assert.Single(TerminalSettings.Load(path, out error).UserShells);
+        Assert.Null(error);
+    }
 }

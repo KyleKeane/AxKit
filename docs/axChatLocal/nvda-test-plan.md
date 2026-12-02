@@ -35,7 +35,7 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 ## 4b. An https server (CH-7.2)
 
 1. With a server on this computer or the local network that speaks https with a certificate Windows does not accept (one it made itself), connect to its `https://` address: "Not connected. The server at <host> could not be reached: ..." with Windows' words about the certificate; nothing is asked. (With a certificate Windows accepts, it connects without a word.)
-2. With a server on another computer of the network, its name typed with `http://`: "Connecting", then "Not connected. axChatLocal speaks plain http to this computer alone: <name> is on your network, so it needs https. ..."; the same name typed without a scheme is taken as `https://`.
+2. With a server on another computer of the network, its name typed with `http://`: "Connecting", then "Not connected. axChatLocal speaks plain http to this computer alone: <name> is on your network, so it needs https. ..."; the same name typed without `http://` or `https://` in front: "Type the address with http:// or https:// in front, such as http://127.0.0.1:9931", the focus in the address.
 
 ## 4a. Nothing leaves the window (CH-2.4a, CH-7.5)
 

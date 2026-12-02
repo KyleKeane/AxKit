@@ -25,7 +25,7 @@ public static class ServerConsent
 
     /// <summary>
     /// The mark: SHA-256, as hex, of the name, the program, each argument, each variable's name and value and the
-    /// folder, each with its length before it (<see cref="SettingsSeal.Text"/>), so that none runs into the next.
+    /// folder, each with its length before it (<see cref="Fields"/>), so that none runs into the next.
     /// </summary>
     public static string Mark(McpServer server, string program, string folder)
     {
@@ -38,7 +38,29 @@ public static class ServerConsent
         }
 
         fields.Add(folder);
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(SettingsSeal.Text(fields)))).ToLowerInvariant();
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Fields(fields)))).ToLowerInvariant();
+    }
+
+    /// <summary>
+    /// The fields as one text, in the order given: each as its length, a colon, the text and a line break, and "-"
+    /// for none, so that no field can run into the next and an empty one is not a missing one.
+    /// </summary>
+    private static string Fields(IEnumerable<string?> fields)
+    {
+        var text = new StringBuilder();
+        foreach (var field in fields)
+        {
+            if (field is null)
+            {
+                text.Append("-\n");
+            }
+            else
+            {
+                text.Append(field.Length).Append(':').Append(field).Append('\n');
+            }
+        }
+
+        return text.ToString();
     }
 
     /// <summary>

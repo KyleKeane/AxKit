@@ -62,19 +62,15 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   everything of Claude in one submenu, the same in every window (the Window menu's shape, AX-9.1; until 5.6.0 an AI
   help submenu and the AI tools stood side by side, and the switch was "Let Claude help in the apps"). The file is
   read again at every use, so a switch in one window counts in every other at its next question.
-- AH-1.1a **The settings that decide what is run and read are sealed** (bundle AX-5.6, 2026-11-16, `repairs.md`
-  R-53): `enabled`, `folders`, `claudePath` and `workingFolder` are under the file's `seal`; `model` is not. A file
-  whose seal does not check gives Claude off, no folders, the usual search for Claude Code and the default working
-  folder, with the model kept. The next thing that needs the settings (the switch, a question, Folders Claude may
-  read) saves them as they are then in use, shows the notice **AI help** with "AI help's settings were changed
-  outside axKit and are not used: Claude is off, it may read no folder of yours, and Claude Code and its working
-  folder are the usual ones. Turn Claude on and add the folders again from the axKit menu, Claude." and does not go
-  on with what was asked (`AiHelpFlow.ChangedOutside`), so the notice is shown once. A hand change of a sealed file is
-  refused as above; `claudePath` and `workingFolder` are set in axKit instead (AH-1.1b). Tested in `SettingsSealTests`.
+- AH-1.1a **The settings are plain data** (bundle AX-5.6, the maintainer's decision of 2026-12-02): `enabled`,
+  `folders`, `claudePath`, `workingFolder` and `model` are used as the file holds them, whoever wrote them, a hand
+  edit and a restored backup included; the `seal` an earlier version wrote is passed over. Turning Claude on in
+  axKit still asks the agreement of AH-1.2 the first time. `claudePath` and `workingFolder` are also set in axKit
+  (AH-1.1b). Tested in `AiTests`.
 - AH-1.1b **Claude Code's program and Claude's working folder, chosen in axKit** (2026-11-24): axKit, Claude, Choose
   Claude's working folder... (Windows' folder picker, opened on the folder in use) and Choose Claude Code's program...
   (Windows' file picker for claude.exe or claude.cmd, opened where the program in use is) write `workingFolder` and
-  `claudePath` and seal the file anew; each says what is now in use ("Claude's working folder: C:\Work\Claude"), and
+  `claudePath`; each says what is now in use ("Claude's working folder: C:\Work\Claude"), and
   Cancel says what stays. Neither is offered to an AI tool (AK-2.6, exception 3), as Folders Claude may read is not.
 - AH-1.2 Turning it on shows the consent notice of AX-11.4 for Claude Code, recorded under the app "AI help" and the
   target Claude Code (one agreement for the service, however many windows use it); the notice says what goes to
@@ -315,8 +311,7 @@ simple and manageable." Both uses of the working folder get it: Shift+F1 (AH-6) 
   and the agent file stay the user's (written only when missing, so deleting one resets it), and so does every file
   the user adds. What decides what axKit itself does (the AI tools' switch and pairing, the consent, `ai-help.json`)
   was never in this folder: `mcp.json`, `consent.json` and `ai-help.json` are under `%APPDATA%\AxKit`
-  (`AppPaths.McpFile`, `ConsentFile`, `AiHelpFile`), and the keys their seals are made with under
-  `%LOCALAPPDATA%\AxKit`. `AiDocumentationTests`.
+  (`AppPaths.McpFile`, `ConsentFile`, `AiHelpFile`). `AiDocumentationTests`.
 - AH-7.8 **Files Claude Code obeys that axKit did not write are asked about** (2026-11-16, `repairs.md` R-54; the
   maintainer's requirement: mechanical, plain code, no network and no AI reasoning, no interaction that is not
   needed). The self-repair of AH-7.7 covers axKit's own files; Claude Code obeys others in the folder, which the
@@ -332,8 +327,8 @@ simple and manageable." Both uses of the working folder get it: Shift+F1 (AH-6) 
 
   Not on the list, by decision: `CLAUDE.md` and `CLAUDE.local.md` (the user's standing instructions; words, not
   commands) and anything outside `.claude` but `.mcp.json`. The files the user accepted are kept, by working folder,
-  path and hash, in `%APPDATA%\AxKit\ai-folder-files.json` under the settings' seal (bundle AX-5.6, `SettingsSeal`):
-  a list changed by hand or by another program is not used, and every file is asked about again. The check returns
+  path and hash, in `%APPDATA%\AxKit\ai-folder-files.json`, a plain file (bundle AX-5.6): a file it names with the hash
+  the file has now is not asked about. The check returns
   the files that are new or changed against that list. Before axHelp starts its conversation in the folder (axHelp
   HE-2.9) and the check returns anything, axHelp's window shows the notice **"Claude's working folder holds files
   that can run commands"** before Claude Code starts: how many, their names one a line (the first twenty), that

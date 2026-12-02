@@ -274,23 +274,6 @@ public sealed class KeptConversationsTests : IDisposable
     }
 
     [Fact]
-    public void The_retention_removes_a_kept_files_leftover_temporary_file_older_than_its_cutoff()
-    {
-        var now = DateTime.UtcNow;
-        var oldTemporary = _temp.File("2026-10-01 1000 1.axchatlocal.0123456789abcdef0123456789abcdef.tmp", "x");
-        var freshTemporary = _temp.File("2026-11-29 1000 1.axchatlocal.fedcba9876543210fedcba9876543210.tmp", "x");
-        var stranger = _temp.File("notes.0123456789abcdef0123456789abcdef.tmp", "x");
-        File.SetLastWriteTimeUtc(oldTemporary, now.AddDays(-40));
-        File.SetLastWriteTimeUtc(stranger, now.AddDays(-400));
-
-        KeptConversations.RemoveExpired(_temp.Path, KeepFor.Month, now);
-
-        Assert.False(File.Exists(oldTemporary));
-        Assert.True(File.Exists(freshTemporary));
-        Assert.True(File.Exists(stranger));
-    }
-
-    [Fact]
     public void A_removal_deletes_the_file()
     {
         var name = KeptConversations.NameOf(DateTime.Now, 1);
@@ -302,28 +285,52 @@ public sealed class KeptConversationsTests : IDisposable
     }
 
     [Fact]
-    public void A_removal_discards_the_temporary_files_of_that_name_and_no_other()
+    public void A_kept_file_has_one_temporary_file_which_a_write_writes_over_and_a_removal_takes_with_it()
     {
-        // A write that ended in the middle leaves the conversation, encrypted, beside its file: removed with it.
+        // A write that ended in the middle leaves the conversation, encrypted, beside its file, under the file's one
+        // temporary name: the next write writes over it, and a removal takes it along.
         var name = KeptConversations.NameOf(new DateTime(2026, 11, 29, 10, 0, 0), 1);
         var other = KeptConversations.NameOf(new DateTime(2026, 11, 29, 10, 0, 0), 2);
         KeptConversations.Create(_temp.Path, name, Sample(DateTime.Now));
         KeptConversations.Create(_temp.Path, other, Sample(DateTime.Now));
-        var mine = _temp.File(name + ".0123456789abcdef0123456789abcdef.tmp", "x");
-        var mineToo = _temp.File(name + ".fedcba9876543210fedcba9876543210.tmp", "x");
-        var others = _temp.File(other + ".0123456789abcdef0123456789abcdef.tmp", "x");
-        var stranger = _temp.File("notes.0123456789abcdef0123456789abcdef.tmp", "x");
+        Assert.Equal(Path.Combine(_temp.Path, name) + ".tmp", KeptConversations.TemporaryOf(Path.Combine(_temp.Path, name)));
+        var mine = _temp.File(name + ".tmp", "left by a write that ended in the middle");
+        var others = _temp.File(other + ".tmp", "x");
+        var stranger = _temp.File("notes.tmp", "x");
 
+        Assert.Null(KeptConversations.Rewrite(_temp.Path, name, Sample(DateTime.Now)));
+        Assert.False(File.Exists(mine));
+        Assert.NotNull(KeptConversations.Read(_temp.Path, name));
+
+        _temp.File(name + ".tmp", "left again");
         Assert.Null(KeptConversations.Remove(_temp.Path, name));
-
-        Assert.False(File.Exists(mine) || File.Exists(mineToo));
+        Assert.False(File.Exists(mine));
         Assert.True(File.Exists(others) && File.Exists(stranger));
         Assert.Equal([other], KeptConversations.NamesIn(_temp.Path));
 
-        // A file gone already (removed in another window): what its writes left goes all the same.
-        var late = _temp.File(name + ".00000000000000000000000000000000.tmp", "x");
+        // A file gone already (removed in another window): what its write left goes all the same.
+        var late = _temp.File(name + ".tmp", "x");
         Assert.Equal("it is gone already", KeptConversations.Remove(_temp.Path, name));
         Assert.False(File.Exists(late));
+    }
+
+    [Fact]
+    public void Of_two_saves_of_one_conversation_at_the_same_instant_one_can_fail_and_says_so()
+    {
+        // CH-5.3: while one window's write holds the file's one temporary file, another window's save of the same
+        // conversation fails with the system's words, and the kept file stays whole.
+        var name = KeptConversations.NameOf(new DateTime(2026, 11, 29, 10, 0, 0), 1);
+        KeptConversations.Create(_temp.Path, name, Sample(DateTime.Now));
+        var path = Path.Combine(_temp.Path, name);
+        using (new FileStream(KeptConversations.TemporaryOf(path), FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            var problem = KeptConversations.Rewrite(_temp.Path, name, Sample(DateTime.Now));
+            Assert.False(string.IsNullOrEmpty(problem));
+            Assert.NotEqual(KeptConversations.GoneWords, problem);
+        }
+
+        Assert.NotNull(KeptConversations.Read(_temp.Path, name));
+        Assert.Null(KeptConversations.Rewrite(_temp.Path, name, Sample(DateTime.Now)));
     }
 
     [Fact]

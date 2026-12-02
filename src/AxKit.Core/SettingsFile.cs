@@ -393,9 +393,8 @@ public static class SettingsFile
     /// <summary>
     /// The settings a save writes (R-62): <paramref name="settings"/> themselves, or, when this process loaded the
     /// file and the file now holds something else that reads, those with what the file gained (<see cref="Merged"/>).
-    /// A file <paramref name="fileChecks"/> refuses (its seal does not check, AX-5.6) gives nothing.
     /// </summary>
-    private static T WithWhatTheFileGained<T>(string path, T settings, string mine, Func<T, bool>? fileChecks, IReadOnlyCollection<string>? alwaysMine) where T : class
+    private static T WithWhatTheFileGained<T>(string path, T settings, string mine, IReadOnlyCollection<string>? alwaysMine) where T : class
     {
         string? view;
         lock (Views)
@@ -416,11 +415,6 @@ public static class SettingsFile
                 return settings;
             }
 
-            if (fileChecks is not null && (JsonSerializer.Deserialize<T>(file, JsonOptions) is not { } there || !fileChecks(there)))
-            {
-                return settings;
-            }
-
             return JsonSerializer.Deserialize<T>(merged.ToJsonString(), JsonOptions) ?? settings;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
@@ -432,12 +426,8 @@ public static class SettingsFile
 
     /// <summary>
     /// Writes the file whole or not at all (<see cref="SafeFile"/>): a temporary file of its own name next to it is
-    /// put in its place. False when the file was passed over (R-51), so that a sealed file joins the list of sealed
-    /// files only once it is written (<see cref="SettingsSeal"/>). What another window of the app saved since this
-    /// one loaded the file is kept (R-62, <see cref="Merged"/>). A sealed class gives <paramref name="fileChecks"/>,
-    /// whether the file's sealed fields check, so that nothing is taken from a file whose seal does not, and
-    /// <paramref name="seal"/>, which writes the seal into the settings: it is called on what is written when that
-    /// is not <paramref name="settings"/> themselves.
+    /// put in its place. False when the file was passed over (R-51) and nothing was written. What another window of
+    /// the app saved since this one loaded the file is kept (R-62, <see cref="Merged"/>).
     /// </summary>
     /// <param name="first">
     /// A step run on <paramref name="settings"/> themselves inside the save's mutex, before they are taken and merged:
@@ -451,7 +441,7 @@ public static class SettingsFile
     /// this window's that brings the member back to what the window held at its load is not taken for no change (the
     /// second look at 3f36a19a, H2: a folder forgotten after another window trusted it was trusted again).
     /// </param>
-    public static bool Save<T>(string path, T settings, Func<T, bool>? fileChecks = null, Action<T>? seal = null, Action<T>? first = null, IReadOnlyCollection<string>? alwaysMine = null) where T : class
+    public static bool Save<T>(string path, T settings, Action<T>? first = null, IReadOnlyCollection<string>? alwaysMine = null) where T : class
     {
         // R-51: a file that was there and could not be opened is not replaced by the defaults that stood in for it.
         lock (NotRead)
@@ -491,16 +481,8 @@ public static class SettingsFile
         {
             first?.Invoke(settings);
             mine = JsonSerializer.Serialize(settings, JsonOptions);
-            var written = WithWhatTheFileGained(path, settings, mine, fileChecks, alwaysMine);
-            if (ReferenceEquals(written, settings))
-            {
-                SafeFile.WriteAllText(path, mine);
-            }
-            else
-            {
-                seal?.Invoke(written);
-                SafeFile.WriteAllText(path, JsonSerializer.Serialize(written, JsonOptions));
-            }
+            var written = WithWhatTheFileGained(path, settings, mine, alwaysMine);
+            SafeFile.WriteAllText(path, ReferenceEquals(written, settings) ? mine : JsonSerializer.Serialize(written, JsonOptions));
         }
         finally
         {

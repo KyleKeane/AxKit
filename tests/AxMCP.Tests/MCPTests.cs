@@ -99,6 +99,15 @@ public sealed class MCPTests : IDisposable
         var only = Assert.Single(settings.Servers);
         Assert.Equal("a", only.Name);
         Assert.Null(only.Folder);
+
+        // Bundle AX-5.6: the file is plain data. A server written into it is listed (its first start asks, MP-2.1a),
+        // and a seal an earlier version wrote is passed over.
+        File.WriteAllText(path, """{ "seal": "c2VhbCBvZiBhbiBlYXJsaWVyIHZlcnNpb24=", "servers": [ { "name": "by hand", "commandLine": "node server.js", "folder": "C:\\work" } ] }""");
+        settings = MCPSettings.Load(path, out error);
+        Assert.Null(error);
+        Assert.Equal("node server.js", Assert.Single(settings.Servers).CommandLine);
+        Assert.Single(settings.OwnServers());
+        Assert.False(File.Exists(path + ".changed"));
     }
 
     // ---- MP-1.3: a command line ----

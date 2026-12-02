@@ -178,12 +178,12 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Code: `src/AxClaude` (the window), `src/AxClaude.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxClaude.Tests`.
 - Documents: `docs/axClaude/` (`claude-screens.md`, `events-and-grounding.md`, `nvda-test-plan.md`, `SPEC.md`, `stream-mode.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axClaude/`, 82 scripts (their workflows are in `docs/axKit/workflows/axClaude.md`).
+- Automated checks: `tests/scripts/axClaude/`, 81 scripts (their workflows are in `docs/axKit/workflows/axClaude.md`).
 - Run from the sources: `scripts to run-individual-apps/run-axClaude.ps1`, or `run.ps1 -App claude`.
 
 ### axChatLocal
 
-- What: access layer for language model servers: a conversation with a language model on a local server or any chat API, heard as it is written.
+- What: access layer for language model servers: a conversation with a language model on this computer or your local network, heard as it is written.
 - Access layer for: language model servers, which must be installed; the app reaches the network only through it.
 - key Ctrl+Shift+F6 in every axKit window; command `axkit chatlocal`; opens nothing.
 - Code: `src/AxChatLocal` (the window), `src/AxChatLocal.Core` (pure code); notes in each folder's `CLAUDE.md`.

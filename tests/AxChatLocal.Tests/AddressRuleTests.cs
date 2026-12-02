@@ -32,21 +32,27 @@ public sealed class AddressRuleTests
     }
 
     [Theory]
-    [InlineData("127.0.0.1:9931", "http://127.0.0.1:9931/")]
-    [InlineData("127.0.0.5", "http://127.0.0.5/")]
-    [InlineData("localhost:8080", "http://localhost:8080/")]
-    [InlineData("LocalHost:8080/api/", "http://localhost:8080/api")]
-    [InlineData("192.168.1.20:9931", "https://192.168.1.20:9931/")]
-    [InlineData("10.0.0.5", "https://10.0.0.5/")]
-    [InlineData("100.101.102.103:8080", "https://100.101.102.103:8080/")]
-    [InlineData("studio.local:1234", "https://studio.local:1234/")]
-    [InlineData("box.tail1234.ts.net", "https://box.tail1234.ts.net/")]
-    [InlineData("workstation:9931", "https://workstation:9931/")]
-    public void Without_a_scheme_this_computer_in_numbers_or_localhost_is_http_and_everything_else_https(string typed, string taken)
+    [InlineData("127.0.0.1:9931")]
+    [InlineData("localhost:8080")]
+    [InlineData("LocalHost:8080/api/")]
+    [InlineData("192.168.1.20:9931")]
+    [InlineData("studio.local:1234")]
+    [InlineData("box.tail1234.ts.net")]
+    [InlineData("workstation:9931")]
+    // Another scheme, and a scheme mistyped: never a name to look up.
+    [InlineData("ftp://127.0.0.1")]
+    [InlineData("http:/studio.local")]
+    [InlineData("https:/studio.local:1234")]
+    [InlineData("http:")]
+    [InlineData("https:studio.local")]
+    [InlineData("HTTP:127.0.0.1:9931")]
+    [InlineData("  http:\\\\127.0.0.1:9931 ")]
+    public void A_text_without_its_scheme_is_refused_with_how_to_type_it_and_no_scheme_is_guessed(string typed)
     {
         var (address, refusal) = AddressRule.Check(typed);
-        Assert.Null(refusal);
-        Assert.Equal(taken, address!.AbsoluteUri);
+        Assert.Null(address);
+        Assert.Equal("Type the address with http:// or https:// in front, such as http://127.0.0.1:9931", refusal);
+        Assert.Equal(AddressRule.NoSchemeWords, refusal);
     }
 
     [Theory]
@@ -71,14 +77,23 @@ public sealed class AddressRuleTests
     [InlineData("http://100.128.0.1", "100.128.0.1")]
     [InlineData("http://[2001:db8::1]:9931", "[2001:db8::1]")]
     [InlineData("http://0.0.0.0:9931", "0.0.0.0")]
-    // IPv6 link-local: it would lose its zone and not be reached reliably, so it is not taken, with https or without.
-    [InlineData("https://[fe80::1]:9931", "[fe80::1]")]
-    [InlineData("http://[fe80::1]", "[fe80::1]")]
     public void An_address_outside_the_local_ranges_is_refused_with_the_rules_words(string typed, string host)
     {
         var (address, refusal) = AddressRule.Check(typed);
         Assert.Null(address);
         Assert.Equal($"axChatLocal reaches this computer and your local network alone: {host} is not on it", refusal);
+    }
+
+    /// <summary>IPv6 link-local: it would lose its zone and not be reached reliably, so it is not taken, with https or without, and says so in words of its own.</summary>
+    [Theory]
+    [InlineData("https://[fe80::1]:9931")]
+    [InlineData("http://[fe80::1]")]
+    public void A_link_local_address_in_numbers_is_refused_with_words_of_its_own(string typed)
+    {
+        var (address, refusal) = AddressRule.Check(typed);
+        Assert.Null(address);
+        Assert.Equal("A link-local address is not taken: use the server's other address", refusal);
+        Assert.True(AddressRule.IsRefusal(refusal!, "[fe80::1]"));
     }
 
     [Theory]
@@ -116,7 +131,7 @@ public sealed class AddressRuleTests
             ["box.tail1234.ts.net"] = [IPAddress.Parse("100.101.102.103")],
             ["api.example.com"] = [IPAddress.Parse("93.184.216.34")],
             // A name with a link-local IPv6 address among its own, as a .local name often has: that address is left
-            // out, the name is taken by its others; one with link-local addresses alone has none to connect to.
+            // out, the name is taken by its others; one with link-local addresses alone is refused with their words.
             ["printer.local"] = [IPAddress.Parse("192.168.1.30"), IPAddress.Parse("fe80::1")],
             ["link-only.local"] = [IPAddress.Parse("fe80::2")],
             // A link-local address excuses nothing: an address beyond the network beside it still refuses the name.
@@ -139,12 +154,11 @@ public sealed class AddressRuleTests
         Assert.Equal([IPAddress.Parse("192.168.1.30")], printer.Addresses);
         // Plain http to it is still refused: its address that is left is on the network.
         Assert.Equal((null, AddressRule.PlainHttpWords("printer.local")), AddressRule.AddressesFor("printer.local", https: false, Resolve));
-        var linkOnly = AddressRule.AddressesFor("link-only.local", https: true, Resolve);
-        Assert.Null(linkOnly.Refusal);
-        Assert.Empty(linkOnly.Addresses!);
+        Assert.Equal((null, AddressRule.LinkLocalWords), AddressRule.AddressesFor("link-only.local", https: true, Resolve));
+        Assert.Equal((null, AddressRule.LinkLocalWords), AddressRule.AddressesFor("link-only.local", https: false, Resolve));
         Assert.Equal((null, AddressRule.NotLocalWords("far.example")), AddressRule.AddressesFor("far.example", https: true, Resolve));
         // In numbers a link-local address is refused, as Check refuses it.
-        Assert.Equal((null, AddressRule.NotLocalWords("[fe80::1]")), AddressRule.AddressesFor("[fe80::1]", https: true, Resolve));
+        Assert.Equal((null, AddressRule.LinkLocalWords), AddressRule.AddressesFor("[fe80::1]", https: true, Resolve));
         // Not local is the refusal for plain http too: the host is not on the network at all.
         Assert.Equal((null, AddressRule.NotLocalWords("api.example.com")), AddressRule.AddressesFor("api.example.com", https: false, Resolve));
         // A name Windows knows no address for is no refusal: the connection says it was not found.
@@ -202,7 +216,7 @@ public sealed class AddressRuleTests
     }
 
     [Theory]
-    [InlineData("ftp://127.0.0.1", "An address starts with http:// or https://")]
+    [InlineData("http://", "http:// is no address: type it as http:// or https://")]
     [InlineData("http://name:word@127.0.0.1:9931", "An address with a name or a password in it is not taken")]
     [InlineData("http://127.0.0.1:9931/?key=1", "An address with a question mark or a number sign in it is not taken")]
     [InlineData("", "Type the server's address")]
@@ -213,19 +227,28 @@ public sealed class AddressRuleTests
         Assert.StartsWith(why, refusal, StringComparison.Ordinal);
     }
 
-    [Theory]
-    [InlineData("http:/studio.local")]
-    [InlineData("https:/studio.local:1234")]
-    [InlineData("http:")]
-    [InlineData("https:studio.local")]
-    [InlineData("HTTP:127.0.0.1:9931")]
-    [InlineData("  http:\\\\127.0.0.1:9931 ")]
-    public void A_scheme_mistyped_is_no_address_and_never_a_name_to_look_up(string typed)
+    /// <summary>
+    /// CH-7.2: the rule is asked as the connection is made, and there alone. Go on a name the rule refuses says the
+    /// rule's own words, as they are, through the window's client (<see cref="AxKit.Core.AxKitHttp.ForChat"/>): no
+    /// lookup of its own stands before the request, and nothing is connected to.
+    /// </summary>
+    [Fact]
+    public async Task Go_on_a_name_the_rule_refuses_says_the_rules_words()
     {
-        // Without this, "http" itself was taken as the server's name (https://http:/studio.local) and looked up at Go.
-        var (address, refusal) = AddressRule.Check(typed);
-        Assert.Null(address);
-        Assert.StartsWith(typed.Trim() + " is no address: type it as http:// or https://", refusal, StringComparison.Ordinal);
+        var asked = new List<string>();
+        using var http = AxKit.Core.AxKitHttp.ForChat((host, https) =>
+        {
+            asked.Add(host);
+            var (addresses, refusal) = AddressRule.AddressesFor(host, https, name => name == "link-only.example" ? [IPAddress.Parse("fe80::2")] : [IPAddress.Parse("93.184.216.34")]);
+            return addresses ?? throw new HttpRequestException(refusal);
+        });
+
+        var far = await ChatRun.ModelsAsync(http, AddressRule.Check("https://far.example:9931").Address!, null, CancellationToken.None);
+        Assert.Null(far.Models);
+        Assert.Equal(AddressRule.NotLocalWords("far.example"), far.Failure);
+        var linkOnly = await ChatRun.ModelsAsync(http, AddressRule.Check("https://link-only.example").Address!, null, CancellationToken.None);
+        Assert.Equal(AddressRule.LinkLocalWords, linkOnly.Failure);
+        Assert.Equal(["far.example", "link-only.example"], asked);
     }
 
     [Theory]
@@ -238,7 +261,7 @@ public sealed class AddressRuleTests
     [Fact]
     public void The_same_server_is_its_address_a_last_slash_aside()
     {
-        Assert.True(AddressRule.Same(AddressRule.Check("127.0.0.1:9931").Address!, AddressRule.Check("http://127.0.0.1:9931/").Address!));
+        Assert.True(AddressRule.Same(AddressRule.Check("http://127.0.0.1:9931").Address!, AddressRule.Check("http://127.0.0.1:9931/").Address!));
         Assert.True(AddressRule.Same(AddressRule.Check("http://LOCALHOST:9931/api").Address!, AddressRule.Check("http://localhost:9931/api/").Address!));
         Assert.False(AddressRule.Same(AddressRule.Check("http://127.0.0.1:9931").Address!, AddressRule.Check("http://127.0.0.1:9932").Address!));
         Assert.False(AddressRule.Same(AddressRule.Check("http://127.0.0.1:9931/a").Address!, AddressRule.Check("http://127.0.0.1:9931/b").Address!));

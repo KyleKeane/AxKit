@@ -18,7 +18,7 @@ Everything of axMCP that needs no window: the servers from Claude Code's files a
 - `ServerConsent` (MP-2.1a, R-61): `For(server, program, folder)` is the consent's target for the whole of what would run (name, resolved program, arguments, the environment's names, the folder, and `Mark`, a SHA-256 over all of them and the environment's values); a value is never in a text. `StdioServer.Resolve` and `StdioServer.FolderOf` give the program and the folder, the same ones `Start` uses. `ServerConsentTests`.
 - `ArgumentFields` (MP-3.2, MP-3.3, MP-5.2): `ForTool` and `ForPrompt` make the detail pane's document (Description first, fixed, then the arguments, " (required)" in the title), `ToArguments` and `ToPromptArguments` the call's object, `MissingRequired` the first required argument left empty, `TypeOf` a schema property's field type and options.
 - `ResultText` (MP-3.5, MP-4.2, MP-5.2): `OfCall`, `OfResource`, `OfPrompt`, `Item`.
-- `MCPSettings` with `OwnServer` (MP-8): the window base's settings and Your servers (`name`, `commandLine`, `folder`), cleaned on load; `OwnServers()` as `McpServer`s. The servers are under the bundle's seal (MP-8.2, `ServersNotUsed`; `src/AxKit.Core/notes/safety.md`); `MCPSealTests`.
+- `MCPSettings` with `OwnServer` (MP-8): the window base's settings and Your servers (`name`, `commandLine`, `folder`), cleaned on load; `OwnServers()` as `McpServer`s. The servers are plain data (bundle AX-5.6): one the file names is listed, and its first start asks (`ServerConsent`).
 
 ## Gotchas
 

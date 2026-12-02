@@ -1,8 +1,7 @@
 # AxKit.Core notes: The AI tools (docs/axKit/mcp.md MC-6, 2026-10-24)
 
 - `Mcp/McpAccess` with `McpSettings` and `McpClient`: the bundle's one setting in `%APPDATA%\AxKit\mcp.json` (off
-  until the user turns it on, the paired clients by their program file), read again at every connection, by `Load` without taking the file as the window's view and by the four changes through `ToChange` with it (R-62, 2026-12-01); the key in
-  `%LOCALAPPDATA%\AxKit\mcp.key` through `UserSecret`, `NewChallenge`, `Proof` and `Proves` (HMAC-SHA256). The HMAC, the comparison and the key file's reading are `SettingsSeal`'s since 2026-11-16 (`notes/safety.md`); the file, the key and the seal's value are as they were. Since 2026-11-27: `Write` (what `SetEnabled`, `SetRunCommands`, `ForgetAll` and `Pair` save through) throws `IOException` with `NotWritten` when the save passed the file over, so that no window says a change that was not written, and gives the save the file's check and the re-seal as `AiSettings.Save` does; `PairingOf` with `PairingAnswer` reads a window's answer to the pairing request (only an answer that says `allowed` is the user's; none at all is `NoAnswer`, with `WindowDidNotAnswer` and no hold); `NoWindowToAllowIn` and `PairingAsks` are the words, the program's path through `DisplayText`.
+  until the user turns it on, the paired clients by their program file), read again at every connection, by `Load` without taking the file as the window's view and by the four changes through `ToChange` with it (R-62, 2026-12-01). The file is plain data (bundle AX-5.6, mcp.md MC-6.1, 2026-12-02): no seal, no key, no challenge; `Load` drops a client without its program. Since 2026-11-27: `Write` (what `SetEnabled`, `SetRunCommands`, `ForgetAll` and `Pair` save through) throws `IOException` with `NotWritten` when the save passed the file over, so that no window says a change that was not written; `PairingOf` with `PairingAnswer` reads a window's answer to the pairing request (only an answer that says `allowed` is the user's; none at all is `NoAnswer`, with `WindowDidNotAnswer` and no hold); `NoWindowToAllowIn` and `PairingAsks` are the words, the program's path through `DisplayText`.
 - `Mcp/McpPipeName` (MC-6.2, 2026-11-12): a window's pipe name after the user's prefix, the random digits, after
   "run", the run's mark and a dash in a test run (`AppPaths.RunMark`, which `OneAtATime` uses too); `SameKind`, the
   broker's filter, so that a run's broker never knocks on the user's windows. Tested in `McpPipeNameTests`.
@@ -50,8 +49,7 @@
   `Speaker` (Claude Code's own names matched whole, `ClaudeCodeNames`), `Said` ("Claude ran Word wrap"), `AskTitle`, `AskText` with `Names`, `ShownTarget` and `TargetRefusal` (MC-7.3: the question names what the command would act on, and a Run after the selection changed is refused, by `RunTarget`'s identity, never its shown words), `Chimes` (MC-7.5: one chime for a burst),
   and `IsUserBusy` with `UserBusy` (MC-7.8: no run in a window in front within 3 s of the user's last input) and
   `UserWasBusy` (the reason in `notRun` when the second check, as the run is taken up, stops it; 2026-11-16); the
-  switch itself is `McpSettings.RunCommands`, sealed (its " run" in the seal only while on, so older files still
-  check), `McpAccess.RunsCommands` over the pure `RunsCommandsIn`, and `SetRunCommands`; `Switched` (the access off
+  switch itself is `McpSettings.RunCommands`, `McpAccess.RunsCommands` over the pure `RunsCommandsIn`, and `SetRunCommands`; `Switched` (the access off
   takes the switch with it) and `Forgotten` (Forget: the clients and the switch) are the pure halves of `SetEnabled`
   and `ForgetAll` (MC-D9). A run's text (MC-7.9, 2026-11-23): `TextRefusal` (one line, at most `TextLimit`
   characters), `Named` (the label with "with the text ..." for `Said`, `AskTitle`, `AskName`, `AskText`,

@@ -73,36 +73,29 @@ public sealed class TaskSettings : WindowSettings
     public const int MaxAcceptedActionKeys = 500;
 
     /// <summary>
-    /// The action keys of the kinds that move or open (<see cref="ConfiguredAction.AsksFirst"/>) that this install wrote in
-    /// Actions, Action keys or the user accepted by a second press (SPEC.md TK-7a.3; bundle repairs.md R-72), the
-    /// newest last: each the seal of <see cref="ActionKeys.MarkText"/> under the key of the bundle's settings seal
-    /// (<see cref="SettingsSeal.Of"/>, bundle AX-5.6), so that a line written into this file by hand or by another
-    /// program accepts nothing. Nothing of a list is readable from it.
+    /// The actions of a list that the user accepted (<see cref="ConfiguredAction.AsksFirst"/> by a second press, a
+    /// program by its question; SPEC.md TK-7a.3, docs/axTask/forms-framework.md AF-7.2), the newest last: each the
+    /// mark of <see cref="ListActions.MarkText"/> (<see cref="Mark"/>), so that nothing of a list is readable from
+    /// this file. The file is plain data (bundle AX-5.6): a mark it holds is an acceptance, whoever wrote it.
     /// </summary>
     public List<string> AcceptedActionKeys { get; set; } = [];
 
-    /// <summary>The seal of one list's key and action for the settings file at <paramref name="settingsPath"/>; empty when no key of the seal can be had, and then nothing is ever accepted beyond the window's run.</summary>
-    public static string ActionKeyMark(string settingsPath, string listFolder, int digit, ListAction action) =>
-        SettingsSeal.Of(settingsPath, ActionKeys.MarkText(listFolder, digit, action));
-
-    /// <summary>Whether the key's action in that list is one this install wrote or the user accepted.</summary>
-    public bool AcceptsActionKey(string settingsPath, string listFolder, int digit, ListAction action) =>
-        ActionKeyMark(settingsPath, listFolder, digit, action) is { Length: > 0 } mark && AcceptedActionKeys.Contains(mark);
+    /// <summary>The mark an acceptance is kept as: SHA-256 of the text, as hex.</summary>
+    public static string Mark(string markText) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(markText))).ToLowerInvariant();
 
     /// <summary>
     /// Whether an action of a list was accepted (docs/axTask/forms-framework.md AF-7.2): <paramref name="markText"/>
     /// is <see cref="ListActions.MarkText"/>, the list's folder and the whole action as the file holds it, so that any
-    /// change to the action is not accepted. Kept as its seal, with the action keys' acceptances.
+    /// change to the action is not accepted.
     /// </summary>
-    public bool AcceptsAction(string settingsPath, string markText) =>
-        SettingsSeal.Of(settingsPath, markText) is { Length: > 0 } mark && AcceptedActionKeys.Contains(mark);
+    public bool AcceptsAction(string markText) => AcceptedActionKeys.Contains(Mark(markText));
 
-    /// <summary>The action is accepted from now on; false when nothing changed (it was already, or there is no seal).</summary>
-    public bool AcceptAction(string settingsPath, string markText) => Accept(SettingsSeal.Of(settingsPath, markText));
-
-    private bool Accept(string mark)
+    /// <summary>The action is accepted from now on; false when it was already.</summary>
+    public bool AcceptAction(string markText)
     {
-        if (mark.Length == 0 || AcceptedActionKeys.Contains(mark))
+        var mark = Mark(markText);
+        if (AcceptedActionKeys.Contains(mark))
         {
             return false;
         }

@@ -5,54 +5,11 @@ using AxKit.Core;
 namespace AxTask.Core;
 
 /// <summary>
-/// An action of an action key as it was until 2026-11-21 (docs/axKit/reports.md RP-8.1): fields set to values, the
-/// item moved to a list, or something opened, under a name. A list's actions are <see cref="ListActions"/> now;
-/// this shape is kept for one thing, the mark of an acceptance given then (<see cref="ActionKeys.MarkText"/>), so
-/// that a key the user accepted before the lists were converted is not asked about again.
-/// </summary>
-public sealed record ListAction(string Name, IReadOnlyDictionary<string, JsonNode?>? Set = null, string? Move = null, string? Open = null)
-{
-    /// <summary>The action as the earlier list file held it under its digit, which the mark is made over.</summary>
-    public JsonObject ToJson()
-    {
-        var node = new JsonObject { ["name"] = Name };
-        if (Set is not null)
-        {
-            var set = new JsonObject();
-            foreach (var (field, value) in Set)
-            {
-                set[field] = value?.DeepClone();
-            }
-
-            node["set"] = set;
-        }
-        else if (Move is not null)
-        {
-            node["move"] = Move;
-        }
-        else if (Open is not null)
-        {
-            node["open"] = Open;
-        }
-
-        return node;
-    }
-}
-
-/// <summary>
 /// What the actions of a list share with the action keys they grew from (RP-8, SPEC.md TK-7a): a set of fields
-/// applied to an item and said, the rule that keeps an open off a folder that is not on this computer, and the mark
-/// of an acceptance of a Ctrl+digit key that moves or opens, as it was sealed before 2026-11-21.
+/// applied to an item and said, and the rule that keeps an open off a folder that is not on this computer.
 /// </summary>
 public static class ActionKeys
 {
-    /// <summary>
-    /// What an acceptance of an action key was for (TK-7a.3), as one text for the seal: the list's folder whatever
-    /// its case, the digit and the action as the earlier file held it, name and all.
-    /// </summary>
-    public static string MarkText(string listFolder, int digit, ListAction action) =>
-        SettingsSeal.Text([Path.TrimEndingDirectorySeparator(Path.GetFullPath(listFolder)).ToLowerInvariant(), digit.ToString(System.Globalization.CultureInfo.InvariantCulture), action.ToJson().ToJsonString()]);
-
     /// <summary>The item with the fields set (RP-8.1): a field the item lacks is added at the end, with the value's type.</summary>
     public static ItemDocument ApplySet(ItemDocument item, IReadOnlyDictionary<string, JsonNode?> set)
     {

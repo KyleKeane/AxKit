@@ -64,10 +64,10 @@ The runner's scripts are `tests/scripts/axGIT/07-the-question.txt` (1 to 4, 6) a
 3. Opened again, Enter (after the second of the hold), Trust, the answer the list starts on: "Trusted", then the Changes list.
 4. Closed and opened again: no question, the Changes list at once.
 5. The repository moved aside in a console and a new one made at the same path: the question comes again.
-6. A settings file of axGIT's written over by hand (`trusted` changed in `%APPDATA%\AxKit\axGIT.json`): opened without a repository, the Settings notice says "… were changed outside axKit and are not used: axGIT asks again before it runs git in any of them."
+6. A settings file of axGIT's written over by hand (`trusted` changed in `%APPDATA%\AxKit\axGIT.json`): opened without a repository, no Settings notice comes: the file is plain data and is read as it stands (bundle AX-5.6).
 7. A folder whose `.git` has a HEAD that is no reference (`garbage`), inside a repository with a hook: the question comes; Trust: the notice "Repository not opened" with git's words ("not a git repository"); the repository above is not opened and its hook does not run.
 8. By ear: a repository on a USB stick formatted FAT32 or exFAT: trusted, it opens; closed and opened again: the question comes again. A repository opened through a share (`\\localhost\C$\...`): no question, the notice "Repository not opened", "axGIT does not open a repository on another computer: its files can change between axGIT's check and git's command. Use it in axTerminal."
-9. By ear, after the update: a repository trusted in an earlier version of axGIT is asked once more, with no "changed outside axKit" notice.
+9. By ear, after the update: a repository trusted in an earlier version of axGIT is asked once more, with no notice about its settings.
 
 ## 7. No hook runs; a setting axGIT does not know stops it; Repository hooks (AG-1.6b to AG-1.6d)
 
