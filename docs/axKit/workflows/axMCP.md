@@ -24,7 +24,6 @@ command's in this version of axKit.
 
 1. Press Right.
     You hear: Before axMCP starts fake.
-    You hear: -NoProfile -ExecutionPolicy Bypass -File fake.ps1.
 2. Press Tab.
     You hear: I understand that axMCP.
 3. Press Space.

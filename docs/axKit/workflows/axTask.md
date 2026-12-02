@@ -486,7 +486,7 @@ Starts with: Open axTask with the folder tasks.
 3. Press Enter.
 4. Type "tomorrow 14:00".
 5. Press Enter.
-    You hear something with "Due" in it.
+    You hear: Saved.
 
 ### Add an item with its list's fields
 
