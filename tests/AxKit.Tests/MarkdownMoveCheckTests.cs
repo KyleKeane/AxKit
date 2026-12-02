@@ -239,9 +239,10 @@ public sealed class MarkdownMoveCheckTests
         // The rule after "1) paren" would go into item c.
         var rule = "* c\n1) paren\n  ---";
         Refused(MarkdownMove.ListDepth(rule, LineStart(rule, 1), deeper: true), "Line 3 would go under another item: nothing changed");
-        // Shallower, a's paragraph after b would leave the list: b's words do not reach it.
+        // Shallower, a's paragraph after b comes under b, moved to b's words, which are a column further from b's marker
+        // than a's from a's (K3h, M; until K3h it would have left the list and the move was refused).
         var para = "- a\n  1. b\n\n  para of a";
-        Refused(MarkdownMove.ListDepth(para, LineStart(para, 1), deeper: false), "Line 4 would leave its list: nothing changed");
+        Assert.Equal("- a\n1. b\n\n   para of a", Apply(para, MarkdownMove.ListDepth(para, LineStart(para, 1), deeper: false)));
         // The siblings after it come under it, as the move says.
         var siblings = "- a\n  - b\n  - c";
         Assert.Equal("- a\n- b\n  - c", Apply(siblings, MarkdownMove.ListDepth(siblings, LineStart(siblings, 1), deeper: false)));

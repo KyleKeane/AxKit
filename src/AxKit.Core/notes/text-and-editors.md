@@ -67,11 +67,13 @@
   line, a whitespace-only one too, keeps every character from where its code starts, the third look at K3, H1, and
   the look at 277fd6ba, L2; a tab across the code's start kept after a move of a multiple of 4, the second look at
   327a7a3c, L2; a number that gets shorter takes spaces after it, and Alt+Left numbers the ordered sibling it takes
-  under it 1, batch K3e, H1 and L2); the line moves carry a setext heading's underline with its words (K3e, L1), and
+  under it 1, batch K3e, H1 and L2; Alt+Left moves the lines after it under its old parent by its marker's width
+  less the parent's, so that they read under it, K3h, M); the line moves carry a setext heading's underline with its words (K3e, L1), and
   a line passes a setext heading with the blank line above it where alone it would join the heading's words (K3g, L5).
   Each move reads its text once with `MarkdownBlocks.Read` and hands that reading to the check (K3g, M1).
   Tested in `MarkdownMoveTests`, with generated nested lists that put a tab in every place one can take and numbers
-  of one to three digits; `SiblingsLeftBehind` there names the Alt+Left fault left for its item.
+  of one to three digits, every Alt+Left among them since K3h (the lines after the item under its old parent checked
+  to come under it, by the columns of the two markers' difference).
 - `MarkdownMoveCheck` with `MovedItem` (AD-12.7, batch K3f, the second look at 848cdd57): the one check every move
   asks before its change. `Refusal` reads the result again with `MarkdownBlocks.Read` and names, in the words said
   before "nothing moved" or "nothing changed", the first thing that would read otherwise: a line outside the move's
@@ -95,7 +97,8 @@
   more or fewer; on a setext heading, known through `MarkdownBlocks.Read` in a list item too, `SetSetext` writes it
   with number signs after the item's marker and takes its underline away, K3f, L4 and K3g, L3; `SetHeading` reads
   the result again and refuses, with the edge sound, one that would not come out as said, and `Escaped` keeps a
-  trailing number sign a word, K3g, L4), `Bold`, `Italic` and `Code` (around the selection, or the caret's word, or empty marks to type
+  trailing number sign a word, K3g, L4; on an item's own line the marks go after its marker and on a quote's line
+  after its signs, `PastQuotes`, and the re-read also holds that an item's line stays an item, K3h, H1), `Bold`, `Italic` and `Code` (around the selection, or the caret's word, or empty marks to type
   into; two or three asterisks are bold, one or three italic), `ListItem` and `BlockQuote` (on every line the
   selection touches; empty lines carried along and not counted). A line's ending is never touched.
 - `TextTemplate` with `TemplateText` (docs/axDown/SPEC.md AD-13, 2026-11-23): an editor's template, plain text with three marks: `{caret}` where the caret lands (the first one; after the text without one), `{selection}` the text selected when the template was chosen, `{clipboard}` the clipboard's text. `Expand` fills them and gives the text and the caret's offset; what comes in through a mark is never read for marks, other braces are the template's own, line endings become CR LF. `NameOf` names a template file by its file name. Placeholders and forms are paused, the maintainer's word.

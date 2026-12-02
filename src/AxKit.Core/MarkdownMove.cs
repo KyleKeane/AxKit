@@ -319,7 +319,9 @@ public static class MarkdownMove
     /// numbered 1, its "." or ")" kept, so that it is read as a list of its own (M1), with a space more after it for
     /// each character the number loses, so that its words stay with the lines under it (K3e, H1). Shallower puts it at its parent's
     /// indentation, and the ordered sibling after it that comes under it as its first item is numbered 1 the same way
-    /// (K3e, L2). Items up to three spaces apart in front of the words of the item above are of one level (L2). Said
+    /// (K3e, L2); the lines after it under its old parent move by as many columns as its words stand further from its
+    /// marker than the parent's (K3h, M), so that they read under it as they read under the parent. Items up to three
+    /// spaces apart in front of the words of the item above are of one level (L2). Said
     /// by the level it is at now, "Level 2"; on a line that is no list item, the first item of its level (nothing to go
     /// under), or an item of the first level, nothing. Only the structural blanks change (<see cref="Shift"/>): every
     /// content column moves by the move's columns, and every character of a code block under the item from where its
@@ -395,9 +397,29 @@ public static class MarkdownMove
             }
         }
 
+        // Shallower, the lines after it under its old parent come under it in that parent's place (AD-12.7): they move by
+        // the columns its words are from its marker less the parent's, so that each stands to its words as it stood to the
+        // parent's and reads as it did, one level under the moved item (K3h, M; until K3h a parent's marker of another
+        // width than the item's left them beside it, or reading as its code or its words, and the move was refused).
+        var siblings = 0;
+        if (!deeper)
+        {
+            var oldParent = read[read[line].Parent].Item!;
+            siblings = item.Content + rest - oldParent.Content;
+            var parentEnd = SubtreeEnd(read, read[line].Parent);
+            for (var i = end; i < parentEnd && siblings != 0; i++)
+            {
+                if (contents[i].Length > 0 && (!read[i].Blank || read[i].Code != LineCode.None))
+                {
+                    contents[i] = Shift(contents[i], read[i], oldParent.Content, siblings);
+                }
+            }
+        }
+
         // Shallower, the sibling after it that comes under it as its first item is numbered 1 the same way, so that it
         // is read as an item and not as the moved item's words (CommonMark lets only 1 interrupt a paragraph, K3e, L2);
-        // its words stay where they are. Where that cannot be done in the blanks after its marker, it stays as it is.
+        // its words stay where the lines' move put them. Where that cannot be done in the blanks after its marker, it
+        // stays as it is.
         var next = end;
         while (next < read.Count && read[next].Blank && read[next].Code == LineCode.None)
         {
@@ -405,18 +427,19 @@ public static class MarkdownMove
         }
 
         if (!deeper && next < read.Count && read[next].Item is { } sibling && read[next].Parent == read[line].Parent
-            && sibling.Indent >= item.Content + rest && sibling.Indent - item.Content - rest < 4
+            && sibling.Indent + siblings >= item.Content + rest && sibling.Indent + siblings - item.Content - rest < 4
             && !read.Skip(line + 1).Take(end - line - 1).Any(other => other.Item is not null)
             && char.IsAsciiDigit(sibling.Marker[0]) && sibling.Marker[..^1] != "1" && sibling.Text.Length > 0
             && read[next].Code != LineCode.Indented && sibling.Content - sibling.Indent - 2 <= 4)
         {
             var lead = LeadEnd(contents[next]);
+            var unnumbered = contents[next];
             contents[next] = contents[next][..lead] + "1" + sibling.Marker[^1] + new string(' ', sibling.Marker.Length - 2) + contents[next][(lead + sibling.Marker.Length)..];
             // Only where the result reads it as an item right under the moved one (not inside its unclosed fence, K3f, L2).
             var renumbered = MarkdownBlocks.Read(lines.Join(contents))[next];
             if (renumbered.Item is null || renumbered.Parent != line)
             {
-                contents[next] = lines.Contents[next];
+                contents[next] = unnumbered;
             }
         }
 

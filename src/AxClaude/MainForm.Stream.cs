@@ -59,9 +59,6 @@ internal sealed partial class MainForm
     private int _streamLines;
     private int _streamUnknown;
 
-    /// <summary>The folders the user said yes to in this window (SM-7.1): Claude Code's stream is started in no other.</summary>
-    private readonly HashSet<string> _streamTrusted = new(StringComparer.OrdinalIgnoreCase);
-
     /// <summary>The pipe on which the relay passes Claude Code's questions to this window, for the Claude Code that runs; null when none runs.</summary>
     private AskChannel? _askChannel;
 
@@ -120,8 +117,18 @@ internal sealed partial class MainForm
     /// Claude Code's error names its sign-in command (SM-6.2): the sign-in has lapsed or never was. Signing in is done
     /// with the screen, so the notice that offers the folder with the screen (SM-9.3) says so; once for a run.
     /// </summary>
-    private void OfferScreenForSignIn()
+    private void OfferScreenForSignIn() => OfferScreenForSignIn(typed: false);
+
+    /// <summary>The sign-in notice that offers the screen: once for a run when Claude Code's error asks for it; each time the user types /login over the stream (the second look at 07535342, L1).</summary>
+    private void OfferScreenForSignIn(bool typed)
     {
+        if (typed)
+        {
+            OfferScreen("Sign in with Claude Code's screen",
+                "/login is not sent over the stream: signing in is done with Claude Code's screen. Open the folder with the screen and type /login there.");
+            return;
+        }
+
         if (_streamSignInOffered)
         {
             return;
@@ -163,8 +170,9 @@ internal sealed partial class MainForm
         }
 
         // SM-7.1: Claude Code's own window asks before it works in a folder it has not seen; its stream does not. So
-        // the window asks, with no as the default, once for a folder in the life of this window.
-        if (!_streamTrusted.Contains(folder))
+        // the window asks, with no as the default, once for a folder: its yes is remembered for the folder in the sealed
+        // settings (CC-D5, 2026-12-01; until then once in the life of the window), until the user forgets it.
+        if (!FolderTrust.IsTrusted(_settings.TrustedFolders, folder))
         {
             AskStreamTrust(folder);
             return;
@@ -475,11 +483,24 @@ internal sealed partial class MainForm
 
     private void SayNotWithStream() => Announce(EventKind.NotWithSource, NotWithStreamWords, true);
 
+    /// <summary>The way back named after a command of the screen alone (SM-5.8; the second look at 07535342, L1).</summary>
+    private const string WayBackWords = "Options, Feed axClaude from the screen, has it";
+
     /// <summary>
     /// A slash command of Claude Code's screen alone, typed as a message over the stream (SM-5.8): not sent, and said
-    /// with the command, "Not with the stream source: /help". The text stays in the field.
+    /// with the command and the way back, "Not with the stream source: /help. Options, Feed axClaude from the screen,
+    /// has it". The text stays in the field. A typed /login opens the sign-in notice that offers the screen (L1).
     /// </summary>
-    private void SayNotWithStream(string command) => Announce(EventKind.NotWithSource, $"{NotWithStreamWords}: {command}", true);
+    private void SayNotWithStream(string command)
+    {
+        if (StreamModel.IsSignIn(command))
+        {
+            OfferScreenForSignIn(typed: true);
+            return;
+        }
+
+        Announce(EventKind.NotWithSource, $"{NotWithStreamWords}: {command}. {WayBackWords}", true);
+    }
 
     /// <summary>
     /// A typed text that would not do over the stream what it does with the screen, said before anything is sent; true
@@ -629,7 +650,9 @@ internal sealed partial class MainForm
         var path = SettingsPath;
         Task.Run(() =>
         {
-            var saved = File.Exists(path) ? SettingsFile.Load<AppSettings>(path, out _).StreamSessions : null;
+            // Read without taking the file as this window's (R-62; the second look at 07535342, M1): a Load here made the
+            // save below write this window's old values over another window's, the source the user chose there among them.
+            var saved = AppSettings.SavedStreamSessions(path);
             Post(() =>
             {
                 if (session == _streamSessionKept && _settings.KeepStreamSession(folder, session, saved))
@@ -703,17 +726,18 @@ internal sealed partial class MainForm
     // ---- the folder's trust and Claude Code's questions (SM-7) ----
 
     /// <summary>
-    /// The folder's trust (SM-7.1): a notice before Claude Code's stream is first started in a folder in this window.
-    /// Enter and Escape are no; the yes is its own button, and starts Claude Code.
+    /// The folder's trust (SM-7.1): a notice before Claude Code's stream is first started in a folder not yet trusted
+    /// (CC-D5: the yes is remembered for the folder). Enter and Escape are no; the yes is its own button, and starts
+    /// Claude Code.
     /// </summary>
     private void AskStreamTrust(string folder) =>
         ShowNotice(Notice.Ask("Start Claude Code in this folder?",
             "Claude Code's own window asks before it works in a folder it has not seen. Over its stream it does not ask, so axClaude asks for it. "
             + "A folder's own settings can name programs that Claude Code then runs by itself. "
-            + $"Start Claude Code in {PathName.Of(folder)} only if you trust what is in that folder.\n{folder}",
+            + $"Start Claude Code in {PathName.Of(folder)} only if you trust what is in that folder. Your yes is remembered for this folder; Session, Forget this folder's trust, takes it back.\n{folder}",
             "&Start Claude Code", () =>
             {
-                _streamTrusted.Add(folder);
+                ChangeFolderTrust(folder, trust: true);
                 StartClaude();
             },
             "&Do not start", () =>
@@ -722,6 +746,46 @@ internal sealed partial class MainForm
                 UpdateStatus();
             },
             cancelIsDefault: true).ByItself());
+
+    /// <summary>
+    /// A folder trusted or its trust forgotten (CC-D5): at once in this window, then over the list as the settings file
+    /// has it now, read off the window's thread without taking the file as this window's (R-62), so that another
+    /// window's trust or forgetting since is kept and this window's old list never writes a forgotten folder back.
+    /// </summary>
+    private void ChangeFolderTrust(string folder, bool trust)
+    {
+        _settings.TrustedFolders = trust ? FolderTrust.Trusted(_settings.TrustedFolders, folder) : FolderTrust.Forgotten(_settings.TrustedFolders, folder);
+        var path = SettingsPath;
+        var mine = _settings.TrustedFolders;
+        Task.Run(() =>
+        {
+            var saved = AppSettings.Saved(path)?.TrustedFolders ?? mine;
+            Post(() =>
+            {
+                _settings.TrustedFolders = trust ? FolderTrust.Trusted(saved, folder) : FolderTrust.Forgotten(saved, folder);
+                SaveSettings();
+            });
+        });
+    }
+
+    /// <summary>Session, Forget this folder's trust (CC-D5): the window's folder asks again before Claude Code starts in it over its stream.</summary>
+    private void ForgetFolderTrust()
+    {
+        if (_folder is not { } folder)
+        {
+            Refuse("No folder is open");
+            return;
+        }
+
+        if (!FolderTrust.IsTrusted(_settings.TrustedFolders, folder))
+        {
+            Refuse($"{PathName.Of(folder)} is not trusted: Claude Code asks before it starts there over its stream");
+            return;
+        }
+
+        ChangeFolderTrust(folder, trust: false);
+        Announce($"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream", true);
+    }
 
     /// <summary>
     /// A question of Claude Code's came over the relay's pipe (SM-7.3), on the window's thread: read down in Claude

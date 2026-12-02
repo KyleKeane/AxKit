@@ -18,6 +18,10 @@ run git init -q -b main repo
 file repo\notes.md # Notes
 run git -C repo add .
 run git -C repo -c user.name=Test -c user.email=none commit -q -m first
+# The stand-in of Claude Code (tools/AxAutomate/StandIn.cs): axClaude's window below runs it in place of the real
+# program, which this script must never start (it is no live script; the second look at 07535342, Part 3).
+file claude.cmd @"%AXKIT_STANDIN%" standin "%~dp0scenario.json" %*
+file scenario.json {"version":"2.1.325 (stand-in)","steps":[{"frame":["claude: started","auto mode on (shift+tab to cycle)","$"],"clear":true},{"idle":true}]}
 
 # Check: Show current repository in lists its four places
 # 2.4 axGIT's Repository, Show current repository in: File Explorer (no key; Ctrl+W until 2026-11-26), axClaude, axTerminal, axFile.
@@ -48,7 +52,7 @@ expect commands "axGIT, access layer for Git, Session, Show current file in"
 close
 
 # Check: axClaude's Show current folder in lists axGIT
-# 2.1 axClaude on the repository: Session, Show current folder in, axGIT (Claude on Haiku; the trust question is
-# left unanswered, the menu is there from the start).
-start claude {temp}\repo --source screen -- --model haiku --effort low
+# 2.1 axClaude on the repository: Session, Show current folder in, axGIT (the stand-in for Claude Code; the menu is
+# there from the start).
+start claude {temp}\repo --claude {temp}\claude.cmd --source screen -- --model haiku --effort low
 expect commands "axGIT, access layer for Git, Session, Show current folder in"

@@ -5,7 +5,8 @@
 # shows its older part from the session's file, as the screen shows a resumed one: the markers "from previous session",
 # the "you:" line, Claude's reply and its tool line. The first window's stand-in writes that file where Claude Code keeps
 # it (the run's own configuration folder, which claude.cmd names; tests/fixtures/records/stream-session.jsonl, the shape
-# a session the stream began was measured in); the second window, in the same folder, takes it up.
+# a session the stream began was measured in); the second window, in the same folder, takes it up, and asks nothing
+# about the folder, whose yes the first window remembered (SM-7.1, CC-D5).
 file home\AxKit\axClaude.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
@@ -23,14 +24,10 @@ close
 wait 2000
 
 # Goal: Read the earlier conversation in a new window
+# The first window's yes to the folder is remembered (CC-D5, 2026-12-01): the second window starts without the question.
 start claude {temp}\st --claude {temp}\claude.cmd --source stream
-expect said Start Claude Code in this folder?
-wait 1500
-keys tab
-keys enter
+refuse said Start Claude Code in this folder?
 expect said Ready
-# The folder's question held its keys, so the message field's Enter waits a second after it closed (bundle AX-6.4).
-wait 1100
 do Conversation
 expect text # Input 1 from previous session
 expect text you: Remember this word for later: kiwi.
@@ -49,3 +46,14 @@ expect said Done
 do Conversation
 expect text # Output 1 Reply from Claude
 expect text claude: ok
+
+# Check: Forgetting the folder's trust makes the next start ask again
+# CC-D5 (2026-12-01): Session, Forget this folder's trust; the restart asks the folder's question again.
+do Forget this folder's trust
+expect said Trust of st forgotten: Claude Code asks again before it starts there over its stream
+do Force Claude to restart
+expect state "notice":"Force Claude to restart?"
+wait 1200
+keys enter
+expect said Restarting
+expect state "notice":"Start Claude Code in this folder?"

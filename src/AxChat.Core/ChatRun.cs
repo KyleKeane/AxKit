@@ -53,7 +53,7 @@ public static class ChatRun
         }
         catch (HttpRequestException ex)
         {
-            return new ModelsAnswer(null, ChatErrors.Unreachable(address.Host, Why(ex)), 0);
+            return new ModelsAnswer(null, Unreachable(address, ex, request), 0);
         }
         catch (IOException)
         {
@@ -122,7 +122,7 @@ public static class ChatRun
         }
         catch (HttpRequestException ex) when (status == 0)
         {
-            take(ChatEvent.Failure(ChatErrors.Unreachable(address.Host, Why(ex))));
+            take(ChatEvent.Failure(Unreachable(address, ex, request)));
             return status;
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException)
@@ -239,9 +239,16 @@ public static class ChatRun
     internal static int? WaitSeconds(HttpResponseMessage response) =>
         response.Headers.RetryAfter?.Delta is { } delta ? (int)Math.Ceiling(delta.TotalSeconds) : null;
 
-    /// <summary>Why a connection failed, in the socket's words when there are some; a certificate refused in axChat's (<see cref="ChatErrors.CertificateNotTrusted"/>, C5).</summary>
-    internal static string Why(HttpRequestException ex) =>
-        ex.InnerException is System.Security.Authentication.AuthenticationException
-            ? ChatErrors.CertificateNotTrusted
-            : (ex.InnerException?.Message ?? ex.Message).TrimEnd('.');
+    /// <summary>
+    /// The words of a connection that failed, in the socket's words when there are some; a certificate refused in
+    /// axChat's (<see cref="ChatErrors.CertificateNotTrusted"/>, C5); a secure handshake that failed before the trust
+    /// check saw a certificate (<see cref="ServerTrust.Checked"/>) as a server that does not answer over https
+    /// (<see cref="ChatErrors.NoHttps"/>, the second look at 28cff993, C5c, M1).
+    /// </summary>
+    internal static string Unreachable(Uri address, HttpRequestException ex, HttpRequestMessage request) =>
+        ex.InnerException is not System.Security.Authentication.AuthenticationException
+            ? ChatErrors.Unreachable(address.Host, (ex.InnerException?.Message ?? ex.Message).TrimEnd('.'))
+            : ServerTrust.Checked(request)
+                ? ChatErrors.Unreachable(address.Host, ChatErrors.CertificateNotTrusted)
+                : ChatErrors.NoHttps(address.Host);
 }

@@ -755,6 +755,11 @@ public sealed class StreamModelTests
         Assert.Equal(TypedText.Message, model.TypedTextOf("Run /help for me"));
         Assert.Equal(TypedText.ShellLine, model.TypedTextOf("!git status"));
         Assert.Equal("/rewind", StreamModel.CommandWord("  /rewind now"));
+        // The second look at 07535342, L1: a typed /login opens the sign-in notice; /logout and a word are no sign-in.
+        Assert.True(StreamModel.IsSignIn("/login"));
+        Assert.True(StreamModel.IsSignIn("  /LOGIN "));
+        Assert.False(StreamModel.IsSignIn("/logout"));
+        Assert.False(StreamModel.IsSignIn("login"));
 
         // A new run forgets them.
         model.ResetScreen();

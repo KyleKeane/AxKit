@@ -249,6 +249,23 @@ public sealed class MarkdownMoveTests
         Assert.Equal("Level 1", change.Said);
     }
 
+    /// <summary>
+    /// K3h, M: the siblings after it that come under it move to its words, when its marker is of another width than its
+    /// parent's; until K3h c stayed at a's words, short of b's, and the move was refused ("Line 3 would go under another
+    /// item"), 111 times on the repository's own files. The sibling after it is numbered 1, as before.
+    /// </summary>
+    [Fact]
+    public void Alt_Left_moves_the_following_siblings_to_the_items_words()
+    {
+        var text = "- a\n  1. b\n  2. c";
+        var change = MarkdownMove.ListDepth(text, text.IndexOf('b'), deeper: false);
+        Assert.Equal("- a\n1. b\n   1. c", Apply(text, change));
+        Assert.Equal("Level 1", change.Said);
+        // A parent's marker wider than the item's: the siblings move back by the difference, their code as it was.
+        var wide = "10. a\n    - b\n    - c\n\n          code";
+        Assert.Equal("10. a\n- b\n  - c\n\n        code", Apply(wide, MarkdownMove.ListDepth(wide, wide.IndexOf('b'), deeper: false)));
+    }
+
     [Fact]
     public void A_line_move_never_takes_a_line_out_of_its_code_block()
     {
@@ -444,11 +461,6 @@ public sealed class MarkdownMoveTests
 
                 foreach (var deeper in new[] { true, false })
                 {
-                    if (!deeper && SiblingsLeftBehind(read, i))
-                    {
-                        continue;
-                    }
-
                     var change = MarkdownMove.ListDepth(text, starts[i] + rows[i].Length, deeper);
                     var afterText = Apply(text, change);
                     var after = afterText.Split('\n');
@@ -465,10 +477,35 @@ public sealed class MarkdownMoveTests
                     var delta = reread[i].Item!.Content - item.Content;
                     var indentDelta = Columns(after[i]) - Columns(rows[i]);
                     Assert.True(delta == (spaced ? indentDelta : indentDelta - shorter), $"The words of line {i} after its move in:\n{text}\nafter:\n{afterText}");
+                    // Alt+Left: the lines after it under its old parent come under it, each moved by the columns that
+                    // keep it where it stood to the parent's words, now the item's (K3h, M).
+                    var oldParent = deeper || !moved ? -1 : read[i].Parent;
+                    var follow = oldParent < 0 ? 0 : reread[i].Item!.Content - read[oldParent].Item!.Content;
                     for (var j = 0; j < rows.Length; j++)
                     {
                         var said = $"Line {j} after a move of line {i} (deeper {deeper}) in:\n{text}\nafter:\n{afterText}";
                         var inMove = moved && (j == i || lines[j].Ancestors.Contains(i));
+                        if (oldParent >= 0 && j > i && !inMove && read[j].Items.Contains(oldParent) && !(read[j].Blank && read[j].Code == LineCode.None))
+                        {
+                            Assert.True(reread[j].Items.SequenceEqual(read[j].Items.Select(item => item == oldParent ? i : item)), said);
+                            Assert.True(reread[j].Code == read[j].Code, said);
+                            if (!read[j].Blank && lines[j].CodeStart < 0)
+                            {
+                                Assert.True(Columns(after[j]) - Columns(rows[j]) == follow, said);
+                                // Only blanks change (the blanks after a marker written as spaces), and a number made 1.
+                                var words = read[j].Item is { } own ? own.Text : rows[j].TrimStart();
+                                Assert.True(read[j].Item is null ? after[j].TrimStart() == words : reread[j].Item!.Text == words, said);
+                                Assert.True(read[j].Item is not { } renumbered || reread[j].Item!.Marker == renumbered.Marker || reread[j].Item!.Marker == "1" + renumbered.Marker[^1], said);
+                            }
+
+                            if (lines[j].CodeStart >= 0)
+                            {
+                                Assert.True(after[j].EndsWith(lines[j].Code, StringComparison.Ordinal) && reread[j].CodeStart == lines[j].CodeStart + follow, said);
+                            }
+
+                            continue;
+                        }
+
                         if (!inMove)
                         {
                             // The one line outside the move that may change: the ordered sibling after it that Alt+Left
@@ -509,28 +546,6 @@ public sealed class MarkdownMoveTests
                 }
             }
         }
-    }
-
-    /// <summary>
-    /// The fault the generated test found in batch K3e, left for its item: Alt+Left leaves the siblings after the item
-    /// at their own column, its old parent's words, which may be four columns or more past the item's new words
-    /// (indented code or its paragraph's text there), or short of them and four columns or more past the words of the
-    /// item it is in now (the same at that level). Wide blanks after a parent's marker give it: "1.    a" with "- b"
-    /// under it, and "101." with a tab. Such a move is left out of the generated test until the fault is mended.
-    /// </summary>
-    private static bool SiblingsLeftBehind(IReadOnlyList<BlockLine> read, int line)
-    {
-        if (read[line].Parent < 0)
-        {
-            return false;
-        }
-
-        var item = read[line].Item!;
-        var parent = read[read[line].Parent].Item!;
-        var items = read[line].Items;
-        var outer = items.Count >= 3 ? read[items[^3]].Item!.Content : 0;
-        var words = item.Content - item.Indent + parent.Indent;
-        return parent.Content >= words ? parent.Content - words >= 4 : parent.Content - outer >= 4;
     }
 
     /// <summary>

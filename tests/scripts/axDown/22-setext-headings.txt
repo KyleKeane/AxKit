@@ -98,3 +98,14 @@ said
 keys alt+right
 expect said ♪ Edge
 expect said ! No item above it at its level to go under: nothing changed
+# Check: A heading command on a list item puts the number signs after its marker
+# K3h, H1: until then "- two" made a heading was "# - two".
+keys f12
+type 12
+keys enter
+said
+keys alt+shift+right
+expect said ! Heading 1
+expect focus {"name":"README.md","role":"Text","value":"- # two"}
+keys ctrl+z
+expect said ! Undone

@@ -278,6 +278,12 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **The fixes after G0 and the last looks (K3h, C5c, G0b)**: your yes to a folder's trust is remembered per folder
+  (your decision CC-D5), with Session, Forget this folder's trust; decisions you can turn back: the forget command sits in
+  Session beside Show current folder in, with no key; the trusted-folder list has no cap; a settings file with trusted
+  folders but no seal trusts none; a typed /login opens the sign-in notice every time; a heading command on a quoted line
+  writes after "> " rather than refusing; Alt+Left moves the following lines back by the parent's marker width so they
+  stay lined up with the words; the say-all NVDA script is marked live (it starts the real Claude Code).
 - **G0: the stream is axClaude's default, for your own use now**: every new axClaude window runs Claude Code over its
   stream; Options, "Feed axClaude from the screen (the way back)" switches the next window to the screen. Please use the
   stream for your real work and tell me what is missing: that is the gate before the move into axChat. Decisions you can

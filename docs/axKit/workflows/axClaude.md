@@ -1556,11 +1556,8 @@ Starts with: Open axClaude with the folder st, fed by Claude Code's stream. Clos
 ### Read the earlier conversation in a new window
 
 1. Open axClaude with the folder st, fed by Claude Code's stream.
-    You hear: Start Claude Code in this folder?
-2. Press Tab.
-3. Press Enter.
     You hear: Ready.
-4. Press Alt+2 (Conversation; Navigation menu).
+2. Press Alt+2 (Conversation; Navigation menu).
 
 ### Go on with the conversation
 
@@ -1587,11 +1584,8 @@ Starts with: Open axClaude with the folder hand, fed by Claude Code's stream, ta
 ### Take the conversation up over the stream again and read its earlier part
 
 1. Open axClaude with the folder hand, fed by Claude Code's stream, taking up the last conversation.
-    You hear: Start Claude Code in this folder?
-2. Press Tab.
-3. Press Enter.
     You hear: Ready.
-4. Press Alt+2 (Conversation; Navigation menu).
+2. Press Alt+2 (Conversation; Navigation menu).
 
 ## Search the rules of Claude Code's permissions screen
 
@@ -1696,9 +1690,6 @@ Starts with: Open axClaude with the folder st, fed by Claude Code's stream. Clos
 ### Hear the folder's conversations, newest first
 
 1. Open axClaude with the folder st, fed by Claude Code's stream.
-    You hear: Start Claude Code in this folder?
-2. Press Tab.
-3. Press Enter.
 
 ### Start nothing when no conversation is chosen
 

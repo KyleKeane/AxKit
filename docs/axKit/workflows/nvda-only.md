@@ -122,7 +122,7 @@ You hear: Start Claude Code in this folder?
     You hear: Ready.
 3. Type "/help".
 4. Press Enter.
-    You hear: Not with the stream source: /help.
+    You hear: Not with the stream source: /help. Options, Feed axClaude from the screen, has it.
 5. Press Ctrl+A, Delete.
 6. Type "Write the file".
 7. Press Enter.

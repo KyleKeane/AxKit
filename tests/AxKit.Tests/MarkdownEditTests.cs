@@ -91,6 +91,39 @@ public sealed class MarkdownEditTests
         Assert.Equal(("- a\n\n  ## |One two\n- b", "Heading 2", false), Run("- a\n\n  One\n  two\n  ==|=\n- b", Heading(2)));
     }
 
+    /// <summary>
+    /// K3h, H1: on a list item's own line the number signs are read and written after the item's marker, and on a
+    /// block quote's line after its sign, so that the item stays an item and the quote a quote; until K3h they were put
+    /// before the marker ("### - ### Title").
+    /// </summary>
+    [Fact]
+    public void On_a_list_item_or_a_quote_the_heading_goes_after_the_marker()
+    {
+        Assert.Equal(("- Ti|tle", "No heading", false), Run("- ### Ti|tle", Heading(3)));
+        Assert.Equal(("- #### Ti|tle", "Heading 4", false), Run("- ### Ti|tle", Deeper));
+        Assert.Equal(("- ## Ti|tle", "Heading 2", false), Run("- ### Ti|tle", Shallower));
+        Assert.Equal(("- Ti|tle", "No heading", false), Run("- # Ti|tle", Shallower));
+        Assert.Equal(("- ## Ti|tle", "Heading 2", false), Run("- Ti|tle", Heading(2)));
+        Assert.Equal(("  1. ## Ti|tle\n  2. b", "Heading 2", false), Run("  1. Ti|tle\n  2. b", Heading(2)));
+        Assert.Equal(("> ## Ti|tle", "Heading 2", false), Run("> Ti|tle", Heading(2)));
+        Assert.Equal(("> Ti|tle", "No heading", false), Run("> ## Ti|tle", Heading(2)));
+        // The look's sequence (seq-1.txt): an underlined heading in an item, then each command on what it became.
+        var text = "- Title\n  ---\n- next\n";
+        foreach (var (command, said, after) in new[]
+        {
+            (Heading(3), "Heading 3", "- ### Title\n- next\n"),
+            (Heading(3), "No heading", "- Title\n- next\n"),
+            (Deeper, "Heading 1", "- # Title\n- next\n"),
+            (Shallower, "No heading", "- Title\n- next\n"),
+            (Heading(2), "Heading 2", "- ## Title\n- next\n"),
+        })
+        {
+            var (result, heard, edge) = Run(text.Insert(4, "|"), command);
+            Assert.Equal((after, said, false), (result.Replace("|", string.Empty), heard, edge));
+            text = after;
+        }
+    }
+
     /// <summary>K3g, L4: the result is read again; where the heading would not come out as said, nothing changes and the edge sound says why.</summary>
     [Fact]
     public void A_heading_command_that_would_not_come_out_as_said_changes_nothing()

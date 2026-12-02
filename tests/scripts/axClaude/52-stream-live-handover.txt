@@ -40,11 +40,8 @@ close
 wait 3000
 
 # Goal: Take the conversation up over the stream again and read its earlier part
+# The first window's yes to the folder is remembered (CC-D5, 2026-12-01): no question this time.
 start claude {temp}\hand --source stream -- --model haiku --effort low --permission-mode default --continue
-expect said Start Claude Code in this folder?
-wait 1500
-keys tab
-keys enter
 expect said Ready
 do Conversation
 expect text # Input 1 from previous session

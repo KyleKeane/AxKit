@@ -26,6 +26,13 @@ public static class ChatErrors
     /// <summary>The server could not be reached: no connection, a refused one, a name not found.</summary>
     public static string Unreachable(string host, string why) => $"The server at {host} could not be reached: {why}";
 
+    /// <summary>
+    /// A connection whose secure handshake failed before any certificate was seen (the second look at 28cff993, C5c, M1):
+    /// a server that speaks plain http at an https address. Said in place of <see cref="CertificateNotTrusted"/>, since
+    /// there is no certificate to trust.
+    /// </summary>
+    public static string NoHttps(string host) => $"The server at {host} did not answer over https. axChat speaks only https; a server without it is not used.";
+
     /// <summary>Why a connection was stopped before anything was sent: the server's certificate was neither verified by Windows nor the one trusted for it (CH-7.2, C5).</summary>
     public const string CertificateNotTrusted = "its certificate is not trusted, so the connection was stopped before the request went out";
 

@@ -353,10 +353,64 @@ public sealed class CertificateTests : IDisposable
             var answer = await ChatRun.ModelsAsync(http, new Uri($"http://127.0.0.1:{port}"), null, CancellationToken.None);
             Assert.Equal($"The server at 127.0.0.1 could not be reached: {AxKitHttp.NotHttpsWords}", answer.Failure);
             Assert.False(listener.Pending());
+            // C5c, L3: the client's Send, which does not wait, is refused the same way; until C5c it connected.
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"http://127.0.0.1:{port}/v1/models");
+            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var refused = Assert.Throws<HttpRequestException>(() => http.Send(request, limit.Token));
+            Assert.Equal(AxKitHttp.NotHttpsWords, refused.Message);
+            Assert.False(listener.Pending());
         }
         finally
         {
             listener.Stop();
+        }
+    }
+
+    /// <summary>
+    /// The second look at 28cff993 (C5c), M1: a server that speaks plain http at an https address fails the handshake
+    /// before any certificate is seen; until C5c that was said as a certificate not trusted, with no certificate to ask
+    /// about. The trust check never ran, so the words say the server did not answer over https.
+    /// </summary>
+    [Fact]
+    public async Task C5c_M1_A_plain_http_server_at_an_https_address_is_said_as_not_answering_over_https()
+    {
+        // Outside call, network, 127.0.0.1: a plain-http listener on the loopback alone, answering every connection in plain text.
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var serving = Task.Run(async () =>
+        {
+            try
+            {
+                while (true)
+                {
+                    using var client = await listener.AcceptTcpClientAsync();
+                    var stream = client.GetStream();
+                    // The client's hello, whatever of it has come; a plain server answers it in plain text.
+                    _ = await stream.ReadAsync(new byte[4096]);
+                    await stream.WriteAsync("HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"u8.ToArray());
+                }
+            }
+            catch (Exception ex) when (ex is SocketException or ObjectDisposedException or IOException or InvalidOperationException)
+            {
+                // The listener stopped.
+            }
+        });
+        try
+        {
+            var trust = new ServerTrust();
+            using var http = AxKitHttp.ForChat(local: true, trust.Check);
+            var address = new Uri($"https://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}");
+            var answer = await ChatRun.ModelsAsync(http, address, null, CancellationToken.None);
+            Assert.Equal(ChatErrors.NoHttps("127.0.0.1"), answer.Failure);
+            Assert.Null(trust.Refused(address));
+            var events = new List<ChatEvent>();
+            await ChatRun.ReplyAsync(http, address, null, "{}", events.Add, CancellationToken.None);
+            Assert.Equal(ChatErrors.NoHttps("127.0.0.1"), events.Single().Text);
+        }
+        finally
+        {
+            listener.Stop();
+            await serving;
         }
     }
 

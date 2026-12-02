@@ -23,10 +23,10 @@ wait 1100
 # Check: A command of the screen alone is said and never sent
 type /help
 keys enter
-expect said Not with the stream source: /help
+expect said Not with the stream source: /help. Options, Feed axClaude from the screen, has it
 # Still in the field: Enter again says the same, and nothing is sent.
 keys enter
-expect said Not with the stream source: /help
+expect said Not with the stream source: /help. Options, Feed axClaude from the screen, has it
 expect state Claude: ready
 keys ctrl+a delete
 
@@ -49,3 +49,15 @@ expect text # Input 1
 expect text /probe-no-such-command
 expect text claude: ok
 refuse text you: /help
+
+# Check: A typed /login offers the screen to sign in
+# The second look at 07535342, L1: signing in is done with Claude Code's screen; Stay keeps this window and the text.
+do Message field
+type /login
+keys enter
+expect state "notice":"Sign in with Claude Code's screen"
+# The notice holds its keys for a second (bundle AX-6.4).
+wait 1200
+keys alt+s
+expect state "notice":null
+expect state Claude: ready

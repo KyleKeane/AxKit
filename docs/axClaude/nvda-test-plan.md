@@ -38,6 +38,10 @@ the must-build list, `stream-mode.md` section 13, steps 14 to 16 the second):
 1. The folder's question (script 40, 41): "Start Claude Code in this folder?" with its text. Enter: nothing starts,
    F9 says "Claude: stopped", and the conversation says that Claude Code was not started. Ctrl+Shift+R asks again;
    Tab to "Start Claude Code", Enter: "Ready", and F9 says "Claude: ready" with the mode.
+1a. The yes remembered (CC-D5, 2026-12-01; script 41): close the window and open the same folder with the stream
+   again: no question, "Ready". Session, "Forget this folder's trust": "Trust of <folder> forgotten: Claude Code asks
+   again before it starts there over its stream"; Ctrl+Shift+R asks the folder's question again. The same item on a
+   folder not trusted says so with the edge sound.
 2. A turn (script 37): a message, "Sent", the reply's words when Speak replies is on, "Done". The conversation has
    "# Input 1", the message, "# Output 1 Reply from Claude" and "claude:" with the reply; h, i, o, c and t land as
    with the screen. Whether a reply with Markdown reads well as it is.
@@ -85,7 +89,7 @@ the must-build list, `stream-mode.md` section 13, steps 14 to 16 the second):
    the list, on "1. No". Down, Enter, type "Write notes.txt instead", Enter: "Sent:" with the words; Claude's reply
    follows the words (it writes notes.txt, or asks for it), and the conversation has "System: You refused Claude's
    use of Write and told Claude: Write notes.txt instead". Whether "Your words next" and the field's name say enough.
-10. A typed command of the screen alone (script 56, SM-5.8): type `/help`, Enter: "Not with the stream source: /help",
+10. A typed command of the screen alone (script 56, SM-5.8): type `/help`, Enter: "Not with the stream source: /help. Options, Feed axClaude from the screen, has it",
    and `/help` stays in the message field; Enter again says it again and sends nothing. The same for `/resume`,
    `/rewind`, `/tasks` and `/login`. `/compact` and `/context` are sent as before. Type `/probe-word`, Enter: "Not
    sent: Claude Code takes no command /probe-word. It would go to Claude as a message. Enter again sends it so";

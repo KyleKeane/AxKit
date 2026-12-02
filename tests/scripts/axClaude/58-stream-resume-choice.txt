@@ -23,11 +23,8 @@ close
 wait 2000
 
 # Goal: Hear the folder's conversations, newest first
+# The first window's yes to the folder is remembered (CC-D5): no question before the list.
 start claude {temp}\st --claude {temp}\claude.cmd --source stream -- --resume
-expect said Start Claude Code in this folder?
-wait 1500
-keys tab
-keys enter
 expect focus : Remember this word for later: kiwi.
 expect list : Name three colours of a rainbow.
 expect state Claude: starting

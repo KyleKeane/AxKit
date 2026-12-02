@@ -97,6 +97,8 @@ public sealed class ServerTrust
     /// </summary>
     public bool Check(HttpRequestMessage request, X509Certificate2? certificate, X509Chain? chain, SslPolicyErrors errors)
     {
+        // The request learns that its certificate was checked, so that a failed handshake is said as what it was (C5c, M1).
+        request.Options.Set(CheckedKey, true);
         if (request.RequestUri is not { } address)
         {
             return false;
@@ -121,6 +123,11 @@ public sealed class ServerTrust
         _refused[key] = new SeenCertificate(fingerprint, certificate.Subject, certificate.NotBefore, certificate.NotAfter, errors, state, pinned);
         return false;
     }
+
+    private static readonly HttpRequestOptionsKey<bool> CheckedKey = new("axChat.certificateChecked");
+
+    /// <summary>Whether <see cref="Check"/> ran for the request: its secure handshake reached the server's certificate (the second look at 28cff993, C5c, M1).</summary>
+    public static bool Checked(HttpRequestMessage request) => request.Options.TryGetValue(CheckedKey, out var ran) && ran;
 
     /// <summary>How a certificate stands: the pin decides where there is one; else Windows' verdict.</summary>
     public static TrustState Decide(string fingerprint, string? pinned, SslPolicyErrors errors) =>

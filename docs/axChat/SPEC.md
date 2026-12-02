@@ -364,7 +364,12 @@ Non-goals:
   that order, Do not trust first (Enter and Escape, and the first button Tab reaches from the words), then
   **Trust this certificate** (Alt+T), which connects again (the second look at 3923521d, M1). A refused certificate is
   the reason said only when the request failed for it: each Go forgets what an earlier request refused, so a server
-  down after a refusal is "could not be reached" (M2). A trusted fingerprint is kept with the connection
+  down after a refusal is "could not be reached" (M2). A secure connection that fails before any certificate is seen
+  (a server that speaks plain http at an https address) is said so, "The server at <host> did not answer over https.
+  axChat speaks only https; a server without it is not used.", never as a certificate not trusted: the trust check
+  marks each request it saw (`ServerTrust.Checked`; the second look at 28cff993, C5c, M1). The client's last guard
+  refuses a request whose address is not https in both of its ways of sending, `SendAsync` and `Send` (C5b, L3; C5c,
+  L3). A trusted fingerprint is kept with the connection
   (`KeptConnection.Certificate`, sealed in the settings, AX-5.6: a pin written in by another program is not used, and
   each connection asks again, "...changed outside axKit and are not used"; a file with pins and no seal at all is
   such a file, L4); a later different certificate for that host and port is refused

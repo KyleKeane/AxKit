@@ -796,6 +796,38 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axClaude's trust remembered per folder, the way back named, and another window's choice kept (G0b, 2026-12-01)
+
+What the second look at 07535342 found, with the maintainer's decision CC-D5 (`docs/axClaude/stream-mode.md` SM-7.1,
+SM-5.8): the stream's yes to a folder is remembered in the sealed settings, Session, "Forget this folder's trust",
+takes it back; a typed command of the screen alone names the way back, a typed `/login` offers the screen; a window
+keeping its session no longer writes its old source over another window's choice. Held by `FolderTrustTests` (new),
+`SessionHandoverTests` (M1 and L3, each seen failing on the old code), `StreamModelTests` and `ScriptSourceTests`;
+played on the hidden desktop, without NVDA: axClaude's stand-in scripts (56, a check more) and axHelp's. Still owed:
+
+1. With NVDA listening: `.\nvda-pass.ps1 axClaude` (56): "Not with the stream source: /help. Options, Feed axClaude
+   from the screen, has it" heard whole, and the sign-in notice after a typed `/login`.
+2. A run of a real Claude Code over its stream: a stream window on a folder trusted once, closed and opened again,
+   starts without the question; Session, "Forget this folder's trust", and the next start asks.
+3. A live recording, by the coordinator: the words of Claude Code's stream error when it is not signed in (L2), which
+   `ClaudeCodeStream.AsksToSignIn` reads by the screen's words alone ("Please run /login"); recorded, the rule is
+   checked against them.
+
+## Owed: axDown's heading commands on list items and the ordinary outdent; axChat's plain-http server said so (K3h and C5c, 2026-12-01)
+
+What the second look at 28cff993 found: on a list item's line the heading commands put the number signs after the
+marker (`docs/axDown/SPEC.md` AD-12.2); Alt+Left moves the lines after the item under its old parent by the markers'
+difference, so the 111 outdents the repository's files refused are made (AD-12.7); a server that speaks plain http at
+an https address is said as not answering over https (`docs/axChat/SPEC.md` CH-7.2). Held by `MarkdownEditTests`,
+`MarkdownMoveTests` (the generated test now plays every Alt+Left), `MarkdownMoveCheckTests`, `RegexLeftoverTests` and
+`CertificateTests`; played on the hidden desktop, without NVDA: the scripts of axDown (22, a check more), axPreview and
+axChat. Still owed:
+
+1. With NVDA listening: `.\nvda-pass.ps1 axDown` (22): "Heading 1" after Shift+Alt+Right on a list item, the line
+   read "- # two".
+2. By ear, `docs/axDown/nvda-test-plan.md` section 10a: an Alt+Left of a numbered item from under a dash, its siblings
+   heard under it at its words.
+
 ## Owed: axClaude's stream as the default, and the way back to the screen in Options (the gate G0, 2026-12-01)
 
 The gate G0 of `docs/axChat/claude-code-source.md` (`docs/axClaude/stream-mode.md` SM-9.1 and section 13, the last

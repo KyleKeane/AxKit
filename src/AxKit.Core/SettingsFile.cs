@@ -29,14 +29,48 @@ public static class SettingsFile
         if (opened)
         {
             // R-62: what this window holds as loaded, against which its next save tells what it changed itself.
-            View(path, JsonSerializer.Serialize(settings, JsonOptions));
+            TakeView(path, settings);
         }
 
         return settings;
     }
 
-    /// <summary>The file read; <paramref name="opened"/> is false when it was there and could not be opened (R-51).</summary>
-    private static T Read<T>(string path, out string? error, out bool opened) where T : class, new()
+    /// <summary>
+    /// The settings as <paramref name="settings"/> holds them taken as what this window holds as loaded (R-62): by
+    /// <see cref="Load{T}"/>, or by an app's own load after it has put the values it reads in order, so that a value it
+    /// changed on reading (a migration) is not taken at the next save for a change of the user's that overrides another
+    /// window's later one (the second look at 07535342, L3). <paramref name="asRead"/>, the settings as they were read
+    /// before the app put them in order: a member it took out (a retired setting) is in the view as read, so that the
+    /// next save drops it from the file as one this window writes no longer.
+    /// </summary>
+    public static void TakeView<T>(string path, T settings, string? asRead = null) where T : class
+    {
+        var text = JsonSerializer.Serialize(settings, JsonOptions);
+        if (asRead is not null
+            && System.Text.Json.Nodes.JsonNode.Parse(text) is System.Text.Json.Nodes.JsonObject now
+            && System.Text.Json.Nodes.JsonNode.Parse(asRead) is System.Text.Json.Nodes.JsonObject read)
+        {
+            foreach (var (name, value) in read)
+            {
+                if (!now.ContainsKey(name))
+                {
+                    now[name] = value?.DeepClone();
+                }
+            }
+
+            text = now.ToJsonString(JsonOptions);
+        }
+
+        View(path, text);
+    }
+
+    /// <summary>
+    /// The file read, as <see cref="Load{T}"/> reads it, without being taken as what this window holds (R-62): for a
+    /// window that only looks at what another window saved (the second look at 07535342, M1: a read with Load made
+    /// the next save write this window's old values over another's), or for an app's load that takes the view itself
+    /// (<see cref="TakeView{T}"/>). <paramref name="opened"/> is false when the file was there and could not be opened (R-51).
+    /// </summary>
+    public static T Read<T>(string path, out string? error, out bool opened) where T : class, new()
     {
         error = null;
         opened = true;

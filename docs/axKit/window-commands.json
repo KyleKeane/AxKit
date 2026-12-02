@@ -459,6 +459,7 @@
         {"label": "Louder alert when the window is in the background", "menu": "Options, When Claude is done", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": true},
         {"label": "Exit", "menu": "Session", "key": "", "also": [], "keyText": "Alt+F4", "mark": "act", "keyOnly": false, "ai": true},
         {"label": "Export conversation", "menu": "Session", "key": "", "also": [], "keyText": "Ctrl+S", "mark": "change", "keyOnly": false, "ai": true},
+        {"label": "Forget this folder's trust", "menu": "Session", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": true},
         {"label": "New session", "menu": "Session", "key": "ctrl+n", "also": [], "keyText": "Ctrl+N", "mark": "act", "keyOnly": false, "ai": true},
         {"label": "Open folder", "menu": "Session", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": true},
         {"label": "Open folder in new window", "menu": "Session", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": true},

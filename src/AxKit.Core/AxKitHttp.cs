@@ -46,6 +46,13 @@ public static class AxKitHttp
                 // Outside call, network, Chat servers: axChat's request handed on to its client's handler once its address is https (C5b, L3).
                 ? base.SendAsync(request, cancellationToken)
                 : Task.FromException<HttpResponseMessage>(new HttpRequestException(NotHttpsWords));
+
+        /// <summary>The client's Send, which does not wait, guarded the same way (the second look at 28cff993, C5c, L3): until C5c it went past this guard.</summary>
+        protected override HttpResponseMessage Send(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            request.RequestUri is { } address && address.Scheme == Uri.UriSchemeHttps
+                // Outside call, network, Chat servers: axChat's request handed on to its client's handler once its address is https, by Send (C5c, L3).
+                ? base.Send(request, cancellationToken)
+                : throw new HttpRequestException(NotHttpsWords);
     }
 
     private static HttpClient Create(HttpMessageHandler handler)

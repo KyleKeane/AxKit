@@ -23,7 +23,7 @@ spoken
 # A command of the screen alone: said with the command, and nothing is sent.
 type /help
 keys enter
-expect said Not with the stream source: /help
+expect said Not with the stream source: /help. Options, Feed axClaude from the screen, has it
 wait 1500
 spoken
 keys ctrl+a delete

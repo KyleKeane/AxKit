@@ -210,25 +210,83 @@ public sealed class AppSettings : ConsoleSettings
     /// <summary>Loads the file, or returns defaults. <paramref name="error"/> describes an unreadable file.</summary>
     public static AppSettings Load(string path, out string? error)
     {
-        var settings = SettingsFile.Load<AppSettings>(path, out error);
-        if (!SettingsSeal.Checks(path, settings.Seal, settings.SealedText(), new AppSettings().SealedText()))
+        var settings = Read(path, out error, out var opened, out var asRead);
+        if (opened)
         {
-            settings.ClaudePath = null;
-            error = SettingsSeal.Refused(error, ClaudePathNotUsed);
+            // R-62's view after Sanitize (the second look at 07535342, L3): a value put in order on reading, the source
+            // of a file before G0 among them, is no change of this window's that would override another's at its next
+            // save; a retired member Sanitize took out stays in the view as read, so that the save drops it.
+            SettingsFile.TakeView(path, settings, asRead);
         }
 
+        return settings;
+    }
+
+    /// <summary>
+    /// The file as another window left it, read without taking it as this window's view (R-62; the second look at
+    /// 07535342, M1: read with Load, a window's next save wrote its own old values over what another window had changed
+    /// meanwhile, the user's choice of the source among them), its seal checked and its values put in order as a load
+    /// does; null without a file or when it could not be opened. For a list this window changes over the file's own:
+    /// the folders' kept sessions, the trusted folders.
+    /// </summary>
+    public static AppSettings? Saved(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+
+        var saved = Read(path, out _, out var opened, out _);
+        return opened ? saved : null;
+    }
+
+    /// <summary>The folders' kept sessions as the file holds them now (<see cref="Saved"/>); null without a file.</summary>
+    public static IReadOnlyList<KeptSession>? SavedStreamSessions(string path) => Saved(path)?.StreamSessions;
+
+    /// <summary>The file read, its seal checked and its values put in order, without the view (<see cref="Load"/>, <see cref="Saved"/>); <paramref name="asRead"/>, the settings before they were put in order.</summary>
+    private static AppSettings Read(string path, out string? error, out bool opened, out string asRead)
+    {
+        var settings = SettingsFile.Read<AppSettings>(path, out error, out opened);
+        if (!settings.SealHolds(path))
+        {
+            // The sealed fields the file held are named; the claude path's words, as before, when it held no folder.
+            var words = settings.TrustedFolders is not { Count: > 0 } ? ClaudePathNotUsed
+                : settings.ClaudePath is null ? TrustedFoldersNotUsed
+                : ClaudePathNotUsed + " " + TrustedFoldersNotUsed;
+            error = SettingsSeal.Refused(error, words);
+            settings.ClaudePath = null;
+            settings.TrustedFolders = [];
+        }
+
+        asRead = System.Text.Json.JsonSerializer.Serialize(settings, SettingsFile.JsonOptions);
         settings.Sanitize();
         return settings;
     }
 
-    /// <summary>The seal over <see cref="ClaudePath"/> (bundle AX-5.6, Appendix C): written at every save, checked at every load.</summary>
+    /// <summary>The seal over <see cref="ClaudePath"/> and <see cref="TrustedFolders"/> (bundle AX-5.6, Appendix C): written at every save, checked at every load.</summary>
     public string Seal { get; set; } = string.Empty;
 
     /// <summary>What the load's error text says when the seal does not check (Appendix C).</summary>
     public const string ClaudePathNotUsed = "The place of Claude Code in axClaude's settings, claudePath, was changed outside axKit and is not used: axClaude looks for Claude Code in the usual places. If it is not found, choose it again with Locate claude.exe in the notice that says so.";
 
-    /// <summary>The sealed field: the program started as Claude Code.</summary>
-    private string SealedText() => SettingsSeal.Text([ClaudePath]);
+    /// <summary>What the load's error text says when the seal does not check and the file names trusted folders (CC-D5).</summary>
+    public const string TrustedFoldersNotUsed = "The folders trusted for Claude Code in axClaude's settings, trustedFolders, were changed outside axKit and are not used: axClaude asks again before Claude Code starts over its stream in each folder.";
+
+    /// <summary>
+    /// The folders the user trusted for Claude Code over its stream (docs/axClaude/stream-mode.md SM-7.1; the
+    /// maintainer's decision CC-D5 of 2026-12-01), the last trusted first: the window does not ask again for one of
+    /// them. Under the seal: a folder written in by another program is not trusted (<see cref="TrustedFoldersNotUsed"/>),
+    /// nor is any in a file without a seal. The rule is <c>Streaming/FolderTrust</c>'s.
+    /// </summary>
+    public List<string> TrustedFolders { get; set; } = [];
+
+    /// <summary>The sealed fields: the program started as Claude Code, then the trusted folders (none adds nothing, so a seal of before CC-D5 still checks).</summary>
+    private string SealedText() => SettingsSeal.Text([ClaudePath, .. TrustedFolders ?? []]);
+
+    /// <summary>The file's seal holds: it checks (<see cref="SettingsSeal.Checks"/>), and a file with trusted folders has one at all, since they are newer than every file of before the seal.</summary>
+    private bool SealHolds(string path) =>
+        !(string.IsNullOrEmpty(Seal) && TrustedFolders is { Count: > 0 })
+        && SettingsSeal.Checks(path, Seal, SealedText(), new AppSettings().SealedText());
 
     /// <summary>Writes the file atomically: a temporary file next to it is moved into place; with its seal.</summary>
     public override void Save(string path)
@@ -236,7 +294,7 @@ public sealed class AppSettings : ConsoleSettings
         Seal = SettingsSeal.Of(path, SealedText());
         // R-62: what another window saved meanwhile is kept, from a file whose seal checks, and sealed anew.
         if (SettingsFile.Save(path, this,
-            file => SettingsSeal.Checks(path, file.Seal, file.SealedText(), new AppSettings().SealedText()),
+            file => file.SealHolds(path),
             merged => merged.Seal = SettingsSeal.Of(path, merged.SealedText())))
         {
             SettingsSeal.Remember(path);
@@ -267,6 +325,8 @@ public sealed class AppSettings : ConsoleSettings
             .DistinctBy(kept => kept.Folder.TrimEnd('\\', '/'), StringComparer.OrdinalIgnoreCase)
             .Take(KeptStreamSessions)
             .ToList();
+        // CC-D5: full paths alone, each once.
+        TrustedFolders = Streaming.FolderTrust.Sound(TrustedFolders);
     }
 }
 

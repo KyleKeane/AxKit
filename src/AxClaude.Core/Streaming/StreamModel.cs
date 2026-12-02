@@ -187,6 +187,9 @@ public sealed class StreamModel : ClaudeModel
         return end < 0 ? trimmed : trimmed[..end];
     }
 
+    /// <summary>Whether a typed text is Claude Code's sign-in command, which over the stream opens the notice that offers the screen (SM-6.2; the second look at 07535342, L1).</summary>
+    public static bool IsSignIn(string text) => SlashCommands.Find(text)?.Name == ClaudeCodeTexts.LoginCommandName;
+
     /// <summary>
     /// Claude Code's error asks the user to sign in (SM-6.2; an error text of the service's, or a failed turn's end, that
     /// names its sign-in command): signing in is done with the screen. Raised once for a turn.

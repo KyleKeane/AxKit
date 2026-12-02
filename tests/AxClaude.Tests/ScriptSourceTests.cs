@@ -4,7 +4,9 @@ namespace AxClaude.Tests;
 /// Every window script that starts axClaude names the source it tests (docs/axClaude/stream-mode.md SM-9.1, the gate
 /// G0 of docs/axChat/claude-code-source.md section 4, 2026-12-01): the default became the stream that day, and every
 /// script that had named nothing went on testing the screen only because it was given <c>--source screen</c>. A script
-/// that names nothing would change source again, silently, with the next default.
+/// that names nothing would change source again, silently, with the next default. The starts are read as the runner
+/// reads them (<see cref="ScriptStarts"/>: "start" or "launch", after an optional "iffound", split on any white space;
+/// the second look at 07535342, L4).
 /// </summary>
 public class ScriptSourceTests
 {
@@ -12,34 +14,26 @@ public class ScriptSourceTests
     public void Every_script_that_starts_axClaude_names_its_source()
     {
         var root = SourceTexts.RepositoryRoot();
-        var unnamed = new List<string>();
-        var starts = 0;
-        foreach (var folder in new[] { Path.Combine(root, "tests", "scripts"), Path.Combine(root, "tests", "nvda-scripts") })
-        {
-            foreach (var file in Directory.GetFiles(folder, "*.txt", SearchOption.AllDirectories))
-            {
-                var lines = File.ReadAllLines(file);
-                for (var i = 0; i < lines.Length; i++)
-                {
-                    var words = lines[i].Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                    if (words.Length < 2 || words[0] != "start" || words[1] != "claude")
-                    {
-                        continue;
-                    }
+        var starts = ScriptStarts.Files(root)
+            .SelectMany(file => ScriptStarts.Of(Path.GetRelativePath(root, file), File.ReadAllLines(file)))
+            .Where(start => start.App == "claude")
+            .ToList();
+        var unnamed = starts.Where(start => ScriptStarts.Option(start, "--source") is not ("screen" or "stream")).ToList();
 
-                    starts++;
-                    // The window's own options stand before a bare --; what follows it is Claude Code's.
-                    var own = words.TakeWhile(word => word != "--").ToList();
-                    var at = own.IndexOf("--source");
-                    if (at < 0 || at + 1 >= own.Count || own[at + 1] is not ("screen" or "stream"))
-                    {
-                        unnamed.Add($"{Path.GetRelativePath(root, file)}:{i + 1}");
-                    }
-                }
-            }
-        }
-
-        Assert.True(starts > 0, "No script starts axClaude: the check reads nothing.");
+        Assert.True(starts.Count > 0, "No script starts axClaude: the check reads nothing.");
         Assert.True(unnamed.Count == 0, "These starts of axClaude name no source; add --source screen or --source stream before any --: " + string.Join(", ", unnamed));
+    }
+
+    [Theory]
+    [InlineData("start claude {temp}\\a --source screen -- --model haiku", "claude", "screen")]
+    [InlineData("iffound start claude {temp}\\a --source stream", "claude", "stream")]
+    [InlineData("launch\tclaude  {temp}\\a   --source screen", "claude", "screen")]
+    [InlineData("start claude {temp}\\a -- --source screen", "claude", null)]
+    [InlineData("start down {temp}\\a.md", "down", null)]
+    public void A_start_is_read_as_the_runner_reads_it(string line, string app, string? source)
+    {
+        var start = ScriptStarts.Read(line)!;
+        Assert.Equal(app, start.App);
+        Assert.Equal(source, ScriptStarts.Option(start, "--source"));
     }
 }

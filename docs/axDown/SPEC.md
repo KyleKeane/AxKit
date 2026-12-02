@@ -391,8 +391,12 @@ assistant's recommendations; which commands, which keys and what is said are ope
   Shift+Alt+Right: "### Title"), and no level takes the underline away and leaves the words as they were; one change,
   so one step for Ctrl+Z (the second look at 848cdd57, L4). From the underline the caret goes to the words' start, or
   with no level to their end. An underlined heading inside a list item is known too, and keeps its item: "- Title"
-  over "  ---", Heading 3, is "- ### Title" (the second look at ec4195b7, L3). Every heading command reads its result
-  again: where the line would not come out as a heading of the level said with its words, or would still be a heading
+  over "  ---", Heading 3, is "- ### Title" (the second look at ec4195b7, L3). On a list item's own line the number
+  signs are read and written after its marker, and on a block quote's line after its "> ", so that the item stays an
+  item and the quote a quote: "- ### Title", Heading 3, is "- Title"; "- Title", Heading 2, is "- ## Title"; "> Title",
+  Heading 2, is "> ## Title" (batch K3h, H1; until then the marks went in front of the marker). Every heading command reads its result
+  again: where the line would not come out as a heading of the level said with its words, or a list item's line would
+  no longer open its item, or would still be a heading
   after No heading (an underline taken away under which a rule or another underline would underline the words
   again), nothing changes, the edge sound, and "It would still read as a heading: nothing changed" or "It would not
   read as heading 2: nothing changed"; a number sign at the end of the words is written "\#", so that it stays a word
@@ -481,9 +485,11 @@ assistant's recommendations; which commands, which keys and what is said are ope
     to three spaces in front of the words of the item above are of its level (" * b" under "- a" is beside it). The
     lines under it (its nested items, its continuation lines) go along; Alt+Left also takes the siblings after it
     under it, as a word processor's outdent does, since they stay where they were and it comes out to its parent's
-    level (L3). Usually, not always: they stay where they were, so a sibling indented less than the item's words
-    in their new place (the item outdented with a wider marker, "1. " under "- ") stays beside it, and no columns are
-    added to them (the last look at K2, L4). Said by the level it is at now, "Level 2". On a line that is no list item "Not a list item: nothing changed"; with no item
+    level (L3). They move with it by as many columns as its words stand further from its marker than its old
+    parent's words from the parent's (none when the markers are of one width), so that each stands to its words as it
+    stood to the parent's and reads as it read there, one level under it: "- a", "  1. b", "  2. c", Alt+Left on b, is
+    "- a", "1. b", "   1. c" (batch K3h, M; until K3h they stayed where they were, and the move was refused where they
+    then read beside it, as its words or as code). Said by the level it is at now, "Level 2". On a line that is no list item "Not a list item: nothing changed"; with no item
     above at its level "No item above it at its level to go under: nothing changed"; at the first level "Level 1:
     nothing changed". Only the indentation changes, at the item's own column: deeper puts the spaces in there and
     keeps the rest of each line, shallower takes out the columns just in front of it (a tab across that column
@@ -514,7 +520,7 @@ assistant's recommendations; which commands, which keys and what is said are ope
     that the item's words move by the move's columns and the lines under it stay under it, a code block's bytes kept;
     where that would make five blanks after the marker (indented code), or the item has no words, its blanks stay and
     the item's words and the lines under it move by as many columns less (batch K3e, H1). Alt+Left numbers the
-    ordered sibling after it that it takes under it as its first item 1 the same way, its words where they were, since
+    ordered sibling after it that it takes under it as its first item 1 the same way, its words where the move put them, since
     right under the item's words "2." would be read as their text (K3e, L2); when the spaces would make five blanks,
     it stays as it is, and only where the result reads it as an item right under the moved one (not inside the moved
     item's unclosed fence, K3f, L2). No other number changes.

@@ -333,6 +333,7 @@ every window" or under a heading that names the windows without it; under an app
 - Louder alert when the window is in the background. Menu: Options, When Claude is done. Key: none. Mark: change.
 - Exit. Menu: Session. Key: Alt+F4. Mark: act.
 - Export conversation. Menu: Session. Key: Ctrl+S. Mark: change.
+- Forget this folder's trust. Menu: Session. Key: none. Mark: change.
 - New session. Menu: Session. Key: Ctrl+N. Mark: act.
 - Open folder. Menu: Session. Key: none. Mark: act.
 - Open folder in new window. Menu: Session. Key: none. Mark: act.

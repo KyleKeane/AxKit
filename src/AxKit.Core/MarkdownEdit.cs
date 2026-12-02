@@ -56,17 +56,24 @@ public static class MarkdownEdit
     private readonly record struct Underlined(int Start, int Words, int Underline, int Level);
 
     /// <summary>
-    /// The caret's line as a heading: where the line starts, how many characters come before its content (the
-    /// indentation, the number signs and the blanks after them), and its level, 0 for a plain line. On any line of an
-    /// underlined (setext) heading, its words or its underline, <paramref name="Setext"/> is that heading, and the start
-    /// is its first line's (K3f, L4).
+    /// The caret's line as a heading: where its heading's marks would start (the line's start, or on a list item's own
+    /// line past its marker and on a block quote's line past its sign, K3h, H1), how many characters come from there
+    /// before its content (the indentation, the number signs and the blanks after them), and its level, 0 for a plain
+    /// line. On any line of an underlined (setext) heading, its words or its underline, <paramref name="Setext"/> is that
+    /// heading, and the start is its first line's (K3f, L4). <paramref name="Item"/>: the line opens a list item, as
+    /// MarkdownBlocks reads it, and must still open one after the change (K3h, H1).
     /// </summary>
-    private readonly record struct HeadingLine(int Start, int Prefix, int Level, Underlined? Setext = null)
+    private readonly record struct HeadingLine(int Start, int Prefix, int Level, Underlined? Setext = null, bool Item = false)
     {
         public static HeadingLine At(string text, int caret)
         {
-            var start = LineStart(text, caret);
-            var end = LineEnd(text, start);
+            var lineStart = LineStart(text, caret);
+            var end = LineEnd(text, lineStart);
+            var read = MarkdownBlocks.Read(text);
+            var index = LineIndex(read, lineStart);
+            var item = read[index].Item is not null;
+            // On an item's own line the marks go after the marker; on a quote's line, after its signs (K3h, H1).
+            var start = PastQuotes(text, item ? lineStart + WordsIndex(read[index]) : lineStart, end);
             var at = start;
             while (at < end && text[at] is ' ' or '\t')
             {
@@ -85,10 +92,9 @@ public static class MarkdownEdit
             if (indent > 3 || signs is 0 or > DeepestHeading || (after < end && text[after] is not (' ' or '\t')))
             {
                 // A line of an underlined heading, as MarkdownBlocks reads it, in a list item too (K3g, L3).
-                var read = MarkdownBlocks.Read(text);
-                return UnderlinedAt(read, LineIndex(read, start)) is { } setext
-                    ? new HeadingLine(setext.Start, 0, setext.Level, setext)
-                    : new HeadingLine(start, indent, 0);
+                return UnderlinedAt(read, index) is { } setext
+                    ? new HeadingLine(setext.Start, 0, setext.Level, setext, read[LineIndex(read, setext.Start)].Item is not null)
+                    : new HeadingLine(start, indent, 0, Item: item);
             }
 
             while (after < end && text[after] is ' ' or '\t')
@@ -96,7 +102,30 @@ public static class MarkdownEdit
                 after++;
             }
 
-            return new HeadingLine(start, after - start, signs);
+            return new HeadingLine(start, after - start, signs, Item: item);
+        }
+    }
+
+    /// <summary>
+    /// Past the block quote signs at <paramref name="at"/>: each "&gt;" after up to three blanks, with the one blank after
+    /// it (K3h, H1); <paramref name="at"/> itself on a line that is no quote.
+    /// </summary>
+    private static int PastQuotes(string text, int at, int end)
+    {
+        while (true)
+        {
+            var sign = at;
+            while (sign < end && sign - at < 3 && text[sign] == ' ')
+            {
+                sign++;
+            }
+
+            if (sign >= end || text[sign] != '>')
+            {
+                return at;
+            }
+
+            at = sign + 1 < end && text[sign + 1] is ' ' or '\t' ? sign + 2 : sign + 1;
         }
     }
 
@@ -108,8 +137,8 @@ public static class MarkdownEdit
     {
         var (change, words) = line.Setext is { } setext ? SetSetext(text, setext, caret, level) : SetNumberSigns(text, line, caret, level);
         var result = text[..change.Start] + change.Text + text[(change.Start + change.Length)..];
-        var (now, nowWords) = HeadingOn(result, line.Start);
-        if (now == level && (level == 0 || nowWords == words))
+        var (now, nowWords, item) = HeadingOn(result, line.Start);
+        if (now == level && (level == 0 || nowWords == words) && item == line.Item)
         {
             return change;
         }
@@ -249,22 +278,27 @@ public static class MarkdownEdit
         return at;
     }
 
-    /// <summary>The level and the words of the heading whose first line starts at <paramref name="start"/>, read again as MarkdownBlocks reads it, in a list item too; (0, "") for none.</summary>
-    private static (int Level, string Words) HeadingOn(string text, int start)
+    /// <summary>
+    /// The level and the words of the heading whose first line starts at or holds <paramref name="start"/>, read again as
+    /// MarkdownBlocks reads it, in a list item and past a quote's signs too; (0, "") for none. <c>Item</c>: that line opens
+    /// a list item (K3h, H1).
+    /// </summary>
+    private static (int Level, string Words, bool Item) HeadingOn(string text, int start)
     {
         var read = MarkdownBlocks.Read(text);
         var index = LineIndex(read, start);
+        var item = read[index].Item is not null;
         if (UnderlinedAt(read, index) is { } setext)
         {
             var underline = LineIndex(read, setext.Underline);
             var words = string.Join(' ', Enumerable.Range(index, underline - index).Select(i => read[i].Text[(i == index ? WordsIndex(read[i]) : 0)..].Trim()));
-            return (setext.Level, words);
+            return (setext.Level, words, item);
         }
 
         var line = read[index];
-        var own = line.Text[WordsIndex(line)..];
+        var own = line.Text[PastQuotes(line.Text, WordsIndex(line), line.Text.Length)..];
         var level = line.Raw || (line.Item is null && MarkdownBlocks.Indentation(line.Text) > 3 && line.Items.Count == 0) ? 0 : MarkdownBlocks.HeadingLevel(own);
-        return level > 0 ? (level, MarkdownOutline.HeadingText(own, level)) : (0, string.Empty);
+        return level > 0 ? (level, MarkdownOutline.HeadingText(own, level), item) : (0, string.Empty, item);
     }
 
     // ---- bold, italic, code ----
