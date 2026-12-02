@@ -137,7 +137,13 @@ as passing (section 4.1).
   there as the way back; the maintainer's use of SM-10.5 happens then. An item of the priorities list.
 - S-A0 The Store measurement (CC-D4), first, with no code: on a sideloaded package, whether the native `claude.exe`
   takes inline JSON for `--settings` and `--mcp-config`, and whether the redirected path under the package's LocalCache
-  is found from outside the package. Its result chooses S-A2's fix.
+  is found from outside the package. Its result chooses S-A2's fix. Measured 2026-12-01 outside a package (one live run, Haiku, an empty temporary folder,
+  the native `claude.exe` started directly, not through cmd.exe): `--mcp-config` and `--settings` given as inline JSON
+  are taken (the inline server was listed by its name in the start line, the run ended in success), so the relay's and
+  the AI tools' configuration need no file. Left to measure: the relay's pipe from Claude Code (outside the package)
+  back to the window (inside it). This computer has Developer Mode on and the account is not an administrator, so a
+  loose layout can be registered for this account alone (`Add-AppxPackage -Register`), under a probe identity of its
+  own, and removed after the measurement.
 - S-0 axChat's SPEC section for the Claude Code connection, before the build (spin-out.md section 5): which FR and SM
   requirements of axClaude it takes as they are, with CC-2.x and CC-D4 to CC-D6 written as requirements.
 - M1a The four changes of spin-out.md section 8, in axClaude, one commit each, with no change a user meets: a question
