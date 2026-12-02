@@ -30,7 +30,9 @@ expect focus fake, stdio, stopped
 keys right
 # MP-2.1a: the agreement first, which reads the command line; the box, then Connect.
 expect said Before axMCP starts fake
-expect said -NoProfile -ExecutionPolicy Bypass -File fake.ps1
+# The agreement's text holds the command line (MP-2.1a). Until 2026-12-02 this was a bare "expect said", which had
+# been passing on the Details row read before the key.
+expect text -NoProfile -ExecutionPolicy Bypass -File fake.ps1
 keys tab
 expect said I understand that axMCP
 # The agreement holds its keys for a second, as every notice does that is no first result of a key (bundle AX-6.4).
