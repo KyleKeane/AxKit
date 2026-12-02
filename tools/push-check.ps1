@@ -67,6 +67,7 @@ if (-not $env:AXKIT_PUSH_COPY) {
         exit 1
     }
 
+    if ($tree.Count -eq 0) { Write-Host 'Push check: the checks run on a fresh checkout of HEAD, as GitHub checks it out.' }
     if ($tree.Changed.Count -gt 0) { Write-Host "Push check: the working tree has $($tree.Changed.Count) change(s) not committed; the checks run on a clean copy of HEAD." }
     if ($tree.NeverAdded.Count -gt 0) {
         $more = if ($tree.NeverAdded.Count -gt 20) { ", and $($tree.NeverAdded.Count - 20) more" } else { '' }
