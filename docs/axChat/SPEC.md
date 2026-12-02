@@ -661,6 +661,319 @@ Non-goals:
   program from anything but the loopback is offered in Session, Block the server's traffic; axChat does not check
   whether it is there", after the words of the certificate's key files.
 
+### CH-11 The Claude Code connection (written 2026-12-01, not built)
+
+Written before any build, as `spin-out.md` section 5 asks: S-0 of `claude-code-source.md` section 4. In 6.0.0 Claude
+Code becomes a source of axChat over its stream, and axClaude retires (CC-D3); Claude Code's screen source is deleted
+(CC-D1). Two words: a **Claude Code connection** runs Claude Code as a child program over pipes, as an access layer
+does (root rule 8); a **local connection** is every connection of CH-2 to CH-10, a chat API at an address, whatever
+the address (the word of `claude-code-source.md`). Where this section and CH-1 to CH-10 differ, this section holds for
+a Claude Code connection, and CH-1 to CH-10 stay the local connection's. axClaude's requirements are cited by number:
+`FR-n.m` of `docs/axClaude/SPEC.md`, `SM-n.m` of `docs/axClaude/stream-mode.md`. A requirement taken holds in axChat as
+written there, read with axChat for axClaude, the window for `MainForm`, and the stream as the one source. The
+decisions cited, CC-Dn and CC-2.n, are `claude-code-source.md`'s; M1 to M3, S-A0 to S-A2, S-B, G0 and G1 are its
+batches and gates.
+
+*What is taken from axClaude, changed or dropped.*
+
+- CH-11.1 **Taken as they are** (the stream already does them, or the window does them for every source): FR-1.2,
+  FR-1.5, FR-1.6, FR-1.9, FR-1.10, FR-2.3, FR-2.6, FR-2.7, FR-3.1, FR-3.3, FR-3.3a, FR-3.6, FR-3.7, FR-3.9 to FR-3.13,
+  FR-4.1, FR-4.5, FR-4.6, FR-4.6a, FR-6, FR-7.1, FR-7.3, FR-7.4a, FR-7.4c, FR-7.5 to FR-7.8, FR-8.2,
+  FR-8.5, FR-9.3, FR-9.5, FR-9.6, FR-9.7, FR-13.3, FR-13.4, FR-16.6; SM-4.1, SM-4.3, SM-4.5 to SM-4.11, SM-5.1 to
+  SM-5.5, SM-5.9, SM-6.3, SM-6.4, SM-6.7, SM-7.2, SM-7.4 to SM-7.7, SM-8.1, SM-8.2, SM-8.4, SM-8.5, SM-10.1, SM-10.2,
+  SM-10.4. FR-5's keys are taken with the changes of CH-11.2 (CC-2.8).
+- CH-11.2 **Changed**, each for the reason given:
+  - FR-1.3: the rule for `CLAUDE*` variables is taken, `CLAUDE_CONFIG_DIR` kept; `TERM` and the `CLAUDE_AX_*`
+    variables go, since they are the screen's (CC-D1); the launcher's environment moves to `AxKit.ClaudeCode` (M1c).
+  - FR-1.7: Claude Code is ended at once as the window closes, since there is no console to close (CC-D1); the close
+    question is taken, naming axChat, with the background work counted from the stream (SM-4.8).
+  - FR-1.8: Restart is taken, with the arguments of CC-2.9's list alone (custom arguments are lost,
+    `claude-code-source.md` section 5).
+  - FR-2.1: the message field is CH-4.1's, with FR-2.1's Enter, Shift+Enter, Page keys and the refusal while Claude
+    Code is stopped; everything of Claude Code's prompt row (a bare Enter to a question, the Enter sent again, the
+    draft) goes with the screen (CC-D1).
+  - FR-2.8: "Queued" while a turn runs is taken (SM-5.1, SM-4.4); Send queued messages now goes (CC-2.8).
+  - FR-2.9, FR-3.8, FR-7.4, FR-7.9 and FR-8.4: where axClaude's built rule and axChat's differ, open point CH-11.O3;
+    the music key is taken (CC-2.8).
+  - FR-2.10: the field is not there while a question shows, and an answer reaches only the request it was shown for
+    (SM-7.4; `spin-out.md` section 8, item 1); the screen's typed answers (`y`, `n` or a number sent from the field) go
+    (CC-D1).
+  - FR-4.4 and FR-4.7: no block for a slash command (SM-5.5), and a queued message's block placed when the stream
+    sends the message back (SM-4.4); the screen's echo rules go (CC-D1).
+  - FR-4.8: the older conversation comes from Claude Code's session file (SM-8.2), not from a replay on a screen.
+  - FR-7.2: Done is said at the stream's turn end (SM-4.6), heard before the reply as FR-7.2a says; the bell's settle
+    and the event core go (CC-D1).
+  - FR-7.3a: the switches for words the stream has are taken; the sign-in reminder goes, CH-11.14 to CH-11.18 in its
+    place (CC-2.7).
+  - FR-7.4b: the answer's record is never spoken and a question cuts leftover reply speech, as taken; the record is
+    the one the window writes (SM-7.5), not the screen's rows.
+  - FR-7.10: background work is counted from the stream's task notes (SM-4.8), with its sounds, chords and words, and
+    said by F8 (CC-2.8); the live progress rows and their option go (section 5 of `claude-code-source.md`).
+  - FR-8.1 and FR-8.3: the folder belongs to the window (CC-2.10, CH-11.11).
+  - FR-8.6: New session is Ctrl+N's list (CC-2.9, CH-11.20); Custom goes.
+  - FR-8.7: axChat is the bundle's `Opens.Folders`, which axFile's Open in uses (CC-2.11).
+  - FR-8.8: `/clear` empties the window at the stream's own line (SM-8.4).
+  - FR-9.1: Continue is by the session's id (SM-8.1, CC-2.9); arguments after `--` are no longer passed (section 5),
+    and a start with `--` opens the Claude Code connection (CC-2.11).
+  - FR-9.2: `--record` is taken (CC-2.6, CH-11.39); `--message`, `--title` and `--model` are taken for axHelp's window
+    (M3); `--no-ax`, `--cols` and `--rows` go (CC-D1).
+  - FR-9.4: in development, `AxKit.exe chat` and `run-axChat.ps1`.
+  - FR-10: axChat's menus (CH-8.1) gain the items of this section; Send key, Send queued messages now, the Ctrl+O guard
+    and Feed axClaude from the screen go (CC-2.8, CC-D1); the status bar says what SM-6.3 says, and names the source
+    (CC-2.1).
+  - FR-12: the settings are `axChat.json` (CH-8.3), carried once from `axClaude.json` (CC-2.11); Open settings file is
+    taken; the hooks' and the session file's switches and Say the event sources go with FR-15 (CC-D1).
+  - FR-13.1 and FR-13.2: taken without the pseudo console's failures and the hooks' version gate (CC-D1); the log is
+    axChat's, with its line of Claude Code's version.
+  - FR-14: Choose the model and Choose the effort are taken in SM-5.5's way; the check items are open point
+    CH-11.O4; a mode that asks nothing is never offered (FR-14.4, SM-5.4).
+  - FR-16.1 to FR-16.5: this section is their place. "Not with the stream source" goes (CC-2.8); the Store's screen
+    is replaced by CC-D4 (CH-11.9); a lapsed sign-in by CC-2.7; the NVDA section moves to
+    `docs/axChat/nvda-test-plan.md` (G1).
+  - SM-3.1, SM-3.3 and SM-3.4: the window reads `ConversationModel` in AxKit.Core (M1b); `ClaudeModel` derives from it for what
+    only Claude Code has, and folds into `StreamModel` in S-B, its screen-only members deleted (CC-D1).
+  - SM-3.5: axChat's window is `ConversationForm` with the conversation flow as a component (M1d); `ConsoleForm` stays
+    axTerminal's.
+  - SM-4.2: the relay's and the AI tools' configuration go on the line as S-A2 chooses (CC-D4, CH-11.9).
+  - SM-4.4: the lines are taken; the reply's label is open point CH-11.O3.
+  - SM-5.7, SM-5.8 and SM-6.1: what only the screen took is not in the menus (CC-2.8); a typed command of Claude
+    Code's screen alone is not sent, and its words point at axTerminal in the folder (CC-2.8, CC-3.2); a typed
+    `/login` opens the sign-in notice (CC-2.7).
+  - SM-6.2: signing in is CH-11.14 to CH-11.18 (CC-2.7). SM-6.5: the raw recording is CH-11.39 (CC-2.6).
+  - SM-7.1: the yes is remembered in `AxKit.ClaudeCode` (CC-D5, CC-2.10). SM-7.3: the relay's pipe is told from the AI
+    tools' (CC-2.2, CH-11.31).
+  - SM-9.2: one conversation, one connection (CC-2.1, CH-11.6).
+  - SM-9.3: an early end offers Claude Code in axTerminal in the folder, not the screen (CC-3.2).
+  - SM-9.4: Copy diagnostics names the source with the stream's numbers; Say the event sources goes (CC-D1); the
+    count of line kinds not known raises a notice (CC-3.2, CH-11.10).
+  - SM-9.6: the Store's copy runs the stream (CC-D4, CH-11.9).
+  - SM-10.5: the gates G0 and G1 (CC-3.3).
+- CH-11.3 **Dropped**, with the screen (CC-D1) unless said: FR-1.0, FR-1.1, FR-1.4, FR-2.2, FR-2.3a, FR-2.4, FR-2.5,
+  FR-2.11, FR-2.12 (CC-2.4), FR-3.2, FR-3.2a, FR-3.4, FR-3.5, FR-4.2, FR-4.3, FR-7.3b (it needs the screen's event
+  core; open point CH-11.O8), FR-11, FR-14.5, FR-15; SM-3.2, SM-3.6, SM-3.7, SM-5.6 (CC-2.4), SM-6.6, SM-8.3 (no
+  second source to hand to), SM-9.1 (no switch), SM-9.5 (axHelp moves in M3), SM-10.3.
+
+*The connection and the program.*
+
+- CH-11.4 **The connection kind.** Claude Code is a kind of connection beside the dialects, with its program, model
+  and effort, and no address or key (M2). In the connection form, Claude Code is a choice of the Dialect list; chosen,
+  the form says where Claude Code was found, and Go starts it (G2). The form says that Claude Code keeps its sessions
+  in its own files (CC-2.5, CH-11.51). It is kept as a connection by the name "Claude Code", and CH-1.3 opens it as any
+  kept connection (CH-2.4).
+- CH-11.5 The model and the effort are chosen in Session, Choose the model, and Choose the effort, in SM-5.5's way.
+- CH-11.6 **One source per conversation** (CC-2.1): a conversation is held with one connection. The title and the
+  status bar name the source. Nothing of one source's conversation reaches another: no context, no summary, no file.
+- CH-11.7 A connection of the other kind in a window that holds a conversation asks "Start a new conversation?" as
+  CH-2.4a asks; its yes ends the connection in use and empties the window; No keeps both (CC-2.1).
+- CH-11.8 The program is found as FR-1.2 finds it (`ClaudeCodeProgram`). `ClaudePath` is kept sealed (CC-2.11).
+- CH-11.9 **The Microsoft Store copy** runs Claude Code over the stream, as every other copy does (CC-D4). The
+  relay's and the AI tools' configuration reach Claude Code as inline JSON with the native `claude.exe`, or at the
+  real redirected path under the package's LocalCache, as S-A2 chooses from S-A0. 6.0.0 does not ship without it.
+  There is no path that accepts the loss (CC-D4; open point CH-11.O1).
+- CH-11.10 The start's log line names options without their values (`--settings <inline>`) and no path (S-A2). A count
+  of the stream's line kinds not known raises a notice that names Claude Code's version, with F4 to report it
+  (CC-3.2).
+
+*The folder and its trust.*
+
+- CH-11.11 **The folder belongs to the window**, not to the kept connection (CC-2.10). The window opens on the folder
+  given on the command line, else the folder last used. Session, Choose folder changes it, empties the conversation
+  and starts Claude Code there (FR-8.3). A folder not on a drive of this computer is not opened at the start (FR-8.1,
+  bundle AX-9.5a).
+- CH-11.12 **The trust** (CC-D5, SM-7.1): before Claude Code first starts in a folder not yet trusted, the notice
+  "Start Claude Code in this folder?" asks, Enter and Escape on Do not start, Alt+S on Start Claude Code. A yes is
+  remembered for that folder in axKit's sealed settings, in `AxKit.ClaudeCode`, so that axHelp's hidden window needs no
+  case of its own (CC-2.10). A list changed outside axKit trusts no folder and says so (SM-7.1).
+- CH-11.13 Session, Forget this folder's trust, takes the yes back for the window's folder (CC-D5).
+
+*Sign-in* (CC-2.7; code.claude.com/docs/en/cli-reference, "CLI commands", read 2026-12-01).
+
+- CH-11.14 `claude auth status` runs before a Claude Code connection starts, and after an error or an early end. Exit
+  code 0 is signed in; 1 is not.
+- CH-11.15 Not signed in: a notice offers "Sign in to Claude Code", which runs `claude auth login`. That opens the
+  browser. A second `auth status` then says "Signed in" or "Not signed in".
+- CH-11.16 Neither command's output is shown or logged: it holds an address and may hold the account. Both run on
+  pipes that are read and dropped; only the exit code is read.
+- CH-11.17 The login has a time limit and a Stop. The process and its children are killed when it ends or the window
+  closes.
+- CH-11.18 A pasted login code is not taken in 6.0.0: the notice says to sign in from a terminal when the browser
+  shows a code. A typed `/login` opens the same notice (SM-5.8).
+
+*Sessions* (CC-D6, CC-2.9).
+
+- CH-11.19 A Claude Code connection continues the folder's newest session by its id (FR-9.1, FR-16.3, SM-8.1), and
+  shows its earlier part from Claude Code's session file (SM-8.2).
+- CH-11.20 Ctrl+N on a Claude Code connection offers New, Continue, Choose a conversation (SM-8.5), Plan mode and Accept
+  edits, as one list in the control area (FR-8.6).
+- CH-11.21 Session, Open a conversation, on a Claude Code connection lists that folder's Claude Code sessions, never
+  axChat's kept local conversations. Claude Code's conversations are resumed only through Claude Code's own session
+  list (CC-D6).
+- CH-11.22 "Send it to <host>" (CH-2.4a) is never offered between kinds of source. Each kept file records its source
+  kind, so the refusal never rests on an address mark, which a Claude Code connection has none of. Each refusal has a
+  test and a never line in the data-flow file (CC-2.9).
+
+*What Claude asks, and its cautions* (root rule 11, bundle AX-11.12).
+
+- CH-11.23 A tool call that needs the user's word is asked in the control area (SM-7.4): the question's chime and the
+  word "Question" where it cuts speech (FR-7.4b), the list named with the tool and its target and "Asked by Claude, an
+  AI: read the explanation before you allow it" (`AiCaution.Asked`), starting on No. Explain what Claude asks to do
+  answers nothing and opens the explanation, which begins with `AiCaution.ToolCall` (SM-7.6).
+- CH-11.24 Claude's own questions are asked one after another in the control area, Escape is No to the whole, and the
+  answer's record stays in the conversation, never spoken (SM-7.5).
+- CH-11.25 Plan approval is asked with `AiCaution.PlanAsked` heard every time, No, keep planning first, and Read the
+  whole plan opening the plan with `AiCaution.Plan` first (SM-7.7).
+- CH-11.26 An answer reaches only the request it was shown for: a request is an object the list is shown for and
+  answered through, never a key handed to whatever asks (SM-7.4; `spin-out.md` section 8, item 1; M1a).
+- CH-11.27 The first time a Claude Code connection is used, and again after Ctrl+N, the conversation carries
+  `AiCaution.Replies` naming Claude (CH-6.1).
+- CH-11.28 The offered command (`axkit_offer_command`) is retired, with its event kind and scripts: over the stream it
+  never ran, and inside axChat no AI may reach the window (CC-2.4).
+
+*The AI tools and the never-read rule.*
+
+- CH-11.29 The AI tools stay as today until the design sitting with Fable (CC-2.3, CC-3.4): on for a Claude Code
+  connection while the one global setting is on (FR-9.7), none for a local connection (CH-6.3). The line written when a
+  Claude Code connection opens, and F8, say "axKit's AI tools: on" or "off"; a local connection says "none". There is
+  no switch per connection.
+- CH-11.30 axChat stays a row of `McpTools.NeverReadApps` whatever the source (CC-2.2, CH-7.5). On a Claude Code
+  connection, Shift+F1 says "AI help is not offered in axChat: this conversation is between you and Claude Code alone"
+  (`NoAiHelp`); a local connection keeps "what this window holds stays on this computer". `WatchdogTests`' claims change
+  with them.
+- CH-11.31 The relay's pipe, through which Claude Code's questions come back, is not the AI tools' pipe (CC-2.2). An
+  axChat window serves only `AxKit-ask-*`, only while a Claude Code connection runs, never the AI tools' pipe; a local
+  connection serves no pipe (tested, M2). The relay's pipe is open to this Windows account and to AxKit.exe, with a
+  secret that every process Claude Code starts inherits (SM-7.3).
+
+*The keys* (CC-2.8; bundle AX-8.18), in `AxChatKeys`, the one table.
+
+- CH-11.32 For a Claude Code connection the table gains Next permission mode (Ctrl+P, SM-5.4), Restart (Ctrl+Shift+R,
+  FR-1.8), the question record key `q` and Shift+Q, and the music key (Ctrl+M, FR-7.9).
+- CH-11.33 On a local connection those four raise `EventKind.NotWithSource` with "Only with a Claude Code connection".
+- CH-11.34 F7 reads the question in full when one is asked. With none asked, on a Claude Code connection it reads the
+  mode, the folder and the model; on a local connection it stays Safety (CH-10.6).
+- CH-11.35 F8 stays Details, and on a Claude Code connection also says the background work (FR-7.10). `d` stays the
+  reply's end. Ctrl+I interrupts (SM-5.3, CH-4.5).
+- CH-11.36 Send now, the Ctrl+O guard and `b` are dropped. The refusal "Not with the stream source" goes; what only
+  Claude Code's own screens do is pointed at axTerminal.
+- CH-11.37 The F1 text gives the keys that depend on the source a heading of their own, and `KeyTests` covers them.
+- CH-11.38 Session, Choose folder has a key, so that a new folder fits G7 (CH-11.42); proposed Ctrl+O, the Open folder
+  of axFile and axGIT (open point CH-11.O2). On a local connection it raises `NotWithSource` as CH-11.33.
+
+*The raw recording* (CC-2.6).
+
+- CH-11.39 The raw recording of the stream's lines stays an item of Options, Developer, offered only on a Claude Code
+  connection (tested). It is chosen by the user each time, said as holding the whole conversation, and written outside
+  the repository and the synced folders (`%LOCALAPPDATA%\AxKit\recordings`, SM-6.5). `--record` does the same from the
+  start.
+
+*The ways in* (CC-2.11), each with a `DispatchTests` or app-keys test.
+
+- CH-11.40 A bare `AxKit.exe`, `AxKit <folder>`, `--project` and any `--` option open axChat's Claude Code connection.
+  The dispatch hands a folder to axChat as `--folder <path>`, so that it never collides with a connection name
+  (CH-1.3).
+- CH-11.41 The console command `axclaude` and axTask's verb `claude` stay as aliases. An `app-keys.json` entry for
+  axClaude is read as axChat's Claude Code key, and the user hears it once in a notice. A consent given under
+  axClaude's name counts for the Claude Code connection. `ClaudePath`, the model and the effort carry from
+  `axClaude.json` into `axChat.json` once. The Store's first entry keeps the id `AxKit`. `McpTools` and `OpenRefusal`
+  name axChat's Claude Code connection. axChat takes `AppMessage` verbs only in a window that hides on closing with a
+  Claude Code connection; a local or empty window refuses every verb (tested), and R-07's announcement stays (M2).
+
+*What the user hears and presses* (bundle G7: three steps, four at most).
+
+- CH-11.42 **The day's start, in the folder used last**: (1) the app's key or the Start menu entry `axKit axChat`: the
+  window opens with its sound, NVDA reads its title, which names the folder, axChat and Claude Code, and the message
+  field; the conversation shows the session's earlier part and the caution (CH-11.27), not spoken; "Ready" with its
+  ping when Claude Code answers its first request (SM-4.10). (2) The message typed. (3) Enter: "Sent", the music,
+  "Responding", the reply's sentences, "Done" (FR-7.2). Three steps.
+- CH-11.43 **A new folder**: (1) Ctrl+O (CH-11.38): Windows' folder picker. (2) The folder's path typed. (3) Enter: the
+  notice "Start Claude Code in this folder?" with its chime, its text read, Do not start where Enter is. (4) Alt+S,
+  Start Claude Code: the yes remembered, "Ready". Four steps; the window script "start Claude Code in a new folder"
+  holds it (CC-2.10). From axFile it is three: Open in on the folder, axChat, Alt+S.
+- CH-11.44 **Not signed in** (a goal of its own, once): the start says it in a notice, "Sign in to Claude Code"
+  where Enter is; (1) Enter: "Signing in: finish in your browser", Escape stops; the browser's steps are Anthropic's;
+  then "Signed in" and Claude Code starts, or "Not signed in" with the notice again (CH-11.15).
+- CH-11.45 **When Claude asks**: the question's chime, then the list named as CH-11.23 says, the caution heard every
+  time; Escape refuses (one step), two Downs and Enter allow once (three), and Explain reads the caution first.
+- CH-11.46 Every word of this part that is new (the title's naming of the source, the sign-in notice, "Only with a
+  Claude Code connection", the pointer to axTerminal) is the maintainer's to hear, as `stream-mode.md` section 12 has
+  it.
+
+*What is lost from axClaude, and where the window says so* (`claude-code-source.md` section 5).
+
+- CH-11.47 Lost: Claude Code's own screens (`/permissions`, `/rewind`, `/mcp`, `/tasks`, `/status`, `/btw`, `/goal`,
+  `/config` beyond the model and the effort); the keys sent to Claude Code; live progress rows, the spinner's word and
+  the session's name; thinking and turn-summary rows; reply speech as it is drawn (a reply arrives whole); the offered
+  command; Send now, `b` and the `/btw` records; custom arguments after `--` and typed in New session, beyond
+  CH-11.20's list; Shift+F1 and the AI tools in the Claude Code conversation window (CC-2.2); "Claude goes on by itself"
+  (FR-7.3b, absent over the stream already).
+- CH-11.48 The window says so in three places: the F1 text, under the heading of CH-11.37; the user guide; and where
+  the user meets it, a typed command of the screen alone ("Claude Code's own screen has /rewind: open Claude Code in
+  axTerminal in this folder", words to hear) and the early-end notice, which offers axTerminal in the folder
+  (CC-3.2).
+
+*The data rules of a Claude Code connection* (CC-2.1, CC-2.5, CC-2.6, CC-D6). axChat's rules D1 to D6
+(`local-system.md` section 2) govern local connections; a Claude Code connection has these.
+
+- CH-11.49 **What leaves the computer**: what Claude Code sends to Anthropic, by Claude Code's own means: the
+  messages, the conversation, what Claude reads of the folder and of the computer, what its tools print, and the
+  sign-in through `claude auth login` and the browser. axChat's own code makes no network request for a Claude Code
+  connection (CH-7.1 is the local connection's; root rule 8: an access layer reaches the network only through its
+  program).
+- CH-11.50 **What axChat keeps**, in its settings: the folder last used and the recent folders, the trusted folders
+  (sealed, CH-11.12), `ClaudePath` (sealed), the model and the effort, and the folder's session id where CC-2.9 still
+  needs it. No file of a Claude Code conversation of its own (CC-D6, CC-2.5), whatever Keep conversations says.
+- CH-11.51 **Claude Code keeps every session** in its own plain files under the user's profile (`.claude/projects`),
+  whatever axChat's keeping switch says. axChat does not change or copy them. The connection's form and the guide say it
+  plainly, and Options, Keep conversations names only axChat's own files (CC-2.5).
+- CH-11.52 **Never kept or logged**: a message, a reply, a question or its answer, the account the first request's
+  answer names (never read, SM-4.10), the `auth` commands' output (CH-11.16). The log holds numbers and fixed words
+  (CH-7.4). Nothing of the conversation goes into a report (F4), Copy diagnostics or the recent actions (CH-7.5). The
+  raw recording is the user's own act (CH-11.39).
+- CH-11.53 **The same account** (CC-2.1): Claude Code and every command it runs act as the user's Windows account, so
+  they can unprotect axChat's encrypted files and read the local server's key from the environment they inherit. The
+  guide and the data-flow file's Claude Code component say it in these words: "Claude Code can read what your Windows
+  account can read; axChat's encryption keeps out other accounts, not Claude Code."
+- CH-11.54 The data-flow file's "conversation" component is split into "a local conversation" and "a Claude Code
+  conversation" (CC-2.6). It gains Claude Code, the relay, the AI tools' server, `claude-ask.json` and
+  `claude-mcp.json`, the two `auth` commands, the raw recording, Claude Code's session files and axHelp's hand-over, each
+  marked with its connection kind. `DataFlowTests` fails when code reached on a local connection names a Claude Code
+  destination or place (M2).
+- CH-11.55 `PRIVACY.md`, `SECURITY.md`, `README.md`, `docs/axKit/README.md`, AX-11.11, AX-11.12's list and the
+  outside-calls script's tables change in the commits of M2 that build this section (root rule 8).
+
+*Open for the maintainer.*
+
+- CH-11.O1 The Store copy (CC-D4): S-A0 has measured inline JSON with the native `claude.exe` outside a package; the
+  relay's pipe from Claude Code (outside the package) back to the window (inside it) is still to measure, and S-A2's
+  choice follows. Not settled: a Store copy that finds only npm's `claude.cmd`, through which axKit refuses inline JSON
+  (FR-1.2). Proposed: the redirected path for that case, or a notice that offers Claude Code's own installer
+  (FR-1.9).
+- CH-11.O2 The key for Choose folder (CH-11.38): not among CC-2.8's keys. Without a key a new folder takes five steps
+  (the Session menu, its item, the path, Enter, Start Claude Code). Proposed: Ctrl+O, as axFile and axGIT open a
+  folder.
+- CH-11.O3 Where axClaude's built rule and axChat's differ in one window: the reply's label (`claude:`, SM-4.4, or
+  `ai:`, CH-4.3, decided 2026-11-25 as the same for every model and server); Speak replies (FR-7.4's three choices or
+  CH-4.4's switch); the quote of a line (FR-2.9's form or CH-4.2's `> `); the working music (the whole turn, FR-7.9, or
+  until the first words, CH-4.4); Export conversation with Ctrl+S (FR-3.8) or Save conversation as text (CH-4.8); the
+  title's words (FR-8.4 with the source). Proposed: one rule for every connection, chosen by ear at M2; until then a
+  Claude Code connection keeps axClaude's, so that what the user hears does not change (root rule 12).
+- CH-11.O4 FR-14's check items (Claude Code's feedback requests and drafts, tips, the turn duration, the session
+  recap, replies after `!` commands) change only what Claude Code's screen shows, which a Claude Code connection never
+  shows. Proposed: dropped with the screen, Choose the model and Choose the effort kept (CC-2.11 carries them).
+- CH-11.O5 Two windows on one folder (`spin-out.md` section 5, the first risk): each continues the folder's newest
+  session and both would write to it. Proposed: the window holds its session as `KeptHold` holds a kept file (CH-5.3),
+  and a second window on it is told and offered New.
+- CH-11.O6 FR-8.1's current directory (a bare start from a console in a folder) is not in CC-2.10's order. Proposed:
+  kept, after a folder given and before the folder used last, for the `axclaude` alias.
+- CH-11.O7 For the sitting with Fable, not restated here: CC-3.4 (the AI tools for every connection) and CC-3.6 (a
+  Claude Code connection while the local server runs, whose key it can read; a `permissions.deny` on axChat's places);
+  and CC-3.5 (no pinning of Claude Code's version, the reviewer's recommendation).
+- CH-11.O8 "Claude goes on by itself" (FR-7.3b) needs the screen's event core and is not said over the stream. Whether
+  the stream's task notification should say it is a later item, not part of 6.0.0.
+- CH-11.O9 When S-B removes axClaude's documents, the FR and SM requirements this section takes by number lose their
+  text. Proposed: S-B's first commit writes them into this file in their own words, and the sweep checks that no
+  `FR-` or `SM-` number is left without its text.
+
 ## 5. Architecture
 
 Written on 2026-11-25 for a chat app over HTTP alone. Since 2026-11-26 the direction is wider: axChat is the
@@ -756,7 +1069,8 @@ server, this computer included, plain http refused for every address (CH-7.2); a
 asked about once and pinned with the connection, sealed, a changed one refused with both fingerprints; the server
 axChat starts given a certificate of axChat's own through key files that live from its start until it answered
 (CH-10.1); the firewall rule offered (CH-10.7); every script over https, script 12 the changed certificate
-(`CertificateTests`). Left: Ctrl+Up and Ctrl+Down for the messages sent
+(`CertificateTests`). CH-11, the Claude Code connection, is written (2026-12-01, S-0 of `claude-code-source.md`
+section 4) and not built; its open points CH-11.O1 to CH-11.O9 wait for the maintainer. Left: Ctrl+Up and Ctrl+Down for the messages sent
 (CH-4.1), the user's own dialects (CH-3.2), the entry of llama.cpp in `tools/upstream.ps1`. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`. The local system around it (model management, collections of records, the intake check, the custody record, the watchdog), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`; the order of the build, batch by batch, is `build-plan.md`. The build, in stages, each with its tests and checks: (1) `AxChat.Core` with the
 openai-chat protocol and its recordings from a real llama.cpp server; (2) the window with one connection made in the
 form, a reply heard and stopped, the rule-8 documents changed in the same commit; (3) the kept connections, the

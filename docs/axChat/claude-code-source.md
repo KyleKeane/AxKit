@@ -146,7 +146,8 @@ as passing (section 4.1).
   loose layout can be registered for this account alone (`Add-AppxPackage -Register`), under a probe identity of its
   own, and removed after the measurement.
 - S-0 axChat's SPEC section for the Claude Code connection, before the build (spin-out.md section 5): which FR and SM
-  requirements of axClaude it takes as they are, with CC-2.x and CC-D4 to CC-D6 written as requirements.
+  requirements of axClaude it takes as they are, with CC-2.x and CC-D4 to CC-D6 written as requirements. Written
+  2026-12-01 as axChat's SPEC.md CH-11, not built, with its open points CH-11.O1 to CH-11.O9 for the maintainer.
 - M1a The four changes of spin-out.md section 8, in axClaude, one commit each, with no change a user meets: a question
   is an object its answer goes back through, never a key "1" to "5" handed to whatever asks (`StreamAsking`); "asks for
   words" is a field of the request, not the screen's prompt row parsed back; the shared plumbing leaves the

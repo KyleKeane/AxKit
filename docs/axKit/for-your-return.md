@@ -278,6 +278,13 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **axChat's specification for the Claude Code connection (CH-11, written, not built)**: what the connection takes
+  from axClaude, changes and drops, each by number; your decisions CC-D1 to CC-D6 as requirements; the steps you take
+  (a day's start in three steps, a new folder in four). Open for you, CH-11.O1 to O9, each with my proposal: O2 a key
+  for Choose folder (Ctrl+O, as axFile and axGIT open a folder); O3 where axClaude's built rules and axChat's differ in
+  one window (the reply's label, Speak replies, Export or Save as text, the title), each chosen by your ear at M2;
+  O4 drop axClaude's screen-only check items, keep the model and the effort; O5 a hold when two windows open one
+  folder's session; the rest are small. Nothing waits on them before M2.
 - **Settings kept across windows, and the tools that catch snags (T1)**: decisions you can turn back: a task's line refuses a
   heading rather than taking the marks after its box; axKit's own settings, AI help's and the report sender's keep loading
   right before a change saved at once (on the check's list with that reason); the trusted folders change only through one
