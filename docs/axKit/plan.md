@@ -41,6 +41,14 @@ with it, `docs/axClaude/stream-mode.md`), and a sound for each new kind of event
 
 The order to 6.0.0 and the standard after it are in `road-to-6.md`.
 
+- **A Wi-Fi and Bluetooth app** (asked 2026-12-02, high priority: "doing that on windows is difficult with a
+  screenreader"; a working name, axNet, to settle): the networks in reach and the devices paired or near, each a list
+  on the shared item window; connect, disconnect, forget and pair by the bundle's keys; the radios switched on and off;
+  what is connected said on demand. Over Windows' own interfaces by P/Invoke (the WLAN API of wlanapi.dll for Wi-Fi;
+  the Bluetooth API of bthprops.cpl, or the WinRT device classes, for Bluetooth), no outside program. To settle in its
+  specification: one app with two lists or two apps; a Wi-Fi password field that is never logged, kept or shown to the
+  AI tools (a never-read app like axPass); pairing with a PIN to compare or type; what Windows allows without an
+  administrator. Item: "A Wi-Fi and Bluetooth app".
 - **A GitHub app over the gh tool** (the user's decision of 2026-11-14, when axTask's GitHub lists were removed and
   axTask became local only): a later project, an access layer over GitHub's own command-line tool.
 - **axChat, a chat app over REST chat APIs** (asked 2026-11-25, high priority; its first stage, the window over llama.cpp's server, built 2026-11-30, the rest in `docs/axChat/build-plan.md`; specified in `docs/axChat/SPEC.md`,
