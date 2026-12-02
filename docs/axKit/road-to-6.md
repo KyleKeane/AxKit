@@ -36,8 +36,8 @@ Most of the machinery exists; the stages below extend it rather than start it.
 
 ### Stage A: the work in flight (the assistant, now)
 
-Each batch is built, tested by the assistant's own run, committed, pushed, and given a second look; a High or a Medium
-from a look is fixed before the next batch; a chain ends when a look finds neither.
+Each batch is built, committed, pushed and given its second look by risk (`working-process.md` section 2, step 7,
+since the audit of 2026-12-02); every stage ends with the hearing checkpoint (`working-process.md` section 11).
 
 1. K3: every list's moves (Alt and Ctrl with the arrows and Page), axMedia's and axJSON's keys moved, the last word after
    a burst of arrows; with the last fix to axDown's list depth.
@@ -136,7 +136,37 @@ From 6.0.0 on, new work cannot drift, because the checks refuse it rather than a
   foundations audit (each Windows API on its most stable form), axChat's collections, intake check and custody record
   (S1), axTerminal's reading of full-screen programs, and the parked axGIT items.
 
-## 4. Where it stands
+## 4. The audit of 2026-12-02 and what it changed
+
+At the maintainer's word ("an audit with Fable of everything that has been done and think about the process we are
+following ... ensure that we are not bloated and are still achieving a stable and reliable infrastructure"), after six
+days of work with Opus: 88 commits, about 26,000 lines of app code, 30,000 of tests and 12,500 of documents, `main`
+green throughout but for one build fixed within the hour.
+
+What it found:
+
+- The second looks caught real faults (settings overwritten with defaults, a folder's trust lost, a trust question
+  that invited a wrong yes, axGIT's hooks), and converged in two or three rounds on bounded work (axJSON, https).
+- On axDown's list moves the chain ran eight rounds: severity was inflated (rare cases announced and undone by Ctrl+Z
+  rated High), and fix rounds added features (underlined headings, quotes, headings on list items) that the next look
+  then reviewed.
+- Nothing had been heard by NVDA since 2026-11-26: 103 hearings owed. No app of 19 had a current window pass, since
+  every batch recorded its passes before the commit, which does not count.
+- The return page held 121 decisions for the maintainer to turn back, more than anyone reviews.
+
+The maintainer's decisions (2026-12-02):
+
+- The plan stays: everything of stages A to F in 6.0.0, the move of Claude Code into axChat included.
+- The second look goes by risk, with a cap (`working-process.md` section 2, step 7).
+- The hearing debt is paid now, then at the end of every stage (`working-process.md` section 11): no stage starts
+  while the stage before it has a window pass or an NVDA pass owed.
+- The Wi-Fi and Bluetooth app (`plan.md`) comes after 6.0.0.
+
+The assistant's own changes with them: builders stop recording window passes (the coordinator records after the
+commit); the return page carries only decisions that change what the maintainer hears or presses, his privacy or
+security, each stage's entries folded into one paragraph when the stage ends; a brief names its risk class.
+
+## 5. Where it stands
 
 - 2026-12-01: written. Stage A running (K3). Stages C and E wait for their specifications with Fable.
 - 2026-12-01: K3 committed (0ccce427). The checklists by stage written (`working-process.md` section 9); Stage E locks them.

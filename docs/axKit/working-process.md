@@ -42,9 +42,16 @@ date, and `road-to-6.md` wins.
    `&`, and nothing is committed while it runs. A red build is fixed at once, in a
    commit of its own; a test never depends on git's version, the account's rights or timing (a bounded wait, a loud
    warning where a computer cannot stage a case).
-7. **The second look**: a read-only agent on the pushed commit (`git archive` into `%TEMP%`, never the working tree),
-   told the guarantee and the severity scale. A High or a Medium is fixed in the next batch before other work of that
-   kind; a chain of looks ends when a look finds neither, and its Lows become one priorities item.
+7. **The second look**, by risk (the maintainer's decision of 2026-12-02, after the audit; it replaces "every High or
+   Medium gets its own round" of 2026-11-29): a read-only agent on the commit (`git archive` into `%TEMP%`, never the
+   working tree), told the guarantee and this scale. **Severity** is reach times harm times whether Ctrl+Z undoes it:
+   High only for data lost for good, a security or privacy break, or a fault most users meet in ordinary use; a rare
+   case that is announced and undone by Ctrl+Z is Low, whatever it does to the text. **Work on settings, secrets,
+   trust, the network or a program start** keeps the full chain: a High or a Medium is fixed before other work of that
+   kind, until a look finds neither. **Other work** gets one look and at most one fix round; what is left becomes one
+   priorities item. **A fix round fixes**: it adds no feature and no new surface (a feature a look suggests is an item).
+   Where a domain has no end (a file format, a protocol), the first batch builds the guard that refuses what it does
+   not understand, before any conformance work.
 8. **The records**: a line in the ledger after every step, the HANDOFF's state line, a line in `batch-log.jsonl` (start,
    end, the builder's minutes, the findings), all copied to the session's scratchpad.
 
@@ -54,7 +61,9 @@ Every builder and reviewer prompt names these, and `brief-b5.md` ("How to work (
 
 - Confirm each finding from the code first; a unit test per fix, seen failing on the old code where possible; a check
   that closes the class where a finding is one of a class.
-- Window checks only on the hidden desktop: `tools\run-scripts.ps1 -Record` after a scratch build into
+- Window checks only on the hidden desktop: `tools\run-scripts.ps1` (without `-Record`: a pass recorded over work not
+  yet committed does not count, and on 2026-12-02 no app of 19 had a current pass after a week of such records; the
+  coordinator records after the commit, at the checkpoint of section 11) after a scratch build into
   `$env:TEMP\axkit-scratch\program` (never into the running app's bin; `--no-incremental` when the runner calls it
   stale), then `dotnet build-server shutdown`. Never a live script, `--live`, `-Live`, `--nvda` or `nvda-pass.ps1`.
 - A probe that shows a window runs it on a desktop of its own (CreateDesktop and SetThreadDesktop on a worker thread),
@@ -243,6 +252,8 @@ maintainer's word, a hearing by ear). The first locks, in the order of what has 
 
 ## 10. Snags and their tools
 
+(Section 11, the hearing checkpoint, follows this table.)
+
 Every snag the assistant hits is written here the same day with what now prevents it: a tool of `tools/` (its header
 names the snag), a check, or a rule of this file (the maintainer, 2026-12-01: "make sure when you hit snags such as
 failed edits that you are documenting them and implementing a tool that will let you do those things without any
@@ -268,3 +279,21 @@ errors the next time"). A snag that comes back without its tool is a defect of t
 | A folder run with `--inventory write` played four of axJSON's eight scripts and only counted the others (12-01, a builder) | Every run plays every script it does not name as passed over, each named with its reason (`FolderChoice`, `FolderChoiceTests`) |
 | A bare `expect said Stopped` took a part of the conversation's line read three steps before, in another case (axChat 03, 12-01) | A bare expectation takes a line read before the last input step only whole and as written (`Window.ReadEarlier`); the other such expectations are listed with their reasons (`BareSaidTests`) |
 | A window's mid-life settings read reset its R-62 view, and its next save undid another window's change; a background read lifted the guard of a file not read at load (12-01, the looks at 07535342 and 1efae85d) | `SettingsFile.Read` takes no view and lifts no guard; `SettingsFile.Load` only where a settings object is first made (`SettingsLoadPlacesTests`, `SettingsReadTests`) |
+
+## 11. The hearing checkpoint
+
+The maintainer's decision of 2026-12-02 (the audit found nothing heard by NVDA for six days and 88 commits): the debt
+of hearings and window passes is paid at the end of every stage of `road-to-6.md`, and no stage starts while the stage
+before it owes one. A checkpoint, in order:
+
+1. Every commit of the stage has had its second look by risk (section 2, step 7), and the chains that must close are
+   closed.
+2. A changed outside program is verified (`tools/upstream.ps1 -Verify`).
+3. The window passes of every app are run and recorded after the last commit (`tools/window-passes.ps1 -Run`, on the
+   hidden desktop, while the maintainer works); what fails is fixed first; the record is committed.
+4. The full NVDA pass (`nvda-pass.ps1`, with the capture add-on current; it takes the keyboard, so the maintainer is
+   away): what fails is fixed, and each owed hearing it settles leaves `owed.md`.
+5. What only the maintainer's ear can judge is given to him as one short list (ten entries at most, the ones he will
+   meet in daily use first), not as the owed page.
+6. The return page is folded: the stage's entries become one paragraph, and only decisions that change what he hears or
+   presses, his privacy or his security stay as entries of their own.
