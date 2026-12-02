@@ -8,7 +8,7 @@ does not change what he hears or presses, his privacy or his security is in its 
 ## What needs you now
 
 1. **Your decisions of 2026-12-02 are in `road-to-6.md` section 4**: the threat model's sentence; two apps,
-   axLocalChat and axCloudChat; axLocalChat pruned and local only; small stages C to E. Nothing more is asked of you
+   axChatLocal and axChatCloud; axChatLocal pruned; the seals removed; small stages C to E. Nothing more is asked of you
    there.
 2. **Use axClaude for your real work.** Since 2026-12-01 every new axClaude window runs Claude Code over its stream;
    Options, "Feed axClaude from the screen (the way back)" brings the screen back for the next window. Tell me what is
@@ -17,10 +17,10 @@ does not change what he hears or presses, his privacy or his security is in its 
    folder and restart NVDA, so that the full NVDA pass can run while you are away. Nothing has been heard by NVDA since
    2026-11-26.
 4. **The firewall rule for the llama.cpp server** is now the control for your local model (the watchdog is gone,
-   your decision of 2026-12-02), and it was never tried, since my account here is no administrator: in axChat, Session,
+   your decision of 2026-12-02), and it was never tried, since my account here is no administrator: in axChatLocal, Session,
    Block the server's traffic, copy the command, run it once as administrator, and tell me whether the local model still
    answers. F7 then says the rule is there.
-   **Your own axChat connections**: one kept with `https://127.0.0.1` must be typed again as `http://127.0.0.1`; one to
+   **Your own axChatLocal connections**: one kept with `https://127.0.0.1` must be typed again as `http://127.0.0.1`; one to
    another computer of your network now needs https with a certificate Windows trusts (a Tailscale name has one).
 5. **axAutomate and Claude Code**: a workflow of yours now starts the real Claude Code only when its `# Needs:` line
    says "Claude Code signed in". If you start axClaude from your own workflows, say so.
@@ -35,5 +35,5 @@ does not change what he hears or presses, his privacy or his security is in its 
    may read its own line as well.
 9. **Text fields**: Ctrl+Up and Ctrl+Down by whole line, Alt+Enter a new line after the paragraph, Alt+Shift+Enter at
    the document's end, and no jump at the edge when word wrap is off.
-10. **axChat**: the certificate question for a server that is not this computer starts on Do not trust; a kept
-    conversation opens again with its server.
+10. **axChatLocal**: F7 says whether the server listens on this computer alone and whether Windows Firewall blocks its
+    outgoing traffic; a kept conversation opens on the connection you are using, with no question.

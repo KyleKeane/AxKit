@@ -25,8 +25,8 @@ Most of the machinery exists; the stages below extend it rather than start it.
 - **Network and programs**: every outside call carries its comment, `outside-calls.md` is written from them, and
   `LocalFirstTests` holds who may reach the network.
 - **Privacy**: `PrivacyTests` (no personal data in a file), `ReportPrivacy`, `UserSecret` (DPAPI), the never-read apps
-  (`McpTools.NeverReadApps`, `PrivateWindowsTests`), and axChat's data rules and data-flow page with `DataFlowTests`
-  (`docs/axChat/local-system.md`, `docs/axChat/data-flow.md`).
+  (`McpTools.NeverReadApps`, `PrivateWindowsTests`), and axChatLocal's data rules and data-flow page with `DataFlowTests`
+  (`docs/axChatLocal/local-system.md`, `docs/axChatLocal/data-flow.md`).
 - **The windows**: `SecondWindowTests`, `ListTests`, `TextBoxTests`, `ComponentsTests`, `EventKindTests`, `NotesTests`.
 - **The process**: `test.ps1` with its quick checks, `push-check.ps1` on every push, the commit hook's item line
   (rule 9), `session-start.ps1`, `release.ps1`'s refusals, `owed.md` for what only a hearing settles, `repairs.md` for
@@ -49,7 +49,7 @@ since the audit of 2026-12-02); every stage ends with the hearing checkpoint (`w
    source first, then a batch that gives the stream what only the screen has (sign-in, the Microsoft Store copy, AI
    help's conversation), then a batch that removes the screen source, its parser, tests, recordings and verification.
    Widened the same day (his second answer): in 6.0.0 Claude Code becomes a source inside axChat, over its stream, and
-   axClaude retires in the same release. The design is written in `docs/axChat` before any build (from the inventory,
+   axClaude retires in the same release. The design is written in `docs/axChatLocal` (then `docs/axChat`) before any build (from the inventory,
    checked against `spin-out.md` section 8): each conversation bound to one source and named; nothing of one source's
    conversation reaching another; axChat never read by AI help or the AI tools, for every source; Claude Code's
    permissions, questions and tools with their AI cautions (rule 11).
@@ -64,7 +64,7 @@ its brief and second look. Done when: each is committed with its look clean.
 
 ### Stage C: one data map of the whole bundle (a specification for Fable first, then the assistant)
 
-axChat's data-flow file becomes the model for every app. The specification (for the design sitting) settles:
+axChatLocal's data-flow file becomes the model for every app. The specification (for the design sitting) settles:
 
 - **Every app declares its data**: what it reads, writes (where), may reach, and never does, in one file per app or one
   file for the bundle, with a **class** for each kind of data: secret (keys, passwords, a conversation), personal (the
@@ -73,7 +73,7 @@ axChat's data-flow file becomes the model for every app. The specification (for 
   logged, never in Recent, a report, AI help or the AI tools; personal data never leaves the computer unless the user
   sends it; and so on. The never-read apps, `PrivacyTests`, `LocalFirstTests`, `ReportPrivacy` and the outside-calls
   page become views of this one model, not separate lists.
-- **Tests hold the code to the map**, as `DataFlowTests` holds axChat: every outside call, file write, program start,
+- **Tests hold the code to the map**, as `DataFlowTests` holds axChatLocal: every outside call, file write, program start,
   pipe and announcement that can carry data is declared, in every app; a new one without its declaration fails.
 - **One generated page**, `docs/axKit/data-map.md`: every app, every kind of data, where it goes, read as tables and
   paths in words.
@@ -133,7 +133,7 @@ From 6.0.0 on, new work cannot drift, because the checks refuse it rather than a
   `tools/new-app.ps1`'s declarations.
 - Every batch keeps its second look and its stop rule; the batch log gives each estimate.
 - The next projects, each specified first: the localization table (an id for every text, one axKit-wide language), the
-  foundations audit (each Windows API on its most stable form), axChat's collections, intake check and custody record
+  foundations audit (each Windows API on its most stable form), axChatLocal's collections, intake check and custody record
   (S1), axTerminal's reading of full-screen programs, and the parked axGIT items.
 
 ## 4. The audit of 2026-12-02 and what it changed
@@ -218,14 +218,15 @@ What the assistant proposes (each the maintainer's to decide; nothing of it is d
 1. **The threat model, in one sentence**: axKit does not defend against code already running as the user; it keeps
    secrets from other accounts, from the network and from its own logs, reports and AI tools; Windows holds the rest
    (the firewall, BitLocker, the account's boundary). Every review judges by it.
-2. **Two apps, two pathways** (his own answer: "keep two apps axCloudChat and axLocalChat so that we can keep the two
+2. **Two apps, two pathways** (his own answer, with the names he first gave, changed the same day to axChatLocal and axChatCloud: "keep two apps
+   axCloudChat and axLocalChat so that we can keep the two
    separate pathways separated for security and privacy. then we can go intense on local model connectors and leave all
    the cloud connected access layers managed in a separate way"). It replaces CC-D3 (Claude Code inside axChat, axClaude
-   retired). **axLocalChat** is today's axChat, renamed: it reaches this computer and the local network alone and
-   refuses every other address. **axCloudChat** is today's axClaude, renamed after its screen source is deleted: Claude
+   retired). **axChatLocal** is today's axChat, renamed: it reaches this computer and the local network alone and
+   refuses every other address. **axChatCloud** is today's axClaude, renamed after its screen source is deleted: Claude
    Code over its stream, and later remote servers and other cloud agents. Both sit on the one conversation window of
    the shared code, where the keys, the reading and the speech live once; neither references the other (rule 4).
-3. **axLocalChat pruned before it ships**: the server started plainly in a job, with its exact options, clean
+3. **axChatLocal pruned before it ships**: the server started plainly in a job, with its exact options, clean
    environment and random key; no watchdog and no suspended start from held files; the firewall rule the control, its
    state said on F7; plain http to this computer, and no https machinery, pins or certificate of its own, since it
    reaches no address beyond the local network (a local-network server's transport is settled in its batch).
@@ -236,18 +237,74 @@ What the assistant proposes (each the maintainer's to decide; nothing of it is d
 
 The order that follows (each batch small, its risk class named, a fix round adding nothing):
 
-- P1 axLocalChat's prune and rename (decisions 2 and 3), with the threat model's sentence in the SPEC (decision 1).
+- P1 axChatLocal's prune and rename (decisions 2 and 3), with the threat model's sentence in the SPEC (decision 1).
 - P2 the screen source deleted from axClaude once the maintainer has used the stream (gate G0); then the rename to
-  axCloudChat, with the old command and settings file still taken.
+  axChatCloud, with the old command and settings file still taken.
 - P3 the scaffolding cut: dated records, the repairs pages, pages nobody reads, tests that read scripts for wording,
   tools never used, the notes brought back under rule B-10, the priorities list down to live work.
 - P4 stage B's remaining review batches, each asked first whether it is still needed.
 - P5 the small stages C, D and E.
 - Then stage F and 6.0.0 at his word; the Wi-Fi and Bluetooth app after it.
 
-With decision 2, `docs/axChat/claude-code-source.md` and axChat's SPEC section CH-11 no longer hold: of them the
-sign-in by `claude auth`, the folder trust and the Store copy's inline settings stay true for axCloudChat; the rest
+With decision 2, `docs/axChatLocal/claude-code-source.md` and axChatLocal's SPEC section CH-11 no longer hold: of them the
+sign-in by `claude auth`, the folder trust and the Store copy's inline settings stay true for axChatCloud; the rest
 is withdrawn in P2.
+
+### The third part: decisions higher up that force edge-case code (2026-12-02, evening)
+
+The maintainer: "ensure that it did not make unnecessary bloat to manage edge cases that could be better solved
+upstream with a better architecture decision at a higher level ... keep things simple so we can easily diagram the
+data flow and communication channels to keep things highly transparent and locked down". Also his: the two chat apps
+are named axChatLocal and axChatCloud ("the word chat is read first and then the qualifier"), and axChatLocal keeps
+reaching this computer and his network.
+
+A read-only architecture audit found seven such decisions. What is decided, and by whom:
+
+1. **axKit does not seal its own files or prove itself to itself** (the maintainer: yes). The seals guard against a
+   settings file changed by another program, which is code running as the user; they also refuse his own hand edit and
+   a restored backup. `SettingsSeal`, its six test files, the seal members of ten settings classes and the two-way
+   challenge of the AI tools' pipe go (about 1,500 lines). Starting a program a settings file names still asks the
+   first time, through the consent record. The pipe keeps its access list, its switch, the pairing question, the log.
+2. **No window saves a whole settings object** (the assistant's; he notices nothing): every change is "lock, read
+   the file fresh, change one member, write" (`RecentlyClosed.Remember` is the pattern), and a yes the user gave goes
+   into the one consent file, in place of five trust stores. The view, the merge, the not-read guard, the first step
+   and the members always the window's go (about 470 lines and most of 960 lines of tests): the code in which each
+   review round of 2026-12-01 and 12-02 found a High the round before had made.
+3. **Nothing generated is committed** (the assistant's): the pages are written before the build and embedded from
+   there; the records of window passes are made by the release, and the NVDA pass on the release's commit is one line.
+   About 11,000 lines leave git with 13 quick checks and the stale-page refusals; 39 percent of the commits since
+   2026-11-01 touched a generated page or a record.
+4. **What arrives by itself never takes the focus** (the maintainer: build it behind an option, to try both): a
+   question a program asks is announced with its sound and waits; the message field stays under his hands; one key goes
+   to the question, and then the keys answer at once, with no hold. If he keeps it, the holds, their 124 labelled call
+   sites, two allow-lists and about 1,400 lines of tests go.
+5. **The channels are a closed list in code with four doors** (the assistant's; stage C in its small version): start a
+   program, the network, a pipe, a window message; one test bans every other way; the page of about twenty entries
+   (name, kind, who serves, who connects, what crosses, the guard, when it is open) is written from the list, in place
+   of the outside-calls comments and axChatLocal's data-flow file.
+6. **Claude Code's questions over its own stream** (after 6.0.0, after a recording proves it); the hooks' pipe goes
+   with the screen source.
+7. **The window checks stay a runner, scripts and stand-ins** (the assistant's): nothing new is built on the layers
+   above them; which of the graph, the traces and the converter anyone uses is decided after 6.0.0.
+
+Left as they are, by the audit's own word: one process per window; the single doors for sounds and the network; the
+closed lists of apps, keys and events; the editors' move commands (over-built, but pure, finished and reviewed).
+
+The order after them (it replaces P1 to P5 above):
+
+- Q1 axChatLocal: the look's fixes and the rename (running).
+- Q2 the seals removed (decision 1), then the settings change in two steps (decision 2). Risk class: settings and
+  trust, the full second look.
+- Q3 the stream stands alone in axClaude (sign-in by `claude auth`, the checks only the screen holds, axHelp), the
+  waiting question behind its option (decision 4), the conversation window's keys in one shared table.
+- Q4 the screen source deleted once the maintainer says the stream serves him; axClaude renamed axChatCloud; the
+  Store copy.
+- Q5 the scaffolding: nothing generated committed (decision 3), the dated records and unused tools deleted.
+- Q6 the channels' closed list and its page (decision 5); the one page of threat model and one look each for the
+  pieces that hold secrets or run downloaded code; the two locks.
+- Q7 stage B's batches, each asked first whether it is still needed; then the hearing checkpoint and stage F.
+- After 6.0.0: axSettings (the settings of Windows, Wi-Fi and Bluetooth first) and axKit, the bundle's main app
+  (`plan.md`).
 
 ## 5. Where it stands
 

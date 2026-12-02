@@ -26,7 +26,7 @@ The maintainer's order of 2026-11-27, each on a branch once 6.0.0 is prepared:
 2. **The workflow graph's remaining steps** (`workflow-graph.md`, section 6): the scripts as walks (step 4), the
    map held still with the `Map change:` line (step 5), and teaching from the map (step 7). The shortenings of
    step 6 are `shortenings.md`.
-3. **axChat** (`docs/axChat/SPEC.md`; `docs/axChat/spin-out.md`, sections 7 to 10): one contract for a
+3. **axChatLocal** (`docs/axChatLocal/SPEC.md`; `docs/axChatLocal/spin-out.md`, sections 7 to 10): one contract for a
    conversation's source in the shared projects, the app on Claude Code's stream as its first endpoint, then the
    HTTP endpoint.
 4. **axAutomate's macro launcher** (`docs/axAutomate/SPEC.md` AU-D4; `command-language.md`, section 8 (f)): a
@@ -41,17 +41,42 @@ with it, `docs/axClaude/stream-mode.md`), and a sound for each new kind of event
 
 The order to 6.0.0 and the standard after it are in `road-to-6.md`.
 
-- **A Wi-Fi and Bluetooth app** (asked 2026-12-02, high priority: "doing that on windows is difficult with a
-  screenreader"; a working name, axNet, to settle): the networks in reach and the devices paired or near, each a list
-  on the shared item window; connect, disconnect, forget and pair by the bundle's keys; the radios switched on and off;
-  what is connected said on demand. Over Windows' own interfaces by P/Invoke (the WLAN API of wlanapi.dll for Wi-Fi;
-  the Bluetooth API of bthprops.cpl, or the WinRT device classes, for Bluetooth), no outside program. To settle in its
-  specification: one app with two lists or two apps; a Wi-Fi password field that is never logged, kept or shown to the
-  AI tools (a never-read app like axPass); pairing with a PIN to compare or type; what Windows allows without an
-  administrator. Item: "A Wi-Fi and Bluetooth app".
+**Which release a thing belongs to** (the maintainer's decision of 2026-12-02): every item of the priorities list has
+a Release (6.0.0, 6.1, 7.0 or Later), set with `tools\item.ps1 release` or in axTask, where a smart list per release
+shows them; `tools\item.ps1 list -Field Release -Value 6.1` prints one. A thing is essential for a release only when
+without it something the maintainer uses daily is broken or unsafe, or it deletes code or infrastructure (deletions go
+first), or he named it for that release; everything else moves to the next one.
+
+- **A key curriculum** (asked 2026-12-02, for after 6.0.0, aiming at 7.0): the key rules taught in tiers, arrows, Tab
+  and Enter first, then Alt and Shift, then the rest; every goal sorted by the smallest set of keys that reaches it,
+  so that it is known what a user can do at each tier and what the next tier unlocks, and the basic goals need the
+  fewest rules. The tiers are computed, not kept by hand: every window script names its goal and the keys it presses,
+  and the key rules are families (`key-families.json`); a goal that needs a higher tier than it should is then a
+  finding. With it: guided learning and the how-to pages read aloud (below). Item: "A key curriculum".
+
+- **axSettings, the settings of Windows** (asked 2026-12-02, high priority, after 6.0.0; it takes in the Wi-Fi and
+  Bluetooth app asked the same day, "doing that on windows is difficult with a screenreader"; the name axNet is kept
+  free for something else): the categories as a nested list in one pane and the chosen category's settings in the
+  other, on the shared item window as axTask is. It grows one category at a time: a category is built only where
+  Windows has a stable interface for it, and every other category is a row that opens the right page of Windows' own
+  Settings (an `ms-settings:` address), so that the app is a whole map from its first day. The first two categories,
+  Wi-Fi and Bluetooth: the networks in reach and the devices paired or near, each a list; connect, disconnect, forget
+  and pair by the bundle's keys; the radios switched on and off; what is connected said on demand. It reaches them
+  through Windows' own interfaces by P/Invoke (the WLAN API of wlanapi.dll; the Bluetooth API of bthprops.cpl, or the
+  WinRT device classes), no outside program. To settle in its specification: a Wi-Fi password field that is never
+  logged, kept or shown to the AI tools (a never-read app like axPass); pairing with a PIN to compare or type; what
+  Windows allows without an administrator. Item: "A Wi-Fi and Bluetooth app".
+- **axKit, the bundle's main app** (the maintainer's decisions of 2026-12-02: axKit's own settings get an app apart
+  from axSettings, and then: "a main app called axKit that has all the options for axKit and its apps, then that app
+  could also be used to launch any other app"): on the two panes of the shared item window, the sections in one (the
+  apps, the bundle's options, each app's options) and the chosen section in the other; Enter on an app starts it. It
+  takes what sits at the end of each window's Options menu today (the theme, the sounds, updates, the keys file, AI help,
+  the AI tools). To settle in its specification: whether `AxKit.exe` with no argument opens it (today that starts the
+  Claude Code window); its border with axStart, which stays the quick finder from any program; how a change reaches the
+  windows that are open (the audit of the settings model, `road-to-6.md` section 4). After 6.0.0.
 - **A GitHub app over the gh tool** (the user's decision of 2026-11-14, when axTask's GitHub lists were removed and
   axTask became local only): a later project, an access layer over GitHub's own command-line tool.
-- **axChat, a chat app over REST chat APIs** (asked 2026-11-25, high priority; its first stage, the window over llama.cpp's server, built 2026-11-30, the rest in `docs/axChat/build-plan.md`; specified in `docs/axChat/SPEC.md`,
+- **axChatLocal, a chat app over REST chat APIs** (asked 2026-11-25, high priority; its first stage, the window over llama.cpp's server, built 2026-11-30, the rest in the order of `docs/axKit/road-to-6.md`; specified in `docs/axChatLocal/SPEC.md`,
   its section 8, stages 1 and 2): a conversation like axClaude's over an HTTP chat API (llama.cpp's server, any OpenAI-compatible
   server, Anthropic, Ollama), the user picking a named API dialect, giving its address and key, and pressing Go,
   one step; dialects as data files mapping each API's requests and streamed events onto axKit's own events, with
@@ -234,7 +259,7 @@ infrastructure, then the build.
   system or a script can read and change them as easily as the app does; no database the user cannot open in axDown
   (axTask's JSON files meet it one way, axList's Markdown another).
 - **axHTTP**, a REST client: requests with a history, the reply as a transcript, a JSON body opened in axJSON.
-  Postman and the like are web views. .NET's own HTTP client; network use only on the user's command. axChat
+  Postman and the like are web views. .NET's own HTTP client; network use only on the user's command. axChatLocal
   (above) is the specialized app for chat APIs and comes first.
 - **axSQL**, a SQLite browser: the tables, a query field, the result as a list read row by row with a key for the
   whole row. Windows ships SQLite (`winsqlite3.dll`), so no library.

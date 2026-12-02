@@ -21,6 +21,15 @@
     done -Name <words of the title>
         checks the item's Done. (A commit whose message says "Item done: <words>" does the same by itself.)
 
+    release -Name <words of the title> -Release <release>
+        sets the item's Release, one of the list's own (6.0.0, 6.1, 7.0, Later; the maintainer's decision of
+        2026-12-02: each item says which release it belongs to, and axTask shows a smart list per release). `new` takes
+        -Release too.
+
+    list -Field <field> -Value <text>
+        prints the titles of the open items whose field holds the text, without regard to case, each with its
+        Priority in front (for example -Field Release -Value 6.0.0, or -Field App -Value axDown). It changes nothing.
+
     archive
         moves every done item into the top folder's Archive, in a list of the same name (Archive\priorities, with a
         copy of list.json), where axTask shows it among the archived and no list or smart list shows it; the sync of
@@ -38,10 +47,13 @@
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'archive')][string]$Form,
+    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'release', 'list', 'archive')][string]$Form,
     [string]$Title,
     [string]$App,
     [string]$Priority,
+    [string]$Release,
+    [string]$Field,
+    [string]$Value,
     [string]$Where,
     [string]$Notes,
     [string]$Name,
@@ -121,6 +133,16 @@ function Assert-ApprovedFromOutside([string]$itemTitle, [string[]]$texts) {
     }
 }
 
+# The release named, as the list's own Release field spells it; refused when the list has no such field or value.
+function Get-ListRelease {
+    $releaseField = @($listConfig.'item fields') | Where-Object { "$($_.title)" -ieq 'Release' } | Select-Object -First 1
+    if ($null -eq $releaseField) { Refuse "the list's items have no field 'Release' (list.json, ""item fields"")." }
+    $offered = @($releaseField.options)
+    $spelled = @($offered | Where-Object { $_ -ieq "$Release".Trim() })
+    if ($spelled.Count -ne 1) { Refuse "the release '$Release' is not one of the list's: $($offered -join ', ')." }
+    return $spelled[0]
+}
+
 if ($Form -eq 'new') {
     foreach ($needed in @(@('Title', $Title), @('App', $App), @('Priority', $Priority), @('Where', $Where), @('Notes', $Notes))) {
         if (-not "$($needed[1])".Trim()) { Refuse "a new item needs -$($needed[0])." }
@@ -145,10 +167,22 @@ if ($Form -eq 'new') {
         $document = Set-ItemValue $document $key $values[$key] $listConfig
     }
 
+    if ("$Release".Trim()) { $document = Set-ItemValue $document 'Release' (Get-ListRelease) $listConfig }
+
     $file = Join-Path $Lists ((Get-FileStem $Title) + '.json')
     if (Test-Path -LiteralPath $file) { Refuse "an item of that name exists: $([IO.Path]::GetFileName($file))." }
     Save-ListItem $file $document
     Write-Host "Priorities list, new item: $($Title.Trim())"
+    exit 0
+}
+
+if ($Form -eq 'list') {
+    if (-not "$Field".Trim()) { Refuse 'a list needs -Field (and -Value, the text the field holds).' }
+    $wanted = "$Value".Trim()
+    $found = @(Get-ListItems $Lists | Where-Object { -not (Get-ItemValue $_.Document 'Done') } |
+        Where-Object { "$(Get-ItemValue $_.Document $Field)".IndexOf($wanted, [StringComparison]::OrdinalIgnoreCase) -ge 0 })
+    foreach ($one in $found) { Write-Host "$(Get-ItemValue $one.Document 'Priority'): $($one.Title)" }
+    Write-Host "Priorities list, $($found.Count) open item(s) with $Field holding '$wanted'"
     exit 0
 }
 
@@ -201,6 +235,14 @@ if ($Form -eq 'note') {
     $noted = ("${today}: $sentence " + "$(Get-ItemValue $item.Document 'Notes')").TrimEnd()
     Save-ListItem $item.File (Set-ItemValue $item.Document 'Notes' $noted $listConfig)
     Write-Host "Priorities list, note of $today in front of the Notes: $($item.Title)"
+    exit 0
+}
+
+if ($Form -eq 'release') {
+    Assert-ItemField 'Release'
+    $spelledRelease = Get-ListRelease
+    Save-ListItem $item.File (Set-ItemValue $item.Document 'Release' $spelledRelease $listConfig)
+    Write-Host "Priorities list, release ${spelledRelease}: $($item.Title)"
     exit 0
 }
 
