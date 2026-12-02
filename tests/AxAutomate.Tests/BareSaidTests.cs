@@ -80,6 +80,25 @@ public sealed class BareSaidTests
         Assert.True(gone.Count == 0, "Listed and no longer found: take it off the list: " + string.Join(", ", gone));
     }
 
+    /// <summary>
+    /// L5 of the second look at 3f36a19a: an input step marks every window of the run (<see cref="Run.StepBegins"/>), not
+    /// only the one it is sent to, so that a window used again later never has a part of what it read before taken; and
+    /// each window fetches what it recorded before it marks. A window cannot be made without its process, so the code is read.
+    /// </summary>
+    [Fact]
+    public void An_input_step_marks_every_window_of_the_run()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var run = File.ReadAllText(Path.Combine(root, "src", "AxAutomate.Core", "Run.cs"));
+        Assert.Contains("StepBegins(_windows);", run, StringComparison.Ordinal);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(run, @"\.StepBegins\(\)"));
+        Assert.Contains("window.StepBegins();", run, StringComparison.Ordinal);
+        var window = File.ReadAllText(Path.Combine(root, "src", "AxAutomate.Core", "Window.cs"));
+        var marks = window[window.IndexOf("public void StepBegins()", StringComparison.Ordinal)..];
+        Assert.True(marks.IndexOf("Fetch();", StringComparison.Ordinal) < marks.IndexOf("_stepFrom = _all.Count;", StringComparison.Ordinal));
+        Run.StepBegins([]);
+    }
+
     /// <summary>The words of a bare <c>expect said</c> or <c>try said</c> (no mark), null for any other line.</summary>
     private static string? Bare(string text)
     {

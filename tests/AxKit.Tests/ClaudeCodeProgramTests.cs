@@ -44,4 +44,64 @@ public sealed class ClaudeCodeProgramTests
         File.WriteAllText(Path.Combine(folder.Path, "claude.exe"), string.Empty);
         Assert.Equal(Path.Combine(folder.Path, "claude.exe"), ClaudeCodeProgram.Find(null, $"C:\\bad<name;{folder.Path}"));
     }
+
+    /// <summary>
+    /// H3 of the second look at 3f36a19a: under a run's guard (the run's folder in AXKIT_NO_REAL_CLAUDE) Claude Code's
+    /// one launcher starts the stand-in in that folder and nothing else, with the words of <see cref="ClaudeCodeProgram.NotInRun"/>.
+    /// </summary>
+    [Fact]
+    public void Under_a_runs_guard_only_the_stand_in_in_the_runs_folder_starts()
+    {
+        using var run = new TempFolder("axkit-claude-run");
+        var standIn = Path.Combine(run.Path, "claude.cmd");
+        Assert.Null(ClaudeCodeProgram.LineFor(standIn, ["--version"], run.Path).Refusal);
+        Assert.Null(ClaudeCodeProgram.LineFor(Path.Combine(run.Path, "sub", "..", "home", "claude.cmd"), [], run.Path + "\\").Refusal);
+
+        string[] real =
+        [
+            @"D:\tools\bin\claude.exe",
+            Path.Combine(run.Path + "-other", "claude.cmd"),
+            Path.Combine(run.Path, "..", "claude.exe"),
+            "claude.exe",
+        ];
+        foreach (var program in real)
+        {
+            var line = ClaudeCodeProgram.LineFor(program, ["-p", "hi"], run.Path);
+            Assert.Equal(ClaudeCodeProgram.NotInRun, line.Refusal);
+            Assert.Equal(string.Empty, line.FileName);
+        }
+
+        // A guard that names no full path lets nothing start; none at all is no guard.
+        Assert.NotNull(ClaudeCodeProgram.LineFor(standIn, [], "1").Refusal);
+        Assert.Null(ClaudeCodeProgram.LineFor(@"D:\tools\bin\claude.exe", [], null).Refusal);
+    }
 }
+
+/// <summary>
+/// The guard read from the process's environment, as a window of a run has it: a test of its own that runs alone, since
+/// it sets a variable of this process that every other launch of Claude Code in the run of the tests would see.
+/// </summary>
+[Collection(nameof(ProcessEnvironment))]
+public sealed class ClaudeCodeGuardTests
+{
+    [Fact]
+    public void A_process_with_the_runs_variable_cannot_start_the_real_Claude_Code()
+    {
+        using var run = new TempFolder("axkit-claude-run");
+        var before = Environment.GetEnvironmentVariable(AutomationEnvironment.NoRealClaudeVariable);
+        Environment.SetEnvironmentVariable(AutomationEnvironment.NoRealClaudeVariable, run.Path);
+        try
+        {
+            Assert.Equal(ClaudeCodeProgram.NotInRun, ClaudeCodeProgram.LineFor(@"D:\tools\npm\claude.cmd", ["--version"]).Refusal);
+            Assert.Null(ClaudeCodeProgram.LineFor(Path.Combine(run.Path, "claude.cmd"), ["--version"]).Refusal);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(AutomationEnvironment.NoRealClaudeVariable, before);
+        }
+    }
+}
+
+/// <summary>Tests that change this process's environment: run alone, after the others.</summary>
+[CollectionDefinition(nameof(ProcessEnvironment), DisableParallelization = true)]
+public sealed class ProcessEnvironment;

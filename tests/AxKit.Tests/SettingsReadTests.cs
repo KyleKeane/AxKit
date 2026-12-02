@@ -119,6 +119,50 @@ public sealed class SettingsReadTests
         Assert.False(SettingsFile.PassedOver(path));
     }
 
+    /// <summary>
+    /// H1 of the second look at 3f36a19a (the look's P1): a read in a window's mid-life that finds the file held by
+    /// another program for a moment (a scanner, a backup) marks nothing, so the window's next save writes the user's
+    /// change; only the window's own load that could not open the file stops its saves.
+    /// </summary>
+    [Fact]
+    public void A_failed_read_in_mid_life_never_stops_the_windows_saves()
+    {
+        using var temp = new TempFolder("axkit-settings-read");
+        var path = Path.Combine(temp.Path, "sample.json");
+        SettingsFile.Save(path, new SampleSettings { Name = "first", Size = 5 });
+        var mine = SettingsFile.Load<SampleSettings>(path, out _);
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            SettingsFile.Read<SampleSettings>(path, out var error, out var opened);
+            Assert.False(opened);
+            Assert.NotNull(error);
+        }
+
+        Assert.False(SettingsFile.PassedOver(path));
+        Assert.Null(SettingsFile.PassedOverOnce(path));
+        mine.Size = 9;
+        Assert.True(SettingsFile.Save(path, mine));
+        Assert.Equal(9, SettingsFile.Read<SampleSettings>(path, out _, out _).Size);
+    }
+
+    /// <summary>A save passed over because the file was not read at the window's load says so once in the run, not silence (the second look at 3f36a19a, H1).</summary>
+    [Fact]
+    public void A_save_passed_over_is_said_once()
+    {
+        using var temp = new TempFolder("axkit-settings-read");
+        var path = Path.Combine(temp.Path, "sample.json");
+        File.WriteAllText(path, "{ \"name\": \"mine\" }");
+        SampleSettings loaded;
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            loaded = SettingsFile.Load<SampleSettings>(path, out _);
+        }
+
+        Assert.False(SettingsFile.Save(path, loaded));
+        Assert.Equal(SettingsFile.PassedOverSaid, SettingsFile.PassedOverOnce(path));
+        Assert.Null(SettingsFile.PassedOverOnce(path));
+    }
+
     /// <summary>A step a save runs on the window's settings inside the save's mutex, before they are written: what it changes is written and is the window's view after.</summary>
     [Fact]
     public void A_saves_first_step_runs_before_the_settings_are_taken()

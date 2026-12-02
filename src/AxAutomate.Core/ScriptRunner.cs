@@ -55,9 +55,11 @@ public sealed record ScriptResult(bool Ok, string Log, LineResult? Failed, IRead
 /// <see cref="Run.AiTools"/>): the access is turned on before the script's first input step after its start, the
 /// <c>do</c> steps the tools may run go through them, and each section's result holds how many of its inputs did
 /// (<see cref="GoalResult.Inputs"/>, <see cref="GoalResult.ToolInputs"/>). axAutomate's window plays without options
-/// and its run says what it said before (WF-D-21).
+/// and its run says what it said before (WF-D-21). With <paramref name="Live"/>, a live script's run (its
+/// <c># Needs:</c> line, <see cref="ScriptReader.IsLive"/>): the one run that may start the real Claude Code
+/// (<see cref="Run.RealClaude"/>; the second look at 3f36a19a, H3); every other run starts only its stand-in.
 /// </summary>
-public sealed record PlayOptions(IReadOnlyList<Goal>? Goals = null, bool Trace = false, bool Convert = false, bool AiTools = false);
+public sealed record PlayOptions(IReadOnlyList<Goal>? Goals = null, bool Trace = false, bool Convert = false, bool AiTools = false, bool Live = false);
 
 /// <summary>
 /// The runner's engine (SPEC.md AU-5.1), moved here from <c>tools/AxAutomate</c> unchanged: the lines of one
@@ -103,7 +105,7 @@ public static class ScriptRunner
         var aiTools = options?.AiTools ?? false;
         var inputs = new Dictionary<Goal, (int Played, int Tools)>();
         var timeline = string.Empty;
-        var run = new Run(exe, temp, hosted) { Converting = convert, AiTools = aiTools };
+        var run = new Run(exe, temp, hosted) { Converting = convert, AiTools = aiTools, RealClaude = options?.Live ?? false };
         begun?.Invoke(run);
         try
         {

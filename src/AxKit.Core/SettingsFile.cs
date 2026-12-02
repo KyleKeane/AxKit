@@ -31,8 +31,26 @@ public static class SettingsFile
             // R-62: what this window holds as loaded, against which its next save tells what it changed itself.
             TakeView(path, settings);
         }
+        else
+        {
+            PassOver(path);
+        }
 
         return settings;
+    }
+
+    /// <summary>
+    /// The file was there and could not be opened at the window's own load (R-51): no save writes it in this run, until
+    /// a later load of the window's own reads it (<see cref="TakeView{T}"/>). Called by a load alone, never by a read
+    /// that only looks: a read held for a moment in a window's mid-life (a scanner, a backup) stopped every later save
+    /// of the run without a word (the second look at 3f36a19a, H1).
+    /// </summary>
+    public static void PassOver(string path)
+    {
+        lock (NotRead)
+        {
+            NotRead.Add(Path.GetFullPath(path));
+        }
     }
 
     /// <summary>
@@ -75,7 +93,8 @@ public static class SettingsFile
     /// window that only looks at what another window saved (the second look at 07535342, M1: a read with Load made
     /// the next save write this window's old values over another's), or for an app's load that takes the view itself
     /// (<see cref="TakeView{T}"/>). <paramref name="opened"/> is false when the file was there and could not be opened (R-51).
-    /// A file not opened at the window's load stays one no save writes, however well this read opens it (<see cref="PassedOver"/>).
+    /// A read neither marks a file as one no save writes nor lifts that mark: only the window's own load does
+    /// (<see cref="PassOver"/>, <see cref="TakeView{T}"/>; the second looks at 1efae85d, H1, and at 3f36a19a, H1).
     /// A read after the window's settings object was first made goes through here, never <see cref="Load{T}"/>
     /// (<c>SettingsLoadPlacesTests</c>).
     /// </summary>
@@ -98,13 +117,7 @@ public static class SettingsFile
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // R-51: the file is there and could not be opened (a sync client, a backup or a virus scanner held it).
-            // The defaults serve this run and are never written over it: Save passes the path over until a later
-            // load of the window's own reads it (TakeView).
-            lock (NotRead)
-            {
-                NotRead.Add(Path.GetFullPath(path));
-            }
-
+            // The defaults serve this run; a load of the window's own has Save pass the path over (PassOver).
             opened = false;
             error = $"{path}: {ex.Message} {NotSaved}";
             Log.Error("Settings not readable, using defaults and saving none: " + error);
@@ -113,7 +126,7 @@ public static class SettingsFile
 
         // A read lifts no guard of R-51 by itself: only the window's own load does (TakeView), since a read in the
         // background that lifted it let the next save write the window's defaults over the whole file (the second
-        // look at 1efae85d, H1).
+        // look at 1efae85d, H1). Nor does a read that fails set one (above).
         try
         {
             return JsonSerializer.Deserialize<T>(text, JsonOptions) ?? new T();
@@ -177,10 +190,34 @@ public static class SettingsFile
 
     private static bool _notWrittenSaid;
 
+    /// <summary>What a window says when a save of its settings is passed over because the file could not be read at its load (R-51; the second look at 3f36a19a, H1).</summary>
+    public const string PassedOverSaid = "Settings are not saved: the settings file could not be read when this window opened, so it is not replaced. What you change lasts until this window closes. Close the window and start it again.";
+
+    /// <summary>
+    /// <see cref="PassedOverSaid"/> the first time a save of the file is passed over in this process (<see cref="PassedOver"/>),
+    /// null otherwise: a save that writes nothing says so once, never silence, and the log holds the rest.
+    /// </summary>
+    public static string? PassedOverOnce(string path)
+    {
+        lock (NotRead)
+        {
+            var full = Path.GetFullPath(path);
+            if (!NotRead.Contains(full) || !PassedOverSaidFor.Add(full))
+            {
+                return null;
+            }
+        }
+
+        return PassedOverSaid;
+    }
+
+    /// <summary>The files whose passed-over save was said in this process, by full path.</summary>
+    private static readonly HashSet<string> PassedOverSaidFor = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>
     /// Whether the file was there and could not be opened at this window's load (R-51), so that no save writes it in
-    /// this run: a read that only looks (<see cref="Read{T}"/>) never lifts it, only the window's own load does
-    /// (<see cref="TakeView{T}"/>; the second look at 1efae85d, H1).
+    /// this run: only the window's own load marks it (<see cref="PassOver"/>) and lifts it (<see cref="TakeView{T}"/>);
+    /// a read that only looks (<see cref="Read{T}"/>) does neither (the second looks at 1efae85d and 3f36a19a, H1).
     /// </summary>
     public static bool PassedOver(string path)
     {
@@ -295,10 +332,12 @@ public static class SettingsFile
     /// <paramref name="mine"/> differs from <paramref name="view"/>, what this window held as loaded or last saved.
     /// A member the file does not have keeps this window's value; a member the file gained that this window never
     /// held is kept, and one this window held and writes no longer is dropped. A list both
-    /// windows changed is this window's, whole: lists are not merged. Null when the file's text is no JSON object,
+    /// windows changed is this window's, whole: lists are not merged. A member named in <paramref name="alwaysMine"/> is
+    /// this window's whatever the view says (one the window made over the file's own value inside the save's mutex,
+    /// axClaude's trusted folders: the second look at 3f36a19a, H2). Null when the file's text is no JSON object,
     /// or when nothing of it differs from <paramref name="mine"/>.
     /// </summary>
-    public static System.Text.Json.Nodes.JsonObject? Merged(string view, string mine, string file)
+    public static System.Text.Json.Nodes.JsonObject? Merged(string view, string mine, string file, IReadOnlyCollection<string>? alwaysMine = null)
     {
         var options = new System.Text.Json.Nodes.JsonNodeOptions { PropertyNameCaseInsensitive = true };
         var reading = new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
@@ -323,7 +362,8 @@ public static class SettingsFile
         var differs = false;
         foreach (var (name, value) in own)
         {
-            var changedHere = !held.ContainsKey(name) || !System.Text.Json.Nodes.JsonNode.DeepEquals(value, held[name]);
+            var changedHere = !held.ContainsKey(name) || !System.Text.Json.Nodes.JsonNode.DeepEquals(value, held[name])
+                || (alwaysMine?.Contains(name, StringComparer.OrdinalIgnoreCase) ?? false);
             if (changedHere || !there.ContainsKey(name))
             {
                 merged[name] = value?.DeepClone();
@@ -355,7 +395,7 @@ public static class SettingsFile
     /// file and the file now holds something else that reads, those with what the file gained (<see cref="Merged"/>).
     /// A file <paramref name="fileChecks"/> refuses (its seal does not check, AX-5.6) gives nothing.
     /// </summary>
-    private static T WithWhatTheFileGained<T>(string path, T settings, string mine, Func<T, bool>? fileChecks) where T : class
+    private static T WithWhatTheFileGained<T>(string path, T settings, string mine, Func<T, bool>? fileChecks, IReadOnlyCollection<string>? alwaysMine) where T : class
     {
         string? view;
         lock (Views)
@@ -371,7 +411,7 @@ public static class SettingsFile
         try
         {
             var file = ReadText(path);
-            if (file == mine || Merged(view, mine, file) is not { } merged)
+            if (file == mine || Merged(view, mine, file, alwaysMine) is not { } merged)
             {
                 return settings;
             }
@@ -405,13 +445,20 @@ public static class SettingsFile
     /// folders, the second look at 1efae85d, L1), so that no other window's save comes between the read and the write.
     /// What it changes is written and is the window's view after the save.
     /// </param>
-    public static bool Save<T>(string path, T settings, Func<T, bool>? fileChecks = null, Action<T>? seal = null, Action<T>? first = null) where T : class
+    /// <param name="alwaysMine">
+    /// The JSON names of the members written as <paramref name="settings"/> hold them, never merged by the view
+    /// (<see cref="Merged"/>): the members <paramref name="first"/> makes over the file's own value, so that a change of
+    /// this window's that brings the member back to what the window held at its load is not taken for no change (the
+    /// second look at 3f36a19a, H2: a folder forgotten after another window trusted it was trusted again).
+    /// </param>
+    public static bool Save<T>(string path, T settings, Func<T, bool>? fileChecks = null, Action<T>? seal = null, Action<T>? first = null, IReadOnlyCollection<string>? alwaysMine = null) where T : class
     {
         // R-51: a file that was there and could not be opened is not replaced by the defaults that stood in for it.
         lock (NotRead)
         {
             if (NotRead.Contains(Path.GetFullPath(path)))
             {
+                Log.Info("A settings file not read at its window's load is not saved: " + Path.GetFileName(path));
                 return false;
             }
         }
@@ -444,7 +491,7 @@ public static class SettingsFile
         {
             first?.Invoke(settings);
             mine = JsonSerializer.Serialize(settings, JsonOptions);
-            var written = WithWhatTheFileGained(path, settings, mine, fileChecks);
+            var written = WithWhatTheFileGained(path, settings, mine, fileChecks, alwaysMine);
             if (ReferenceEquals(written, settings))
             {
                 SafeFile.WriteAllText(path, mine);

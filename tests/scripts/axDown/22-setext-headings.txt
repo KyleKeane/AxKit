@@ -4,7 +4,7 @@
 # line moves, which carry the underline with the words (L1); "* * *" is a rule, no list item to go under (M1). Batch
 # K3f: a move that would join a paragraph's line to the heading is refused, and the heading commands know its level.
 # K3g: a line passes such a heading with the blank line above it (L5).
-file README.md Project\n=======\n\nAbout it.\n\nInstall\n-------\nRun it.\n\n* * *\n- one\n- two\n\n# Notes\nTitle\n-----\n# End
+file README.md Project\n=======\n\nAbout it.\n\nInstall\n-------\nRun it.\n\n* * *\n- one\n- two\n\n# Notes\nTitle\n-----\n# End\n> ```\n> code line\n> ```\n<!-- a note -->
 
 start down {temp}\README.md
 expect focus README.md
@@ -109,3 +109,22 @@ expect said ! Heading 1
 expect focus {"name":"README.md","role":"Text","value":"- # two"}
 keys ctrl+z
 expect said ! Undone
+# Check: A heading command leaves a quote's code and a comment as they are, and names them
+# The second look at 3f36a19a, L1 and L2: a quote's lines are read together, so its fence's inner line is code; a
+# comment's line is named as one, not as code.
+keys f12
+type 19
+keys enter
+said
+keys alt+shift+right
+expect said ♪ Edge
+expect said ! Not on a line of code in a quote: nothing changed
+expect focus {"name":"README.md","role":"Text","value":"> code line"}
+keys f12
+type 21
+keys enter
+said
+keys alt+shift+right
+expect said ♪ Edge
+expect said ! Not in a comment: nothing changed
+expect focus {"name":"README.md","role":"Text","value":"<!-- a note -->"}

@@ -68,12 +68,30 @@ public sealed class MarkdownEditTests
     [InlineData("- [x] done\n", 7, "Not on a task's line: nothing changed")]
     [InlineData("> - item\n", 5, "Not on a list item in a quote: nothing changed")]
     [InlineData("> ```\n> code\n> ```\n", 3, "Not on a line of code in a quote: nothing changed")]
+    // The second look at 3f36a19a, L1: a quote's lines read as one block, so a quoted fence's inner line is code.
+    [InlineData("> ```\n> code line\n> ```\n", 8, "Not on a line of code in a quote: nothing changed")]
+    [InlineData("> ```\r\n> code line\r\n> ```\r\n", 9, "Not on a line of code in a quote: nothing changed")]
+    [InlineData("> Before\n>\n> ```\n> code line\n>\n> more code\n> ```\n", 33,"Not on a line of code in a quote: nothing changed")]
+    // L2: front matter and a comment are named as what they are.
+    [InlineData("<!-- a note -->\n", 0, "Not in a comment: nothing changed")]
+    [InlineData("<!--\na note\n-->\nText\n", 6, "Not in a comment: nothing changed")]
+    [InlineData("---\ntitle: x\n---\nText\n", 5, "Not in the front matter: nothing changed")]
     public void A_heading_command_leaves_code_a_task_and_a_quoted_item_alone(string text, int caret, string said)
     {
         foreach (var change in new[] { MarkdownEdit.Heading(text, caret, 2), MarkdownEdit.HeadingDeeper(text, caret) })
         {
             Assert.Equal(new MarkdownChange(caret, 0, string.Empty, caret, said, Edge: true), change);
         }
+    }
+
+    /// <summary>The second look at 3f36a19a, L3: in a quote, "2." under a paragraph continues it (only "1." interrupts a paragraph as an item), so it is no list item there.</summary>
+    [Fact]
+    public void A_lazy_number_in_a_quote_is_no_item()
+    {
+        const string text = "> A paragraph\n> 2. continues it\n";
+        var change = MarkdownEdit.Heading(text, text.IndexOf("2.", StringComparison.Ordinal), 2);
+        Assert.DoesNotContain("list item", change.Said, StringComparison.Ordinal);
+        Assert.Equal("Not on a list item in a quote: nothing changed", MarkdownEdit.Heading("> 1. one\n> 2. two\n", 13, 2).Said);
     }
 
     [Fact]

@@ -634,7 +634,9 @@ internal static class Program
         using var llama = workflow is null ? null : LlamaStandInRun.ForScript(File.ReadAllLines(script), Console.WriteLine);
         try
         {
-            return ScriptRunner.Play(lines, exe, temp, Console.WriteLine, options: new PlayOptions(goals, TraceRun.Playing(script, workflow), convert && workflow is not null, aiTools && workflow is not null));
+            // Only a live script's run may start the real Claude Code (Run.RealClaude; the second look at 3f36a19a, H3).
+            var live = workflow is not null && ScriptReader.IsLive(workflow.Needs);
+            return ScriptRunner.Play(lines, exe, temp, Console.WriteLine, options: new PlayOptions(goals, TraceRun.Playing(script, workflow), convert && workflow is not null, aiTools && workflow is not null, live));
         }
         finally
         {

@@ -43,10 +43,21 @@ public sealed class Run(string exe, string temp, bool hosted = false)
 
     private readonly Dictionary<int, DateTime> _started = [];
 
+    /// <summary>
+    /// Whether the run may start the real Claude Code: a live script's run alone (its <c># Needs:</c> line,
+    /// <see cref="ScriptReader.IsLive"/>; <see cref="PlayOptions.Live"/>). Otherwise every process the run starts gets
+    /// the run's folder as <see cref="AutomationEnvironment.NoRealClaudeVariable"/>, Claude Code's launcher starts nothing
+    /// outside it, and the step during which a refusal came fails (the second look at 3f36a19a, H3).
+    /// </summary>
+    public bool RealClaude { get; init; }
+
+    /// <summary>The run's folder as the guard over Claude Code names it; null for a live run.</summary>
+    private string? StandInFolder => RealClaude ? null : temp;
+
     /// <summary>AxKit.exe with the arguments on the run's desktop, its id and start time kept for the end's sweep.</summary>
     private int Create(string arguments)
     {
-        var id = Window.Create(exe, arguments, Nvda ? null : DesktopName, _home, _secret);
+        var id = Window.Create(exe, arguments, Nvda ? null : DesktopName, _home, _secret, StandInFolder);
         try
         {
             using var process = Process.GetProcessById(id);
@@ -65,6 +76,72 @@ public sealed class Run(string exe, string temp, bool hosted = false)
 
     public (bool Ok, string? Detail) Step(string line)
     {
+        var result = StepOf(line);
+        // H3 of the second look at 3f36a19a: Claude Code's launcher refused the real program in a window of this run.
+        return result.Ok && ClaudeRefused() ? (false, ClaudeCodeProgram.NotInRun) : result;
+    }
+
+    /// <summary>The bytes of each of the run's logs looked at by <see cref="ClaudeRefused"/>, by path.</summary>
+    private readonly Dictionary<string, long> _logsRead = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Whether a log of the run's windows gained <see cref="ClaudeCodeProgram.NotInRun"/> since the last look: a window
+    /// of a run that is not live would have started the real Claude Code. Only what each log gained is read.
+    /// </summary>
+    private bool ClaudeRefused()
+    {
+        var logs = Path.Combine(_home, "AxKit", "logs");
+        if (RealClaude || !Directory.Exists(logs))
+        {
+            return false;
+        }
+
+        var refused = false;
+        foreach (var file in Directory.GetFiles(logs, "*.log"))
+        {
+            try
+            {
+                using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                var end = stream.Length;
+                var from = _logsRead.GetValueOrDefault(file);
+                // A log begun again is shorter; a line cut at the last look is read whole by going back a little.
+                from = from > end ? 0 : Math.Max(0, from - 1024);
+                _logsRead[file] = end;
+                stream.Position = from;
+                var bytes = new byte[end - from];
+                stream.ReadExactly(bytes);
+                refused |= Encoding.UTF8.GetString(bytes).Contains(ClaudeCodeProgram.NotInRun, StringComparison.Ordinal);
+            }
+            catch (IOException)
+            {
+                // A log being made: looked at the next time.
+            }
+        }
+
+        return refused;
+    }
+
+    /// <summary>
+    /// An input step begins: every window of the run fetches what it recorded until now and marks it as before the step
+    /// (<see cref="Window.StepBegins"/>; the second look at 3f36a19a, L5). A window that is gone or closing is passed over.
+    /// </summary>
+    public static void StepBegins(IEnumerable<Window> windows)
+    {
+        foreach (var window in windows)
+        {
+            try
+            {
+                window.StepBegins();
+            }
+            catch (Exception ex) when (ex is IOException or InvalidOperationException or ObjectDisposedException)
+            {
+                // Its pipe is gone: nothing of it is read after this step either.
+            }
+        }
+    }
+
+    private (bool Ok, string? Detail) StepOf(string line)
+    {
         if (AiTools && !Nvda && !_toolsAsked && _current is not null && ScriptReader.IsInput(line))
         {
             // WF-9.3: once per script, right before its first input step after its start.
@@ -77,9 +154,11 @@ public sealed class Run(string exe, string temp, bool hosted = false)
 
         // What the window said until now came before this input step: a bare expect said after it never takes a part of
         // a line read then (Window.ReadEarlier; the item of 2026-12-01). An iffound's step is marked by its own Step.
-        if (_current is { } stepping && !line.StartsWith("iffound ", StringComparison.Ordinal) && ScriptReader.IsInput(line))
+        // Every window of the run (the second look at 3f36a19a, L5): a step on one may make another speak, and a later
+        // use of that one must not take a part of what it read before this step.
+        if (_current is not null && !line.StartsWith("iffound ", StringComparison.Ordinal) && ScriptReader.IsInput(line))
         {
-            stepping.StepBegins();
+            StepBegins(_windows);
         }
 
         var space = line.IndexOf(' ');
@@ -154,7 +233,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             case "mcp" when rest == "start":
                 // The runner as an MCP client, after a start: the broker gets the run's variables (Broker).
                 _broker?.Dispose();
-                _broker = Broker.Start(exe, _secret, _home);
+                _broker = Broker.Start(exe, _secret, _home, StandInFolder);
                 return (true, null);
             case "mcp" when rest.StartsWith("call ", StringComparison.Ordinal) && _broker is not null:
                 var call = rest[5..].Trim();
@@ -550,6 +629,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             RedirectStandardError = true,
             CreateNoWindow = true,
         };
+        Window.GuardClaude(start.Environment, StandInFolder);
         // Outside call, program, Workflow commands: a workflow's run step, the command line it holds, through cmd.exe in the
         // run's own folder, waited for up to 60 s.
         using var process = Process.Start(start)!;
@@ -1223,7 +1303,9 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 for (var i = 0; i < lines.Length; i++)
                 {
                     var line = lines[i];
-                    if (!line.Contains(" ERROR ", StringComparison.Ordinal) || _allowed.Any(allowed => line.Contains(allowed, StringComparison.OrdinalIgnoreCase)))
+                    // The guard's refusal of the real Claude Code (H3 of the second look at 3f36a19a) is never allowed.
+                    if (!line.Contains(" ERROR ", StringComparison.Ordinal)
+                        || (_allowed.Any(allowed => line.Contains(allowed, StringComparison.OrdinalIgnoreCase)) && !line.Contains(ClaudeCodeProgram.NotInRun, StringComparison.Ordinal)))
                     {
                         continue;
                     }

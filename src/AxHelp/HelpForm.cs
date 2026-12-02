@@ -298,7 +298,7 @@ public sealed class HelpForm : HotkeyForm
 
     private void FillText() =>
         _text.Text = HelpText.Window(_settings.Key.ToString(), _settings.ScreenshotKey.ToString(), SecondHotkeyRegistered || !IsHandleCreated,
-            AiSettings.Load(AiSettings.DefaultPath, out _).ResolvedWorkingFolder()).ReplaceLineEndings("\r\n");
+            AiSettings.Read(AiSettings.DefaultPath, out _).ResolvedWorkingFolder()).ReplaceLineEndings("\r\n");
 
     // ---- the conversation (HE-2) ----
 
@@ -490,7 +490,7 @@ public sealed class HelpForm : HotkeyForm
     /// <summary>Ctrl+O: the newest screenshot in axPreview, whose reader gives the text in it; the window hidden first.</summary>
     private void OpenLastScreenshot()
     {
-        var folder = Path.Combine(AiSettings.Load(AiSettings.DefaultPath, out _).ResolvedWorkingFolder(), "screenshots");
+        var folder = Path.Combine(AiSettings.Read(AiSettings.DefaultPath, out _).ResolvedWorkingFolder(), "screenshots");
         var last = Directory.Exists(folder) ? Directory.GetFiles(folder, "*.png").OrderByDescending(file => file, StringComparer.Ordinal).FirstOrDefault() : null;
         if (last is null)
         {

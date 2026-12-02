@@ -8,14 +8,15 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 90 owed in all.
-- Owed a hearing with NVDA: 74.
+- 91 owed in all.
+- Owed a hearing with NVDA: 75.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
 
 ## Owed a hearing with NVDA
 
+- The NVDA test record: a settings save passed over said once, the real Claude Code refused in a run that is not live, and axDown's and axChat's new words (T1b, 2026-12-02). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axClaude's trust remembered per folder, the way back named, and another window's choice kept (G0b, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axDown's heading commands on list items and the ordinary outdent; axChat's plain-http server said so (K3h and C5c, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axClaude's stream as the default, and the way back to the screen in Options (the gate G0, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.

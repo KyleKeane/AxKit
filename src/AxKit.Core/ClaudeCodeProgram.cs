@@ -47,10 +47,48 @@ public static class ClaudeCodeProgram
     /// its path or an argument holds a character cmd.exe acts on inside quotes too, the refusal with
     /// <see cref="BatchAdvice"/> after it and nothing to run.
     /// </summary>
-    public static ProgramLine LineFor(string claude, IEnumerable<string> arguments)
+    public static ProgramLine LineFor(string claude, IEnumerable<string> arguments) =>
+        LineFor(claude, arguments, Environment.GetEnvironmentVariable(AutomationEnvironment.NoRealClaudeVariable));
+
+    /// <summary>
+    /// <see cref="LineFor(string, IEnumerable{string})"/> under a run's guard (the second look at 3f36a19a, H3):
+    /// <paramref name="standInFolder"/>, the variable <see cref="AutomationEnvironment.NoRealClaudeVariable"/> that a window
+    /// run that is not live gives every process it starts. While it is set, a program outside that folder, where the
+    /// run's stand-ins are, is refused with <see cref="NotInRun"/> and logged as an error, which fails the run at that
+    /// step; null or empty, no guard.
+    /// </summary>
+    public static ProgramLine LineFor(string claude, IEnumerable<string> arguments, string? standInFolder)
     {
+        if (!string.IsNullOrEmpty(standInFolder) && !IsStandIn(claude, standInFolder))
+        {
+            Log.Error(NotInRun);
+            return new ProgramLine(string.Empty, string.Empty, NotInRun);
+        }
+
         var line = SystemPrograms.LineFor(claude, arguments);
         return line.Refusal is null ? line : line with { Refusal = line.Refusal + " " + BatchAdvice };
+    }
+
+    /// <summary>What a window says, and the log holds, when a run that is not live would have started Claude Code itself.</summary>
+    public const string NotInRun = "Claude Code was not started: this window is part of a test run that is not live, which starts only the stand-in of Claude Code in the run's folder, never the real program.";
+
+    /// <summary>Whether the program is a file inside the run's folder, by full paths; a folder that is no full path holds nothing.</summary>
+    public static bool IsStandIn(string claude, string standInFolder)
+    {
+        try
+        {
+            if (!Path.IsPathFullyQualified(standInFolder) || !Path.IsPathFullyQualified(claude))
+            {
+                return false;
+            }
+
+            var folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(standInFolder)) + Path.DirectorySeparatorChar;
+            return Path.GetFullPath(claude).StartsWith(folder, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return false;
+        }
     }
 
     // Claude Code's own words for a run that obeys nothing of the folder it starts in (docs/axKit/ai-help.md AH-2.6;

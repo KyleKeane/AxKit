@@ -36,7 +36,7 @@ internal sealed class AiHelpFlow
     {
         try
         {
-            folder = AiSettings.Load(AiSettings.DefaultPath, out _).EnsureWorkingFolder();
+            folder = AiSettings.Read(AiSettings.DefaultPath, out _).EnsureWorkingFolder();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {

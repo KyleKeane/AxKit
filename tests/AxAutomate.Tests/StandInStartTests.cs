@@ -93,14 +93,7 @@ public sealed class StandInStartTests
                 continue;
             }
 
-            var lines = File.ReadAllLines(file);
-            for (var i = 0; i < lines.Length; i++)
-            {
-                if (ScriptStarts.RunsRefusedProgram(lines[i]))
-                {
-                    runs.Add($"{Path.GetRelativePath(root, file)}:{i + 1}");
-                }
-            }
+            runs.AddRange(ScriptStarts.RefusedRuns(File.ReadAllLines(file)).Select(line => $"{Path.GetRelativePath(root, file)}:{line}"));
         }
 
         Assert.True(runs.Count == 0, "These run steps of scripts that are not live start Claude Code or axKit itself; use a window start with the stand-in, or mark the script live: " + string.Join(", ", runs));
@@ -115,10 +108,89 @@ public sealed class StandInStartTests
     [InlineData("run findstr theme home\\.claude\\settings.json", false)]
     [InlineData("run findstr /r \"maximized.:.true\" home\\AxKit\\axClaude.json", false)]
     [InlineData("run mkdir \"home\\Documents\\axKit\\Claude\"", false)]
+    [InlineData("run findstr /c:\"for Claude Code's version, which has not answered\" home\\AxKit\\logs\\axClaude.log", false)]
+    [InlineData("run cmd /c if exist \"home\\AxKit\\reports\\The list.json\" (exit 0) else (exit 1)", false)]
+    [InlineData("run for /r home\\.claude\\projects %f in (*.jsonl) do @(echo not json>>\"%f\")", false)]
     [InlineData("start claude {temp}\\a", false)]
+    // The second look at 3f36a19a, H3: the lines that passed the check before. A shell's quoted command, a caret, a
+    // path without an extension, npm's package.
+    [InlineData("run cmd /c \"claude --version\"", true)]
+    [InlineData("run powershell -NoProfile -Command \"claude -p hi\"", true)]
+    [InlineData("run c^laude --version", true)]
+    [InlineData("run D:\\tools\\bin\\claude --version", true)]
+    [InlineData("run npx @anthropic-ai/claude-code --version", true)]
+    [InlineData("run npx @anthropic-ai/claude-code@latest --version", true)]
+    [InlineData("run echo hi & \"claude\" -p hi", true)]
+    [InlineData("run start \"\" /b claude", true)]
     public void A_run_step_names_Claude_Code_or_axKit_by_a_programs_name(string line, bool refused)
     {
         Assert.Equal(refused, ScriptStarts.RunsRefusedProgram(line));
+    }
+
+    /// <summary>The second look at 3f36a19a, H3: a program the script wrote with a <c>file</c> step is read, its text's every word a program.</summary>
+    [Fact]
+    public void A_run_of_a_file_the_script_wrote_is_read()
+    {
+        string[] lines =
+        [
+            "file go.cmd claude --version",
+            "file safe.cmd echo hello",
+            "file \"sub dir\\deep.cmd\" call {temp}\\go.cmd",
+            "run go.cmd",
+            "run safe.cmd",
+            "run {temp}\\sub dir\\deep.cmd",
+            "run \"sub dir\\deep.cmd\"",
+            "run other.cmd",
+        ];
+        Assert.Equal([4, 7], ScriptStarts.RefusedRuns(lines));
+    }
+
+    /// <summary>The second look at 3f36a19a, H3: a bare start or launch is AxKit.exe with no arguments, axClaude over the real program.</summary>
+    [Theory]
+    [InlineData("start")]
+    [InlineData("start ")]
+    [InlineData("launch")]
+    [InlineData("iffound launch")]
+    public void A_bare_start_is_a_start_of_axClaude_without_the_stand_in(string line)
+    {
+        var start = ScriptStarts.Read(line)!;
+        Assert.True(StartsClaude(start));
+        Assert.False(HasStandIn(start));
+    }
+
+    /// <summary>
+    /// H3 of the second look at 3f36a19a, the guard at run time: a run that is not live gives every process it starts
+    /// its folder as AXKIT_NO_REAL_CLAUDE, which Claude Code's launcher holds to (ClaudeCodeGuardTests); a live run
+    /// gives none, and a guard the runner inherited is never lifted or moved.
+    /// </summary>
+    [Fact]
+    public void A_run_that_is_not_live_guards_every_process_it_starts()
+    {
+        var name = AxKit.Core.AutomationEnvironment.NoRealClaudeVariable;
+        var variables = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase) { ["PATH"] = @"C:\x" };
+        Window.GuardClaude(variables, @"C:\runs\1");
+        Assert.Equal(@"C:\runs\1", variables[name]);
+
+        var live = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        Window.GuardClaude(live, null);
+        Assert.False(live.ContainsKey(name));
+
+        var inherited = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase) { [name] = @"C:\outer" };
+        Window.GuardClaude(inherited, null);
+        Window.GuardClaude(inherited, @"C:\outer\inner");
+        Assert.Equal(@"C:\outer", inherited[name]);
+    }
+
+    /// <summary>The runner and axAutomate's window decide by the script's needs alone: only a live one's run starts the real program.</summary>
+    [Fact]
+    public void Only_a_live_scripts_run_may_start_the_real_Claude_Code()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var runner = File.ReadAllText(Path.Combine(root, "tools", "AxAutomate", "Program.cs"));
+        Assert.Contains("ScriptReader.IsLive(workflow.Needs)", runner, StringComparison.Ordinal);
+        var window = File.ReadAllText(Path.Combine(root, "src", "AxAutomate", "AutomateForm.Run.cs"));
+        Assert.Contains("Live: ScriptReader.IsLive(job.Workflow.Needs)", window, StringComparison.Ordinal);
+        Assert.False(new PlayOptions().Live);
     }
 
     private static bool StartsClaude(ScriptStarts.Start start) => start.App == "claude";

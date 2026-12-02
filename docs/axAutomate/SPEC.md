@@ -251,6 +251,13 @@ keys in place of its words on a line:
   of which is confined or asked about. A workflow is a program: run only workflows you wrote or trust, as the guide
   and the F1 text say. The command line (`tools/AxAutomate`) is unchanged: it runs its
   scripts as they are, without the confinement and without the question.
+- AU-6b.9 Claude Code in a run (the second look at 3f36a19a, H3): a workflow whose `# Needs:` line names nothing live
+  (Claude Code signed in, the network, GitHub; `ScriptReader.IsLive`) starts only a stand-in of Claude Code in the
+  run's folder, never the real program. Every process the run starts, the command line's and the window's alike,
+  gets the run's folder as `AXKIT_NO_REAL_CLAUDE`, and Claude Code's launcher refuses anything else with "Claude Code
+  was not started: this window is part of a test run that is not live, which starts only the stand-in of Claude
+  Code in the run's folder, never the real program."; the run fails at that step. A workflow that needs Claude Code
+  signed in says so in its `# Needs:` line and starts it as a user would (docs/axKit/automation.md, "The guard").
 
 ## 6a. The first version: a viewer (2026-11-11)
 

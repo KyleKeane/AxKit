@@ -40,7 +40,7 @@ public abstract partial class AxKitForm
         // AH-1.1b: the two run-deciding settings, sealed since R-53, chosen here; never offered to an AI tool, as the folders are not.
         menu.DropDownItems.Add(CommandPalette.NeverForAiTools(new ToolStripMenuItem("&Choose Claude's working folder...", null, (_, _) => _ai.ChooseWorkingFolder())));
         menu.DropDownItems.Add(CommandPalette.NeverForAiTools(new ToolStripMenuItem("Choose Claude Code's &program...", null, (_, _) => _ai.ChooseClaudeProgram())));
-        CommandPalette.RefreshedOnOpening(menu, () => on.Checked = AiSettings.Load(AiSettings.DefaultPath, out _).Enabled);
+        CommandPalette.RefreshedOnOpening(menu, () => on.Checked = AiSettings.Read(AiSettings.DefaultPath, out _).Enabled);
         return menu;
     }
 

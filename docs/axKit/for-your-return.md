@@ -278,6 +278,12 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **The last batch before the audit (T1b), one decision to look at first**: axAutomate's window now plays a workflow of
+  yours without the real Claude Code unless the workflow's `# Needs:` line says it is live (the run-time guard that keeps
+  test scripts from starting Claude Code reaches axAutomate's own runs too). If you start Claude Code from your own
+  workflows, say so and I will limit the guard to the test runner. Other decisions you can turn back: a window that
+  cannot save its settings says so once per run; a lazy "2." in a quote takes a heading. Its second look is owed (the
+  maintainer's wind-down of 2026-12-02), listed in the handoff for Fable.
 - **axChat's specification for the Claude Code connection (CH-11, written, not built)**: what the connection takes
   from axClaude, changes and drops, each by number; your decisions CC-D1 to CC-D6 as requirements; the steps you take
   (a day's start in three steps, a new folder in four). Open for you, CH-11.O1 to O9, each with my proposal: O2 a key

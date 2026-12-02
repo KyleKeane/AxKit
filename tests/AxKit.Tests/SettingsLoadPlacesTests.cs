@@ -69,9 +69,29 @@ public sealed class SettingsLoadPlacesTests
         ["TerminalSettings"] = ["src/AxTerminal/AxTerminalApp.cs"],
     };
 
+    /// <summary>
+    /// The settings classes read again at every use whose <c>Load</c> takes the view, and the files that may call it, how
+    /// often: each right before a change it saves (the second look at 3f36a19a, L4). A look that changes nothing reads
+    /// with the class's <c>Read</c> (the menus' check marks, the update check at start, Claude's working folder).
+    /// </summary>
+    private static readonly Dictionary<string, Dictionary<string, int>> ChangeLoads = new(StringComparer.Ordinal)
+    {
+        // ToggleEventLog and the update check's switch.
+        ["BundleSettings"] = new(StringComparer.Ordinal) { ["src/AxKit.Forms/AxKitForm.cs"] = 2 },
+        // The switch, turning on, the readiness (which seals a file changed outside axKit), the working folder, the
+        // program, the folders' notice (which seals too), adding and removing a folder.
+        ["AiSettings"] = new(StringComparer.Ordinal) { ["src/AxKit.Forms/AiHelpFlow.cs"] = 8 },
+    };
+
     private static readonly Regex TakesView = new(@"\bSettingsFile\.(Load<|TakeView\()", RegexOptions.CultureInvariant);
 
-    private static readonly Regex StartLoad = new(@"\b(\w+)\.Load\(", RegexOptions.CultureInvariant);
+    /// <summary>A class's Load called or named as a method group (<c>AppSettings.Load</c> without its parenthesis; L4).</summary>
+    private static readonly Regex StartLoad = new(@"\b(\w+)\.Load\b", RegexOptions.CultureInvariant);
+
+    /// <summary>A Load called or named without its class, inside the settings class's own file (L4): its declaration is not one.</summary>
+    private static readonly Regex OwnLoad = new(@"(?<![\.\w])Load\b(?!\s*\(string path)", RegexOptions.CultureInvariant);
+
+    private static readonly Regex ClassDeclaration = new(@"\bclass (\w+)\b", RegexOptions.CultureInvariant);
 
     /// <summary>Each line of code (comments left out) of every C# file under src, with its file from the repository's root.</summary>
     private static IEnumerable<(string File, int Line, string Text)> CodeLines()
@@ -132,6 +152,46 @@ public sealed class SettingsLoadPlacesTests
             .Where(call => StartLoads.TryGetValue(call.Class, out var callers) && !callers.Contains(call.File))
             .Select(call => $"{call.File}:{call.Line}: {call.Class}.Load in a window's mid-life takes the file as the window's view and its next save undoes another window's changes: read with SettingsFile.Read")
             .ToList();
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
+    /// <summary>L4 of the second look at 3f36a19a: a Load in a settings class's own file, called or named without its class, is a load in mid-life the check above would not see.</summary>
+    [Fact]
+    public void A_settings_class_never_loads_itself_without_its_name()
+    {
+        var lines = CodeLines().ToList();
+        var files = lines
+            .SelectMany(line => ClassDeclaration.Matches(line.Text).Select(match => (line.File, Class: match.Groups[1].Value)))
+            .Where(declared => StartLoads.ContainsKey(declared.Class))
+            .Select(declared => declared.File)
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.Equal(StartLoads.Count, files.Count);
+        var problems = lines
+            .Where(line => files.Contains(line.File) && OwnLoad.IsMatch(line.Text))
+            .Select(line => $"{line.File}:{line.Line}: Load without its class inside a settings class takes the file as the window's view: read with SettingsFile.Read")
+            .ToList();
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
+    /// <summary>L4 of the second look at 3f36a19a: a settings class read again at every use loads with the view only right before a change; a look reads.</summary>
+    [Fact]
+    public void A_look_at_a_file_read_at_every_use_never_loads_it()
+    {
+        var found = CodeLines()
+            .SelectMany(line => StartLoad.Matches(line.Text).Select(match => (line.File, Class: match.Groups[1].Value)))
+            .Where(call => ChangeLoads.ContainsKey(call.Class))
+            .GroupBy(call => (call.Class, call.File))
+            .ToDictionary(group => group.Key, group => group.Count());
+        var problems = new List<string>();
+        foreach (var ((type, file), count) in found)
+        {
+            if (!ChangeLoads[type].TryGetValue(file, out var listed) || listed != count)
+            {
+                problems.Add($"{file}: {count} calls of {type}.Load where {(ChangeLoads[type].TryGetValue(file, out var held) ? held : 0)} are listed: a look that changes nothing reads with {type}.Read; a load before a change is listed with its reason");
+            }
+        }
+
+        problems.AddRange(ChangeLoads.SelectMany(type => type.Value.Keys.Where(file => !found.ContainsKey((type.Key, file))).Select(file => $"{file}: listed for {type.Key}.Load and calls it no more")));
         Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
 

@@ -102,6 +102,8 @@ public sealed class ServerTrust
         request.Options.Set(CheckedKey, true);
         var taken = Decided(request, certificate, errors);
         request.Options.Set(RefusedKey, !taken);
+        // A refusal for want of a certificate is said as that, never as one not trusted (the second look at 3f36a19a, L6).
+        request.Options.Set(NoCertificateKey, certificate is null);
         return taken;
     }
 
@@ -135,6 +137,11 @@ public sealed class ServerTrust
     private static readonly HttpRequestOptionsKey<bool> CheckedKey = new("axChat.certificateChecked");
 
     private static readonly HttpRequestOptionsKey<bool> RefusedKey = new("axChat.certificateRefused");
+
+    private static readonly HttpRequestOptionsKey<bool> NoCertificateKey = new("axChat.noCertificate");
+
+    /// <summary>Whether <see cref="Check"/> was given no certificate for the request (the second look at 3f36a19a, L6): said as <see cref="ChatErrors.NoCertificate"/>.</summary>
+    public static bool GaveNoCertificate(HttpRequestMessage request) => request.Options.TryGetValue(NoCertificateKey, out var none) && none;
 
     /// <summary>Whether <see cref="Check"/> ran for the request: its secure handshake reached the server's certificate (the second look at 28cff993, C5c, M1).</summary>
     public static bool Checked(HttpRequestMessage request) => request.Options.TryGetValue(CheckedKey, out var ran) && ran;

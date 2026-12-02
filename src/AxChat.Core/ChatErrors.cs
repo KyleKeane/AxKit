@@ -36,6 +36,9 @@ public static class ChatErrors
     /// <summary>Why a connection was stopped before anything was sent: the server's certificate was neither verified by Windows nor the one trusted for it (CH-7.2, C5).</summary>
     public const string CertificateNotTrusted = "its certificate is not trusted, so the connection was stopped before the request went out";
 
+    /// <summary>Why a connection was stopped when the server's handshake gave no certificate at all (the second look at 3f36a19a, L6): there is none to trust or not.</summary>
+    public const string NoCertificate = "the server gave no certificate, so the connection was stopped before the request went out";
+
     /// <summary>
     /// Why a connection failed whose certificate was taken (the second look at 1efae85d, L3): the secure handshake failed
     /// after it, the server asking for a certificate of the client's or ending the handshake with an alert.

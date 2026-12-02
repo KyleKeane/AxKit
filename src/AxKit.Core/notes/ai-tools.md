@@ -13,7 +13,11 @@
   folder, the installer's `.local\bin`, npm's folder; a PATH text can stand in for the process's in tests) and `Find`
   (the first that exists); `LineFor` (R-24, 2026-11-14), how it is started with a list of arguments, by every caller
   (axClaude's session and version, `AiRequest`, the registration): `SystemPrograms.LineFor` with `BatchAdvice` after
-  a refusal. Tested in `ClaudeCodeProgramTests`, `SystemProgramsTests` and `AiTests`. `NoBackgroundUpdateVariable`
+  a refusal. The run's guard (the second look at 3f36a19a, H3): while `AutomationEnvironment.NoRealClaudeVariable`
+  names a run's folder, which a window run that is not live gives every process it starts, `LineFor` refuses any
+  program outside that folder with `NotInRun`, logged as an error (the runner fails the step, `Run.ClaudeRefused`);
+  `IsStandIn` is the rule. Every start of Claude Code goes through `LineFor`, so this is its one launcher's guard.
+  Tested in `ClaudeCodeProgramTests`, `ClaudeCodeGuardTests`, `SystemProgramsTests` and `AiTests`. `NoBackgroundUpdateVariable`
   (2026-11-17) is Claude Code's variable against background updates: never set by an app, set by the two tools that
   start Claude Code for a check so that one run meets one version (`UpstreamTests`; docs/axKit/automation.md
   section 4).

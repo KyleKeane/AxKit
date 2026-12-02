@@ -250,6 +250,24 @@ public sealed class SettingsFileTests
         Assert.Null(SettingsFile.Merged("{\"a\": 1}", "{\"a\": 1}", "[1]"));
     }
 
+    /// <summary>
+    /// H2 of the second look at 3f36a19a: a member the save writes as the window made it is never taken back by the
+    /// view, even when the window's value is what it held at its load (a folder trusted in another window, then
+    /// forgotten in this one: the list is back to the view and was taken for no change).
+    /// </summary>
+    [Fact]
+    public void A_member_always_the_windows_is_written_as_the_window_holds_it()
+    {
+        const string view = """{"list": ["a"], "other": 1}""";
+        const string mine = """{"list": ["a"], "other": 1}""";
+        const string file = """{"list": ["b", "a"], "other": 2}""";
+        Assert.Equal("""["b","a"]""", SettingsFile.Merged(view, mine, file)!["list"]!.ToJsonString());
+
+        var merged = SettingsFile.Merged(view, mine, file, alwaysMine: ["List"])!;
+        Assert.Equal("""["a"]""", merged["list"]!.ToJsonString());
+        Assert.Equal(2, merged["other"]!.GetValue<int>());
+    }
+
     [Fact]
     public void A_file_that_cannot_be_written_is_said_once_in_a_run_with_the_reason()
     {

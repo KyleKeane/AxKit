@@ -439,7 +439,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   saved over it: `SettingsFile.Save` passes that path over until a later load has read the file, and the error says
   that settings are not saved in this run and to close the window and start it again. Only a load lifts that, never
   a read of the file in the background (`SettingsFile.Read`, `PassedOver`; the second look at 1efae85d, H1: a read
-  that opened the file let the next save write the window's defaults over the whole of it).
+  that opened the file let the next save write the window's defaults over the whole of it). Only a load sets it, too
+  (`SettingsFile.PassOver`): a read in the window's mid-life that finds the file held for a moment stops no save (the
+  second look at 3f36a19a, H1: one such read stopped every later save of the run without a word). The first save a
+  window's settings are passed over at is said, once in the run: "Settings are not saved: the settings file could not
+  be read when this window opened, so it is not replaced. What you change lasts until this window closes. Close the
+  window and start it again." (`SettingsFile.PassedOverOnce`; a notice, a system line in the console windows).
 - AX-5.4 The first start after the rename (B-16, 5.0.0) moves what Axit, the bundle's name up to 4.0.0, kept in
   `%APPDATA%\Axit` and `%LOCALAPPDATA%\Axit` into the AxKit folders (`AppPaths.TakeOverOldFolders`, called by `Program`
   before anything reads a setting), entry by entry: a file the new folder lacks is moved, one it has stays, a subfolder
@@ -510,7 +515,15 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     agreements, the recently closed list, the reports' lists) right before a change that is saved at once. A read
     in a window's mid-life that only looks goes through `SettingsFile.Read` and takes nothing, or the window's next
     save took its old values for changes of its own and wrote them over another window's (2026-12-01;
-    `SettingsLoadPlacesTests` holds the places, each with its reason, and `SettingsReadTests` plays each read).
+    `SettingsLoadPlacesTests` holds the places, each with its reason, and `SettingsReadTests` plays each read). The
+    bundle's settings and AI help's have a `Read` of their own for such a look (the menus' check marks, the update
+    check at start, Claude's working folder; the second look at 3f36a19a, L4), and the check finds a `Load` named as a
+    method group and one called without its class inside a settings class.
+  - A setting a window makes over the file's own value inside the save (axClaude's trusted folders, each change of
+    this window's made over the list the file holds as the save reads it) is written as the window made it, never
+    compared with the remembered one (`SettingsFile.Save`'s `alwaysMine`; the second look at 3f36a19a, H2: a folder
+    forgotten in one window after another window trusted it was back at its remembered list, taken for no change, and
+    trusted again).
   - Under the seal (AX-5.6): nothing at all is taken from a file whose sealed fields do not check (the file as found
     is kept as `.changed`), so a setting written into the file while a window is open is not carried into that
     window's save. What is written after a merge is sealed anew over the merged fields, and checks at the next load.

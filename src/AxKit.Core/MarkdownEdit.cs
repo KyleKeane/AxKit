@@ -137,7 +137,7 @@ public static class MarkdownEdit
     {
         if (line.Setext is null && NoHeadingHere(text, line.Start) is { } where)
         {
-            return new MarkdownChange(caret, 0, string.Empty, caret, $"Not on {where}: nothing changed", Edge: true);
+            return new MarkdownChange(caret, 0, string.Empty, caret, $"Not {where}: nothing changed", Edge: true);
         }
 
         var (change, words) = line.Setext is { } setext ? SetSetext(text, setext, caret, level) : SetNumberSigns(text, line, caret, level);
@@ -153,37 +153,84 @@ public static class MarkdownEdit
     }
 
     /// <summary>
-    /// The lines a heading command leaves alone (the second look at 1efae85d, L2), named for the words said; null for a
-    /// line it may change. A line of code (a fence's line, an item's own line whose words open a fence, an inner line):
-    /// its marks would end the code. A task's line ("- [ ] task"): the marks would come before the box and end the task.
-    /// A list item or a fence inside a block quote ("&gt; - item"): MarkdownBlocks reads no container inside a quote, so the
-    /// marks would land before the item's marker.
+    /// The lines a heading command leaves alone (the second look at 1efae85d, L2), named for the words said, with their
+    /// preposition; null for a line it may change. A line of code (a fence's line, an item's own line whose words open a
+    /// fence, an inner line): its marks would end the code. A line of the front matter or of a comment: they are no
+    /// words of the document (the second look at 3f36a19a, L2). A task's line ("- [ ] task"): the marks would come
+    /// before the box and end the task. A list item or a line of code inside a block quote ("&gt; - item"): MarkdownBlocks
+    /// reads no container inside a quote, so the quote's lines are read as a text of their own with the signs taken off
+    /// (<see cref="QuoteBlock"/>; L1 and L3 of that look: a quoted fence's inner line is code, a lazy "2." no item).
     /// </summary>
     private static string? NoHeadingHere(string text, int at)
     {
         var lineStart = LineStart(text, at);
         var read = MarkdownBlocks.Read(text);
         var line = read[LineIndex(read, lineStart)];
+        if (line.Hidden)
+        {
+            return line.FrontMatter ? "in the front matter" : "in a comment";
+        }
+
         if (line.Raw)
         {
-            return "a line of code";
+            return "on a line of code";
         }
 
         var words = line.Text[WordsIndex(line)..];
         if (line.Item is not null && words.Length >= 3 && words[0] == '[' && words[1] is ' ' or 'x' or 'X' && words[2] == ']'
             && (words.Length == 3 || words[3] is ' ' or '\t'))
         {
-            return "a task's line";
+            return "on a task's line";
         }
 
-        var end = LineEnd(text, lineStart);
-        var pastQuotes = PastQuotes(text, lineStart, end);
-        if (pastQuotes > lineStart && MarkdownBlocks.Read(text[pastQuotes..end]) is [var inner, ..] && (inner.Item is not null || inner.Raw))
+        if (QuoteBlock(text, lineStart) is var (quoted, index) && MarkdownBlocks.Read(quoted) is var inside && index < inside.Count
+            && inside[index] is { } inner && (inner.Item is not null || inner.Raw))
         {
-            return inner.Raw ? "a line of code in a quote" : "a list item in a quote";
+            return inner.Raw ? "on a line of code in a quote" : "on a list item in a quote";
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// The block quote a line is in, read as a text of its own: every line of the run of quoted lines around it with its
+    /// quote signs taken off (<see cref="PastQuotes"/>), and the line's index in it; null for a line that is no quote's.
+    /// </summary>
+    private static (string Text, int Index)? QuoteBlock(string text, int lineStart)
+    {
+        bool Quoted(int start) => PastQuotes(text, start, LineEnd(text, start)) > start;
+        if (!Quoted(lineStart))
+        {
+            return null;
+        }
+
+        var first = lineStart;
+        while (first > 0 && Quoted(LineStart(text, first - 1)))
+        {
+            first = LineStart(text, first - 1);
+        }
+
+        var lines = new List<string>();
+        var index = 0;
+        for (var start = first; Quoted(start);)
+        {
+            if (start == lineStart)
+            {
+                index = lines.Count;
+            }
+
+            var end = LineEnd(text, start);
+            lines.Add(text[PastQuotes(text, start, end)..end]);
+            var next = text.IndexOf('\n', end);
+            if (next < 0)
+            {
+                break;
+            }
+
+            start = next + 1;
+        }
+
+        return (string.Join("\n", lines), index);
     }
 
     /// <summary>A heading command on a line of number signs or a plain line: the marks put in, changed or taken away; with the heading's words as they should read after (a plain line's words escaped, <see cref="Escaped"/>).</summary>

@@ -796,6 +796,26 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: a settings save passed over said once, the real Claude Code refused in a run that is not live, and axDown's and axChat's new words (T1b, 2026-12-02)
+
+What the second look at 3f36a19a found: a failed read in a window's mid-life stops no save, and a save passed over
+because the file could not be read at the window's load says so once (`docs/axKit/SPEC.md` AX-5.3); a window's trust
+change is written as it made it (AX-5.7, `docs/axClaude/stream-mode.md` SM-7.1); a run that is not live never starts
+the real Claude Code (`docs/axKit/automation.md`, "The guard"); axDown's heading commands read a quote's lines
+together and name the front matter and a comment (`docs/axDown/SPEC.md` AD-12.2); axChat says a server that gave no
+certificate as that (`docs/axChat/SPEC.md` CH-7.2). Held by `SettingsReadTests`, `SettingsFileTests`,
+`FolderTrustTests`, `ClaudeCodeProgramTests`, `ClaudeCodeGuardTests`, `StandInStartTests`, `BareSaidTests`,
+`MarkdownEditTests`, `SettingsLoadPlacesTests` and `CertificateTests`; played on the hidden desktop, without NVDA:
+axClaude's scripts that are not live, axDown's, axChat's, axHelp's and axAutomate's. Still owed:
+
+1. By ear, with a settings file held by another program at a window's start (a script cannot hold it): the notice
+   "Settings are not saved: the settings file could not be read when this window opened, ..." heard whole at the
+   first change of a setting, once, and as a system line in axClaude's and axTerminal's windows.
+2. With NVDA listening: `.\nvda-pass.ps1 axDown` (22, its new last check): "Not on a line of code in a quote: nothing
+   changed" and "Not in a comment: nothing changed" heard whole.
+3. With a server whose handshake gives no certificate (none is at hand): axChat's "the server gave no certificate"
+   heard whole.
+
 ## Owed: axClaude's trust remembered per folder, the way back named, and another window's choice kept (G0b, 2026-12-01)
 
 What the second look at 07535342 found, with the maintainer's decision CC-D5 (`docs/axClaude/stream-mode.md` SM-7.1,

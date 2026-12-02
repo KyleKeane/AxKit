@@ -65,9 +65,26 @@ public sealed class AiSettings
     private string SealedText() =>
         SettingsSeal.Text([Enabled ? "on" : "off", ClaudePath, WorkingFolder, .. Folders ?? []]);
 
+    /// <summary>The settings read right before a change that is saved at once, taken as the window's view (R-62).</summary>
     public static AiSettings Load(string path, out string? error)
     {
         var settings = SettingsFile.Load<AiSettings>(path, out error);
+        return Checked(path, settings, ref error);
+    }
+
+    /// <summary>
+    /// The settings as <see cref="Load"/> gives them, read without being taken as the window's view (R-62,
+    /// <see cref="SettingsFile.Read{T}"/>): for a look that changes nothing (a menu's check mark, the working folder),
+    /// so that it never resets what the window's next change is told against (the second look at 3f36a19a, L4).
+    /// </summary>
+    public static AiSettings Read(string path, out string? error)
+    {
+        var settings = SettingsFile.Read<AiSettings>(path, out error, out _);
+        return Checked(path, settings, ref error);
+    }
+
+    private static AiSettings Checked(string path, AiSettings settings, ref string? error)
+    {
         if (!SettingsSeal.Checks(path, settings.Seal, settings.SealedText(), new AiSettings().SealedText()))
         {
             settings.Enabled = false;

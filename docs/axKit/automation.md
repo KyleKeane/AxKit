@@ -442,6 +442,22 @@ when the hook says `async`. It needs no Claude Code, no network and no model, an
   {temp}\<folder> --claude {temp}\claude.cmd`. With `--version` first the stand-in prints the scenario's version and
   ends, which is what the window's version gate reads. Only the command line sets the variable: a stand-in script
   says in its `# Needs:` line that it needs `tools/AxAutomate`, and does not run in axAutomate's window.
+- **The guard: no real Claude Code in a run that is not live** (the second look at 3f36a19a, H3). A run whose script's
+  `# Needs:` line names nothing live (`ScriptReader.IsLive`; `PlayOptions.Live`, `Run.RealClaude`) puts its own folder
+  into `AXKIT_NO_REAL_CLAUDE` for every process it starts: its windows, the cmd.exe of a `run` step, the AI tools'
+  broker. Unlike the run's secret the variable stays in the environment, so whatever those start inherits it. While
+  it is set, Claude Code's one launcher (`ClaudeCodeProgram.LineFor`, which axClaude's session and version, the
+  stream, AI help and the AI tools' registration all go through) starts no program outside that folder: the window
+  says "Claude Code was not started: this window is part of a test run that is not live, which starts only the
+  stand-in of Claude Code in the run's folder, never the real program.", the log holds it as an error, and the run
+  fails at the step during which it came (`Run.ClaudeRefused` reads what each log gained after every step; no
+  `allow` excuses it). A bare `start` or `launch`, `AxKit.exe` with no arguments, is axClaude over the real program:
+  stopped by the same guard. A guard the runner inherited is never lifted or moved, so a live workflow played in a
+  run's axAutomate window stays under it. axAutomate's window plays a workflow live only when its `# Needs:` line
+  says so. Beside the guard, `StandInStartTests` reads every script that is not live: a start of axClaude without
+  `--claude`, and a `run` step that names Claude Code or axKit as a program (the words split as cmd.exe runs them,
+  quoted commands, carets, a path's file name without its extension, npm's package, and the text of a file the
+  script wrote), fail the build before a run.
 - **The scenario**: a JSON file the script writes with its `file` step, beside `claude.cmd`. That step turns `\n` into
   a line end and `\uXXXX` into its character, so no string in it holds an escape: rows and lines are arrays of strings.
   It names the `version`, the `session` id and the `home` folder, and holds `steps`: `frame` (rows, `clear`), `mark`,

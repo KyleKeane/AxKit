@@ -437,6 +437,12 @@ public sealed class CertificateTests : IDisposable
 
         using var unseen = new HttpRequestMessage(HttpMethod.Get, address);
         Assert.Equal(ChatErrors.NoHttps("127.0.0.1"), ChatRun.Unreachable(address, failed, unseen));
+
+        // The second look at 3f36a19a, L6: a handshake that gave no certificate is said as that, not as one not trusted.
+        using var none = new HttpRequestMessage(HttpMethod.Get, address);
+        Assert.False(trust.Check(none, null, null, SslPolicyErrors.RemoteCertificateNotAvailable));
+        Assert.Equal(ChatErrors.Unreachable("127.0.0.1", ChatErrors.NoCertificate), ChatRun.Unreachable(address, failed, none));
+        Assert.Null(trust.Refused(address));
     }
 
     [Fact]

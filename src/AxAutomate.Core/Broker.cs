@@ -36,7 +36,8 @@ internal sealed partial class Broker : IDisposable
         reader.Start();
     }
 
-    public static Broker Start(string exe, string secret, string home)
+    /// <summary>AxKit.exe mcp with the run's secret and folder, and the run's guard over Claude Code (<see cref="Window.GuardClaude"/>) when <paramref name="standInFolder"/> is given.</summary>
+    public static Broker Start(string exe, string secret, string home, string? standInFolder)
     {
         var start = new ProcessStartInfo(exe)
         {
@@ -51,6 +52,7 @@ internal sealed partial class Broker : IDisposable
         // The run's secret and folder, which the windows were started with: the broker reads the run's mcp.json and key.
         start.Environment[AxKit.Core.AutomationEnvironment.SecretVariable] = secret;
         start.Environment[AxKit.Core.AutomationEnvironment.HomeVariable] = home;
+        Window.GuardClaude(start.Environment, standInFolder);
 
         // Outside call, program, axKit: AxKit.exe mcp, the AI tools' server, as the run's MCP client starts it, with the
         // run's secret and folder.

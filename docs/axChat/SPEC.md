@@ -371,7 +371,10 @@ Non-goals:
   only when the check refused it for that request (`ServerTrust.RefusedFor`): a handshake that failed after the
   certificate was taken (the server asked for a client certificate, or ended it with an alert) is "The server at
   <host> could not be reached: the secure connection failed after its certificate was accepted, before the request
-  went out" (the second look at 1efae85d, L3). The client's last guard
+  went out" (the second look at 1efae85d, L3). A handshake that gave the check no certificate at all is "The server
+  at <host> could not be reached: the server gave no certificate, so the connection was stopped before the request
+  went out", never a certificate not trusted, and no trust is asked (`ServerTrust.GaveNoCertificate`; the second look
+  at 3f36a19a, L6). The client's last guard
   refuses a request whose address is not https in both of its ways of sending, `SendAsync` and `Send` (C5b, L3; C5c,
   L3). A trusted fingerprint is kept with the connection
   (`KeptConnection.Certificate`, sealed in the settings, AX-5.6: a pin written in by another program is not used, and

@@ -16,6 +16,15 @@ public static class AutomationEnvironment
     public const string SecretVariable = "AXKIT_AUTOMATION";
     public const string HomeVariable = "AXKIT_HOME";
 
+    /// <summary>
+    /// The variable a run that is not live gives every process it starts (the second look at 3f36a19a, H3): the run's
+    /// folder, where its stand-ins of Claude Code are. Unlike the two above it is left in the environment, so that
+    /// everything started under the run inherits it (a shell of a <c>run</c> step, an axKit window that shell starts, a
+    /// window another window starts); while it is set, Claude Code's one launcher starts no program outside that folder
+    /// (<see cref="ClaudeCodeProgram.LineFor(string, IEnumerable{string})"/>).
+    /// </summary>
+    public const string NoRealClaudeVariable = "AXKIT_NO_REAL_CLAUDE";
+
     /// <summary>The shortest secret the channel accepts: 128 bits as hexadecimal.</summary>
     public const int MinimumSecretLength = 32;
 

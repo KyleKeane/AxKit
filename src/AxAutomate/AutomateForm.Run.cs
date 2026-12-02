@@ -251,7 +251,9 @@ public sealed partial class AutomateForm
                         },
                         stop: () => _stopAsked,
                         hosted: true,
-                        begun: run => _active = run);
+                        begun: run => _active = run,
+                        // A workflow whose # Needs: line names Claude Code signed in may start it; any other starts only a stand-in (the second look at 3f36a19a, H3).
+                        options: new PlayOptions(Live: ScriptReader.IsLive(job.Workflow.Needs)));
                 }
                 catch (Exception ex)
                 {

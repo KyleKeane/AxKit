@@ -245,14 +245,17 @@ public static class ChatRun
     /// check saw a certificate (<see cref="ServerTrust.Checked"/>) as a server that does not answer over https
     /// (<see cref="ChatErrors.NoHttps"/>, the second look at 28cff993, C5c, M1); and one that failed after the check took
     /// the certificate as a secure connection that failed (<see cref="ChatErrors.SecureConnectionFailed"/>, the second
-    /// look at 1efae85d, L3): the certificate's words only when the check refused it.
+    /// look at 1efae85d, L3): the certificate's words only when the check refused it, and a check given no certificate
+    /// as that (<see cref="ChatErrors.NoCertificate"/>, the second look at 3f36a19a, L6).
     /// </summary>
     public static string Unreachable(Uri address, HttpRequestException ex, HttpRequestMessage request) =>
         ex.InnerException is not System.Security.Authentication.AuthenticationException
             ? ChatErrors.Unreachable(address.Host, (ex.InnerException?.Message ?? ex.Message).TrimEnd('.'))
-            : ServerTrust.RefusedFor(request)
-                ? ChatErrors.Unreachable(address.Host, ChatErrors.CertificateNotTrusted)
-                : ServerTrust.Checked(request)
-                    ? ChatErrors.Unreachable(address.Host, ChatErrors.SecureConnectionFailed)
-                    : ChatErrors.NoHttps(address.Host);
+            : ServerTrust.GaveNoCertificate(request)
+                ? ChatErrors.Unreachable(address.Host, ChatErrors.NoCertificate)
+                : ServerTrust.RefusedFor(request)
+                    ? ChatErrors.Unreachable(address.Host, ChatErrors.CertificateNotTrusted)
+                    : ServerTrust.Checked(request)
+                        ? ChatErrors.Unreachable(address.Host, ChatErrors.SecureConnectionFailed)
+                        : ChatErrors.NoHttps(address.Host);
 }

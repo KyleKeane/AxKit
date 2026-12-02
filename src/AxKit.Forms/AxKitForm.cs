@@ -327,7 +327,7 @@ public abstract partial class AxKitForm : Form
             // network contact at every start (docs/axKit/repairs.json R-04).
             var check = CommandPalette.Marked(new ToolStripMenuItem("Check for &updates at start", null, (_, _) => ToggleBundleUpdateCheck()), CommandMark.Act);
             options.DropDownItems.Add(check);
-            CommandPalette.RefreshedOnOpening(options, () => check.Checked = BundleSettings.Load().CheckForUpdates);
+            CommandPalette.RefreshedOnOpening(options, () => check.Checked = BundleSettings.Read().CheckForUpdates);
         }
 
         // Events.md section 9 point 5 (the maintainer's decision of 2026-11-25): the log of events, off until the user
@@ -335,7 +335,7 @@ public abstract partial class AxKitForm : Form
         // reaches nothing outside.
         var eventLog = CommandPalette.Marked(new ToolStripMenuItem("Keep a log of &events", null, (_, _) => ToggleEventLog()), CommandMark.Change);
         options.DropDownItems.Add(eventLog);
-        CommandPalette.RefreshedOnOpening(options, () => eventLog.Checked = BundleSettings.Load().KeepEventLog);
+        CommandPalette.RefreshedOnOpening(options, () => eventLog.Checked = BundleSettings.Read().KeepEventLog);
     }
 
     /// <summary>Options, Keep a log of events: the bundle's switch turned over and saved, followed by this process at once and by every other window at its next activation, its new state said.</summary>
@@ -784,7 +784,7 @@ public abstract partial class AxKitForm : Form
 
         // Never in a test run (docs/axKit/automation.md): a network call, and a logged error when it fails. Never in the
         // Store's copy, which the Microsoft Store keeps current and which asks GitHub only on Check for updates (AX-13.3).
-        if (!BundleInfo.IsDevelopmentBuild && !AutomationChannel.Requested && !PackageIdentity.IsPackaged && BundleSettings.Load().CheckForUpdates)
+        if (!BundleInfo.IsDevelopmentBuild && !AutomationChannel.Requested && !PackageIdentity.IsPackaged && BundleSettings.Read().CheckForUpdates)
         {
             CheckForUpdates(manual: false);
         }
@@ -1511,7 +1511,8 @@ public abstract partial class AxKitForm : Form
     /// <summary>
     /// The settings into their file. A file that cannot be written (read-only, a full disk) is logged every time and
     /// said once in a run (AX-5.9; repairs.md R-63), the way a file that could not be read is said
-    /// (<see cref="SettingsNotSaved"/>).
+    /// (<see cref="SettingsNotSaved"/>); so is the first save passed over because the file could not be read at the
+    /// window's load (R-51, <see cref="SettingsFile.PassedOverOnce"/>).
     /// </summary>
     protected void SaveSettings() => SaveSettings(say: true);
 
@@ -1521,6 +1522,12 @@ public abstract partial class AxKitForm : Form
         try
         {
             Settings.Save(SettingsPath);
+            // R-51: a file not read at this window's load is not written; the first save it passes over says so (the
+            // second look at 3f36a19a, H1: never silence).
+            if (say && Visible && SettingsFile.PassedOverOnce(SettingsPath) is { } passedOver)
+            {
+                SettingsNotSaved(passedOver);
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

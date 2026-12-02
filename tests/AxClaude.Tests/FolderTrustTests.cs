@@ -162,6 +162,101 @@ public sealed class FolderTrustTests
     }
 
     /// <summary>
+    /// Another axClaude window, in a process of its own, saves the file: the file changes and nothing of this
+    /// process's view of it does (R-62's view is a process's own). Its save as that process writes it: the file's
+    /// settings, its change, sealed.
+    /// </summary>
+    private static void AnotherProcessSaves(string path, string folder, bool trust)
+    {
+        var theirs = AppSettings.Saved(path)!;
+        theirs.ChangeTrust(folder, trust);
+        theirs.Seal = SettingsSeal.Of(path, SettingsSeal.Text([theirs.ClaudePath, .. theirs.TrustedFolders]));
+        File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(theirs, SettingsFile.JsonOptions));
+        Assert.Equal(trust, FolderTrust.IsTrusted(AppSettings.Saved(path)!.TrustedFolders, folder));
+    }
+
+    /// <summary>
+    /// H2 of the second look at 3f36a19a (the look's P2): a window's trust change is written as it is, whatever the
+    /// view. Trusted in one window and forgotten in the other, in both orders: the file holds the later change, and the
+    /// window that made it does not trust the folder again at its next start.
+    /// </summary>
+    [Fact]
+    public void A_trust_change_is_written_as_the_window_made_it_whatever_its_view()
+    {
+        using var temp = new TempFolder("axclaude-trust");
+        var path = Path.Combine(temp.Path, "axClaude.json");
+        new AppSettings { TrustedFolders = [@"C:\a"] }.Save(path);
+        var mine = AppSettings.Load(path, out _);
+
+        // The other window trusts b; this one, its list taken from the file, forgets it: back to its view, [a].
+        AnotherProcessSaves(path, @"C:\b", trust: true);
+        mine.TakeTrusted(AppSettings.Saved(path)?.TrustedFolders);
+        Assert.True(FolderTrust.IsTrusted(mine.TrustedFolders, @"C:\b"));
+        mine.ChangeTrust(@"C:\b", trust: false);
+        mine.Save(path);
+        Assert.Equal([@"C:\a"], AppSettings.Saved(path)!.TrustedFolders);
+        mine.TakeTrusted(AppSettings.Saved(path)?.TrustedFolders);
+        Assert.False(FolderTrust.IsTrusted(mine.TrustedFolders, @"C:\b"));
+
+        // The other order: this window trusted b and saved; the other forgets it; this one trusts it again, which
+        // brings its list back to its view.
+        mine.ChangeTrust(@"C:\b", trust: true);
+        mine.Save(path);
+        AnotherProcessSaves(path, @"C:\b", trust: false);
+        mine.TakeTrusted(AppSettings.Saved(path)?.TrustedFolders);
+        Assert.False(FolderTrust.IsTrusted(mine.TrustedFolders, @"C:\b"));
+        mine.ChangeTrust(@"C:\b", trust: true);
+        mine.Save(path);
+        Assert.Equal([@"C:\b", @"C:\a"], AppSettings.Saved(path)!.TrustedFolders);
+    }
+
+    /// <summary>H1 of the second look at 3f36a19a (the look's P1): a look at the file in mid-life while another program holds it stops none of the window's saves.</summary>
+    [Fact]
+    public void A_look_at_a_held_file_in_mid_life_stops_no_save()
+    {
+        using var temp = new TempFolder("axclaude-trust");
+        var path = Path.Combine(temp.Path, "axClaude.json");
+        new AppSettings().Save(path);
+        var mine = AppSettings.Load(path, out _);
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.Null(AppSettings.Saved(path));
+        }
+
+        Assert.NotNull(AppSettings.Saved(path));
+        mine.AnnounceBell = !mine.AnnounceBell;
+        mine.Save(path);
+        Assert.Equal(mine.AnnounceBell, AppSettings.Saved(path)!.AnnounceBell);
+    }
+
+    /// <summary>
+    /// M1 of the second look at 3f36a19a (the look's P3): a save that fails (R-63) keeps the window's trust changes not
+    /// yet written, so the next take of the file's list does not trust a folder just forgotten.
+    /// </summary>
+    [Fact]
+    public void Unsaved_trust_changes_survive_a_failed_save()
+    {
+        using var temp = new TempFolder("axclaude-trust");
+        var path = Path.Combine(temp.Path, "axClaude.json");
+        new AppSettings().Save(path);
+        var mine = AppSettings.Load(path, out _);
+        mine.ChangeTrust(@"C:\a", trust: true);
+        mine.ChangeTrust(@"C:\b", trust: true);
+        mine.Save(path);
+
+        mine.ChangeTrust(@"C:\b", trust: false);
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Assert.ThrowsAny<IOException>(() => mine.Save(path));
+        }
+
+        mine.TakeTrusted(AppSettings.Saved(path)?.TrustedFolders);
+        Assert.False(FolderTrust.IsTrusted(mine.TrustedFolders, @"C:\b"));
+        mine.Save(path);
+        Assert.Equal([@"C:\a"], AppSettings.Saved(path)!.TrustedFolders);
+    }
+
+    /// <summary>
     /// H1 of the second look at 1efae85d (the look's probe A): a file held by another program at the window's load is
     /// not the window's; a background read of it later lifts nothing, gives no list to take, and the next save leaves
     /// the file whole (the claude path, the trusted folders, every setting).

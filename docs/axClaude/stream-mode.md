@@ -280,6 +280,10 @@ mode each is simply absent, and the window says so where the user would look for
   inside the save's mutex, so another window never writes a forgotten folder back and a trust and a forget one after
   the other end as the last says; the window asks and Forget checks over the file's list as it is then, read off the
   window's thread, so a folder another window forgot is not trusted here (the second look at 1efae85d, M1 and L1).
+  The list so made is written as it is, never compared with what the window held at its start, so a forget made after
+  another window trusted the folder is kept (the second look at 3f36a19a, H2); the window's changes are let go only
+  once a save has written them, so a save that fails keeps them, and a folder just forgotten is not trusted again at
+  the next start (M1 of that look).
   Folders are compared without regard to case: a case-sensitive folder (one of WSL, or one git made so) is rare,
   and two folders of it that differ in case alone count as one (L5). The words are section 12's.
 - SM-7.2 **Nothing runs without the user's word that would have asked with the screen source.** The stream source

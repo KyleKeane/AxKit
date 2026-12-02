@@ -218,6 +218,11 @@ public sealed class AppSettings : ConsoleSettings
             // save; a retired member Sanitize took out stays in the view as read, so that the save drops it.
             SettingsFile.TakeView(path, settings, asRead);
         }
+        else
+        {
+            // R-51: the window's own load did not open the file, so no save of this run writes it.
+            SettingsFile.PassOver(path);
+        }
 
         return settings;
     }
@@ -298,20 +303,27 @@ public sealed class AppSettings : ConsoleSettings
         Seal = SettingsSeal.Of(path, SealedText());
         // R-62: what another window saved meanwhile is kept, from a file whose seal checks, and sealed anew. The trusted
         // folders are the file's as it is now, read inside the save's mutex, with this window's changes made over them
-        // (the second look at 1efae85d, M1 and L1).
+        // (the second look at 1efae85d, M1 and L1), and are written as that makes them, never taken back by the view
+        // (the second look at 3f36a19a, H2).
         if (SettingsFile.Save(path, this,
             file => file.SealHolds(path),
             merged => merged.Seal = SettingsSeal.Of(path, merged.SealedText()),
             own =>
             {
                 own.TakeTrusted(Saved(path)?.TrustedFolders);
-                own._trustChanges.Clear();
                 own.Seal = SettingsSeal.Of(path, own.SealedText());
-            }))
+            },
+            alwaysMine: [TrustedFoldersMember]))
         {
+            // Only once they are written (the second look at 3f36a19a, M1): a save that throws (R-63) or passes the file
+            // over (R-51) keeps them, to be made again over the file's list at the next take or save.
+            _trustChanges.Clear();
             SettingsSeal.Remember(path);
         }
     }
+
+    /// <summary>The JSON name of <see cref="TrustedFolders"/>, the member every save writes as this window made it (<see cref="Save"/>).</summary>
+    private const string TrustedFoldersMember = "trustedFolders";
 
     /// <summary>The folders this window trusted or forgot since its last save, in order (CC-D5): made over the file's list at the save, which may hold another window's changes.</summary>
     private readonly List<(string Folder, bool Trust)> _trustChanges = [];

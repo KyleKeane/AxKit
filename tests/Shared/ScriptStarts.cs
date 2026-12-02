@@ -22,8 +22,15 @@ internal static class ScriptStarts
         public override string ToString() => $"{File}:{Line}";
     }
 
-    /// <summary>The names of the programs a <c>run</c> step of a script that is not live must not start: Claude Code and axKit itself (which would start a window outside the run).</summary>
-    public static readonly IReadOnlyList<string> RefusedPrograms = ["claude", "claude.exe", "claude.cmd", "claude.ps1", "AxKit", "AxKit.exe"];
+    /// <summary>
+    /// The names of the programs a <c>run</c> step of a script that is not live must not start, compared with a word's
+    /// file name without its extension: Claude Code (its program, npm's package <c>@anthropic-ai/claude-code</c>) and
+    /// axKit itself (which would start a window outside the run).
+    /// </summary>
+    public static readonly IReadOnlyList<string> RefusedPrograms = ["claude", "claude-code", "AxKit"];
+
+    /// <summary>The programs that start another program named among their own words (a shell, a start, npm's runners, a for loop's do): every word after one of them, to the next operator, is read as a program.</summary>
+    private static readonly IReadOnlyList<string> Starters = ["cmd", "powershell", "pwsh", "start", "call", "npx", "npm", "node", "wsl", "bash", "do", "runas", "conhost", "wt"];
 
     /// <summary>Every script file of the two folders.</summary>
     public static IEnumerable<string> Files(string root) =>
@@ -55,15 +62,17 @@ internal static class ScriptStarts
         // Any white space after the verb, though the runner splits on a space alone: the check fails closed.
         var step = Step(line);
         var space = step.IndexOfAny([' ', '\t']);
-        if (space < 0 || step[..space] is not ("start" or "launch"))
+        if ((space < 0 ? step : step[..space]) is not ("start" or "launch"))
         {
             return null;
         }
 
-        var words = Words(step[(space + 1)..]);
+        var words = space < 0 ? [] : Words(step[(space + 1)..]);
         if (words.Count == 0)
         {
-            return null;
+            // A bare start or launch: AxKit.exe with no arguments is axClaude over the real program (the second look at
+            // 3f36a19a, H3).
+            return new Start(string.Empty, 0, "claude", []);
         }
 
         var first = words[0];
@@ -75,30 +84,134 @@ internal static class ScriptStarts
     }
 
     /// <summary>
-    /// Whether a line is a <c>run</c> step that starts Claude Code or axKit itself: any of its words, split as Windows
-    /// splits a command line and then on the shell's <c>&amp; | ( ) &lt; &gt;</c>, that names one of <see cref="RefusedPrograms"/>.
+    /// Whether a line is a <c>run</c> step that starts Claude Code or axKit itself (the second looks at 1efae85d, L4, and
+    /// at 3f36a19a, H3). The command is read as cmd.exe runs it, failing closed: the carets taken away, the quotes taken
+    /// away and every word split on white space (a shell's quoted command, <c>cmd /c "claude --version"</c>, is words of
+    /// its own), the operators <c>&amp; | ( )</c> splitting commands. A program is the first word of each command, and
+    /// every word after a program that starts others (<see cref="Starters"/>: <c>cmd</c>, <c>powershell -Command</c>,
+    /// <c>npx</c>, <c>start</c>, a for loop's <c>do</c>); it is refused when its file name without its extension is one
+    /// of <see cref="RefusedPrograms"/> (<c>C:\x\.local\bin\claude</c>, <c>@anthropic-ai/claude-code</c>). A program that is a file the
+    /// script wrote (<paramref name="files"/>: its path under the run's folder and its text) is read too, every word of
+    /// its text a program. A folder named Claude given to mkdir is no program; findstr's search text is none.
     /// </summary>
-    public static bool RunsRefusedProgram(string line)
+    public static bool RunsRefusedProgram(string line, IReadOnlyDictionary<string, string>? files = null)
     {
         var step = Step(line);
-        if (!step.StartsWith("run ", StringComparison.Ordinal))
+        return step.StartsWith("run ", StringComparison.Ordinal) && Programs(step[4..], everyWord: false).Any(word => Refused(word, files, 0));
+    }
+
+    /// <summary>The lines of a script whose <c>run</c> steps start Claude Code or axKit itself (<see cref="RunsRefusedProgram"/>), by number from 1, with the files the script's <c>file</c> steps wrote before each.</summary>
+    public static IEnumerable<int> RefusedRuns(IReadOnlyList<string> lines)
+    {
+        var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var step = Step(lines[i]);
+            if (step.StartsWith("file ", StringComparison.Ordinal) && FileStep(step[5..]) is var (name, text))
+            {
+                files[name] = text;
+            }
+
+            if (RunsRefusedProgram(lines[i], files))
+            {
+                yield return i + 1;
+            }
+        }
+    }
+
+    /// <summary>A <c>file</c> step's path and text as the runner reads them (<c>Run.Step</c>): the path to the first space, or in quotes; the text after it, its <c>\n</c> a line end.</summary>
+    private static (string Name, string Text)? FileStep(string rest)
+    {
+        var quoted = rest.StartsWith('"') && rest.IndexOf('"', 1) > 0;
+        var at = quoted ? rest.IndexOf('"', 1) + 1 : rest.IndexOf(' ');
+        var name = quoted ? rest[1..(at - 1)] : at < 0 ? rest : rest[..at];
+        var text = at < 0 || at >= rest.Length ? string.Empty : rest[(at + 1)..];
+        return name.Length == 0 ? null : (Path.GetFullPath(Path.Combine(@"C:\run", name)), text.Replace("\\n", "\n"));
+    }
+
+    /// <summary>
+    /// The words of a command text that are programs: each command's first word, and every word after a starter; with
+    /// <paramref name="everyWord"/>, every word. A quoted text is a word as it stands (a path with a blank) and is read
+    /// again as a command of its own (a shell's quoted command); the operators split commands outside quotes.
+    /// </summary>
+    private static IEnumerable<string> Programs(string text, bool everyWord)
+    {
+        var first = true;
+        var started = false;
+        foreach (var word in Words(text.Replace("^", string.Empty)))
+        {
+            var quoted = word.Any(char.IsWhiteSpace);
+            foreach (var part in quoted ? [word] : Regex.Split(word, @"([&|()])"))
+            {
+                if (part is "&" or "|" or "(" or ")")
+                {
+                    first = true;
+                    started = false;
+                    continue;
+                }
+
+                var bare = part.Trim('@', '\'', ';', ',', ' ');
+                if (bare.Length == 0)
+                {
+                    continue;
+                }
+
+                if (everyWord || first || started)
+                {
+                    yield return bare;
+                    started |= Starters.Contains(Path.GetFileNameWithoutExtension(bare), StringComparer.OrdinalIgnoreCase);
+                }
+
+                first = false;
+                if (quoted)
+                {
+                    foreach (var inner in Programs(bare, everyWord))
+                    {
+                        yield return inner;
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>A program word that names a refused program, or a file the script wrote whose text does (read to a depth of three).</summary>
+    private static bool Refused(string word, IReadOnlyDictionary<string, string>? files, int depth)
+    {
+        string name;
+        try
+        {
+            name = Path.GetFileNameWithoutExtension(word);
+        }
+        catch (ArgumentException)
+        {
+            return true;
+        }
+
+        // npm's package with its version: claude-code@latest.
+        var version = name.Length > 1 ? name.IndexOf('@', 1) : -1;
+        name = version > 0 ? name[..version] : name;
+
+        if (RefusedPrograms.Contains(name, StringComparer.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        if (files is null || depth >= 3)
         {
             return false;
         }
 
-        // Words as Windows splits them, a quoted text one word (findstr's "for Claude Code's version" names no program).
-        return Words(step[4..])
-            .SelectMany(word => word.Split(['&', '|', '(', ')', '<', '>'], StringSplitOptions.RemoveEmptyEntries))
-            .Any(word => word.Length > 0 && Refused(word));
-    }
+        string path;
+        try
+        {
+            path = Path.GetFullPath(Path.Combine(@"C:\run", word.Replace("{temp}", @"C:\run", StringComparison.Ordinal)));
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return false;
+        }
 
-    /// <summary>A word that names a refused program: a bare name as the shell finds it on the path ("claude", "AxKit.exe"), or a path whose file has a program's extension ("C:\x\claude.exe"); a folder named Claude is none.</summary>
-    private static bool Refused(string word)
-    {
-        var name = Path.GetFileName(word);
-        return name == word
-            ? RefusedPrograms.Contains(word, StringComparer.OrdinalIgnoreCase)
-            : Path.HasExtension(name) && RefusedPrograms.Contains(name, StringComparer.OrdinalIgnoreCase);
+        return files.TryGetValue(path, out var text) && Programs(text, everyWord: true).Any(inner => Refused(inner, files, depth + 1));
     }
 
     /// <summary>The value after an option of the window's own, null without it.</summary>

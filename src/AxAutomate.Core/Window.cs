@@ -166,6 +166,21 @@ public sealed class Window : IDisposable
         }
     }
 
+    /// <summary>
+    /// The run's guard over Claude Code (the second look at 3f36a19a, H3) put into the variables of a process the run
+    /// starts: <see cref="AxKit.Core.AutomationEnvironment.NoRealClaudeVariable"/> set to the run's folder for a run that
+    /// is not live (<paramref name="standInFolder"/>). A guard the runner itself inherited is never lifted or moved (a
+    /// run inside a run's window, axAutomate's script 02): a live workflow there stays under the outer run's guard.
+    /// </summary>
+    public static void GuardClaude(IDictionary<string, string?> variables, string? standInFolder)
+    {
+        var name = AxKit.Core.AutomationEnvironment.NoRealClaudeVariable;
+        if (standInFolder is not null && !(variables.TryGetValue(name, out var inherited) && !string.IsNullOrEmpty(inherited)))
+        {
+            variables[name] = Path.GetFullPath(standInFolder);
+        }
+    }
+
     /// <summary>The window of a process started with <see cref="Create"/>, joined through its pipe with the run's secret.</summary>
     public static Window Start(int id, string secret) => new(Process.GetProcessById(id), secret);
 
@@ -173,13 +188,16 @@ public sealed class Window : IDisposable
     /// AxKit.exe with the arguments, on the desktop (null: the user's own), with the run's secret and folder in its
     /// environment alone: the variables are handed to the child in its own environment block and never set on this
     /// process, so that nothing else this process starts inherits them (security audit S-11; the window axAutomate,
-    /// which runs workflows too, starts the user's own windows as well). Returns the process id.
+    /// which runs workflows too, starts the user's own windows as well). <paramref name="standInFolder"/>: for a run that
+    /// is not live, the run's folder as <see cref="AxKit.Core.AutomationEnvironment.NoRealClaudeVariable"/>, so that no
+    /// process under the window starts the real Claude Code (the second look at 3f36a19a, H3); null leaves it out.
+    /// Returns the process id.
     /// </summary>
-    public static int Create(string exe, string arguments, string? desktop, string home, string secret)
+    public static int Create(string exe, string arguments, string? desktop, string home, string secret, string? standInFolder)
     {
         // This process's own block as Windows keeps it, so that the hidden per-drive folders (=C:=C:\...) reach the
         // child as an inherited block would carry them; Environment.GetEnvironmentVariables leaves them out.
-        var variables = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var variables = new SortedDictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         var own = Native.GetEnvironmentStringsW();
         try
         {
@@ -202,6 +220,7 @@ public sealed class Window : IDisposable
         variables[AxKit.Core.AutomationEnvironment.SecretVariable] = secret;
         // The run's own settings, logs and recently closed list, never the user's (AppPaths).
         variables[AxKit.Core.AutomationEnvironment.HomeVariable] = home;
+        GuardClaude(variables, standInFolder);
         var block = new StringBuilder();
         foreach (var (name, value) in variables)
         {
