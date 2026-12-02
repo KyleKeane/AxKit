@@ -166,6 +166,53 @@ The assistant's own changes with them: builders stop recording window passes (th
 commit); the return page carries only decisions that change what the maintainer hears or presses, his privacy or
 security, each stage's entries folded into one paragraph when the stage ends; a brief names its risk class.
 
+### The second part of the audit: what is over-built (2026-12-02, at the maintainer's word: "bloat is vulnerability so we need to keep things extremely essentialist ... do not be shy about asserting any changes")
+
+Two read-only audits, one of the week's code and one of the scaffolding, and the owed look at ca1859f5 (no High, no
+Medium: its chain is closed, its Lows one item).
+
+What they found:
+
+- **The threat model drifted** to "hostile code already running as the user". No program of the same account can
+  defend against that; Windows does (the firewall, BitLocker, the account's boundary). Most of axChat's heaviest
+  machinery serves it: the suspended start from held and hashed files (about 1,070 lines), the watchdog that samples
+  what the firewall rule enforces and can stop the model on a failed read (about 660), https with a certificate and a
+  private key written to disk for a path that has no wire, this computer's loopback (about 600), keyed marks inside a
+  file that is already encrypted whole. axChat is 9,360 lines after three days; about 5,000 would do the same for one
+  user, and about 2,500 lines of tests go with the rest. It has never been released, and already carries migrations of
+  its own formats of a few hours.
+- **Work spent on code about to go**: eleven review rounds on axClaude's screen message path (about 2,400 lines, 2,600
+  of tests) in the days before the screen's deletion was decided. The screen source in all is about 8,000 lines of
+  code, 11,000 of tests, 225 recordings, 63 window scripts and about 120,000 words of documents.
+- **axGIT's allow-list** of 58 settings refuses a repository with its own user.name or user.email, which is ordinary.
+- **The notes break rule B-10**: axChat's Core notes are 25,000 characters; the sources cite review rounds 303 times;
+  test files are named after rounds (SecondLookTests, KeptThirdLookTests).
+- **The scaffolding**: 980,000 words of Markdown (54 hours of speech); records and generated pages nobody reads,
+  rewritten in a fifth of all commits; 13 of the 16 quick checks exist to hold a committed page to its source; half of
+  the commits' item lines name an umbrella or none; seven homes for open work; a tool written yesterday already has
+  its own bug item. A lock in a script the assistant can edit is a reminder, not a wall: the walls are GitHub's build,
+  a release at the maintainer's word, and his ear.
+
+What the assistant proposes (each the maintainer's to decide; nothing of it is done):
+
+1. **One sentence of threat model** in the bundle's SPEC: axKit does not defend against code already running as the
+   user; it keeps secrets from other accounts, from the network and from its own logs, reports and AI tools.
+2. **axChat pruned before it ships**: the server started plainly in a job with its exact arguments and clean
+   environment (kept, well built); no watchdog, the firewall rule as the control and its state said; plain http on
+   this computer and https by Windows' own verdict elsewhere, no pins; kept conversations as one encrypted file each;
+   no migrations; the data-flow file folded into the outside-calls page.
+3. **Delete first, then hear**: the screen source goes as soon as the maintainer has used the stream (gate G0), before
+   any hearing or audit is spent on it; axClaude stays the Claude Code window, on the stream, and axChat gets one entry
+   that opens it, so that a private local conversation and one that goes to Anthropic stay two apps. The merge into
+   one window is decided again after both are small.
+4. **Stages C, D and E made small**: one table of each app's kind of data beside the list of apps, with one test; one
+   page of threat model and one look for the seven pieces that hold secrets or run downloaded code (axPass, axClip,
+   axChat, axTerminal, the AI tools, the report sender, the updater with the installer); of the locks only the NVDA
+   pass before a release and the unverified outside program.
+5. **The scaffolding cut** (the assistant's own, done as it goes): dated records and finished plans deleted, git being
+   the archive; the repairs pages; pages nobody reads; tests that read scripts for wording; tools never used; the
+   priorities list down to live work, with no umbrella items.
+
 ## 5. Where it stands
 
 - 2026-12-01: written. Stage A running (K3). Stages C and E wait for their specifications with Fable.
