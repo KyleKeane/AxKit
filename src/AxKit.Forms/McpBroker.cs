@@ -12,34 +12,45 @@ namespace AxKit.Forms;
 /// <summary>
 /// <c>AxKit.exe mcp</c> (docs/axKit/mcp.md MC-1.1, MC-6): the broker an AI client starts as its child and speaks MCP to
 /// over standard input and output. It holds no window and no state of the apps: each tool call is a connection to one
-/// window's pipe (<see cref="McpChannel"/>), which this Windows account alone may open, or the broker's own work (the apps, the open windows, opening an app). Before any of it: the
-/// setting is on, the client is within ten calls a second, and the program that started the broker is paired, or the
-/// user is asked in the newest axKit window. Every call is written to the audit log.
+/// window's pipe (<see cref="McpChannel"/>), which this Windows account alone may open and which is answered only
+/// when this account owns it (<see cref="UserPipe.Connect(string, PipeDirection, int)"/>), or the broker's own work
+/// (the apps, the open windows, opening an app). The two switches are the permission (MC-6.4, the maintainer's
+/// decision of 2026-12-02): the broker asks the first for its answer's words, and each window asks both again,
+/// which is what counts. A call a window answered is written to the log by that window (MC-6.6); the broker writes
+/// only what no window answered.
 /// </summary>
 public static class McpBroker
 {
     private static readonly JsonSerializerOptions Readable = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    /// <summary>How long a window may take to answer one request; a pairing waits for the user (<see cref="McpChannel.PairingWait"/>).</summary>
+    /// <summary>How long a window may take to answer one request.</summary>
     private const int AnswerMs = 10_000;
 
     /// <summary>How long a run may take to answer (MC-7.1): the window's thread, then what it says, then its state.</summary>
     private const int RunAnswerMs = 25_000;
 
+    /// <summary>
+    /// The longest answer of a window that is read: eight times the longest text a window gives
+    /// (<see cref="McpChannel.MaxText"/>), which holds that text with every character of it escaped. A longer line
+    /// ends the exchange, and the call is answered as one no window answered.
+    /// </summary>
+    private const int MaxAnswer = 8 * McpChannel.MaxText;
+
+    /// <summary>Whether a window answered a request of the call in hand, and so wrote its line in the log; the broker runs one call at a time.</summary>
+    private static bool _windowAnswered;
+
     /// <summary>Runs until the client closes standard input.</summary>
     public static void Run()
     {
-        var program = ThisProgram.ParentId() is { } parent ? ThisProgram.ImageOf(parent) : null;
-        var rate = new McpRate();
-        var clock = Stopwatch.StartNew();
         McpProtocol? protocol = null;
         protocol = new McpProtocol(() => McpTools.All, (tool, arguments) =>
         {
             var name = protocol!.ClientName;
             McpResult result;
+            _windowAnswered = false;
             try
             {
-                result = Call(tool, arguments, name, program, rate, clock.ElapsedMilliseconds);
+                result = Call(tool, arguments, name);
             }
             catch (Exception ex)
             {
@@ -48,13 +59,20 @@ public static class McpBroker
                 result = new McpResult("axKit could not do it: " + ex.Message, true);
             }
 
-            McpAudit.Write(name, program ?? "unknown program", tool, arguments.ToJsonString(), McpAudit.Result(tool, result.IsError, result.Text));
+            if (!_windowAnswered)
+            {
+                // MC-6.6: the broker's own work and what no window answered (the access off, no such window, an app
+                // the broker started itself); the program is the one that started this broker, as a record.
+                var program = ThisProgram.ParentId() is { } parent ? ThisProgram.ImageOf(parent) : null;
+                McpAudit.Write(name, program ?? McpAudit.UnknownProgram, tool, arguments.ToJsonString(), McpAudit.Result(tool, result.IsError, result.Text));
+            }
+
             return result;
         });
 
         // Outside call, pipe, AI tools: the standard input of the MCP server process ("AxKit.exe mcp"), on which the
-        // paired AI tool, Claude Code, sends its requests; the answers go back on standard output; on this computer,
-        // never over the network.
+        // AI tool that started it, Claude Code, sends its requests; the answers go back on standard output; on this
+        // computer, never over the network.
         using var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
         using var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true, NewLine = "\n" };
         while (input.ReadLine() is { } line)
@@ -66,45 +84,18 @@ public static class McpBroker
         }
     }
 
-    private static McpResult Call(string tool, JsonObject arguments, string client, string? program, McpRate rate, long now)
+    private static McpResult Call(string tool, JsonObject arguments, string client)
     {
-        if (!rate.Allow(now))
-        {
-            return new McpResult($"More than {McpRate.PerSecond} calls a second: wait a moment.", true);
-        }
-
-        var settings = McpAccess.Load();
-        if (!settings.Enabled)
+        // MC-6.1: asked here for the answer's words; every window asks it again at each connection, which counts.
+        if (!McpAccess.Enabled)
         {
             return new McpResult("axKit's AI tools access is off. The user turns it on in any axKit window: axKit menu, AI tools, Let AI tools read and open axKit.", true);
         }
 
-        if (program is null)
-        {
-            return new McpResult("axKit cannot tell which program started it, so it cannot ask the user about it.", true);
-        }
-
-        if (!McpAccess.MayPair(program))
-        {
-            return new McpResult($"axKit was started by {Path.GetFileName(program)}, which runs any script it is given; only a client program of its own can be allowed.", true);
-        }
-
-        if (McpAccess.Find(settings, program) is null && Environment.TickCount64 < _deniedUntil)
-        {
-            return new McpResult($"The user did not allow {client} a moment ago; it is not asked again within a minute.", true);
-        }
-
-        if (McpAccess.Find(settings, program) is null && Pair(client, program) is { } refusal)
-        {
-            return new McpResult(refusal, true);
-        }
-
         if (tool == McpTools.Run)
         {
-            // MC-7: the switch asked here for the answer's words and again by the window, whose answer is the one that
-            // counts; the client named as the pairing knows it, not as this session's initialize says.
-            var current = McpAccess.Load();
-            if (!McpAccess.RunsCommandsIn(current))
+            // MC-7: the switch asked here for the answer's words and again by the window, whose answer is the one that counts.
+            if (!McpAccess.RunsCommands)
             {
                 return new McpResult(McpRun.SwitchOff, true);
             }
@@ -114,16 +105,14 @@ public static class McpBroker
                 return new McpResult("No such window: axkit_windows lists the ids.", true);
             }
 
-            var paired = McpAccess.Find(current, program)?.Name ?? client;
-            var run = "run " + JsonSerializer.Serialize(new { command = McpProtocol.Text(arguments["command"]), menu = McpProtocol.Text(arguments["menu"]), text = McpProtocol.Text(arguments["text"]), client = paired });
+            var run = "run " + JsonSerializer.Serialize(new { command = McpProtocol.Text(arguments["command"]), menu = McpProtocol.Text(arguments["menu"]), text = McpProtocol.Text(arguments["text"]), client });
             return Ask(target, run, RunAnswerMs);
         }
 
         if (tool == McpTools.Field)
         {
             // MC-7.10: as a run, the switch asked here for the answer's words and again by the window.
-            var current = McpAccess.Load();
-            if (!McpAccess.RunsCommandsIn(current))
+            if (!McpAccess.RunsCommands)
             {
                 return new McpResult(McpRun.SwitchOff, true);
             }
@@ -133,42 +122,37 @@ public static class McpBroker
                 return new McpResult("No such window: axkit_windows lists the ids.", true);
             }
 
-            var paired = McpAccess.Find(current, program)?.Name ?? client;
             var select = arguments["select"] is System.Text.Json.Nodes.JsonValue value && value.TryGetValue<bool>(out var yes) && yes;
-            return Ask(target, "field " + JsonSerializer.Serialize(new { field = McpProtocol.Text(arguments["field"]), select, client = paired }));
+            return Ask(target, "field " + JsonSerializer.Serialize(new { field = McpProtocol.Text(arguments["field"]), select, client }));
         }
 
         if (tool == McpTools.DraftReport)
         {
-            // MC-9.11: the newest axKit window opens its report form with the draft; nothing is sent by the tool.
-            if (McpReport.Refusal(McpProtocol.Text(arguments["text"])) is { } badDraft)
-            {
-                return new McpResult(badDraft, true);
-            }
-
+            // MC-9.11: the newest axKit window opens its report form with the draft, and refuses one that is empty or
+            // too long (McpReport.Refusal, the window's since 2026-12-02); nothing is sent by the tool.
             if (Windows().FirstOrDefault() is not { } newest)
             {
                 return new McpResult("Open any axKit window first: the report form opens in one.", true);
             }
 
-            var drafter = McpAccess.Find(McpAccess.Load(), program)?.Name ?? client;
-            return Ask(newest.Pipe, "report " + JsonSerializer.Serialize(new { text = McpProtocol.Text(arguments["text"]), kind = McpProtocol.Text(arguments["kind"]), client = drafter }));
+            return Ask(newest.Pipe, "report " + JsonSerializer.Serialize(new { text = McpProtocol.Text(arguments["text"]), kind = McpProtocol.Text(arguments["kind"]), client }));
         }
 
         if (tool == McpTools.Offer)
         {
-            return Offer(arguments, McpAccess.Find(McpAccess.Load(), program)?.Name ?? client);
+            return Offer(arguments, client);
         }
 
         if (McpTools.AppTools.TryGetValue(tool, out var appTool))
         {
-            return AppTool(tool, appTool.App, appTool.Changes, arguments, McpAccess.Find(McpAccess.Load(), program)?.Name ?? client);
+            return AppTool(tool, appTool.App, appTool.Changes, arguments, client);
         }
 
         if (McpTools.WindowRequests.TryGetValue(tool, out var request))
         {
+            // The client's name rides with a read too, for the line the window writes in the log (MC-6.6).
             return McpProtocol.Text(arguments["window"]) is { } id && PipeOf(id) is { } pipe
-                ? Ask(pipe, request)
+                ? Ask(pipe, request + " " + JsonSerializer.Serialize(new { client }))
                 : new McpResult("No such window: axkit_windows lists the ids.", true);
         }
 
@@ -176,7 +160,7 @@ public static class McpBroker
         {
             McpTools.Apps => new McpResult(JsonSerializer.Serialize(Dispatch.Apps.Select(app => new { verb = app.Verb, name = app.Name, opens = app.Opens.ToString().ToLowerInvariant(), read = !McpTools.NeverRead.Contains(app.Verb), asksFirst = McpTools.StartsAProgram.Contains(app.Verb) }), Readable)),
             McpTools.Windows => new McpResult(JsonSerializer.Serialize(Windows().Select(w => new { window = w.Id, app = w.App, title = w.Title }), Readable)),
-            McpTools.Open => Open(McpProtocol.Text(arguments["app"]), McpProtocol.Text(arguments["path"]), McpAccess.Find(McpAccess.Load(), program)?.Name ?? client),
+            McpTools.Open => Open(McpProtocol.Text(arguments["app"]), McpProtocol.Text(arguments["path"]), client),
             _ => new McpResult($"No tool {tool}.", true),
         };
     }
@@ -255,33 +239,6 @@ public static class McpBroker
         return ancestors;
     }
 
-    /// <summary>MC-6.4: the user asked in the newest axKit window; null when allowed, else what to tell the client.</summary>
-    private static string? Pair(string client, string program)
-    {
-        if (Windows().FirstOrDefault() is not { } newest)
-        {
-            // A window that is hidden (put away, or a hotkey window in the background) is not among them (MC-6.2).
-            return McpAccess.NoWindowToAllowIn(client);
-        }
-
-        var request = "pair " + JsonSerializer.Serialize(new { name = client, program });
-        switch (McpAccess.PairingOf(Exchange(newest.Pipe, request, (int)McpChannel.PairingWait.TotalMilliseconds + 5000)))
-        {
-            case PairingAnswer.Allowed:
-                return null;
-            case PairingAnswer.Busy:
-                return "The axKit window is showing the user something else; ask again once it is answered.";
-            case PairingAnswer.NoAnswer:
-                // The window was busy, hidden or gone, or its answer did not come: the user was not asked, so this
-                // is no Deny and holds nothing (review, 2026-11-27).
-                return McpAccess.WindowDidNotAnswer;
-            default:
-                // A Deny holds for a minute: a client that asks again at once does not wear the user down.
-                _deniedUntil = Environment.TickCount64 + 60_000;
-                return $"The user did not allow {client} to use axKit.";
-        }
-    }
-
     /// <summary>A window's answer to one request, as the tool's text.</summary>
     private static McpResult Ask(string pipe, string request, int timeoutMs = AnswerMs)
     {
@@ -306,9 +263,6 @@ public static class McpBroker
             return new McpResult("The window's answer could not be read.", true);
         }
     }
-
-    /// <summary>Until when a client the user just denied is refused without asking (milliseconds of <see cref="Environment.TickCount64"/>).</summary>
-    private static long _deniedUntil;
 
     private sealed record OpenWindow(string Id, string Pipe, string App, string Title, long Handle, uint ProcessId);
 
@@ -366,17 +320,26 @@ public static class McpBroker
     /// </summary>
     private static string? Exchange(string pipeName, string request, int timeoutMs) => Exchange(pipeName, request, timeoutMs, out _);
 
-    /// <summary>As above; <paramref name="sent"/> says whether the request was written to the window's pipe, for a caller that must know whether the window may be acting on it though no answer came.</summary>
+    /// <summary>
+    /// As above; <paramref name="sent"/> says whether the request was written to the window's pipe, for a caller that
+    /// must know whether the window may be acting on it though no answer came. Nothing is written to a pipe of the
+    /// right name that this user does not own (the second look at d439333f, M1): it is no window. The answer is one
+    /// line of at most <see cref="MaxAnswer"/> characters; a longer one ends the exchange.
+    /// </summary>
     private static string? Exchange(string pipeName, string request, int timeoutMs, out bool sent)
     {
         sent = false;
         try
         {
-            // Identification only: the window may learn who connected, never act as this user.
             // Outside call, pipe, AI tools: connects to one axKit window's pipe to ask it what it shows, for the AI
             // tool's request (docs/axKit/mcp.md MC-6.3).
-            using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.None, System.Security.Principal.TokenImpersonationLevel.Identification);
-            pipe.Connect(2000);
+            using var pipe = UserPipe.Connect(pipeName, PipeDirection.InOut, 2000);
+            if (pipe is null)
+            {
+                Log.Info("A pipe named as an axKit window's is not this user's own; nothing was sent to it");
+                return null;
+            }
+
             using var reader = new StreamReader(pipe, new UTF8Encoding(false));
             using var writer = new StreamWriter(pipe, new UTF8Encoding(false)) { AutoFlush = true };
 
@@ -385,8 +348,15 @@ public static class McpBroker
             // the flag went up before the write, and a pipe that broke there read as "may be starting").
             writer.WriteLine(request);
             sent = true;
-            var answer = reader.ReadLineAsync();
-            return answer.Wait(timeoutMs) ? answer.Result : null;
+            var answer = Task.Run(() => UserPipe.ReadLine(reader, MaxAnswer));
+            if (!answer.Wait(timeoutMs) || answer.Result is not { } line)
+            {
+                return null;
+            }
+
+            // A window that answered wrote the call's line in the log (MC-6.6); a hello is no call.
+            _windowAnswered |= request != "hello";
+            return line;
         }
         catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException or JsonException or InvalidOperationException or AggregateException)
         {
@@ -434,7 +404,7 @@ public static class McpBroker
 
         if (window is not null)
         {
-            var answer = Exchange(window.Pipe, "start " + JsonSerializer.Serialize(new { arguments }), RunAnswerMs, out var sent);
+            var answer = Exchange(window.Pipe, "start " + JsonSerializer.Serialize(new { arguments, client }), RunAnswerMs, out var sent);
             switch (McpTools.StartOutcomeOf(answer, sent))
             {
                 case McpTools.StartOutcome.Opened:
@@ -446,6 +416,9 @@ public static class McpBroker
                     break;
             }
         }
+
+        // The broker's own act from here on, whatever a window answered before it: the broker writes its line (MC-6.6).
+        _windowAnswered = false;
 
         // Through the shell, which hands the new process none of this one's handles: a window holding the client's
         // output pipe would keep the client waiting for its end after the broker is gone.

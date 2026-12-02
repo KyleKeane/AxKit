@@ -519,7 +519,7 @@ Non-goals:
   outgoing traffic, read from the registry, read only
   (`HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules`: the rule
   axChatLocal offers, found by its name and the program's path: a rule named as the command above names it, "axKit:
-  axChatLocal's server", or "axKit: axChat's server" as the command named it before the rename, with `Active=TRUE`,
+  axChatLocal's server", with `Active=TRUE`,
   `Dir=Out`, `Action=Block` and `App=` the program's path; no other rule of the user's is judged): "Windows Firewall has an active rule that
   blocks outgoing traffic of llama-server.exe; it holds while Windows Firewall is on", "Windows Firewall has no active rule that blocks outgoing traffic of
   llama-server.exe: ...", or, when the rules cannot be read, "Whether a Windows Firewall rule blocks outgoing traffic

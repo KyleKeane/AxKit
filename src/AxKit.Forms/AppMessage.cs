@@ -53,15 +53,15 @@ public static class AppMessage
 
     /// <summary>
     /// Why a hand-over is refused by the window it reached, null when it is taken (2026-11-15, the review of FR-9.6):
-    /// the sender names a window of its own in the message's wParam, and the receiving window takes the message only
-    /// when that window belongs to a process of this very program file, the comparison the sender makes of its target
-    /// (S-13). It stops a program that merely knows the message's shape; it is not proof, since a program of the
-    /// user's can name a window that is not its own, which is why a "message" is still said aloud (R-07) and an
-    /// "end" still asks before anything is lost.
+    /// the sender names a window of its own in the message's wParam, and a window of a test run takes the message
+    /// only when that window belongs to a process of the run, the comparison the sender makes of its target
+    /// (<see cref="BundleWindows.Reachable(nint)"/>). It keeps a run and the user's own windows apart and guards
+    /// nothing else: which program file sent it is not asked (the maintainer's decision of 2026-12-02, bundle
+    /// AX-11.13), a "message" is said aloud (R-07) and an "end" asks before anything is lost.
     /// </summary>
-    public static string? SenderRefusal(bool namesWindow, bool windowIsThisProgram) =>
+    public static string? SenderRefusal(bool namesWindow, bool windowInReach) =>
         !namesWindow ? "the hand-over names no sending window"
-        : !windowIsThisProgram ? "the hand-over's sending window is not this program's"
+        : !windowInReach ? "the hand-over's sending window is not of this test run"
         : null;
 
     /// <summary>The text of a message: the verb on the first line, then one path per line.</summary>
@@ -106,12 +106,10 @@ public static class AppMessage
     /// </summary>
     public static bool SendTo(nint target, string appName, string verb, IReadOnlyList<string> paths)
     {
-        // S-13: the window is found by its title and its process's name, which any program can copy; the paths go
-        // only to a window of this very program file, never to a look-alike, which would also get the right to
-        // take the front.
-        if (!IsThisProgram(target))
+        // In a test run the paths go only to a window of the run, never to the user's own (RunMembership).
+        if (!InReach(target))
         {
-            Log.Error($"A window titled as {appName}'s is not this program's; nothing handed over");
+            Log.Error($"A window titled as {appName}'s is not of this test run; nothing handed over");
             return false;
         }
 
@@ -168,7 +166,7 @@ public static class AppMessage
         }
 
         // The receiving side's check of who sent it (SenderRefusal), for every verb: every sender is SendTo.
-        if (SenderRefusal(m.WParam != 0, m.WParam != 0 && IsThisProgram(m.WParam)) is { } refusal)
+        if (SenderRefusal(m.WParam != 0, m.WParam != 0 && InReach(m.WParam)) is { } refusal)
         {
             Log.Info("A hand-over was refused: " + refusal);
             return null;
@@ -181,19 +179,19 @@ public static class AppMessage
     private static readonly nint MessageOnly = -3;
 
     /// <summary>
-    /// Whether the window belongs to a process of this program file (the same AxKit.exe), asked of Windows by the
-    /// process's own image path, and, in a test run, to a process of the run (<see cref="BundleWindows.Reachable"/>):
-    /// a run's window neither hands anything to the user's own window nor takes anything from it.
+    /// Whether a hand-over may go to the window or come from it (<see cref="BundleWindows.Reachable(nint)"/>): a test
+    /// run's window neither hands anything to the user's own window nor takes anything from it; outside a run every
+    /// window is in reach.
     /// </summary>
-    private static bool IsThisProgram(nint window) => BundleWindows.Reachable(window);
+    private static bool InReach(nint window) => BundleWindows.Reachable(window);
 
     /// <summary>
     /// Whether a window of this program answers at all (docs/axKit/SPEC.md AX-1.9; repairs.md R-65): an empty message
-    /// it must only return from, given the hand-over's own time. False for a window that hangs, and for one that is
-    /// not this program's. For a start that has nothing to hand over (a background app's start with --hidden).
+    /// it must only return from, given the hand-over's own time. False for a window that hangs, and in a test run
+    /// for one that is not the run's. For a start that has nothing to hand over (a background app's start with --hidden).
     /// </summary>
     public static bool Answers(nint target) =>
-        IsThisProgram(target) && SendMessageTimeoutW(target, WM_NULL, 0, 0, SMTO_NORMAL | SMTO_ABORTIFHUNG, TimeoutMs, out _) != 0;
+        InReach(target) && SendMessageTimeoutW(target, WM_NULL, 0, 0, SMTO_NORMAL | SMTO_ABORTIFHUNG, TimeoutMs, out _) != 0;
 
     private const uint WM_NULL = 0;
 

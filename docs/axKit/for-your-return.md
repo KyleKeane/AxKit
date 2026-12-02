@@ -8,39 +8,43 @@ does not change what he hears or presses, his privacy or his security is in its 
 ## What needs you now
 
 1. **Your decisions of 2026-12-02 are in `road-to-6.md` section 4**: the threat model's sentence; two apps,
-   axChatLocal and axChatCloud; axChatLocal pruned; the seals removed; small stages C to E. Nothing more is asked of you
-   there.
-2. **Use axClaude for your real work.** Since 2026-12-01 every new axClaude window runs Claude Code over its stream;
-   Options, "Feed axClaude from the screen (the way back)" brings the screen back for the next window. Tell me what is
-   missing or odd: this is the gate before the screen is deleted.
-3. **The capture add-on for NVDA** is version 0.2.0 in the repository (`tools/nvda-capture`): copy it into NVDA's add-on
-   folder and restart NVDA, so that the full NVDA pass can run while you are away. Nothing has been heard by NVDA since
-   2026-11-26.
-4. **The firewall rule for the llama.cpp server** is now the control for your local model (the watchdog is gone,
+   axChatLocal and axChatCloud; axChatLocal pruned; the seals removed; small stages C to E; axKit Tools and the
+   sensitive apps; a workflow's consent at its save. Nothing more is asked of you there.
+2. **The tests in three layers** (your ask of 2026-12-02): the audit is done and changed nothing. Its numbers and what
+   it proposes are on the item "Tests in three layers" and in full in `C:\Temp\axkit-tools\test-inventory.md`. To
+   decide: whether the rule for what a change owes may cover the window types and the window base as well as the six
+   components, and which of the flagged pieces of the test apparatus may go.
+3. **The firewall rule for the llama.cpp server** is now the control for your local model (the watchdog is gone,
    your decision of 2026-12-02), and it was never tried, since my account here is no administrator: in axChatLocal, Session,
    Block the server's traffic, copy the command, run it once as administrator, and tell me whether the local model still
    answers. F7 then says the rule is there.
    **Your own axChatLocal connections**: one kept with `https://127.0.0.1` must be typed again as `http://127.0.0.1`; one to
    another computer of your network now needs https with a certificate Windows trusts (a Tailscale name has one).
-5. **axAutomate and Claude Code**: a workflow of yours now starts the real Claude Code only when its `# Needs:` line
+4. **axAutomate and Claude Code**: a workflow of yours now starts the real Claude Code only when its `# Needs:` line
    says "Claude Code signed in". If you start axClaude from your own workflows, say so.
-
-6. **The seals are gone (your decision of 2026-12-02)**, so these now rest on the settings file alone, with no question
+5. **The seals are gone (your decision of 2026-12-02)**, so these now rest on the settings file alone, with no question
    beyond the first agreement where one existed: the program started as Claude Code (the path in axClaude's and AI
-   help's settings), axFile's Open with programs, the repositories axGIT trusts, the folders trusted for Claude Code,
-   axTask's accepted list actions, the accepted files of Claude's working folder; and a line written into the consent
-   file counts as an agreement. That is the plain-data rule you chose; say if any of these should ask again.
-   The AI tools' pipe now answers any program of your account; the two switches hold in each window, but the pairing
-   question and the log sit in the broker. I am moving the log to the window so that every call is logged whoever asks.
+   help's settings), AI help's own settings, the AI tools' two switches (`mcp.json`), axFile's Open with programs, the
+   repositories axGIT trusts, the folders trusted for Claude Code, axTask's accepted list actions, the accepted files of
+   Claude's working folder; and a line written into the consent file counts as an agreement. That is the plain-data
+   rule you chose; say if any of these should ask again.
+6. **AI tools are no longer asked about one by one** (your decision of 2026-12-02: the two switches are the
+   permission). What went with the pairing question, each of which you can ask back: the menu item Forget AI tools
+   (nothing is left to forget); the limit on how many calls a tool may make in a minute; the check box in the Turn on
+   notice, whose reminder is now a sentence of the notice. Every call is in the log, written by the window that answered
+   it, with the program that asked, by its own word and by the name Windows gives; neither is checked. Also gone, by
+   the threat model's sentence: the secret between axClaude and Claude Code's helpers, so that any program of your
+   Windows account can put a question to an axClaude window or post an event to it (another account cannot: a window
+   and the helpers talk only to a pipe your own account made); and the list of reports "written by the form", so that
+   whatever waits in the reports folder is sent with the next send you make.
 
 ## Owed your ear (each is new since 2026-11-26)
 
-6. **A fast run of arrows** in a list or a question's answers: the item you land on is said last (your report).
-7. **The moves**: Alt+Up and Alt+Down in axDown, in lists (axTask, axFile's Favorites, axMedia's queue) and in axJSON;
-   in axDown a move that would change what the text means is refused with why.
-8. **Keys that moved**: axMedia's speed is Ctrl+U and Ctrl+Shift+U; axJSON's Choose a value is Ctrl+P, next and
-   previous value Ctrl+D and Ctrl+Shift+D, Add a member Ctrl+M. In a JSON file Ctrl+Up and Ctrl+Down go by value: NVDA
-   may read its own line as well.
+7. **A fast run of arrows** in a list or a question's answers: the item you land on is said last (your report).
+8. **The moves and the keys that moved**: Alt+Up and Alt+Down in axDown, in lists (axTask, axFile's Favorites, axMedia's
+   queue) and in axJSON; in axDown a move that would change what the text means is refused with why. axMedia's speed is
+   Ctrl+U and Ctrl+Shift+U; axJSON's Choose a value is Ctrl+P, next and previous value Ctrl+D and Ctrl+Shift+D, Add a
+   member Ctrl+M. In a JSON file Ctrl+Up and Ctrl+Down go by value: NVDA may read its own line as well.
 9. **Text fields**: Ctrl+Up and Ctrl+Down by whole line, Alt+Enter a new line after the paragraph, Alt+Shift+Enter at
    the document's end, and no jump at the edge when word wrap is off.
 10. **axChatLocal**: F7 says whether the server listens on this computer alone and whether Windows Firewall blocks its

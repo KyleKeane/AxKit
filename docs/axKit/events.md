@@ -229,7 +229,7 @@ switch. What changed is that no place plays a sound any more; it names what happ
 - **Every place moved**: the 65 places that played a sound and the 3 that muted the sounds, in 29 files of the
   shared window pieces, axClaude, axTerminal, axTask, axFile and axMedia, each read in its context and given its
   kind; 17 of the raises name a sound, the places of the three kinds with two. A notice says its own kind (`Notice.Kind`: opened by itself,
-  a failure, a pairing), and the window base raises it.
+  a failure), and the window base raises it.
 - **The boundary** (EV-6.2): `Sounds` is internal to `AxKit.Forms`, so the compiler refuses an app that names it.
   Inside the shared pieces `EventDoorTests` reads the sources: no file but the door plays a sound (the automation
   channel alone listens to what was played); every raise is written whole on one line and names its kind in so many

@@ -75,18 +75,20 @@ public sealed class WindowReachTests
         var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "BundleWindows.cs"));
         // Visible filters the processes, Titled and Reachable go through the private Reachable.
         Assert.Contains("Where(RunMembership.Reaches)", source, StringComparison.Ordinal);
-        Assert.Contains("ThisProgram.Runs(processId) && RunMembership.Reaches((int)processId)", source, StringComparison.Ordinal);
-        Assert.Contains("owner != process && Reachable(owner)", source, StringComparison.Ordinal);
+        Assert.Contains("private static bool Reachable(uint processId) => RunMembership.Reaches((int)processId);", source, StringComparison.Ordinal);
+        Assert.Contains("owner != process && ThisProgram.Runs(owner) && Reachable(owner)", source, StringComparison.Ordinal);
+        // The processes a start may end are this very program file's, whatever their name (AX-1.9).
+        Assert.Contains("ThisProgram.Runs((uint)process.Id) && Reachable((uint)process.Id)", source, StringComparison.Ordinal);
     }
 
     [Fact]
     public void A_hand_over_is_sent_and_taken_only_through_that_check()
     {
         var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AppMessage.cs"));
-        Assert.Contains("private static bool IsThisProgram(nint window) => BundleWindows.Reachable(window);", source, StringComparison.Ordinal);
+        Assert.Contains("private static bool InReach(nint window) => BundleWindows.Reachable(window);", source, StringComparison.Ordinal);
         // Both ends: the window a hand-over goes to, and the window it says it came from.
-        Assert.Contains("if (!IsThisProgram(target))", source, StringComparison.Ordinal);
-        Assert.Contains("IsThisProgram(m.WParam)", source, StringComparison.Ordinal);
+        Assert.Contains("if (!InReach(target))", source, StringComparison.Ordinal);
+        Assert.Contains("InReach(m.WParam)", source, StringComparison.Ordinal);
     }
 
     [Fact]

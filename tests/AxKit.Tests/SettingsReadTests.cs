@@ -21,7 +21,6 @@ public sealed class SettingsReadTests
         "SettingsFile.Read",
         "Consent.Read",
         "RecentlyClosed.Read",
-        "ReportWritten.Names",
         "AiFolderCheck.NewOrChanged",
         "McpAccess.Load",
     ];
@@ -39,9 +38,6 @@ public sealed class SettingsReadTests
                 break;
             case "RecentlyClosed.Read":
                 RecentlyClosed.Read(path);
-                break;
-            case "ReportWritten.Names":
-                ReportWritten.Names(path);
                 break;
             case "AiFolderCheck.NewOrChanged":
                 AiFolderCheck.NewOrChanged(folder, path, []);

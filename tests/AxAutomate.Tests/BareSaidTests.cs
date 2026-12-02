@@ -39,7 +39,7 @@ public sealed class BareSaidTests
         ["tests/scripts/axClaude/04-headings.txt:405"] = "the announcement Done after a turn; the transcript's done line read before is not taken for it",
         ["tests/scripts/axClaude/04-headings.txt:437"] = "the announcement Done after a turn; the transcript's done line read before is not taken for it",
         ["tests/scripts/axClaude/04-headings.txt:495"] = "the announcement Done after a turn; the transcript's done line read before is not taken for it",
-        ["tests/scripts/axClaude/18-offered-command.txt:101"] = "the announcement Not run after the answer; the answer's row \"No, do not run it\" read before is not taken for it",
+        ["tests/scripts/axClaude/18-offered-command.txt:91"] = "the announcement Not run after the answer; the answer's row \"No, do not run it\" read before is not taken for it",
         ["tests/scripts/axTerminal/13-handed-command.txt:38"] = "the announcement Sent after Enter; the field's name \"... not sent ...\" read before is not taken for it",
     };
 

@@ -13,8 +13,8 @@ internal sealed partial class MainForm
     //
     // With a start of Claude Code the window passes axKit's own settings file (--settings), never a file of the
     // user's: Claude Code then starts "AxKit.exe hook" for eight kinds of events of that session, and the hook's
-    // process tells this window over a named pipe that the event happened. The pipe and its secret are new for each
-    // start and end with it. An event is a signal, no more trusted than a row of the screen (EG-2.9): it is checked
+    // process tells this window over a named pipe that the event happened. The pipe is new for each
+    // start and ends with it. An event is a signal, no more trusted than a row of the screen (EG-2.9): it is checked
     // and counted here and given to the core as one more input; nothing it carries is run, typed, shown or logged.
     // Where the file is not passed (the switch off, an older Claude Code, the Store's copy, the user's own
     // --settings), the start is the start it always was: no file, no pipe, no variable, no wait.
@@ -331,8 +331,9 @@ internal sealed partial class MainForm
 /// <summary>
 /// The window's end of Claude Code's hooks (docs/axClaude/events-and-grounding.md EG-2.7): one named pipe for one
 /// start of Claude Code, <c>AxKit-hook-&lt;user SID&gt;-&lt;random&gt;</c>, inbound only, for the current user alone and
-/// never over the network, with a secret of its own. A connection is one event (<see cref="HookFrame"/>): the first
-/// line must be the secret, or the connection is dropped and counted. The thread never touches the window: it reads,
+/// never over the network. A connection is one event (<see cref="HookFrame"/>); one that is no frame is dropped and
+/// counted. Who connects is not asked beyond the pipe's access list (bundle AX-11.13): an event is a signal, never
+/// run, typed or shown. The thread never touches the window: it reads,
 /// parses (<see cref="ClaudeCodeHooks.Parse"/>) and posts, one post for a burst; what it counts is added to the
 /// window's numbers on the UI thread. <see cref="Stop"/> ends the wait and the pipe at once and never waits for the
 /// thread. Neutral but for the parser it calls: a second agent program's events would arrive the same way.
@@ -352,7 +353,6 @@ internal sealed class HookChannel
     private readonly Action<HookEvent> _deliver;
     private readonly SourceHealth _health;
     private readonly string _name;
-    private readonly string _secret;
     private readonly CancellationTokenSource _cancel = new();
 
     /// <summary>The events read and not yet handed over; also the lock of <see cref="_posted"/>.</summary>
@@ -370,21 +370,20 @@ internal sealed class HookChannel
     private bool _stopped;
     private bool _faultLogged;
 
-    private HookChannel(Control owner, Action<HookEvent> deliver, SourceHealth health, string name, string secret)
+    private HookChannel(Control owner, Action<HookEvent> deliver, SourceHealth health, string name)
     {
         _owner = owner;
         _deliver = deliver;
         _health = health;
         _name = name;
-        _secret = secret;
-        VariableValue = HookFrame.VariableValue(name, secret);
+        VariableValue = name;
     }
 
     /// <summary>The value of <see cref="HookFrame.Variable"/> for the environment of the Claude Code this pipe is for (EG-2.8).</summary>
     public string VariableValue { get; }
 
     /// <summary>
-    /// Opens a new pipe with a new name and a new secret and serves it on a thread of its own. The pipe exists when
+    /// Opens a new pipe with a new name and serves it on a thread of its own. The pipe exists when
     /// this returns, so that the first event finds it. Null, with one line in the log, when it could not be opened:
     /// Claude Code is then started without hooks. <paramref name="deliver"/> gets each event on the thread of
     /// <paramref name="owner"/>, in arrival order, until <see cref="Stop"/>.
@@ -393,7 +392,7 @@ internal sealed class HookChannel
     {
         try
         {
-            var channel = new HookChannel(owner, deliver, health, HookFrame.NewPipeName(UserPipe.User().Value), HookFrame.NewSecret());
+            var channel = new HookChannel(owner, deliver, health, HookFrame.NewPipeName(UserPipe.User().Value));
             var pipe = channel.Open();
             new Thread(() => channel.Serve(pipe)) { IsBackground = true, Name = "AxKit hooks" }.Start();
             return channel;
@@ -420,7 +419,7 @@ internal sealed class HookChannel
     {
         // Outside call, pipe, Claude Code events: the window's own named pipe, which only this Windows account may
         // open, where "AxKit.exe hook", started by Claude Code for an event of the session, says that the event
-        // happened; each connection must send the window's secret.
+        // happened.
         return NamedPipeServerStreamAcl.Create(_name, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, InBufferBytes, 0, UserPipe.Security());
     }
 
@@ -480,15 +479,15 @@ internal sealed class HookChannel
         }
     }
 
-    /// <summary>One connection: the frame read within its time, the secret checked first, the body parsed, the event queued for the window.</summary>
+    /// <summary>One connection: the frame read within its time, the body parsed, the event queued for the window.</summary>
     private void Take(NamedPipeServerStream pipe)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(_cancel.Token);
         limit.CancelAfter(ReadLimitMs);
-        var body = HookFrame.Read(new TimedPipeRead(pipe, limit.Token, InBufferBytes), _secret, out var fault);
+        var body = HookFrame.Read(new TimedPipeRead(pipe, limit.Token, InBufferBytes), out var fault);
         if (body is null)
         {
-            // A wrong secret, a body over the limit, or a connection that broke or took too long (EG-2.7).
+            // No frame, a body over the limit, or a connection that broke or took too long (EG-2.7).
             Interlocked.Increment(ref _refused);
             _firstFault ??= fault.ToString();
         }
@@ -567,7 +566,7 @@ internal sealed class HookChannel
         if (refused + malformed > 0 && !_faultLogged)
         {
             _faultLogged = true;
-            // A fixed word: the frame's fault (WrongSecret, TooLong, Broken), an exception's type, or that the event could not be read.
+            // A fixed word: the frame's fault (TooLong, Broken), an exception's type, or that the event could not be read.
             Log.Info($"Events: the hooks' pipe dropped a connection ({_firstFault}); the diagnostics count this one and any after it");
         }
 
@@ -587,7 +586,7 @@ internal sealed class HookChannel
 /// the thread pool, some seventy of them for one event without the buffer. Measured on 2026-11-15 with every
 /// processor busy: 4 to 5 s for one event a byte at a time, 50 to 70 ms through the buffer; a stop event that
 /// was dropped at the connection's time limit in a window run of that day, while other builds ran, is put down
-/// to this. Past a wrong secret nothing of the buffer is looked at. For the hooks' pipe (<see cref="HookChannel"/>)
+/// to this. For the hooks' pipe (<see cref="HookChannel"/>)
 /// and, since 2026-11-17, for the pipe of Claude Code's questions (<c>AskChannel</c>, MainForm.Stream.cs).
 /// </summary>
 internal sealed class TimedPipeRead(PipeStream pipe, CancellationToken token, int bufferBytes) : Stream

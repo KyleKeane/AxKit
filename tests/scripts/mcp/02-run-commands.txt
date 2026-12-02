@@ -1,12 +1,12 @@
 # Workflow: Let an AI tool run a window's commands
-# axkit_window_run (docs/axKit/mcp.md MC-7): a window's command run by its name for a paired client, only while the
+# axkit_window_run (docs/axKit/mcp.md MC-7): a window's command run by its name for an AI tool, only while the
 # user allows it (axKit menu, AI tools, Let AI tools run commands), said in the window as it runs; a name that names
 # two commands, a notice the user has in hand, and the switch off are refused. The runner is the MCP client.
 file notes.md # Notes\nFirst line of the notes.\n\n## Second heading\nMore.
 start down {temp}\notes.md
 expect focus notes.md
 
-# The access on and the runner paired, as in 01-read-and-pair.
+# The access on, as in 01-read-and-pair.
 menu Let AI tools read and open axKit
 expect state "notice":"Turn on AI tools?"
 # A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
@@ -16,16 +16,6 @@ expect said AI tools on
 try said Not in a test run
 mcp start
 mcp call axkit_windows
-expect state "notice":"axAutomate asks to use axKit"
-wait 1500
-keys tab
-expect focus I understand
-keys space
-expect said ! checked
-keys tab
-expect focus &Allow
-keys enter
-expect said axAutomate may read axKit
 expect mcp "app": "axDown"
 
 # Check: Running a command is refused until the user allows it
@@ -160,7 +150,7 @@ expect said AI tools off
 menu Let AI tools run commands
 expect said once AI tools are on
 menu Let AI tools read and open axKit
-expect state Let AI tools run commands is on, so they may also run
+expect state Let AI tools run commands is on, so such a program may also run
 keys escape
 
 # Check: The runs are in the log

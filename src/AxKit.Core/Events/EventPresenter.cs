@@ -83,7 +83,6 @@ public static class EventPresenter
         EventKind.ProgramScreen => [EventSound.Notice],
         EventKind.CommandOffer => [EventSound.Offer],
         EventKind.AiAsksToRun => [EventSound.Offer],
-        EventKind.Pairing => [EventSound.Notice],
         EventKind.NoticeByItself => [EventSound.Notice],
         EventKind.CalledFromBehind => [EventSound.Alert],
 

@@ -172,7 +172,7 @@ internal sealed partial class MainForm
         }
 
         // SM-7.1: Claude Code's own window asks before it works in a folder it has not seen; its stream does not. So
-        // the window asks, with no as the default, once for a folder: its yes is remembered for the folder in the sealed
+        // the window asks, with no as the default, once for a folder: its yes is remembered for the folder in the
         // settings (CC-D5, 2026-12-01; until then once in the life of the window), until the user forgets it. The list
         // is the file's as it is now, read off the window's thread first (the second look at 1efae85d, M1): a folder
         // another window forgot since this one started is not trusted here.
@@ -1172,9 +1172,10 @@ internal sealed class AskRequest(AskChannel source, byte[] question)
 /// <summary>
 /// The window's end of the questions' pipe (docs/axClaude/stream-mode.md SM-7.3): one named pipe for one start of
 /// Claude Code over its stream, <c>AxKit-ask-&lt;user SID&gt;-&lt;random&gt;</c>, for the current user alone and
-/// never over the network, with a secret of its own. A connection is one question of <c>AxKit.exe ask</c>, which
-/// Claude Code started as its permission tool: the question's frame in (<see cref="HookFrame"/>, the secret first,
-/// or the connection is dropped), and the answer's frame out once the user has answered, however long that takes.
+/// never over the network. A connection is one question of <c>AxKit.exe ask</c>, which Claude Code started as its
+/// permission tool: the question's frame in (<see cref="HookFrame"/>; what is no frame is dropped), and the answer's
+/// frame out once the user has answered, however long that takes. Who connects is not asked beyond the pipe's access
+/// list (the maintainer's decision of 2026-12-02, bundle AX-11.13): a question is put to the user, who answers it.
 /// The thread never touches the window: it reads, posts the question, and waits for the answer to write.
 /// <see cref="Stop"/> ends every wait and the pipe at once and never waits for the thread; a question that waited
 /// then gets no answer, which the relay turns into a no. No exception leaves the thread.
@@ -1194,24 +1195,22 @@ internal sealed class AskChannel
     private readonly Action<AskRequest> _asked;
     private readonly Action<AskChannel> _lost;
     private readonly string _name;
-    private readonly string _secret;
     private readonly CancellationTokenSource _cancel = new();
 
-    private AskChannel(Control owner, Action<AskRequest> asked, Action<AskChannel> lost, string name, string secret)
+    private AskChannel(Control owner, Action<AskRequest> asked, Action<AskChannel> lost, string name)
     {
         _owner = owner;
         _asked = asked;
         _lost = lost;
         _name = name;
-        _secret = secret;
-        VariableValue = AskRelay.VariableValue(name, secret);
+        VariableValue = name;
     }
 
     /// <summary>The value of <see cref="AskRelay.Variable"/> for the environment of the Claude Code this pipe is for.</summary>
     public string VariableValue { get; }
 
     /// <summary>
-    /// Opens a new pipe with a new name and a new secret and serves it on a thread of its own. The pipe exists when
+    /// Opens a new pipe with a new name and serves it on a thread of its own. The pipe exists when
     /// this returns, so that the first question finds it. Null, with one line in the log, when it could not be
     /// opened. <paramref name="asked"/> gets each question on the thread of <paramref name="owner"/>, and
     /// <paramref name="lost"/> is called there once when the pipe gives up for good.
@@ -1220,7 +1219,7 @@ internal sealed class AskChannel
     {
         try
         {
-            var channel = new AskChannel(owner, asked, lost, AskRelay.NewPipeName(UserPipe.User().Value), HookFrame.NewSecret());
+            var channel = new AskChannel(owner, asked, lost, AskRelay.NewPipeName(UserPipe.User().Value));
             var pipe = channel.Open();
             new Thread(() => channel.Serve(pipe)) { IsBackground = true, Name = "AxKit questions" }.Start();
             return channel;
@@ -1240,7 +1239,7 @@ internal sealed class AskChannel
     {
         // Outside call, pipe, Claude Code questions: the window's own named pipe, which only this Windows account may
         // open, where "AxKit.exe ask", started by Claude Code as its permission tool, writes a question and reads the
-        // user's answer; each connection must send the window's secret.
+        // user's answer.
         return NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, BufferBytes, BufferBytes, UserPipe.Security());
     }
 
@@ -1299,29 +1298,22 @@ internal sealed class AskChannel
     }
 
     /// <summary>
-    /// One connection: the other end must be this same program file (the relay, <c>AxKit.exe ask</c>; since 2026-11-27),
-    /// then the question's frame read within its time, the secret checked first, the question posted to the window,
-    /// and the answer written when it comes. The pipe's name and secret are in the environment of everything Claude
-    /// Code starts, so that a command it runs could connect and put a question of its own to the user: such a program
-    /// is dropped here before anything of it is read. (It can still start the relay itself with that environment,
-    /// docs/axClaude/stream-mode.md SM-7.3.)
+    /// One connection: the question's frame read within its time, the question posted to the window, and the answer
+    /// written when it comes. The pipe's name is in the environment of everything Claude Code starts, so a command it
+    /// runs can connect and put a question of its own to the user, as it could always start the relay itself with
+    /// that environment (docs/axClaude/stream-mode.md SM-7.3): the question is the user's to answer, and until
+    /// 2026-12-02 the other end had to be this same program file, which proved nothing more.
     /// </summary>
     private void Take(NamedPipeServerStream pipe)
     {
-        if (UserPipe.ClientOf(pipe) is not { } client || !ThisProgram.Runs(client))
-        {
-            Log.Info("Stream: the questions' pipe dropped a connection (not this program)");
-            return;
-        }
-
         byte[]? question;
         using (var limit = CancellationTokenSource.CreateLinkedTokenSource(_cancel.Token))
         {
             limit.CancelAfter(ReadLimitMs);
-            question = HookFrame.Read(new TimedPipeRead(pipe, limit.Token, BufferBytes), _secret, out var fault);
+            question = HookFrame.Read(new TimedPipeRead(pipe, limit.Token, BufferBytes), out var fault);
             if (question is null)
             {
-                // A wrong secret, a question over the limit, or a connection that broke or took too long: no answer.
+                // No frame, a question over the limit, or a connection that broke or took too long: no answer.
                 Log.Info($"Stream: the questions' pipe dropped a connection ({fault})");
                 return;
             }
@@ -1335,7 +1327,7 @@ internal sealed class AskChannel
         }
 
         var answer = request.Wait(_cancel.Token);
-        HookFrame.Write(pipe, _secret, answer);
+        HookFrame.Write(pipe, answer);
         pipe.WaitForPipeDrain();
     }
 

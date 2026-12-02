@@ -10,7 +10,7 @@ namespace AxClaude.Core.Streaming;
 /// stream starts as its permission tool, and asks before a tool call that needs the user's word and for Claude's own
 /// questions. It is a server of one tool over its standard input and output (MCP's JSON-RPC, one object a line),
 /// and it holds no logic: each question goes, as it came, to the axClaude window that started this Claude Code, over
-/// the window's own pipe, named with its secret in the environment the window gave (<see cref="Variable"/>), and
+/// the window's own pipe, named in the environment the window gave (<see cref="Variable"/>), and
 /// the window's answer goes back as it came. Where the window cannot be asked, or answers what is no answer, the
 /// answer is no (<see cref="NoWindowWords"/>): nothing runs without the user's word because a pipe broke.
 /// It waits for the user as long as the user takes; Claude Code ends it with the session.
@@ -30,7 +30,7 @@ public static class AskRelay
     /// <summary>The tool as Claude Code names it, for <see cref="ClaudeCodeStream.PermissionToolOption"/>.</summary>
     public const string ToolName = "mcp__" + Server + "__" + Tool;
 
-    /// <summary>The environment variable that carries the window's pipe and its secret, <c>&lt;name&gt;;&lt;secret&gt;</c>, as the hooks' variable does for their pipe.</summary>
+    /// <summary>The environment variable that carries the name of the window's pipe, as the hooks' variable does for their pipe.</summary>
     public const string Variable = "AXKIT_ASK_PIPE";
 
     /// <summary>Every pipe of the questions starts so; a name that does not is never connected to.</summary>
@@ -185,16 +185,15 @@ public static class AskRelay
     }
 
     /// <summary>
-    /// One question to the window: the pipe named in the variable is connected to, the question written as one frame
-    /// with the secret, and the answer's frame read, however long the user takes. Null when the variable names no
-    /// pipe of the questions, the window is not there in time, the pipe breaks, or the answer's frame is not the
-    /// window's; never an exception.
+    /// One question to the window: the pipe named in the variable is connected to, the question written as one
+    /// frame, and the answer's frame read, however long the user takes. Null when the variable names no pipe of the
+    /// questions, the window is not there in time, the pipe is not this user's own, or it breaks; never an exception.
     /// </summary>
     internal static byte[]? Ask(byte[] question, string? variableValue, Func<string, int, Stream?> connect)
     {
         try
         {
-            if (question.Length > HookFrame.MaxBody || !HookFrame.TryParseVariable(variableValue, PipePrefix, out var name, out var secret))
+            if (question.Length > HookFrame.MaxBody || !HookFrame.TryParseVariable(variableValue, PipePrefix, out var name))
             {
                 return null;
             }
@@ -205,8 +204,8 @@ public static class AskRelay
                 return null;
             }
 
-            HookFrame.Write(pipe, secret, question);
-            return HookFrame.Read(pipe, secret, out _);
+            HookFrame.Write(pipe, question);
+            return HookFrame.Read(pipe, out _);
         }
         catch (Exception)
         {
@@ -214,43 +213,26 @@ public static class AskRelay
         }
     }
 
-    /// <summary>The window's pipe by its name, connected within <paramref name="timeoutMs"/>; it throws when the pipe is not there in time.</summary>
+    /// <summary>
+    /// The window's pipe by its name, connected within <paramref name="timeoutMs"/>, and only when this user owns it
+    /// (<see cref="AxKit.Core.UserPipe.Connect(string, PipeDirection, int)"/>): a pipe of this name that another
+    /// Windows account made is no window, and the answer is no (SM-7.3). It throws when the pipe is not there in time.
+    /// </summary>
     internal static Stream? Connect(string name, int timeoutMs)
     {
         // Outside call, pipe, Claude Code questions: connects to the pipe of the axClaude window that started this
         // Claude Code, named in the environment it gave, writes the question and reads the user's answer; on this
         // computer, never over the network.
-        var pipe = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.None, System.Security.Principal.TokenImpersonationLevel.Identification); // the server may learn who connected, and may not act as them
-        try
-        {
-            pipe.Connect(timeoutMs);
-            // The name alone proves nothing: another program of this account could have made a pipe of this name while
-            // the window's was closed for a moment, to be handed the secret and to answer yes. Only a pipe that this
-            // same program file serves is the window's; any other is no window, and the answer is no (SM-7.3).
-            if (!AxKit.Core.ThisProgram.Serves(pipe))
-            {
-                pipe.Dispose();
-                return null;
-            }
-
-            return pipe;
-        }
-        catch (Exception)
-        {
-            pipe.Dispose();
-            throw;
-        }
+        return AxKit.Core.UserPipe.Connect(name, PipeDirection.InOut, timeoutMs);
     }
 
-    /// <summary>A new name for the window's pipe of one start of Claude Code, and the variable's value for that start's environment.</summary>
+    /// <summary>A new name for the window's pipe of one start of Claude Code, which is the variable's value for that start's environment.</summary>
     public static string NewPipeName(string userSid) => HookFrame.NewPipeName(PipePrefix, userSid);
-
-    public static string VariableValue(string pipeName, string secret) => HookFrame.VariableValue(pipeName, secret);
 
     /// <summary>
     /// The configuration that names this program as the one server, for Claude Code's <c>--mcp-config</c>: the
-    /// program's path and the verb, nothing of the pipe or its secret, which travel in the environment alone and are
-    /// never written to a file.
+    /// program's path and the verb, nothing of the pipe, whose name travels in the environment alone and is never
+    /// written to a file.
     /// </summary>
     public static string ConfigText(string program)
     {

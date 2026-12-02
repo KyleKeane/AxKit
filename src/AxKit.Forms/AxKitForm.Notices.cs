@@ -68,15 +68,12 @@ public abstract partial class AxKitForm
         Recent.Add(RecentActionKind.Notice, notice.Title, DateTime.UtcNow);
         if (notice.Unprompted && !notice.Silent && NoticeChime)
         {
-            // The notice says which kind of event it is (Notice.Kind); each of the three has the notice sound today,
+            // The notice says which kind of event it is (Notice.Kind); each of the two has the notice sound today,
             // and each is raised by its name, so that the door knows which it was.
             switch (notice.Kind)
             {
                 case EventKind.Failed:
                     EventDoor.Raise(EventKind.Failed);
-                    break;
-                case EventKind.Pairing:
-                    EventDoor.Raise(EventKind.Pairing);
                     break;
                 default:
                     EventDoor.Raise(EventKind.NoticeByItself);

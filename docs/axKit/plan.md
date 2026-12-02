@@ -244,7 +244,16 @@ infrastructure, then the build.
   (WinFsp, which the desktop installer brings) or serves it on a local address. The vault format (scrypt, AES-SIV, the
   rest) is never reimplemented. To verify before the spec: the current release's Windows support and mount options,
   and how it lives beside a running desktop app. Local first (B-15): the vault's cloud copy is the user's sync client's
-  business.
+  business. **Asked again on 2026-12-02, as axEncrypt** ("adding axCryptomator would be a nice addition to axPass.
+  maybe we call it axEncrypt"; the name is his first thought, not settled), for 7.0 or later, and with a second use:
+  "an optional encryption layer for nested directory flat file data bases", so that a folder of axKit's own plain
+  files (axTask's lists, notes, any folder of `Documents\axKit`) can lie inside a vault, encrypted file by file, and
+  the apps read it as the plain folder it is while the vault is unlocked. This is the way a password on a file can come
+  without breaking the rule of `road-to-6.md` decision 8 (axKit does not encrypt its own data; a program built for it
+  does, and axKit is the access layer). It is a sensitive app as axPass is. To settle in its specification: whether
+  the vault's password may be an entry of the KeePass database, fetched through axPass at the user's word; what an app
+  says when its folder is in a locked vault; and what axKit keeps outside the vault of a file inside it (recent lists,
+  logs: nothing of its content). Item: "Files: a password on a single file, to consider".
 - **axList** (asked 2026-10-23 as AxList, with AxTask, placeholder names; the user keeps the two in view as separate
   apps, 2026-11-06): a list manager for things to remember and to arrange, with bullet, numbered and checkbox lists
   nested in plain Markdown files, one file per list; later, links between items for mind maps, curriculum planning,

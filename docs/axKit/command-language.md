@@ -64,7 +64,7 @@ tools mode).
   5. **The automation channel's `choose`** (and its older `menu`): the runner names a menu item and the window
      clicks it. The channel exists only in a window the test runner started with its secret (`AXKIT_AUTOMATION`,
      security audit S-11), on a desktop of its own; never in the user's windows.
-  6. **An AI tool**, `axkit_window_run` (`mcp.md` MC-7): an AI client the user paired names a command of a window.
+  6. **An AI tool**, `axkit_window_run` (`mcp.md` MC-7): an AI client names a command of a window, while the user's two switches are on (no client is paired since 2026-12-02, MC-6.4).
 - CL-2.2 **Not built: speech.** No origin takes spoken or typed sentences. Section 8 (e) says where it would join.
 - CL-2.3 **AI tools that are not a window's command**, named here so that the table is not read as covering them;
   each keeps its own rules in `mcp.md`: `axkit_open` (opens an app on a path; axClaude, axTerminal and axTask on a path
@@ -126,7 +126,7 @@ the origin.
 
 The conditions:
 
-1. **A notice is open** (a question, an error, a help text, the palette, a pairing). No command of the window runs
+1. **A notice is open** (a question, an error, a help text, the palette). No command of the window runs
    from any origin: the notice has the keys, the menu bar is disabled, and the AI tool is refused with "The window
    shows the user a notice, <title>: commands run once the user has answered it, and AI tools never answer it." The
    same for a Windows dialog the window shows, for the AI tool. The few bundle keys that are information alone work
@@ -146,19 +146,19 @@ The conditions:
 5. **Only in a test run.** The automation channel answers only a runner that started the window with its secret, on
    its own desktop.
 6. **In the AI tools mode** (`--ai-tools`, `user-workflows.md` WF-9) a `do` step whose command the tools may run
-   without asking goes through the AI tool's row instead, as the paired client the runner is; an act command stays
+   without asking goes through the AI tool's row instead, as the AI client the runner is; an act command stays
    on the keyboard, since nothing answers the question for the user.
 7. **axPass, axClip and axChatLocal answer no AI tool.** Their windows serve no pipe; should one be reached, it refuses in
    its row's words of `McpTools.NeverReadApps`: "axPass's commands are never run by AI tools: its windows hold
    passwords. The user runs them." (`McpRun.NeverRun`.)
 8. **Never for AI tools: the switches that decide what an AI may do.** The whole axKit, AI tools submenu (Let AI
-   tools read and open axKit, Let AI tools run commands, Add axKit to Claude Code, Forget AI tools, Read the log) and
+   tools read and open axKit, Let AI tools run commands, Add axKit to Claude Code, Read the log) and
    AI help's Use Claude in axKit and Folders Claude may read are not listed to an AI tool and cannot be named by one:
    "The window has no command <name>". A client never widens its own access. (`CommandPalette.NeverForAiTools`.)
 9. **Never for AI tools: a key with no menu item.** Its meaning depends on the focus, which the client does not hold
    (`mcp.md` MC-D5). It is not listed.
-10. **The two switches.** Let AI tools read and open axKit must be on, and the client paired by
-    the user's own Allow; otherwise every tool is refused. Let AI tools run commands must be on as well; otherwise:
+10. **The two switches.** Let AI tools read and open axKit must be on;
+    otherwise every tool is refused (the switches are the permission, MC-6.4: no client is paired). Let AI tools run commands must be on as well; otherwise:
     "The user has not allowed AI tools to run commands in axKit. The user allows it in any axKit window: axKit menu,
     AI tools, Let AI tools run commands." Both are off at first, and turning the first off turns the second off.
 11. **Never under the user's hands.** While the window is in front and the user pressed a key or moved the mouse
@@ -230,7 +230,7 @@ Each origin, by function and file, down to the code that runs the command.
   CL-4.2. The older `menu` step: `AutomationChannel.Menu`, the first line of `CommandPalette.Commands` that starts
   with the text, its action, `PerformClick`.
 - CL-4.6 **An AI tool.** The client starts `AxKit.exe mcp` (`McpBroker`), which reaches the window's pipe
-  (`McpChannel`: the setting, the pairing); `McpChannel.Run` reads the switch from the setting's file
+  (`McpChannel`: the setting); `McpChannel.Run` reads the switch from the setting's file
   and calls `AxKitForm.McpRunCommand` (`AxKitForm.Mcp.cs`) on the window's thread: the gate's conditions of the
   window (`CommandGate.Window` with the facts of `McpGateState`: the app, the switch, the key test, a notice, a
   Windows dialog, the user's hands, in that order; the words of each from `McpRun.Refusal`), then `ToolEntries`

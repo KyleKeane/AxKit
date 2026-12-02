@@ -45,14 +45,10 @@ public static class FirewallRule
         return quoted.ToString();
     }
 
-    /// <summary>The name the offered command gave its rule before the app was renamed: such a rule counts too.</summary>
-    public const string EarlierDisplayName = "axKit: axChat's server";
-
     /// <summary>
     /// Whether the rule axChatLocal offers is among Windows Firewall's rules, as the registry holds them
     /// (<c>v2.33|Action=Block|Active=TRUE|Dir=Out|App=C:\llama\llama-server.exe|Name=axKit: axChatLocal's server|</c>,
-    /// fields between bars in any order): a rule named as the offered command names it (<see cref="DisplayName"/>, or
-    /// <see cref="EarlierDisplayName"/>) with <c>Active=TRUE</c>, <c>Dir=Out</c>, <c>Action=Block</c> and <c>App=</c>
+    /// fields between bars in any order): a rule named as the offered command names it (<see cref="DisplayName"/>) with <c>Active=TRUE</c>, <c>Dir=Out</c>, <c>Action=Block</c> and <c>App=</c>
     /// the program's path, any case. It looks for that rule, by its name and the program's path, and judges no other
     /// rule of the user's. Pure.
     /// </summary>
@@ -61,8 +57,7 @@ public static class FirewallRule
         foreach (var rule in rules)
         {
             var fields = rule.Split('|');
-            if ((Has(fields, "Name=" + DisplayName) || Has(fields, "Name=" + EarlierDisplayName))
-                && Has(fields, "Active=TRUE") && Has(fields, "Dir=Out") && Has(fields, "Action=Block") && Has(fields, "App=" + program))
+            if (Has(fields, "Name=" + DisplayName) && Has(fields, "Active=TRUE") && Has(fields, "Dir=Out") && Has(fields, "Action=Block") && Has(fields, "App=" + program))
             {
                 return true;
             }

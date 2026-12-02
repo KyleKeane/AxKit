@@ -10,9 +10,8 @@ public class HookRelayTests
 {
     private const string Body = "{\"event\":\"invented\",\"text\":\"an invented reply\"}";
 
-    private static readonly string Secret = HookFrame.NewSecret();
-
-    private static string Variable(string pipeName) => HookFrame.VariableValue(pipeName, Secret);
+    /// <summary>The variable's value for a pipe: its name.</summary>
+    private static string Variable(string pipeName) => pipeName;
 
     private static MemoryStream Input(string text) => new(Encoding.UTF8.GetBytes(text));
 
@@ -32,7 +31,7 @@ public class HookRelayTests
 
     private static (byte[]? Body, HookFrameFault Fault) ReadFrame(Stream pipe)
     {
-        var body = HookFrame.Read(pipe, Secret, out var fault);
+        var body = HookFrame.Read(pipe, out var fault);
         return (body, fault);
     }
 
@@ -59,7 +58,7 @@ public class HookRelayTests
     [Fact]
     public void Without_the_variable_nothing_is_connected_and_nothing_thrown()
     {
-        foreach (var value in new[] { null, string.Empty, "AxKit-hook-x", "AxKit-hook-x;not-a-secret" })
+        foreach (var value in new[] { null, string.Empty, "Other-pipe-x", "AxKit-ask-x", "AxKit-hook-x;" + new string('a', 64) })
         {
             var recorder = new Recorder();
             using var input = Input(Body);
@@ -128,7 +127,8 @@ public class HookRelayTests
     public async Task A_real_pipe_carries_an_event_end_to_end()
     {
         var name = HookFrame.NewPipeName("S-1-5-21-1");
-        using var server = new NamedPipeServerStream(name, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+        // The pipe as the window makes it: this user its owner, which the relay asks before it writes (UserPipe.Connect).
+        using var server = NamedPipeServerStreamAcl.Create(name, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, AxKit.Core.UserPipe.Security());
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         var received = Task.Run(async () =>
         {

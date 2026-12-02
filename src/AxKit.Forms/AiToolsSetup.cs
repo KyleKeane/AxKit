@@ -6,17 +6,15 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The setting up of the AI tools' access from a window (docs/axKit/mcp.md MC-6): what the items of the axKit menu's
-/// AI tools submenu do (the two switches, Add axKit to Claude Code, Forget AI tools, Read the log) and the pairing
-/// notice a new AI tool is answered with. A window holds one of these (<c>AxKitForm.Mcp.cs</c> makes the submenu and
-/// calls it). It keeps nothing itself: the switches and the pairings are in the AI tools' setting (<see cref="McpAccess"/>);
-/// it asks of the window its notices, its announcements and the consent. What an AI tool reads and runs in the window
-/// stays in the window base (docs/axKit/repairs.json R-15: out of the window base, 2026-11-14).
+/// AI tools submenu do (the two switches, Add axKit to Claude Code, Read the log). The two switches are the
+/// permission (MC-6.4, the maintainer's decision of 2026-12-02): no AI tool is asked about one by one, and none is
+/// remembered. A window holds one of these (<c>AxKitForm.Mcp.cs</c> makes the submenu and calls it). It keeps nothing
+/// itself: the switches are in the AI tools' setting (<see cref="McpAccess"/>); it asks of the window its notices,
+/// its announcements and the consent. What an AI tool reads and runs in the window stays in the window base
+/// (docs/axKit/repairs.json R-15: out of the window base, 2026-11-14).
 /// </summary>
 internal sealed class AiToolsSetup
 {
-    /// <summary>The App of an AI tool's consent in consent.json (bundle AX-11.5), the tool's name its target.</summary>
-    private const string McpConsentApp = "AI tools";
-
     private readonly AxKitForm _form;
 
     public AiToolsSetup(AxKitForm form)
@@ -40,11 +38,13 @@ internal sealed class AiToolsSetup
         var claude = ClaudeCodeProgram.Find(null);
         // The run switch as it really is: it can be turned on while the access is off, and then counts from Turn on.
         var runs = McpAccess.Load().RunCommands
-            ? "Let AI tools run commands is on, so they may also run a window's commands and add items to your axTask lists, each said as it happens, a command that acts outside its window asked of you first"
-            : "They run a window's commands and add items to your axTask lists only after you also turn on Let AI tools run commands, which is off";
-        var text = "AI tools such as Claude Code may then ask to read what the axKit windows show (their text, lists and status) "
-            + $"and to open apps. {runs}; and they never read {McpTools.NeverReadNames("or")}. Each tool asks you "
-            + "once, in an axKit window, before it reads anything, and every call is written in the log (AI tools, Read the log).\n\n"
+            ? "Let AI tools run commands is on, so such a program may also run a window's commands and add items to your axTask lists, each said as it happens, a command that acts outside its window asked of you first"
+            : "A window's commands are run and items added to your axTask lists only after you also turn on Let AI tools run commands, which is off";
+        // MC-6.1, MC-6.4: what the switch allows, as it is. The two switches are the permission; no tool is asked about.
+        var text = "While this is on, any program that runs under your Windows account can read what the axKit windows show (their text, lists and status) "
+            + "and open apps: an AI tool such as Claude Code, and any other program of yours. No tool is asked about one by one: this switch is the permission. "
+            + $"{runs}; and no program reads {McpTools.NeverReadNames("or")} this way. Every call is written in the log by the window that answered it, "
+            + "with the program that asked (AI tools, Read the log). What an AI tool does with what it reads is under its maker's terms, and it may send it to its maker's service.\n\n"
             + (claude is null
                 ? "Claude Code was not found here, so Turn on only; then add axKit to your AI tool with this command line:\n\n" + McpClaudeCode.AddCommandLine(PackageIdentity.ProgramPath!)
                 : "Turn on and add to Claude Code also adds axKit to Claude Code for every folder; a new Claude session can then use it.");
@@ -210,21 +210,6 @@ internal sealed class AiToolsSetup
         }
     }
 
-    public void ForgetMcpClients()
-    {
-        try
-        {
-            McpAccess.ForgetAll();
-            Consent.WithdrawAll(AppPaths.ConsentFile, McpConsentApp);
-
-            _form.Announce("AI tools forgotten: each asks again before it reads anything, and Let AI tools run commands is off", true);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _form.ShowFailure("The AI tools were not forgotten: " + ex.Message);
-        }
-    }
-
     /// <summary>The audit log (MC-6.6) in axPreview; said when there is none yet.</summary>
     public void ReadMcpLog()
     {
@@ -235,83 +220,5 @@ internal sealed class AiToolsSetup
         }
 
         WindowMenu.Start(Dispatch.AxPreview, AppPaths.McpAuditFile);
-    }
-
-    /// <summary>
-    /// The pairing notice (MC-6.4), from the pipe's thread: "Claude Code asks to use axKit …", Allow and Deny. Deny is the
-    /// default and Escape, so that Enter alone never allows; the notice is unprompted (its chime, and a moment in
-    /// which keys do nothing), and the window flashes on the taskbar when it is not in front. Closing the window or
-    /// leaving the notice unanswered refuses, when the pipe stops waiting. False, with nothing shown, while another
-    /// notice is open: a notice replaces the one shown, and the user may be in the middle of answering it.
-    /// </summary>
-    public bool AskToPairMcp(string name, string program, TaskCompletionSource<bool> answer)
-    {
-        if (_form.NoticeOpen)
-        {
-            return false;
-        }
-
-        var target = ConsentTarget.AiTool(name);
-        var text = McpAccess.PairingAsks(name, program) + "\n\n"
-            + "It can read what the axKit windows show (their text, lists and status) and open apps. It runs a window's commands and adds items to your axTask lists only while AI tools, Let AI tools run commands is on, each said as it happens, and it never reads " + McpTools.NeverReadNames("or") + ".\n\n"
-            + $"A reminder: axKit is only an access layer here. {target.Work}\n\n"
-            + "To allow it, check the box, then Allow. The axKit menu's AI tools, Forget AI tools, takes this back, and turns Let AI tools run commands off.";
-        _form.ShowNotice(new Notice($"{name} asks to use axKit", text,
-        [
-            new OverlayChoice("&Allow", () =>
-            {
-                // The call gave up waiting (two minutes): its notice is gone, and no pairing is written for it.
-                if (answer.Task.IsCompleted)
-                {
-                    _form.Announce($"{name}'s request has ended: nothing allowed", true);
-                    return;
-                }
-
-                try
-                {
-                    McpAccess.Pair(program, name);
-                    Consent.Record(AppPaths.ConsentFile, McpConsentApp, name, BundleInfo.Version, DateTime.Now);
-                    answer.TrySetResult(true);
-                    _form.Announce($"{name} may read axKit", true);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    answer.TrySetResult(false);
-                    _form.ShowFailure("The pairing was not written: " + ex.Message);
-                }
-            }, NeedsConsent: true),
-            new OverlayChoice("&Deny", () => answer.TrySetResult(false), IsDefault: true, IsCancel: true),
-        ])
-        {
-            Kind = EventKind.Pairing,
-            Consent = AxKitForm.ConsentBox("axKit", name),
-        }.ByItself());
-        // The window closing refuses; the handler goes with the answer, so that requests do not pile handlers up.
-        FormClosedEventHandler refuse = (_, _) => answer.TrySetResult(false);
-        _form.FormClosed += refuse;
-        answer.Task.ContinueWith(_ =>
-        {
-            try
-            {
-                _form.BeginInvoke(() => _form.FormClosed -= refuse);
-            }
-            catch (InvalidOperationException)
-            {
-                // The window is gone, its handlers with it.
-            }
-        }, TaskScheduler.Default);
-
-        _form.FlashIfBehind();
-        return true;
-    }
-
-    /// <summary>The pairing notice of a call that stopped waiting, closed when it is still the one shown.</summary>
-    public void EndMcpPairing(string name)
-    {
-        if (_form.NoticeOpen && _form.Overlay.Shown?.Title == $"{name} asks to use axKit")
-        {
-            _form.CloseNotice(null);
-            _form.Announce($"{name}'s request has ended: nothing allowed", true);
-        }
     }
 }

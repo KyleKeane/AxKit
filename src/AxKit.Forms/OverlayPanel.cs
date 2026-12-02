@@ -181,8 +181,7 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// <summary>
     /// Which kind of event the notice is when it opens by itself (docs/axKit/events.md EV-3), for the sound the
     /// window base raises with it: a notice no command of the user's asked for, unless the place that makes it says
-    /// that a command failed (<see cref="EventKind.Failed"/>) or that an AI client asks to use axKit
-    /// (<see cref="EventKind.Pairing"/>). It changes nothing a notice shows or says.
+    /// that a command failed (<see cref="EventKind.Failed"/>). It changes nothing a notice shows or says.
     /// </summary>
     public EventKind Kind { get; init; } = EventKind.NoticeByItself;
 

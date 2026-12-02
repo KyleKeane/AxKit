@@ -249,10 +249,6 @@ public static class AppPaths
     public static string ReportsFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "reports.json");
 
-    /// <summary>The names of the report files axKit's report form wrote (RP-6.9), under the settings' seal: the sender sends no other.</summary>
-    public static string ReportsWrittenFile { get; } =
-        Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "reports-written.json");
-
     public static string UpdatesFolder { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "updates");
 

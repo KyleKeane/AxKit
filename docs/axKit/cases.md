@@ -220,10 +220,10 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-28, every app.**
 
-- Does: The AI tools' setting is plain data: the two switches and the paired tools are as the file says, whoever wrote it; a paired tool without its program is dropped.
+- Does: The AI tools' setting is plain data: the two switches are as the file says, whoever wrote it; the list of paired tools an earlier version kept is passed over.
 - Says: nothing
 - The file: `AppPaths.McpFile`.
-- Proved by: `AxKit.Tests/McpTests.The_setting_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over`.
+- Proved by: `AxKit.Tests/McpTests.The_setting_is_plain_data_a_hand_edit_is_used_and_an_old_seal_and_clients_list_are_passed_over`.
 - From: AX-5.6.
 
 **C-29, axHelp.**
@@ -236,11 +236,10 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-30, every app.**
 
-- Does: The list of the reports the report form wrote is plain data: a waiting report it names is sent with the next send, and without the file the list is not kept yet, so every waiting report goes as before the list.
+- Does: The list of the reports the report form wrote, which versions before 2026-12-02 kept beside the settings, is no longer read or written: what waits in the reports folder is sent, with that file or without it.
 - Says: nothing
-- The file: `AppPaths.ReportsWrittenFile`.
-- Proved by: `AxKit.Tests/ReportSenderTests.The_list_is_plain_data_what_it_names_counts_and_without_it_the_list_is_not_kept_yet`.
-- From: AX-5.6.
+- Proved by: `AxKit.Tests/ReportSenderTests.What_waits_in_the_folder_is_sent_whoever_wrote_it_and_whatever_its_file_is_named`.
+- From: RP-6.9.
 
 **C-32, axTask.**
 
@@ -548,10 +547,10 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-61, every app.**
 
-- Does: The sender sends only the waiting reports whose files axKit's report form wrote; another file in the reports folder is neither sent nor marked, and what the window says after a send ends with how many were not sent.
-- Says: 1 file in the reports folder was not written by axKit's report form and was not sent.
-- Proved by: `AxKit.Tests/ReportSenderTests.A_planted_item_is_not_sent_and_is_counted_and_the_forms_own_report_is_sent`.
-- From: R-57.
+- Does: What waits in the reports folder is sent with the next report, whoever wrote it and whatever its file is named: the folder is the user's own, and no list is kept of the files the report form wrote.
+- Says: nothing
+- Proved by: `AxKit.Tests/ReportSenderTests.What_waits_in_the_folder_is_sent_whoever_wrote_it_and_whatever_its_file_is_named`.
+- From: RP-6.9.
 
 ## An update
 

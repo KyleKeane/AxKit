@@ -109,8 +109,8 @@ public sealed class ReportsTests
         var folder = Path.Combine(Path.GetTempPath(), "axkit-tests", "reports-" + Guid.NewGuid().ToString("N"));
         try
         {
-            var first = ReportFiles.Save(Sample(), ReportStatus.NotSent("no network"), folder, Path.Combine(folder, "kept", "reports-written.json"));
-            var second = ReportFiles.Save(Sample() with { Words = "again" }, ReportStatus.Sent, folder, Path.Combine(folder, "kept", "reports-written.json"));
+            var first = ReportFiles.Save(Sample(), ReportStatus.NotSent("no network"), folder);
+            var second = ReportFiles.Save(Sample() with { Words = "again" }, ReportStatus.Sent, folder);
             Assert.Equal("The list loses my place.json", Path.GetFileName(first));
             Assert.Equal("The list loses my place - 2.json", Path.GetFileName(second));
 
@@ -123,10 +123,9 @@ public sealed class ReportsTests
             Assert.Equal(["Ctrl+1", "Ctrl+2", "Ctrl+3"], list.Actions!.Select(action => FieldTypes.TextOf(action!["key"])));
             Assert.All(list.Actions!, action => Assert.Equal("set", FieldTypes.TextOf(action!["does"])));
 
-            // The item holds the link, its values, and the report's id last, which is no field of the list.
+            // The item holds the link and its values, each a field of the list: no id is written into it (RP-6.9).
             var saved = FlatItem.Parse(File.ReadAllText(first));
-            Assert.Equal(ReportFiles.IdKey, saved.Values[^1].Key);
-            Assert.Equal(["reportId"], ItemView.Of(saved, list).Kept.Select(kept => kept.Name));
+            Assert.Empty(ItemView.Of(saved, list).Kept);
 
             // The unsent ones, and only those, oldest first.
             var unsent = ReportFiles.Unsent(folder);
@@ -323,7 +322,8 @@ public sealed class ReportsTests
             Assert.Equal([waiting], unsent.Select(entry => entry.Path));
             Assert.Equal("The window froze.", ReportFiles.FromItem(unsent[0].Item)!.Words);
             Assert.Equal(ReportKind.Bug, ReportFiles.FromItem(unsent[0].Item)!.Kind);
-            Assert.Equal("0123456789abcdef0123456789abcdef", ReportFiles.IdOf(unsent[0].Item));
+            // What an earlier version wrote into the file beside the fields is kept as it was.
+            Assert.Equal("0123456789abcdef0123456789abcdef", unsent[0].Item.Text("reportId"));
             var list = ListConfig.Parse(File.ReadAllText(Path.Combine(folder, "list.json")));
             Assert.Equal("My reports.", list.Detail("Notes"));
             Assert.Equal(["Kind", "Report", "Created", "Status"], list.ItemFields.Select(field => field.Title));

@@ -102,29 +102,70 @@ public static class McpAudit
     /// <summary>A text on one line: a client's name is its own to choose and may hold line breaks that would forge a line.</summary>
     private static string Clean(string text) =>
         new(text.Select(c => char.IsControl(c) ? ' ' : c).Take(200).ToArray());
-}
 
-/// <summary>At most <see cref="PerSecond"/> calls in any second (MC-3.5), for one broker, that is one client.</summary>
-public sealed class McpRate
-{
-    public const int PerSecond = 10;
+    /// <summary>What a request names its client with when it names none: a program that connected to the window's pipe itself.</summary>
+    public const string UnnamedClient = "An AI tool";
 
-    private readonly Queue<long> _calls = new();
-
-    /// <summary>Whether a call at this time (milliseconds) is within the limit; a call allowed is counted.</summary>
-    public bool Allow(long now)
+    /// <summary>
+    /// The line's parts for a request a window answered (MC-6.6; the second look at d439333f, M2): the client as the
+    /// request names it (its own word, never proof), the tool the request is of, and the result read off the
+    /// window's own answer, an <c>error</c> member being a refusal. <paramref name="verb"/> and
+    /// <paramref name="argument"/> are the request's line as the window split it.
+    /// </summary>
+    public static (string Client, string Tool, string Result) OfRequest(string verb, string argument, string answer)
     {
-        while (_calls.Count > 0 && now - _calls.Peek() >= 1000)
+        System.Text.Json.Nodes.JsonObject? asked = null;
+        System.Text.Json.Nodes.JsonObject? said = null;
+        try
         {
-            _calls.Dequeue();
+            asked = argument.Length > 0 ? System.Text.Json.Nodes.JsonNode.Parse(argument) as System.Text.Json.Nodes.JsonObject : null;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // An argument that is no JSON names no client and no tool.
         }
 
-        if (_calls.Count >= PerSecond)
+        try
         {
-            return false;
+            said = System.Text.Json.Nodes.JsonNode.Parse(answer) as System.Text.Json.Nodes.JsonObject;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // An answer that is no JSON is no refusal.
         }
 
-        _calls.Enqueue(now);
-        return true;
+        var tool = verb switch
+        {
+            "run" => McpTools.Run,
+            "field" => McpTools.Field,
+            "report" => McpTools.DraftReport,
+            "open" or "start" => McpTools.Open,
+            "app" => McpProtocol.Text(asked?["tool"]) ?? verb,
+            _ => McpTools.WindowRequests.FirstOrDefault(request => request.Value == verb).Key ?? verb,
+        };
+        var error = McpProtocol.Text(said?["error"]);
+        return (McpProtocol.Text(asked?["client"]) ?? UnnamedClient, tool, Result(tool, error is not null, error ?? answer));
     }
+
+    /// <summary>
+    /// The program that asked, for the line: the program file of the process at the other end of the window's pipe,
+    /// as Windows names it; when that is axKit's own broker (this very program file), the program that started the
+    /// broker, which is the AI client. A record of who asked and never a gate: any program of this Windows account
+    /// may ask while the switches are on, and one of them can start the broker itself.
+    /// </summary>
+    public static string Asker(uint? pipeClient)
+    {
+        if (pipeClient is not { } id)
+        {
+            return UnknownProgram;
+        }
+
+        var program = ThisProgram.ImageOf(id);
+        return string.Equals(program, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase) && ThisProgram.ParentOf(id) is { } starter && ThisProgram.ImageOf(starter) is { } client
+            ? client
+            : program ?? UnknownProgram;
+    }
+
+    /// <summary>What the line names when Windows cannot say which program asked.</summary>
+    public const string UnknownProgram = "unknown program";
 }

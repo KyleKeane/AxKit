@@ -46,8 +46,8 @@ public sealed class FirewallRuleTests
 
         Assert.True(FirewallRule.Blocks(rules, Program));
         Assert.True(FirewallRule.Blocks([@"v2.33|Name=AXKIT: axchatlocal's server|App=C:\llama\llama-server.exe|Dir=Out|Active=TRUE|Action=Block|Desc=Keeps the server off the network|"], Program));
-        // The name the command gave the rule before the app was renamed counts too.
-        Assert.True(FirewallRule.Blocks([@"v2.33|Action=Block|Active=TRUE|Dir=Out|App=C:\llama\llama-server.exe|Name=axKit: axChat's server|"], Program));
+        // A rule of another name is not the offered one: the app was never released under its earlier name, so no rule of that name was ever made.
+        Assert.False(FirewallRule.Blocks([@"v2.33|Action=Block|Active=TRUE|Dir=Out|App=C:\llama\llama-server.exe|Name=axKit: axChat's server|"], Program));
     }
 
     [Theory]

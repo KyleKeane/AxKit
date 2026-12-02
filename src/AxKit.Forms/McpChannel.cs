@@ -13,7 +13,7 @@ namespace AxKit.Forms;
 /// <c>AxKit-mcp-&lt;user SID&gt;-&lt;random&gt;</c>, for the current user alone and never over the network. A connection is
 /// one request: the window reads one line, checks that the bundle's setting is on, and answers the line on its own
 /// thread: <c>hello</c> (the app and the title), <c>state</c>, <c>list</c>, <c>text</c>, <c>commands</c>,
-/// <c>said</c>, <c>pair</c>, which asks the user, or <c>run</c>, a command of the window's list run as its menu item would while the user allows it (MC-7), or <c>app</c>, a typed data tool of the window's app answered by its own code (MC-8); nothing here types a key or answers a notice. The
+/// <c>said</c>, or <c>run</c>, a command of the window's list run as its menu item would while the user allows it (MC-7), or <c>app</c>, a typed data tool of the window's app answered by its own code (MC-8); nothing here types a key or answers a notice. The
 /// window of an app that is never read (axPass, axClip, axChatLocal, <see cref="McpTools.NeverRead"/>) serves no pipe.
 /// </summary>
 internal sealed class McpChannel
@@ -23,9 +23,6 @@ internal sealed class McpChannel
 
     /// <summary>The longest text a read gives (MC-3.5): 1 MB of characters.</summary>
     public const int MaxText = 1_000_000;
-
-    /// <summary>How long a pairing notice waits for the user before the call is refused (MC-6.4).</summary>
-    public static readonly TimeSpan PairingWait = TimeSpan.FromMinutes(2);
 
     private static readonly JsonSerializerOptions Plain = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -131,9 +128,13 @@ internal sealed class McpChannel
     internal const string HiddenWindow = "This window is hidden until its user brings it up. Nothing was read or done.";
 
     /// <summary>
-    /// One connection: one request read, the setting asked, one answer. Who connects is not asked beyond the pipe's access list
-    /// (MC-6.3): the account's boundary is Windows', and a program of the same account is outside the threat model
-    /// (bundle AX-11.13).
+    /// One connection: one request read, one answer written, and then the call's line in the AI tools' log (MC-6.6;
+    /// the second look at d439333f, M2): every request but the broker's <c>hello</c>, a refusal too, with the program
+    /// at the pipe's other end as Windows names it (<see cref="McpAudit.Asker"/>). The window writes it, since the
+    /// window is what answers whoever connects; until 2026-12-02 the broker wrote it, and a program that connected to
+    /// the pipe itself left no line. Who connects is not asked beyond the pipe's access list (MC-6.3): the two
+    /// switches are the permission, the account's boundary is Windows', and a program of the same account is outside
+    /// the threat model (bundle AX-11.13).
     /// </summary>
     private void Answer(NamedPipeServerStream pipe)
     {
@@ -144,6 +145,28 @@ internal sealed class McpChannel
             return;
         }
 
+        var space = line.IndexOf(' ');
+        var verb = space < 0 ? line : line[..space];
+        var argument = space < 0 ? string.Empty : line[(space + 1)..];
+        var answer = AnswerTo(verb, argument);
+        try
+        {
+            writer.WriteLine(answer);
+        }
+        finally
+        {
+            // After the answer, and also when the client left before it was written: the window acted either way.
+            if (verb != "hello")
+            {
+                var (client, tool, result) = McpAudit.OfRequest(verb, argument, answer);
+                McpAudit.Write(client, McpAudit.Asker(UserPipe.ClientOf(pipe)), tool, argument, result);
+            }
+        }
+    }
+
+    /// <summary>The answer to one request: the first switch asked, a window that is not shown refused, then the request's own answer; never an exception.</summary>
+    private string AnswerTo(string verb, string argument)
+    {
         if (!McpAccess.Enabled)
         {
             // S-49: nothing heard while access is off is kept for a later client.
@@ -153,38 +176,29 @@ internal sealed class McpChannel
                 _said.Clear();
             }
 
-            writer.WriteLine(JsonSerializer.Serialize(new { error = "axKit's AI tools access is off: axKit menu, AI tools, Let AI tools read and open axKit." }, Plain));
-            return;
+            return JsonSerializer.Serialize(new { error = "axKit's AI tools access is off: axKit menu, AI tools, Let AI tools read and open axKit." }, Plain);
         }
 
         _recording = true;
-
-        var space = line.IndexOf(' ');
-        var verb = space < 0 ? line : line[..space];
-        var argument = space < 0 ? string.Empty : line[(space + 1)..];
-        string answer;
         if (_form.PutAway)
         {
             // A window put away (hidden by its close, running on) is not an open window to the AI tools: the broker's
             // hello gets this too, so axkit_windows leaves it out (docs/axKit/mcp.md MC-6.2).
-            writer.WriteLine(JsonSerializer.Serialize(new { error = "This window is hidden: its user put it away and brings it back. Nothing was read or done." }, Plain));
-            return;
+            return JsonSerializer.Serialize(new { error = "This window is hidden: its user put it away and brings it back. Nothing was read or done." }, Plain);
         }
 
         if (!_form.Visible)
         {
             // A window that is not shown (a hotkey window running in the background: axStart, axHelp, axTemplate's
-            // launcher) is no open window to the AI tools either (MC-6.2; review, 2026-11-27): the pairing notice, the
-            // "Open axTask?" question or a drafted report opened in it would wait where nobody sees or hears them.
-            writer.WriteLine(JsonSerializer.Serialize(new { error = HiddenWindow }, Plain));
-            return;
+            // launcher) is no open window to the AI tools either (MC-6.2; review, 2026-11-27): the "Open axTask?"
+            // question or a drafted report opened in it would wait where nobody sees or hears them.
+            return JsonSerializer.Serialize(new { error = HiddenWindow }, Plain);
         }
 
         try
         {
-            answer = verb switch
+            return verb switch
             {
-                "pair" => Pair(argument),
                 "run" => Run(argument),
                 "field" => FocusField(argument),
                 "report" => DraftReport(argument),
@@ -199,16 +213,14 @@ internal sealed class McpChannel
             // The window's thread was busy (a long read, a Windows dialog): nothing was done (OnWindow), and the client
             // is told so in words it can act on.
             Log.Info("The AI tools' request " + verb + " was given up: the window did not answer in time");
-            answer = JsonSerializer.Serialize(new { error = "The window is busy and did not answer in time; nothing was done. Ask again in a moment." }, Plain);
+            return JsonSerializer.Serialize(new { error = "The window is busy and did not answer in time; nothing was done. Ask again in a moment." }, Plain);
         }
         catch (Exception ex)
         {
             // Whatever went wrong is the client's answer, never the end of the window's process. The log has the cause.
             Log.Error("The AI tools' request " + verb + " failed", ex);
-            answer = JsonSerializer.Serialize(new { error = $"The window could not answer {verb}: {ex.GetType().Name}. The cause is in the app's log under %LOCALAPPDATA%\\AxKit\\logs." }, Plain);
+            return JsonSerializer.Serialize(new { error = $"The window could not answer {verb}: {ex.GetType().Name}. The cause is in the app's log under %LOCALAPPDATA%\\AxKit\\logs." }, Plain);
         }
-
-        writer.WriteLine(answer);
     }
 
 
@@ -308,7 +320,7 @@ internal sealed class McpChannel
     private object Said()
     {
         // S-49 (security review, 2026-10-25): only what was said since the setting last changed, so that what a window
-        // heard while access was off, or before this client was paired, is never handed over, in any axKit process.
+        // heard while access was off is never handed over, in any axKit process.
         var since = McpAccess.ChangedAtUtc;
         lock (_gate)
         {
@@ -344,7 +356,7 @@ internal sealed class McpChannel
 
         try
         {
-            // MC-7.6: the sealed switch read here, on the pipe's thread, so that the window's thread never waits on the file
+            // MC-7.6: the switch read here, on the pipe's thread, so that the window's thread never waits on the file
             // (bundle rule 3); the window refuses when it is off.
             var allowed = McpAccess.RunsCommands;
             var (error, label, asked, ticket) = OnWindow(() => _form.McpRunCommand(name, menu, client, allowed, text));
@@ -410,7 +422,7 @@ internal sealed class McpChannel
 
     /// <summary>
     /// MC-7.10: <c>axkit_window_field</c>, the focus put on a field of the form the window shows
-    /// (<see cref="AxKitForm.McpFocusField"/>); the sealed switch read here, off the window's thread, as for a run.
+    /// (<see cref="AxKitForm.McpFocusField"/>); the switch read here, off the window's thread, as for a run.
     /// </summary>
     private string FocusField(string argument)
     {
@@ -426,7 +438,7 @@ internal sealed class McpChannel
     private string DraftReport(string argument)
     {
         var request = System.Text.Json.Nodes.JsonNode.Parse(argument);
-        var text = McpProtocol.Text(request?["text"]) ?? string.Empty;
+        var text = McpProtocol.Text(request?["text"]);
         var kind = McpProtocol.Text(request?["kind"]);
         var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
         return JsonSerializer.Serialize(OnWindow(() => _form.McpDraftReport(text, kind, client)), Plain);
@@ -528,31 +540,4 @@ internal sealed class McpChannel
     }
 
     private static TimeSpan Remaining(long start) => TimeSpan.FromMilliseconds(Math.Max(0, AppWait.TotalMilliseconds - (Environment.TickCount64 - start)));
-
-    /// <summary>
-    /// MC-6.4: the pairing notice, shown on the window's thread; this pipe thread waits up to two minutes for Allow or
-    /// Deny. The notice is unprompted (the chime, and a moment in which keys do nothing), Deny is its default, and the
-    /// window flashes on the taskbar when it is not in front.
-    /// </summary>
-    private string Pair(string argument)
-    {
-        var request = System.Text.Json.Nodes.JsonNode.Parse(argument);
-        var name = McpProtocol.Text(request?["name"]) ?? "An AI tool";
-        var program = McpProtocol.Text(request?["program"]) ?? string.Empty;
-        var answer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        // A window with a notice open shows no other: a new notice would replace the one the user is answering.
-        if (!OnWindow(() => _form.AskToPairMcp(name, program, answer)))
-        {
-            return JsonSerializer.Serialize(new { allowed = false, busy = true }, Plain);
-        }
-
-        if (!answer.Task.Wait(PairingWait))
-        {
-            // Unanswered: refused, and the notice taken away, so that a later Allow cannot pair a call that is gone.
-            answer.TrySetResult(false);
-            _form.BeginInvoke(() => _form.EndMcpPairing(name));
-        }
-
-        return JsonSerializer.Serialize(new { allowed = answer.Task.Result }, Plain);
-    }
 }

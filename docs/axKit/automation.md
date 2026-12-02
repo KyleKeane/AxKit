@@ -80,8 +80,8 @@ plays only a script of one window (one `start`; no `launch`, `adopt` or `use`), 
 axPass, not axClip), with a `do` step and no `mcp` step; one line at the start names each script passed over and why (`FolderChoice`),
 and the keyboard run is where those are checked. Right before such a script's first input step after its `start`, the
 access is turned on as a user turns it on, by twenty steps that are lines of `tests/scripts/mcp/02-run-commands.txt`
-(`AiToolsMode.Preamble`; a test holds them to that script): Let AI tools read and open axKit in the menu, the pairing
-answered in the window's notice with its check box and Allow, Let AI tools run commands. The report shows them once,
+(`AiToolsMode.Preamble`; a test holds them to that script): Let AI tools read and open axKit in the menu, the first
+call answered (no tool is asked about, mcp.md MC-6.4), Let AI tools run commands. The report shows them once,
 each marked `AI tools:`; what they made the window say is taken, and what the script's own expectations had yet to
 take stays. Nothing is written into a settings file and no gate of `mcp.md` is passed by: the run's broker reads the
 run's own home folder and key and lists only the run's own windows (MC-6.2). Then every `do` step whose command the
@@ -230,7 +230,7 @@ including while the user works, because nothing takes the foreground.
     name, a command an earlier one shadows. Every app's first script runs it as `check commands`, after its start.
 - **The AI tools**: the runner can be the MCP client itself (`mcp start`, `mcp call`, `expect mcp`, `refuse mcp`):
   `AxKit.exe mcp` as its child with the run's secret and folder, so that it reads the run's settings and key and never
-  the user's. `tests/scripts/mcp` turns the access on, pairs the runner in the window's notice and reads the window
+  the user's. `tests/scripts/mcp` turns the access on and reads the window
   (`docs/axKit/mcp.md` MC-6). It never opens an app through `axkit_open`, which would start it on the user's desktop.
 - **Scripts**: `tools/AxAutomate` starts an app with the channel on and runs a script of steps (`mkdir`, `start`,
   `use`, `keys`, `type`, `menu`, `said`, `expect said|focus|state <text>`, `try said <text>` with `iffound <step>` for

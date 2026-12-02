@@ -613,13 +613,13 @@ where a step is a command the tools may run (WF-9), and the existing scripts mov
   tool. The runner is the MCP client it already is (`Broker`). (WP-B16)
 - WF-9.2 **Which scripts the mode plays**: a script that holds at least one `do` line and no `mcp` step, that opens
   one window (one `start`; no `launch`, `adopt` or `use`), and whose app is not one of `McpTools.NeverRead` (an
-  axPass, axClip or axChatLocal window gives the tools nothing, so the pairing would never end). Every other script is passed
+  axPass, axClip or axChatLocal window gives the tools nothing, so the first call would find no window). Every other script is passed
   over, with one line at the run's start saying how many: the keyboard run is where those are checked, and playing
   them a second time by the keyboard would prove nothing (`AiToolsMode.Covers`).
 - WF-9.3 **The access is turned on as a user turns it on**, once per script, right before its first input step
   after its `start`, when the script's own expectations of its start have been played. The runner plays a fixed run
-  of steps, which are lines of `tests/scripts/mcp/02-run-commands.txt`: the access on in the menu, the runner
-  paired in the window's notice, Let AI tools run commands on (`AiToolsMode.Preamble`, section 6.3; a test holds
+  of steps, which are lines of `tests/scripts/mcp/02-run-commands.txt`: the access on in the menu, the first
+  call answered, Let AI tools run commands on (`AiToolsMode.Preamble`, section 6.3; a test holds
   them to that script). What was pending on the window's timeline before them stays pending for the script's own
   expectations, what they said is taken, and the result of the script's last `try` is as it was (`Window.Hold`,
   `Window.Resume`). Every gate of `mcp.md` stays as it is; nothing is seeded into a settings file. A step of the
@@ -645,8 +645,7 @@ where a step is a command the tools may run (WF-9), and the existing scripts mov
 - WF-9.5 **What is reported and recorded.** Each section's line of the report ends with how many of its input
   steps went through the tools: "through the AI tools: 3 of 8 inputs". A section is entered in the workflow record
   for the `ai-tools` tier when at least one of its steps ran through the tools; one with none gets no entry, and a
-  run in the mode enters nothing for the `desktop` tier (its windows are in another state: the access on, a client
-  paired).
+  run in the mode enters nothing for the `desktop` tier (its windows are in another state: the access on).
 - WF-9.6 **A step that fails only through the tools is the tier's finding**: it is recorded as failed for
   `ai-tools`, said in the report, and written as an item of the priorities list. No script and no window is changed
   to make the mode pass. The reference says nothing of the tier (WF-7.5).
@@ -1846,7 +1845,7 @@ Risks:
   and the converter pass over axClaude and axHelp, an app without rows is not checked, and both join in WP-B17. If
   the redesign changes a menu of the console window that axTerminal shares, a run of axTerminal's scripts ends with
   exit code 3 and the words that say what to do; WP-B17 rewrites axTerminal's rows as well.
-- **The AI tools mode turns the access on in the script's own window**, with twenty-one steps before the first input
+- **The AI tools mode turns the access on in the script's own window**, with eleven steps (twenty-one until pairing went, 2026-12-02) before the first input
   step (a wait of a second added on 2026-11-27: the menu's notice holds its keys, bundle AX-6.4). A script whose first input depends on the exact state its start left (a notice already open, a field in
   hand) may play differently in the mode; such a failure is the tier's finding, not the script's (WF-9.6). Scripts
   of several windows are not covered. The refusal for a user at work (MC-7.8) counts the whole session's last key

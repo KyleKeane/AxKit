@@ -153,9 +153,6 @@ public enum EventKind
     /// <summary>An AI tool asks to run a command of this window that acts outside the window.</summary>
     AiAsksToRun,
 
-    /// <summary>A new AI client asks to use axKit.</summary>
-    Pairing,
-
     /// <summary>A notice opened that no command of yours asked for.</summary>
     NoticeByItself,
 

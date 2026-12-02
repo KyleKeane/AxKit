@@ -211,7 +211,7 @@ public abstract partial class AxKitForm
     /// The facts of this window the gate asks for an AI tool (<see cref="CommandGate.Window"/>), read once, on the
     /// window's thread: the app, the switch as the pipe's thread read it, the key test, a notice, a Windows dialog,
     /// and whether the user is working in the window in front. The first switch is not asked here: the pipe answers
-    /// no request while it is off or the client is not paired (<see cref="McpChannel"/>). The list of an AI's request
+    /// no request while it is off (<see cref="McpChannel"/>). The list of an AI's request
     /// that waits for the user's answer (<see cref="OfferedRequestShown"/>) is a notice to the gate (MC-7.3; review,
     /// 2026-11-27): until then further runs went on in the window under the question.
     /// </summary>
@@ -642,11 +642,18 @@ public abstract partial class AxKitForm
     /// a Windows dialog is open or the key test runs, and while the user works in the window in front (MC-7.8); not
     /// held to the run switch, since nothing happens before the user's own Send, as an offered command is not.
     /// </summary>
-    internal object McpDraftReport(string text, string? kind, string client)
+    internal object McpDraftReport(string? text, string? kind, string client)
     {
         if (McpRun.AppRefusal(AppVerb) is { } refused)
         {
             return new { error = refused };
+        }
+
+        // The draft's limits are asked here, by the window that shows it (the second look at d439333f, M2): until
+        // 2026-12-02 only the broker asked them, and a program that wrote to the pipe itself was held to none.
+        if (text is null || McpReport.Refusal(text) is not null)
+        {
+            return new { error = McpReport.Refusal(text) };
         }
 
         if (CommandGate.Window(CommandOrigin.AiTool, McpGateState(allowed: true) with { AppServesNoAiTool = false }) is { } held)
@@ -791,7 +798,6 @@ public abstract partial class AxKitForm
         var run = CommandPalette.Marked(new ToolStripMenuItem("Let AI tools r&un commands", null, (_, _) => _aiTools.ToggleRunCommands()), CommandMark.Act);
         menu.DropDownItems.Add(run);
         menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Add axKit to Claude Code", null, (_, _) => _aiTools.AddToClaudeCode()), CommandMark.Act));
-        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Forget AI tools", null, (_, _) => _aiTools.ForgetMcpClients()), CommandMark.Act));
         menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Read the log", null, (_, _) => _aiTools.ReadMcpLog()), CommandMark.Act));
         CommandPalette.RefreshedOnOpening(menu, () =>
         {
@@ -801,12 +807,6 @@ public abstract partial class AxKitForm
         });
         return menu;
     }
-
-    /// <summary>The pairing notice (MC-6.4), from the pipe's thread: Allow and Deny, Deny the default; false, with nothing shown, while another notice is open. The notice is <see cref="AiToolsSetup"/>'s.</summary>
-    internal bool AskToPairMcp(string name, string program, TaskCompletionSource<bool> answer) => _aiTools.AskToPairMcp(name, program, answer);
-
-    /// <summary>The pairing notice of a call that stopped waiting, closed when it is still the one shown.</summary>
-    internal void EndMcpPairing(string name) => _aiTools.EndMcpPairing(name);
 
     /// <summary>The app's <see cref="Fail"/>, for the services the window holds.</summary>
     internal void ShowFailure(string message) => Fail(message);

@@ -16,7 +16,7 @@ start claude {temp}\rq --claude {temp}\claude.cmd --source screen -- --model hai
 expect said Ready
 expect focus "name":"Message to Claude"
 
-# The access and the run switch on, the runner paired, as in mcp\05-run-asks-in-a-list.
+# The access and the run switch on, as in mcp\05-run-asks-in-a-list.
 menu Let AI tools read and open axKit
 expect state "notice":"Turn on AI tools?"
 # A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
@@ -28,16 +28,6 @@ menu Let AI tools run commands
 expect said AI tools may run commands
 mcp start
 mcp call axkit_windows
-expect state "notice":"axAutomate asks to use axKit"
-wait 1500
-keys tab
-expect focus I understand
-keys space
-expect said ! checked
-keys tab
-expect focus &Allow
-keys enter
-expect said axAutomate may read axKit
 expect mcp "app": "axClaude"
 
 # Goal: Be asked before an AI tool runs a command that acts

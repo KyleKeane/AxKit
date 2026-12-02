@@ -18,17 +18,6 @@ Starts with: Open axDown with the file notes.md.
     You hear: AI tools on.
     You may hear: Not in a test run.
 
-### Allow an AI tool to use axKit
-
-1. Ask Claude to list the open windows.
-2. Press Tab.
-3. Press Space.
-    You hear: checked.
-4. Press Tab.
-5. Press Enter.
-    You hear: axAutomate may read axKit.
-    The tool answers with app: axDown.
-
 ### Let an AI tool read a window's text, state and commands
 
 1. Ask Claude to read the window's text.
@@ -44,8 +33,6 @@ Starts with: Open axDown with the file notes.md.
 6. Ask Claude to list the window's commands.
 7. Ask Claude to list axKit's apps.
     The tool answers with verb: pass.
-8. Ask Claude to read what the window said.
-    The tool answers: axAutomate may read axKit.
 
 ### Turn the AI tools off
 

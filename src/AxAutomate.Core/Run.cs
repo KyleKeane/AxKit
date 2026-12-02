@@ -321,7 +321,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     /// may run without asking (<see cref="AiToolsMode.MayRun"/>) is run with <c>axkit_window_run</c> in place of its
     /// key press (<see cref="ThroughTools"/>). Every other step plays as written. The runner is the MCP client it is
     /// in a script's own <c>mcp</c> steps (<see cref="Broker"/>): the run's broker, the run's home folder and key, the
-    /// run's windows; every gate of docs/axKit/mcp.md is passed as a user and a paired client pass it.
+    /// run's windows; every gate of docs/axKit/mcp.md is passed as a user and an AI tool pass it.
     /// </summary>
     public bool AiTools { get; set; }
 
@@ -354,8 +354,8 @@ public sealed class Run(string exe, string temp, bool hosted = false)
 
     /// <summary>
     /// WF-9.3: the lines of <see cref="AiToolsMode.Preamble"/> played through <see cref="Step"/>, as the script
-    /// <c>tests/scripts/mcp/02-run-commands.txt</c> plays them: the access on in the menu, the runner paired in the
-    /// window's notice, Let AI tools run commands on. What the script's expectations had taken and had yet to take is
+    /// <c>tests/scripts/mcp/02-run-commands.txt</c> plays them: the access on in the menu, the first call answered,
+    /// Let AI tools run commands on. What the script's expectations had taken and had yet to take is
     /// held before and put back after, with what the preamble made the window say taken (<see cref="Window.Hold"/>,
     /// <see cref="Window.Resume"/>), and the result of the script's last <c>try</c> is as it was. Null when every
     /// line passed; else why the step about to be played fails.
@@ -707,7 +707,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
 
         if (what == "mcp")
         {
-            // A pairing waits on the window's notice, a window's answer on its thread: up to 60 s, as said does.
+            // A question waits on the user's answer in the window, a window's answer on its thread: up to 60 s, as said does.
             var waited = Stopwatch.StartNew();
             while (waited.ElapsedMilliseconds < 60_000)
             {

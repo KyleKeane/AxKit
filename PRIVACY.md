@@ -270,15 +270,16 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
 
 ## The AI tools (off unless you turn them on)
 
-axKit menu, AI tools, Let AI tools read and open axKit. When it is on, an AI tool on your computer that you pair, such as
-Claude Code, can read what axKit's windows show and open apps (`docs/axKit/mcp.md`). This happens through named pipes
-for your Windows account alone, never over the network; what the tool then does with what it read is under its own
+axKit menu, AI tools, Let AI tools read and open axKit. When it is on, any program that runs under your Windows account, an AI tool such as
+Claude Code and any other program of yours, can read what axKit's windows show and open apps (`docs/axKit/mcp.md`):
+the switch is the permission, and no tool is asked about one by one. This happens through named pipes
+for your Windows account alone, never over the network, and no other Windows account can open them or stand in for them; what the tool then does with what it read is under its own
 terms (Claude Code: Anthropic's). While the AI tools are on, every axClaude window, axHelp's conversation among them, starts Claude Code with them loaded: a file on your computer, `claude-mcp.json` in `%LOCALAPPDATA%\AxKit`, names this axKit as the program Claude Code starts for them, unless you added axKit to Claude Code yourself, which axClaude learns by reading Claude Code's own `.claude.json` on your computer, and then nothing more is loaded; while they are off, nothing is loaded. This adds no network contact of axKit's: the tools are local pipes, and what Claude reads through them becomes part of the conversation, which goes to Anthropic as every conversation with Claude Code does. axPass, axClip and axChatLocal are never read. A second switch, AI tools, Let AI tools run
-commands, off unless you turn it on, lets a paired tool run a window's menu commands by name through the same pipes;
+commands, off unless you turn it on, lets such a program run a window's menu commands by name through the same pipes;
 each is said in the window as it runs, one that acts outside the window asks you first, and none answers a question the
 window asks you; with an axTask window open, the same switch lets the tool add an item to your axTask lists, said in the window, and the tool reads those lists through that window. It adds no network contact and no program of its own: a command does what it does when you run it. Every call is written to `mcp-audit.log` on your
-computer, with its arguments hashed. Forget AI tools removes every pairing and turns Let AI tools run commands off;
-turning the access off ends access at the next call and turns Let AI tools run commands off too.
+computer by the window that answered it, with the program that asked and its arguments hashed.
+Turning the access off ends access at the next call and turns Let AI tools run commands off too.
 
 ## What stays on your computer
 
@@ -288,8 +289,9 @@ turning the access off ends access at the next call and turns Let AI tools run c
   the `.changed` copies of settings files those versions left beside the settings.
 - **The files you accepted in Claude's working folder**: `%APPDATA%\AxKit\ai-folder-files.json`, with the folder, each
   file's path and a hash of it, never a file's text.
-- **The list of reports axKit wrote**: `%APPDATA%\AxKit\reports-written.json`, the file name and the id of each report
-  the report form saved, so that only those are ever sent; a report's file name holds its title.
+- **A file of earlier versions**: `%APPDATA%\AxKit\reports-written.json`, the names of the reports the report form
+  had saved. This version neither reads nor writes it: what waits in your reports folder is sent with your next
+  report, so keep nothing there that is not a report of yours. You can delete the file.
 - **Logs**: `%LOCALAPPDATA%\AxKit\logs`. They hold starts, errors and what an update did; never what you type, copy,
   read or say to Claude. Each rolls over at 1 MB.
 - **The log of events**, off unless you turn it on (Options, Keep a log of events): `%LOCALAPPDATA%\AxKit\logs\events.log`,

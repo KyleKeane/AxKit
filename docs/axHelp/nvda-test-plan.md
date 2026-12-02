@@ -37,8 +37,8 @@ need a real reply and a real screen and are the user's by ear.
    unless axKit was added to Claude Code earlier. Turn them on (Turn on only), open a file in axDown, end the
    conversation (its Session, End Claude and close this window), Ctrl+Shift+Slash: no question at the start. "What
    is in my axDown window?": Claude Code's permission question for the tool, read as a list in the message
-   field's place, and, when Claude Code was never paired, the notice "Claude Code asks to use axKit" in an axKit
-   window; after both, Claude says what the file holds in a sentence or two (real). "What did axDown just say?"
+   field's place, and no notice about Claude Code in any axKit window (no tool is paired since 2026-12-02: the two
+   switches are the permission); after it, Claude says what the file holds in a sentence or two (real). "What did axDown just say?"
    and "remind me tomorrow to water the plants" (with Let AI tools run commands on and axTask open: "Claude added
    ..." is heard). `/mcp`: one server named axkit, also when axKit was added to Claude Code before (owed: Claude
    Code's documentation does not say what it does with the same name twice). In axFile, the working folder's

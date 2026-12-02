@@ -135,7 +135,7 @@ public sealed class McpTests
         var broker = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpBroker.cs"));
         var channel = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpChannel.cs"));
         Assert.Contains("private const int RunAnswerMs = 25_000;", broker, StringComparison.Ordinal);
-        Assert.Contains("\"start \" + JsonSerializer.Serialize(new { arguments }), RunAnswerMs, out var sent)", broker, StringComparison.Ordinal);
+        Assert.Contains("\"start \" + JsonSerializer.Serialize(new { arguments, client }), RunAnswerMs, out var sent)", broker, StringComparison.Ordinal);
         // The window gives a request ten seconds to be taken up and ten more to finish: twenty in all.
         Assert.Contains("private static readonly TimeSpan WindowWait = TimeSpan.FromSeconds(10);", channel, StringComparison.Ordinal);
         Assert.Contains("return JsonSerializer.Serialize(new { error = McpTools.OpenNotKnown, notKnown = true }, Plain);", channel, StringComparison.Ordinal);
@@ -252,12 +252,79 @@ public sealed class McpTests
         }
     }
 
+    /// <summary>
+    /// MC-6.6 (the second look at d439333f, M2): the window that answers a request writes its line, so the line's
+    /// parts are read off the request and the window's own answer: the client as the request names it, the tool the
+    /// request is of, and the result, an error member being a refusal.
+    /// </summary>
     [Fact]
-    public void A_paired_client_is_found_by_its_program_without_case()
+    public void The_window_s_line_names_the_client_the_tool_and_what_the_window_answered()
     {
-        var settings = new McpSettings { Clients = [new McpClient(@"C:\Tools\claude.exe", "Claude Code", "2026-10-24 21:00")] };
-        Assert.NotNull(McpAccess.Find(settings, @"c:\tools\CLAUDE.EXE"));
-        Assert.Null(McpAccess.Find(settings, @"C:\Tools\other.exe"));
+        Assert.Equal(("Claude Code", McpTools.State, "done"), McpAudit.OfRequest("state", """{"client":"Claude Code"}""", """{"title":"notes.md"}"""));
+        Assert.Equal(("Claude Code", McpTools.Run, "done: ran Word wrap"), McpAudit.OfRequest("run", """{"command":"wrap","client":"Claude Code"}""", """{"command":"Word wrap","ran":"Word wrap","said":[]}"""));
+        Assert.Equal(("Claude Code", McpTools.Run, "asked the user: Delete"), McpAudit.OfRequest("run", """{"command":"Delete","client":"Claude Code"}""", """{"command":"Delete","asked":"The window asks"}"""));
+        Assert.Equal(("Claude Code", McpTools.Field, "refused or failed: Let AI tools run commands is off."), McpAudit.OfRequest("field", """{"field":"1","client":"Claude Code"}""", """{"error":"Let AI tools run commands is off."}"""));
+        Assert.Equal(("Claude Code", McpTools.DraftReport, "done"), McpAudit.OfRequest("report", """{"text":"x","client":"Claude Code"}""", """{"opened":"The report form is open"}"""));
+        Assert.Equal(("Claude Code", McpTools.Open, "asked the user"), McpAudit.OfRequest("open", """{"arguments":["task","C:\\lists"],"client":"Claude Code"}""", """{"asked":"The user is asked"}"""));
+        Assert.Equal(("Claude Code", McpTools.Open, "done"), McpAudit.OfRequest("start", """{"arguments":["down"],"client":"Claude Code"}""", """{"opened":true}"""));
+        Assert.Equal(("Claude Code", McpTools.Open, "not known"), McpAudit.OfRequest("start", """{"arguments":["down"],"client":"Claude Code"}""", System.Text.Json.JsonSerializer.Serialize(new { error = McpTools.OpenNotKnown, notKnown = true })));
+        Assert.Equal(("Claude Code", McpTools.TaskAdd, "done"), McpAudit.OfRequest("app", """{"tool":"axkit_task_add","arguments":{},"client":"Claude Code"}""", """{"added":"x"}"""));
+
+        // A program that wrote to the pipe itself: no client named, a request no tool has, an argument that is no JSON.
+        Assert.Equal((McpAudit.UnnamedClient, McpTools.Text, "done"), McpAudit.OfRequest("text", string.Empty, """{"text":"x"}"""));
+        Assert.Equal((McpAudit.UnnamedClient, "pair", "refused or failed: unknown request pair"), McpAudit.OfRequest("pair", "not json {", """{"error":"unknown request pair"}"""));
+        Assert.Equal((McpAudit.UnnamedClient, "app", "done"), McpAudit.OfRequest("app", "[]", "not json"));
+    }
+
+    /// <summary>
+    /// Read off the sources, as the window pieces are: the window writes the line after its answer for every request
+    /// but the broker's hello, with the program Windows names at the pipe's other end; the broker writes only what no
+    /// window answered; and the draft report's limits are asked by the window that shows it.
+    /// </summary>
+    [Fact]
+    public void Every_call_is_logged_by_the_window_that_answers_it()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var channel = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpChannel.cs")).ReplaceLineEndings("\n");
+        var answer = channel[channel.IndexOf("private void Answer(NamedPipeServerStream pipe)", StringComparison.Ordinal)..];
+        answer = answer[..answer.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        var written = answer.IndexOf("writer.WriteLine(answer);", StringComparison.Ordinal);
+        var logged = answer.IndexOf("McpAudit.Write(client, McpAudit.Asker(UserPipe.ClientOf(pipe)), tool, argument, result);", StringComparison.Ordinal);
+        Assert.True(written >= 0 && logged > written, "the line is written after the answer");
+        Assert.Contains("if (verb != \"hello\")", answer[written..logged], StringComparison.Ordinal);
+        // One way out of a request's answer: nothing returns before the line.
+        Assert.DoesNotContain("return;", answer[answer.IndexOf("var answer = AnswerTo(verb, argument);", StringComparison.Ordinal)..], StringComparison.Ordinal);
+
+        var broker = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpBroker.cs")).ReplaceLineEndings("\n");
+        Assert.Equal(1, broker.Split("McpAudit.Write(").Length - 1);
+        Assert.Contains("if (!_windowAnswered)\n            {", broker, StringComparison.Ordinal);
+        Assert.Contains("_windowAnswered |= request != \"hello\";", broker, StringComparison.Ordinal);
+        // An app the broker starts itself is its own act, whatever a window answered before.
+        Assert.True(broker.IndexOf("_windowAnswered = false;\n\n        // Through the shell", StringComparison.Ordinal) > 0);
+        Assert.DoesNotContain("McpReport.Refusal(", broker, StringComparison.Ordinal);
+
+        var window = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
+        var draft = window[window.IndexOf("internal object McpDraftReport(", StringComparison.Ordinal)..];
+        Assert.True(draft.IndexOf("McpReport.Refusal(text)", StringComparison.Ordinal) < draft.IndexOf("_reports.ShowReport(", StringComparison.Ordinal), "the draft's limits are asked before the form opens");
+    }
+
+    /// <summary>
+    /// MC-6.4 (the maintainer's decision of 2026-12-02): pairing is gone, the two switches are the permission. The
+    /// broker asks no window to allow a client and holds no client back, and no window answers such a request.
+    /// </summary>
+    [Fact]
+    public void No_client_is_asked_about_the_two_switches_are_the_permission()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        foreach (var file in new[] { "McpBroker.cs", "McpChannel.cs", "AiToolsSetup.cs", "AxKitForm.Mcp.cs" })
+        {
+            var source = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", file));
+            Assert.DoesNotContain("Pair(", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("\"pair", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("Forget", source, StringComparison.Ordinal);
+        }
+
+        Assert.Equal(["Enabled", "RunCommands"], typeof(McpSettings).GetProperties().Select(property => property.Name).Order());
     }
 
     [Fact]
@@ -342,47 +409,23 @@ public sealed class McpTests
 
     /// <summary>
     /// Bundle AX-5.6, MC-6.1: the setting's file is plain data. What it says is used, whoever wrote it; a seal an
-    /// earlier version wrote is passed over; a client a hand edit left without its program is dropped.
+    /// earlier version wrote is passed over, and so is the list of clients a version before 2026-12-02 kept (MC-6.4:
+    /// the two switches are the permission, no client is allowed one by one).
     /// </summary>
     [Fact]
-    public void The_setting_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over()
+    public void The_setting_is_plain_data_a_hand_edit_is_used_and_an_old_seal_and_clients_list_are_passed_over()
     {
         using var temp = new TempFolder("axkit-tests");
         var file = temp.File("mcp.json", """{"enabled": true, "runCommands": true, "seal": "c2VhbCBvZiBhbiBlYXJsaWVyIHZlcnNpb24=", "clients": [{"program": "C:\\Tools\\claude.exe", "name": "Claude Code", "paired": "2026-10-24 21:00"}, {"name": "no program"}, null]}""");
-        var settings = McpAccess.Load(file);
+        var settings = SettingsFile.Read<McpSettings>(file, out var error, out _);
+        Assert.Null(error);
         Assert.True(settings.Enabled);
-        Assert.True(McpAccess.RunsCommandsIn(settings));
-        Assert.Equal("Claude Code", Assert.Single(settings.Clients).Name);
-        Assert.NotNull(McpAccess.Find(settings, @"c:\tools\CLAUDE.EXE"));
+        Assert.True(McpAccess.RunsCommandsIn(McpAccess.Load(file)));
 
-        // No file: off, with no clients.
+        // No file: both switches off.
         var none = McpAccess.Load(Path.Combine(temp.Path, "none.json"));
         Assert.False(none.Enabled);
-        Assert.Empty(none.Clients);
-    }
-
-    [Fact]
-    public void Only_an_answer_of_the_users_is_a_Deny()
-    {
-        // MC-6.4 (review, 2026-11-27): a window that was busy, hidden or gone counted as the user's Deny, with its
-        // hold of a minute and "The user did not allow".
-        Assert.Equal(PairingAnswer.Allowed, McpAccess.PairingOf("""{"allowed":true}"""));
-        Assert.Equal(PairingAnswer.Denied, McpAccess.PairingOf("""{"allowed":false}"""));
-        Assert.Equal(PairingAnswer.Busy, McpAccess.PairingOf("""{"allowed":false,"busy":true}"""));
-        Assert.Equal(PairingAnswer.NoAnswer, McpAccess.PairingOf(null));
-        Assert.Equal(PairingAnswer.NoAnswer, McpAccess.PairingOf(string.Empty));
-        Assert.Equal(PairingAnswer.NoAnswer, McpAccess.PairingOf("""{"error":"The window is busy and did not answer in time; nothing was done. Ask again in a moment."}"""));
-        Assert.Equal(PairingAnswer.NoAnswer, McpAccess.PairingOf("""{"error":"This window is hidden until its user brings it up. Nothing was read or done."}"""));
-        Assert.Equal(PairingAnswer.NoAnswer, McpAccess.PairingOf("not json"));
-        Assert.Equal(PairingAnswer.NoAnswer, McpAccess.PairingOf("""{"allowed":"true"}"""));
-        Assert.Equal("The axKit window did not answer; ask again.", McpAccess.WindowDidNotAnswer);
-        Assert.Equal("Open any axKit window to allow Claude Code.", McpAccess.NoWindowToAllowIn("Claude Code"));
-
-        // The broker holds a client back for a minute only after a Deny.
-        var broker = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "McpBroker.cs"));
-        var noAnswer = broker.IndexOf("case PairingAnswer.NoAnswer:", StringComparison.Ordinal);
-        var hold = broker.IndexOf("_deniedUntil = Environment.TickCount64 + 60_000;", StringComparison.Ordinal);
-        Assert.True(noAnswer >= 0 && hold > noAnswer && broker.IndexOf("return McpAccess.WindowDidNotAnswer;", noAnswer, StringComparison.Ordinal) < hold);
+        Assert.False(none.RunCommands);
     }
 
     /// <summary>
@@ -397,7 +440,7 @@ public sealed class McpTests
     {
         var root = SourceTexts.RepositoryRoot();
         var broker = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpBroker.cs"));
-        var handed = broker.IndexOf("\"start \" + JsonSerializer.Serialize(new { arguments })", StringComparison.Ordinal);
+        var handed = broker.IndexOf("\"start \" + JsonSerializer.Serialize(new { arguments, client })", StringComparison.Ordinal);
         var own = broker.IndexOf("using var process = Process.Start(start);", StringComparison.Ordinal);
         Assert.True(handed >= 0 && own > handed, "the window is asked before the broker starts the app itself");
 
@@ -413,13 +456,11 @@ public sealed class McpTests
     [Fact]
     public void A_path_shown_for_the_users_yes_shows_its_hidden_characters()
     {
-        // Review, 2026-11-27: the pairing notice's program and the folder of "Open axTask on ..." were shown as given.
-        Assert.Equal("Claude Code asks to use axKit. It runs as C:\\Tools\\claude‹U+202E›gpj.exe.", McpAccess.PairingAsks("Claude Code", "C:\\Tools\\claude\u202Egpj.exe"));
+        // Review, 2026-11-27: the folder of "Open axTask on ..." was shown as given.
         Assert.Equal(" on D:\\work\\lists‹U+200B›", McpTools.OpenWhere("D:\\work\\lists\u200B"));
         Assert.Equal(" on D:\\work\\lists", McpTools.OpenWhere(@"D:\work\lists"));
         Assert.Equal(string.Empty, McpTools.OpenWhere(null));
         var root = SourceTexts.RepositoryRoot();
-        Assert.Contains("McpAccess.PairingAsks(name, program)", File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AiToolsSetup.cs")), StringComparison.Ordinal);
         Assert.Contains("var where = McpTools.OpenWhere(path);", File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs")), StringComparison.Ordinal);
     }
 
@@ -430,11 +471,11 @@ public sealed class McpTests
         var root = SourceTexts.RepositoryRoot();
 
         // MC-6.2 (review, 2026-11-27): a hotkey window running in the background is no open window to the AI tools,
-        // so the pairing notice, "Open axTask?" and a drafted report never open where nobody sees them. The refusal
+        // so "Open axTask?" and a drafted report never open where nobody sees them. The refusal
         // comes before any request is carried out, the broker's hello included.
         var channel = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpChannel.cs"));
         var hidden = channel.IndexOf("if (!_form.Visible)", StringComparison.Ordinal);
-        var carriedOut = channel.IndexOf("answer = verb switch", StringComparison.Ordinal);
+        var carriedOut = channel.IndexOf("return verb switch", StringComparison.Ordinal);
         Assert.True(hidden >= 0 && hidden < carriedOut);
         Assert.Contains("new { error = HiddenWindow }", channel[hidden..carriedOut], StringComparison.Ordinal);
         Assert.Contains("internal const string HiddenWindow = \"This window is hidden", channel, StringComparison.Ordinal);
@@ -446,20 +487,6 @@ public sealed class McpTests
         Assert.Contains("? McpRun.RequestWaits :", window, StringComparison.Ordinal);
         Assert.StartsWith("The window asks the user about a command an AI tool asked to run", McpRun.RequestWaits, StringComparison.Ordinal);
         Assert.Equal(CommandRefusal.Notice, CommandGate.Window(CommandOrigin.AiTool, new CommandState { NoticeOpen = true }));
-    }
-
-    [Theory]
-    [InlineData(@"C:\Windows\System32\cmd.exe", false)]
-    [InlineData(@"C:\Windows\System32\WindowsPowerShell\v1.0\POWERSHELL.EXE", false)]
-    [InlineData(@"C:\Python\python.exe", false)]
-    [InlineData(@"C:\Program Files\Git\usr\bin\bash.exe", false)]
-    [InlineData(@"C:\Windows\System32\wsl.exe", false)]
-    [InlineData(@"C:\Program Files\dotnet\dotnet.exe", false)]
-    [InlineData(@"D:\Tools\claude\claude.exe", true)]
-    [InlineData(@"C:\Program Files\nodejs\node.exe", true)]
-    public void Script_hosts_are_never_paired(string program, bool may)
-    {
-        Assert.Equal(may, McpAccess.MayPair(program));
     }
 
     [Fact]
@@ -515,15 +542,6 @@ public sealed class McpTests
         // Another program file (another build, a copy that moved): written again.
         Assert.True(McpClaudeCode.WriteConfig(file, @"E:\dev\AxKit.exe"));
         Assert.Contains(@"E:\\dev\\AxKit.exe", File.ReadAllText(file), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Ten_calls_a_second_and_no_more()
-    {
-        var rate = new McpRate();
-        Assert.All(Enumerable.Range(0, McpRate.PerSecond), i => Assert.True(rate.Allow(i)));
-        Assert.False(rate.Allow(500));
-        Assert.True(rate.Allow(1000));
     }
 
     [Fact]
@@ -594,18 +612,18 @@ public sealed class McpTests
         // R-62 for the AI tools' setting.
         using var temp = new TempFolder("axkit-tests");
         var file = Path.Combine(temp.Path, "mcp.json");
-        var client = new McpClient(@"C:\Tools\claude.exe", "Claude Code", "2026-11-01 10:00");
-        McpAccess.Write(file, new McpSettings { Enabled = true, Clients = [client] });
+        McpAccess.Write(file, new McpSettings { Enabled = true });
 
-        // This window loads; another window forgets the AI tools; this window turns the run switch on.
+        // This window loads; another window turns the access off; this window turns the run switch on.
         var mine = SettingsFile.Load<McpSettings>(file, out _);
-        File.WriteAllText(file, System.Text.Json.JsonSerializer.Serialize(new McpSettings { Enabled = true }, SettingsFile.JsonOptions));
+        File.WriteAllText(file, System.Text.Json.JsonSerializer.Serialize(new McpSettings { Enabled = false }, SettingsFile.JsonOptions));
         mine.RunCommands = true;
         McpAccess.Write(file, mine);
 
         var written = SettingsFile.Load<McpSettings>(file, out _);
-        Assert.Empty(written.Clients);
+        Assert.False(written.Enabled);
         Assert.True(written.RunCommands);
+        Assert.False(McpAccess.RunsCommandsIn(written));
     }
 
     [Fact]
@@ -628,17 +646,6 @@ public sealed class McpTests
         McpAccess.Switched(settings, enabled: true);
         Assert.True(settings.Enabled);
         Assert.False(McpAccess.RunsCommandsIn(settings));
-    }
-
-    [Fact]
-    public void Forget_takes_every_permission_back_the_switch_included()
-    {
-        var settings = new McpSettings { Enabled = true, RunCommands = true, Clients = [new McpClient(@"C:\Tools\claude.exe", "Claude Code", "2026-11-11 09:00")] };
-        McpAccess.Forgotten(settings);
-        Assert.Empty(settings.Clients);
-        Assert.False(settings.RunCommands);
-        // The access itself stays as the user set it: Forget is about the clients and what they were allowed.
-        Assert.True(settings.Enabled);
     }
 
     [Theory]

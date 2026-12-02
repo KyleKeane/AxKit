@@ -24,16 +24,6 @@ public static class ReportFiles
     public const string IssueField = "Issue";
     public const string NumberField = "Number";
 
-    /// <summary>
-    /// The name of the value that holds the report's id (RP-6.9): random, written when the report form saves the
-    /// report, kept by axTask through every change and rename. No field of the list: it is kept in the file and not
-    /// shown among the fields (AF-11.3).
-    /// </summary>
-    public const string IdKey = "reportId";
-
-    /// <summary>The id an item carries, or null: a report an earlier version saved, or a file that is not the form's.</summary>
-    public static string? IdOf(FlatItem item) => item.Text(IdKey) is { Length: > 0 } id ? id : null;
-
     private static readonly UTF8Encoding Utf8 = new(false);
 
     /// <summary>The fields of a report item (RP-5.2), in the order the detail pane shows them, each with the value a new one starts with.</summary>
@@ -167,46 +157,16 @@ public static class ReportFiles
 
     /// <summary>
     /// Writes a report into the folder (RP-5.1): the folder and its <c>list.json</c> made when missing, the item named
-    /// after its title beside the taken names; the item's path. The file's name goes onto the list of the files the
-    /// report form wrote first (RP-6.9, <see cref="ReportWritten"/>, <paramref name="writtenFile"/>), since the
-    /// sender sends no other; when that list cannot be written the report is saved all the same, the words kept
-    /// (RP-3.2), and waits unsent.
+    /// after its title beside the taken names; the item's path. What waits in the folder is sent (RP-6.9, the
+    /// maintainer's decision of 2026-12-02): the folder is the user's own, and no list is kept of which of its files
+    /// the form wrote.
     /// </summary>
-    public static string Save(Report report, string status, string folder, string writtenFile)
+    public static string Save(Report report, string status, string folder)
     {
         EnsureList(folder);
         var path = ItemFiles.FreePath(folder, ItemFiles.FileStem(report.Title), ".json");
-        // RP-6.9: the report's own id, written into its file and onto the list, so that the report is still the
-        // form's after axTask renamed its file with its title.
-        var id = Guid.NewGuid().ToString("N");
-        try
-        {
-            ReportWritten.Add(writtenFile, path, folder, id);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Log.Error("The list of the reports axKit's report form wrote could not be written, so this report waits unsent: " + ex.Message);
-        }
-
-        SafeFile.WriteAllText(path, ToItem(report, status).With(IdKey, JsonValue.Create(id)).ToText(), Utf8);
+        SafeFile.WriteAllText(path, ToItem(report, status).ToText(), Utf8);
         return path;
-    }
-
-    /// <summary>
-    /// The waiting items the report form wrote (RP-6.9), oldest first, and how many other waiting items the folder
-    /// holds, which are never sent or changed. While the list is not kept yet, every waiting item is the form's.
-    /// </summary>
-    public static (IReadOnlyList<(string Path, FlatItem Item)> Ours, int Others) UnsentOfTheForm(string folder, string writtenFile)
-    {
-        var unsent = Unsent(folder);
-        if (unsent.Count == 0)
-        {
-            return (unsent, 0);
-        }
-
-        var names = ReportWritten.Names(writtenFile);
-        var ours = unsent.Where(entry => ReportWritten.Holds(names, entry.Path, IdOf(entry.Item))).ToList();
-        return (ours, unsent.Count - ours.Count);
     }
 
     /// <summary>Writes an item back to its file (the status changed, the issue known).</summary>

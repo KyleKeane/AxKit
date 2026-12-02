@@ -52,7 +52,7 @@ public class ClaudeLauncherTests
             Assert.False(ClaudeLauncher.BuildEnvironment().ContainsKey(HookFrame.Variable));
             Assert.False(ClaudeLauncher.BuildEnvironment(string.Empty).ContainsKey(HookFrame.Variable));
 
-            var mine = HookFrame.VariableValue(HookFrame.NewPipeName("S-1-5-21-1"), HookFrame.NewSecret());
+            var mine = HookFrame.NewPipeName("S-1-5-21-1");
             var env = ClaudeLauncher.BuildEnvironment(mine);
             Assert.Equal(mine, env[HookFrame.Variable]);
             Assert.Single(env.Keys, key => key.Equals(HookFrame.Variable, StringComparison.OrdinalIgnoreCase));
@@ -80,7 +80,7 @@ public class ClaudeLauncherTests
             Assert.False(ClaudeLauncher.BuildEnvironment(askPipe: string.Empty).ContainsKey(variable));
             Assert.False(ClaudeLauncher.BuildEnvironment("AxKit-hook-x;" + new string('1', 64)).ContainsKey(variable));
 
-            var mine = AxClaude.Core.Streaming.AskRelay.VariableValue(AxClaude.Core.Streaming.AskRelay.NewPipeName("S-1-5-21-1"), HookFrame.NewSecret());
+            var mine = AxClaude.Core.Streaming.AskRelay.NewPipeName("S-1-5-21-1");
             var env = ClaudeLauncher.BuildEnvironment(askPipe: mine);
             Assert.Equal(mine, env[variable]);
             Assert.Single(env.Keys, key => key.Equals(variable, StringComparison.OrdinalIgnoreCase));

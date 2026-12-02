@@ -216,7 +216,7 @@ internal sealed partial class MainForm
 
         _launchedFolder = _folder;
         KeepFilesOutOfGit();
-        // The hooks' pipe and its secret reach a hook's process through Claude Code's environment (EG-2.8); null without hooks.
+        // The hooks' pipe's name reaches a hook's process through Claude Code's environment (EG-2.8); null without hooks.
         var options = new PtyOptions(line.CommandLine, _folder!, _model.Columns, _model.Rows, ClaudeLauncher.BuildEnvironment(_hookChannel?.VariableValue));
         if (!StartProcess(options, "Claude"))
         {

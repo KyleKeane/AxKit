@@ -117,16 +117,6 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
         $"{host} receives what you push and sends what you fetch or pull, under your account there if it asks for one.",
         $"the terms of {host}",
         $"https://{host}/");
-
-    /// <summary>
-    /// An AI tool paired with axKit's windows (AX-9, docs/axKit/mcp.md): it reads what the windows show. Any program may
-    /// pair, so its maker's terms have no one address here (an earlier version named Anthropic's for every tool).
-    /// </summary>
-    public static ConsentTarget AiTool(string name) => new(
-        name,
-        $"{name} reads what axKit's windows show and can open apps; what it does with what it reads is under its own terms, and it may send it to its maker's service.",
-        $"the terms of {name}'s maker",
-        string.Empty);
 }
 
 /// <summary>The shape of the file: one list, oldest first.</summary>
@@ -158,9 +148,20 @@ public static class Consent
     public static IReadOnlyList<ConsentRecord> Read(string file)
     {
         // Read, not loaded: a look takes no view of the file (R-62); Write loads it with the view before it changes it.
-        var list = SettingsFile.Read<ConsentList>(file, out _, out _);
+        var list = SettingsFile.Read<ConsentList>(file, out var error, out _);
+        if (error is not null && error != _saidError)
+        {
+            // One value that does not read costs every agreement, and each is asked again (the second look at
+            // d439333f, L3): the log says why, once for an error, since the file is read at every connection.
+            _saidError = error;
+            Log.Error("The agreements' file could not be read, so each agreement is asked again: " + error);
+        }
+
         return [.. (list.Items ?? []).Where(item => item is not null)];
     }
+
+    /// <summary>The last error of <see cref="Read"/> that went to the log.</summary>
+    private static string? _saidError;
 
     public static bool Given(string file, string app, string target) => Read(file).Any(item => Same(item, app, target));
 
@@ -185,14 +186,6 @@ public static class Consent
         }
     }
 
-    /// <summary>Every agreement of one app taken back in one write (Forget AI tools, docs/axKit/mcp.md).</summary>
-    public static void WithdrawAll(string file, string app)
-    {
-        if (Write(file, Read(file).Where(item => !string.Equals(item.App, app, StringComparison.OrdinalIgnoreCase))))
-        {
-            Log.Info($"Consents withdrawn: {app}");
-        }
-    }
 
     /// <summary>"axClaude, Claude Code, 29 October 2026, axKit 4.0.0"; "Update to axKit 4.0.0, 29 October 2026".</summary>
     public static string Line(ConsentRecord item)

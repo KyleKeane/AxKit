@@ -34,8 +34,10 @@ public sealed record KeptEntry(string FileName, DateTime Started, string FirstWo
 /// (<c>2026-11-30 1612 1.axchatlocal</c>), never by a word of it, since a file's name is no secret. A new file takes its
 /// name only where no file has it (<see cref="WriteNew"/>); a rewrite replaces a file that is there and never makes
 /// one again, so that a conversation removed stays removed (<see cref="Rewrite"/>). Two windows may open one file:
-/// the last save wins, and of two saves of one conversation at the same instant one can fail and says so, since a
-/// kept file has one temporary name (<see cref="TemporaryOf"/>). Only files named so are listed, opened, removed by
+/// the last save wins. A kept file has one temporary name (<see cref="TemporaryOf"/>), so of two saves of one
+/// conversation at the same instant one can fail, and says so, and the other can put in place the text the first
+/// had just written beside the file: the file then holds one window's conversation whole, never a mix of the two.
+/// Only files named so are listed, opened, removed by
 /// their age or removed at the user's word; nothing else in the folder is touched but a kept file's own temporary file. Every read and write is the
 /// caller's to run off the window's thread (root rule 3), and none of them throws.
 /// </summary>

@@ -16,7 +16,6 @@ public sealed class AskRelayTests
 {
     private const string Question = """{"tool_name":"Write","input":{"file_path":"a.txt","content":"hi"},"tool_use_id":"toolu_1"}""";
 
-    private static readonly string Secret = new('a', HookFrame.SecretLength);
 
     /// <summary>What the relay writes for the requests given, one line a request, with the window as a function.</summary>
     private static List<JsonElement> Served(Func<byte[], byte[]?> ask, params string[] requests)
@@ -118,18 +117,18 @@ public sealed class AskRelayTests
     }
 
     [Fact]
-    public void The_question_is_one_frame_with_the_secret_and_the_answers_frame_is_read()
+    public void The_question_is_one_frame_and_the_answers_frame_is_read()
     {
         var answer = Encoding.UTF8.GetBytes("""{"behavior":"deny","message":"no"}""");
         var fromWindow = new MemoryStream();
-        HookFrame.Write(fromWindow, Secret, answer);
+        HookFrame.Write(fromWindow, answer);
         fromWindow.Position = 0;
         var pipe = new TwoWay(fromWindow);
         string? connectedTo = null;
 
         var back = AskRelay.Ask(
             Encoding.UTF8.GetBytes(Question),
-            AskRelay.VariableValue(AskRelay.PipePrefix + "S-1-5-21-0f", Secret),
+            AskRelay.PipePrefix + "S-1-5-21-0f",
             (name, _) =>
             {
                 connectedTo = name;
@@ -138,7 +137,7 @@ public sealed class AskRelayTests
 
         Assert.Equal(answer, back);
         Assert.Equal(AskRelay.PipePrefix + "S-1-5-21-0f", connectedTo);
-        Assert.Equal(Secret + "\n" + Encoding.UTF8.GetByteCount(Question) + "\n" + Question, Encoding.UTF8.GetString(pipe.Written.ToArray()));
+        Assert.Equal(Encoding.UTF8.GetByteCount(Question) + "\n" + Question, Encoding.UTF8.GetString(pipe.Written.ToArray()));
     }
 
     [Fact]
@@ -154,19 +153,18 @@ public sealed class AskRelayTests
 
         // No variable, a variable of another pipe (the hooks'), a path in the name: nothing is connected to.
         Assert.Null(AskRelay.Ask(question, null, Never));
-        Assert.Null(AskRelay.Ask(question, HookFrame.VariableValue(HookFrame.PipePrefix + "S-1-5-21-0f", Secret), Never));
-        Assert.Null(AskRelay.Ask(question, AskRelay.VariableValue(AskRelay.PipePrefix + @"..\other", Secret), Never));
-        Assert.Null(AskRelay.Ask(question, AskRelay.VariableValue(AskRelay.PipePrefix + "S-1", "short"), Never));
+        Assert.Null(AskRelay.Ask(question, HookFrame.PipePrefix + "S-1-5-21-0f", Never));
+        Assert.Null(AskRelay.Ask(question, AskRelay.PipePrefix + @"..\other", Never));
+        // The value of before 2026-12-02, a name and a secret after a semicolon, names no pipe.
+        Assert.Null(AskRelay.Ask(question, AskRelay.PipePrefix + "S-1;" + new string('a', 64), Never));
         Assert.False(connected);
 
-        var variable = AskRelay.VariableValue(AskRelay.PipePrefix + "S-1-5-21-0f", Secret);
-        // The window is not there, the connection throws, the answer carries another secret, the pipe ends early.
+        var variable = AskRelay.PipePrefix + "S-1-5-21-0f";
+        // The window is not there or its pipe is not this user's own (no pipe is given), the connection throws,
+        // the answer is no frame, the pipe ends early.
         Assert.Null(AskRelay.Ask(question, variable, (_, _) => null));
         Assert.Null(AskRelay.Ask(question, variable, (_, _) => throw new TimeoutException()));
-        var other = new MemoryStream();
-        HookFrame.Write(other, new string('b', HookFrame.SecretLength), "{}"u8);
-        other.Position = 0;
-        Assert.Null(AskRelay.Ask(question, variable, (_, _) => new TwoWay(other)));
+        Assert.Null(AskRelay.Ask(question, variable, (_, _) => new TwoWay(new MemoryStream("no frame\n{}"u8.ToArray()))));
         Assert.Null(AskRelay.Ask(question, variable, (_, _) => new TwoWay(new MemoryStream())));
     }
 
@@ -174,15 +172,15 @@ public sealed class AskRelayTests
     public void Over_a_real_pipe_the_window_reads_the_question_and_its_answer_comes_back()
     {
         var name = AskRelay.NewPipeName("S-1-5-21-tests");
-        var secret = HookFrame.NewSecret();
         var answer = Encoding.UTF8.GetBytes("""{"behavior":"allow","updatedInput":{"file_path":"a.txt","content":"hi"}}""");
         byte[]? read = null;
-        using var server = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.CurrentUserOnly);
+        // The pipe as the window makes it: this user its owner, which the relay asks before it writes (UserPipe.Connect).
+        using var server = NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.None, 0, 0, AxKit.Core.UserPipe.Security());
         var window = new Thread(() =>
         {
             server.WaitForConnection();
-            read = HookFrame.Read(server, secret, out _);
-            HookFrame.Write(server, secret, answer);
+            read = HookFrame.Read(server, out _);
+            HookFrame.Write(server, answer);
             server.WaitForPipeDrain();
         })
         {
@@ -190,7 +188,7 @@ public sealed class AskRelayTests
         };
         window.Start();
 
-        var back = AskRelay.Ask(Encoding.UTF8.GetBytes(Question), AskRelay.VariableValue(name, secret), AskRelay.Connect);
+        var back = AskRelay.Ask(Encoding.UTF8.GetBytes(Question), name, AskRelay.Connect);
 
         Assert.True(window.Join(TimeSpan.FromSeconds(10)));
         Assert.Equal(Question, Encoding.UTF8.GetString(read!));
@@ -206,7 +204,7 @@ public sealed class AskRelayTests
         var server = document.RootElement.GetProperty("mcpServers").GetProperty(AskRelay.Server);
         Assert.Equal(@"C:\Program Files\AxKit\AxKit.exe", server.GetProperty("command").GetString());
         Assert.Equal([AskRelay.Verb], server.GetProperty("args").EnumerateArray().Select(argument => argument.GetString()));
-        // The pipe and its secret travel in the environment alone: never in a file.
+        // The pipe's name travels in the environment alone: never in a file.
         Assert.False(server.TryGetProperty("env", out _));
         Assert.DoesNotContain(AskRelay.PipePrefix, text);
     }
@@ -247,11 +245,10 @@ public sealed class AskRelayTests
     {
         var name = AskRelay.NewPipeName("S-1-5-21-0f");
         Assert.StartsWith(AskRelay.PipePrefix, name);
-        Assert.True(HookFrame.TryParseVariable(AskRelay.VariableValue(name, Secret), AskRelay.PipePrefix, out var parsed, out var secret));
+        Assert.True(HookFrame.TryParseVariable(name, AskRelay.PipePrefix, out var parsed));
         Assert.Equal(name, parsed);
-        Assert.Equal(Secret, secret);
         // Each relay takes its own kind of pipe alone.
-        Assert.False(HookFrame.TryParseVariable(AskRelay.VariableValue(name, Secret), out _, out _));
+        Assert.False(HookFrame.TryParseVariable(name, out _));
     }
 
     /// <summary>A stream that is read from one side and written to another, as a pipe's two directions are.</summary>

@@ -671,7 +671,7 @@ The process is `docs/axKit/outside-reports.md` (OR-n.m); axTask's part of it:
   folder of plain folders is not told from any other folder of folders without it.
 - **TK-D11 The AI tools act through the open window** (taken by the assistant for the user, who was away,
   2026-11-11, to confirm; `docs/axKit/mcp.md` MC-D10 to MC-D16): the window already knows the folders, the template,
-  the undo and the refresh, and shared code never references an app. Reading is free once paired; adding needs Let AI
+  the undo and the refresh, and shared code never references an app. Reading is free while the access is on; adding needs Let AI
   tools run commands and is said; changing and deleting wait for a later version with the question of MC-7.3.
 - **TK-D12 The folder picker opens after the notice closes** (2026-11-11, from the user's pass by ear: the folder was
   added, but "Added" was never heard, the empty field was read again and the folder was nowhere to be found). The

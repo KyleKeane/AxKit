@@ -27,9 +27,9 @@
     {
       "id": "ai",
       "title": "An AI",
-      "learn": "An AI client the user paired, or AI help. What an AI starts always says so (rule 11): the words name who ran or asks, and anything that acts outside the window asks first.",
+      "learn": "An AI client, while your AI tools switches are on, or AI help. What an AI starts always says so (rule 11): the words name who ran or asks, and anything that acts outside the window asks first.",
       "members": [
-        { "id": "ai-tool", "title": "An AI tool's call", "what": "A paired AI client runs a command of a window by name, offers a command for you to run, adds a task, opens an app, or asks to be paired." },
+        { "id": "ai-tool", "title": "An AI tool's call", "what": "An AI client runs a command of a window by name, offers a command for you to run, adds a task or opens an app." },
         { "id": "ai-help", "title": "AI help answering", "what": "Claude's answer to Shift+F1 or Ask about this window, which comes up to a minute after you asked." }
       ]
     },
@@ -487,14 +487,6 @@
           "words": "'Command offer. Claude asks to run this window's command Delete on a.txt', with the caution; No is the default.",
           "apps": "Every window but axPass, axClip and axChatLocal.",
           "note": "The same sound as command-offer; docs/axKit/earcons.md proposes a variant of its own."
-        },
-        {
-          "id": "pairing",
-          "when": "A new AI client asks to use axKit.",
-          "starts": ["ai-tool"],
-          "sounds": ["Notice"],
-          "words": "'Claude asks to use axKit', with a consent box; Deny is the default.",
-          "apps": "Every window."
         },
         {
           "id": "notice-by-itself",

@@ -929,7 +929,6 @@
     {"workflow": "Use a full-screen program", "goal": "Get the terminal back from a program that ends on the whole screen", "script": "tests/scripts/axTerminal/14-screen-view.txt", "actions": 2},
     {"workflow": "Switch the shell with a handed command still in the field", "goal": "Switch the shell and find the handed command written for it", "script": "tests/scripts/axTerminal/15-handed-command-other-shell.txt", "actions": 3},
     {"workflow": "Let an AI tool read axKit, once you allow it", "goal": "Turn on the AI tools", "script": "tests/scripts/mcp/01-read-and-pair.txt", "actions": 3},
-    {"workflow": "Let an AI tool read axKit, once you allow it", "goal": "Allow an AI tool to use axKit", "script": "tests/scripts/mcp/01-read-and-pair.txt", "actions": 4},
     {"workflow": "Let an AI tool read axKit, once you allow it", "goal": "Let an AI tool read a window's text, state and commands", "script": "tests/scripts/mcp/01-read-and-pair.txt", "actions": 0},
     {"workflow": "Let an AI tool read axKit, once you allow it", "goal": "Turn the AI tools off", "script": "tests/scripts/mcp/01-read-and-pair.txt", "actions": 2},
     {"workflow": "Let an AI tool run a window's commands", "goal": "Let AI tools run commands", "script": "tests/scripts/mcp/02-run-commands.txt", "actions": 2},

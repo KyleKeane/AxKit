@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-953 goals counted: 87 over four actions, 93 at four, 773 within three.
+952 goals counted: 87 over four actions, 92 at four, 773 within three.
 The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -306,9 +306,3 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 - **Switch shells and folders: Start the shell again after it ended**, 4 actions (`tests/scripts/axTerminal/03-shells-and-folders.txt`): Terminal (Alt+2); Command field (Alt+1); Type "echo kept" and Enter; Restart shell (Ctrl+Shift+R). Not counted, the example: Type "exit"; Enter.
 - **Use axTerminal's text, notices and axKit menu: Read the keyboard shortcuts**, 4 actions (`tests/scripts/axTerminal/04-text-notices-menu.txt`): Keyboard shortcuts (F1, its name and Enter: 2); H; Escape.
 - **Use axTerminal's text, notices and axKit menu: Read the user guide**, 4 actions (`tests/scripts/axTerminal/04-text-notices-menu.txt`): User guide (F1, its name and Enter: 2); H; Escape.
-
-## mcp
-
-### At four actions, over the ideal three
-
-- **Let an AI tool read axKit, once you allow it: Allow an AI tool to use axKit**, 4 actions (`tests/scripts/mcp/01-read-and-pair.txt`): Tab; Space; Tab; Enter.

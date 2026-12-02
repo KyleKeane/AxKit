@@ -14,7 +14,7 @@ The notes of each piece are in `src/AxKit.Forms/notes`, one file per kind of win
 - `notes/editor.md`, the text editor shell (axDown, axJSON, axPreview): `MarkdownKeys`, `TextJump`, `TextEditorForm`, `EditorApp`, `EditorKeys`, `EditorHost`.
 - `notes/item.md`, the item window, the bundle's navigator (axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axGIT, axFile, and axTemplate's browser, `BrowserForm`): `ContextBarMenu`, `ItemForm`, `ItemKeys`, `ItemRow`, `ItemDetail`, `ItemDetailLine`.
 - `notes/hotkey.md`, the hotkey window (axStart, axClip, axHelp, and axTemplate's launcher, `LauncherForm`): `HotkeyForm`, `KeySender`.
-- `notes/ai-and-automation.md`, AI help, the AI tools and the automation channel: `AutomationChannel`, AI help (`AxKitForm.Ai.cs`, `AiHelpFlow`), the AI tools (`McpChannel`, `McpBroker`, `AxKitForm.Mcp.cs`, `AiToolsSetup`), `UserPipe`, `WindowReading`.
+- `notes/ai-and-automation.md`, AI help, the AI tools and the automation channel: `AutomationChannel`, AI help (`AxKitForm.Ai.cs`, `AiHelpFlow`), the AI tools (`McpChannel`, `McpBroker`, `AxKitForm.Mcp.cs`, `AiToolsSetup`), `WindowReading`.
 - `notes/gotchas.md`, what the Windows controls and NVDA taught every window: the EDIT control's scrolling and its paragraph keys, the status strip, the sounds' devices, a burst of notifications, `AcceptButton`, the system keys.
 
 ## Rules

@@ -6,7 +6,7 @@ Everything axKit reaches outside its own process: the network requests its own c
 
 The three kinds: **network**, a request over the network from axKit's own code; **program**, another program started on this computer, Windows' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axClaude, axGIT, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.
 
-Today: 11 network requests, 37 program starts and 11 pipes, in 43 files, under the 18 headings below.
+Today: 11 network requests, 37 program starts and 12 pipes, in 44 files, under the 18 headings below.
 
 ## What axKit reaches
 
@@ -285,54 +285,60 @@ Calls (1):
 
 #### AI tools
 
-- **What**: the paired AI tool, Claude Code as an MCP client, which starts `AxKit.exe mcp` as its server once the user has turned the AI tools on and paired it (axKit menu, AI tools).
+- **What**: an AI tool, Claude Code as an MCP client, which starts `AxKit.exe mcp` as its server; it is answered once the user has turned the AI tools on (axKit menu, AI tools), as any program of this Windows account then is.
 - **How**: MCP's JSON-RPC, one line per message, on the server process's standard input and output; the server asks the open windows over their named pipes (`AxKit-mcp-<user>-<random>`, this Windows account only, one request and one answer a connection); every call is written to `mcp-audit.log` with its arguments hashed.
 - **What it reaches**: nothing on the network: pipes on this computer. What the AI tool does with what it read is under its own terms. axPass, axClip and axChatLocal are never read; axClaude and axTerminal are never opened.
 - **Documentation**: https://modelcontextprotocol.io/specification; docs/axKit/mcp.md.
 - **Apps**: every window.
 
-Calls (3):
+Calls (4):
 
-- **shared by every app**, `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Run`, by `Console.OpenStandardInput`: the standard input of the MCP server process ("AxKit.exe mcp"), on which the paired AI tool, Claude Code, sends its requests; the answers go back on standard output; on this computer, never over the network.
+- **shared by every app**, `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, by `new NamedPipeClientStream`: the one place a pipe of axKit's own is connected to, on this computer and never over the network; which pipe and why is said at each call of Connect, in its own comment. Identification: the server may learn who connected, and may not act as them.
+  Code: `var pipe = new NamedPipeClientStream(".", name, direction, PipeOptions.None, TokenImpersonationLevel.Identification);`
+- **shared by every app**, `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Run`, by `Console.OpenStandardInput`: the standard input of the MCP server process ("AxKit.exe mcp"), on which the AI tool that started it, Claude Code, sends its requests; the answers go back on standard output; on this computer, never over the network.
   Code: `using var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));`
-- **shared by every app**, `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Exchange`, by `new NamedPipeClientStream`: connects to one axKit window's pipe to ask it what it shows, for the AI tool's request (docs/axKit/mcp.md MC-6.3).
-  Code: `using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.None, System.Security.Principal.TokenImpersonationLevel.Identification);`
+- **shared by every app**, `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Exchange`, by `UserPipe.Connect`: connects to one axKit window's pipe to ask it what it shows, for the AI tool's request (docs/axKit/mcp.md MC-6.3).
+  Code: `using var pipe = UserPipe.Connect(pipeName, PipeDirection.InOut, 2000);`
 - **shared by every app**, `src/AxKit.Forms/McpChannel.cs`, in `McpChannel.Serve`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where the MCP server asks the window what it shows while the AI tools are on.
   Code: `using var pipe = NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.None, 0, 0, UserPipe.Security());`
 
 #### Claude Code events
 
 - **What**: the events of an axClaude session that Claude Code's hooks report, eight kinds (a session started, a turn stopped or failed, a helper agent started or stopped, a permission asked, a notification, the session ended; docs/axClaude/events-and-grounding.md EG-2.1): for each, Claude Code starts `AxKit.exe hook` at axClaude's request, and that process tells the axClaude window that started this Claude Code that the event happened.
-- **How**: the hooks are registered for each start of Claude Code with `--settings` and axKit's own file `claude-hooks.json` (`%LOCALAPPDATA%\AxKit`), never in a settings file of the user's or a project's. Claude Code writes the event as JSON to the standard input of `AxKit.exe hook`, which connects to the window's named pipe (`AxKit-hook-<user>-<random>`, named with its secret in the variable `AXKIT_HOOK_PIPE` of the environment the window gave Claude Code, both new for each start), writes the secret, the length and the event, and ends, printing nothing and always with exit code 0. The pipe is the window's own, which only this Windows account may open and the network may not; a connection that does not send the window's secret is dropped. Nothing an event carries is run, sent to Claude Code, shown or written to a file (EG-2.9).
+- **How**: the hooks are registered for each start of Claude Code with `--settings` and axKit's own file `claude-hooks.json` (`%LOCALAPPDATA%\AxKit`), never in a settings file of the user's or a project's. Claude Code writes the event as JSON to the standard input of `AxKit.exe hook`, which connects to the window's named pipe (`AxKit-hook-<user>-<random>`, named in the variable `AXKIT_HOOK_PIPE` of the environment the window gave Claude Code, new for each start), only when this Windows account owns that pipe, writes the length and the event, and ends, printing nothing and always with exit code 0. The pipe is the window's own, which only this Windows account may open and the network may not; a connection that sends no event of that form is dropped. Nothing an event carries is run, sent to Claude Code, shown or written to a file (EG-2.9).
 - **What it reaches**: nothing on the network: a program start that Claude Code makes and a pipe on this computer. axKit listens on no port, not even on this computer (docs/axKit/mcp.md section 1).
 - **Documentation**: https://code.claude.com/docs/en/hooks; docs/axClaude/events-and-grounding.md EG-2, EG-10.
 - **Apps**: axClaude, access layer for Claude Code.
 
-Calls (3):
+Calls (4):
 
 - **axClaude**, `src/AxClaude.Core/Hooks/HookRelay.cs`, in `HookRelay.Run`, by `Console.OpenStandardInput`: the standard input of "AxKit.exe hook", on which Claude Code writes the event it started the hook for.
   Code: `using var input = Console.OpenStandardInput();`
-- **axClaude**, `src/AxClaude.Core/Hooks/HookRelay.cs`, in `HookRelay.Connect`, by `new NamedPipeClientStream`: connects to the pipe of the axClaude window that started this Claude Code, named in the environment it gave, and writes the event; on this computer, never over the network.
-  Code: `var pipe = new NamedPipeClientStream(".", name, PipeDirection.Out, PipeOptions.None, System.Security.Principal.TokenImpersonationLevel.Identification); // the server may learn who connected, and may not act as them`
-- **axClaude**, `src/AxClaude/MainForm.Hooks.cs`, in `HookChannel.Open`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where "AxKit.exe hook", started by Claude Code for an event of the session, says that the event happened; each connection must send the window's secret.
+- **axClaude**, `src/AxClaude.Core/Hooks/HookRelay.cs`, in `HookRelay.Connect`, by `UserPipe.Connect`: connects to the pipe of the axClaude window that started this Claude Code, named in the environment it gave, and writes the event; on this computer, never over the network.
+  Code: `return AxKit.Core.UserPipe.Connect(name, PipeDirection.Out, timeoutMs);`
+- **axClaude**, `src/AxClaude/MainForm.Hooks.cs`, in `HookChannel.Open`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where "AxKit.exe hook", started by Claude Code for an event of the session, says that the event happened.
   Code: `return NamedPipeServerStreamAcl.Create(_name, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, InBufferBytes, 0, UserPipe.Security());`
+- **shared by every app**, `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, by `new NamedPipeClientStream`: the one place a pipe of axKit's own is connected to, on this computer and never over the network; which pipe and why is said at each call of Connect, in its own comment. Identification: the server may learn who connected, and may not act as them.
+  Code: `var pipe = new NamedPipeClientStream(".", name, direction, PipeOptions.None, TokenImpersonationLevel.Identification);`
 
 #### Claude Code questions
 
 - **What**: the questions of a Claude Code that axClaude runs over its non-interactive stream: whether a tool call may run, and Claude's own questions to the user. Claude Code starts `AxKit.exe ask` as its permission tool, and that process passes each question to the axClaude window that started this Claude Code and the user's answer back. Only a window whose source is the stream starts Claude Code this way (Options, Developer, the stream as the window's source, off unless the user turns it on, and not in the copy from the Microsoft Store; docs/axClaude/stream-mode.md).
-- **How**: Claude Code is given the tool with `--permission-prompt-tool` and a configuration that names `AxKit.exe ask` as its one server; it writes each question as MCP's JSON-RPC, one line per message, to that process's standard input and reads the answer from its standard output. The process connects to the window's named pipe (`AxKit-ask-<user>-<random>`, named with its secret in the variable `AXKIT_ASK_PIPE` of the environment the window gives Claude Code, never in a file), writes the secret, the length and the question, and reads the answer the same way. A name that is no pipe of the questions is never connected to. Where the window cannot be asked, or what comes back is no answer, the process answers no. The pipe is the window's own, which only this Windows account may open and the network may not; a connection that does not send the window's secret is dropped, and the user answers in the window, where No is where the list starts.
+- **How**: Claude Code is given the tool with `--permission-prompt-tool` and a configuration that names `AxKit.exe ask` as its one server; it writes each question as MCP's JSON-RPC, one line per message, to that process's standard input and reads the answer from its standard output. The process connects to the window's named pipe (`AxKit-ask-<user>-<random>`, named in the variable `AXKIT_ASK_PIPE` of the environment the window gives Claude Code, never in a file), only when this Windows account owns that pipe, writes the length and the question, and reads the answer the same way. A name that is no pipe of the questions is never connected to. Where the window cannot be asked, or what comes back is no answer, the process answers no. The pipe is the window's own, which only this Windows account may open and the network may not; any program of this account can put a question to it, and the user answers in the window, where No is where the list starts.
 - **What it reaches**: nothing on the network: a program start that Claude Code makes and a pipe on this computer.
 - **Documentation**: https://code.claude.com/docs/en/cli-reference (the option that names the tool); docs/axClaude/stream-mode.md SM-7.
 - **Apps**: axClaude, access layer for Claude Code.
 
-Calls (3):
+Calls (4):
 
 - **axClaude**, `src/AxClaude.Core/Streaming/AskRelay.cs`, in `AskRelay.Run`, by `Console.OpenStandardInput`: the standard input of "AxKit.exe ask", on which the Claude Code that started it as its permission tool writes each question (MCP's JSON-RPC); the answers go to its standard output.
   Code: `using var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));`
-- **axClaude**, `src/AxClaude.Core/Streaming/AskRelay.cs`, in `AskRelay.Connect`, by `new NamedPipeClientStream`: connects to the pipe of the axClaude window that started this Claude Code, named in the environment it gave, writes the question and reads the user's answer; on this computer, never over the network.
-  Code: `var pipe = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.None, System.Security.Principal.TokenImpersonationLevel.Identification); // the server may learn who connected, and may not act as them`
-- **axClaude**, `src/AxClaude/MainForm.Stream.cs`, in `AskChannel.Open`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where "AxKit.exe ask", started by Claude Code as its permission tool, writes a question and reads the user's answer; each connection must send the window's secret.
+- **axClaude**, `src/AxClaude.Core/Streaming/AskRelay.cs`, in `AskRelay.Connect`, by `UserPipe.Connect`: connects to the pipe of the axClaude window that started this Claude Code, named in the environment it gave, writes the question and reads the user's answer; on this computer, never over the network.
+  Code: `return AxKit.Core.UserPipe.Connect(name, PipeDirection.InOut, timeoutMs);`
+- **axClaude**, `src/AxClaude/MainForm.Stream.cs`, in `AskChannel.Open`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where "AxKit.exe ask", started by Claude Code as its permission tool, writes a question and reads the user's answer.
   Code: `return NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, BufferBytes, BufferBytes, UserPipe.Security());`
+- **shared by every app**, `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, by `new NamedPipeClientStream`: the one place a pipe of axKit's own is connected to, on this computer and never over the network; which pipe and why is said at each call of Connect, in its own comment. Identification: the server may learn who connected, and may not act as them.
+  Code: `var pipe = new NamedPipeClientStream(".", name, direction, PipeOptions.None, TokenImpersonationLevel.Identification);`
 
 #### Test automation
 
@@ -517,9 +523,17 @@ Used in 1 place:
 
 Defined in .NET, System.IO.Pipes: connects to a named pipe on this computer.
 
-Used in 4 places:
+Used in 2 places:
 
 - `src/AxAutomate.Core/Window.cs`, in `Window.Window`, for Test automation.
+- `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, for AI tools and Claude Code events and Claude Code questions.
+
+### UserPipe.Connect, pipe
+
+Defined in this repository, `src/AxKit.Core/UserPipe.cs` (`public static NamedPipeClientStream? Connect(string name, PipeDirection direction, int timeoutMs, SecurityIdentifier owner)`).
+
+Used in 3 places:
+
 - `src/AxClaude.Core/Hooks/HookRelay.cs`, in `HookRelay.Connect`, for Claude Code events.
 - `src/AxClaude.Core/Streaming/AskRelay.cs`, in `AskRelay.Connect`, for Claude Code questions.
 - `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Exchange`, for AI tools.

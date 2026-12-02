@@ -18,7 +18,8 @@ namespace AxAutomate.Core;
 public static class AiToolsMode
 {
     /// <summary>
-    /// WF-9.3: the access on in the menu, the runner paired in the window's notice, Let AI tools run commands on.
+    /// WF-9.3: the access on in the menu, the first call answered, Let AI tools run commands on (the two switches are
+    /// the permission, docs/axKit/mcp.md MC-6.4: no tool is asked about, so nothing in the window is answered).
     /// Each is a line of <c>tests/scripts/mcp/02-run-commands.txt</c> as it stands, in that script's order (the line
     /// <c>expect mcp "app":</c> is the script's without the app's name); a test holds them to the script, so a changed
     /// notice is changed there and shows here at once.
@@ -34,16 +35,6 @@ public static class AiToolsMode
         "try said Not in a test run",
         "mcp start",
         "mcp call axkit_windows",
-        "expect state \"notice\":\"axAutomate asks to use axKit\"",
-        "wait 1500",
-        "keys tab",
-        "expect focus I understand",
-        "keys space",
-        "expect said ! checked",
-        "keys tab",
-        "expect focus &Allow",
-        "keys enter",
-        "expect said axAutomate may read axKit",
         "expect mcp \"app\":",
         "menu Let AI tools run commands",
         "expect said AI tools may run commands: each is said as it runs",
@@ -61,8 +52,8 @@ public static class AiToolsMode
     /// WF-9.2: whether the mode plays the script: it holds at least one <c>do</c> line (an <c>iffound do</c> counts),
     /// no line whose step word is <c>mcp</c>, <c>launch</c>, <c>adopt</c> or <c>use</c>, and exactly one
     /// <c>start</c>, whose first word is a verb of <see cref="Dispatch.Apps"/> that is not among
-    /// <see cref="McpTools.NeverRead"/> (an axPass, axClip or axChatLocal window gives the tools nothing, so the pairing would
-    /// never end). Every other script is the keyboard run's.
+    /// <see cref="McpTools.NeverRead"/> (an axPass, axClip or axChatLocal window gives the tools nothing, so the first call would
+    /// find no window). Every other script is the keyboard run's.
     /// </summary>
     public static bool Covers(IReadOnlyList<string> fileLines)
     {

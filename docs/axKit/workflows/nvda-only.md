@@ -32,46 +32,40 @@ You hear: trust.
     You hear: AI tools on.
     You may hear: Not in a test run.
 4. Ask Claude to list the open windows.
-5. Press Tab.
-6. Press Space.
-    You hear: checked.
-7. Press Tab.
-8. Press Enter.
-    You hear: axAutomate may read axKit.
     The tool answers with app: axClaude.
-9. Ask Claude to offer you the command "echo heard-by-ear".
+5. Ask Claude to offer you the command "echo heard-by-ear".
     The tool answers with offered: true.
     You hear the sound Offer.
     NVDA says: Command offer: it runs on your computer, outside axKit.
     NVDA says: Explain this command.
-10. Press Down.
+6. Press Down.
     NVDA says: Yes, run it.
-11. Press Down.
+7. Press Down.
     NVDA says: No, do not run it.
-12. Press Down.
+8. Press Down.
     NVDA says: No, copy it to the clipboard instead.
-13. Press Down.
+9. Press Down.
     NVDA says: No, and report a concern about it.
-14. Press Enter.
+10. Press Enter.
     NVDA says: Type what concerns you about this command.
-15. Press Escape.
+11. Press Escape.
     NVDA says: offers a command for you to run: echo heard-by-ear.
-16. Press Home.
+12. Press Home.
     NVDA says: Explain this command.
-17. Press Enter.
+13. Press Enter.
     NVDA says: Command offer: about this command.
-18. Press Escape.
+14. Press Escape.
     NVDA says: offers a command for you to run: echo heard-by-ear.
-19. Press Alt+2 (Conversation; Navigation menu).
-20. Press Alt+1 (Message field; Navigation menu).
+15. Press Alt+2 (Conversation; Navigation menu).
+16. Press Alt+1 (Message field; Navigation menu).
     NVDA says: offers a command for you to run: echo heard-by-ear.
-21. Press F7 (Claude's question again; Navigation menu).
+17. Press F7 (Claude's question again; Navigation menu).
     NVDA says: Its reason: A check by ear.
-22. Press Down.
+18. Press Down.
     NVDA says: Yes, run it.
-23. Press Enter.
+19. Press Enter.
     You hear: Sent.
-24. Press Alt+2 (Conversation; Navigation menu).
+20. Press Alt+2 (Conversation; Navigation menu).
 
 ## Hear Other chosen and your own words sent
 

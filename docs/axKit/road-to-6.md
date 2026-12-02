@@ -264,7 +264,11 @@ A read-only architecture audit found seven such decisions. What is decided, and 
    settings file changed by another program, which is code running as the user; they also refuse his own hand edit and
    a restored backup. `SettingsSeal`, its six test files, the seal members of ten settings classes and the two-way
    challenge of the AI tools' pipe go (about 1,500 lines). Starting a program a settings file names still asks the
-   first time, through the consent record. The pipe keeps its access list, its switch, the pairing question, the log.
+   first time, through the consent record. The pipe keeps its access list and its two switches. Then, the same day,
+   after the look at d439333f: **pairing is dropped, the two switches are the permission** (the maintainer); the broker
+   answers a pipe only when this user owns it, which keeps other accounts out with no secret; every call is logged by the
+   window that answers it, with the program that asked; the program-file checks between axKit's own processes and the
+   reports' written-by-the-form list go by the same reasoning.
 2. **No window saves a whole settings object** (the assistant's; he notices nothing): every change is "lock, read
    the file fresh, change one member, write" (`RecentlyClosed.Remember` is the pattern), and a yes the user gave goes
    into the one consent file, in place of five trust stores. The view, the merge, the not-read guard, the first step
@@ -287,19 +291,106 @@ A read-only architecture audit found seven such decisions. What is decided, and 
 7. **The window checks stay a runner, scripts and stand-ins** (the assistant's): nothing new is built on the layers
    above them; which of the graph, the traces and the converter anyone uses is decided after 6.0.0.
 
+8. **The apps' primary category** (the maintainer, 2026-12-02, late: "this is the primary category we should use to
+   keep apps clearly delineated ... first and foremost clear what the apps do and what they allow other programs to
+   do"). Two questions, four groups:
+   - **axKit private apps**: no program can read them or run anything in them, ever; a property of the app, never a
+     setting. "We should keep the private apps within the most stringent standards ... absolute clarity in our
+     development guidance and audits and tests to ensure they are absolutely locked down."
+   - **axKit tools-enabled apps** (first called AI-enabled): the same standards, and the user may allow the AI tools to read them, and separately to
+     run their commands, "at the user's discretion", with the window's title saying so whenever a permission is on.
+   - **axKit private access layers**: private, and serving an outside program (axPass over KeePassXC, axChatLocal over
+     llama.cpp's server).
+   - **axKit tools-enabled access layers**: tools-enabled, with "the additional managed interaction with whatever program
+     they are serving", which governs its own side (Claude Code, git, a shell, MCP servers).
+   The word for the access is **axKit Tools** (the maintainer, after first giving "(AI can read)": "we are really
+   saying that axKit MCP can read or control, since we cannot say whether there are other ways someone could scrape the
+   data"). It names axKit's own door, not who comes through it: each window's channel through which a program running
+   as the user (an AI assistant through axKit's MCP server, or any other) reads what the window shows or runs its
+   commands. So: the title ends "(axKit Tools: read)" or "(axKit Tools: read and control)", and says nothing when
+   neither is on; the switches are "axKit Tools can read" and "axKit Tools can control"; the groups are private apps,
+   tools-enabled apps, private access layers and tools-enabled access layers; what the menus call "AI tools" today
+   becomes "axKit Tools" everywhere. The explanation, said wherever a switch is: axKit Tools let programs running as
+   you read or control this window through axKit; axKit cannot speak for other ways a program might watch your screen.
+   The permissions are per app: each AI-enabled app's settings hold its two switches, and the axKit menu has an action
+   to turn reading on for all and one to turn running on for all (and off for all). The category is one field of the
+   one list of apps (`Dispatch.Apps`), a closed list; the never-read list, the axKit menu's grouping in every window,
+   the main axKit app's grouping, the documents and the tests are written from it. It is the table of the small stage
+   C. First assignment, the maintainer's to change: private apps: axClip; private access layers: axPass, axChatLocal;
+   AI-enabled access layers: axClaude (to be axChatCloud), axHelp, axGIT, axTerminal, axMCP; AI-enabled apps: axDown,
+   axPreview, axFile, axTask, axJSON, axMedia, axCalc, axStart, axTemplate, axProcess, axAutomate.
+
+   **Revised the same evening, and this is what is built** (the maintainer: "i found this a helpful exercise, but
+   now i am thinking we do not need to have a special category of private apps since the whole point is to let users
+   automate things as they wish, but with informed consent"). There is no private category. Every app has the door
+   of axKit Tools, closed until the user opens it, and the title always says its state: "(axKit Tools: none)",
+   "(axKit Tools: read)" or "(axKit Tools: read and control)". Two kinds of app differ only in how the door opens:
+   - **Standard apps and access layers**: each app's settings hold its two switches, and the axKit menu's actions turn
+     reading or control on, or off, for all of them at once.
+   - **Sensitive apps** (axPass, axClip, axChatLocal, and any marked later; one field of the list of apps): never
+     touched by "for all", and never opened by a settings file. The user turns axKit Tools on with a command in that
+     window, after a caution that names what could be read (passwords, the clipboard's history, a private
+     conversation) and that an AI assistant may send what it reads to its maker; it holds until that window closes,
+     and is then off again. So no file a program wrote can open that door, and the consent is given each time.
+   **The test for a sensitive app, kept as the principle** (the maintainer's yes, 2026-12-02): an app is sensitive
+   when its window shows something a program could not simply read from the user's files: content unlocked by a secret
+   he typed (axPass, over KeePass's encrypted database), or content that lives only in memory or is encrypted for the
+   account (axClip's history, axChatLocal's conversation). Every other app's data is plain files by design, which
+   Windows protects (the account, the disk's encryption), so its door is an ordinary switch: closing it would hide
+   nothing a program could not read anyway. And the rule beneath it: axKit does not encrypt its own data; real secrets
+   belong in a program built for them (KeePass), with axKit as the access layer; everything else stays plain. A new
+   app is asked this one question at its birth. (Asked the same evening, for 7.0 or later: a password on a single
+   file. It would be the first exception to this rule, so it is decided then, with what holds the password, and such
+   a file's app becomes sensitive while the file is open. His second thought, minutes later, keeps the rule whole: an
+   access layer over Cryptomator, perhaps named axEncrypt, beside axPass, with a vault as an optional encrypted folder
+   for axKit's plain files; `plan.md`, AxCryptomator.)
+   What stays of the apps' grouping in the menus and the main axKit app: apps and access layers, with the sensitive
+   ones marked. What axKit's own logs, recent lists, reports and AI help may hold of a sensitive app does not change:
+   nothing of its content, whatever the door's state. The never-read list and its special cases in the code go.
+
+   **Workflows and the sensitive apps** (the maintainer, the same evening; built with axAutomate's launcher, 6.1): a
+   workflow is agreed to by its content, at the moment it is saved in axAutomate, not when it runs ("we do not want
+   to have someone make a workflow that triggers while they are away and have it get blocked"): when a workflow uses a
+   sensitive app, the save names each such app and the access the workflow will have there, read or read and control,
+   worked out from its steps, says that the app will be started with that access for the run alone, and holds a check
+   box, unchecked at first, that acknowledges the warning and gives the consent; the save does not complete without it.
+   The agreement is kept in the consent record against the saved content, so an approved workflow runs unattended with
+   no question. A workflow whose content matches no agreement (changed outside axAutomate's save, or received from
+   someone) does not run its sensitive part: it says so, and that opening and saving it in axAutomate approves it. A
+   workflow so agreed is the one thing that may start a sensitive app's window with the door of axKit Tools open, for
+   that run alone, the title saying so. No
+   signing, no passphrase and no trusted folder: he weighed a signature with a choice of proof (nothing, a passphrase,
+   Windows Hello) and chose the simpler rule. Until the launcher is built, no workflow opens a sensitive app's door.
+
 Left as they are, by the audit's own word: one process per window; the single doors for sounds and the network; the
 closed lists of apps, keys and events; the editors' move commands (over-built, but pure, finished and reviewed).
 
 The order after them (it replaces P1 to P5 above):
 
 - Q1 axChatLocal: the look's fixes and the rename (running).
-- Q2 the seals removed (decision 1), then the settings change in two steps (decision 2). Risk class: settings and
-  trust, the full second look.
+- Q2 the seals removed (decision 1), then the settings change in two steps (decision 2), then the apps' category
+  with the per-app permissions and the title's words (decision 8), built on the new settings change. Risk class:
+  settings, trust and the AI tools, the full second look.
 - Q3 the stream stands alone in axClaude (sign-in by `claude auth`, the checks only the screen holds, axHelp), the
   waiting question behind its option (decision 4), the conversation window's keys in one shared table.
-- Q4 the screen source deleted once the maintainer says the stream serves him; axClaude renamed axChatCloud; the
+- Q4 the screen source deleted once the maintainer says the stream serves him (his word, given on 2026-12-02 after a
+  day on the stream: "Yes, delete it then", once Q3 is finished and its checks pass); axClaude renamed axChatCloud; the
   Store copy.
-- Q5 the scaffolding: nothing generated committed (decision 3), the dated records and unused tools deleted.
+- Q5 the scaffolding: nothing generated committed (decision 3), the dated records and unused tools deleted; and the
+  tests in three layers (the maintainer, 2026-12-02: "a set of tests for the various components that are run in one
+  of the apps ... then each test run on an app should be focused on it's core capabilities"). Today a change in the
+  shared window code makes every app's window pass owed again (`tools/window-passes.ps1`), 259 scripts, though the six
+  components of `components.json` are the same code in every window. The layers: **a component's checks**, one set
+  for each component, run in one app that hosts it, and heard through NVDA there once (the field's first check is the
+  caret that returns where it was after Tab); **an app's checks**, only what that app alone does; **an app's wiring
+  check**, one short script per app that says the window opens, the focus lands and its main goal works, which is
+  also where NVDA hears what matters in the app's own context. The audit comes first and changes nothing: every goal
+  of every script, every section of the NVDA test plans and every unit test that repeats a window check is marked
+  component (which one), app or wiring, with the time each script takes; then a proposal of what moves, what merges
+  and what goes, with the minutes saved, for his word. The rule for the build after it: no check goes unless the
+  commit names the component check that covers it; `components.json` names each component's checks and its host, and
+  `ComponentsTests` fails on a component without any; a change in a component's file then owes that component's set
+  and the wiring checks, not every app's pass. Nothing is added to the script language or the runner (decision 7).
 - Q6 the channels' closed list and its page (decision 5); the one page of threat model and one look each for the
   pieces that hold secrets or run downloaded code; the two locks.
 - Q7 stage B's batches, each asked first whether it is still needed; then the hearing checkpoint and stage F.

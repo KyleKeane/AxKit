@@ -43,7 +43,6 @@ public sealed class SettingsLoadPlacesTests
         ["src/AxKit.Core/Mcp/McpAccess.cs"] = (1, ChangedAtOnce + " (ToChange; Load reads)"),
         ["src/AxKit.Core/RecentlyClosed.cs"] = (1, ChangedAtOnce + " (Write; Read reads)"),
         ["src/AxKit.Core/Reports/ReportSender.cs"] = (2, ChangedAtOnce + " (the reporter id, and the send's last time and block list)"),
-        ["src/AxKit.Core/Reports/ReportWritten.cs"] = (1, ChangedAtOnce + " (Add; Names reads)"),
     };
 
     /// <summary>Each app's settings class whose load is its window's start, and the files that may call it.</summary>

@@ -44,11 +44,11 @@ public sealed class AppMessageTests
 
     /// <summary>The receiving window's check of a hand-over's sender (the review of 2026-11-15): it must name a window, and that window must be this very program file's.</summary>
     [Fact]
-    public void A_hand_over_is_taken_only_from_a_sender_that_names_a_window_of_this_program()
+    public void A_hand_over_is_taken_only_from_a_sender_that_names_a_window_in_reach()
     {
-        Assert.Null(AppMessage.SenderRefusal(namesWindow: true, windowIsThisProgram: true));
-        Assert.Equal("the hand-over names no sending window", AppMessage.SenderRefusal(namesWindow: false, windowIsThisProgram: false));
-        Assert.Equal("the hand-over's sending window is not this program's", AppMessage.SenderRefusal(namesWindow: true, windowIsThisProgram: false));
+        Assert.Null(AppMessage.SenderRefusal(namesWindow: true, windowInReach: true));
+        Assert.Equal("the hand-over names no sending window", AppMessage.SenderRefusal(namesWindow: false, windowInReach: false));
+        Assert.Equal("the hand-over's sending window is not of this test run", AppMessage.SenderRefusal(namesWindow: true, windowInReach: false));
     }
 
     [Fact]

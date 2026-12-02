@@ -309,7 +309,7 @@ simple and manageable." Both uses of the working folder get it: Shift+F1 (AH-6) 
   program, or Claude, which may write in its working folder. The whole folder deleted is the same case: everything
   of axKit's is there again at the next use. Nothing but axKit's own files is read or written for it: `CLAUDE.md`
   and the agent file stay the user's (written only when missing, so deleting one resets it), and so does every file
-  the user adds. What decides what axKit itself does (the AI tools' switch and pairing, the consent, `ai-help.json`)
+  the user adds. What decides what axKit itself does (the AI tools' two switches, the consent, `ai-help.json`)
   was never in this folder: `mcp.json`, `consent.json` and `ai-help.json` are under `%APPDATA%\AxKit`
   (`AppPaths.McpFile`, `ConsentFile`, `AiHelpFile`). `AiDocumentationTests`.
 - AH-7.8 **Files Claude Code obeys that axKit did not write are asked about** (2026-11-16, `repairs.md` R-54; the

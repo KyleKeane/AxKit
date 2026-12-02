@@ -291,16 +291,23 @@ mode each is simply absent, and the window says so where the user would look for
   the relay. A question the window cannot show is answered No.
 - SM-7.3 **The relay** is `AxKit.exe` with a verb of its own, started by Claude Code as the one server of a
   configuration file axClaude writes for the start (as it writes the hooks' file today). It speaks to this window
-  alone, over a named pipe with a secret of the start, the pipe open to the user alone (as the hooks' pipe is). It
+  alone, over a named pipe of the start, named in the environment the window gives Claude Code, the pipe open to
+  the user alone (as the hooks' pipe is). It
   holds no logic: a question in, an answer out. When the window is gone or does not answer, its answer is No.
-  Each end asks who the other is: the relay writes its secret only to a pipe this same program file serves
-  (`ThisProgram.Serves`, the 2026-11-21 audit), and the window takes a question only from a connection of this same
-  program file (`UserPipe.ClientOf` with `ThisProgram.Runs`, 2026-11-27), dropped before anything of it is read. The
-  pipe's name and secret are in the environment of everything Claude Code starts, so until then a command Claude ran
-  could connect by itself and put a forged question to the user; its answer went to the forger, never to Claude
-  Code. What cannot be closed while the secret is in the environment: such a command can start `AxKit.exe ask`
-  itself, with that environment, and write it a question, which the relay passes on as any other; the user is then
-  asked something Claude Code never asked, and the answer still reaches only the command that asked. A question and
+  **Other Windows accounts are kept out, and nothing is proved between axKit's own processes** (the maintainer's
+  decision of 2026-12-02, bundle AX-11.13): the pipe's access list lets in this account alone, and the relay
+  connects only to a pipe this account owns (`AxKit.Core/UserPipe.Connect`), so that a pipe of this name made by
+  another account is no window and the answer is No. Until that day each end also asked who the other was: the
+  relay wrote only to a pipe this same program file served (the 2026-11-21 audit), the window took a question only
+  from a connection of this same program file (2026-11-27), and every frame began with a secret of the start that
+  travelled in the environment beside the pipe's name. All three went, since they told Claude Code's child apart
+  from another program of the same account and nothing else, and could not even do that: the
+  pipe's name is in the environment of everything Claude Code starts, so a command Claude ran could always start
+  `AxKit.exe ask` itself, with that environment, and write it a question, which the relay passed on as any other.
+  What follows, said plainly: a program of this account can put a question of its own to the user through the
+  window's pipe, with the relay or without it; the user is then
+  asked something Claude Code never asked, and the answer still reaches only the program that asked. The question is
+  the user's to answer, read out with its caution, and No is where its list starts. A question and
   its answer are read and written to one depth everywhere (`ClaudeCodeStream.AskDepth`, 1024 levels; until 2026-11-27
   the relay read to 1024 and the window to the parser's own 64, so that a call nested deeper was refused unasked),
   and the answer that hands a call's input back is written without the escapes a page would need, so that it is no
@@ -723,7 +730,7 @@ was: its stand-in scripts pass unchanged, and nothing of its code runs different
   day, a yes held for the folder while the window was open; since 2026-12-01 (CC-D5, point 2 of section 12) it is
   remembered for the folder in the settings, and Session, Forget this folder's trust, takes it back.
 - The pipe (SM-7.3): `AskChannel`, the window's end, new for each start of Claude Code, open to this Windows account
-  alone, its name and secret given to Claude Code's environment and written nowhere. One connection is one
+  alone, its name given to Claude Code's environment and written nowhere (with a secret beside it until 2026-12-02, SM-7.3). One connection is one
   question; its thread waits for the answer as long as the user takes. Stopping Claude stops the pipe, and a
   question that waited gets the relay's no. Nothing of a question or an answer is logged.
 - A tool call that needs the user's word (SM-7.4, SM-7.6) is asked in the control area by the window's existing code,
@@ -778,7 +785,8 @@ first review had missed. Repaired the same day, each with its test:
   secret to whoever served it; and the window, after twenty failures of its pipe in a row, gave it up with one line
   in the log, the name free from then on. A program of the same account could have taken the name, been handed the
   secret, and answered yes to every question, unheard. The relay now asks Windows which program serves the pipe and
-  takes only this same program file (`AxKit.Core/ThisProgram.Serves`; the hooks' relay does the same), connects so
+  takes only this same program file (the hooks' relay does the same; since 2026-12-02 both ask instead whether this
+  Windows account owns the pipe, `AxKit.Core/UserPipe.Connect`, and no secret is written, SM-7.3), connects so
   that the server cannot act as it, and a window that loses its pipe stops Claude Code at once, says why, and offers
   the way back (`StreamQuestionsLost`).
 - *A title that named nothing.* A command that began with a line break was asked about with no command in the

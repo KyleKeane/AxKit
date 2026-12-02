@@ -1261,7 +1261,6 @@ Steps and keys: `docs/axKit/workflows/ai-tools.md` (in Claude's working folder: 
 
 1. **Let an AI tool read axKit, once you allow it**
     - Turn on the AI tools
-    - Allow an AI tool to use axKit
     - Let an AI tool read a window's text, state and commands
     - Turn the AI tools off
 2. **Let an AI tool run a window's commands**

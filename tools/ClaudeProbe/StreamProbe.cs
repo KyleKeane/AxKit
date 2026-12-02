@@ -945,17 +945,16 @@ internal static class StreamProbe
         };
         start.Environment[PermissionVariable] = c.Permission;
         start.Environment[LogVariable] = log;
-        // A case of the relay: the pipe and its secret go into Claude Code's environment, which the relay it starts
+        // A case of the relay: the pipe's name goes into Claude Code's environment, which the relay it starts
         // inherits, and the probe plays the window's end, or nobody does.
         var throughRelay = new List<string>();
         if (c.Relay.Length > 0)
         {
             var pipeName = AskRelay.NewPipeName(System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value ?? "probe");
-            var secret = AxClaude.Core.Hooks.HookFrame.NewSecret();
-            start.Environment[AskRelay.Variable] = AskRelay.VariableValue(pipeName, secret);
+            start.Environment[AskRelay.Variable] = pipeName;
             if (c.Relay != "gone")
             {
-                PlayWindow(pipeName, secret, c.Relay, throughRelay);
+                PlayWindow(pipeName, c.Relay, throughRelay);
             }
         }
 
@@ -1129,7 +1128,7 @@ internal static class StreamProbe
     /// one frame, its tool noted by name, and answered as the case says, with the words a window will answer with.
     /// The pipe is open to this Windows account alone. The thread ends with the probe.
     /// </summary>
-    private static void PlayWindow(string pipeName, string secret, string answerWith, List<string> asked)
+    private static void PlayWindow(string pipeName, string answerWith, List<string> asked)
     {
         var window = new Thread(() =>
         {
@@ -1139,7 +1138,7 @@ internal static class StreamProbe
                 {
                     using var server = new System.IO.Pipes.NamedPipeServerStream(pipeName, System.IO.Pipes.PipeDirection.InOut, 1, System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.CurrentUserOnly);
                     server.WaitForConnection();
-                    if (AxClaude.Core.Hooks.HookFrame.Read(server, secret, out _) is not { } question)
+                    if (AxClaude.Core.Hooks.HookFrame.Read(server, out _) is not { } question)
                     {
                         continue;
                     }
@@ -1155,7 +1154,7 @@ internal static class StreamProbe
                         : answerWith == "deny" || !root.TryGetProperty("input", out var input)
                         ? ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.RefusedWords)
                         : ClaudeCodeStream.AllowAnswer(input);
-                    AxClaude.Core.Hooks.HookFrame.Write(server, secret, Encoding.UTF8.GetBytes(answer));
+                    AxClaude.Core.Hooks.HookFrame.Write(server, Encoding.UTF8.GetBytes(answer));
                     server.WaitForPipeDrain();
                 }
             }

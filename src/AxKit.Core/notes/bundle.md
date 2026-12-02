@@ -50,8 +50,8 @@
 - `Consent` with `ConsentRecord` and `ConsentTarget` (AX-11.4, AX-11.5, 2026-10-29): what the user agreed to, one file
   for the bundle, `%APPDATA%\AxKit\consent.json`: `Given`, `Record` (a file that cannot be written is logged and the
   window keeps the agreement for its session; it answers whether it was written, false also when the save passed
-  the file over, since 2026-11-27), `Withdraw`, `WithdrawAll` (Forget AI tools), `Line` for About, Licence;
-  the targets' words and addresses (`ClaudeCode`, `Git`, `KeePassXC`, `Shell` per shell, `Server` per host, `AiTool`,
+  the file over, since 2026-11-27), `Withdraw`, `Line` for About, Licence;
+  the targets' words and addresses (`ClaudeCode`, `Git`, `KeePassXC`, `Shell` per shell, `Server` per host,
   `For` from an installed program's name, which throws for a name it does not know). Tested in `ConsentTests`.
   The file is plain data (AX-5.6, 2026-12-02; `notes/safety.md`): an agreement it holds counts, whoever wrote it.
   `CommandLineShell`, the target of axTerminal's custom shell and the user's shells, names

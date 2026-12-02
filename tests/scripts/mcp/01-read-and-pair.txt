@@ -1,6 +1,6 @@
 # Workflow: Let an AI tool read axKit, once you allow it
-# The AI tools' first stage (docs/axKit/mcp.md MC-6): off by default, turned on from the menu, a client paired in the
-# window, the reads, the refusals, off again. The runner is the MCP client (mcp start, mcp call, expect mcp); it never
+# The AI tools' first stage (docs/axKit/mcp.md MC-6): off by default, turned on from the menu, which is the
+# permission (no tool is asked about one by one, MC-6.4), the reads, the refusals, the log, off again. The runner is the MCP client (mcp start, mcp call, expect mcp); it never
 # calls axkit_open on an app it may open, which would start a window on the user's own desktop.
 file notes.md First line of the notes.\nSecond line, for the AI tools.
 start down {temp}\notes.md
@@ -22,36 +22,12 @@ keys enter
 expect said AI tools on
 try said Not in a test run
 
-# Check: A tool not yet allowed is asked about, and closing the question denies it
-# MC-6.4: a client not paired is asked about in the window; Deny is the default, so Escape refuses.
+# Check: With the AI tools on a call is answered, and no window asks about the tool
+# MC-6.4 (the maintainer's decision of 2026-12-02): the two switches are the permission. The call is answered at
+# once, and the window shows no question about the program that asked.
 mcp call axkit_windows
-expect state "notice":"axAutomate asks to use axKit"
-wait 1500
-keys escape
-expect mcp error: The user did not allow axAutomate
-
-# Check: A denied tool is not asked again within a minute
-# A Deny holds for a minute: asked again at once, the client is refused without a notice.
-mcp call axkit_windows
-expect mcp not asked again within a minute
-refuse state asks to use axKit
-
-# Goal: Allow an AI tool to use axKit
-# A new session of the client (a new broker) is asked again; Allow pairs, and the call that waited goes on.
-mcp start
-mcp call axkit_windows
-expect state "notice":"axAutomate asks to use axKit"
-wait 1500
-# The focus is on the notice's text; Tab moves to the reminder's box (AX-11.4), Space checks it, Tab to Allow.
-keys tab
-expect focus I understand
-keys space
-expect said ! checked
-keys tab
-expect focus &Allow
-keys enter
-expect said axAutomate may read axKit
 expect mcp "app": "axDown"
+refuse state asks to use axKit
 
 # Goal: Let an AI tool read a window's text, state and commands
 # MC-6.5: the reads, by the id axkit_windows gave.
@@ -72,8 +48,15 @@ mcp call axkit_window_commands {"window":"{window}"}
 refuse mcp Let AI tools
 mcp call axkit_apps
 expect mcp "verb": "pass"
+
+# Check: An AI tool reads back what the window said since the access was turned on
+# MC-6.5: the user's own command, said in the window and read back by the tool.
+menu Word wrap
+expect said Word wrap
 mcp call axkit_window_said {"window":"{window}"}
-expect mcp axAutomate may read axKit
+expect mcp Word wrap
+menu Word wrap
+expect said Word wrap
 
 # Check: An axPass window is never listed to the AI tools
 # MC-4.1: an axPass window serves no pipe, so it is never listed.
@@ -113,8 +96,11 @@ mcp call axkit_open {"app":"down","path":"notes.md"}
 expect mcp error: The path must be a full path
 
 # Check: Every call is in the log
-# MC-6.6: every call in the log, by its tool.
+# MC-6.6: every call in the log, by its tool: a read is written by the window that answered it, with the client's
+# name and the program that asked; what no window answers (the list of apps) is written by the broker.
 run findstr /c:"axkit_window_text" home\AxKit\mcp-audit.log
+run findstr /c:"axAutomate (" home\AxKit\mcp-audit.log
+run findstr /c:"axkit_apps" home\AxKit\mcp-audit.log
 
 # Goal: Turn the AI tools off
 # Off again from the menu: the next call is refused at once.

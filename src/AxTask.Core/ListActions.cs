@@ -14,8 +14,8 @@ public sealed record ActionField(string Title, string Type, string Value, IReadO
 /// One action of a list as its configuration holds it (AF-3): its name, what it does, and the kind's own members.
 /// <see cref="NotUnderstood"/> says why an action is never run (AF-3.4); such an action is still listed, and kept in
 /// the file as it is. <see cref="KeyProblem"/> says why an action has no key though the file names one (AF-6.3): it
-/// still runs from the menu. <see cref="Source"/> is the action as the file holds it, which an acceptance is sealed
-/// over (AF-7.2), so that any change to it asks again.
+/// still runs from the menu. <see cref="Source"/> is the action as the file holds it, which an acceptance is given
+/// for (AF-7.2), so that any change to it asks again.
 /// </summary>
 public sealed record ConfiguredAction(string Name, string Does, JsonNode Source)
 {

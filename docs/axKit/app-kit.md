@@ -92,7 +92,7 @@ After the kit:
   2. An act entry asks the user before an AI tool runs it, naming its target (MC-7.3).
   3. The AI tools' own menu and AI help's two settings are never offered to an AI tool: a client never widens its
      own access. Withheld are the whole submenu axKit, AI tools, with everything in it (Let AI tools read and open
-     axKit, Let AI tools run commands, Add axKit to Claude Code, Forget AI tools, Read the log;
+     axKit, Let AI tools run commands, Add axKit to Claude Code, Read the log;
      `AxKitForm.CreateMcpMenu`), and of AI help Use Claude in axKit and Folders Claude may read (`AxKitForm.Ai.cs`;
      `mcp.md` MC-7.1).
   4. A setting that an AI tool changes is said in the window like any command it runs (MC-5.1); the consent and

@@ -22,16 +22,6 @@ menu Let AI tools run commands
 expect said AI tools may run commands
 mcp start
 mcp call axkit_windows
-expect state "notice":"axAutomate asks to use axKit"
-wait 1500
-keys tab
-expect focus I understand
-keys space
-expect said ! checked
-keys tab
-expect focus &Allow
-keys enter
-expect said axAutomate may read axKit
 expect mcp "app": "axCalc"
 
 # Clear history acts outside the window's text (marked act): the user is asked first, in the list at the bottom.

@@ -356,30 +356,19 @@ levers are built now.
   `docs/axKit/outside-calls.md` (B-17). The security audit gets entries for the token in the build, the reporter id
   and the redaction of what is sent. Since 2026-11-14 those pages also say that the report is encrypted on the
   user's computer and that the repository is private (RP-6.1a, RP-4.4).
-- **RP-6.9 Only what the report form wrote is sent** (2026-11-16, `repairs.md` R-57). The sender used to send every
-  waiting item file it found in the reports folder, so an item another program put there, holding anything, would
-  have gone out with the user's next report. axKit now keeps the names of the report files its own form saved, in
-  `%APPDATA%\AxKit\reports-written.json`, a plain file (bundle AX-5.6;
-  `AxKit.Core/Reports/ReportWritten`): the name is written when the report is saved (`ReportFiles.Save`, the name
-  first, then the item; when the list cannot be written the report is saved all the same and waits). The sender
-  sends only waiting items whose file name is on the list (`ReportFiles.UnsentOfTheForm`); the others stay where
-  they are, are not marked and are never sent, and the outcome counts them (`SendOutcome.NotOfTheForm`). When the
-  count is not zero, what the window says after a send ends with one sentence: "2 files in the reports folder were
-  not written by axKit's report form and were not sent." ("1 file ... was not ..."). The list is by name, not by
-  content: a report the user changes in axTask is still sent. **By its id as well** (2026-11-16, the leftover of
-  R-57): axTask names an item's file after its title, so a waiting report whose title the user changed there got a
-  new file name, fell off the list and was never sent. The form now writes a random id into each report's file as
-  it saves it (the root key `reportId`, `ReportFiles.IdKey`, which axTask keeps through every change and rename)
-  and puts it on the list beside the name, as an entry "id:" and the id, which no file name can be. A waiting item
-  is the form's when its file name or its id is on the list. The id stays on the computer: it is no part of what is
-  sent. Its limits: a report an earlier version saved has no id and is known by its name alone; a file that copies
-  a listed report's id counts as that report, as a file put in the place of a listed name does.
-  **Reports from before the list.** A report an earlier version saved and could not send is on no list. The list
-  counts as "not kept yet" until the first report this version saves; until then the sender sends as before, and
-  that first save takes the names of the reports that wait in the folder at that moment onto the list, so that
-  none is left behind. The list is plain data (the maintainer's decision of 2026-12-02): a waiting report it names
-  is sent, whoever wrote the name, and a list that is deleted is not kept yet again, so that the next send takes
-  every waiting report, as before the list. No network contact is added or changed. `ReportSenderTests`.
+- **RP-6.9 What waits in the reports folder is sent** (the maintainer's decision of 2026-12-02; it replaces the
+  rule of 2026-11-16, `repairs.md` R-57). The sender sends every item file of the reports folder that holds a report
+  and awaits sending (`ReportFiles.Unsent`), whoever wrote it and whatever its file is named: the form's own
+  reports, one the user changed or renamed in axTask, and an item put into the folder by hand or by another
+  program. The folder is the user's own (`%APPDATA%\AxKit\reports`), other Windows accounts cannot write to it, and
+  a program of this account is outside what axKit defends against (bundle AX-11.13). From 2026-11-16 to 2026-12-02
+  axKit kept a list of the report files its own form had saved (`%APPDATA%\AxKit\reports-written.json`, each by its
+  file's name and by an id the form wrote into the file as `reportId`), sent no other, and ended what the window
+  says after a send with "N files in the reports folder were not written by axKit's report form and were not
+  sent.": the list, the id, the count and the sentence are gone (`AxKit.Core/Reports/ReportWritten` deleted). A
+  list file of those versions is no longer read or written, and a `reportId` in an older report's file is kept as
+  any value the list does not name and is no part of what is sent. No network contact is added or changed.
+  `ReportSenderTests`.
 
 ## 7. The maintainer's side: the GitHub lists of axTask, removed
 

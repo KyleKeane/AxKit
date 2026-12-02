@@ -186,16 +186,16 @@ agreement (AX-11.4) asked the first time.
     `--mcp-config <that file>` to Claude Code's command line (`mcp.md` MC-6.9). **Off: nothing is written, nothing is
     added, nothing is asked**, and the conversation is as it was before this requirement; the guide and the rule
     file say where the tools are turned on. The existing switch stays the one gate: axHelp turns nothing on, shows
-    no new question, and the pairing (MC-6.4), the run switch (MC-7.2) and every question of the tools are
+    no new question, and the run switch (MC-7.2) and every question of the tools are
     unchanged. A change of the switch counts from Claude Code's next start in the window (Session, End Claude and
     close this window, then the hotkey; or Force Claude to restart).
   - **What the user meets the first time**, with the tools on: nothing at the start (a server given on the command
     line has no approval question, unlike a `.mcp.json` in the folder). At Claude's first use of a tool, Claude Code's
     own permission question for that tool (with its "don't ask again" answer, kept per folder by Claude Code), which
     reaches the user through axClaude's question flow as every permission question does (FR-2.x; this one for an
-    MCP tool is not yet among the recorded fixtures, so its reading as a list is owed a pass); and, if Claude Code was never paired with axKit, the
-    pairing notice in an axKit window (MC-6.4), Deny its default. Neither is new, and neither is answered for the
-    user.
+    MCP tool is not yet among the recorded fixtures, so its reading as a list is owed a pass). It is not new, and it is not answered for the
+    user. (Until 2026-12-02 a Claude Code never paired with axKit also met the pairing notice, which went: the two
+    switches are the permission, MC-6.4.)
   - **The instructions.** A second rule file of axKit's, `<working folder>\.claude\rules\axkit-tools.md`
     (`ai-help.md` AH-8, `AxKit.Core/Ai/AiToolsRule`), written and kept current with the guides (HE-2.6: the same
     marker, the same list of files, never a file of the user's). It says what the tools are for and that the user

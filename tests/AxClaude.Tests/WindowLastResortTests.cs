@@ -26,17 +26,19 @@ public sealed partial class WindowLastResortTests
     }
 
     /// <summary>
-    /// The questions' pipe asks who connected before it reads anything (stream-mode.md SM-7.3): its name and secret
-    /// are in the environment of everything Claude Code starts, and a program that is not this program file is dropped.
+    /// The questions' pipe asks nothing of who connected (stream-mode.md SM-7.3; the maintainer's decision of
+    /// 2026-12-02, bundle AX-11.13): the pipe's access list keeps other Windows accounts out, and no program-file
+    /// check or secret stands between axKit's own processes. A question is the user's to answer.
     /// </summary>
     [Fact]
-    public void The_questions_pipe_takes_a_connection_of_this_program_file_alone()
+    public void The_questions_pipe_asks_no_proof_of_the_program_that_connects()
     {
         var take = Body("MainForm.Stream.cs", "private void Take(NamedPipeServerStream pipe)");
-        var asked = take.IndexOf("UserPipe.ClientOf(pipe)", StringComparison.Ordinal);
-        var read = take.IndexOf("HookFrame.Read(", StringComparison.Ordinal);
-        Assert.True(asked >= 0 && read > asked, "the client is asked for before the frame is read");
-        Assert.Contains("ThisProgram.Runs(client)", take, StringComparison.Ordinal);
+        Assert.Contains("HookFrame.Read(", take, StringComparison.Ordinal);
+        Assert.DoesNotContain("ThisProgram", take, StringComparison.Ordinal);
+        Assert.DoesNotContain("ClientOf", take, StringComparison.Ordinal);
+        var stream = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude", "MainForm.Stream.cs"));
+        Assert.Contains("PipeOptions.Asynchronous, BufferBytes, BufferBytes, UserPipe.Security());", stream, StringComparison.Ordinal);
     }
 
     /// <summary>A new run of Claude Code starts with nothing owed and nothing the user's doing from the run before it.</summary>

@@ -2,7 +2,7 @@
 
 Written by `tools/families.ps1` from `docs/axKit/families.json`; never by hand. One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear (docs/axKit/earcons.md).
 
-Status: proposed. In numbers: 59 kinds of event, 31 with a sound, 28 without; 24 sounds; 10 families of functions; 13 kinds of start.
+Status: proposed. In numbers: 58 kinds of event, 30 with a sound, 28 without; 24 sounds; 10 families of functions; 13 kinds of start.
 
 ## How to read it
 
@@ -30,9 +30,9 @@ A program axKit runs and reads for you: Claude Code, a shell, Git, KeePassXC's t
 
 ### An AI
 
-An AI client the user paired, or AI help. What an AI starts always says so (rule 11): the words name who ran or asks, and anything that acts outside the window asks first.
+An AI client, while your AI tools switches are on, or AI help. What an AI starts always says so (rule 11): the words name who ran or asks, and anything that acts outside the window asks first.
 
-- `ai-tool`: An AI tool's call. A paired AI client runs a command of a window by name, offers a command for you to run, adds a task, opens an app, or asks to be paired.
+- `ai-tool`: An AI tool's call. An AI client runs a command of a window by name, offers a command for you to run, adds a task or opens an app.
 - `ai-help`: AI help answering. Claude's answer to Shift+F1 or Ask about this window, which comes up to a minute after you asked.
 
 ### axKit itself
@@ -361,11 +361,6 @@ Something wants an answer or your attention, and you did not start it at that mo
   - Said: 'Command offer. Claude asks to run this window's command Delete on a.txt', with the caution; No is the default.
   - In: Every window but axPass, axClip and axChatLocal.
   - Note: The same sound as command-offer; docs/axKit/earcons.md proposes a variant of its own.
-- `pairing`: A new AI client asks to use axKit.
-  - Started by: `ai-tool`.
-  - Heard: sound `Notice`.
-  - Said: 'Claude asks to use axKit', with a consent box; Deny is the default.
-  - In: Every window.
 - `notice-by-itself`: A notice opened that no command of yours asked for: an update was found at start, the settings could not be read or saved, a hotkey is taken, a program is missing, the folder is gone, a repository wants to be trusted, the window met an unexpected error.
   - Started by: `job`, `timer`, `system`, `program`, `other-window`.
   - Heard: sound `Notice`.
@@ -563,7 +558,7 @@ Short figures on one or two notes. docs/axKit/earcons.md proposes to make these 
 - `Notice`: A quick trill, C6 and E6 twice.
   - Chosen: Not chosen from candidates. The earcons proposal retires it for the knocks.
   - Switch: Options, Sounds, Chimes, in axClaude and axTerminal. No switch in the other windows.
-  - The sound of: `failed`, `program-asks`, `program-screen`, `pairing`, `notice-by-itself`, `ai-ran`.
+  - The sound of: `failed`, `program-asks`, `program-screen`, `notice-by-itself`, `ai-ran`.
   - Played from 5 files: AxChatLocal/ChatForm.cs, AxClaude/MainForm.Area.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxTask/TaskForm.Actions.cs.
 
 ### Code: something asks to run or to act beyond the window

@@ -22,7 +22,8 @@ public abstract class WindowSettings
 
     /// <summary>
     /// The members of the file this version does not know (AX-5.8; repairs.md R-67): a setting a newer version added is
-    /// kept as it was and written back at every save. They are under no seal.
+    /// kept as it was and written back at every save. One member is never kept: the <c>seal</c> a version before
+    /// 2026-12-02 wrote, which nothing reads any more (<see cref="SanitizeWindow"/>).
     /// </summary>
     [System.Text.Json.Serialization.JsonExtensionData]
     public Dictionary<string, System.Text.Json.JsonElement>? OtherMembers { get; set; }
@@ -33,6 +34,13 @@ public abstract class WindowSettings
     /// <summary>The common fields back to their defaults when the file holds nonsense; each class's Sanitize calls it first.</summary>
     protected void SanitizeWindow()
     {
+        // The seal of a file from before the seals went (AX-5.6): a member no version knows, which would otherwise be
+        // written back for good with the settings a newer version added (the second look at d439333f, L8).
+        if (OtherMembers?.Keys.FirstOrDefault(name => string.Equals(name, "seal", StringComparison.OrdinalIgnoreCase)) is { } seal)
+        {
+            OtherMembers.Remove(seal);
+        }
+
         if (FontSize is < 0 or > 96)
         {
             FontSize = 0;

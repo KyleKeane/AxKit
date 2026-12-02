@@ -796,6 +796,25 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: pairing gone, the two switches are the permission; every AI-tool call logged by the window (batch Q2a2, 2026-12-02)
+
+The maintainer's decision of 2026-12-02 (`docs/axKit/mcp.md` MC-6.1, MC-6.4, MC-6.6; `docs/axKit/reports.md`
+RP-6.9): no AI tool is asked about one by one, the notice "<name> asks to use axKit" and the menu item Forget AI
+tools are gone, the notice of Turn on says what the switch allows as it is, and what is said after a report is sent
+no longer ends with the sentence about files the form did not write. Held by `McpTests`, `UserPipeTests`,
+`ReportSenderTests` and the scripts of `tests/scripts/mcp`, played on the hidden desktop; nothing was heard. Still
+owed:
+
+1. With NVDA listening, `.\nvda-pass.ps1 mcp`: axKit menu, AI tools, Let AI tools read and open axKit: the notice
+   "Turn on AI tools?" heard whole with its new words ("While this is on, any program that runs under your Windows
+   account can read what the axKit windows show ... No tool is asked about one by one: this switch is the
+   permission ... Every call is written in the log by the window that answered it, with the program that asked ..."),
+   Turn on its default; then a first call of an AI tool answered with no notice and no sound in the window.
+2. By ear: the AI tools submenu read through with the arrows: Let AI tools read and open axKit, Let AI tools run
+   commands, Add axKit to Claude Code, Read the log, and no Forget AI tools.
+3. By ear, once: AI tools, Read the log after a call: a line names the client, the program that asked, the tool and
+   the result, read line by line in axPreview.
+
 ## Owed: the seals removed, and axChatLocal's address always typed with its scheme (batch Q2a, 2026-12-02)
 
 The maintainer's decision that axKit does not seal its own files or prove itself to itself (`docs/axKit/SPEC.md`

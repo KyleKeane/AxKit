@@ -4,7 +4,7 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axMCP.
 read; a step that reads differently is a defect. The specification is `docs/axMCP/SPEC.md` (MP-n.m). The automation's
 script `tests/scripts/axMCP/01-start.txt` runs sections 1 to 4 and 6 against a fake server it writes itself;
 `nvda-pass.ps1 axMCP` runs it with NVDA listening. A server of Claude Code's own on this computer (axKit's broker,
-`AxKit.exe mcp`, once the AI tools are on and paired) is the one to hear section 2 and 3 with by hand.
+`AxKit.exe mcp`, once the AI tools are on) is the one to hear section 2 and 3 with by hand.
 
 ## 1. Start and the servers (MP-1)
 

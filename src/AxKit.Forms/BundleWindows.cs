@@ -10,7 +10,7 @@ namespace AxKit.Forms;
 /// The one place that finds the windows of other axKit processes (2026-11-15): the visible ones for the Window menu,
 /// Close all windows, the hand-over to an app's open window and the AI tools' order (<see cref="Visible"/>), a hidden
 /// one by its title for a background app's second start (<see cref="Titled"/>), and the check of one window a
-/// hand-over is sent to or came from (<see cref="Reachable"/>). Every one of them asks
+/// hand-over is sent to or came from (<see cref="Reachable(nint)"/>). Every one of them asks
 /// <see cref="RunMembership.Reaches(int)"/>: a window of a test run finds only the windows of its own run, never the
 /// user's own, which a script's Close all windows reached in the NVDA tier, where the run's windows are on the user's
 /// desktop (docs/axKit/automation.md, "Only the run's own windows"). Outside a run nothing is left out.
@@ -54,7 +54,9 @@ public static class BundleWindows
 
     /// <summary>
     /// The window, hidden or not, with exactly this title in another process of this very program file
-    /// (<see cref="ThisProgram.Runs"/>), and in a test run of the run's own; 0 when none.
+    /// (<see cref="ThisProgram.Runs"/>), and in a test run of the run's own; 0 when none. The program file says which
+    /// window is this copy of axKit's, since a window of any program can carry the title (a folder named axStart in
+    /// Explorer); it is no proof and guards nothing.
     /// </summary>
     public static nint Titled(string title)
     {
@@ -62,7 +64,7 @@ public static class BundleWindows
         for (var window = FindWindowExW(0, 0, null, title); window != 0; window = FindWindowExW(0, window, null, title))
         {
             GetWindowThreadProcessId(window, out var owner);
-            if (owner != process && Reachable(owner))
+            if (owner != process && ThisProgram.Runs(owner) && Reachable(owner))
             {
                 return window;
             }
@@ -71,19 +73,24 @@ public static class BundleWindows
         return 0;
     }
 
-    /// <summary>Whether a window is one this process may hand something to or take something from: its process runs this very program file (S-13) and, in a test run, belongs to the run.</summary>
+    /// <summary>
+    /// Whether a window is one this process may hand something to or take something from: in a test run, only a
+    /// window of the run; outside a run, any. Which program file its process runs is not asked (the maintainer's
+    /// decision of 2026-12-02: axKit does not prove itself to itself, bundle AX-11.13); until then it was (S-13).
+    /// </summary>
     public static bool Reachable(nint window)
     {
         GetWindowThreadProcessId(window, out var processId);
         return Reachable(processId);
     }
 
-    private static bool Reachable(uint processId) => ThisProgram.Runs(processId) && RunMembership.Reaches((int)processId);
+    private static bool Reachable(uint processId) => RunMembership.Reaches((int)processId);
 
     /// <summary>
     /// The other processes of this very program file in this Windows session, by id, and in a test run only the
     /// run's own: for a background app's start that ends a copy which does not answer (<see cref="AppHost.OneCopy"/>,
-    /// AX-1.9), which then keeps those started with its verb.
+    /// AX-1.9), which then keeps those started with its verb. The program file is asked here as in <see cref="Titled"/>: these
+    /// processes are ended, and a start never ends another program, whatever its name.
     /// </summary>
     public static IReadOnlyList<int> OtherProcesses()
     {
@@ -93,7 +100,7 @@ public static class BundleWindows
         {
             using (process)
             {
-                if (process.Id != self.Id && process.SessionId == self.SessionId && Reachable((uint)process.Id))
+                if (process.Id != self.Id && process.SessionId == self.SessionId && ThisProgram.Runs((uint)process.Id) && Reachable((uint)process.Id))
                 {
                     ids.Add(process.Id);
                 }

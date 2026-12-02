@@ -69,7 +69,7 @@ public static class ClaudeLauncher
     /// variables that make screen reader mode immediate. The hooks' pipe (docs/axClaude/events-and-grounding.md EG-2.8):
     /// a value of <see cref="HookFrame.Variable"/> this process inherited is always taken out, so that a window started
     /// from inside another axClaude's session never reports to that window, and <paramref name="hookPipe"/>, the
-    /// variable's value for this start (<see cref="HookFrame.VariableValue"/>), is put in when given; a hook's process
+    /// variable's value for this start (the pipe's name, <see cref="HookFrame.NewPipeName(string)"/>), is put in when given; a hook's process
     /// inherits it from Claude Code. The same for the pipe of Claude Code's questions when it runs over its stream
     /// (<see cref="Streaming.AskRelay.Variable"/>, docs/axClaude/stream-mode.md SM-7.3): an inherited value is always
     /// taken out, and <paramref name="askPipe"/> is put in when given.

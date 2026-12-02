@@ -450,7 +450,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   before anything reads a setting), entry by entry: a file the new folder lacks is moved, one it has stays, a subfolder
   is taken over the same way, and the old folder goes once it is empty, so that a start that could not move everything
   (a file the old program still held) finishes the next time. The settings, the recently closed list, the consents,
-  the AI tools' pairings and their key, the logs and the audit log all come along. Never in a test run. Tested in
+  the AI tools' setting, the logs and the audit log all come along. Never in a test run. Tested in
   `AppPathsTests`.
 - AX-5.5 In the Store's copy the same paths are Windows' to redirect: a new file under AppData lands in the package's
   private folder and goes with the package when it is uninstalled, an existing one is modified in place (AX-13.5).
@@ -717,7 +717,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     result, holds nothing, and says so with `Notice.ByUser()` (point 3); everything else holds.
     A notice that comes by itself (no key of the user's handled, not from a notice's button) in place of a question
     the user has not answered (a notice that holds and has a cancel and a second choice, whatever its default: an AI
-    tool's pairing request and its request to run a command included, the sixth review of 2026-11-27, L1) runs that
+    tool's request to run a command included, the sixth review of 2026-11-27, L1) runs that
     question's cancel first, as Escape would, so that what waited on it hears a no at once, and its text begins with
     "Replaces:" and the question's title (the fifth review of 2026-11-27, L7; `Notice.ReplacesUnanswered`,
     `Notice.Replacing`, `Notice.InPlaceOf`). Until then the question went without an answer and without a word. The
@@ -1528,9 +1528,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     `CreateClaudeMenu`, `ai-help.md` AH-1.1: Use Claude in axKit, the switch; Ask about this window…, Shift+F1; Folders
     Claude may read… and Claude's working folder), AI tools ▸ (I; `mcp.md` MC-6.1: Let AI tools read and open axKit, Let AI tools run commands (MC-7.2,
     2026-11-11, `axkit_window_run`, a window's command run by its name, said in the window, an act one asked first,
-    never in a window in front the user is typing in, and an item added to axTask's lists, MC-8; turned off with the access and by Forget AI tools; a run may move
+    never in a window in front the user is typing in, and an item added to axTask's lists, MC-8; turned off with the access; a run may move
     the caret or the focus as the command's key would, the one exception to AX-7's caret rule, `mcp.md` MC-7.8, MC-D8),
-    Add axKit to Claude Code, Forget AI tools, Read the log). The two services keep their switches with their
+    Add axKit to Claude Code, Read the log). The two services keep their switches with their
     commands, one subject each. What stood here until 2026-11-26 and is a setting moved to the end of Options: Theme
     ▸ (Options, Text, Theme until 5.7.0), Open the sounds folder, Edit app keys file…, Check for updates at start and
     Keep a log of events. A new bundle-wide action that is no setting joins here; a setting joins Options' section
@@ -1889,8 +1889,11 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
     A copy installed for the user alone or from the Store is still found through the PATH.
   - axPass, KeePassXC: before the first master password goes to it (unlocking a database) and before File, New
     database.
-  - The AI tools (AX-9, `docs/axKit/mcp.md`): the pairing notice (MC-6.4) carries the check box, which Allow needs;
-    Deny stays its default. Forget AI tools withdraws these consents with the pairings.
+  - The AI tools (AX-9, `docs/axKit/mcp.md`): no agreement of this kind since 2026-12-02 (MC-6.4, the maintainer's
+    decision: the two switches are the permission). The notice of Turn on says what the first switch allows and
+    that what an AI tool does with what it reads is under its maker's terms. Until then the pairing notice of each
+    tool carried the check box; an agreement it left in consent.json means nothing now, and About, Consents
+    still lists and withdraws it.
   - Every window, axKit menu, AI tools, Add axKit to Claude Code (MC-6.8): it runs Claude Code's program (`claude mcp
     add`), so the agreement for Claude Code comes first, under the window's own app (2026-11-02).
   - A program installed from Install it now (AX-2.9) is agreed to in the same step, under the name the app connects to
@@ -2004,7 +2007,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   a command Claude offers (`docs/axKit/mcp.md` MC-9: the question's name and "Read this first" in the explanation);
   an AI tool's run of a window's command (MC-7.3: asked through the same list as an offered command, named "Asked by
   Claude, an AI: read the explanation before you allow it", its explanation starting with "Read this first" and showing the text the command is run with whole, MC-7.9, since 2026-11-27); AI help's answers ("Claude says" ends with who wrote it and that it can be wrong; `docs/axKit/ai-help.md`
-  AH-3.1); the pairing of an AI tool (AX-11.4's reminder and check box); a tool call Claude asks leave for in an
+  AH-3.1); the notice of Turn on AI tools, which says that any program of this Windows account can then read axKit's windows, an AI tool among them, that the switch is the permission, and that what an AI tool does with what it reads is under its maker's terms (MC-6.1, MC-6.4; until 2026-12-02 the pairing of each AI tool, with AX-11.4's reminder and check box); a tool call Claude asks leave for in an
   axClaude window fed by Claude Code's stream (`docs/axClaude/stream-mode.md` SM-7.4, SM-7.6, 2026-11-17: the question
   names who asks and for what, "Asked by Claude, an AI: read the explanation before you allow it" is its text, heard
   every time; the list starts on No; and its explanation, everything Claude asks to do, begins with
@@ -2048,7 +2051,14 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
 - AX-11.13 **What axKit defends against (2026-12-02, the maintainer's decision).** axKit does not defend against code
   already running as the user: such code reads what the user reads. axKit keeps secrets from other accounts (DPAPI),
   from the network, and from its own logs, reports and AI tools. Windows holds the rest: the firewall, BitLocker, the
-  account's boundary. Every review judges by this sentence.
+  account's boundary. Every review judges by this sentence. What follows from it, the same day: **the account's
+  boundary is held at every pipe of axKit's own, with no secret** (a pipe is made for this account alone and is
+  connected to only when this account owns it, `AxKit.Core/UserPipe`; `docs/axKit/mcp.md` MC-6.3), and **axKit does
+  not prove itself to itself**: no program-file check stands between its own processes (the hand-over between
+  windows, the relays of Claude Code's questions and events, whose frames carry no secret), no AI tool is paired (the
+  two switches are the permission, MC-6.4), and what waits in the reports folder is sent (`docs/axKit/reports.md`
+  RP-6.9). The program file is still asked where it says which copy of axKit a window or a process is (a background
+  app's second start, AX-1.9), which is no defence.
 
 ### AX-12 Reports from every window
 

@@ -51,7 +51,7 @@ public static class HookRelay
 
     /// <summary>
     /// Reads <paramref name="input"/> to its end and, when it holds a body of at most <see cref="HookFrame.MaxBody"/>
-    /// bytes (its last line end left off) and the variable names a pipe, sends it as one frame through the stream
+    /// bytes (its last line end left off) and the variable names a pipe of the hooks, sends it as one frame through the stream
     /// <paramref name="connect"/> gives for the pipe's name and the time allowed. The input is read before anything else
     /// and always to its end, also when it is too long or there is nowhere to send it, so that the writer is never cut
     /// off in the middle of the event. True when the frame was written; every failure is false, never an exception.
@@ -61,7 +61,7 @@ public static class HookRelay
         try
         {
             var body = ReadBody(input);
-            if (body is not { Length: > 0 } || !HookFrame.TryParseVariable(variableValue, out var name, out var secret))
+            if (body is not { Length: > 0 } || !HookFrame.TryParseVariable(variableValue, out var name))
             {
                 return false;
             }
@@ -72,7 +72,7 @@ public static class HookRelay
                 return false;
             }
 
-            HookFrame.Write(pipe, secret, body);
+            HookFrame.Write(pipe, body);
             return true;
         }
         catch (Exception)
@@ -83,29 +83,16 @@ public static class HookRelay
         }
     }
 
-    /// <summary>The window's pipe by its name, connected within <paramref name="timeoutMs"/>; it throws when the pipe is not there in time.</summary>
+    /// <summary>
+    /// The window's pipe by its name, connected within <paramref name="timeoutMs"/>, and only when this user owns it
+    /// (<see cref="AxKit.Core.UserPipe.Connect(string, PipeDirection, int)"/>), as the questions' relay connects; it
+    /// throws when the pipe is not there in time.
+    /// </summary>
     internal static Stream? Connect(string name, int timeoutMs)
     {
         // Outside call, pipe, Claude Code events: connects to the pipe of the axClaude window that started this Claude
         // Code, named in the environment it gave, and writes the event; on this computer, never over the network.
-        var pipe = new NamedPipeClientStream(".", name, PipeDirection.Out, PipeOptions.None, System.Security.Principal.TokenImpersonationLevel.Identification); // the server may learn who connected, and may not act as them
-        try
-        {
-            pipe.Connect(timeoutMs);
-            // As the questions' relay: the secret is written only to a pipe this same program file serves (2026-11-21).
-            if (!AxKit.Core.ThisProgram.Serves(pipe))
-            {
-                pipe.Dispose();
-                return null;
-            }
-
-            return pipe;
-        }
-        catch (Exception)
-        {
-            pipe.Dispose();
-            throw;
-        }
+        return AxKit.Core.UserPipe.Connect(name, PipeDirection.Out, timeoutMs);
     }
 
     /// <summary>
