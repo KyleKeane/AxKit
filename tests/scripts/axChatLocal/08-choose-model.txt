@@ -1,0 +1,60 @@
+# Workflow: Choose the model of the conversation
+# axChatLocal: Session, Choose the model asks the server for its models again and offers them, the model in use selected;
+# the choice holds from the next message, is written into the conversation with its caution, and is kept with the
+# connection for the next start (docs/axChatLocal/SPEC.md CH-2.5, CH-2.4, CH-6.1; its nvda-test-plan.md section 9). The
+# stand-in plays the recorded answers of llama-server b12810's router, which lists three models.
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39938
+file home\AxKit\axChatLocal.json {"checkForUpdates": false}
+
+start chatlocal
+expect state "notice":"Connect"
+keys tab
+keys ctrl+a
+type http://127.0.0.1:39938/router
+wait 1100
+keys enter
+expect focus Choose the model
+keys end
+wait 1100
+keys enter
+expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
+
+# Check: The model stays when the list is left
+do Choose the model...
+expect focus Choose the model
+expect focus qwen2.5-0.5b-instruct-q4_k_m
+wait 1100
+keys escape
+expect said The model stays qwen2.5-0.5b-instruct-q4_k_m
+
+# Goal: Choose another model
+# CH-2.5: from the next message; the window's title and F8 follow.
+do Choose the model...
+expect focus qwen2.5-0.5b-instruct-q4_k_m
+keys up
+expect focus qwen-copy
+wait 1100
+keys enter
+expect said The model is now qwen-copy, from the next message
+expect state "title":"qwen-copy, axChatLocal"
+keys f8
+expect said llama.cpp server, model qwen-copy
+
+# Check: The conversation says the model changed, with its caution
+keys alt+2
+expect text System: The model is now qwen-copy, from the next message
+expect text Every reply under ai: is written by qwen-copy, an AI model.
+keys alt+1
+
+# Goal: Ask the model chosen
+wait 1100
+type Name one colour of the rainbow in one short sentence.
+keys enter
+expect said The color of the rainbow is red. Done
+
+# Check: The kept connection opens on the model chosen at the next start
+close
+start chatlocal
+expect said Opening llama.cpp server, 127.0.0.1
+expect said Connected to llama.cpp server, model qwen-copy

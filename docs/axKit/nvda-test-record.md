@@ -796,24 +796,46 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
-## Owed: a settings save passed over said once, the real Claude Code refused in a run that is not live, and axDown's and axChat's new words (T1b, 2026-12-02)
+## Owed: axChatLocal fetches nothing for a certificate, counts only a whole firewall rule, and says what Windows did not let it read (batch P1c, 2026-12-02)
+
+What the second look at 763c7ddf found (`docs/axChatLocal/SPEC.md` CH-7.2, CH-10.1, CH-10.6): for an https server's
+certificate Windows fetches nothing from an address the certificate names; a firewall rule narrowed to a part of the
+program's traffic is not counted, and F7's words for a rule end "it holds while Windows Firewall is on"; a table of
+listeners Windows does not give stops the server at its start and is "not known" on F7; fe80::/10 is no longer taken;
+a mistyped scheme is no address; a removed conversation's temporary files go with it. Held by `AxKitHttpTests`,
+`FirewallRuleTests`, `ServerProcessTests`, `AddressRuleTests` and `KeptConversationsTests`; played on the hidden
+desktop, without NVDA: the ten axChatLocal scripts and axStart's. Still owed:
+
+1. One hearing with a real Tailscale certificate (`tailscale cert` on a computer of the tailnet, a server that shows
+   it): axChatLocal connects over `https://` to the Tailscale name with nothing fetched for the certificate, and a server
+   that shows its certificate without its issuer's is refused with Windows' words.
+2. A trial with a second Windows account, by the maintainer (`docs/axChatLocal/local-system.md` section 6, the open point):
+   whether another account can listen on the port of the server axChatLocal started while it runs, that is, whether
+   llama-server's socket is exclusive.
+3. With NVDA listening: `.\nvda-pass.ps1 axChatLocal` (05): F7's sentence about the rule heard whole with its new end,
+   when a rule is there (with step 3 of batch P1's section below).
+4. By ear: the app's new name as NVDA says it (the rename from axChat, the maintainer's of 2026-12-02, "the word chat
+   is read first and then the qualifier"): in the window's title, in axStart's list and the Apps menu, and in the
+   refusals that begin with it.
+
+## Owed: a settings save passed over said once, the real Claude Code refused in a run that is not live, and axDown's and axChatLocal's new words (T1b, 2026-12-02)
 
 What the second look at 3f36a19a found: a failed read in a window's mid-life stops no save, and a save passed over
 because the file could not be read at the window's load says so once (`docs/axKit/SPEC.md` AX-5.3); a window's trust
 change is written as it made it (AX-5.7, `docs/axClaude/stream-mode.md` SM-7.1); a run that is not live never starts
 the real Claude Code (`docs/axKit/automation.md`, "The guard"); axDown's heading commands read a quote's lines
-together and name the front matter and a comment (`docs/axDown/SPEC.md` AD-12.2); axChat says a server that gave no
-certificate as that (`docs/axChat/SPEC.md` CH-7.2). Held by `SettingsReadTests`, `SettingsFileTests`,
+together and name the front matter and a comment (`docs/axDown/SPEC.md` AD-12.2); axChatLocal says a server that gave no
+certificate as that (`docs/axChatLocal/SPEC.md` CH-7.2). Held by `SettingsReadTests`, `SettingsFileTests`,
 `FolderTrustTests`, `ClaudeCodeProgramTests`, `ClaudeCodeGuardTests`, `StandInStartTests`, `BareSaidTests`,
 `MarkdownEditTests`, `SettingsLoadPlacesTests` and `CertificateTests`; played on the hidden desktop, without NVDA:
-axClaude's scripts that are not live, axDown's, axChat's, axHelp's and axAutomate's. Still owed:
+axClaude's scripts that are not live, axDown's, axChatLocal's, axHelp's and axAutomate's. Still owed:
 
 1. By ear, with a settings file held by another program at a window's start (a script cannot hold it): the notice
    "Settings are not saved: the settings file could not be read when this window opened, ..." heard whole at the
    first change of a setting, once, and as a system line in axClaude's and axTerminal's windows.
 2. With NVDA listening: `.\nvda-pass.ps1 axDown` (22, its new last check): "Not on a line of code in a quote: nothing
    changed" and "Not in a comment: nothing changed" heard whole.
-3. With a server whose handshake gives no certificate (none is at hand): axChat's "the server gave no certificate"
+3. With a server whose handshake gives no certificate (none is at hand): axChatLocal's "the server gave no certificate"
    heard whole.
 
 ## Owed: axClaude's trust remembered per folder, the way back named, and another window's choice kept (G0b, 2026-12-01)
@@ -833,15 +855,15 @@ played on the hidden desktop, without NVDA: axClaude's stand-in scripts (56, a c
    `ClaudeCodeStream.AsksToSignIn` reads by the screen's words alone ("Please run /login"); recorded, the rule is
    checked against them.
 
-## Owed: axDown's heading commands on list items and the ordinary outdent; axChat's plain-http server said so (K3h and C5c, 2026-12-01)
+## Owed: axDown's heading commands on list items and the ordinary outdent; axChatLocal's plain-http server said so (K3h and C5c, 2026-12-01)
 
 What the second look at 28cff993 found: on a list item's line the heading commands put the number signs after the
 marker (`docs/axDown/SPEC.md` AD-12.2); Alt+Left moves the lines after the item under its old parent by the markers'
 difference, so the 111 outdents the repository's files refused are made (AD-12.7); a server that speaks plain http at
-an https address is said as not answering over https (`docs/axChat/SPEC.md` CH-7.2). Held by `MarkdownEditTests`,
+an https address is said as not answering over https (`docs/axChatLocal/SPEC.md` CH-7.2). Held by `MarkdownEditTests`,
 `MarkdownMoveTests` (the generated test now plays every Alt+Left), `MarkdownMoveCheckTests`, `RegexLeftoverTests` and
 `CertificateTests`; played on the hidden desktop, without NVDA: the scripts of axDown (22, a check more), axPreview and
-axChat. Still owed:
+axChatLocal. Still owed:
 
 1. With NVDA listening: `.\nvda-pass.ps1 axDown` (22): "Heading 1" after Shift+Alt+Right on a list item, the line
    read "- # two".
@@ -850,7 +872,7 @@ axChat. Still owed:
 
 ## Owed: axClaude's stream as the default, and the way back to the screen in Options (the gate G0, 2026-12-01)
 
-The gate G0 of `docs/axChat/claude-code-source.md` (`docs/axClaude/stream-mode.md` SM-9.1 and section 13, the last
+The gate G0 of `docs/axChatLocal/claude-code-source.md` (`docs/axClaude/stream-mode.md` SM-9.1 and section 13, the last
 part): a new axClaude window is fed by Claude Code's stream; the switch moved from Options, Developer to Options, "Feed
 axClaude from the screen (the way back)", unchecked; every window script of axClaude names its source. Held by
 `SettingsTests`, `StartupOptionsTests`, `ScriptSourceTests` (new, seen failing before the scripts named their source)
@@ -892,25 +914,25 @@ axDown (22, one check more) and axPreview. Still owed:
 2. By ear, `docs/axDown/nvda-test-plan.md` section 10a, step 5c: whether "written with number signs it would not" is
    a clear enough remedy, and whether "It would still read as a heading" says enough.
 
-## Owed: axChat pruned: the plain start, the local network alone, Safety's two facts, a kept conversation opened with no question (batch P1, 2026-12-02)
+## Owed: axChatLocal pruned: the plain start, the local network alone, Safety's two facts, a kept conversation opened with no question (batch P1, 2026-12-02)
 
-What batch P1 took out and changed (`docs/axChat/SPEC.md` CH-2.4a, CH-5.3, CH-7.2, CH-10.1, CH-10.6; the maintainer's
+What batch P1 took out and changed (`docs/axChatLocal/SPEC.md` CH-2.4a, CH-5.3, CH-7.2, CH-10.1, CH-10.6; the maintainer's
 decisions of 2026-12-02): the server started plainly, with no question about its files and no watchdog; an address
 beyond this computer and the local network, and plain http to the network, each refused with its words; no
 certificate question; F7 saying where the
 server listens and the firewall rule's state; a kept conversation opened on the connection in use. Held by
 `ServerProcessTests`, `FirewallRuleTests`, `AddressRuleTests`, `KeptConversationsTests`; played on the hidden desktop,
-without NVDA: the ten axChat scripts (09 and 12 are gone with what they played). The hearings owed for what was taken
+without NVDA: the ten axChatLocal scripts (09 and 12 are gone with what they played). The hearings owed for what was taken
 out (the trust question, the approval question, the watchdog's words, "send it to <host>?", one window per kept file)
 are withdrawn with it, here and in the sections of C4b, C5c and T1b. Still owed:
 
-1. With NVDA listening: `.\nvda-pass.ps1 axChat` (01, 04, 05, 10): the connection form's text; the refusals "axChat
-   reaches this computer and your local network alone: ... is not on it" and "axChat speaks plain http to this
+1. With NVDA listening: `.\nvda-pass.ps1 axChatLocal` (01, 04, 05, 10): the connection form's text; the refusals "axChatLocal
+   reaches this computer and your local network alone: ... is not on it" and "axChatLocal speaks plain http to this
    computer alone: ... is on your network, so it needs https" said whole; "The server program is ..." and
    "Starting llama.cpp's server" in their order, neither cut; the notice "Start llama.cpp's server?" at a plain
    start read with its text, on its confirming answer; F7's two sentences said whole, once; "Opened the conversation
    of ...; it goes on with ..." said whole.
-2. By ear, `docs/axChat/nvda-test-plan.md` sections 4 step 2, 6 step 1, 10 and 11 steps 7 and 8: whether F7's words
+2. By ear, `docs/axChatLocal/nvda-test-plan.md` sections 4 step 2, 6 step 1, 10 and 11 steps 7 and 8: whether F7's words
    are short enough to hear at once, and whether the firewall notice reads well with the command last.
 3. By the maintainer, as administrator (section 10 step 3): with the rule added, F7 says "has an active rule", and
    the server still answers; the Block rule's form in the registry has not been measured (no Block rule was on the
@@ -1052,34 +1074,34 @@ the vocabulary's "shift+alt+". Held by `tests/AxKit.Tests` (`MarkdownMoveTests`,
 2. By ear (docs/axDown/nvda-test-plan.md section 10a, step 5a): what NVDA reads of a selection a line move keeps,
    and that no heading sound follows a move onto a heading.
 
-## Owed: axChat takes no connection while a reply is coming (batch C4d, 2026-11-30)
+## Owed: axChatLocal takes no connection while a reply is coming (batch C4d, 2026-11-30)
 
-What the second look at batch C4c (9c4700b6) found, fixed (`docs/axChat/SPEC.md` CH-2.4a, CH-5.2, CH-5.3): a Go or
+What the second look at batch C4c (9c4700b6) found, fixed (`docs/axChatLocal/SPEC.md` CH-2.4a, CH-5.2, CH-5.3): a Go or
 a server start that answers while a reply is coming is not taken and asks nothing, "A reply is still coming: Ctrl+I
 stops it first; still connected as before"; "nothing fits" when the prompt reaches the whole context; an old file
 written again on opening keeps its last-write time; the shortening's Send it refused because the connection changed
 puts the message back, and its question says "the conversation without the oldest exchange"; Ctrl+N refused while an
-opening is read. Held by `tests/AxChat.Tests` (`KeptFourthLookTests`); played on the hidden desktop, without NVDA, on
-2026-11-30: `tests/scripts/axChat` whole (03 with the connection refused while a reply comes, the stand-in's model
+opening is read. Held by `tests/AxChatLocal.Tests` (`KeptFourthLookTests`); played on the hidden desktop, without NVDA, on
+2026-11-30: `tests/scripts/axChatLocal` whole (03 with the connection refused while a reply comes, the stand-in's model
 list five seconds late). Still owed:
 
-1. With NVDA listening (`.\nvda-pass.ps1 axChat`): script 03's last check; whether the refusal is heard over the
-   reply's speech (docs/axChat/nvda-test-plan.md section 4a, step 5).
+1. With NVDA listening (`.\nvda-pass.ps1 axChatLocal`): script 03's last check; whether the refusal is heard over the
+   reply's speech (docs/axChatLocal/nvda-test-plan.md section 4a, step 5).
 
-## Owed: axChat never adds a reply to a conversation opened while it came, and offers what fits the whole context (batch C4c, 2026-11-30)
+## Owed: axChatLocal never adds a reply to a conversation opened while it came, and offers what fits the whole context (batch C4c, 2026-11-30)
 
-What the second look at batch C4b (b8e9c3ba) found, fixed (`docs/axChat/SPEC.md` CH-2.4a, CH-5.1 to CH-5.3): an
+What the second look at batch C4b (b8e9c3ba) found, fixed (`docs/axChatLocal/SPEC.md` CH-2.4a, CH-5.1 to CH-5.3): an
 opening refused while a reply is coming and a message refused while an opening is read, a reply added only to the
 conversation it was asked in; every exchange offered, with "little room to reply", when only that fits the whole
 context; the window's close waiting two seconds at most for the last keep; the shortening's resend asking CH-2.4a's
 question; no plain system prompt of batch C4 read or left in a `.bad` copy; old blobs written again with their
-purpose; the server marks' key never replaced on a read that failed. Held by `tests/AxChat.Tests`
-(`KeptThirdLookTests`); played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChat` whole (03
+purpose; the server marks' key never replaced on a read that failed. Held by `tests/AxChatLocal.Tests`
+(`KeptThirdLookTests`); played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChatLocal` whole (03
 with the opening refused while a reply comes). Still owed:
 
-1. With NVDA listening (`.\nvda-pass.ps1 axChat`): script 03; whether "A reply is still coming: Ctrl+I stops it
+1. With NVDA listening (`.\nvda-pass.ps1 axChatLocal`): script 03; whether "A reply is still coming: Ctrl+I stops it
    first" is heard over the reply's speech.
-2. By ear (docs/axChat/nvda-test-plan.md section 11, step 9; section 12, step 6): the close right after a reply's
+2. By ear (docs/axChatLocal/nvda-test-plan.md section 11, step 9; section 12, step 6): the close right after a reply's
    Done with keeping on, and the offer with little room against the real llama-server with a small context (no
    recording gives those numbers).
 
@@ -1134,94 +1156,94 @@ recorded. Still owed:
    (they need Claude Code signed in); whether Alt+Up and Alt+Down in axTask's lists, and the section keys on
    Ctrl+Shift, sit well under the fingers.
 
-## Owed: axChat never sends an opened conversation to another server unasked, and keeps the system prompt encrypted (batch C4b, 2026-11-30)
+## Owed: axChatLocal never sends an opened conversation to another server unasked, and keeps the system prompt encrypted (batch C4b, 2026-11-30)
 
-What the second look at axChat's kept conversations (C4, 36991f83) and the last look at C3c (1214d13b) found, fixed
-(`docs/axChat/SPEC.md` CH-2.4a, CH-5.1 to CH-5.3, CH-10.6): the server a conversation was held with kept in its file
+What the second look at axChatLocal's kept conversations (C4, 36991f83) and the last look at C3c (1214d13b) found, fixed
+(`docs/axChatLocal/SPEC.md` CH-2.4a, CH-5.1 to CH-5.3, CH-10.6): the server a conversation was held with kept in its file
 as a keyed mark, and the question "This conversation was held with another server: send it to ...?" on Keep it here
 unsent, at the opening, the first connection after it and each message until Send it; the system prompt encrypted in
 the settings; one window per kept file, a name taken in one step, a file gone never made again; the shortening
 offered only when it can fit; the server's PATH Windows' own folders alone, System32 first for a library, a missing
-library said without a window of Windows'. Held by `tests/AxChat.Tests` (`KeptSecondLookTests`, `ApprovedStartTests`,
+library said without a window of Windows'. Held by `tests/AxChatLocal.Tests` (`KeptSecondLookTests`, `ApprovedStartTests`,
 `LauncherTests`, `ContextShorteningTests`, `KeptConversationsTests`, `DataFlowTests`) and `tests/AxKit.Tests/UserSecretTests`;
-played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChat` whole (10 with the question, 07
+played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChatLocal` whole (10 with the question, 07
 with the encrypted prompt); b12810's `--help` read by hand through the new start. Still owed:
 
-1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 07 and 10; whether the question's title, with its host,
+1. With NVDA listening (`.\nvda-pass.ps1 axChatLocal`): scripts 07 and 10; whether the question's title, with its host,
    is heard whole before its text, whether "Opened the conversation of ..." at the start of its text is heard, and
    whether the list starting on Keep it here unsent is clear when the question comes from Enter in the field.
-2. By ear (docs/axChat/nvda-test-plan.md section 11, steps 7 and 8; section 12, step 5): two axChat windows and one
+2. By ear (docs/axChatLocal/nvda-test-plan.md section 11, steps 7 and 8; section 12, step 5): two axChatLocal windows and one
    kept file (no script starts a second window), a kept file removed in File Explorer while it is shown, and the
    failure that names the system prompt against the real llama-server with a small context.
 
-## Owed: axChat keeps conversations when asked, opens them again, and shortens one only at the user's word (batch C4, 2026-11-30)
+## Owed: axChatLocal keeps conversations when asked, opens them again, and shortens one only at the user's word (batch C4, 2026-11-30)
 
-axChat's fourth batch (`docs/axChat/SPEC.md` CH-5.1 to CH-5.3; local-system.md D1, D4): Options, Keep conversations
+axChatLocal's fourth batch (`docs/axChatLocal/SPEC.md` CH-5.1 to CH-5.3; local-system.md D1, D4): Options, Keep conversations
 (off at first) and Keep conversations for (a month at first), each conversation one file encrypted for the Windows
 account and named by its date, Session, Open a conversation with Enter and Delete, the removal of old files at the
 start, the offer to send a conversation too long for the model without its oldest exchanges, and the connection's
-system prompt. Held by `tests/AxChat.Tests` (`KeptConversationsTests`, `ContextShorteningTests`, `DataFlowTests`);
-played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChat` 10 (kept, opened, removed), 11
+system prompt. Held by `tests/AxChatLocal.Tests` (`KeptConversationsTests`, `ContextShorteningTests`, `DataFlowTests`);
+played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChatLocal` 10 (kept, opened, removed), 11
 (the shortening, from the recording `too-long`) and 07 (the system prompt). Still owed:
 
-1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 07, 10 and 11; whether "Removed" is heard before the list
+1. With NVDA listening (`.\nvda-pass.ps1 axChatLocal`): scripts 07, 10 and 11; whether "Removed" is heard before the list
    shown again takes the focus, whether the notice "Too long for the model: send it without the oldest exchange?" is
    heard whole with its text on demand, and whether the list's name "Open a conversation, Delete removes one" is too
    long to hear at each opening.
-2. By ear (docs/axChat/nvda-test-plan.md sections 11 and 12): the removal of old files said once at the start while
+2. By ear (docs/axChatLocal/nvda-test-plan.md sections 11 and 12): the removal of old files said once at the start while
    the connection form or the opening is said (it may be cut short; a script cannot age a file), the row of a file
    another account wrote, and the shortening against the real llama-server with a model of a small context.
 
-## Owed: axChat starts llama.cpp's server, manages its models and keeps its connections (batch C2, 2026-11-30)
+## Owed: axChatLocal starts llama.cpp's server, manages its models and keeps its connections (batch C2, 2026-11-30)
 
-axChat's second batch (`docs/axChat/SPEC.md` CH-1.3, CH-2.4, CH-2.5, CH-10): Session, Start the server and Stop the
+axChatLocal's second batch (`docs/axChatLocal/SPEC.md` CH-1.3, CH-2.4, CH-2.5, CH-10): Session, Start the server and Stop the
 server, the server program and the model folder chosen with the Windows pickers, Session, Models (Load, Unload, Use it
-in this conversation), the kept connections (Session, Connect to and Connections, `AxKit.exe chat <name>`, the start
-on the connection used last) and Session, Choose the model. Held by `tests/AxChat.Tests` (`LauncherTests`,
+in this conversation), the kept connections (Session, Connect to and Connections, `AxKit.exe chatlocal <name>`, the start
+on the connection used last) and Session, Choose the model. Held by `tests/AxChatLocal.Tests` (`LauncherTests`,
 `RouterTests`, `ModelPresetTests`, `ConnectionsTests`); played on the hidden desktop, without NVDA, on 2026-11-30:
-`tests/scripts/axChat` 05 to 08 against the runner's stand-ins (01, 02 and 04 changed for the list of Session,
+`tests/scripts/axChatLocal` 05 to 08 against the runner's stand-ins (01, 02 and 04 changed for the list of Session,
 Connect to). Still owed:
 
-1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 05 to 08; whether "Starting llama.cpp's server" is heard
+1. With NVDA listening (`.\nvda-pass.ps1 axChatLocal`): scripts 05 to 08; whether "Starting llama.cpp's server" is heard
    before the list of models without being cut, whether the rows of Session, Models ("name, not loaded") and the list
    "What to do with ..." are read as lists with their names, and whether "... is loaded" is heard while the user
    types.
-2. By ear, against the real llama-server b12810 (docs/axChat/nvda-test-plan.md sections 6 to 9): the Windows file and
+2. By ear, against the real llama-server b12810 (docs/axChatLocal/nvda-test-plan.md sections 6 to 9): the Windows file and
    folder pickers at the first start; a load of a large model, its "Loading" and, minutes later, "is loaded"; the
    server's end by itself (ended from Task Manager); no llama-server process left after the window closes; the form
    "Connection" with its button Remove this connection; Choose the model and the reply of the model chosen.
 
-## Owed: axChat's conversation stays in its window, and every reply ends (batch C1b, 2026-11-30)
+## Owed: axChatLocal's conversation stays in its window, and every reply ends (batch C1b, 2026-11-30)
 
-What the second look at axChat's first batch found, fixed (`docs/axChat/SPEC.md` CH-2.3, CH-2.4a, CH-3.1a, CH-4.6,
-CH-6.1, CH-7.3, CH-7.5): axChat is a row of `McpTools.NeverReadApps`, so its window records no announcement for a
+What the second look at axChatLocal's first batch found, fixed (`docs/axChatLocal/SPEC.md` CH-2.3, CH-2.4a, CH-3.1a, CH-4.6,
+CH-6.1, CH-7.3, CH-7.5): axChatLocal is a row of `McpTools.NeverReadApps`, so its window records no announcement for a
 report, serves no pipe and refuses AI help; its report form says that nothing of the conversation is in it; another
 address asks "Start a new conversation?" first; the caution is written again after a new conversation; a reply
 always ends; a message taken back is said wherever it went; a key a reply's 401 refused is forgotten. Held by
-`tests/AxChat.Tests/SecondLookTests` and `tests/AxKit.Tests/PrivateWindowsTests`; played on the hidden desktop,
-without NVDA, on 2026-11-30: `tests/scripts/axChat` 02 (the report, AI help, another address, the caution) and 04
+`tests/AxChatLocal.Tests/SecondLookTests` and `tests/AxKit.Tests/PrivateWindowsTests`; played on the hidden desktop,
+without NVDA, on 2026-11-30: `tests/scripts/axChatLocal` 02 (the report, AI help, another address, the caution) and 04
 (the key refused at a reply). Still owed:
 
-1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 02 and 04; whether the report form's text is heard whole
-   with axChat's sentence in it, and whether "AI help is not offered in axChat: ..." is heard after the refusal's
+1. With NVDA listening (`.\nvda-pass.ps1 axChatLocal`): scripts 02 and 04; whether the report form's text is heard whole
+   with axChatLocal's sentence in it, and whether "AI help is not offered in axChatLocal: ..." is heard after the refusal's
    sound without being cut.
-2. By ear, against a real llama.cpp server (docs/axChat/nvda-test-plan.md sections 4 and 4a): the question before
+2. By ear, against a real llama.cpp server (docs/axChatLocal/nvda-test-plan.md sections 4 and 4a): the question before
    another address, read as a form with its list on New conversation; a message written out at the end of the
    conversation when the field held other text, and the words that say so; a second Go while one is on its way,
    "Already connecting" (no script can reach that moment: the stand-in answers at once).
 
-## Owed: axChat, a reply from a local model heard and stopped (batch C1, 2026-11-30)
+## Owed: axChatLocal, a reply from a local model heard and stopped (batch C1, 2026-11-30)
 
-axChat's first build (`docs/axChat/SPEC.md` stages 1 and 2, batch C1 of `docs/axChat/build-plan.md`): the connection
+axChatLocal's first build (`docs/axChatLocal/SPEC.md` stages 1 and 2, batch C1): the connection
 form and Go, a reply arriving under `ai:` and spoken a sentence at a time, Ctrl+I, the failures in the server's words,
-the caution of what the model writes. Held by `tests/AxChat.Tests` from the recordings of llama-server b12810;
-played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChat` 01 to 04 against the runner's
-stand-in of a chat server. No NVDA pass has heard axChat yet. Still owed:
+the caution of what the model writes. Held by `tests/AxChatLocal.Tests` from the recordings of llama-server b12810;
+played on the hidden desktop, without NVDA, on 2026-11-30: `tests/scripts/axChatLocal` 01 to 04 against the runner's
+stand-in of a chat server. No NVDA pass has heard axChatLocal yet. Still owed:
 
-1. With NVDA listening (`.\nvda-pass.ps1 axChat`): scripts 01 to 04; whether "Connected to llama.cpp server, model
+1. With NVDA listening (`.\nvda-pass.ps1 axChatLocal`): scripts 01 to 04; whether "Connected to llama.cpp server, model
    ..." is heard whole after the form closes, and whether the first sentence of a reply follows the reply's sound
    without being cut.
-2. With NVDA listening, against a real llama.cpp server and a model that writes long replies (docs/axChat/nvda-test-plan.md
+2. With NVDA listening, against a real llama.cpp server and a model that writes long replies (docs/axChatLocal/nvda-test-plan.md
    sections 2 and 3): whether a sentence a time, in batches of 100 ms, is heard as prose, none cut by the next and
    none twice; whether "Stopped" cuts the speech at once; whether reading the conversation with the arrows while a
    reply arrives keeps the caret and the line read (AX-7, rule 1).

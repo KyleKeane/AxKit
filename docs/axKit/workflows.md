@@ -92,9 +92,9 @@ Steps and keys: `docs/axKit/workflows/axCalc.md` (in Claude's working folder: `w
     - Put a template in around the selected text
     - Type a template into the field with a workflow step
 
-## axChat
+## axChatLocal
 
-Steps and keys: `docs/axKit/workflows/axChat.md` (in Claude's working folder: `workflows-axChat.md`).
+Steps and keys: `docs/axKit/workflows/axChatLocal.md` (in Claude's working folder: `workflows-axChatLocal.md`).
 
 1. **Connect to a model on a local server**
     - Connect to llama.cpp's server
@@ -113,7 +113,7 @@ Steps and keys: `docs/axKit/workflows/axChat.md` (in Claude's working folder: `w
     - Hear that the key was not accepted
     - Hear a request the server refused
     - Hear that the model is still loading
-5. **Start llama.cpp's server from axChat and stop it**
+5. **Start llama.cpp's server from axChatLocal and stop it**
     - Start llama.cpp's server from the menu
     - Start the server
     - Hear where the server listens and whether a firewall rule holds it

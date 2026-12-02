@@ -7,7 +7,7 @@ namespace AxKit.Core;
 /// Text kept on disk that only this Windows account can read back (security audit S-21): Windows' data protection
 /// (DPAPI, <c>CryptProtectData</c>), called directly so that no package is needed. A copy of the file on another
 /// computer, in a backup, or read by another user is useless; a program running as the same user can still ask Windows
-/// to unprotect it, which no file-based protection prevents. Used for axClip's kept history. A <c>purpose</c> (axChat's
+/// to unprotect it, which no file-based protection prevents. Used for axClip's kept history. A <c>purpose</c> (axChatLocal's
 /// blobs) is given to Windows as the protection's extra entropy: a blob protected for a purpose is not read back for
 /// another, nor without it, and a blob protected without a purpose is read only without one.
 /// </summary>

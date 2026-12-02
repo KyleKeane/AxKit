@@ -1,0 +1,177 @@
+{
+  "about": "Where axChatLocal's data flows, as built (docs/axChatLocal/local-system.md section 3): each component of the chain, what it reads, the places it writes, what it may reach and what it never does; each place written; each destination axChatLocal's code reaches; each piece of data with its path in words. tools/data-flow.ps1 writes docs/axChatLocal/data-flow.md from this file, and tests/AxChatLocal.Tests/DataFlowTests holds the code of src/AxChatLocal and src/AxChatLocal.Core to it: every 'Outside call' comment names a destination below, every place written carries a 'Data written, <place>:' comment that names a place below, and every place axChatLocal writes is written somewhere. Rows of later stages (collections, the intake check, the custody record) are added with their build.",
+  "components": [
+    {
+      "id": "conversation",
+      "name": "Your message and the conversation",
+      "reads": ["what you type in the message field", "the replies, as they come"],
+      "writes": ["a saved conversation", "the kept conversations"],
+      "reaches": ["Chat servers"],
+      "never": ["kept on disk unless you save it as text (Ctrl+S) or turn on Options, Keep conversations (off at first, CH-5.3); while that is off, nothing of a conversation is written anywhere", "kept on disk in plain text by axChatLocal: a kept conversation is encrypted for your Windows account (D1)", "a report (F4), Copy diagnostics, the log, AI help or the AI tools (CH-7.5)"]
+    },
+    {
+      "id": "window",
+      "name": "axChatLocal's window (src/AxChatLocal)",
+      "reads": ["your keys and commands", "the settings", "the replies as axChatLocal's own events (ChatEvent)", "Windows' table of listening ports and its firewall rules in the registry, for Session, Safety", "the kept conversations, decrypted for Session, Open a conversation's list and for the one you open"],
+      "writes": ["the settings", "the models' preset", "a saved conversation", "the kept conversations", "the log", "the log of events"],
+      "reaches": ["Chat servers", "llama-server"],
+      "never": ["records an announcement for a report, serves a pipe to the AI tools, or answers AI help (McpTools.NeverReadApps, CH-7.5)", "writes a message, a reply, an address or a key into the log or the diagnostics (CH-7.4)", "writes a word of what it says into the log of events, which the bundle's shared code keeps for every window only when you turn it on (Options, Keep a log of events), with the time and the kind of each event alone", "changes a firewall rule or runs the command it shows for one"]
+    },
+    {
+      "id": "requests",
+      "name": "AxChatLocal.Core's requests (ChatRun, RouterRun)",
+      "reads": ["the conversation", "the key of the connection"],
+      "writes": ["the connections' keys"],
+      "reaches": ["Chat servers"],
+      "never": ["follows a redirect", "uses a proxy", "connects to an address that is not this computer or the local network: each connection is made only to a host whose every address is local at that moment (CH-7.2)", "sends plain http to anything but this computer's loopback: a server on the network is reached over https alone", "takes an https certificate Windows does not verify", "asks the router for POST /models or DELETE /models (CH-10.3)", "logs"]
+    },
+    {
+      "id": "server",
+      "name": "The llama.cpp server axChatLocal starts (the router, llama-server.exe)",
+      "reads": ["axChatLocal's requests, with the start's key", "the model files of your model folder", "the models' preset", "its environment: the allowed names and the key alone"],
+      "writes": [],
+      "reaches": ["its model processes, on 127.0.0.1"],
+      "never": ["has what it prints read or kept by axChatLocal", "downloads (--offline; axChatLocal never asks POST /models)", "serves the web UI (--no-ui)", "answers anything but its health without the key", "is given the key before axChatLocal has checked, by Windows' own table, that its port listens on this computer alone; a server that does not is stopped (CH-10.1)", "loads a library from the model folder (its working folder is its own)", "outlives axChatLocal: it and its model processes are in a Windows job that ends with the window"]
+    },
+    {
+      "id": "models",
+      "name": "The model processes the router starts (llama-server.exe, one per loaded model)",
+      "reads": ["the router's requests, with the key, which they take from the environment the router hands them", "their model file"],
+      "writes": [],
+      "reaches": ["the router, on 127.0.0.1"],
+      "never": ["takes a caller without the key (401, tried with b12810 on 2026-11-30)", "is sent a picture's address by axChatLocal (they may fetch an image_url of a request; axChatLocal sends none, and the Windows Firewall rule is what keeps the program itself from the network, CH-10.6)"]
+    },
+    {
+      "id": "settings",
+      "name": "The kept connections and the settings (axChatLocal.json)",
+      "reads": ["axChatLocal's window, at its start"],
+      "writes": ["the settings"],
+      "reaches": [],
+      "never": ["holds a key, a message or a reply (CH-7.3, CH-8.3)", "holds a system prompt in plain text (it is encrypted for your Windows account)"]
+    },
+    {
+      "id": "keys",
+      "name": "The keys of your connections (DPAPI key files)",
+      "reads": ["AxChatLocal.Core, at Go and at the opening of a kept connection"],
+      "writes": ["the connections' keys"],
+      "reaches": [],
+      "never": ["holds the key of the server axChatLocal starts, which is new at each start and kept in memory alone", "opens for another Windows account or on another computer"]
+    },
+    {
+      "id": "kept",
+      "name": "The kept conversations (AxChatLocal.Core's KeptConversations)",
+      "reads": ["the conversation after each reply, while Options, Keep conversations is on", "the kept files, decrypted for the list and the one you open"],
+      "writes": ["the kept conversations"],
+      "reaches": [],
+      "never": ["writes anything while Options, Keep conversations is off", "writes a conversation in plain text, or a word of it into a file's name", "holds a key or an address", "opens for another Windows account or on another computer", "makes again a kept file that was removed, or writes over a name another window took (CH-5.3)", "touches a file of the folder that is not named as a kept conversation, but a kept file's own leftover temporary file older than the retention"]
+    },
+    {
+      "id": "saved",
+      "name": "A saved conversation",
+      "reads": ["the conversation as the window shows it, at your Ctrl+S"],
+      "writes": ["a saved conversation"],
+      "reaches": [],
+      "never": ["is written without your Ctrl+S and your choice of the file"]
+    },
+    {
+      "id": "log",
+      "name": "The log",
+      "reads": ["axChatLocal's window: fixed words and numbers"],
+      "writes": ["the log"],
+      "reaches": [],
+      "never": ["holds a message, a reply, an address's path or query, a key, or a path of yours (CH-7.4)"]
+    }
+  ],
+  "places": [
+    {
+      "key": "the settings",
+      "where": "%APPDATA%\\AxKit\\axChatLocal.json",
+      "holds": "the window's settings, the kept connections (name, kind of server, address, model, and the system prompt you write for each, encrypted), whether conversations are kept and for how long, the server program, the model folder, the chat model",
+      "protection": "the system prompts: DPAPI, for your Windows account alone, never plain text in the file; the rest none: no key, message or reply",
+      "kept": "until you change it",
+      "by": "axChatLocal"
+    },
+    {
+      "key": "the models' preset",
+      "where": "%APPDATA%\\AxKit\\axChatLocal-models.ini",
+      "holds": "which file of your model folder is the chat model, for the router",
+      "protection": "none: it holds no secret",
+      "kept": "written again at each start",
+      "by": "axChatLocal"
+    },
+    {
+      "key": "the connections' keys",
+      "where": "%LOCALAPPDATA%\\AxKit\\axChatLocal-keys, one file per address, named by a hash",
+      "holds": "the key of each address whose server took it",
+      "protection": "DPAPI, for your Windows account alone",
+      "kept": "until the server refuses it or you forget it (Session, Forget the kept key)",
+      "by": "axChatLocal"
+    },
+    {
+      "key": "the kept conversations",
+      "where": "Documents\\axKit\\axChatLocal\\conversations, one file per conversation, named by the date and time it started and a number (2026-11-30 1612 1.axchatlocal)",
+      "holds": "the conversation's messages and replies, the exchanges left out of what is sent marked so, and the names of the connection, the kind of server and the model; never a key or an address",
+      "protection": "DPAPI, for your Windows account alone: the file is encrypted whole and holds no plain text",
+      "kept": "only while Options, Keep conversations is on (off at first); removed at axChatLocal's start once older than Options, Keep conversations for (a week, a month, a year or until removed; a month at first), or by you (Delete in Session, Open a conversation); a kept file removed is never written again",
+      "by": "axChatLocal"
+    },
+    {
+      "key": "a saved conversation",
+      "where": "the file you choose in Windows' save dialog",
+      "holds": "the conversation as the window shows it, with the caution of what the model wrote",
+      "protection": "none of axChatLocal's: the file is yours",
+      "kept": "as long as you keep it",
+      "by": "axChatLocal"
+    },
+    {
+      "key": "the log",
+      "where": "%LOCALAPPDATA%\\AxKit\\logs",
+      "holds": "fixed words and numbers: a status code, a duration, a count, why a server was stopped at its start",
+      "protection": "none: it holds nothing of a conversation",
+      "kept": "as axKit's log is kept",
+      "by": "AxKit.Core's Log, for every app"
+    },
+    {
+      "key": "the log of events",
+      "where": "%LOCALAPPDATA%\\AxKit\\logs\\events.log",
+      "holds": "the time and the kind of each event a window raised at the bundle's door (a sound's moment: Done, Failed, ProgramEnded), never a word of what was said or shown; nothing while it is off",
+      "protection": "none: it holds nothing of a conversation",
+      "kept": "off until you turn it on (Options, Keep a log of events); past a megabyte it replaces its older file",
+      "by": "AxKit.Core's EventLogger, through AxKit.Forms' EventDoor, for every window"
+    }
+  ],
+  "destinations": [
+    {
+      "key": "Chat servers",
+      "kind": "network",
+      "what": "the server of the connection you chose, at its address and no other, on this computer or the local network alone: the server axChatLocal starts on 127.0.0.1, over plain http, or the address you typed, over plain http when it is this computer and over https when it is a server on your network, its certificate verified by Windows; a name is asked of Windows' resolver, and is taken only while every address it resolves to is local"
+    },
+    {
+      "key": "llama-server",
+      "kind": "program",
+      "what": "your llama-server.exe: its --help before each start, its output read, then the server itself, in a Windows job that ends it with axChatLocal, on 127.0.0.1"
+    }
+  ],
+  "paths": [
+    {
+      "data": "A message you type",
+      "path": ["the message field, in memory", "the conversation, in memory, sent whole with each message but for the exchanges you agreed to leave out when the model could not take it all (CH-5.2)", "the request to the connection's server, on this computer, or on the local network over https", "the model, which writes the reply", "the conversation again", "kept on disk only when you save it as text, or, while Options, Keep conversations is on, in the kept conversations, encrypted for your Windows account"]
+    },
+    {
+      "data": "A reply",
+      "path": ["the server's stream", "axChatLocal's events, in memory", "the conversation, shown and spoken", "while Options, Keep conversations is on, the kept conversations, encrypted, after the reply ended", "never the log, a report, AI help or the AI tools"]
+    },
+    {
+      "data": "A connection's system prompt",
+      "path": ["the connection's form (Session, Connections)", "the settings, encrypted for your Windows account", "the start of every request on that connection, to its server alone", "never a kept conversation's file, the log, a report, AI help or the AI tools"]
+    },
+    {
+      "data": "The key of a connection you typed",
+      "path": ["the Key field", "the request's Authorization header, to that address alone", "once the server took it, the connections' keys, protected for your Windows account", "removed when the server refuses it or you forget it"]
+    },
+    {
+      "data": "The key of the server axChatLocal starts",
+      "path": ["made new at each start, 32 random bytes, in memory", "the server's environment (LLAMA_API_KEY), which the router hands to its model processes", "the Authorization header of each request to it, on this computer's loopback", "gone when the server stops; never on disk, never on a command line"]
+    }
+  ]
+}

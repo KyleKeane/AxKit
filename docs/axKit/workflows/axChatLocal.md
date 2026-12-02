@@ -1,0 +1,301 @@
+# axChatLocal: workflows
+
+Written by `tools/workflows.ps1`; never edit it by hand. Every goal below is played by axKit's automated checks as it
+is written here: the steps are what the check presses and types, and the lines under a step are what axKit says. A
+line "You hear" gives what axKit says there; "something with" and words in quotes give a part of it. After "Type"
+the text to type stands in quotes: the quotes and the full stop after them are not typed. The file names and the
+words typed are the check's examples: use your own. Where a step names a command after its key, the key is that
+command's in this version of axKit.
+
+## Connect to a model on a local server
+
+Starts with: Open axChatLocal.
+
+### Connect to llama.cpp's server
+
+1. Press Tab.
+2. Press Ctrl+A.
+3. Type "http://127.0.0.1:39931/models/reply-short".
+4. Press Enter.
+    You hear the sound Ready.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Hear the model and the tokens
+
+1. Press F8 (Say the details; Actions menu).
+    You hear: llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Connect again from the menu
+
+1. Choose Connect to in the Session menu.
+2. Press Enter.
+    You hear: Opening llama.cpp server, 127.0.0.1.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+## Ask the model and hear its reply
+
+Starts with: Open axChatLocal.
+
+### Send a message and hear the reply
+
+1. Type "Name three colours of the rainbow in one short sentence.".
+2. Press Enter.
+    You hear the sound Sent.
+    You hear the sound Responding.
+    You hear: Red, orange, and yellow are the primary colours of the rainbow. Done.
+
+### Go to the reply with its letter
+
+1. Press Ctrl+Home.
+2. Press C.
+    You hear: ai: Red, orange.
+
+### Quote a line of the reply into the message
+
+1. Press Enter.
+    You hear: Line.
+2. Press Ctrl+A.
+3. Press Delete.
+
+### Hear how many tokens the reply took
+
+1. Press F8 (Say the details; Actions menu).
+    You hear: 15 tokens; the conversation 45 tokens.
+
+### Start a new conversation
+
+1. Press Ctrl+N (New conversation; Session menu).
+2. Press Enter.
+    You hear: New conversation.
+3. Press Alt+2 (Conversation; Navigation menu).
+
+## Stop a reply while it is written
+
+Starts with: Open axChatLocal.
+
+### Stop the reply
+
+1. Type "Write a heading, a list of three facts about lighthouses and a closing sentence.".
+2. Press Enter.
+    You hear the sound Responding.
+    You hear: Lighthouses are towers or structures.
+3. Press Ctrl+I (Stop the reply; Actions menu).
+    You hear: Stopped.
+
+### Send the next message after a stop
+
+1. Press Alt+1 (Message field; Navigation menu).
+2. Type "And one more fact?".
+3. Press Enter.
+    You hear the sound Responding.
+
+## Hear why the server did not answer
+
+Starts with: Open axChatLocal.
+
+### Hear that the key was not accepted
+
+1. Press Enter.
+    You hear the sound Notice.
+    You hear: The key was not accepted. The server said: Invalid API Key.
+
+### Hear a request the server refused
+
+1. Press Ctrl+A.
+2. Type "http://127.0.0.1:39934/models/bad-request".
+3. Press Enter.
+    You hear: Connected to llama.cpp server.
+4. Type "Hello there.".
+5. Press Enter.
+    You hear: Failed: Expected 'messages' to be an array (the server's answer, code 400). The message is back in the field.
+6. Press Alt+2 (Conversation; Navigation menu).
+
+### Hear that the model is still loading
+
+1. Press Enter.
+    You hear: Failed: Loading model (the server's answer, code 503).
+
+## Start llama.cpp's server from axChatLocal and stop it
+
+Starts with: Open axChatLocal.
+
+### Start llama.cpp's server from the menu
+
+1. Choose Start the server in the Session menu.
+    You hear: Starting llama.cpp's server.
+
+### Start the server
+
+1. Press End.
+2. Press Enter.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Hear where the server listens and whether a firewall rule holds it
+
+1. Press F7 (Safety; Session menu).
+    You hear: llama.cpp's server is running and listens on this computer alone, 127.0.0.1.
+    You hear: outgoing traffic of LlamaStandIn.exe.
+
+### Stop the server
+
+1. Choose Stop the server in the Session menu.
+    You hear: llama.cpp's server is stopped.
+
+### Start it again with the chat model loaded at its start
+
+1. Choose Start the server in the Session menu.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Start the server at the next start after its question
+
+1. Close the window.
+2. Open axChatLocal.
+3. Press Enter.
+    You hear: Opening llama.cpp server, started by axChatLocal.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+## List the server's models and load one
+
+Starts with: Open axChatLocal.
+
+### List the models and load one
+
+1. Choose Models in the Session menu.
+2. Press Enter twice.
+    You hear: Loading qwen2.5-0.5b-instruct-q4_k_m.
+    You hear: qwen2.5-0.5b-instruct-q4_k_m is loaded.
+
+### Unload a model
+
+1. Choose Models in the Session menu.
+2. Press Enter twice.
+    You hear: qwen2.5-0.5b-instruct-q4_k_m is unloaded.
+
+## Open a kept connection by its name
+
+### Open a kept connection by its name
+
+1. Open axChatLocal with "Work model".
+    You hear: Opening Work model.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Connect to another kept connection from the menu
+
+1. Choose Connect to in the Session menu.
+2. Press Down.
+3. Press Enter.
+    You hear: Opening Second server.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Rename a kept connection
+
+1. Choose Connections in the Session menu.
+2. Press Enter.
+3. Type "Lab model".
+4. Press Enter.
+    You hear: Renamed Lab model.
+
+### Open the connection used last at the next start
+
+1. Close the window.
+2. Open axChatLocal.
+    You hear: Opening Second server.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Remove a kept connection
+
+1. Choose Connections in the Session menu.
+2. Press Enter.
+3. Press Alt+R.
+    You hear: Removed Lab model.
+
+## Choose the model of the conversation
+
+Starts with: Open axChatLocal.
+
+### Choose another model
+
+1. Choose Choose the model in the Session menu.
+2. Press Up.
+3. Press Enter.
+    You hear: The model is now qwen-copy, from the next message.
+4. Press F8 (Say the details; Actions menu).
+    You hear: llama.cpp server, model qwen-copy.
+
+### Ask the model chosen
+
+1. Type "Name one colour of the rainbow in one short sentence.".
+2. Press Enter.
+    You hear: The color of the rainbow is red. Done.
+
+## Keep a conversation and open it again
+
+Starts with: Open axChatLocal.
+
+### Turn on Keep conversations
+
+1. Choose Keep conversations in the Options menu.
+    You hear: Conversations kept, encrypted for your Windows account, for a month.
+
+### Send a message whose conversation is kept
+
+1. Type "Name three colours of the rainbow in one short sentence.".
+2. Press Enter.
+    You hear: Done.
+
+### Start a new conversation while the one before is kept
+
+1. Press Ctrl+N (New conversation; Session menu).
+    You hear: New conversation; the one before is kept.
+2. Press Alt+2 (Conversation; Navigation menu).
+3. Press Alt+1 (Message field; Navigation menu).
+
+### Open the kept conversation
+
+1. Choose Open a conversation in the Session menu.
+2. Press Enter.
+    You hear: exchange; it goes on with 127.0.0.1:39940, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Go on in the kept conversation
+
+1. Type "Name one colour.".
+2. Press Enter.
+    You hear: Done.
+
+### Open a kept conversation on another connection
+
+1. Choose Open a conversation in the Session menu.
+2. Press Enter.
+    You hear: exchanges; it goes on with 127.0.0.1:39940, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Go on with it on the connection in use
+
+1. Type "Name one more colour.".
+2. Press Enter.
+    You hear: Done.
+3. Press Alt+2 (Conversation; Navigation menu).
+4. Press Alt+1 (Message field; Navigation menu).
+
+### Remove a kept conversation
+
+1. Choose Open a conversation in the Session menu.
+2. Press Delete.
+3. Press Alt+R.
+    You hear: Removed; the conversation shown is no longer kept; no kept conversation is left.
+
+## Send a conversation too long for the model without its oldest exchanges
+
+Starts with: Open axChatLocal.
+
+### Send it again without the oldest exchange
+
+1. Type "Name one colour.".
+2. Press Enter twice.
+    You hear: Done.
+
+### Decline, and the message is back in the field
+
+1. Type "Name another colour.".
+2. Press Enter.
+3. Press Escape.
+    You hear: Not sent. The message is back in the field.

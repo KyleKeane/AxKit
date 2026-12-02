@@ -16,7 +16,7 @@ public abstract partial class AxKitForm
     /// WF-2.3, section 5.2): the menu bar's entries as the palette and the AI tools read them
     /// (<see cref="CommandPalette.Entries"/>), each with its key as a chord (<see cref="CommandPalette.KeyOf"/>,
     /// <see cref="BundleKeys.Chord"/>), its mark and its checked state as the AI tools' pipe gives them, and whether
-    /// the AI tools may see it (never in axPass, axClip or axChat, <see cref="CommandListing.Ai"/>); then every command of the
+    /// the AI tools may see it (never in axPass, axClip or axChatLocal, <see cref="CommandListing.Ai"/>); then every command of the
     /// window's list that has a key, with whether its key acts now and whether it is a key with no menu item
     /// (<see cref="AddKey"/>). <see cref="CommandListing.Rows"/> folds the keys into the rows and says which chord
     /// would run each now.

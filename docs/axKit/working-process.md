@@ -195,7 +195,7 @@ made enforced by Stage E of `road-to-6.md`). A step moves from by hand to enforc
 - Through `tools/commit.ps1`, naming its item: **enforced** (the commit-msg hook, `tools/item-of-commit.ps1`).
 - No personal data, no secret: **enforced** (`PrivacyTests`).
 - The rules of the bundle (keys, lists, no second window, references, outside calls, events): **enforced** (`KeyTests`,
-  `ListTests`, `SecondWindowTests`, `LayoutTests`, `LocalFirstTests`, `EventDoorTests`, `DataFlowTests` for axChat).
+  `ListTests`, `SecondWindowTests`, `LayoutTests`, `LocalFirstTests`, `EventDoorTests`, `DataFlowTests` for axChatLocal).
 
 ### 9.4 Every push
 
@@ -277,7 +277,7 @@ errors the next time"). A snag that comes back without its tool is a defect of t
 | A window script started the real Claude Code without being marked live (axGIT 02, found 12-01) | Its item: such a script is marked live or uses the stand-in, and a check finds any other |
 | A check placed inside a goal of a window script split the goal, and graph-check took the goal's count down to 0 and kept it (12-01, a builder) | A new check goes before or after a goal, never inside it; graph-check keeps a count taken to 0 and a goal gone, and `-Check` names the split (`GoalCounts.Lowered`, `GoalCountsTests`) |
 | A folder run with `--inventory write` played four of axJSON's eight scripts and only counted the others (12-01, a builder) | Every run plays every script it does not name as passed over, each named with its reason (`FolderChoice`, `FolderChoiceTests`) |
-| A bare `expect said Stopped` took a part of the conversation's line read three steps before, in another case (axChat 03, 12-01) | A bare expectation takes a line read before the last input step only whole and as written (`Window.ReadEarlier`); the other such expectations are listed with their reasons (`BareSaidTests`) |
+| A bare `expect said Stopped` took a part of the conversation's line read three steps before, in another case (axChatLocal 03, 12-01) | A bare expectation takes a line read before the last input step only whole and as written (`Window.ReadEarlier`); the other such expectations are listed with their reasons (`BareSaidTests`) |
 | A window's mid-life settings read reset its R-62 view, and its next save undid another window's change; a background read lifted the guard of a file not read at load (12-01, the looks at 07535342 and 1efae85d) | `SettingsFile.Read` takes no view and lifts no guard; `SettingsFile.Load` only where a settings object is first made (`SettingsLoadPlacesTests`, `SettingsReadTests`) |
 
 ## 11. The hearing checkpoint

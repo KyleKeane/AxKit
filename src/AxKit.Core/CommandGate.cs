@@ -69,7 +69,7 @@ public enum CommandRefusal
     /// <summary>Condition 5: no test run, so there is no automation channel.</summary>
     NotATestRun,
 
-    /// <summary>Condition 7: the app's commands are never run by AI tools (axPass, axClip, axChat).</summary>
+    /// <summary>Condition 7: the app's commands are never run by AI tools (axPass, axClip, axChatLocal).</summary>
     AppNeverRun,
 
     /// <summary>Condition 8: an item withheld from the AI tools.</summary>
@@ -117,7 +117,7 @@ public sealed record CommandState
     /// <summary>Condition 5: the window was not started by the test runner, so it has no automation channel.</summary>
     public bool NoTestRun { get; init; }
 
-    /// <summary>Condition 7: the app serves no AI tool (axPass, axClip, axChat).</summary>
+    /// <summary>Condition 7: the app serves no AI tool (axPass, axClip, axChatLocal).</summary>
     public bool AppServesNoAiTool { get; init; }
 
     /// <summary>Condition 10: Let AI tools read and open axKit is off, its sealed file is not whole, or the client is not paired.</summary>

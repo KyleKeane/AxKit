@@ -1,0 +1,99 @@
+# Workflow: Hear why the server did not answer
+# axChatLocal: a failure says what happened in the server's own words (docs/axChatLocal/SPEC.md CH-2.3, CH-4.6, CH-7.2; its
+# nvda-test-plan.md section 4): a key refused at Go, an address outside the local network and plain http to the network refused, a refused request, a model
+# still loading. The stand-in plays the recorded errors of llama.cpp's server.
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39934
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "http://127.0.0.1:39934/models-no-key/reply-short"}
+
+start chatlocal
+expect state "notice":"Connect"
+
+# Goal: Hear that the key was not accepted
+# CH-2.3: one notice, the form again with what was typed, the server's words in it. The form starts with the address
+# of the last connection (the settings above), so Go is the first action.
+wait 1100
+keys enter
+expect said ♪ Notice
+expect said The key was not accepted. The server said: Invalid API Key
+expect state "notice":"Not connected"
+
+# Check: An address outside this computer and the local network is refused before anything is sent
+# CH-7.2: this computer and the local network alone; the words say so and name the host; the focus stays in the
+# address. The address is written in numbers, so that not even a name is looked up.
+keys tab
+keys ctrl+a
+type https://93.184.216.34:9931
+wait 1100
+keys enter
+expect said axChatLocal reaches this computer and your local network alone: 93.184.216.34 is not on it
+expect state "notice":"Not connected"
+
+# Check: Plain http to an address of the local network is refused before anything is sent
+# CH-7.2: plain http to this computer alone; a server on the network needs https. In numbers, so nothing is looked up
+# and nothing is sent.
+keys ctrl+a
+type http://192.168.1.20:9931
+keys enter
+expect said axChatLocal speaks plain http to this computer alone: 192.168.1.20 is on your network, so it needs https
+expect state "notice":"Not connected"
+
+# Goal: Hear a request the server refused
+# CH-4.6: "Failed:" and the server's words; the message comes back into the field to be sent again.
+keys ctrl+a
+type http://127.0.0.1:39934/models/bad-request
+keys enter
+expect said Connected to llama.cpp server
+wait 1100
+type Hello there.
+keys enter
+expect said Failed: Expected 'messages' to be an array (the server's answer, code 400). The message is back in the field
+expect focus "name":"Message","role":"Text","value":"Hello there."
+keys alt+2
+expect text Failed: Expected 'messages' to be an array
+
+# Check: Connect again while the server loads its model
+# Session, Connect to, to the stand-in's address that answers every message with the recording loading.http.
+keys alt+1
+do Connect to...
+expect focus Connect to
+keys end
+wait 1100
+keys enter
+expect state "notice":"Connect"
+keys tab
+keys ctrl+a
+type http://127.0.0.1:39934/models/loading
+wait 1100
+keys enter
+expect said Connected to llama.cpp server
+
+# Goal: Hear that the model is still loading
+# The server's answer while no model is loaded yet (the recording loading.http): its own words, 503.
+wait 1100
+keys enter
+expect said Failed: Loading model (the server's answer, code 503)
+
+# Check: A key refused at a reply is forgotten
+# CH-2.3: a key typed at Go is kept once the model list took it; when a reply's request
+# is refused with 401, the kept key is forgotten as at Go, so that the form no longer offers it.
+do Connect to...
+expect focus Connect to
+keys end
+wait 1100
+keys enter
+expect state "notice":"Connect"
+keys tab
+keys ctrl+a
+type http://127.0.0.1:39934/models/wrong-key
+keys tab
+type fixture-key-not-secret
+wait 1100
+keys enter
+expect said Connected to llama.cpp server
+wait 1100
+keys enter
+expect said Failed: The key was not accepted. The server said: Invalid API Key
+wait 500
+do Forget the kept key
+expect said No key is kept for this server

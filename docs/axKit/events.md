@@ -69,8 +69,8 @@ It is not a framework. An event is a record, the door is a method call on the UI
   few facts (working or not, what is asked, what waits, the work in the background), `ClaudeModel` for both of Claude
   Code's sources; the window reads the model alone and raises what happens as kinds of event at the door. The kinds
   are what reaches the user; the model is what a source gives a window; a program's own words stay in its adapter.
-  A third program of the kind (axChat's HTTP protocols, `docs/axChat/SPEC.md` CH-3.4) fills the same model
-  (`docs/axChat/spin-out.md` section 8).
+  A third program of the kind (axChatLocal's HTTP protocols, `docs/axChatLocal/SPEC.md` CH-3.4) fills the same model
+  (`docs/axChatLocal/spin-out.md` section 8).
 - EV-4.3 **Two adapters for one program are allowed, and are the point.** Claude Code read off its screen and Claude
   Code read off its non-interactive stream (`docs/axClaude/stream-mode.md`) raise the same kinds. The window does not
   know which one feeds it; a setting chooses, and one can stand in when the other breaks.

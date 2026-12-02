@@ -3,7 +3,7 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// A model's Markdown made plain (<see cref="MarkdownPlain"/>; axClaude's stream-mode.md SM-4.5, axChat's SPEC.md
+/// A model's Markdown made plain (<see cref="MarkdownPlain"/>; axClaude's stream-mode.md SM-4.5, axChatLocal's SPEC.md
 /// CH-4.2): the rules, each on its own. Moved here with the class from axClaude's ClaudeCodeMarkdownTests on its second
 /// use (2026-11-30), unchanged; the test against Claude Code's recorded screen stays there.
 /// </summary>

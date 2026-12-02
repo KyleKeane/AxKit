@@ -113,7 +113,7 @@ The keys:
 - Ctrl+Shift+F2, every app: axGIT, access layer for Git.
 - Ctrl+Shift+F3, every app: axPass, access layer for KeePassXC.
 - Ctrl+Shift+F5, every app: axClaude, access layer for Claude Code.
-- Ctrl+Shift+F6, every app: axChat, access layer for language model servers.
+- Ctrl+Shift+F6, every app: axChatLocal, access layer for language model servers.
 - Ctrl+Shift+F9, every app: axHelp, access layer for Claude Code.
 - Ctrl+Shift+F10, every app: axMCP, access layer for MCP servers.
 
@@ -124,11 +124,11 @@ A function key alone says or shows, the same in every window: F7 reads in full w
 The keys:
 
 - F1, every app: Command palette.
-- F3, axChat: Find next.
-- F6, axChat: Switch between the view and the field.
+- F3, axChatLocal: Find next.
+- F6, axChatLocal: Switch between the view and the field.
 - F7, axAutomate, axClip, axMCP, axPass, axTask and axTemplate: Read in full.
 - F7, axClaude: Claude's question again.
-- F7, axChat: Safety.
+- F7, axChatLocal: Safety.
 - F7, axCalc: Say the last answer.
 - F7, axProcess: Summary.
 - F7, axMedia: What is playing.
@@ -136,7 +136,7 @@ The keys:
 - F8, axFile and axStart: Information.
 - F8, axCalc: Answer in other bases.
 - F8, axTerminal: Say current folder.
-- F8, axChat: Say the details.
+- F8, axChatLocal: Say the details.
 - F8, axFile: The favorite's folder.
 - F8, axAutomate: The last run's report.
 - F8, axClaude: What runs in the background.
@@ -170,7 +170,7 @@ Shift with a function key is that key's other form: Shift+F3 finds the previous,
 The keys:
 
 - Shift+F1, every app: Ask about this window.
-- Shift+F3, axAutomate, axCalc, axChat, axClaude, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal: Find previous.
+- Shift+F3, axAutomate, axCalc, axChatLocal, axClaude, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal: Find previous.
 - Shift+F3, axGIT: Find previous in the text.
 
 Windows' own keys, as in every program:
@@ -201,7 +201,7 @@ The keys:
 - Enter, axClip: Paste.
 - Enter, axTemplate: Put in.
 - Enter, axMCP: Read the resource.
-- Enter, axChat: Send: Enter in the message field.
+- Enter, axChatLocal: Send: Enter in the message field.
 - Enter, axGIT: Show diff.
 - Enter, axStart: Start.
 - Enter, axPass: Unlock.
@@ -218,7 +218,7 @@ The keys:
 - Escape, axFile and axGIT: To the list.
 - Escape, axTask: Back from the search.
 - Escape, axCalc: Back: in the field, nothing to go back to.
-- Escape, axChat: The guard: Escape sends nothing.
+- Escape, axChatLocal: The guard: Escape sends nothing.
 - Shift+Escape, axTerminal: Send Escape.
 
 ### Delete, Ctrl+Delete and Ctrl+Shift+Delete: remove
@@ -233,7 +233,7 @@ The keys:
 - Delete, axProcess: End process.
 - Delete, axClip: Remove.
 - Delete, axFile: Remove from Favorites.
-- Delete, axChat: Remove the kept conversation: Delete in Open a conversation's list.
+- Delete, axChatLocal: Remove the kept conversation: Delete in Open a conversation's list.
 - Delete, axPass: To the Recycle Bin.
 - Ctrl+Delete, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Clear the filter.
 - Ctrl+Delete, axCalc: Clear the field.
@@ -247,14 +247,14 @@ Ctrl+Tab goes to the next part of the window and Ctrl+Shift+Tab to the one befor
 The keys:
 
 - Ctrl+Tab, axAutomate, axMCP, axPass, axTask and axTemplate: Switch between the navigator and the detail pane.
-- Ctrl+Tab, axCalc, axChat, axClaude and axTerminal: Switch between the view and the field.
+- Ctrl+Tab, axCalc, axChatLocal, axClaude and axTerminal: Switch between the view and the field.
 - Ctrl+Tab, axMedia and axProcess: Back to the list.
 - Ctrl+Tab, axDown and axJSON: Between the text and the field under it.
 - Ctrl+Tab, axPreview: Between the text and the details.
 - Ctrl+Tab, axFile: Switch between the list and the Favorites list.
 - Ctrl+Tab, axGIT: Switch between the list and the text.
 - Ctrl+Shift+Tab, axAutomate, axMCP, axPass, axTask and axTemplate: Switch between the navigator and the detail pane.
-- Ctrl+Shift+Tab, axCalc, axChat, axClaude and axTerminal: Switch between the view and the field.
+- Ctrl+Shift+Tab, axCalc, axChatLocal, axClaude and axTerminal: Switch between the view and the field.
 - Ctrl+Shift+Tab, axMedia and axProcess: Back to the list.
 - Ctrl+Shift+Tab, axDown and axJSON: Between the text and the field under it.
 - Ctrl+Shift+Tab, axPreview: Between the text and the details.
@@ -281,14 +281,14 @@ Windows' own keys, as in every program:
 - Right arrow, axTask: Open it where it lives.
 - Tab, axAutomate, axMCP, axPass, axTask and axTemplate: To the detail pane.
 - Tab, axAutomate, axMCP, axPass, axTask and axTemplate: To the navigator.
-- Tab, axCalc, axChat, axClaude and axTerminal: Switch between the view and the field.
+- Tab, axCalc, axChatLocal, axClaude and axTerminal: Switch between the view and the field.
 - Tab, axFile and axGIT: To the list.
 - Tab, axFile: To the Favorites list.
 - Tab, axGIT: To the text.
 - Up arrow, axClip, axStart and axTemplate: Previous match.
 - Shift+Tab, axAutomate, axMCP, axPass, axTask and axTemplate: To the detail pane.
 - Shift+Tab, axAutomate, axMCP, axPass, axTask and axTemplate: To the navigator.
-- Shift+Tab, axCalc, axChat, axClaude and axTerminal: Switch between the view and the field.
+- Shift+Tab, axCalc, axChatLocal, axClaude and axTerminal: Switch between the view and the field.
 - Shift+Tab, axFile and axGIT: To the list.
 - Shift+Tab, axFile: To the Favorites list.
 - Shift+Tab, axGIT: To the text.
@@ -365,11 +365,11 @@ The keys:
 - Ctrl+E, axProcess: Show program in axFile.
 - Ctrl+H, axTask: Hide done tasks.
 - Ctrl+I, axClaude and axTerminal: Interrupt.
-- Ctrl+I, axChat: Stop the reply.
+- Ctrl+I, axChatLocal: Stop the reply.
 - Ctrl+J, axTask: Edit the list's configuration.
 - Ctrl+J, axTask: Open in axJSON.
 - Ctrl+J, axAutomate: The workflow's file as text.
-- Ctrl+K, axCalc, axChat, axClaude and axTerminal: Bookmark this line.
+- Ctrl+K, axCalc, axChatLocal, axClaude and axTerminal: Bookmark this line.
 - Ctrl+K, axGIT: Repository hooks.
 - Ctrl+L, axPass: Lock.
 - Ctrl+L, axGIT: Pull.
@@ -396,7 +396,7 @@ Windows' own keys, as in every program:
 - Ctrl+C, axFile: Copy.
 - Ctrl+C, axProcess: Copy line.
 - Ctrl+C, axPreview: Copy the detail's value.
-- Ctrl+F, axCalc, axChat, axClaude, axDown, axFile, axJSON, axPreview and axTerminal: Find.
+- Ctrl+F, axCalc, axChatLocal, axClaude, axDown, axFile, axJSON, axPreview and axTerminal: Find.
 - Ctrl+F, axAutomate, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Find in the list.
 - Ctrl+F, axGIT: Find in the text.
 - Ctrl+N, axAutomate, axMCP, axPass, axTask and axTemplate: New item.
@@ -405,7 +405,7 @@ Windows' own keys, as in every program:
 - Ctrl+N, axClaude and axTerminal: New session.
 - Ctrl+N, axMCP: Add server.
 - Ctrl+N, axGIT: New branch.
-- Ctrl+N, axChat: New conversation.
+- Ctrl+N, axChatLocal: New conversation.
 - Ctrl+N, axPass: New entry.
 - Ctrl+N, axTemplate: New template.
 - Ctrl+O, axDown, axJSON and axPreview: Open.
@@ -417,7 +417,7 @@ Windows' own keys, as in every program:
 - Ctrl+O, axGIT: Open repository.
 - Ctrl+O, axHelp: Open the last screenshot in axPreview.
 - Ctrl+S, axDown and axJSON: Save.
-- Ctrl+S, axChat: Save conversation as text.
+- Ctrl+S, axChatLocal: Save conversation as text.
 - Ctrl+S, axCalc: Save history.
 - Ctrl+V, axFile: Paste.
 - Ctrl+X, axFile: Cut.
@@ -498,15 +498,15 @@ Alt and a number goes to one of the window's main places or views: the first, th
 The keys:
 
 - Alt+0, axTask: All tasks.
-- Alt+1, axChat and axClaude: Message field.
+- Alt+1, axChatLocal and axClaude: Message field.
 - Alt+1, axGIT: Changes.
 - Alt+1, axTerminal: Command field.
 - Alt+1, axProcess: Processes.
-- Alt+2, axChat and axClaude: Conversation.
+- Alt+2, axChatLocal and axClaude: Conversation.
 - Alt+2, axGIT: Log.
 - Alt+2, axProcess: Services.
 - Alt+2, axTerminal: Terminal.
-- Alt+3, axChat and axClaude: Latest response.
+- Alt+3, axChatLocal and axClaude: Latest response.
 - Alt+3, axGIT: Branches.
 - Alt+3, axTerminal: Latest output.
 - Alt+3, axProcess: Startup.
@@ -558,7 +558,7 @@ Enter with a modifier is another way of opening or saying yes. Ctrl+Enter does t
 The keys:
 
 - Ctrl+Enter, axDown and axJSON: Save.
-- Ctrl+Enter, axChat and axClaude: Send the message.
+- Ctrl+Enter, axChatLocal and axClaude: Send the message.
 - Ctrl+Enter, axGIT: Commit.
 - Ctrl+Enter, axPass: Copy password.
 - Ctrl+Enter, axTask: Done or not done.

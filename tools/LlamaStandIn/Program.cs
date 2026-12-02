@@ -1,10 +1,10 @@
-// The stand-in of llama.cpp's llama-server.exe for axChat's window scripts (docs/axChat/SPEC.md CH-9.2, CH-10;
+// The stand-in of llama.cpp's llama-server.exe for axChatLocal's window scripts (docs/axChatLocal/SPEC.md CH-9.2, CH-10;
 // docs/axKit/automation.md section 2, "The stand-ins"), so that no script starts the real server. A script that has the
 // header line "# Llama stand-in" gets, from tools/AxAutomate, this program's path in AXKIT_LLAMA_STANDIN, which the
-// script writes into axChat's settings as the server program; axChat then starts it as it starts llama-server.
+// script writes into axChatLocal's settings as the server program; axChatLocal then starts it as it starts llama-server.
 //
 //   LlamaStandIn --help
-//       prints the help of llama-server b12810 (tests/fixtures/chat/llama-router/help.txt), as axChat reads it before
+//       prints the help of llama-server b12810 (tests/fixtures/chat/llama-router/help.txt), as axChatLocal reads it before
 //       every start to check the options it passes.
 //   LlamaStandIn <the arguments of a start>
 //       writes <the --models-dir folder>\llama-stand-in.txt at its start: the arguments one a line, the port, the
@@ -18,7 +18,7 @@
 //       stand-in-exit ends it at its start, code 4, before its health answers.
 //
 // The recordings are found in the repository the runner names: in AXKIT_STANDIN_REPOSITORY when the environment has it,
-// else in the file llama-stand-in-repository.txt the runner writes beside this program (axChat's launcher hands the
+// else in the file llama-stand-in-repository.txt the runner writes beside this program (axChatLocal's launcher hands the
 // server no name outside its list). It writes nothing else and reaches nothing but the loopback address.
 
 using System.Net;
@@ -44,7 +44,7 @@ internal static class Program
     /// <summary>The file beside this program in which the runner names the repository.</summary>
     public const string RepositoryFile = "llama-stand-in-repository.txt";
 
-    /// <summary>The variable of the environment that holds the server's key, as axChat hands it over.</summary>
+    /// <summary>The variable of the environment that holds the server's key, as axChatLocal hands it over.</summary>
     private const string KeyVariable = "LLAMA_API_KEY";
 
     private static int Main(string[] args)

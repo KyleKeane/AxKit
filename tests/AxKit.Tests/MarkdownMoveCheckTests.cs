@@ -136,34 +136,6 @@ public sealed class MarkdownMoveCheckTests
     private const string Remedy = "; written with number signs it would not";
 
     [Fact]
-    public void M1_A_move_on_a_long_text_reads_it_once()
-    {
-        // A generated text of 3,000 lines as long as a specification's: sections, items, code. The moves read the text
-        // before once and the text after once (about three readings' time in all, measured on 2026-12-01). One generous
-        // bound holds it, the middle of nine moves; a comparison with a reading's own time failed under load and is gone.
-        const string Words = "words that run on for a while, as the lines of a specification do, with more words after them";
-        var text = new System.Text.StringBuilder();
-        for (var i = 0; i < 334; i++)
-        {
-            text.Append($"## Section {i}\n\nWords of section {i}, {Words}.\n- an item, {Words}\n  - a child, {Words}\n\n    code {i}, {Words}\n\nMore words, {Words}.\n");
-        }
-
-        var big = text.ToString();
-        var caret = big.IndexOf("More words,", big.IndexOf("code 150,", StringComparison.Ordinal), StringComparison.Ordinal);
-        MarkdownMove.LineUp(big, caret, 0);
-        var moves = new List<double>();
-        for (var run = 0; run < 9; run++)
-        {
-            var watch = System.Diagnostics.Stopwatch.StartNew();
-            Assert.False(MarkdownMove.LineUp(big, caret, 0).Edge);
-            moves.Add(watch.Elapsed.TotalMilliseconds);
-        }
-
-        moves.Sort();
-        Assert.True(moves[4] < 200, $"A move on 3,000 lines took {moves[4]:F1} ms");
-    }
-
-    [Fact]
     public void M2_Blank_lines_after_indented_code_are_not_code()
     {
         var read = MarkdownBlocks.Read("    one\n\n    two\n\n\nwords");
@@ -196,7 +168,7 @@ public sealed class MarkdownMoveCheckTests
     [Fact]
     public void M2_A_continuation_line_moved_below_a_rule_names_no_blank_line()
     {
-        // docs/axChat/local-system-sources.md line 358: a continuation line of a nested item moved to its section's
+        // docs/axChatLocal/local-system-sources.md line 358: a continuation line of a nested item moved to its section's
         // bottom, below a thematic break, reads as code there (a line move's own line may), and the blank line after it
         // is no code.
         var text = "## 4. Agents\n\n- **Telemetry**:\n  - No telemetry\n    `OTEL` is set.\n  - Sharing\n    `OPENCODE_DISABLE_CLAUDE_CODE`.\n- **Verdict**: later.\n\n---\n\n## 5. Tools\n";

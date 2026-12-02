@@ -12,13 +12,13 @@ public static class AiCaution
     public const string Written = "Written by Claude, an AI model. It can be wrong: check what matters before you rely on it.";
 
     /// <summary>
-    /// Over a conversation with a language model in axChat (docs/axChat/SPEC.md CH-6.1, 2026-11-30), the first time a
+    /// Over a conversation with a language model in axChatLocal (docs/axChatLocal/SPEC.md CH-6.1, 2026-11-30), the first time a
     /// connection is used in a window and in the F1 text: every reply labelled <c>ai:</c> is the model's, it can be
     /// wrong, axKit checked none of it, nothing in it is run, and acting on it is the user's own choice.
     /// </summary>
     public static string Replies(string who) =>
         $"Every reply under ai: is written by {who}, an AI model. It can be wrong, and axKit has checked none of it. "
-        + "axChat runs nothing a reply holds: a command or code in it is text, and running it or acting on what a reply says is your own choice. Check what matters before you rely on it.";
+        + "axChatLocal runs nothing a reply holds: a command or code in it is text, and running it or acting on what a reply says is your own choice. Check what matters before you rely on it.";
 
     /// <summary>In the name of a question about a command an AI offers, heard every time the question is read.</summary>
     public static string Short(string who) => $"Written by {who}, an AI: read the explanation before you run it";

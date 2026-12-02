@@ -176,7 +176,7 @@ where a step is a command the tools may run (WF-9), and the existing scripts mov
   refreshed first), then one row per label of the keys with no menu item. Each row: `label`, `menu`, `key` (a
   chord, or empty), `also` (further chords of the same command), `keyText`, `mark`, `checked`, `keyOnly`, `ai`
   (whether the AI tools may see and run it: false for every row of an app of `McpTools.NeverRead`, axPass,
-  axClip and axChat, whose windows the tools never read and whose commands they never run (`McpRun.NeverRun`), and for a key
+  axClip and axChatLocal, whose windows the tools never read and whose commands they never run (`McpRun.NeverRun`), and for a key
   with no menu item, which the tools never list; otherwise `CommandPalette.ForAiTools`), and `now`: the chord that
   would run this command if pressed at this moment, or empty. The request `commands` without a word keeps answering
   the palette's lines; 166 `expect commands` steps read them. (WP-B2)
@@ -613,7 +613,7 @@ where a step is a command the tools may run (WF-9), and the existing scripts mov
   tool. The runner is the MCP client it already is (`Broker`). (WP-B16)
 - WF-9.2 **Which scripts the mode plays**: a script that holds at least one `do` line and no `mcp` step, that opens
   one window (one `start`; no `launch`, `adopt` or `use`), and whose app is not one of `McpTools.NeverRead` (an
-  axPass, axClip or axChat window gives the tools nothing, so the pairing would never end). Every other script is passed
+  axPass, axClip or axChatLocal window gives the tools nothing, so the pairing would never end). Every other script is passed
   over, with one line at the run's start saying how many: the keyboard run is where those are checked, and playing
   them a second time by the keyboard would prove nothing (`AiToolsMode.Covers`).
 - WF-9.3 **The access is turned on as a user turns it on**, once per script, right before its first input step
@@ -860,7 +860,7 @@ row = { "label":   <the plain label>,
         "mark":    "read" | "open" | "change" | "act",
         "checked": true | false | null,      null for an item that is no check item
         "keyOnly": true | false,             true for a key with no menu item
-        "ai":      true | false,             false for what the AI tools never see or never run: a key alone, every row of axPass, axClip and axChat
+        "ai":      true | false,             false for what the AI tools never see or never run: a key alone, every row of axPass, axClip and axChatLocal
         "now":     <the chord that would run it if pressed now; "" when none would> }
 ```
 
@@ -1261,7 +1261,7 @@ lines; `Rule` gains the sentences of WF-8.3. `AxKit.Core.csproj` embeds `docs/ax
   `CommandPalette.Entries(MainMenuStrip)` as `MenuCommand`s (label `entry.Name`, menus `entry.Menu`, key
   `BundleKeys.Chord(entry.KeyData)`, key text `entry.Key` without a trailing full stop, mark as `McpChannel` writes
   it, checked as `McpChannel` decides it, ai `CommandListing.Ai(CommandPalette.ForAiTools(item), AppVerb)`, which is
-  false in a window of axPass, axClip or axChat), the commands of `_commands` with a key as `KeyCommand`s (label
+  false in a window of axPass, axClip or axChatLocal), the commands of `_commands` with a key as `KeyCommand`s (label
   `MenuText.Plain`, `Applies` from `When` and false while a notice shows, `KeyOnly` from `_keyOnly`), with two
   further keys alone (Ctrl+Period beside the command of Shift+F10, and Ctrl+Slash for Ask about this window,
   AX-8.15), through `CommandListing.Rows`, with `AppName` and the open notice's title; while the key test runs

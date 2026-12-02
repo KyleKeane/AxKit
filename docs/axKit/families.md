@@ -359,7 +359,7 @@ Something wants an answer or your attention, and you did not start it at that mo
   - Started by: `ai-tool`.
   - Heard: sound `Offer`.
   - Said: 'Command offer. Claude asks to run this window's command Delete on a.txt', with the caution; No is the default.
-  - In: Every window but axPass, axClip and axChat.
+  - In: Every window but axPass, axClip and axChatLocal.
   - Note: The same sound as command-offer; docs/axKit/earcons.md proposes a variant of its own.
 - `pairing`: A new AI client asks to use axKit.
   - Started by: `ai-tool`.
@@ -414,7 +414,7 @@ Work that runs while you do something else, and what is done on your behalf with
   - Started by: `ai-tool`.
   - Heard: sound `Notice`.
   - Said: 'Claude ran Word wrap', joined to what the command itself says; 'Claude added Buy milk to Home'.
-  - In: Every window but axPass, axClip and axChat.
+  - In: Every window but axPass, axClip and axChatLocal.
   - Note: The sound and a flash of the taskbar only when the window is not in front, once for a burst, since NVDA does not speak for a window behind. This is the one use of the notice sound that no switch turns off.
 - `locked-itself`: axPass locked the database: the idle minutes ran out, or Windows was locked.
   - Started by: `timer`, `system`.
@@ -534,22 +534,22 @@ One to three smooth notes at an even pace. Rising opens, falling closes.
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axClaude and axTerminal.
   - The sound of: `ready`.
-  - Played from 3 files: AxChat/ChatForm.cs, AxClaude/MainForm.Model.cs, AxTerminal/TerminalForm.Model.cs.
+  - Played from 3 files: AxChatLocal/ChatForm.cs, AxClaude/MainForm.Model.cs, AxTerminal/TerminalForm.Model.cs.
 - `Sent`: One low note, A4.
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axClaude and axTerminal.
   - The sound of: `sent`.
-  - Played from 5 files: AxChat/ChatForm.cs, AxClaude/MainForm.Area.cs, AxClaude/MainForm.Input.cs, AxClaude/MainForm.Mcp.cs, AxTerminal/TerminalForm.Input.cs.
+  - Played from 5 files: AxChatLocal/ChatForm.cs, AxClaude/MainForm.Area.cs, AxClaude/MainForm.Input.cs, AxClaude/MainForm.Mcp.cs, AxTerminal/TerminalForm.Input.cs.
 - `Responding`: C5, E5, up to a held G5.
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axClaude.
   - The sound of: `responding`.
-  - Played from 2 files: AxChat/ChatForm.cs, AxClaude/MainForm.cs.
+  - Played from 2 files: AxChatLocal/ChatForm.cs, AxClaude/MainForm.cs.
 - `Done`: G5, E5, down to a held C5.
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axClaude and axTerminal. No switch in axMedia.
   - The sound of: `turn-done`.
-  - Played from 5 files: AxChat/ChatForm.cs, AxClaude/MainForm.PutAway.cs, AxKit.Forms/ConsoleForm.Signals.cs, AxMedia/MediaForm.Player.cs, AxTask/TaskForm.Actions.cs.
+  - Played from 5 files: AxChatLocal/ChatForm.cs, AxClaude/MainForm.PutAway.cs, AxKit.Forms/ConsoleForm.Signals.cs, AxMedia/MediaForm.Player.cs, AxTask/TaskForm.Actions.cs.
 
 ### Asks: something wants an answer
 
@@ -564,7 +564,7 @@ Short figures on one or two notes. docs/axKit/earcons.md proposes to make these 
   - Chosen: Not chosen from candidates. The earcons proposal retires it for the knocks.
   - Switch: Options, Sounds, Chimes, in axClaude and axTerminal. No switch in the other windows.
   - The sound of: `failed`, `program-asks`, `program-screen`, `pairing`, `notice-by-itself`, `ai-ran`.
-  - Played from 5 files: AxChat/ChatForm.cs, AxClaude/MainForm.Area.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxTask/TaskForm.Actions.cs.
+  - Played from 5 files: AxChatLocal/ChatForm.cs, AxClaude/MainForm.Area.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxTask/TaskForm.Actions.cs.
 
 ### Code: something asks to run or to act beyond the window
 
@@ -594,7 +594,7 @@ Not a signal of a moment: sound that tells you something is still going on, soft
   - Chosen: Made to the maintainer's description, 2026-11-15: gentler, like the lift of a building of the future.
   - Switch: Options, Sounds, Background music, or Ctrl+M, in axClaude and axTerminal. Off at first.
   - The sound of: `working`.
-  - Played from 2 files: AxChat/ChatForm.cs, AxKit.Forms/ConsoleForm.Signals.cs.
+  - Played from 2 files: AxChatLocal/ChatForm.cs, AxKit.Forms/ConsoleForm.Signals.cs.
 - `BackgroundStart`: Three quick bell notes rising, with a sparkle.
   - Chosen: By ear, 2026-11-15: what arrives rises.
   - Switch: Options, Background work, Play a sound when background work starts and ends, in axClaude.

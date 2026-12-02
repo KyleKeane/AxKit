@@ -27,7 +27,7 @@ the app follows its spec, the plan's step reads as below.
 The stream feeds every new axClaude window since the gate G0 (2026-12-01), so this section comes first; its number stays
 26 so that the record and the other documents still find it. Sections 1 to 25 are the screen's, the way back: a window
 the screen feeds, opened after Options, "Feed axClaude from the screen (the way back)" is checked (step 18 below). The
-hearing of this section is owed (the gate G1 of `docs/axChat/claude-code-source.md`). The stand-in scripts `37-stream-turn.txt` to `44-stream-same-question.txt`, `50-stream-choices.txt`,
+hearing of this section is owed (the gate G1 of `docs/axChatLocal/claude-code-source.md`). The stand-in scripts `37-stream-turn.txt` to `44-stream-same-question.txt`, `50-stream-choices.txt`,
 `51-stream-older.txt`, `55-stream-refused-why.txt` to `59-stream-plan.txt` play recordings of Claude Code's
 real stream through the stand-in of `tools/AxAutomate` and need no Claude Code; with `--nvda` every expected line must
 be spoken by NVDA too (`.\nvda-pass.ps1 axClaude` runs them). The live scripts 48, 49 and 52 need Claude Code signed

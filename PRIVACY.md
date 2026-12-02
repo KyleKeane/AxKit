@@ -10,12 +10,12 @@ purpose.
 ## What axKit sends over the network on its own
 
 axKit's own code makes network requests in three places: the updater (`src/AxKit.Core/Updates`) and the report sender
-(`src/AxKit.Core/Reports`), over HTTPS, to GitHub only; and axChat (`src/AxChat.Core/ChatRun.cs`), to the chat server
-whose address you typed, or that axChat started on your computer, and nowhere else, only when you press Go, open a
+(`src/AxKit.Core/Reports`), over HTTPS, to GitHub only; and axChatLocal (`src/AxChatLocal.Core/ChatRun.cs`), to the chat server
+whose address you typed, or that axChatLocal started on your computer, and nowhere else, only when you press Go, open a
 kept connection, use a command of its Session menu that asks the server, or send a message. No
 other code in axKit makes a network request or listens for one; the other addresses in the code are the Help menus'
 links and the installers' addresses below. The updater's two requests, the first a setting; the report sender's only
-when you send a report; axChat's last below:
+when you send a report; axChatLocal's last below:
 
 - **The update check.** When an axKit window starts, it asks GitHub for the latest release of this repository: one GET
   of `https://api.github.com/repos/KyleKeane/AxKit/releases/latest` with the headers `User-Agent: AxKit/<version>` and
@@ -59,7 +59,7 @@ when you send a report; axChat's last below:
   place (never its name, an item's name or its text), the log's errors of the last day with every path and every quoted text masked, and a title.
   Nothing of this names your files, folders, lists or items. Only if you check the box "Add detail that may name your files" does the report also
   carry the window's title, the focused control's and item's names, what the window announced and the notices it showed (never in axClaude,
-  axTerminal, axPass, axClip and axChat, which record no announcements), and the log's last lines as they are;
+  axTerminal, axPass, axClip and axChatLocal, which record no announcements), and the log's last lines as they are;
   paths of your account read `<user>` before you see them. It is posted with the maintainer's reporter token, never with an account of yours, and
   carries a random id of this install (`%APPDATA%\AxKit\reports.json`; delete the file for a new one), which names
   the install and nothing else; it carries no name, e-mail address or account of yours unless you write one into the
@@ -68,7 +68,7 @@ when you send a report; axChat's last below:
   one. Only reports that axKit's report form saved are sent: any other file in the reports folder stays where it is;
   where this copy cannot send at all, the notice offers to copy the report, not encrypted, to your own
   clipboard. GitHub's privacy statement applies to what is posted: <https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement>.
-- **axChat, your conversation with a language model** (`docs/axChat/SPEC.md` CH-7). axChat talks to the chat server
+- **axChatLocal, your conversation with a language model** (`docs/axChatLocal/SPEC.md` CH-7). axChatLocal talks to the chat server
   you name in its connection form, on your computer or your local network alone: llama.cpp's server on your computer
   (`http://127.0.0.1:9931` at first) or any server of the OpenAI-compatible API at a local address, and to no other
   address. Nothing is sent before you press Go or open a kept
@@ -76,62 +76,65 @@ when you send a report; axChat's last below:
   at a model you asked the server to load or unload. Go sends one `GET <your address>/v1/models`, the server's list of models; each message you send
   is one `POST <your address>/v1/chat/completions` that carries the whole conversation of that window so far (the
   servers remember nothing between requests), and the reply is read as the server writes it. The requests carry
-  `User-Agent: AxKit/<version>` and, when you typed one, your key as `Authorization: Bearer <key>`. **axChat
+  `User-Agent: AxKit/<version>` and, when you typed one, your key as `Authorization: Bearer <key>`. **axChatLocal
   reaches this computer and your local network alone** (since 2026-12-02): an address is taken only when it is
-  `localhost` or in 127.0.0.0/8, ::1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, fc00::/7, fe80::/10
+  `localhost` or in 127.0.0.0/8, ::1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, fc00::/7
   or 100.64.0.0/10 (the range Tailscale gives the computers of a tailnet); a name is asked of Windows' resolver at Go
-  and again each time axChat connects, and is taken only while every address it resolves to is in those ranges;
+  and again each time axChatLocal connects, and is taken only while every address it resolves to is in those ranges;
   every other address is refused before anything is sent. Plain `http://` goes to this computer alone (127.0.0.0/8,
   ::1, `localhost`, or a name whose every address is one of those), a path that never leaves it; a server on your
   network needs `https://` with a certificate Windows itself trusts, so that nothing of a conversation crosses the
   network unencrypted, and plain http to it is refused before anything is sent, by the same check at each
-  connection. An https server's certificate is Windows' own to verify, and axChat asks nothing about it and keeps
-  none. The server is reached directly, never through a proxy, and no redirect is followed. What a server does with
+  connection. An https server's certificate is Windows' own to verify, and axChatLocal asks nothing about it and keeps
+  none. For that verdict Windows fetches nothing from an address the certificate names: a missing issuer's
+  certificate is not downloaded and revocation is not asked; Windows may still ask Microsoft about a root
+  certificate it does not know. The server is reached directly, never through a proxy, no redirect is followed, and
+  no cookie a server sets is kept. What a server does with
   your words is its own: a server on your computer keeps them on your computer; one on your local network is a
-  computer of that network's. axChat keeps no conversation until you turn on Options, Keep
+  computer of that network's. axChatLocal keeps no conversation until you turn on Options, Keep
   conversations (off at first): until then a conversation lives in the window until you close it, and is written to a
   file only when you choose Session, Save conversation as text. While it is on, each conversation is one file in
-  `Documents\axKit\axChat\conversations`, written after each reply, encrypted for your Windows account alone (DPAPI),
+  `Documents\axKit\axChatLocal\conversations`, written after each reply, encrypted for your Windows account alone (DPAPI),
   so that it holds no readable text and opens for no other account or computer; its name is the date and time it
   started and a number, never a word of it; inside the encrypted file are the messages and replies and the names of
   the connection, the kind of server and the model; never a key or an address. A conversation you open again goes on
-  with the connection you are using. It is removed at axChat's
+  with the connection you are using. It is removed at axChatLocal's
   start once it was last written longer ago than Options, Keep conversations for (a week, a month, a year or until
   removed; a month at first), or when you remove it (Delete in Session, Open a conversation), and turning the option
   off writes nothing more. The
   key is kept, once the server accepted it, for your Windows account alone (DPAPI) in
-  `%LOCALAPPDATA%\AxKit\axChat-keys`, one file per server address named by a hash of it, never in a settings file;
-  Session, Forget the kept key removes it. Your settings file `%APPDATA%\AxKit\axChat.json` holds the connections kept
+  `%LOCALAPPDATA%\AxKit\axChatLocal-keys`, one file per server address named by a hash of it, never in a settings file;
+  Session, Forget the kept key removes it. Your settings file `%APPDATA%\AxKit\axChatLocal.json` holds the connections kept
   by name (each a kind of server, an address, a model and the system prompt you wrote for it, encrypted for your
   Windows account alone, DPAPI, so that the file holds no readable text of it) and the one used last, which opens at the next start and is asked for its models then, whether
-  conversations are kept and for how long, and the program and model folder of the server axChat starts; never a key
-  or a word of the conversation. axChat's log holds numbers and fixed words (an answer's code, how long it took, a count of
+  conversations are kept and for how long, and the program and model folder of the server axChatLocal starts; never a key
+  or a word of the conversation. axChatLocal's log holds numbers and fixed words (an answer's code, how long it took, a count of
   tokens), never a message, a reply, an address or a key.
-- **llama.cpp's server, started by axChat** (`docs/axChat/SPEC.md` CH-10). On Session, Start the server, or when the
-  connection to it is the one axChat opens (after a question at a plain start), axChat starts the `llama-server.exe`
+- **llama.cpp's server, started by axChatLocal** (`docs/axChatLocal/SPEC.md` CH-10). On Session, Start the server, or when the
+  connection to it is the one axChatLocal opens (after a question at a plain start), axChatLocal starts the `llama-server.exe`
   you chose, from your installation of llama.cpp, as
   a program of its own, in its own folder: first with `--help` alone, to check that it knows every option below, then
   as the server of your model folder with exactly `--host 127.0.0.1` (your computer alone), a free port,
   `--cors-origins localhost` (web pages cannot call it), `--no-ui` (its own web page is off), `--offline`, your model
-  folder, axChat's preset of models (`%APPDATA%\AxKit\axChat-models.ini`, written by axChat) and how many models it may
+  folder, axChatLocal's preset of models (`%APPDATA%\AxKit\axChatLocal-models.ini`, written by axChatLocal) and how many models it may
   load; never an option that downloads, opens a tunnel, or runs tools or an agent. Its environment holds a short list of
-  Windows' own settings and its key alone: a new random key for each start, kept in axChat's memory and never on disk,
+  Windows' own settings and its key alone: a new random key for each start, kept in axChatLocal's memory and never on disk,
   in `LLAMA_API_KEY`, which it hands to the processes it starts for its models, so that neither it nor they answer
   anything but their health without the key (a program of your own Windows account can read a process's environment,
   so the key keeps out other accounts, not your own programs); its search path for libraries is its own folder and
-  Windows' own folders alone, never a folder of your `PATH`. axChat does not check the program's files against a
+  Windows' own folders alone, never a folder of your `PATH`. axChatLocal does not check the program's files against a
   fingerprint and does not watch the server while it runs: it does not defend against a program already running on
   your computer as you, which reads what you read; Windows holds that line (its firewall, BitLocker, your account's
   boundary; `docs/axKit/SPEC.md` AX-11.13). Session, Block the server's traffic shows the command of a Windows
   Firewall rule that blocks the server's program from anything but your computer's loopback, for you to run as
-  administrator; axChat runs nothing of it, and Session, Safety (F7) says whether such a rule is there, read from
-  Windows' registry, which axChat only reads. axChat then talks to the server on 127.0.0.1, over plain http, a path
+  administrator; axChatLocal runs nothing of it, and Session, Safety (F7) says whether such a rule is there, read from
+  Windows' registry, which axChatLocal only reads. axChatLocal then talks to the server on 127.0.0.1, over plain http, a path
   that never leaves your computer, as to any chat server: its health while it starts; then, before its key goes to
   it, a look at Windows' table of listening ports (no request), which must show its port listening on your computer
   alone, and once its models without the key, which it must refuse (it is stopped, and that is said, if either
   fails); its models, a load and an unload on Session, Models, and your conversation; never its request that
-  downloads a model or the one that removes one. Its output is not read or kept (`docs/axChat/SPEC.md` CH-10.1,
-  CH-10.6; every part and what it touches, `docs/axChat/data-flow.md`). It and the processes it starts for its models end when the window closes, at Session,
+  downloads a model or the one that removes one. Its output is not read or kept (`docs/axChatLocal/SPEC.md` CH-10.1,
+  CH-10.6; every part and what it touches, `docs/axChatLocal/data-flow.md`). It and the processes it starts for its models end when the window closes, at Session,
   Stop the server, and when axKit ends.
 
 axTask is local only and makes no network request. A list can keep a history of its changes, off until you turn it
@@ -270,7 +273,7 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
 axKit menu, AI tools, Let AI tools read and open axKit. When it is on, an AI tool on your computer that you pair, such as
 Claude Code, can read what axKit's windows show and open apps (`docs/axKit/mcp.md`). This happens through named pipes
 for your Windows account alone, never over the network; what the tool then does with what it read is under its own
-terms (Claude Code: Anthropic's). While the AI tools are on, every axClaude window, axHelp's conversation among them, starts Claude Code with them loaded: a file on your computer, `claude-mcp.json` in `%LOCALAPPDATA%\AxKit`, names this axKit as the program Claude Code starts for them, unless you added axKit to Claude Code yourself, which axClaude learns by reading Claude Code's own `.claude.json` on your computer, and then nothing more is loaded; while they are off, nothing is loaded. This adds no network contact of axKit's: the tools are local pipes, and what Claude reads through them becomes part of the conversation, which goes to Anthropic as every conversation with Claude Code does. axPass, axClip and axChat are never read. A second switch, AI tools, Let AI tools run
+terms (Claude Code: Anthropic's). While the AI tools are on, every axClaude window, axHelp's conversation among them, starts Claude Code with them loaded: a file on your computer, `claude-mcp.json` in `%LOCALAPPDATA%\AxKit`, names this axKit as the program Claude Code starts for them, unless you added axKit to Claude Code yourself, which axClaude learns by reading Claude Code's own `.claude.json` on your computer, and then nothing more is loaded; while they are off, nothing is loaded. This adds no network contact of axKit's: the tools are local pipes, and what Claude reads through them becomes part of the conversation, which goes to Anthropic as every conversation with Claude Code does. axPass, axClip and axChatLocal are never read. A second switch, AI tools, Let AI tools run
 commands, off unless you turn it on, lets a paired tool run a window's menu commands by name through the same pipes;
 each is said in the window as it runs, one that acts outside the window asks you first, and none answers a question the
 window asks you; with an axTask window open, the same switch lets the tool add an item to your axTask lists, said in the window, and the tool reads those lists through that window. It adds no network contact and no program of its own: a command does what it does when you run it. Every call is written to `mcp-audit.log` on your

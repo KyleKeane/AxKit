@@ -106,7 +106,7 @@ public static class AiToolsRule
             "in one sentence what the command is for, then end your turn. Never urge the user to say yes."),
         [McpTools.Open] = new(
             "for \"open ...\", \"show me that folder\", \"open it in axDown\", with the full path.",
-            "for a path on a share. axClaude, axTerminal, axChat and axTask on a folder are asked of the user first, in an axKit window.",
+            "for a path on a share. axClaude, axTerminal, axChatLocal and axTask on a folder are asked of the user first, in an axKit window.",
             "before: \"I will open notes.md in axDown.\" The user hears the window open, or, for one asked first, the question."),
     };
 
@@ -153,8 +153,8 @@ public static class AiToolsRule
             - "What did it just say", "I missed that": {McpTools.Said}.
             - "Read me the file", "what is in the list": {McpTools.Text} or {McpTools.List}.
             - "Open ...", "show me that folder": {McpTools.Apps} for the verb when unsure, then {McpTools.Open}.
-              {asksFirst}, which start a program, and axTask on a folder, are asked of the user first:
-              say why you ask, then wait.
+              {asksFirst}, which start a program, and axTask on a folder,
+              are asked of the user first: say why you ask, then wait.
             - "Press ...", "run ...", "turn on ...", "do X in that window": {McpTools.Commands} to find the
               command by its label, say which command you will run, then {McpTools.Run}.
               Only while the user allows commands to run.

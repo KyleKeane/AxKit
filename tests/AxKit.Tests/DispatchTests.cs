@@ -257,7 +257,7 @@ public sealed class DispatchTests
         Assert.Equal(Dispatch.AxJSON, Dispatch.Decide(["json", "x.json"]).App);
         Assert.Equal(["x.json"], Dispatch.Decide(["JSON", "x.json"]).Arguments);
         Assert.Contains("AxKit json", Dispatch.Usage);
-        Assert.Equal(["axStart", "axFile", "axClip", "axTemplate", "axDown", "axJSON", "axPreview", "axMedia", "axTask", "axCalc", "axProcess", "axAutomate", "axTerminal", "axGIT", "axPass", "axClaude", "axChat", "axHelp", "axMCP"], Dispatch.Apps.Select(a => a.Name));
+        Assert.Equal(["axStart", "axFile", "axClip", "axTemplate", "axDown", "axJSON", "axPreview", "axMedia", "axTask", "axCalc", "axProcess", "axAutomate", "axTerminal", "axGIT", "axPass", "axClaude", "axChatLocal", "axHelp", "axMCP"], Dispatch.Apps.Select(a => a.Name));
     }
 
     [Fact]
@@ -356,9 +356,9 @@ public sealed class DispatchTests
         }
 
         Assert.Equal(
-            ["axTerminal", "axGIT", "axPass", "axClaude", "axChat", "axHelp", "axMCP"],
+            ["axTerminal", "axGIT", "axPass", "axClaude", "axChatLocal", "axHelp", "axMCP"],
             Dispatch.Apps.Where(app => app.IsAccessLayer).Select(app => app.Name));
-        Assert.Equal(["axClaude", "axChat"], Dispatch.Apps.Where(app => app.Group == AppGroup.Ai).Select(app => app.Name));
+        Assert.Equal(["axClaude", "axChatLocal"], Dispatch.Apps.Where(app => app.Group == AppGroup.Ai).Select(app => app.Name));
         Assert.Equal(AppGroup.Utilities, Enum.GetValues<AppGroup>().Max());
     }
 

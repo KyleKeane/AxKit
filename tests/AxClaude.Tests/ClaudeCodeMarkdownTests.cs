@@ -68,7 +68,7 @@ public class ClaudeCodeMarkdownTests
         Assert.Equal(Screen, plain);
     }
 
-    /// <summary>The neutral rules moved to AxKit.Core's MarkdownPlain on 2026-11-30 (axChat, root rule 4), tested there; Claude Code's rendering is them unchanged.</summary>
+    /// <summary>The neutral rules moved to AxKit.Core's MarkdownPlain on 2026-11-30 (axChatLocal, root rule 4), tested there; Claude Code's rendering is them unchanged.</summary>
     [Fact]
     public void Claude_Codes_rendering_is_the_shared_rules() =>
         Assert.Equal(AxKit.Core.MarkdownPlain.Plain(Source()), ClaudeCodeMarkdown.Plain(Source()));

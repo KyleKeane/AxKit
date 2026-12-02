@@ -7,7 +7,7 @@ reached in one action, and every key that does something there, with the command
 you hear. Moving inside a place (the arrows, Home, End, the lines of a text) is not on the map.
 
 The map covers 9 of 19 apps: axAutomate, axCalc, axClaude, axDown, axHelp, axJSON, axMCP, axPreview, axTask.
-Not on it yet: axChat, axClip, axFile, axGIT, axMedia, axPass, axProcess, axStart, axTemplate, axTerminal.
+Not on it yet: axChatLocal, axClip, axFile, axGIT, axMedia, axPass, axProcess, axStart, axTemplate, axTerminal.
 
 ## From anywhere
 

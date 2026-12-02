@@ -17,7 +17,7 @@ internal sealed class ReportFlow
 
     /// <summary>
     /// The form's text, said once as it opens; in a window of an app whose row of <see cref="McpTools.NeverReadApps"/>
-    /// has a sentence of its own for a report (axChat's: nothing of the conversation is in it), that sentence after the
+    /// has a sentence of its own for a report (axChatLocal's: nothing of the conversation is in it), that sentence after the
     /// first part (RP-4.2).
     /// </summary>
     private static string ReportText(string? ownSentence) =>

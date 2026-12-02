@@ -36,7 +36,7 @@ public static class McpTools
 
     /// <summary>
     /// The apps whose windows hold what never leaves them by axKit's own means (MC-4.1, MC-4.2; docs/axKit/reports.md
-    /// RP-4.2; docs/axChat/local-system.md D1, D2), one row each with its words, the one table of them: the password
+    /// RP-4.2; docs/axChatLocal/local-system.md D1, D2), one row each with its words, the one table of them: the password
     /// database, the clipboard's history, and a conversation with a language model on this computer or the local
     /// network. From these rows alone come <see cref="NeverRead"/> (no pipe, no AI tool, no announcement in the
     /// recent actions), <see cref="McpRun.AppRefusal"/>, AI help's refusal and the report's sentence. A new app whose
@@ -46,9 +46,9 @@ public static class McpTools
     [
         new(Dispatch.AxPass, "its windows hold passwords"),
         new(Dispatch.AxClip, "its window holds the clipboard's history"),
-        new(Dispatch.AxChat, "what its window holds stays on this computer",
-            NoAiHelp: "AI help is not offered in axChat: what this window holds stays on this computer",
-            Report: "Nothing of the conversation is in this report: axChat adds its commands and the titles of its notices alone."),
+        new(Dispatch.AxChatLocal, "what its window holds stays on this computer",
+            NoAiHelp: "AI help is not offered in axChatLocal: what this window holds stays on this computer",
+            Report: "Nothing of the conversation is in this report: axChatLocal adds its commands and the titles of its notices alone."),
     ];
 
     /// <summary>The apps that serve no pipe and so cannot be read (MC-4.1, MC-4.2): the verbs of <see cref="NeverReadApps"/>.</summary>
@@ -58,15 +58,15 @@ public static class McpTools
     public static NeverReadApp? NeverReadOf(string appVerb) =>
         NeverReadApps.FirstOrDefault(app => app.Verb.Equals(appVerb, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>The names of the apps that are never read, for a sentence: "axPass, axClip and axChat" with <paramref name="last"/> "and".</summary>
+    /// <summary>The names of the apps that are never read, for a sentence: "axPass, axClip and axChatLocal" with <paramref name="last"/> "and".</summary>
     public static string NeverReadNames(string last)
     {
         var names = NeverRead.Select(verb => Dispatch.Of(verb).Name).ToList();
         return names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + $" {last} " + names[^1];
     }
 
-    /// <summary>The apps that start a program as they open (Claude Code, a shell, llama.cpp's server on axChat's kept connection), which is an act (MC-3.1): <c>axkit_open</c> asks the user first (MC-6.5a).</summary>
-    public static readonly IReadOnlyList<string> StartsAProgram = [Dispatch.AxClaude, Dispatch.AxTerminal, Dispatch.AxChat];
+    /// <summary>The apps that start a program as they open (Claude Code, a shell, llama.cpp's server on axChatLocal's kept connection), which is an act (MC-3.1): <c>axkit_open</c> asks the user first (MC-6.5a).</summary>
+    public static readonly IReadOnlyList<string> StartsAProgram = [Dispatch.AxClaude, Dispatch.AxTerminal, Dispatch.AxChatLocal];
 
     /// <summary>
     /// Whether <c>axkit_open</c> asks the user in a window before the app opens (MC-6.5a; the maintainer's choice of
@@ -164,7 +164,7 @@ public static class McpTools
         Dispatch.AxTask => "makes it the folder axTask works in: axTask shows its lists from now on, and the AI tools can read them and add to them.",
         Dispatch.AxClaude => "starts Claude Code there, which can read and change the files of that folder as you allow it.",
         Dispatch.AxTerminal => "starts a shell there, which runs whatever is typed into it.",
-        Dispatch.AxChat => "may start your llama.cpp server on this computer, when the connection used last is the server axChat starts.",
+        Dispatch.AxChatLocal => "may start your llama.cpp server on this computer, when the connection used last is the server axChatLocal starts.",
         _ => "opens the app.",
     };
 

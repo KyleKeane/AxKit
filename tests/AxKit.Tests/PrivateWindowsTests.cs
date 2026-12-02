@@ -5,9 +5,9 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The windows whose content never leaves them by axKit's own means (docs/axKit/mcp.md MC-4; docs/axKit/reports.md
-/// RP-4.2; docs/axChat/local-system.md D1, D2): one table, <see cref="McpTools.NeverReadApps"/>, and every app of
+/// RP-4.2; docs/axChatLocal/local-system.md D1, D2): one table, <see cref="McpTools.NeverReadApps"/>, and every app of
 /// <see cref="Dispatch.Apps"/> placed on one side of it, so that the next app whose window shows a secret or a model's
-/// words that stay on this computer cannot be missed (the second look at axChat's first batch, 2026-11-30, H1: axChat's
+/// words that stay on this computer cannot be missed (the second look at axChatLocal's first batch, 2026-11-30, H1: axChatLocal's
 /// replies went into the recent actions, a report and AI help). An app is never read when its row is in the table, and
 /// readable when it is listed below with the reason its window holds nothing of that kind; a new app is in neither
 /// until its author decides. And an app whose own code keeps a secret (<c>UserSecret</c>), talks to a model server
@@ -43,11 +43,11 @@ public sealed class PrivateWindowsTests
     [Fact]
     public void The_password_database_the_clipboard_and_the_local_conversation_are_never_read()
     {
-        Assert.Equal([Dispatch.AxPass, Dispatch.AxClip, Dispatch.AxChat], McpTools.NeverRead);
+        Assert.Equal([Dispatch.AxPass, Dispatch.AxClip, Dispatch.AxChatLocal], McpTools.NeverRead);
         Assert.Equal(McpTools.NeverRead, McpRun.NeverRun);
-        Assert.Equal("axPass, axClip and axChat", McpTools.NeverReadNames("and"));
-        Assert.Equal("axPass, axClip or axChat", McpTools.NeverReadNames("or"));
-        Assert.Same(McpTools.NeverReadApps[2], McpTools.NeverReadOf("CHAT"));
+        Assert.Equal("axPass, axClip and axChatLocal", McpTools.NeverReadNames("and"));
+        Assert.Equal("axPass, axClip or axChatLocal", McpTools.NeverReadNames("or"));
+        Assert.Same(McpTools.NeverReadApps[2], McpTools.NeverReadOf("CHATLOCAL"));
         Assert.Null(McpTools.NeverReadOf(Dispatch.AxDown));
     }
 
@@ -91,12 +91,12 @@ public sealed class PrivateWindowsTests
         // MC-7.4: the AI tools' refusal in each row's words; axPass's and axClip's as they were before the table.
         Assert.Equal("axPass's commands are never run by AI tools: its windows hold passwords. The user runs them.", McpRun.AppRefusal(Dispatch.AxPass));
         Assert.Equal("axClip's commands are never run by AI tools: its window holds the clipboard's history. The user runs them.", McpRun.AppRefusal(Dispatch.AxClip));
-        Assert.NotNull(McpRun.AppRefusal(Dispatch.AxChat));
-        // AH-1.5: AI help is not offered in axChat, with the reason; axPass and axClip keep it.
-        Assert.Equal("AI help is not offered in axChat: what this window holds stays on this computer", McpTools.NeverReadOf(Dispatch.AxChat)!.NoAiHelp);
+        Assert.NotNull(McpRun.AppRefusal(Dispatch.AxChatLocal));
+        // AH-1.5: AI help is not offered in axChatLocal, with the reason; axPass and axClip keep it.
+        Assert.Equal("AI help is not offered in axChatLocal: what this window holds stays on this computer", McpTools.NeverReadOf(Dispatch.AxChatLocal)!.NoAiHelp);
         Assert.Null(McpTools.NeverReadOf(Dispatch.AxPass)!.NoAiHelp);
         Assert.Null(McpTools.NeverReadOf(Dispatch.AxClip)!.NoAiHelp);
-        // RP-4.2: the report from axChat says that it carries nothing of the conversation.
-        Assert.Contains("Nothing of the conversation", McpTools.NeverReadOf(Dispatch.AxChat)!.Report, StringComparison.Ordinal);
+        // RP-4.2: the report from axChatLocal says that it carries nothing of the conversation.
+        Assert.Contains("Nothing of the conversation", McpTools.NeverReadOf(Dispatch.AxChatLocal)!.Report, StringComparison.Ordinal);
     }
 }

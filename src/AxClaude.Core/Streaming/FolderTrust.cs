@@ -2,7 +2,7 @@ namespace AxClaude.Core.Streaming;
 
 /// <summary>
 /// The trust rule of the folders Claude Code works in over its stream (docs/axClaude/stream-mode.md SM-7.1; the
-/// maintainer's decision CC-D5 of 2026-12-01, docs/axChat/claude-code-source.md): Claude Code's own screen asks before
+/// maintainer's decision CC-D5 of 2026-12-01, docs/axChatLocal/claude-code-source.md): Claude Code's own screen asks before
 /// it works in a folder it has not seen, its stream does not, so the window asks; a "yes, I trust this folder" is
 /// remembered for that folder, and the window asks again only for a folder not yet trusted, or one whose trust the user
 /// forgot. The list is a list of folders' full paths, kept in the window's sealed settings (axClaude's <c>AppSettings.TrustedFolders</c>,

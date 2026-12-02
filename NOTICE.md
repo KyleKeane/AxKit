@@ -181,7 +181,7 @@ include it.
   you choose it, through Windows' package manager or the maker's own installer. The program you install, and its
   installer, are under the maker's terms.
 - **AI tools** (axKit menu, AI tools) are off until you turn them on. On, an AI tool on your computer that you pair can
-  read what axKit's windows show and open apps; axPass, axClip and axChat are never read. What the tool then does with what
+  read what axKit's windows show and open apps; axPass, axClip and axChatLocal are never read. What the tool then does with what
   it read is under its maker's terms.
 - **Links** in help menus, notices and files open in your browser only when you choose them.
 

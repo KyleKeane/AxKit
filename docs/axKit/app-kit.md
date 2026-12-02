@@ -87,7 +87,7 @@ After the kit:
   asks it (`AxKitForm.McpRunCommand`), and for the user's key, menu and palette it describes what WinForms' message
   handling and the key test's filter enforce (`command-language.md` CL-3.2, CL-4.9).
 - AK-2.6 **The exceptions**, all here and nowhere else, each for security:
-  1. axPass, axClip and axChat answer no AI tool (MC-4.3, MC-4.6): secrets, the clipboard and a conversation that
+  1. axPass, axClip and axChatLocal answer no AI tool (MC-4.3, MC-4.6): secrets, the clipboard and a conversation that
      stays on this computer, one table (`McpTools.NeverReadApps`).
   2. An act entry asks the user before an AI tool runs it, naming its target (MC-7.3).
   3. The AI tools' own menu and AI help's two settings are never offered to an AI tool: a client never widens its

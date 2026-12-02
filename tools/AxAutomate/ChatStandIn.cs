@@ -1,4 +1,4 @@
-// The stand-in of a chat server for axChat's window scripts (docs/axChat/SPEC.md CH-9.2; docs/axKit/automation.md
+// The stand-in of a chat server for axChatLocal's window scripts (docs/axChatLocal/SPEC.md CH-9.2; docs/axKit/automation.md
 // section 2, "The stand-ins"), beside the stand-ins of Claude Code (StandIn.cs, StreamStandIn.cs). A script that has
 // the header line
 //
@@ -7,7 +7,7 @@
 // gets, for as long as it plays, a listener on 127.0.0.1:<port> in this runner's own process, which answers every
 // request with a recording of tests/fixtures/chat/openai-chat (their README), byte for byte as the real server sent
 // it, its reads in their recorded timing; then it closes the connection, as the recorded server did. The script
-// chooses the recordings by the address it types into axChat's form:
+// chooses the recordings by the address it types into axChatLocal's form:
 //
 //   http://127.0.0.1:<port>/<models recording>/<reply recording>
 //
@@ -16,7 +16,7 @@
 // "models/bad-request"); a reply of several recordings joined by '+' answers the address's chat requests in turn,
 // the last for every one after it ("models/reply-short+too-long+reply-short"). A models recording written
 // "late-<recording>" is answered with <recording> five seconds late ("late-models/reply-short"): a Go that takes a
-// while, so that a script can send a message meanwhile (docs/axChat/SPEC.md CH-2.4a). An address of llama.cpp's router, http://127.0.0.1:<port>/router (docs/axChat/SPEC.md
+// while, so that a script can send a message meanwhile (docs/axChatLocal/SPEC.md CH-2.4a). An address of llama.cpp's router, http://127.0.0.1:<port>/router (docs/axChatLocal/SPEC.md
 // CH-10.3), is answered with tests/fixtures/chat/llama-router as the router answered: its model list, a load, an
 // unload, a load that fails, its chat list and a reply, with the little state a load and an unload change
 // (tools/LlamaStandIn/RouterState.cs, which the stand-in of llama-server plays too). Any other request gets a 404 of
@@ -181,7 +181,7 @@ internal sealed class ChatStandIn : IDisposable
     /// <summary>
     /// The recording a request is answered with: <c>/&lt;models&gt;/&lt;reply&gt;/v1/models</c> the first,
     /// <c>.../v1/chat/completions</c> the second; null for any other. A reply of several recordings joined by <c>+</c>
-    /// ("reply-short+too-long+reply-short", docs/axChat/SPEC.md CH-5.2) answers the address's first chat request with
+    /// ("reply-short+too-long+reply-short", docs/axChatLocal/SPEC.md CH-5.2) answers the address's first chat request with
     /// the first, the second with the second, and every one after the last with the last.
     /// </summary>
     private string? Recording(string method, string path)

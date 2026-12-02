@@ -201,7 +201,7 @@ agreement (AX-11.4) asked the first time.
     marker, the same list of files, never a file of the user's). It says what the tools are for and that the user
     hears every action; the language rules, what the user is likely to say and which tool or guide answers it; each
     tool with its own description from `McpTools`, when to use it, when not, and what to say before and after; the
-    caution of an offered command in `AiCaution`'s words; the limits (axPass, axClip and axChat never readable, no answer to
+    caution of an offered command in `AiCaution`'s words; the limits (axPass, axClip and axChatLocal never readable, no answer to
     a window's question, a refused call never retried another way); and what to say when the tools are not there.
     It is written whether the tools are on or off, so that Claude can say where they are turned on. A new folder's
     CLAUDE.md points at the rules (`WorkingFolderFiles.Instructions`); an existing one is never edited.

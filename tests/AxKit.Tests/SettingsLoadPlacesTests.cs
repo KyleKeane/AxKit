@@ -21,7 +21,7 @@ public sealed class SettingsLoadPlacesTests
     {
         ["src/AxAutomate.Core/AutomateSettings.cs"] = (1, WindowStart),
         ["src/AxCalc.Core/CalcSettings.cs"] = (1, WindowStart),
-        ["src/AxChat.Core/ChatSettings.cs"] = (1, WindowStart),
+        ["src/AxChatLocal.Core/ChatSettings.cs"] = (1, WindowStart),
         ["src/AxClaude.Core/AppSettings.cs"] = (1, WindowStart + " (TakeView after the values are put in order; Saved reads without it)"),
         ["src/AxClip.Core/ClipSettings.cs"] = (1, WindowStart),
         ["src/AxFile.Core/FileSettings.cs"] = (1, WindowStart),
@@ -51,7 +51,7 @@ public sealed class SettingsLoadPlacesTests
     {
         ["AutomateSettings"] = ["src/AxAutomate/AxAutomateApp.cs"],
         ["CalcSettings"] = ["src/AxCalc/AxCalcApp.cs"],
-        ["ChatSettings"] = ["src/AxChat/AxChatApp.cs"],
+        ["ChatSettings"] = ["src/AxChatLocal/AxChatLocalApp.cs"],
         ["AppSettings"] = ["src/AxClaude/AxClaudeApp.cs"],
         ["ClipSettings"] = ["src/AxClip/AxClipApp.cs"],
         ["FileSettings"] = ["src/AxFile/AxFileApp.cs"],

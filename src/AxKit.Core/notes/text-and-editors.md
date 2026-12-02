@@ -84,8 +84,8 @@
   heading's refusal names the remedy, number signs, and `HeadingName` says "an empty heading" for one with no words
   (K3g, L5, L7). `Refusal` takes the move's own reading of the text before. A new kind of move passes its result
   through it. `MarkdownMoveCheckTests`.
-- `MarkdownPlain` (from AxClaude.Core's `ClaudeCodeMarkdown`, moved unchanged on 2026-11-30 for axChat, its second
-  use; docs/axChat/SPEC.md CH-4.2): a model's Markdown made plain to read and to hear: bold, italics and code spans
+- `MarkdownPlain` (from AxClaude.Core's `ClaudeCodeMarkdown`, moved unchanged on 2026-11-30 for axChatLocal, its second
+  use; docs/axChatLocal/SPEC.md CH-4.2): a model's Markdown made plain to read and to hear: bold, italics and code spans
   lose their marks, never inside a code span; a fence line goes and its code stays; a table row is "Column: cell."; a
   link "text (address)" or the address alone; a quote loses its mark; a heading keeps its marks. Every pattern has a
   limit for one match, and a line it does not get through is left as it came: a new pattern gets the limit too.
@@ -196,10 +196,11 @@
   embeds from `Reports/reporter.token`, `Encode` and `Decode` (the mixing `tools/reporter-token.ps1` repeats), null in
   a build without it. Tested in `ReportSenderTests`.
 - `AxKitHttp` (AX-11.11, 2026-11-07): the one place of axKit's own HTTP clients, with the User-Agent `AxKit/<version>`;
-  from the updater on its second use. `Client`, the updater's and the report sender's; since 2026-11-30 axChat's
-  (docs/axChat/SPEC.md CH-7.2), `ForChat` (a new client for each window: no proxy, no redirect, and each connection
+  from the updater on its second use. `Client`, the updater's and the report sender's; since 2026-11-30 axChatLocal's
+  (docs/axChatLocal/SPEC.md CH-7.2), `ForChat` (a new client for each window: no proxy, no redirect, no cookie, nothing fetched for an https
+  server's certificate, `AxKitHttpTests`; and each connection
   made by its `ConnectCallback` only to the addresses the caller's rule gives for the host and the request's scheme
-  at that moment, axChat's `AddressRule.AddressesFor`: plain http to this computer alone, https to the local network,
+  at that moment, axChatLocal's `AddressRule.AddressesFor`: plain http to this computer alone, https to the local network,
   by Windows' own verdict). A
   new place that makes a request is a decision of root rule 8 with its documents, and `LocalFirstTests` lists it.
 - `MediaFiles` (docs/axMedia/SPEC.md AM-4; from AxFile.Core, axMedia, 2026-10-22): the rules of sound and video files

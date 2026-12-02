@@ -2,7 +2,7 @@ namespace AxClaude.Tests;
 
 /// <summary>
 /// Every window script that starts axClaude names the source it tests (docs/axClaude/stream-mode.md SM-9.1, the gate
-/// G0 of docs/axChat/claude-code-source.md section 4, 2026-12-01): the default became the stream that day, and every
+/// G0 of docs/axChatLocal/claude-code-source.md section 4, 2026-12-01): the default became the stream that day, and every
 /// script that had named nothing went on testing the screen only because it was given <c>--source screen</c>. A script
 /// that names nothing would change source again, silently, with the next default. The starts are read as the runner
 /// reads them (<see cref="ScriptStarts"/>: "start" or "launch", after an optional "iffound", split on any white space;

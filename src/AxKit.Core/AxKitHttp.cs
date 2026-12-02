@@ -1,36 +1,53 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Cryptography.X509Certificates;
 
 namespace AxKit.Core;
 
 /// <summary>
 /// The one place of axKit's own code that makes HTTP requests (docs/axKit/SPEC.md AX-11.11, B-15): <see cref="Client"/>
 /// for the updater's check and downloads (AX-3) and the report sender (docs/axKit/reports.md RP-6), both to GitHub over
-/// HTTPS; and axChat's (docs/axChat/SPEC.md CH-7.1), to a chat server on this computer or the local network and
+/// HTTPS; and axChatLocal's (docs/axChatLocal/SPEC.md CH-7.1), to a chat server on this computer or the local network and
 /// nowhere else: <see cref="ForChat"/>, one client a window, which never goes through a proxy and connects only to
 /// addresses its caller's rule takes for the request's scheme, asked as each connection is made (CH-7.2: plain http
-/// to this computer alone, https to the local network). An https address is verified by Windows' own verdict. Neither client follows a redirect, so that a request never goes to an address the user did
-/// not give. Ten minutes for an answer's start (a large zip; a local model reading a long conversation); each call
-/// sets its own shorter limit through its cancellation. The User-Agent is "AxKit/&lt;version&gt;", and nothing else
-/// about the user travels in a header but axChat's key, to its own server, when the user gave one.
+/// to this computer alone, https to the local network). An https address is verified by Windows' own verdict. The
+/// chat client follows no redirect, so that a request of axChatLocal's never goes to an address the user did not give;
+/// <see cref="Client"/> follows GitHub's, which is how GitHub serves a release's files. Ten minutes for an answer's
+/// start (a large zip; a local model reading a long conversation); each call sets its own shorter limit through its
+/// cancellation. The User-Agent is "AxKit/&lt;version&gt;", and nothing else about the user travels in a header but
+/// axChatLocal's key, to its own server, when the user gave one.
 /// </summary>
 public static class AxKitHttp
 {
     public static HttpClient Client { get; } = Create(new SocketsHttpHandler());
 
     /// <summary>
-    /// A new client of axChat's (made once for each window): no proxy, no redirect, and every connection made only to
+    /// A new client of axChatLocal's (made once for each window): no proxy, no redirect, and every connection made only to
     /// the addresses <paramref name="addressesOf"/> gives at that moment for the request's host and for whether the
     /// request is https (the caller's rule: it resolves the name and throws when an address of it is not one it takes
     /// for that scheme; none is a host not found). A connection made for https is never used for plain http, nor the
-    /// other way: .NET keeps them apart.
+    /// other way: .NET keeps them apart. No cookie is kept or sent. For an https server's certificate Windows fetches
+    /// nothing (CH-7.2): a certificate names addresses of its own (its issuer's certificate, its revocation list, its
+    /// OCSP answer), which Windows would otherwise ask from this process, past the caller's rule; so no missing
+    /// issuer is downloaded and revocation is not asked. The verdict is still Windows' own, from the certificates
+    /// the server sent and the ones this computer has. What this does not turn off: Windows may ask Microsoft about
+    /// a root certificate it does not know.
     /// </summary>
     public static HttpClient ForChat(Func<string, bool, IPAddress[]> addressesOf) =>
         Create(new SocketsHttpHandler
         {
             UseProxy = false,
             AllowAutoRedirect = false,
+            UseCookies = false,
+            SslOptions = new SslClientAuthenticationOptions
+            {
+                // Both are said: a policy given here asks revocation online unless it says otherwise (.NET's default
+                // for a policy of one's own), and a revocation list or an OCSP answer is fetched from an address the
+                // certificate names, as its issuer is.
+                CertificateChainPolicy = new X509ChainPolicy { DisableCertificateDownloads = true, RevocationMode = X509RevocationMode.NoCheck },
+            },
             ConnectCallback = async (context, stop) =>
             {
                 var addresses = addressesOf(context.DnsEndPoint.Host, context.InitialRequestMessage.RequestUri?.Scheme == Uri.UriSchemeHttps);
@@ -39,7 +56,7 @@ public static class AxKitHttp
                     throw new SocketException((int)SocketError.HostNotFound);
                 }
 
-                // Outside call, network, Chat servers: axChat's connection to its server, made to the addresses its rule took for the host at this moment and to no other (CH-7.2).
+                // Outside call, network, Chat servers: axChatLocal's connection to its server, made to the addresses its rule took for the host at this moment and to no other (CH-7.2).
                 var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
                 try
                 {
@@ -57,7 +74,7 @@ public static class AxKitHttp
     private static HttpClient Create(HttpMessageHandler handler)
     {
         // Outside call, network, GitHub, Chat servers: the HTTP clients of axKit, for the update check, the two downloads
-        // and the reports, and for axChat's requests to its server; no other code makes a network request (AX-11.11).
+        // and the reports, and for axChatLocal's requests to its server; no other code makes a network request (AX-11.11).
         var client = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(10) };
         client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("AxKit", BundleInfo.Version));
         return client;

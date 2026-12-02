@@ -87,8 +87,8 @@ where they differ from this section, they hold (MC-6.7 and MC-7.7 name what was 
 - MC-4.3 Any field the window marks secret (`IsSecret`, S-12), in any app.
 - MC-4.4 The settings files, the logs, the pairing key, the audit log's writing.
 - MC-4.5 A test fails when a tool of axPass exists beyond MC-4.1, or when a command marked secret is listed.
-- MC-4.6 **axChat's conversation** (built 2026-11-30, the second look at axChat's first batch, H1;
-  `docs/axChat/local-system.md` D1, D2): a conversation with a language model on this computer or the local network
+- MC-4.6 **axChatLocal's conversation** (built 2026-11-30, the second look at axChatLocal's first batch, H1;
+  `docs/axChatLocal/local-system.md` D1, D2): a conversation with a language model on this computer or the local network
   never leaves the window by axKit's own means. Its window serves no pipe, as axPass's and axClip's do not, records
   no announcement in its recent actions (`AxKitForm.RecordsAnnouncements`, RP-4.2), offers no AI help (ai-help.md
   AH-1.5) and says in its report form that nothing of the conversation is in it. The apps of MC-4.1, MC-4.2 and this
@@ -143,7 +143,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   window wrote meanwhile is kept only from a file whose seal checks, and what is written then is sealed anew.
 - MC-6.2 **The windows' pipes**: every window serves its own pipe, `\\.\pipe\AxKit-mcp-<user SID>-<random>`, for the
   current user alone and refused over the network (the access list of S-11). The broker finds them by listing the
-  pipes with that prefix, so no file names them. A window of axPass, axClip or axChat serves none (MC-4.1, MC-4.2, MC-4.6): those apps
+  pipes with that prefix, so no file names them. A window of axPass, axClip or axChatLocal serves none (MC-4.1, MC-4.2, MC-4.6): those apps
   are not reachable at all in this stage. The test channel stays apart (MC-1.3). A test run's windows name their pipe
   `...-run<mark>-<random>`, the mark twelve hex digits of the run's folder (`AppPaths.RunMark`, the same as its
   mutexes'), and a broker lists only the pipes of its own kind (`McpPipeName.SameKind`): the user's broker the user's
@@ -171,7 +171,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   newest axKit window: a notice "<name> asks to use axKit", its text "<name> asks to use axKit. It runs as <program>.
   It can read what the axKit windows show (their text, lists and status) and open apps. It runs a window's commands and
   adds items to your axTask lists only while AI tools, Let AI tools run commands is on, each said as it happens, and it
-  never reads axPass, axClip or axChat." (the names from `McpTools.NeverReadApps`, axChat's since 2026-11-30, MC-4.6;
+  never reads axPass, axClip or axChatLocal." (the names from `McpTools.NeverReadApps`, axChatLocal's since 2026-11-30, MC-4.6;
   the axTask items since 2026-11-11, MC-8; until
   2026-11-11 the text said "it cannot change or delete anything"; a client paired under those words keeps its pairing,
   since running commands needs the second switch, off by default, which the user turns on with its own announcement,
@@ -208,7 +208,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   2026-11-15 the focused field came first there too, so the tool read the empty message field and never the
   conversation; each kind of window says its main text, `AxKitForm.McpMainText`; a secret field "protected"), `axkit_window_commands` (the window's command list: label, key,
   mark, and since 2026-11-11 the menus that hold it; MC-7 runs one) and `axkit_window_said` (what the window announced since the last call, the
-  last 50). `axkit_open` (`open`): an app by its verb, on a path or none (axClaude, axTerminal and axChat, which start a program as they open, an act, MC-3.1, and axTask on a path, which makes the path its top folder, MC-D12, only after the user's yes, MC-6.5a); the path fully qualified, on this computer
+  last 50). `axkit_open` (`open`): an app by its verb, on a path or none (axClaude, axTerminal and axChatLocal, which start a program as they open, an act, MC-3.1, and axTask on a path, which makes the path its top folder, MC-D12, only after the user's yes, MC-6.5a); the path fully qualified, on this computer
   (`LocalPaths`), through no link (a junction or a symbolic link, which may lead to a share; asked part by part
   before anything follows it), existing, and of a kind the app opens (`Dispatch.PathFor`). The path is first read as
   Windows reads it (`Path.GetFullPath`, 2026-11-27): forward slashes become backslashes and `.` and `..` are worked
@@ -233,8 +233,8 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   app. What remains: with axClaude's window put away and no other axKit
   window open, an app opened over the stream is still one of Claude Code's processes and ends with it.
 - MC-6.5a **Asked first** (the maintainer's choice of 2026-11-24, "Yes, asked each time", after Claude, refused axTask
-  on the management folder, wrote list files directly). axClaude and axTerminal on a folder or none, axChat (which may
-  start llama.cpp's server on its kept connection; since 2026-11-30, the second look at axChat's batch C2, M2), and
+  on the management folder, wrote list files directly). axClaude and axTerminal on a folder or none, axChatLocal (which may
+  start llama.cpp's server on its kept connection; since 2026-11-30, the second look at axChatLocal's batch C2, M2), and
   axTask on a folder (`McpTools.AsksFirst`), are not started by the broker. It sends the checked arguments to the window whose
   process started this session's Claude Code (axClaude, axHelp; the same search as MC-9's offer), or else the newest
   axKit window, and that window checks them again and asks (`AxKitForm.McpAskToOpen`): the notice "Open axTask?" whose
@@ -387,7 +387,7 @@ menu, the palette and the automated checks in the table of `command-language.md`
   the focus), axStart's selected program, axProcess's selected process with its ID, service or startup program,
   axGIT's selected file, commit or branch, the item apps' selected row; any other window gives the focused control's
   name and, for a list, its selected item; nothing selected leaves the words out.
-- MC-7.4 **Never in axPass** (and axClip and axChat): their windows serve no pipe (MC-6.2), so they are not reachable
+- MC-7.4 **Never in axPass** (and axClip and axChatLocal): their windows serve no pipe (MC-6.2), so they are not reachable
   at all; should one ever be, the window refuses with its reason in its row's words of `McpTools.NeverReadApps`
   ("axPass's commands are never run by AI tools: its windows hold passwords"), `McpRun.NeverRun`.
 - MC-7.5 **Heard**: as the command runs, the window says who ran it, "Claude ran Word wrap" ("Claude" for Claude Code
@@ -460,7 +460,7 @@ menu, the palette and the automated checks in the table of `command-language.md`
   number or its name, or on a line of a check list by its name, its text selected when `select` is true
   (`FormControls.Reach`, `AxKitForm.McpFocusField`); the window says "Claude moved to Due" before NVDA reads the
   field. It never types, checks or presses anything: the user fills and sends the form. Only while the user allows
-  commands to run, never in axPass, axClip or axChat, and refused for the gate's reasons but the notice, which here is the
+  commands to run, never in axPass, axClip or axChatLocal, and refused for the gate's reasons but the notice, which here is the
   form itself: the key test, a Windows dialog, the user working in the window (MC-7.8).
 - MC-7.7 **Not in this part**: a path or a choice for a command that asks with something other than a one-line field
   (a list, a Windows dialog), typed data tools (section 9, through a window rather than without one, MC-D10), the scopes
@@ -508,7 +508,7 @@ lists without driving the window. axTask's own side is `docs/axTask/SPEC.md` sec
 - MC-8.1 **The shape.** A typed data tool belongs to one app (`McpTools.AppTools`: the tool, the app's verb, whether
   it changes something). The broker sends it to the newest open window of that app as the pipe's `app` request (the
   tool, its arguments, the client's paired name); the window base refuses what every app refuses
-  (`AxKitForm.McpApp`: axPass, axClip and axChat, a tool of another app, and for a change the switch off and
+  (`AxKitForm.McpApp`: axPass, axClip and axChatLocal, a tool of another app, and for a change the switch off and
   `McpChangeRefusal`) and hands the rest to the app's own `McpAppRequest`, an override in the app's window, so that
   the shared code names no app's types (M2). With no window of the app open, nothing happens: "No axTask window is
   open, and the tool works through one: axkit_open with the app task opens it on the user's own lists; then call
@@ -679,7 +679,7 @@ which overwrote what the user had there. Now it offers the command through a too
   drafted it, that it can be wrong, to read every word, and that nothing is sent until the user presses Send. The AI
   tool can never send: only the user's own Send or Ctrl+Enter does, and Escape cancels and keeps nothing. As an
   offered command, it is not held to the run switch, since nothing happens before the user acts; it is refused in
-  axPass, axClip and axChat, while a notice or a dialog is open, in the key test and while the user works in the window in
+  axPass, axClip and axChatLocal, while a notice or a dialog is open, in the key test and while the user works in the window in
   front (MC-7.8). The answer says the form waits there and nothing is sent.
 Decisions:
 

@@ -1,4 +1,4 @@
-// The router of llama.cpp's server as the window scripts' stand-ins play it (docs/axChat/SPEC.md CH-9.2, CH-10.3):
+// The router of llama.cpp's server as the window scripts' stand-ins play it (docs/axChatLocal/SPEC.md CH-9.2, CH-10.3):
 // which recording of tests/fixtures/chat/llama-router (their README) answers a request, with the little state a load
 // and an unload change. One instance per stand-in server: tools/AxAutomate's chat stand-in uses it for an address that
 // starts with /router, and the stand-in of llama-server (Program.cs here) for every request. The recordings know three

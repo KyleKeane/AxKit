@@ -1,5 +1,5 @@
 // ChatRecord: records what a chat server on this computer answers to one request, byte for byte, with the time of
-// every read, as axChat's fixtures (docs/axChat/SPEC.md CH-9.1; tests/fixtures/chat/README.md; root CLAUDE.md rule 12:
+// every read, as axChatLocal's fixtures (docs/axChatLocal/SPEC.md CH-9.1; tests/fixtures/chat/README.md; root CLAUDE.md rule 12:
 // the protocol is tested from recordings). It connects to 127.0.0.1 alone, so nothing it does leaves the computer; it
 // writes the request itself, over a plain socket, so that the recording holds exactly what the server sent: the status
 // line, the headers, the chunked framing and the stream's lines.
@@ -11,7 +11,7 @@
 //   --key-file   a file holding a key, sent as "Authorization: Bearer <key>"; the key is never written into the
 //                recording: the request file says "Bearer <key>"
 //   --stop-after closes the connection that many milliseconds after the first byte of the answer: a reply stopped
-//                midway, as axChat's stop key closes it
+//                midway, as axChatLocal's stop key closes it
 // Writes:
 //   <file.http>             the answer's bytes as they came, until the server closed the connection or --stop-after
 //   <file.http>.chunks.txt  one line per read, "offset length elapsedMs", elapsed from the request's end (the format

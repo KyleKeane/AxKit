@@ -149,7 +149,7 @@ public sealed class GoalCountsTests
 
     /// <summary>
     /// The item "graph-check keeps a goal count taken down by a split goal" (2026-12-01): a check put inside a goal of
-    /// axChat's script 01 split it, its count went to 0 and a write kept the 0 as the baseline. Without -Write a count is
+    /// axChatLocal's script 01 split it, its count went to 0 and a write kept the 0 as the baseline. Without -Write a count is
     /// never taken to 0 nor a goal dropped, and both are named with the split; -Write takes them in.
     /// </summary>
     [Fact]

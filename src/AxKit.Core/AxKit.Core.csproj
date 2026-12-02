@@ -40,7 +40,7 @@
     <EmbeddedResource Include="../../docs/axMCP/user-guide.md" LogicalName="Guide.axMCP.md" />
     <EmbeddedResource Include="../../docs/axHelp/user-guide.md" LogicalName="Guide.axHelp.md" />
     <EmbeddedResource Include="../../docs/axTemplate/user-guide.md" LogicalName="Guide.axTemplate.md" />
-    <EmbeddedResource Include="../../docs/axChat/user-guide.md" LogicalName="Guide.axChat.md" />
+    <EmbeddedResource Include="../../docs/axChatLocal/user-guide.md" LogicalName="Guide.axChatLocal.md" />
   </ItemGroup>
 
   <ItemGroup>

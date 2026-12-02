@@ -1,12 +1,12 @@
-// The stand-in of llama-server for axChat's window scripts (docs/axChat/SPEC.md CH-9.2, CH-10; tools/LlamaStandIn):
+// The stand-in of llama-server for axChatLocal's window scripts (docs/axChatLocal/SPEC.md CH-9.2, CH-10; tools/LlamaStandIn):
 // the program is built beside this runner (a project reference), and its path is in AXKIT_LLAMA_STANDIN for every
-// window and run step of a run, so that a script writes it into axChat's settings as the server program:
+// window and run step of a run, so that a script writes it into axChatLocal's settings as the server program:
 //
 //   mkdir home\AxKit
-//   run echo {"serverProgram": "%AXKIT_LLAMA_STANDIN:\=\\%", "modelsFolder": "%CD:\=\\%\\models"}> home\AxKit\axChat.json
+//   run echo {"serverProgram": "%AXKIT_LLAMA_STANDIN:\=\\%", "modelsFolder": "%CD:\=\\%\\models"}> home\AxKit\axChatLocal.json
 //
 // A script with the header line "# Llama stand-in" also gets, while it plays, HF_TOKEN, LLAMA_ARG_HOST and
-// GGML_BACKEND_PATH of no worth in this runner's environment, which its windows inherit: axChat's
+// GGML_BACKEND_PATH of no worth in this runner's environment, which its windows inherit: axChatLocal's
 // launcher must leave them out of the server's environment (it hands on the names of its list alone), and the stand-in
 // writes which such names it got. They are taken away again when the script ends. Since the server gets no name outside
 // that list, the stand-in finds the repository in a file this runner writes beside it (llama-stand-in-repository.txt).
@@ -21,7 +21,7 @@ internal sealed class LlamaStandInRun : IDisposable
     /// <summary>The header line that asks for the variables a launcher must leave out.</summary>
     public const string Header = "# Llama stand-in";
 
-    /// <summary>The variables of no worth a script of the stand-in plays with, which axChat's launcher must not hand on.</summary>
+    /// <summary>The variables of no worth a script of the stand-in plays with, which axChatLocal's launcher must not hand on.</summary>
     private static readonly (string Name, string Value)[] Planted =
         [("HF_TOKEN", "stand-in-token-of-no-worth"), ("LLAMA_ARG_HOST", "0.0.0.0"), ("GGML_BACKEND_PATH", @"C:\nowhere\planted.dll")];
 

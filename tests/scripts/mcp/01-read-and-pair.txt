@@ -83,14 +83,14 @@ mcp call axkit_windows
 refuse mcp axPass
 expect mcp , axDown,
 
-# Check: An axChat window is never listed to the AI tools
-# MC-4.6 (the second look at axChat's first batch, H1): a conversation with a model stays in its window, so axChat
+# Check: An axChatLocal window is never listed to the AI tools
+# MC-4.6 (the second look at axChatLocal's first batch, H1): a conversation with a model stays in its window, so axChatLocal
 # serves no pipe and is never listed.
-file home\AxKit\axChat.json {"checkForUpdates": false}
-start chat
+file home\AxKit\axChatLocal.json {"checkForUpdates": false}
+start chatlocal
 use 1
 mcp call axkit_windows
-refuse mcp axChat
+refuse mcp axChatLocal
 expect mcp , axDown,
 
 # Check: Opening a program's app is asked of the user first, and No opens nothing

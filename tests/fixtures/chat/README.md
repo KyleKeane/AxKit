@@ -1,6 +1,6 @@
-# axChat's recordings
+# axChatLocal's recordings
 
-What a real chat server answered, byte for byte (docs/axChat/SPEC.md CH-9.1; root CLAUDE.md rule 12: each protocol is
+What a real chat server answered, byte for byte (docs/axChatLocal/SPEC.md CH-9.1; root CLAUDE.md rule 12: each protocol is
 tested from recordings, never from its documentation alone). One folder per protocol; the files of one recording:
 
 - `<name>.http`: the answer's bytes as the server sent them: the status line, the headers, the chunked framing and
@@ -37,9 +37,9 @@ before committing it.
 Not recorded: `delta.reasoning_content` (Qwen2.5 has no thinking; the tests give one line of the documented shape and
 say so), and a tool call (CH-D6).
 
-## llama-router (llama.cpp server b12810 as the router of a model folder, docs/axChat/SPEC.md CH-10)
+## llama-router (llama.cpp server b12810 as the router of a model folder, docs/axChatLocal/SPEC.md CH-10)
 
-Recorded with `tools/ChatRecord` on 2026-11-30 from the same build, started as axChat's launcher starts it
+Recorded with `tools/ChatRecord` on 2026-11-30 from the same build, started as axChatLocal's launcher starts it
 (`--host 127.0.0.1 --port 9952 --api-key-file <file> --cors-origins localhost --no-ui --offline --models-dir
 C:\Temp\axkit-tools\models --models-preset <file> --models-max 1`, the key `fixture-key-not-secret`), with a preset of
 two sections: `qwen-copy` (the same model file again) and `broken` (a file of eleven bytes that is no model, in

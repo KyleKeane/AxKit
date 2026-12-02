@@ -235,8 +235,8 @@ internal sealed class AiHelpFlow
     }
 
     /// <summary>
-    /// Whether AI help is not offered in this window (AH-1.5; docs/axChat/local-system.md D1, D2): an app whose row of
-    /// <see cref="McpTools.NeverReadApps"/> has its refusal (axChat), refused with those words before anything is asked
+    /// Whether AI help is not offered in this window (AH-1.5; docs/axChatLocal/local-system.md D1, D2): an app whose row of
+    /// <see cref="McpTools.NeverReadApps"/> has its refusal (axChatLocal), refused with those words before anything is asked
     /// or turned on.
     /// </summary>
     private bool Refused()

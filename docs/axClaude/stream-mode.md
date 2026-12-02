@@ -16,7 +16,7 @@ of an earlier conversation and plan approval among them. Not done yet: the maint
 and 52 are there). The open ends stages 4 and 5 left are
 built since the same day (section 13, the last part), but for the folder's yes, which is remembered for no folder
 until the maintainer says so. The points of section 12 are taken as proposed until the maintainer has heard the mode.
-Since the gate G0 (2026-12-01, `docs/axChat/claude-code-source.md` section 4) the stream is the default and the screen
+Since the gate G0 (2026-12-01, `docs/axChatLocal/claude-code-source.md` section 4) the stream is the default and the screen
 the way back (SM-9.1, section 13, the last part); where this document says the screen is the default, it speaks of the
 time before.
 
@@ -118,7 +118,7 @@ screen, or mixed).
   the fixture `long-reply` (bold, italics and code spans lose their marks; a fence goes and its code stays as written;
   a table row is "Column: cell." for each cell; a link whose text is its address is the address, another is "text
   (address)"; a quote loses its mark; lists stay), tested in `ClaudeCodeMarkdownTests`. Since 2026-11-30 the rules
-  are the bundle's `AxKit.Core/MarkdownPlain`, moved unchanged on their second use (axChat), which
+  are the bundle's `AxKit.Core/MarkdownPlain`, moved unchanged on their second use (axChatLocal), which
   `ClaudeCodeMarkdown` calls; a rule of Claude Code's own screen would be written in the latter. Its patterns run on the
   window's thread, each with a limit of 200 ms for one match, and a line a pattern does not get through in that time
   is left as it came (2026-11-27: the pattern for bold took time growing with the square of a line's length on a
@@ -273,7 +273,7 @@ mode each is simply absent, and the window says so where the user would look for
   programs for Claude Code to run. So before the first start of the stream source in a folder, the window asks,
   in a notice, with No as the default, and remembers a yes for that folder under the settings' seal, as axGIT
   remembers a trusted repository: built 2026-12-01 at the maintainer's decision CC-D5 (axClaude's sealed
-  `trustedFolders`, the rule `AxClaude.Core/Streaming/FolderTrust`, which M1 of docs/axChat/claude-code-source.md
+  `trustedFolders`, the rule `AxClaude.Core/Streaming/FolderTrust`, which M1 of docs/axChatLocal/claude-code-source.md
   moves into `AxKit.ClaudeCode` unchanged). The question is asked only for a folder not yet trusted; Session, Forget
   this folder's trust, takes a yes back for the window's folder; a list changed outside axKit, or in a file without a
   seal, trusts no folder and says so. Each change of the list is made over the list as the file has it at the save,
@@ -420,7 +420,7 @@ mode each is simply absent, and the window says so where the user would look for
   (`claudeSourceChosen`): the screen holds only by that mark, so that a settings file written with the old default
   `screen` is read as the stream. Until G0 the default was the screen and the switch was the check item Options,
   Developer, Feed the next window from Claude Code's stream, beside the event sources; it moved to Options when the
-  stream became the default (`docs/axChat/claude-code-source.md` section 4, G0). Every window script of axClaude names
+  stream became the default (`docs/axChatLocal/claude-code-source.md` section 4, G0). Every window script of axClaude names
   its source on its start line, so that no script changes source with a default (`ScriptSourceTests`).
 - SM-9.2 **One window, one source.** A window is made for its source and keeps it for as long as it is open: the
   model is made once, with the window, and nothing of an open window is rebuilt under the user (found while the
@@ -439,11 +439,11 @@ mode each is simply absent, and the window says so where the user would look for
   that no sentence of the screen source changed. Copy diagnostics names the source on a line of its own in both:
   "Source: the screen" or "Source: the stream", the latter with the stream's numbers under it.
 - SM-9.5 **axHelp's conversation** stays on the screen source (`--source screen`) until it moves to axChat (M3 of
-  `docs/axChat/claude-code-source.md`), whatever the default.
+  `docs/axChatLocal/claude-code-source.md`), whatever the default.
 - SM-9.6 **The copy from the Microsoft Store** (2026-11-26): the stream does not start there, since it is not known
   that Claude Code can read the relay's file under the package's folders, and without the relay nothing could be
   asked (SM-7.2). So there the setting does not choose the stream and the default stays the screen
-  (`StartupOptions.Streams` with the Store's copy told; S-A2 of `docs/axChat/claude-code-source.md` settles it); the
+  (`StartupOptions.Streams` with the Store's copy told; S-A2 of `docs/axChatLocal/claude-code-source.md` settles it); the
   switch in Options (in Options, Developer until G0) only says why, "The copy of
   axKit from the Microsoft Store cannot start Claude Code over its stream yet, so every axClaude window is fed from the
   screen", and changes nothing; a `--source stream` named for one start is followed, and that window's notice says the
@@ -980,7 +980,7 @@ approved with auto mode in a real conversation (the stand-in plays the manual ap
 earlier conversation in a folder with many long sessions.
 
 **The gate G0: the stream, the default (2026-12-01).** The maintainer's decisions CC-D1 to CC-D3 of that day
-(`docs/axChat/claude-code-source.md`) delete the screen source for 6.0.0 and make Claude Code a source of axChat; before
+(`docs/axChatLocal/claude-code-source.md`) delete the screen source for 6.0.0 and make Claude Code a source of axChat; before
 that move, the stream became axClaude's default, so that the maintainer's own use (SM-10.5) happens in his daily work.
 As built:
 

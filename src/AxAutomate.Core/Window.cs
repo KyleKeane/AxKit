@@ -53,7 +53,7 @@ public sealed class Window : IDisposable
     /// Whether a bare expectation's <paramref name="text"/> (no mark: anything but a sound) must not take
     /// <paramref name="e"/> (the item "AxAutomate: a bare expect said never matches an earlier line already read",
     /// 2026-12-01): a line read (a focus move or a value) recorded before the last input step began
-    /// (<paramref name="before"/>) is taken only whole, as written, never for a part of it or in another case. In axChat's
+    /// (<paramref name="before"/>) is taken only whole, as written, never for a part of it or in another case. In axChatLocal's
     /// script 03 "expect said Stopped" took the conversation's line "stopped" that Alt+2 had read three steps earlier,
     /// while the reply it waited for still ran. An announcement, and anything recorded since the step, is found as before.
     /// </summary>

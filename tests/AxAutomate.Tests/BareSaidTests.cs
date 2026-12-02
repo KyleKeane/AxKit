@@ -4,7 +4,7 @@ namespace AxAutomate.Tests;
 
 /// <summary>
 /// A bare <c>expect said</c> never matches a part of a line read before the last input step (the item "AxAutomate: a bare
-/// expect said never matches an earlier line already read", 2026-12-01; <see cref="Window.ReadEarlier"/>): axChat's script
+/// expect said never matches an earlier line already read", 2026-12-01; <see cref="Window.ReadEarlier"/>): axChatLocal's script
 /// 03 waited with "expect said Stopped" for the window's announcement, and took the conversation's line "stopped" that
 /// Alt+2 had read three steps before, while the reply still ran. Beside the rule, a check over every script.
 /// </summary>

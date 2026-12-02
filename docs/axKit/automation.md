@@ -213,7 +213,7 @@ including while the user works, because nothing takes the foreground.
     `keys` takes, lower case, the modifiers in the order ctrl, shift, alt; empty for none), `also` (further chords of
     the same command: axDown's Redo is `ctrl+y`, also `ctrl+shift+z`), `keyText` (the key as the menu shows it),
     `mark` (read, open, change, act), `checked` (null for an item that is no check item), `keyOnly`, `ai` (whether
-    the AI tools may see and run it: never a key alone, never a row of axPass, axClip or axChat) and `now`, the chord that
+    the AI tools may see and run it: never a key alone, never a row of axPass, axClip or axChatLocal) and `now`, the chord that
     would run the command if pressed at this moment, empty when none would (the focus is elsewhere, a notice
     shows). The key is the one its menu item was given where it was made (`CommandPalette.Keyed`), never read out of
     the text the menu shows: an item whose text describes a place ("Alt+F4", "Enter in the message field"), and the
@@ -522,8 +522,8 @@ when the hook says `async`. It needs no Claude Code, no network and no model, an
 
 ### The stand-in of a chat server (2026-11-30)
 
-axChat's scripts (`tests/scripts/axChat`) talk to a chat server over HTTP, and no script reaches a real one
-(docs/axChat/SPEC.md CH-9.2). A script with the header line `# Chat stand-in: <port>` gets, for as long as it plays,
+axChatLocal's scripts (`tests/scripts/axChatLocal`) talk to a chat server over HTTP, and no script reaches a real one
+(docs/axChatLocal/SPEC.md CH-9.2). A script with the header line `# Chat stand-in: <port>` gets, for as long as it plays,
 a listener of the runner's own on `127.0.0.1:<port>` (`tools/AxAutomate/ChatStandIn.cs`), which answers each request
 with a recording of `tests/fixtures/chat/openai-chat` (their README), byte for byte as llama.cpp's server sent it and
 in its recorded timing, then closes the connection. The script chooses the recordings by the address it types into
@@ -531,28 +531,28 @@ the connection form, `http://127.0.0.1:<port>/<models recording>/<reply recordin
 the first, a message with the second (`models/reply-lines` for a reply of eight seconds to stop, `models-no-key/...`
 for a key refused at Go, `models/bad-request` for a refused message). A reply of several recordings joined by `+`
 answers the address's messages in turn, the last for every one after it (`models/reply-short+too-long+reply-short`,
-axChat's script 11). A models recording written `late-<recording>` is answered with that recording five seconds
-late (`late-models/reply-short`, axChat's script 03): a Go that takes a while, so that a message can be sent
+axChatLocal's script 11). A models recording written `late-<recording>` is answered with that recording five seconds
+late (`late-models/reply-short`, axChatLocal's script 03): a Go that takes a while, so that a message can be sent
 meanwhile. Any other request gets a 404 of the stand-in's own. Nothing leaves the computer, so the script's `# Needs:` line names no network and the script is not live; the
 listener is in the runner's process and goes with the script, so nothing outlives it.
 
-An address under `/router` (`http://127.0.0.1:<port>/router`) is llama.cpp's router (docs/axChat/SPEC.md CH-10.3):
+An address under `/router` (`http://127.0.0.1:<port>/router`) is llama.cpp's router (docs/axChatLocal/SPEC.md CH-10.3):
 answered with `tests/fixtures/chat/llama-router`, with the little state a load and an unload change
 (`tools/LlamaStandIn/RouterState.cs`): the model list, a load that is "loading" and then "loaded", a load of the model
 "broken" that fails, an unload, the chat list and a reply.
 
 ### The stand-in of llama-server (2026-11-30)
 
-axChat starts the user's llama-server itself (CH-10), and no script starts the real one. `tools/LlamaStandIn` is a
+axChatLocal starts the user's llama-server itself (CH-10), and no script starts the real one. `tools/LlamaStandIn` is a
 small program built beside the runner (a project reference), whose path the runner puts into `AXKIT_LLAMA_STANDIN`
-for its windows and run steps; a script writes it into axChat's settings as the server program, beside a model folder
+for its windows and run steps; a script writes it into axChatLocal's settings as the server program, beside a model folder
 of its own run folder:
 
     mkdir models
     mkdir home\AxKit
-    run echo {"serverProgram": "%AXKIT_LLAMA_STANDIN:\=\\%", "modelsFolder": "%CD:\=\\%\\models"}> home\AxKit\axChat.json
+    run echo {"serverProgram": "%AXKIT_LLAMA_STANDIN:\=\\%", "modelsFolder": "%CD:\=\\%\\models"}> home\AxKit\axChatLocal.json
 
-Started with `--help` it prints the help of b12810; started as axChat starts the server, it writes
+Started with `--help` it prints the help of b12810; started as axChatLocal starts the server, it writes
 `<model folder>\llama-stand-in.txt` (the arguments, the port, key file, folder and preset as `<port>`, `<key file>`,
 `<models folder>` and `<preset>`; the `HF_` and `LLAMA_` names of its environment; whether the key file held one key
 and was removed after the server answered; the preset's lines), which the script compares with `run fc`, and answers
@@ -695,7 +695,7 @@ neighbours may come in either order, on the window's side (a Fetch and a Pull pr
 "Fetched" in the order the keys' pace decides) and on NVDA's (a notice closing says "Not found" and then gives the
 focus back; NVDA says the focus first), since what the last expectation took is looked at again. A bare
 `expect said` (no mark) never takes a part of a line read before the last input step (a focus move or a value recorded
-then): such a line answers it only whole and as written (`Window.ReadEarlier`, 2026-12-01: in axChat's script 03
+then): such a line answers it only whole and as written (`Window.ReadEarlier`, 2026-12-01: in axChatLocal's script 03
 "expect said Stopped" took the conversation's line "stopped" Alt+2 had read three steps before, while the reply still
 ran). `BareSaidTests` lists every bare expectation a line read earlier in its script holds in another case, each with why.
 

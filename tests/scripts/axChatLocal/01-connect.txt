@@ -1,0 +1,69 @@
+# Workflow: Connect to a model on a local server
+# axChatLocal: the connection form at the start, Go, the model the server lists taken (docs/axChatLocal/SPEC.md CH-2; its
+# nvda-test-plan.md section 1).
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39931
+file home\AxKit\axChatLocal.json {"checkForUpdates": false}
+
+start chatlocal
+
+# Goal: Connect to llama.cpp's server
+# CH-2.1: the form opens by itself, on the Dialect list, llama.cpp's server chosen and its address filled in.
+expect state "notice":"Connect"
+expect state Connect to a chat server on this computer or your local network
+expect focus Choose the kind of server
+keys tab
+expect focus "value":"http://127.0.0.1:9931"
+# The stand-in's address names the recordings it answers with: the model list, then the short reply.
+keys ctrl+a
+type http://127.0.0.1:39931/models/reply-short
+# A form that opened by itself holds its Enter for a moment (bundle AX-6.4).
+wait 1100
+keys enter
+# CH-2.2: one model listed is taken; the words, the focus in the message field, the model in the title.
+expect said ♪ Ready
+expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
+expect focus "name":"Message"
+expect state "title":"qwen2.5-0.5b-instruct-q4_k_m, axChatLocal"
+expect state Ready
+
+# Check: The window's command list holds every key of its own
+check commands
+
+# Check: The caution of what the model writes stands in the conversation
+# CH-6.1, root rule 11: the first connection writes AiCaution's words, who writes the replies and that it can be wrong.
+keys alt+2
+expect focus "name":"Conversation"
+expect text System: Connected to llama.cpp server at 127.0.0.1:39931, model qwen2.5-0.5b-instruct-q4_k_m
+expect text Every reply under ai: is written by qwen2.5-0.5b-instruct-q4_k_m, an AI model. It can be wrong, and axKit has checked none of it.
+
+# Goal: Hear the model and the tokens
+# CH-4.7: F8 says the details on demand.
+keys f8
+expect said llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
+
+# Goal: Connect again from the menu
+# Session, Connect to (CH-2.4): the connection that answered is kept by its name and listed, selected; Enter opens it.
+do Connect to...
+expect focus Connect to
+expect focus llama.cpp server, 127.0.0.1
+wait 1100
+keys enter
+expect said Opening llama.cpp server, 127.0.0.1
+expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
+
+# Check: The form of a new connection starts with the last connection's address
+# The last row of Session, Connect to is the form.
+do Connect to...
+expect focus Connect to
+keys end
+expect focus A new connection: the form
+wait 1100
+keys enter
+expect state "notice":"Connect"
+keys tab
+expect focus "value":"http://127.0.0.1:39931/models/reply-short"
+wait 1100
+keys escape
+expect said Still connected as before
+expect state "notice":null

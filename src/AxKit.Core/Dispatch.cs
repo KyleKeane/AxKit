@@ -142,7 +142,7 @@ public static class Dispatch
     public const string AxHelp = "help";
     public const string AxAutomate = "automate";
     public const string AxTemplate = "template";
-    public const string AxChat = "chat";
+    public const string AxChatLocal = "chatlocal";
     /// <summary>axDescribe's verb until it merged into axHelp (5.7.0): still starts axHelp, so that a sign-in start or a script written for it works.</summary>
     public const string FormerDescribe = "describe";
 
@@ -249,9 +249,9 @@ public static class Dispatch
         {
             AccessLayerFor = "Claude Code", Description = "axClaude, access layer for Claude Code: its conversation as plain text", Icon = new("Ax", 31, 78, 121), StoreEntry = true,
         },
-        new("axChat", AxChat, "AxChat", AppGroup.Ai, Opens.Nothing)
+        new("axChatLocal", AxChatLocal, "AxChatLocal", AppGroup.Ai, Opens.Nothing)
         {
-            Description = "axChat, access layer for language model servers: a conversation with a language model on a local server or any chat API, heard as it is written", AccessLayerFor = "language model servers", Icon = new("Ai", 40, 100, 90),
+            Description = "axChatLocal, access layer for language model servers: a conversation with a language model on a local server or any chat API, heard as it is written", AccessLayerFor = "language model servers", Icon = new("Ai", 40, 100, 90),
         },
         new("axHelp", AxHelp, "AxHelp", AppGroup.Utilities, Opens.Nothing)
         {
@@ -311,7 +311,7 @@ public static class Dispatch
     };
 
     public const string Usage = """
-        Usage: AxKit [claude|down|json|git|terminal|file|media|preview|start|process|task|pass|calc|clip|mcpclient|help|automate|template|chat] [arguments]
+        Usage: AxKit [claude|down|json|git|terminal|file|media|preview|start|process|task|pass|calc|clip|mcpclient|help|automate|template|chatlocal] [arguments]
 
           AxKit claude [<folder>] ...  axClaude, the front end for Claude Code (AxKit claude --help lists its options)
           AxKit down [<file>]          axDown, the text editor
@@ -331,7 +331,7 @@ public static class Dispatch
           AxKit help [--hidden | <picture>]  axHelp, your conversation with Claude from anywhere: its hotkeys; a picture file put into the conversation (AxKit describe is the same)
           axKit automate [<folder>]   axAutomate, workflows that drive the windows of axKit
           axKit template              axTemplate, your templates, put in anywhere
-          axKit chat                  axChat, a conversation with a language model on a local server or any chat API, heard as it is written
+          axKit chatlocal             axChatLocal, a conversation with a language model on a local server or any chat API, heard as it is written
           AxKit <folder>               the same as AxKit claude <folder>
           AxKit <file>                 the same as AxKit down <file>, AxKit json <file> for a .json file, AxKit pass <file> for a .kdbx file, or AxKit media <file> for a sound or video file
           AxKit                        axClaude on the current folder
@@ -339,7 +339,7 @@ public static class Dispatch
           AxKit apps                   the apps as JSON on standard output, for the installer and other scripts
           --help, --version           this text, or the version
 
-        The installed console commands axkit, axclaude, axdown, axjson, axgit, axterminal, axfile, axmedia, axpreview, axstart, axprocess, axtask, axpass, axcalc, axclip, axmcp, axhelp, axAutomate, axTemplate and axChat stand for AxKit, AxKit claude, AxKit down, AxKit json, AxKit git, AxKit terminal, AxKit file, AxKit media, AxKit preview, AxKit start, AxKit process, AxKit task, AxKit pass, AxKit calc, AxKit clip, AxKit mcpclient, AxKit help, AxKit automate, AxKit template and AxKit chat.
+        The installed console commands axkit, axclaude, axdown, axjson, axgit, axterminal, axfile, axmedia, axpreview, axstart, axprocess, axtask, axpass, axcalc, axclip, axmcp, axhelp, axAutomate, axTemplate and axChatLocal stand for AxKit, AxKit claude, AxKit down, AxKit json, AxKit git, AxKit terminal, AxKit file, AxKit media, AxKit preview, AxKit start, AxKit process, AxKit task, AxKit pass, AxKit calc, AxKit clip, AxKit mcpclient, AxKit help, AxKit automate, AxKit template and AxKit chatlocal.
         """;
 
     /// <summary>Whether an argument asks for the usage text: the forms Windows and Unix programs take (the apps' hosts read it too).</summary>

@@ -1,0 +1,117 @@
+# Workflow: Start llama.cpp's server from axChatLocal and stop it
+# axChatLocal: Session, Start the server starts the user's llama-server with exactly the options of
+# docs/axChatLocal/local-system.md section 4, its working folder its own, an environment of the allowed names and a new
+# key in LLAMA_API_KEY, checks that its port listens on this computer alone, then connects to it; Session, Safety
+# says where it listens and whether a Windows Firewall rule holds it; Stop the server ends it; a server that ends by
+# itself is said; the next start asks, then opens it again (docs/axChatLocal/SPEC.md CH-10, CH-1.3; its nvda-test-plan.md
+# section 6). The program is the runner's stand-in of llama-server, which writes what it was given to a file and
+# answers with the recordings of llama-server b12810.
+# Needs: tools/AxAutomate's stand-in of llama-server (tools/LlamaStandIn), which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Llama stand-in
+mkdir models
+mkdir home\AxKit
+file models\qwen2.5-0.5b-instruct-q4_k_m.gguf not a model
+run echo {"checkForUpdates": false, "serverProgram": "%AXKIT_LLAMA_STANDIN:\=\\%", "modelsFolder": "%CD:\=\\%\\models"}> home\AxKit\axChatLocal.json
+file first-start.txt arguments:\n--host\n127.0.0.1\n--port\n<port>\n--cors-origins\nlocalhost\n--no-ui\n--offline\n--models-dir\n<models folder>\n--models-preset\n<preset>\n--models-max\n1\nenvironment: no HF_, LLAMA_ or GGML_ name and no proxy but the key\nkey: in LLAMA_API_KEY, 64 letters\nworking folder: the program's own\npreset:\n; Written by axChatLocal from your choices (Session, Models); every start writes it again.\nversion = 1\n
+file second-start.txt arguments:\n--host\n127.0.0.1\n--port\n<port>\n--cors-origins\nlocalhost\n--no-ui\n--offline\n--models-dir\n<models folder>\n--models-preset\n<preset>\n--models-max\n1\nenvironment: no HF_, LLAMA_ or GGML_ name and no proxy but the key\nkey: in LLAMA_API_KEY, 64 letters\nworking folder: the program's own\npreset:\n; Written by axChatLocal from your choices (Session, Models); every start writes it again.\nversion = 1\n\n[qwen2.5-0.5b-instruct-q4_k_m]\nmodel = <models folder>\qwen2.5-0.5b-instruct-q4_k_m.gguf\nload-on-startup = true\n
+
+
+start chatlocal
+# No connection is kept yet: the form.
+expect state "notice":"Connect"
+wait 1100
+keys escape
+expect said Not connected
+
+# Check: Session, Safety says that no server runs yet
+# CH-10.6: on demand alone, each fact read as it is asked.
+keys f7
+expect said No server started by axChatLocal is running
+expect said outgoing traffic of LlamaStandIn.exe
+
+# Goal: Start llama.cpp's server from the menu
+# CH-10.1: the program and the model folder from the settings; nothing is asked about the program's files; the server
+# answers, its models are offered.
+do Start the server
+expect said Starting llama.cpp's server
+expect focus Choose the model
+
+# Goal: Start the server
+# The goal's title is the one it had while a question about the program's files came before it: the model chosen,
+# the server connected to.
+expect list qwen2.5-0.5b-instruct-q4_k_m
+keys end
+wait 1100
+keys enter
+expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
+expect focus "name":"Message"
+expect state Ready
+
+# Check: The server was started with exactly the options of section 4, its own working folder and its key in its environment alone
+# CH-10.1, CH-10.2: the stand-in wrote what it was given; fc fails the step on any difference.
+run fc first-start.txt models\llama-stand-in.txt
+
+# Goal: Hear where the server listens and whether a firewall rule holds it
+# CH-10.6: Session, Safety on F7: the server listens on this computer alone, by Windows' own table; and whether Windows
+# Firewall has a rule that blocks the program's outgoing traffic, there, not there or not known, each true as said.
+keys f7
+expect said llama.cpp's server is running and listens on this computer alone, 127.0.0.1
+expect said outgoing traffic of LlamaStandIn.exe
+
+# Check: The kept connection is the server axChatLocal starts
+do Connections...
+expect focus Connections
+expect list llama.cpp server, started by axChatLocal, model qwen2.5-0.5b-instruct-q4_k_m
+wait 1100
+keys escape
+expect said Cancelled
+
+# Goal: Stop the server
+do Stop the server
+expect said llama.cpp's server is stopped
+expect state Not connected
+
+# Check: Nothing to stop once it is stopped
+do Stop the server
+expect said No server started by axChatLocal is running
+
+# Goal: Start it again with the chat model loaded at its start
+# CH-10.4: the model chosen is the preset's chat model now, and the kept connection's model is taken at once.
+do Start the server
+expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
+run fc second-start.txt models\llama-stand-in.txt
+
+# Check: A server that ends by itself is said
+file models\stand-in-end x
+expect said llama.cpp's server ended by itself, code 3
+expect state Not connected
+run del models\stand-in-end
+
+# Goal: Start the server at the next start after its question
+# CH-1.3, CH-10.1: the connection used last is the server axChatLocal starts, so the start asks first (starting a program
+# is an act), on its confirming answer; then it is started and connected to.
+close
+start chatlocal
+expect state "notice":"Start llama.cpp's server?"
+wait 1100
+keys enter
+expect said Opening llama.cpp server, started by axChatLocal
+expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
+refuse state "notice":"Connect"
+
+# Check: A server that ends before it answered is said
+do Stop the server
+expect said llama.cpp's server is stopped
+file models\stand-in-exit x
+do Start the server
+expect said llama.cpp's server ended by itself, code 4
+run del models\stand-in-exit
+
+# Check: Session, Block the server's traffic shows the firewall rule's command and runs nothing
+# CH-10.6: Windows Firewall is what holds the server's program; Copy puts the command on the clipboard.
+do Block the server's traffic...
+expect state "notice":"Block the server's own network traffic with a Windows Firewall rule"
+expect state -Direction Outbound -Action Block -Program
+expect state -RemoteAddress 0.0.0.0-127.0.0.0,127.0.0.2-255.255.255.255,::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+wait 1100
+keys escape

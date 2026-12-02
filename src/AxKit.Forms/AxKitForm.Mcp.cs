@@ -27,7 +27,7 @@ public abstract partial class AxKitForm
         CommandPalette.Entries(MainMenuStrip).Where(entry => CommandPalette.ForAiTools(entry.Item)).ToList();
 
     /// <summary>
-    /// <c>axkit_window_run</c>, on the window's thread (docs/axKit/mcp.md MC-7): the refusals first (axPass, axClip and axChat,
+    /// <c>axkit_window_run</c>, on the window's thread (docs/axKit/mcp.md MC-7): the refusals first (axPass, axClip and axChatLocal,
     /// the switch off, a notice or a Windows dialog the user has in hand, the user working in the window in front, a name
     /// that names no command or two, a key with no menu item, an item the menus do not offer now); then a command marked
     /// act asks the user (MC-7.3), and any other is posted to run as its menu item would, after the words that say who
@@ -231,7 +231,7 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// MC-8: a typed data tool of this window's app (<see cref="McpTools.AppTools"/>), on the window's thread: the
-    /// refusals every app shares first (axPass, axClip and axChat; a tool of another app; for a change, the switch off as
+    /// refusals every app shares first (axPass, axClip and axChatLocal; a tool of another app; for a change, the switch off as
     /// <paramref name="allowed"/> was read off this thread, then <see cref="McpChangeRefusal"/>), then the app's own
     /// <see cref="McpAppRequest"/>. The answer is an object the pipe writes as JSON, <c>error</c> for a refusal.
     /// </summary>
@@ -638,7 +638,7 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// <c>axkit_draft_report</c> (MC-9.11), on the window's thread: the report form opened with the AI tool's draft for the
-    /// user to read, change and send, or cancel; the AI tool never sends. Refused in axPass, axClip and axChat, while a notice or
+    /// user to read, change and send, or cancel; the AI tool never sends. Refused in axPass, axClip and axChatLocal, while a notice or
     /// a Windows dialog is open or the key test runs, and while the user works in the window in front (MC-7.8); not
     /// held to the run switch, since nothing happens before the user's own Send, as an offered command is not.
     /// </summary>

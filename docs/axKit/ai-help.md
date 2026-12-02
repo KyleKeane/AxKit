@@ -90,9 +90,9 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   "Claude is off; asking turns it on" while it is off. Until 5.6.0 every item said "AI help is off: axKit menu, AI help,
   Let Claude help in the apps" and did nothing, which sent the user to a menu to find a switch to find a notice.
 - AH-1.4 Claude Code missing: the item says so and offers Install it now, as axClaude does (AX-2.9).
-- AH-1.5 **Not offered in axChat** (2026-11-30, the second look at axChat's first batch; `docs/axChat/local-system.md`
+- AH-1.5 **Not offered in axChatLocal** (2026-11-30, the second look at axChatLocal's first batch; `docs/axChatLocal/local-system.md`
   D1, D2): an app whose row of `McpTools.NeverReadApps` carries a refusal of AI help refuses every ask in its windows
-  with those words, before anything is asked or turned on: "AI help is not offered in axChat: what this window holds
+  with those words, before anything is asked or turned on: "AI help is not offered in axChatLocal: what this window holds
   stays on this computer" (`AiHelpFlow.Refused`). The item stays in the menu, as every AI item does (AH-1.3). axPass
   and axClip keep AI help: what it gets of their windows is their commands and notices alone (RP-4.2).
 
@@ -375,7 +375,7 @@ file of the working folder.
      axKit's tools are there, the answer is yes;
   2. **the language rules**: what the user is likely to say and what answers it. "What is on my screen", "what is
      open": `axkit_windows`, then `axkit_window_state`, then `axkit_window_text` or `axkit_window_list`. "What did
-     it just say": `axkit_window_said`. "Open ...": `axkit_apps`, `axkit_open`; axClaude, axTerminal, axChat and axTask on a folder are asked of the user first (mcp.md MC-6.5a).
+     it just say": `axkit_window_said`. "Open ...": `axkit_apps`, `axkit_open`; axClaude, axTerminal, axChatLocal and axTask on a folder are asked of the user first (mcp.md MC-6.5a).
      "Press, run, turn on, do X in that window": `axkit_window_commands` for the label, the command said first,
      then `axkit_window_run`, only while the user allows commands to run. "Add a task", "remind me":
      `axkit_task_lists`, `axkit_task_add`. "What are my tasks": `axkit_task_lists`, `axkit_task_items`. "How do
@@ -386,7 +386,7 @@ file of the working folder.
      three lines written by hand (`AiToolsRule.Tools`): when to use it, when not, what to say;
   4. the caution of an offered command, quoted from `AiCaution.Short` and `AiCaution.Command` (bundle AX-11.12,
      root rule 11: never written afresh), and that a No is the answer;
-  5. the limits: axPass, axClip and axChat never readable (`McpTools.NeverRead`), nothing answers a question a window asks
+  5. the limits: axPass, axClip and axChatLocal never readable (`McpTools.NeverRead`), nothing answers a question a window asks
      the user, a command that acts outside its window asks first, a refused call is not retried another way, no
      keys and no typing;
   6. when the tools are not there: say so, and where the user turns them on (axKit menu, AI tools, Let AI tools read
