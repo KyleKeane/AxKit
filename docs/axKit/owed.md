@@ -8,8 +8,8 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 83 owed in all.
-- Owed a hearing with NVDA: 67.
+- 85 owed in all.
+- Owed a hearing with NVDA: 69.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
@@ -17,6 +17,8 @@ dated pass; then the script writes this page again.
 ## Owed a hearing with NVDA
 
 - The NVDA test record: axDown's moves refused where they would change the meaning, and the heading commands on underlined headings (batch K3f, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
+- The NVDA test record: axChat's https to every server, the certificate question, and the firewall rule offered (batch C5, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
+- The NVDA test record: axJSON's moves from anywhere on a value's line, and the caret of a selection (batch K4b, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axJSON's moves and jumps by value (batch K4, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: underlined headings, rules and wrapped numbers in axDown's reading (batch K3e, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axDown's list moves and outline on one reading of the columns (batch K3d, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.

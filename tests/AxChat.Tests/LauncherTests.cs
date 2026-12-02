@@ -11,7 +11,7 @@ namespace AxChat.Tests;
 /// </summary>
 public sealed class LauncherTests
 {
-    private static readonly LaunchPlan Plan = new(@"C:\llama\llama-server.exe", 50123, @"C:\models", @"C:\settings\axChat-models.ini", 1);
+    private static readonly LaunchPlan Plan = new(@"C:\llama\llama-server.exe", 50123, @"C:\models", @"C:\settings\axChat-models.ini", 1, @"C:\start\server-key.pem", @"C:\start\server-certificate.pem");
 
     private static string Help() => File.ReadAllText(Path.Combine(Fixtures.Folder(), "chat", "llama-router", "help.txt"));
 
@@ -20,8 +20,19 @@ public sealed class LauncherTests
     {
         Assert.Equal(
             ["--host", "127.0.0.1", "--port", "50123", "--cors-origins", "localhost", "--no-ui", "--offline",
-             "--models-dir", @"C:\models", "--models-preset", @"C:\settings\axChat-models.ini", "--models-max", "1"],
+             "--models-dir", @"C:\models", "--models-preset", @"C:\settings\axChat-models.ini", "--models-max", "1",
+             "--ssl-key-file", @"C:\start\server-key.pem", "--ssl-cert-file", @"C:\start\server-certificate.pem"],
             LlamaServer.Arguments(Plan));
+    }
+
+    [Fact]
+    public void The_server_axChat_starts_is_reached_over_https_and_b12810_knows_both_options_of_its_certificate()
+    {
+        // Batch C5: https on this computer too; the option check (CH-10.2) covers the two options of the key files.
+        Assert.Equal("https://127.0.0.1:50123/", LlamaServer.Address(50123).AbsoluteUri);
+        var known = LlamaServer.HelpOptions(Help());
+        Assert.Contains("--ssl-key-file", known);
+        Assert.Contains("--ssl-cert-file", known);
     }
 
     [Fact]
@@ -49,7 +60,7 @@ public sealed class LauncherTests
         var arguments = LlamaServer.Arguments(Plan with { ModelsMax = modelsMax });
 
         Assert.DoesNotContain(arguments, LlamaServer.IsForbidden);
-        Assert.Equal(passed, arguments[arguments.Count - 1]);
+        Assert.Equal(passed, arguments[arguments.ToList().IndexOf("--models-max") + 1]);
     }
 
     [Fact]
@@ -132,7 +143,7 @@ public sealed class LauncherTests
     [Fact]
     public void A_program_that_prints_no_help_lacks_every_option()
     {
-        Assert.Equal(8, LlamaServer.Missing(string.Empty, LlamaServer.Arguments(Plan)).Count);
+        Assert.Equal(10, LlamaServer.Missing(string.Empty, LlamaServer.Arguments(Plan)).Count);
     }
 
     [Fact]
@@ -241,7 +252,7 @@ public sealed class LauncherTests
     [Fact]
     public void The_server_is_reached_on_this_computer_alone()
     {
-        Assert.Equal("http://127.0.0.1:50123/", LlamaServer.Address(50123).AbsoluteUri);
+        Assert.Equal("https://127.0.0.1:50123/", LlamaServer.Address(50123).AbsoluteUri);
         Assert.True(AddressRule.IsLocal(LlamaServer.Address(50123).Host));
     }
 

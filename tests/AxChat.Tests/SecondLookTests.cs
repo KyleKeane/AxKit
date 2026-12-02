@@ -14,7 +14,7 @@ namespace AxChat.Tests;
 /// </summary>
 public sealed class SecondLookTests : IDisposable
 {
-    private static readonly Uri Local = new("http://127.0.0.1:9931");
+    private static readonly Uri Local = new("https://127.0.0.1:9931");
 
     private readonly TempFolder _temp = new("axChat");
 
@@ -173,10 +173,10 @@ public sealed class SecondLookTests : IDisposable
     [Fact]
     public void The_same_server_is_its_address_a_last_slash_aside()
     {
-        Assert.True(AddressRule.Same(AddressRule.Check("127.0.0.1:9931").Address!, AddressRule.Check("http://127.0.0.1:9931/").Address!));
-        Assert.True(AddressRule.Same(AddressRule.Check("http://LOCALHOST:9931/api").Address!, AddressRule.Check("http://localhost:9931/api/").Address!));
-        Assert.False(AddressRule.Same(AddressRule.Check("http://127.0.0.1:9931").Address!, AddressRule.Check("http://127.0.0.1:9932").Address!));
-        Assert.False(AddressRule.Same(AddressRule.Check("http://127.0.0.1:9931/a").Address!, AddressRule.Check("http://127.0.0.1:9931/b").Address!));
+        Assert.True(AddressRule.Same(AddressRule.Check("127.0.0.1:9931").Address!, AddressRule.Check("https://127.0.0.1:9931/").Address!));
+        Assert.True(AddressRule.Same(AddressRule.Check("https://LOCALHOST:9931/api").Address!, AddressRule.Check("https://localhost:9931/api/").Address!));
+        Assert.False(AddressRule.Same(AddressRule.Check("https://127.0.0.1:9931").Address!, AddressRule.Check("https://127.0.0.1:9932").Address!));
+        Assert.False(AddressRule.Same(AddressRule.Check("https://127.0.0.1:9931/a").Address!, AddressRule.Check("https://127.0.0.1:9931/b").Address!));
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public sealed class SecondLookTests : IDisposable
     public void The_kept_keys_are_read_once_by_their_names()
     {
         var folder = Path.Combine(_temp.Path, "keys");
-        var address = AddressRule.Check("http://127.0.0.1:9931").Address!;
+        var address = AddressRule.Check("https://127.0.0.1:9931").Address!;
         Assert.Empty(ChatKeys.KeptNames(folder));
 
         Assert.True(ChatKeys.Keep(folder, address, "fixture-key-not-secret"));

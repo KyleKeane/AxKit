@@ -716,13 +716,20 @@ public sealed partial class TextEditorForm : AxKitForm
 
         // A selection whose active end is its start keeps it there after a move that selects again (AD-12.7).
         var (anchor, caret) = EditKeys.SelectionEnds(_editor);
+        if (change.AtCaret)
+        {
+            // What the caret is in, whichever end of a selection it stands at (the second look at c819ad0e, L4).
+            ApplyEdit(change.At(_editor.Text, caret, 0));
+            return;
+        }
+
         ApplyEdit(change.At(_editor.Text, _editor.SelectionStart, _editor.SelectionLength), caretAtStart: caret < anchor);
     }
 
     /// <summary>
     /// One change to the text as one undo step (as <see cref="RunCommand"/> records its own), the caret where the edit
     /// puts it, or the selection it gives with its active end at the start when <paramref name="caretAtStart"/>, and
-    /// its sentence said.
+    /// its sentence said; a change of no characters moves the caret too unless it is the edge, with no undo step.
     /// </summary>
     private void ApplyEdit(TextEdit edit, bool caretAtStart = false)
     {
@@ -731,16 +738,22 @@ public sealed partial class TextEditorForm : AxKitForm
             EventDoor.Raise(EventKind.Edge);
         }
 
-        if (edit.Length > 0 || edit.Text.Length > 0)
+        // A change of no characters that is no edge still puts the caret where it says, with no undo step: a value
+        // swapped with an identical one (axJSON's "[1, 1, 2]") has a new place (the second look at c819ad0e, M2).
+        if (!edit.Edge || edit.Length > 0 || edit.Text.Length > 0)
         {
-            var before = _editor.Text;
-            _replaying = true;
-            _editor.Select(edit.Start, edit.Length);
-            _editor.SelectedText = edit.Text;
-            _replaying = false;
-            _history.Record(before, _editor.Text, _editor.SelectionStart, -1);
-            _text = _editor.Text;
-            _editor.ClearUndo();
+            if (edit.Length > 0 || edit.Text.Length > 0)
+            {
+                var before = _editor.Text;
+                _replaying = true;
+                _editor.Select(edit.Start, edit.Length);
+                _editor.SelectedText = edit.Text;
+                _replaying = false;
+                _history.Record(before, _editor.Text, _editor.SelectionStart, -1);
+                _text = _editor.Text;
+                _editor.ClearUndo();
+            }
+
             var from = Math.Clamp(edit.Caret, 0, _editor.TextLength);
             var to = Math.Clamp(edit.Caret + edit.Selected, from, _editor.TextLength);
             if (caretAtStart)
@@ -855,7 +868,8 @@ public sealed partial class TextEditorForm : AxKitForm
     /// </summary>
     private void GoToPlace(EditorPlace place)
     {
-        if (place.At(_editor.Text, _editor.SelectionStart) is not { } found)
+        // From the caret, whichever end of a selection it stands at, as the moves (the second look at c819ad0e, L4).
+        if (place.At(_editor.Text, EditKeys.SelectionEnds(_editor).Caret) is not { } found)
         {
             EventDoor.Raise(EventKind.Edge);
             return;

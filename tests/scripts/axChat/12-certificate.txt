@@ -1,0 +1,71 @@
+# Workflow: Hear that a server's certificate changed
+# axChat speaks https alone (docs/axChat/SPEC.md CH-7.2, batch C5; its nvda-test-plan.md section 4b): a kept
+# connection of an earlier version with a plain http address is not opened, and the form says why; a certificate
+# trusted for a connection is kept with it, and a later different certificate for that server is refused with both
+# fingerprints said, never asked about again, until the trusted one is forgotten in the connection's form. The
+# stand-in takes a second certificate of its own once it has answered the recording renew-models.
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39942
+file home\AxKit\axChat.json {"checkForUpdates": false, "connections": [{"name": "Old server", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39942/models/reply-short", "model": ""}]}
+
+# Check: A kept connection with a plain http address is not opened
+# CH-7.2: the form comes with why and the address to change; nothing is sent.
+start chat "Old server"
+expect said Opening Old server
+expect state "notice":"Not connected"
+expect state axChat speaks only https
+keys tab
+expect focus "value":"http://127.0.0.1:39942/models/reply-short"
+keys ctrl+a
+type https://127.0.0.1:39942/renew-models/reply-short
+wait 1100
+keys enter
+expect state "notice":"Trust this certificate for 127.0.0.1?"
+wait 1100
+keys alt+t
+expect said Connected to llama.cpp server
+
+# Goal: Hear that the server's certificate changed
+# The stand-in answered with its second certificate from then on: a message is refused before its request goes out.
+wait 1100
+type Hello there.
+keys enter
+expect said its certificate is not trusted, so the connection was stopped before the request went out
+refuse state "notice":"Trust this certificate for 127.0.0.1?"
+
+# Check: Connecting again says both fingerprints and asks nothing
+do Connect to...
+expect focus Connect to
+expect focus llama.cpp server, 127.0.0.1
+wait 1100
+keys enter
+expect state "notice":"Not connected"
+expect state is not the one you trusted for it, so the connection was stopped before the request went out
+expect state The trusted one's fingerprint is
+refuse state "notice":"Trust this certificate for 127.0.0.1?"
+wait 1100
+keys escape
+
+# Goal: Forget the trusted certificate
+# Session, Connections: the connection's form forgets it.
+do Connections...
+expect focus Connections
+keys end
+expect focus llama.cpp server, 127.0.0.1
+wait 1100
+keys enter
+expect state "notice":"Connection"
+wait 1100
+keys alt+t
+expect said The trusted certificate of llama.cpp server, 127.0.0.1 is forgotten: the next connection asks again
+
+# Check: The next connection asks again, and the new certificate is trusted
+do Connect to...
+expect focus Connect to
+expect focus llama.cpp server, 127.0.0.1
+wait 1100
+keys enter
+expect state "notice":"Trust this certificate for 127.0.0.1?"
+wait 1100
+keys alt+t
+expect said Connected to llama.cpp server

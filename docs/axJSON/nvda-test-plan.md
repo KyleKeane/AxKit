@@ -78,6 +78,7 @@ The runner's script is `tests/scripts/axJSON/08-moves-and-jumps.txt`. On `settin
 4. Ctrl+I to "Item 1 of 2, Bash", Alt+Page Down: "Bash moved last, 2 of 2"; the line reads `["Read", "Bash"]`. Ctrl+Z.
 5. On `count`, Alt+Right: "count moved into permissions, 3 of 3"; the line of permissions, written on one line, now ends with `"deny": [], "count": 3 },`. Alt+Left: "count moved out of permissions, 3 of 4", on a line of its own again. Two Ctrl+Z put the file back.
 6. On `model`, Alt+Right: the edge sound and "Nothing before model to go into: nothing moved". On `allow` (inside permissions), Alt+Shift+Up: "permissions moved before model, 1 of 4", the caret still on `allow`.
+6a. On `model`, Home, Alt+Down: "model moved after permissions, 2 of 4", as from its key; Ctrl+Z. End, Alt+Down: the same; Ctrl+Z. Shift+Down from `model`'s key, Alt+Down: the value on the caret's line moves, not `model`; Ctrl+Z.
 7. In navigation mode (Ctrl+Space) the Ctrl keys go by value as above and every Alt key plays the edge sound with the refusal of navigation mode.
 8. Open a `.txt` file in axJSON: Ctrl+Down and Ctrl+Up go by line again, and NVDA reads each line.
 

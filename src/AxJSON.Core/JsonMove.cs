@@ -4,7 +4,8 @@ namespace AxJSON.Core;
 
 /// <summary>
 /// axJSON's moves and jumps by the bundle's key rules (SPEC.md AJ-6, batch K4; bundle AX-8.18): the unit is the value
-/// the caret is in (a member with its name, or an element of an array), its parent the object or array that holds it.
+/// the caret is in (a member with its name, or an element of an array), or where the caret is in none the value on
+/// the caret's line (in its indentation, after its comma), its parent the object or array that holds it.
 /// Alt with an arrow moves the unit (Up and Down one place among its siblings, Page Up and Page Down to the first or
 /// the last place, Right into the value before it, Left out of its parent, after it); Alt+Shift does the same to the
 /// parent. Ctrl with Up and Down goes to the previous or the next sibling, Ctrl+Shift to the parent's, Ctrl with Page
@@ -59,14 +60,14 @@ public static class JsonMove
         }
 
         // The unit and its parent are the moves' (Locate): the innermost value at the caret and the one around it.
-        var chain = Chain(root, caret);
+        var chain = Chain(text, root, caret);
         var innermost = chain[^1];
         if (parent)
         {
             return chain.Count < 3 ? null : Sibling(chain[^2], chain[^3], go, caret);
         }
 
-        if (chain.Count > 1 && !Between(innermost, caret))
+        if (chain.Count > 1 && !Between(text, innermost, caret))
         {
             return Sibling(innermost, chain[^2], go, caret);
         }
@@ -118,9 +119,22 @@ public static class JsonMove
             : new JsonItem(node.Start, index + 1, container.Children.Count, JsonOutline.Preview(node));
     }
 
-    /// <summary>Whether the caret is inside a container's brackets and on none of its values.</summary>
-    private static bool Between(JsonNode node, int caret) =>
-        node.IsContainer && caret > node.Start && caret < node.End - 1 && !node.Children.Any(child => caret >= child.KeyStart && caret <= child.End);
+    /// <summary>
+    /// Whether the caret is on a line inside a container's brackets that holds neither bracket (a blank line or a
+    /// comment line, the innermost value of <see cref="Chain"/> being the container): on its bracket lines the
+    /// container is the unit, as for the moves.
+    /// </summary>
+    private static bool Between(string text, JsonNode node, int caret)
+    {
+        if (!node.IsContainer || caret <= node.Start || caret >= node.End)
+        {
+            return false;
+        }
+
+        var lineStart = caret == 0 ? 0 : text.LastIndexOf('\n', caret - 1) + 1;
+        var lineEnd = text.IndexOf('\n', caret);
+        return lineStart > node.Start && lineEnd >= 0 && lineEnd < node.End - 1;
+    }
 
     // ---- moves (Alt with an arrow on the unit, Alt+Shift on its parent) ----
 
@@ -248,9 +262,10 @@ public static class JsonMove
             }
             else
             {
-                var lineIndent = between.Contains('\n') ? between[(between.LastIndexOf('\n') + 1)..] : string.Empty;
+                // The closing bracket where it stood: on a line of its own, or on the last value's line (L3).
                 newIndent = IndentOf(text, last.KeyStart);
-                (before, after) = ("," + newline + newIndent, newline + lineIndent);
+                var closing = between.Contains('\n') ? newline + between[(between.LastIndexOf('\n') + 1)..] : string.Empty;
+                (before, after) = ("," + newline + newIndent, closing);
             }
         }
 
@@ -331,7 +346,7 @@ public static class JsonMove
             return null;
         }
 
-        var chain = Chain(root, caret);
+        var chain = Chain(text, root, caret);
         var level = chain.Count - 1 - (parent ? 1 : 0);
         if (level < 1)
         {
@@ -362,18 +377,43 @@ public static class JsonMove
             : "The caret is on the whole document: put it on a value inside. Nothing moved");
     }
 
-    /// <summary>The values from the root to the innermost one at the caret, a member's key counting as the member and the place just after a value as the value (<see cref="JsonOffers.At"/>'s rule).</summary>
-    private static List<JsonNode> Chain(JsonNode root, int caret)
+    /// <summary>
+    /// The values from the root to the innermost one at the caret: a member's key counting as the member and the place
+    /// just after a value as the value (<see cref="JsonOffers.At"/>'s rule), and, where the caret is on none of a
+    /// container's values, the value on the caret's line (<see cref="OnLine"/>; the second look at c819ad0e, H1).
+    /// </summary>
+    private static List<JsonNode> Chain(string text, JsonNode root, int caret)
     {
         var chain = new List<JsonNode> { root };
         var node = root;
-        while (node.IsContainer && node.Children.LastOrDefault(child => caret >= child.KeyStart && caret <= child.End) is { } inside)
+        while (node.IsContainer
+            && (node.Children.LastOrDefault(child => caret >= child.KeyStart && caret <= child.End) ?? OnLine(text, node, caret)) is { } inside)
         {
             chain.Add(inside);
             node = inside;
         }
 
         return chain;
+    }
+
+    /// <summary>
+    /// The value of a container on the caret's line, with the caret inside the container's brackets and on none of
+    /// its values (AJ-6.1): the first one starting on that line at or after the caret (the caret in its indentation),
+    /// else the last one ending on that line before the caret (after its comma, at the line's end). Null on the
+    /// container's own bracket lines, on blank lines and on comment lines: there the container is the unit.
+    /// </summary>
+    private static JsonNode? OnLine(string text, JsonNode container, int caret)
+    {
+        if (caret <= container.Start || caret >= container.End)
+        {
+            return null;
+        }
+
+        var lineStart = caret == 0 ? 0 : text.LastIndexOf('\n', caret - 1) + 1;
+        var lineEnd = text.IndexOf('\n', caret);
+        lineEnd = lineEnd < 0 ? text.Length : lineEnd;
+        return container.Children.FirstOrDefault(child => child.KeyStart >= caret && child.KeyStart < lineEnd)
+            ?? container.Children.LastOrDefault(child => child.End <= caret && child.End >= lineStart);
     }
 
     /// <summary>The value moved to place <paramref name="to"/> among its siblings, every value's own text moved and every separator left where it is; the caret where it was in the value.</summary>

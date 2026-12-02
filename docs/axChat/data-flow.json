@@ -13,7 +13,7 @@
       "id": "window",
       "name": "axChat's window (src/AxChat)",
       "reads": ["your keys and commands", "the settings", "the replies as axChat's own events (ChatEvent)", "the watchdog's state", "the kept conversations, decrypted for Session, Open a conversation's list and for the one you open"],
-      "writes": ["the settings", "the models' preset", "a saved conversation", "the kept conversations", "the log", "the log of events"],
+      "writes": ["the settings", "the models' preset", "the server's certificate", "the server's key files", "a saved conversation", "the kept conversations", "the log", "the log of events"],
       "reaches": ["Chat servers", "llama-server"],
       "never": ["records an announcement for a report, serves a pipe to the AI tools, or answers AI help (McpTools.NeverReadApps, CH-7.5)", "writes a message, a reply, an address or a key into the log or the diagnostics (CH-7.4)", "writes a word of what it says into the log of events, which the bundle's shared code keeps for every window only when you turn it on (Options, Keep a log of events), with the time and the kind of each event alone"]
     },
@@ -23,7 +23,7 @@
       "reads": ["the conversation", "the key of the connection"],
       "writes": ["the connections' keys"],
       "reaches": ["Chat servers"],
-      "never": ["follows a redirect", "uses a proxy for this computer or the local network", "sends plain http to the internet (CH-7.2)", "asks the router for POST /models or DELETE /models (CH-10.3)", "logs"]
+      "never": ["follows a redirect", "uses a proxy for this computer or the local network", "sends plain http to any address, this computer's included (CH-7.2, batch C5)", "sends a request to a server whose certificate Windows did not verify and you did not trust, or that is not the one you trusted for it", "asks the router for POST /models or DELETE /models (CH-10.3)", "logs"]
     },
     {
       "id": "server",
@@ -94,8 +94,8 @@
     {
       "key": "the settings",
       "where": "%APPDATA%\\AxKit\\axChat.json",
-      "holds": "the window's settings, the kept connections (name, kind of server, address, model, and the system prompt you write for each, encrypted), whether conversations are kept and for how long, the server program, the names and SHA-256 of it and its libraries as you approved them, the model folder, the chat model",
-      "protection": "the system prompts: DPAPI, for your Windows account alone, never plain text in the file or in a .bad copy of it; the rest none: no key, message or reply",
+      "holds": "the window's settings, the kept connections (name, kind of server, address, model, the fingerprint of the certificate you trusted for its server, and the system prompt you write for each, encrypted), whether conversations are kept and for how long, the server program, the names and SHA-256 of it and its libraries as you approved them, the model folder, the chat model",
+      "protection": "the system prompts: DPAPI, for your Windows account alone, never plain text in the file or in a .bad copy of it; the trusted certificates' fingerprints: sealed (AX-5.6), so that one written in by another program is not used; the rest none: no key, message or reply",
       "kept": "until you change it",
       "by": "axChat"
     },
@@ -132,6 +132,22 @@
       "by": "axChat"
     },
     {
+      "key": "the server's certificate",
+      "where": "%LOCALAPPDATA%\\AxKit\\axChat-server-certificate.key",
+      "holds": "the certificate axChat makes for the llama.cpp server it starts (self-signed, for 127.0.0.1 and ::1, an ECDSA P-256 key) and its private key",
+      "protection": "DPAPI, for your Windows account alone",
+      "kept": "made at the first start of the server; made again a month before its year ends, or when it cannot be read",
+      "by": "axChat"
+    },
+    {
+      "key": "the server's key files",
+      "where": "%LOCALAPPDATA%\\AxKit\\axChat-server-start, a folder of its own for each start of the server, holding server-key.pem and server-certificate.pem",
+      "holds": "the certificate of the server axChat starts and its private key, as PEM, which the server reads at its start (--ssl-key-file, --ssl-cert-file)",
+      "protection": "the folder's access list lets in your Windows account alone; the files are not encrypted, since the server reads them",
+      "kept": "from the server's start until it answered its health, then removed, and removed at every other end of the start (a refusal, a server that ended or did not answer, the window closed meanwhile); a folder an earlier start left behind (axKit ended first) is removed at the next start",
+      "by": "axChat"
+    },
+    {
       "key": "a saved conversation",
       "where": "the file you choose in Windows' save dialog",
       "holds": "the conversation as the window shows it, with the caution of what the model wrote",
@@ -160,7 +176,7 @@
     {
       "key": "Chat servers",
       "kind": "network",
-      "what": "the server of the connection you chose, at its address and no other: the server axChat starts on 127.0.0.1, or the address you typed (plain http only to this computer and the local network)"
+      "what": "the server of the connection you chose, at its address and no other, over https alone: the server axChat starts on 127.0.0.1, with axChat's own certificate, or the address you typed, its certificate verified by Windows or the one you trusted for it"
     },
     {
       "key": "llama-server",
@@ -191,7 +207,15 @@
     },
     {
       "data": "The key of the server axChat starts",
-      "path": ["made new at each start, 32 random bytes, in memory", "the server's environment (LLAMA_API_KEY), which the router hands to its model processes", "the Authorization header of each request to it", "gone when the server stops; never on disk, never on a command line"]
+      "path": ["made new at each start, 32 random bytes, in memory", "the server's environment (LLAMA_API_KEY), which the router hands to its model processes", "the Authorization header of each request to it, inside https", "gone when the server stops; never on disk, never on a command line"]
+    },
+    {
+      "data": "The certificate of the server axChat starts and its private key",
+      "path": ["made by axChat at the first start, kept in the server's certificate, encrypted for your Windows account", "at each start, written as two PEM files into a folder of that start alone that only your account may open, named to the server with --ssl-key-file and --ssl-cert-file", "read by the server at its start; the files removed as soon as it answered its health, and at every other end of the start", "trusted by axChat for its own server alone, by its fingerprint, with no question"]
+    },
+    {
+      "data": "The certificate of a server you connect to",
+      "path": ["verified by Windows when it chains to an authority this computer trusts and names the server", "otherwise the connection stops before the request goes out, and axChat asks once, with its SHA-256 fingerprint, its subject and its dates", "trusted, its fingerprint is kept with the connection in the settings, sealed; a different certificate for that server later is refused with both fingerprints said, until you forget the trusted one in the connection's form"]
     },
     {
       "data": "The SHA-256 of the server program and of every library in its folder",

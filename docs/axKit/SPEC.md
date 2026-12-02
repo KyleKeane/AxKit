@@ -453,7 +453,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   (docs/axTerminal/SPEC.md AT-8.1a); axGIT's answers to its question (docs/axGIT/SPEC.md AG-8.1a); AI help's `enabled`,
   `folders`, `claudePath` and `workingFolder` (docs/axKit/ai-help.md AH-1.1a); axClaude's `claudePath`
   (docs/axClaude/SPEC.md Appendix C); axMCP's `servers` (docs/axMCP/SPEC.md MP-8.2); axFile's `programs`
-  (docs/axFile/SPEC.md AF-8.1a); and the agreements in `consent.json` (AX-11.5). The AI tools' setting has had its own
+  (docs/axFile/SPEC.md AF-8.1a); axChat's certificates trusted for its connections, each with its address
+  (docs/axChat/SPEC.md CH-7.2, batch C5); and the agreements in `consent.json` (AX-11.5). The AI tools' setting has had its own
   seal since 3.7.0 (docs/axKit/mcp.md MC-6.1), with its own file and key, unchanged; it takes the HMAC from this piece.
   axTask's accepted action keys (docs/axTask/SPEC.md TK-7a.3, `repairs.md` R-72) use the same key another way: each
   entry of `acceptedActionKeys` is itself a seal, of one list's key and action, so there is no field to refuse and
@@ -1957,8 +1958,9 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   that starts no program: to the chat server whose address the user typed in its connection form and to no other,
   nothing before the user's Go and nothing while the window is idle: on Go one `GET <address>/v1/models`, and for each
   message the user sends one `POST <address>/v1/chat/completions` with the conversation of that window, the reply
-  read as it comes; plain `http://` only to this computer and the local network (CH-7.2), a local server reached with
-  no proxy, no redirect followed (`AxKitHttp.ChatLocal` and `ChatRemote`), the user's key sent only there as
+  read as it comes; over `https://` alone since batch C5, this computer and the local network included, a certificate
+  Windows cannot verify asked about once and pinned with the connection (CH-7.2), a local server reached with
+  no proxy, no redirect followed (`AxKitHttp.ForChat`, one client of each kind a window), the user's key sent only there as
   `Authorization: Bearer` and kept with DPAPI for the Windows account alone (CH-7.3). The other two, over HTTPS to
   GitHub: the updater (AX-3), the update check and the download the
   user chooses, which the updater takes only from this repository's release address; and the report sender

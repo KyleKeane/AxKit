@@ -4,38 +4,58 @@ using System.Net.Sockets;
 namespace AxChat.Core;
 
 /// <summary>
-/// The address of a chat server, checked before anything is sent to it (SPEC.md CH-7.2; root CLAUDE.md rule 8):
-/// <c>https://</c> to any server; plain <c>http://</c>, which nothing encrypts, only to this computer and the local
-/// network: <c>localhost</c>, a loopback, private or link-local address (127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12,
-/// 192.168.0.0/16, 169.254.0.0/16, ::1, fc00::/7, fe80::/10) and a <c>.local</c> name. So a key, a message and a
-/// reply never cross the internet in the clear. An address may have a path (a service's <c>/api</c>), never a name
-/// and password, a query or a fragment. Without a scheme <c>http://</c> is taken, as for <c>127.0.0.1:9931</c>.
-/// Pure: the address is read, not resolved.
+/// The address of a chat server, checked before anything is sent to it (SPEC.md CH-7.2; root CLAUDE.md rule 8;
+/// batch C5, the maintainer's answer of 2026-12-01): <c>https://</c> alone, to every server, this computer and the
+/// local network included, so that nothing of a conversation crosses any network in the clear; the server's
+/// certificate is Windows' to verify or the user's to trust once (<see cref="ServerTrust"/>). Plain <c>http://</c> is
+/// refused for every address, with what to do instead. An address may have a path (a service's <c>/api</c>), never a
+/// name and password, a query or a fragment. Without a scheme <c>https://</c> is taken, as for
+/// <c>127.0.0.1:9931</c>. <see cref="IsLocal"/> still tells this computer and the local network from the internet,
+/// which decides the proxy (<c>AxKitHttp.ForChat</c>). Pure: the address is read, not resolved.
 /// </summary>
 public static class AddressRule
 {
-    /// <summary>The address made plain (<c>http://127.0.0.1:9931</c>, a path kept without its last slash), or why it is refused, in words to say.</summary>
+    /// <summary>The words of a plain <c>http://</c> address refused (C5): why, and what to do.</summary>
+    public const string PlainHttpWords = "axChat speaks only https, so that nothing of a conversation crosses any network in the clear, this computer's included: type the server's https:// address, or use the server axChat starts, which speaks https (Session, Start the server)";
+
+    /// <summary>The address made plain (<c>https://127.0.0.1:9931</c>, a path kept without its last slash), or why it is refused, in words to say.</summary>
     public static (Uri? Address, string? Refusal) Check(string typed)
+    {
+        var (uri, refusal) = Read(typed);
+        if (uri is null)
+        {
+            return (null, refusal);
+        }
+
+        return uri.Scheme == "https" ? (uri, null) : (null, PlainHttpWords);
+    }
+
+    /// <summary>
+    /// An address read as <see cref="Check"/> reads it, a plain <c>http://</c> one taken too: for a kept connection of
+    /// an earlier version, which stays in the settings with its name and its system prompt, and whose opening says
+    /// <see cref="PlainHttpWords"/> in the connection form, with its address to change.
+    /// </summary>
+    public static (Uri? Address, string? Refusal) Read(string typed)
     {
         var text = typed.Trim();
         if (text.Length == 0)
         {
-            return (null, "Type the server's address, such as http://127.0.0.1:9931");
+            return (null, "Type the server's address, such as https://127.0.0.1:9931");
         }
 
         if (!text.Contains("://", StringComparison.Ordinal))
         {
-            text = "http://" + text;
+            text = "https://" + text;
         }
 
         if (!Uri.TryCreate(text, UriKind.Absolute, out var uri) || uri.Host.Length == 0)
         {
-            return (null, $"{typed.Trim()} is no address: type it as http://127.0.0.1:9931 or https:// and the server's name");
+            return (null, $"{typed.Trim()} is no address: type it as https:// and the server's name or address, such as https://127.0.0.1:9931");
         }
 
         if (uri.Scheme is not ("http" or "https"))
         {
-            return (null, "An address starts with http:// or https://");
+            return (null, "An address starts with https://");
         }
 
         if (uri.UserInfo.Length > 0)
@@ -46,11 +66,6 @@ public static class AddressRule
         if (uri.Query.Length > 0 || uri.Fragment.Length > 0)
         {
             return (null, "An address with a question mark or a number sign in it is not taken: type the server's address alone");
-        }
-
-        if (uri.Scheme == "http" && !IsLocal(uri.Host))
-        {
-            return (null, $"Plain http is taken only for this computer and the local network, and {uri.Host} is neither: what you send would cross the internet unencrypted. Use the server's https:// address");
         }
 
         var path = uri.AbsolutePath.TrimEnd('/');

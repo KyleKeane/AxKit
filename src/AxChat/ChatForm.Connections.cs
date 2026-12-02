@@ -75,7 +75,9 @@ public sealed partial class ChatForm
     private void KeepConnection(Connection connection)
     {
         var address = connection.Address.AbsoluteUri.TrimEnd('/');
-        _settings.LastConnection = Connections.Keep(_settings.Connections, connection.Dialect.Name, address, connection.Model, connection.Started);
+        // CH-7.2 (C5): the certificate trusted for its server kept with it, sealed in the settings.
+        var certificate = connection.Started ? string.Empty : _trust.PinOf(connection.Address) ?? string.Empty;
+        _settings.LastConnection = Connections.Keep(_settings.Connections, connection.Dialect.Name, address, connection.Model, connection.Started, certificate);
         if (connection.Started)
         {
             _settings.ChatModel = connection.Model;
@@ -170,8 +172,17 @@ public sealed partial class ChatForm
         // The name selected, so that what is typed replaces it; the button's letter (Alt+R) removes from anywhere in the form.
         controls.StartIn(name, selectContents: true);
         controls.AddButton("&Remove this connection", () => CloseNotice(() => RemoveConnection(connection.Name)));
+        var trusted = string.Empty;
+        if (connection.Certificate.Length > 0)
+        {
+            // CH-7.2 (C5): a certificate trusted for this connection's server is removed here alone, so that a new one
+            // is asked about at the next connection.
+            controls.AddButton("Forget the &trusted certificate", () => CloseNotice(() => ForgetCertificate(connection.Name)));
+            trusted = $" The certificate you trusted for its server has the fingerprint {ServerTrust.Grouped(connection.Certificate)}; Forget the trusted certificate removes it, and the next connection asks again.";
+        }
+
         var where = connection.Started ? "the llama.cpp server axChat starts itself" : connection.Address;
-        ShowForm("Connection", $"The connection {connection.Name}: {where}. Change its name or its system prompt and press Save, or press Remove this connection. The system prompt is kept with the connection in axChat's settings, encrypted for your Windows account. Its key, if one is kept, stays until Session, Forget the kept key.", controls, "&Save",
+        ShowForm("Connection", $"The connection {connection.Name}: {where}. Change its name or its system prompt and press Save, or press Remove this connection. The system prompt is kept with the connection in axChat's settings, encrypted for your Windows account. Its key, if one is kept, stays until Session, Forget the kept key.{trusted}", controls, "&Save",
             () =>
             {
                 var old = connection.Name;
@@ -210,9 +221,71 @@ public sealed partial class ChatForm
             cancelled: () => Announce(EventKind.Cancelled, "Cancelled", true));
     }
 
+    /// <summary>The certificate trusted for a kept connection's server forgotten (CH-7.2, C5): its pin removed from the settings and from this window; the next connection asks again.</summary>
+    private void ForgetCertificate(string name)
+    {
+        if (Connections.Find(_settings.Connections, name) is not { } connection)
+        {
+            Refuse($"No connection is kept by the name {name}");
+            return;
+        }
+
+        connection.Certificate = string.Empty;
+        if (AddressRule.Check(connection.Address).Address is { } address)
+        {
+            _trust.Pin(address, null);
+        }
+
+        SaveSettings();
+        Announce(EventKind.Done, $"The trusted certificate of {name} is forgotten: the next connection asks again", true);
+    }
+
+    /// <summary>Each kept connection's trusted certificate pinned in this window (CH-7.2, C5), at its start.</summary>
+    private void PinKeptCertificates()
+    {
+        foreach (var connection in _settings.Connections)
+        {
+            if (connection.Certificate.Length > 0 && AddressRule.Check(connection.Address).Address is { } address)
+            {
+                _trust.Pin(address, connection.Certificate);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The question of a certificate Windows could not verify (CH-7.2, C5), asked once, in a notice whose list starts
+    /// on Do not trust (trusting is the choice that needs care), with the fingerprint in groups, the subject and the
+    /// dates: Trust pins it for the address and connects again (<paramref name="again"/>), and the connection keeps it;
+    /// Do not trust connects nothing (<paramref name="refused"/>).
+    /// </summary>
+    private void AskTrust(SeenCertificate seen, Uri address, Action again, Action refused)
+    {
+        // CH-7.4: fixed words only.
+        Log.Info("axChat: a server's certificate was not verified by Windows: asked");
+        ShowNotice(Notice.Ask(ServerTrust.QuestionTitle(address.Host), ServerTrust.QuestionWords(address.Host, seen),
+            "&Trust this certificate", () =>
+            {
+                _trust.Pin(address, seen.Fingerprint);
+                Announce(EventKind.Busy, $"Trusted for {address.Host}: connecting", false);
+                again();
+            },
+            "&Do not trust", refused,
+            cancelIsDefault: true));
+    }
+
+    /// <summary>The words after Do not trust (C5).</summary>
+    private static string TrustRefusedWords(Uri address) =>
+        $"The certificate of {address.Host} was not trusted, so axChat did not connect to it";
+
     /// <summary>A kept connection removed (Session, Connections): the one used last too, so that the next start opens the form or another.</summary>
     private void RemoveConnection(string name)
     {
+        if (Connections.Find(_settings.Connections, name) is { Certificate.Length: > 0 } pinned && AddressRule.Check(pinned.Address).Address is { } address)
+        {
+            // C5: its trusted certificate goes with it.
+            _trust.Pin(address, null);
+        }
+
         if (!Connections.Remove(_settings.Connections, name))
         {
             Refuse($"No connection is kept by the name {name}");
@@ -249,7 +322,7 @@ public sealed partial class ChatForm
         Announce(EventKind.Busy, "Asking the server for its models", false);
         Do(async () =>
         {
-            var answer = await Task.Run(() => ChatRun.ModelsAsync(AxKitHttp.ForChat(connection.Local), connection.Address, connection.Key, _closing.Token));
+            var answer = await Task.Run(() => ChatRun.ModelsAsync(Http(connection.Local), connection.Address, connection.Key, _closing.Token));
             if (IsDisposed || !ReferenceEquals(_connection, connection))
             {
                 return;

@@ -69,15 +69,18 @@ when you send a report; axChat's last below:
   where this copy cannot send at all, the notice offers to copy the report, not encrypted, to your own
   clipboard. GitHub's privacy statement applies to what is posted: <https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement>.
 - **axChat, your conversation with a language model** (`docs/axChat/SPEC.md` CH-7). axChat talks to the chat server
-  you name in its connection form, llama.cpp's server on your computer (`http://127.0.0.1:9931` at first) or any
+  you name in its connection form, llama.cpp's server on your computer (`https://127.0.0.1:9931` at first) or any
   server of the OpenAI-compatible API, and to no other address. Nothing is sent before you press Go or open a kept
   connection (at the start, the one you used last), and nothing while the window is idle but the once-a-second look
   at a model you asked the server to load or unload. Go sends one `GET <your address>/v1/models`, the server's list of models; each message you send
   is one `POST <your address>/v1/chat/completions` that carries the whole conversation of that window so far (the
   servers remember nothing between requests), and the reply is read as the server writes it. The requests carry
-  `User-Agent: AxKit/<version>` and, when you typed one, your key as `Authorization: Bearer <key>`. Plain `http://` is
-  taken only for your computer and your local network (localhost, a private or link-local address, a `.local` name);
-  any other server must be `https://`. A server on your computer or local network is reached directly, never through
+  `User-Agent: AxKit/<version>` and, when you typed one, your key as `Authorization: Bearer <key>`. Every request is
+  `https://` (since batch C5, 2026-12-01): plain `http://` is refused for every address, your computer and your local
+  network included, so that nothing of a conversation crosses any network in the clear. A server's certificate is
+  taken when Windows verifies it; any other stops the connection before the request goes out and is asked about once,
+  with its fingerprint, and the one you trust is kept with the connection in `%APPDATA%\AxKit\axChat.json` (its
+  fingerprint, sealed), a different one later refused. A server on your computer or local network is reached directly, never through
   a proxy; a server on the internet through your system's proxy, as your browser reaches it. No redirect is followed.
   What the server does with your words is its own: a server on your computer keeps them on your computer; a service
   on the internet receives them under its own terms. axChat keeps no conversation until you turn on Options, Keep
@@ -116,7 +119,13 @@ when you send a report; axChat's last below:
   so the key keeps out other accounts, not your own programs); its search path for libraries is its own folder and
   Windows' own folders alone, never a folder of your `PATH`. Only the program and libraries you approved are
   started: the program is started paused and inside its job, checked to be that very file with no library added, and
-  only then let run, and every one of those files is held unchanged while it runs. axChat then talks to it on 127.0.0.1 as to any chat server: its health
+  only then let run, and every one of those files is held unchanged while it runs. It serves https with a certificate
+  axChat makes for it (self-signed, for 127.0.0.1 and ::1), kept with its key in
+  `%LOCALAPPDATA%\AxKit\axChat-server-certificate.key`, encrypted for your Windows account; at each start the key and
+  the certificate are written into a folder of that start alone under `%LOCALAPPDATA%\AxKit\axChat-server-start`, which
+  only your account may open, and removed as soon as the server answered, or when the start ends otherwise. Session,
+  Block the server's traffic shows the command of a Windows Firewall rule that blocks its program from anything but
+  your computer's loopback, for you to run as administrator; axChat runs nothing of it. axChat then talks to it on 127.0.0.1 as to any chat server: its health
   while it starts, once its models without the key (which it must refuse), its models, a load and an unload on
   Session, Models, and your conversation; never its request that downloads a model or the one that removes one. Its
   output is not read or kept. While it runs, axChat's watchdog reads Windows' tables of sockets and the server's

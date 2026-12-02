@@ -1,12 +1,12 @@
 # axChat NVDA test plan
 
-Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat.ps1` (or `.\run.ps1 -App chat`), with llama.cpp's server running on this computer (`llama-server.exe --host 127.0.0.1 -m <a model file>`; its default port 9931). Every step says what NVDA should read; a step that reads differently is a defect. The specification is `docs/axChat/SPEC.md` (CH-n.m). The window scripts `tests/scripts/axChat` play the same steps against a stand-in and hold what the window says; this plan is for what only NVDA can tell: what is spoken, in which order, and whether it is cut.
+Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat.ps1` (or `.\run.ps1 -App chat`), with llama.cpp's server running on this computer with a certificate of its own (`llama-server.exe --host 127.0.0.1 -m <a model file> --ssl-key-file <key.pem> --ssl-cert-file <certificate.pem>`; its default port 9931; axChat speaks https alone since batch C5), or the server axChat starts (section 6). Every step says what NVDA should read; a step that reads differently is a defect. The specification is `docs/axChat/SPEC.md` (CH-n.m). The window scripts `tests/scripts/axChat` play the same steps against a stand-in and hold what the window says; this plan is for what only NVDA can tell: what is spoken, in which order, and whether it is cut.
 
 ## 1. Start and connect (CH-1, CH-2)
 
 1. Start axChat with no connection kept (a fresh settings file): NVDA reads "axChat window", then the connection form's first field, "Choose the kind of server, list, llama.cpp server", then "Connect, form". Nothing else. (With a connection kept, the start opens it with no form: section 8.)
-2. Tab: "Type the server's address, edit, http://127.0.0.1:9931". Tab: the key field, read as protected, its name an instruction.
-3. Enter: "Connecting", then "Connected to llama.cpp server, model <the model file's name>"; the focus in "Message, edit". The title reads "<model>, axChat".
+2. Tab: "Type the server's address, edit, https://127.0.0.1:9931". Tab: the key field, read as protected, its name an instruction.
+3. Enter: "Connecting", then the notice "Trust this certificate for 127.0.0.1?, form", its text read whole (why Windows could not verify it, the fingerprint in groups of four, the name, the dates, that the list starts on Do not trust), the focus on "Do not trust". Alt+T: "Trusted for 127.0.0.1: connecting", then "Connected to llama.cpp server, model <the model file's name>"; the focus in "Message, edit". The title reads "<model>, axChat".
 4. F1: the command palette; Help, Keyboard shortcuts: the text starts axChat's part with who writes the replies and that they can be wrong.
 5. Session, Connect to, End, Enter ("A new connection: the form"), with the server stopped: Go: "Not connected, form. Not connected. The server at 127.0.0.1 could not be reached: ...". Escape: "Still connected as before".
 
@@ -27,14 +27,21 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 ## 4. Failures (CH-2.3, CH-4.6, CH-7.2)
 
 1. Start the server with `--api-key <a test key>`; connect without the key: "The key was not accepted. The server said: Invalid API Key". Type the key, Go: connected. Close and start axChat: the key field says a key is kept.
-2. Type `http://example.com:9931` and Go: the refusal said, the focus in the address field.
+2. Type `http://example.com:9931` and Go, then `http://127.0.0.1:9931`: each time "axChat speaks only https, so that nothing of a conversation crosses any network in the clear, this computer's included: ..." said whole, the focus in the address field.
 3. Stop the server while a reply arrives: "Failed: The server closed the reply before its end".
 4. Send a message, type a few words in the field at once, and stop the reply with Ctrl+I before its first words: "Stopped. The field held other text: the message is written out at the end of the conversation"; the words typed stay in the field; Alt+2, Control+End: the message under the line that says why (CH-4.6).
 5. With a key kept, restart the server with another key and send a message: "Failed: The key was not accepted ..."; Session, Connect to: the key field no longer says a key is kept (CH-2.3).
 
+## 4b. Certificates (CH-7.2, batch C5; window scripts 01 and 12)
+
+1. At the trust question of section 1, Enter on Do not trust: "Not connected, form. Not connected. The certificate of 127.0.0.1 was not trusted, so axChat did not connect to it. ..." said whole.
+2. Restart the server with another certificate; send a message: "Failed: The server at 127.0.0.1 could not be reached: its certificate is not trusted, so the connection was stopped before the request went out", no question. Session, Connect to, Enter: "Not connected", with both fingerprints in groups, read whole and not cut.
+3. Session, Connections, Enter on the connection: its text names the trusted fingerprint; Alt+T: "The trusted certificate of ... is forgotten: the next connection asks again". Connect: the question again.
+4. Session, Block the server's traffic: the notice read whole, the command last; Enter (Copy the command): "Copied: run it in PowerShell opened as administrator"; the notice stays; Escape closes it. Paste the clipboard into axDown: the command, the program's path in single quotes.
+
 ## 4a. Nothing leaves the window (CH-2.4a, CH-7.5)
 
-1. With a conversation, Session, Connect to, another address (the same server under `http://localhost:9931`), Go: "Start a new conversation?, form" with its text, the list on New conversation. Escape: "Still connected as before", the conversation as it was. Again with Enter: "Connected to ...", the conversation empty but for the connection's line and the caution.
+1. With a conversation, Session, Connect to, another address (the same server under `https://localhost:9931`), Go: "Start a new conversation?, form" with its text, the list on New conversation. Escape: "Still connected as before", the conversation as it was. Again with Enter: "Connected to ...", the conversation empty but for the connection's line and the caution.
 2. Shift+F1: the refusal's sound and "AI help is not offered in axChat: what this window holds stays on this computer". Nothing else opens.
 3. F4: the report form's text said as it opens, with "Nothing of the conversation is in this report: axChat adds its commands and the titles of its notices alone." Tab to the check box, check it, Tab: what is sent holds no line of the reply. Escape.
 4. Ctrl+N and Enter: "New conversation"; Alt+2: the caution stands in the new conversation.
@@ -48,7 +55,7 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 ## 6. The server axChat starts (CH-10.1, CH-10.2, CH-10.5)
 
 1. With no server program chosen, Session, Start the server: the Windows file picker titled "Choose llama.cpp's server, llama-server.exe", then the folder picker; choose llama-server.exe of b12810 and a folder with one or more GGUF files. "The server program is llama-server.exe, approved; its SHA-256 begins ...", then "Starting llama.cpp's server", then the list "Choose the model" (or, with one model, "Connected" at once): Enter. "Connected to llama.cpp server, model ...", the focus in the message field; Alt+2: the line "The server program llama-server.exe is approved: SHA-256 ..." with the hash in full. Send a message: the reply as in section 2.
-2. Task Manager or `Get-Process llama-server`: the server runs; `netstat -ano` shows it and its model process listening on 127.0.0.1 alone; its command line holds no key and no `--api-key-file`. A request to the model process's port without the key (`curl http://127.0.0.1:<its port>/v1/models`) is refused, 401.
+2. Task Manager or `Get-Process llama-server`: the server runs; `netstat -ano` shows it and its model process listening on 127.0.0.1 alone; its command line holds no key and no `--api-key-file`. A request to the model process's port without the key (`curl -k https://127.0.0.1:<its port>/v1/models`, or `http://` where the router starts its model processes without the certificate) is refused, 401. The folder `%LOCALAPPDATA%\AxKit\axChat-server-start` holds no folder once the server answered.
 3. Session, Stop the server: "llama.cpp's server is stopped"; the status bar says Not connected; no llama-server process is left.
 4. Session, Start the server again: no picker; "Connected ..." with the model chosen before, no list. End the server's process from Task Manager: "llama.cpp's server ended by itself, code ...".
 5. Close axChat while the server runs: no llama-server process is left. Start axChat: the question "Start llama.cpp's server?", read with its text, on "Start it"; Enter: "Opening llama.cpp server, started by axChat", the server started again and connected. Again, and No: the connection form.

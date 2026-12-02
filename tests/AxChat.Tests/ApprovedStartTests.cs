@@ -40,7 +40,7 @@ public sealed class ApprovedStartTests : IDisposable
         return path;
     }
 
-    private LaunchPlan Plan(string program) => new(program, 50124, _temp.Path, Path.Combine(_temp.Path, "none.ini"), 1);
+    private LaunchPlan Plan(string program) => new(program, 50124, _temp.Path, Path.Combine(_temp.Path, "none.ini"), 1, Path.Combine(_temp.Path, "none-key.pem"), Path.Combine(_temp.Path, "none-certificate.pem"));
 
     private static FileIdentity IdentityOfFile(string path)
     {

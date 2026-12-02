@@ -9,7 +9,12 @@
 // it, its reads in their recorded timing; then it closes the connection, as the recorded server did. The script
 // chooses the recordings by the address it types into axChat's form:
 //
-//   http://127.0.0.1:<port>/<models recording>/<reply recording>
+//   https://127.0.0.1:<port>/<models recording>/<reply recording>
+//
+// It speaks https alone, as axChat does (batch C5), with a certificate it makes for 127.0.0.1 at its start, which no
+// authority vouches for: the first connection of a window asks "Trust this certificate for 127.0.0.1?", and a script
+// answers it. A models recording written "renew-<recording>" makes the stand-in take a second certificate of its own
+// once it has answered it, for every connection after: the changed certificate axChat refuses.
 //
 // so that GET <that address>/v1/models is answered with <models recording>.http and POST
 // <that address>/v1/chat/completions with <reply recording>.http ("models/reply-lines", "models-no-key/reply-short",
@@ -27,7 +32,11 @@
 // and the recording it answered with, into the run's console.
 
 using System.Net;
+using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Authentication;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
 namespace AxAutomate;
@@ -57,8 +66,18 @@ internal sealed class ChatStandIn : IDisposable
     /// <summary>The router's state for this script: what a load and an unload changed.</summary>
     private readonly LlamaStandIn.RouterState _router = new();
 
+    /// <summary>A models recording written so makes the stand-in take its second certificate once it has answered it.</summary>
+    private const string RenewPrefix = "renew-";
+
+    /// <summary>The certificate the stand-in answers with: the first until a <see cref="RenewPrefix"/> recording was answered, then the second.</summary>
+    private volatile X509Certificate2 _certificate;
+
+    private readonly X509Certificate2 _second;
+
     private ChatStandIn(int port, string folder, Action<string> say)
     {
+        _certificate = TestCertificate();
+        _second = TestCertificate();
         _folder = folder;
         _routerFolder = Path.Combine(Path.GetDirectoryName(folder)!, "llama-router");
         _say = say;
@@ -100,6 +119,21 @@ internal sealed class ChatStandIn : IDisposable
         _listener.Stop();
     }
 
+    /// <summary>
+    /// A certificate of the stand-in's own for 127.0.0.1, made new for each script, which no authority vouches for (C5);
+    /// read back from a PKCS#12 of its own, since Windows' TLS takes no key made in memory alone. Never written to disk.
+    /// </summary>
+    private static X509Certificate2 TestCertificate()
+    {
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var request = new CertificateRequest("CN=axKit's chat stand-in", key, HashAlgorithmName.SHA256);
+        var names = new SubjectAlternativeNameBuilder();
+        names.AddIpAddress(IPAddress.Loopback);
+        request.CertificateExtensions.Add(names.Build());
+        using var made = request.CreateSelfSigned(DateTimeOffset.Now.AddMinutes(-5), DateTimeOffset.Now.AddDays(1));
+        return X509CertificateLoader.LoadPkcs12(made.Export(X509ContentType.Pfx), null);
+    }
+
     private async Task AcceptLoop()
     {
         while (!_stop.IsCancellationRequested)
@@ -124,7 +158,9 @@ internal sealed class ChatStandIn : IDisposable
         {
             try
             {
-                var stream = client.GetStream();
+                // C5: https alone, as axChat speaks it, with the stand-in's certificate of the moment.
+                await using var stream = new SslStream(client.GetStream(), leaveInnerStreamOpen: false);
+                await stream.AuthenticateAsServerAsync(_certificate, clientCertificateRequired: false, checkCertificateRevocation: false);
                 var request = await LlamaStandIn.Request.Read(stream);
                 var method = request.Method;
                 // An address under /router is llama.cpp's router (CH-10.3): its recordings, with the state a load and
@@ -135,6 +171,12 @@ internal sealed class ChatStandIn : IDisposable
                 if (late)
                 {
                     name = name![LatePrefix.Length..];
+                }
+
+                var renew = !routed && name is not null && name.StartsWith(RenewPrefix, StringComparison.Ordinal);
+                if (renew)
+                {
+                    name = name![RenewPrefix.Length..];
                 }
 
                 var file = name is null ? null : Path.Combine(routed ? _routerFolder : _folder, name + ".http");
@@ -167,10 +209,17 @@ internal sealed class ChatStandIn : IDisposable
                     await stream.WriteAsync(bytes.AsMemory(offset, length), _stop.Token);
                     await stream.FlushAsync(_stop.Token);
                 }
+
+                if (renew)
+                {
+                    // Every connection after this answer gets the second certificate: a changed one, which axChat refuses.
+                    _say("   chat stand-in: its certificate changed");
+                    _certificate = _second;
+                }
             }
-            catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException)
+            catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException or AuthenticationException)
             {
-                // The window closed the connection (its stop key) or the script ended: nothing more to send.
+                // The window closed the connection (its stop key), refused the certificate, or the script ended: nothing more to send.
             }
         }
     }

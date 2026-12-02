@@ -40,6 +40,18 @@ public sealed partial class ChatForm : ConversationForm
     private readonly ToolStripMenuItem _speakItem;
     private Connection? _connection;
 
+    /// <summary>The trust of the servers' certificates (CH-7.2, batch C5): each kept connection's trusted certificate pinned, and the certificate a connection refused, for the question.</summary>
+    private readonly ServerTrust _trust = new();
+
+    /// <summary>This window's two clients (CH-7.1), made at their first use, each asking <see cref="_trust"/> before anything is sent.</summary>
+    private HttpClient? _httpLocal;
+
+    private HttpClient? _httpRemote;
+
+    /// <summary>The client for a server on this computer or the local network (no proxy), or for one on the internet.</summary>
+    private HttpClient Http(bool local) =>
+        local ? _httpLocal ??= AxKitHttp.ForChat(local: true, _trust.Check) : _httpRemote ??= AxKitHttp.ForChat(local: false, _trust.Check);
+
     /// <summary>The request running, cancelled by the stop key; null while none runs.</summary>
     private CancellationTokenSource? _run;
 
@@ -77,6 +89,7 @@ public sealed partial class ChatForm : ConversationForm
         _transcript = transcript;
         _openName = openName;
         _transcript.ShowThinking = settings.ShowThinking;
+        PinKeptCertificates();
         SetTitle(null);
 
         // ---- menus and keys (CH-8.1): one command list (docs/axKit/app-kit.md AK-2), each key from the tables ----
@@ -98,6 +111,8 @@ public sealed partial class ChatForm : ConversationForm
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Choose the model fo&lder...", null, (_, _) => ChooseModelFolder()), CommandMark.Change));
         // CH-10.6: the watchdog's state on demand, the window's own reading on the bundle's read in full key.
         Add(session, new Command("S&afety", AxChatKeys.Safety, SaySafety) { Mark = CommandMark.Read });
+        // CH-10.6 (C5): the firewall rule offered, never run by axChat: a notice with the command and Copy.
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Block the server's traffic...", null, (_, _) => ShowFirewallRule()), CommandMark.Open));
         session.DropDownItems.Add(new ToolStripSeparator());
         session.DropDownItems.Add(CreateExitItem());
 
@@ -218,6 +233,8 @@ public sealed partial class ChatForm : ConversationForm
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         SettleKeeping();
+        _httpLocal?.Dispose();
+        _httpRemote?.Dispose();
         base.OnFormClosed(e);
     }
 
@@ -296,8 +313,11 @@ public sealed partial class ChatForm : ConversationForm
     /// </summary>
     private void Go(ChatDialect dialect, string addressText, string typedKey, string? keptModel = null)
     {
-        if (AddressRule.Check(addressText) is not { Address: { } address })
+        var (checkedAddress, refusal) = AddressRule.Check(addressText);
+        if (checkedAddress is not { } address)
         {
+            // A kept connection of an earlier version with a plain http address (C5): the form, with why.
+            ShowConnectForm(refusal, dialect, addressText);
             return;
         }
 
@@ -321,7 +341,7 @@ public sealed partial class ChatForm : ConversationForm
                 // Root rule 3: the kept key is read off the window's thread, as the request runs.
                 kept = await Task.Run(() => ChatKeys.Read(AppPaths.ChatKeysFolder, address));
                 var key = typedKey.Length > 0 ? typedKey : kept;
-                answer = await Task.Run(() => ChatRun.ModelsAsync(AxKitHttp.ForChat(local), address, key, _closing.Token));
+                answer = await Task.Run(() => ChatRun.ModelsAsync(Http(local), address, key, _closing.Token));
             }
             finally
             {
@@ -335,6 +355,22 @@ public sealed partial class ChatForm : ConversationForm
 
             // CH-7.4: numbers and fixed words only.
             Log.Info($"axChat: the model list answered {answer.Status} in {clock.ElapsedMilliseconds} ms, {answer.Models?.Count ?? 0} models");
+            if (answer.Failure is not null && _trust.Refused(address) is { } seen)
+            {
+                // CH-7.2 (C5): a certificate Windows could not verify is asked about once; one other than the trusted
+                // one is refused with both fingerprints, never asked again.
+                if (seen.State == TrustState.Unknown)
+                {
+                    AskTrust(seen, address, () => Go(dialect, addressText, typedKey, keptModel), () => ShowConnectForm(TrustRefusedWords(address), dialect, addressText));
+                }
+                else
+                {
+                    ShowConnectForm(ServerTrust.ChangedWords(address.Host, seen), dialect, addressText);
+                }
+
+                return;
+            }
+
             if (answer.Failure is { } failure)
             {
                 if (ChatKeys.Refused(answer.Status) && typedKey.Length == 0 && kept is not null)
@@ -561,7 +597,7 @@ public sealed partial class ChatForm : ConversationForm
         EventDoor.Raise(EventKind.Sent);
         EventDoor.Working(true);
         UpdateStatus();
-        var http = AxKitHttp.ForChat(connection.Local);
+        var http = Http(connection.Local);
         Do(async () =>
         {
             // The second guard (the second look at C1, M1): a request that ends without its end event, whatever the

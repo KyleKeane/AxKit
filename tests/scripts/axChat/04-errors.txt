@@ -1,39 +1,46 @@
 # Workflow: Hear why the server did not answer
 # axChat: a failure says what happened in the server's own words (docs/axChat/SPEC.md CH-2.3, CH-4.6, CH-7.2; its
-# nvda-test-plan.md section 4): a key refused at Go, an address plain http may not reach, a refused request, a model
+# nvda-test-plan.md section 4): a key refused at Go, a plain http address refused, a refused request, a model
 # still loading. The stand-in plays the recorded errors of llama.cpp's server.
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39934
-file home\AxKit\axChat.json {"checkForUpdates": false}
+file home\AxKit\axChat.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "https://127.0.0.1:39934/models-no-key/reply-short"}
 
 start chat
 expect state "notice":"Connect"
 
 # Goal: Hear that the key was not accepted
-# CH-2.3: one notice, the form again with what was typed, the server's words in it.
-keys tab
-keys ctrl+a
-type http://127.0.0.1:39934/models-no-key/reply-short
+# CH-2.3: one notice, the form again with what was typed, the server's words in it. The form starts with the address
+# of the last connection (the settings above), so Go is the first action.
 wait 1100
 keys enter
+# CH-7.2: the stand-in's own certificate, trusted once (script 01 says the question whole).
+expect state "notice":"Trust this certificate for 127.0.0.1?"
+wait 1100
+keys alt+t
 expect said ♪ Notice
 expect said The key was not accepted. The server said: Invalid API Key
 expect state "notice":"Not connected"
 
-# Check: An address plain http may not reach is refused before anything is sent
-# CH-7.2: plain http for this computer and the local network alone; the focus stays in the address.
+# Check: A plain http address is refused before anything is sent, this computer's too
+# CH-7.2 (batch C5): https alone, to every server; the words say why and what to do; the focus stays in the address.
 keys tab
 keys ctrl+a
 type http://api.example.com:9931
 wait 1100
 keys enter
-expect said Plain http is taken only for this computer and the local network
+expect said axChat speaks only https, so that nothing of a conversation crosses any network in the clear, this computer's included
+expect state "notice":"Not connected"
+keys ctrl+a
+type http://127.0.0.1:39934/models/bad-request
+keys enter
+expect said axChat speaks only https
 expect state "notice":"Not connected"
 
 # Goal: Hear a request the server refused
 # CH-4.6: "Failed:" and the server's words; the message comes back into the field to be sent again.
 keys ctrl+a
-type http://127.0.0.1:39934/models/bad-request
+type https://127.0.0.1:39934/models/bad-request
 keys enter
 expect said Connected to llama.cpp server
 wait 1100
@@ -55,7 +62,7 @@ keys enter
 expect state "notice":"Connect"
 keys tab
 keys ctrl+a
-type http://127.0.0.1:39934/models/loading
+type https://127.0.0.1:39934/models/loading
 wait 1100
 keys enter
 expect said Connected to llama.cpp server
@@ -77,7 +84,7 @@ keys enter
 expect state "notice":"Connect"
 keys tab
 keys ctrl+a
-type http://127.0.0.1:39934/models/wrong-key
+type https://127.0.0.1:39934/models/wrong-key
 keys tab
 type fixture-key-not-secret
 wait 1100

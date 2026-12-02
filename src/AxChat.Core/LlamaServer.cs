@@ -3,8 +3,8 @@ using System.Security.Cryptography;
 
 namespace AxChat.Core;
 
-/// <summary>What one start of llama-server is given (docs/axChat/local-system.md section 4): the program, the free port, the user's model folder, axKit's preset file and how many models may be loaded at once. The key goes in the environment (<see cref="LlamaServer.Environment"/>).</summary>
-public sealed record LaunchPlan(string Program, int Port, string ModelsFolder, string PresetFile, int ModelsMax);
+/// <summary>What one start of llama-server is given (docs/axChat/local-system.md section 4): the program, the free port, the user's model folder, axKit's preset file, how many models may be loaded at once, and the start's key files of axChat's certificate (<see cref="ServerKeyFiles"/>, C5). The key goes in the environment (<see cref="LlamaServer.Environment"/>).</summary>
+public sealed record LaunchPlan(string Program, int Port, string ModelsFolder, string PresetFile, int ModelsMax, string KeyFile, string CertificateFile);
 
 /// <summary>
 /// The launcher of llama.cpp's server, the one place of axKit that knows how <c>llama-server.exe</c> is started (root
@@ -82,8 +82,9 @@ public static class LlamaServer
     /// <summary>
     /// The arguments of a start, in order, exactly: <c>--host 127.0.0.1 --port &lt;port&gt; --cors-origins localhost
     /// --no-ui --offline --models-dir &lt;folder&gt; --models-preset &lt;file&gt; --models-max &lt;n&gt;</c>, with
-    /// <c>n</c> from 1 to <see cref="MostModelsMax"/>. No model is named, so the server starts as the router of the
-    /// folder; the key is in the environment.
+    /// <c>n</c> from 1 to <see cref="MostModelsMax"/>, then <c>--ssl-key-file &lt;key&gt; --ssl-cert-file &lt;certificate&gt;</c>
+    /// (batch C5: https on this computer too, with axChat's own certificate). No model is named, so the server starts
+    /// as the router of the folder; the key is in the environment.
     /// </summary>
     public static IReadOnlyList<string> Arguments(LaunchPlan plan) =>
     [
@@ -95,6 +96,8 @@ public static class LlamaServer
         "--models-dir", plan.ModelsFolder,
         "--models-preset", plan.PresetFile,
         "--models-max", Math.Clamp(plan.ModelsMax, 1, MostModelsMax).ToString(System.Globalization.CultureInfo.InvariantCulture),
+        "--ssl-key-file", plan.KeyFile,
+        "--ssl-cert-file", plan.CertificateFile,
     ];
 
     /// <summary>Whether a build's help says that it takes its key from <see cref="KeyVariable"/>; a build that does not would run without one, so its start is refused.</summary>
@@ -247,8 +250,8 @@ public static class LlamaServer
         return used;
     }
 
-    /// <summary>The address of the server on a port, as axChat's connection takes it.</summary>
-    public static Uri Address(int port) => new($"http://{Host}:{port}");
+    /// <summary>The address of the server on a port, as axChat's connection takes it: https, with axChat's own certificate (C5).</summary>
+    public static Uri Address(int port) => new($"https://{Host}:{port}");
 
     /// <summary>A new key for the server: 32 random bytes, as 64 small hexadecimal letters.</summary>
     public static string NewKey() => Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();

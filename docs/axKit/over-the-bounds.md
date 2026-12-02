@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-954 goals counted: 87 over four actions, 96 at four, 771 within three.
+957 goals counted: 87 over four actions, 97 at four, 773 within three.
 The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -33,7 +33,7 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 
 ### At four actions, over the ideal three
 
-- **Hear why the server did not answer: Hear a request the server refused**, 4 actions (`tests/scripts/axChat/04-errors.txt`): Ctrl+A; Type "http://127.0.0.1:39934/models/..." and Enter; Type "Hello there." and Enter; Alt+2 (Conversation).
+- **Hear why the server did not answer: Hear a request the server refused**, 4 actions (`tests/scripts/axChat/04-errors.txt`): Ctrl+A; Type "https://127.0.0.1:39934/models..." and Enter; Type "Hello there." and Enter; Alt+2 (Conversation).
 - **List the server's models and load one: List the models and load one**, 4 actions (`tests/scripts/axChat/06-models.txt`): Models... (F1, its name and Enter: 2); Enter; Enter.
 - **List the server's models and load one: Unload a model**, 4 actions (`tests/scripts/axChat/06-models.txt`): Models... (F1, its name and Enter: 2); Enter; Enter.
 - **Open a kept connection by its name: Rename a kept connection**, 4 actions (`tests/scripts/axChat/07-kept-connection.txt`): Connections... (F1, its name and Enter: 2); Enter; Type "Lab model" and Enter.
@@ -43,6 +43,7 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 - **Keep a conversation and open it again: Open a kept conversation while connected to another server**, 4 actions (`tests/scripts/axChat/10-kept-conversations.txt`): Open a conversation... (F1, its name and Enter: 2); Enter; Enter.
 - **Keep a conversation and open it again: Send the opened conversation to the server in use, at your word**, 4 actions (`tests/scripts/axChat/10-kept-conversations.txt`): Enter; Alt+S; Alt+2 (Conversation); Alt+1 (Message field).
 - **Keep a conversation and open it again: Remove a kept conversation**, 4 actions (`tests/scripts/axChat/10-kept-conversations.txt`): Open a conversation... (F1, its name and Enter: 2); Delete; Alt+R.
+- **Hear that a server's certificate changed: Forget the trusted certificate**, 4 actions (`tests/scripts/axChat/12-certificate.txt`): Connections... (F1, its name and Enter: 2); End, Enter; Alt+T.
 
 ## axClaude
 

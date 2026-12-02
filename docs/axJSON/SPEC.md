@@ -204,12 +204,17 @@ not know has nothing to offer. JSON Schema stays a non-goal (G3).
 The maintainer's rules of 2026-11-30 for the bundle (AX-8.18): Alt with an arrow acts on the unit, Alt+Shift with it on
 the unit's parent; Ctrl with an arrow moves by the unit, Ctrl+Shift by the parent; Page goes to the edge. In axJSON
 the **unit** is the value the caret is in: a member with its name, or an element of an array (the innermost value at
-the caret, a member's key counting as the member and the place just after a value as the value, as AJ-5's `At`); its
-**parent** is the object or array that holds it. With the caret in a container and on none of its values (its brace,
-a blank line between members) the unit is the container itself.
+the caret, a member's key counting as the member and the place just after a value as the value, as AJ-5's `At`), and,
+where the caret is on none of a container's values, the value on the caret's line: the first one starting on that line
+at or after the caret (the caret in its indentation, after Home), else the last one ending on that line before the
+caret (after its comma, after End); its **parent** is the object or array that holds it. Only on a container's own
+bracket lines, on a blank line and on a comment line is the unit the container itself (the second look at c819ad0e,
+H1). The moves and the jumps take the unit by this one rule, at the caret, whichever end of a selection it stands at.
 
 - AJ-6.1 **The moves**, Actions → Move, each one undo step (AJ-2.5) and one sentence, the caret staying where it was in
-  the moved value; not in navigation mode, as every change:
+  the moved value (at its key where the caret was before it, at its end where it was after it); a value exchanged with
+  one written the same changes no character, and the caret goes to its new place, with no undo step; not in navigation
+  mode, as every change:
   - **Alt+Up and Alt+Down** (Value up, Value down): the value one place before or after among its siblings, "model
     moved after permissions, 2 of 3"; **Alt+Page Up and Alt+Page Down** (Value first, Value last): first or last, the
     others keeping their order, "model moved last, 3 of 3".
@@ -237,7 +242,8 @@ a blank line between members) the unit is the container itself.
   written `{}` or `[]`) and write it in with the comma it needs: after the target's last value, or after the parent,
   on a line of its own indented as its new neighbours (two spaces, or the file's own step, deeper than the line of an
   empty target), or on the container's one line when it is written on one (`[[1, 2], 3]` becomes `[[1, 2, 3]]`); the
-  value's own later lines are indented by the same step, and the text's own line ending is used. A trailing comma at
+  value's own later lines are indented by the same step, and the text's own line ending is used; the target's closing
+  bracket stays where it stood, on a line of its own or on its last value's line. A trailing comma at
   the end of the target is not kept. A comment beside a value that would leave its place (before or after it, or in
   the target by its closing bracket) refuses the move: "A comment stands beside model: move it by hand. Nothing moved".
 - AJ-6.2 **The jumps**, Navigate, after Next and Previous, in a JSON file (.json, .jsonc, and a new document): **Ctrl+Up
@@ -245,16 +251,19 @@ a blank line between members) the unit is the container itself.
   **Ctrl+Shift+Up and Ctrl+Shift+Down** (Previous and Next sibling of the parent) among the parent's, **Ctrl+Page Up and
   Ctrl+Page Down** (First sibling, Last sibling) to the first or the last; the caret at the member's key or the
   element's value, said as AJ-2.2 says it ("model: opus", "Item 2 of 5, Read"), one announcement. Where there is none,
-  or the caret is on it already, the edge sound alone, as the bundle's text keys (AX-8.19). With the caret in a
-  container and on none of its values, Ctrl with an arrow and Page goes among that container's values: from the
-  document's first brace (Ctrl+Home), Ctrl+Down reaches its first member. These six are the bundle's line and
+  or the caret is on it already, the edge sound alone, as the bundle's text keys (AX-8.19). With the caret on a blank
+  line or a comment line inside a container, or anywhere on the document's own value outside its members, Ctrl with
+  an arrow and Page goes among that container's values: from the document's first brace (Ctrl+Home), Ctrl+Down
+  reaches its first member; on a nested container's own bracket lines it is the unit, and they go among its
+  siblings. These six are the bundle's line and
   paragraph keys (AX-8.19), which go by value in a JSON file, the value being its unit (as the heading section is
   a Markdown file's parent in axDown, AD-2.3b); in a file of another kind opened in axJSON they go by line and
   paragraph and the Navigate items are unavailable (`EditorApp.StructuredFile`). Navigation mode leaves them to the
   window's commands in a JSON file.
 - AJ-6.3 **Where it is.** `AxJSON.Core/JsonMove` (pure: `Step`, `ToEdge`, `Into`, `Out`, each giving one `JsonEdit`
-  with its edge flag, and the six jumps as `Element`s), tested in `JsonMoveTests`; axJSON gives them to the shell as
-  data (`EditorApp.Moves`, `Places` and `StructuredFile`; `TextEditorForm.RunChange`, `ApplyEdit` and `GoToPlace`);
+  with its edge flag, and the six jumps as `Element`s), tested in `JsonMoveTests` and against a model of the moves
+  on generated documents in `JsonMovePropertyTests`; axJSON gives them to the shell as data (`EditorApp.Moves`, each
+  `AtCaret`, `Places` and `StructuredFile`; `TextEditorForm.RunChange`, `ApplyEdit` and `GoToPlace`);
   the keys are `AxJSONKeys`; the window in `tests/scripts/axJSON/08-moves-and-jumps.txt`.
 
 ## 5. Architecture
@@ -322,4 +331,8 @@ edit control holds it, every input is accepted without an exception, and the rep
 - 2026-12-01: the moves and jumps by value built (AJ-6, batch K4): Alt and Alt+Shift with the arrows and Page move the
   value and its parent, Ctrl and Ctrl+Shift with Up and Down and Ctrl+Page go to the siblings in a JSON file; Add a
   member's mnemonic is A (M is the Move submenu's); the window script `08-moves-and-jumps.txt`; the hearing is
-  owed (`docs/axKit/nvda-test-record.md`).
+  owed (`docs/axKit/nvda-test-record.md`). The same day, after the second look at it (batch K4b): the unit is the
+  value on the caret's line where the caret is in none (after Home or End), the container only on its bracket,
+  blank and comment lines; a value exchanged with an identical one puts the caret at its new place; a value moved
+  into a container whose bracket closes its last value's line leaves the bracket there; the moves and the jumps act
+  at the caret's end of a selection; `JsonMovePropertyTests` holds every move against a model.

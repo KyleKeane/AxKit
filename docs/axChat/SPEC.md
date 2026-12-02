@@ -347,15 +347,32 @@ Non-goals:
   half second until it answers, then once for its models without the key, which it must refuse (CH-10.1, CH-10.6). Every request is the one HTTP client's (`AxKit.Core/AxKitHttp`) and carries its
   `Outside call` comment (B-17). `PRIVACY.md`, `README.md`, `docs/axKit/README.md`, `SECURITY.md`, AX-11.11 and
   `tools/outside-calls.ps1`'s tables change in the build's first commit that makes a request.
-- CH-7.2 An address with `http://` (no encryption) is taken for this computer and the local network alone
-  (localhost, a private address range, a `.local` name); to any other address with a key it is refused with why, so
-  that a key never crosses the internet in the clear. Built stricter (2026-11-30, `AddressRule`; the brief of batch
-  C1, local-system.md D1: a conversation is as secret as a key): plain `http://` to any other address is refused,
-  key or no key; the ranges are 127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, ::1,
-  fc00::/7 and fe80::/10, and the names `localhost` and `.local`; an address with a name and password, a query or a
-  fragment is refused; one with a path is kept (a service's `/api`). A server on this computer or the local network
-  is reached with no proxy (`AxKitHttp.ChatLocal`), one on the internet through the system's proxy
-  (`AxKitHttp.ChatRemote`); neither follows a redirect, so that no request goes to an address the user did not give.
+- CH-7.2 **https to every server, this computer included** (batch C5, the maintainer's answer of 2026-12-01;
+  `AddressRule`, `ServerTrust`): plain `http://` is refused for every address, the loopback and the local network
+  included, before anything is sent, with why and what to do: "axChat speaks only https, so that nothing of a
+  conversation crosses any network in the clear, this computer's included: type the server's https:// address, or
+  use the server axChat starts, which speaks https (Session, Start the server)". An address typed without a scheme
+  is taken as `https://`; an address with a name and password, a query or a fragment is refused; one with a path is
+  kept (a service's `/api`). A kept connection of an earlier version with a plain `http://` address stays with its
+  name and system prompt, and its opening brings the connection form with those words and its address to change.
+  *The server's certificate*: one Windows verifies (it chains to an authority this computer trusts and names the
+  server: a Tailscale `*.ts.net` name with `tailscale cert`, an internal authority the computer trusts) is taken.
+  Otherwise (self-signed, an authority Windows does not know, a name that does not match) the connection is stopped
+  before the request goes out, and a notice asks once, "Trust this certificate for <host>?", with why Windows could
+  not verify it, its SHA-256 fingerprint read in groups of four, its subject and its dates; its list starts on **Do
+  not trust** and says why (trusting is the choice that needs care: a refusal-first question), and **Trust this
+  certificate** (Alt+T) connects again. A trusted fingerprint is kept with the connection (`KeptConnection.Certificate`,
+  sealed in the settings, AX-5.6: a pin written in by another program is not used, and each connection asks again,
+  "...changed outside axKit and are not used"); a later different certificate for that host and port is refused
+  with both fingerprints said ("The certificate of <host> is not the one you trusted for it, ... The trusted one's
+  fingerprint is ...; this one's is ..."), never asked about again, until the user removes the trusted one in
+  Session, Connections, the connection's form, **Forget the trusted certificate** (Alt+T); removing the connection
+  removes its pin. axChat never takes every certificate. The server axChat starts is trusted by its own certificate's
+  fingerprint alone, with no question (CH-10.1). The 2026-11-30 rule (plain `http://` for this computer and the local
+  network) and C1b's L7 questions of `.local` names and internal https are settled by this one. A server on this
+  computer or the local network (`AddressRule.IsLocal`) is reached with no proxy, one on the internet through the
+  system's proxy (`AxKitHttp.ForChat`, one client of each kind a window, each asking the window's `ServerTrust`);
+  neither follows a redirect, so that no request goes to an address the user did not give.
 - CH-7.3 The key is kept for the Windows account alone (`AxKit.Core/UserSecret`, DPAPI), in a file of its own per
   connection, never in a settings file, never written to the log, never shown again (the form shows "a key is kept;
   type a new one to change it"), and never in a report (F4) or Copy diagnostics. The kept keys are read once, as the
@@ -381,7 +398,8 @@ Non-goals:
   Keep conversations, the sounds), Window, axKit, Help. Built (2026-11-30, batch C2), Session: Connect to,
   Connections, Choose the model, New conversation, Save conversation as text, Forget the kept key; then the server
   axChat starts (CH-10): Start the server, Stop the server, Models, Choose the server program, Choose the model
-  folder, and (batch C3) Safety, on F7, the bundle's read in full (CH-10.6); then Exit. Batch C4 (CH-5.3): Open a conversation after New conversation, and in Options, Keep conversations (a check item) and Keep conversations for after Show the model's thinking; Delete in Open a conversation's list is `AxChatKeys.RemoveKept`.
+  folder, and (batch C3) Safety, on F7, the bundle's read in full (CH-10.6), and (batch C5) Block the server's
+  traffic (CH-10.7); then Exit. Batch C4 (CH-5.3): Open a conversation after New conversation, and in Options, Keep conversations (a check item) and Keep conversations for after Show the model's thinking; Delete in Open a conversation's list is `AxChatKeys.RemoveKept`.
 - CH-8.2 Every key in `AxChatKeys`, one table (AX-8); the conversation's keys are the conversation window's own and
   the same as axClaude's wherever they do the same thing.
 - CH-8.3 Settings in `%APPDATA%\AxKit\axChat.json` (the connections by name, dialect, address, model and system prompt; the
@@ -399,7 +417,12 @@ Non-goals:
   `tests/fixtures/chat/openai-chat` (llama-server b12810, recorded with `tools/ChatRecord`, its README); the stand-in
   is the runner's (`tools/AxAutomate/ChatStandIn.cs`), asked for by a script's header line `# Chat stand-in: <port>`,
   a listener on 127.0.0.1 for the script's time alone that answers with the recordings byte for byte in their
-  timing, chosen by the address the script types (`http://127.0.0.1:<port>/<models recording>/<reply recording>`);
+  timing, chosen by the address the script types (`https://127.0.0.1:<port>/<models recording>/<reply recording>`;
+  since batch C5 over TLS with a certificate it makes at its start, which each window trusts once at the question of
+  CH-7.2, and a models recording written `renew-<recording>` makes it take a second certificate once answered, the
+  changed one; the stand-in of llama-server reads its key files at its start and answers over TLS with them, writes
+  whether they were gone by its first request with the key, and ends at its start with code 4 for a file
+  `stand-in-exit` in the model folder; script 12 the changed certificate and a kept plain http connection);
   the scripts are `tests/scripts/axChat` 01 to 04. The entry in `tools/upstream.ps1` waits for stage 3 (the launcher).
   Batch C2 (2026-11-30): the router's recordings are `tests/fixtures/chat/llama-router` (b12810 started as axChat
   starts it, its `--help` among them); the chat stand-in answers an address under `/router` as the router does, with
@@ -430,8 +453,18 @@ Non-goals:
   program that is not an `.exe` is refused, since a script's arguments would be read again by a command interpreter)
   and Session, Choose the model folder (the folder picker), asked for by Session, Start the server when none is
   chosen. Start the server starts it as a child with exactly `--host 127.0.0.1 --port <a free port> --cors-origins
-  localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChat's preset> --models-max <n>`
-  (`LlamaServer.Arguments`; `n` is the settings' `modelsMax`, from 1 to 16, 1 at first on a computer of 7 GB: the
+  localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChat's preset> --models-max <n>
+  --ssl-key-file <the start's key file> --ssl-cert-file <the start's certificate file>` (batch C5: https on this
+  computer too; `ServerCertificate`: a self-signed certificate axChat makes for 127.0.0.1 and ::1, an ECDSA P-256
+  key, valid for a year, kept with its private key in `%LOCALAPPDATA%\AxKit\axChat-server-certificate.key`, DPAPI for
+  the account and its own purpose, made again a month before its end or when it cannot be read; at each start its key
+  and certificate are written as PEM into a folder of that start alone under
+  `%LOCALAPPDATA%\AxKit\axChat-server-start`, whose access list lets in this Windows account alone, and removed as
+  soon as `/health` answered and at every other end of the start: a refusal, a server that ended or did not answer,
+  the window closed meanwhile, an exception; the folder's name is set before anything is written, and a folder an
+  earlier start left behind is removed at the next start, `ServerKeyFiles`; axChat trusts that certificate alone for
+  its server, by its fingerprint, with no question; "Not started: axChat's certificate for its server could not be
+  made or kept" where it cannot be; `LlamaServer.Arguments`; `n` is the settings' `modelsMax`, from 1 to 16, 1 at first on a computer of 7 GB: the
   router unloads the model used least long ago to load another; never 0, which the router reads as no limit) and never
   `-hf`, `-mu`, `-dr` and their kin, a `--*-default` preset, `--connect`, `--tools`, `--agent`, `--ui`, any MCP option,
   `--api-key` or `--api-key-file` (`LlamaServer.Forbidden`). Its working folder is the program's own folder, for its
@@ -585,7 +618,24 @@ Non-goals:
   moment between the check before the start and the loader's load of it (a `ggml-*.dll` that ggml loads by its own
   path, which the System32 mitigation does not cover); a library the loader finds in Windows' own folders is not part
   of the approval (since the last look at C3c the server's `PATH` holds those alone); the approval is kept in the settings file, which another program of the same Windows account could
-  change together with the program (the settings seal, AX-5.6, is not on these fields yet).
+  change together with the program (the settings seal, AX-5.6, is not on these fields yet; since batch C5 it seals the
+  trusted certificates of CH-7.2 alone).
+- CH-10.7 **The firewall rule, offered, not required** (batch C5, the maintainer's answer of 2026-12-01). Session,
+  Block the server's traffic shows, in a notice, the exact command of an outbound Windows Firewall block for the
+  server program chosen, which covers its model processes too (the same file): `New-NetFirewallRule -DisplayName
+  "axKit: axChat's server" -Direction Outbound -Action Block -Program '<the program's path>' -RemoteAddress
+  0.0.0.0-127.0.0.0,127.0.0.2-255.255.255.255,::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff` (`FirewallRule`; the path in
+  single quotes, a quote in it doubled), which the user runs in a PowerShell opened as administrator himself; **Copy
+  the command** puts it on the clipboard ("Copied: run it in PowerShell opened as administrator"). axChat runs nothing
+  and does not check whether the rule is there (that would need a program start or COM); the notice, F7 and the guide
+  say what it covers (a connection between two of the watchdog's checks, code running inside the server) and that
+  Windows Firewall must be on, and that a program at another path needs the rule again. The rule leaves 127.0.0.1 and
+  ::1 out of the block, so that the router reaches its model processes and answers axChat whether or not Windows
+  applies an outbound rule to loopback traffic: that could not be measured from the builder's account, which has no
+  administrator rights (local-system.md section 6). With no program chosen it says "No server program is chosen yet:
+  Session, Choose the server program first". F7, Safety, ends with "A Windows Firewall rule that blocks the server's
+  program from anything but the loopback is offered in Session, Block the server's traffic; axChat does not check
+  whether it is there", after the words of the certificate's key files.
 
 ## 5. Architecture
 
@@ -677,7 +727,12 @@ once; both starts in their job from their creation, from the held program's nati
 the threat model written down. Batch C4 (2026-11-30): kept conversations, off
 until turned on, encrypted for the Windows account, named by their date, opened again and removed, with their
 retention (CH-5.3); the context's shortening at the user's word (CH-5.2); the connection's system prompt (CH-5.1);
-scripts 10 and 11 (`KeptConversationsTests`, `ContextShorteningTests`). Left: Ctrl+Up and Ctrl+Down for the messages sent
+scripts 10 and 11 (`KeptConversationsTests`, `ContextShorteningTests`). Batch C5 (2026-12-01): https to every
+server, this computer included, plain http refused for every address (CH-7.2); a certificate Windows cannot verify
+asked about once and pinned with the connection, sealed, a changed one refused with both fingerprints; the server
+axChat starts given a certificate of axChat's own through key files that live from its start until it answered
+(CH-10.1); the firewall rule offered (CH-10.7); every script over https, script 12 the changed certificate
+(`CertificateTests`). Left: Ctrl+Up and Ctrl+Down for the messages sent
 (CH-4.1), the user's own dialects (CH-3.2), the entry of llama.cpp in `tools/upstream.ps1`. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`. The local system around it (model management, collections of records, the intake check, the custody record, the watchdog), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`; the order of the build, batch by batch, is `build-plan.md`. The build, in stages, each with its tests and checks: (1) `AxChat.Core` with the
 openai-chat protocol and its recordings from a real llama.cpp server; (2) the window with one connection made in the
 form, a reply heard and stopped, the rule-8 documents changed in the same commit; (3) the kept connections, the

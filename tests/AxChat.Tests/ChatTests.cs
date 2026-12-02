@@ -62,7 +62,7 @@ public sealed class ChatTests : IDisposable
     {
         Assert.Equal(["llama.cpp server", "OpenAI-compatible server"], Dialects.Presets.Select(dialect => dialect.Name));
         Assert.All(Dialects.Presets, dialect => Assert.Equal(OpenAiChat.Name, dialect.Protocol));
-        Assert.Equal("http://127.0.0.1:9931", Dialects.LlamaCpp.DefaultAddress);
+        Assert.Equal("https://127.0.0.1:9931", Dialects.LlamaCpp.DefaultAddress);
         Assert.Equal("", Dialects.OpenAiCompatible.DefaultAddress);
         Assert.Same(Dialects.OpenAiCompatible, Dialects.Find("openai-compatible server"));
         Assert.Same(Dialects.LlamaCpp, Dialects.Find("a dialect of a later version"));
@@ -97,15 +97,18 @@ public sealed class ChatTests : IDisposable
         Assert.False(settings.ShowThinking);
 
         settings.Dialect = "llama.cpp server";
-        settings.Address = "http://127.0.0.1:9931";
+        settings.Address = "https://127.0.0.1:9931";
         settings.Model = "qwen";
         settings.Save(path);
         var text = File.ReadAllText(path);
         Assert.DoesNotContain("key", text, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal("http://127.0.0.1:9931", ChatSettings.Load(path, out _).Address);
+        Assert.Equal("https://127.0.0.1:9931", ChatSettings.Load(path, out _).Address);
 
-        File.WriteAllText(path, text.Replace("http://127.0.0.1:9931", "http://api.example.com", StringComparison.Ordinal));
+        File.WriteAllText(path, text.Replace("https://127.0.0.1:9931", "ftp://api.example.com", StringComparison.Ordinal));
         Assert.Equal("", ChatSettings.Load(path, out _).Address);
+        // C5: a plain http address of an earlier version is offered again, for the form to refuse with why.
+        File.WriteAllText(path, text.Replace("https://127.0.0.1:9931", "http://127.0.0.1:9931", StringComparison.Ordinal));
+        Assert.Equal("http://127.0.0.1:9931", ChatSettings.Load(path, out _).Address);
     }
 
     [Fact]

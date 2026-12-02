@@ -7,14 +7,19 @@
 //       prints the help of llama-server b12810 (tests/fixtures/chat/llama-router/help.txt), as axChat reads it before
 //       every start to check the options it passes.
 //   LlamaStandIn <the arguments of a start>
-//       writes <the --models-dir folder>\llama-stand-in.txt at the first health asked: the arguments one a line, the
-//       port, the model folder and the preset written <port>, <models folder> and <preset>; whether the environment
+//       reads the certificate of --ssl-key-file and --ssl-cert-file at once and answers over https with it, as
+//       llama-server does when axChat starts it (batch C5); writes <the --models-dir folder>\llama-stand-in.txt at the
+//       first request with the key, which comes after the health answered: the arguments one a line, the
+//       port, the model folder, the preset and the key files written <port>, <models folder>, <preset>, <key file> and
+//       <certificate file>; whether the key files were read at the start, and whether they were gone by that request
+//       (axChat removes them as soon as the health answered); whether the environment
 //       holds a name of HF_, LLAMA_ or GGML_ or a proxy's besides the key; whether the key is in LLAMA_API_KEY; whether
 //       the working folder is the program's own; and the preset's lines, the model folder written <models folder> in
 //       them. Then it listens on 127.0.0.1:<--port> and answers as the router does, with the recordings (RouterState),
 //       each byte for byte in its recorded timing; a request without the key of LLAMA_API_KEY gets the recording of a
 //       refused key, as the real server's does (/health excepted). A file named stand-in-end in the model folder ends
-//       it with exit code 3: a server that ended by itself. A file named stand-in-connect there makes it try, again and
+//       it with exit code 3: a server that ended by itself; one named stand-in-exit ends it at its start, code 4,
+//       before its health answers. A file named stand-in-connect there makes it try, again and
 //       again, a connection to a closed port (9) of this computer's own network address, or of 192.0.2.1 (an address
 //       kept for documentation) when the computer has none: the violation the watchdog must find (SPEC.md CH-10.6).
 //       Nothing leaves the computer by the first; the second fails at the first router.
@@ -26,7 +31,11 @@
 
 using System.Net;
 using System.Net.NetworkInformation;
+using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Authentication;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
 namespace LlamaStandIn;
@@ -41,6 +50,9 @@ internal static class Program
 
     /// <summary>The file in the model folder that ends the stand-in by itself.</summary>
     public const string EndName = "stand-in-end";
+
+    /// <summary>The file in the model folder that ends the stand-in at its start, with exit code 4, before its health answers (batch C5).</summary>
+    public const string ExitName = "stand-in-exit";
 
     /// <summary>The file in the model folder that makes the stand-in connect outside the loopback (SPEC.md CH-10.6).</summary>
     public const string ConnectName = "stand-in-connect";
@@ -76,11 +88,26 @@ internal static class Program
         }
 
         var key = Environment.GetEnvironmentVariable(KeyVariable) is { Length: > 0 } given ? given : null;
-        var report = Report(args, port, models, preset, key);
+        // C5: the certificate of the start, read from its key files at once, as llama-server reads them at its start.
+        var keyFile = Value(args, "--ssl-key-file");
+        var certificateFile = Value(args, "--ssl-cert-file");
+        var certificate = Certificate(keyFile, certificateFile);
+        if (File.Exists(Path.Combine(models, ExitName)))
+        {
+            // A server that ends before its health answered: axChat must remove the start's key files all the same (C5).
+            return 4;
+        }
+
+        var report =Report(args, port, models, preset, key, keyFile, certificateFile, certificate is not null);
         var answered = new TaskCompletionSource();
         _ = Task.Run(async () =>
         {
+            // Written at the first request with the key, which comes after the health answered: by then the start's key
+            // files must be gone (C5).
             await answered.Task;
+            report.Add(keyFile is not null && File.Exists(keyFile) || certificateFile is not null && File.Exists(certificateFile)
+                ? "key files: still there after the health answered"
+                : "key files: gone after the health answered");
             File.WriteAllLines(Path.Combine(models, ReportName), report, new UTF8Encoding(false));
         });
         _ = Task.Run(() => ConnectWhenAsked(models));
@@ -94,7 +121,7 @@ internal static class Program
             while (true)
             {
                 var client = await listener.AcceptTcpClientAsync();
-                _ = Task.Run(() => Answer(client, folder, router, key, answered));
+                _ = Task.Run(() => Answer(client, folder, router, key, answered, certificate));
             }
         });
 
@@ -108,14 +135,39 @@ internal static class Program
         return 3;
     }
 
-    /// <summary>The report's lines: the arguments, the environment, the key, the working folder, the preset.</summary>
-    private static List<string> Report(string[] args, string port, string models, string preset, string? key)
+    /// <summary>
+    /// The certificate of a start from its two PEM files, as the server's TLS takes it (Windows' TLS needs a key it can
+    /// keep, so the pair is read into a PKCS#12 of its own first); null without both files or when they do not read.
+    /// </summary>
+    private static X509Certificate2? Certificate(string? keyFile, string? certificateFile)
+    {
+        if (keyFile is null || certificateFile is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var read = X509Certificate2.CreateFromPemFile(certificateFile, keyFile);
+            return X509CertificateLoader.LoadPkcs12(read.Export(X509ContentType.Pfx), null);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The report's lines: the arguments (the start's key files by their kind), the key files read, the environment, the key, the working folder, the preset.</summary>
+    private static List<string> Report(string[] args, string port, string models, string preset, string? key, string? keyFile, string? certificateFile, bool certificateRead)
     {
         var lines = new List<string> { "arguments:" };
         foreach (var argument in args)
         {
-            lines.Add(argument == port ? "<port>" : argument == models ? "<models folder>" : argument == preset ? "<preset>" : argument);
+            lines.Add(argument == port ? "<port>" : argument == models ? "<models folder>" : argument == preset ? "<preset>"
+                : argument == keyFile ? "<key file>" : argument == certificateFile ? "<certificate file>" : argument);
         }
+
+        lines.Add(certificateRead ? "key files: read at the start" : "key files: none read");
 
         string[] prefixes = ["HF_", "HUGGING_FACE_", "LLAMA_", "GGML_"];
         var names = Environment.GetEnvironmentVariables().Keys.Cast<string>()
@@ -185,27 +237,37 @@ internal static class Program
         }
     }
 
-    private static async Task Answer(TcpClient client, string folder, RouterState router, string? key, TaskCompletionSource answered)
+    private static async Task Answer(TcpClient client, string folder, RouterState router, string? key, TaskCompletionSource answered, X509Certificate2? certificate)
     {
         using (client)
         {
             try
             {
-                var stream = client.GetStream();
+                // C5: https, as axChat starts llama-server, with the certificate of its key files.
+                Stream stream = client.GetStream();
+                if (certificate is not null)
+                {
+                    var tls = new SslStream(stream, leaveInnerStreamOpen: false);
+                    await tls.AuthenticateAsServerAsync(certificate, clientCertificateRequired: false, checkCertificateRevocation: false);
+                    stream = tls;
+                }
+
                 var request = await Request.Read(stream);
-                var name = request.Path == "/health" || (key is not null && request.Authorization == "Bearer " + key)
+                var keyed = key is not null && request.Authorization == "Bearer " + key;
+                var name = request.Path == "/health" || keyed
                     ? router.Recording(request.Method, request.Path, request.Body)
                     : "models-no-key";
-                if (request.Path == "/health")
+                if (keyed && request.Path != "/health")
                 {
                     answered.TrySetResult();
                 }
 
                 await Play(stream, folder, name);
+                await stream.DisposeAsync();
             }
-            catch (Exception ex) when (ex is IOException or SocketException or ObjectDisposedException)
+            catch (Exception ex) when (ex is IOException or SocketException or ObjectDisposedException or AuthenticationException)
             {
-                // The window closed the connection: nothing more to send.
+                // The window closed the connection, or refused the certificate: nothing more to send.
             }
         }
     }

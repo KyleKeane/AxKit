@@ -62,22 +62,23 @@ public static class AxJSONApp
 
     /// <summary>
     /// Actions, Move (SPEC.md AJ-6.1, batch K4): each item one function of <see cref="JsonMove"/>, Alt with an arrow on
-    /// the value the caret is in, Alt+Shift on its parent; one undo step and one sentence each, the shell's.
+    /// the value the caret is in, Alt+Shift on its parent; one undo step and one sentence each, the shell's. Each acts at
+    /// the caret (<see cref="EditorChange.AtCaret"/>), whichever end of a selection it stands at.
     /// </summary>
     private static IReadOnlyList<EditorChange> MoveCommands() =>
     [
-        new("Value &up", AxJSONKeys.ValueUp, (text, start, _) => Edit(JsonMove.Step(text, start, -1, parent: false))),
-        new("Value &down", AxJSONKeys.ValueDown, (text, start, _) => Edit(JsonMove.Step(text, start, 1, parent: false))),
-        new("Value &first", AxJSONKeys.ValueFirst, (text, start, _) => Edit(JsonMove.ToEdge(text, start, toEnd: false, parent: false))),
-        new("Value &last", AxJSONKeys.ValueLast, (text, start, _) => Edit(JsonMove.ToEdge(text, start, toEnd: true, parent: false))),
-        new("Value &into the one before", AxJSONKeys.ValueIn, (text, start, _) => Edit(JsonMove.Into(text, start, parent: false))),
-        new("Value &out of its parent", AxJSONKeys.ValueOut, (text, start, _) => Edit(JsonMove.Out(text, start, parent: false))),
-        new("Parent u&p", AxJSONKeys.ParentUp, (text, start, _) => Edit(JsonMove.Step(text, start, -1, parent: true))),
-        new("Parent do&wn", AxJSONKeys.ParentDown, (text, start, _) => Edit(JsonMove.Step(text, start, 1, parent: true))),
-        new("Parent fi&rst", AxJSONKeys.ParentFirst, (text, start, _) => Edit(JsonMove.ToEdge(text, start, toEnd: false, parent: true))),
-        new("Parent las&t", AxJSONKeys.ParentLast, (text, start, _) => Edit(JsonMove.ToEdge(text, start, toEnd: true, parent: true))),
-        new("Parent into the one &before", AxJSONKeys.ParentIn, (text, start, _) => Edit(JsonMove.Into(text, start, parent: true))),
-        new("Parent out of its ow&n parent", AxJSONKeys.ParentOut, (text, start, _) => Edit(JsonMove.Out(text, start, parent: true))),
+        new("Value &up", AxJSONKeys.ValueUp, (text, caret, _) => Edit(JsonMove.Step(text, caret, -1, parent: false)), AtCaret: true),
+        new("Value &down", AxJSONKeys.ValueDown, (text, caret, _) => Edit(JsonMove.Step(text, caret, 1, parent: false)), AtCaret: true),
+        new("Value &first", AxJSONKeys.ValueFirst, (text, caret, _) => Edit(JsonMove.ToEdge(text, caret, toEnd: false, parent: false)), AtCaret: true),
+        new("Value &last", AxJSONKeys.ValueLast, (text, caret, _) => Edit(JsonMove.ToEdge(text, caret, toEnd: true, parent: false)), AtCaret: true),
+        new("Value &into the one before", AxJSONKeys.ValueIn, (text, caret, _) => Edit(JsonMove.Into(text, caret, parent: false)), AtCaret: true),
+        new("Value &out of its parent", AxJSONKeys.ValueOut, (text, caret, _) => Edit(JsonMove.Out(text, caret, parent: false)), AtCaret: true),
+        new("Parent u&p", AxJSONKeys.ParentUp, (text, caret, _) => Edit(JsonMove.Step(text, caret, -1, parent: true)), AtCaret: true),
+        new("Parent do&wn", AxJSONKeys.ParentDown, (text, caret, _) => Edit(JsonMove.Step(text, caret, 1, parent: true)), AtCaret: true),
+        new("Parent fi&rst", AxJSONKeys.ParentFirst, (text, caret, _) => Edit(JsonMove.ToEdge(text, caret, toEnd: false, parent: true)), AtCaret: true),
+        new("Parent las&t", AxJSONKeys.ParentLast, (text, caret, _) => Edit(JsonMove.ToEdge(text, caret, toEnd: true, parent: true)), AtCaret: true),
+        new("Parent into the one &before", AxJSONKeys.ParentIn, (text, caret, _) => Edit(JsonMove.Into(text, caret, parent: true)), AtCaret: true),
+        new("Parent out of its ow&n parent", AxJSONKeys.ParentOut, (text, caret, _) => Edit(JsonMove.Out(text, caret, parent: true)), AtCaret: true),
     ];
 
     /// <summary>

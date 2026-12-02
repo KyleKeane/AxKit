@@ -24,6 +24,15 @@ public sealed class KeptConnection
     public bool Started { get; set; }
 
     /// <summary>
+    /// The SHA-256 fingerprint of the certificate the user trusted for this connection's server when Windows could not
+    /// verify it (CH-7.2, batch C5; <see cref="ServerTrust"/>), small hexadecimal letters; empty for none (Windows
+    /// verifies the server's, or it is the server axChat starts, whose own certificate it knows). Sealed in the settings
+    /// (<see cref="ChatSettings"/>'s seal), so that a pin changed outside axKit is not used; removed in the
+    /// connection's form (Forget the trusted certificate).
+    /// </summary>
+    public string Certificate { get; set; } = string.Empty;
+
+    /// <summary>
     /// The system prompt sent before every conversation on this connection (CH-5.1; Session, Connections), empty at
     /// first. In memory alone: the settings file holds it only encrypted, as <see cref="SealedSystemPrompt"/> (the
     /// second look at C4, H2).
@@ -123,10 +132,13 @@ public static class Connections
     /// <summary>
     /// A connection that answered, kept (CH-2.4): one to the same dialect and address (to the server axChat starts, when
     /// <paramref name="started"/>) is brought up to date with the model and keeps its name; another is added under its
-    /// first name, a number after it when the name is taken. Returns the kept connection's name.
+    /// first name, a number after it when the name is taken. Either way it keeps <paramref name="certificate"/>, the
+    /// fingerprint trusted for its server (empty for none; never for the server axChat starts). Returns the kept
+    /// connection's name.
     /// </summary>
-    public static string Keep(List<KeptConnection> kept, string dialect, string address, string model, bool started)
+    public static string Keep(List<KeptConnection> kept, string dialect, string address, string model, bool started, string certificate = "")
     {
+        certificate = started || !ServerTrust.IsFingerprint(certificate) ? string.Empty : certificate;
         var same = started
             ? kept.FirstOrDefault(connection => connection.Started)
             : kept.FirstOrDefault(connection => !connection.Started && string.Equals(connection.Dialect, dialect, StringComparison.OrdinalIgnoreCase)
@@ -135,6 +147,7 @@ public static class Connections
         {
             same.Model = model;
             same.Dialect = dialect;
+            same.Certificate = certificate;
             return same.Name;
         }
 
@@ -145,7 +158,7 @@ public static class Connections
             name = $"{first} {number}";
         }
 
-        kept.Add(new KeptConnection { Name = name, Dialect = dialect, Address = started ? string.Empty : address, Model = model, Started = started });
+        kept.Add(new KeptConnection { Name = name, Dialect = dialect, Address = started ? string.Empty : address, Model = model, Started = started, Certificate = certificate });
         return name;
     }
 
@@ -219,10 +232,12 @@ public static class Connections
             {
                 connection.SystemPrompt = string.Empty;
             }
+            // C5: a fingerprint as axChat writes it, or none.
+            connection.Certificate = connection.Started || !ServerTrust.IsFingerprint(connection.Certificate) ? string.Empty : connection.Certificate;
             var bad = connection.Name.Length == 0 || connection.Name.Length > MaxNameLength || connection.Name.Any(char.IsControl)
                 || Find(sound, connection.Name) is not null
                 || connection.Model.Length > ChatSettings.MaxAddressLength
-                || (connection.Started ? sound.Any(other => other.Started) : AddressRule.Check(connection.Address).Address is null || connection.Address.Length > ChatSettings.MaxAddressLength);
+                || (connection.Started ? sound.Any(other => other.Started) : AddressRule.Read(connection.Address).Address is null || connection.Address.Length > ChatSettings.MaxAddressLength);
             if (!bad)
             {
                 if (connection.Started)

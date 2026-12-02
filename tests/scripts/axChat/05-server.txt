@@ -1,7 +1,8 @@
 # Workflow: Start llama.cpp's server from axChat and stop it
 # axChat: Session, Start the server starts the user's llama-server, once it and the libraries of its folder are approved by their SHA-256, with exactly the
 # options of docs/axChat/local-system.md section 4, its working folder its own, an environment of the allowed names
-# and a new key in LLAMA_API_KEY, then connects to it; Stop the server ends it; a server that ends by itself is said;
+# and a new key in LLAMA_API_KEY, and axChat's own certificate in key files removed once it answered (batch C5), then
+# connects to it over https, its certificate trusted with no question; Stop the server ends it; a server that ends by itself is said;
 # the next start asks, then opens it again (docs/axChat/SPEC.md CH-10, CH-1.3; its nvda-test-plan.md section 6). The
 # program is the runner's stand-in of llama-server, which writes what it was given to a file and answers with the
 # recordings of llama-server b12810.
@@ -11,8 +12,8 @@ mkdir models
 mkdir home\AxKit
 file models\qwen2.5-0.5b-instruct-q4_k_m.gguf not a model
 run echo {"checkForUpdates": false, "serverProgram": "%AXKIT_LLAMA_STANDIN:\=\\%", "modelsFolder": "%CD:\=\\%\\models"}> home\AxKit\axChat.json
-file first-start.txt arguments:\n--host\n127.0.0.1\n--port\n<port>\n--cors-origins\nlocalhost\n--no-ui\n--offline\n--models-dir\n<models folder>\n--models-preset\n<preset>\n--models-max\n1\nenvironment: no HF_, LLAMA_ or GGML_ name and no proxy but the key\nkey: in LLAMA_API_KEY, 64 letters\nworking folder: the program's own\npreset:\n; Written by axChat from your choices (Session, Models); every start writes it again.\nversion = 1\n
-file second-start.txt arguments:\n--host\n127.0.0.1\n--port\n<port>\n--cors-origins\nlocalhost\n--no-ui\n--offline\n--models-dir\n<models folder>\n--models-preset\n<preset>\n--models-max\n1\nenvironment: no HF_, LLAMA_ or GGML_ name and no proxy but the key\nkey: in LLAMA_API_KEY, 64 letters\nworking folder: the program's own\npreset:\n; Written by axChat from your choices (Session, Models); every start writes it again.\nversion = 1\n\n[qwen2.5-0.5b-instruct-q4_k_m]\nmodel = <models folder>\qwen2.5-0.5b-instruct-q4_k_m.gguf\nload-on-startup = true\n
+file first-start.txt arguments:\n--host\n127.0.0.1\n--port\n<port>\n--cors-origins\nlocalhost\n--no-ui\n--offline\n--models-dir\n<models folder>\n--models-preset\n<preset>\n--models-max\n1\n--ssl-key-file\n<key file>\n--ssl-cert-file\n<certificate file>\nkey files: read at the start\nenvironment: no HF_, LLAMA_ or GGML_ name and no proxy but the key\nkey: in LLAMA_API_KEY, 64 letters\nworking folder: the program's own\npreset:\n; Written by axChat from your choices (Session, Models); every start writes it again.\nversion = 1\nkey files: gone after the health answered\n
+file second-start.txt arguments:\n--host\n127.0.0.1\n--port\n<port>\n--cors-origins\nlocalhost\n--no-ui\n--offline\n--models-dir\n<models folder>\n--models-preset\n<preset>\n--models-max\n1\n--ssl-key-file\n<key file>\n--ssl-cert-file\n<certificate file>\nkey files: read at the start\nenvironment: no HF_, LLAMA_ or GGML_ name and no proxy but the key\nkey: in LLAMA_API_KEY, 64 letters\nworking folder: the program's own\npreset:\n; Written by axChat from your choices (Session, Models); every start writes it again.\nversion = 1\n\n[qwen2.5-0.5b-instruct-q4_k_m]\nmodel = <models folder>\qwen2.5-0.5b-instruct-q4_k_m.gguf\nload-on-startup = true\nkey files: gone after the health answered\n
 
 
 start chat
@@ -106,3 +107,25 @@ keys enter
 expect said Opening llama.cpp server, started by axChat
 expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
 refuse state "notice":"Connect"
+
+# Check: The start's key files are gone when the server ends before it answered
+# C5: the stand-in reads its key files and ends at once, before its health answers; nothing of them is left, as after
+# a start that answered (the report's last line above).
+do Stop the server
+expect said llama.cpp's server is stopped
+file models\stand-in-exit x
+do Start the server
+expect said llama.cpp's server ended by itself, code 4
+# The files go with the server's end itself (its Ended), a moment after the end is said.
+wait 1500
+run dir /b /ad home\AxKit\axChat-server-start | findstr /r "." >nul && exit 1 || exit 0
+run del models\stand-in-exit
+
+# Check: Session, Block the server's traffic shows the firewall rule's command and runs nothing
+# CH-10.6 (C5): offered, not required; Copy puts the command on the clipboard.
+do Block the server's traffic...
+expect state "notice":"Block the server's own network traffic with a Windows Firewall rule"
+expect state -Direction Outbound -Action Block -Program
+expect state -RemoteAddress 0.0.0.0-127.0.0.0,127.0.0.2-255.255.255.255,::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+wait 1100
+keys escape

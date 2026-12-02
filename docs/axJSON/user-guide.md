@@ -46,7 +46,7 @@ Past the last one of a kind you hear "No next key" and the caret stays. The same
 
 ## Move by value, and move values
 
-In a JSON file the value you are in is the unit: a member with its name, or an item of an array. Its parent is the object or array that holds it. The keys follow the rules of every axKit window: Ctrl goes, Alt moves, and Shift with either acts on the parent.
+In a JSON file the value you are in is the unit: a member with its name, or an item of an array. Anywhere on a value's line counts as that value, at the start of the line (Home) and after its comma (End) too; on the line of an object's or array's own brace, on a blank line and on a comment line the unit is that object or array. With a selection, the keys act where the caret is. Its parent is the object or array that holds it. The keys follow the rules of every axKit window: Ctrl goes, Alt moves, and Shift with either acts on the parent.
 
 - Ctrl+Down and Ctrl+Up: the next or the previous value beside the one you are in, said as Ctrl+K says a key, "model: opus", or with its place in an array, "Item 2 of 5, Read". From the first brace of the file (Ctrl+Home), Ctrl+Down goes to its first member.
 - Ctrl+Shift+Down and Ctrl+Shift+Up: the next or the previous value beside the parent, which takes you out of an object to what follows it.

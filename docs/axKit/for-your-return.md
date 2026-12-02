@@ -278,6 +278,16 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **axChat speaks https alone (C5)**: decisions you can turn back: the certificate's fingerprint is read in full, 16
+  groups of four; a pinned certificate is the only one accepted, even one Windows would verify; the settings seal covers
+  the pins (the approved program's files are not sealed yet); the firewall command leaves 127.0.0.1 and ::1 out of the
+  block until you measure, as administrator, whether Windows applies an outbound rule to loopback traffic (my account
+  here is not an administrator); the command is offered in Session and F7, not in the approval notice; two windows
+  starting a server at the same moment could sweep each other's key folder (rare; an item). Script 03 was the script's
+  fault, not the window's: it now passes ten times in a row.
+- **axJSON's fixes (K4b)**: decisions you can turn back: Ctrl+arrow jumps from a nested container's bracket line go
+  among its siblings; moves and jumps in axJSON, axDown and axPreview act at the caret, not the selection's start; a
+  move that changes no characters (two identical values) still moves the caret, with no undo step.
 - **axDown's moves checked after the fact (K3f)**: decisions you can turn back: a move that would change what the text
   means is refused (nothing moves, the edge sound and why), rather than made; a line moved into a code block becomes
   code (a line move's own lines are exempt, a section's or a list move's are not); the refusal names a line by its

@@ -12,13 +12,30 @@ start chat
 expect state "notice":"Connect"
 expect focus Choose the kind of server
 keys tab
-expect focus "value":"http://127.0.0.1:9931"
+expect focus "value":"https://127.0.0.1:9931"
 # The stand-in's address names the recordings it answers with: the model list, then the short reply.
 keys ctrl+a
-type http://127.0.0.1:39931/models/reply-short
+type https://127.0.0.1:39931/models/reply-short
 # A form that opened by itself holds its Enter for a moment (bundle AX-6.4).
 wait 1100
 keys enter
+
+# Goal: Trust the certificate of your own server once
+# CH-7.2 (batch C5): the stand-in's certificate is its own, which no authority vouches for: the connection stops before
+# the request goes out, and the question says the fingerprint; its list starts on Do not trust.
+expect state "notice":"Trust this certificate for 127.0.0.1?"
+expect state Its SHA-256 fingerprint is
+expect state The list starts on Do not trust
+expect focus Do not trust
+wait 1100
+keys enter
+expect said The certificate of 127.0.0.1 was not trusted, so axChat did not connect to it
+expect state "notice":"Not connected"
+wait 1100
+keys enter
+expect state "notice":"Trust this certificate for 127.0.0.1?"
+wait 1100
+keys alt+t
 # CH-2.2: one model listed is taken; the words, the focus in the message field, the model in the title.
 expect said ♪ Ready
 expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
@@ -43,6 +60,7 @@ expect said llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
 
 # Goal: Connect again from the menu
 # Session, Connect to (CH-2.4): the connection that answered is kept by its name and listed, selected; Enter opens it.
+# The certificate trusted is kept with it: nothing is asked again (CH-7.2).
 do Connect to...
 expect focus Connect to
 expect focus llama.cpp server, 127.0.0.1
@@ -50,6 +68,7 @@ wait 1100
 keys enter
 expect said Opening llama.cpp server, 127.0.0.1
 expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
+refuse state "notice":"Trust this certificate for 127.0.0.1?"
 
 # Check: The form of a new connection starts with the last connection's address
 # The last row of Session, Connect to is the form.
@@ -61,8 +80,20 @@ wait 1100
 keys enter
 expect state "notice":"Connect"
 keys tab
-expect focus "value":"http://127.0.0.1:39931/models/reply-short"
+expect focus "value":"https://127.0.0.1:39931/models/reply-short"
 wait 1100
 keys escape
 expect said Still connected as before
 expect state "notice":null
+
+# Check: The certificate trusted is kept with the connection and can be forgotten
+# Session, Connections: the connection's form names the fingerprint, and its button forgets it.
+do Connections...
+expect focus Connections
+wait 1100
+keys enter
+expect state "notice":"Connection"
+expect state The certificate you trusted for its server has the fingerprint
+wait 1100
+keys alt+t
+expect said The trusted certificate of llama.cpp server, 127.0.0.1 is forgotten: the next connection asks again

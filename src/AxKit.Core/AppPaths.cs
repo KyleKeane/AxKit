@@ -210,6 +210,21 @@ public static class AppPaths
     public static string ChatServerMarkKeyFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "axChat-server-mark.key");
 
+    /// <summary>
+    /// The certificate axChat makes for the llama.cpp server it starts (docs/axChat/SPEC.md CH-10.1, batch C5): the
+    /// certificate and its private key, kept with DPAPI for this Windows account; never roamed, so under the local folder.
+    /// </summary>
+    public static string ChatServerCertificateFile { get; } =
+        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "axChat-server-certificate.key");
+
+    /// <summary>
+    /// Where the key files of one start of axChat's server are written (CH-10.1, batch C5): a folder of its own for each
+    /// start under this one, only this Windows account let in, removed as soon as the server answered and at every
+    /// other end of the start.
+    /// </summary>
+    public static string ChatServerStartFolder { get; } =
+        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "axChat-server-start");
+
     /// <summary>Every call of an AI tool, one line each (MC-6.6).</summary>
     public static string McpAuditFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "mcp-audit.log");

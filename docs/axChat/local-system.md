@@ -43,7 +43,8 @@ is crossed. Each claim about data is one the tests or the watchdog can show to h
   encrypted for his Windows account (DPAPI, `AxKit.Core/UserSecret`) where axKit writes it. No part of it enters a
   log, a report (F4), Copy diagnostics, a crash dump axKit writes, or the repository.
 - **D2 Nothing leaves the computer.** axKit's own code makes no network request in the chain except to the llama.cpp
-  server it started on 127.0.0.1 (a new kind of contact for root rule 8, stated in PRIVACY.md, SECURITY.md, README.md,
+  server it started on 127.0.0.1, over https with axChat's own certificate since batch C5 (2026-12-01: nothing of a
+  conversation crosses any network in the clear, the loopback included; SPEC.md CH-7.2) (a new kind of contact for root rule 8, stated in PRIVACY.md, SECURITY.md, README.md,
   docs/axKit/README.md and AX-11.11 with its first build). No program of the chain is started with an option that
   downloads, tunnels, shares or fetches (section 5).
 - **D3 Read in place.** A collection's files are read where they lie and never copied; what axKit keeps of them is the
@@ -92,7 +93,11 @@ which the file takes each row as it is built.
   127.0.0.1 --port <free port>`, `--cors-origins localhost` (the default allows every web origin, so any page in a
   browser could call the server), `--no-ui` (the built-in web UI carries sign-in and sharing), `--offline`,
   `--models-dir <the user's model folder>`, `--models-preset <axKit's INI>`, `--models-max` as memory allows (1 to 16,
-  never 0, which is no limit), its working folder the program's own (ggml loads its backends from the working folder,
+  never 0, which is no limit), `--ssl-key-file` and `--ssl-cert-file` (batch C5: https on this computer too, with a
+  self-signed certificate axChat makes for 127.0.0.1 and ::1 and keeps with DPAPI; its key files written for each
+  start into a folder only the account may open and removed as soon as `/health` answered and at every other end of
+  the start; axChat pins that certificate's fingerprint for its server; b12810 is built with BoringSSL, so it serves
+  TLS with them), its working folder the program's own (ggml loads its backends from the working folder,
   so never the model folder), and an environment of a fixed list of Windows' names alone with the key: a new random one
   for each start, kept in axKit's memory alone, in `LLAMA_API_KEY`, which the router hands to its model processes, so
   that they too refuse a caller without it (the second look at batch C2, 2026-11-30, H1 to H3 and M1: with the key in
@@ -202,8 +207,19 @@ S1's specification (`build-plan.md`); axPreview's OCR moves onto it when it is b
   last look at C3c the server's `PATH` holds those alone, and a name Windows has is taken from System32 first). Only the operating system covers
   these, by a firewall rule or a sandbox: the maintainer's decision, written on his return page.
 - **The firewall as backstop.** An outbound block rule for `llama-server.exe` and each converter needs administrator
-  rights, so axKit shows the exact command and the user runs it; the watchdog checks the rule is there and says so
-  when it is not.
+  rights, so axKit shows the exact command and the user runs it. Built for the llama.cpp server in batch C5
+  (2026-12-01, SPEC.md CH-10.7; the maintainer's answer: offered, not required): Session, Block the server's traffic
+  shows `New-NetFirewallRule -DisplayName "axKit: axChat's server" -Direction Outbound -Action Block -Program
+  '<path>' -RemoteAddress 0.0.0.0-127.0.0.0,127.0.0.2-255.255.255.255,::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`
+  with Copy; axChat runs nothing, and whether the rule is there is not checked yet (it would need a program start
+  or COM; the maintainer's item allows a check later). *Measured, by hand, 2026-12-01*: whether an outbound block
+  rule for a program also blocks its loopback traffic (the router's connections to its model processes, its replies
+  to axChat) could not be measured: the builder's account has no administrator rights (`IsInRole(Administrator)`
+  false, medium integrity), and New-NetFirewallRule needs them. So the command leaves 127.0.0.1 and ::1 out of the
+  block in either case (`-RemoteAddress` with every other address), which is right whatever Windows does with
+  loopback traffic; a measurement by the maintainer, as administrator, can drop the ranges if Windows never applies
+  the rule to the loopback. Without the rule, F7 and the guide say plainly what is not covered: a connection between
+  two of the watchdog's checks, and code already running inside the server.
 - **Disk encryption** (BitLocker or device encryption) is Windows': the user guide says what it protects and how to
   see that it is on.
 

@@ -69,9 +69,36 @@ public sealed class ChatSettings : WindowSettings
     /// <summary>How many models the server axChat starts may have loaded at once (<c>--models-max</c>; CH-10.1).</summary>
     public int ModelsMax { get; set; } = LlamaServer.DefaultModelsMax;
 
+    /// <summary>
+    /// The seal (AX-5.6, <see cref="SettingsSeal"/>; batch C5) over the certificates the user trusted for his
+    /// connections (<see cref="KeptConnection.Certificate"/>, each with its address): a pin written into the file by
+    /// another program is not used, and each connection asks again.
+    /// </summary>
+    public string Seal { get; set; } = string.Empty;
+
+    /// <summary>The words of a load whose trusted certificates did not check (they hold the seal's <c>ChangedOutside</c>).</summary>
+    public const string TrustNotUsedWords = "The certificates trusted for axChat's connections were changed outside axKit and are not used: each connection asks again";
+
+    /// <summary>The sealed fields: the address and the trusted fingerprint of each connection that has one, in their order.</summary>
+    private string SealedText() =>
+        SettingsSeal.Text((Connections ?? []).Where(connection => connection is { Certificate.Length: > 0 }).SelectMany(connection => new[] { connection!.Address, connection.Certificate }));
+
     public static ChatSettings Load(string path, out string? error)
     {
         var settings = SettingsFile.Load<ChatSettings>(path, out error);
+        if (!SettingsSeal.Checks(path, settings.Seal, settings.SealedText(), new ChatSettings().SealedText()))
+        {
+            foreach (var connection in settings.Connections ?? [])
+            {
+                if (connection is not null)
+                {
+                    connection.Certificate = string.Empty;
+                }
+            }
+
+            error = SettingsSeal.Refused(error, TrustNotUsedWords);
+        }
+
         settings.Sanitize();
         if (!PlainPromptsOutOfBadCopy(path) && error is not null)
         {
@@ -172,8 +199,15 @@ public sealed class ChatSettings : WindowSettings
             connection.Seal();
         }
 
-        // Data written, the settings: every save of the window's settings goes through here (CH-8.3).
-        SettingsFile.Save(path, this);
+        Seal = SettingsSeal.Of(path, SealedText());
+        // Data written, the settings: every save of the window's settings goes through here (CH-8.3); what another
+        // window saved meanwhile is kept from a file whose seal checks, and sealed anew (C5).
+        if (SettingsFile.Save(path, this,
+            file => SettingsSeal.Checks(path, file.Seal, file.SealedText(), new ChatSettings().SealedText()),
+            merged => merged.Seal = SettingsSeal.Of(path, merged.SealedText())))
+        {
+            SettingsSeal.Remember(path);
+        }
     }
 
     private void Sanitize()
@@ -182,9 +216,10 @@ public sealed class ChatSettings : WindowSettings
         Dialect ??= string.Empty;
         Model ??= string.Empty;
         Address ??= string.Empty;
-        if (Address.Length > MaxAddressLength || (Address.Length > 0 && AddressRule.Check(Address).Address is null))
+        if (Address.Length > MaxAddressLength || (Address.Length > 0 && AddressRule.Read(Address).Address is null))
         {
-            // An address the form would refuse is not offered again.
+            // An address that is no address is not offered again; a plain http one of an earlier version is, and the
+            // form refuses it with why (C5).
             Address = string.Empty;
         }
 

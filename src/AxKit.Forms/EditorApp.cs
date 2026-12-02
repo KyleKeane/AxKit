@@ -106,9 +106,11 @@ public sealed record Offered(string? Said, string Name = "", IReadOnlyList<strin
 /// A command of an editor app that changes the format where the user is (docs/axDown/SPEC.md AD-12): its menu
 /// label with a mnemonic, its key from the app's table or none, and the function that gives the change for the
 /// text and the selection (its start and its length, 0 for a caret alone). The shell writes the change as one undo
-/// step and says its sentence; in navigation mode it changes nothing, as every command that edits.
+/// step and says its sentence; in navigation mode it changes nothing, as every command that edits. With
+/// <paramref name="AtCaret"/> the function is given the caret alone (the selection's active end, length 0): axJSON's
+/// moves of the value the caret is in, which a selection made forwards must not take from its anchor.
 /// </summary>
-public sealed record EditorChange(string Label, Keys Key, Func<string, int, int, TextEdit> At);
+public sealed record EditorChange(string Label, Keys Key, Func<string, int, int, TextEdit> At, bool AtCaret = false);
 
 /// <summary>One change to the text of an editor: what replaces which characters, where the caret stands after, and what is said. A change of no characters by no text only says its sentence, with the edge sound first when <paramref name="Edge"/> (nothing more to change that way). <paramref name="Selected"/>: the length of the selection after, from <paramref name="Caret"/> on, the active end where it was before (axDown's line moves, AD-12.7); 0 for a caret alone.</summary>
 public sealed record TextEdit(int Start, int Length, string Text, int Caret, string Said, bool Edge = false, int Selected = 0);

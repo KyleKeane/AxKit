@@ -6,14 +6,18 @@
 # section 12). The stand-in answers the address's chat requests in turn: a reply, too long, a reply, then too long.
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39941
-file home\AxKit\axChat.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "http://127.0.0.1:39941/models/reply-short+too-long+reply-short+too-long"}
+file home\AxKit\axChat.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "https://127.0.0.1:39941/models/reply-short+too-long+reply-short+too-long"}
 
 start chat
 expect state "notice":"Connect"
 keys tab
-expect focus "value":"http://127.0.0.1:39941/models/reply-short+too-long+reply-short+too-long"
+expect focus "value":"https://127.0.0.1:39941/models/reply-short+too-long+reply-short+too-long"
 wait 1100
 keys enter
+# CH-7.2: the stand-in's own certificate, trusted once (script 01 says the question whole).
+expect state "notice":"Trust this certificate for 127.0.0.1?"
+wait 1100
+keys alt+t
 expect said Connected to llama.cpp server
 wait 1100
 type Name three colours of the rainbow in one short sentence.

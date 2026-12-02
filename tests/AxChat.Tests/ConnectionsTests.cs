@@ -21,21 +21,21 @@ public sealed class ConnectionsTests : IDisposable
     {
         var kept = new List<KeptConnection>();
 
-        var name = Connections.Keep(kept, "llama.cpp server", "http://127.0.0.1:9931", "qwen", started: false);
+        var name = Connections.Keep(kept, "llama.cpp server", "https://127.0.0.1:9931", "qwen", started: false);
 
         Assert.Equal("llama.cpp server, 127.0.0.1", name);
         var connection = Assert.Single(kept);
-        Assert.Equal(("llama.cpp server", "http://127.0.0.1:9931", "qwen", false), (connection.Dialect, connection.Address, connection.Model, connection.Started));
+        Assert.Equal(("llama.cpp server", "https://127.0.0.1:9931", "qwen", false), (connection.Dialect, connection.Address, connection.Model, connection.Started));
     }
 
     [Fact]
     public void The_same_server_again_keeps_its_name_and_takes_the_new_model()
     {
         var kept = new List<KeptConnection>();
-        Connections.Keep(kept, "llama.cpp server", "http://127.0.0.1:9931", "qwen", started: false);
+        Connections.Keep(kept, "llama.cpp server", "https://127.0.0.1:9931", "qwen", started: false);
         Connections.Rename(kept, "llama.cpp server, 127.0.0.1", "Work model");
 
-        var name = Connections.Keep(kept, "llama.cpp server", "http://127.0.0.1:9931/", "llama", started: false);
+        var name = Connections.Keep(kept, "llama.cpp server", "https://127.0.0.1:9931/", "llama", started: false);
 
         Assert.Equal("Work model", name);
         Assert.Equal("llama", Assert.Single(kept).Model);
@@ -45,9 +45,9 @@ public sealed class ConnectionsTests : IDisposable
     public void Another_server_of_the_same_host_gets_a_number()
     {
         var kept = new List<KeptConnection>();
-        Connections.Keep(kept, "llama.cpp server", "http://127.0.0.1:9931", "a", started: false);
+        Connections.Keep(kept, "llama.cpp server", "https://127.0.0.1:9931", "a", started: false);
 
-        Assert.Equal("llama.cpp server, 127.0.0.1 2", Connections.Keep(kept, "llama.cpp server", "http://127.0.0.1:9932", "b", started: false));
+        Assert.Equal("llama.cpp server, 127.0.0.1 2", Connections.Keep(kept, "llama.cpp server", "https://127.0.0.1:9932", "b", started: false));
         Assert.Equal(2, kept.Count);
     }
 
@@ -56,8 +56,8 @@ public sealed class ConnectionsTests : IDisposable
     {
         var kept = new List<KeptConnection>();
 
-        Assert.Equal(Connections.StartedName, Connections.Keep(kept, "llama.cpp server", "http://127.0.0.1:50123", "a", started: true));
-        Assert.Equal(Connections.StartedName, Connections.Keep(kept, "llama.cpp server", "http://127.0.0.1:50999", "b", started: true));
+        Assert.Equal(Connections.StartedName, Connections.Keep(kept, "llama.cpp server", "https://127.0.0.1:50123", "a", started: true));
+        Assert.Equal(Connections.StartedName, Connections.Keep(kept, "llama.cpp server", "https://127.0.0.1:50999", "b", started: true));
 
         var connection = Assert.Single(kept);
         Assert.True(connection.Started);
@@ -72,7 +72,7 @@ public sealed class ConnectionsTests : IDisposable
     [InlineData("OTHER", "Another connection is named OTHER")]
     public void A_name_that_cannot_be_taken_is_refused_and_nothing_changes(string name, string words)
     {
-        var kept = new List<KeptConnection> { new() { Name = "one", Address = "http://127.0.0.1:1" }, new() { Name = "other", Address = "http://127.0.0.1:2" } };
+        var kept = new List<KeptConnection> { new() { Name = "one", Address = "https://127.0.0.1:1" }, new() { Name = "other", Address = "https://127.0.0.1:2" } };
 
         Assert.Equal(words, Connections.Rename(kept, "one", name));
         Assert.Equal("one", kept[0].Name);
@@ -81,7 +81,7 @@ public sealed class ConnectionsTests : IDisposable
     [Fact]
     public void A_connection_is_found_by_its_name_in_any_case_and_removed()
     {
-        var kept = new List<KeptConnection> { new() { Name = "Work model", Address = "http://127.0.0.1:1" } };
+        var kept = new List<KeptConnection> { new() { Name = "Work model", Address = "https://127.0.0.1:1" } };
 
         Assert.Same(kept[0], Connections.Find(kept, " work MODEL "));
         Assert.True(Connections.Remove(kept, "work model"));
@@ -94,17 +94,19 @@ public sealed class ConnectionsTests : IDisposable
     {
         var sound = Connections.Sound(
         [
-            new KeptConnection { Name = "good", Dialect = "llama.cpp server", Address = "http://127.0.0.1:9931" },
+            new KeptConnection { Name = "good", Dialect = "llama.cpp server", Address = "https://127.0.0.1:9931" },
             null,
-            new KeptConnection { Name = "", Address = "http://127.0.0.1:9931" },
-            new KeptConnection { Name = "GOOD", Address = "http://127.0.0.1:9932" },
+            new KeptConnection { Name = "", Address = "https://127.0.0.1:9931" },
+            new KeptConnection { Name = "GOOD", Address = "https://127.0.0.1:9932" },
+            new KeptConnection { Name = "no address", Address = "ftp://api.example.com" },
+            // C5: a plain http connection of an earlier version stays, with its name and prompt; its opening refuses it with why.
             new KeptConnection { Name = "plain far", Address = "http://api.example.com" },
-            new KeptConnection { Name = Connections.StartedName, Address = "http://127.0.0.1:1", Started = true },
+            new KeptConnection { Name = Connections.StartedName, Address = "https://127.0.0.1:1", Started = true },
             new KeptConnection { Name = "second started", Started = true },
         ]);
 
-        Assert.Equal(["good", Connections.StartedName], sound.Select(connection => connection.Name));
-        Assert.Equal(string.Empty, sound[1].Address);
+        Assert.Equal(["good", "plain far", Connections.StartedName], sound.Select(connection => connection.Name));
+        Assert.Equal(string.Empty, sound[2].Address);
     }
 
     [Fact]
@@ -112,7 +114,7 @@ public sealed class ConnectionsTests : IDisposable
     {
         var path = Path.Combine(_temp.Path, "axChat.json");
         var settings = new ChatSettings { ServerProgram = @"C:\llama\llama-server.exe", ModelsFolder = @"C:\models", ChatModel = "qwen" };
-        Connections.Keep(settings.Connections, "llama.cpp server", "http://127.0.0.1:9931", "qwen", started: false);
+        Connections.Keep(settings.Connections, "llama.cpp server", "https://127.0.0.1:9931", "qwen", started: false);
         settings.LastConnection = "llama.cpp server, 127.0.0.1";
         settings.Save(path);
 
@@ -157,7 +159,7 @@ public sealed class ConnectionsTests : IDisposable
         var program = Path.Combine(_temp.Path, "llama", "llama-server.exe");
         Directory.CreateDirectory(Path.GetDirectoryName(program)!);
         File.Copy(Path.Combine(Environment.SystemDirectory, "whoami.exe"), program);
-        var plan = new LaunchPlan(program, 50123, _temp.Path, Path.Combine(_temp.Path, "none.ini"), 1);
+        var plan = new LaunchPlan(program, 50123, _temp.Path, Path.Combine(_temp.Path, "none.ini"), 1, Path.Combine(_temp.Path, "none-key.pem"), Path.Combine(_temp.Path, "none-certificate.pem"));
         var violations = new List<WatchViolation>();
         var server = ServerProcess.Launch(plan, HeldProgram.Hold(plan.Program), LlamaServer.Environment(Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>().Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string)), "fixture-key-not-secret"), violations.Add);
         await Task.Delay(500);

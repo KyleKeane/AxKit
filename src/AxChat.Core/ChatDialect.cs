@@ -19,8 +19,8 @@ public static class Dialects
     /// (docs/axChat/local-system.md section 4; tests/fixtures/chat).
     /// </summary>
     public static readonly ChatDialect LlamaCpp = new(
-        "llama.cpp server", OpenAiChat.Name, "http://127.0.0.1:9931", string.Empty,
-        "llama.cpp's llama-server on this computer, at its default port 9931; a key only when the server was started with one.");
+        "llama.cpp server", OpenAiChat.Name, "https://127.0.0.1:9931", string.Empty,
+        "llama.cpp's llama-server on this computer, at its default port 9931, started with its certificate (https); a key only when the server was started with one.");
 
     /// <summary>Any server of the OpenAI-compatible chat API: LM Studio, vLLM, a service on the internet; its address and key are the user's.</summary>
     public static readonly ChatDialect OpenAiCompatible = new(

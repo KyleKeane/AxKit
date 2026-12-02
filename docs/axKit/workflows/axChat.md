@@ -15,8 +15,15 @@ Starts with: Open axChat.
 
 1. Press Tab.
 2. Press Ctrl+A.
-3. Type "http://127.0.0.1:39931/models/reply-short".
+3. Type "https://127.0.0.1:39931/models/reply-short".
 4. Press Enter.
+
+### Trust the certificate of your own server once
+
+1. Press Enter.
+    You hear: The certificate of 127.0.0.1 was not trusted, so axChat did not connect to it.
+2. Press Enter.
+3. Press Alt+T.
     You hear the sound Ready.
     You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
 
@@ -95,17 +102,15 @@ Starts with: Open axChat.
 
 ### Hear that the key was not accepted
 
-1. Press Tab.
-2. Press Ctrl+A.
-3. Type "http://127.0.0.1:39934/models-no-key/reply-short".
-4. Press Enter.
+1. Press Enter.
+2. Press Alt+T.
     You hear the sound Notice.
     You hear: The key was not accepted. The server said: Invalid API Key.
 
 ### Hear a request the server refused
 
 1. Press Ctrl+A.
-2. Type "http://127.0.0.1:39934/models/bad-request".
+2. Type "https://127.0.0.1:39934/models/bad-request".
 3. Press Enter.
     You hear: Connected to llama.cpp server.
 4. Type "Hello there.".
@@ -170,6 +175,8 @@ Starts with: Open axChat.
     You hear: qwen2.5-0.5b-instruct-q4_k_m is unloaded.
 
 ## Open a kept connection by its name
+
+Starts with: Open axChat with "Second server". Close the window.
 
 ### Open a kept connection by its name
 
@@ -316,3 +323,21 @@ Starts with: Open axChat.
 2. Press Enter.
 3. Press Escape.
     You hear: Not sent. The message is back in the field.
+
+## Hear that a server's certificate changed
+
+Starts with: Open axChat with "Old server".
+
+### Hear that the server's certificate changed
+
+1. Type "Hello there.".
+2. Press Enter.
+    You hear: its certificate is not trusted, so the connection was stopped before the request went out.
+
+### Forget the trusted certificate
+
+1. Choose Connections in the Session menu.
+2. Press End.
+3. Press Enter.
+4. Press Alt+T.
+    You hear: The trusted certificate of llama.cpp server, 127.0.0.1 is forgotten: the next connection asks again.

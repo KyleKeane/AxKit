@@ -229,6 +229,7 @@ every window" or under a heading that names the windows without it; under an app
 - Edit theme file. Menu: Options, Theme. Key: none. Mark: open. Never run by AI tools.
 - Reload theme. Menu: Options, Theme. Key: none. Mark: change. Never run by AI tools.
 - Theme on. Menu: Options, Theme. Key: none. Mark: change. Never run by AI tools.
+- Block the server's traffic. Menu: Session. Key: none. Mark: open. Never run by AI tools.
 - Choose the model. Menu: Session. Key: none. Mark: open. Never run by AI tools.
 - Choose the model folder. Menu: Session. Key: none. Mark: change. Never run by AI tools.
 - Choose the server program. Menu: Session. Key: none. Mark: change. Never run by AI tools.

@@ -98,6 +98,7 @@ Steps and keys: `docs/axKit/workflows/axChat.md` (in Claude's working folder: `w
 
 1. **Connect to a model on a local server**
     - Connect to llama.cpp's server
+    - Trust the certificate of your own server once
     - Hear the model and the tokens
     - Connect again from the menu
 2. **Ask the model and hear its reply**
@@ -146,6 +147,9 @@ Steps and keys: `docs/axKit/workflows/axChat.md` (in Claude's working folder: `w
 11. **Send a conversation too long for the model without its oldest exchanges**
     - Send it again without the oldest exchange
     - Decline, and the message is back in the field
+12. **Hear that a server's certificate changed**
+    - Hear that the server's certificate changed
+    - Forget the trusted certificate
 
 ## axClaude
 

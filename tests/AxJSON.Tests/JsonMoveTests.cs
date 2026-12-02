@@ -320,6 +320,130 @@ public sealed class JsonMoveTests
         Refused(JsonMove.ToEdge("""{"a": }""", 2, toEnd: true, parent: false), 2, "Not valid JSON: line 1, expected a value, found '}'. Nothing moved");
     }
 
+    // ---- the value on the caret's line (the second look at c819ad0e, H1) ----
+
+    /// <summary>Two members in an object, a blank line, a member of the document: built with the line ending given, so that nothing hangs on the file's own.</summary>
+    private static string Lines(string newline) =>
+        string.Join(newline, "{", "  \"settings\": {", "    \"a\": 1,", "    \"b\": 2", "  },", string.Empty, "  \"z\": 0", "}");
+
+    private static int LineStart(string text, int position) => text.LastIndexOf('\n', position) + 1;
+
+    /// <summary>The end of the line that holds a position, before its line ending: where End puts the caret.</summary>
+    private static int LineEnd(string text, int position)
+    {
+        var end = text.IndexOf('\n', position);
+        end = end < 0 ? text.Length : end;
+        return end > 0 && text[end - 1] == '\r' ? end - 1 : end;
+    }
+
+    [Theory]
+    [InlineData("\n", "start")]
+    [InlineData("\n", "indentation")]
+    [InlineData("\n", "key")]
+    [InlineData("\n", "end")]
+    [InlineData("\r\n", "start")]
+    [InlineData("\r\n", "end")]
+    public void Anywhere_on_a_nested_member_s_line_the_member_is_the_unit(string newline, string where)
+    {
+        var text = Lines(newline);
+        var key = At(text, "\"a\"");
+        var caret = where switch
+        {
+            "start" => LineStart(text, key),
+            "indentation" => LineStart(text, key) + 2,
+            "key" => key,
+            _ => LineEnd(text, key),
+        };
+        var edit = JsonMove.Step(text, caret, 1, parent: false);
+        var result = Apply(text, edit);
+        Assert.Equal("a moved after b, 2 of 2", edit.Said);
+        Assert.Contains("\"b\": 2," + newline + "    \"a\": 1" + newline + "  }", result, StringComparison.Ordinal);
+        var moved = At(result, "\"a\"");
+        Assert.InRange(edit.Caret, moved, moved + "\"a\": 1".Length);
+
+        // The jumps go by the same unit: Ctrl+Down to b, Ctrl+Shift+Down to the member after settings.
+        Assert.Equal("b: 2", JsonMove.NextSibling(text, caret)!.Spoken);
+        Assert.Null(JsonMove.PreviousSibling(text, caret));
+        Assert.Equal("z: 0", JsonMove.NextParentSibling(text, caret)!.Spoken);
+    }
+
+    [Fact]
+    public void Anywhere_on_a_member_s_line_of_the_document_the_member_is_the_unit()
+    {
+        var text = Lines("\n");
+        var z = At(text, "\"z\"");
+        var up = JsonMove.Step(text, LineStart(text, z), -1, parent: false);
+        Assert.Equal("z moved before settings, 1 of 2", up.Said);
+        Assert.Equal(At(Apply(text, up), "\"z\""), up.Caret);
+
+        // After the comma that closes settings' bracket line: settings.
+        var close = At(text, "},");
+        var down = JsonMove.Step(text, LineEnd(text, close), 1, parent: false);
+        Assert.Equal("settings moved after z, 2 of 2", down.Said);
+        Assert.Equal("z: 0", JsonMove.NextSibling(text, LineStart(text, close))!.Spoken);
+    }
+
+    [Fact]
+    public void On_a_container_s_own_bracket_lines_blank_lines_and_comment_lines_the_container_is_the_unit()
+    {
+        var text = Lines("\n");
+        var whole = "The caret is on the whole document: put it on a value inside. Nothing moved";
+        var afterBrace = LineEnd(text, 0);
+        Refused(JsonMove.Step(text, afterBrace, 1, parent: false), afterBrace, whole);
+        var blank = text.IndexOf("\n\n", StringComparison.Ordinal) + 1;
+        Refused(JsonMove.Step(text, blank, 1, parent: false), blank, whole);
+        Assert.Equal("z: 0", JsonMove.NextSibling(text, blank)!.Spoken);
+
+        // On the closing line of settings, at its start: settings.
+        var close = LineStart(text, At(text, "},"));
+        Assert.Equal("settings moved after z, 2 of 2", JsonMove.Step(text, close, 1, parent: false).Said);
+
+        // A comment line inside an object: the object.
+        const string commented = "{\n  \"o\": {\n    // about a\n    \"a\": 1\n  }\n}";
+        var comment = At(commented, "// about") + 3;
+        Refused(JsonMove.Step(commented, comment, 1, parent: false), comment, "o is the last in its object: nothing moved");
+
+        // The jumps: from a comment line or a blank line, among the container's values; from its bracket lines, among its siblings.
+        Assert.Equal("a: 1", JsonMove.NextSibling(commented, comment)!.Spoken);
+        Assert.Null(JsonMove.NextSibling(commented, LineEnd(commented, At(commented, "{\n    //"))));
+    }
+
+    [Fact]
+    public void In_a_container_on_one_line_the_value_starting_after_the_caret_is_the_unit_and_the_brackets_are_the_container_s()
+    {
+        const string text = "{\"c\": [1, 2], \"d\": 0}";
+        var space = At(text, " 2");
+        Assert.Equal("2 is the last in its array: nothing moved", JsonMove.Step(text, space, 1, parent: false).Said);
+        var bracket = At(text, "[");
+        Assert.Equal("c moved after d, 2 of 2", JsonMove.Step(text, bracket, 1, parent: false).Said);
+    }
+
+    // ---- what the second look found besides (M2, L3) ----
+
+    [Fact]
+    public void A_swap_with_an_identical_neighbour_changes_no_character_and_puts_the_caret_at_the_new_place()
+    {
+        const string text = "[1, 1, 2]";
+        var first = JsonMove.Step(text, 1, 1, parent: false);
+        Assert.False(first.Edge);
+        Assert.Equal(0, first.Length);
+        Assert.Equal(string.Empty, first.Text);
+        Assert.Equal("1 moved after 1, 2 of 3", first.Said);
+        Assert.Equal(4, first.Caret);
+        var second = JsonMove.Step(text, first.Caret, 1, parent: false);
+        Assert.Equal("[1, 2, 1]", Apply(text, second));
+        Assert.Equal("1 moved after 2, 3 of 3", second.Said);
+    }
+
+    [Fact]
+    public void Into_a_container_whose_bracket_closes_its_last_value_s_line_the_bracket_stays_on_that_line()
+    {
+        const string text = "[\n  [1,\n   2],\n  3\n]";
+        var edit = JsonMove.Into(text, At(text, "3"), parent: false);
+        Assert.Equal("[\n  [1,\n   2,\n   3]\n]", Apply(text, edit));
+        Assert.Equal("3 moved into the array before it, 3 of 3", edit.Said);
+    }
+
     // ---- Ctrl with an arrow, Ctrl+Shift, Ctrl with Page ----
 
     [Fact]

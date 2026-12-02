@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Security.Cryptography;
 using AxChat.Core;
 using AxKit.Core;
 using AxKit.Core.Events;
@@ -89,9 +90,10 @@ public sealed partial class ChatForm
         Announce(EventKind.Busy, "Starting " + ServerName, false);
         Do(async () =>
         {
+            Launched? started = null;
             try
             {
-                var started = await Task.Run(() => Launch(program, approved, folder, chatModel, modelsMax, violation => BeginInvokeSafe(() => Violated(violation))));
+                started = await Task.Run(() => Launch(program, approved, folder, chatModel, modelsMax, violation => BeginInvokeSafe(() => Violated(violation))));
                 if (IsDisposed)
                 {
                     started.Server?.Dispose();
@@ -115,9 +117,17 @@ public sealed partial class ChatForm
                 var server = started.Server!;
                 _server = server;
                 WatchServer(server);
+                // C5: a server that ends before it answered takes its key files with it at once, not at the health's next look.
+                var keyFilesOfStart = started.KeyFiles;
+                _ = server.Ended.ContinueWith(_ => keyFilesOfStart?.Dispose(), TaskScheduler.Default);
                 var clock = Stopwatch.StartNew();
                 var address = LlamaServer.Address(started.Port);
+                // CH-7.2, CH-10.1 (C5): axChat's own certificate, and no other, is trusted for its server.
+                _trust.Pin(address, started.Fingerprint);
                 var ready = await WaitForServer(server, address);
+                // The key files go as soon as the server answered, or did not (and at every other end, below), off the
+                // window's thread (root rule 3).
+                await Task.Run(() => started.KeyFiles?.Dispose());
                 if (IsDisposed || !ReferenceEquals(_server, server))
                 {
                     return;
@@ -162,7 +172,7 @@ public sealed partial class ChatForm
                     return;
                 }
 
-                var open = await Task.Run(() => ChatRun.ModelsAsync(AxKitHttp.ChatLocal, address, null, _closing.Token));
+                var open = await Task.Run(() => ChatRun.ModelsAsync(Http(local: true), address, null, _closing.Token));
                 if (IsDisposed || !ReferenceEquals(_server, server))
                 {
                     return;
@@ -180,12 +190,18 @@ public sealed partial class ChatForm
             finally
             {
                 _serverStarting = false;
+                // C5: the start's key files removed at every end of it, a refusal, a window closed and an exception
+                // included (Dispose is once: again it does nothing), off the window's thread.
+                if (started?.KeyFiles is { } keyFiles)
+                {
+                    await Task.Run(keyFiles.Dispose);
+                }
             }
         });
     }
 
-    /// <summary>What a start came to: the server with its port and its key, or why it was not started, or the files of a set not approved (<see cref="Unapproved"/>, CH-10.6).</summary>
-    private sealed record Launched(ServerProcess? Server, int Port, string? Key, string? Problem, IReadOnlyList<ServerFile>? Unapproved = null);
+    /// <summary>What a start came to: the server with its port and its key, or why it was not started, or the files of a set not approved (<see cref="Unapproved"/>, CH-10.6); <see cref="KeyFiles"/>, the start's key files, which the window removes as soon as the server answered and at every other end (C5), and <see cref="Fingerprint"/>, the server's certificate's, which the window trusts for it alone.</summary>
+    private sealed record Launched(ServerProcess? Server, int Port, string? Key, string? Problem, IReadOnlyList<ServerFile>? Unapproved = null, ServerKeyFiles? KeyFiles = null, string? Fingerprint = null);
 
     /// <summary>
     /// The start itself, off the window's thread (root rule 3): the program and the folder checked; the program and
@@ -285,17 +301,43 @@ public sealed partial class ChatForm
             return new Launched(null, 0, null, "axChat's preset of the models could not be written");
         }
 
-        var plan = new LaunchPlan(program, port, folder, presetFile, modelsMax);
-        var arguments = LlamaServer.Arguments(plan);
-        var missing = LlamaServer.Missing(help, arguments);
-        if (missing.Count > 0 || arguments.Any(LlamaServer.IsForbidden))
+        // C5: https on this computer too: axChat's own certificate for its server, its key written for this start alone
+        // into a folder only this account may open, removed as soon as the server answered and at every other end.
+        string fingerprint;
+        ServerKeyFiles? keyFiles;
+        using (var certificate = ServerCertificate.LoadOrMake(AppPaths.ChatServerCertificateFile, DateTimeOffset.Now))
         {
-            return new Launched(null, 0, null, LlamaServer.MissingWords(missing));
+            if (certificate is null)
+            {
+                return new Launched(null, 0, null, ServerCertificate.NotKeptWords);
+            }
+
+            fingerprint = ServerTrust.Fingerprint(certificate);
+            try
+            {
+                ServerKeyFiles.Sweep(AppPaths.ChatServerStartFolder);
+                keyFiles = ServerKeyFiles.Write(certificate, AppPaths.ChatServerStartFolder);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or InvalidOperationException)
+            {
+                return new Launched(null, 0, null, ServerCertificate.NotKeptWords);
+            }
         }
 
         try
         {
-            return new Launched(ServerProcess.Launch(plan, held, environment, violated), port, key, null);
+            var plan = new LaunchPlan(program, port, folder, presetFile, modelsMax, keyFiles.KeyFile, keyFiles.CertificateFile);
+            var arguments = LlamaServer.Arguments(plan);
+            var missing = LlamaServer.Missing(help, arguments);
+            if (missing.Count > 0 || arguments.Any(LlamaServer.IsForbidden))
+            {
+                return new Launched(null, 0, null, LlamaServer.MissingWords(missing));
+            }
+
+            var launched = new Launched(ServerProcess.Launch(plan, held, environment, violated), port, key, null, KeyFiles: keyFiles, Fingerprint: fingerprint);
+            // The window removes them now, once the server answered.
+            keyFiles = null;
+            return launched;
         }
         catch (InvalidOperationException ex) when (ServerProcess.RefusalWords.Contains(ex.Message))
         {
@@ -305,6 +347,10 @@ public sealed partial class ChatForm
         {
             return new Launched(null, 0, null, "Windows did not start the server program");
         }
+        finally
+        {
+            keyFiles?.Dispose();
+        }
     }
 
     /// <summary>The server's health asked every half second until it answers, it ends, or <see cref="ServerAnswerTime"/> runs out.</summary>
@@ -313,7 +359,7 @@ public sealed partial class ChatForm
         var until = DateTime.UtcNow + ServerAnswerTime;
         while (DateTime.UtcNow < until && !server.HasExited && !_closing.IsCancellationRequested)
         {
-            if (await Task.Run(() => RouterRun.HealthyAsync(AxKitHttp.ChatLocal, address, _closing.Token)))
+            if (await Task.Run(() => RouterRun.HealthyAsync(Http(local: true), address, _closing.Token)))
             {
                 return true;
             }
@@ -469,7 +515,27 @@ public sealed partial class ChatForm
         var program = _settings.ServerProgram.Length == 0 ? "No server program is chosen"
             : ProgramApproval.IsSound(files) ? $"The approved server program is {Path.GetFileName(_settings.ServerProgram)} with {ProgramApproval.Libraries(files.Count - 1)}, their fingerprint begins {ProgramApproval.Short(ProgramApproval.Fingerprint(files))}"
             : $"The server program {Path.GetFileName(_settings.ServerProgram)} is not approved yet: Start the server asks";
-        Announce(EventKind.Said, watch + ". " + program, true);
+        Announce(EventKind.Said, watch + ". " + program + ". " + ServerCertificate.SafetyWords + ". " + FirewallRule.SafetyWords, true);
+    }
+
+    /// <summary>
+    /// Session, Block the server's traffic (CH-10.6, batch C5): the Windows Firewall rule offered for the server program
+    /// chosen, in a notice with the exact command and Copy the command; axChat runs nothing and checks nothing of it.
+    /// </summary>
+    private void ShowFirewallRule()
+    {
+        if (_settings.ServerProgram.Length == 0)
+        {
+            Refuse(FirewallRule.NoProgramWords);
+            return;
+        }
+
+        var command = FirewallRule.Command(_settings.ServerProgram);
+        ShowNotice(new Notice(FirewallRule.Title, FirewallRule.Words(_settings.ServerProgram),
+        [
+            new OverlayChoice("&Copy the command", () => CopyText(command, "Copied: run it in PowerShell opened as administrator"), IsDefault: true, StaysOpen: true),
+            new OverlayChoice("C&lose", () => Announce(EventKind.Cancelled, "Closed", false), IsCancel: true),
+        ]));
     }
 
     /// <summary>
@@ -497,7 +563,7 @@ public sealed partial class ChatForm
         _lastServerKey = key;
         Do(async () =>
         {
-            var answer = await Task.Run(() => ChatRun.ModelsAsync(AxKitHttp.ChatLocal, address, key, _closing.Token));
+            var answer = await Task.Run(() => ChatRun.ModelsAsync(Http(local: true), address, key, _closing.Token));
             if (IsDisposed || !ReferenceEquals(_server, server))
             {
                 return;
@@ -638,7 +704,7 @@ public sealed partial class ChatForm
         Announce(EventKind.Busy, "Asking the server for its models", false);
         Do(async () =>
         {
-            var answer = await Task.Run(() => RouterRun.ListAsync(AxKitHttp.ForChat(connection.Local), connection.Address, connection.Key, _closing.Token));
+            var answer = await Task.Run(() => RouterRun.ListAsync(Http(connection.Local), connection.Address, connection.Key, _closing.Token));
             if (IsDisposed || !ReferenceEquals(_connection, connection))
             {
                 return;
@@ -708,7 +774,7 @@ public sealed partial class ChatForm
     {
         var shown = ModelChoice.Shown(model);
         Announce(EventKind.Busy, (load ? "Loading " : "Unloading ") + shown, true);
-        var http = AxKitHttp.ForChat(connection.Local);
+        var http = Http(connection.Local);
         Do(async () =>
         {
             var (failure, status) = await Task.Run(() => RouterRun.ActAsync(http, connection.Address, connection.Key, model, load, _closing.Token));

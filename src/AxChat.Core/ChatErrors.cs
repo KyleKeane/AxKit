@@ -26,6 +26,9 @@ public static class ChatErrors
     /// <summary>The server could not be reached: no connection, a refused one, a name not found.</summary>
     public static string Unreachable(string host, string why) => $"The server at {host} could not be reached: {why}";
 
+    /// <summary>Why a connection was stopped before anything was sent: the server's certificate was neither verified by Windows nor the one trusted for it (CH-7.2, C5).</summary>
+    public const string CertificateNotTrusted = "its certificate is not trusted, so the connection was stopped before the request went out";
+
     /// <summary>The model list did not come within its time (CH-2.2).</summary>
     public static string NoAnswerIn(int seconds) => $"The server did not answer within {seconds} seconds";
 

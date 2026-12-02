@@ -294,6 +294,7 @@
         {"label": "Edit theme file", "menu": "Options, Theme", "key": "", "also": [], "keyText": "", "mark": "open", "keyOnly": false, "ai": false},
         {"label": "Reload theme", "menu": "Options, Theme", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false},
         {"label": "Theme on", "menu": "Options, Theme", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false},
+        {"label": "Block the server's traffic", "menu": "Session", "key": "", "also": [], "keyText": "", "mark": "open", "keyOnly": false, "ai": false},
         {"label": "Choose the model", "menu": "Session", "key": "", "also": [], "keyText": "", "mark": "open", "keyOnly": false, "ai": false},
         {"label": "Choose the model folder", "menu": "Session", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false},
         {"label": "Choose the server program", "menu": "Session", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false},

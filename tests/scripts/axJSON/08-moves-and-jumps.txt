@@ -6,6 +6,7 @@
 # the first and the last. Every move one undo step and one sentence; a move that cannot be made says why.
 file moves.json {\n  "name": "demo",\n  "tools": {\n    "read": true\n  },\n  "list": [1, 2, 3],\n  "last": null\n}\n
 file notes.txt one\ntwo\n
+file twins.json [1, 1, 2]\n
 
 start json {temp}\moves.json
 expect focus moves.json
@@ -101,6 +102,41 @@ keys ctrl+shift+down
 expect said ! name: demo
 keys ctrl+z
 expect said ! Undone
+
+# Check: Anywhere on a value's line the value moves
+# At the start of name's line and after its comma, Alt+Down moves name as from its key.
+keys ctrl+home ctrl+down
+expect said ! name: demo
+keys home alt+down
+expect said ! name moved after tools, 2 of 4
+keys ctrl+z
+expect said ! Undone
+keys ctrl+home ctrl+down
+expect said ! name: demo
+keys end alt+down
+expect said ! name moved after tools, 2 of 4
+keys ctrl+z
+expect said ! Undone
+
+# Check: A move acts where the caret is in a selection
+# A selection made forwards from name's key to the line of tools: Alt+Down moves tools, where the caret is.
+keys ctrl+home ctrl+down
+expect said ! name: demo
+keys shift+down alt+down
+expect said ! tools moved after list, 3 of 4
+keys ctrl+z
+expect said ! Undone
+
+# Check: A value moved past one the same goes on from its new place
+start json {temp}\twins.json
+expect focus twins.json
+keys ctrl+home ctrl+i
+expect said ! Item 1 of 3, 1
+keys alt+down
+expect said ! 1 moved after 1, 2 of 3
+keys alt+down
+expect said ! 1 moved after 2, 3 of 3
+expect text [1, 2, 1]
 
 # Check: In a file of another kind the keys go by line
 start json {temp}\notes.txt

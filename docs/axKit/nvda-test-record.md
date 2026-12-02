@@ -811,6 +811,36 @@ more) and axPreview. Still owed:
 2. By ear, `docs/axDown/nvda-test-plan.md` section 10a, step 5b: whether the reasons are the right length, and whether
    naming the line by its number is clear enough.
 
+## Owed: axChat's https to every server, the certificate question, and the firewall rule offered (batch C5, 2026-12-01)
+
+What batch C5 built (`docs/axChat/SPEC.md` CH-7.2, CH-10.1, CH-10.7): plain http refused for every address with why;
+a certificate Windows cannot verify asked about once ("Trust this certificate for 127.0.0.1?", its list on Do not
+trust), pinned with the connection and sealed, a changed one refused with both fingerprints; the server axChat starts
+given axChat's own certificate through key files removed once it answered; Session, Block the server's traffic with
+the firewall rule's command and Copy. Held by `CertificateTests` (new, a real TLS handshake on the loopback),
+`AddressRuleTests`, `LauncherTests`; played on the hidden desktop, without NVDA: every axChat script over https (12
+new). Still owed:
+
+1. With NVDA listening: `.\nvda-pass.ps1 axChat` (01, 04, 12): the trust question read whole as it opens, its
+   fingerprint in groups of four not cut; the changed certificate's words with both fingerprints; the plain http
+   refusal said whole.
+2. By ear, `docs/axChat/nvda-test-plan.md` sections 1 step 3 and 4b: whether sixteen groups of four are too long to
+   hear at once (a shorter form, the first and the last groups, is the maintainer's choice), and whether the firewall
+   notice reads well with the command last.
+
+## Owed: axJSON's moves from anywhere on a value's line, and the caret of a selection (batch K4b, 2026-12-01)
+
+What the second look at c819ad0e found (`docs/axJSON/SPEC.md` AJ-6): the unit is the value on the caret's line where
+the caret is in none (after Home or End), the container only on its bracket, blank and comment lines; a value swapped
+with an identical one puts the caret at its new place; a value moved into a container whose bracket closes its last
+value's line leaves the bracket there; the moves and the jumps of every editor act where the caret is in a selection.
+Held by `JsonMoveTests` and `JsonMovePropertyTests` (new, every move of 300 generated documents against a model), each
+finding's case seen failing on the old code; played on the hidden desktop, without NVDA: the scripts of axJSON (08,
+three checks more), axDown and axPreview. Still owed:
+
+1. With NVDA listening: `.\nvda-pass.ps1 axJSON` (08): after Home and Alt+Down, "name moved after tools, 2 of 4"
+   heard whole, and after Alt+Down on `[1, 1, 2]` the caret's new place read by the next Alt+Down's sentence.
+
 ## Owed: axJSON's moves and jumps by value (batch K4, 2026-12-01)
 
 What batch K4 built (`docs/axJSON/SPEC.md` AJ-6): in axJSON the unit is the value the caret is in, its parent the

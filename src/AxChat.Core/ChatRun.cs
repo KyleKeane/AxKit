@@ -239,7 +239,9 @@ public static class ChatRun
     internal static int? WaitSeconds(HttpResponseMessage response) =>
         response.Headers.RetryAfter?.Delta is { } delta ? (int)Math.Ceiling(delta.TotalSeconds) : null;
 
-    /// <summary>Why a connection failed, in the socket's words when there are some.</summary>
+    /// <summary>Why a connection failed, in the socket's words when there are some; a certificate refused in axChat's (<see cref="ChatErrors.CertificateNotTrusted"/>, C5).</summary>
     internal static string Why(HttpRequestException ex) =>
-        (ex.InnerException?.Message ?? ex.Message).TrimEnd('.');
+        ex.InnerException is System.Security.Authentication.AuthenticationException
+            ? ChatErrors.CertificateNotTrusted
+            : (ex.InnerException?.Message ?? ex.Message).TrimEnd('.');
 }

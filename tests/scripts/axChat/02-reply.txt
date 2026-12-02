@@ -4,14 +4,18 @@
 # recorded replies of llama.cpp's server in their recorded timing.
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39932
-file home\AxKit\axChat.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "http://127.0.0.1:39932/models/reply-short"}
+file home\AxKit\axChat.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "https://127.0.0.1:39932/models/reply-short"}
 
 start chat
 expect state "notice":"Connect"
 keys tab
-expect focus "value":"http://127.0.0.1:39932/models/reply-short"
+expect focus "value":"https://127.0.0.1:39932/models/reply-short"
 wait 1100
 keys enter
+# CH-7.2: the stand-in's own certificate, trusted once (script 01 says the question whole).
+expect state "notice":"Trust this certificate for 127.0.0.1?"
+wait 1100
+keys alt+t
 expect said Connected to llama.cpp server
 
 # Goal: Send a message and hear the reply
@@ -94,7 +98,7 @@ keys enter
 expect state "notice":"Connect"
 keys tab
 keys ctrl+a
-type http://127.0.0.1:39932/models/reply-lines
+type https://127.0.0.1:39932/models/reply-lines
 wait 1100
 keys enter
 expect state "notice":"Start a new conversation?"
@@ -135,7 +139,7 @@ keys enter
 expect state "notice":"Connect"
 keys tab
 keys ctrl+a
-type http://127.0.0.1:39932/models/reply-lines
+type https://127.0.0.1:39932/models/reply-lines
 wait 1100
 keys enter
 expect state "notice":"Start a new conversation?"
