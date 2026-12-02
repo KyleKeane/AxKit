@@ -1948,6 +1948,22 @@ Starts with: Open axClaude with the folder st, fed by Claude Code's stream.
     The focus moves to Choose the model.
 2. Press quickly, one after another, Down, Down, Down, Down.
 
+## Come back to a text field where you left it
+
+Starts with: Open axClaude with the folder st, fed by Claude Code's stream.
+
+### Leave a field with Tab and come back, and type on where the caret was
+
+1. Press Tab.
+2. Press Shift+Tab.
+3. Type "X".
+
+### Do the same after the window set the field's text
+
+1. Press Tab.
+2. Press Shift+Tab.
+3. Type "X".
+
 ## Have a short exchange with Claude
 
 Starts with: Open axClaude with the folder a.

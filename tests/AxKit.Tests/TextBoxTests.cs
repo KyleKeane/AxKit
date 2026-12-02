@@ -116,6 +116,57 @@ public sealed class TextBoxTests
         return value;
     }
 
+    /// <summary>The bundle's text box with its focus handler reachable: what Windows calls when the focus arrives.</summary>
+    private sealed class Field : AxKitTextBox
+    {
+        public void FocusArrives() => OnGotFocus(EventArgs.Empty);
+
+        /// <summary>The caret or a selection put where the user's own keys put it: by the EDIT control's message, never through the text box's Select, which WinForms takes for the program's own selection.</summary>
+        public void UserSelects(int start, int end) => SendMessageW(Handle, 0x00B1, start, end);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern nint SendMessageW(nint window, int message, nint wParam, nint lParam);
+    }
+
+    /// <summary>
+    /// AX-7 rule 1 (the maintainer's report of 2026-12-02): a field keeps its caret when the focus leaves and comes
+    /// back. WinForms' own text box selects everything when the focus arrives with nothing selected, once after each
+    /// time code set its text: the message field emptied after a send, then typed in, had all of it selected at the
+    /// next Tab into it. A selection of the user's and one the window made on purpose stay as they are.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_field_keeps_its_caret_and_selection_when_the_focus_arrives(bool multiline)
+    {
+        using var field = new Field { Multiline = multiline };
+        _ = field.Handle;
+
+        // The text set by code, as a window empties or fills a field; then the user's own caret, in the middle.
+        field.Text = "one two three";
+        field.UserSelects(8, 8);
+        field.FocusArrives();
+        Assert.Equal((8, 0), (field.SelectionStart, field.SelectionLength));
+
+        // The same after the text was set again, and with the caret at the very start, where WinForms' own box selects all too.
+        field.Text = "four five";
+        field.UserSelects(0, 0);
+        field.FocusArrives();
+        Assert.Equal((0, 0), (field.SelectionStart, field.SelectionLength));
+
+        // A selection the user made is kept.
+        field.Text = "one two three";
+        field.UserSelects(4, 7);
+        field.FocusArrives();
+        Assert.Equal((4, 3), (field.SelectionStart, field.SelectionLength));
+
+        // And so is the whole value a form selects on purpose before the focus comes (FormControls.FocusFirst).
+        field.Text = "one two three";
+        field.SelectAll();
+        field.FocusArrives();
+        Assert.Equal((0, 13), (field.SelectionStart, field.SelectionLength));
+    }
+
     [Fact]
     public void A_written_out_key_is_read_by_its_value()
     {

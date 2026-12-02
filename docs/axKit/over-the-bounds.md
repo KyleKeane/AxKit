@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-952 goals counted: 87 over four actions, 92 at four, 773 within three.
+954 goals counted: 87 over four actions, 92 at four, 775 within three.
 The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate

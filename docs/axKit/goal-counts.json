@@ -321,6 +321,8 @@
     {"workflow": "Open a screen of Claude Code's with a slash command that draws it in place of the prompt row", "goal": "Open the permissions screen, drawn in the prompt row's place, with nothing given back", "script": "tests/scripts/axClaude/79-command-whose-screen-takes-the-row.txt", "actions": 1},
     {"workflow": "Hear what Claude's prompt row last showed when nothing is drawn after your interrupt", "goal": "Hear the draft left on the row when nothing is drawn after the interrupt", "script": "tests/scripts/axClaude/81-interrupt-with-nothing-drawn-after.txt", "actions": 1},
     {"workflow": "Hear the answer a fast run of arrows lands on", "goal": "Run quickly down a question's answers and land on the last", "script": "tests/scripts/axClaude/82-fast-arrows-in-a-question.txt", "actions": 3},
+    {"workflow": "Come back to a text field where you left it", "goal": "Leave a field with Tab and come back, and type on where the caret was", "script": "tests/scripts/axClaude/83-field-caret-returns.txt", "actions": 3},
+    {"workflow": "Come back to a text field where you left it", "goal": "Do the same after the window set the field's text", "script": "tests/scripts/axClaude/83-field-caret-returns.txt", "actions": 3},
     {"workflow": "Have a short exchange with Claude", "goal": "Have a short exchange with Claude", "script": "tests/scripts/axClaude/message.txt", "actions": 2},
     {"workflow": "Answer a set of two questions from Claude", "goal": "Answer a set of two questions from Claude", "script": "tests/scripts/axClaude/two-questions.txt", "actions": 3},
     {"workflow": "Find and paste something you copied earlier", "goal": "Move through the copied items", "script": "tests/scripts/axClip/01-basics.txt", "actions": 2},

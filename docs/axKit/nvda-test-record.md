@@ -796,6 +796,17 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: a text field keeps its caret when the focus comes back (2026-12-02)
+
+The maintainer's report of 2026-12-02 (`docs/axKit/SPEC.md` AX-8.9): after the window had set a field's text, the
+next Tab into the field selected everything in it. Fixed once in `AxKitTextBox`, held by `TextBoxTests` and by
+`tests/scripts/axClaude/83-field-caret-returns.txt`, played on the hidden desktop; nothing was heard. Still owed:
+
+1. By ear, in axClaude: send a message, type a new one, Tab away and Shift+Tab back: NVDA reads the field without
+   "selected", and the next letter typed lands where the caret was.
+2. By ear, in a form with a filled field (axTask, an item's form): Tab from field to field: a field that holds a value
+   is read without "selected" (before, the first arrival selected it); a form opened on a field still says "selected".
+
 ## Owed: pairing gone, the two switches are the permission; every AI-tool call logged by the window (batch Q2a2, 2026-12-02)
 
 The maintainer's decision of 2026-12-02 (`docs/axKit/mcp.md` MC-6.1, MC-6.4, MC-6.6; `docs/axKit/reports.md`

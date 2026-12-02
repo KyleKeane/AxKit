@@ -46,6 +46,10 @@ does not change what he hears or presses, his privacy or his security is in its 
    Ctrl+U and Ctrl+Shift+U; axJSON's Choose a value is Ctrl+P, next and previous value Ctrl+D and Ctrl+Shift+D, Add a
    member Ctrl+M. In a JSON file Ctrl+Up and Ctrl+Down go by value: NVDA may read its own line as well.
 9. **Text fields**: Ctrl+Up and Ctrl+Down by whole line, Alt+Enter a new line after the paragraph, Alt+Shift+Enter at
-   the document's end, and no jump at the edge when word wrap is off.
+   the document's end, and no jump at the edge when word wrap is off. **Your report of the Tab that selected
+   everything is fixed** in the one shared field: Tab out and back, and the cursor is where you left it. One thing to
+   decide by ear: in a form, a field that holds a value is no longer selected when you Tab into it (it was, the first
+   time); a form opened on a field, a field reached by its key and a notice's field still select their value on
+   purpose. Say if those should stop too, or if Tab into a form's field should select again.
 10. **axChatLocal**: F7 says whether the server listens on this computer alone and whether Windows Firewall blocks its
     outgoing traffic; a kept conversation opens on the connection you are using, with no question.

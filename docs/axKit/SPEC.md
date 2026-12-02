@@ -883,7 +883,11 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   measured again after the scroll and stepped once more while the caret is outside it; a change of the field's size
   scrolls the caret back into view the same way. The automation state's "room" is -1 for a caret outside the view
   (the second look at K1, 2026-11-30; a step taken as the font's average width left the caret out of sight with
-  Segoe UI, and "room" said 0). `TextBoxTests` fails on a plain `TextBox`, on a text control
+  Segoe UI, and "room" said 0). **A field keeps its caret and its selection when the focus leaves and comes back**
+  (the maintainer's report of 2026-12-02: after the window had set a field's text, the message field emptied by a
+  send, the next Tab into it selected everything typed since, and the next key replaced it); a value is selected
+  on arrival only where a form does so on purpose (a form opened on a field, a field reached by its key, a notice's
+  field with a first value). `TextBoxTests` fails on a plain `TextBox`, on a text control
   of another kind (a rich text box, a class of its own), on a second subscription of the keys, which would move the
   caret twice, and on a window that acts on the line, paragraph or new line keys or the view itself, by their names
   in `BundleKeys` or written out (`Keys.Control | Keys.Up`), outside a key table. A window that gives a Markdown

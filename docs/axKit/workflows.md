@@ -436,8 +436,11 @@ Steps and keys: `docs/axKit/workflows/axClaude.md` (in Claude's working folder: 
     - Hear the draft left on the row when nothing is drawn after the interrupt
 72. **Hear the answer a fast run of arrows lands on**
     - Run quickly down a question's answers and land on the last
-73. **Have a short exchange with Claude**
-74. **Answer a set of two questions from Claude**
+73. **Come back to a text field where you left it**
+    - Leave a field with Tab and come back, and type on where the caret was
+    - Do the same after the window set the field's text
+74. **Have a short exchange with Claude**
+75. **Answer a set of two questions from Claude**
 
 ## axClip
 

@@ -47,6 +47,27 @@ public class AxKitTextBox : TextBox
         }
     }
 
+    /// <summary>
+    /// The field keeps its caret when the focus leaves and comes back (AX-7, rule 1: the caret moves only on the
+    /// user's own command; the maintainer's report of 2026-12-02). WinForms' own text box selects everything when the
+    /// focus arrives by the keyboard with nothing selected, once after each time code set its <see cref="TextBox.Text"/>
+    /// (it keeps a private mark that the selection was set, cleared by the text's setter, and a caret the user moved
+    /// with the keys does not set it): so a message field emptied after a send, or a field filled by the window, had
+    /// all its text selected at the next Tab into it, and the next key typed replaced it. Setting the selection to
+    /// what it already is sets that mark, so the base leaves the caret where the user left it; the EDIT control keeps
+    /// it while it has no focus. A selection is never touched: the base selects only when there is none, and a form
+    /// that selects a field's value on purpose (<c>FormControls.FocusFirst</c>, a notice's field) keeps it.
+    /// </summary>
+    protected override void OnGotFocus(EventArgs e)
+    {
+        if (SelectionLength == 0)
+        {
+            Select(SelectionStart, 0);
+        }
+
+        base.OnGotFocus(e);
+    }
+
     // ---- edit mode and navigation mode (AX-8.13, 2026-11-15) ----
 
     /// <summary>
