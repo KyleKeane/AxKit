@@ -10,7 +10,8 @@ namespace AxAutomate;
 /// finds the nodes over the waypoint bound (<see cref="GraphBounds.Misses"/>), and writes the page
 /// <c>docs/axKit/over-the-bounds.md</c> and the baseline <c>docs/axKit/goal-counts.json</c>, each with CRLF, UTF-8
 /// without a byte order mark. Without <c>--write</c> the baseline keeps a count that grew and leaves out a new goal over
-/// four (<see cref="GoalCounts.Held"/>); with it every count goes in (<see cref="GoalCounts.Taken"/>). With
+/// four, and keeps a goal's count that went to 0 and a goal no script has any more, each named (<see cref="GoalCounts.Held"/>,
+/// <see cref="GoalCounts.Lowered"/>); with it every count goes in (<see cref="GoalCounts.Taken"/>). With
 /// <c>--check</c> nothing is written: the page and the baseline are compared with what a write would give, line ends
 /// aside, and every goal that grew against the baseline is named (<see cref="GoalCounts.Grown"/>). The exit code is 0
 /// when written or current, 1 otherwise.
@@ -70,6 +71,7 @@ internal static class BoundsRun
             }
 
             var grown = GoalCounts.Grown(goals, baseline);
+            var lowered = GoalCounts.Lowered(goals, baseline);
             foreach (var line in problems)
             {
                 say(line);
@@ -80,16 +82,25 @@ internal static class BoundsRun
                 say("Longer: " + line);
             }
 
+            foreach (var line in lowered)
+            {
+                say("Held: " + line);
+            }
+
             if (grown.Count > 0)
             {
                 say("A goal may get shorter, never longer (docs/axKit/workflow-graph.md WG-3.4): shorten it, or at the maintainer's word run tools\\graph-check.ps1 -Write and commit the counts.");
+            }
+            else if (lowered.Count > 0)
+            {
+                say("A goal's count is never taken to 0, nor a goal dropped, without -Write: move the line that split it, or, for a goal renamed or removed on purpose, at the maintainer's word run tools\\graph-check.ps1 -Write and commit the counts.");
             }
             else if (problems.Count > 0)
             {
                 say("Run tools\\graph-check.ps1 (or tools\\pages.ps1) and commit what it writes.");
             }
 
-            if (problems.Count > 0 || grown.Count > 0)
+            if (problems.Count > 0 || grown.Count > 0 || lowered.Count > 0)
             {
                 return 1;
             }
@@ -106,6 +117,11 @@ internal static class BoundsRun
             foreach (var line in GoalCounts.Grown(goals, baseline))
             {
                 say("Held, longer: " + line);
+            }
+
+            foreach (var line in GoalCounts.Lowered(goals, baseline))
+            {
+                say("Held: " + line);
             }
         }
 

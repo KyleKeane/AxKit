@@ -112,7 +112,7 @@ public static class AiFolderCheck
     /// <summary>The obeyed files that are not on the accepted list of this folder with the hash they have now: new ones and changed ones.</summary>
     public static IReadOnlyList<ObeyedFile> NewOrChanged(string folder, string acceptedFile, IReadOnlyList<(string Path, string Text)> written)
     {
-        var accepted = AcceptedOf(Load(acceptedFile), folder)?.Files ?? [];
+        var accepted = AcceptedOf(Load(acceptedFile, toChange: false), folder)?.Files ?? [];
         return Obeyed(folder, written)
             .Where(file => !accepted.Any(known => Same(known.Path, file.Path) && known.Hash == file.Hash))
             .ToList();
@@ -127,7 +127,7 @@ public static class AiFolderCheck
     {
         try
         {
-            var list = Load(acceptedFile);
+            var list = Load(acceptedFile, toChange: true);
             var entry = AcceptedOf(list, folder);
             if (entry is null)
             {
@@ -188,10 +188,15 @@ public static class AiFolderCheck
     /// <summary>What the log says when the list's seal does not check; the list is then empty, and every file is asked about again.</summary>
     public const string ListNotUsed = "The list of files accepted in Claude's working folder was changed outside axKit and is not used: every such file is asked about again.";
 
-    /// <summary>The accepted list read; empty when it is missing, cannot be read, or its seal does not check.</summary>
-    private static AiFolderAccepted Load(string acceptedFile)
+    /// <summary>
+    /// The accepted list read; empty when it is missing, cannot be read, or its seal does not check. Loaded with this
+    /// window's view of the file when it is changed and saved next (<paramref name="toChange"/>), read without it when
+    /// it is only looked at (R-62, <see cref="SettingsFile.Read{T}"/>).
+    /// </summary>
+    private static AiFolderAccepted Load(string acceptedFile, bool toChange)
     {
-        var list = SettingsFile.Load<AiFolderAccepted>(acceptedFile, out var error);
+        string? error;
+        var list = toChange ? SettingsFile.Load<AiFolderAccepted>(acceptedFile, out error) : SettingsFile.Read<AiFolderAccepted>(acceptedFile, out error, out _);
         list.Folders = (list.Folders ?? []).Where(entry => entry is { Folder: not null, Files: not null } && entry.Files.All(file => file is { Path: not null, Hash: not null })).ToList();
         if (!SettingsSeal.Checks(acceptedFile, list.Seal, SealedText(list), SealedText(new AiFolderAccepted())))
         {

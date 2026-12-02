@@ -75,6 +75,13 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             }
         }
 
+        // What the window said until now came before this input step: a bare expect said after it never takes a part of
+        // a line read then (Window.ReadEarlier; the item of 2026-12-01). An iffound's step is marked by its own Step.
+        if (_current is { } stepping && !line.StartsWith("iffound ", StringComparison.Ordinal) && ScriptReader.IsInput(line))
+        {
+            stepping.StepBegins();
+        }
+
         var space = line.IndexOf(' ');
         var verb = space < 0 ? line : line[..space];
         var rest = space < 0 ? string.Empty : line[(space + 1)..];

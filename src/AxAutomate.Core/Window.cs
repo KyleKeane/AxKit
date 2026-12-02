@@ -36,6 +36,32 @@ public sealed class Window : IDisposable
     /// <summary>When the last text expectation's match happened: a sound from well before it is stale (<see cref="Stale"/>).</summary>
     private long _lastTextMs;
 
+    /// <summary>How many events were recorded when the run's last input step on this window began (<see cref="StepBegins"/>): one before it came before that step.</summary>
+    private int _stepFrom;
+
+    /// <summary>
+    /// An input step begins on this window (<c>Run.Step</c>): what the window recorded until now came before it, so that
+    /// a line read then is never taken in part by a bare <c>expect said</c> later (<see cref="ReadEarlier"/>).
+    /// </summary>
+    public void StepBegins()
+    {
+        Fetch();
+        _stepFrom = _all.Count;
+    }
+
+    /// <summary>
+    /// Whether a bare expectation's <paramref name="text"/> (no mark: anything but a sound) must not take
+    /// <paramref name="e"/> (the item "AxAutomate: a bare expect said never matches an earlier line already read",
+    /// 2026-12-01): a line read (a focus move or a value) recorded before the last input step began
+    /// (<paramref name="before"/>) is taken only whole, as written, never for a part of it or in another case. In axChat's
+    /// script 03 "expect said Stopped" took the conversation's line "stopped" that Alt+2 had read three steps earlier,
+    /// while the reply it waited for still ran. An announcement, and anything recorded since the step, is found as before.
+    /// </summary>
+    public static bool ReadEarlier(Event e, bool before, string text) =>
+        before && e.Kind is "focus" or "value"
+        && Wanted(text) is var (_, words) && words == text && !text.StartsWith('♪')
+        && !string.Equals(e.Text.Trim(), words.Trim(), StringComparison.Ordinal);
+
     private bool _closing;
 
     /// <summary>
@@ -296,7 +322,7 @@ public sealed class Window : IDisposable
             }
 
             indices.Add(i);
-            var at = fits(_all[i]) ? _all[i].Spoken.IndexOf(words, StringComparison.OrdinalIgnoreCase) : -1;
+            var at = fits(_all[i]) && !ReadEarlier(_all[i], i < _stepFrom, text) ? _all[i].Spoken.IndexOf(words, StringComparison.OrdinalIgnoreCase) : -1;
             if (at >= 0)
             {
                 _taken.UnionWith(indices);
@@ -320,7 +346,7 @@ public sealed class Window : IDisposable
         {
             foreach (var i in _lastBatch.Where(i => i != _lastSay).ToList())
             {
-                if (fits(_all[i]) && _all[i].Spoken.Contains(words, StringComparison.OrdinalIgnoreCase))
+                if (fits(_all[i]) && !ReadEarlier(_all[i], i < _stepFrom, text) && _all[i].Spoken.Contains(words, StringComparison.OrdinalIgnoreCase))
                 {
                     _lastBatch.Remove(i);
                     return new Taken([_all[i]], Within: false);

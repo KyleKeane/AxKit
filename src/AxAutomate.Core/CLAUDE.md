@@ -27,6 +27,7 @@ dotnet build tools\AxAutomate\AxAutomate.Runner.csproj -c Release -o <scratch>  
 - `Event.At` (WG-1.2): a focus move's place and what is over it, from the channel's `at`; `Traces.EventLine` writes it after the move ("  @ axDown.text|choice"), and no expectation reads it.
 - `WorkflowFile` (AU-3.1): a `.workflow.json` file; every key of a step other than do, on failure, report, note, then and otherwise is a value.
 - `StepText` (AU-4.2, AU-D5): a step's sentence, its marks, the rows in run order with a block's steps after their step ("5.1 then: ..."), a step's detail lines.
+- `FolderChoice` with `PassedOver` (2026-12-01; `FolderChoiceTests`): the scripts a run of the command line plays, every window script and workflow file of a folder (`Scripts`) unless passed over with its reason (`Choose`: a live script without `--live`, `LiveWhy`; a script `--ai-tools` does not cover, `AiToolsWhy`), one line each (`Line`). The inventory's write no longer passes a script over: a folder run with `--record` once recorded four of axJSON's eight scripts.
 - `WorkflowFolder` (AU-4.1): a folder's folders then its workflows, natural order, hidden and dot entries left out.
 - `AutomateSettings`: the window base's settings and the folder opened last.
 - The engine (AU-5.1, AU-D7), moved from `tools/AxAutomate`:

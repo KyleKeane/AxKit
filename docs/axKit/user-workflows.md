@@ -218,8 +218,9 @@ where a step is a command the tools may run (WF-9), and the existing scripts mov
   first (WP-B6); and everything of `checked` and `now`.
 - WF-2.9 **Writing.** `--inventory write` merges each snapshot into the app's rows: the rows of the snapshot that
   share a label and menus replace the inventory's rows of that label and menus, so a changed key replaces the row
-  and several commands of one name (WF-1.5) stay side by side; other rows stay. A run that writes plays only the
-  scripts that hold a `check commands` or a `do` step. `--inventory rewrite` does the same and then drops, for
+  and several commands of one name (WF-1.5) stay side by side; other rows stay. A run that writes plays every
+  script, as every run does (until 2026-12-01 only those that hold a `check commands` or a `do` step, and the others
+  were only counted: a run with `--record` recorded half a folder). `--inventory rewrite` does the same and then drops, for
   every whole app, the rows this run did not see; an app is whole when every script that gave a snapshot of it
   passed and at least one of those snapshots was taken with no notice showing. It is how a command that left a
   window leaves the inventory, and it is run over a whole folder of `tests/scripts` or over all of it. The files a

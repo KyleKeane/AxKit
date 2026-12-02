@@ -278,6 +278,12 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **Settings kept across windows, and the tools that catch snags (T1)**: decisions you can turn back: a task's line refuses a
+  heading rather than taking the marks after its box; axKit's own settings, AI help's and the report sender's keep loading
+  right before a change saved at once (on the check's list with that reason); the trusted folders change only through one
+  step that reads the file's list inside the save; a window script's bare expectation no longer matches a line read before
+  the last key, as a whole-line, case-sensitive rule; graph-check needs -Write for a goal renamed or removed on purpose;
+  run-scripts checks the command inventory by default and exits 3 when it is stale.
 - **The fixes after G0 and the last looks (K3h, C5c, G0b)**: your yes to a folder's trust is remembered per folder
   (your decision CC-D5), with Session, Forget this folder's trust; decisions you can turn back: the forget command sits in
   Session beside Show current folder in, with no key; the trusted-folder list has no cap; a settings file with trusted

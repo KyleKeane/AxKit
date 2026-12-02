@@ -437,7 +437,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   there and cannot be opened (another program holds it: a sync client, a backup, a virus scanner) is tried again
   three times, a tenth of a second apart; if it still cannot be opened, the defaults serve that run and are never
   saved over it: `SettingsFile.Save` passes that path over until a later load has read the file, and the error says
-  that settings are not saved in this run and to close the window and start it again.
+  that settings are not saved in this run and to close the window and start it again. Only a load lifts that, never
+  a read of the file in the background (`SettingsFile.Read`, `PassedOver`; the second look at 1efae85d, H1: a read
+  that opened the file let the next save write the window's defaults over the whole of it).
 - AX-5.4 The first start after the rename (B-16, 5.0.0) moves what Axit, the bundle's name up to 4.0.0, kept in
   `%APPDATA%\Axit` and `%LOCALAPPDATA%\Axit` into the AxKit folders (`AppPaths.TakeOverOldFolders`, called by `Program`
   before anything reads a setting), entry by entry: a file the new folder lacks is moved, one it has stays, a subfolder
@@ -503,6 +505,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     and writes no longer (axGIT's `trustedRepositories` of before the seal) stays gone.
   - A file that is not a JSON object, or one of whose values does not read, gives nothing: this window's settings
     are written as they are, as before.
+  - The remembered settings are taken only where a settings object is first made: an app's settings at its
+    window's start, and a file read at each use (the bundle's settings, AI help's, the AI tools' setting, the
+    agreements, the recently closed list, the reports' lists) right before a change that is saved at once. A read
+    in a window's mid-life that only looks goes through `SettingsFile.Read` and takes nothing, or the window's next
+    save took its old values for changes of its own and wrote them over another window's (2026-12-01;
+    `SettingsLoadPlacesTests` holds the places, each with its reason, and `SettingsReadTests` plays each read).
   - Under the seal (AX-5.6): nothing at all is taken from a file whose sealed fields do not check (the file as found
     is kept as `.changed`), so a setting written into the file while a window is open is not carried into that
     window's save. What is written after a merge is sealed anew over the merged fields, and checks at the next load.

@@ -305,39 +305,32 @@ internal static class Program
             return CannotStart;
         }
 
-        var scripts = Directory.Exists(target)
-            ? Directory.GetFiles(target, "*.txt", SearchOption.AllDirectories)
-                .Concat(Directory.GetFiles(target, "*" + WorkflowFile.Extension, SearchOption.AllDirectories))
-                .OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToList()
-            : [target];
-
+        // Every script of the folder plays unless it is named as passed over, each with its reason (FolderChoice; the
+        // item of 2026-12-01: --inventory write passed over axJSON's four scripts without a do step, said as a count).
         // No run starts the real Claude Code or asks a server by itself: a live script plays only under --live
         // (RunOptions.LiveOption), also one named by its own file (2026-11-30: an agent named two live scripts by
         // their files, as checks of the window, and they started Claude Code on the user's account).
-        if (!options.Live)
+        var (scripts, passedOver) = FolderChoice.Choose(FolderChoice.Scripts(target), options.Live, options.AiTools);
+        if (!Directory.Exists(target) && passedOver.FirstOrDefault(passed => passed.Why == FolderChoice.LiveWhy) is not null)
         {
-            var live = scripts.Where(script => script.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) && ScriptReader.IsLive(ScriptReader.NeedsOfFile(script))).ToList();
-            if (live.Count > 0 && !Directory.Exists(target))
-            {
-                Console.Error.WriteLine($"Not started: {target} is a live script (its # Needs: line names Claude Code signed in, the network or GitHub), and it plays only with {RunOptions.LiveOption}.");
-                return CannotStart;
-            }
-            if (live.Count > 0)
-            {
-                scripts = scripts.Except(live).ToList();
-                Console.WriteLine($"{live.Count} live script(s) left out: they start the real Claude Code or reach a server. Add {RunOptions.LiveOption} to run them.");
-            }
+            Console.Error.WriteLine($"Not started: {target} is a live script (its # Needs: line names Claude Code signed in, the network or GitHub), and it plays only with {RunOptions.LiveOption}.");
+            return CannotStart;
         }
 
-        // The command inventory (InventoryRun, WF-2.7 to WF-2.10): read now; under write or rewrite only the scripts
-        // that list a window's commands play.
+        foreach (var passed in passedOver)
+        {
+            Console.WriteLine(FolderChoice.Line(Directory.Exists(target) ? Path.GetRelativePath(target, passed.Script) : passed.Script, passed));
+        }
+
+        // The command inventory (InventoryRun, WF-2.7 to WF-2.10): read now; every script plays under write and rewrite
+        // too, and those that list a window's commands give its rows.
         if (InventoryRun.Start(options.Inventory, options.Repository, root) is { } unreadable)
         {
             Console.Error.WriteLine(unreadable);
             return CannotStart;
         }
 
-        scripts = InventoryRun.Playing(scripts, Console.WriteLine);
+        InventoryRun.Playing(scripts, Console.WriteLine);
 
         // The workflow graph (GraphRun, docs/axKit/workflow-graph.md WG-2): under write or rewrite each app's window is
         // crawled after its first script that lists its commands, and the file written at the end.
@@ -349,17 +342,8 @@ internal static class Program
         // The workflow record (RecordRun, WF-6): entered after the last script, under --record.
         RecordRun.Start(options.Record, options.Repository, options.Nvda, options.AiTools, exe);
 
-        // The AI tools mode (WF-9.2): only the scripts it covers play; the keyboard run is where the others are checked.
-        if (options.AiTools)
-        {
-            var covered = scripts.Where(script => !script.EndsWith(WorkflowFile.Extension, StringComparison.OrdinalIgnoreCase) && AiToolsMode.Covers(File.ReadAllLines(script))).ToList();
-            if (covered.Count < scripts.Count)
-            {
-                Console.WriteLine($"--ai-tools: {scripts.Count - covered.Count} of {scripts.Count} script(s) passed over, since the mode plays a script of one window, of an app the AI tools read, with a do step and no mcp step.");
-            }
-
-            scripts = covered;
-        }
+        // The AI tools mode (WF-9.2): only the scripts it covers play (FolderChoice, each passed over named above); the
+        // keyboard run is where the others are checked.
 
         // The converter (ConvertRun, WF-10): each script's command keys moved to do lines, proved by a second play.
         ConvertRun.Start(options.Convert);

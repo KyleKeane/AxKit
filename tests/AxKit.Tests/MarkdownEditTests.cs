@@ -55,6 +55,34 @@ public sealed class MarkdownEditTests
         Assert.Equal((after, said, false), Run(before, Heading(level)));
     }
 
+    /// <summary>
+    /// L2 of the second look at 1efae85d: the heading commands leave a line of code (a fence's line, an item's own line
+    /// that opens a fence), a task's line, and a list item or a fence inside a block quote as they are, and say why with
+    /// the edge sound; before, each was made "Heading 2" and ended the code, the task or the item.
+    /// </summary>
+    [Theory]
+    [InlineData("- ```\n  code\n  ```\n", 2, "Not on a line of code: nothing changed")]
+    [InlineData("```\ncode\n```\n", 0, "Not on a line of code: nothing changed")]
+    [InlineData("```\ncode\n```\n", 5, "Not on a line of code: nothing changed")]
+    [InlineData("- [ ] task\n", 7, "Not on a task's line: nothing changed")]
+    [InlineData("- [x] done\n", 7, "Not on a task's line: nothing changed")]
+    [InlineData("> - item\n", 5, "Not on a list item in a quote: nothing changed")]
+    [InlineData("> ```\n> code\n> ```\n", 3, "Not on a line of code in a quote: nothing changed")]
+    public void A_heading_command_leaves_code_a_task_and_a_quoted_item_alone(string text, int caret, string said)
+    {
+        foreach (var change in new[] { MarkdownEdit.Heading(text, caret, 2), MarkdownEdit.HeadingDeeper(text, caret) })
+        {
+            Assert.Equal(new MarkdownChange(caret, 0, string.Empty, caret, said, Edge: true), change);
+        }
+    }
+
+    [Fact]
+    public void A_heading_command_still_works_beside_those_lines()
+    {
+        Assert.Equal(("> > ## de|ep", "Heading 2", false), Run("> > de|ep", Heading(2)));
+        Assert.Equal(("1. ## o|ne\n   ```\n   x\n   ```", "Heading 2", false), Run("1. o|ne\n   ```\n   x\n   ```", Heading(2)));
+    }
+
     [Fact]
     public void Deeper_adds_a_number_sign_and_shallower_takes_one()
     {

@@ -277,7 +277,9 @@ made up for the occasion.
 - `tools/run-scripts.ps1 <scripts or folders>... [-Exe <AxKit.exe>] [-Live] [-Record] [-Inventory <mode>] [-Full]`:
   window scripts on the hidden desktop from a runner built into a folder of its own under `%TEMP%`, so that a build
   of `tools/AxAutomate` beside it (`upstream.ps1 -Verify`) meets no lock; several at once, the failures and one line a
-  script, redacted.
+  script, redacted. The command inventory is checked by default (`-Inventory check`, read only, since 2026-12-01; off
+  until then, so a run after a menu change left it unchecked): a stale one names each row that changed, gives the
+  command that writes them (the same scripts with `-Inventory write`, then `tools\workflows.ps1`), and exits with 3.
 - `tools/native.ps1 <program> <arguments>`: a program's error output as plain lines and its own exit code, last, as
   `exit <code>`; Windows PowerShell 5.1 turns a program's error output under `2>&1` into errors and reports exit 1
   although the program succeeded.

@@ -400,7 +400,13 @@ assistant's recommendations; which commands, which keys and what is said are ope
   after No heading (an underline taken away under which a rule or another underline would underline the words
   again), nothing changes, the edge sound, and "It would still read as a heading: nothing changed" or "It would not
   read as heading 2: nothing changed"; a number sign at the end of the words is written "\#", so that it stays a word
-  and is not taken for the heading's closing marks ("Title #" over "===", Heading 2: "## Title \#") (L4).
+  and is not taken for the heading's closing marks ("Title #" over "===", Heading 2: "## Title \#") (L4). Some lines
+  are left as they are, with the edge sound (the second look at 1efae85d, L2): a line of code, a fence's own line
+  among them ("Not on a line of code: nothing changed"), whose marks would end the code; a task's line, "- [ ] task"
+  ("Not on a task's line: nothing changed"), whose marks would come before the box and end the task; and a list item
+  or a fence inside a block quote, "> - item" ("Not on a list item in a quote: nothing changed", "Not on a line of
+  code in a quote: nothing changed"), since a quote's lines are not read as holding items, and the marks would come
+  before the item's marker.
 - AD-12.3 **Bold** (Ctrl+B), **Italic** and **Code**: two asterisks, one asterisk, or a backtick on both sides of
   the selection (without the blanks at its ends); with no selection, of the word the caret is in or at an end
   of; in no word, the empty marks with the caret between them, to type into. Said "Bold on", "Bold off", and the

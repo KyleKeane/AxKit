@@ -276,8 +276,12 @@ mode each is simply absent, and the window says so where the user would look for
   `trustedFolders`, the rule `AxClaude.Core/Streaming/FolderTrust`, which M1 of docs/axChat/claude-code-source.md
   moves into `AxKit.ClaudeCode` unchanged). The question is asked only for a folder not yet trusted; Session, Forget
   this folder's trust, takes a yes back for the window's folder; a list changed outside axKit, or in a file without a
-  seal, trusts no folder and says so. Each change of the list goes over the list as the file has it then, so another
-  window never writes a forgotten folder back. The words are section 12's.
+  seal, trusts no folder and says so. Each change of the list is made over the list as the file has it at the save,
+  inside the save's mutex, so another window never writes a forgotten folder back and a trust and a forget one after
+  the other end as the last says; the window asks and Forget checks over the file's list as it is then, read off the
+  window's thread, so a folder another window forgot is not trusted here (the second look at 1efae85d, M1 and L1).
+  Folders are compared without regard to case: a case-sensitive folder (one of WSL, or one git made so) is rare,
+  and two folders of it that differ in case alone count as one (L5). The words are section 12's.
 - SM-7.2 **Nothing runs without the user's word that would have asked with the screen source.** The stream source
   is started with the permission mode the user's own Claude Code settings and arguments give, as the screen source
   is, and axClaude adds no option that asks less. Every question Claude Code then asks goes to the window through

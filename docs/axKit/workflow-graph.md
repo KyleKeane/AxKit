@@ -166,7 +166,10 @@ Non-goals:
   the baseline is not what a write gives, and names each goal longer than the baseline holds: one within four that is
   over now, one whose count grew, a new one over four. `-Write` takes them in, at the maintainer's word, and the
   commit shows the change. A goal is known by its workflow's label and its title, as the workflow record knows it, so
-  a renamed goal over four is a new one.
+  a renamed goal over four is a new one. Since 2026-12-01 a write without a switch also keeps the count of a goal
+  that went to 0 and keeps a goal no script has any more, and `-Check` fails naming each (`GoalCounts.Lowered`): a
+  check put inside a goal split it, its count went to 0, and the baseline had kept the 0; a goal renamed or removed
+  on purpose goes in with `-Write`.
 - WG-3.5 **A consent form is one node and one action** (the maintainer's ask): several questions that come together
   (axClaude's permissions at a start, AX-11.5's reminders) are one form with a check box per question, each box
   starting at the answer most users give; Enter takes them all. The form is one action whatever is changed on it

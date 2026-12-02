@@ -231,7 +231,9 @@ public sealed class AppSettings : ConsoleSettings
     /// </summary>
     public static AppSettings? Saved(string path)
     {
-        if (!File.Exists(path))
+        // Null too while the file could not be opened at the window's load (R-51; the second look at 1efae85d, H1):
+        // the window holds the defaults then, and no list of the file's is to be made the window's.
+        if (!File.Exists(path) || SettingsFile.PassedOver(path))
         {
             return null;
         }
@@ -276,7 +278,9 @@ public sealed class AppSettings : ConsoleSettings
     /// The folders the user trusted for Claude Code over its stream (docs/axClaude/stream-mode.md SM-7.1; the
     /// maintainer's decision CC-D5 of 2026-12-01), the last trusted first: the window does not ask again for one of
     /// them. Under the seal: a folder written in by another program is not trusted (<see cref="TrustedFoldersNotUsed"/>),
-    /// nor is any in a file without a seal. The rule is <c>Streaming/FolderTrust</c>'s.
+    /// nor is any in a file without a seal. The rule is <c>Streaming/FolderTrust</c>'s. Changed through
+    /// <see cref="ChangeTrust"/> alone: every save takes the list the file holds then, with this window's changes made
+    /// over it (the second look at 1efae85d, L1), so a list set here by hand over a file that has one is not written.
     /// </summary>
     public List<string> TrustedFolders { get; set; } = [];
 
@@ -292,13 +296,56 @@ public sealed class AppSettings : ConsoleSettings
     public override void Save(string path)
     {
         Seal = SettingsSeal.Of(path, SealedText());
-        // R-62: what another window saved meanwhile is kept, from a file whose seal checks, and sealed anew.
+        // R-62: what another window saved meanwhile is kept, from a file whose seal checks, and sealed anew. The trusted
+        // folders are the file's as it is now, read inside the save's mutex, with this window's changes made over them
+        // (the second look at 1efae85d, M1 and L1).
         if (SettingsFile.Save(path, this,
             file => file.SealHolds(path),
-            merged => merged.Seal = SettingsSeal.Of(path, merged.SealedText())))
+            merged => merged.Seal = SettingsSeal.Of(path, merged.SealedText()),
+            own =>
+            {
+                own.TakeTrusted(Saved(path)?.TrustedFolders);
+                own._trustChanges.Clear();
+                own.Seal = SettingsSeal.Of(path, own.SealedText());
+            }))
         {
             SettingsSeal.Remember(path);
         }
+    }
+
+    /// <summary>The folders this window trusted or forgot since its last save, in order (CC-D5): made over the file's list at the save, which may hold another window's changes.</summary>
+    private readonly List<(string Folder, bool Trust)> _trustChanges = [];
+
+    /// <summary>
+    /// A folder trusted or its trust forgotten (CC-D5): at once in this window's list, and again over the file's list
+    /// as it is at the next save (<see cref="Save"/>, inside its mutex), so that another window's trust or forgetting
+    /// since is kept and this window's old list never writes a forgotten folder back (the second look at 1efae85d, L1).
+    /// </summary>
+    public void ChangeTrust(string folder, bool trust)
+    {
+        _trustChanges.Add((folder, trust));
+        TrustedFolders = trust ? Streaming.FolderTrust.Trusted(TrustedFolders, folder) : Streaming.FolderTrust.Forgotten(TrustedFolders, folder);
+    }
+
+    /// <summary>
+    /// The trusted folders as the settings file holds them now (<paramref name="saved"/>, from <see cref="Saved"/>), with
+    /// this window's changes not yet saved made over them, made this window's list (the second look at 1efae85d, M1): a
+    /// folder forgotten in another window is not trusted here. Null, no file or one not read at the load, keeps the list.
+    /// </summary>
+    public void TakeTrusted(IReadOnlyList<string>? saved)
+    {
+        if (saved is null)
+        {
+            return;
+        }
+
+        var list = saved.ToList();
+        foreach (var (folder, trust) in _trustChanges)
+        {
+            list = trust ? Streaming.FolderTrust.Trusted(list, folder) : Streaming.FolderTrust.Forgotten(list, folder);
+        }
+
+        TrustedFolders = list;
     }
 
     /// <summary>The folder Claude starts in: the last one, and the front of the recent list (FR-8.1).</summary>

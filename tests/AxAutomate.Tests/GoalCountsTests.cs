@@ -134,9 +134,9 @@ public sealed class GoalCountsTests
         IReadOnlyList<GoalCount> baseline = [new("W", "Shorter", Script, 5), new("W", "Grew", Script, 5), new("W", "Over now", Script, 4), new("W", "Gone", Script, 1)];
         IReadOnlyList<CountedGoal> counted = [Counted("Shorter", 3), Counted("Grew", 6), Counted("Over now", 5), Counted("New over", 7), Counted("New within", 2)];
 
-        // A write holds what grew at its old count and leaves out a new goal over four; a gone goal is dropped.
+        // A write holds what grew at its old count and leaves out a new goal over four; a gone goal is held too (the item of 2026-12-01).
         var held = GoalCounts.Held(counted, baseline);
-        Assert.Equal(["Shorter 3", "Grew 5", "Over now 4", "New within 2"], held.Select(goal => $"{goal.Goal} {goal.Actions}"));
+        Assert.Equal(["Shorter 3", "Grew 5", "Over now 4", "New within 2", "Gone 1"], held.Select(goal => $"{goal.Goal} {goal.Actions}"));
         Assert.Equal(5, GoalCounts.Taken(counted).Count);
 
         var grown = GoalCounts.Grown(counted, baseline);
@@ -145,6 +145,31 @@ public sealed class GoalCountsTests
         Assert.Contains("5 actions, over four; it took 4.", grown[1], StringComparison.Ordinal);
         Assert.Contains("a new goal of 7 actions, over four.", grown[2], StringComparison.Ordinal);
         Assert.Empty(GoalCounts.Grown(counted, GoalCounts.Taken(counted).ToList()));
+    }
+
+    /// <summary>
+    /// The item "graph-check keeps a goal count taken down by a split goal" (2026-12-01): a check put inside a goal of
+    /// axChat's script 01 split it, its count went to 0 and a write kept the 0 as the baseline. Without -Write a count is
+    /// never taken to 0 nor a goal dropped, and both are named with the split; -Write takes them in.
+    /// </summary>
+    [Fact]
+    public void A_goal_split_to_no_action_or_gone_is_held_and_named()
+    {
+        IReadOnlyList<GoalCount> baseline = [new("W", "Split", Script, 3), new("W", "Renamed", Script, 2), new("W", "Was none", Script, 0)];
+        IReadOnlyList<CountedGoal> counted = [Counted("Split", 0), Counted("Was none", 0), Counted("Renamed now", 2)];
+
+        var held = GoalCounts.Held(counted, baseline);
+        Assert.Equal(["Split 3", "Was none 0", "Renamed now 2", "Renamed 2"], held.Select(goal => $"{goal.Goal} {goal.Actions}"));
+
+        var lowered = GoalCounts.Lowered(counted, baseline);
+        Assert.Equal(2, lowered.Count);
+        Assert.Contains("Split (" + Script + "): no action of its own now; it took 3. A # Check: or # Goal: line inside it splits it", lowered[0], StringComparison.Ordinal);
+        Assert.Contains("Renamed (" + Script + "): no script has this goal now; it took 2.", lowered[1], StringComparison.Ordinal);
+
+        // -Write takes every count as it is, and then nothing is held.
+        var taken = GoalCounts.Taken(counted).ToList();
+        Assert.Equal(["Split 0", "Was none 0", "Renamed now 2"], taken.Select(goal => $"{goal.Goal} {goal.Actions}"));
+        Assert.Empty(GoalCounts.Lowered(counted, taken));
     }
 
     private static GraphNode Node(string id, bool waypoint, params string[] to)

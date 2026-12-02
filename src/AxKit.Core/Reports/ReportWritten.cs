@@ -33,9 +33,16 @@ public static class ReportWritten
     /// install has sealed and that is gone, or whose seal does not check, is kept and empty: taking the list away
     /// does not bring back the time before it.
     /// </summary>
-    public static IReadOnlyList<string>? Names(string file)
+    public static IReadOnlyList<string>? Names(string file) => Names(file, toChange: false);
+
+    /// <summary>
+    /// <see cref="Names(string)"/>, the file loaded with this window's view of it when the list is changed and saved
+    /// next (<see cref="Add"/>), read without it when it is only looked at (R-62, <see cref="SettingsFile.Read{T}"/>).
+    /// </summary>
+    private static IReadOnlyList<string>? Names(string file, bool toChange)
     {
-        var list = SettingsFile.Load<ReportWrittenList>(file, out var error);
+        string? error;
+        var list = toChange ? SettingsFile.Load<ReportWrittenList>(file, out error) : SettingsFile.Read<ReportWrittenList>(file, out error, out _);
         if (list.Names is null)
         {
             return SettingsSeal.WasSealed(file) ? [] : null;
@@ -67,7 +74,7 @@ public static class ReportWritten
     /// </summary>
     public static void Add(string file, string path, string folder, string id)
     {
-        var names = Names(file)?.ToList()
+        var names = Names(file, toChange: true)?.ToList()
             ?? ReportFiles.Unsent(folder).Select(unsent => Path.GetFileName(unsent.Path).ToLowerInvariant()).ToList();
         foreach (var entry in new[] { Path.GetFileName(path).ToLowerInvariant(), IdMark + id.ToLowerInvariant() })
         {

@@ -243,12 +243,16 @@ public static class ChatRun
     /// The words of a connection that failed, in the socket's words when there are some; a certificate refused in
     /// axChat's (<see cref="ChatErrors.CertificateNotTrusted"/>, C5); a secure handshake that failed before the trust
     /// check saw a certificate (<see cref="ServerTrust.Checked"/>) as a server that does not answer over https
-    /// (<see cref="ChatErrors.NoHttps"/>, the second look at 28cff993, C5c, M1).
+    /// (<see cref="ChatErrors.NoHttps"/>, the second look at 28cff993, C5c, M1); and one that failed after the check took
+    /// the certificate as a secure connection that failed (<see cref="ChatErrors.SecureConnectionFailed"/>, the second
+    /// look at 1efae85d, L3): the certificate's words only when the check refused it.
     /// </summary>
-    internal static string Unreachable(Uri address, HttpRequestException ex, HttpRequestMessage request) =>
+    public static string Unreachable(Uri address, HttpRequestException ex, HttpRequestMessage request) =>
         ex.InnerException is not System.Security.Authentication.AuthenticationException
             ? ChatErrors.Unreachable(address.Host, (ex.InnerException?.Message ?? ex.Message).TrimEnd('.'))
-            : ServerTrust.Checked(request)
+            : ServerTrust.RefusedFor(request)
                 ? ChatErrors.Unreachable(address.Host, ChatErrors.CertificateNotTrusted)
-                : ChatErrors.NoHttps(address.Host);
+                : ServerTrust.Checked(request)
+                    ? ChatErrors.Unreachable(address.Host, ChatErrors.SecureConnectionFailed)
+                    : ChatErrors.NoHttps(address.Host);
 }

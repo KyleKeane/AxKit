@@ -1,7 +1,7 @@
 # AxKit.Core notes: The AI tools (docs/axKit/mcp.md MC-6, 2026-10-24)
 
 - `Mcp/McpAccess` with `McpSettings` and `McpClient`: the bundle's one setting in `%APPDATA%\AxKit\mcp.json` (off
-  until the user turns it on, the paired clients by their program file), read again at every connection; the key in
+  until the user turns it on, the paired clients by their program file), read again at every connection, by `Load` without taking the file as the window's view and by the four changes through `ToChange` with it (R-62, 2026-12-01); the key in
   `%LOCALAPPDATA%\AxKit\mcp.key` through `UserSecret`, `NewChallenge`, `Proof` and `Proves` (HMAC-SHA256). The HMAC, the comparison and the key file's reading are `SettingsSeal`'s since 2026-11-16 (`notes/safety.md`); the file, the key and the seal's value are as they were. Since 2026-11-27: `Write` (what `SetEnabled`, `SetRunCommands`, `ForgetAll` and `Pair` save through) throws `IOException` with `NotWritten` when the save passed the file over, so that no window says a change that was not written, and gives the save the file's check and the re-seal as `AiSettings.Save` does; `PairingOf` with `PairingAnswer` reads a window's answer to the pairing request (only an answer that says `allowed` is the user's; none at all is `NoAnswer`, with `WindowDidNotAnswer` and no hold); `NoWindowToAllowIn` and `PairingAsks` are the words, the program's path through `DisplayText`.
 - `Mcp/McpPipeName` (MC-6.2, 2026-11-12): a window's pipe name after the user's prefix, the random digits, after
   "run", the run's mark and a dash in a test run (`AppPaths.RunMark`, which `OneAtATime` uses too); `SameKind`, the

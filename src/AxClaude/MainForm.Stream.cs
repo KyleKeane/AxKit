@@ -149,6 +149,8 @@ internal sealed partial class MainForm
     /// </summary>
     private void StartStream(string claude)
     {
+        var trustRead = _trustRead;
+        _trustRead = false;
         if (_streamModel is not { } model || _folder is not { } folder)
         {
             return;
@@ -171,7 +173,30 @@ internal sealed partial class MainForm
 
         // SM-7.1: Claude Code's own window asks before it works in a folder it has not seen; its stream does not. So
         // the window asks, with no as the default, once for a folder: its yes is remembered for the folder in the sealed
-        // settings (CC-D5, 2026-12-01; until then once in the life of the window), until the user forgets it.
+        // settings (CC-D5, 2026-12-01; until then once in the life of the window), until the user forgets it. The list
+        // is the file's as it is now, read off the window's thread first (the second look at 1efae85d, M1): a folder
+        // another window forgot since this one started is not trusted here.
+        if (!trustRead)
+        {
+            var path = SettingsPath;
+            var reading = ++_streamStarts;
+            Task.Run(() =>
+            {
+                var saved = AppSettings.Saved(path)?.TrustedFolders;
+                Post(() =>
+                {
+                    // A stop, a restart or a close while the file was read: this start is over.
+                    if (reading == _streamStarts && !ProcessRunning && !_windowCloses)
+                    {
+                        _settings.TakeTrusted(saved);
+                        _trustRead = true;
+                        StartStream(claude);
+                    }
+                });
+            });
+            return;
+        }
+
         if (!FolderTrust.IsTrusted(_settings.TrustedFolders, folder))
         {
             AskStreamTrust(folder);
@@ -747,28 +772,26 @@ internal sealed partial class MainForm
             },
             cancelIsDefault: true).ByItself());
 
+    /// <summary>The trusted list was read from the settings file for the start that runs now (<see cref="StartStream"/>, M1 of the second look at 1efae85d).</summary>
+    private bool _trustRead;
+
     /// <summary>
-    /// A folder trusted or its trust forgotten (CC-D5): at once in this window, then over the list as the settings file
-    /// has it now, read off the window's thread without taking the file as this window's (R-62), so that another
-    /// window's trust or forgetting since is kept and this window's old list never writes a forgotten folder back.
+    /// A folder trusted or its trust forgotten (CC-D5): at once in this window, and made over the list as the settings
+    /// file has it at the save, inside the save's mutex (<see cref="AppSettings.ChangeTrust"/>; the second look at
+    /// 1efae85d, L1), so that another window's trust or forgetting since is kept, this window's old list never writes a
+    /// forgotten folder back, and a trust and a forget made one after the other end as the last one says.
     /// </summary>
     private void ChangeFolderTrust(string folder, bool trust)
     {
-        _settings.TrustedFolders = trust ? FolderTrust.Trusted(_settings.TrustedFolders, folder) : FolderTrust.Forgotten(_settings.TrustedFolders, folder);
-        var path = SettingsPath;
-        var mine = _settings.TrustedFolders;
-        Task.Run(() =>
-        {
-            var saved = AppSettings.Saved(path)?.TrustedFolders ?? mine;
-            Post(() =>
-            {
-                _settings.TrustedFolders = trust ? FolderTrust.Trusted(saved, folder) : FolderTrust.Forgotten(saved, folder);
-                SaveSettings();
-            });
-        });
+        _settings.ChangeTrust(folder, trust);
+        SaveSettings();
     }
 
-    /// <summary>Session, Forget this folder's trust (CC-D5): the window's folder asks again before Claude Code starts in it over its stream.</summary>
+    /// <summary>
+    /// Session, Forget this folder's trust (CC-D5): the window's folder asks again before Claude Code starts in it over
+    /// its stream. Asked of the list as the settings file holds it now, read off the window's thread (M1 of the second
+    /// look at 1efae85d): a folder another window trusted since is forgotten, one it forgot is said to be not trusted.
+    /// </summary>
     private void ForgetFolderTrust()
     {
         if (_folder is not { } folder)
@@ -777,14 +800,23 @@ internal sealed partial class MainForm
             return;
         }
 
-        if (!FolderTrust.IsTrusted(_settings.TrustedFolders, folder))
+        var path = SettingsPath;
+        Task.Run(() =>
         {
-            Refuse($"{PathName.Of(folder)} is not trusted: Claude Code asks before it starts there over its stream");
-            return;
-        }
+            var saved = AppSettings.Saved(path)?.TrustedFolders;
+            Post(() =>
+            {
+                _settings.TakeTrusted(saved);
+                if (!FolderTrust.IsTrusted(_settings.TrustedFolders, folder))
+                {
+                    Refuse($"{PathName.Of(folder)} is not trusted: Claude Code asks before it starts there over its stream");
+                    return;
+                }
 
-        ChangeFolderTrust(folder, trust: false);
-        Announce($"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream", true);
+                ChangeFolderTrust(folder, trust: false);
+                Announce($"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream", true);
+            });
+        });
     }
 
     /// <summary>

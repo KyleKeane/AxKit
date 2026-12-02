@@ -77,7 +77,7 @@ is converted whole: `tests\scripts\<app> --build --convert`, then the same folde
 **The AI tools mode.** A run given `--ai-tools` runs the scripts' `do` steps through the AI tools (user-workflows.md
 WF-9), on the desktop of their own alone, with the runner as the MCP client it is in a script's own `mcp` steps. It
 plays only a script of one window (one `start`; no `launch`, `adopt` or `use`), of an app the AI tools read (not
-axPass, not axClip), with a `do` step and no `mcp` step; one line at the start says how many scripts were passed over,
+axPass, not axClip), with a `do` step and no `mcp` step; one line at the start names each script passed over and why (`FolderChoice`),
 and the keyboard run is where those are checked. Right before such a script's first input step after its `start`, the
 access is turned on as a user turns it on, by twenty steps that are lines of `tests/scripts/mcp/02-run-commands.txt`
 (`AiToolsMode.Preamble`; a test holds them to that script): Let AI tools read and open axKit in the menu, the pairing
@@ -308,8 +308,8 @@ The option `--inventory` of the runner says what a run does with it:
   out of the first inventory while their windows were being redesigned (`user-workflows.md` WF-D-22), joined on
   2026-11-16.
 - `write`: every snapshot merged in (a row of the same label and menus replaced, other rows kept), the file written at
-  the end when it changed, and one line saying how many rows were added, replaced and removed. Only the scripts with
-  a `check commands` or a `do` step play; a line says how many were passed over.
+  the end when it changed, and one line saying how many rows were added, replaced and removed. Every script plays, as in
+  every run (until 2026-12-01 only those with a `check commands` or a `do` step, the rest only counted).
 - `rewrite`: as `write`, and an app is written with only the rows this run saw when it is whole: every script that
   gave a snapshot of it passed, and one of those snapshots was taken with no notice showing. It is how a command that
   left a window leaves the file; run it over a whole folder of `tests/scripts` or over all of it.
@@ -677,7 +677,11 @@ speech as two streams, since a sound plays at once while its text may wait to be
 later in the announcement the last expectation matched counts ("Sent. hello. Done" answers Sent, then Done); two
 neighbours may come in either order, on the window's side (a Fetch and a Pull pressed at once say "Working…" and
 "Fetched" in the order the keys' pace decides) and on NVDA's (a notice closing says "Not found" and then gives the
-focus back; NVDA says the focus first), since what the last expectation took is looked at again.
+focus back; NVDA says the focus first), since what the last expectation took is looked at again. A bare
+`expect said` (no mark) never takes a part of a line read before the last input step (a focus move or a value recorded
+then): such a line answers it only whole and as written (`Window.ReadEarlier`, 2026-12-01: in axChat's script 03
+"expect said Stopped" took the conversation's line "stopped" Alt+2 had read three steps before, while the reply still
+ran). `BareSaidTests` lists every bare expectation a line read earlier in its script holds in another case, each with why.
 
 What the tier guarantees on the user's desktop (2026-11-15, after a full pass that failed 120 of 123 scripts and
 reached the user's own window):

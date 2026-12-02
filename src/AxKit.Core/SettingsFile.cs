@@ -45,6 +45,12 @@ public static class SettingsFile
     /// </summary>
     public static void TakeView<T>(string path, T settings, string? asRead = null) where T : class
     {
+        // The window's own load read the file: what it holds is the file's, and its saves may write it again (R-51).
+        lock (NotRead)
+        {
+            NotRead.Remove(Path.GetFullPath(path));
+        }
+
         var text = JsonSerializer.Serialize(settings, JsonOptions);
         if (asRead is not null
             && System.Text.Json.Nodes.JsonNode.Parse(text) is System.Text.Json.Nodes.JsonObject now
@@ -69,6 +75,9 @@ public static class SettingsFile
     /// window that only looks at what another window saved (the second look at 07535342, M1: a read with Load made
     /// the next save write this window's old values over another's), or for an app's load that takes the view itself
     /// (<see cref="TakeView{T}"/>). <paramref name="opened"/> is false when the file was there and could not be opened (R-51).
+    /// A file not opened at the window's load stays one no save writes, however well this read opens it (<see cref="PassedOver"/>).
+    /// A read after the window's settings object was first made goes through here, never <see cref="Load{T}"/>
+    /// (<c>SettingsLoadPlacesTests</c>).
     /// </summary>
     public static T Read<T>(string path, out string? error, out bool opened) where T : class, new()
     {
@@ -90,7 +99,7 @@ public static class SettingsFile
         {
             // R-51: the file is there and could not be opened (a sync client, a backup or a virus scanner held it).
             // The defaults serve this run and are never written over it: Save passes the path over until a later
-            // Load reads it.
+            // load of the window's own reads it (TakeView).
             lock (NotRead)
             {
                 NotRead.Add(Path.GetFullPath(path));
@@ -102,11 +111,9 @@ public static class SettingsFile
             return new T();
         }
 
-        lock (NotRead)
-        {
-            NotRead.Remove(Path.GetFullPath(path));
-        }
-
+        // A read lifts no guard of R-51 by itself: only the window's own load does (TakeView), since a read in the
+        // background that lifted it let the next save write the window's defaults over the whole file (the second
+        // look at 1efae85d, H1).
         try
         {
             return JsonSerializer.Deserialize<T>(text, JsonOptions) ?? new T();
@@ -169,6 +176,19 @@ public static class SettingsFile
     }
 
     private static bool _notWrittenSaid;
+
+    /// <summary>
+    /// Whether the file was there and could not be opened at this window's load (R-51), so that no save writes it in
+    /// this run: a read that only looks (<see cref="Read{T}"/>) never lifts it, only the window's own load does
+    /// (<see cref="TakeView{T}"/>; the second look at 1efae85d, H1).
+    /// </summary>
+    public static bool PassedOver(string path)
+    {
+        lock (NotRead)
+        {
+            return NotRead.Contains(Path.GetFullPath(path));
+        }
+    }
 
     /// <summary>The files that were there and could not be opened in this process, by full path: <see cref="Save{T}"/> writes none of them.</summary>
     private static readonly HashSet<string> NotRead = new(StringComparer.OrdinalIgnoreCase);
@@ -379,7 +399,13 @@ public static class SettingsFile
     /// <paramref name="seal"/>, which writes the seal into the settings: it is called on what is written when that
     /// is not <paramref name="settings"/> themselves.
     /// </summary>
-    public static bool Save<T>(string path, T settings, Func<T, bool>? fileChecks = null, Action<T>? seal = null) where T : class
+    /// <param name="first">
+    /// A step run on <paramref name="settings"/> themselves inside the save's mutex, before they are taken and merged:
+    /// for a member the window keeps as the file holds it now with its own change made over it (axClaude's trusted
+    /// folders, the second look at 1efae85d, L1), so that no other window's save comes between the read and the write.
+    /// What it changes is written and is the window's view after the save.
+    /// </param>
+    public static bool Save<T>(string path, T settings, Func<T, bool>? fileChecks = null, Action<T>? seal = null, Action<T>? first = null) where T : class
     {
         // R-51: a file that was there and could not be opened is not replaced by the defaults that stood in for it.
         lock (NotRead)
@@ -396,7 +422,7 @@ public static class SettingsFile
             Directory.CreateDirectory(directory);
         }
 
-        var mine = JsonSerializer.Serialize(settings, JsonOptions);
+        string mine;
         // R-62, the second part (2026-11-22): the read of what the file gained, the merge and the write happen
         // under a mutex named after the file. Without it two windows closed in the same instant both read, and the
         // second could find the file being put in place by the first, give up the merge and write its own settings
@@ -416,6 +442,8 @@ public static class SettingsFile
 
         try
         {
+            first?.Invoke(settings);
+            mine = JsonSerializer.Serialize(settings, JsonOptions);
             var written = WithWhatTheFileGained(path, settings, mine, fileChecks);
             if (ReferenceEquals(written, settings))
             {

@@ -74,22 +74,20 @@ internal static class InventoryRun
     }
 
     /// <summary>
-    /// The scripts the run plays. Under <c>--inventory write</c> and <c>rewrite</c> only those that list a window's
-    /// commands, by a <c>check commands</c> or a <c>do</c> step (WF-2.9), and one line saying how many were passed over;
-    /// otherwise all of them.
+    /// The scripts the run plays, all of them under every mode (the item of 2026-12-01: under <c>--inventory write</c>
+    /// and <c>rewrite</c> the scripts with neither a <c>check commands</c> nor a <c>do</c> step were passed over and only
+    /// counted, so that a run with <c>--record</c> recorded half a folder and looked whole; <c>FolderChoice</c> names
+    /// every script a run passes over). Under write, whether every script of the repository that lists a window's
+    /// commands plays (WF-2.9a).
     /// </summary>
-    public static List<string> Playing(List<string> scripts, Action<string> say)
+    public static void Playing(List<string> scripts, Action<string> say)
     {
         if (_mode is not (RunOptions.Write or RunOptions.Rewrite))
         {
-            return scripts;
+            return;
         }
 
         var playing = scripts.Where(Lists).ToList();
-        if (playing.Count < scripts.Count)
-        {
-            say($"--inventory {_mode}: {scripts.Count - playing.Count} of {scripts.Count} script(s) passed over, since they hold neither a check commands nor a do step.");
-        }
 
         // WF-2.9a: a write that plays every script of the repository that lists a window's commands knows every row there
         // is, so it removes the rows no window listed, as a rewrite does (a menu item renamed or gone left its old row
@@ -106,8 +104,6 @@ internal static class InventoryRun
         {
             say("--inventory write: every script that lists a window's commands plays, so the rows no window lists are removed, as --inventory rewrite does.");
         }
-
-        return playing;
     }
 
     /// <summary>The repository the run writes into; empty under <c>off</c>.</summary>

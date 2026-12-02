@@ -168,7 +168,8 @@ public static class Consent
     /// </summary>
     public static IReadOnlyList<ConsentRecord> Read(string file)
     {
-        var list = SettingsFile.Load<ConsentList>(file, out _);
+        // Read, not loaded: a look takes no view of the file (R-62); Write loads it with the view before it changes it.
+        var list = SettingsFile.Read<ConsentList>(file, out _, out _);
         if (SettingsSeal.Checks(file, list.Seal, list.SealedText(), new ConsentList().SealedText()))
         {
             return [.. (list.Items ?? []).Where(item => item is not null)];
@@ -181,7 +182,7 @@ public static class Consent
     /// <summary><see cref="NotUsed"/> when the file holds agreements that are not used, for the question that follows; null otherwise.</summary>
     public static string? Problem(string file)
     {
-        var list = SettingsFile.Load<ConsentList>(file, out _);
+        var list = SettingsFile.Read<ConsentList>(file, out _, out _);
         return SettingsSeal.Checks(file, list.Seal, list.SealedText(), new ConsentList().SealedText()) ? null : NotUsed;
     }
 

@@ -15,10 +15,11 @@
   The runner's own lock (RunLock) still keeps two runs of the hidden desktop apart; a run waits for the one before.
   -Exe names the AxKit.exe to run (by default the scratch build, %TEMP%\axkit-scratch\program\AxKit.exe); -Live adds
   the live scripts; -Record writes the passes into docs\axKit\workflow-record.json; -Inventory passes check, write,
-  rewrite or off (off by default). -Full prints every line of the runs, not only the failures and the totals. The
+  rewrite or off (check by default since 2026-12-01: until then off, and a run after a menu change left the command
+  inventory unchecked; a check only reads it, names each row that changed, and says the command that writes them). -Full prints every line of the runs, not only the failures and the totals. The
   scratch build is refused when it is older than the newest file under src (a run once recorded passes for code it
   had not played). Exit code 0 when every script passed, 1 otherwise, 2 when the runner did not build or the build is
-  stale. The script stays ASCII.
+  stale, 3 when every script passed and the command inventory is stale. The script stays ASCII.
 
 .EXAMPLE
   .\tools\run-scripts.ps1 tests\scripts\axTask\26-the-day-an-item-was-made.txt tests\scripts\axMedia
@@ -30,7 +31,7 @@ param(
     [string]$Exe = '',
     [switch]$Live,
     [switch]$Record,
-    [ValidateSet('check', 'write', 'rewrite', 'off')][string]$Inventory = 'off',
+    [ValidateSet('check', 'write', 'rewrite', 'off')][string]$Inventory = 'check',
     [switch]$Full
 )
 
@@ -79,6 +80,7 @@ if (-not (Test-Path -LiteralPath $runner)) {
 
 $results = New-Object System.Collections.Generic.List[string]
 $failed = $false
+$stale = $false
 foreach ($script in $Scripts) {
     $arguments = @($script, '--exe', $Exe, '--inventory', $Inventory, '--repository', $root)
     if ($Live) { $arguments += '--live' }
@@ -88,14 +90,27 @@ foreach ($script in $Scripts) {
     if ($Full) {
         $lines | ForEach-Object { $_ }
     } else {
-        $lines | Where-Object { $_ -match '^(FAIL \d+|  FAILED|FAILED:|The command inventory|Rows this run)' } | ForEach-Object { if ($_.Length -gt 600) { $_.Substring(0, 600) + ' ...' } else { $_ } }
+        $rows = $false
+        foreach ($line in $lines) {
+            # The stale rows follow the inventory's first line, indented: each is a row that changed.
+            if ($line -match '^The command inventory is stale') { $rows = $true } elseif ($line -notmatch '^  ') { $rows = $false }
+            if ($rows -or $line -match '^(FAIL \d+|  FAILED|FAILED:|The command inventory|Rows this run)') {
+                if ($line.Length -gt 600) { $line.Substring(0, 600) + ' ...' } else { $line }
+            }
+        }
     }
+    if ($code -eq 3) { $stale = $true }
     $total = @($lines | Where-Object { $_ -match '^(PASS|FAILED):' } | Select-Object -Last 1)
     $goals = @($lines | Where-Object { $_ -match '^Goals:' } | Select-Object -Last 1)
     $results.Add("$script : $(if ($total) { $total[0] } else { "exit $code" })$(if ($goals) { '; ' + $goals[0] } else { '' })")
-    if ($code -ne 0) { $failed = $true }
+    if ($code -ne 0 -and $code -ne 3) { $failed = $true }
 }
 
 $results | ForEach-Object { $_ }
+if ($stale) {
+    $again = ($Scripts | ForEach-Object { if ($_ -match '\s') { "'$_'" } else { $_ } }) -join ' '
+    Write-Host "The command inventory is stale: the rows above changed. Write them with: .\tools\run-scripts.ps1 $again -Inventory write; then .\tools\workflows.ps1, and commit both with the change."
+}
 if ($failed) { exit 1 }
+if ($stale) { exit 3 }
 exit 0

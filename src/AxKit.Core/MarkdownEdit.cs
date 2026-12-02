@@ -135,6 +135,11 @@ public static class MarkdownEdit
     /// </summary>
     private static MarkdownChange SetHeading(string text, HeadingLine line, int caret, int level)
     {
+        if (line.Setext is null && NoHeadingHere(text, line.Start) is { } where)
+        {
+            return new MarkdownChange(caret, 0, string.Empty, caret, $"Not on {where}: nothing changed", Edge: true);
+        }
+
         var (change, words) = line.Setext is { } setext ? SetSetext(text, setext, caret, level) : SetNumberSigns(text, line, caret, level);
         var result = text[..change.Start] + change.Text + text[(change.Start + change.Length)..];
         var (now, nowWords, item) = HeadingOn(result, line.Start);
@@ -145,6 +150,40 @@ public static class MarkdownEdit
 
         var why = level == 0 ? "It would still read as a heading" : $"It would not read as heading {level}";
         return new MarkdownChange(caret, 0, string.Empty, caret, $"{why}: nothing changed", Edge: true);
+    }
+
+    /// <summary>
+    /// The lines a heading command leaves alone (the second look at 1efae85d, L2), named for the words said; null for a
+    /// line it may change. A line of code (a fence's line, an item's own line whose words open a fence, an inner line):
+    /// its marks would end the code. A task's line ("- [ ] task"): the marks would come before the box and end the task.
+    /// A list item or a fence inside a block quote ("&gt; - item"): MarkdownBlocks reads no container inside a quote, so the
+    /// marks would land before the item's marker.
+    /// </summary>
+    private static string? NoHeadingHere(string text, int at)
+    {
+        var lineStart = LineStart(text, at);
+        var read = MarkdownBlocks.Read(text);
+        var line = read[LineIndex(read, lineStart)];
+        if (line.Raw)
+        {
+            return "a line of code";
+        }
+
+        var words = line.Text[WordsIndex(line)..];
+        if (line.Item is not null && words.Length >= 3 && words[0] == '[' && words[1] is ' ' or 'x' or 'X' && words[2] == ']'
+            && (words.Length == 3 || words[3] is ' ' or '\t'))
+        {
+            return "a task's line";
+        }
+
+        var end = LineEnd(text, lineStart);
+        var pastQuotes = PastQuotes(text, lineStart, end);
+        if (pastQuotes > lineStart && MarkdownBlocks.Read(text[pastQuotes..end]) is [var inner, ..] && (inner.Item is not null || inner.Raw))
+        {
+            return inner.Raw ? "a line of code in a quote" : "a list item in a quote";
+        }
+
+        return null;
     }
 
     /// <summary>A heading command on a line of number signs or a plain line: the marks put in, changed or taken away; with the heading's words as they should read after (a plain line's words escaped, <see cref="Escaped"/>).</summary>

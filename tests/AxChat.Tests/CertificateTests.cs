@@ -414,6 +414,31 @@ public sealed class CertificateTests : IDisposable
         }
     }
 
+    /// <summary>
+    /// The second look at 1efae85d, L3: the certificate's words only when the trust check refused the request's
+    /// certificate; a handshake that failed after the certificate was taken (a client certificate asked for, an alert)
+    /// is a secure connection that failed; one that never reached the check, a server that does not answer over https.
+    /// </summary>
+    [Fact]
+    public void L3_A_failed_handshake_names_the_certificate_only_when_the_check_refused_it()
+    {
+        var trust = new ServerTrust();
+        var address = new Uri("https://127.0.0.1:9/");
+        using var certificate = TestServer.Certificate();
+        var failed = new HttpRequestException("The SSL connection could not be established.", new System.Security.Authentication.AuthenticationException("handshake"));
+
+        using var refused = new HttpRequestMessage(HttpMethod.Get, address);
+        Assert.False(trust.Check(refused, certificate, null, SslPolicyErrors.RemoteCertificateChainErrors));
+        Assert.Equal(ChatErrors.Unreachable("127.0.0.1", ChatErrors.CertificateNotTrusted), ChatRun.Unreachable(address, failed, refused));
+
+        using var taken = new HttpRequestMessage(HttpMethod.Get, address);
+        Assert.True(trust.Check(taken, certificate, null, SslPolicyErrors.None));
+        Assert.Equal(ChatErrors.Unreachable("127.0.0.1", ChatErrors.SecureConnectionFailed), ChatRun.Unreachable(address, failed, taken));
+
+        using var unseen = new HttpRequestMessage(HttpMethod.Get, address);
+        Assert.Equal(ChatErrors.NoHttps("127.0.0.1"), ChatRun.Unreachable(address, failed, unseen));
+    }
+
     [Fact]
     public void L4_Pins_in_a_settings_file_that_was_never_sealed_are_not_used_and_that_is_said()
     {

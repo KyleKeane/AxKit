@@ -47,6 +47,23 @@ public sealed class StandInStartTests
     [InlineData("iffound  launch claude {temp}\\a --source stream", false)]
     // A --claude after the bare -- is Claude Code's argument, not the window's.
     [InlineData("start claude {temp}\\a --source screen -- --claude x.cmd", false)]
+    // The second look at 1efae85d, L4: the line as Run.Step reads it. Escapes filled in as ScriptLines.Filled fills them.
+    [InlineData("start claude {temp}\\a --source stream --claude\\u0020{temp}\\claude.cmd", true)]
+    [InlineData("start\\u0020claude {temp}\\a --source stream", false)]
+    // Every iffound in front taken away.
+    [InlineData("iffound iffound start claude {temp}\\a --source stream", false)]
+    [InlineData("iffound iffound start claude {temp}\\a --claude {temp}\\claude.cmd --source stream", true)]
+    // No verb: a folder, an option such as --project, or the bare -- is axClaude, as Dispatch decides.
+    [InlineData("start {temp}\\a --source stream", false)]
+    [InlineData("start {temp}\\a --claude {temp}\\claude.cmd --source stream", true)]
+    [InlineData("start --project {temp}\\a --source stream", false)]
+    [InlineData("launch -- --model haiku", false)]
+    [InlineData("start CLAUDE {temp}\\a --source stream", false)]
+    // Quotes taken away, and a --claude with nothing in it is no stand-in.
+    [InlineData("start claude \"{temp}\\a b\" --claude \"{temp}\\claude.cmd\" --source stream", true)]
+    [InlineData("start claude {temp}\\a --claude \"\" --source stream", false)]
+    [InlineData("start claude {temp}\\a --claude \"  \" --source stream", false)]
+    [InlineData("start claude {temp}\\a --source stream --claude", false)]
     public void A_start_has_the_stand_in_only_by_the_windows_own_option(string line, bool standIn)
     {
         var start = ScriptStarts.Read(line)!;
@@ -54,7 +71,57 @@ public sealed class StandInStartTests
         Assert.Equal(standIn, HasStandIn(start));
     }
 
+    /// <summary>A path the script made with a <c>file</c> step is a file's editor, not axClaude; any other path is taken for a folder, so that the check fails closed.</summary>
+    [Fact]
+    public void A_start_of_a_file_the_script_made_is_no_start_of_axClaude()
+    {
+        string[] lines = ["file notes.md # Notes", "start {temp}\\notes.md", "start {temp}\\folder"];
+        var starts = ScriptStarts.Of("x.txt", lines).ToList();
+        Assert.Equal(["editor", "claude"], starts.Select(start => start.App));
+    }
+
+    /// <summary>The second look at 1efae85d, L4: a <c>run</c> step of a script that is not live never starts Claude Code or axKit itself.</summary>
+    [Fact]
+    public void No_script_that_is_not_live_runs_Claude_Code_or_axKit_itself()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var runs = new List<string>();
+        foreach (var file in ScriptStarts.Files(root))
+        {
+            if (ScriptReader.IsLive(ScriptReader.NeedsOfFile(file)))
+            {
+                continue;
+            }
+
+            var lines = File.ReadAllLines(file);
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (ScriptStarts.RunsRefusedProgram(lines[i]))
+                {
+                    runs.Add($"{Path.GetRelativePath(root, file)}:{i + 1}");
+                }
+            }
+        }
+
+        Assert.True(runs.Count == 0, "These run steps of scripts that are not live start Claude Code or axKit itself; use a window start with the stand-in, or mark the script live: " + string.Join(", ", runs));
+    }
+
+    [Theory]
+    [InlineData("run claude --version", true)]
+    [InlineData("iffound run \"C:\\Program Files\\x\\claude.exe\" -p hi", true)]
+    [InlineData("run cmd /c {temp}\\claude.cmd&exit", true)]
+    [InlineData("run AxKit.exe claude {temp}\\a", true)]
+    [InlineData("run\\u0020claude", true)]
+    [InlineData("run findstr theme home\\.claude\\settings.json", false)]
+    [InlineData("run findstr /r \"maximized.:.true\" home\\AxKit\\axClaude.json", false)]
+    [InlineData("run mkdir \"home\\Documents\\axKit\\Claude\"", false)]
+    [InlineData("start claude {temp}\\a", false)]
+    public void A_run_step_names_Claude_Code_or_axKit_by_a_programs_name(string line, bool refused)
+    {
+        Assert.Equal(refused, ScriptStarts.RunsRefusedProgram(line));
+    }
+
     private static bool StartsClaude(ScriptStarts.Start start) => start.App == "claude";
 
-    private static bool HasStandIn(ScriptStarts.Start start) => ScriptStarts.Option(start, "--claude") is { Length: > 0 };
+    private static bool HasStandIn(ScriptStarts.Start start) => ScriptStarts.Option(start, "--claude") is { } program && !string.IsNullOrWhiteSpace(program);
 }

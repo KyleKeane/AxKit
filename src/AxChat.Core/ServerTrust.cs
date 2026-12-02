@@ -97,8 +97,16 @@ public sealed class ServerTrust
     /// </summary>
     public bool Check(HttpRequestMessage request, X509Certificate2? certificate, X509Chain? chain, SslPolicyErrors errors)
     {
-        // The request learns that its certificate was checked, so that a failed handshake is said as what it was (C5c, M1).
+        // The request learns that its certificate was checked, and whether it was refused, so that a failed handshake is
+        // said as what it was (C5c, M1; the second look at 1efae85d, L3).
         request.Options.Set(CheckedKey, true);
+        var taken = Decided(request, certificate, errors);
+        request.Options.Set(RefusedKey, !taken);
+        return taken;
+    }
+
+    private bool Decided(HttpRequestMessage request, X509Certificate2? certificate, SslPolicyErrors errors)
+    {
         if (request.RequestUri is not { } address)
         {
             return false;
@@ -126,8 +134,17 @@ public sealed class ServerTrust
 
     private static readonly HttpRequestOptionsKey<bool> CheckedKey = new("axChat.certificateChecked");
 
+    private static readonly HttpRequestOptionsKey<bool> RefusedKey = new("axChat.certificateRefused");
+
     /// <summary>Whether <see cref="Check"/> ran for the request: its secure handshake reached the server's certificate (the second look at 28cff993, C5c, M1).</summary>
     public static bool Checked(HttpRequestMessage request) => request.Options.TryGetValue(CheckedKey, out var ran) && ran;
+
+    /// <summary>
+    /// Whether <see cref="Check"/> refused the request's certificate (the second look at 1efae85d, L3): only then is a
+    /// failed handshake said as a certificate not trusted; one that failed after the certificate was taken (the server
+    /// asked for a client certificate, or sent an alert) is a secure connection that failed.
+    /// </summary>
+    public static bool RefusedFor(HttpRequestMessage request) => request.Options.TryGetValue(RefusedKey, out var refused) && refused;
 
     /// <summary>How a certificate stands: the pin decides where there is one; else Windows' verdict.</summary>
     public static TrustState Decide(string fingerprint, string? pinned, SslPolicyErrors errors) =>

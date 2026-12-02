@@ -253,7 +253,10 @@ public static class GoalCounts
     /// <summary>
     /// What a write without <c>-Write</c> puts in the baseline: every goal counted, but a goal whose count grew keeps the
     /// count the baseline had, and a goal the baseline lacks is left out while it is over four, so that the check goes
-    /// on naming both until the maintainer takes them in (WG-3.4). A goal no script has any more is dropped.
+    /// on naming both until the maintainer takes them in (WG-3.4). A goal whose count went to 0 keeps the count it had,
+    /// and a goal no script has any more stays (<see cref="Lowered"/> names both): a check put inside a goal split it on
+    /// 2026-12-01, its count went to 0 and the baseline kept the 0 (the item "graph-check keeps a goal count taken down
+    /// by a split goal").
     /// </summary>
     public static IReadOnlyList<GoalCount> Held(IReadOnlyList<CountedGoal> counted, IReadOnlyList<GoalCount> baseline)
     {
@@ -263,7 +266,7 @@ public static class GoalCounts
         {
             if (before.TryGetValue(Key(goal.Workflow, goal.Goal), out var was))
             {
-                held.Add(new GoalCount(goal.Workflow, goal.Goal, goal.Script, Math.Min(goal.Actions, was.Actions)));
+                held.Add(new GoalCount(goal.Workflow, goal.Goal, goal.Script, goal.Actions == 0 && was.Actions > 0 ? was.Actions : Math.Min(goal.Actions, was.Actions)));
             }
             else if (goal.Actions <= Bound)
             {
@@ -271,7 +274,36 @@ public static class GoalCounts
             }
         }
 
+        var now = counted.Select(goal => Key(goal.Workflow, goal.Goal)).ToHashSet(StringComparer.Ordinal);
+        held.AddRange(baseline.Where(goal => !now.Contains(Key(goal.Workflow, goal.Goal))));
         return held;
+    }
+
+    /// <summary>
+    /// What a write without <c>-Write</c> holds and the check names (the item of 2026-12-01), one line a goal: a goal whose
+    /// count went to 0 from more, and a goal of the baseline no script has any more. Both are what a <c># Check:</c> or
+    /// <c># Goal:</c> line put inside a goal does (it splits the goal: its actions go to the new section, or its title
+    /// changes); a goal renamed or removed on purpose goes into the baseline with <c>-Write</c>, at the maintainer's word.
+    /// </summary>
+    public static IReadOnlyList<string> Lowered(IReadOnlyList<CountedGoal> counted, IReadOnlyList<GoalCount> baseline)
+    {
+        var before = ByKey(baseline);
+        var lines = new List<string>();
+        foreach (var goal in counted)
+        {
+            if (goal.Actions == 0 && before.TryGetValue(Key(goal.Workflow, goal.Goal), out var was) && was.Actions > 0)
+            {
+                lines.Add($"{goal.App}, {goal.Workflow}, {goal.Goal} ({goal.Script}): no action of its own now; it took {was.Actions}. A # Check: or # Goal: line inside it splits it: put the check before or after the goal.");
+            }
+        }
+
+        var now = counted.Select(goal => Key(goal.Workflow, goal.Goal)).ToHashSet(StringComparer.Ordinal);
+        foreach (var goal in baseline.Where(goal => !now.Contains(Key(goal.Workflow, goal.Goal))))
+        {
+            lines.Add($"{AppOf(goal.Script)}, {goal.Workflow}, {goal.Goal} ({goal.Script}): no script has this goal now; it took {goal.Actions}. A line put inside it may have split it or changed its title.");
+        }
+
+        return lines;
     }
 
     /// <summary>Every goal as counted, for the baseline written with <c>-Write</c>.</summary>

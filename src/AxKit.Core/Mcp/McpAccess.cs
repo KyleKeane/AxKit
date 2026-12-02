@@ -113,7 +113,22 @@ public static class McpAccess
     }
 
     /// <summary>The setting as written by axKit: off with no clients when there is no key or the seal does not check.</summary>
-    public static McpSettings Load()
+    public static McpSettings Load() => Load(AppPaths.McpFile, ReadKey());
+
+    /// <summary>
+    /// The setting in <paramref name="file"/> under <paramref name="key"/>, read without being taken as this window's
+    /// view (R-62, <see cref="SettingsFile.Read{T}"/>): the menus, the broker's thread and the channel only look at it,
+    /// and a load there made a window's next change of it write its old values over another window's. A change loads
+    /// it with the view first (<see cref="ToChange"/>).
+    /// </summary>
+    public static McpSettings Load(string file, byte[]? key)
+    {
+        var settings = SettingsFile.Read<McpSettings>(file, out _, out _);
+        return key is not null && Checks(key, settings) ? settings : new McpSettings();
+    }
+
+    /// <summary>The setting loaded to be changed and saved at once: the file taken as this window's view (R-62), so that the save keeps what another window saved since.</summary>
+    private static McpSettings ToChange()
     {
         var settings = SettingsFile.Load<McpSettings>(AppPaths.McpFile, out _);
         return ReadKey() is { } key && Checks(key, settings) ? settings : new McpSettings();
@@ -129,14 +144,17 @@ public static class McpAccess
     /// wrote it, or was never turned on. The safe default stays what <see cref="Load"/> gives; this is so that the
     /// user learns of it. Logged once in a process.
     /// </summary>
-    public static string? Problem()
+    public static string? Problem() => Problem(AppPaths.McpFile, ReadKey());
+
+    /// <summary><see cref="Problem()"/> of <paramref name="file"/> under <paramref name="key"/>; the file read without being taken as this window's view (R-62).</summary>
+    public static string? Problem(string file, byte[]? key)
     {
-        if (!File.Exists(AppPaths.McpFile))
+        if (!File.Exists(file))
         {
             return null;
         }
 
-        if (!ChangedOutsideAxKit(SettingsFile.Load<McpSettings>(AppPaths.McpFile, out _), ReadKey()))
+        if (!ChangedOutsideAxKit(SettingsFile.Read<McpSettings>(file, out _, out _), key))
         {
             return null;
         }
@@ -195,7 +213,7 @@ public static class McpAccess
             MakeKey();
         }
 
-        var settings = Load();
+        var settings = ToChange();
         settings.RunCommands = on;
         Save(settings);
     }
@@ -208,7 +226,7 @@ public static class McpAccess
             MakeKey();
         }
 
-        Save(Switched(Load(), enabled));
+        Save(Switched(ToChange(), enabled));
     }
 
     /// <summary>The client paired for this program file, or null.</summary>
@@ -218,7 +236,7 @@ public static class McpAccess
     /// <summary>The client added, or its earlier pairing replaced.</summary>
     public static void Pair(string program, string name)
     {
-        var settings = Load();
+        var settings = ToChange();
         settings.Clients = [.. settings.Clients.Where(client => !string.Equals(client.Program, program, StringComparison.OrdinalIgnoreCase)), new McpClient(program, new string(name.Select(c => char.IsControl(c) ? ' ' : c).ToArray()).Trim(), DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture))];
         Save(settings);
     }
@@ -226,7 +244,7 @@ public static class McpAccess
     /// <summary>axKit → AI tools → Forget AI tools: every client forgotten, so that each must be allowed again, and the run switch off (<see cref="Forgotten"/>).</summary>
     public static void ForgetAll()
     {
-        Save(Forgotten(Load()));
+        Save(Forgotten(ToChange()));
     }
 
     /// <summary>The setting's file written with its seal (<see cref="Write"/>), under this user's key.</summary>

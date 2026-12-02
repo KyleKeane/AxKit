@@ -15,7 +15,9 @@ and needs no window.
 
 The baseline holds each goal's count: a goal may get shorter, never longer (WG-3.4, the maintainer's decision of
 2026-11-26). Without a switch both files are written, but a count that grew keeps the baseline's count and a new goal
-over four stays out of it, so that -Check goes on naming them. -Write takes every count in as it is: run it only at the
+over four stays out of it, so that -Check goes on naming them; so does a goal whose count went to 0 (it keeps its
+count) and a goal no script has any more (it stays): a check put inside a goal splits it, and the baseline once kept
+the 0 (2026-12-01). -Write takes every count in as it is: run it only at the
 maintainer's word, and the commit shows the change. -Check writes nothing and exits with 1 when the page or the
 baseline is not what the scripts give, or a goal is longer than the baseline holds (named, one line each); then run
 the script and commit what it writes. tools\pages.ps1 runs it with the other pages, and test.ps1 the check. The script

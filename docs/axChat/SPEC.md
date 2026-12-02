@@ -367,7 +367,11 @@ Non-goals:
   down after a refusal is "could not be reached" (M2). A secure connection that fails before any certificate is seen
   (a server that speaks plain http at an https address) is said so, "The server at <host> did not answer over https.
   axChat speaks only https; a server without it is not used.", never as a certificate not trusted: the trust check
-  marks each request it saw (`ServerTrust.Checked`; the second look at 28cff993, C5c, M1). The client's last guard
+  marks each request it saw (`ServerTrust.Checked`; the second look at 28cff993, C5c, M1). The certificate is named
+  only when the check refused it for that request (`ServerTrust.RefusedFor`): a handshake that failed after the
+  certificate was taken (the server asked for a client certificate, or ended it with an alert) is "The server at
+  <host> could not be reached: the secure connection failed after its certificate was accepted, before the request
+  went out" (the second look at 1efae85d, L3). The client's last guard
   refuses a request whose address is not https in both of its ways of sending, `SendAsync` and `Send` (C5b, L3; C5c,
   L3). A trusted fingerprint is kept with the connection
   (`KeptConnection.Certificate`, sealed in the settings, AX-5.6: a pin written in by another program is not used, and

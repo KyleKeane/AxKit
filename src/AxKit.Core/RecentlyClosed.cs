@@ -93,9 +93,9 @@ public static class RecentlyClosed
     public static IReadOnlyList<ClosedItem> Load() =>
         Read(AppPaths.RecentlyClosedFile).Where(i => i.Path.Length == 0 || LocalPaths.ExistsQuickly(i.Path, path => File.Exists(path) || Directory.Exists(path))).ToList();
 
-    /// <summary>The entries of the file the list keeps (<see cref="Keeps"/>), the newest first.</summary>
+    /// <summary>The entries of the file the list keeps (<see cref="Keeps"/>), the newest first; read without taking a view of the file (R-62), which <see cref="Write"/> takes before it changes it.</summary>
     public static IReadOnlyList<ClosedItem> Read(string file) =>
-        [.. (SettingsFile.Load<RecentlyClosedList>(file, out _).Items ?? []).Where(Keeps)];
+        [.. (SettingsFile.Read<RecentlyClosedList>(file, out _, out _).Items ?? []).Where(Keeps)];
 
     /// <summary>The file as it is, with the list replaced: what a newer version keeps beside it stays (AX-5.8).</summary>
     public static void Write(string file, IReadOnlyList<ClosedItem> items)
