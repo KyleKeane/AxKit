@@ -25,15 +25,17 @@ date, and `road-to-6.md` wins.
    (the maintainer's words quoted, the assistant's own named as its own), the tests and window checks that hold it, and
    the rules of work (section 3). A finding from a second look goes in with its file and line and the reviewer's probe.
 2. **One builder at a time** in the shared checkout, an agent started from the brief; read-only looks may run beside it.
-3. **The assistant's own test run**, never the builder's word alone: `.\test.ps1 <App>` for every app the batch touched
-   and `.\test.ps1 AxKit` always, in the foreground, one after another (the computer's memory is short: the full run in
-   the background has been stopped by Claude Code). The push check runs all 18 projects before anything leaves.
+3. **The tests**: the builder runs `.\test.ps1 <App>` for every app the batch touched and `.\test.ps1 AxKit`, and the
+   window scripts of those apps; the assistant reruns nothing the builder reported passing (the maintainer,
+   2026-12-01: no excessive testing), and the push check, which runs all 18 projects on a clean copy, is the gate
+   before anything leaves.
 4. **The documents the builder may not touch**: the CHANGELOG line in the user's words (CR LF in that file: write `\r\n`),
    the return page's entry for every decision the maintainer could turn back, the priorities items (`tools\item.ps1`
    note, done).
 5. **The commit** through `tools\commit.ps1` with exactly one of `-Item`, `-ItemDone` or `-ItemNone`, the body naming what
    was found and fixed and the test counts.
-6. **The push** (`tools\native.ps1 git push`, in the background), which runs the push check; then GitHub's build is
+6. **The push**, once per chain or every few commits, not after every commit (a second look reads the local commit and
+   needs no push): `tools\native.ps1 git push`, in the background, which runs the push check; then GitHub's build is
    watched by the pushed commit's full id (`gh run list --commit $(git rev-parse HEAD)`, read before the push: GitHub
    builds only the head of a push, so a wait on an earlier commit's subject never ends, and gh matches no short id,
    2026-12-01). The push runs as a tracked background task, never with a plain
