@@ -261,7 +261,14 @@ made up for the occasion.
 - `tools/replace.ps1 -File <path> -Old <text> -New <text> [-All]`, or `-Pairs <file.json>` (an array of `file`, `old`,
   `new`, `all`): exact replacements, each text found once (or every time, with `all`) or nothing is written; the
   texts take the file's own line ends, and the file keeps its byte order mark and line ends. In place of a hand-made
-  `ReadAllText`, `Replace`, `WriteAllText` (846 uses, about 30 of them missed their text and went on).
+  `ReadAllText`, `Replace`, `WriteAllText` (846 uses, about 30 of them missed their text and went on). With
+  `-Pairs`, the JSON file is written with the Write tool, never through a shell, so that no backslash, dollar sign or
+  quote of the texts is touched on the way (2026-12-01: perl one-liners and heredocs swallowed backslashes, read `$14`
+  as a capture group, and wrote LF into CRLF files).
+- `tools/push-and-watch.ps1 [-Minutes <n>]`: the push of main through `tools/native.ps1` (the pre-push hook runs the
+  push check), then a wait for GitHub's build of exactly the commit pushed, by its full id read before the push; one
+  line at the end and exit 0 (success), 1 (refused or failed) or 2 (no build in time). Run as one tracked background
+  task, committing nothing meanwhile.
 - `tools/commit.ps1 -Subject <line> -Body <text> -Item <words> | -ItemDone <words> | -ItemNone <reason> -Paths
   <paths> | -All`: a commit with the item line of rule 9 and the attribution, the message as UTF-8 without a byte
   order mark, only the paths named staged; the commit-msg hook still runs.

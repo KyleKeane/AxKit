@@ -35,7 +35,7 @@ date, and `road-to-6.md` wins.
 5. **The commit** through `tools\commit.ps1` with exactly one of `-Item`, `-ItemDone` or `-ItemNone`, the body naming what
    was found and fixed and the test counts.
 6. **The push**, once per chain or every few commits, not after every commit (a second look reads the local commit and
-   needs no push): `tools\native.ps1 git push`, in the background, which runs the push check; then GitHub's build is
+   needs no push): `tools\push-and-watch.ps1` as one tracked background task, which runs the push check; GitHub's build is
    watched by the pushed commit's full id (`gh run list --commit $(git rev-parse HEAD)`, read before the push: GitHub
    builds only the head of a push, so a wait on an earlier commit's subject never ends, and gh matches no short id,
    2026-12-01). The push runs as a tracked background task, never with a plain
@@ -240,3 +240,22 @@ maintainer's word, a hearing by ear). The first locks, in the order of what has 
 5. The batch log written by `tools/commit.ps1` and by a small look-recording tool, never by hand.
 6. A page of every lock, generated from the checks themselves (the quality-gates page), so that this section is a view
    of that data and cannot drift from it.
+
+## 10. Snags and their tools
+
+Every snag the assistant hits is written here the same day with what now prevents it: a tool of `tools/` (its header
+names the snag), a check, or a rule of this file (the maintainer, 2026-12-01: "make sure when you hit snags such as
+failed edits that you are documenting them and implementing a tool that will let you do those things without any
+errors the next time"). A snag that comes back without its tool is a defect of this list.
+
+| Snag (date) | What prevents it now |
+| --- | --- |
+| A shell heredoc or one-liner swallowed backslashes, wrote a bell for `\a` or a line break for `\n` (2026-11-30, 12-01) | Edits go through `tools/replace.ps1 -Pairs`, the JSON written with the Write tool; never perl or sed for an edit |
+| A perl replacement read `$1` followed by a digit as another group and deleted text (12-01) | The same: no regular expression edits |
+| Text with LF inserted into a CRLF file (12-01) | `tools/replace.ps1` gives the texts the file's own line ends |
+| A wait for the build matched an earlier subject or a short id and never ended (12-01) | `tools/push-and-watch.ps1` waits by the full id read before the push, with a time limit |
+| A push started with a plain `&` in the shell (12-01) | `tools/push-and-watch.ps1` as a tracked background task |
+| A commit refused for item words that named no item or a done one (12-01) | `tools/commit.ps1` names the nearest titles; copy the title's words exactly, and a done item's work goes under the review's item |
+| A test passed here and failed on GitHub, a raw string literal compared with `\n` in a file checked out with CRLF (12-01) | Tests compare after `ReplaceLineEndings`; the push check to run on a fresh checkout (its item) |
+| A probe written into another probe's folder (12-01) | Probes go into a new folder of their own (section 3) |
+| A regex leftover (`$1`) hid a lost step in a document for weeks (found 12-01) | `RegexLeftoverTests` |
