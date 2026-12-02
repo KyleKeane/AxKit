@@ -260,6 +260,7 @@ errors the next time"). A snag that comes back without its tool is a defect of t
 | A probe written into another probe's folder (12-01) | Probes go into a new folder of their own (section 3) |
 | A regex leftover (`$1`) hid a lost step in a document for weeks (found 12-01) | `RegexLeftoverTests` |
 | A scratch build left AxKit.exe older than the sources, and the runner called it stale (repeatedly) | The brief's rule: build with `--no-incremental` when the runner says stale |
+| `tools/replace.ps1` said "1 replacement" where a pair with `all` replaced two texts (12-01, a builder) | It counts every text replaced, of how many pairs |
 | A pairs file failed because one old text was the start of another (12-01, a builder) | `tools/replace.ps1` names the count; give such a pair `all`, or a longer old text |
 | `run-scripts` left the command inventory unchecked by default (12-01, a builder) | `tools/run-scripts.ps1` checks it by default, names each row that changed and the command that writes them, exit 3 (`RunScriptsDefaultsTests`) |
 | A window script started the real Claude Code without being marked live (axGIT 02, found 12-01) | Its item: such a script is marked live or uses the stand-in, and a check finds any other |

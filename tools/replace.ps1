@@ -71,6 +71,8 @@ function Get-Count([string]$text, [string]$part) {
 }
 
 $problems = @()
+# Every text replaced is counted, not every pair: a pair with all once said "1 replacement" for two (2026-12-01).
+$replaced = 0
 foreach ($edit in $edits) {
     $entry = Get-FileText $edit.File
     # Both texts in the file's own line ends.
@@ -83,6 +85,7 @@ foreach ($edit in $edits) {
     if ($count -gt 1 -and -not $edit.All) { $problems += "$($edit.File): found $count times (give all when every one is meant): $short"; continue }
     $entry.Text = $entry.Text.Replace($oldText, $newText)
     $entry.Changed = $true
+    $replaced += $count
 }
 
 if ($problems.Count -gt 0) {
@@ -95,5 +98,5 @@ foreach ($written in $texts.Values | Where-Object { $_.Changed }) {
     $full = if ([IO.Path]::IsPathRooted($written.Path)) { $written.Path } else { Join-Path $root $written.Path }
     [IO.File]::WriteAllText($full, $written.Text, (New-Object Text.UTF8Encoding($written.Bom)))
 }
-Write-Host "Replaced: $($edits.Count) replacement(s) in $(@($texts.Values | Where-Object { $_.Changed }).Count) file(s)."
+Write-Host "Replaced: $replaced text(s) of $($edits.Count) pair(s) in $(@($texts.Values | Where-Object { $_.Changed }).Count) file(s)."
 exit 0
