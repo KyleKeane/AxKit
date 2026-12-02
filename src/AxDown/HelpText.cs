@@ -29,6 +29,7 @@ public static class HelpText
           Bold acts on the selection, or on the word the caret is in; again, it takes the bold off. It says "Bold on" or "Bold off".
           Heading deeper adds one number sign: a plain line becomes a heading of level 1, and it says "Heading 2" and the like.
           Heading shallower takes one away: a heading of level 1 becomes a plain line, said "No heading".
+          On a title underlined with === or ---, they know its level, and a new level writes it with number signs, the underline gone.
           The menu has, without a key: Heading 1 to Heading 6, Italic, Code, List item and Block quote. Each is a toggle: chosen again on the same text, it takes the format away.
           List item and Block quote act on every line of a selection.
 
@@ -37,7 +38,7 @@ public static class HelpText
           {{BundleKeys.Text(AxDownKeys.SectionUp)}} and {{BundleKeys.Text(AxDownKeys.SectionDown)}} move the heading's section you are in, the heading and everything under it, past the section before or after it of the same level: "Moved below the heading Results". It never goes into a deeper level or out of the heading above it.
           {{BundleKeys.Text(AxDownKeys.LineToSectionTop)}} and {{BundleKeys.Text(AxDownKeys.LineToSectionBottom)}} move the line to the top or the bottom of what is under its heading; {{BundleKeys.Text(AxDownKeys.SectionFirst)}} and {{BundleKeys.Text(AxDownKeys.SectionLast)}} move the section first or last among those of its level.
           {{BundleKeys.Text(AxDownKeys.ListItemDeeper)}} puts the list item you are on under the item above it, a numbered one first under its new parent numbered 1, {{BundleKeys.Text(AxDownKeys.ListItemShallower)}} back out, the items after it usually coming under it, with the lines under it, and says the level: "Level 2".
-          The cursor moves with what it was in. One Undo takes a move back. Where nothing can move, it says why with the edge sound.
+          The cursor moves with what it was in. One Undo takes a move back. Where nothing can move, or the move would change what the text means, it says why with the edge sound.
 
         ## Templates (Actions, Insert template)
           Link puts square brackets around the selected words and round brackets after, with the caret between them for the address. Table makes two columns and two rows. Code block puts a fenced block around the selection.

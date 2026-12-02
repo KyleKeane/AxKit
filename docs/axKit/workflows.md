@@ -579,6 +579,7 @@ Steps and keys: `docs/axKit/workflows/axDown.md` (in Claude's working folder: `w
 23. **Headings underlined with = or - in a README**
     - Go to a heading underlined with dashes
     - Move a heading up with its underline
+    - Make an underlined heading one level deeper
 24. **Answer a notice and use the command palette**
     - Read the keyboard shortcuts
     - Find a command in the command palette

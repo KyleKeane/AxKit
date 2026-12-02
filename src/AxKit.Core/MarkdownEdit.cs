@@ -28,7 +28,7 @@ public static class MarkdownEdit
     public static MarkdownChange Heading(string text, int caret, int level)
     {
         var line = HeadingLine.At(text, caret);
-        return SetHeading(line, caret, line.Level == level ? 0 : Math.Clamp(level, 1, DeepestHeading));
+        return SetHeading(text, line, caret, line.Level == level ? 0 : Math.Clamp(level, 1, DeepestHeading));
     }
 
     /// <summary>One number sign more: a plain line becomes a heading of level 1, a heading one level deeper; at level 6 nothing changes and the level is said with the edge sound.</summary>
@@ -37,7 +37,7 @@ public static class MarkdownEdit
         var line = HeadingLine.At(text, caret);
         return line.Level >= DeepestHeading
             ? new MarkdownChange(caret, 0, string.Empty, caret, $"Heading {DeepestHeading}", Edge: true)
-            : SetHeading(line, caret, line.Level + 1);
+            : SetHeading(text, line, caret, line.Level + 1);
     }
 
     /// <summary>One number sign fewer: a heading one level shallower, a heading of level 1 a plain line; on a plain line nothing changes and "No heading" is said with the edge sound.</summary>
@@ -46,11 +46,16 @@ public static class MarkdownEdit
         var line = HeadingLine.At(text, caret);
         return line.Level == 0
             ? new MarkdownChange(caret, 0, string.Empty, caret, "No heading", Edge: true)
-            : SetHeading(line, caret, line.Level - 1);
+            : SetHeading(text, line, caret, line.Level - 1);
     }
 
-    /// <summary>The caret's line as a heading: where the line starts, how many characters come before its content (the indentation, the number signs and the blanks after them), and its level, 0 for a plain line.</summary>
-    private readonly record struct HeadingLine(int Start, int Prefix, int Level)
+    /// <summary>
+    /// The caret's line as a heading: where the line starts, how many characters come before its content (the
+    /// indentation, the number signs and the blanks after them), and its level, 0 for a plain line. On any line of an
+    /// underlined (setext) heading, its words or its underline, <paramref name="Setext"/> is that heading, and the start
+    /// is its first line's (K3f, L4).
+    /// </summary>
+    private readonly record struct HeadingLine(int Start, int Prefix, int Level, Heading? Setext = null)
     {
         public static HeadingLine At(string text, int caret)
         {
@@ -73,7 +78,10 @@ public static class MarkdownEdit
             // A heading (CommonMark): up to three blanks, one to six number signs, then a blank or the line's end.
             if (indent > 3 || signs is 0 or > DeepestHeading || (after < end && text[after] is not (' ' or '\t')))
             {
-                return new HeadingLine(start, indent, 0);
+                // A line of an underlined heading, as the outline reads it.
+                return MarkdownOutline.Headings(text).FirstOrDefault(heading => heading.Underline >= 0 && heading.Start <= start && start <= heading.Underline) is { } setext
+                    ? new HeadingLine(setext.Start, 0, setext.Level, setext)
+                    : new HeadingLine(start, indent, 0);
             }
 
             while (after < end && text[after] is ' ' or '\t')
@@ -85,13 +93,63 @@ public static class MarkdownEdit
         }
     }
 
-    private static MarkdownChange SetHeading(HeadingLine line, int caret, int level)
+    private static MarkdownChange SetHeading(string text, HeadingLine line, int caret, int level)
     {
+        if (line.Setext is { } setext)
+        {
+            return SetSetext(text, setext, caret, level);
+        }
+
         var prefix = level == 0 ? string.Empty : new string('#', level) + " ";
         // The caret keeps its place in the line's content; from inside the old marks it goes to the content's start.
         var inLine = caret - line.Start;
         var moved = line.Start + (inLine <= line.Prefix ? prefix.Length : inLine - line.Prefix + prefix.Length);
         return new MarkdownChange(line.Start, line.Prefix, prefix, moved, level == 0 ? "No heading" : $"Heading {level}");
+    }
+
+    /// <summary>
+    /// A heading command on an underlined (setext) heading (K3f, L4): a level writes it as a heading of number signs of
+    /// that level, its lines of words joined by a space and its underline taken away; no level takes the underline away
+    /// and leaves the words as they were. One change, so one step for Ctrl+Z. The caret keeps its place in the words;
+    /// from the underline it goes to the words' start, or with no level to their end.
+    /// </summary>
+    private static MarkdownChange SetSetext(string text, Heading heading, int caret, int level)
+    {
+        var underlineEnd = LineEnd(text, heading.Underline);
+        if (level == 0)
+        {
+            // The underline and the line break before it go.
+            var wordsEnd = LineEnd(text, LineStart(text, heading.Underline - 1));
+            return new MarkdownChange(wordsEnd, underlineEnd - wordsEnd, string.Empty, Math.Min(caret, wordsEnd), "No heading");
+        }
+
+        var prefix = new string('#', level) + " ";
+        var words = new System.Text.StringBuilder();
+        var moved = heading.Start + prefix.Length;
+        for (var at = heading.Start; at < heading.Underline; at = text.IndexOf('\n', at) + 1)
+        {
+            var end = LineEnd(text, at);
+            var from = Content(text, at);
+            var to = end;
+            while (to > from && text[to - 1] is ' ' or '\t')
+            {
+                to--;
+            }
+
+            if (words.Length > 0)
+            {
+                words.Append(' ');
+            }
+
+            if (caret >= at && caret <= end)
+            {
+                moved = heading.Start + prefix.Length + words.Length + Math.Clamp(caret - from, 0, to - from);
+            }
+
+            words.Append(text, from, to - from);
+        }
+
+        return new MarkdownChange(heading.Start, underlineEnd - heading.Start, prefix + words, moved, $"Heading {level}");
     }
 
     // ---- bold, italic, code ----

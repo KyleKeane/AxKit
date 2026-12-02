@@ -278,6 +278,11 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **axDown's moves checked after the fact (K3f)**: decisions you can turn back: a move that would change what the text
+  means is refused (nothing moves, the edge sound and why), rather than made; a line moved into a code block becomes
+  code (a line move's own lines are exempt, a section's or a list move's are not); the refusal names a line by its
+  number ("Line 4 would read as a heading"); a level command on an underlined title rewrites it with number signs; the
+  new check against regex leftovers flags any line of a Markdown file that starts with a dollar sign and a digit.
 - **axJSON's moves and jumps (K4)**: decisions you can turn back: in .json and .jsonc files Ctrl+Up and Ctrl+Down go by
   value, not by line (NVDA may also read the landing line: your ear decides, it is owed); other files in axJSON keep the
   line keys; an array item is named by its value in the sentences, a member by its name; Up, Down and Page leave

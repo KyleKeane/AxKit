@@ -64,6 +64,24 @@ public sealed class MarkdownEditTests
         Assert.Equal(("Ti|tle", "No heading", false), Run("# Ti|tle", Shallower));
     }
 
+    /// <summary>
+    /// K3f, L4: on an underlined (setext) heading, its words or its underline, the commands know its level; a level
+    /// writes it with number signs, its underline gone, and no level takes the underline away, in one change.
+    /// </summary>
+    [Fact]
+    public void An_underlined_heading_is_known_and_written_with_number_signs()
+    {
+        Assert.Equal(("Ti|tle\ntext", "No heading", false), Run("Ti|tle\n=====\ntext", Shallower));
+        Assert.Equal(("## Ti|tle\ntext", "Heading 2", false), Run("Ti|tle\n=====\ntext", Deeper));
+        Assert.Equal(("# Ti|tle\r\ntext", "Heading 1", false), Run("Ti|tle\r\n-----\r\ntext", Shallower));
+        Assert.Equal(("### Ti|tle\r\ntext", "Heading 3", false), Run("Ti|tle\r\n---\r\ntext", Deeper));
+        // From the underline, the caret at the words' start; two lines of words joined by a space.
+        Assert.Equal(("intro\n\n## |One two\nbody", "Heading 2", false), Run("intro\n\nOne\n  two  \n==|=\nbody", Heading(2)));
+        Assert.Equal(("# One t|wo", "Heading 1", false), Run("One\n  t|wo\n---", Heading(1)));
+        // The same level takes it away; from the underline the caret goes to the end of the words.
+        Assert.Equal(("One\ntwo|", "No heading", false), Run("One\ntwo\n--|-", Heading(2)));
+    }
+
     [Fact]
     public void At_an_end_of_the_levels_nothing_changes_and_the_edge_is_said()
     {

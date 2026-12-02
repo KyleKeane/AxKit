@@ -385,7 +385,12 @@ assistant's recommendations; which commands, which keys and what is said are ope
   deeper (Shift+Alt+Right) adds a number sign: a plain line becomes a heading of level 1, a heading goes one
   level deeper; at level 6 nothing changes, the edge sound and "Heading 6". Heading shallower (Shift+Alt+Left)
   takes one: a heading of level 1 becomes a plain line, "No heading"; on a plain line the edge sound and "No
-  heading". The caret keeps its place in the line's words.
+  heading". The caret keeps its place in the line's words. On an underlined (setext) heading, on its words or on its
+  underline, the commands know its level (1 for "===", 2 for "---"): a new level rewrites it as a heading of number
+  signs of that level, its lines of words joined by a space and its underline taken away ("Title" over "-----",
+  Shift+Alt+Right: "### Title"), and no level takes the underline away and leaves the words as they were; one change,
+  so one step for Ctrl+Z (the second look at 848cdd57, L4). From the underline the caret goes to the words' start, or
+  with no level to their end.
 - AD-12.3 **Bold** (Ctrl+B), **Italic** and **Code**: two asterisks, one asterisk, or a backtick on both sides of
   the selection (without the blanks at its ends); with no selection, of the word the caret is in or at an end
   of; in no word, the empty marks with the caret between them, to type into. Said "Bold on", "Bold off", and the
@@ -418,7 +423,15 @@ assistant's recommendations; which commands, which keys and what is said are ope
   was in, at its place in the line, and a selection a line move moved is selected again, on the same characters, its
   active end where it was (L1); in navigation mode nothing changes, as for Format (AD-5.3); where nothing can
   move, the edge sound and the sentence why, and nothing changes. The line breaks stay where they are, so a last line
-  without one keeps that and a CRLF file stays CRLF.
+  without one keeps that and a CRLF file stays CRLF. **A move never changes what the text means** (batch K3f, the
+  second look at 848cdd57; `AxKit.Core/MarkdownMoveCheck`): every move's result is read once more, and where a line
+  it does not move as its own would read otherwise (an item, its kind of code, a heading's underline, a line hidden in
+  a comment), a heading would change its level or its words or a new one would appear, or the moved list item would
+  not be an item at the level said with every line under it still under it, the move is refused: the edge sound,
+  nothing changed, and the reason, "It would read as the words above it: nothing changed", "It would underline the
+  words above it as a heading: nothing changed", "Line 7 would read as code: nothing changed", "The heading Title
+  would change: nothing moved". A line move's own lines may change (a line moved into a code block is code there); a
+  section's lines and a list move's lines may not.
   - **Alt+Down** and **Alt+Up** move the logical line (everything between two line breaks, never a wrapped row of
     it), or every line a selection touches (a selection that ends at a line's start does not touch that line), below
     the next line or above the one before: "Moved below line 12", the passed line's number now; "3 lines moved above
@@ -487,7 +500,8 @@ assistant's recommendations; which commands, which keys and what is said are ope
     the item's words and the lines under it move by as many columns less (batch K3e, H1). Alt+Left numbers the
     ordered sibling after it that it takes under it as its first item 1 the same way, its words where they were, since
     right under the item's words "2." would be read as their text (K3e, L2); when the spaces would make five blanks,
-    it stays as it is. No other number changes.
+    it stays as it is, and only where the result reads it as an item right under the moved one (not inside the moved
+    item's unclosed fence, K3f, L2). No other number changes.
   - In code: each move a pure function of `AxKit.Core/MarkdownMove` to one `MarkdownChange`, on the sections of
     `MarkdownSections` (`MarkdownMoveTests`: nested headings, a section at the end without a final line break, CRLF,
     a list with mixed markers, a fenced block with lines starting with #, and since the second look the renumbered

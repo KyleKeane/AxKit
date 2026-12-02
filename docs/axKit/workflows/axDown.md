@@ -716,10 +716,20 @@ Starts with: Open axDown with the file README.md.
 ### Move a heading up with its underline
 
 1. Press F12 (Go to line; Navigation menu).
-2. Type "7".
+2. Type "16".
 3. Press Enter.
 4. Press Alt+Up (Line up; Actions menu, Move).
-    You hear: Moved above line 7.
+    You hear: Moved above line 16.
+5. Press Ctrl+Z (Undo; Actions menu).
+    You hear: Undone.
+
+### Make an underlined heading one level deeper
+
+1. Press F12 (Go to line; Navigation menu).
+2. Type "6".
+3. Press Enter.
+4. Press Shift+Alt+Right (Heading deeper; Actions menu, Format).
+    You hear: Heading 3.
 5. Press Ctrl+Z (Undo; Actions menu).
     You hear: Undone.
 

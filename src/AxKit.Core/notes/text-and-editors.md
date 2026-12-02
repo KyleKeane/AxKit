@@ -68,6 +68,12 @@
   under it 1, batch K3e, H1 and L2); the line moves carry a setext heading's underline with its words (K3e, L1).
   Tested in `MarkdownMoveTests`, with generated nested lists that put a tab in every place one can take and numbers
   of one to three digits; `SiblingsLeftBehind` there names the Alt+Left fault left for its item.
+- `MarkdownMoveCheck` with `MovedItem` (AD-12.7, batch K3f, the second look at 848cdd57): the one check every move
+  asks before its change. `Refusal` reads the result again with `MarkdownBlocks.Read` and names, in the words said
+  before "nothing moved" or "nothing changed", the first thing that would read otherwise: a line outside the move's
+  own lines whose item, kind of code, setext underline or hiding changed, a heading changed or new, or a list move's
+  item not at its level and parent with its lines under it (`MovedItem`). A line move's own lines are exempt, a
+  section's and a list move's are not. A new kind of move passes its result through it. `MarkdownMoveCheckTests`.
 - `MarkdownPlain` (from AxClaude.Core's `ClaudeCodeMarkdown`, moved unchanged on 2026-11-30 for axChat, its second
   use; docs/axChat/SPEC.md CH-4.2): a model's Markdown made plain to read and to hear: bold, italics and code spans
   lose their marks, never inside a code span; a fence line goes and its code stays; a table row is "Column: cell."; a
@@ -78,7 +84,8 @@
   text, each a pure function from the text and the caret or the selection to one change (what replaces which
   characters, the caret after, the sentence, and whether nothing could change, for the edge sound), and each a
   toggle: `Heading` (a level set, changed, or taken away), `HeadingDeeper` and `HeadingShallower` (a number sign
-  more or fewer), `Bold`, `Italic` and `Code` (around the selection, or the caret's word, or empty marks to type
+  more or fewer; on a setext heading, known through `MarkdownOutline.Headings`, `SetSetext` writes it with number
+  signs and takes its underline away, K3f, L4), `Bold`, `Italic` and `Code` (around the selection, or the caret's word, or empty marks to type
   into; two or three asterisks are bold, one or three italic), `ListItem` and `BlockQuote` (on every line the
   selection touches; empty lines carried along and not counted). A line's ending is never touched.
 - `TextTemplate` with `TemplateText` (docs/axDown/SPEC.md AD-13, 2026-11-23): an editor's template, plain text with three marks: `{caret}` where the caret lands (the first one; after the text without one), `{selection}` the text selected when the template was chosen, `{clipboard}` the clipboard's text. `Expand` fills them and gives the text and the caret's offset; what comes in through a mark is never read for marks, other braces are the template's own, line endings become CR LF. `NameOf` names a template file by its file name. Placeholders and forms are paused, the maintainer's word.

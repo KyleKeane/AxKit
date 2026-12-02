@@ -9,7 +9,8 @@ namespace AxKit.Core;
 /// after, in what it was in, and the one sentence said ("Moved below line 12", "Moved below the heading Results",
 /// "Level 3"). Where nothing can move, the change is of no characters, the sentence says why and the edge sound comes
 /// with it. The line breaks stay where they were, so a last line without one keeps that, and a text's CRLF or LF is
-/// never mixed by a move. Tested in <c>MarkdownMoveTests</c>.
+/// never mixed by a move. Every result is read again by <see cref="MarkdownMoveCheck"/> before it is given, and a move
+/// that would change what the text means is refused, with the reason said (batch K3f). Tested in <c>MarkdownMoveTests</c>.
 /// </summary>
 public static class MarkdownMove
 {
@@ -260,6 +261,12 @@ public static class MarkdownMove
 
         order.RemoveRange(siblings[0].Line, rebuilt.Count);
         order.InsertRange(siblings[0].Line, rebuilt);
+        // A section's lines all keep their reading: none of them is a line moved on its own (first above last; K3f, L3).
+        if (MarkdownMoveCheck.Refusal(text, lines.Join([.. order.Select(index => lines.Contents[index])]), order, 0, -1) is { } refused)
+        {
+            return Nothing(caret, $"{refused}: nothing moved");
+        }
+
         // The heading passed last is the one at the place the section took: above it going up, below it going down.
         var passed = siblings[to].Text;
         var said = (toEdge, down) switch
@@ -308,6 +315,7 @@ public static class MarkdownMove
 
         int indent;
         int level;
+        int parent;
         var firstChild = false;
         if (deeper)
         {
@@ -318,6 +326,7 @@ public static class MarkdownMove
             }
 
             indent = read[aboveLine].Item!.Content;
+            parent = aboveLine;
             // No item between it and its new parent: it becomes the first child.
             firstChild = !read.Skip(aboveLine + 1).Take(line - aboveLine - 1).Any(other => other.Item is not null);
             level = read[line].Items.Count + 1;
@@ -330,6 +339,7 @@ public static class MarkdownMove
             }
 
             indent = read[read[line].Parent].Item!.Indent;
+            parent = read[read[line].Parent].Parent;
             level = read[line].Items.Count - 1;
         }
 
@@ -380,6 +390,18 @@ public static class MarkdownMove
         {
             var lead = LeadEnd(contents[next]);
             contents[next] = contents[next][..lead] + "1" + sibling.Marker[^1] + new string(' ', sibling.Marker.Length - 2) + contents[next][(lead + sibling.Marker.Length)..];
+            // Only where the result reads it as an item right under the moved one (not inside its unclosed fence, K3f, L2).
+            var renumbered = MarkdownBlocks.Read(lines.Join(contents))[next];
+            if (renumbered.Item is null || renumbered.Parent != line)
+            {
+                contents[next] = lines.Contents[next];
+            }
+        }
+
+        // The result read again: a move that would change what the text means is refused (K3f).
+        if (MarkdownMoveCheck.Refusal(text, lines.Join(contents), Order(lines.Count), 0, -1, new MovedItem(line, end, parent, level)) is { } refused)
+        {
+            return Nothing(caret, $"{refused}: nothing changed");
         }
 
         // The caret keeps its place in the item's words; from inside the indentation it stands at the marker, from
@@ -543,6 +565,11 @@ public static class MarkdownMove
     {
         start = Math.Clamp(start, 0, text.Length);
         var contents = order.Select(index => lines.Contents[index]).ToList();
+        var joined = lines.Join(contents);
+        if (MarkdownMoveCheck.Refusal(text, joined, order, first, last) is { } refused)
+        {
+            return Nothing(start, $"{refused}: nothing moved");
+        }
 
         // A place on one of the moved lines, on the same character after (the lines may be more than the caret's or
         // the selection's own: a setext heading's moves whole).
@@ -553,7 +580,7 @@ public static class MarkdownMove
         }
 
         var newStart = Place(start);
-        var change = Changed(text, lines.Join(contents), newStart, said);
+        var change = Changed(text, joined, newStart, said);
         var end = Math.Clamp(start + Math.Max(0, length), start, text.Length);
         if (end == start)
         {

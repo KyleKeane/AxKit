@@ -209,7 +209,8 @@ On a copy of `manual_tests/axDown/_main.md`, or any Markdown file.
 
 1. On a plain line, Shift+Alt+Right: "Heading 1", and the line starts with a number sign and a space; again:
    "Heading 2". Shift+Alt+Left twice: "Heading 1", then "No heading" and the line is plain again; once more: the
-   edge sound and "No heading".
+   edge sound and "No heading". On a title underlined with `---` (`tests/scripts/axDown/22-setext-headings.txt`),
+   Shift+Alt+Right: "Heading 3", the title now "### " and its words, the underline gone; Ctrl+Z: both lines back.
 2. Alt+A, F: the Format menu reads Heading 1 to Heading 6, Heading deeper, Heading shallower, Bold, Italic, Code,
    List item, Block quote. Heading 3: "Heading 3"; the same again: "No heading".
 3. With the caret in a word, Ctrl+B: "Bold on", two asterisks on each side of the word, the caret still in the
@@ -246,6 +247,11 @@ On a copy of `manual_tests/axDown/_main.md`, or any Markdown file with headings 
    the first line inside a fenced code block, Alt+Up: the edge sound and "The top of the code block: nothing moved".
    Open `manual_tests/axDown/plain.txt`: Ctrl+Shift+Down and Ctrl+Page Down go by paragraph and its end, as in
    every text, and Navigation, Start of the heading section is unavailable.
+5b. Batch K3f. A move that would change what the text means is refused: in a list "1. A", then "2." with nothing
+   after it, Alt+Right on "2.": the edge sound and "It would read as the words above it: nothing changed", the text as
+   it was. On the underline of a title with a paragraph and a blank line above it, Alt+Up: the edge sound and "Line
+   N would read as a heading: nothing moved".
+
 6. By ear, the maintainer's: the words of each move, and whether Alt+Page should stop at the line's own heading
    (it does) or go into the deeper sections under it.
 

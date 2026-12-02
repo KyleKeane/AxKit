@@ -796,6 +796,21 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axDown's moves refused where they would change the meaning, and the heading commands on underlined headings (batch K3f, 2026-12-01)
+
+What the second look at 848cdd57 found (`docs/axDown/SPEC.md` AD-12.2 and AD-12.7): every move's result is read again
+(`AxKit.Core/MarkdownMoveCheck`), and a move that would turn an item into words or an underline, join a line to an
+underlined heading, turn a line into code or change a heading is refused, the edge sound and why ("It would read as the
+words above it: nothing changed"); the heading commands know an underlined heading's level and write it with number
+signs, its underline gone. Held by `MarkdownMoveCheckTests` (new) and `MarkdownEditTests`, each finding's case seen
+failing on the old code; played on the hidden desktop, without NVDA: the scripts of axDown (22, two checks and a goal
+more) and axPreview. Still owed:
+
+1. With NVDA listening: `.\nvda-pass.ps1 axDown` (22): the edge sound and "Line 4 would read as a heading: nothing
+   moved" heard whole, and "Heading 3" after Shift+Alt+Right on Install.
+2. By ear, `docs/axDown/nvda-test-plan.md` section 10a, step 5b: whether the reasons are the right length, and whether
+   naming the line by its number is clear enough.
+
 ## Owed: axJSON's moves and jumps by value (batch K4, 2026-12-01)
 
 What batch K4 built (`docs/axJSON/SPEC.md` AJ-6): in axJSON the unit is the value the caret is in, its parent the

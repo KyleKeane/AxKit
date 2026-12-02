@@ -429,6 +429,7 @@
     {"workflow": "The heading keys in a Markdown file alone, and what a move leaves as it was", "goal": "Make a numbered item the first under the one above", "script": "tests/scripts/axDown/21-markdown-files-and-moves.txt", "actions": 4},
     {"workflow": "Headings underlined with = or - in a README", "goal": "Go to a heading underlined with dashes", "script": "tests/scripts/axDown/22-setext-headings.txt", "actions": 1},
     {"workflow": "Headings underlined with = or - in a README", "goal": "Move a heading up with its underline", "script": "tests/scripts/axDown/22-setext-headings.txt", "actions": 4},
+    {"workflow": "Headings underlined with = or - in a README", "goal": "Make an underlined heading one level deeper", "script": "tests/scripts/axDown/22-setext-headings.txt", "actions": 4},
     {"workflow": "Answer a notice and use the command palette", "goal": "Read the keyboard shortcuts", "script": "tests/scripts/axDown/notices.txt", "actions": 3},
     {"workflow": "Answer a notice and use the command palette", "goal": "Find a command in the command palette", "script": "tests/scripts/axDown/notices.txt", "actions": 3},
     {"workflow": "Browse folders and files", "goal": "Open a folder in axFile", "script": "tests/scripts/axFile/01-browse.txt", "actions": 0},

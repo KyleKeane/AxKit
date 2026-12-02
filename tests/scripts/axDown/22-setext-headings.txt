@@ -1,8 +1,9 @@
 # Workflow: Headings underlined with = or - in a README
 # axDown, docs/axDown/SPEC.md section 9, AD-2.3b and AD-12.7, batch K3e (2026-12-01): a title underlined with = is a
 # heading of level 1, with - of level 2, for the heading keys, the heading sound on its words' line, Ctrl+Page and the
-# line moves, which carry the underline with the words (L1); "* * *" is a rule, no list item to go under (M1).
-file README.md Project\n=======\n\nAbout it.\n\nInstall\n-------\nRun it.\n\n* * *\n- one\n- two
+# line moves, which carry the underline with the words (L1); "* * *" is a rule, no list item to go under (M1). Batch
+# K3f: a move that would join a paragraph's line to the heading is refused, and the heading commands know its level.
+file README.md Project\n=======\n\nAbout it.\n\nInstall\n-------\nRun it.\n\n* * *\n- one\n- two\n\n# Notes\nTitle\n-----\n# End
 
 start down {temp}\README.md
 expect focus README.md
@@ -34,25 +35,49 @@ expect said ! Install, heading level 2
 expect state Line 6, Column 1 ·
 
 # Goal: Move a heading up with its underline
+# Past a heading of number signs, so that no paragraph's line is joined to it.
 keys f12
-type 7
+type 16
 keys enter
 keys alt+up
-expect said ! Moved above line 7
-expect state Line 6, Column 1 ·
-expect focus {"name":"README.md","role":"Text","value":"-------"}
+expect said ! Moved above line 16
+expect state Line 15, Column 1 ·
+expect focus {"name":"README.md","role":"Text","value":"-----"}
 keys ctrl+z
 expect said ! Undone
 # Check: A line passes the heading and its underline as one
 keys f12
-type 8
+type 17
 keys enter
 keys alt+up
-expect said ! Moved above line 7
-expect state Line 6, Column 1 ·
-expect focus {"name":"README.md","role":"Text","value":"Run it."}
+expect said ! Moved above line 16
+expect state Line 15, Column 1 ·
+expect focus {"name":"README.md","role":"Text","value":"# End"}
 keys ctrl+z
 expect said ! Undone
+# Check: A move that would join the line above to the heading is refused
+# K3f, L3: Install's underline moved up past the blank line would make "About it." the heading's first words.
+keys f12
+type 7
+keys enter
+said
+keys alt+up
+expect said ♪ Edge
+expect said ! Line 4 would read as a heading: nothing moved
+expect focus {"name":"README.md","role":"Text","value":"-------"}
+
+# Goal: Make an underlined heading one level deeper
+# K3f, L4: Shift+Alt+Right on Install, level 2 by its underline, writes it as a heading of level 3, the underline gone.
+keys f12
+type 6
+keys enter
+keys alt+shift+right
+expect said ! Heading 3
+expect focus {"name":"README.md","role":"Text","value":"### Install"}
+keys ctrl+z
+expect said ! Undone
+# The one step back brings the underline back, the caret at the end of what it restored.
+expect focus {"name":"README.md","role":"Text","value":"-------"}
 # Check: A rule is no list item to go under
 keys f12
 type 11

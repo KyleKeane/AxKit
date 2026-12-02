@@ -798,17 +798,18 @@ public sealed class MarkdownMoveTests
     public void A_setext_heading_moves_with_its_underline()
     {
         // L1: the heading's line and its underline are one unit for Alt+Up and Alt+Down, moved and passed.
-        var text = "intro\n\nTitle\n=====\nbody";
+        // Beside headings of number signs, so that no paragraph's line is joined to it (that is refused, K3f, L3).
+        var text = "# intro\nTitle\n=====\n# body";
         var up = MarkdownMove.LineUp(text, text.IndexOf("====", StringComparison.Ordinal), 0);
-        Assert.Equal("intro\nTitle\n=====\n\nbody", Apply(text, up));
-        Assert.Equal("Moved above line 4", up.Said);
-        Assert.Equal("intro\nTitle\n".Length, up.Caret);
-        var passedUp = MarkdownMove.LineUp(text, text.IndexOf("body", StringComparison.Ordinal), 0);
-        Assert.Equal("intro\n\nbody\nTitle\n=====", Apply(text, passedUp));
-        Assert.Equal("Moved above line 4", passedUp.Said);
-        var passedDown = MarkdownMove.LineDown(text, "intro\n".Length, 0);
-        Assert.Equal("intro\nTitle\n=====\n\nbody", Apply(text, passedDown));
-        Assert.Equal("Moved below line 3", passedDown.Said);
+        Assert.Equal("Title\n=====\n# intro\n# body", Apply(text, up));
+        Assert.Equal("Moved above line 3", up.Said);
+        Assert.Equal("Title\n".Length, up.Caret);
+        var passedUp = MarkdownMove.LineUp(text, text.IndexOf("# body", StringComparison.Ordinal), 0);
+        Assert.Equal("# intro\n# body\nTitle\n=====", Apply(text, passedUp));
+        Assert.Equal("Moved above line 3", passedUp.Said);
+        var passedDown = MarkdownMove.LineDown(text, 0, 0);
+        Assert.Equal("Title\n=====\n# intro\n# body", Apply(text, passedDown));
+        Assert.Equal("Moved below line 2", passedDown.Said);
         // Alt+Page: on the underline it is on a heading, and a line under the heading stays under its underline.
         Assert.Equal("On a heading: nothing moved", MarkdownMove.LineToEdge(text, text.IndexOf("====", StringComparison.Ordinal), 0, toEnd: false).Said);
         var under = "Title\n---\na\nb";

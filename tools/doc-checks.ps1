@@ -25,7 +25,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $classes = @(
     'NotesTests', 'AiDocumentationTests', 'AiCautionWordsTests', 'BundleHelpTests', 'TextDocumentTests', 'ItemDocumentTests',
     'KeyTests', 'KeyReferenceTests', 'AppLaunchKeysTests', 'HandKeyTests', 'CommandMarkTests',
-    'ChangelogTests', 'PlainCodeTests', 'LayoutTests', 'StackTests', 'PrivacyTests'
+    'ChangelogTests', 'PlainCodeTests', 'LayoutTests', 'StackTests', 'PrivacyTests', 'RegexLeftoverTests'
 )
 
 Write-Host 'The quick checks of the pages...'
