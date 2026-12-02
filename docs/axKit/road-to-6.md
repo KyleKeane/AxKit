@@ -213,6 +213,42 @@ What the assistant proposes (each the maintainer's to decide; nothing of it is d
    the archive; the repairs pages; pages nobody reads; tests that read scripts for wording; tools never used; the
    priorities list down to live work, with no umbrella items.
 
+### The maintainer's decisions on the proposals (2026-12-02, afternoon)
+
+1. **The threat model, in one sentence**: axKit does not defend against code already running as the user; it keeps
+   secrets from other accounts, from the network and from its own logs, reports and AI tools; Windows holds the rest
+   (the firewall, BitLocker, the account's boundary). Every review judges by it.
+2. **Two apps, two pathways** (his own answer: "keep two apps axCloudChat and axLocalChat so that we can keep the two
+   separate pathways separated for security and privacy. then we can go intense on local model connectors and leave all
+   the cloud connected access layers managed in a separate way"). It replaces CC-D3 (Claude Code inside axChat, axClaude
+   retired). **axLocalChat** is today's axChat, renamed: it reaches this computer and the local network alone and
+   refuses every other address. **axCloudChat** is today's axClaude, renamed after its screen source is deleted: Claude
+   Code over its stream, and later remote servers and other cloud agents. Both sit on the one conversation window of
+   the shared code, where the keys, the reading and the speech live once; neither references the other (rule 4).
+3. **axLocalChat pruned before it ships**: the server started plainly in a job, with its exact options, clean
+   environment and random key; no watchdog and no suspended start from held files; the firewall rule the control, its
+   state said on F7; plain http to this computer, and no https machinery, pins or certificate of its own, since it
+   reaches no address beyond the local network (a local-network server's transport is settled in its batch).
+4. **Stages C, D and E in their small versions**, before 6.0.0: one table of each app's kind of data with one test;
+   one page of threat model and one look each for the seven pieces that hold secrets or run downloaded code; two
+   locks (no release without an NVDA pass on that commit; no ok at session start while an outside program is
+   unverified).
+
+The order that follows (each batch small, its risk class named, a fix round adding nothing):
+
+- P1 axLocalChat's prune and rename (decisions 2 and 3), with the threat model's sentence in the SPEC (decision 1).
+- P2 the screen source deleted from axClaude once the maintainer has used the stream (gate G0); then the rename to
+  axCloudChat, with the old command and settings file still taken.
+- P3 the scaffolding cut: dated records, the repairs pages, pages nobody reads, tests that read scripts for wording,
+  tools never used, the notes brought back under rule B-10, the priorities list down to live work.
+- P4 stage B's remaining review batches, each asked first whether it is still needed.
+- P5 the small stages C, D and E.
+- Then stage F and 6.0.0 at his word; the Wi-Fi and Bluetooth app after it.
+
+With decision 2, `docs/axChat/claude-code-source.md` and axChat's SPEC section CH-11 no longer hold: of them the
+sign-in by `claude auth`, the folder trust and the Store copy's inline settings stay true for axCloudChat; the rest
+is withdrawn in P2.
+
 ## 5. Where it stands
 
 - 2026-12-01: written. Stage A running (K3). Stages C and E wait for their specifications with Fable.

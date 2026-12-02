@@ -7,8 +7,9 @@ does not change what he hears or presses, his privacy or his security is in its 
 
 ## What needs you now
 
-1. **The audit's proposals** (`road-to-6.md` section 4): cuts to axChat's launcher and watchdog, https on this computer,
-   the order of the Claude Code move, and smaller stages C to E. Each is a question of yours to answer.
+1. **Your decisions of 2026-12-02 are in `road-to-6.md` section 4**: the threat model's sentence; two apps,
+   axLocalChat and axCloudChat; axLocalChat pruned and local only; small stages C to E. Nothing more is asked of you
+   there.
 2. **Use axClaude for your real work.** Since 2026-12-01 every new axClaude window runs Claude Code over its stream;
    Options, "Feed axClaude from the screen (the way back)" brings the screen back for the next window. Tell me what is
    missing or odd: this is the gate before the screen is deleted.
