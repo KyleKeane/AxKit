@@ -13,7 +13,7 @@ mkdir sr
 file claude.cmd @"%AXKIT_STANDIN%" standin "%~dp0scenario.json" %*
 file scenario.json {"version":"2.1.332 (stand-in)","keys":"keys.txt","takeFrame":{"frame":["claude: started","Permissions  Recently blocked   Allow   Ask   Deny   Auto mode   Workspace","Claude Code won't ask for these. Rules off in auto mode aren't listed.","Search…","1. Add a new rule…","↓ to navigate · ←/→ to switch · / to search · Esc to close"],"clear":true},"steps":[{"frame":["claude: started","auto mode on (shift+tab to cycle)","$"],"clear":true},{"idle":true}]}
 file expected.txt /permissions<Enter>\n
-start claude {temp}\sr --claude {temp}\claude.cmd -- --model haiku --effort low
+start claude {temp}\sr --claude {temp}\claude.cmd --source screen -- --model haiku --effort low
 expect said Ready
 wait 1000
 

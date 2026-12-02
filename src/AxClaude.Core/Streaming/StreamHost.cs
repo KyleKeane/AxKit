@@ -112,7 +112,7 @@ public sealed class StreamHost : IDisposable
         // Outside call, program, Claude Code: starts the user's Claude Code without a window as one process that
         // takes messages on its standard input and writes what happens on its standard output, line by line (its
         // non-interactive stream); Claude Code talks to Anthropic under the user's account. Only a window made for
-        // the stream starts it (the setting claudeSource, which is the screen at first).
+        // the stream starts it (the setting claudeSource, which is the stream at first, the screen the way back).
         var process = Process.Start(start) ?? throw new InvalidOperationException("The program was not started.");
         // Into the job at once: what the program starts from here on is in it too. A child it started in its first
         // moments, before this line, is not: claude.exe starts none that early, but npm's claude.cmd is cmd.exe,

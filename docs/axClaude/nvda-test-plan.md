@@ -21,6 +21,120 @@ the app follows its spec, the plan's step reads as below.
 - 12.6: `/tasks` with nothing running lists only "Close (Escape)"; since 2026-10-24 it is a notice (FR-2.11).
 - 12.20: Escape is held for a second like the other answering keys; press it after the trill has ended.
 - 12.21: `/permissions` is a screen with tabs now; reach the "Not sent, Claude asks" guard with a question instead.
+
+## 26. Claude Code over its stream, the default (docs/axClaude/stream-mode.md, 2026-11-17; first in this plan since the gate G0, 2026-12-01)
+
+The stream feeds every new axClaude window since the gate G0 (2026-12-01), so this section comes first; its number stays
+26 so that the record and the other documents still find it. Sections 1 to 25 are the screen's, the way back: a window
+the screen feeds, opened after Options, "Feed axClaude from the screen (the way back)" is checked (step 18 below). The
+hearing of this section is owed (the gate G1 of `docs/axChat/claude-code-source.md`). The stand-in scripts `37-stream-turn.txt` to `44-stream-same-question.txt`, `50-stream-choices.txt`,
+`51-stream-older.txt`, `55-stream-refused-why.txt` to `59-stream-plan.txt` play recordings of Claude Code's
+real stream through the stand-in of `tools/AxAutomate` and need no Claude Code; with `--nvda` every expected line must
+be spoken by NVDA too (`.\nvda-pass.ps1 axClaude` runs them). The live scripts 48, 49 and 52 need Claude Code signed
+in. What they cover, to be heard once by ear in a real conversation as well (SM-10.5), in a new window on a folder of
+your own (written whole for stage 8 on 2026-11-26; steps 9 to 13 are the first round of
+the must-build list, `stream-mode.md` section 13, steps 14 to 16 the second):
+
+1. The folder's question (script 40, 41): "Start Claude Code in this folder?" with its text. Enter: nothing starts,
+   F9 says "Claude: stopped", and the conversation says that Claude Code was not started. Ctrl+Shift+R asks again;
+   Tab to "Start Claude Code", Enter: "Ready", and F9 says "Claude: ready" with the mode.
+2. A turn (script 37): a message, "Sent", the reply's words when Speak replies is on, "Done". The conversation has
+   "# Input 1", the message, "# Output 1 Reply from Claude" and "claude:" with the reply; h, i, o, c and t land as
+   with the screen. Whether a reply with Markdown reads well as it is.
+3. A tool call (script 40, 41): "Claude asks to use" with the tool and what it is about, then "Asked by Claude, an
+   AI: read the explanation before you allow it", then "1. No". F9: "Claude: waiting for your answer". Down to
+   "Explain what Claude asks to do", Enter: a text that starts with who asks, that it can be wrong and that axKit
+   checked none of it, then the tool and each part of the call; Enter closes it and the list is still there. Each
+   answer ends in the call's tool and target, with ", and more" where the command has more than its first three
+   words ("1. No, Bash ping -n 2, and more"). "Yes, once": "Sent: 3, Yes, once", and the
+   turn goes on to "Done". "No": "Sent: 1, No", and the call's line reads "tool error:". "Yes, and do not ask again":
+   the conversation keeps "System: You allowed Claude to use Bash without asking for the rest of this session".
+   Two calls of one tool about one file (script 44): the second is asked anew, its list on No. A call that comes
+   while a list of the window's own shows (Choose the model) takes the list's place and is asked as any other; Enter
+   pressed at once on its list does nothing, and a second later it answers (script 62). A command of two lines:
+   every answer ends ", and more", as the title does. Whether the
+   question is too long to hear every time, and whether the answers are the right ones (section 12, point 3).
+4. Claude's own questions (script 42): "Question 1 of 2:" and the question, the answers by number, "Other" last.
+   Other: "Sent: 4, Other. Your words next", a field "You chose Other. Your answer"; Escape goes back to the list;
+   words and Enter: "Sent:" with the words, "Next question". A question with several answers has check boxes:
+   Space ticks, Enter sends. After the last answer the conversation holds "User answered Claude's questions:" and a
+   line for each question with its answer, as with the screen, and Claude's reply is not read with them.
+5. The interrupt (script 43): Ctrl+I on a waiting question says "Cancelled" and the turn goes on; Ctrl+I
+   while Claude works says "Interrupted", F9 says "Claude: ready", and no "Done" is said. With nothing running:
+   "Nothing to interrupt".
+6. The mode key and what only a screen takes (script 38): Ctrl+P says the next mode, "accept edits on", and
+   F9 has it. Send queued messages now, the Send key items and Ctrl+O say "Not with the stream source". Enter in the
+   empty message field says "Nothing to send". Whether that one sentence is the right one (section 12, point 4).
+   Choose the model and Choose the effort (script 50): a list of the window's own, "Choose the model. 1. Default
+   (recommended)", the model in use marked; Enter says "Sent:" with the name, and the conversation gets "you: /model"
+   with the name and Claude Code's line under it; Escape says "Cancelled" and sends nothing.
+   A fast run of arrows (script 82, bundle AX-7.14, K3): in Choose the model, hold Down until the last answer, then
+   hold Up to the first, and press Down four times as fast as you can: the last answer NVDA reads is the one the list
+   rests on, never the one before it, and none is read twice. The capture add-on's log (axkit-nvda-speech.log) has a
+   "focus" line for every focus NVDA took, the last on the resting answer.
+7. The end and the way back (script 39): when Claude Code ends by itself, "Claude stopped"; when that is within
+   seconds of its start, a notice "Claude Code ended right after its start" offers "Open with the screen"; Escape
+   stays. Options, Developer, Say the event sources: "Source: the stream. Claude Code runs." and the numbers.
+8. The conversation from before (script 51, live 52): close the window and open the folder again:
+   "# Input 1 from previous session", the message, "# Output 1 from previous session Reply from Claude" and the
+   replies stand before "Ready", and nothing of them is spoken. Then the same folder with the screen (Options, "Feed
+   axClaude from the screen (the way back)" checked, new window): Claude Code's own conversation shows the same exchange; and back to the stream: it goes on with it.
+9. "No, and tell Claude why" (script 55, SM-7.4): ask Claude to write a file. The list says "1. No", then Down:
+   "2. No, and tell Claude why" with the call's tool and target. Enter: "Sent: 2, No, and tell Claude why. Your words
+   next", and a field named with the question and "You chose No, and tell Claude why. Your answer". Escape: back to
+   the list, on "1. No". Down, Enter, type "Write notes.txt instead", Enter: "Sent:" with the words; Claude's reply
+   follows the words (it writes notes.txt, or asks for it), and the conversation has "System: You refused Claude's
+   use of Write and told Claude: Write notes.txt instead". Whether "Your words next" and the field's name say enough.
+10. A typed command of the screen alone (script 56, SM-5.8): type `/help`, Enter: "Not with the stream source: /help",
+   and `/help` stays in the message field; Enter again says it again and sends nothing. The same for `/resume`,
+   `/rewind`, `/tasks` and `/login`. `/compact` and `/context` are sent as before. Type `/probe-word`, Enter: "Not
+   sent: Claude Code takes no command /probe-word. It would go to Claude as a message. Enter again sends it so";
+   Enter again: "Sent", and Claude answers it as a message. A path (`/tmp/notes is empty`) is a message at once.
+   Whether the new kind of moment wants a sound (it has none: `not-with-source`, docs/axKit/earcons.md class 2).
+11. A typed ! line (script 56, SM-5.9): type `!dir`, Enter: "Not sent: over the stream a ! line is no shell command.
+   It would go to Claude as a message. Enter again sends it so", with the refused sound; Enter again: "Sent", and
+   Claude may ask to run it with its own tool, a question like step 3.
+12. A lapsed sign-in (SM-6.2; no script, and not to be caused on purpose: it needs Claude Code signed out): if
+   Claude Code's error says to run `/login`, the error line is read and a notice "Claude Code asks you to sign in"
+   offers "Open with the screen" once; Enter opens the folder with the screen, where `/login` is typed and the
+   sign-in reminder is said there, never in the stream's window.
+13. The copy from the Microsoft Store (SM-9.6; only on a computer with the Store's copy installed): Options,
+   "Feed axClaude from the screen (the way back)" is a plain item; Enter says "The copy of axKit from the
+   Microsoft Store cannot start Claude Code over its stream yet, so every axClaude window is fed from the screen",
+   and a new window is fed from the screen whatever the setting says.
+14. What a tool printed (script 57, SM-4.11): ask Claude to run `seq 1 12` (or `dir`) with its shell tool. With Speak
+   replies on all lines, the reply is said with "Done" and nothing of what the command printed. In the conversation,
+   t to the tool line, then Down: the first three lines of the output, then "… +9 lines" (the count of the rest);
+   a command that printed nothing has Claude Code's own line for it. p does not stop on output lines that follow the
+   tool line. Whether three lines are the right number, and whether the rest should be readable with a key.
+15. Choose a conversation to resume (script 58, SM-8.5): New session, "Choose a conversation to resume", Enter, and
+   the folder's question if this window has not asked it: a list "Choose a conversation to resume", newest first,
+   each item a date, a time and the first words of the conversation's first message; F9 says "Claude: starting".
+   Escape: "Cancelled", the conversation says that no conversation was chosen and Claude Code was not started, F9
+   "Claude: stopped"; Ctrl+Shift+R asks again. Enter on a conversation: "Sent: 1," and its name, its earlier part
+   stands in the conversation before "Ready", and Claude knows what was said there. In a folder with no earlier
+   conversation: a line says so, and a new conversation begins.
+16. Plan approval (script 59, SM-7.7): Ctrl+P twice, "plan mode on"; ask for a small plan. The question: "Claude has a
+   plan and asks to carry it out", "Written by Claude, an AI: read the whole plan before you approve it. Approving
+   lets Claude carry it out", then the plan; "1. No, keep planning, and tell Claude what to change". "4. Read the whole
+   plan" opens a text that starts with who wrote it, that it can be wrong and that axKit checked none of it, then the
+   plan; Enter closes it and the list is still there. "1": a field, your words, Enter: Claude plans again and asks
+   anew, and the conversation keeps "System: You sent Claude's plan back to keep planning and told Claude:" with your
+   words. "2. Yes, and manually approve edits": "Sent: 2,", "manual mode on", and Claude asks before its edits; "3.
+   Yes, and use auto mode": "auto mode on", and Claude goes on without asking where auto mode allows it. The
+   conversation keeps "You approved Claude's plan," and the plan. Whether the plan is too long to hear as the
+   question's name, and whether the order of the answers is right.
+17. By ear alone, in a real conversation: that Claude Code's questions come as fast as with the screen; that a long
+   command or a file's whole content can be read in the explanation with the arrow keys; that the status bar and
+   the music follow a turn; and your own use in daily work, now that the stream is the default (`stream-mode.md`
+   SM-10.5 lists what to try).
+18. The way back (script 37, SM-9.1): Options, Right Arrow past the submenus: "Feed axClaude from the screen (the way
+   back)", a check item, not checked, outside every submenu; Developer no longer holds a switch of the source. Enter:
+   "Claude Code's screen, from the next axClaude window. This window keeps the stream". A new window on a folder is fed
+   from the screen (Say the event sources names the screen's sources, and Claude Code's own `/config` opens). Options,
+   the same item again: "Claude Code's stream, from the next axClaude window", and the next new window is the stream's
+   again. The choice holds after axKit is started again.
+
 ## 1. Startup and focus
 
 1. Start the app on a folder that has never been used with Claude. NVDA reads the window title (`<folder>, axClaude, <full path>`), then "Message to Claude edit multi line", and no description.
@@ -29,7 +143,7 @@ the app follows its spec, the plan's step reads as below.
 4. F6 twice, then Ctrl+Shift+Tab twice: as steps 2 and 3.
 4a. Alt+2: as step 2. Alt+2 again: "Conversation" only, the caret does not move. Alt+1: the message field. Alt+1 again: "Message to Claude". Alt+3: the newest "# Output" line, focus in the conversation ("No response yet" before the first reply). Navigation menu, Conversation while the conversation has the focus: NVDA reads the conversation control again, because the menu gives the focus back. No menu opens and Windows makes no sound for Alt and the number, in the field as in the view; the menu bar stays closed when Alt is let go.
 5. Tab from the message field: the conversation. Tab again: the message field. Shift+Tab: the conversation, Shift+Tab again: the message field. The same with a question's list in the field's place, and never a hidden control.
-6. Alt: the menu bar opens; Left and Right move across Session, Actions, Navigation, Context, Options, Window, axKit, Help; each item reads its name, mnemonic and shortcut. In Options, Right Arrow opens Sounds, Speech, When Claude is done, Questions, Text, General and Developer as submenus, and nothing stands outside them; in every menu a mnemonic letter chooses one item at once, never cycling between two. Escape closes it. In Navigation, Message field reads "Alt+1", a pause, then "1 of 9", never "Ctrl+11 of 9"; the same for Conversation and Latest response.
+6. Alt: the menu bar opens; Left and Right move across Session, Actions, Navigation, Context, Options, Window, axKit, Help; each item reads its name, mnemonic and shortcut. In Options, Right Arrow opens Sounds, Speech, When Claude is done, Questions, Text, General and Developer as submenus, and nothing of axClaude's own stands outside them but "Feed axClaude from the screen (the way back)" (section 26, step 18); in every menu a mnemonic letter chooses one item at once, never cycling between two. Escape closes it. In Navigation, Message field reads "Alt+1", a pause, then "1 of 9", never "Ctrl+11 of 9"; the same for Conversation and Latest response.
 7. NVDA+End: the status bar, "Claude: ready | manual mode on" (or the current state) followed by the project path. Never "No status bar found", whether the window is maximized, sized to the work area or small. Later, once Claude has named the session (the name follows the mode), make the window narrow and press NVDA+End: the state, the mode, the session name and the full path are all read, even though the path is cut short on screen.
 
 ## 2. Dialogs and plain conversation
@@ -405,108 +519,3 @@ the bell, no network).
    wait without sending anything; when the command ends, the working music starts, "Claude goes on by itself" is
    said, and Claude's reply and "Done" follow. Whether the words are right and come at the right moment, and
    whether a turn you sent yourself ever says them.
-
-## 26. Claude Code without its screen: the stream (docs/axClaude/stream-mode.md, 2026-11-17)
-
-Being built and off: Options, Developer, "Feed the next window from Claude Code's stream" turns it on for the next
-window. The stand-in scripts `37-stream-turn.txt` to `44-stream-same-question.txt`, `50-stream-choices.txt`,
-`51-stream-older.txt`, `55-stream-refused-why.txt` to `59-stream-plan.txt` play recordings of Claude Code's
-real stream through the stand-in of `tools/AxAutomate` and need no Claude Code; with `--nvda` every expected line must
-be spoken by NVDA too (`.\nvda-pass.ps1 axClaude` runs them). The live scripts 48, 49 and 52 need Claude Code signed
-in. What they cover, to be heard once by ear in a real conversation as well (SM-10.5), with the switch on and a new
-window on a folder of your own (written whole for stage 8 on 2026-11-26; steps 9 to 13 are the first round of
-the must-build list, `stream-mode.md` section 13, steps 14 to 16 the second):
-
-1. The folder's question (script 40, 41): "Start Claude Code in this folder?" with its text. Enter: nothing starts,
-   F9 says "Claude: stopped", and the conversation says that Claude Code was not started. Ctrl+Shift+R asks again;
-   Tab to "Start Claude Code", Enter: "Ready", and F9 says "Claude: ready" with the mode.
-2. A turn (script 37): a message, "Sent", the reply's words when Speak replies is on, "Done". The conversation has
-   "# Input 1", the message, "# Output 1 Reply from Claude" and "claude:" with the reply; h, i, o, c and t land as
-   with the screen. Whether a reply with Markdown reads well as it is.
-3. A tool call (script 40, 41): "Claude asks to use" with the tool and what it is about, then "Asked by Claude, an
-   AI: read the explanation before you allow it", then "1. No". F9: "Claude: waiting for your answer". Down to
-   "Explain what Claude asks to do", Enter: a text that starts with who asks, that it can be wrong and that axKit
-   checked none of it, then the tool and each part of the call; Enter closes it and the list is still there. Each
-   answer ends in the call's tool and target, with ", and more" where the command has more than its first three
-   words ("1. No, Bash ping -n 2, and more"). "Yes, once": "Sent: 3, Yes, once", and the
-   turn goes on to "Done". "No": "Sent: 1, No", and the call's line reads "tool error:". "Yes, and do not ask again":
-   the conversation keeps "System: You allowed Claude to use Bash without asking for the rest of this session".
-   Two calls of one tool about one file (script 44): the second is asked anew, its list on No. A call that comes
-   while a list of the window's own shows (Choose the model) takes the list's place and is asked as any other; Enter
-   pressed at once on its list does nothing, and a second later it answers (script 62). A command of two lines:
-   every answer ends ", and more", as the title does. Whether the
-   question is too long to hear every time, and whether the answers are the right ones (section 12, point 3).
-4. Claude's own questions (script 42): "Question 1 of 2:" and the question, the answers by number, "Other" last.
-   Other: "Sent: 4, Other. Your words next", a field "You chose Other. Your answer"; Escape goes back to the list;
-   words and Enter: "Sent:" with the words, "Next question". A question with several answers has check boxes:
-   Space ticks, Enter sends. After the last answer the conversation holds "User answered Claude's questions:" and a
-   line for each question with its answer, as with the screen, and Claude's reply is not read with them.
-5. The interrupt (script 43): Ctrl+I on a waiting question says "Cancelled" and the turn goes on; Ctrl+I
-   while Claude works says "Interrupted", F9 says "Claude: ready", and no "Done" is said. With nothing running:
-   "Nothing to interrupt".
-6. The mode key and what only a screen takes (script 38): Ctrl+P says the next mode, "accept edits on", and
-   F9 has it. Send queued messages now, the Send key items and Ctrl+O say "Not with the stream source". Enter in the
-   empty message field says "Nothing to send". Whether that one sentence is the right one (section 12, point 4).
-   Choose the model and Choose the effort (script 50): a list of the window's own, "Choose the model. 1. Default
-   (recommended)", the model in use marked; Enter says "Sent:" with the name, and the conversation gets "you: /model"
-   with the name and Claude Code's line under it; Escape says "Cancelled" and sends nothing.
-   A fast run of arrows (script 82, bundle AX-7.14, K3): in Choose the model, hold Down until the last answer, then
-   hold Up to the first, and press Down four times as fast as you can: the last answer NVDA reads is the one the list
-   rests on, never the one before it, and none is read twice. The capture add-on's log (axkit-nvda-speech.log) has a
-   "focus" line for every focus NVDA took, the last on the resting answer.
-7. The end and the way back (script 39): when Claude Code ends by itself, "Claude stopped"; when that is within
-   seconds of its start, a notice "Claude Code ended right after its start" offers "Open with the screen"; Escape
-   stays. Options, Developer, Say the event sources: "Source: the stream. Claude Code runs." and the numbers.
-8. The conversation from before (script 51, live 52): close the window and open the folder again with the switch on:
-   "# Input 1 from previous session", the message, "# Output 1 from previous session Reply from Claude" and the
-   replies stand before "Ready", and nothing of them is spoken. Then the same folder with the screen (switch off, new
-   window): Claude Code's own conversation shows the same exchange; and back to the stream: it goes on with it.
-9. "No, and tell Claude why" (script 55, SM-7.4): ask Claude to write a file. The list says "1. No", then Down:
-   "2. No, and tell Claude why" with the call's tool and target. Enter: "Sent: 2, No, and tell Claude why. Your words
-   next", and a field named with the question and "You chose No, and tell Claude why. Your answer". Escape: back to
-   the list, on "1. No". Down, Enter, type "Write notes.txt instead", Enter: "Sent:" with the words; Claude's reply
-   follows the words (it writes notes.txt, or asks for it), and the conversation has "System: You refused Claude's
-   use of Write and told Claude: Write notes.txt instead". Whether "Your words next" and the field's name say enough.
-10. A typed command of the screen alone (script 56, SM-5.8): type `/help`, Enter: "Not with the stream source: /help",
-   and `/help` stays in the message field; Enter again says it again and sends nothing. The same for `/resume`,
-   `/rewind`, `/tasks` and `/login`. `/compact` and `/context` are sent as before. Type `/probe-word`, Enter: "Not
-   sent: Claude Code takes no command /probe-word. It would go to Claude as a message. Enter again sends it so";
-   Enter again: "Sent", and Claude answers it as a message. A path (`/tmp/notes is empty`) is a message at once.
-   Whether the new kind of moment wants a sound (it has none: `not-with-source`, docs/axKit/earcons.md class 2).
-11. A typed ! line (script 56, SM-5.9): type `!dir`, Enter: "Not sent: over the stream a ! line is no shell command.
-   It would go to Claude as a message. Enter again sends it so", with the refused sound; Enter again: "Sent", and
-   Claude may ask to run it with its own tool, a question like step 3.
-12. A lapsed sign-in (SM-6.2; no script, and not to be caused on purpose: it needs Claude Code signed out): if
-   Claude Code's error says to run `/login`, the error line is read and a notice "Claude Code asks you to sign in"
-   offers "Open with the screen" once; Enter opens the folder with the screen, where `/login` is typed and the
-   sign-in reminder is said there, never in the stream's window.
-13. The copy from the Microsoft Store (SM-9.6; only on a computer with the Store's copy installed): Options,
-   Developer, "Feed the next window from Claude Code's stream" is a plain item; Enter says "The copy of axKit from the
-   Microsoft Store cannot start Claude Code over its stream yet, so every axClaude window is fed from the screen",
-   and a new window is fed from the screen whatever the setting says.
-14. What a tool printed (script 57, SM-4.11): ask Claude to run `seq 1 12` (or `dir`) with its shell tool. With Speak
-   replies on all lines, the reply is said with "Done" and nothing of what the command printed. In the conversation,
-   t to the tool line, then Down: the first three lines of the output, then "… +9 lines" (the count of the rest);
-   a command that printed nothing has Claude Code's own line for it. p does not stop on output lines that follow the
-   tool line. Whether three lines are the right number, and whether the rest should be readable with a key.
-15. Choose a conversation to resume (script 58, SM-8.5): New session, "Choose a conversation to resume", Enter, and
-   the folder's question if this window has not asked it: a list "Choose a conversation to resume", newest first,
-   each item a date, a time and the first words of the conversation's first message; F9 says "Claude: starting".
-   Escape: "Cancelled", the conversation says that no conversation was chosen and Claude Code was not started, F9
-   "Claude: stopped"; Ctrl+Shift+R asks again. Enter on a conversation: "Sent: 1," and its name, its earlier part
-   stands in the conversation before "Ready", and Claude knows what was said there. In a folder with no earlier
-   conversation: a line says so, and a new conversation begins.
-16. Plan approval (script 59, SM-7.7): Ctrl+P twice, "plan mode on"; ask for a small plan. The question: "Claude has a
-   plan and asks to carry it out", "Written by Claude, an AI: read the whole plan before you approve it. Approving
-   lets Claude carry it out", then the plan; "1. No, keep planning, and tell Claude what to change". "4. Read the whole
-   plan" opens a text that starts with who wrote it, that it can be wrong and that axKit checked none of it, then the
-   plan; Enter closes it and the list is still there. "1": a field, your words, Enter: Claude plans again and asks
-   anew, and the conversation keeps "System: You sent Claude's plan back to keep planning and told Claude:" with your
-   words. "2. Yes, and manually approve edits": "Sent: 2,", "manual mode on", and Claude asks before its edits; "3.
-   Yes, and use auto mode": "auto mode on", and Claude goes on without asking where auto mode allows it. The
-   conversation keeps "You approved Claude's plan," and the plan. Whether the plan is too long to hear as the
-   question's name, and whether the order of the answers is right.
-17. By ear alone, in a real conversation: that Claude Code's questions come as fast as with the screen; that a long
-   command or a file's whole content can be read in the explanation with the arrow keys; that the status bar and
-   the music follow a turn; and two hours of your own use before the switch leaves the Developer menu
-   (`stream-mode.md` SM-10.5 lists what to try).

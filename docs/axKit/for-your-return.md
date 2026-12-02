@@ -278,6 +278,12 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **G0: the stream is axClaude's default, for your own use now**: every new axClaude window runs Claude Code over its
+  stream; Options, "Feed axClaude from the screen (the way back)" switches the next window to the screen. Please use the
+  stream for your real work and tell me what is missing: that is the gate before the move into axChat. Decisions you can
+  turn back: the switch is a lone check item directly in Options (the bundle's menus are otherwise submenus); an older
+  settings file that says "screen" becomes the stream, since it cannot tell your choice from the old default; the Store
+  copy and axHelp's conversation keep the screen until their batches.
 - **The second fixes of axDown's move check and axChat's https (K3g, C5b)**: decisions you can turn back: a refused move
   across an underlined heading names the remedy as "written with number signs it would not"; a line passes an underlined
   heading with the blank line above it only where passing it alone would be refused; forgetting a trusted certificate

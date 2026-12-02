@@ -134,7 +134,8 @@ axClaude's window scripts keep running until S-B, and S-B deletes one only when 
 as passing (section 4.1).
 
 - G0 A gate before the build: the stream becomes axClaude's default (`claudeSource`, SM-9.1), with the screen still
-  there as the way back; the maintainer's use of SM-10.5 happens then. An item of the priorities list.
+  there as the way back; the maintainer's use of SM-10.5 happens then. An item of the priorities list. Built on
+  2026-12-01 (`stream-mode.md` SM-9.1 and section 13, the last part); the maintainer's use is what is left of it.
 - S-A0 The Store measurement (CC-D4), first, with no code: on a sideloaded package, whether the native `claude.exe`
   takes inline JSON for `--settings` and `--mcp-config`, and whether the redirected path under the package's LocalCache
   is found from outside the package. Its result chooses S-A2's fix. Measured 2026-12-01 outside a package (one live run, Haiku, an empty temporary folder,

@@ -1008,8 +1008,8 @@ internal sealed partial class MainForm
         EndForGood();
     }
 
-    /// <summary>The words of the switch of the source (SM-9.1), the same whether it can be switched or only says why not.</summary>
-    private const string StreamSwitchText = "Feed the next window from Claude Code's &stream";
+    /// <summary>The words of the switch of the source (SM-9.1, G0), the same whether it can be switched or only says why not.</summary>
+    private const string ScreenSwitchText = "&Feed axClaude from the screen (the way back)";
 
     /// <summary>
     /// Why the stream does not start in the copy of axKit from the Microsoft Store (SM-9.6), said by the switch and
@@ -1022,14 +1022,16 @@ internal sealed partial class MainForm
     private void SayNoStreamInStore() => Announce(EventKind.NotWithSource, NoStreamInStoreWords, true);
 
     /// <summary>
-    /// Options, Developer, Feed the next window from Claude Code's stream (SM-9.1): the setting, for the next
-    /// axClaude window. This window keeps the source it was made for (SM-9.2), and the sentence says both, since the
-    /// menu closes on the choice and nothing else shows it.
+    /// Options, Feed axClaude from the screen (the way back) (SM-9.1, the gate G0): the setting, for the next axClaude
+    /// window, marked as the user's own choice, so that it holds (<see cref="AppSettings.ClaudeSourceChosen"/>). This
+    /// window keeps the source it was made for (SM-9.2), and the sentence says both, since the menu closes on the
+    /// choice and nothing else shows it.
     /// </summary>
-    private void SetClaudeSource(bool stream)
+    private void SetScreenSource(bool screen)
     {
-        _settings.ClaudeSource = stream ? AppSettings.SourceStream : AppSettings.SourceScreen;
-        Announce($"Claude Code's stream {(stream ? "on" : "off")}, from the next axClaude window. This window keeps {(Streams ? "the stream" : "the screen")}", true);
+        _settings.ClaudeSource = screen ? AppSettings.SourceScreen : AppSettings.SourceStream;
+        _settings.ClaudeSourceChosen = true;
+        Announce($"Claude Code's {(screen ? "screen" : "stream")}, from the next axClaude window. This window keeps {(Streams ? "the stream" : "the screen")}", true);
     }
 
     /// <summary>Say the event sources in a window the stream feeds (SM-9.4): the source first, then its numbers.</summary>

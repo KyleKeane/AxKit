@@ -14,7 +14,7 @@ file claude.cmd @echo off\nif "%~1"=="--version" goto version\nchcp 65001 >nul\n
 
 # Check: Nothing runs in the background at first, and the window says so
 # Nothing runs: the status bar has no background part, F8 says so, and no sound of background work was made.
-start claude {temp}\bg --claude {temp}\claude.cmd -- --model haiku --effort low
+start claude {temp}\bg --claude {temp}\claude.cmd --source screen -- --model haiku --effort low
 expect said Ready
 expect state Claude: ready | auto mode on
 refuse state in the background

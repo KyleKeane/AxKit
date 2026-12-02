@@ -139,17 +139,26 @@ public sealed class AppSettings : ConsoleSettings
     /// </summary>
     public string EventCore { get; set; } = EventCoreOn;
 
-    /// <summary>The words of <see cref="ClaudeSource"/>: the screen, which is the source at first, and the stream.</summary>
+    /// <summary>The words of <see cref="ClaudeSource"/>: the stream, which is the source at first, and the screen, the way back.</summary>
     public const string SourceScreen = "screen";
     public const string SourceStream = "stream";
 
     /// <summary>
-    /// What feeds the window (docs/axClaude/stream-mode.md SM-9.1): <c>screen</c>, Claude Code in a pseudo console in
-    /// screen reader mode, read row by row, as always; <c>stream</c>, Claude Code as one process over pipes, read line
-    /// by line. Any other word is read as <c>screen</c>. A window is made for its source and keeps it (SM-9.2), so a
-    /// change applies to the next window of axClaude. The command line's <c>--source</c> goes before it for one start.
+    /// What feeds the window (docs/axClaude/stream-mode.md SM-9.1): <c>stream</c>, Claude Code as one process over
+    /// pipes, read line by line, the source at first since the gate G0 (2026-12-01); <c>screen</c>, Claude Code in a
+    /// pseudo console in screen reader mode, read row by row, the way back (SM-9.3). The screen holds only while
+    /// <see cref="ClaudeSourceChosen"/> says the user chose it; any other file is read as the stream. A window is made
+    /// for its source and keeps it (SM-9.2), so a change applies to the next window of axClaude. The command line's
+    /// <c>--source</c> goes before it for one start.
     /// </summary>
-    public string ClaudeSource { get; set; } = SourceScreen;
+    public string ClaudeSource { get; set; } = SourceStream;
+
+    /// <summary>
+    /// Whether <see cref="ClaudeSource"/> is the user's own choice, made with Options, Feed axClaude from the screen
+    /// (SM-9.1). A file written before the gate G0 says <c>screen</c> because that was the default, not because anyone
+    /// chose it: without this mark it is read as the stream, so that only a user's own choice keeps the screen.
+    /// </summary>
+    public bool ClaudeSourceChosen { get; set; }
 
     /// <summary>Whether a word names the stream as the source: that word alone, in any case; everything else is the screen.</summary>
     public static bool IsStream(string? source) => string.Equals(source?.Trim(), SourceStream, StringComparison.OrdinalIgnoreCase);
@@ -250,7 +259,8 @@ public sealed class AppSettings : ConsoleSettings
         BackgroundChordPauseSeconds = BackgroundChords.SanitizePauseSeconds(BackgroundChordPauseSeconds);
         SilentWords = SpeechFilter.Words(SpeechFilter.Text(SilentWords ?? []));
         EventCore = string.Equals(EventCore?.Trim(), EventCoreShadow, StringComparison.OrdinalIgnoreCase) ? EventCoreShadow : EventCoreOn;
-        ClaudeSource = IsStream(ClaudeSource) ? SourceStream : SourceScreen;
+        // G0 (SM-9.1): the screen only by the user's own choice of it; an old default, a word not known or none is the stream.
+        ClaudeSource = ClaudeSourceChosen && string.Equals(ClaudeSource?.Trim(), SourceScreen, StringComparison.OrdinalIgnoreCase) ? SourceScreen : SourceStream;
         // A kept session is put on a command line: only a folder and a session's id, each once, as many as are kept.
         StreamSessions = (StreamSessions ?? [])
             .Where(kept => kept is not null && !string.IsNullOrWhiteSpace(kept.Folder) && Streaming.SessionHandover.IsSessionId(kept.Session))

@@ -24,9 +24,9 @@ public sealed record StartupOptions(
 {
     /// <summary>
     /// Whether this start's window is fed by Claude Code's stream (docs/axClaude/stream-mode.md SM-9.1): by
-    /// <c>--source</c> when it was given, else by the setting. The screen whenever neither names the stream. In the
-    /// copy of axKit from the Microsoft Store (<paramref name="storeCopy"/>) the setting is not followed and the
-    /// default stays the screen (SM-9.6): the stream cannot start there yet. A <c>--source stream</c> named for one
+    /// <c>--source</c> when it was given, else by the setting, which is the stream unless the user chose the screen
+    /// (the gate G0, 2026-12-01). In the copy of axKit from the Microsoft Store (<paramref name="storeCopy"/>) the
+    /// setting is not followed and the default stays the screen (SM-9.6): the stream cannot start there yet. A <c>--source stream</c> named for one
     /// start is still followed, and that window says why its stream does not start.
     /// </summary>
     public bool Streams(AppSettings settings, bool storeCopy = false) =>
@@ -102,8 +102,8 @@ public sealed record StartupOptions(
           --ai-tools          accepted and changes nothing: every window gives Claude axKit's AI tools while
                               the user has them on (until 2026-11-26, only a window started with it)
           --no-ax             start Claude without --ax-screen-reader (testing only)
-          --source <name>     what feeds this window, screen or stream, in place of the setting (being built: the
-                              stream is Claude Code as one process read line by line; screen is the default)
+          --source <name>     what feeds this window, stream or screen, in place of the setting (stream, the default,
+                              is Claude Code as one process read line by line; screen is the way back)
           -- ...              everything after -- goes to claude, for example -- --resume <id> or -- --permission-mode plan
                               (default: --continue, the last conversation in the folder; a bare -- starts a new one)
           --help, --version   this text, or the version

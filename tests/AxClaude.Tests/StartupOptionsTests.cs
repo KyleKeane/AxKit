@@ -58,14 +58,15 @@ public class StartupOptionsTests
         Assert.Contains("--ai-tools", StartupOptions.Usage);
     }
 
-    /// <summary>docs/axClaude/stream-mode.md SM-9.1: the source of one start's window, by its option before the setting; the screen whenever neither names the stream.</summary>
+    /// <summary>docs/axClaude/stream-mode.md SM-9.1: the source of one start's window, by its option before the setting; the stream at first (the gate G0, 2026-12-01).</summary>
     [Fact]
     public void The_source_is_the_options_word_and_else_the_settings()
     {
-        var screen = new AppSettings();
+        var screen = new AppSettings { ClaudeSource = AppSettings.SourceScreen, ClaudeSourceChosen = true };
         var stream = new AppSettings { ClaudeSource = AppSettings.SourceStream };
 
         Assert.Null(StartupOptions.Parse([Folder]).Source);
+        Assert.True(StartupOptions.Parse([Folder]).Streams(new AppSettings()));
         Assert.False(StartupOptions.Parse([Folder]).Streams(screen));
         Assert.True(StartupOptions.Parse([Folder]).Streams(stream));
         Assert.True(StartupOptions.Parse([Folder, "--source", "stream"]).Streams(screen));
@@ -88,6 +89,7 @@ public class StartupOptionsTests
         var stream = new AppSettings { ClaudeSource = AppSettings.SourceStream };
 
         Assert.False(StartupOptions.Parse([Folder]).Streams(stream, storeCopy: true));
+        Assert.False(StartupOptions.Parse([Folder]).Streams(new AppSettings(), storeCopy: true));
         Assert.True(StartupOptions.Parse([Folder]).Streams(stream, storeCopy: false));
         Assert.True(StartupOptions.Parse([Folder, "--source", "stream"]).Streams(new AppSettings(), storeCopy: true));
         Assert.False(StartupOptions.Parse([Folder, "--source", "screen"]).Streams(stream, storeCopy: true));

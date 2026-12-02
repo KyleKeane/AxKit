@@ -12,6 +12,7 @@ public static class HelpText
     public static readonly string Shortcuts = BundleHelp.Section(
         "axClaude",
         [
+            "axClaude talks to Claude Code over its stream. Options, Feed axClaude from the screen (the way back) uses Claude Code's screen instead, from the next axClaude window, for what the stream does not have: Claude Code's own screens, such as /config, /permissions or /help, and signing in with /login. The same item goes back to the stream.",
             "Alt+1 and Alt+2, the message field and the conversation, say where you are, also when you are there already.",
             $"Tab, Shift+Tab or F6 moves between the message field, or Claude's question in its place, and the conversation.",
             $"{BundleKeys.Text(AxClaudeKeys.Interrupt)} interrupts Claude, or closes one of Claude's dialogs.",
@@ -66,7 +67,7 @@ public static class HelpText
           The message field comes back when Claude has your answer.
 
         ## Claude Code itself
-          Type /help in the message field and press Enter for Claude Code's own commands.
+          Type /help in the message field and press Enter for Claude Code's own commands; over the stream it says that it is not with the stream source, and the screen has it.
           The Help menu opens the Claude Code documentation in your browser.
         """ + BundleHelp.NoticesSection("axClaude", "the conversation");
 

@@ -16,7 +16,7 @@ mkdir ol
 file claude.cmd @"%AXKIT_STANDIN%" standin "%~dp0scenario.json" %*
 file scenario.json {"version":"2.1.332 (stand-in)","dropEnters":99,"answerKeys":true,"keys":"keys.txt","steps":[{"frame":["claude: started","auto mode on (shift+tab to cycle)","$"],"clear":true},{"idle":true}]}
 file expected.txt first message<Enter>\n<Enter>\n
-start claude {temp}\ol --claude {temp}\claude.cmd -- --model haiku --effort low
+start claude {temp}\ol --claude {temp}\claude.cmd --source screen -- --model haiku --effort low
 expect said Ready
 expect focus "name":"Message to Claude"
 

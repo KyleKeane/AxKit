@@ -16,6 +16,9 @@ of an earlier conversation and plan approval among them. Not done yet: the maint
 and 52 are there). The open ends stages 4 and 5 left are
 built since the same day (section 13, the last part), but for the folder's yes, which is remembered for no folder
 until the maintainer says so. The points of section 12 are taken as proposed until the maintainer has heard the mode.
+Since the gate G0 (2026-12-01, `docs/axChat/claude-code-source.md` section 4) the stream is the default and the screen
+the way back (SM-9.1, section 13, the last part); where this document says the screen is the default, it speaks of the
+time before.
 
 It rests on three things made the same day: the measurements (`tools/ClaudeProbe stream`, twenty cases, all
 passing; its README, section 9), the door
@@ -40,7 +43,8 @@ screen, or mixed).
   shows the older conversation from the session's file, and it hands a conversation between the two sources by the
   session's id.
 - **The screen stays the default**, untouched in behaviour, proven after stage 1 by the whole live set and an NVDA
-  pass before anything of the stream is added.
+  pass before anything of the stream is added. (Until the gate G0, 2026-12-01: since then the stream is the default
+  and the screen, untouched, the way back.)
 
 ## 2. Words
 
@@ -393,11 +397,16 @@ mode each is simply absent, and the window says so where the user would look for
 
 ## 9. The switch and the way back
 
-- SM-9.1 **One setting**, `claudeSource`: `screen` (the default) or `stream`, and one option of the command line
-  (as built: the check item Options, Developer, Feed the next window from Claude Code's stream, which says
-  "Claude Code's stream on, from the next axClaude window. This window keeps the screen"; `--source screen|stream`)
-  that names the source for one start, for the window scripts and for the way back. At first in Options, Developer,
-  beside the event sources; it moves to Options when the maintainer has used the stream for a while.
+- SM-9.1 **One setting**, `claudeSource`: `stream` (the default since the gate G0, 2026-12-01) or `screen`, and one
+  option of the command line (`--source screen|stream`) that names the source for one start, for the window scripts
+  and for the way back. As built since G0: the check item Options, Feed axClaude from the screen (the way back), in
+  Options itself, unchecked while the stream feeds axClaude, which says "Claude Code's screen, from the next axClaude
+  window. This window keeps the stream" (or "Claude Code's stream, ..."), and marks the choice as the user's own
+  (`claudeSourceChosen`): the screen holds only by that mark, so that a settings file written with the old default
+  `screen` is read as the stream. Until G0 the default was the screen and the switch was the check item Options,
+  Developer, Feed the next window from Claude Code's stream, beside the event sources; it moved to Options when the
+  stream became the default (`docs/axChat/claude-code-source.md` section 4, G0). Every window script of axClaude names
+  its source on its start line, so that no script changes source with a default (`ScriptSourceTests`).
 - SM-9.2 **One window, one source.** A window is made for its source and keeps it for as long as it is open: the
   model is made once, with the window, and nothing of an open window is rebuilt under the user (found while the
   seam was built: the window base is handed its model as it is made). A change of the setting applies to the next
@@ -414,11 +423,13 @@ mode each is simply absent, and the window says so where the user would look for
   stopped"); in a window the screen feeds it says what it always said, which names the screen's own sources, so
   that no sentence of the screen source changed. Copy diagnostics names the source on a line of its own in both:
   "Source: the screen" or "Source: the stream", the latter with the stream's numbers under it.
-- SM-9.5 **axHelp's conversation** stays on the screen source until the stream has been used for a while.
+- SM-9.5 **axHelp's conversation** stays on the screen source (`--source screen`) until it moves to axChat (M3 of
+  `docs/axChat/claude-code-source.md`), whatever the default.
 - SM-9.6 **The copy from the Microsoft Store** (2026-11-26): the stream does not start there, since it is not known
   that Claude Code can read the relay's file under the package's folders, and without the relay nothing could be
   asked (SM-7.2). So there the setting does not choose the stream and the default stays the screen
-  (`StartupOptions.Streams` with the Store's copy told); the switch in Options, Developer only says why, "The copy of
+  (`StartupOptions.Streams` with the Store's copy told; S-A2 of `docs/axChat/claude-code-source.md` settles it); the
+  switch in Options (in Options, Developer until G0) only says why, "The copy of
   axKit from the Microsoft Store cannot start Claude Code over its stream yet, so every axClaude window is fed from the
   screen", and changes nothing; a `--source stream` named for one start is followed, and that window's notice says the
   same and offers the screen (SM-9.3). Moving the file where Claude Code can read it is a measurement still to make.
@@ -444,7 +455,8 @@ mode each is simply absent, and the window says so where the user would look for
   `tools\upstream.ps1 -Verify claude`: a turn, a permission answered each way, a question of Claude's, an
   interrupt, a resume.
 - SM-10.5 **By ear**: a section of the NVDA plan for stream mode, and two hours of the maintainer's own use with the
-  switch on before it leaves the Developer menu. The maintainer's direction of 2026-11-25: those two hours come first;
+  switch on before it leaves the Developer menu. (Since the gate G0, 2026-12-01, the stream is the default and the
+  switch is in Options, so that this use happens in his daily work; what is missing is found there.) The maintainer's direction of 2026-11-25: those two hours come first;
   if the stream holds, it becomes the default and the screen's grounding in the session file
   (`events-and-grounding.md` stage 3) is parked in `plan.md`; until then no work goes into that stage. What the two
   hours should try (2026-11-26):
@@ -950,3 +962,27 @@ of the control area, and the output is never spoken. The stand-in of the stream 
 `59-stream-plan` play the three. What is owed: the NVDA pass of steps 14 to 16 of the plan's section 26, a plan
 approved with auto mode in a real conversation (the stand-in plays the manual approval only), and the choice of an
 earlier conversation in a folder with many long sessions.
+
+**The gate G0: the stream, the default (2026-12-01).** The maintainer's decisions CC-D1 to CC-D3 of that day
+(`docs/axChat/claude-code-source.md`) delete the screen source for 6.0.0 and make Claude Code a source of axChat; before
+that move, the stream became axClaude's default, so that the maintainer's own use (SM-10.5) happens in his daily work.
+As built:
+
+- `AppSettings.ClaudeSource` is `stream` at first. The screen holds only by the user's own choice, the new member
+  `claudeSourceChosen` that the switch writes: a file written before G0 says `screen` because that was the default,
+  and is read as the stream; any word that is not `screen`, or `screen` without the mark, is the stream
+  (`SettingsTests`). `StartupOptions.Streams` is unchanged: `--source` first, then the setting, and the Store's copy
+  the screen (SM-9.6, `StartupOptionsTests`). axHelp's conversation names `--source screen` as before (SM-9.5,
+  `HelpTests`).
+- The switch moved out of Developer into Options itself, as the way back: "Feed axClaude from the screen (the way
+  back)", unchecked while the stream feeds axClaude, act for the AI tools as before (`CommandMarkTests`). Developer
+  keeps nothing of it; Say the event sources is unchanged (SM-9.4). In the Store's copy the item only says why.
+- Every start line of a window script of axClaude names its source: the 79 starts that named none ran on the screen by
+  the old default and got `--source screen`, so that each tests what it tested (`tests/scripts/axClaude`, the start of
+  axClaude in `tests/scripts/axGIT/02-other-windows.txt`, and the axClaude scripts of `tests/nvda-scripts`); the stream
+  scripts are unchanged; S-A4 ports the generic ones later (`claude-code-source.md` section 4.1). `ScriptSourceTests`
+  (AxClaude.Tests) fails on a start of axClaude in any script that names no source. Script 37's check of the switch
+  plays the new item.
+- The words: the F1 text, the guide, the SPEC (the summary, FR-1.0, FR-10, FR-16, the status, Appendix C), the NVDA
+  plan (its section 26 first, with a step 18 for the way back) and this section. The hearing of section 26 stays owed
+  (the gate G1).

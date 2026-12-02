@@ -17,7 +17,7 @@ file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code",
 #
 # Step 8 needs a folder with two earlier exchanges: made first, in a window that is then closed.
 mkdir proj
-start claude {temp}\proj -- --model haiku
+start claude {temp}\proj --source screen -- --model haiku
 expect said trust
 wait 1500
 keys enter
@@ -36,7 +36,7 @@ wait 2000
 # Goal: Continue the last conversation in a folder
 # Step 8: the app started on that folder (with --continue, which the runs pass after --model): "Ready" with its ping,
 # no "Responding" and no chime of a reply at startup; the replay has its blocks "from previous session".
-start claude {temp}\proj -- --model haiku --continue
+start claude {temp}\proj --source screen -- --model haiku --continue
 expect said Ready
 refuse said Responding
 # Check: The replay has its blocks from the previous session

@@ -15,7 +15,7 @@ mkdir nd
 file claude.cmd @"%AXKIT_STANDIN%" standin "%~dp0scenario.json" %*
 file scenario.json {"version":"2.1.332 (stand-in)","hideAfterTake":4000,"keys":"keys.txt","steps":[{"frame":["claude: started","auto mode on (shift+tab to cycle)","$"],"clear":true},{"idle":true}]}
 file expected.txt first message<Enter>\nsecond message<Enter>\n
-start claude {temp}\nd --claude {temp}\claude.cmd -- --model haiku --effort low
+start claude {temp}\nd --claude {temp}\claude.cmd --source screen -- --model haiku --effort low
 expect said Ready
 wait 1000
 

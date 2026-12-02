@@ -13,7 +13,7 @@ mkdir order
 file claude.cmd @"%AXKIT_STANDIN%" standin "%~dp0scenario.json" %*
 file scenario.json {"version":"0.0.0 (stand-in)","steps":[{"frame":["claude: started","auto mode on (shift+tab to cycle)","$"],"clear":true},{"waitFile":"go1"},{"frame":["claude: started","claude: one","claude: two","claude: three","auto mode on (shift+tab to cycle)","$"],"clear":true},{"waitFile":"go2"},{"frame":["claude: started","claude: one","claude: two","claude: three","claude: four","auto mode on (shift+tab to cycle)","$"],"clear":true},{"waitFile":"go3"},{"frame":["claude: started","claude: one","claude: two","claude: three","claude: four","claude: five","auto mode on (shift+tab to cycle)","$"],"clear":true},{"waitFile":"go4"},{"frame":["claude: started","claude: one","claude: two","claude: three","claude: four","claude: five","you: hello there","claude: six","auto mode on (shift+tab to cycle)","$"],"clear":true},{"waitFile":"go5"},{"frame":["claude: started","claude: one","claude: two","claude: three","claude: four","claude: five","you: hello there","claude: six","you: and again","claude: seven","auto mode on (shift+tab to cycle)","$"],"clear":true},{"idle":true}]}
 
-start claude {temp}\order --claude {temp}\claude.cmd -- --model haiku --effort low
+start claude {temp}\order --claude {temp}\claude.cmd --source screen -- --model haiku --effort low
 expect said Ready
 file order\go1 x
 do Conversation

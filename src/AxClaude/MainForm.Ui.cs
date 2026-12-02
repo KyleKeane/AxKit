@@ -85,7 +85,8 @@ internal sealed partial class MainForm
         navigate.DropDownItems.Add(new ToolStripSeparator());
         AddBookmarkItems(navigate);
 
-        // The settings: a submenu for each kind, nothing outside one. Each check item is saved as it is toggled.
+        // The settings: a submenu for each kind, and outside one only the way back to the screen (G0). Each check item is
+        // saved as it is toggled.
         var options = new ToolStripMenuItem();
         // Sounds, the console window's menu under axClaude's words. FR-7.9: the music starts or stops at once when
         // toggled during a turn; Ctrl+M anywhere flips the same item.
@@ -142,6 +143,12 @@ internal sealed partial class MainForm
         // FR-14: Claude Code's own settings, written into its user settings file at the user's choice; a submenu of
         // Options, since they are settings, and one level deep (bundle AX-9.1).
         options.DropDownItems.Add(CreateClaudeCodeSettingsMenu());
+        // SM-9.1, the gate G0 (2026-12-01): the stream feeds axClaude at first, and the screen is the way back, a check
+        // item of Options itself, unchecked, moved out of Developer. SM-9.6: in the Store's copy the stream cannot start,
+        // so the item only says so and changes nothing.
+        options.DropDownItems.Add(PackageIdentity.IsPackaged
+            ? CommandPalette.Marked(new ToolStripMenuItem(ScreenSwitchText, null, (_, _) => SayNoStreamInStore()), CommandMark.Read)
+            : Toggle(ScreenSwitchText, !AppSettings.IsStream(_settings.ClaudeSource), SetScreenSource, CommandMark.Act)); // Changes how Claude Code is started in the next axClaude window: in a pseudo console, or as one process over pipes, which starts "AxKit.exe ask" for its questions.
 
         options.DropDownItems.Add(CreateTextMenu(TranscriptTextItems()));
         options.DropDownItems.Add(CreateGeneralMenu(Toggle("&Keep recordings and exported conversations out of git", _settings.KeepFilesOutOfGit, v =>
@@ -157,10 +164,6 @@ internal sealed partial class MainForm
             new ToolStripSeparator(),
             Toggle("Events from Claude Code's &hooks", _settings.ClaudeHooks, SetClaudeHooks, CommandMark.Act), // Changes what Claude Code is started with: on, it starts "AxKit.exe hook" for the session's events.
             Toggle("&Ground the conversation in Claude Code's session file", _settings.GroundInSessionFile, SetGroundInSessionFile, CommandMark.Act), // Decides whether a file of Claude Code's, the user's conversation, is read.
-            // SM-9.6: in the Store's copy the stream cannot start, so the item only says so and changes nothing.
-            PackageIdentity.IsPackaged
-                ? CommandPalette.Marked(new ToolStripMenuItem(StreamSwitchText, null, (_, _) => SayNoStreamInStore()), CommandMark.Read)
-                : Toggle(StreamSwitchText, AppSettings.IsStream(_settings.ClaudeSource), SetClaudeSource, CommandMark.Act), // Changes how Claude Code is started in the next axClaude window: as one process over pipes, which starts "AxKit.exe ask" for its questions.
             CommandPalette.Marked(new ToolStripMenuItem("Say the &event sources", null, (_, _) => SayEventSources()), CommandMark.Read)));
 
         var help = CreateHelpMenu(HelpText.UserGuide, "Claude Code &resources",

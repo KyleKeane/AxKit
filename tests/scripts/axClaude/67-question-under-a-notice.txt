@@ -16,7 +16,7 @@ mkdir nq
 file claude.cmd @"%AXKIT_STANDIN%" standin "%~dp0scenario.json" %*
 file scenario.json {"version":"2.1.332 (stand-in)","steps":[{"frame":["claude: started","auto mode on (shift+tab to cycle)","$"],"clear":true},{"waitFile":"go1"},{"frame":["claude: started","you: Make a file","claude: One file.","tool: Write (alpha.txt)","Permission Required: Create file","alpha.txt","Do you want to create alpha.txt?","1. Yes","2. Yes, allow all edits during this session","3. No","Select with numbers [1-3]. Then Enter to submit or Escape to cancel:"],"clear":true},{"waitFile":"go2"},{"frame":["claude: started","you: /goal","Goal","No goal set","/goal <condition> to set one","Esc to dismiss"],"clear":true},{"waitFile":"go3"},{"frame":["claude: started","you: /goal","auto mode on (shift+tab to cycle)","$"],"clear":true},{"idle":true}]}
 
-start claude {temp}\nq --claude {temp}\claude.cmd -- --model haiku --effort low
+start claude {temp}\nq --claude {temp}\claude.cmd --source screen -- --model haiku --effort low
 expect said Ready
 wait 1000
 

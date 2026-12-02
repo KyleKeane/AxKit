@@ -14,7 +14,7 @@ mkdir qh
 file claude.cmd @"%AXKIT_STANDIN%" standin "%~dp0scenario.json" %*
 file scenario.json {"version":"2.1.332 (stand-in)","dropEnters":99,"keys":"keys.txt","steps":[{"frame":["claude: started","auto mode on (shift+tab to cycle)","$"],"clear":true},{"waitFile":"go1"},{"frame":["","Permission Required: Create file","alpha.txt","Do you want to create alpha.txt?","1. Yes","2. No","Select with numbers [1-2]. Then Enter to submit or Escape to cancel:"]},{"waitFile":"go2"},{"frame":["claude: started","auto mode on (shift+tab to cycle)","$  held message"],"clear":true},{"idle":true}]}
 file expected.txt held message<Enter>\n
-start claude {temp}\qh --claude {temp}\claude.cmd -- --model haiku --effort low
+start claude {temp}\qh --claude {temp}\claude.cmd --source screen -- --model haiku --effort low
 expect said Ready
 wait 1000
 

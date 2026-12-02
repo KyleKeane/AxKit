@@ -180,8 +180,9 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   your profile), in memory only, to check and order what it shows. This sends nothing anywhere either, and nothing
   of that file enters a log, a report or the diagnostics. Options, Developer, Ground the conversation in Claude
   Code's session file turns it off.
-  A second way to run Claude Code is being built and is off unless you turn it on (Options, Developer, Feed the next
-  window from Claude Code's stream; `docs/axClaude/stream-mode.md`): Claude Code as one process without
+  axClaude runs Claude Code over its stream at first (the way back to its screen is Options, Feed axClaude from the
+  screen; the copy from the Microsoft Store and axHelp's conversation keep the screen for now;
+  `docs/axClaude/stream-mode.md`): Claude Code as one process without
   a console, which takes your messages and writes what happens, line by line, over pipes on your computer. Claude
   Code talks to Anthropic exactly as it does the other way; axKit adds no network contact. Run this way, Claude Code
   does not draw its own questions, so it starts `AxKit.exe ask`, a process without a window, and asks it before a

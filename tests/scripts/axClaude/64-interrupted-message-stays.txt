@@ -16,7 +16,7 @@ file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code",
 mkdir im
 file claude.cmd @"%AXKIT_STANDIN%" standin "%~dp0scenario.json" %*
 file scenario.json {"version":"2.1.332 (stand-in)","dropEnters":1,"answerKeys":true,"steps":[{"frame":["claude: started","auto mode on (shift+tab to cycle)","$"],"clear":true},{"waitFile":"go3"},{"frame":["claude: started","auto mode on (shift+tab to cycle)","$  second words"],"clear":true},{"idle":true}]}
-start claude {temp}\im --claude {temp}\claude.cmd -- --model haiku --effort low
+start claude {temp}\im --claude {temp}\claude.cmd --source screen -- --model haiku --effort low
 expect said Ready
 wait 1000
 

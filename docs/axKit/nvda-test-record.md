@@ -796,6 +796,21 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axClaude's stream as the default, and the way back to the screen in Options (the gate G0, 2026-12-01)
+
+The gate G0 of `docs/axChat/claude-code-source.md` (`docs/axClaude/stream-mode.md` SM-9.1 and section 13, the last
+part): a new axClaude window is fed by Claude Code's stream; the switch moved from Options, Developer to Options, "Feed
+axClaude from the screen (the way back)", unchecked; every window script of axClaude names its source. Held by
+`SettingsTests`, `StartupOptionsTests`, `ScriptSourceTests` (new, seen failing before the scripts named their source)
+and `CommandMarkTests`; played on the hidden desktop, without NVDA: the stand-in scripts of axClaude (54, script 37's
+check of the switch rewritten) and axHelp. Still owed:
+
+1. With NVDA listening: `.\nvda-pass.ps1 axClaude` (37): "Claude Code's screen, from the next axClaude window. This
+   window keeps the stream" heard whole after the check item.
+2. By ear, `docs/axClaude/nvda-test-plan.md` section 26, step 18: the item found at once in Options, read as a check
+   item, not checked, and a new window on the screen after it; then the whole of section 26 (the gate G1).
+3. The maintainer's own use of the stream in his daily work (SM-10.5): what is missing is written as items.
+
 ## Owed: axDown's moves refused where they would change the meaning, and the heading commands on underlined headings (batch K3f, 2026-12-01)
 
 What the second look at 848cdd57 found (`docs/axDown/SPEC.md` AD-12.2 and AD-12.7): every move's result is read again

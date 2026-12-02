@@ -126,27 +126,44 @@ public class SettingsTests
     }
 
     [Fact]
-    public void The_source_is_the_screen_at_first_and_the_stream_only_by_its_own_word()
+    public void The_source_is_the_stream_at_first_and_the_screen_only_by_the_users_own_choice()
     {
-        // docs/axClaude/stream-mode.md SM-9.1: the screen is the source unless the file names the stream.
+        // docs/axClaude/stream-mode.md SM-9.1, the gate G0 (2026-12-01): the stream is the source unless the user chose
+        // the screen with the switch, which marks the file.
         var path = Path.Combine(Path.GetTempPath(), "axclaude-tests", Guid.NewGuid().ToString("N"), "settings.json");
         try
         {
             var missing = AppSettings.Load(path, out var error);
             Assert.Null(error);
-            Assert.Equal(AppSettings.SourceScreen, missing.ClaudeSource);
+            Assert.Equal(AppSettings.SourceStream, missing.ClaudeSource);
+            Assert.False(missing.ClaudeSourceChosen);
             missing.Save(path);
-            Assert.Contains("\"claudeSource\": \"screen\"", File.ReadAllText(path));
+            Assert.Contains("\"claudeSource\": \"stream\"", File.ReadAllText(path));
 
-            File.WriteAllText(path, """{ "claudeSource": " Stream " }""");
+            // A file written with the old default says the screen and holds no mark: nobody chose it, so it is the stream.
+            File.WriteAllText(path, """{ "claudeSource": "screen" }""");
             Assert.Equal(AppSettings.SourceStream, AppSettings.Load(path, out error).ClaudeSource);
             Assert.Null(error);
 
-            // Any other word, or none, is the screen: a mistyped word never starts the stream.
-            foreach (var word in new[] { "\"streams\"", "\"pipe\"", "\"\"", "null" })
+            // The user's own choice of the screen holds, in any case, and is written back as it was.
+            File.WriteAllText(path, """{ "claudeSource": " Screen ", "claudeSourceChosen": true }""");
+            var chosen = AppSettings.Load(path, out error);
+            Assert.Equal(AppSettings.SourceScreen, chosen.ClaudeSource);
+            Assert.True(chosen.ClaudeSourceChosen);
+            chosen.Save(path);
+            Assert.Equal(AppSettings.SourceScreen, AppSettings.Load(path, out error).ClaudeSource);
+
+            File.WriteAllText(path, """{ "claudeSource": " Stream ", "claudeSourceChosen": true }""");
+            Assert.Equal(AppSettings.SourceStream, AppSettings.Load(path, out error).ClaudeSource);
+
+            // Any other word, or none, is the stream, chosen or not: only the word screen keeps the way back.
+            foreach (var word in new[] { "\"screens\"", "\"pipe\"", "\"\"", "null" })
             {
-                File.WriteAllText(path, "{ \"claudeSource\": " + word + " }");
-                Assert.Equal(AppSettings.SourceScreen, AppSettings.Load(path, out error).ClaudeSource);
+                foreach (var mark in new[] { "true", "false" })
+                {
+                    File.WriteAllText(path, "{ \"claudeSource\": " + word + ", \"claudeSourceChosen\": " + mark + " }");
+                    Assert.Equal(AppSettings.SourceStream, AppSettings.Load(path, out error).ClaudeSource);
+                }
             }
 
             Assert.True(AppSettings.IsStream("stream"));

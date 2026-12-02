@@ -1981,9 +1981,9 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   start, and ends. A hook returns nothing and so decides nothing Claude Code does. axKit still listens on no port,
   also not on this computer (docs/axKit/mcp.md section 1).
   axClaude also reads the session file Claude Code keeps for the conversation, in memory only (EG-3, EG-10.3).
-  Since 2026-11-17 axClaude can also run Claude Code a second way, while the user has the setting `claudeSource` set
-  to `stream` (the screen at first; docs/axClaude/stream-mode.md): as one process over pipes in place of the pseudo
-  console, with no window of its own, in which Claude Code talks to Anthropic exactly as it does in the pseudo
+  Since 2026-11-17 axClaude can also run Claude Code a second way, while the setting `claudeSource` is `stream` (the
+  default since the gate G0, 2026-12-01, the screen being the way back by the user's own choice and the Store copy's;
+  docs/axClaude/stream-mode.md SM-9): as one process over pipes in place of the pseudo console, with no window of its own, in which Claude Code talks to Anthropic exactly as it does in the pseudo
   console. One more verb goes with it, `AxKit.exe ask`, which that Claude Code starts as its permission tool, named
   for that one start with `--mcp-config` and axKit's own file and never in a settings file of the user's or a
   project's: it passes each question of Claude Code's (a tool call that needs the user's word, a question of

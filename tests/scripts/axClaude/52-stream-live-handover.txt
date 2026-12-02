@@ -27,7 +27,7 @@ close
 wait 3000
 
 # Goal: Take the stream's conversation up with the screen
-start claude {temp}\hand -- --model haiku --effort low --continue
+start claude {temp}\hand --source screen -- --model haiku --effort low --continue
 # The interactive program asks for the folder's trust, which its stream never did.
 expect said trust
 wait 1500

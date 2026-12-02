@@ -285,6 +285,7 @@ every window" or under a heading that names the windows without it; under an app
 - Message field. Menu: Navigation. Key: Alt+1. Mark: open.
 - Next bookmark. Menu: Navigation. Key: K in the conversation. Mark: open.
 - Previous bookmark. Menu: Navigation. Key: Shift+K in the conversation. Mark: open.
+- Feed axClaude from the screen (the way back). Menu: Options. Key: none. Mark: act.
 - "Claude goes on by itself" when a turn starts that you did not send. Menu: Options, Announcements. Key: none. Mark: change.
 - "Question closed" when Claude closes one. Menu: Options, Announcements. Key: none. Mark: change.
 - "Ready" when Claude starts. Menu: Options, Announcements. Key: none. Mark: change.
@@ -308,7 +309,6 @@ every window" or under a heading that names the windows without it; under an app
 - Hide tips while Claude works. Menu: Options, Claude Code settings. Key: none. Mark: act.
 - No reply from Claude after my ! commands. Menu: Options, Claude Code settings. Key: none. Mark: act.
 - Events from Claude Code's hooks. Menu: Options, Developer. Key: none. Mark: act.
-- Feed the next window from Claude Code's stream. Menu: Options, Developer. Key: none. Mark: act.
 - Ground the conversation in Claude Code's session file. Menu: Options, Developer. Key: none. Mark: act.
 - Record raw stream for a bug report. Menu: Options, Developer. Key: none. Mark: act.
 - Say the event sources. Menu: Options, Developer. Key: none. Mark: read.

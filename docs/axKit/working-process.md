@@ -259,4 +259,8 @@ errors the next time"). A snag that comes back without its tool is a defect of t
 | A test passed here and failed on GitHub, a raw string literal compared with `\n` in a file checked out with CRLF (12-01) | Tests compare after `ReplaceLineEndings`; the push check always runs on a fresh checkout of HEAD |
 | A probe written into another probe's folder (12-01) | Probes go into a new folder of their own (section 3) |
 | A regex leftover (`$1`) hid a lost step in a document for weeks (found 12-01) | `RegexLeftoverTests` |
+| A scratch build left AxKit.exe older than the sources, and the runner called it stale (repeatedly) | The brief's rule: build with `--no-incremental` when the runner says stale |
+| A pairs file failed because one old text was the start of another (12-01, a builder) | `tools/replace.ps1` names the count; give such a pair `all`, or a longer old text |
+| `run-scripts` left the command inventory unchecked by default (12-01, a builder) | Run `-Inventory rewrite` (or `write`) after a menu change; the runner's item |
+| A window script started the real Claude Code without being marked live (axGIT 02, found 12-01) | Its item: such a script is marked live or uses the stand-in, and a check finds any other |
 | A check placed inside a goal of a window script split the goal, and graph-check took the goal's count down to 0 and kept it (12-01, a builder) | A new check goes before or after a goal, never inside it; graph-check's baseline item |

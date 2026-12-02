@@ -28,8 +28,8 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - `access-layers.md`: the programs under the access layers (Claude Code, Git, KeePassXC's tool, the shells, MCP
   servers), where each one's texts, options and protocol are written, what is read from it and how, what guards it,
   and what is still outside that one place (root `CLAUDE.md`, rule 12).
-- `docs/axClaude/stream-mode.md` (SM-n.m; a specification, 2026-11-17; built, behind the setting `claudeSource`): Claude
-  Code's non-interactive stream as a second source of axClaude's window behind a switch: the seam (one model with two
+- `docs/axClaude/stream-mode.md` (SM-n.m; a specification, 2026-11-17; built, the setting `claudeSource`'s default since 2026-12-01): Claude
+  Code's non-interactive stream as a source of axClaude's window, with the screen as the way back: the seam (one model with two
   sources, `ClaudeModel`), the stream's model, host and relay, what the window sends, what the stream does not have
   and what its documentation does not promise (SM-6.7), the folder's trust and the questions, sessions, the switch,
   the checks with what the maintainer's two hours of use should try (SM-10.5), the path in eight stages, and what is

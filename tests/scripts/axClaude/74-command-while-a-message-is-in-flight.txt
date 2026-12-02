@@ -14,7 +14,7 @@ file claude.cmd @"%AXKIT_STANDIN%" standin "%~dp0scenario.json" %*
 file scenario.json {"version":"2.1.332 (stand-in)","dropEnters":1,"answerKeys":true,"keys":"keys.txt","steps":[{"frame":["claude: started","auto mode on (shift+tab to cycle)","$"],"clear":true},{"idle":true}]}
 file expected1.txt first message<Enter>\n
 file expected2.txt first message<Enter>\n<Enter>\n/model<Enter>\n
-start claude {temp}\cf --claude {temp}\claude.cmd -- --model haiku --effort low
+start claude {temp}\cf --claude {temp}\claude.cmd --source screen -- --model haiku --effort low
 expect said Ready
 wait 1000
 
