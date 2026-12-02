@@ -390,7 +390,13 @@ assistant's recommendations; which commands, which keys and what is said are ope
   signs of that level, its lines of words joined by a space and its underline taken away ("Title" over "-----",
   Shift+Alt+Right: "### Title"), and no level takes the underline away and leaves the words as they were; one change,
   so one step for Ctrl+Z (the second look at 848cdd57, L4). From the underline the caret goes to the words' start, or
-  with no level to their end.
+  with no level to their end. An underlined heading inside a list item is known too, and keeps its item: "- Title"
+  over "  ---", Heading 3, is "- ### Title" (the second look at ec4195b7, L3). Every heading command reads its result
+  again: where the line would not come out as a heading of the level said with its words, or would still be a heading
+  after No heading (an underline taken away under which a rule or another underline would underline the words
+  again), nothing changes, the edge sound, and "It would still read as a heading: nothing changed" or "It would not
+  read as heading 2: nothing changed"; a number sign at the end of the words is written "\#", so that it stays a word
+  and is not taken for the heading's closing marks ("Title #" over "===", Heading 2: "## Title \#") (L4).
 - AD-12.3 **Bold** (Ctrl+B), **Italic** and **Code**: two asterisks, one asterisk, or a backtick on both sides of
   the selection (without the blanks at its ends); with no selection, of the word the caret is in or at an end
   of; in no word, the empty marks with the caret between them, to type into. Said "Bold on", "Bold off", and the
@@ -426,12 +432,19 @@ assistant's recommendations; which commands, which keys and what is said are ope
   without one keeps that and a CRLF file stays CRLF. **A move never changes what the text means** (batch K3f, the
   second look at 848cdd57; `AxKit.Core/MarkdownMoveCheck`): every move's result is read once more, and where a line
   it does not move as its own would read otherwise (an item, its kind of code, a heading's underline, a line hidden in
-  a comment), a heading would change its level or its words or a new one would appear, or the moved list item would
-  not be an item at the level said with every line under it still under it, the move is refused: the edge sound,
-  nothing changed, and the reason, "It would read as the words above it: nothing changed", "It would underline the
-  words above it as a heading: nothing changed", "Line 7 would read as code: nothing changed", "The heading Title
-  would change: nothing moved". A line move's own lines may change (a line moved into a code block is code there); a
-  section's lines and a list move's lines may not.
+  a comment or in the front matter), a heading would change its level or its words or a new one would appear, or the
+  moved list item would not be an item at the level said with every line under it still under it, or a line after
+  the moved item's own lines would change its items (deeper, none may; shallower, the lines that were under its old
+  parent after it come under it, as the move says), the move is refused: the edge sound, nothing changed, and the
+  reason, "It would read as the words above it: nothing changed", "It would underline the words above it as a
+  heading: nothing changed", "Line 7 would read as code: nothing changed", "Line 2 would no longer be in the front
+  matter: nothing moved", "Line 4 would go under another item: nothing changed", "The heading Title would change;
+  written with number signs it would not: nothing moved" (an underlined heading's reason names the remedy; a heading
+  with no words is "an empty heading"). A line move's own lines may change (a line moved into a code block is code
+  there); a section's lines and a list move's lines may not. A line that is blank before and after is compared for
+  code only where it enters or leaves a fence: the blank lines after indented code are not of it (CommonMark), so a
+  section that ends in indented code moves like any other (the second look at ec4195b7, M2, L1, L2, L5, L7). Each move
+  reads its text once and its result once (M1: a move on docs/axKit/SPEC.md, 2,717 lines, about 13 ms).
   - **Alt+Down** and **Alt+Up** move the logical line (everything between two line breaks, never a wrapped row of
     it), or every line a selection touches (a selection that ends at a line's start does not touch that line), below
     the next line or above the one before: "Moved below line 12", the passed line's number now; "3 lines moved above
@@ -440,7 +453,10 @@ assistant's recommendations; which commands, which keys and what is said are ope
     block: nothing moved" (L4). A setext heading's lines, its words and its underline, move as one and are passed as
     one, so that a move never parts a heading from its underline; the sentence counts the lines the caret or the
     selection touched, and names the passed heading's first line going up and its underline going down (batch K3e,
-    L1).
+    L1). Where passing a setext heading alone would join the moved line to its words and a blank line is above the
+    heading, the blank line is passed with it, so that the line joins the paragraph on the far side, as it would past a
+    heading of number signs in two steps ("Run it." over a blank line and "Usage" over "-----", Alt+Down: "Moved below
+    line 7", the underline's number now; the second look at ec4195b7, L5).
   - **Shift+Alt+Down** and **Shift+Alt+Up** move the heading section the caret is in (the innermost: inside a level 3
     heading's text, that level 3 section), with everything it holds, past the next or the previous section of the
     same level under the same heading of a higher level: never into a deeper level, never out of its parent. "Moved

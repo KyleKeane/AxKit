@@ -149,7 +149,9 @@ public sealed class ServerKeyFiles : IDisposable
     /// <summary>The certificate's two files written into a new folder under <paramref name="parent"/> that only this Windows account may open; on a failure what was written is removed and the exception goes on.</summary>
     public static ServerKeyFiles Write(X509Certificate2 certificate, string parent)
     {
-        var files = new ServerKeyFiles(Path.Combine(parent, Convert.ToHexString(RandomNumberGenerator.GetBytes(8)).ToLowerInvariant()));
+        // Named by this process's id first, so that another window's sweep passes it over while this one runs (L5).
+        var name = $"{Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture)}-{Convert.ToHexString(RandomNumberGenerator.GetBytes(8)).ToLowerInvariant()}";
+        var files = new ServerKeyFiles(Path.Combine(parent, name));
         try
         {
             var (certificateText, keyText) = ServerCertificate.Pem(certificate);
@@ -191,31 +193,69 @@ public sealed class ServerKeyFiles : IDisposable
         }
     }
 
+    /// <summary>How old a start's folder is before any sweep removes it, whoever made it: far longer than a start waits for its server's answer (two minutes).</summary>
+    public static readonly TimeSpan LeftOverAge = TimeSpan.FromMinutes(10);
+
     /// <summary>
     /// The folders an earlier start left under <paramref name="parent"/> (axKit ended before it could remove them)
-    /// removed, but <paramref name="keep"/>; at each start, before its own are written.
+    /// removed, but <paramref name="keep"/>; at each start, before its own are written. A folder is named by the
+    /// process that made it (<see cref="Write"/>): one whose process still runs is another window's start and stays,
+    /// unless it is older than <see cref="LeftOverAge"/> (a process id used again); one of another name (an earlier
+    /// version's) goes at that age too. Each folder on its own: one that cannot be removed now is tried at the next
+    /// start, and the others still go (the second look at 3923521d, L5). <paramref name="running"/> tells whether a
+    /// process id runs (Windows' answer when not given).
     /// </summary>
-    public static void Sweep(string parent, string? keep = null)
+    public static void Sweep(string parent, string? keep = null, Func<int, bool>? running = null)
     {
+        running ??= Runs;
+        string[] folders;
         try
         {
-            if (!Directory.Exists(parent))
-            {
-                return;
-            }
-
-            foreach (var folder in Directory.GetDirectories(parent))
-            {
-                if (!string.Equals(folder, keep, StringComparison.OrdinalIgnoreCase))
-                {
-                    // Data written, the server's key files: a start's folder left behind, removed at the next start (C5).
-                    Directory.Delete(folder, recursive: true);
-                }
-            }
+            folders = Directory.Exists(parent) ? Directory.GetDirectories(parent) : [];
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // What cannot be removed now is tried again at the next start.
+            return;
+        }
+
+        foreach (var folder in folders)
+        {
+            try
+            {
+                if (string.Equals(folder, keep, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                var old = DateTime.UtcNow - Directory.GetCreationTimeUtc(folder) > LeftOverAge;
+                var name = Path.GetFileName(folder);
+                var dash = name.IndexOf('-', StringComparison.Ordinal);
+                var ownerRuns = dash > 0 && int.TryParse(name.AsSpan(0, dash), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var owner) && running(owner);
+                var named = dash > 0 && name[..dash].All(char.IsAsciiDigit);
+                if (old || (named && !ownerRuns))
+                {
+                    // Data written, the server's key files: a start's folder left behind, removed at a later start (C5).
+                    Directory.Delete(folder, recursive: true);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // This one is tried again at the next start; the others go on.
+            }
+        }
+    }
+
+    /// <summary>Whether a process of that id runs on this computer.</summary>
+    private static bool Runs(int id)
+    {
+        try
+        {
+            using var process = System.Diagnostics.Process.GetProcessById(id);
+            return !process.HasExited;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return ex is System.ComponentModel.Win32Exception;
         }
     }
 }

@@ -251,6 +251,11 @@ On a copy of `manual_tests/axDown/_main.md`, or any Markdown file with headings 
    after it, Alt+Right on "2.": the edge sound and "It would read as the words above it: nothing changed", the text as
    it was. On the underline of a title with a paragraph and a blank line above it, Alt+Up: the edge sound and "Line
    N would read as a heading: nothing moved".
+5c. Batch K3g. On the line after a title underlined with `-----` that has a blank line above it, Alt+Up: "Moved above
+   line N", the line now at the end of the paragraph above the blank line, the title as it was. In `docs/axDown/tutorial.md`,
+   in section 7, Shift+Alt+Up, Shift+Alt+Down, Shift+Alt+Page Up and Shift+Alt+Page Down each move the section (no
+   refusal). On a title "A" underlined with `---` and a rule `---` after it, Heading 2 from the menu: the edge sound and
+   "It would still read as a heading: nothing changed".
 
 6. By ear, the maintainer's: the words of each move, and whether Alt+Page should stop at the line's own heading
    (it does) or go into the deeper sections under it.

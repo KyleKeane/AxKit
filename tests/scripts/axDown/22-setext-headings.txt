@@ -3,6 +3,7 @@
 # heading of level 1, with - of level 2, for the heading keys, the heading sound on its words' line, Ctrl+Page and the
 # line moves, which carry the underline with the words (L1); "* * *" is a rule, no list item to go under (M1). Batch
 # K3f: a move that would join a paragraph's line to the heading is refused, and the heading commands know its level.
+# K3g: a line passes such a heading with the blank line above it (L5).
 file README.md Project\n=======\n\nAbout it.\n\nInstall\n-------\nRun it.\n\n* * *\n- one\n- two\n\n# Notes\nTitle\n-----\n# End
 
 start down {temp}\README.md
@@ -53,6 +54,17 @@ keys alt+up
 expect said ! Moved above line 16
 expect state Line 15, Column 1 ·
 expect focus {"name":"README.md","role":"Text","value":"# End"}
+keys ctrl+z
+expect said ! Undone
+# Check: A line passes an underlined heading with the blank line above it
+# K3g, L5: "Run it." moved up joins "About it.", the blank line and Install passed with it, not joined to Install.
+keys f12
+type 8
+keys enter
+keys alt+up
+expect said ! Moved above line 7
+expect state Line 5, Column 1 ·
+expect focus {"name":"README.md","role":"Text","value":"Run it."}
 keys ctrl+z
 expect said ! Undone
 # Check: A move that would join the line above to the heading is refused

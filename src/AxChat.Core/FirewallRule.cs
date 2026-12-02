@@ -19,9 +19,29 @@ public static class FirewallRule
     /// <summary>Every remote address but 127.0.0.1 and ::1 (and the unspecified ::), as New-NetFirewallRule takes ranges.</summary>
     public static readonly IReadOnlyList<string> RemoteAddresses = ["0.0.0.0-127.0.0.0", "127.0.0.2-255.255.255.255", "::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"];
 
-    /// <summary>The command for a program: its path in single quotes, a quote in it doubled, so that PowerShell reads it as it is written.</summary>
+    /// <summary>The command for a program: its path in single quotes, every quote in it doubled, so that PowerShell reads it as it is written.</summary>
     public static string Command(string program) =>
-        $"New-NetFirewallRule -DisplayName \"{DisplayName}\" -Direction Outbound -Action Block -Program '{program.Replace("'", "''", StringComparison.Ordinal)}' -RemoteAddress {string.Join(",", RemoteAddresses)}";
+        $"New-NetFirewallRule -DisplayName \"{DisplayName}\" -Direction Outbound -Action Block -Program '{Quoted(program)}' -RemoteAddress {string.Join(",", RemoteAddresses)}";
+
+    /// <summary>
+    /// A text for inside PowerShell's single quotes: each character that ends such a string doubled, the apostrophe and
+    /// the typographic single quotes U+2018 to U+201B, which PowerShell takes as the same quote (the second look at
+    /// 3923521d, L1: a folder's name written with a typographic apostrophe, U+2019, ended the path's string).
+    /// </summary>
+    public static string Quoted(string text)
+    {
+        var quoted = new System.Text.StringBuilder(text.Length + 4);
+        foreach (var c in text)
+        {
+            quoted.Append(c);
+            if (c is '\'' or (>= '‘' and <= '‛'))
+            {
+                quoted.Append(c);
+            }
+        }
+
+        return quoted.ToString();
+    }
 
     /// <summary>The notice's title (Session, Block the server's traffic).</summary>
     public const string Title = "Block the server's own network traffic with a Windows Firewall rule";

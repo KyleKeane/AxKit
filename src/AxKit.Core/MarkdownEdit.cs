@@ -50,12 +50,18 @@ public static class MarkdownEdit
     }
 
     /// <summary>
+    /// An underlined (setext) heading as <see cref="MarkdownBlocks"/> reads it, in a list item too (K3g, L3): its first
+    /// line's start, where its words start on that line (past an item's marker), its underline's start and its level.
+    /// </summary>
+    private readonly record struct Underlined(int Start, int Words, int Underline, int Level);
+
+    /// <summary>
     /// The caret's line as a heading: where the line starts, how many characters come before its content (the
     /// indentation, the number signs and the blanks after them), and its level, 0 for a plain line. On any line of an
     /// underlined (setext) heading, its words or its underline, <paramref name="Setext"/> is that heading, and the start
     /// is its first line's (K3f, L4).
     /// </summary>
-    private readonly record struct HeadingLine(int Start, int Prefix, int Level, Heading? Setext = null)
+    private readonly record struct HeadingLine(int Start, int Prefix, int Level, Underlined? Setext = null)
     {
         public static HeadingLine At(string text, int caret)
         {
@@ -78,8 +84,9 @@ public static class MarkdownEdit
             // A heading (CommonMark): up to three blanks, one to six number signs, then a blank or the line's end.
             if (indent > 3 || signs is 0 or > DeepestHeading || (after < end && text[after] is not (' ' or '\t')))
             {
-                // A line of an underlined heading, as the outline reads it.
-                return MarkdownOutline.Headings(text).FirstOrDefault(heading => heading.Underline >= 0 && heading.Start <= start && start <= heading.Underline) is { } setext
+                // A line of an underlined heading, as MarkdownBlocks reads it, in a list item too (K3g, L3).
+                var read = MarkdownBlocks.Read(text);
+                return UnderlinedAt(read, LineIndex(read, start)) is { } setext
                     ? new HeadingLine(setext.Start, 0, setext.Level, setext)
                     : new HeadingLine(start, indent, 0);
             }
@@ -93,43 +100,72 @@ public static class MarkdownEdit
         }
     }
 
+    /// <summary>
+    /// The heading command's change, read again before it is given (K3g, L4): the line must come out as a heading of
+    /// the level said with the words written, or as no heading, else nothing changes and the edge sound says why.
+    /// </summary>
     private static MarkdownChange SetHeading(string text, HeadingLine line, int caret, int level)
     {
-        if (line.Setext is { } setext)
+        var (change, words) = line.Setext is { } setext ? SetSetext(text, setext, caret, level) : SetNumberSigns(text, line, caret, level);
+        var result = text[..change.Start] + change.Text + text[(change.Start + change.Length)..];
+        var (now, nowWords) = HeadingOn(result, line.Start);
+        if (now == level && (level == 0 || nowWords == words))
         {
-            return SetSetext(text, setext, caret, level);
+            return change;
         }
 
+        var why = level == 0 ? "It would still read as a heading" : $"It would not read as heading {level}";
+        return new MarkdownChange(caret, 0, string.Empty, caret, $"{why}: nothing changed", Edge: true);
+    }
+
+    /// <summary>A heading command on a line of number signs or a plain line: the marks put in, changed or taken away; with the heading's words as they should read after (a plain line's words escaped, <see cref="Escaped"/>).</summary>
+    private static (MarkdownChange Change, string Words) SetNumberSigns(string text, HeadingLine line, int caret, int level)
+    {
         var prefix = level == 0 ? string.Empty : new string('#', level) + " ";
-        // The caret keeps its place in the line's content; from inside the old marks it goes to the content's start.
+        var content = text[(line.Start + line.Prefix)..LineEnd(text, line.Start)];
+        var written = line.Level == 0 && level > 0 ? Escaped(content) : content;
+        var words = line.Level > 0 ? MarkdownOutline.HeadingText(new string('#', line.Level) + " " + content, line.Level) : written.Trim();
+        // The caret keeps its place in the line's content, past the escape when it was after its place; from inside the
+        // old marks it goes to the content's start.
         var inLine = caret - line.Start;
-        var moved = line.Start + (inLine <= line.Prefix ? prefix.Length : inLine - line.Prefix + prefix.Length);
-        return new MarkdownChange(line.Start, line.Prefix, prefix, moved, level == 0 ? "No heading" : $"Heading {level}");
+        var column = inLine - line.Prefix;
+        if (written != content && column >= written.LastIndexOf('\\'))
+        {
+            column++;
+        }
+
+        var moved = line.Start + (inLine <= line.Prefix ? prefix.Length : Math.Min(column, written.Length) + prefix.Length);
+        var said = level == 0 ? "No heading" : $"Heading {level}";
+        // Only the marks change, unless the words got their escape.
+        return written == content
+            ? (new MarkdownChange(line.Start, line.Prefix, prefix, moved, said), words)
+            : (new MarkdownChange(line.Start, line.Prefix + content.Length, prefix + written, moved, said), words);
     }
 
     /// <summary>
     /// A heading command on an underlined (setext) heading (K3f, L4): a level writes it as a heading of number signs of
     /// that level, its lines of words joined by a space and its underline taken away; no level takes the underline away
     /// and leaves the words as they were. One change, so one step for Ctrl+Z. The caret keeps its place in the words;
-    /// from the underline it goes to the words' start, or with no level to their end.
+    /// from the underline it goes to the words' start, or with no level to their end. What is in front of the words on
+    /// the first line (an item's marker, the indentation) stays (K3g, L3).
     /// </summary>
-    private static MarkdownChange SetSetext(string text, Heading heading, int caret, int level)
+    private static (MarkdownChange Change, string Words) SetSetext(string text, Underlined heading, int caret, int level)
     {
         var underlineEnd = LineEnd(text, heading.Underline);
         if (level == 0)
         {
             // The underline and the line break before it go.
             var wordsEnd = LineEnd(text, LineStart(text, heading.Underline - 1));
-            return new MarkdownChange(wordsEnd, underlineEnd - wordsEnd, string.Empty, Math.Min(caret, wordsEnd), "No heading");
+            return (new MarkdownChange(wordsEnd, underlineEnd - wordsEnd, string.Empty, Math.Min(caret, wordsEnd), "No heading"), string.Empty);
         }
 
         var prefix = new string('#', level) + " ";
         var words = new System.Text.StringBuilder();
-        var moved = heading.Start + prefix.Length;
+        var moved = heading.Words + prefix.Length;
         for (var at = heading.Start; at < heading.Underline; at = text.IndexOf('\n', at) + 1)
         {
             var end = LineEnd(text, at);
-            var from = Content(text, at);
+            var from = at == heading.Start ? heading.Words : Content(text, at);
             var to = end;
             while (to > from && text[to - 1] is ' ' or '\t')
             {
@@ -143,13 +179,92 @@ public static class MarkdownEdit
 
             if (caret >= at && caret <= end)
             {
-                moved = heading.Start + prefix.Length + words.Length + Math.Clamp(caret - from, 0, to - from);
+                moved = heading.Words + prefix.Length + words.Length + Math.Clamp(caret - from, 0, to - from);
             }
 
             words.Append(text, from, to - from);
         }
 
-        return new MarkdownChange(heading.Start, underlineEnd - heading.Start, prefix + words, moved, $"Heading {level}");
+        var written = Escaped(words.ToString());
+        moved = Math.Min(moved, heading.Words + prefix.Length + written.Length);
+        return (new MarkdownChange(heading.Words, underlineEnd - heading.Words, prefix + written, moved, $"Heading {level}"), written);
+    }
+
+    /// <summary>
+    /// Words to be written after number signs with their last run of number signs escaped ("Title \#"), where that run
+    /// would read as the heading's closing marks and be dropped (CommonMark 4.2; K3g, L4).
+    /// </summary>
+    private static string Escaped(string words)
+    {
+        var trimmed = words.TrimEnd(' ', '\t');
+        var at = trimmed.TrimEnd('#').Length;
+        return at < trimmed.Length && (at == 0 || trimmed[at - 1] is ' ' or '\t') ? words[..at] + "\\" + words[at..] : words;
+    }
+
+    /// <summary>The index of the read line that starts at or before <paramref name="start"/>, the last such.</summary>
+    private static int LineIndex(IReadOnlyList<BlockLine> read, int start)
+    {
+        var index = 0;
+        while (index + 1 < read.Count && read[index + 1].Start <= start)
+        {
+            index++;
+        }
+
+        return index;
+    }
+
+    /// <summary>The underlined heading whose words or underline the line <paramref name="index"/> is, as MarkdownBlocks reads it; null for none.</summary>
+    private static Underlined? UnderlinedAt(IReadOnlyList<BlockLine> read, int index)
+    {
+        for (var i = index; i < read.Count; i++)
+        {
+            if (read[i].Setext > 0)
+            {
+                var first = read[read[i].SetextFrom];
+                return read[i].SetextFrom <= index ? new Underlined(first.Start, first.Start + WordsIndex(first), read[i].Start, read[i].Setext) : null;
+            }
+
+            if (read[i].Blank || read[i].Raw)
+            {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Where a line's words start in it: past its indentation and, on an item's own line, its marker and the blanks after it.</summary>
+    private static int WordsIndex(BlockLine line)
+    {
+        var at = line.Text.Length - line.Text.TrimStart(' ', '\t').Length;
+        if (line.Item is { } item)
+        {
+            at += item.Marker.Length;
+            while (at < line.Text.Length && line.Text[at] is ' ' or '\t')
+            {
+                at++;
+            }
+        }
+
+        return at;
+    }
+
+    /// <summary>The level and the words of the heading whose first line starts at <paramref name="start"/>, read again as MarkdownBlocks reads it, in a list item too; (0, "") for none.</summary>
+    private static (int Level, string Words) HeadingOn(string text, int start)
+    {
+        var read = MarkdownBlocks.Read(text);
+        var index = LineIndex(read, start);
+        if (UnderlinedAt(read, index) is { } setext)
+        {
+            var underline = LineIndex(read, setext.Underline);
+            var words = string.Join(' ', Enumerable.Range(index, underline - index).Select(i => read[i].Text[(i == index ? WordsIndex(read[i]) : 0)..].Trim()));
+            return (setext.Level, words);
+        }
+
+        var line = read[index];
+        var own = line.Text[WordsIndex(line)..];
+        var level = line.Raw || (line.Item is null && MarkdownBlocks.Indentation(line.Text) > 3 && line.Items.Count == 0) ? 0 : MarkdownBlocks.HeadingLevel(own);
+        return level > 0 ? (level, MarkdownOutline.HeadingText(own, level)) : (0, string.Empty);
     }
 
     // ---- bold, italic, code ----

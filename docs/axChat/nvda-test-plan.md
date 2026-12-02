@@ -6,7 +6,7 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 
 1. Start axChat with no connection kept (a fresh settings file): NVDA reads "axChat window", then the connection form's first field, "Choose the kind of server, list, llama.cpp server", then "Connect, form". Nothing else. (With a connection kept, the start opens it with no form: section 8.)
 2. Tab: "Type the server's address, edit, https://127.0.0.1:9931". Tab: the key field, read as protected, its name an instruction.
-3. Enter: "Connecting", then the notice "Trust this certificate for 127.0.0.1?, form", its text read whole (why Windows could not verify it, the fingerprint in groups of four, the name, the dates, that the list starts on Do not trust), the focus on "Do not trust". Alt+T: "Trusted for 127.0.0.1: connecting", then "Connected to llama.cpp server, model <the model file's name>"; the focus in "Message, edit". The title reads "<model>, axChat".
+3. Enter: "Connecting", then the notice "Trust this certificate for 127.0.0.1?, form", its text read whole (why Windows could not verify it, the fingerprint in groups of four, the name, the dates, that the list starts on Do not trust), the focus on its words. Tab: "Do not trust, button"; Tab: "Trust this certificate, button"; Shift+Tab: "Do not trust, button" (the second look at 3923521d, M1). Alt+T: "Trusted for 127.0.0.1: connecting", then "Connected to llama.cpp server, model <the model file's name>"; the focus in "Message, edit". The title reads "<model>, axChat".
 4. F1: the command palette; Help, Keyboard shortcuts: the text starts axChat's part with who writes the replies and that they can be wrong.
 5. Session, Connect to, End, Enter ("A new connection: the form"), with the server stopped: Go: "Not connected, form. Not connected. The server at 127.0.0.1 could not be reached: ...". Escape: "Still connected as before".
 
@@ -37,6 +37,7 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 1. At the trust question of section 1, Enter on Do not trust: "Not connected, form. Not connected. The certificate of 127.0.0.1 was not trusted, so axChat did not connect to it. ..." said whole.
 2. Restart the server with another certificate; send a message: "Failed: The server at 127.0.0.1 could not be reached: its certificate is not trusted, so the connection was stopped before the request went out", no question. Session, Connect to, Enter: "Not connected", with both fingerprints in groups, read whole and not cut.
 3. Session, Connections, Enter on the connection: its text names the trusted fingerprint; Alt+T: "The trusted certificate of ... is forgotten: the next connection asks again". Connect: the question again.
+3a. After Do not trust in step 1, stop the server and connect again: "The server at 127.0.0.1 could not be reached: ..." with the socket's words, not the certificate's (M2).
 4. Session, Block the server's traffic: the notice read whole, the command last; Enter (Copy the command): "Copied: run it in PowerShell opened as administrator"; the notice stays; Escape closes it. Paste the clipboard into axDown: the command, the program's path in single quotes.
 
 ## 4a. Nothing leaves the window (CH-2.4a, CH-7.5)

@@ -51,6 +51,9 @@ public sealed record BlockLine(
 
     /// <summary>On a setext heading's underline, the line of the heading's first line of words; -1 on any other line.</summary>
     public int SetextFrom { get; init; } = -1;
+
+    /// <summary>A line of the front matter, its opening and closing lines among them (hidden, as a comment's are; K3g, L1).</summary>
+    public bool FrontMatter { get; init; }
 }
 
 /// <summary>
@@ -64,7 +67,7 @@ public sealed record BlockLine(
 /// the content column of the item it is in, or on the item's own line, with three backticks or tildes (backticks with
 /// no backtick in the info string), closes with a run as long of the same character, and an unclosed one ends with its
 /// item; an indented code block is four columns or more past that content column, never inside a paragraph, its code
-/// from four columns past it. Front matter at the text's start and HTML comments that start a line hide their lines.
+/// from four columns past it, the blank lines after its last line of code not of it. Front matter at the text's start and HTML comments that start a line hide their lines.
 /// Since batch K3e: a thematic break ("* * *", "- - -") is no item (M1); a block start continues a paragraph lazily
 /// when it is four columns or more past the words of the last item it reaches (M2); a paragraph's line followed in the
 /// same container by "===" or "---" (no blanks between the marks) is a setext heading of level 1 or 2 (L1); and in
@@ -103,13 +106,26 @@ public static class MarkdownBlocks
         var fenced = -1;
         var paragraphStart = -1;
         var raw = frontMatterEnd > 0 ? 0 : -1;
+        // The blank lines read as indented code since its last line of code: theirs only when more code follows; the
+        // blank lines after an indented code block are not of it (CommonMark 4.4; K3g, M2).
+        var codeBlanks = new List<int>();
+        void EndCodeBlanks()
+        {
+            foreach (var blank in codeBlanks)
+            {
+                lines[blank] = lines[blank] with { Code = LineCode.None, CodeStart = -1 };
+            }
+
+            codeBlanks.Clear();
+        }
+
         for (var i = 0; i < split.Count; i++)
         {
             var (start, line) = split[i];
             if (i <= frontMatterEnd)
             {
                 var inner = i > 0 && i < frontMatterEnd;
-                lines.Add(new BlockLine(start, line, [], null, LineCode.None, -1, Hidden: true, -1, inner ? raw : -1, inner ? FrontMatterName : string.Empty));
+                lines.Add(new BlockLine(start, line, [], null, LineCode.None, -1, Hidden: true, -1, inner ? raw : -1, inner ? FrontMatterName : string.Empty) { FrontMatter = true });
                 continue;
             }
 
@@ -123,7 +139,8 @@ public static class MarkdownBlocks
 
             if (string.IsNullOrWhiteSpace(line))
             {
-                // A blank line closes no item; it ends a paragraph, and inside code it is a line of the code.
+                // A blank line closes no item; it ends a paragraph, and inside code it is a line of the code (of indented
+                // code only when more of its code follows, EndCodeBlanks).
                 var code = leaf switch
                 {
                     Leaf.Fence => LineCode.Fenced,
@@ -132,6 +149,11 @@ public static class MarkdownBlocks
                 };
                 leaf = leaf == Leaf.Paragraph ? Leaf.None : leaf;
                 var codeStart = code == LineCode.Fenced ? fenceColumn : code == LineCode.Indented ? ContentOf(open, leafDepth) + 4 : -1;
+                if (code == LineCode.Indented)
+                {
+                    codeBlanks.Add(i);
+                }
+
                 lines.Add(new BlockLine(start, line, Lines(open), null, code, codeStart, Hidden: false, code == LineCode.Fenced ? fenced : -1, code == LineCode.Fenced ? raw : -1, code == LineCode.Fenced ? CodeBlockName : string.Empty));
                 continue;
             }
@@ -159,6 +181,15 @@ public static class MarkdownBlocks
             }
 
             var relative = indent - ContentOf(open, matched);
+            if (relative >= 4 && leaf == Leaf.Indented)
+            {
+                codeBlanks.Clear();
+            }
+            else
+            {
+                EndCodeBlanks();
+            }
+
             if (leaf == Leaf.Fence)
             {
                 var closes = relative <= 3 && trimmed[0] == fence[0] && trimmed.TrimEnd(' ', '\t') is var run
@@ -267,6 +298,7 @@ public static class MarkdownBlocks
             lines.Add(Plain(start, line, open));
         }
 
+        EndCodeBlanks();
         return lines;
     }
 

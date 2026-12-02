@@ -57,6 +57,139 @@ public sealed class JsonMovePropertyTests
         Assert.True(moves > 20000, $"Only {moves} moves were made");
     }
 
+    /// <summary>
+    /// The carets the test above leaves out (the second look at 3923521d, L7): on every line, its start, its middle and
+    /// its end, so on the bracket lines, the blank lines, the comment lines and inside keys, strings and comments too.
+    /// Wherever the unit is found there, each move is a clean refusal or the model's move of some value, with every
+    /// comment kept, a strict document staying strict and the undo exact; and each jump goes to a value's start, after
+    /// the caret going forward and before it going back, or nowhere.
+    /// </summary>
+    [Fact]
+    public void Every_move_and_jump_from_any_place_of_a_line_is_some_values_move_or_a_clean_refusal()
+    {
+        var random = new Random(20261202);
+        var failures = new List<string>();
+        var moves = 0;
+        for (var d = 0; d < 160 && failures.Count < 5; d++)
+        {
+            var text = new Generator(random).Document();
+            var tree = JsonParser.Parse(text);
+            Assert.True(tree.Problem is null && tree.Root is not null, "The generator wrote no JSON: " + Escape(text));
+            var before = Model.Parse(text);
+            var strict = Model.Strict(text);
+            var comments = Model.Comments(text);
+            var nodes = Nodes(tree.Root!, []).Where(pair => pair.Path.Count > 0).ToList();
+            var starts = nodes.SelectMany(pair => new[] { pair.Node.KeyStart, pair.Node.Start }).ToHashSet();
+            var possible = Ops.ToDictionary(op => op, op => nodes.Select(pair => Model.Apply(before, pair.Path, op).Result).OfType<Value>().Select(Canon).ToHashSet(StringComparer.Ordinal));
+            foreach (var caret in LineCarets(text))
+            {
+                foreach (var parent in new[] { false, true })
+                {
+                    foreach (var op in Ops)
+                    {
+                        moves++;
+                        var edit = Move(text, caret, op, parent);
+                        var why = CheckAny(text, caret, edit, possible[op], strict, comments);
+                        if (why is not null)
+                        {
+                            failures.Add($"{why}: {op}{(parent ? "+shift" : string.Empty)} at {caret} in {Escape(text)} :: {edit.Said}");
+                        }
+                    }
+                }
+
+                foreach (var (name, jump, forward) in Jumps)
+                {
+                    if (jump(text, caret) is { } element && (!starts.Contains(element.Start) || (forward is true && element.Start <= caret) || (forward is false && element.Start >= caret)))
+                    {
+                        failures.Add($"{name} went to {element.Start}, no value's start the right way: at {caret} in {Escape(text)}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
+        Assert.True(moves > 20000, $"Only {moves} moves were made");
+    }
+
+    /// <summary>The six jumps, each with whether it goes forward (true), back (false) or either way (null).</summary>
+    private static readonly (string Name, Func<string, int, AxKit.Core.Element?> Jump, bool? Forward)[] Jumps =
+    [
+        ("Next sibling", JsonMove.NextSibling, true),
+        ("Previous sibling", JsonMove.PreviousSibling, false),
+        ("Next parent sibling", JsonMove.NextParentSibling, true),
+        ("Previous parent sibling", JsonMove.PreviousParentSibling, false),
+        ("First sibling", JsonMove.FirstSibling, null),
+        ("Last sibling", JsonMove.LastSibling, null),
+    ];
+
+    /// <summary>Every line's start, middle and end (before its "\r").</summary>
+    private static IEnumerable<int> LineCarets(string text)
+    {
+        var start = 0;
+        while (start <= text.Length)
+        {
+            var feed = text.IndexOf('\n', start);
+            var end = feed < 0 ? text.Length : feed;
+            end = end > start && text[end - 1] == '\r' ? end - 1 : end;
+            foreach (var caret in new[] { start, (start + end) / 2, end }.Distinct())
+            {
+                yield return caret;
+            }
+
+            if (feed < 0)
+            {
+                break;
+            }
+
+            start = feed + 1;
+        }
+    }
+
+    /// <summary>What is wrong with a move from any caret, or null: a clean refusal, or one of the model's moves of that kind with the comments, the strictness and the undo kept.</summary>
+    private static string? CheckAny(string text, int caret, JsonEdit edit, HashSet<string> possible, bool strict, List<string> comments)
+    {
+        if (edit.Length == 0 && edit.Text.Length == 0 && edit.Edge)
+        {
+            return edit.Caret == caret ? null : "a refusal moved the caret";
+        }
+
+        if (edit.Edge)
+        {
+            return "a move came with the edge";
+        }
+
+        var result = text[..edit.Start] + edit.Text + text[(edit.Start + edit.Length)..];
+        try
+        {
+            if (!possible.Contains(Canon(Model.Parse(result))))
+            {
+                return "the result is no move of the model's";
+            }
+        }
+        catch (JsonException)
+        {
+            return "the result is no JSON to System.Text.Json";
+        }
+
+        if (strict && !Model.Strict(result))
+        {
+            return "a strict document lost its strictness";
+        }
+
+        if (!comments.SequenceEqual(Model.Comments(result)))
+        {
+            return "a comment changed";
+        }
+
+        var undone = result[..edit.Start] + text.Substring(edit.Start, edit.Length) + result[(edit.Start + edit.Text.Length)..];
+        return undone == text ? null : "the undo is not exact";
+    }
+
+    /// <summary>A value of the model written as one text, so that two trees are compared by their texts.</summary>
+    private static string Canon(Value value) =>
+        value.Kind == 's' ? $"{value.Raw.Length}#{value.Raw}"
+            : value.Kind + "(" + string.Concat(value.Children.Select(child => $"{child.Key?.Length ?? -1}#{child.Key}{Canon(child.Value)}")) + ")";
+
     private static JsonEdit Move(string text, int caret, string op, bool parent) => op switch
     {
         "up" => JsonMove.Step(text, caret, -1, parent),

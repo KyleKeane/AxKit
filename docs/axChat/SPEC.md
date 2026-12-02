@@ -360,15 +360,26 @@ Non-goals:
   Otherwise (self-signed, an authority Windows does not know, a name that does not match) the connection is stopped
   before the request goes out, and a notice asks once, "Trust this certificate for <host>?", with why Windows could
   not verify it, its SHA-256 fingerprint read in groups of four, its subject and its dates; its list starts on **Do
-  not trust** and says why (trusting is the choice that needs care: a refusal-first question), and **Trust this
-  certificate** (Alt+T) connects again. A trusted fingerprint is kept with the connection (`KeptConnection.Certificate`,
-  sealed in the settings, AX-5.6: a pin written in by another program is not used, and each connection asks again,
-  "...changed outside axKit and are not used"); a later different certificate for that host and port is refused
+  not trust** and says why (trusting is the choice that needs care: a refusal-first question): its buttons stand in
+  that order, Do not trust first (Enter and Escape, and the first button Tab reaches from the words), then
+  **Trust this certificate** (Alt+T), which connects again (the second look at 3923521d, M1). A refused certificate is
+  the reason said only when the request failed for it: each Go forgets what an earlier request refused, so a server
+  down after a refusal is "could not be reached" (M2). A trusted fingerprint is kept with the connection
+  (`KeptConnection.Certificate`, sealed in the settings, AX-5.6: a pin written in by another program is not used, and
+  each connection asks again, "...changed outside axKit and are not used"; a file with pins and no seal at all is
+  such a file, L4); a later different certificate for that host and port is refused
   with both fingerprints said ("The certificate of <host> is not the one you trusted for it, ... The trusted one's
   fingerprint is ...; this one's is ..."), never asked about again, until the user removes the trusted one in
-  Session, Connections, the connection's form, **Forget the trusted certificate** (Alt+T); removing the connection
-  removes its pin. axChat never takes every certificate. The server axChat starts is trusted by its own certificate's
-  fingerprint alone, with no question (CH-10.1). The 2026-11-30 rule (plain `http://` for this computer and the local
+  Session, Connections, the connection's form, **Forget the trusted certificate** (Alt+T). The pin is one per host
+  and port (M3): every kept connection to that server keeps the same fingerprint, Forget the trusted certificate
+  forgets it for all of them, removing a connection keeps the pin while another kept connection to that server
+  trusts it, and connections to one server that trust different fingerprints (a file of an earlier build or written
+  by hand) keep none, said at the start ("Two connections to one server trusted different certificates, ..."), and
+  the next connection asks. axChat never takes every certificate, and its client refuses any request whose address
+  is not https at the moment it is sent, whatever was checked before (`AxKitHttp.ForChat`, L3: "its address is not
+  https, and axChat sends nothing but over https"). The server axChat starts is trusted by its own certificate's
+  fingerprint alone, with no question, while it runs: its pin goes when it ends, and a connection typed to its
+  address never keeps it (CH-10.1; L6). The 2026-11-30 rule (plain `http://` for this computer and the local
   network) and C1b's L7 questions of `.local` names and internal https are settled by this one. A server on this
   computer or the local network (`AddressRule.IsLocal`) is reached with no proxy, one on the internet through the
   system's proxy (`AxKitHttp.ForChat`, one client of each kind a window, each asking the window's `ServerTrust`);
@@ -462,7 +473,10 @@ Non-goals:
   `%LOCALAPPDATA%\AxKit\axChat-server-start`, whose access list lets in this Windows account alone, and removed as
   soon as `/health` answered and at every other end of the start: a refusal, a server that ended or did not answer,
   the window closed meanwhile, an exception; the folder's name is set before anything is written, and a folder an
-  earlier start left behind is removed at the next start, `ServerKeyFiles`; axChat trusts that certificate alone for
+  earlier start left behind is removed at a later start, `ServerKeyFiles` (each start's folder is named by its
+  process's id, and a sweep removes only folders whose process has ended or that are older than ten minutes, each on
+  its own, so that two windows starting a server at once never sweep each other's: the second look at 3923521d, L5);
+  axChat trusts that certificate alone for
   its server, by its fingerprint, with no question; "Not started: axChat's certificate for its server could not be
   made or kept" where it cannot be; `LlamaServer.Arguments`; `n` is the settings' `modelsMax`, from 1 to 16, 1 at first on a computer of 7 GB: the
   router unloads the model used least long ago to load another; never 0, which the router reads as no limit) and never
@@ -625,7 +639,8 @@ Non-goals:
   server program chosen, which covers its model processes too (the same file): `New-NetFirewallRule -DisplayName
   "axKit: axChat's server" -Direction Outbound -Action Block -Program '<the program's path>' -RemoteAddress
   0.0.0.0-127.0.0.0,127.0.0.2-255.255.255.255,::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff` (`FirewallRule`; the path in
-  single quotes, a quote in it doubled), which the user runs in a PowerShell opened as administrator himself; **Copy
+  single quotes, every quote PowerShell ends such a string at doubled: the apostrophe and the typographic single
+  quotes U+2018 to U+201B, the second look at 3923521d, L1), which the user runs in a PowerShell opened as administrator himself; **Copy
   the command** puts it on the clipboard ("Copied: run it in PowerShell opened as administrator"). axChat runs nothing
   and does not check whether the rule is there (that would need a program start or COM); the notice, F7 and the guide
   say what it covers (a connection between two of the watchdog's checks, code running inside the server) and that

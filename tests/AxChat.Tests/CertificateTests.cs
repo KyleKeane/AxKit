@@ -208,7 +208,8 @@ public sealed class CertificateTests : IDisposable
         var parent = Path.Combine(_temp.Path, "axChat-server-start");
         var left = ServerKeyFiles.Write(certificate, parent);
         var kept = ServerKeyFiles.Write(certificate, parent);
-        ServerKeyFiles.Sweep(parent, keep: kept.Folder);
+        // Both named by this process, which runs; the sweep is told it does not, as after axKit ended (C5b, L5).
+        ServerKeyFiles.Sweep(parent, keep: kept.Folder, running: _ => false);
         Assert.True(left.Gone);
         Assert.False(kept.Gone);
         kept.Dispose();
@@ -255,6 +256,179 @@ public sealed class CertificateTests : IDisposable
             command);
         Assert.DoesNotContain("127.0.0.1", FirewallRule.RemoteAddresses);
         Assert.EndsWith(command, FirewallRule.Words(@"C:\Tools\O'Neil's llama\llama-server.exe"), StringComparison.Ordinal);
+    }
+
+    // ---- the second look at 3923521d (C5b) ----
+
+    [Fact]
+    public async Task M2_A_server_down_after_a_refused_certificate_is_said_as_not_reached_not_as_the_certificate()
+    {
+        using var certificate = TestServer.Certificate();
+        var trust = new ServerTrust();
+        using var http = AxKitHttp.ForChat(local: true, trust.Check);
+        Uri address;
+        using (var server = new TestServer(certificate))
+        {
+            address = new Uri($"https://127.0.0.1:{server.Port}");
+            var refused = await ChatRun.ModelsAsync(http, address, null, CancellationToken.None);
+            Assert.Contains(ChatErrors.CertificateNotTrusted, refused.Failure, StringComparison.Ordinal);
+            Assert.NotNull(trust.Refused(address));
+        }
+
+        // The server is down: the window forgets the refusal before its request, and the failure is the socket's.
+        trust.ForgetRefused(address);
+        var down = await ChatRun.ModelsAsync(http, address, null, CancellationToken.None);
+        Assert.StartsWith("The server at 127.0.0.1 could not be reached", down.Failure, StringComparison.Ordinal);
+        Assert.DoesNotContain(ChatErrors.CertificateNotTrusted, down.Failure, StringComparison.Ordinal);
+        Assert.Null(trust.Refused(address));
+    }
+
+    [Fact]
+    public async Task M3_Two_connections_to_one_server_share_its_pin_and_removing_one_keeps_it_for_the_other()
+    {
+        using var first = TestServer.Certificate();
+        using var second = TestServer.Certificate();
+        using var server = new TestServer(first);
+        var x = ServerTrust.Fingerprint(first);
+        var kept = new List<KeptConnection>();
+        Connections.Keep(kept, "llama.cpp server", $"https://127.0.0.1:{server.Port}", "m", started: false, certificate: x);
+        Connections.Keep(kept, "OpenAI-compatible", $"https://127.0.0.1:{server.Port}/v1", "m", started: false);
+        var address = new Uri($"https://127.0.0.1:{server.Port}");
+        // Kept as the window keeps a connection: the pin given to every connection to that host and port.
+        Connections.ShareCertificate(kept, address, x);
+        Assert.All(kept, connection => Assert.Equal(x, connection.Certificate));
+
+        var trust = new ServerTrust();
+        trust.Pin(address, Connections.CertificateFor(kept, address));
+        Assert.True(Connections.Remove(kept, kept[0].Name));
+        // The window's RemoveConnection: the pin made again from the connections kept.
+        trust.Pin(address, Connections.CertificateFor(kept, address));
+        Assert.Equal(x, trust.PinOf(address));
+
+        using var http = AxKitHttp.ForChat(local: true, trust.Check);
+        server.Use(second);
+        await Assert.ThrowsAsync<HttpRequestException>(() => http.GetStringAsync(address));
+        var changed = trust.Refused(address)!;
+        Assert.Equal(TrustState.Changed, changed.State);
+        Assert.Equal(x, changed.Pinned);
+        Assert.Equal(ServerTrust.Fingerprint(second), changed.Fingerprint);
+        Assert.Equal(0, server.Requests);
+    }
+
+    [Fact]
+    public void M3_Connections_to_one_server_that_trust_different_certificates_keep_none_and_that_is_said()
+    {
+        var path = Path.Combine(_temp.Path, "axChat.json");
+        var settings = new ChatSettings();
+        Connections.Keep(settings.Connections, "llama.cpp server", "https://box.local:9931", "m", started: false, certificate: One);
+        Connections.Keep(settings.Connections, "OpenAI-compatible", "https://box.local:9931/v1", "m", started: false, certificate: Other);
+        Connections.Keep(settings.Connections, "llama.cpp server", "https://other.local:9931", "m", started: false, certificate: One);
+        settings.Save(path);
+
+        var loaded = ChatSettings.Load(path, out var error);
+        Assert.Equal([string.Empty, string.Empty, One], loaded.Connections.Select(connection => connection.Certificate));
+        Assert.StartsWith(ChatSettings.DisagreeingTrustWords, error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void L1_The_firewall_command_doubles_every_quote_PowerShell_ends_a_string_at()
+    {
+        // A folder's name with a typographic apostrophe (U+2019) and the other single quotes PowerShell takes as one.
+        var path = "C:\\Tools\\Ann\u2019s \u2018llama\u201B \u201A\\llama-server.exe";
+        var command = FirewallRule.Command(path);
+        Assert.Contains("-Program 'C:\\Tools\\Ann\u2019\u2019s \u2018\u2018llama\u201B\u201B \u201A\u201A\\llama-server.exe'", command, StringComparison.Ordinal);
+        Assert.Equal("O''Neil", FirewallRule.Quoted("O'Neil"));
+    }
+
+    [Fact]
+    public async Task L3_A_request_that_is_not_https_is_refused_at_the_moment_it_is_sent()
+    {
+        // Outside call, network, 127.0.0.1: a listener on the loopback alone, to see that nothing connects to it.
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        try
+        {
+            var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            using var http = AxKitHttp.ForChat(local: true, new ServerTrust().Check);
+            var answer = await ChatRun.ModelsAsync(http, new Uri($"http://127.0.0.1:{port}"), null, CancellationToken.None);
+            Assert.Equal($"The server at 127.0.0.1 could not be reached: {AxKitHttp.NotHttpsWords}", answer.Failure);
+            Assert.False(listener.Pending());
+        }
+        finally
+        {
+            listener.Stop();
+        }
+    }
+
+    [Fact]
+    public void L4_Pins_in_a_settings_file_that_was_never_sealed_are_not_used_and_that_is_said()
+    {
+        var path = Path.Combine(_temp.Path, "axChat.json");
+        File.WriteAllText(path, $"{{\"connections\": [{{\"name\": \"Box\", \"dialect\": \"llama.cpp server\", \"address\": \"https://box.local:9931\", \"model\": \"\", \"certificate\": \"{One}\"}}]}}");
+        var loaded = ChatSettings.Load(path, out var error);
+        Assert.Equal(string.Empty, loaded.Connections.Single().Certificate);
+        Assert.StartsWith(ChatSettings.UnsealedTrustWords, error, StringComparison.Ordinal);
+        Assert.True(SettingsSeal.IsRefusal(error!));
+    }
+
+    [Fact]
+    public void L5_The_sweep_leaves_a_running_windows_folder_and_removes_each_other_one_on_its_own()
+    {
+        var parent = Path.Combine(_temp.Path, "axChat-server-start");
+        string Folder(string name)
+        {
+            var folder = Path.Combine(parent, name);
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "server-key.pem"), "x");
+            return folder;
+        }
+
+        var running = Folder("100-aa");
+        var ended = Folder("200-bb");
+        var oldRunning = Folder("100-cc");
+        Directory.SetCreationTimeUtc(oldRunning, DateTime.UtcNow - ServerKeyFiles.LeftOverAge - TimeSpan.FromMinutes(1));
+        var earlier = Folder("0123456789abcdef");
+        var stuck = Folder("300-dd");
+        var locked = Path.Combine(stuck, "server-key.pem");
+        File.SetAttributes(locked, FileAttributes.ReadOnly);
+        try
+        {
+            ServerKeyFiles.Sweep(parent, running: id => id == 100);
+            Assert.True(Directory.Exists(running));
+            Assert.False(Directory.Exists(ended));
+            Assert.False(Directory.Exists(oldRunning));
+            // An earlier version's folder, young: left until it is old.
+            Assert.True(Directory.Exists(earlier));
+            // The folder that could not be removed stopped none of the others.
+            Assert.True(Directory.Exists(stuck));
+        }
+        finally
+        {
+            File.SetAttributes(locked, FileAttributes.Normal);
+        }
+
+        // A start names its folder by its process.
+        using var certificate = ServerCertificate.Make(DateTimeOffset.UtcNow);
+        using var files = ServerKeyFiles.Write(certificate, parent);
+        Assert.StartsWith($"{Environment.ProcessId}-", Path.GetFileName(files.Folder), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void L6_The_own_servers_pin_is_never_the_users_and_goes_when_the_server_ends()
+    {
+        var trust = new ServerTrust();
+        var address = new Uri("https://127.0.0.1:9931");
+        trust.Pin(address, One);
+        trust.PinOwn(address, Other);
+        Assert.Equal(Other, trust.PinOf(address));
+        // What a typed connection to that address keeps: the user's own, never axChat's server's.
+        Assert.Equal(One, trust.UserPinOf(address));
+        trust.UnpinOwn(address, Other);
+        Assert.Equal(One, trust.PinOf(address));
+        // An end of an earlier server leaves a later one's pin there.
+        trust.PinOwn(address, Other);
+        trust.UnpinOwn(address, One);
+        Assert.Equal(Other, trust.PinOf(address));
     }
 
     /// <summary>A TLS server on the loopback with a certificate of its own that answers every request "ok"; its certificate can be changed.</summary>

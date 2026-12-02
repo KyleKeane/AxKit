@@ -341,6 +341,8 @@ public sealed partial class ChatForm : ConversationForm
                 // Root rule 3: the kept key is read off the window's thread, as the request runs.
                 kept = await Task.Run(() => ChatKeys.Read(AppPaths.ChatKeysFolder, address));
                 var key = typedKey.Length > 0 ? typedKey : kept;
+                // C5b, M2: a refusal noted by an earlier request is no reason for this one's failure.
+                _trust.ForgetRefused(address);
                 answer = await Task.Run(() => ChatRun.ModelsAsync(Http(local), address, key, _closing.Token));
             }
             finally
@@ -355,7 +357,7 @@ public sealed partial class ChatForm : ConversationForm
 
             // CH-7.4: numbers and fixed words only.
             Log.Info($"axChat: the model list answered {answer.Status} in {clock.ElapsedMilliseconds} ms, {answer.Models?.Count ?? 0} models");
-            if (answer.Failure is not null && _trust.Refused(address) is { } seen)
+            if (answer.Failure is { } refusal && refusal.Contains(ChatErrors.CertificateNotTrusted, StringComparison.Ordinal) && _trust.Refused(address) is { } seen)
             {
                 // CH-7.2 (C5): a certificate Windows could not verify is asked about once; one other than the trusted
                 // one is refused with both fingerprints, never asked again.

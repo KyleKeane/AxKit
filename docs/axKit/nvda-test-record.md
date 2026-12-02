@@ -811,6 +811,20 @@ more) and axPreview. Still owed:
 2. By ear, `docs/axDown/nvda-test-plan.md` section 10a, step 5b: whether the reasons are the right length, and whether
    naming the line by its number is clear enough.
 
+## Owed: axDown's moves read once, blank lines after indented code, and the heading commands read again (batch K3g, 2026-12-01)
+
+What the second look at ec4195b7 found (`docs/axDown/SPEC.md` AD-12.2 and AD-12.7): a move reads its text once (about
+13 ms on docs/axKit/SPEC.md, from about 32); the blank lines after indented code are no code, so section 7 of the
+tutorial moves every way; the lines after a moved list item keep their items; a line passes an underlined heading
+with the blank line above it; the heading commands know an underlined heading in a list item and refuse a result
+that would not read as said. Held by `MarkdownMoveCheckTests`, `MarkdownEditTests` and `MarkdownMoveTests`, each
+finding's case seen failing on the old code in a probe; played on the hidden desktop, without NVDA: the scripts of
+axDown (22, one check more) and axPreview. Still owed:
+
+1. With NVDA listening: `.\nvda-pass.ps1 axDown` (22): "Moved above line 7" heard whole after Alt+Up on "Run it.".
+2. By ear, `docs/axDown/nvda-test-plan.md` section 10a, step 5c: whether "written with number signs it would not" is
+   a clear enough remedy, and whether "It would still read as a heading" says enough.
+
 ## Owed: axChat's https to every server, the certificate question, and the firewall rule offered (batch C5, 2026-12-01)
 
 What batch C5 built (`docs/axChat/SPEC.md` CH-7.2, CH-10.1, CH-10.7): plain http refused for every address with why;
@@ -827,6 +841,21 @@ new). Still owed:
 2. By ear, `docs/axChat/nvda-test-plan.md` sections 1 step 3 and 4b: whether sixteen groups of four are too long to
    hear at once (a shorter form, the first and the last groups, is the maintainer's choice), and whether the firewall
    notice reads well with the command last.
+
+## Owed: axChat's trust question in its order, a refusal said only for the certificate, one pin per server (batch C5b, 2026-12-01)
+
+What the second look at 3923521d found (`docs/axChat/SPEC.md` CH-7.2, CH-10.1, CH-10.7): the trust question's buttons
+stand Do not trust first, then Trust this certificate, so that Tab goes in the order the words say; a refused
+certificate is the reason only when the request failed for it; the pin is one per host and port across the kept
+connections; a request that is not https is refused at the moment it is sent; pins in a file never sealed are not
+used; the start's key folders are named by their process; axChat's own server's pin goes when it ends. Held by
+`CertificateTests` (eight new); played on the hidden desktop, without NVDA: every axChat script (01, one check more).
+Still owed:
+
+1. With NVDA listening: `.\nvda-pass.ps1 axChat` (01): "Do not trust, button" after Tab from the question's words,
+   "Trust this certificate, button" after the next Tab.
+2. By ear, `docs/axChat/nvda-test-plan.md` section 4b, step 3a: a server down after Do not trust says "could not be
+   reached" with the socket's words.
 
 ## Owed: axJSON's moves from anywhere on a value's line, and the caret of a selection (batch K4b, 2026-12-01)
 

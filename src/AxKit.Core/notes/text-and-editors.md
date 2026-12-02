@@ -33,7 +33,9 @@
   a fenced line or indented code with the column where its code starts (`Code`, `CodeStart`; a fence up to three
   columns past its item's words or on the item's own line, closed by as long a run of its character, an unclosed one
   ending with its item; indented code four columns past the words, never inside a paragraph), the front matter and
-  comments (`Hidden`), and the block numbers the line moves keep together (`Fenced`, `Block`, `BlockName`); a
+  comments (`Hidden`, and `FrontMatter` for the front matter's lines, K3g, L1), and the block numbers the line moves
+  keep together (`Fenced` for a line move's fence rule, `Block` and `BlockName` for Alt+Page's; the blank lines after
+  an indented code block's last line are not of it, CommonMark's rule, K3g, M2); a
   paragraph continues lazily, a block start only less than four columns past the words of the last item it reaches
   ending it (batch K3e, M2). Since K3e also: a thematic break is no item and ends a paragraph (M1); a setext heading's
   underline carries `Setext` (its level) and `SetextFrom` (its first line of words) (L1); in a paragraph of its own
@@ -48,7 +50,7 @@
   each with `Next…` and `Previous…` from a caret position returning an `Element` with `Start` and `Spoken`; block
   kinds by line, links by position; `HeadingLineAt`, the caret's line when it is a heading, for the heading sound (AX-7.9);
   the paragraph as a kind (`NextParagraph`, `PreviousParagraph`, `TextUnits`' paragraph, for Ctrl+P, batch K2).
-  `ListItem.Content` is CommonMark's content column; `CodeBlocks` numbers each fenced block's lines for the moves, and `RawBlocks` every block whose inner lines Alt+Page keeps together, with its name (a fenced block, the front matter, a comment; the last look at K2, L1); `Extensions` and `IsMarkdownFile`, the
+  `ListItem.Content` is CommonMark's content column; `Headings` also takes a text already read (`BlockLine`s), so that a move reads its text once (K3g, M1); `Extensions` and `IsMarkdownFile`, the
   Markdown file kinds, decide where the editors give the heading keys their meaning (M3) and axDown's file types.
 - `MarkdownSections` with `TextPlace` (docs/axDown/SPEC.md AD-2.3b, batch K2, 2026-11-30): a heading's section, the
   heading and everything under it up to the next heading of the same or a higher level (headings `MarkdownOutline`'s,
@@ -65,15 +67,21 @@
   line, a whitespace-only one too, keeps every character from where its code starts, the third look at K3, H1, and
   the look at 277fd6ba, L2; a tab across the code's start kept after a move of a multiple of 4, the second look at
   327a7a3c, L2; a number that gets shorter takes spaces after it, and Alt+Left numbers the ordered sibling it takes
-  under it 1, batch K3e, H1 and L2); the line moves carry a setext heading's underline with its words (K3e, L1).
+  under it 1, batch K3e, H1 and L2); the line moves carry a setext heading's underline with its words (K3e, L1), and
+  a line passes a setext heading with the blank line above it where alone it would join the heading's words (K3g, L5).
+  Each move reads its text once with `MarkdownBlocks.Read` and hands that reading to the check (K3g, M1).
   Tested in `MarkdownMoveTests`, with generated nested lists that put a tab in every place one can take and numbers
   of one to three digits; `SiblingsLeftBehind` there names the Alt+Left fault left for its item.
 - `MarkdownMoveCheck` with `MovedItem` (AD-12.7, batch K3f, the second look at 848cdd57): the one check every move
   asks before its change. `Refusal` reads the result again with `MarkdownBlocks.Read` and names, in the words said
   before "nothing moved" or "nothing changed", the first thing that would read otherwise: a line outside the move's
   own lines whose item, kind of code, setext underline or hiding changed, a heading changed or new, or a list move's
-  item not at its level and parent with its lines under it (`MovedItem`). A line move's own lines are exempt, a
-  section's and a list move's are not. A new kind of move passes its result through it. `MarkdownMoveCheckTests`.
+  item not at its level and parent with its lines under it (`MovedItem`), and the lines after the moved item's own
+  keeping their items (K3g, L2). A line move's own lines are exempt, a section's and a list move's are not; a line
+  blank before and after is compared for code only where it enters or leaves a fence (K3g, M2); an underlined
+  heading's refusal names the remedy, number signs, and `HeadingName` says "an empty heading" for one with no words
+  (K3g, L5, L7). `Refusal` takes the move's own reading of the text before. A new kind of move passes its result
+  through it. `MarkdownMoveCheckTests`.
 - `MarkdownPlain` (from AxClaude.Core's `ClaudeCodeMarkdown`, moved unchanged on 2026-11-30 for axChat, its second
   use; docs/axChat/SPEC.md CH-4.2): a model's Markdown made plain to read and to hear: bold, italics and code spans
   lose their marks, never inside a code span; a fence line goes and its code stays; a table row is "Column: cell."; a
@@ -84,8 +92,10 @@
   text, each a pure function from the text and the caret or the selection to one change (what replaces which
   characters, the caret after, the sentence, and whether nothing could change, for the edge sound), and each a
   toggle: `Heading` (a level set, changed, or taken away), `HeadingDeeper` and `HeadingShallower` (a number sign
-  more or fewer; on a setext heading, known through `MarkdownOutline.Headings`, `SetSetext` writes it with number
-  signs and takes its underline away, K3f, L4), `Bold`, `Italic` and `Code` (around the selection, or the caret's word, or empty marks to type
+  more or fewer; on a setext heading, known through `MarkdownBlocks.Read` in a list item too, `SetSetext` writes it
+  with number signs after the item's marker and takes its underline away, K3f, L4 and K3g, L3; `SetHeading` reads
+  the result again and refuses, with the edge sound, one that would not come out as said, and `Escaped` keeps a
+  trailing number sign a word, K3g, L4), `Bold`, `Italic` and `Code` (around the selection, or the caret's word, or empty marks to type
   into; two or three asterisks are bold, one or three italic), `ListItem` and `BlockQuote` (on every line the
   selection touches; empty lines carried along and not counted). A line's ending is never touched.
 - `TextTemplate` with `TemplateText` (docs/axDown/SPEC.md AD-13, 2026-11-23): an editor's template, plain text with three marks: `{caret}` where the caret lands (the first one; after the text without one), `{selection}` the text selected when the template was chosen, `{clipboard}` the clipboard's text. `Expand` fills them and gives the text and the caret's offset; what comes in through a mark is never read for marks, other braces are the template's own, line endings become CR LF. `NameOf` names a template file by its file name. Placeholders and forms are paused, the maintainer's word.
@@ -186,7 +196,8 @@
   from the updater on its second use. `Client`, the updater's and the report sender's; since 2026-11-30 axChat's
   (docs/axChat/SPEC.md CH-7.2), `ForChat` (batch C5: a new client for each window and kind, no proxy for a server on
   this computer or the local network, the system's proxy for one on the internet, neither following a redirect, the
-  server's certificate taken only where the window's `ServerTrust.Check` says so, axChat's https alone). A
+  server's certificate taken only where the window's `ServerTrust.Check` says so, axChat's https alone, and a request
+  whose address is not https refused at the moment it is sent, `NotHttpsWords`, C5b, L3). A
   new place that makes a request is a decision of root rule 8 with its documents, and `LocalFirstTests` lists it.
 - `MediaFiles` (docs/axMedia/SPEC.md AM-4; from AxFile.Core, axMedia, 2026-10-22): the rules of sound and video files
   that need no engine, the extension sets with `IsMedia`, the time format and the typed time, the speed steps.

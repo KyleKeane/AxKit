@@ -259,3 +259,4 @@ errors the next time"). A snag that comes back without its tool is a defect of t
 | A test passed here and failed on GitHub, a raw string literal compared with `\n` in a file checked out with CRLF (12-01) | Tests compare after `ReplaceLineEndings`; the push check always runs on a fresh checkout of HEAD |
 | A probe written into another probe's folder (12-01) | Probes go into a new folder of their own (section 3) |
 | A regex leftover (`$1`) hid a lost step in a document for weeks (found 12-01) | `RegexLeftoverTests` |
+| A check placed inside a goal of a window script split the goal, and graph-check took the goal's count down to 0 and kept it (12-01, a builder) | A new check goes before or after a goal, never inside it; graph-check's baseline item |

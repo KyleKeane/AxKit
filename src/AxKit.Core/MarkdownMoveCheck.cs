@@ -21,15 +21,15 @@ public sealed record MovedItem(int Line, int End, int Parent, int Level);
 public static class MarkdownMoveCheck
 {
     /// <summary>
-    /// Why the text <paramref name="after"/> would mean something other than <paramref name="before"/> moved as
-    /// promised, in words to be said before "nothing moved" or "nothing changed"; null when it reads as promised.
+    /// Why the text <paramref name="after"/> would mean something other than the text before, <paramref name="old"/>
+    /// (the move's own reading of it, so that a move reads each text once: K3g, M1), moved as promised, in words to be
+    /// said before "nothing moved" or "nothing changed"; null when it reads as promised.
     /// <paramref name="order"/>: for each line after, the index of the line before that it is (the same number of
     /// lines); <paramref name="first"/> to <paramref name="last"/>, the lines before that a line move moves as its own
     /// (first above last for none); <paramref name="item"/>, a list depth move's promise.
     /// </summary>
-    public static string? Refusal(string before, string after, IReadOnlyList<int> order, int first, int last, MovedItem? item = null)
+    public static string? Refusal(IReadOnlyList<BlockLine> old, string after, IReadOnlyList<int> order, int first, int last, MovedItem? item = null)
     {
-        var old = MarkdownBlocks.Read(before);
         var now = MarkdownBlocks.Read(after);
         if (now.Count != old.Count || order.Count != old.Count)
         {
@@ -55,8 +55,16 @@ public static class MarkdownMoveCheck
             }
         }
 
-        return HeadingRefusal(before, after, order, place, first, last);
+        if (item is not null && AfterItemRefusal(old, now, item) is { } outside)
+        {
+            return outside;
+        }
+
+        return HeadingRefusal(old, now, order, place, first, last);
     }
+
+    /// <summary>A heading named in a sentence: "the heading Results", or "an empty heading" for one with no words (K3g, L7).</summary>
+    public static string HeadingName(string text) => text.Length == 0 ? "an empty heading" : $"the heading {text}";
 
     /// <summary>The moved item read as promised: an item, at its level, under its parent, with the lines under it still under it.</summary>
     private static string? ItemRefusal(IReadOnlyList<BlockLine> old, IReadOnlyList<BlockLine> now, MovedItem item)
@@ -96,9 +104,45 @@ public static class MarkdownMoveCheck
         return null;
     }
 
+    /// <summary>
+    /// The lines after a moved item's own keep their items (K3g, L2): deeper, all of them; shallower, the lines that were
+    /// under its old parent after it come under it in that parent's place, as the move says, and no other line changes.
+    /// </summary>
+    private static string? AfterItemRefusal(IReadOnlyList<BlockLine> old, IReadOnlyList<BlockLine> now, MovedItem item)
+    {
+        var deeper = item.Level > old[item.Line].Items.Count;
+        var parentAt = old[item.Line].Items.Count - 2;
+        var oldParent = old[item.Line].Parent;
+        for (var i = item.End; i < old.Count; i++)
+        {
+            if (old[i].Blank && old[i].Code == LineCode.None)
+            {
+                continue;
+            }
+
+            var promised = old[i].Items.ToArray();
+            if (!deeper && parentAt >= 0 && promised.Length > parentAt && promised[parentAt] == oldParent)
+            {
+                promised[parentAt] = item.Line;
+            }
+
+            if (!now[i].Items.SequenceEqual(promised))
+            {
+                return now[i].Items.Count == 0 ? $"Line {i + 1} would leave its list" : $"Line {i + 1} would go under another item";
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>What a line would become, in words after "would"; null when it reads as it did.</summary>
     private static string? Change(BlockLine was, BlockLine now)
     {
+        if (was.FrontMatter != now.FrontMatter)
+        {
+            return now.FrontMatter ? "be hidden in the front matter" : "no longer be in the front matter";
+        }
+
         if (was.Hidden != now.Hidden)
         {
             return now.Hidden ? "be hidden in a comment" : "no longer be hidden in a comment";
@@ -109,7 +153,10 @@ public static class MarkdownMoveCheck
             return now.Setext > 0 ? "underline the words above it as a heading" : "no longer underline a heading";
         }
 
-        if (was.Code != now.Code)
+        // A line blank in both readings means the same as code or not, unless it enters or leaves a fence, whose blank
+        // lines are kept as they are (K3g, M2).
+        var blank = was.Blank && now.Blank && was.Code != LineCode.Fenced && now.Code != LineCode.Fenced;
+        if (was.Code != now.Code && !blank)
         {
             return now.Code == LineCode.Fence ? "open or close a code block"
                 : was.Code == LineCode.Fence ? "no longer open or close a code block"
@@ -127,24 +174,28 @@ public static class MarkdownMoveCheck
     }
 
     /// <summary>Every heading of the text before in its new place with its level and its words, and no other; the headings a line move moves as its own aside.</summary>
-    private static string? HeadingRefusal(string before, string after, IReadOnlyList<int> order, int[] place, int first, int last)
+    private static string? HeadingRefusal(IReadOnlyList<BlockLine> old, IReadOnlyList<BlockLine> read, IReadOnlyList<int> order, int[] place, int first, int last)
     {
-        var oldHeadings = MarkdownSections.Headings(before, MarkdownSections.Lines.Of(before));
-        var newHeadings = MarkdownSections.Headings(after, MarkdownSections.Lines.Of(after));
+        var oldHeadings = MarkdownSections.Headings(old);
+        var newHeadings = MarkdownSections.Headings(read);
+        var byLine = newHeadings.ToDictionary(heading => heading.Line);
+        var moved = oldHeadings.Select(heading => place[heading.Line]).ToHashSet();
         bool Own(int line) => line >= first && line <= last;
         foreach (var heading in oldHeadings.Where(heading => !Own(heading.Line)))
         {
-            var line = place[heading.Line];
-            var now = newHeadings.Find(other => other.Line == line);
+            var now = byLine.GetValueOrDefault(place[heading.Line]);
             if (now is null || now.Level != heading.Level || now.Text != heading.Text || now.Last - now.Line != heading.Last - heading.Line)
             {
-                return $"The heading {heading.Text} would change";
+                // An underlined heading takes a line next to it into its words; one of number signs would not (K3g, L5).
+                var name = HeadingName(heading.Text);
+                var remedy = heading.Last > heading.Line ? "; written with number signs it would not" : string.Empty;
+                return $"{char.ToUpperInvariant(name[0])}{name[1..]} would change{remedy}";
             }
         }
 
         foreach (var heading in newHeadings.Where(heading => !Own(order[heading.Line])))
         {
-            if (!oldHeadings.Any(other => place[other.Line] == heading.Line))
+            if (!moved.Contains(heading.Line))
             {
                 return $"Line {order[heading.Line] + 1} would read as a heading";
             }

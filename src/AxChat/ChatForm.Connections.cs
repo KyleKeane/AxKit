@@ -75,9 +75,15 @@ public sealed partial class ChatForm
     private void KeepConnection(Connection connection)
     {
         var address = connection.Address.AbsoluteUri.TrimEnd('/');
-        // CH-7.2 (C5): the certificate trusted for its server kept with it, sealed in the settings.
-        var certificate = connection.Started ? string.Empty : _trust.PinOf(connection.Address) ?? string.Empty;
+        // CH-7.2 (C5): the certificate the user trusted for its server kept with it, sealed in the settings, and with
+        // every kept connection to that server's host and port (C5b, M3); axChat's own server's never (L6).
+        var certificate = connection.Started ? string.Empty : _trust.UserPinOf(connection.Address) ?? string.Empty;
         _settings.LastConnection = Connections.Keep(_settings.Connections, connection.Dialect.Name, address, connection.Model, connection.Started, certificate);
+        if (!connection.Started)
+        {
+            Connections.ShareCertificate(_settings.Connections, connection.Address, certificate);
+        }
+
         if (connection.Started)
         {
             _settings.ChatModel = connection.Model;
@@ -221,7 +227,11 @@ public sealed partial class ChatForm
             cancelled: () => Announce(EventKind.Cancelled, "Cancelled", true));
     }
 
-    /// <summary>The certificate trusted for a kept connection's server forgotten (CH-7.2, C5): its pin removed from the settings and from this window; the next connection asks again.</summary>
+    /// <summary>
+    /// The certificate trusted for a kept connection's server forgotten (CH-7.2, C5): its pin removed from the settings,
+    /// for every kept connection to that server's host and port, since the pin is one per host and port (C5b, M3), and
+    /// from this window; the next connection asks again.
+    /// </summary>
     private void ForgetCertificate(string name)
     {
         if (Connections.Find(_settings.Connections, name) is not { } connection)
@@ -233,6 +243,7 @@ public sealed partial class ChatForm
         connection.Certificate = string.Empty;
         if (AddressRule.Check(connection.Address).Address is { } address)
         {
+            Connections.ShareCertificate(_settings.Connections, address, string.Empty);
             _trust.Pin(address, null);
         }
 
@@ -253,24 +264,26 @@ public sealed partial class ChatForm
     }
 
     /// <summary>
-    /// The question of a certificate Windows could not verify (CH-7.2, C5), asked once, in a notice whose list starts
-    /// on Do not trust (trusting is the choice that needs care), with the fingerprint in groups, the subject and the
-    /// dates: Trust pins it for the address and connects again (<paramref name="again"/>), and the connection keeps it;
-    /// Do not trust connects nothing (<paramref name="refused"/>).
+    /// The question of a certificate Windows could not verify (CH-7.2, C5), asked once, in a notice whose answers are
+    /// <see cref="ServerTrust.Answers"/> in their order, Do not trust first (the default, Enter and Escape, and the first
+    /// button Tab reaches from the words; the second look at 3923521d, M1), with the fingerprint in groups, the subject
+    /// and the dates: Trust pins it for the address and connects again (<paramref name="again"/>), and the connection
+    /// keeps it; Do not trust connects nothing (<paramref name="refused"/>).
     /// </summary>
     private void AskTrust(SeenCertificate seen, Uri address, Action again, Action refused)
     {
         // CH-7.4: fixed words only.
         Log.Info("axChat: a server's certificate was not verified by Windows: asked");
-        ShowNotice(Notice.Ask(ServerTrust.QuestionTitle(address.Host), ServerTrust.QuestionWords(address.Host, seen),
-            "&Trust this certificate", () =>
+        ShowNotice(new Notice(ServerTrust.QuestionTitle(address.Host), ServerTrust.QuestionWords(address.Host, seen),
+        [
+            new OverlayChoice("&" + ServerTrust.Answers[0], refused, IsDefault: true, IsCancel: true),
+            new OverlayChoice("&" + ServerTrust.Answers[1], () =>
             {
                 _trust.Pin(address, seen.Fingerprint);
                 Announce(EventKind.Busy, $"Trusted for {address.Host}: connecting", false);
                 again();
-            },
-            "&Do not trust", refused,
-            cancelIsDefault: true));
+            }),
+        ]));
     }
 
     /// <summary>The words after Do not trust (C5).</summary>
@@ -280,16 +293,18 @@ public sealed partial class ChatForm
     /// <summary>A kept connection removed (Session, Connections): the one used last too, so that the next start opens the form or another.</summary>
     private void RemoveConnection(string name)
     {
-        if (Connections.Find(_settings.Connections, name) is { Certificate.Length: > 0 } pinned && AddressRule.Check(pinned.Address).Address is { } address)
-        {
-            // C5: its trusted certificate goes with it.
-            _trust.Pin(address, null);
-        }
-
+        var address = Connections.Find(_settings.Connections, name) is { } removed ? AddressRule.Check(removed.Address).Address : null;
         if (!Connections.Remove(_settings.Connections, name))
         {
             Refuse($"No connection is kept by the name {name}");
             return;
+        }
+
+        if (address is not null)
+        {
+            // C5: its trusted certificate goes with it, unless another kept connection to that server's host and port
+            // trusts it too: the pins are made again from the connections kept (C5b, M3).
+            _trust.Pin(address, Connections.CertificateFor(_settings.Connections, address));
         }
 
         if (string.Equals(_settings.LastConnection, name, StringComparison.OrdinalIgnoreCase))

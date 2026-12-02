@@ -205,6 +205,48 @@ public static class Connections
     public static bool Remove(List<KeptConnection> kept, string name) =>
         Find(kept, name) is { } connection && kept.Remove(connection);
 
+    /// <summary>The kept connections to the server at an address's host and port (<see cref="ServerTrust.KeyOf"/>), an https address; the server axChat starts never among them.</summary>
+    public static IEnumerable<KeptConnection> OnServer(IEnumerable<KeptConnection> kept, Uri address) =>
+        kept.Where(connection => !connection.Started && AddressRule.Check(connection.Address).Address is { } one
+            && string.Equals(ServerTrust.KeyOf(one), ServerTrust.KeyOf(address), StringComparison.Ordinal));
+
+    /// <summary>
+    /// The certificate the kept connections to an address's server trust (CH-7.2; the second look at 3923521d, M3):
+    /// one per host and port, as the window pins it; empty for none.
+    /// </summary>
+    public static string CertificateFor(IEnumerable<KeptConnection> kept, Uri address) =>
+        OnServer(kept, address).Select(connection => connection.Certificate).FirstOrDefault(certificate => certificate.Length > 0) ?? string.Empty;
+
+    /// <summary>Every kept connection to an address's server given the same trusted certificate, or none for an empty or unsound one: one pin per host and port (M3).</summary>
+    public static void ShareCertificate(IEnumerable<KeptConnection> kept, Uri address, string certificate)
+    {
+        foreach (var connection in OnServer(kept, address))
+        {
+            connection.Certificate = ServerTrust.IsFingerprint(certificate) ? certificate : string.Empty;
+        }
+    }
+
+    /// <summary>
+    /// The trusted certificates of connections to one server's host and port that disagree, all taken away (M3: a file
+    /// of an earlier build or written by hand), so that no pin is a choice between them and the next connection asks;
+    /// true when there were some.
+    /// </summary>
+    public static bool UseNoDisagreeing(List<KeptConnection> kept)
+    {
+        var found = false;
+        foreach (var connection in kept.Where(connection => connection.Certificate.Length > 0).ToList())
+        {
+            if (AddressRule.Check(connection.Address).Address is { } address
+                && OnServer(kept, address).Any(other => other.Certificate.Length > 0 && other.Certificate != connection.Certificate))
+            {
+                ShareCertificate(kept, address, string.Empty);
+                found = true;
+            }
+        }
+
+        return found;
+    }
+
     /// <summary>
     /// The list of a settings file made sound: an entry without a name, with a name taken before it, a name too long, an
     /// address the form would refuse, or a second connection to the server axChat starts, is left out.

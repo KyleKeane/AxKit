@@ -95,13 +95,26 @@ public static class MarkdownSections
         public bool Holds(int line) => line >= Line && line <= Last;
     }
 
-    /// <summary>The headings of the text by line, outside fenced code blocks.</summary>
-    internal static List<HeadingLine> Headings(string text, Lines lines) =>
-        [.. MarkdownOutline.Headings(text).Select(heading =>
+    /// <summary>The headings by line of a text read by <see cref="MarkdownBlocks.Read"/>, outside fenced code blocks; a move reads its text once and finds them in that reading (K3g, M1).</summary>
+    internal static List<HeadingLine> Headings(IReadOnlyList<BlockLine> read) =>
+        [.. MarkdownOutline.Headings(read).Select(heading =>
         {
-            var line = lines.IndexOf(heading.Start);
-            return new HeadingLine(line, heading.Level, heading.Text, heading.Spoken, heading.Underline < 0 ? line : lines.IndexOf(heading.Underline));
+            var line = LineOf(read, heading.Start);
+            return new HeadingLine(line, heading.Level, heading.Text, heading.Spoken, heading.Underline < 0 ? line : LineOf(read, heading.Underline));
         })];
+
+    /// <summary>The index of the read line that starts at <paramref name="start"/>.</summary>
+    private static int LineOf(IReadOnlyList<BlockLine> read, int start)
+    {
+        var (low, high) = (0, read.Count - 1);
+        while (low < high)
+        {
+            var middle = (low + high + 1) / 2;
+            (low, high) = read[middle].Start <= start ? (middle, high) : (low, middle - 1);
+        }
+
+        return low;
+    }
 
     /// <summary>
     /// The section a line is in: the nearest heading at or above it (null before the first heading), the section's
@@ -139,7 +152,7 @@ public static class MarkdownSections
     public static Element? SectionStart(string text, int caret)
     {
         var lines = Lines.Of(text);
-        var (heading, start, _) = SectionOf(Headings(text, lines), lines.Count, lines.IndexOf(caret));
+        var (heading, start, _) = SectionOf(Headings(MarkdownBlocks.Read(text)), lines.Count, lines.IndexOf(caret));
         var to = lines.Starts[start];
         return to == Math.Clamp(caret, 0, text.Length) ? null : new TextPlace(to, heading?.Spoken ?? TextUnits.LineWords(text, to));
     }
@@ -153,7 +166,7 @@ public static class MarkdownSections
     public static Element? SectionEnd(string text, int caret)
     {
         var lines = Lines.Of(text);
-        var headings = Headings(text, lines);
+        var headings = Headings(MarkdownBlocks.Read(text));
         var (_, start, end) = SectionOf(headings, lines.Count, lines.IndexOf(caret));
         var last = CoreEnd(lines, start, end) - 1;
         if (last < start)

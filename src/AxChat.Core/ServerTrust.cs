@@ -39,12 +39,13 @@ public sealed record SeenCertificate(string Fingerprint, string Subject, DateTim
 public sealed class ServerTrust
 {
     private readonly ConcurrentDictionary<string, string> _pins = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, string> _own = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, SeenCertificate> _refused = new(StringComparer.Ordinal);
 
     /// <summary>The key of an address here: its scheme's host and port, in small letters.</summary>
     public static string KeyOf(Uri address) => $"{address.IdnHost.ToLowerInvariant()}:{address.Port.ToString(CultureInfo.InvariantCulture)}";
 
-    /// <summary>The fingerprint trusted for an address from now on; an empty or unsound one takes the pin away.</summary>
+    /// <summary>The fingerprint the user trusted for an address from now on; an empty or unsound one takes the pin away.</summary>
     public void Pin(Uri address, string? fingerprint)
     {
         if (IsFingerprint(fingerprint))
@@ -57,11 +58,37 @@ public sealed class ServerTrust
         }
     }
 
-    /// <summary>The fingerprint trusted for an address, or null.</summary>
-    public string? PinOf(Uri address) => _pins.TryGetValue(KeyOf(address), out var pin) ? pin : null;
+    /// <summary>
+    /// The certificate of the server axChat starts, trusted for its address while it runs (CH-10.1; the second look at
+    /// 3923521d, L6): above the user's pin for that address, never kept with a connection (<see cref="UserPinOf"/>).
+    /// </summary>
+    public void PinOwn(Uri address, string fingerprint)
+    {
+        if (IsFingerprint(fingerprint))
+        {
+            _own[KeyOf(address)] = fingerprint;
+        }
+    }
+
+    /// <summary>The server axChat started ended: its certificate is no longer trusted for its address (a later server's own pin there is left).</summary>
+    public void UnpinOwn(Uri address, string fingerprint) =>
+        _own.TryRemove(new KeyValuePair<string, string>(KeyOf(address), fingerprint));
+
+    /// <summary>The fingerprint trusted for an address, axChat's own server's first, or null.</summary>
+    public string? PinOf(Uri address) => _own.TryGetValue(KeyOf(address), out var own) ? own : UserPinOf(address);
+
+    /// <summary>The fingerprint the user trusted for an address, or null: what a connection keeps.</summary>
+    public string? UserPinOf(Uri address) => _pins.TryGetValue(KeyOf(address), out var pin) ? pin : null;
 
     /// <summary>The certificate the last connection to an address refused, or null when its last one was taken.</summary>
     public SeenCertificate? Refused(Uri address) => _refused.TryGetValue(KeyOf(address), out var seen) ? seen : null;
+
+    /// <summary>
+    /// The refusal noted for an address forgotten, before a new request to it (the second look at 3923521d, M2): a
+    /// request that fails before any certificate is shown (the server down, a name not found) leaves none, so that it
+    /// is never taken for the certificate.
+    /// </summary>
+    public void ForgetRefused(Uri address) => _refused.TryRemove(KeyOf(address), out _);
 
     /// <summary>
     /// The check of a connection's certificate, as the HTTP client asks it before anything is sent: true for a

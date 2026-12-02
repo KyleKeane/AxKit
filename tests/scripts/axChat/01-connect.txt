@@ -19,6 +19,18 @@ type https://127.0.0.1:39931/models/reply-short
 # A form that opened by itself holds its Enter for a moment (bundle AX-6.4).
 wait 1100
 keys enter
+# Check: Do not trust is the first answer Tab reaches, Trust this certificate the second
+# The second look at 3923521d, M1: the focus starts on the question's words; the buttons stand in the order the words
+# say, so that Tab from the words reaches Do not trust, the next Tab Trust this certificate, and Shift+Tab comes back.
+# A question that came by itself holds its keys a moment.
+expect state "notice":"Trust this certificate for 127.0.0.1?"
+wait 1100
+keys tab
+expect focus "value":"&Do not trust"
+keys tab
+expect focus "value":"&Trust this certificate"
+keys shift+tab
+expect focus "value":"&Do not trust"
 
 # Goal: Trust the certificate of your own server once
 # CH-7.2 (batch C5): the stand-in's certificate is its own, which no authority vouches for: the connection stops before

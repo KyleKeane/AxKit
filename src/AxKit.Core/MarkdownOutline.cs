@@ -93,10 +93,12 @@ public static class MarkdownOutline
 
     // ---- headings ----
 
-    public static IReadOnlyList<Heading> Headings(string text)
+    public static IReadOnlyList<Heading> Headings(string text) => Headings(Lines(text));
+
+    /// <summary>The headings of a text already read by <see cref="MarkdownBlocks.Read"/>, so that a move reads its text once (K3g, M1).</summary>
+    public static IReadOnlyList<Heading> Headings(IReadOnlyList<BlockLine> lines)
     {
         var headings = new List<Heading>();
-        var lines = Lines(text);
         for (var i = 0; i < lines.Count; i++)
         {
             var line = lines[i];
@@ -131,17 +133,6 @@ public static class MarkdownOutline
 
         return headings;
     }
-
-    /// <summary>For each logical line, the number of the fenced code block whose content it is, or -1: a line move never takes a line out of its code block (docs/axDown/SPEC.md AD-12.7).</summary>
-    internal static int[] CodeBlocks(string text) => [.. Lines(text).Select(line => line.Fenced)];
-
-    /// <summary>
-    /// For each logical line, the block whose inner lines it is and the block's name: a fenced code block's lines
-    /// between its fences, a front matter block's between its "---" lines, an HTML comment's between its opening and
-    /// its closing line; (-1, "") for any other line. Alt+Page Up and Alt+Page Down keep a line inside its block (the
-    /// last look at K2, L1).
-    /// </summary>
-    internal static (int Block, string Name)[] RawBlocks(string text) => [.. Lines(text).Select(line => (line.Block, line.BlockName))];
 
     /// <summary>The first heading on a line after the caret's line, of the level given (1 to 6) or of any level for 0; null when there is none.</summary>
     public static Element? NextHeading(string text, int caret, int level = 0) =>
@@ -192,7 +183,7 @@ public static class MarkdownOutline
     }
 
     /// <summary>The heading without its opening marks, trailing closing hashes and surrounding spaces.</summary>
-    private static string HeadingText(ReadOnlySpan<char> line, int level)
+    internal static string HeadingText(ReadOnlySpan<char> line, int level)
     {
         var text = line[level..].Trim();
         var closing = text.Length;

@@ -82,6 +82,30 @@ public sealed class MarkdownEditTests
         Assert.Equal(("One\ntwo|", "No heading", false), Run("One\ntwo\n--|-", Heading(2)));
     }
 
+    /// <summary>K3g, L3: an underlined heading inside a list item is known, and written with number signs inside the item, its marker kept.</summary>
+    [Fact]
+    public void An_underlined_heading_in_a_list_item_keeps_the_item()
+    {
+        Assert.Equal(("- ### Ti|tle\n- next", "Heading 3", false), Run("- Ti|tle\n  ---\n- next", Heading(3)));
+        Assert.Equal(("- Ti|tle\n- next", "No heading", false), Run("- Ti|tle\n  ---\n- next", Heading(2)));
+        Assert.Equal(("- a\n\n  ## |One two\n- b", "Heading 2", false), Run("- a\n\n  One\n  two\n  ==|=\n- b", Heading(2)));
+    }
+
+    /// <summary>K3g, L4: the result is read again; where the heading would not come out as said, nothing changes and the edge sound says why.</summary>
+    [Fact]
+    public void A_heading_command_that_would_not_come_out_as_said_changes_nothing()
+    {
+        // Without its underline, A would be underlined by the rule after it.
+        Assert.Equal(("|A\n---\n---", "It would still read as a heading: nothing changed", true), Run("|A\n---\n---", Heading(2)));
+        // Without its underline, A would join B's heading.
+        Assert.Equal(("|A\n===\nB\n===", "It would still read as a heading: nothing changed", true), Run("|A\n===\nB\n===", Heading(1)));
+        // A number sign at the end of the words is escaped, so that it stays a word and not the closing marks.
+        Assert.Equal(("## |Title \\#", "Heading 2", false), Run("Title #\n==|=", Heading(2)));
+        Assert.Equal(("# Issue \\#|", "Heading 1", false), Run("Issue #|", Deeper));
+        // A heading of number signs keeps its closing marks when its level changes.
+        Assert.Equal(("### Ti|tle ##", "Heading 3", false), Run("## Ti|tle ##", Deeper));
+    }
+
     [Fact]
     public void At_an_end_of_the_levels_nothing_changes_and_the_edge_is_said()
     {

@@ -83,10 +83,20 @@ public sealed class ChatSettings : WindowSettings
     private string SealedText() =>
         SettingsSeal.Text((Connections ?? []).Where(connection => connection is { Certificate.Length: > 0 }).SelectMany(connection => new[] { connection!.Address, connection.Certificate }));
 
+    /// <summary>
+    /// The words of a load whose file holds trusted certificates without a seal (the second look at 3923521d, L4): the
+    /// pins came with the seal, so a file that has pins and no seal was written by another program; they are not used.
+    /// </summary>
+    public const string UnsealedTrustWords = "The certificates trusted for axChat's connections are in the settings without axKit's seal, so they were changed outside axKit and are not used: each connection asks again";
+
+    /// <summary>The words of a load where two connections to one server trusted different certificates (M3): neither is used.</summary>
+    public const string DisagreeingTrustWords = "Two connections to one server trusted different certificates, so they were changed outside axKit and are not used: the next connection to that server asks again";
+
     public static ChatSettings Load(string path, out string? error)
     {
         var settings = SettingsFile.Load<ChatSettings>(path, out error);
-        if (!SettingsSeal.Checks(path, settings.Seal, settings.SealedText(), new ChatSettings().SealedText()))
+        var unsealed = string.IsNullOrEmpty(settings.Seal) && settings.SealedText() != new ChatSettings().SealedText();
+        if (unsealed || !SettingsSeal.Checks(path, settings.Seal, settings.SealedText(), new ChatSettings().SealedText()))
         {
             foreach (var connection in settings.Connections ?? [])
             {
@@ -96,7 +106,8 @@ public sealed class ChatSettings : WindowSettings
                 }
             }
 
-            error = SettingsSeal.Refused(error, TrustNotUsedWords);
+            // A file that was never sealed is accepted once by the seal, but never with pins in it (L4).
+            error = unsealed ? Joined(UnsealedTrustWords, error) : SettingsSeal.Refused(error, TrustNotUsedWords);
         }
 
         settings.Sanitize();
@@ -105,7 +116,20 @@ public sealed class ChatSettings : WindowSettings
             error += " " + BadCopyRemovedWords;
         }
 
+        // One pin per server's host and port (M3): connections that disagree keep none, and the next connection asks.
+        if (settings.Connections is { } kept && AxChat.Core.Connections.UseNoDisagreeing(kept))
+        {
+            error = Joined(DisagreeingTrustWords, error);
+        }
+
         return settings;
+    }
+
+    /// <summary>A sentence of the load put before what the load said already, if anything.</summary>
+    private static string Joined(string sentence, string? error)
+    {
+        Log.Error(sentence);
+        return error is null ? sentence : sentence + "\n" + error;
     }
 
     /// <summary>What a load's error adds when the <c>.bad</c> copy was removed since it held a plain system prompt it could not be cleaned of (L-b).</summary>

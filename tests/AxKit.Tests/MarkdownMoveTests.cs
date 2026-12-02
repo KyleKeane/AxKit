@@ -699,6 +699,30 @@ public sealed class MarkdownMoveTests
         }
 
         Items(0, 1, []);
+
+        // A whitespace-only line is code inside a fence and between lines of indented code; after an indented block's
+        // last line of code, before a blank line and the next block or at the text's end, it is none (K3g, M2).
+        for (var j = 0; j < lines.Count; j++)
+        {
+            if (lines[j].Kind != "space")
+            {
+                continue;
+            }
+
+            var next = j + 1;
+            var blank = false;
+            while (next < lines.Count && lines[next].Kind is "space" or "blank")
+            {
+                blank |= lines[next].Kind == "blank";
+                next++;
+            }
+
+            if (!(next < lines.Count && (lines[next].Kind == "code" || (lines[next].Kind == "fence" && !blank))))
+            {
+                lines[j] = lines[j] with { CodeStart = -1 };
+            }
+        }
+
         return (string.Join('\n', rows), lines);
     }
 

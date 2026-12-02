@@ -278,6 +278,12 @@ Each is one line to undo unless it says otherwise.
   every start. The alternative, a sandbox (an AppContainer without network rights), also blocks the loopback the
   server needs unless an administrator exempts it, so it is harder. Until you choose, the guide says plainly what is
   not covered.
+- **The second fixes of axDown's move check and axChat's https (K3g, C5b)**: decisions you can turn back: a refused move
+  across an underlined heading names the remedy as "written with number signs it would not"; a line passes an underlined
+  heading with the blank line above it only where passing it alone would be refused; forgetting a trusted certificate
+  forgets it for every connection to that server; kept connections to one server that trust different certificates keep
+  none, and the next connection asks; a pin from a settings file that was never sealed is refused as "changed outside
+  axKit"; a leftover key folder is swept after 10 minutes or when its process has ended.
 - **axChat speaks https alone (C5)**: decisions you can turn back: the certificate's fingerprint is read in full, 16
   groups of four; a pinned certificate is the only one accepted, even one Windows would verify; the settings seal covers
   the pins (the approved program's files are not sealed yet); the firewall command leaves 127.0.0.1 and ::1 out of the

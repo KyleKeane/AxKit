@@ -25,7 +25,8 @@ public static class MarkdownMove
     public static MarkdownChange LineUp(string text, int start, int length)
     {
         var lines = MarkdownSections.Lines.Of(text);
-        var headings = MarkdownSections.Headings(text, lines);
+        var read = MarkdownBlocks.Read(text);
+        var headings = MarkdownSections.Headings(read);
         var touched = Touched(lines, text, start, length);
         var (first, last) = Whole(headings, touched);
         if (first == 0)
@@ -33,24 +34,34 @@ public static class MarkdownMove
             return Nothing(start, "The first line: nothing moved");
         }
 
-        if (LeavesCode(MarkdownOutline.CodeBlocks(text), first, last, first - 1))
+        if (LeavesCode(read, first, last, first - 1))
         {
             return Nothing(start, "The top of the code block: nothing moved");
         }
 
-        var order = Order(lines.Count);
-        var (from, _) = Whole(headings, (first - 1, first - 1));
-        var passed = order.GetRange(from, first - from);
-        order.RemoveRange(from, passed.Count);
-        order.InsertRange(last - passed.Count + 1, passed);
-        return MovedLines(text, lines, order, start, length, first, last, from, $"{Count(touched)}above line {last - passed.Count + 2}");
+        MarkdownChange Pass(int from, int named)
+        {
+            var order = Order(lines.Count);
+            var passed = order.GetRange(from, first - from);
+            order.RemoveRange(from, passed.Count);
+            order.InsertRange(last - passed.Count + 1, passed);
+            return MovedLines(text, lines, read, order, start, length, first, last, from, $"{Count(touched)}above line {last - passed.Count + 2 + named - from}");
+        }
+
+        var (unit, _) = Whole(headings, (first - 1, first - 1));
+        var moved = Pass(unit, unit);
+        // An underlined heading with a blank line above it takes the blank line along when alone it would take the
+        // moved line into its words, so that the line joins the paragraph above it, as past a heading of number signs
+        // in two steps (K3g, L5).
+        return moved.Edge && unit > 0 && unit < first - 1 && lines.IsBlank(unit - 1) ? Pass(unit - 1, unit) : moved;
     }
 
     /// <summary>Alt+Down: the line or the lines moved below the line after them. "Moved below line 12"; at the last line, or at the bottom of their code block, nothing.</summary>
     public static MarkdownChange LineDown(string text, int start, int length)
     {
         var lines = MarkdownSections.Lines.Of(text);
-        var headings = MarkdownSections.Headings(text, lines);
+        var read = MarkdownBlocks.Read(text);
+        var headings = MarkdownSections.Headings(read);
         var touched = Touched(lines, text, start, length);
         var (first, last) = Whole(headings, touched);
         if (last == lines.Count - 1)
@@ -58,17 +69,27 @@ public static class MarkdownMove
             return Nothing(start, "The last line: nothing moved");
         }
 
-        if (LeavesCode(MarkdownOutline.CodeBlocks(text), first, last, last + 1))
+        if (LeavesCode(read, first, last, last + 1))
         {
             return Nothing(start, "The bottom of the code block: nothing moved");
         }
 
-        var order = Order(lines.Count);
-        var (_, to) = Whole(headings, (last + 1, last + 1));
-        var passed = order.GetRange(last + 1, to - last);
-        order.RemoveRange(last + 1, passed.Count);
-        order.InsertRange(first, passed);
-        return MovedLines(text, lines, order, start, length, first, last, first + passed.Count, $"{Count(touched)}below line {first + passed.Count}");
+        MarkdownChange Pass(int to)
+        {
+            var order = Order(lines.Count);
+            var passed = order.GetRange(last + 1, to - last);
+            order.RemoveRange(last + 1, passed.Count);
+            order.InsertRange(first, passed);
+            return MovedLines(text, lines, read, order, start, length, first, last, first + passed.Count, $"{Count(touched)}below line {first + passed.Count}");
+        }
+
+        var (_, unit) = Whole(headings, (last + 1, last + 1));
+        var moved = Pass(unit);
+        // A blank line with an underlined heading after it is passed with the heading when alone it would put the
+        // moved line into the heading's words (K3g, L5).
+        return moved.Edge && unit == last + 1 && lines.IsBlank(unit) && headings.Find(heading => heading.Line == unit + 1 && heading.Last > heading.Line) is { } setext
+            ? Pass(setext.Last)
+            : moved;
     }
 
     /// <summary>The lines from <paramref name="lines"/>' first to its last, widened to hold every setext heading they touch whole: its words and its underline (K3e, L1).</summary>
@@ -87,8 +108,8 @@ public static class MarkdownMove
     }
 
     /// <summary>Whether the lines from <paramref name="first"/> to <paramref name="last"/> are inside one fenced code block and the line they would pass is not: a line is never taken out of its code block (L4).</summary>
-    private static bool LeavesCode(int[] code, int first, int last, int passed) =>
-        code[first] >= 0 && code[first] == code[last] && code[passed] != code[first];
+    private static bool LeavesCode(IReadOnlyList<BlockLine> read, int first, int last, int passed) =>
+        read[first].Fenced >= 0 && read[first].Fenced == read[last].Fenced && read[passed].Fenced != read[first].Fenced;
 
     // ---- the line to the edge of its section, Alt+Page Up and Alt+Page Down ----
 
@@ -102,7 +123,8 @@ public static class MarkdownMove
     public static MarkdownChange LineToEdge(string text, int start, int length, bool toEnd)
     {
         var lines = MarkdownSections.Lines.Of(text);
-        var headings = MarkdownSections.Headings(text, lines);
+        var raw = MarkdownBlocks.Read(text);
+        var headings = MarkdownSections.Headings(raw);
         var (first, last) = Touched(lines, text, start, length);
         if (headings.Any(heading => heading.Line <= last && heading.Last >= first))
         {
@@ -114,7 +136,6 @@ public static class MarkdownMove
         // its opening and closing lines (the last look at K2, L1).
         int partStart, partEnd;
         string where;
-        var raw = MarkdownOutline.RawBlocks(text);
         if (raw[first].Block >= 0 && raw[first].Block == raw[last].Block)
         {
             partStart = first;
@@ -129,7 +150,7 @@ public static class MarkdownMove
                 partEnd++;
             }
 
-            where = $"of the {raw[first].Name}";
+            where = $"of the {raw[first].BlockName}";
         }
         else
         {
@@ -178,7 +199,7 @@ public static class MarkdownMove
 
         order.RemoveRange(first, block.Count);
         order.InsertRange(to, block);
-        return MovedLines(text, lines, order, start, length, first, last, to, $"Moved to the {(toEnd ? "bottom" : "top")} {where}");
+        return MovedLines(text, lines, raw, order, start, length, first, last, to, $"Moved to the {(toEnd ? "bottom" : "top")} {where}");
     }
 
     // ---- the heading section, Alt+Shift+Up and Down, Alt+Shift+Page Up and Down ----
@@ -207,7 +228,8 @@ public static class MarkdownMove
     private static MarkdownChange MoveSection(string text, int caret, Func<int, int, int> target, bool toEdge, bool down)
     {
         var lines = MarkdownSections.Lines.Of(text);
-        var headings = MarkdownSections.Headings(text, lines);
+        var read = MarkdownBlocks.Read(text);
+        var headings = MarkdownSections.Headings(read);
         var line = lines.IndexOf(caret);
         var (heading, _, _) = MarkdownSections.SectionOf(headings, lines.Count, line);
         if (heading is null)
@@ -262,19 +284,19 @@ public static class MarkdownMove
         order.RemoveRange(siblings[0].Line, rebuilt.Count);
         order.InsertRange(siblings[0].Line, rebuilt);
         // A section's lines all keep their reading: none of them is a line moved on its own (first above last; K3f, L3).
-        if (MarkdownMoveCheck.Refusal(text, lines.Join([.. order.Select(index => lines.Contents[index])]), order, 0, -1) is { } refused)
+        if (MarkdownMoveCheck.Refusal(read, lines.Join([.. order.Select(index => lines.Contents[index])]), order, 0, -1) is { } refused)
         {
             return Nothing(caret, $"{refused}: nothing moved");
         }
 
         // The heading passed last is the one at the place the section took: above it going up, below it going down.
-        var passed = siblings[to].Text;
+        var passed = MarkdownMoveCheck.HeadingName(siblings[to].Text);
         var said = (toEdge, down) switch
         {
-            (true, false) => $"Moved first, above the heading {passed}",
-            (true, true) => $"Moved last, below the heading {passed}",
-            (false, false) => $"Moved above the heading {passed}",
-            _ => $"Moved below the heading {passed}",
+            (true, false) => $"Moved first, above {passed}",
+            (true, true) => $"Moved last, below {passed}",
+            (false, false) => $"Moved above {passed}",
+            _ => $"Moved below {passed}",
         };
 
         // The caret in the line it was in; from a blank line after the section's words, at the end of its last line.
@@ -399,7 +421,7 @@ public static class MarkdownMove
         }
 
         // The result read again: a move that would change what the text means is refused (K3f).
-        if (MarkdownMoveCheck.Refusal(text, lines.Join(contents), Order(lines.Count), 0, -1, new MovedItem(line, end, parent, level)) is { } refused)
+        if (MarkdownMoveCheck.Refusal(read, lines.Join(contents), Order(lines.Count), 0, -1, new MovedItem(line, end, parent, level)) is { } refused)
         {
             return Nothing(caret, $"{refused}: nothing changed");
         }
@@ -561,12 +583,12 @@ public static class MarkdownMove
     /// <paramref name="start"/> of <paramref name="length"/> characters, on the same characters of the moved lines (L1):
     /// a selection that ended at the start of the line after them ends after their last line's break in its new place.
     /// </summary>
-    private static MarkdownChange MovedLines(string text, MarkdownSections.Lines lines, List<int> order, int start, int length, int first, int last, int to, string said)
+    private static MarkdownChange MovedLines(string text, MarkdownSections.Lines lines, IReadOnlyList<BlockLine> read, List<int> order, int start, int length, int first, int last, int to, string said)
     {
         start = Math.Clamp(start, 0, text.Length);
         var contents = order.Select(index => lines.Contents[index]).ToList();
         var joined = lines.Join(contents);
-        if (MarkdownMoveCheck.Refusal(text, joined, order, first, last) is { } refused)
+        if (MarkdownMoveCheck.Refusal(read, joined, order, first, last) is { } refused)
         {
             return Nothing(start, $"{refused}: nothing moved");
         }

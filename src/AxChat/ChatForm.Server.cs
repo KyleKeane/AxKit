@@ -122,8 +122,11 @@ public sealed partial class ChatForm
                 _ = server.Ended.ContinueWith(_ => keyFilesOfStart?.Dispose(), TaskScheduler.Default);
                 var clock = Stopwatch.StartNew();
                 var address = LlamaServer.Address(started.Port);
-                // CH-7.2, CH-10.1 (C5): axChat's own certificate, and no other, is trusted for its server.
-                _trust.Pin(address, started.Fingerprint);
+                // CH-7.2, CH-10.1 (C5): axChat's own certificate, and no other, is trusted for its server, while it runs
+                // (C5b, L6: its pin goes when it ends, and no connection keeps it).
+                var ownFingerprint = started.Fingerprint!;
+                _trust.PinOwn(address, ownFingerprint);
+                _ = server.Ended.ContinueWith(_ => _trust.UnpinOwn(address, ownFingerprint), TaskScheduler.Default);
                 var ready = await WaitForServer(server, address);
                 // The key files go as soon as the server answered, or did not (and at every other end, below), off the
                 // window's thread (root rule 3).

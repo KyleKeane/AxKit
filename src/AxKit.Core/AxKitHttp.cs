@@ -13,7 +13,8 @@ namespace AxKit.Core;
 /// off every other machine, docs/axChat/local-system.md D2), and one for a server on the internet, through the
 /// system's proxy as the user's browser goes; each with axChat's own check of the server's certificate (its
 /// <c>ServerTrust</c>: Windows' verdict, or the certificate the user trusted for that address), never one that takes
-/// every certificate. Neither follows a redirect, so that a request never goes to an address the user did not give. Ten minutes for an
+/// every certificate, and each refusing a request whose address is not https at the moment it is sent (C5b, L3).
+/// Neither follows a redirect, so that a request never goes to an address the user did not give. Ten minutes for an
 /// answer's start (a large zip; a local model reading a long conversation); each call sets its own shorter limit
 /// through its cancellation. The User-Agent is "AxKit/&lt;version&gt;", and nothing else about the user travels in a
 /// header but axChat's key, to its own server, when the user gave one.
@@ -28,7 +29,24 @@ public static class AxKitHttp
     /// taken only where <paramref name="certificate"/> says so, before anything is sent (CH-7.2, batch C5).
     /// </summary>
     public static HttpClient ForChat(bool local, Func<HttpRequestMessage, X509Certificate2?, X509Chain?, SslPolicyErrors, bool> certificate) =>
-        Create(new HttpClientHandler { UseProxy = !local, AllowAutoRedirect = false, ServerCertificateCustomValidationCallback = certificate });
+        Create(new HttpsOnly(new HttpClientHandler { UseProxy = !local, AllowAutoRedirect = false, ServerCertificateCustomValidationCallback = certificate }));
+
+    /// <summary>The words of a request axChat's client refused for its scheme (<see cref="HttpsOnly"/>).</summary>
+    public const string NotHttpsWords = "its address is not https, and axChat sends nothing but over https";
+
+    /// <summary>
+    /// The last guard of axChat's client (the second look at 3923521d, L3): at the moment of a request, any whose address
+    /// is not https is refused before a connection is made, whatever the code above it checked, with
+    /// <see cref="NotHttpsWords"/> as the failure.
+    /// </summary>
+    private sealed class HttpsOnly(HttpMessageHandler inner) : DelegatingHandler(inner)
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            request.RequestUri is { } address && address.Scheme == Uri.UriSchemeHttps
+                // Outside call, network, Chat servers: axChat's request handed on to its client's handler once its address is https (C5b, L3).
+                ? base.SendAsync(request, cancellationToken)
+                : Task.FromException<HttpResponseMessage>(new HttpRequestException(NotHttpsWords));
+    }
 
     private static HttpClient Create(HttpMessageHandler handler)
     {
