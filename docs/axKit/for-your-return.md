@@ -63,10 +63,11 @@ does not change what he hears or presses, his privacy or his security is in its 
    scripts passed at once, and of the 24 that failed, 19 pass after their repair. It found one real fault, made the
    same day by the fix of the Tab that selected everything and never released: a conversation held its new lines four
    seconds after the focus moved into it; fixed and heard right. Left: three scripts of the screen mode, which goes,
-   and two of the test runner's. **One thing it showed for you to decide**: a notice holds Enter, Escape and Space for
-   a second after it appears, also a notice you opened yourself from a menu (Help, Keyboard shortcuts; About; Turn on
-   AI tools): press sooner and you hear the Refused sound and the notice stays. Fourteen scripts failed on exactly
-   that. Say if a notice you opened yourself should take its keys at once.
+   and two of the test runner's. **One thing it showed, which you decided on 2026-12-02**: a notice holds Enter, Escape
+   and Space for a second after it appears, also a notice you opened yourself from a menu (Help, Keyboard shortcuts;
+   About; Turn on AI tools). Your decision: a notice you opened yourself takes its keys as soon as the key that
+   opened it is let go, with no timed wait; a notice that appears on its own keeps the hold. Not built yet (the item
+   "Notices: one the user opened himself").
 8. **A fast run of arrows** in a list or a question's answers: the item you land on is said last (your report).
    **The moves and the keys that moved**: Alt+Up and Alt+Down in axDown, in lists (axTask, axFile's Favorites, axMedia's
    queue) and in axJSON; in axDown a move that would change what the text means is refused with why. axMedia's speed is
