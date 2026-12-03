@@ -22,7 +22,7 @@
         checks the item's Done. (A commit whose message says "Item done: <words>" does the same by itself.)
 
     release -Name <words of the title> -Release <release>
-        sets the item's Release, one of the list's own (6.0.0, 6.1, 7.0, Later; the maintainer's decision of
+        sets the item's Release, one of the list's own (6.0.0, 6.1, 6.2, 7.0, Later; the maintainer's decision of
         2026-12-02: each item says which release it belongs to, and axTask shows a smart list per release). `new` takes
         -Release too.
 

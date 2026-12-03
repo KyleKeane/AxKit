@@ -73,7 +73,11 @@ first), or he named it for that release; everything else moves to the next one.
   takes what sits at the end of each window's Options menu today (the theme, the sounds, updates, the keys file, AI help,
   the AI tools). To settle in its specification: whether `AxKit.exe` with no argument opens it (today that starts the
   Claude Code window); its border with axStart, which stays the quick finder from any program; how a change reaches the
-  windows that are open (the audit of the settings model, `road-to-6.md` section 4). After 6.0.0.
+  windows that are open (the audit of the settings model, `road-to-6.md` section 4). After 6.0.0. **Asked on
+  2026-12-03**: "the main axkit app should have a simple way for users to choose which apps start automatically so a
+  user can change our default decisions": one list of the background apps (axStart, axClip, axHelp, axTemplate, any
+  later), each with Start with Windows on or off, in place of the switch in each app's own Options; it goes with the
+  item "Background apps started on demand".
 - **A GitHub app over the gh tool** (the user's decision of 2026-11-14, when axTask's GitHub lists were removed and
   axTask became local only): a later project, an access layer over GitHub's own command-line tool.
 - **axChatLocal, a chat app over REST chat APIs** (asked 2026-11-25, high priority; its first stage, the window over llama.cpp's server, built 2026-11-30, the rest in the order of `docs/axKit/road-to-6.md`; specified in `docs/axChatLocal/SPEC.md`,
@@ -278,5 +282,14 @@ infrastructure, then the build.
   links and text (the hard part is the engine: WebView2 is a web view, which B-10 rules out, so a reader over
   fetched HTML is the likely shape); **AxCalendar**, dates and reminders (shared with axTask's due dates);
   **AxSettings**, a plain list of the Windows settings a user changes most.
+- **axCalendar's first job, asked on 2026-12-03**: the time there is, beside axTask's work there is. The user asks
+  how many hours he can put into a project before a date and how it fits the plan, and hears the free time in
+  whole blocks: seven windows of four minutes across a busy day count for nothing, a continuous morning does. The
+  shape (the assistant's, not yet his decision): axTask keeps the work (items, dates, estimates, the order) and the
+  timeline; axCalendar keeps the busy times and gives the free blocks of each day; the same timeline function then
+  takes its hours from those blocks in place of the list's plain "hours a day". The smallest block that counts is
+  a setting the user states and every answer repeats, never a hidden number. Open: where the busy times come from
+  (typed in axCalendar, a calendar file kept on the computer, or a calendar fetched from a service, which would be
+  a new network contact and his decision, rule 8).
 - **Not planned**: a full browser (a web view, B-10; AxWeb is a reader) and a PDF reader (Windows has no built-in
   way to pull text from a PDF; axPreview's picture renderer reads scanned pages through Windows' own OCR).

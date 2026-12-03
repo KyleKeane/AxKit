@@ -392,7 +392,19 @@ The order after them (it replaces P1 to P5 above):
   `ComponentsTests` fails on a component without any; a change in a component's file then owes that component's set
   and the wiring checks, not every app's pass. Nothing is added to the script language or the runner (decision 7).
 - Q6 the channels' closed list and its page (decision 5); the one page of threat model and one look each for the
-  pieces that hold secrets or run downloaded code; the two locks.
+  pieces that hold secrets or run downloaded code; the two locks. And the security record (the maintainer,
+  2026-12-03: the decisions "with rationale" on hand, "clearly linked to code with comments or other mechanisms to
+  ensure that in a future prune we do not accidentally reverse these", the data flows with tests, "highly monitored
+  and any violations ... flagged for repair as high priority"): `security.json` and `flows.json` with their page, a
+  `Security rule` comment at every place that holds a rule, tests both ways, each rule's tests proven to bite, and a
+  log mark when a door stops a command that should not have reached it (its item; built after the lock-down of
+  axKit Tools). Its last step, before 6.0.0: a review of every written principle and decision (the root `CLAUDE.md`,
+  the specifications' security and privacy sections, this file's section 4, `SECURITY.md`, `PRIVACY.md`) against the
+  code, each found tied to a check or a test, or named as held by words only.
+  **axClip keeps no file** (the maintainer, 2026-12-03, asked how the kept history should be protected: "Remove the
+  kept file"): Keep history between runs goes, and the history lives only while axClip runs; a file encrypted for
+  the Windows account does not stop a program running as him, and axKit builds no encryption of its own. Opening
+  axClip to axKit Tools asks, in a plain list, whether to clear the history first or keep its items.
 - Q7 stage B's batches, each asked first whether it is still needed; then the hearing checkpoint and stage F.
 - After 6.0.0: axSettings (the settings of Windows, Wi-Fi and Bluetooth first) and axKit, the bundle's main app
   (`plan.md`).
@@ -437,6 +449,11 @@ manages items:
   The answer is written on the item. Nothing rises or moves by itself.
 - A date holds whatever the release number is: when a release slips, a dated item ships in whichever release is ready
   by its date.
+- A date is the last day, not the plan (the maintainer, 2026-12-03: "push localization after the other core
+  infrastructure such as the main app ... yes it needs to happen by then, but we have a long time between then and
+  now"). After 6.0.0 the order is the core infrastructure first (the main axKit app with its list of which apps start
+  automatically, the background apps started on demand) as 6.1, then the localization as 6.2 ("so localization can
+  be 6.2 for example"), which still ends before its date.
 
 The tool for this is not built yet: the item "Target dates" (`tools/item.ps1` gains a form for the date,
 `tools/session-start.ps1` its line, axTask its list and its question).
