@@ -41,6 +41,9 @@ public sealed partial class FileForm
     /// <summary>The folder shown when it is one on disk; null before one is shown and at This PC, which is no path a window can start on (AF-3.10).</summary>
     private string? RealFolder => _folder is { } folder && !FolderListing.IsThisPC(folder) ? folder : null;
 
+    /// <summary>A tool's text is judged and asked as the path Go to folder and Move to folder make of it: in the folder shown (docs/axKit/mcp.md MC-7.0).</summary>
+    protected override string? McpTextFolder => RealFolder;
+
     // ---- the guards of a command (AF-7) ----
 
     /// <summary>The folder a command needs, or why there is none said: "No folder" before any is shown, "Choose a drive first" at This PC (AF-3.10).</summary>
@@ -189,17 +192,14 @@ public sealed partial class FileForm
         }
         else if (remember)
         {
-            _settings.RememberFolder(folder);
-            ChangeSettings<FileSettings>(settings =>
-            {
-                settings.LastFolder = folder;
-                settings.RecentFolders = [.. _settings.RecentFolders];
-            });
+            // The last folder and the recent list, in the window and the file alike; nothing, and no word, in a run
+            // through axKit Tools (KeepRecent; the second look at c48220bd, L8).
+            KeepRecent<FileSettings>(settings => settings.RememberFolder(folder));
         }
         else if (!string.Equals(_settings.LastFolder, folder, StringComparison.OrdinalIgnoreCase))
         {
             // AF-8.1: the last folder, for the start without a path, written as it changes (the close writes the window's place alone).
-            ChangeSettings<FileSettings>(settings => settings.LastFolder = folder);
+            KeepRecent<FileSettings>(settings => settings.LastFolder = folder);
         }
 
         return true;

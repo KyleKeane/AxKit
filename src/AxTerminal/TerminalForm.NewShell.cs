@@ -195,8 +195,13 @@ internal sealed partial class TerminalForm
             () =>
             {
                 var shell = new UserShell(name.Text.Trim(), line.Text.Trim());
-                _settings.UserShells.Add(shell);
-                ChangeSettings<TerminalSettings>(settings => settings.UserShells = [.. _settings.UserShells]);
+                // The list made beside the window's own and set whole in both, so that a refused change leaves the window as it was (M3).
+                List<UserShell> shells = [.. _settings.UserShells, shell];
+                if (!SettingsChanged<TerminalSettings>(settings => settings.UserShells = [.. shells]))
+                {
+                    return;
+                }
+
                 Announce($"Added {shell.Name}", true);
             },
             () => _settings.RefusedShellName(name.Text) is { } refused ? (name, refused)
@@ -239,7 +244,11 @@ internal sealed partial class TerminalForm
     private void ForgetUserShell(UserShell shell)
     {
         // On the file's own list too: the shell in use falls back there as it does here.
-        ChangeSettings<TerminalSettings>(settings => settings.RemoveUserShell(shell.Name));
+        if (!SettingsChanged<TerminalSettings>(settings => settings.RemoveUserShell(shell.Name)))
+        {
+            return;
+        }
+
         Announce($"Removed {shell.Name}", true);
     }
 

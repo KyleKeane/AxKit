@@ -50,12 +50,13 @@ internal sealed partial class TerminalForm
         _model.AddSystemLine(_shell == ShellKind.Custom
             ? $"Shell started: {ShellName}, command line {commandLine}, in {_folder}"
             : $"Shell started: {ShellName} in {_folder}");
-        _settings.RememberFolder(_folder);
         var (folder, shell, custom, own) = (_folder, ShellLauncher.Key(_shell), _customShell, _userShell?.Name);
-        ChangeSettings<TerminalSettings>(settings =>
+        // The last folder, the shell and the recent list, in the window and the file alike; nothing, and no word, in
+        // a run through axKit Tools (KeepRecent; the second look at c48220bd, L8).
+        KeepRecent<TerminalSettings>(settings =>
         {
-            (settings.LastFolder, settings.Shell, settings.CustomShell, settings.UserShellName) = (folder, shell, custom, own);
-            settings.RecentFolders = [.. _settings.RecentFolders];
+            settings.RememberFolder(folder);
+            (settings.Shell, settings.CustomShell, settings.UserShellName) = (shell, custom, own);
         });
         _asks.Start();
         UpdateStatus();

@@ -75,10 +75,12 @@ public sealed partial class ChatForm
     private void KeepConnection(Connection connection)
     {
         var address = connection.Address.AbsoluteUri.TrimEnd('/');
-        var last = Connections.Keep(_settings.Connections, connection.Dialect.Name, address, connection.Model, connection.Started);
+        // Kept on copies beside the window's own list, set whole inside the action (M3: a refused change leaves the window as it was).
+        var connections = KeptCopies();
+        var last = Connections.Keep(connections, connection.Dialect.Name, address, connection.Model, connection.Started);
         ChangeSettings<ChatSettings>(settings =>
         {
-            settings.Connections = [.. _settings.Connections];
+            settings.Connections = [.. connections];
             settings.LastConnection = last;
             if (connection.Started)
             {
@@ -177,39 +179,47 @@ public sealed partial class ChatForm
             () =>
             {
                 var old = connection.Name;
-                if (Connections.Rename(_settings.Connections, old, name.Text) is { } problem)
+                // The change made on copies beside the window's own list (M3): nothing of the window changes before the settings take it.
+                var connections = KeptCopies();
+                if (Connections.Rename(connections, old, name.Text) is { } problem)
                 {
                     Refuse(problem);
                     return;
                 }
 
+                var changed = Connections.Find(connections, name.Text)!;
                 var text = prompt.Text.ReplaceLineEndings("\n").Trim();
                 var promptChanged = text != connection.SystemPrompt;
-                connection.SystemPrompt = text;
+                changed.SystemPrompt = text;
                 var current = string.Equals(_settings.LastConnection, old, StringComparison.OrdinalIgnoreCase);
+
+                // The last connection as each side holds it, the window's and the file's (the second look at 6c130610,
+                // L3): another window may have connected elsewhere since.
+                if (!SettingsChanged<ChatSettings>(settings =>
+                    {
+                        settings.Connections = [.. connections];
+                        if (string.Equals(settings.LastConnection, old, StringComparison.OrdinalIgnoreCase))
+                        {
+                            settings.LastConnection = changed.Name;
+                        }
+                    }))
+                {
+                    return;
+                }
+
                 if (current && _connection is not null)
                 {
                     // CH-5.1: the connection in use sends its new system prompt from the next message.
                     _conversation.SystemPrompt = text;
                 }
 
-                // The last connection as each side holds it, the window's and the file's (the second look at 6c130610,
-                // L3): another window may have connected elsewhere since.
-                ChangeSettings<ChatSettings>(settings =>
-                {
-                    settings.Connections = [.. _settings.Connections];
-                    if (string.Equals(settings.LastConnection, old, StringComparison.OrdinalIgnoreCase))
-                    {
-                        settings.LastConnection = connection.Name;
-                    }
-                });
-                var renamed = old != connection.Name;
+                var renamed = old != changed.Name;
                 Announce(EventKind.Done, (renamed, promptChanged) switch
                 {
                     (false, false) => "Nothing changed",
-                    (true, false) => "Renamed " + connection.Name,
+                    (true, false) => "Renamed " + changed.Name,
                     (false, true) => "System prompt saved" + (current && _connection is not null ? ", sent from the next message" : string.Empty),
-                    _ => $"Renamed {connection.Name}, its system prompt saved",
+                    _ => $"Renamed {changed.Name}, its system prompt saved",
                 }, true);
             },
             missing: () => Connections.RenameProblem(_settings.Connections, connection.Name, name.Text) is { } why ? (name, why)
@@ -220,23 +230,31 @@ public sealed partial class ChatForm
     /// <summary>A kept connection removed (Session, Connections): the one used last too, so that the next start opens the form or another.</summary>
     private void RemoveConnection(string name)
     {
-        if (!Connections.Remove(_settings.Connections, name))
+        var connections = KeptCopies();
+        if (!Connections.Remove(connections, name))
         {
             Refuse($"No connection is kept by the name {name}");
             return;
         }
 
         // The last connection as each side holds it, the window's and the file's (the second look at 6c130610, L3).
-        ChangeSettings<ChatSettings>(settings =>
-        {
-            settings.Connections = [.. _settings.Connections];
-            if (string.Equals(settings.LastConnection, name, StringComparison.OrdinalIgnoreCase))
+        if (!SettingsChanged<ChatSettings>(settings =>
             {
-                settings.LastConnection = string.Empty;
-            }
-        });
+                settings.Connections = [.. connections];
+                if (string.Equals(settings.LastConnection, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    settings.LastConnection = string.Empty;
+                }
+            }))
+        {
+            return;
+        }
+
         Announce(EventKind.Done, "Removed " + name, true);
     }
+
+    /// <summary>The window's kept connections as copies, for a change made beside them and set whole once the settings take it (M3).</summary>
+    private List<KeptConnection> KeptCopies() => [.. _settings.Connections.Select(connection => connection.Copy())];
 
     /// <summary>
     /// Session, Choose the model (CH-2.5): the server's model list asked again, off the window's thread, and offered in

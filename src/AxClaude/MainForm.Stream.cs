@@ -629,7 +629,12 @@ internal sealed partial class MainForm
         if (_asking is { } asking)
         {
             // On a waiting question the interrupt is no to the whole of it; the turn goes on, and an interrupt
-            // after that ends it.
+            // after that ends it. A no is an answer too: the user's alone (L1), the door saying why in a tool's run.
+            if (ToolDoor.QuestionCheck() is not null)
+            {
+                return;
+            }
+
             UserActedNow();
             StreamAnswered(asking, StreamAsking.Refusal());
             Announce("Cancelled", false);
@@ -935,6 +940,13 @@ internal sealed partial class MainForm
     /// </summary>
     private void StreamAnswer(string given)
     {
+        // What Claude Code asks is the user's to answer, never a run through axKit Tools, allowed or not (the second
+        // look at c48220bd, L1): nothing of the question moves, and the door has said why.
+        if (ToolDoor.QuestionCheck() is not null)
+        {
+            return;
+        }
+
         if (_asking is { } asking)
         {
             // A yes that stops the asking for a tool leaves its line in the conversation, where it can be found again.
@@ -1026,6 +1038,13 @@ internal sealed partial class MainForm
     /// </summary>
     private void StreamAnswered(StreamAsking asking, string? answer)
     {
+        // The one caller of the request's Answer for the user's answer: the question's door again, so that no way to
+        // it (an Escape too) answers in a run through axKit Tools (L1).
+        if (ToolDoor.QuestionCheck() is not null)
+        {
+            return;
+        }
+
         if (_streamModel is not { } model || _askedRequest is not { } request)
         {
             return;

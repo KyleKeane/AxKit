@@ -141,7 +141,11 @@ folder of the file or project in hand, and sends back. It works entirely offline
   window closed on; Enter and Backspace browse without joining the list, so that a walk through a tree does not fill
   it. **Go to folder…** (F12; Ctrl+G, with Alt+D, File Explorer's key for its address bar, until 2026-11-26): the notice "Go to folder" with the field "Path" holding the current folder with a backslash at its end (empty at This PC), which
   takes a path with environment variables (`%USERPROFILE%\Downloads`) and a file's path (its folder, the file
-  selected); "Not found: <path>" when there is no such place. In the field, **Down Arrow** and **Up Arrow** complete the
+  selected), and a name or a relative path (`notes.md`, `..\Music`) in the folder shown (the process's current folder,
+  axKit's own, until the second look at c48220bd, M1: the text is resolved as axKit Tools judge it,
+  `ToolPaths.Resolve`); "Not found: <path>" when there is no such place. In a run through axKit Tools, a place no tool
+  reaches (docs/axKit/mcp.md MC-7.0: a `.git` or `.claude` folder, axKit's own folders, a stream) is refused where it
+  opens, with its words, whatever the text looked like. In the field, **Down Arrow** and **Up Arrow** complete the
   path (asked 2026-10-22, AF-D12): the text up to its last backslash is a folder (with environment variables; a
   name without one is in the folder shown; an empty field is the drives), the rest the start of a name; the entries
   of that folder whose names start with it, folders first in natural order and hidden or period-named ones as the
@@ -230,7 +234,9 @@ folder of the file or project in hand, and sends back. It works entirely offline
   still exist, or "No favorites yet", with the key's item under a separator; choosing one shows the folder and it
   joins the recent list. The favorites are a setting (`favorites`, AF-8.1), so every window and the next
   start have them. The same folders are the **Favorites list**, the window's second pane (AF-9.1, since 2026-11-23),
-  where a folder Ctrl+D adds is selected, so that Tab lands on it.
+  where a folder Ctrl+D adds is selected, so that Tab lands on it. Being a setting, Add or remove this folder and the
+  list's Remove from Favorites are never run for axKit Tools (docs/axKit/mcp.md MC-7.0; the second look at c48220bd,
+  M3.3); a change of them the settings door refused leaves the favorites as they were and says nothing of its own.
 - AF-3.10 **This PC** (asked 2026-10-21): the level above the drives. Backspace or Left at a drive's root shows it,
   the drive just left selected; its entries are the ready drives in letter order, "Local Disk (C:), drive" (the
   volume's label, or the kind's name, Local Disk, Removable Disk, CD Drive, Network Drive, when it has none;
@@ -410,8 +416,9 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   folder until 2026-10-23, when the user asked for Go to folder's completion in it): the notice "Move to folder" with
   the field "Folder" and the buttons Move and Cancel, its text naming what moves ("a.txt will move into the folder
   typed …"). Down and Up complete the text as in Go to folder (AF-3.3), folders and drives alone, Right going into a
-  completed folder. Move: a folder that exists (a name here, a relative or a full path) takes the selected entries, or
-  the current one (AF-3.7); any other name is a new folder made here first (the name rules and "Reads the same as …"
+  completed folder. Move: a folder that exists (a name here, a relative or a full path, with environment variables;
+  made full as axKit Tools judge it, `ToolPaths.Resolve`, and in a run through them refused where no tool reaches,
+  docs/axKit/mcp.md MC-7.0) takes the selected entries, or the current one (AF-3.7); any other name is a new folder made here first (the name rules and "Reads the same as …"
   of New folder); a path to a folder that does not exist elsewhere is "Not found: <text>"; a folder moved into itself
   or its own subfolder is "Cannot move a folder into itself"; the folder the entries are in already, typed as "."
   or by its path, is "Already in this folder" (`FileOperations.AlreadyIn`, tested; until 2026-11-27 each entry was

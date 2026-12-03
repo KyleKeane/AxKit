@@ -84,7 +84,7 @@ public static class ListConversion
     /// </summary>
     public static string KeepCopy(string folder, string into)
     {
-        ToolDoor.WriteFile();
+        ToolDoor.WriteFile(into);
         var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder)) + ", before conversion";
         var copy = Path.Combine(into, name);
         for (var n = 2; Directory.Exists(copy) || File.Exists(copy); n++)
@@ -120,14 +120,20 @@ public static class ListConversion
     /// </summary>
     public static (IReadOnlyList<(string Folder, ConvertedFolder Plan)> Plans, IReadOnlyList<string> Copies) Prepare(IReadOnlyList<string> folders, Func<string, string> archiveOf)
     {
-        ToolDoor.WriteFile();
         var plans = folders.Select(folder => (Folder: folder, Plan: Plan(folder))).Where(planned => planned.Plan.Files.Count > 0).ToList();
+        // Every folder a copy goes into asked before the first is made, so that a refusal changes nothing.
+        foreach (var (folder, _) in plans)
+        {
+            ToolDoor.WriteFile(archiveOf(folder), folder);
+        }
+
         var copies = new List<string>();
         try
         {
             foreach (var (folder, _) in plans)
             {
                 var archive = archiveOf(folder);
+                ToolDoor.WriteFile(archive);
                 Directory.CreateDirectory(archive);
                 copies.Add(KeepCopy(folder, archive));
             }
@@ -148,7 +154,7 @@ public static class ListConversion
         {
             try
             {
-                ToolDoor.WriteFile();
+                ToolDoor.WriteFile(copy);
                 if (Directory.Exists(copy))
                 {
                     Directory.Delete(copy, recursive: true);

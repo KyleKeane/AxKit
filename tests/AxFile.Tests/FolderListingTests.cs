@@ -162,12 +162,23 @@ public sealed class FolderListingTests : IDisposable
     public void A_typed_path_resolves_with_variables_and_files()
     {
         Environment.SetEnvironmentVariable("AXFILE_TEST_FOLDER", _folder.Path);
-        Assert.Equal((_folder.Path, (string?)null), FolderListing.Resolve("%AXFILE_TEST_FOLDER%"));
-        Assert.Equal((_folder.Path, (string?)null), FolderListing.Resolve($"  \"{_folder.Path}\\\"  "));
+        Assert.Equal((_folder.Path, (string?)null), FolderListing.Resolve("%AXFILE_TEST_FOLDER%", null));
+        Assert.Equal((_folder.Path, (string?)null), FolderListing.Resolve($"  \"{_folder.Path}\\\"  ", null));
         var file = Path.Combine(_folder.Path, "2.txt");
-        Assert.Equal((_folder.Path, file), FolderListing.Resolve(file));
-        Assert.Null(FolderListing.Resolve(Path.Combine(_folder.Path, "nope")));
-        Assert.Null(FolderListing.Resolve(string.Empty));
-        Assert.Null(FolderListing.Resolve("   "));
+        Assert.Equal((_folder.Path, file), FolderListing.Resolve(file, null));
+        Assert.Null(FolderListing.Resolve(Path.Combine(_folder.Path, "nope"), null));
+        Assert.Null(FolderListing.Resolve(string.Empty, null));
+        Assert.Null(FolderListing.Resolve("   ", null));
+    }
+
+    [Fact]
+    public void A_typed_name_resolves_in_the_folder_shown()
+    {
+        // AF-3.3 since the second look at c48220bd, M1: a name or a relative path is the folder shown's, as axKit Tools
+        // judge it (ToolPaths.Resolve), never the process's current folder.
+        var file = Path.Combine(_folder.Path, "2.txt");
+        Assert.Equal((_folder.Path, file), FolderListing.Resolve("2.txt", _folder.Path));
+        Assert.Equal((Path.GetDirectoryName(_folder.Path)!, (string?)null), FolderListing.Resolve("..", _folder.Path));
+        Assert.Null(FolderListing.Resolve("nope", _folder.Path));
     }
 }

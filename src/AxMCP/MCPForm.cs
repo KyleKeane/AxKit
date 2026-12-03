@@ -381,8 +381,15 @@ public sealed class MCPForm : ItemForm
 
     protected override string? RefusedName(ItemRow row, string name) => RefusedOwnName(name);
 
-    /// <summary>Your servers into the settings file, set whole from the window's own list (a list both windows changed is this window's whole): after each change and each undo.</summary>
-    private void KeepServers() => ChangeSettings<MCPSettings>(settings => settings.Servers = [.. _settings.Servers]);
+    /// <summary>
+    /// Your servers into the settings file, a list made beside the window's own and set whole in the window's settings
+    /// and the file's alike (a list both windows changed is this window's whole): after each change and each undo.
+    /// Nothing of the window's own list is changed before: a refused change leaves the window as it was (M3); false then.
+    /// </summary>
+    private bool KeepServers(List<OwnServer> servers) => SettingsChanged<MCPSettings>(settings => settings.Servers = [.. servers]);
+
+    /// <summary>The window's list with one server in another's place (a rename and its undo): a new object, so that no server the window holds is changed before the settings are.</summary>
+    private List<OwnServer> ServersWith(OwnServer old, OwnServer now) => [.. _settings.Servers.Select(own => ReferenceEquals(own, old) ? now : own)];
 
     protected override void RenameTo(ItemRow row, string name)
     {
@@ -392,15 +399,20 @@ public sealed class MCPForm : ItemForm
         }
 
         var before = own.Name;
-        own.Name = name.Trim();
-        KeepServers();
-        ReadAndFill(ServerSources.Own + ": " + own.Name);
-        Announce($"Renamed to {own.Name}", true);
+        var renamed = new OwnServer { Name = name.Trim(), CommandLine = own.CommandLine, Folder = own.Folder };
+        if (!KeepServers(ServersWith(own, renamed)))
+        {
+            return;
+        }
+
+        ReadAndFill(ServerSources.Own + ": " + renamed.Name);
+        Announce($"Renamed to {renamed.Name}", true);
         _undo = (() =>
         {
-            own.Name = before;
-            KeepServers();
-            ReadAndFill(ServerSources.Own + ": " + before);
+            if (KeepServers(ServersWith(renamed, own)))
+            {
+                ReadAndFill(ServerSources.Own + ": " + before);
+            }
         }, $"renamed {before} to {name.Trim()}");
     }
 
@@ -430,25 +442,31 @@ public sealed class MCPForm : ItemForm
             // Each with the place it stood at, the first of the list first, so that the way back restores the order.
             var removed = servers.Select(server => (Server: server, Own: OwnOf(server))).Where(pair => pair.Own is not null)
                 .Select(pair => (pair.Server, Own: pair.Own!, At: _settings.Servers.IndexOf(pair.Own!))).OrderBy(pair => pair.At).ToList();
-            foreach (var (server, own, _) in removed)
+            if (!KeepServers([.. _settings.Servers.Where(own => !removed.Any(pair => ReferenceEquals(pair.Own, own)))]))
             {
-                LetGo(server);
-                _settings.Servers.Remove(own);
+                return;
             }
 
-            KeepServers();
+            foreach (var (server, _, _) in removed)
+            {
+                LetGo(server);
+            }
+
             Selection.Clear();
             ReadAndFill(null);
             Announce($"Removed {Count(removed.Count, "server")}", true);
             _undo = (() =>
             {
+                List<OwnServer> back = [.. _settings.Servers];
                 foreach (var (_, own, at) in removed)
                 {
-                    _settings.Servers.Insert(Math.Clamp(at, 0, _settings.Servers.Count), own);
+                    back.Insert(Math.Clamp(at, 0, back.Count), own);
                 }
 
-                KeepServers();
-                ReadAndFill(removed.Count > 0 ? removed[0].Server.Key : null);
+                if (KeepServers(back))
+                {
+                    ReadAndFill(removed.Count > 0 ? removed[0].Server.Key : null);
+                }
             }, $"removed {Count(removed.Count, "server")}");
         }).ByUser());
     }
@@ -473,17 +491,23 @@ public sealed class MCPForm : ItemForm
             case McpServer { Own: true } server when OwnOf(server) is { } own:
                 ShowNotice(Notice.Ask($"Remove {server.Name}?", "The server leaves axMCP's list; nothing is uninstalled.", "&Remove", () =>
                 {
-                    LetGo(server);
                     var at = _settings.Servers.IndexOf(own);
-                    _settings.Servers.Remove(own);
-                    KeepServers();
+                    if (!KeepServers([.. _settings.Servers.Where(one => !ReferenceEquals(one, own))]))
+                    {
+                        return;
+                    }
+
+                    LetGo(server);
                     ReadAndFill(null);
                     Announce($"Removed {server.Name}", true);
                     _undo = (() =>
                     {
-                        _settings.Servers.Insert(Math.Clamp(at, 0, _settings.Servers.Count), own);
-                        KeepServers();
-                        ReadAndFill(server.Key);
+                        List<OwnServer> back = [.. _settings.Servers];
+                        back.Insert(Math.Clamp(at, 0, back.Count), own);
+                        if (KeepServers(back))
+                        {
+                            ReadAndFill(server.Key);
+                        }
                     }, $"removed {server.Name}");
                 }).ByUser());
                 break;
@@ -519,15 +543,19 @@ public sealed class MCPForm : ItemForm
             () =>
             {
                 var own = new OwnServer { Name = name.Text.Trim(), CommandLine = command.Text.Trim(), Folder = folder.Text.Trim().Length == 0 ? null : folder.Text.Trim() };
-                _settings.Servers.Add(own);
-                KeepServers();
+                if (!KeepServers([.. _settings.Servers, own]))
+                {
+                    return;
+                }
+
                 ReadAndFill(ServerSources.Own + ": " + own.Name);
                 Announce($"Added {own.Name}", true);
                 _undo = (() =>
                 {
-                    _settings.Servers.Remove(own);
-                    KeepServers();
-                    ReadAndFill(null);
+                    if (KeepServers([.. _settings.Servers.Where(one => !ReferenceEquals(one, own))]))
+                    {
+                        ReadAndFill(null);
+                    }
                 }, $"added {own.Name}");
             },
             () => RefusedOwnName(name.Text) is { } refused ? (name, refused)
@@ -873,7 +901,8 @@ public sealed class MCPForm : ItemForm
         var path = Path.Combine(Path.GetDirectoryName(AppPaths.LogsFolder)!, "axMCP", "last-result.json");
         try
         {
-            ToolDoor.WriteFile(path);
+            // axKit's own file at a place it chose in its local folder (ToolDoor.WriteOwnFile; M2 of the second look at c48220bd).
+            ToolDoor.WriteOwnFile(path);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, _lastResult.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).ReplaceLineEndings("\r\n") + "\r\n");
         }

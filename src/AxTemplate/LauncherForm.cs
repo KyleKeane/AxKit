@@ -244,7 +244,7 @@ public sealed class LauncherForm : HotkeyForm
         }
 
         var recent = TemplateMatch.Used(_settings.RecentTemplates, template.Title);
-        ChangeSettings<TemplateSettings>(settings => settings.RecentTemplates = [.. recent]);
+        KeepRecent<TemplateSettings>(settings => settings.RecentTemplates = [.. recent]);
         return text;
     }
 

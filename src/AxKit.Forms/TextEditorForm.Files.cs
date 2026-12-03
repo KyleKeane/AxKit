@@ -111,12 +111,11 @@ public sealed partial class TextEditorForm
             RecentlyClosed.Remember(_app.Name, old);
         }
 
-        // A file opened in a run through axKit Tools joins no recent list: that list is a setting (MC-7).
-        if (path is not null && !keepHistory && ToolScope.State == ToolRunState.Outside)
+        // A file opened in a run through axKit Tools joins no recent list: that list is a setting (MC-7; KeepRecent).
+        if (path is not null && !keepHistory)
         {
             // AD-4.1: Open recent file, written at once so that another window of the app lists it too.
-            _settings.RememberFile(path);
-            ChangeSettings<EditorSettings>(settings => settings.RecentFiles = [.. _settings.RecentFiles]);
+            KeepRecent<EditorSettings>(settings => settings.RememberFile(path));
         }
 
         _path = path;
@@ -364,11 +363,10 @@ public sealed partial class TextEditorForm
             return false;
         }
 
-        // A file saved in a run through axKit Tools joins no recent list: that list is a setting (MC-7).
-        if (remember && ToolScope.State == ToolRunState.Outside)
+        // A file saved in a run through axKit Tools joins no recent list: that list is a setting (MC-7; KeepRecent).
+        if (remember)
         {
-            _settings.RememberFile(path);
-            ChangeSettings<EditorSettings>(settings => settings.RecentFiles = [.. _settings.RecentFiles]);
+            KeepRecent<EditorSettings>(settings => settings.RememberFile(path));
         }
 
         _document = document;

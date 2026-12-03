@@ -64,10 +64,13 @@ public sealed class TaskSettings : WindowSettings
     /// <summary>The folder added as a full path without a trailing separator; the path added is returned.</summary>
     public string AddProjectFolder(string typed)
     {
-        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(typed.Trim().Trim('"')));
+        var full = ProjectFolderOf(typed);
         ProjectFolders.Add(full);
         return full;
     }
+
+    /// <summary>The folder a typed or chosen project folder is kept as: full, without its last separator.</summary>
+    public static string ProjectFolderOf(string typed) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(typed.Trim().Trim('"')));
 
     public static string DefaultPath => AppPaths.SettingsFile("axTask");
 

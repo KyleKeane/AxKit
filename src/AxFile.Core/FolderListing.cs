@@ -198,23 +198,14 @@ public static class FolderListing
         System.IO.Path.GetDirectoryName(System.IO.Path.TrimEndingDirectorySeparator(folder));
 
     /// <summary>
-    /// A typed path (AF-3.3) with environment variables expanded: the folder to show and, when the path names a file,
-    /// the file to select; null when there is no such place.
+    /// A typed path (AF-3.3) with environment variables expanded, a relative one in <paramref name="folder"/> (the
+    /// folder shown; null at This PC): the folder to show and, when the path names a file, the file to select; null
+    /// when there is no such place. The path is made as axKit Tools judge a tool's text (<c>ToolPaths.Resolve</c>,
+    /// docs/axKit/mcp.md MC-7.0), so that what a tool's run was judged by is what opens.
     /// </summary>
-    public static (string Folder, string? File)? Resolve(string text)
+    public static (string Folder, string? File)? Resolve(string text, string? folder)
     {
-        var expanded = Environment.ExpandEnvironmentVariables(text.Trim().Trim('"'));
-        if (expanded.Length == 0)
-        {
-            return null;
-        }
-
-        string full;
-        try
-        {
-            full = System.IO.Path.GetFullPath(expanded);
-        }
-        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        if (AxKit.Core.ToolPaths.Resolve(text, folder) is not { } full)
         {
             return null;
         }
@@ -230,9 +221,9 @@ public static class FolderListing
             return (full, null);
         }
 
-        if (File.Exists(full) && System.IO.Path.GetDirectoryName(full) is { } folder)
+        if (File.Exists(full) && System.IO.Path.GetDirectoryName(full) is { } fileFolder)
         {
-            return (folder, full);
+            return (fileFolder, full);
         }
 
         return null;

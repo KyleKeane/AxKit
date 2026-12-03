@@ -215,7 +215,7 @@ public static class KeptConversations
         try
         {
             var bytes = Encoding.UTF8.GetBytes(Encrypted(conversation));
-            ToolDoor.WriteFile();
+            ToolDoor.WriteFile(path, temporary);
             // Data written, the kept conversations: their folder, made if it is not there yet.
             Directory.CreateDirectory(folder);
             WriteTemporary(temporary, bytes);
@@ -263,7 +263,7 @@ public static class KeptConversations
             WriteTemporary(temporary, Encoding.UTF8.GetBytes(Encrypted(conversation)));
             try
             {
-                ToolDoor.WriteFile();
+                ToolDoor.WriteFile(path, temporary);
                 // Data written, the kept conversations: the conversation, encrypted, over its file while Options, Keep conversations is on (CH-5.3).
                 File.Replace(temporary, path, destinationBackupFileName: null, ignoreMetadataErrors: true);
                 return null;
@@ -283,7 +283,7 @@ public static class KeptConversations
 
     private static void WriteTemporary(string temporary, byte[] bytes)
     {
-        ToolDoor.WriteFile();
+        ToolDoor.WriteFile(temporary);
         // Data written, the kept conversations: the encrypted text beside its file, before it takes the file's place.
         using var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None);
         stream.Write(bytes);
@@ -294,7 +294,7 @@ public static class KeptConversations
     {
         try
         {
-            ToolDoor.WriteFile();
+            ToolDoor.WriteFile(temporary);
             // Data written, the kept conversations: a write's own temporary file, removed when the write did not finish.
             File.Delete(temporary);
         }
@@ -430,8 +430,8 @@ public static class KeptConversations
 
         try
         {
-            ToolDoor.WriteFile();
             var path = Path.Combine(folder, fileName);
+            ToolDoor.WriteFile(path, TemporaryOf(path));
             var there = File.Exists(path);
             if (there)
             {

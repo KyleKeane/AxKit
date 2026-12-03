@@ -28,6 +28,18 @@ public static class SafeFile
     }
 
     /// <summary>
+    /// The text written as <see cref="WriteAllText(string, string)"/> writes it, through the door of a file axKit writes
+    /// for itself at a place it chose (<see cref="ToolDoor.WriteOwnFile"/>): axChatLocal's models' preset in the settings
+    /// folder, made from the user's own choices at each start of the server, which a run the user allowed may start. Never
+    /// a path a tool named; <c>ToolDoorTests</c> holds the list of callers.
+    /// </summary>
+    public static void WriteOwnText(string path, string text)
+    {
+        ToolDoor.WriteOwnFile(path);
+        Write(path, Utf8.GetBytes(text));
+    }
+
+    /// <summary>
     /// The text written as <see cref="WriteAllText(string, string)"/> writes it, past the file door: for the writes of
     /// <see cref="ToolDoor.Exceptions"/> alone (an item's edit, which Ctrl+Z undoes; the window's place), each caller
     /// named there with its reason; <c>ToolDoorTests</c> holds the list of callers.

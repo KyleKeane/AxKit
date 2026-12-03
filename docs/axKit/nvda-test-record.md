@@ -868,6 +868,23 @@ on the hidden desktop; nothing was heard. Still owed:
    after an update, nothing is said; the hotkey brings it up and the sentence comes after the field's name, once. The
    window scripts cannot play it: a hidden window opens the runner's pipe only when it first shows.
 
+## Owed: the lock-down's first round of repairs (the second look at c48220bd, 2026-12-03)
+
+New and changed sentences: "Not done: axKit Tools never reach <path>: it is <rule>." with six new rules (a file's
+alternate data stream; a device path; a share of this computer or a drive's administrative share; a `.claude.json`,
+`.gitconfig` or `.gitmodules` file; the rule file of a folder above one Claude Code works in); "Not done: what a
+program asks the user is answered by the user, never through axKit Tools."; the settings sentence for a file of
+axKit's own folders that axFile would rename, delete, move or copy in any run through the tools. No word is said any
+more beside a refused change of settings ("Added to Favorites", "Added <shell>", "Renamed to <server>") or for a
+recent list a tool's run leaves alone. The question of a command whose text is a path names the full path. Held by
+`ToolPathsTests`, `ToolDoorTests`, `SettingsChangeTests` and axFile's `ToolRunTests`; nothing was heard. Still owed:
+
+1. By ear, in axFile: Go to folder typed by the user with a name of the folder shown ("Music") and with `..`: the
+   folder opens as before; with a name that is not there, "Not found: <name>".
+2. By ear, in axFile: an AI tool's run of Go to folder with `.git` in a repository's folder: the refusal is said once,
+   and the folder stays as it was.
+3. By ear, in axTerminal or axMCP: a shell or a server added by the user is said as before ("Added <name>").
+
 ## Owed: a sensitive window's door in its Session menu, closed as axClip hides (the second look at 15d63a62, 2026-12-03)
 
 The door of axKit Tools in axClip, axPass and axChatLocal moved from the axKit menu's axKit Tools to the window's

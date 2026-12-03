@@ -166,8 +166,9 @@ internal static class Shell
     /// </summary>
     public static string? Undelete(nint owner, IReadOnlyList<string> paths)
     {
-        // A restore writes files: a run through axKit Tools the user was not asked about makes none (AxKit.Core.ToolDoor).
-        if (AxKit.Core.ToolDoor.Check(AxKit.Core.Door.WriteFile) is { } refused)
+        // A restore writes files back where they were: a run through axKit Tools the user was not asked about makes
+        // none, and no run through the tools puts one back in axKit's own folders (AxKit.Core.ToolDoor).
+        if (paths.Count > 0 && AxKit.Core.ToolDoor.WriteCheck(paths[0], paths) is { } refused)
         {
             return refused;
         }

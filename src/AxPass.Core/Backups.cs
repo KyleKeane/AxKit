@@ -23,7 +23,7 @@ public static class Backups
     public static string Make(string database, DateTime now)
     {
         var folder = FolderFor(database);
-        ToolDoor.WriteFile();
+        ToolDoor.WriteFile(folder);
         Directory.CreateDirectory(folder);
         var stem = PassTree.DatabaseName(database) + " " + now.ToString(TimeFormat, CultureInfo.InvariantCulture);
         var path = ItemFiles.FreePath(folder, stem, ".kdbx");

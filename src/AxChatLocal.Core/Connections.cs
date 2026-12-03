@@ -50,6 +50,23 @@ public sealed class KeptConnection
     private string? _sealedText;
 
     /// <summary>
+    /// A copy, its prompt and its sealed form with it: a change is made on copies beside the window's own list and set
+    /// whole only once the settings take it, so that a refused change leaves the window's connections as they were (the
+    /// second look at c48220bd, M3).
+    /// </summary>
+    public KeptConnection Copy() => new()
+    {
+        Name = Name,
+        Dialect = Dialect,
+        Address = Address,
+        Model = Model,
+        Started = Started,
+        SealedSystemPrompt = SealedSystemPrompt,
+        _systemPrompt = _systemPrompt,
+        _sealedText = _sealedText,
+    };
+
+    /// <summary>
     /// The system prompt encrypted into <see cref="SealedSystemPrompt"/> before a save: none for an empty prompt; the
     /// blob as it was while the prompt is unchanged.
     /// </summary>

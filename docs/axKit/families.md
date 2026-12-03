@@ -73,7 +73,7 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2290 in 
 ### The families, by menu
 
 - `session`, the Session menu: What the window holds as a whole: open, new, save, refresh, restart, hide, exit, and the same place opened in another app.
-  - 136 commands in 19 apps: read 12, open 40, change 15, act 69.
+  - 136 commands in 19 apps: read 12, open 40, change 14, act 70.
 - `navigation`, the Navigation menu: Go somewhere in what the window holds: find, the next heading, link or list, go to a line, a bookmark, the next file.
   - 143 commands in 19 apps: read 108, open 34, change 1.
 - `actions`, the Actions menu: Do something with the whole of what the window holds: undo and redo, run, push and pull, a new item, interrupt.

@@ -308,7 +308,7 @@ public sealed class BrowserForm : ItemForm
             var archive = TemplateStore.ArchiveFolder(_folder);
             try
             {
-                ToolDoor.WriteFile();
+                ToolDoor.WriteFile(archive);
                 Directory.CreateDirectory(archive);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

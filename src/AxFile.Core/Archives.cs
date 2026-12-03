@@ -22,11 +22,11 @@ public static class Archives
     /// </summary>
     public static string Compress(IReadOnlyList<string> sources, string folder, Action<int, int>? progress = null)
     {
-        ToolDoor.WriteFile();
         var stem = sources.Count == 1 ? System.IO.Path.GetFileNameWithoutExtension(sources[0]) : AxKit.Core.PathName.Of(folder);
         var zip = ItemFiles.FreePath(folder, stem.Length == 0 ? "archive" : stem, ".zip");
-        File.WriteAllBytes(zip, []);
         var temporary = zip + ".tmp";
+        ToolDoor.WriteFile(zip, temporary);
+        File.WriteAllBytes(zip, []);
         var total = sources.Sum(CountFiles);
         var done = 0;
         var written = false;
@@ -97,9 +97,9 @@ public static class Archives
     /// </summary>
     public static string Extract(string zip, string folder, Action<int, int>? progress = null)
     {
-        ToolDoor.WriteFile();
         var stem = System.IO.Path.GetFileNameWithoutExtension(zip);
         var target = ItemFiles.FreePath(folder, stem.Length == 0 ? "archive" : stem, string.Empty);
+        ToolDoor.WriteFile(target);
         using var archive = ZipFile.OpenRead(zip);
         var root = System.IO.Path.GetFullPath(target + System.IO.Path.DirectorySeparatorChar);
         var total = archive.Entries.Count(entry => !IsFolderEntry(entry));
@@ -156,7 +156,8 @@ public static class Archives
     {
         try
         {
-            ToolDoor.WriteFile();
+            // The file's own path: its stream is a part of it (ToolDoor judges a stream's spelling as a place of its own).
+            ToolDoor.WriteFile(path);
             File.WriteAllText(path + ":Zone.Identifier", zone);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)

@@ -202,9 +202,9 @@ public sealed partial class TextEditorForm
         try
         {
             var folder = Path.Combine(Path.GetDirectoryName(AppPaths.LogsFolder)!, "axPreview");
-            ToolDoor.WriteFile();
-            Directory.CreateDirectory(folder);
             path = Path.Combine(folder, $"clipboard-{DateTime.Now:yyyyMMdd-HHmmss}.png");
+            ToolDoor.WriteOwnFile(path);
+            Directory.CreateDirectory(folder);
             using (image)
             {
                 image.Save(path, System.Drawing.Imaging.ImageFormat.Png);

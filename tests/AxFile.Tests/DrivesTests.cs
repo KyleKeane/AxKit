@@ -23,8 +23,9 @@ public sealed class DrivesTests
     [Fact]
     public void A_drive_root_resolves_to_itself_with_its_separator()
     {
-        Assert.Equal((SystemRoot, (string?)null), FolderListing.Resolve(SystemRoot));
-        Assert.Equal((SystemRoot, (string?)null), FolderListing.Resolve(SystemRoot.TrimEnd('\\') + "/"));
+        Assert.Equal((SystemRoot, (string?)null), FolderListing.Resolve(SystemRoot, null));
+        Assert.Equal((SystemRoot, (string?)null), FolderListing.Resolve(SystemRoot.TrimEnd('\\') + "/", null));
+        Assert.Equal((SystemRoot, (string?)null), FolderListing.Resolve(SystemRoot.TrimEnd('\\'), null));
         Assert.Null(FolderListing.Parent(SystemRoot));
     }
 }

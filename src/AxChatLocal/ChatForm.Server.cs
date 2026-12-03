@@ -231,11 +231,13 @@ public sealed partial class ChatForm
 
         try
         {
-            ToolDoor.WriteFile(presetFile);
+            // axKit's own file at a place it chose, from the user's own choices: a start the user allowed writes it, as
+            // the settings door would not (the second look at c48220bd, M2; ToolDoor.WriteOwnFile).
+            ToolDoor.WriteOwnFile(presetFile);
             // Data written, the models' preset: the folder of axKit's settings, made if it is not there yet.
             Directory.CreateDirectory(AppPaths.SettingsFolder);
             // Data written, the models' preset: which model file is the chat model, written again at each start (CH-10.4).
-            SafeFile.WriteAllText(presetFile, preset);
+            SafeFile.WriteOwnText(presetFile, preset);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
@@ -448,7 +450,13 @@ public sealed partial class ChatForm
             return false;
         }
 
-        ChangeSettings<ChatSettings>(settings => settings.ServerProgram = chosen);
+        // The user's own pick, Outside, is kept; in a run through axKit Tools (Start the server asked for one) the settings
+        // door refuses and has said why, and nothing is said as kept (the second look at c48220bd, L6).
+        if (!SettingsChanged<ChatSettings>(settings => settings.ServerProgram = chosen))
+        {
+            return false;
+        }
+
         Announce(EventKind.Done, "The server program is " + Path.GetFileName(chosen), true);
         return true;
     }
@@ -461,7 +469,11 @@ public sealed partial class ChatForm
             return false;
         }
 
-        ChangeSettings<ChatSettings>(settings => settings.ModelsFolder = chosen);
+        if (!SettingsChanged<ChatSettings>(settings => settings.ModelsFolder = chosen))
+        {
+            return false;
+        }
+
         Announce(EventKind.Done, "The model folder is " + Path.GetFileName(chosen.TrimEnd('\\')), true);
         return true;
     }

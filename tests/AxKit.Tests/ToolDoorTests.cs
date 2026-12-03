@@ -84,7 +84,7 @@ public sealed class ToolDoorTests
     {
         Assert.Equal(ToolDoor.Refusal(Door.StartProgram), Assert.Throws<Win32Exception>(() => InRun(ToolRunState.Unasked, ToolDoor.StartProgram)).Message);
         Assert.Equal(ToolDoor.Refusal(Door.Network), Assert.Throws<HttpRequestException>(() => InRun(ToolRunState.Unasked, ToolDoor.Network)).Message);
-        Assert.Equal(ToolDoor.Refusal(Door.WriteFile), Assert.Throws<UnauthorizedAccessException>(() => InRun(ToolRunState.Unasked, () => ToolDoor.WriteFile())).Message);
+        Assert.Equal(ToolDoor.Refusal(Door.WriteFile), Assert.Throws<UnauthorizedAccessException>(() => InRun(ToolRunState.Unasked, () => ToolDoor.WriteFile(@"C:\work\notes.md"))).Message);
         InRun(ToolRunState.Allowed, ToolDoor.StartProgram);
         InRun(ToolRunState.Allowed, ToolDoor.Network);
         ToolDoor.StartProgram();
@@ -98,6 +98,154 @@ public sealed class ToolDoorTests
         Assert.Equal(ToolDoor.SettingsRefusal, InRun(ToolRunState.Unasked, ToolDoor.SettingsCheck));
         Assert.Equal(ToolDoor.SettingsRefusal, InRun(ToolRunState.Allowed, ToolDoor.SettingsCheck));
         Assert.Equal("Not done: settings are changed by the user, never through axKit Tools.", ToolDoor.SettingsRefusal);
+    }
+
+    [Fact]
+    public void A_programs_question_is_answered_by_the_user_alone()
+    {
+        // L1 of the second look at c48220bd: refused in both runs through the tools, as settings are.
+        Assert.Null(ToolDoor.QuestionCheck());
+        Assert.Equal(ToolDoor.QuestionRefusal, InRun(ToolRunState.Unasked, ToolDoor.QuestionCheck));
+        Assert.Equal(ToolDoor.QuestionRefusal, InRun(ToolRunState.Allowed, ToolDoor.QuestionCheck));
+        Assert.Equal("Not done: what a program asks the user is answered by the user, never through axKit Tools.", ToolDoor.QuestionRefusal);
+
+        // axClaude's stream: the answer and the one caller of the request's Answer for it ask the door first; the
+        // interrupt's no on a waiting question too.
+        var stream = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude", "MainForm.Stream.cs")).ReplaceLineEndings("\n");
+        foreach (var declaration in new[] { "private void StreamAnswer(string given)\n    {\n", "private void StreamAnswered(StreamAsking asking, string? answer)\n    {\n" })
+        {
+            var start = stream.IndexOf(declaration, StringComparison.Ordinal);
+            Assert.True(start >= 0, declaration);
+            var body = stream[(start + declaration.Length)..];
+            Assert.StartsWith("if (ToolDoor.QuestionCheck() is not null)", Regex.Replace(body, @"^(\s*//[^\n]*\n)*\s*", string.Empty), StringComparison.Ordinal);
+        }
+
+        // Every answer to a request goes through StreamAnswered, but the relay's no to a question that cannot be read.
+        var answers = Regex.Matches(stream, @"\brequest\.Answer\(").Count;
+        Assert.Equal(2, answers);
+        Assert.Contains("request.Answer(ClaudeCodeStream.DenyAnswer(AskRelay.NotReadWords));", stream, StringComparison.Ordinal);
+        Assert.Contains("if (ToolDoor.QuestionCheck() is not null)\n            {\n                return;\n            }\n\n            UserActedNow();\n            StreamAnswered(asking, StreamAsking.Refusal());", stream, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_write_in_axKits_own_folders_is_refused_in_every_run_through_the_tools()
+    {
+        // M2 of the second look at c48220bd: the settings folder and the local folder are the test process's own
+        // (TestToolPaths), so nothing of the user's is reached.
+        var settings = Path.Combine(ToolPaths.Folders.SettingsFolder, "axDown.json");
+        var log = Path.Combine(ToolPaths.Folders.LocalFolder, "logs", "axDown.log");
+        var other = @"C:\work\notes.md";
+
+        Assert.Null(ToolDoor.WriteCheck(settings));
+        Assert.Null(ToolDoor.WriteCheck(other, settings, log));
+        foreach (var state in new[] { ToolRunState.Allowed, ToolRunState.Unasked })
+        {
+            Assert.Equal(ToolDoor.SettingsRefusal, InRun(state, () => ToolDoor.WriteCheck(settings)));
+            Assert.Equal(ToolDoor.SettingsRefusal, InRun(state, () => ToolDoor.WriteCheck(log)));
+            // A move or a copy with axKit's folders on either side, and every spelling of them.
+            Assert.Equal(ToolDoor.SettingsRefusal, InRun(state, () => ToolDoor.WriteCheck(other, other, settings)));
+            Assert.Equal(ToolDoor.SettingsRefusal, InRun(state, () => ToolDoor.WriteCheck(settings + "::$DATA")));
+            Assert.Equal(ToolDoor.SettingsRefusal, InRun(state, () => ToolDoor.WriteCheck(@"\\?\" + settings)));
+            Assert.Equal(ToolDoor.SettingsRefusal, InRun(state, () => ToolDoor.WriteCheck(Path.Combine(ToolPaths.Folders.SettingsFolder, "sub", "..", "consent.json"))));
+        }
+
+        Assert.Null(InRun(ToolRunState.Allowed, () => ToolDoor.WriteCheck(other)));
+        Assert.Equal(ToolDoor.Refusal(Door.WriteFile), InRun(ToolRunState.Unasked, () => ToolDoor.WriteCheck(other)));
+
+        // A file axKit writes for itself at a place it chose passes a run the user allowed, never an unasked one.
+        InRun(ToolRunState.Allowed, () => ToolDoor.WriteOwnFile(log));
+        Assert.Equal(ToolDoor.Refusal(Door.WriteFile), Assert.Throws<UnauthorizedAccessException>(() => InRun(ToolRunState.Unasked, () => ToolDoor.WriteOwnFile(log))).Message);
+        Assert.Equal(ToolDoor.SettingsRefusal, Assert.Throws<UnauthorizedAccessException>(() => InRun(ToolRunState.Allowed, () => SafeFile.WriteAllText(settings, "x"))).Message);
+        Assert.False(File.Exists(settings));
+    }
+
+    [Fact]
+    public void Every_write_helper_asks_its_door_in_a_run_the_user_was_not_asked_about()
+    {
+        // One by one, in a run the user was not asked about: nothing is made, moved or written (F of the second look at c48220bd).
+        using var temp = new TempFolder("tooldoor-helpers");
+        var file = Path.Combine(temp.Path, "notes.txt");
+        File.WriteAllText(file, "mine");
+        var refusal = ToolDoor.Refusal(Door.WriteFile);
+        void Refused(Action write) =>
+            Assert.Equal(refusal, Assert.Throws<UnauthorizedAccessException>(() => InRun(ToolRunState.Unasked, write)).Message);
+
+        Refused(() => AxFile.Core.FileOperations.CreateFolder(temp.Path, "made"));
+        Assert.False(Directory.Exists(Path.Combine(temp.Path, "made")));
+        Refused(() => AxFile.Core.FileOperations.CreateFile(temp.Path));
+        Refused(() => AxFile.Core.FileOperations.Rename(file, "renamed.txt"));
+        Assert.True(File.Exists(file));
+        Refused(() => AxFile.Core.Archives.Compress([file], temp.Path));
+        Refused(() => AxKit.Core.Conversion.ListConversion.KeepCopy(temp.Path, Path.Combine(temp.Path, "copy")));
+        Refused(() => new AxKit.Core.Pty.StreamRecorder(Path.Combine(temp.Path, "recording.vt")).Dispose());
+        Refused(() => SafeFile.WriteAllText(file, "unasked"));
+        Refused(() => TextDocument.Empty().Write(file, "unasked"));
+        Assert.False(InRun(ToolRunState.Unasked, () => AxChatLocal.Core.ChatKeys.Keep(Path.Combine(temp.Path, "keys"), new Uri("http://127.0.0.1:8080/"), "key")));
+        Assert.False(Directory.Exists(Path.Combine(temp.Path, "keys")));
+
+        // The shell's operations give the refusal back as their reason; nothing moves.
+        var reason = InRun(ToolRunState.Unasked, () => AxFile.Core.FileOperations.CopyOrMoveAsync([file], [Path.Combine(temp.Path, "moved.txt")], move: true).Result);
+        Assert.Equal(refusal, reason);
+        Assert.Equal(["notes.txt"], Directory.GetFileSystemEntries(temp.Path).Select(Path.GetFileName));
+        Assert.Equal("mine", File.ReadAllText(file));
+    }
+
+    [Fact]
+    public void The_run_flows_into_a_windows_BeginInvoke()
+    {
+        // A command run for a tool often finishes in a BeginInvoke of the window: the run goes with it, so that its doors still hold there.
+        ToolRunState? inside = null;
+        ToolRunState? outside = null;
+        var thread = new Thread(() =>
+        {
+            using var form = new System.Windows.Forms.Form { ShowInTaskbar = false };
+            _ = form.Handle;
+            InRun(ToolRunState.Unasked, () => form.BeginInvoke(() => inside = ToolScope.State));
+            form.BeginInvoke(() => outside = ToolScope.State);
+            var until = DateTime.UtcNow.AddSeconds(10);
+            while ((inside is null || outside is null) && DateTime.UtcNow < until)
+            {
+                System.Windows.Forms.Application.DoEvents();
+                Thread.Sleep(5);
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        Assert.Equal(ToolRunState.Unasked, inside);
+        Assert.Equal(ToolRunState.Outside, outside);
+    }
+
+    /// <summary>The members that call the door of a file axKit writes for itself (<see cref="ToolDoor.WriteOwnFile"/>, <see cref="SafeFile.WriteOwnText"/>), each at a place axKit chose, never a tool's path.</summary>
+    private static readonly (string File, string Member)[] OwnFileWriters =
+    [
+        ("src/AxKit.Core/SafeFile.cs", "WriteOwnText"),
+        ("src/AxKit.Forms/TextEditorForm.Viewer.cs", "ReadClipboardPicture"),
+        ("src/AxChatLocal/ChatForm.Server.cs", "Launch"),
+        ("src/AxMCP/MCPForm.cs", "OpenLastResult"),
+    ];
+
+    [Fact]
+    public void A_file_axKit_writes_for_itself_is_a_closed_list()
+    {
+        var found = new List<(string, string)>();
+        foreach (var (file, lines) in Sources())
+        {
+            if (file == "src/AxKit.Core/ToolDoor.cs")
+            {
+                continue;
+            }
+
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Contains("ToolDoor.WriteOwnFile(", StringComparison.Ordinal) || lines[i].Contains("SafeFile.WriteOwnText(", StringComparison.Ordinal))
+                {
+                    found.Add((file, MemberAt(lines, i).Member));
+                }
+            }
+        }
+
+        Assert.Equal(OwnFileWriters.OrderBy(entry => entry.File + entry.Member, StringComparer.Ordinal), found.Distinct().OrderBy(entry => entry.Item1 + entry.Item2, StringComparer.Ordinal));
     }
 
     [Fact]
@@ -158,10 +306,31 @@ public sealed class ToolDoorTests
         public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<PlainSettings>(path, change);
     }
 
-    /// <summary>The calls that write a file, delete or move one, or make a folder.</summary>
+    /// <summary>
+    /// The calls that write a file, delete or move one, or make a folder: File's and Directory's, a stream opened for
+    /// writing (File.OpenWrite, File.Open or a FileStream with a mode or an access that writes), a FileInfo's or a
+    /// DirectoryInfo's (MoveTo, CopyTo, Delete, Create and the rest, on an object whose name says it is one), a picture's
+    /// Save, an archive opened to create or update and its entries written out, the registry's writes, and the
+    /// shell's and Windows' own file operations (SHFileOperation, IFileOperation, MoveFileEx and its kin). The second
+    /// look at c48220bd, F: File.OpenWrite, File.Open, the Info classes, Image.Save, ZipFile.Open, the registry and the
+    /// shell went unseen until then.
+    /// </summary>
     private static readonly Regex Write = new(
-        @"\bFile\.(Write\w*|Append\w*|Create\w*|Copy|Move|Replace|Delete|SetAttributes|SetLastWriteTime\w*)\b|\bDirectory\.(CreateDirectory|Delete|Move)\b|\bnew\s+(StreamWriter)\b|\bnew\s+FileStream\b[^;]*FileMode\.(Create\w*|Append|OpenOrCreate|Truncate)|\bZipFile\.(CreateFromDirectory|ExtractToDirectory)\b",
+        @"\bFile\.(Write\w*|Append\w*|Create\w*|Copy|Move|Replace|Delete|SetAttributes|SetLastWriteTime\w*|OpenWrite|Encrypt|Decrypt|SetUnixFileMode)\b"
+        + @"|\bFile\.Open\([^;]*(FileMode\.(Create\w*|Append|OpenOrCreate|Truncate)|FileAccess\.(Write|ReadWrite))"
+        + @"|\bDirectory\.(CreateDirectory|Delete|Move|CreateSymbolicLink|CreateTempSubdirectory)\b"
+        + @"|\bnew\s+(StreamWriter)\b|\bnew\s+FileStream\b[^;]*(FileMode\.(Create\w*|Append|OpenOrCreate|Truncate)|FileAccess\.(Write|ReadWrite))"
+        + @"|\b\w*(Info|info|Entry|entry|Folder|folder|Directory|directory|Dir|dir)\.(MoveTo|CopyTo|Delete|Create|CreateSubdirectory|CreateText|AppendText|OpenWrite|Replace|Encrypt|Decrypt|CreateAsSymbolicLink|Refresh)\(\s*[^)]*\)\s*;"
+        + @"|\bnew\s+(FileInfo|DirectoryInfo)\([^)]*\)\.(MoveTo|CopyTo|Delete|Create\w*|AppendText|OpenWrite|Replace)\b"
+        + @"|\b\w*(Image|image|Bitmap|bitmap|Picture|picture|Icon|icon|Shot|shot)\w*\.Save\("
+        + @"|\bZipFile\.(CreateFromDirectory|ExtractToDirectory)\b|\bZipFile\.Open\([^;]*ZipArchiveMode\.(Create|Update)|\bnew\s+ZipArchive\([^;]*ZipArchiveMode\.(Create|Update)|\.(ExtractToFile|ExtractToDirectory|CreateEntryFromFile)\("
+        + @"|\.(SetValue|CreateSubKey|DeleteValue|DeleteSubKey\w*|DeleteTree)\("
+        + @"|\b(SHFileOperation\w*|MoveFile\w*|CopyFile\w*|DeleteFile\w*|ReplaceFile\w*|CreateHardLink\w*|CreateSymbolicLink\w*|SetFileAttributes\w*|RemoveDirectory\w*|CreateDirectoryW)\(|\bIFileOperation\b",
         RegexOptions.CultureInvariant);
+
+    /// <summary>The calls of a write's door: the door of a write of files, with its paths (M2), the settings door of a writer of settings, and the quiet skip of a write that only keeps a read going.</summary>
+    private static readonly string[] WriteDoors =
+        ["ToolDoor.WriteFile(", "ToolDoor.WriteCheck(", "ToolDoor.WriteOwnFile(", "ToolDoor.SettingsRefused(", "ToolDoor.Skips(Door.WriteFile)", "ToolDoor.Check(Door.WriteFile)"];
 
     /// <summary>A member's declaration line, at a class's or a nested class's indentation.</summary>
     private static readonly Regex Declaration = new(
@@ -215,6 +384,10 @@ public sealed class ToolDoorTests
         ("src/AxKit.Core/Ai/AiDocumentation.cs", "Write", "AI help's guides in Claude's working folder, written right before a question, whose program the program door holds"),
         ("src/AxKit.Core/Ai/AiFolderCheck.cs", "MovedAside", "AI help's snapshot of the working folder's files, written after the user's own yes"),
         ("src/AxKit.Core/Ai/AiSettings.cs", "EnsureWorkingFolder", "Claude's working folder made right before a question, whose program the program door holds"),
+        ("src/AxFile.Core/Archives.cs", "Add", "an entry written into the archive Compress is making, whose door Compress asked with the archive's path and its temporary one"),
+        ("src/AxFile.Core/FileOperations.cs", "SHFileOperationW", "the shell's file operation declared; its one caller, RunShellOperation, asks ToolDoor.WriteCheck with every source and destination"),
+        ("src/AxKit.Core/SignInStart.cs", "Apply", "the Run key, a setting: the settings door (ToolDoor.SettingsCheck) is asked in the member, before the key is opened"),
+        ("src/AxKit.Core/Pty/PtyHost.cs", "Start", "the pseudo console's input pipe, not a file; the send door is asked where text is written to it"),
     ];
 
     [Fact]
@@ -234,7 +407,8 @@ public sealed class ToolDoorTests
                 var (member, start) = MemberAt(lines, i);
                 var body = string.Join("\n", lines[start..(i + 1)]);
                 seen.Add((file, member));
-                if (body.Contains("ToolDoor.", StringComparison.Ordinal) || Judged.Any(entry => entry.File == file && entry.Member == member))
+                // The door of a write, never any text of ToolDoor's (a settings check or a path check is no write's door).
+                if (WriteDoors.Any(door => body.Contains(door, StringComparison.Ordinal)) || Judged.Any(entry => entry.File == file && entry.Member == member))
                 {
                     continue;
                 }
@@ -245,7 +419,7 @@ public sealed class ToolDoorTests
 
         var gone = Judged.Where(entry => !seen.Contains((entry.File, entry.Member))).Select(entry => $"{entry.File} {entry.Member} (judged, no write there now)");
         Assert.True(unjudged.Count == 0 && !gone.Any(),
-            "A write of a file asks ToolDoor in its member, before the write, or is judged here with its reason (docs/axKit/mcp.md MC-7): "
+            "A write of a file asks its door in its member, before the write (ToolDoor.WriteFile or WriteCheck with every path it changes), or is judged here with its reason (docs/axKit/mcp.md MC-7): "
             + string.Join("; ", unjudged.Distinct().Concat(gone)));
     }
 

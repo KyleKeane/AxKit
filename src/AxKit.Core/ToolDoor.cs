@@ -56,21 +56,50 @@ public static class ToolDoor
     /// </summary>
     public static bool Skips(Door door) => ToolScope.State == ToolRunState.Unasked;
 
+    /// <summary>Whether the settings door is closed now: in every run through axKit Tools, allowed or not. A change of settings is refused (<see cref="SettingsCheck"/>), and a remembered path (a recent list) is left out without a word.</summary>
+    public static bool SettingsClosed => ToolScope.State != ToolRunState.Outside;
+
     /// <summary>The settings door: its refusal in every run through axKit Tools, allowed or not; null for the user's own change.</summary>
     public static string? SettingsCheck() =>
-        ToolScope.State == ToolRunState.Outside ? null : Refused(SettingsRefusal);
+        SettingsClosed ? Refused(SettingsRefusal) : null;
 
     /// <summary>
-    /// The door of a file write: in a run through the tools a file of the settings folder itself (a settings file,
-    /// mcp.json, consent.json, the app keys, the theme) is refused as settings are, allowed or not; any other file in
-    /// a run the user was not asked about by <see cref="Door.WriteFile"/>. Throws
-    /// <see cref="UnauthorizedAccessException"/> with the refusal, which every file write already expects.
+    /// The door of a write of files, every path it changes named, sources and destinations alike (a move, a rename, a
+    /// delete, a copy; the second look at c48220bd, M2): in a run through the tools any path in axKit's settings folder
+    /// or its local folder (a settings file, mcp.json, consent.json, the app keys, the theme, the logs, the keys) is
+    /// refused as settings are, allowed or not; any other path in a run the user was not asked about by
+    /// <see cref="Door.WriteFile"/>. The refusal, or null when the write may go on.
     /// </summary>
-    public static void WriteFile(string path)
+    public static string? WriteCheck(string path, params IEnumerable<string> more)
     {
-        if (IsSettingsFile(path) && SettingsCheck() is { } settings)
+        if (SettingsClosed && more.Prepend(path).Any(IsAxKitPlace))
         {
-            throw new UnauthorizedAccessException(settings);
+            return SettingsCheck();
+        }
+
+        return Check(Door.WriteFile);
+    }
+
+    /// <summary><see cref="WriteCheck"/>, thrown as <see cref="UnauthorizedAccessException"/> with the refusal, which every file write already expects.</summary>
+    public static void WriteFile(string path, params IEnumerable<string> more)
+    {
+        if (WriteCheck(path, more) is { } refused)
+        {
+            throw new UnauthorizedAccessException(refused);
+        }
+    }
+
+    /// <summary>
+    /// The door of a file axKit writes for itself at a place it chose in its own local folder, never one a tool named
+    /// (the clipboard's picture of the viewer, which a run the user allowed reads): <see cref="Door.WriteFile"/> alone,
+    /// thrown as <see cref="WriteFile"/> throws, so that the user's yes is not refused as a change of settings.
+    /// </summary>
+    public static void WriteOwnFile(string path)
+    {
+        if (!IsAxKitPlace(path))
+        {
+            WriteFile(path);
+            return;
         }
 
         if (Check(Door.WriteFile) is { } refused)
@@ -79,14 +108,13 @@ public static class ToolDoor
         }
     }
 
-    /// <summary>The door of a file write where the path is not at hand (a folder made, a file moved or deleted by the shell): <see cref="Door.WriteFile"/>, thrown as <see cref="UnauthorizedAccessException"/>.</summary>
-    public static void WriteFile()
-    {
-        if (Check(Door.WriteFile) is { } refused)
-        {
-            throw new UnauthorizedAccessException(refused);
-        }
-    }
+    /// <summary>
+    /// The door of a path a command opens in a run through axKit Tools (the second look at c48220bd, M1 and L5): the
+    /// refusal of <see cref="ToolPaths.Refusal"/> for the path as the command resolved it, asked again where it opens,
+    /// said once in the window and logged; null outside a run, and for a path no rule refuses.
+    /// </summary>
+    public static string? PathCheck(string path) =>
+        ToolScope.State != ToolRunState.Outside && ToolPaths.Refusal(path) is { } refused ? Refused(refused) : null;
 
     /// <summary>The door of a program's start: <see cref="Door.StartProgram"/>, thrown as the <see cref="Win32Exception"/> of a start Windows refused (access denied), which every start already expects.</summary>
     public static void StartProgram()
@@ -129,6 +157,18 @@ public static class ToolDoor
         return Mcp.McpTools.AsksFirst(verb, arguments.Count > 0 ? string.Join(" ", arguments) : null) ? Refused(Refusal(Door.StartProgram)) : null;
     }
 
+    /// <summary>What the door of a program's question says: a question a program under an access layer asks the user (a permission, a plan) is his alone.</summary>
+    public const string QuestionRefusal = "Not done: what a program asks the user is answered by the user, never through axKit Tools.";
+
+    /// <summary>
+    /// The door of an answer to a program's question (Claude Code's permission request, a plan, a question of Claude's;
+    /// the second look at c48220bd, L1): refused in every run through axKit Tools, allowed or not, as settings are,
+    /// since a yes there is the user's consent; a door of <see cref="Door.SendToProgram"/> that a Yes does not open.
+    /// The refusal, said once in the window and logged, or null for the user's own answer.
+    /// </summary>
+    public static string? QuestionCheck() =>
+        ToolScope.State != ToolRunState.Outside ? Refused(QuestionRefusal) : null;
+
     /// <summary>The settings door, thrown as <see cref="UnauthorizedAccessException"/> for a writer whose callers expect a failed write.</summary>
     public static void SettingsRefused()
     {
@@ -138,19 +178,13 @@ public static class ToolDoor
         }
     }
 
-    /// <summary>Whether the path is a file of the settings folder itself (not of a folder in it, as the reports' list or the sounds).</summary>
-    public static bool IsSettingsFile(string path)
-    {
-        try
-        {
-            var folder = Path.GetDirectoryName(Path.GetFullPath(path));
-            return folder is not null && string.Equals(Path.TrimEndingDirectorySeparator(folder), Path.TrimEndingDirectorySeparator(AppPaths.SettingsFolder), StringComparison.OrdinalIgnoreCase);
-        }
-        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
-        {
-            return false;
-        }
-    }
+    /// <summary>
+    /// Whether the path is in axKit's settings folder or its local folder (<see cref="ToolPaths.AxKitFolders"/>), at
+    /// any depth, judged as Windows opens it (<see cref="ToolPaths.RuleIn"/>'s first rule); a spelling that hides
+    /// where it leads (a stream, a device, a share, rules 8 to 10) counts as one, since no write of axKit's needs it.
+    /// </summary>
+    public static bool IsAxKitPlace(string path) =>
+        ToolPaths.RuleIn(path, ToolPaths.AxKitFolders, []) is 0 or 8 or 9 or 10;
 
     private static string Never(Door door) => door switch
     {

@@ -251,12 +251,9 @@ internal sealed partial class MainForm
         _drafts.Opened(0);
         _draft = null;
         var folder = _folder!;
-        _settings.RememberFolder(folder);
-        ChangeSettings<AppSettings>(s =>
-        {
-            s.LastProjectFolder = folder;
-            s.RecentFolders = [.. _settings.RecentFolders];
-        });
+        // The last folder and the recent list, in the window and the file alike; nothing, and no word, in a run
+        // through axKit Tools (KeepRecent; the second look at c48220bd, L8).
+        KeepRecent<AppSettings>(s => s.RememberFolder(folder));
         UpdateStatus();
     }
 

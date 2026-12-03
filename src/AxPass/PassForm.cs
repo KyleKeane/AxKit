@@ -495,7 +495,7 @@ public sealed partial class PassForm : ItemForm
         _password = password;
         _binOn = info.Succeeded && PassBin.IsOn(info.Output);
         _tree = PassTree.Parse(result.Output);
-        ChangeSettings<PassSettings>(settings => settings.LastDatabase = database);
+        KeepRecent<PassSettings>(settings => settings.LastDatabase = database);
         Fill(select: null);
         Navigator.Select();
         AnnounceLevel();

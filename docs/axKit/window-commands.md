@@ -186,8 +186,8 @@ every window" or under a heading that names the windows without it; under an app
 - Speak replies. Menu: Options. Key: none. Mark: change. Never run by AI tools.
 - Block the server's traffic. Menu: Session. Key: none. Mark: open.
 - Choose the model. Menu: Session. Key: none. Mark: open.
-- Choose the model folder. Menu: Session. Key: none. Mark: change.
-- Choose the server program. Menu: Session. Key: none. Mark: change.
+- Choose the model folder. Menu: Session. Key: none. Mark: change. Never run by AI tools.
+- Choose the server program. Menu: Session. Key: none. Mark: change. Never run by AI tools.
 - Connect to. Menu: Session. Key: none. Mark: open.
 - Connections. Menu: Session. Key: none. Mark: open.
 - Forget the kept key. Menu: Session. Key: none. Mark: change.
@@ -198,7 +198,7 @@ every window" or under a heading that names the windows without it; under an app
 - Safety. Menu: Session. Key: F7. Mark: read.
 - Save conversation as text. Menu: Session. Key: Ctrl+S. Mark: act.
 - Start the server. Menu: Session. Key: none. Mark: act.
-- Stop the server. Menu: Session. Key: none. Mark: change.
+- Stop the server. Menu: Session. Key: none. Mark: act.
 - Remove the kept conversation: Delete in Open a conversation's list. Menu: none, a key alone. Key: Delete. Mark: act. Never run by AI tools.
 - Send: Enter in the message field. Menu: none, a key alone. Key: Enter. Mark: act. Never run by AI tools.
 - Switch between the view and the field. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
@@ -456,7 +456,7 @@ every window" or under a heading that names the windows without it; under an app
 - Go to folder. Menu: Navigation. Key: F12. Mark: open.
 - The Favorites list. Menu: Navigation. Key: none. Mark: open.
 - Up one level. Menu: Navigation. Key: Backspace. Mark: open.
-- Add or remove this folder. Menu: Navigation, Favorites. Key: Ctrl+D. Mark: change.
+- Add or remove this folder. Menu: Navigation, Favorites. Key: Ctrl+D. Mark: change. Never run by AI tools.
 - Add a program to Open with. Menu: Options. Key: none. Mark: change. Never run by AI tools.
 - Filter. Menu: Options. Key: none. Mark: change. Never run by AI tools.
 - Show files and folders starting with a period. Menu: Options, General. Key: none. Mark: change. Never run by AI tools.

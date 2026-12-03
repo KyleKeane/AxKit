@@ -107,10 +107,12 @@ public sealed partial class ChatForm : ConversationForm
         session.DropDownItems.Add(new ToolStripSeparator());
         // The llama.cpp server axChatLocal starts itself (CH-10): starting it runs a program of the user's, an act.
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("S&tart the server", null, (_, _) => StartServer(null)), CommandMark.Act));
-        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Sto&p the server", null, (_, _) => StopServer()), CommandMark.Change));
+        // Ends a program and every model process it started: act, asked first for the AI tools (the second look at c48220bd, L6).
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Sto&p the server", null, (_, _) => StopServer()), CommandMark.Act));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Mo&dels...", null, (_, _) => ShowModels()), CommandMark.Open));
-        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Choose the server p&rogram...", null, (_, _) => ChooseServerProgram()), CommandMark.Change));
-        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Choose the model fo&lder...", null, (_, _) => ChooseModelFolder()), CommandMark.Change));
+        // A setting through a picker of Windows: the user's alone, never in a run through axKit Tools (L6; the settings door refused it there).
+        session.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Choose the server p&rogram...", null, (_, _) => ChooseServerProgram()), CommandMark.Change)));
+        session.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Choose the model fo&lder...", null, (_, _) => ChooseModelFolder()), CommandMark.Change)));
         // CH-10.6: where the server listens and whether a firewall rule holds it, on demand, on the bundle's read in full key.
         Add(session, new Command("S&afety", AxChatLocalKeys.Safety, SaySafety) { Mark = CommandMark.Read });
         // CH-10.6: the firewall rule offered, never run by axChatLocal: a notice with the command and Copy.

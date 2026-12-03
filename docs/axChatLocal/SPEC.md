@@ -436,7 +436,11 @@ Non-goals:
   the folder of model files are the user's choices, Session, Choose the server program (the Windows file picker; a
   program that is not an `.exe` is refused, since a script's arguments would be read again by a command interpreter)
   and Session, Choose the model folder (the folder picker), asked for by Session, Start the server when none is
-  chosen. Start the server starts it as a child with exactly `--host 127.0.0.1 --port <a free port> --cors-origins
+  chosen. Both are settings, so neither is ever run for axKit Tools (docs/axKit/mcp.md MC-7.0; the second look at
+  c48220bd, L6); the user's own pick is kept and said, and a pick inside a start the user allowed for a tool is
+  refused by the settings door, said once, and the start goes no further ("Not started: no server program is
+  chosen"). Stop the server ends a program and its model processes, so it is an act: a tool's run asks the user first.
+  Start the server starts it as a child with exactly `--host 127.0.0.1 --port <a free port> --cors-origins
   localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChatLocal's preset> --models-max <n>`
   (`LlamaServer.Arguments`; `n` is the settings' `modelsMax`, from 1 to 16, 1 at first on a computer of 7 GB: the
   router unloads the model used least long ago to load another; never 0, which the router reads as no limit) and never

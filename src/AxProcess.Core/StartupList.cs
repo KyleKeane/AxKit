@@ -202,7 +202,7 @@ public static class StartupList
         try
         {
             // A start-up entry turned on, off or removed is a change outside the window (ToolDoor; the lock-down of 2026-12-03).
-            ToolDoor.WriteFile();
+            ToolDoor.WriteFile(DoorPath(places, entry));
             if (!Exists(places, entry))
             {
                 return new StartupResult(StartupOutcome.Gone);
@@ -232,6 +232,10 @@ public static class StartupList
         }
     }
 
+    /// <summary>What the file door is asked about for a change of the entry (ToolDoor.WriteFile): its file in a Startup folder, or its Run key's path, which is no file of axKit's folders.</summary>
+    private static string DoorPath(StartupPlaces places, StartupEntry entry) =>
+        StartupPlaces.IsFolder(entry.Place) ? entry.Command : places.RunKeyOf(entry.Place).Path;
+
     /// <summary>Whether the entry is still where the list found it: the value in its Run key, or the file in its Startup folder and nowhere else.</summary>
     private static bool Exists(StartupPlaces places, StartupEntry entry)
     {
@@ -253,7 +257,7 @@ public static class StartupList
     /// </summary>
     private static void Remove(StartupPlaces places, StartupEntry entry)
     {
-        ToolDoor.WriteFile();
+        ToolDoor.WriteFile(DoorPath(places, entry));
         if (StartupPlaces.IsFolder(entry.Place))
         {
             File.Delete(entry.Command);

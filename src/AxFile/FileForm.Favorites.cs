@@ -92,8 +92,11 @@ public sealed partial class FileForm
             return;
         }
 
-        _settings.RemoveFavorite(folder);
-        KeepFavorites();
+        if (!KeepFavorites([.. _settings.Favorites.Where(favorite => !string.Equals(favorite, folder, StringComparison.OrdinalIgnoreCase))]))
+        {
+            return;
+        }
+
         FillFavoritesPane();
         Announce("Removed from Favorites", true);
     }
@@ -115,8 +118,11 @@ public sealed partial class FileForm
 
         var before = _settings.Favorites.ToList();
         var lineOf = (string key) => int.Parse(key, System.Globalization.CultureInfo.InvariantCulture);
-        _settings.Favorites = [.. moved.Keys.Select(key => before[lineOf(key)])];
-        KeepFavorites();
+        if (!KeepFavorites([.. moved.Keys.Select(key => before[lineOf(key)])]))
+        {
+            return;
+        }
+
         FillFavoritesPane(before[lineOf(moved.Moved[0])]);
         Announce(moved.Said, true);
     }
@@ -128,7 +134,8 @@ public sealed partial class FileForm
     {
         RecentMenu.FillFolders(_favoritesItem, _settings.Favorites, "&No favorites yet", CommandMark.Open, target => Do(() => ShowFolderAsync(target, null, remember: true)));
         _favoritesItem.DropDownItems.Add(new ToolStripSeparator());
-        _favoritesItem.DropDownItems.Add(Item("&Add or remove this folder", ToggleFavorite, AxFileKeys.Favorite, CommandMark.Change));
+        // A setting outside Options, withheld from the AI tools as Options is (the second look at c48220bd, M3).
+        _favoritesItem.DropDownItems.Add(CommandPalette.NeverForAiTools(Item("&Add or remove this folder", ToggleFavorite, AxFileKeys.Favorite, CommandMark.Change)));
     }
 
     /// <summary>Ctrl+D: the folder shown pinned, "Added to Favorites", and selected in the Favorites list; or unpinned again, "Removed from Favorites".</summary>
@@ -139,12 +146,21 @@ public sealed partial class FileForm
             return;
         }
 
-        var added = _settings.ToggleFavorite(folder);
-        KeepFavorites();
+        var added = !_settings.IsFavorite(folder);
+        List<string> favorites = added ? [.. _settings.Favorites, folder] : [.. _settings.Favorites.Where(favorite => !string.Equals(favorite, folder, StringComparison.OrdinalIgnoreCase))];
+        if (!KeepFavorites(favorites))
+        {
+            return;
+        }
+
         FillFavoritesPane(added ? folder : null);
         Announce(added ? "Added to Favorites" : "Removed from Favorites", true);
     }
 
-    /// <summary>The favorites into the settings file, set whole from the window's own list (a list both windows changed is this window's whole).</summary>
-    private void KeepFavorites() => ChangeSettings<FileSettings>(settings => settings.Favorites = [.. _settings.Favorites]);
+    /// <summary>
+    /// The favorites set whole, in the window and the settings file alike, from a list made beside the window's own (a
+    /// list both windows changed is this window's whole); false when the settings door refused it (a run through axKit
+    /// Tools), and nothing changed then (the second look at c48220bd, M3).
+    /// </summary>
+    private bool KeepFavorites(List<string> favorites) => SettingsChanged<FileSettings>(settings => settings.Favorites = [.. favorites]);
 }

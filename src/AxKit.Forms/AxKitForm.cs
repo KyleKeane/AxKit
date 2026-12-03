@@ -1564,6 +1564,28 @@ public abstract partial class AxKitForm : Form
         return false;
     }
 
+    /// <summary>
+    /// <see cref="ChangeSettings{T}"/>, and whether the change stands in the window: false only when the settings door
+    /// refused it (a run through axKit Tools, MC-7; the door has said why), so that what the window says follows (the
+    /// second look at c48220bd, M3: "Added to Favorites" was said beside the refusal). A change the file did not take
+    /// stands in the window, as ChangeSettings says (AX-5.9). Every change of a window's settings goes through the
+    /// action, never into the settings object before it (<c>SettingsChangeTests</c>).
+    /// </summary>
+    protected bool SettingsChanged<T>(Action<T> change) where T : WindowSettings => ChangeSettings(change) || !ToolDoor.SettingsClosed;
+
+    /// <summary>
+    /// A remembered path (a recent list, the last folder or file) kept as <see cref="ChangeSettings{T}"/> keeps a change,
+    /// or, in a run through axKit Tools, left out without a word (the second look at c48220bd, L8: a recent list is a
+    /// setting, and the refusal was said right after the user's own yes to an open). The one helper every recent list uses.
+    /// </summary>
+    protected void KeepRecent<T>(Action<T> change) where T : WindowSettings
+    {
+        if (!ToolDoor.SettingsClosed)
+        {
+            ChangeSettings(change);
+        }
+    }
+
     /// <summary>Whether this window has said that a change of its settings could not be written: once in its run.</summary>
     private bool _notSavedSaid;
 

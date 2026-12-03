@@ -584,8 +584,9 @@ public sealed partial class GitForm : ItemForm
         TextPane.Clear();
         TextPane.AccessibleName = "Details";
         SetTitle(Opened.At(root));
-        _settings.RememberRepository(root);
-        ChangeSettings<GitSettings>(settings => settings.RecentRepositories = [.. _settings.RecentRepositories]);
+        // Open recent's list, in the window and the file alike; nothing, and no word, in a run through axKit Tools
+        // (KeepRecent; the second look at c48220bd, L8).
+        KeepRecent<GitSettings>(settings => settings.RememberRepository(root));
         Log.Info($"Opened {root}");
         if (read)
         {

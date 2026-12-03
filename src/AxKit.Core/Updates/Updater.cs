@@ -65,7 +65,7 @@ public static class Updater
         var version = release.Version.ToString(3);
         var folder = Path.Combine(Folder, version);
         ToolDoor.Network();
-        ToolDoor.WriteFile();
+        ToolDoor.WriteFile(Folder, folder);
         Directory.CreateDirectory(Folder);
         // Outside call, network, GitHub: downloads the release's signature file from this repository's release page,
         // the only address the updater accepts; it is checked against the zip before anything is installed (AX-3.4).

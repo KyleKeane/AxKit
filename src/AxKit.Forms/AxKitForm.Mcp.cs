@@ -144,17 +144,23 @@ public abstract partial class AxKitForm
             return (McpRefusal(verdict.Why), label, false, 0);
         }
 
-        // MC-7.0 (the lock-down of 2026-12-03): a text that is a path axKit Tools never reach is refused before
-        // anything is asked or run, whichever command it is for (ToolPaths), in the words of the rule it breaks.
-        if (text is not null && ToolPaths.RefusalOfText(text) is { } refusedPath)
+        // MC-7.0 (the lock-down of 2026-12-03): a text that reads as a path, full, relative or drive-relative, with a
+        // variable, a \\?\ or a share, is judged where the window resolves it (ToolPaths.Resolve against McpTextFolder)
+        // and refused before anything is asked or run when it is a path axKit Tools never reach, in the words of the
+        // rule it breaks (the second look at c48220bd, M1). A plain word is judged by the command that makes a path of
+        // it, where it opens (ToolDoor.PathCheck).
+        var folder = McpTextFolder;
+        if (text is not null && ToolPaths.RefusalOfText(text, folder) is { } refusedPath)
         {
             return (refusedPath, label, false, 0);
         }
 
-        // A text that is a path is asked about every time, whatever the command's mark (point 5): the question shows it whole.
-        if (verdict.Answer == CommandAnswer.AsksFirst || (text is not null && ToolPaths.PathOfText(text) is not null))
+        // A text that is a path is asked about every time, whatever the command's mark (point 5), and run as the full
+        // path the question shows: what the user allows is what runs, wherever the window is by then.
+        var pathText = text is not null && ToolPaths.LooksLikePath(text) ? ToolPaths.Resolve(text, folder) : null;
+        if (verdict.Answer == CommandAnswer.AsksFirst || pathText is not null)
         {
-            AskToRunMcp(client, label, menus, McpTarget(), text, mark == CommandMark.Open);
+            AskToRunMcp(client, label, menus, McpTarget(), pathText ?? text, mark == CommandMark.Open);
             return (null, label, true, 0);
         }
 
@@ -577,6 +583,14 @@ public abstract partial class AxKitForm
             : name);
     }
 
+    /// <summary>
+    /// The folder this window resolves a command's relative path against (MC-7.0; the second look at c48220bd, M1): a
+    /// tool's text is judged and asked as the full path it becomes there (<see cref="ToolPaths.Resolve"/>). Null, the
+    /// default, for the process's current folder, which is what a plain <c>Path.GetFullPath</c> uses; axFile's is its
+    /// folder shown, against which Go to folder and Move to folder resolve.
+    /// </summary>
+    protected virtual string? McpTextFolder => null;
+
     /// <summary>Milliseconds since the user's last key or mouse move in this session (<c>GetLastInputInfo</c>), -1 when Windows cannot tell.</summary>
     private static long UserIdleMs() => User32.IdleMilliseconds();
 
@@ -597,6 +611,14 @@ public abstract partial class AxKitForm
             if (McpRun.TargetRefusal(target, McpTarget()) is { } changed)
             {
                 Announce($"{label} not run: {changed}", true);
+                return;
+            }
+
+            // The path judged again at the user's Yes (the second look at c48220bd, L5): a folder made a link to a place
+            // no tool reaches while the question waited is refused now, by the same rules.
+            if (text is not null && ToolPaths.RefusalOfText(text, McpTextFolder) is { } refusedNow)
+            {
+                Announce(refusedNow, true);
                 return;
             }
 
@@ -919,7 +941,19 @@ public abstract partial class AxKitForm
         ShowNotice(new Notice($"Open {app.Name}?", text,
         [
             new OverlayChoice("&No", () => Announce($"{app.Name} not opened", true), IsDefault: true, IsCancel: true),
-            new OverlayChoice("&Open", () => WindowMenu.StartWith(app.Verb, [.. checkedArguments.Skip(1)])),
+            new OverlayChoice("&Open", () =>
+            {
+                // Judged again at the user's Open (the second look at c48220bd, L5): a link made while the question
+                // waited, or a place no tool reaches now, is refused by the same check, and nothing opens.
+                var (again, refusedNow) = McpTools.OpenArguments(arguments.Count > 0 ? arguments[0] : null, arguments.Count > 1 ? arguments[1] : null, Directory.Exists, File.Exists, McpTools.PassesLink, ToolPaths.Refusal);
+                if (again is null)
+                {
+                    Announce(refusedNow ?? $"{app.Name} not opened", true);
+                    return;
+                }
+
+                WindowMenu.StartWith(app.Verb, [.. again.Skip(1)]);
+            }),
         ]).ByItself());
         ChimeForMcp();
         FlashIfBehind();

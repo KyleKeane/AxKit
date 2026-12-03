@@ -144,7 +144,8 @@ public sealed partial class FileForm : ItemForm
         // The Favorites list's line (AF-9.1): its keys, shown in Context while the Favorites list was the last of the
         // two lists to have the focus (the item window's LogLineMenu).
         _lineMenu.DropDownItems.Add(Item("&Open", OpenFavorite, AxFileKeys.Open, CommandMark.Open));
-        _lineMenu.DropDownItems.Add(Item("&Remove from Favorites", RemoveSelectedFavorite, AxFileKeys.Delete, CommandMark.Change));
+        // A setting outside Options, withheld from the AI tools as Options is (the second look at c48220bd, M3).
+        _lineMenu.DropDownItems.Add(CommandPalette.NeverForAiTools(Item("&Remove from Favorites", RemoveSelectedFavorite, AxFileKeys.Delete, CommandMark.Change)));
 
         // Options, as the other windows' (AX-6): the filter and the order (AF-3.8) first, which the item window puts
         // there as in every navigator, then every setting in the submenu for what it is about.

@@ -76,7 +76,13 @@ does not change what he hears or presses, his privacy or his security is in its 
    asked of you or refused; settings, the Options menu, axKit's own folders, `.claude`, `.git`, `.mcp.json` and
    Claude's rule files are never for a tool. What a tool loses, which you could ask back: every Options item (419
    rows of the command list), the commands that open things without a question (now asked), Copy and Cut in a run
-   you were not asked about. Owed your ear: four points in `nvda-test-record.md`. Round 2 (a question shows exactly
+   you were not asked about. Its second look found three middling faults, mended the same day (2026-12-03): a path
+   spelled another way (a stream, `\\?\`, a share of this computer) slipped past the refusal; axFile's shell operations
+   could write a settings file; a refused setting stayed in the window's memory and your next change saved it. What a
+   tool lost with the repair: any write into axKit's settings, also in a run you allowed; changing axTask's folders,
+   axMCP's servers, axChatLocal's connections and axTerminal's shells; axFile's Favorites and axChatLocal's two Choose
+   items; answering a question Claude Code waits on. One change for you: axFile's Go to folder and Move to folder read
+   a relative path in the folder shown. Owed your ear: the points in `nvda-test-record.md`. Round 2 (a question shows exactly
    what will be sent, a run is said where you are, axClip's door asks about the history) is not built yet.
    **The second look found that a tool with control could run any menu item through the command palette** (in the
    code since 2026-11-26, never released). Closed on 2026-12-03, and the class with it: the palette, the axKit menu

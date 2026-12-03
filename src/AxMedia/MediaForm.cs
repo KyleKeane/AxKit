@@ -433,13 +433,18 @@ public sealed partial class MediaForm : ItemForm
     {
         if (paths.Count == 1)
         {
-            _settings.Remember(paths[0]);
-            KeepRecent();
+            RememberPaths(paths);
         }
     }
 
-    /// <summary>Open recent's list written whole from the window's own (AM-3.2).</summary>
-    private void KeepRecent() => ChangeSettings<MediaSettings>(settings => settings.Recent = [.. _settings.Recent]);
+    /// <summary>The paths into Open recent's list (AM-3.2), in the window and the file alike; nothing, and no word, in a run through axKit Tools (KeepRecent; the second look at c48220bd, L8).</summary>
+    private void RememberPaths(IReadOnlyList<string> paths) => KeepRecent<MediaSettings>(settings =>
+    {
+        foreach (var path in paths)
+        {
+            settings.Remember(path);
+        }
+    });
 
     private static string Describe(IReadOnlyList<string> paths) => paths.Count == 1 ? PathName.Of(paths[0]) : $"{paths.Count} paths";
 
@@ -477,12 +482,7 @@ public sealed partial class MediaForm : ItemForm
     /// <summary>The paths appended (Add files, Add folder, a recent item): "Added n", or why nothing was; each path remembered.</summary>
     private void AddPaths(IReadOnlyList<string> paths, string? noneText)
     {
-        foreach (var path in paths)
-        {
-            _settings.Remember(path);
-        }
-
-        KeepRecent();
+        RememberPaths(paths);
         Do(async () =>
         {
             var expanded = await Task.Run(() => MediaFolder.Expand(paths));

@@ -235,8 +235,12 @@ public sealed partial class TaskForm : ItemForm
         {
             var top = Path.GetFullPath(path);
             // TK-4.5a: a top folder opened from the command line is one used lately too.
-            _settings.RememberFolder(top);
-            ChangeSettings<TaskSettings>(settings => (settings.Folder, settings.RecentFolders) = (top, [.. _settings.RecentFolders]));
+            // Both on each object inside the action: a refused change leaves the window's settings as they were (M3).
+            ChangeSettings<TaskSettings>(settings =>
+            {
+                settings.RememberFolder(top);
+                settings.Folder = top;
+            });
             _folder = TopFolder;
         }
         else if (path is not null && File.Exists(path))
@@ -354,7 +358,7 @@ public sealed partial class TaskForm : ItemForm
         var last = _smart is null && !AtTop && _folder.StartsWith(TopFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
             ? Path.GetRelativePath(TopFolder, _folder)
             : null;
-        ChangeSettings<TaskSettings>(settings => settings.LastList = last);
+        KeepRecent<TaskSettings>(settings => settings.LastList = last);
     }
 
     protected override (IReadOnlyList<ItemRow> Rows, string Name, Opened? Title, string Place) ReadLevel()

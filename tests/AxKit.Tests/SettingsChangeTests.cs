@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AxKit.Core;
 using AxKit.TestShared;
 
@@ -7,7 +8,8 @@ namespace AxKit.Tests;
 /// A window's change of its settings (docs/axKit/SPEC.md AX-5.7): the window base's <c>ChangeSettings</c> makes one
 /// change on the window's own settings and through <see cref="WindowSettings.Change"/> on the file as it is, so the
 /// file gains exactly what the change touched. One test for each kind of change a window makes, on the editors'
-/// settings; and the rule that nothing writes a settings object whole.
+/// settings; the rule that nothing writes a settings object whole; and the rule that a refused change of settings never
+/// changes the window's memory (the second look at c48220bd, M3).
 /// </summary>
 public sealed class SettingsChangeTests
 {
@@ -124,8 +126,8 @@ public sealed class SettingsChangeTests
     public void No_window_changes_its_settings_file_but_through_ChangeIfRead()
     {
         var src = Path.Combine(SourceTexts.RepositoryRoot(), "src");
-        var anywhere = new System.Text.RegularExpressions.Regex(@"\.Change\(\s*SettingsPath\b");
-        var inWindows = new System.Text.RegularExpressions.Regex(@"(?<![A-Za-z])_?[sS]ettings\.Change\(|\bSettingsFile\.Change\b");
+        var anywhere = new Regex(@"\.Change\(\s*SettingsPath\b");
+        var inWindows = new Regex(@"(?<![A-Za-z])_?[sS]ettings\.Change\(|\bSettingsFile\.Change\b");
         var found = new List<string>();
         foreach (var file in Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)))
@@ -159,5 +161,96 @@ public sealed class SettingsChangeTests
             .Select(file => Path.GetRelativePath(src, file))
             .ToList();
         Assert.Empty(writers);
+    }
+
+    /// <summary>An assignment into the window's settings object or a member of it, or a change of one of its lists.</summary>
+    private static readonly Regex Change = new(
+        @"\b(_settings|Settings)(\.\w+)+\s*(=(?![=>])|\+=|-=|\?\?=|\+\+|--)"
+        + @"|\b(_settings|Settings)\.\w+\.(Add|AddRange|Insert|InsertRange|Remove|RemoveAll|RemoveAt|RemoveRange|Clear|Sort|Reverse)\("
+        + @"|\b(_settings|Settings)\.(Remember|Add|Remove|Toggle|Forget|Set|Keep|Move|Clear|Change|Apply)\w*\(",
+        RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// The lines that change a window's settings and are no change of the user's settings, each with why: the window's
+    /// place, which passes every door (<c>ToolDoor.Exceptions</c>), and the change of the file itself inside
+    /// ChangeSettings, after the door.
+    /// </summary>
+    private static readonly (string File, string Text, string Why)[] Judged =
+    [
+        ("src/AxKit.Forms/AxKitForm.cs", "Settings.ChangeIfRead(SettingsPath, _settingsError, settings => change((T)settings))", "ChangeSettings itself: the file's change after the door was asked"),
+        ("src/AxKit.Forms/AxKitForm.cs", "Settings.ChangeIfRead(SettingsPath, _settingsError, settings => settings.Window = placement)", "the window's place, which passes every door (ToolDoor.Exceptions)"),
+    ];
+
+    /// <summary>
+    /// A refused change of settings never changes the window's memory (the second look at c48220bd, M3): every change of
+    /// a window's settings goes through the action of <c>ChangeSettings</c>, <c>SettingsChanged</c> or <c>KeepRecent</c>
+    /// (<c>AxKit.Forms/AxKitForm</c>), which the settings door asks before anything changes, never into the window's
+    /// settings object before it. Read off the window sources (every <c>src/Ax*</c> project but the pure ones, and the
+    /// shared window pieces): no assignment into the window's settings object (<c>_settings</c>, the base's
+    /// <c>Settings</c>), no call that changes one of its lists, and no call of its own that changes it (Remember, Add,
+    /// Remove, Toggle and the rest). An action's own parameter (<c>settings =&gt; settings.X = ...</c>) is what the change
+    /// is made on, and passes.
+    /// What it cannot see: a change made through an object the settings hold (<c>own.Name = </c> on a server taken from
+    /// <c>_settings.Servers</c>; axMCP's rename makes a new object for that reason), a settings list handed to a helper
+    /// that changes it (<c>Connections.Keep(_settings.Connections, ...)</c>; axChatLocal works on copies for that reason),
+    /// and the settings under another name (a local that holds <c>_settings</c>). Those are held by review.
+    /// </summary>
+    [Fact]
+    public void No_window_changes_its_settings_outside_a_change_of_settings()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var found = new List<string>();
+        foreach (var path in Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories))
+        {
+            var file = Path.GetRelativePath(root, path).Replace(Path.DirectorySeparatorChar, '/');
+            var project = file.Split('/')[1];
+            // The window sources: an app's window project and the shared window pieces; the pure projects hold the settings classes themselves.
+            if (file.Contains("/bin/", StringComparison.Ordinal) || file.Contains("/obj/", StringComparison.Ordinal)
+                || project.EndsWith(".Core", StringComparison.Ordinal) || project is "AxKit")
+            {
+                continue;
+            }
+
+            var lines = File.ReadAllLines(path);
+            for (var i = 0; i < lines.Length; i++)
+            {
+                var line = lines[i].Trim();
+                if (line.StartsWith("//", StringComparison.Ordinal) || line.StartsWith("///", StringComparison.Ordinal) || !Change.IsMatch(line))
+                {
+                    continue;
+                }
+
+                if (Judged.Any(entry => entry.File == file && line.Contains(entry.Text, StringComparison.Ordinal)))
+                {
+                    continue;
+                }
+
+                found.Add($"{file}:{i + 1} {line}");
+            }
+        }
+
+        Assert.True(found.Count == 0,
+            "A window's settings change inside the action of ChangeSettings, SettingsChanged or KeepRecent (AxKitForm), never before it: a refused change must leave the window as it was (the second look at c48220bd, M3). "
+            + string.Join("; ", found));
+    }
+
+    [Fact]
+    public void The_window_base_changes_nothing_before_the_door_and_says_nothing_for_a_refused_change()
+    {
+        var text = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.cs")).ReplaceLineEndings("\n");
+        string Member(string declaration)
+        {
+            var start = text.IndexOf(declaration, StringComparison.Ordinal);
+            Assert.True(start >= 0, declaration);
+            // Both members are a few lines: their text up to the next member's comment.
+            var end = text.IndexOf("\n    /// <summary>", start, StringComparison.Ordinal);
+            return text[start..(end < 0 ? text.Length : end)];
+        }
+
+        // A change that stands: false only when the door refused it, so that "Added" is never said beside a refusal (M3.2).
+        Assert.Contains("ChangeSettings(change) || !ToolDoor.SettingsClosed", Member("protected bool SettingsChanged<T>("), StringComparison.Ordinal);
+        // A remembered path is left out quietly in a run through the tools, never refused aloud (L8).
+        var recent = Member("protected void KeepRecent<T>(");
+        Assert.InRange(recent.IndexOf("if (!ToolDoor.SettingsClosed)", StringComparison.Ordinal), 0, recent.IndexOf("ChangeSettings(change);", StringComparison.Ordinal));
     }
 }

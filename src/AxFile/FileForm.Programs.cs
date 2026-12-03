@@ -125,8 +125,10 @@ public sealed partial class FileForm
             {
                 var name = typed.Trim();
                 List<UserProgram> programs = [.. _settings.Programs, new UserProgram(name, chosen)];
-                ChangeSettings<FileSettings>(settings => settings.Programs = [.. programs]);
-                Announce($"Added {name}", true);
+                if (SettingsChanged<FileSettings>(settings => settings.Programs = [.. programs]))
+                {
+                    Announce($"Added {name}", true);
+                }
             },
             typed => typed.Trim().Length == 0 ? "Type a name" : null, emptyMessage: "Type a name", byUser: true);
     }
@@ -135,8 +137,10 @@ public sealed partial class FileForm
     private void RemoveProgram(UserProgram program)
     {
         List<UserProgram> programs = [.. _settings.Programs.Where(kept => kept != program)];
-        ChangeSettings<FileSettings>(settings => settings.Programs = [.. programs]);
-        Announce($"Removed {program.Name}", true);
+        if (SettingsChanged<FileSettings>(settings => settings.Programs = [.. programs]))
+        {
+            Announce($"Removed {program.Name}", true);
+        }
     }
 
     // ---- Windows' own ways with the entry (AF-4.7): the system's dialogs and menu, like the folder picker (AX-7.2) ----

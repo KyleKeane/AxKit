@@ -315,9 +315,21 @@ public sealed partial class FileForm
                 }
 
                 // The path made whole, so that "." and ".." and a folder typed with them are the folders they name.
-                // A drive typed alone ("D:") is its root, never the folder Windows last used on it.
-                var whole = typed.Length == 2 && typed[1] == ':' ? typed + "\\" : Path.IsPathRooted(typed) ? typed : Path.Combine(folder, typed);
-                var target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(whole));
+                // A drive typed alone ("D:") is its root, never the folder Windows last used on it. Made as axKit Tools
+                // judge a tool's text (ToolPaths.Resolve, MC-7.0), against the folder shown.
+                if (ToolPaths.Resolve(typed, folder) is not { } resolved)
+                {
+                    Announce("Not found: " + typed, true);
+                    return;
+                }
+
+                var target = Path.TrimEndingDirectorySeparator(resolved);
+                // In a run through axKit Tools the folder is judged where it is, whatever the text's spelling: a place
+                // no tool reaches is refused, and the door says why (the second look at c48220bd, M1 and L5).
+                if (ToolDoor.PathCheck(target) is not null)
+                {
+                    return;
+                }
                 if (FileOperations.AlreadyIn(sources, target))
                 {
                     // Every entry is in that folder already: a move there would rename each to "name - 2" (it did,

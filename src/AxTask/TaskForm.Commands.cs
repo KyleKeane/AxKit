@@ -939,9 +939,19 @@ public sealed partial class TaskForm
             return;
         }
 
-        _settings.RememberFolder(_settings.TopFolder);
-        _settings.RememberFolder(folder);
-        ChangeSettings<TaskSettings>(settings => (settings.Folder, settings.LastList, settings.RecentFolders) = (folder, null, [.. _settings.RecentFolders]));
+        // The folder left and the one opened remembered inside the action, on the window's settings and the file's alike:
+        // a refused change leaves the window as it was and opens nothing (M3).
+        var left = _settings.TopFolder;
+        if (!SettingsChanged<TaskSettings>(settings =>
+            {
+                settings.RememberFolder(left);
+                settings.RememberFolder(folder);
+                (settings.Folder, settings.LastList) = (folder, null);
+            }))
+        {
+            return;
+        }
+
         _undo.Clear();
         _smart = null;
         _search = null;

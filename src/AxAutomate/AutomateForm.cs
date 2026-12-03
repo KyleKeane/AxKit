@@ -303,7 +303,7 @@ public sealed partial class AutomateForm : ItemForm
         _folders.Add(folder);
         _workflow = null;
         _steps = [];
-        ChangeSettings<AutomateSettings>(settings => settings.Folder = folder);
+        KeepRecent<AutomateSettings>(settings => settings.Folder = folder);
         Fill(select: null);
         AnnounceLevel();
     }

@@ -149,8 +149,12 @@ public sealed partial class TaskForm
     /// <summary>The folder kept, looked in, and its section selected on the user's own top level (TK-7b.1).</summary>
     private void AddChosenProjectFolder(string path, bool afterDialog)
     {
-        var added = _settings.AddProjectFolder(path);
-        KeepProjectFolders();
+        var added = TaskSettings.ProjectFolderOf(path);
+        if (!KeepProjectFolders([.. _settings.ProjectFolders, added]))
+        {
+            return;
+        }
+
         _projects = null;
         _search = null;
         _project = null;
@@ -172,8 +176,11 @@ public sealed partial class TaskForm
         }
     }
 
-    /// <summary>The project folders written whole from the window's own (TK-7b.1).</summary>
-    private void KeepProjectFolders() => ChangeSettings<TaskSettings>(settings => settings.ProjectFolders = [.. _settings.ProjectFolders]);
+    /// <summary>
+    /// The project folders written whole, a list made beside the window's own (TK-7b.1): set in the window's settings and
+    /// the file's alike inside the action, so that a refused change leaves the window as it was (M3); false then.
+    /// </summary>
+    private bool KeepProjectFolders(List<string> folders) => SettingsChanged<TaskSettings>(settings => settings.ProjectFolders = [.. folders]);
 
     /// <summary>
     /// Said once the window is in front again after a Windows dialog: an announcement raised as the dialog closes is lost
@@ -187,8 +194,11 @@ public sealed partial class TaskForm
     /// <summary>Options → Project folders → Remove a project folder ▸ one folder (TK-7b.1): "Removed Projects"; its section goes from the top level.</summary>
     private void RemoveProjectFolder(string folder)
     {
-        _settings.ProjectFolders.RemoveAll(path => path.Equals(folder, StringComparison.OrdinalIgnoreCase));
-        KeepProjectFolders();
+        if (!KeepProjectFolders([.. _settings.ProjectFolders.Where(path => !path.Equals(folder, StringComparison.OrdinalIgnoreCase))]))
+        {
+            return;
+        }
+
         if (_project is not null && _search is null && (_projects ?? []).Any(project => project.Path.Equals(_project, StringComparison.OrdinalIgnoreCase) && project.Root.Equals(folder, StringComparison.OrdinalIgnoreCase)))
         {
             // TK-7b.1: a project shown from the folder removed gives way to the user's own top level.

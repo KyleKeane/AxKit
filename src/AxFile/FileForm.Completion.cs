@@ -1,4 +1,5 @@
 using AxFile.Core;
+using AxKit.Core;
 using AxKit.Core.Events;
 using AxKit.Forms;
 
@@ -110,9 +111,17 @@ public sealed partial class FileForm
             new OverlayChoice("&Go", () =>
             {
                 var typed = Overlay.InputText;
-                if (FolderListing.Resolve(typed) is not { } target)
+                if (FolderListing.Resolve(typed, RealFolder) is not { } target)
                 {
                     Announce("Not found: " + typed.Trim(), true);
+                    return;
+                }
+
+                // In a run through axKit Tools the place is judged where it opens, whatever the text's spelling (a
+                // plain name, a stream, a link made since the question): a place no tool reaches is refused, and the
+                // door says why (the second look at c48220bd, M1 and L5).
+                if (ToolDoor.PathCheck(target.File ?? target.Folder) is not null)
+                {
                     return;
                 }
 
