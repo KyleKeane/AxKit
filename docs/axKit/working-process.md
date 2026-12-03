@@ -25,6 +25,10 @@ date, and `road-to-6.md` wins.
    (the maintainer's words quoted, the assistant's own named as its own), the tests and window checks that hold it, and
    the rules of work (section 3). A finding from a second look goes in with its file and line and the reviewer's probe.
 2. **One builder at a time** in the shared checkout, an agent started from the brief; read-only looks may run beside it.
+   **Which model an agent runs on** (the maintainer, 2026-12-02, for the cost: "Opus builds, Fable checks"): a builder
+   on Opus; mechanical work (a rename, an inventory, a search, the pages) on Sonnet; the session's own model for the
+   coordination and for the second looks of the full class (step 7). An agent takes the session's model unless it is
+   named, so every start names it.
 3. **The tests**: the builder runs `.\test.ps1 <App>` for every app the batch touched and `.\test.ps1 AxKit`, and the
    window scripts of those apps; the assistant reruns nothing the builder reported passing (the maintainer,
    2026-12-01: no excessive testing), and the push check, which runs all 18 projects on a clean copy, is the gate
