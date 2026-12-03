@@ -152,6 +152,8 @@ internal sealed class ProgramInstaller
         Process? process;
         try
         {
+            // A run through axKit Tools the user was not asked about starts no program (ToolDoor); caught as a refused start.
+            ToolDoor.StartProgram();
             // Outside call, program, Installers: runs the installer of a missing program the user chose in Install it
             // now (AX-2.9): Windows' own winget from its own source for Git, KeePassXC and PowerShell 7, or Anthropic's
             // installer script for Claude Code in Windows PowerShell; each downloads the maker's installer.

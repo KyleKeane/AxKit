@@ -92,6 +92,12 @@ public static class KeySender
 
     private static void Send(string what, Input[] inputs)
     {
+        // Keys into the program in front: a run through axKit Tools the user was not asked about sends none (ToolDoor).
+        if (ToolDoor.Check(Door.SendToProgram) is not null)
+        {
+            return;
+        }
+
         if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Input>()) != inputs.Length)
         {
             Log.Info(what + " were not all sent");

@@ -98,8 +98,11 @@ public class StoreFirstStartTests
         // And Apply asks it with the run's own answer, before it opens the key.
         var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Core", "SignInStart.cs"));
         var apply = source[source.IndexOf("public static void Apply(", StringComparison.Ordinal)..];
-        var asked = apply.IndexOf("if (!Applies(PackageIdentity.IsPackaged, AutomationEnvironment.Requested))", StringComparison.Ordinal);
+        var asked = apply.IndexOf("if (!Applies(PackageIdentity.IsPackaged, AutomationEnvironment.Requested)", StringComparison.Ordinal);
         Assert.InRange(asked, 0, apply.IndexOf("Registry.CurrentUser", StringComparison.Ordinal));
+        // And the settings door with it: Start with Windows is never changed through axKit Tools (mcp.md MC-7).
+        var door = apply.IndexOf("ToolDoor.SettingsCheck() is not null", StringComparison.Ordinal);
+        Assert.InRange(door, 0, apply.IndexOf("Registry.CurrentUser", StringComparison.Ordinal));
     }
 
     [Fact]

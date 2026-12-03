@@ -981,12 +981,12 @@ Starts with: Open axClaude with the folder offer.
 
 1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
     You hear: axClaude, axKit Tools: read and control.
-2. Ask Claude to run the command Check for updates at start.
-    The tool answers: The window asks the user whether to run Check for updates at start.
+2. Ask Claude to run the command Copy diagnostics.
+    The tool answers: The window asks the user whether to run Copy diagnostics.
     You hear the sound Offer.
 3. Press Down.
 4. Press Enter.
-    You hear: axAutomate ran Check for updates at start.
+    You hear: axAutomate ran Copy diagnostics.
 
 ## See an offered command wait its turn
 

@@ -61,7 +61,8 @@ public sealed class McpClient : IDisposable
     public void Start()
     {
         var reader = new Thread(ReadLoop) { IsBackground = true, Name = "axMCP reader" };
-        reader.Start();
+        // Unsafe: the reader serves the user for the server's life, never as a run through axKit Tools (AxKit.Core/ToolScope).
+        reader.UnsafeStart();
     }
 
     /// <summary>The handshake (MP-2.1): <c>initialize</c>, then the <c>initialized</c> notification.</summary>
@@ -171,6 +172,12 @@ public sealed class McpClient : IDisposable
     /// </summary>
     public async Task<JsonObject> RequestAsync(string method, JsonObject? parameters, CancellationToken cancellation)
     {
+        // A call to the server: a run through axKit Tools the user was not asked about sends none (AxKit.Core/ToolDoor).
+        if (AxKit.Core.ToolDoor.Check(AxKit.Core.Door.SendToProgram) is { } refused)
+        {
+            throw new McpError(-32000, refused);
+        }
+
         var completion = new TaskCompletionSource<JsonObject>(TaskCreationOptions.RunContinuationsAsynchronously);
         int id;
         lock (_waiting)

@@ -478,7 +478,7 @@ public sealed class LauncherForm : HotkeyForm
             }
             else
             {
-                Clipboard.SetText(text);
+                AxClipboard.SetText(text);
             }
         }
         catch (Exception ex) when (ex is ExternalException or InvalidOperationException)
@@ -540,7 +540,7 @@ public sealed class LauncherForm : HotkeyForm
     {
         try
         {
-            return Clipboard.ContainsText() ? Clipboard.GetText() : string.Empty;
+            return AxClipboard.ContainsText() ? AxClipboard.GetText() : string.Empty;
         }
         catch (ExternalException)
         {

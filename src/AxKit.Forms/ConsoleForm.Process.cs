@@ -46,6 +46,12 @@ public abstract partial class ConsoleForm
     /// </summary>
     protected bool StartProcess(PtyOptions options, string program)
     {
+        // A run through axKit Tools the user was not asked about starts no program; the door says why, in place of the notice (ToolDoor).
+        if (ToolDoor.Check(Door.StartProgram) is not null)
+        {
+            return false;
+        }
+
         var inbox = new List<byte[]>();
         var posted = false;
         PtyHost? host = null;

@@ -118,6 +118,13 @@ public static class AiCaution
         $"{who}, an AI model, asks for this. It can be wrong, and axKit has checked nothing of why it asks. Open it only if you want it open: that is your own choice.";
 
     /// <summary>
+    /// The sentence a path a tool gave is asked with, every time (the lock-down of 2026-12-03, point 5; docs/axKit/mcp.md
+    /// MC-6.5a): who asks, the full path as it would be opened, and the app. Said first, before <see cref="OpenAsked"/>.
+    /// </summary>
+    public static string OpenPathAsked(string who, string path, string app) =>
+        $"{who}, an AI model, asks to open {path} in {app}.";
+
+    /// <summary>
     /// The first line of the words of a report an AI tool drafted (docs/axKit/mcp.md MC-9.11), kept in the report unless
     /// the user takes it out, so that the maintainer knows who wrote it. Here since 2026-11-25 (repairs R-98: rule 11's
     /// words come from this class alone).

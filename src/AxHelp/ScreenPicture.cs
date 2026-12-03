@@ -28,6 +28,7 @@ public static class ScreenPicture
                 }
             }
 
+            AxKit.Core.ToolDoor.WriteFile(path);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             using var bitmap = new Bitmap(bounds.Width, bounds.Height);
             using (var graphics = Graphics.FromImage(bitmap))

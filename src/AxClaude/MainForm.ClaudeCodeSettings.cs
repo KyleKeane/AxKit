@@ -154,6 +154,8 @@ internal sealed partial class MainForm
                 return null;
             }
 
+            // Claude Code's settings are the user's, as axKit's are: never changed in a run through axKit Tools (ToolDoor).
+            ToolDoor.SettingsRefused();
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             if (text is not null)
             {

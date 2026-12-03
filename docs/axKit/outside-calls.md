@@ -6,7 +6,7 @@ Everything axKit reaches outside its own process: the network requests its own c
 
 The three kinds: **network**, a request over the network from axKit's own code; **program**, another program started on this computer, Windows' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axClaude, axGIT, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.
 
-Today: 11 network requests, 37 program starts and 12 pipes, in 44 files, under the 18 headings below.
+Today: 12 network requests, 37 program starts and 12 pipes, in 44 files, under the 18 headings below.
 
 ## What axKit reaches
 
@@ -21,10 +21,12 @@ Today: 11 network requests, 37 program starts and 12 pipes, in 44 files, under t
 - **Documentation**: https://docs.github.com/en/rest/releases/releases#get-the-latest-release; https://docs.github.com/en/rest/issues/issues;GitHub's privacy statement, https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement.
 - **Apps**: every window (the updater and the report).
 
-Calls (6):
+Calls (7):
 
 - **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, by `new HttpClient`: the HTTP clients of axKit, for the update check, the two downloads and the reports, and for axChatLocal's requests to its server; no other code makes a network request (AX-11.11).
-  Code: `var client = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(10) };`
+  Code: `var client = new HttpClient(new NetworkDoor(handler)) { Timeout = TimeSpan.FromMinutes(10) };`
+- **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.SendAsync`, by `HttpClient.SendAsync`: each request of the clients above, after its door, handed on to the client's own handler.
+  Code: `return base.SendAsync(request, cancellationToken);`
 - **shared by every app**, `src/AxKit.Core/Reports/GitHubIssues.cs`, in `GitHubIssues.CreateAsync`, by `HttpClient.SendAsync`: posts a report as an issue of the private reports repository, as axKit's own reporter account: the report encrypted on this computer for the maintainer's key, its kind, axKit's version and the install's random reporter id; only when the user sends a report (docs/axKit/reports.md RP-6.1, PRIVACY.md).
   Code: `using var response = await http.SendAsync(request, cancellation).ConfigureAwait(false);`
 - **shared by every app**, `src/AxKit.Core/Reports/GitHubIssues.cs`, in `GitHubIssues.ReadBlocklistAsync`, by `HttpClient.SendAsync`: reads the reports' blocklist, a file of the public repository KyleKeane/AxKit-blocklist, before a report is sent, so that a blocked install or version sends nothing; one GET without a token, with the version in the User-Agent and nothing else about the user, at most once a day (docs/axKit/reports.md RP-6.4).
@@ -46,7 +48,7 @@ Calls (6):
 - **Documentation**: https://github.com/ggml-org/llama.cpp/tree/master/tools/server; docs/axChatLocal/SPEC.md; docs/axChatLocal/local-system.md.
 - **Apps**: axChatLocal, access layer for language model servers.
 
-Calls (6):
+Calls (7):
 
 - **axChatLocal**, `src/AxChatLocal.Core/AddressRule.cs`, in `AddressRule.Resolve`, by `Dns.GetHostEntry, Dns.GetHostAddresses`: the addresses of the server's name, asked of Windows' resolver as each connection is made, so that a name is taken only while every address of it is local (CH-7.2).
   Code: `return Dns.GetHostAddresses(name);`
@@ -59,7 +61,9 @@ Calls (6):
 - **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.ForChat`, by `new Socket`: axChatLocal's connection to its server, made to the addresses its rule took for the host at this moment and to no other (CH-7.2).
   Code: `var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };`
 - **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, by `new HttpClient`: the HTTP clients of axKit, for the update check, the two downloads and the reports, and for axChatLocal's requests to its server; no other code makes a network request (AX-11.11).
-  Code: `var client = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(10) };`
+  Code: `var client = new HttpClient(new NetworkDoor(handler)) { Timeout = TimeSpan.FromMinutes(10) };`
+- **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.SendAsync`, by `HttpClient.SendAsync`: each request of the clients above, after its door, handed on to the client's own handler.
+  Code: `return base.SendAsync(request, cancellationToken);`
 
 ### Programs
 
@@ -365,11 +369,12 @@ The script finds every call by these functions, by name, in every `.cs` file und
 
 Defined in .NET, System.Net.Http: the framework's HTTP client.
 
-Used in 6 places:
+Used in 7 places:
 
 - `src/AxChatLocal.Core/ChatRun.cs`, in `ChatRun.ModelsAsync`, for Chat servers.
 - `src/AxChatLocal.Core/ChatRun.cs`, in `ChatRun.ReplyAsync`, for Chat servers.
 - `src/AxChatLocal.Core/RouterRun.cs`, in `RouterRun.SendAsync`, for Chat servers.
+- `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.SendAsync`, for GitHub and Chat servers.
 - `src/AxKit.Core/Reports/GitHubIssues.cs`, in `GitHubIssues.CreateAsync`, for GitHub.
 - `src/AxKit.Core/Reports/GitHubIssues.cs`, in `GitHubIssues.ReadBlocklistAsync`, for GitHub.
 - `src/AxKit.Core/Updates/UpdateCheck.cs`, in `UpdateCheck.FetchLatestAsync`, for GitHub.

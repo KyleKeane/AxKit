@@ -346,6 +346,38 @@ foreach ($file in $files) {
     }
 }
 
+# The doors (docs/axKit/mcp.md MC-7, the lock-down of 2026-12-03): every program start and every network request stands
+# in a member that asks AxKit.Core/ToolDoor before it, between the member's declaration and the call, so that a run
+# through axKit Tools the user was not asked about starts no program and reaches no network. A pipe is no such call.
+# The members that never run in such a run are judged here, each with its reason; a new call fails until it asks the
+# door or is judged.
+$doorJudged = @{
+    'src/AxKit/Program.cs' = 'the process''s own start, before any window or tool'
+    'src/AxAutomate.Core/Run.cs' = 'a workflow run, started by an act command, which asks'
+    'src/AxAutomate.Core/Broker.cs' = 'a workflow run, started by an act command, which asks'
+    'src/AxAutomate.Core/Window.cs' = 'a workflow run, started by an act command, which asks'
+    'src/AxKit.Forms/McpBroker.cs' = 'the broker, a process of its own outside every window''s run: it starts an app itself only past McpAccess and McpTools.AsksFirst, which send every other start to a window that asks the user (MC-6.5a)'
+}
+# A call through a shared piece that asks the door itself passes too: ProcessRun's runs (its RunAsync asks it).
+$doorPieces = 'ToolDoor\.|ProcessRun\.Run'
+function MemberStart([string[]]$lines, [int]$index) {
+    for ($j = $index; $j -ge 0; $j--) {
+        if ($declaration.IsMatch($lines[$j])) { return $j }
+    }
+    return 0
+}
+foreach ($hit in $hits) {
+    if ($hit.Function.Kind -eq 'pipe' -or $doorJudged.ContainsKey($hit.File)) { continue }
+    $lines = $sources[(Join-Path $root ($hit.File -replace '/', '\'))]
+    $start = MemberStart $lines ($hit.Line - 1)
+    # The comment stands above its call or at its end: the few lines after it are the call's.
+    $end = [Math]::Min($lines.Count - 1, $hit.Line + 3)
+    $body = ($lines[$start..$end] -join "`n")
+    if ($body -notmatch $doorPieces) {
+        $errors.Add("$($hit.File):$($hit.Line): a $($hit.Function.Kind) call in $($hit.Member) asks no door: call AxKit.Core/ToolDoor before it in the member (docs/axKit/mcp.md MC-7), or judge the file in `$doorJudged of tools/outside-calls.ps1 with its reason.")
+    }
+}
+
 if ($errors.Count -gt 0) {
     Write-Host "Outside calls without a usable explanation (docs/axKit/outside-calls.md, tools/outside-calls.ps1):"
     $errors | ForEach-Object { Write-Host "  $_" }

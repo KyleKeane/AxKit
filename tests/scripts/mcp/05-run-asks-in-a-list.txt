@@ -25,10 +25,10 @@ expect mcp "app": "axDown"
 # The question is a list under the text, not a notice over it; it starts on the answer that only explains.
 # Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
 wait 3500
-mcp call axkit_window_run {"window":"{window}","command":"Check for updates at start"}
-expect mcp The window asks the user whether to run Check for updates at start
+mcp call axkit_window_run {"window":"{window}","command":"Copy diagnostics"}
+expect mcp The window asks the user whether to run Copy diagnostics
 expect said ♪ Offer
-expect focus Command offer: it acts outside this window. axAutomate asks to run this window's command Check for updates at start (Options)
+expect focus Command offer: it acts outside this window. axAutomate asks to run this window's command Copy diagnostics (Help, Diagnostics)
 expect focus Asked by axAutomate, an AI: read the explanation before you allow it
 expect focus 1. Explain this command
 expect state "notice":null
@@ -51,12 +51,12 @@ expect focus 1. Explain this command
 # 4): the wait of a second is back.
 wait 1100
 keys escape
-expect said Check for updates at start not run
-refuse said axAutomate ran Check for updates at start
+expect said Copy diagnostics not run
+refuse said axAutomate ran Copy diagnostics
 expect focus notes.md
 
 # Check: After a No the window asks no more for a minute
 # After a No the window asks no more for a minute.
 wait 3500
-mcp call axkit_window_run {"window":"{window}","command":"Check for updates at start"}
+mcp call axkit_window_run {"window":"{window}","command":"Copy diagnostics"}
 expect mcp error: The user denied running a command a moment ago

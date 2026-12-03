@@ -122,16 +122,16 @@ menu axKit Tools can control this app
 expect said axClaude, axKit Tools: read and control
 said
 wait 3500
-mcp call axkit_window_run {"window":"{window}","command":"Check for updates at start"}
-expect mcp The window asks the user whether to run Check for updates at start
+mcp call axkit_window_run {"window":"{window}","command":"Copy diagnostics"}
+expect mcp The window asks the user whether to run Copy diagnostics
 expect said ♪ Offer
-expect focus Command offer: it acts outside this window. axAutomate asks to run this window's command Check for updates at start (Options)
+expect focus Command offer: it acts outside this window. axAutomate asks to run this window's command Copy diagnostics (Help, Diagnostics)
 expect focus 1. Explain this command
 expect state "notice":null
 wait 1500
 keys down
 expect focus 2. Yes, run it
 keys enter
-expect said axAutomate ran Check for updates at start
+expect said axAutomate ran Copy diagnostics
 # The focus is back where the request found it, which is what the question named as its target.
 expect focus Conversation

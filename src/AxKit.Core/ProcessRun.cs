@@ -69,6 +69,8 @@ public static class ProcessRun
     /// </summary>
     public static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, TimeSpan timeout, CancellationToken cancellation = default, Action<Process>? started = null)
     {
+        // A run through axKit Tools the user was not asked about starts no program (ToolDoor); thrown as a refused start.
+        ToolDoor.StartProgram();
         start.UseShellExecute = false;
         start.CreateNoWindow = true;
         start.RedirectStandardInput = true;

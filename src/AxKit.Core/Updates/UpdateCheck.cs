@@ -122,6 +122,8 @@ public static class UpdateCheck
     /// </summary>
     public static async Task<ReleaseInfo?> FetchLatestAsync(HttpClient http, CancellationToken cancellation)
     {
+        // A run through axKit Tools the user was not asked about reaches no network (ToolDoor); thrown as a failed request.
+        ToolDoor.Network();
         using var request = new HttpRequestMessage(HttpMethod.Get, LatestReleaseApi);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         // Outside call, network, GitHub: asks GitHub for the latest release of this repository, so that the window can

@@ -17,6 +17,12 @@ public static class WindowsOpenWith
     /// <summary>The dialog for a file, and the program chosen runs it; the reason when Windows refuses, null otherwise (a cancel included).</summary>
     public static string? Show(nint owner, string path)
     {
+        // A run through axKit Tools the user was not asked about starts no program (AxKit.Core.ToolDoor).
+        if (AxKit.Core.ToolDoor.Check(AxKit.Core.Door.StartProgram) is { } refused)
+        {
+            return refused;
+        }
+
         var info = new OpenAsInfo { File = path, Flags = OaifAllowRegistration | OaifRegisterExt | OaifExec };
         // Outside call, program, Windows: shows Windows' own Open with dialog for a file, and Windows runs the program
         // the user picks in it (axFile's and axPreview's Open with, Choose another program).

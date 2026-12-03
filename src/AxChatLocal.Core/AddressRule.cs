@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using AxKit.Core;
 
 namespace AxChatLocal.Core;
 
@@ -153,6 +154,12 @@ public static class AddressRule
     /// <summary>The addresses Windows resolves a name to; none when it knows none.</summary>
     public static IPAddress[] Resolve(string name)
     {
+        // A run through axKit Tools the user was not asked about reaches no network (ToolDoor): no address.
+        if (ToolDoor.Check(Door.Network) is not null)
+        {
+            return [];
+        }
+
         try
         {
             // Outside call, network, Chat servers: the addresses of the server's name, asked of Windows' resolver as each connection is made, so that a name is taken only while every address of it is local (CH-7.2).

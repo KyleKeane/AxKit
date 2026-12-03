@@ -799,6 +799,7 @@ public sealed partial class PassForm
 
                         Do(async () =>
                         {
+                            ToolDoor.WriteFile(path);
                             if (File.Exists(path))
                             {
                                 File.Delete(path);

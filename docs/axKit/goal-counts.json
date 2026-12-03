@@ -958,6 +958,9 @@
     {"workflow": "Answer the question a command an AI tool ran asks you", "goal": "Keep the history when a command an AI tool ran asks to clear it", "script": "tests/scripts/mcp/08-run-opens-a-question.txt", "actions": 1},
     {"workflow": "Open a sensitive window to axKit Tools until it closes", "goal": "Open this window to axKit Tools", "script": "tests/scripts/mcp/09-sensitive-door.txt", "actions": 3},
     {"workflow": "Open a sensitive window to axKit Tools until it closes", "goal": "Close this window to axKit Tools", "script": "tests/scripts/mcp/09-sensitive-door.txt", "actions": 2},
-    {"workflow": "A sensitive window that hides closes to axKit Tools", "goal": "Open axClip's window to axKit Tools", "script": "tests/scripts/mcp/10-sensitive-door-hides.txt", "actions": 3}
+    {"workflow": "A sensitive window that hides closes to axKit Tools", "goal": "Open axClip's window to axKit Tools", "script": "tests/scripts/mcp/10-sensitive-door-hides.txt", "actions": 3},
+    {"workflow": "Be asked before an AI tool opens a file, starts a program or saves", "goal": "Allow an AI tool to save the file", "script": "tests/scripts/mcp/11-lockdown-shared.txt", "actions": 1},
+    {"workflow": "Be asked before an AI tool opens what an access layer shows in another window", "goal": "Decline an AI tool's request to open a repository's file in an editor", "script": "tests/scripts/mcp/12-lockdown-access-layers.txt", "actions": 1},
+    {"workflow": "Keep your settings and your files from an AI tool's run unless you say yes", "goal": "Decline an AI tool's request to save the file", "script": "tests/scripts/mcp/13-lockdown-standalone.txt", "actions": 2}
   ]
 }

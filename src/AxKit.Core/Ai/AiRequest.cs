@@ -79,6 +79,8 @@ public static class AiRequest
     /// </summary>
     public static async Task<AiAnswer> AskAsync(string claude, string prompt, string workingFolder, IReadOnlyList<string> folders, string? model, string? resume, string noHooksFile, CancellationToken cancellation)
     {
+        // A run through axKit Tools the user was not asked about starts no program and writes nothing for one (ToolDoor).
+        ToolDoor.StartProgram();
         try
         {
             ClaudeCodeProgram.WriteNoHooksSettings(noHooksFile);

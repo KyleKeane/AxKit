@@ -201,6 +201,8 @@ public static class StartupList
 
         try
         {
+            // A start-up entry turned on, off or removed is a change outside the window (ToolDoor; the lock-down of 2026-12-03).
+            ToolDoor.WriteFile();
             if (!Exists(places, entry))
             {
                 return new StartupResult(StartupOutcome.Gone);
@@ -251,6 +253,7 @@ public static class StartupList
     /// </summary>
     private static void Remove(StartupPlaces places, StartupEntry entry)
     {
+        ToolDoor.WriteFile();
         if (StartupPlaces.IsFolder(entry.Place))
         {
             File.Delete(entry.Command);

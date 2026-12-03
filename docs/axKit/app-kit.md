@@ -34,7 +34,8 @@ After the kit:
   whose key another command of the list handles (the item apps' Context menus, whose keys are `ItemForm`'s shared
   commands), the mark a required argument; and `CommandPalette.Marked(new ToolStripMenuItem(...), mark)` for an item
   made where the menu is filled (a list of drives, programs, shells, apps). `Toggle` and `ChoiceItems` mark a setting
-  change unless told otherwise. A submenu that only holds items needs no mark. `Item` also gives its item the key as
+  change unless told otherwise; `Toggle` also keeps its item from the AI tools, a setting being the user's (the lock-down
+  of 2026-12-03, `mcp.md` MC-7.0), as the whole Options menu is. A submenu that only holds items needs no mark. `Item` also gives its item the key as
   a value (`CommandPalette.Keyed`, 2026-11-15, `user-workflows.md` WF-2.1), which covers every command made by `Add`
   as well; an item made by hand that shows a real key is given it in the same way where it is made (Send a report,
   Say the status), and `CommandPalette.KeyOf` reads it. The text an item shows for its key is never parsed: an item

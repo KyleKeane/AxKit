@@ -40,6 +40,8 @@ public static class GitHubIssues
     /// <summary>Creates an issue as the token's account (RP-6.1): the title, the body and one label.</summary>
     public static async Task<IssueCreated> CreateAsync(HttpClient http, string repository, string token, string title, string body, string label, CancellationToken cancellation)
     {
+        // A run through axKit Tools the user was not asked about reaches no network (ToolDoor); thrown as a failed request.
+        ToolDoor.Network();
         var payload = new JsonObject { ["title"] = title, ["body"] = body, ["labels"] = new JsonArray(JsonValue.Create(label)) };
         using var request = Request(HttpMethod.Post, IssuesApi(repository), token, payload);
         // Outside call, network, GitHub: posts a report as an issue of the private reports repository, as axKit's own
@@ -54,6 +56,8 @@ public static class GitHubIssues
     /// <summary>The blocklist at <see cref="BlocklistUrl"/> (RP-6.4); empty when there is none there (404).</summary>
     public static async Task<Blocklist> ReadBlocklistAsync(HttpClient http, CancellationToken cancellation)
     {
+        // A run through axKit Tools the user was not asked about reaches no network (ToolDoor); thrown as a failed request.
+        ToolDoor.Network();
         using var request = new HttpRequestMessage(HttpMethod.Get, BlocklistUrl);
         // Outside call, network, GitHub: reads the reports' blocklist, a file of the public repository
         // KyleKeane/AxKit-blocklist, before a report is sent, so that a blocked install or version sends nothing; one

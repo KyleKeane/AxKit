@@ -244,6 +244,12 @@ internal sealed class AiToolsSetup
         // S-53 (security review, 2026-10-25), on the bundle's one rule since R-24 (2026-11-14): claude.cmd runs through
         // cmd.exe with every argument quoted; a path cmd would act on inside quotes too (an AxKit.exe under C:\100%)
         // is refused rather than run, with the sentence that names the character.
+        // Adding axKit to Claude Code or taking it out is a setting of the user's: never through axKit Tools, allowed or not (ToolDoor).
+        if (ToolDoor.SettingsCheck() is { } settings)
+        {
+            return (-1, settings);
+        }
+
         var line = ClaudeCodeProgram.LineFor(claude, arguments);
         if (line.Refusal is { } refusal)
         {

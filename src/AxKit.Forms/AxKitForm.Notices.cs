@@ -250,9 +250,9 @@ public abstract partial class AxKitForm
         string? text = null;
         try
         {
-            if (Clipboard.ContainsText())
+            if (AxClipboard.ContainsText())
             {
-                text = Clipboard.GetText();
+                text = AxClipboard.GetText();
             }
         }
         catch (System.Runtime.InteropServices.ExternalException)

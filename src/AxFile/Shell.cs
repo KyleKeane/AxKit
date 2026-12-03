@@ -51,6 +51,12 @@ internal static class Shell
     /// <summary>The Windows Properties sheet of a file or a folder, the one File Explorer shows; the reason when Windows refuses, null otherwise.</summary>
     public static string? Properties(nint owner, string path)
     {
+        // A run through axKit Tools the user was not asked about opens none of the shell's windows (AxKit.Core.ToolDoor).
+        if (AxKit.Core.ToolDoor.Check(AxKit.Core.Door.StartProgram) is { } refused)
+        {
+            return refused;
+        }
+
         var info = new ShellExecuteInfo
         {
             Size = Marshal.SizeOf<ShellExecuteInfo>(),
@@ -78,6 +84,12 @@ internal static class Shell
     /// </summary>
     public static string? ShowMenu(nint owner, string path, Point at)
     {
+        // A run through axKit Tools the user was not asked about opens none of the shell's menus (AxKit.Core.ToolDoor).
+        if (AxKit.Core.ToolDoor.Check(AxKit.Core.Door.StartProgram) is { } refused)
+        {
+            return refused;
+        }
+
         var built = Build(owner, path, out var reason);
         if (built is not { } parts)
         {
@@ -154,6 +166,12 @@ internal static class Shell
     /// </summary>
     public static string? Undelete(nint owner, IReadOnlyList<string> paths)
     {
+        // A restore writes files: a run through axKit Tools the user was not asked about makes none (AxKit.Core.ToolDoor).
+        if (AxKit.Core.ToolDoor.Check(AxKit.Core.Door.WriteFile) is { } refused)
+        {
+            return refused;
+        }
+
         var wanted = new HashSet<string>(paths, StringComparer.OrdinalIgnoreCase);
         var hr = SHGetKnownFolderIDList(in FolderIdRecycleBin, 0, 0, out var binPidl);
         if (hr < 0 || binPidl == 0)
@@ -307,6 +325,12 @@ internal static class Shell
     /// <summary>The menu item with that id invoked without a point; the reason when Windows refuses, null otherwise.</summary>
     private static string? Invoke(IContextMenu contextMenu, nint owner, uint id)
     {
+        // A run through axKit Tools the user was not asked about runs none of the shell's commands (AxKit.Core.ToolDoor).
+        if (AxKit.Core.ToolDoor.Check(AxKit.Core.Door.StartProgram) is { } refused)
+        {
+            return refused;
+        }
+
         var info = new InvokeInfo
         {
             Size = Marshal.SizeOf<InvokeInfo>(),

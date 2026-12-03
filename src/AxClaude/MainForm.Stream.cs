@@ -1292,7 +1292,8 @@ internal sealed class AskChannel
         {
             var channel = new AskChannel(owner, asked, lost, AskRelay.NewPipeName(UserPipe.User().Value));
             var pipe = channel.Open();
-            new Thread(() => channel.Serve(pipe)) { IsBackground = true, Name = "AxKit questions" }.Start();
+            // Unsafe: the pipe serves the session for its life, never as a run through axKit Tools (AxKit.Core/ToolScope).
+            new Thread(() => channel.Serve(pipe)) { IsBackground = true, Name = "AxKit questions" }.UnsafeStart();
             return channel;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)

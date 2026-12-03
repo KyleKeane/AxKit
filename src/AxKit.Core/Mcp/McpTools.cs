@@ -26,19 +26,14 @@ public static class McpTools
     public const string DraftReport = "axkit_draft_report";
 
     /// <summary>
-    /// The apps that start a program as they open (Claude Code, a shell, llama.cpp's server on axChatLocal's kept
-    /// connection), which is an act (MC-3.1): their menu items are marked act, and <c>axkit_open</c> asks the user first
-    /// (MC-6.5a). axChatLocal is sensitive, so no tool opens it at all (<see cref="OpenArguments"/>).
-    /// </summary>
-    public static readonly IReadOnlyList<string> StartsAProgram = [Dispatch.AxClaude, Dispatch.AxTerminal, Dispatch.AxChatLocal];
-
-    /// <summary>
     /// Whether <c>axkit_open</c> asks the user in a window before the app opens (MC-6.5a; the maintainer's choice of
-    /// 2026-11-24, "Yes, asked each time"): an app that starts a program, and axTask on a folder, which makes that
-    /// folder the one it works in (MC-D12). <paramref name="verb"/> is the app's own verb, as <see cref="OpenArguments"/> gives it.
+    /// 2026-11-24, "Yes, asked each time"): an app that runs a program (<see cref="App.RunsAProgram"/>), and any app
+    /// on a path a tool gave, asked every time with the full path (the lock-down of 2026-12-03, point 5; axTask on a
+    /// folder makes that folder the one it works in, MC-D12). A sensitive app is never opened by a tool at all
+    /// (<see cref="OpenArguments"/>). <paramref name="verb"/> is the app's own verb, as <see cref="OpenArguments"/> gives it.
     /// </summary>
     public static bool AsksFirst(string verb, string? path) =>
-        StartsAProgram.Contains(verb) || (verb == Dispatch.AxTask && !string.IsNullOrWhiteSpace(path));
+        Dispatch.OfVerb(verb) is not { } app || app.RunsAProgram || !string.IsNullOrWhiteSpace(path);
 
     /// <summary>
     /// Where the app would open, for the question and its answer (MC-6.5a): " on C:\work\lists", empty for no path.
@@ -270,9 +265,11 @@ public static class McpTools
     /// a command line a shell would read; no link on the way (a junction or a symbolic link may lead to a network
     /// share, which asking whether the path exists would reach). <paramref name="isFolder"/>,
     /// <paramref name="isFile"/> and <paramref name="passesLink"/> ask the file system, so that the test gives its own
-    /// answers; the link is asked first, since the other two follow links.
+    /// answers; the link is asked first, since the other two follow links. <paramref name="neverReached"/> is the
+    /// refusal of a path axKit Tools never reach (<see cref="ToolPaths.Refusal"/>, the lock-down of 2026-12-03, point 5),
+    /// asked of the path and of the place the app opens, a table in the tests.
     /// </summary>
-    public static (string[]? Arguments, string? Refusal) OpenArguments(string? verb, string? path, Func<string, bool> isFolder, Func<string, bool> isFile, Func<string, bool> passesLink)
+    public static (string[]? Arguments, string? Refusal) OpenArguments(string? verb, string? path, Func<string, bool> isFolder, Func<string, bool> isFile, Func<string, bool> passesLink, Func<string, string?> neverReached)
     {
         if (Dispatch.OfVerb(verb) is not { } app)
         {
@@ -322,6 +319,12 @@ public static class McpTools
             return (null, "The path is not on a drive of this computer: a network share or a mapped drive is never opened.");
         }
 
+        // The paths axKit Tools never reach, with no question (the lock-down of 2026-12-03, point 5; ToolPaths).
+        if (neverReached(path) is { } never)
+        {
+            return (null, never);
+        }
+
         if (passesLink(path))
         {
             return (null, "The path goes through a link (a junction or a symbolic link), which AI tools never follow.");
@@ -336,6 +339,12 @@ public static class McpTools
         if (Dispatch.PathFor(app, path, folder) is not { } target)
         {
             return (null, $"{app.Name} does not open {(folder ? "a folder" : "a file")}.");
+        }
+
+        // The place the app opens, where it is not the path given (axGIT's repository, axFile's folder), is judged too.
+        if (neverReached(target) is { } neverThere)
+        {
+            return (null, neverThere);
         }
 
         return ([app.Verb, target], null);

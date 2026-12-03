@@ -46,7 +46,7 @@ public sealed class CalcForm : ConversationForm
         // The bundle's eight (AX-9.1): Session the history's file and Exit; Actions the calculator's commands;
         // Navigation find and the bookmarks; Context what acts on the history's line.
         var calculator = new ToolStripMenuItem();
-        calculator.DropDownItems.Add(Item("&Save history...", SaveHistory, BundleKeys.Save, CommandMark.Change));
+        calculator.DropDownItems.Add(Item("&Save history...", SaveHistory, BundleKeys.Save, CommandMark.Act)); // Writes a file: asked first for the AI tools (mcp.md MC-7).
         calculator.DropDownItems.Add(new ToolStripSeparator());
         calculator.DropDownItems.Add(CreateExitItem());
         var actions = new ToolStripMenuItem();
@@ -304,6 +304,7 @@ public sealed class CalcForm : ConversationForm
         {
             try
             {
+                ToolDoor.WriteFile(path);
                 await File.WriteAllLinesAsync(path, lines);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

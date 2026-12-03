@@ -1,5 +1,21 @@
 # AxKit.Core notes: The AI tools (docs/axKit/mcp.md MC-6, 2026-10-24)
 
+- The lock-down of 2026-12-03 (mcp.md MC-7.0: a program that comes through axKit Tools does without a question only
+  what views the window and what Ctrl+Z undoes in it). `ToolScope` with `ToolRun` and `ToolRunState`: the run over the
+  flow of the code (`AsyncLocal`), Outside, Unasked, Allowed; `Run` is called in one place, the window base's
+  `InToolRun`, and puts the earlier run back in a `finally`; a `ToolRun` says each refusal once (`Refused`) and keeps
+  them (`Refusals`). It flows into `Task.Run`, an await and `BeginInvoke`, never into `Thread.UnsafeStart`, which the
+  readers of a session use so that a reader started in a run is no part of it. `ToolDoor` with `Door`: `Check` (the
+  refusal inside Unasked, null otherwise), `Skips` (a write that only keeps a read going, left out quietly),
+  `SettingsCheck` (refuses in both runs through the tools), the throwing doors `WriteFile`, `StartProgram`, `Network`
+  and `SettingsRefused`, each as the exception its callers already catch, `AppStart` (a new window in Unasked only as
+  `axkit_open` starts one without a question) and `Exceptions`, the closed table of what passes, each with its
+  reason. `ToolPaths`: the paths no tool reaches, `RefusalIn` pure over the closed `Rules`, `RefusalFollowing` with a
+  link followed on this computer's drives, `Refusal` with the real folders, `PathOfText` and `RefusalOfText` for a
+  command's text. Tests: `ToolDoorTests` (the doors in each state, every write and clipboard call of the sources at a
+  door or judged, the one setter), `ToolPathsTests` (the rules over a table, a junction), and
+  `tools/outside-calls.ps1 -Check` for every program start and network request.
+
 - `Mcp/McpAccess` with `McpSettings`, `McpAppSwitches` and `ToolsAccess` (mcp.md MC-6.1, the door per app of axKit
   Tools, 2026-12-03): each standard app's two switches, read and control, in `%APPDATA%\AxKit\mcp.json` as
   `{"apps": {verb: {read, control}}}`, every door closed without an entry. `AccessIn` gives an app's `ToolsAccess`
@@ -45,7 +61,7 @@
   Also MC-6.9's file for one start (`ConfigText`, `WriteConfig`, `SessionArguments`: while the tools are on and the user's own
   entry is not there), and since 2026-11-26 whether that entry is there: `UserFile` (Claude Code's `.claude.json`, in the
   home or `CLAUDE_CONFIG_DIR`) and `NamesServer` (the top-level `mcpServers` holds `axkit`; pure, never logs the text).
-- `Mcp/McpTools`: the tools, `AppTools` (MC-8, 2026-11-11: the typed data tools of one app by its verb, and whether each changes something; axTask's three; never a sensitive app's), `StartsAProgram` (axClaude, axTerminal, and axChatLocal, which is sensitive and never opened by a tool: `OpenArguments` refuses every sensitive app with `McpRun.Closed`; it stays here for the act mark of the items that open it) with `AsksFirst` and `OpenMeans` (MC-6.5a, 2026-11-24: those two and axTask on a folder open only after the user's yes, asked by a window, `AxKitForm.McpAskToOpen`),
+- `Mcp/McpTools`: the tools, `AppTools` (MC-8, 2026-11-11: the typed data tools of one app by its verb, and whether each changes something; axTask's three; never a sensitive app's), `AsksFirst` and `OpenMeans` (MC-6.5a, 2026-11-24: an app that runs a program, `Dispatch`'s `RunsAProgram`, every access layer, and since the lock-down of 2026-12-03 any app on a path, open only after the user's yes, asked by a window, `AxKitForm.McpAskToOpen`; a sensitive app is never opened by a tool: `OpenArguments` refuses it with `McpRun.Closed`; the list of three apps that stood here was replaced by `RunsAProgram` that day, point 7),
   and `OpenArguments`, the check of `axkit_open`'s app and path (the path through `Path.GetFullPath` first, since
   2026-11-27, and `PassesLink` split at both separators: with forward slashes the link check saw one part and passed
   it; `OpenWhere` shows the path with its hidden characters visible), and `StartOutcomeOf` with `StartOutcome` and

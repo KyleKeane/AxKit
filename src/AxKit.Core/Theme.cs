@@ -243,6 +243,8 @@ public sealed class Theme
             }
 
             change(root);
+            // The theme is the user's setting (ToolDoor; the lock-down of 2026-12-03): never changed through axKit Tools.
+            ToolDoor.SettingsRefused();
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             SafeFile.WriteAllText(path, ToText(root));
             return null;

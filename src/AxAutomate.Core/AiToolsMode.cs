@@ -101,12 +101,12 @@ public static class AiToolsMode
 
     /// <summary>
     /// WF-9.4: whether the tools may run the command without asking the user: the window shows no notice, the row is
-    /// not a key alone (it has a menu item), it is for the AI tools, and its mark is not act (an act command asks the
-    /// user first, docs/axKit/mcp.md MC-7.3, and nothing answers that question for the user). Every other
-    /// <c>do</c> step plays by the keyboard as written.
+    /// not a key alone (it has a menu item), it is for the AI tools, and its mark is one the gate runs at once (read
+    /// or change: an act or an open asks the user first, docs/axKit/mcp.md MC-7.3, <see cref="CommandGate.AsksTool"/>,
+    /// and nothing answers that question for the user). Every other <c>do</c> step plays by the keyboard as written.
     /// </summary>
     public static bool MayRun(WindowCommands listing, ListedCommand row) =>
-        listing.Notice is null && !row.KeyOnly && row.Ai && !string.Equals(row.Mark, "act", StringComparison.OrdinalIgnoreCase);
+        listing.Notice is null && !row.KeyOnly && row.Ai && Enum.TryParse<CommandMark>(row.Mark, ignoreCase: true, out var mark) && !CommandGate.AsksTool(mark);
 
     /// <summary>WF-9.4: whether a tool's answer is the refusal of docs/axKit/mcp.md MC-7.8, the user at work in the session, which is waited out; every other refusal fails its step.</summary>
     public static bool IsBusyRefusal(string answer) =>

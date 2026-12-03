@@ -521,7 +521,7 @@ public sealed partial class FileForm
         data.SetData(DropEffectFormat, new MemoryStream(BitConverter.GetBytes(cut ? DropEffectMove : DropEffectCopy)));
         try
         {
-            Clipboard.SetDataObject(data, true);
+            AxClipboard.SetDataObject(data, true);
         }
         catch (ExternalException ex)
         {
@@ -549,7 +549,7 @@ public sealed partial class FileForm
         bool move;
         try
         {
-            var data = Clipboard.GetDataObject();
+            var data = AxClipboard.GetDataObject();
             if (data is null || !data.GetDataPresent(DataFormats.FileDrop))
             {
                 Refuse("Nothing to paste");
@@ -618,7 +618,7 @@ public sealed partial class FileForm
                     // The files are gone from where they were; a second paste would find nothing, as in File Explorer.
                     try
                     {
-                        Clipboard.Clear();
+                        AxClipboard.Clear();
                     }
                     catch (ExternalException)
                     {
@@ -714,6 +714,12 @@ public sealed partial class FileForm
             return;
         }
 
+        // A run through axKit Tools the user was not asked about starts no program; the door says why (ToolDoor).
+        if (ToolDoor.Check(Door.StartProgram) is not null)
+        {
+            return;
+        }
+
         if (FolderListing.IsThisPC(_folder))
         {
             try
@@ -782,6 +788,12 @@ public sealed partial class FileForm
     /// <summary>Enter on any other file (AF-3.2), and Open with Windows: the program Windows has for it; when there is none, the Windows dialog that picks one, as File Explorer does.</summary>
     private void OpenWithWindows(Entry entry)
     {
+        // A run through axKit Tools the user was not asked about starts no program; the door says why (ToolDoor).
+        if (ToolDoor.Check(Door.StartProgram) is not null)
+        {
+            return;
+        }
+
         try
         {
             // Outside call, program, Windows: opens the selected file or folder with the program Windows has for it, as

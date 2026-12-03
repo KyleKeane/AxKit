@@ -182,7 +182,7 @@ public sealed class ClipForm : HotkeyForm
         try
         {
             var sequence = PrivateClipboard.Sequence;
-            if (!Clipboard.ContainsText())
+            if (!AxClipboard.ContainsText())
             {
                 // A program may empty the clipboard and fill it in two steps: no text yet is read again as a held
                 // clipboard is, then let go (the NVDA pass missed one of three copies made by clip.exe, 2026-11-01).
@@ -197,7 +197,7 @@ public sealed class ClipForm : HotkeyForm
             excluded = ClipPolicy.ExcludingFormats.Any(format => IsClipboardFormatAvailable(RegisterClipboardFormat(format)));
             // A value that is there and cannot be read comes back as 0, which keeps the copy out (CP-3.1).
             historyValue = PrivateClipboard.FlagValue(ClipPolicy.HistoryFormat, Handle);
-            text = Clipboard.GetText();
+            text = AxClipboard.GetText();
             if (PrivateClipboard.Sequence != sequence)
             {
                 throw new ExternalException("The clipboard changed while it was read");

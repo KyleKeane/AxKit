@@ -2106,9 +2106,12 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   `AiCaution.OfferToDo` with the offer, word for word, and runs nothing before the user's yes; each command then
   runs as MC-7 says, heard, an act asked first); a report an AI tool drafted (`docs/axKit/mcp.md` MC-9.11,
   2026-11-24: the form's text starts with `AiCaution.Drafted`, its words with who drafted them, and only the user's
-  Send sends); an AI tool's opening of axClaude, axTerminal or axTask on a folder (`docs/axKit/mcp.md` MC-6.5a,
-  2026-11-24: the notice "Open axTask?" begins with `AiCaution.OpenAsked`, then what opening does and where; No is
-  first, the default and Escape, and only the user's Open opens); Claude's plan for approval in an axClaude window fed
+  Send sends); an AI tool's opening of an access layer, or of any app on a path (`docs/axKit/mcp.md` MC-6.5a,
+  2026-11-24; every access layer and every path since the lock-down of 2026-12-03, MC-7.0: the notice "Open axTask?"
+  begins with `AiCaution.OpenAsked`, then what opening does and where; on a path, with `AiCaution.OpenPathAsked`
+  before it, "Claude, an AI model, asks to open C:\work\notes.md in axDown."; No is first, the default and Escape,
+  and only the user's Open opens); an AI tool's run of a command marked open, or of any command with a path for its
+  text (MC-7.0, 2026-12-03: asked as an act is, the question naming the text and the app it opens in); Claude's plan for approval in an axClaude window fed
   by Claude Code's stream (`docs/axClaude/stream-mode.md` SM-7.7, 2026-11-26: the question's text begins with
   `AiCaution.PlanAsked`, who wrote the plan and that approving lets Claude carry it out, heard every time, then the
   plan; the list starts on "No, keep planning"; "Read the whole plan" opens it with `AiCaution.Plan` first: who wrote

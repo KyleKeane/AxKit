@@ -182,8 +182,16 @@ public static class CommandGate
             return CommandVerdict.Runs;
         }
 
-        return mark == CommandMark.Act ? CommandVerdict.AsksFirst : CommandVerdict.RunsAndIsSaid;
+        return AsksTool(mark) ? CommandVerdict.AsksFirst : CommandVerdict.RunsAndIsSaid;
     }
+
+    /// <summary>
+    /// Whether a command of <paramref name="mark"/> asks the user before it runs for an AI tool (docs/axKit/mcp.md MC-7;
+    /// the lock-down of 2026-12-03): an act, and an open, which opens a file, a folder, a window or an app. Only read
+    /// and change run at once, said: what views the window and what Ctrl+Z undoes inside it. The doors hold the rest
+    /// whatever a mark says (<see cref="ToolDoor"/>).
+    /// </summary>
+    public static bool AsksTool(CommandMark mark) => mark is CommandMark.Act or CommandMark.Open;
 
     /// <summary>
     /// Why no command of the window runs for <paramref name="origin"/> now, whichever is named, or null: the part of
@@ -246,12 +254,12 @@ public static class CommandGate
                     : state.NotOffered ? CommandRefusal.NotOffered
                     : null;
             default:
-                // The name is resolved among the entries an AI tool may see before the mark is asked, and only an act
-                // is held by the minute after a No.
+                // The name is resolved among the entries an AI tool may see before the mark is asked, and only what
+                // would ask (an act or an open) is held by the minute after a No.
                 return state.KeyOnly ? CommandRefusal.NoMenuItem
                     : state.NeverForAiTools ? CommandRefusal.Withheld
                     : state.NotOffered ? CommandRefusal.NotOffered
-                    : mark == CommandMark.Act && state.DeniedLately ? CommandRefusal.DeniedLately
+                    : AsksTool(mark) && state.DeniedLately ? CommandRefusal.DeniedLately
                     : null;
         }
     }

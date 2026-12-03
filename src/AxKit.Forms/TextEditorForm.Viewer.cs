@@ -184,7 +184,7 @@ public sealed partial class TextEditorForm
         Image? image;
         try
         {
-            image = Clipboard.ContainsImage() ? Clipboard.GetImage() : null;
+            image = AxClipboard.ContainsImage() ? AxClipboard.GetImage() : null;
         }
         catch (System.Runtime.InteropServices.ExternalException)
         {
@@ -202,6 +202,7 @@ public sealed partial class TextEditorForm
         try
         {
             var folder = Path.Combine(Path.GetDirectoryName(AppPaths.LogsFolder)!, "axPreview");
+            ToolDoor.WriteFile();
             Directory.CreateDirectory(folder);
             path = Path.Combine(folder, $"clipboard-{DateTime.Now:yyyyMMdd-HHmmss}.png");
             using (image)
@@ -259,6 +260,12 @@ public sealed partial class TextEditorForm
     /// <summary>The program Windows has for the file, as axFile's Enter (AF-3.2); Windows' Open with dialog when it has none.</summary>
     private void OpenInWindowsProgram(string path)
     {
+        // A run through axKit Tools the user was not asked about starts no program; the door says why (ToolDoor).
+        if (ToolDoor.Check(Door.StartProgram) is not null)
+        {
+            return;
+        }
+
         if (DangerousFiles.RunsWhenOpened(path))
         {
             // S-46: a viewer shows a stranger's file; opening a program, a script or a shortcut would run it.
@@ -423,7 +430,7 @@ public sealed partial class TextEditorForm
 
         try
         {
-            Clipboard.SetText(DetailValue(line));
+            AxClipboard.SetText(DetailValue(line));
             Announce("Copied", true);
         }
         catch (System.Runtime.InteropServices.ExternalException)

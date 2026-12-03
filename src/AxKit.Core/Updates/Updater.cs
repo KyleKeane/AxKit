@@ -64,6 +64,8 @@ public static class Updater
 
         var version = release.Version.ToString(3);
         var folder = Path.Combine(Folder, version);
+        ToolDoor.Network();
+        ToolDoor.WriteFile();
         Directory.CreateDirectory(Folder);
         // Outside call, network, GitHub: downloads the release's signature file from this repository's release page,
         // the only address the updater accepts; it is checked against the zip before anything is installed (AX-3.4).
@@ -230,6 +232,8 @@ public static class Updater
         start.ArgumentList.Add(LogPath);
 
         var output = new StringBuilder();
+        // A run through axKit Tools the user was not asked about starts no program (ToolDoor); thrown as a refused start.
+        ToolDoor.StartProgram();
         // Outside call, program, Windows: runs the downloaded version's install.ps1 in Windows PowerShell, by its full
         // path, to install the update for this user while the app keeps running (AX-2.8).
         using var process = Process.Start(start) ?? throw new InvalidOperationException("PowerShell could not be started.");
@@ -283,6 +287,8 @@ public static class Updater
 
         try
         {
+            // A run through axKit Tools the user was not asked about starts no program (ToolDoor); caught as a refused start.
+            ToolDoor.StartProgram();
             // Outside call, program, axKit: starts the installed AxKit.exe again after an update, with the window's own
             // arguments, so that the user comes back to the same app (Update and restart).
             Process.Start(start)?.Dispose();

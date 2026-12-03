@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Text;
+using AxKit.Core;
 
 namespace AxChatLocal.Core;
 
@@ -26,6 +27,12 @@ public static class ChatRun
     /// <summary>GET the model list, within <see cref="ModelsSeconds"/>.</summary>
     public static async Task<ModelsAnswer> ModelsAsync(HttpClient http, Uri address, string? key, CancellationToken stop)
     {
+        // A run through axKit Tools the user was not asked about reaches no network (ToolDoor): its words are the answer.
+        if (ToolDoor.Check(Door.Network) is { } refused)
+        {
+            return new ModelsAnswer(null, refused, 0);
+        }
+
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(stop);
         limit.CancelAfter(TimeSpan.FromSeconds(ModelsSeconds));
         using var request = Request(HttpMethod.Get, AddressRule.Join(address, OpenAiChat.ModelsPath), key);
@@ -69,6 +76,13 @@ public static class ChatRun
     /// </summary>
     public static async Task<int> ReplyAsync(HttpClient http, Uri address, string? key, string body, Action<ChatEvent> take, CancellationToken stop)
     {
+        // A run through axKit Tools the user was not asked about reaches no network (ToolDoor): the reply fails with its words.
+        if (ToolDoor.Check(Door.Network) is { } refused)
+        {
+            take(ChatEvent.Failure(refused));
+            return 0;
+        }
+
         using var request = Request(HttpMethod.Post, AddressRule.Join(address, OpenAiChat.ChatPath), key);
         request.Content = new StringContent(body, new UTF8Encoding(false), "application/json");
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));

@@ -168,7 +168,7 @@ public static class McpBroker
             name = app.Name,
             opens = app.Opens.ToString().ToLowerInvariant(),
             tools = app.Sensitive ? $"sensitive: only the user opens it, in its window ({McpRun.SessionOpen})" : McpAccess.Words(McpAccess.AccessIn(settings, app.Verb)),
-            asksFirst = !app.Sensitive && McpTools.StartsAProgram.Contains(app.Verb),
+            asksFirst = !app.Sensitive && app.RunsAProgram,
         }), Readable));
     }
 
@@ -402,7 +402,7 @@ public static class McpBroker
     /// </summary>
     private static McpResult Open(string? verb, string? path, string client)
     {
-        var (arguments, refusal) = McpTools.OpenArguments(verb, path, Directory.Exists, File.Exists, McpTools.PassesLink);
+        var (arguments, refusal) = McpTools.OpenArguments(verb, path, Directory.Exists, File.Exists, McpTools.PassesLink, ToolPaths.Refusal);
         if (arguments is null)
         {
             return new McpResult(refusal!, true);

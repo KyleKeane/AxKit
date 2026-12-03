@@ -34,6 +34,7 @@ public abstract partial class ConsoleForm
 
         try
         {
+            ToolDoor.WriteFile(dialog.FileName);
             File.WriteAllText(dialog.FileName, TranscriptMirror.Render(Model.Lines), new UTF8Encoding(false));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -106,7 +107,11 @@ public abstract partial class ConsoleForm
     private static string RecordingsFolder()
     {
         var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AxKit", "recordings");
-        Directory.CreateDirectory(folder);
+        if (!ToolDoor.Skips(Door.WriteFile))
+        {
+            Directory.CreateDirectory(folder);
+        }
+
         return folder;
     }
 

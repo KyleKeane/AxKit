@@ -100,7 +100,10 @@ changes: Claude has none of them, and tells you where to open an app if you ask 
 Running a window's commands and adding tasks need that app's second switch too, axKit Tools can control this app.
 axClip, axPass and axChatLocal are sensitive apps: no tool opens one, and Claude reads one only while you have opened
 its window to axKit Tools from that window (Session, Open this window to axKit Tools), until the window closes or
-hides. Claude never runs the command palette, the axKit menu or the Window menu: those are yours.
+hides. Claude never runs the command palette, the Options menu, the axKit menu or the Window menu: those are yours,
+and it never changes a setting. Without asking you, it does only what views a window and what Ctrl+Z undoes in it:
+saving, exporting, the clipboard, starting a program and opening an app on a file or folder are asked of you first,
+with the full path, or not done, in words that start "Not done:".
 After Claude has given you the steps of a task, it may offer once
 to carry them out for you in the open window, saying that it is an AI, that it can be wrong, and that you hear each
 command as it runs; nothing runs unless you say yes, and a step that is a key for you to press stays yours. Say

@@ -502,7 +502,7 @@ public sealed class TranscriptView : AxKitTextBox
     {
         try
         {
-            Clipboard.SetText(SelectedText);
+            AxClipboard.SetText(SelectedText);
             Announce(EventKind.Done, "Copied", true);
         }
         catch (ExternalException)

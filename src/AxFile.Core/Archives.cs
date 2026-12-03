@@ -22,6 +22,7 @@ public static class Archives
     /// </summary>
     public static string Compress(IReadOnlyList<string> sources, string folder, Action<int, int>? progress = null)
     {
+        ToolDoor.WriteFile();
         var stem = sources.Count == 1 ? System.IO.Path.GetFileNameWithoutExtension(sources[0]) : AxKit.Core.PathName.Of(folder);
         var zip = ItemFiles.FreePath(folder, stem.Length == 0 ? "archive" : stem, ".zip");
         File.WriteAllBytes(zip, []);
@@ -96,6 +97,7 @@ public static class Archives
     /// </summary>
     public static string Extract(string zip, string folder, Action<int, int>? progress = null)
     {
+        ToolDoor.WriteFile();
         var stem = System.IO.Path.GetFileNameWithoutExtension(zip);
         var target = ItemFiles.FreePath(folder, stem.Length == 0 ? "archive" : stem, string.Empty);
         using var archive = ZipFile.OpenRead(zip);
@@ -154,6 +156,7 @@ public static class Archives
     {
         try
         {
+            ToolDoor.WriteFile();
             File.WriteAllText(path + ":Zone.Identifier", zone);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)

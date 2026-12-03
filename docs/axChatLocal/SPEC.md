@@ -74,7 +74,7 @@ Non-goals:
   Since batch C3 (2026-11-30; the second look at C2, M2): starting a program is an act, so a plain start (no name)
   whose connection used last is the server axChatLocal starts asks first, "Start llama.cpp's server?", on its confirming
   answer ("Start it"; No brings the connection form); a start by name starts it as before, and an AI tool's open of
-  axChatLocal is asked first (axChatLocal is a row of `McpTools.StartsAProgram`, docs/axKit/mcp.md MC-6.5a).
+  axChatLocal is asked first (axChatLocal is an access layer, which runs a program: `Dispatch`'s `RunsAProgram`, docs/axKit/mcp.md MC-6.5a).
 
 ### CH-2 Connecting, in one step
 

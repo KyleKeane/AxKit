@@ -16,7 +16,7 @@ dated pass; then the script writes this page again.
 
 ## Owed a hearing with NVDA
 
-- The NVDA test record: axClip's history in memory only, a kept history removed and said once (2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
+- The NVDA test record: the lock-down of axKit Tools, its questions and refusals (2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: a sensitive window's door in its Session menu, closed as axClip hides (the second look at 15d63a62, 2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axClip stays up while its door to axKit Tools is open (the closing look at 54fc94be, 2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: letters typed the moment a form opens (the NVDA pass of 2026-12-02). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.

@@ -1,0 +1,114 @@
+# Workflow: Be asked before an AI tool opens a file, starts a program or saves
+# The lock-down of 2026-12-03 (docs/axKit/mcp.md MC-7.0): a program that comes through axKit Tools does without a
+# question only what views the window and what Ctrl+Z undoes inside it. The chains of the survey's shared pieces
+# (lockdown-a, C1 to C5), each now asked of the user or refused: a file a tool names (C1), a save (C2), the clipboard
+# in a template (C3), a program's app on a folder (C4), axTask on a folder (C5). The paths are the computer's own
+# C:\Windows, which every Windows has: the question is answered No, so nothing is opened, and nothing is written there.
+file notes.md # Notes\nFirst line of the notes.
+file "home\Documents\axKit\Templates\Pasted note.json" {"schema": "list.json", "Title": "Pasted note", "Text": "[{clipboard}]", "axDown": true}
+start down {temp}\notes.md
+expect focus notes.md
+
+# Every app's read on, as in 01-read-and-pair, and axDown's control.
+menu Read on for all apps
+expect state "notice":"Let axKit Tools read all apps?"
+# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
+keys enter
+expect said Every app but axClip, axPass and axChatLocal, axKit Tools: read
+try said Not in a test run
+menu axKit Tools can control this app
+expect said axDown, axKit Tools: read and control
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axDown"
+
+# Check: A file an AI tool names is opened only after the user's yes, with its full path
+# Chain C1: axkit_open with a path asks in the window, the path and the app first, No the default; Escape is No.
+wait 3500
+mcp call axkit_open {"app":"down","path":"C:\\Windows\\win.ini"}
+expect mcp The user is asked in this axDown window whether to open axDown
+expect state "notice":"Open axDown?"
+expect state axAutomate, an AI model, asks to open C:
+expect state win.ini in axDown.
+# A notice that comes by itself holds Escape for its first second (bundle AX-6.4).
+wait 1500
+keys escape
+expect said axDown not opened
+
+# Check: A path in axKit Tools' never list is refused with no question
+# MC-7.0: a .claude folder, a .git folder, a .mcp.json file, axKit's own folders: refused in the words of the rule.
+mcp call axkit_open {"app":"down","path":"C:\\Windows\\.claude\\settings.json"}
+expect mcp error: Not done: axKit Tools never reach C:\Windows\.claude\settings.json: it is inside a .claude folder, where Claude Code keeps its settings and memory.
+refuse state "notice":"Open axDown?"
+
+# Check: An access layer opened on a folder is asked first
+# Chain C4: axGIT runs a program, so axkit_open asks, and names the folder.
+wait 3500
+mcp call axkit_open {"app":"git","path":"C:\\Windows"}
+expect mcp The user is asked in this axDown window whether to open axGIT
+expect state "notice":"Open axGIT?"
+expect state an AI model, asks to open C:
+wait 1500
+keys escape
+expect said axGIT not opened
+
+# Check: axTask opened on a folder is asked first
+# Chain C5: a path is asked about every time, whichever app.
+wait 3500
+mcp call axkit_open {"app":"task","path":"C:\\Windows"}
+expect mcp The user is asked in this axDown window whether to open axTask
+expect state "notice":"Open axTask?"
+wait 1500
+keys escape
+expect said axTask not opened
+
+# Check: A template run by an AI tool reads no clipboard
+# Chain C3: Insert template runs at once (Ctrl+Z undoes it), but the run reads no clipboard: the template's clipboard
+# is left empty and the window says why, once.
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"1. Pasted note","menu":"Actions, Insert template"}
+expect mcp "ran": "1. Pasted note"
+expect said Not done: a run through axKit Tools that the user was not asked about never reads the clipboard.
+expect text []
+
+# Check: A command's text that is a path is asked about first, whatever the command
+# Point 5: Find first only reads, but its text is a path, so the question shows it before anything runs; Yes runs it,
+# and the text is found nowhere in the notes.
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Find first","text":"C:\\Windows\\win.ini"}
+expect mcp The window asks the user whether to run Find first
+expect focus asks to run this window's command Find first with the text C:
+wait 1500
+keys down
+expect focus 2. Yes, run it
+wait 1100
+keys enter
+expect said axAutomate ran Find first
+expect focus notes.md
+
+# Goal: Allow an AI tool to save the file
+# Chain C2: Save writes the file, so it is asked first, the file named; Yes, run it saves it.
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Save"}
+expect mcp The window asks the user whether to run Save
+expect focus asks to run this window's command Save (Session)
+expect focus notes.md
+wait 1500
+keys down
+expect focus 2. Yes, run it
+wait 1100
+keys enter
+expect said axAutomate ran Save
+
+# Check: Another app opened from a menu is asked first
+# Point 7: Show current file in, axGIT opens an app that runs a program (Dispatch.Apps, RunsAProgram), so the item is
+# act and asked first, with the file it acts on. Escape is No.
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"axGIT, access layer for Git","menu":"Session, Show current file in"}
+expect mcp The window asks the user whether to run axGIT, access layer for Git
+expect focus asks to run this window's command axGIT, access layer for Git (Session, Show current file in) on
+wait 1500
+keys escape
+expect said not run
+expect focus notes.md

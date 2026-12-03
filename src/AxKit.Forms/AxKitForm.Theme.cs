@@ -301,6 +301,7 @@ public abstract partial class AxKitForm
         var path = AppPaths.ThemeFile;
         try
         {
+            ToolDoor.SettingsRefused();
             if (!File.Exists(path))
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);

@@ -68,6 +68,12 @@ public sealed partial class FileForm
     /// <summary>Open with a custom program ▸ one program: run on the selected entries, or the current one, as its arguments; "Started <name>".</summary>
     private void RunProgram(UserProgram program)
     {
+        // A run through axKit Tools the user was not asked about starts no program; the door says why (ToolDoor).
+        if (ToolDoor.Check(Door.StartProgram) is not null)
+        {
+            return;
+        }
+
         var targets = Targets();
         if (targets.Count == 0)
         {

@@ -137,15 +137,24 @@ public abstract partial class AxKitForm
         // does not wear the user down; per window, whichever client asks, since the
         // broker does not learn of the user's Deny (MC-7.3). The entry found is one the AI tools may see and the menus
         // offer now, so the gate's other facts of a command are not set.
-        var verdict = CommandGate.Decide(CommandOrigin.AiTool, CommandPalette.MarkOf(found.Item), state with { DeniedLately = Environment.TickCount64 < _mcpRunDeniedUntil });
+        var mark = CommandPalette.MarkOf(found.Item);
+        var verdict = CommandGate.Decide(CommandOrigin.AiTool, mark, state with { DeniedLately = Environment.TickCount64 < _mcpRunDeniedUntil });
         if (verdict.Answer == CommandAnswer.Never)
         {
             return (McpRefusal(verdict.Why), label, false, 0);
         }
 
-        if (verdict.Answer == CommandAnswer.AsksFirst)
+        // MC-7.0 (the lock-down of 2026-12-03): a text that is a path axKit Tools never reach is refused before
+        // anything is asked or run, whichever command it is for (ToolPaths), in the words of the rule it breaks.
+        if (text is not null && ToolPaths.RefusalOfText(text) is { } refusedPath)
         {
-            AskToRunMcp(client, label, menus, McpTarget(), text);
+            return (refusedPath, label, false, 0);
+        }
+
+        // A text that is a path is asked about every time, whatever the command's mark (point 5): the question shows it whole.
+        if (verdict.Answer == CommandAnswer.AsksFirst || (text is not null && ToolPaths.PathOfText(text) is not null))
+        {
+            AskToRunMcp(client, label, menus, McpTarget(), text, mark == CommandMark.Open);
             return (null, label, true, 0);
         }
 
@@ -162,7 +171,7 @@ public abstract partial class AxKitForm
             _mcpRun = (ticket, true, notRun, null);
             if (item is not null)
             {
-                RunForMcp(client, label, item, text, note =>
+                RunForMcp(client, ToolRunState.Unasked, label, item, text, note =>
                 {
                     if (_mcpRun.Ticket == ticket)
                     {
@@ -187,7 +196,7 @@ public abstract partial class AxKitForm
     /// opened it, whose own second half its button runs (Find's search, a new folder's name, a filter); the field of
     /// the one notice whose answer chose another command, the command palette, is never the tool's (H1).
     /// </summary>
-    private void FillForMcp(string client, string text, IReadOnlyList<(ControlArea Area, Control? Shown)> before, Action<string?> noted, bool again = true)
+    private void FillForMcp(string client, ToolRunState state, string text, IReadOnlyList<(ControlArea Area, Control? Shown)> before, Action<string?> noted, bool again = true)
     {
         if (IsDisposed)
         {
@@ -205,7 +214,7 @@ public abstract partial class AxKitForm
 
             // As the area's Fill: no key of the user's, so it passes no hold; the notice holds against the user's keys.
             noted(null);
-            InToolRun(client, () => Overlay.Fill(text));
+            InToolRun(client, state, () => Overlay.Fill(text));
             return;
         }
 
@@ -217,14 +226,14 @@ public abstract partial class AxKitForm
             if (area.Current is TextBoxBase && area.Current != was)
             {
                 noted(null);
-                InToolRun(client, () => area.Fill(text));
+                InToolRun(client, state, () => area.Fill(text));
                 return;
             }
         }
 
         if (again && !NoticeOpen)
         {
-            BeginInvoke(() => FillForMcp(client, text, before, noted, again: false));
+            BeginInvoke(() => FillForMcp(client, state, text, before, noted, again: false));
         }
         else
         {
@@ -443,14 +452,14 @@ public abstract partial class AxKitForm
     /// would. A window that is not in front chimes and flashes on the taskbar as well, since NVDA does not speak the
     /// notifications of a window behind (<see cref="Raise"/>).
     /// </summary>
-    private void RunForMcp(string client, string label, ToolStripMenuItem item, string? text = null, Action<string?>? noted = null)
+    private void RunForMcp(string client, ToolRunState state, string label, ToolStripMenuItem item, string? text = null, Action<string?>? noted = null)
     {
         IReadOnlyList<(ControlArea Area, Control? Shown)> before = ShownInAreas();
         // The notice the click shows is recorded as it is shown (ShowNotice); none before the click.
         _runNotice = null;
         // A notice the click opens holds though the command's code says ByUser for the user's key (ShowNotice asks
         // ClickedForAiTool), and when the window is behind it waits there held, again from when the focus comes.
-        InToolRun(client, () => ClickFor(CommandOrigin.AiTool, item, label, client, text));
+        InToolRun(client, state, () => ClickFor(CommandOrigin.AiTool, item, label, client, text));
         // A list or a field the click put into a control area was opened for an AI tool, not by a key of the user's:
         // it holds its answering keys as everything does that arrives by itself (KeyHold, the one rule), from now and
         // again from when the focus comes to it, though the command's own code says hold: false, as it may for the
@@ -465,7 +474,7 @@ public abstract partial class AxKitForm
 
         if (text is not null)
         {
-            FillForMcp(client, text, before, noted ?? (_ => { }));
+            FillForMcp(client, state, text, before, noted ?? (_ => { }));
         }
     }
 
@@ -480,18 +489,64 @@ public abstract partial class AxKitForm
     /// </summary>
     private string? _toolRun;
 
-    /// <summary>Runs <paramref name="act"/> as a part of <paramref name="client"/>'s run (<see cref="_toolRun"/>), the one before put back after it.</summary>
-    private void InToolRun(string client, Action act)
+    /// <summary>
+    /// Runs <paramref name="act"/> as a part of <paramref name="client"/>'s run (<see cref="_toolRun"/>), the one before
+    /// put back after it; and as a run of <paramref name="state"/> for the doors (<see cref="ToolScope"/>, docs/axKit/mcp.md
+    /// MC-7, the lock-down of 2026-12-03): <see cref="ToolRunState.Unasked"/> for what a tool's call does by itself,
+    /// <see cref="ToolRunState.Allowed"/> for a run the user allowed with Yes. The one place a run through axKit Tools is
+    /// set (<c>ToolScopeTests</c>); a run of the same program and state already under way goes on as itself, so that a
+    /// refusal is said once a run. A door's refusal is said in this window (<see cref="SayRefusal"/>).
+    /// </summary>
+    private void InToolRun(string client, ToolRunState state, Action act)
     {
         var outer = _toolRun;
         _toolRun = client;
         try
         {
-            act();
+            var run = ToolScope.Current is { } current && current.State == state && current.Client == client
+                ? current
+                : new ToolRun(state, client, SayRefusal);
+            ToolScope.Run(run, () =>
+            {
+                act();
+                return 0;
+            });
         }
         finally
         {
             _toolRun = outer;
+        }
+    }
+
+    /// <summary>A call of an AI tool answered on this window's thread, as a run it was not asked about (<see cref="InToolRun"/>): every verb of <c>McpChannel</c> that may do more than read.</summary>
+    internal T AsToolCall<T>(string client, Func<T> work)
+    {
+        T answer = default!;
+        InToolRun(client, ToolRunState.Unasked, () => answer = work());
+        return answer;
+    }
+
+    /// <summary>A door's refusal (<see cref="ToolDoor"/>), said in this window as the run's other words are, from whichever thread refused; nothing once the window is gone.</summary>
+    private void SayRefusal(string words)
+    {
+        if (IsDisposed || !IsHandleCreated)
+        {
+            return;
+        }
+
+        try
+        {
+            BeginInvoke(() =>
+            {
+                if (!IsDisposed)
+                {
+                    Announce(words, true);
+                }
+            });
+        }
+        catch (InvalidOperationException)
+        {
+            // The window closed in between: nothing to say it in.
         }
     }
 
@@ -532,7 +587,7 @@ public abstract partial class AxKitForm
     /// (found again then, <see cref="ToolItem"/>) and the window's selection still the one the question named
     /// (<paramref name="target"/>, <see cref="McpTarget"/>).
     /// </summary>
-    private void AskToRunMcp(string client, string label, string menu, RunTarget target, string? text)
+    private void AskToRunMcp(string client, string label, string menu, RunTarget target, string? text, bool opens)
     {
         // The control that has the focus now is the one the target was read from, and the one a Yes reads it from again.
         var asked = FocusedControl();
@@ -561,7 +616,8 @@ public abstract partial class AxKitForm
                     return;
                 }
 
-                RunForMcp(client, label, item, text);
+                // The user's Yes: the run is allowed (the lock-down of 2026-12-03), and every door but the settings door passes.
+                RunForMcp(client, ToolRunState.Allowed, label, item, text);
             });
         }
 
@@ -573,8 +629,8 @@ public abstract partial class AxKitForm
 
         // Where the window has a place for it, the question is the list an offered command's is (MC-7.3, MC-9.4): the
         // window's content stays there to read, and the list starts on the answer that only explains.
-        var request = new OfferedRequest(McpRun.AskName(client, label, menu, target.Shown, text), McpRun.AskText(client, label, menu, target.Shown, text),
-            McpRun.ExplainTitle, McpRun.ExplainText(client, label, menu, target.Shown, text), McpRun.Answers, McpRun.Explain, McpRun.No, answer =>
+        var request = new OfferedRequest(McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName), McpRun.AskText(client, label, menu, target.Shown, text, opens, AppName),
+            McpRun.ExplainTitle, McpRun.ExplainText(client, label, menu, target.Shown, text, opens), McpRun.Answers, McpRun.Explain, McpRun.No, answer =>
             {
                 if (answer != McpRun.Yes)
                 {
@@ -592,7 +648,7 @@ public abstract partial class AxKitForm
                 Yes();
             })
         {
-            Recorded = McpRun.AskRecorded(Sensitive, client, label, menu),
+            Recorded = McpRun.AskRecorded(Sensitive, client, label, menu, opens, AppName),
         };
         if (ShowOfferedRequest(request))
         {
@@ -845,7 +901,7 @@ public abstract partial class AxKitForm
             return new { error = McpRefusal(held) };
         }
 
-        var (checkedArguments, refusal) = McpTools.OpenArguments(arguments.Count > 0 ? arguments[0] : null, arguments.Count > 1 ? arguments[1] : null, Directory.Exists, File.Exists, McpTools.PassesLink);
+        var (checkedArguments, refusal) = McpTools.OpenArguments(arguments.Count > 0 ? arguments[0] : null, arguments.Count > 1 ? arguments[1] : null, Directory.Exists, File.Exists, McpTools.PassesLink, ToolPaths.Refusal);
         if (checkedArguments is null)
         {
             return new { error = refusal };
@@ -855,7 +911,11 @@ public abstract partial class AxKitForm
         var path = checkedArguments.Length > 1 ? checkedArguments[1] : null;
         var who = McpRun.Speaker(client);
         var where = McpTools.OpenWhere(path);
-        var text = $"{AiCaution.OpenAsked(who)}\n\n{who} asks to open {app.Name}{where}. This {McpTools.OpenMeans(app.Verb)}";
+        // A path a tool gave is asked about every time, with the full path and the app first (the lock-down of
+        // 2026-12-03, point 5; AiCaution.OpenPathAsked); No stays first and the default.
+        var text = path is null
+            ? $"{AiCaution.OpenAsked(who)}\n\n{who} asks to open {app.Name}{where}. This {McpTools.OpenMeans(app.Verb)}"
+            : $"{AiCaution.OpenPathAsked(who, DisplayText.Visible(path), app.Name)} {AiCaution.OpenAsked(who)}\n\nThis {McpTools.OpenMeans(app.Verb)}";
         ShowNotice(new Notice($"Open {app.Name}?", text,
         [
             new OverlayChoice("&No", () => Announce($"{app.Name} not opened", true), IsDefault: true, IsCancel: true),
@@ -882,7 +942,7 @@ public abstract partial class AxKitForm
             return new { error = refused };
         }
 
-        var (checkedArguments, refusal) = McpTools.OpenArguments(arguments.Count > 0 ? arguments[0] : null, arguments.Count > 1 ? arguments[1] : null, Directory.Exists, File.Exists, McpTools.PassesLink);
+        var (checkedArguments, refusal) = McpTools.OpenArguments(arguments.Count > 0 ? arguments[0] : null, arguments.Count > 1 ? arguments[1] : null, Directory.Exists, File.Exists, McpTools.PassesLink, ToolPaths.Refusal);
         if (checkedArguments is null)
         {
             return new { error = refusal };

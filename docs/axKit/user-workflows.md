@@ -628,7 +628,7 @@ where a step is a command the tools may run (WF-9), and the existing scripts mov
   `Window.Resume`). Every gate of `mcp.md` stays as it is; nothing is seeded into a settings file. A step of the
   preamble that fails fails the script there: "the AI tools could not be turned on: <the line>: <its detail>".
 - WF-9.4 **Step by step.** Every `do` step whose command the tools may run without asking (the row is not a key
-  alone, its `ai` is true, its mark is not act: `AiToolsMode.MayRun`) is run with `axkit_window_run` by the row's
+  alone, its `ai` is true, its mark is read or change, never act or open, which ask the user first: `AiToolsMode.MayRun`) is run with `axkit_window_run` by the row's
   label and menus, in the script's one window, which the preamble's `axkit_windows` answer named, and the step waits
   for the tool's answer. A refusal fails the step with the tool's words; only the refusal of `mcp.md` MC-7.8 ("The
   user is working in this window right now", which counts the whole session's last key press, the user's own in his
@@ -1438,7 +1438,7 @@ public static class AiToolsMode
 {
     public static readonly IReadOnlyList<string> Preamble;                         // WF-9.3, the lines below
     public static bool Covers(IReadOnlyList<string> fileLines);                    // WF-9.2: which scripts the mode plays
-    public static bool MayRun(WindowCommands listing, ListedCommand row);          // WF-9.4: no notice, not a key alone, ai true, mark not act
+    public static bool MayRun(WindowCommands listing, ListedCommand row);          // WF-9.4: no notice, not a key alone, ai true, mark read or change
     public static bool IsBusyRefusal(string answer);                               // WF-9.4: the refusal of MC-7.8, which is waited out
     public static bool IsBusyAtTakeUp(string answer);                              // WF-9.4: accepted, then not taken up for the user at work; sent again once
     public static string Call(ListedCommand row);                                  // the mcp call line of WF-9.4, for the window the preamble's answer named

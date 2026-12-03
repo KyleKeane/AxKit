@@ -155,7 +155,8 @@ internal sealed class RecordHost
     {
         var host = new RecordHost(owner, [.. projectFolders], parse, deliver, found, health);
         var thread = new Thread(host.Run) { IsBackground = true, Name = "AxKit record" };
-        thread.Start();
+        // Unsafe: the reader serves the session for its life, never as a run through axKit Tools (AxKit.Core/ToolScope).
+        thread.UnsafeStart();
         return host;
     }
 

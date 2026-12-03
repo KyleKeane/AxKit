@@ -262,8 +262,10 @@ public abstract partial class AxKitForm : Form
         // The bundle's own menus, Window and axKit, are never an AI tool's, whole and in every window (the second look
         // at 15d63a62, L1 and L2): what they hold reaches past the window (another app started, every window closed,
         // another window brought to the front, the doors of axKit Tools). A tool's ways across the apps are
-        // axkit_windows and axkit_open, which ask each app's door; the items keep their marks for the palette.
-        bar.Items.AddRange([.. own, CommandPalette.NeverForAiTools(window), CommandPalette.NeverForAiTools(CreateAxKitMenu()), help]);
+        // axkit_windows and axkit_open, which ask each app's door; the items keep their marks for the palette. Nor is
+        // Options, whole and in every window (the lock-down of 2026-12-03, point 4, docs/axKit/mcp.md MC-7): settings
+        // are changed by the user, never through axKit Tools.
+        bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAiTools(options), CommandPalette.NeverForAiTools(window), CommandPalette.NeverForAiTools(CreateAxKitMenu()), help]);
         // AX-9.1: never deeper than the bar's menu, a submenu and an item; a deeper one is a defect, logged where it was made.
         foreach (var path in MenuShape.TooDeep(bar.Items))
         {
@@ -382,6 +384,7 @@ public abstract partial class AxKitForm : Form
     {
         try
         {
+            ToolDoor.SettingsRefused();
             Directory.CreateDirectory(AppPaths.SoundsFolder);
             File.WriteAllText(Path.Combine(AppPaths.SoundsFolder, CustomSounds.NamesFile), CustomSounds.NamesText());
         }
@@ -404,6 +407,7 @@ public abstract partial class AxKitForm : Form
         var path = AppPaths.AppKeysFile;
         try
         {
+            ToolDoor.SettingsRefused();
             if (!File.Exists(path))
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -497,7 +501,9 @@ public abstract partial class AxKitForm : Form
     {
         // A setting is a change (docs/axKit/app-kit.md AK-2.5); one whose effect reaches past the app's own settings (the
         // Run key, a network contact, a file in the user's repository, a check the user relies on) says act.
-        var item = CommandPalette.Marked(new ToolStripMenuItem(text) { CheckOnClick = true, Checked = initial }, mark);
+        // A toggle is a setting, wherever its menu is: withheld from the AI tools as Options is (the lock-down of
+        // 2026-12-03, point 4: settings are changed by the user, never through axKit Tools).
+        var item = CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem(text) { CheckOnClick = true, Checked = initial }, mark));
         item.CheckedChanged += (_, _) => apply(item.Checked);
         return item;
     }
@@ -1536,6 +1542,13 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     protected bool ChangeSettings<T>(Action<T> change) where T : WindowSettings
     {
+        // Settings are the user's: in a run through axKit Tools, allowed or not, nothing changes, in the window or the
+        // file, and the door says so once (ToolDoor, the lock-down of 2026-12-03, point 4).
+        if (ToolDoor.SettingsCheck() is not null)
+        {
+            return false;
+        }
+
         change((T)Settings);
         if (Settings.ChangeIfRead(SettingsPath, _settingsError, settings => change((T)settings)))
         {
@@ -1620,6 +1633,12 @@ public abstract partial class AxKitForm : Form
     /// <summary>A page in the default browser; a failure is a notice. Help, About, axKit on GitHub calls it for the repository page.</summary>
     protected internal void OpenUrl(string url)
     {
+        // A run through axKit Tools the user was not asked about starts no program; the door says why (ToolDoor).
+        if (ToolDoor.Check(Door.StartProgram) is not null)
+        {
+            return;
+        }
+
         try
         {
             // Outside call, program, Windows: opens a web page in the user's default browser through the Windows shell,
@@ -1640,7 +1659,8 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     protected void OpenInExplorer(string path, bool select = false, string missing = FolderMissing)
     {
-        if (SaidMissing(path, missing))
+        // A run through axKit Tools the user was not asked about starts no program; the door says why (ToolDoor).
+        if (SaidMissing(path, missing) || ToolDoor.Check(Door.StartProgram) is not null)
         {
             return;
         }
@@ -1661,6 +1681,12 @@ public abstract partial class AxKitForm : Form
     /// <summary>Options → Developer → Open settings file: the app's settings file in a new axJSON window, as any JSON file; written first with the defaults only when there is none.</summary>
     protected void OpenSettingsFile()
     {
+        // Settings are the user's: their file is never opened through axKit Tools, allowed or not (ToolDoor).
+        if (ToolDoor.SettingsCheck() is not null)
+        {
+            return;
+        }
+
         if (!File.Exists(SettingsPath))
         {
             ChangeSettings<WindowSettings>(_ => { });
@@ -1694,7 +1720,7 @@ public abstract partial class AxKitForm : Form
     {
         try
         {
-            Clipboard.SetText(text);
+            AxClipboard.SetText(text);
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or InvalidOperationException)
         {

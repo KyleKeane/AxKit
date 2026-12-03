@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace AxKit.Core;
@@ -190,13 +191,32 @@ public static class SettingsFile
                     return false;
                 }
 
+                var before = ToolScope.State == ToolRunState.Outside ? null : JsonSerializer.Serialize(settings, JsonOptions);
                 change(settings);
+                var text = JsonSerializer.Serialize(settings, JsonOptions);
+                // Settings are the user's (docs/axKit/mcp.md MC-7, the lock-down of 2026-12-03): in a run through axKit
+                // Tools, allowed or not, nothing is written but the window's place, which a window keeps whoever moved
+                // it (ToolDoor.Exceptions).
+                var placeOnly = before is not null && OnlyPlaceDiffers(before, text);
+                if (before is not null && !placeOnly && ToolDoor.SettingsCheck() is not null)
+                {
+                    return false;
+                }
+
                 if (Path.GetDirectoryName(path) is { Length: > 0 } directory)
                 {
                     Directory.CreateDirectory(directory);
                 }
 
-                SafeFile.WriteAllText(path, JsonSerializer.Serialize(settings, JsonOptions));
+                if (placeOnly)
+                {
+                    SafeFile.WritePastDoor(path, text);
+                }
+                else
+                {
+                    SafeFile.WriteAllText(path, text);
+                }
+
                 return true;
             }
             finally
@@ -209,6 +229,22 @@ public static class SettingsFile
             Log.Error("Settings could not be saved: " + Path.GetFileName(path), ex);
             return false;
         }
+    }
+
+    /// <summary>
+    /// Whether two texts of the same settings differ in the window's place alone (<c>window</c>, <see cref="WindowSettings.Window"/>),
+    /// or not at all: the one change a run through axKit Tools may write (<see cref="ToolDoor.Exceptions"/>). Pure.
+    /// </summary>
+    public static bool OnlyPlaceDiffers(string before, string after)
+    {
+        if (JsonNode.Parse(before) is not JsonObject was || JsonNode.Parse(after) is not JsonObject now)
+        {
+            return false;
+        }
+
+        var names = was.Select(member => member.Key).Union(now.Select(member => member.Key), StringComparer.Ordinal);
+        return names.All(name => string.Equals(name, "window", StringComparison.OrdinalIgnoreCase)
+            || JsonNode.DeepEquals(was[name], now[name]));
     }
 
     /// <summary>

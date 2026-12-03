@@ -63,6 +63,7 @@ public static class WorkingFolderFiles
     /// <summary>The two files written into <paramref name="folder"/> where missing; the names of those written.</summary>
     public static IReadOnlyList<string> WriteMissing(string folder)
     {
+        AxKit.Core.ToolDoor.WriteFile();
         var written = new List<string>();
         foreach (var (name, text) in new[] { (InstructionsName, Instructions), (AgentPath, Agent) })
         {

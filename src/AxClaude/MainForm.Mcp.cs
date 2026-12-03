@@ -213,7 +213,7 @@ internal sealed partial class MainForm
         {
             try
             {
-                Clipboard.SetText(offer.Command);
+                AxClipboard.SetText(offer.Command);
                 Announce("Copied, not run", true);
             }
             catch (ExternalException)

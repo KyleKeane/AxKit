@@ -120,6 +120,7 @@ expect mcp error: No such window
 
 # Check: Opened for control, a command is run for the tool, and closed again it is refused
 # L6: Read and control answers a run, said in the window; closed with the Session menu, the next call finds no window.
+# Connect to is marked open, so since the lock-down of 2026-12-03 (mcp.md MC-7.0) it is asked first; Yes runs it.
 menu Open this window to axKit Tools
 expect state "notice":"Open this window to axKit Tools?"
 wait 1100
@@ -129,7 +130,12 @@ mcp call axkit_windows
 expect mcp "app": "axChatLocal"
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Connect to"}
-expect mcp "ran": "Connect to"
+expect mcp The window asks the user whether to run Connect to
+wait 1500
+keys down
+expect focus 2. Yes, run it
+wait 1100
+keys enter
 expect said ran Connect to
 expect state "notice":"Connect"
 wait 1100

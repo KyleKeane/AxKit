@@ -37,7 +37,8 @@ public static class SignInStart
     /// <summary>The value as the loaded setting says, at an app's start (AS-1.3), unless <see cref="AppliesAtStart"/> says no.</summary>
     public static void ApplyAtStart(string appName, string verb, bool on, string? loadError)
     {
-        if (AppliesAtStart(PackageIdentity.IsPackaged, AutomationEnvironment.Requested, loadError))
+        // A window opened in a run through axKit Tools leaves the Run key as it is, quietly: the next start of the user's own applies it.
+        if (AppliesAtStart(PackageIdentity.IsPackaged, AutomationEnvironment.Requested, loadError) && ToolScope.State == ToolRunState.Outside)
         {
             Apply(appName, verb, on);
         }
@@ -46,7 +47,8 @@ public static class SignInStart
     /// <summary>The value as the setting says: written when on and AxKit is installed, removed when off; nothing in the Store's copy or in a test run (<see cref="Applies"/>).</summary>
     public static void Apply(string appName, string verb, bool on)
     {
-        if (!Applies(PackageIdentity.IsPackaged, AutomationEnvironment.Requested))
+        // Start with Windows is a setting: never changed through axKit Tools, allowed or not (ToolDoor).
+        if (!Applies(PackageIdentity.IsPackaged, AutomationEnvironment.Requested) || ToolDoor.SettingsCheck() is not null)
         {
             return;
         }
@@ -101,6 +103,12 @@ public static class SignInStart
     /// </summary>
     public static bool OpenWindowsStartupSettings()
     {
+        // The page of a setting: never opened through axKit Tools, allowed or not (ToolDoor).
+        if (ToolDoor.SettingsCheck() is not null)
+        {
+            return false;
+        }
+
         try
         {
             // Outside call, program, Windows: opens Windows' Startup apps page in the Settings app through the Windows

@@ -73,19 +73,19 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2290 in 
 ### The families, by menu
 
 - `session`, the Session menu: What the window holds as a whole: open, new, save, refresh, restart, hide, exit, and the same place opened in another app.
-  - 136 commands in 19 apps: read 12, open 48, change 24, act 52.
+  - 136 commands in 19 apps: read 12, open 40, change 15, act 69.
 - `navigation`, the Navigation menu: Go somewhere in what the window holds: find, the next heading, link or list, go to a line, a bookmark, the next file.
   - 143 commands in 19 apps: read 108, open 34, change 1.
 - `actions`, the Actions menu: Do something with the whole of what the window holds: undo and redo, run, push and pull, a new item, interrupt.
   - 150 commands in 19 apps: read 13, open 7, change 82, act 48.
 - `context`, the Context menu: Do something with the one thing the focus is on: copy, cut, paste, rename, delete, open, information. Shift+F10 and Ctrl+Period open it.
-  - 123 commands in 19 apps: read 17, open 24, change 32, act 50.
+  - 123 commands in 19 apps: read 17, open 21, change 32, act 53.
 - `options`, the Options menu: Settings, each said with its new state: text, speech, sounds, announcements, what happens when something is done.
   - 420 commands in 19 apps: read 1, open 82, change 296, act 41.
 - `window`, the Window menu: The other windows of axKit: a new window of any app, close all windows, say the status.
   - 38 commands in 19 apps: read 19, act 19.
 - `axkit`, the axKit menu: The services of the whole bundle: the AI tools and what they may do, Claude for AI help, the theme.
-  - 605 commands in 19 apps: read 3, open 323, act 279.
+  - 605 commands in 19 apps: read 3, open 247, act 355.
 - `help`, the Help menu: The command palette with the keys (F1), the keyboard shortcuts as a text, the user guide, sending a report (F4), about, diagnostics and the key test.
   - 299 commands in 19 apps: read 171, open 19, act 109.
 - `keys-alone`: Commands that are a key with no menu item, because their meaning depends on where the focus is: Tab between panes, Enter on a row, Right into a list, F3 for find next. An AI tool never runs these.

@@ -394,7 +394,8 @@ internal sealed class HookChannel
         {
             var channel = new HookChannel(owner, deliver, health, HookFrame.NewPipeName(UserPipe.User().Value));
             var pipe = channel.Open();
-            new Thread(() => channel.Serve(pipe)) { IsBackground = true, Name = "AxKit hooks" }.Start();
+            // Unsafe: the pipe serves the session for its life, never as a run through axKit Tools (AxKit.Core/ToolScope).
+            new Thread(() => channel.Serve(pipe)) { IsBackground = true, Name = "AxKit hooks" }.UnsafeStart();
             return channel;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)

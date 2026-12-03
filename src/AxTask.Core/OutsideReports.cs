@@ -46,6 +46,7 @@ public static class OutsideReports
         var pinnedFile = Path.Combine(folder, PinnedFileName);
         var written = keyFile + ".new";
         var pinnedBefore = File.Exists(pinnedFile) ? File.ReadAllText(pinnedFile) : null;
+        ToolDoor.WriteFile();
         try
         {
             if (change is not null)

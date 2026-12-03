@@ -158,6 +158,12 @@ internal sealed class UpdateFlow
     /// <summary>axKit's page in the Microsoft Store app (<see cref="StoreListing.PageUri"/>), where Update appears when the Store has a newer version.</summary>
     private void OpenStorePage()
     {
+        // A run through axKit Tools the user was not asked about starts no program; the door says why (ToolDoor).
+        if (ToolDoor.Check(Door.StartProgram) is not null)
+        {
+            return;
+        }
+
         try
         {
             // Outside call, program, Windows: opens axKit's page in the Microsoft Store app through the Windows shell (the
@@ -353,7 +359,7 @@ internal sealed class UpdateFlow
     {
         try
         {
-            Clipboard.SetText(details.Replace("\n", "\r\n"));
+            AxClipboard.SetText(details.Replace("\n", "\r\n"));
             _form.Announce("Copied the details", true);
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException or InvalidOperationException)

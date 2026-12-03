@@ -20,7 +20,24 @@ public static class SafeFile
     public static void WriteAllText(string path, string text, Encoding encoding) =>
         WriteAllBytes(path, [.. encoding.GetPreamble(), .. encoding.GetBytes(text)]);
 
+    /// <summary>The bytes written whole or not at all, through the file door first (<see cref="ToolDoor.WriteFile(string)"/>): in a run through axKit Tools the user was not asked about, nothing is written and the refusal is thrown as <see cref="UnauthorizedAccessException"/>.</summary>
     public static void WriteAllBytes(string path, byte[] bytes)
+    {
+        ToolDoor.WriteFile(path);
+        Write(path, bytes);
+    }
+
+    /// <summary>
+    /// The text written as <see cref="WriteAllText(string, string)"/> writes it, past the file door: for the writes of
+    /// <see cref="ToolDoor.Exceptions"/> alone (an item's edit, which Ctrl+Z undoes; the window's place), each caller
+    /// named there with its reason; <c>ToolDoorTests</c> holds the list of callers.
+    /// </summary>
+    public static void WritePastDoor(string path, string text) => Write(path, Utf8.GetBytes(text));
+
+    /// <summary>The bytes written as <see cref="WriteAllBytes"/> writes them, past the file door, for the same callers as <see cref="WritePastDoor(string, string)"/>.</summary>
+    public static void WritePastDoor(string path, byte[] bytes) => Write(path, bytes);
+
+    private static void Write(string path, byte[] bytes)
     {
         var full = Path.GetFullPath(path);
         // Beside the target, so that the last step is a rename on one volume; a name of its own, so that two windows

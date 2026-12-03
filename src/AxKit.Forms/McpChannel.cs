@@ -465,7 +465,7 @@ internal sealed class McpChannel
             // MC-7.6: the app's control read here, on the pipe's thread, so that the window's thread never waits on the
             // file (bundle rule 3); the window refuses when it is off.
             var allowed = _form.ToolsDoor == ToolsAccess.ReadAndControl;
-            var (error, label, asked, ticket) = OnWindow(() => _form.McpRunCommand(name, menu, client, allowed, text));
+            var (error, label, asked, ticket) = OnWindow(() => _form.AsToolCall(client, () => _form.McpRunCommand(name, menu, client, allowed, text)));
             if (error is not null)
             {
                 return JsonSerializer.Serialize(new { error }, RunAnswer);
@@ -526,7 +526,7 @@ internal sealed class McpChannel
         var select = request?["select"] is System.Text.Json.Nodes.JsonValue value && value.TryGetValue<bool>(out var yes) && yes;
         var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
         var allowed = _form.ToolsDoor == ToolsAccess.ReadAndControl;
-        return JsonSerializer.Serialize(OnWindow(() => _form.McpFocusField(field, select, client, allowed)), Plain);
+        return JsonSerializer.Serialize(OnWindow(() => _form.AsToolCall(client, () => _form.McpFocusField(field, select, client, allowed))), Plain);
     }
 
     /// <summary>MC-9.11: <c>axkit_draft_report</c>, the report form opened with the AI tool's draft (<see cref="AxKitForm.McpDraftReport"/>).</summary>
@@ -536,7 +536,7 @@ internal sealed class McpChannel
         var text = McpProtocol.Text(request?["text"]);
         var kind = McpProtocol.Text(request?["kind"]);
         var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
-        return JsonSerializer.Serialize(OnWindow(() => _form.McpDraftReport(text, kind, client)), Plain);
+        return JsonSerializer.Serialize(OnWindow(() => _form.AsToolCall(client, () => _form.McpDraftReport(text, kind, client))), Plain);
     }
 
     /// <summary>MC-6.5a: <c>axkit_open</c> of an app asked first, the question shown in this window (<see cref="AxKitForm.McpAskToOpen"/>).</summary>
@@ -550,7 +550,7 @@ internal sealed class McpChannel
             return JsonSerializer.Serialize(new { error = closed }, Plain);
         }
 
-        return JsonSerializer.Serialize(OnWindow(() => _form.McpAskToOpen(arguments, client)), Plain);
+        return JsonSerializer.Serialize(OnWindow(() => _form.AsToolCall(client, () => _form.McpAskToOpen(arguments, client))), Plain);
     }
 
     /// <summary>
@@ -584,7 +584,8 @@ internal sealed class McpChannel
 
         // 0: waiting for the window's thread; 1: taken up there; 2: given up here, never to be carried out.
         var state = 0;
-        var call = _form.BeginInvoke(new Func<object?>(() => Interlocked.CompareExchange(ref state, 1, 0) == 0 ? _form.McpStartApp(arguments) : null));
+        var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
+        var call = _form.BeginInvoke(new Func<object?>(() => Interlocked.CompareExchange(ref state, 1, 0) == 0 ? _form.AsToolCall(client, () => _form.McpStartApp(arguments)) : null));
         if (!call.AsyncWaitHandle.WaitOne(WindowWait))
         {
             if (Interlocked.CompareExchange(ref state, 2, 0) == 0)
@@ -626,7 +627,7 @@ internal sealed class McpChannel
 
         // 0: waiting for the window's thread; 1: taken up there; 2: given up here, never to be carried out.
         var state = 0;
-        var call = _form.BeginInvoke(new Func<object?>(() => Interlocked.CompareExchange(ref state, 1, 0) == 0 ? _form.McpApp(tool, arguments, client, allowed) : null));
+        var call = _form.BeginInvoke(new Func<object?>(() => Interlocked.CompareExchange(ref state, 1, 0) == 0 ? _form.AsToolCall(client, () => _form.McpApp(tool, arguments, client, allowed)) : null));
         if (!call.AsyncWaitHandle.WaitOne(WindowWait))
         {
             if (Interlocked.CompareExchange(ref state, 2, 0) == 0)

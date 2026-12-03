@@ -1,4 +1,5 @@
 using System.Text;
+using AxKit.Core;
 
 namespace AxChatLocal.Core;
 
@@ -98,6 +99,12 @@ public static class RouterRun
     /// <summary>The one request of this class: a path of the router's or the health, its method, within <see cref="RequestSeconds"/>; the status, the body and the failure's words.</summary>
     private static async Task<(int Status, string Body, string? Failure)> SendAsync(HttpClient http, Uri address, HttpMethod method, string path, string? key, string? body, CancellationToken stop)
     {
+        // A run through axKit Tools the user was not asked about reaches no network (ToolDoor): its words are the failure.
+        if (ToolDoor.Check(Door.Network) is { } refused)
+        {
+            return (0, string.Empty, refused);
+        }
+
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(stop);
         limit.CancelAfter(TimeSpan.FromSeconds(RequestSeconds));
         using var request = ChatRun.Request(method, AddressRule.Join(address, path), key);

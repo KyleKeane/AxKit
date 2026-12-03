@@ -195,6 +195,7 @@ public sealed class RepositoryHooks
     public string Save(string root, string folder, DateTime now)
     {
         var file = Path.Combine(folder, $"{PathName.Of(root)} repository hooks {now:yyyy-MM-dd HHmmss}.txt");
+        ToolDoor.WriteFile(file);
         Directory.CreateDirectory(folder); // Not a path of the repository's: axGIT's folder of the user's Documents\axKit.
         File.WriteAllText(file, Text.Replace("\n", "\r\n") + "\r\n"); // Not a path of the repository's: a file of axGIT's folder of the user's Documents\axKit.
         return file;

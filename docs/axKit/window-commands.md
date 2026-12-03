@@ -9,10 +9,10 @@ every window" or under a heading that names the windows without it; under an app
 
 - axChatLocal, access layer for language model servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F6. Mark: act. Never run by AI tools.
 - axClaude, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F5. Mark: act. Never run by AI tools.
-- axGIT, access layer for Git. Menu: axKit, Access layers. Key: Ctrl+Shift+F2. Mark: open. Never run by AI tools.
-- axHelp, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F9. Mark: open. Never run by AI tools.
-- axMCP, access layer for MCP servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F10. Mark: open. Never run by AI tools.
-- axPass, access layer for KeePassXC. Menu: axKit, Access layers. Key: Ctrl+Shift+F3. Mark: open. Never run by AI tools.
+- axGIT, access layer for Git. Menu: axKit, Access layers. Key: Ctrl+Shift+F2. Mark: act. Never run by AI tools.
+- axHelp, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F9. Mark: act. Never run by AI tools.
+- axMCP, access layer for MCP servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F10. Mark: act. Never run by AI tools.
+- axPass, access layer for KeePassXC. Menu: axKit, Access layers. Key: Ctrl+Shift+F3. Mark: act. Never run by AI tools.
 - axTerminal, access layer for your shell. Menu: axKit, Access layers. Key: Ctrl+Shift+F1. Mark: act. Never run by AI tools.
 - axAutomate. Menu: axKit, Apps. Key: Ctrl+F12. Mark: open. Never run by AI tools.
 - axCalc. Menu: axKit, Apps. Key: Ctrl+F10. Mark: open. Never run by AI tools.
@@ -51,21 +51,21 @@ every window" or under a heading that names the windows without it; under an app
 - Version. Menu: Help, About. Key: none. Mark: read.
 - Copy diagnostics. Menu: Help, Diagnostics. Key: none. Mark: act.
 - Test a key. Menu: Help, Diagnostics. Key: none. Mark: act.
-- Check for updates at start. Menu: Options. Key: none. Mark: act.
-- Edit app keys file. Menu: Options. Key: none. Mark: open.
-- Keep a log of events. Menu: Options. Key: none. Mark: change.
-- Open the sounds folder. Menu: Options. Key: none. Mark: open.
-- Open settings file. Menu: Options, Developer. Key: none. Mark: open.
-- Entry sounds. Menu: Options, Text. Key: none. Mark: change.
-- Font. Menu: Options, Text. Key: none. Mark: change.
-- Larger text. Menu: Options, Text. Key: Ctrl+Plus. Mark: change.
-- Say new line. Menu: Options, Text. Key: none. Mark: change.
-- Smaller text. Menu: Options, Text. Key: Ctrl+Minus. Mark: change.
-- Sound on headings. Menu: Options, Text. Key: none. Mark: change.
-- Windows text size. Menu: Options, Text. Key: none. Mark: change.
-- Edit theme file. Menu: Options, Theme. Key: none. Mark: open.
-- Reload theme. Menu: Options, Theme. Key: none. Mark: change.
-- Theme on. Menu: Options, Theme. Key: none. Mark: change.
+- Check for updates at start. Menu: Options. Key: none. Mark: act. Never run by AI tools.
+- Edit app keys file. Menu: Options. Key: none. Mark: open. Never run by AI tools.
+- Keep a log of events. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Open the sounds folder. Menu: Options. Key: none. Mark: open. Never run by AI tools.
+- Open settings file. Menu: Options, Developer. Key: none. Mark: open. Never run by AI tools.
+- Entry sounds. Menu: Options, Text. Key: none. Mark: change. Never run by AI tools.
+- Font. Menu: Options, Text. Key: none. Mark: change. Never run by AI tools.
+- Larger text. Menu: Options, Text. Key: Ctrl+Plus. Mark: change. Never run by AI tools.
+- Say new line. Menu: Options, Text. Key: none. Mark: change. Never run by AI tools.
+- Smaller text. Menu: Options, Text. Key: Ctrl+Minus. Mark: change. Never run by AI tools.
+- Sound on headings. Menu: Options, Text. Key: none. Mark: change. Never run by AI tools.
+- Windows text size. Menu: Options, Text. Key: none. Mark: change. Never run by AI tools.
+- Edit theme file. Menu: Options, Theme. Key: none. Mark: open. Never run by AI tools.
+- Reload theme. Menu: Options, Theme. Key: none. Mark: change. Never run by AI tools.
+- Theme on. Menu: Options, Theme. Key: none. Mark: change. Never run by AI tools.
 - Close all windows. Menu: Window. Key: none. Mark: act. Never run by AI tools.
 - Say the status. Menu: Window. Key: F9. Mark: read. Never run by AI tools.
 
@@ -91,9 +91,9 @@ every window" or under a heading that names the windows without it; under an app
 - The workflow's file as text. Menu: Context. Key: Ctrl+J. Mark: open.
 - The automated checks of axKit. Menu: Help, axAutomate resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
-- Filter. Menu: Options. Key: none. Mark: change.
-- Name. Menu: Options, Sort by. Key: none. Mark: change.
-- The list's own order. Menu: Options, Sort by. Key: none. Mark: change.
+- Filter. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
+- The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
 - Open a folder of workflows. Menu: Session. Key: Ctrl+O. Mark: open.
 - Refresh. Menu: Session. Key: F5. Mark: read.
 - Change the field. Menu: none, a key alone. Key: Enter. Mark: change. Never run by AI tools.
@@ -154,10 +154,10 @@ every window" or under a heading that names the windows without it; under an app
 - Find previous. Menu: Navigation. Key: Shift+F3. Mark: read.
 - Next bookmark. Menu: Navigation. Key: K in the history. Mark: open.
 - Previous bookmark. Menu: Navigation. Key: Shift+K in the history. Mark: open.
-- Keep history between runs. Menu: Options. Key: none. Mark: change.
-- Degrees. Menu: Options, Angles. Key: none. Mark: change.
-- Radians. Menu: Options, Angles. Key: none. Mark: change.
-- Save history. Menu: Session. Key: Ctrl+S. Mark: change.
+- Keep history between runs. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Degrees. Menu: Options, Angles. Key: none. Mark: change. Never run by AI tools.
+- Radians. Menu: Options, Angles. Key: none. Mark: change. Never run by AI tools.
+- Save history. Menu: Session. Key: Ctrl+S. Mark: act.
 - Back: in the field, nothing to go back to. Menu: none, a key alone. Key: Escape. Mark: read. Never run by AI tools.
 - Clear the field. Menu: none, a key alone. Key: Ctrl+Delete. Mark: change. Never run by AI tools.
 - Switch between the view and the field. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
@@ -180,10 +180,10 @@ every window" or under a heading that names the windows without it; under an app
 - Message field. Menu: Navigation. Key: Alt+1. Mark: open.
 - Next bookmark. Menu: Navigation. Key: K in the conversation. Mark: open.
 - Previous bookmark. Menu: Navigation. Key: Shift+K in the conversation. Mark: open.
-- Keep conversations. Menu: Options. Key: none. Mark: change.
-- Keep conversations for. Menu: Options. Key: none. Mark: change.
-- Show the model's thinking. Menu: Options. Key: none. Mark: change.
-- Speak replies. Menu: Options. Key: none. Mark: change.
+- Keep conversations. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Keep conversations for. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Show the model's thinking. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Speak replies. Menu: Options. Key: none. Mark: change. Never run by AI tools.
 - Block the server's traffic. Menu: Session. Key: none. Mark: open.
 - Choose the model. Menu: Session. Key: none. Mark: open.
 - Choose the model folder. Menu: Session. Key: none. Mark: change.
@@ -196,7 +196,7 @@ every window" or under a heading that names the windows without it; under an app
 - Open a conversation. Menu: Session. Key: none. Mark: open.
 - Open this window to axKit Tools. Menu: Session. Key: none. Mark: act. Never run by AI tools.
 - Safety. Menu: Session. Key: F7. Mark: read.
-- Save conversation as text. Menu: Session. Key: Ctrl+S. Mark: change.
+- Save conversation as text. Menu: Session. Key: Ctrl+S. Mark: act.
 - Start the server. Menu: Session. Key: none. Mark: act.
 - Stop the server. Menu: Session. Key: none. Mark: change.
 - Remove the kept conversation: Delete in Open a conversation's list. Menu: none, a key alone. Key: Delete. Mark: act. Never run by AI tools.
@@ -238,59 +238,59 @@ every window" or under a heading that names the windows without it; under an app
 - Message field. Menu: Navigation. Key: Alt+1. Mark: open.
 - Next bookmark. Menu: Navigation. Key: K in the conversation. Mark: open.
 - Previous bookmark. Menu: Navigation. Key: Shift+K in the conversation. Mark: open.
-- Feed axClaude from the screen (the way back). Menu: Options. Key: none. Mark: act.
-- "Claude goes on by itself" when a turn starts that you did not send. Menu: Options, Announcements. Key: none. Mark: change.
-- "Question closed" when Claude closes one. Menu: Options, Announcements. Key: none. Mark: change.
-- "Ready" when Claude starts. Menu: Options, Announcements. Key: none. Mark: change.
-- "Responding" when a reply starts. Menu: Options, Announcements. Key: none. Mark: change.
-- "Sent" and "Queued" after a message. Menu: Options, Announcements. Key: none. Mark: change.
-- Claude's own notices, such as "accept edits on". Menu: Options, Announcements. Key: none. Mark: change.
-- A pause of 10 seconds between chords. Menu: Options, Background work. Key: none. Mark: change.
-- A pause of 2 seconds between chords. Menu: Options, Background work. Key: none. Mark: change.
-- A pause of 20 seconds between chords. Menu: Options, Background work. Key: none. Mark: change.
-- A pause of 5 seconds between chords. Menu: Options, Background work. Key: none. Mark: change.
-- Play a sound when background work starts and ends. Menu: Options, Background work. Key: none. Mark: change.
-- Play a sound while background work runs. Menu: Options, Background work. Key: none. Mark: change.
-- Say background work as it starts and ends. Menu: Options, Background work. Key: none. Mark: change.
-- Show Claude Code's live progress rows in the conversation. Menu: Options, Background work. Key: none. Mark: change.
-- Block Claude Code's feedback requests. Menu: Options, Claude Code settings. Key: none. Mark: act.
-- Claude-drafted feedback: a card for each, Claude Code's default. Menu: Options, Claude Code settings. Key: none. Mark: act.
-- Claude-drafted feedback: off, Claude drafts none. Menu: Options, Claude Code settings. Key: none. Mark: act.
-- Claude-drafted feedback: quiet, counted without a card. Menu: Options, Claude Code settings. Key: none. Mark: act.
-- Hide the session recap after time away. Menu: Options, Claude Code settings. Key: none. Mark: act.
-- Hide the turn duration after each reply. Menu: Options, Claude Code settings. Key: none. Mark: act.
-- Hide tips while Claude works. Menu: Options, Claude Code settings. Key: none. Mark: act.
-- No reply from Claude after my ! commands. Menu: Options, Claude Code settings. Key: none. Mark: act.
-- Events from Claude Code's hooks. Menu: Options, Developer. Key: none. Mark: act.
-- Ground the conversation in Claude Code's session file. Menu: Options, Developer. Key: none. Mark: act.
-- Record raw stream for a bug report. Menu: Options, Developer. Key: none. Mark: act.
-- Say the event sources. Menu: Options, Developer. Key: none. Mark: read.
-- Keep recordings and exported conversations out of git. Menu: Options, General. Key: none. Mark: act.
-- Answer from a list. Menu: Options, Questions. Key: none. Mark: change.
-- Dismiss Claude's feedback surveys unheard. Menu: Options, Questions. Key: none. Mark: change.
-- Go to them at once, interrupting speech. Menu: Options, Questions. Key: none. Mark: change.
-- Open Claude's feedback drafts by themselves. Menu: Options, Questions. Key: none. Mark: change.
-- Review answers before they go to Claude. Menu: Options, Questions. Key: none. Mark: act.
-- Background music while Claude works. Menu: Options, Sounds. Key: Ctrl+M. Mark: change.
-- Chimes: ready, sent, replying, done, question. Menu: Options, Sounds. Key: none. Mark: change.
-- Ticks for new lines and tool calls. Menu: Options, Sounds. Key: none. Mark: change.
-- Speak each tool call. Menu: Options, Speech. Key: none. Mark: change.
-- Speak replies: all lines. Menu: Options, Speech. Key: none. Mark: change.
-- Speak replies: first lines. Menu: Options, Speech. Key: none. Mark: change.
-- Speak replies: none. Menu: Options, Speech. Key: none. Mark: change.
-- Words that keep a reply line silent. Menu: Options, Speech. Key: none. Mark: change.
-- Markers in the text. Menu: Options, Text. Key: none. Mark: change.
-- Time stamps on Input and Output lines. Menu: Options, Text. Key: none. Mark: change.
-- Announce "Done". Menu: Options, When Claude is done. Key: none. Mark: change.
-- Flash the taskbar button. Menu: Options, When Claude is done. Key: none. Mark: change.
-- Louder alert when the window is in the background. Menu: Options, When Claude is done. Key: none. Mark: change.
-- Export conversation. Menu: Session. Key: Ctrl+S. Mark: change.
+- Feed axClaude from the screen (the way back). Menu: Options. Key: none. Mark: act. Never run by AI tools.
+- "Claude goes on by itself" when a turn starts that you did not send. Menu: Options, Announcements. Key: none. Mark: change. Never run by AI tools.
+- "Question closed" when Claude closes one. Menu: Options, Announcements. Key: none. Mark: change. Never run by AI tools.
+- "Ready" when Claude starts. Menu: Options, Announcements. Key: none. Mark: change. Never run by AI tools.
+- "Responding" when a reply starts. Menu: Options, Announcements. Key: none. Mark: change. Never run by AI tools.
+- "Sent" and "Queued" after a message. Menu: Options, Announcements. Key: none. Mark: change. Never run by AI tools.
+- Claude's own notices, such as "accept edits on". Menu: Options, Announcements. Key: none. Mark: change. Never run by AI tools.
+- A pause of 10 seconds between chords. Menu: Options, Background work. Key: none. Mark: change. Never run by AI tools.
+- A pause of 2 seconds between chords. Menu: Options, Background work. Key: none. Mark: change. Never run by AI tools.
+- A pause of 20 seconds between chords. Menu: Options, Background work. Key: none. Mark: change. Never run by AI tools.
+- A pause of 5 seconds between chords. Menu: Options, Background work. Key: none. Mark: change. Never run by AI tools.
+- Play a sound when background work starts and ends. Menu: Options, Background work. Key: none. Mark: change. Never run by AI tools.
+- Play a sound while background work runs. Menu: Options, Background work. Key: none. Mark: change. Never run by AI tools.
+- Say background work as it starts and ends. Menu: Options, Background work. Key: none. Mark: change. Never run by AI tools.
+- Show Claude Code's live progress rows in the conversation. Menu: Options, Background work. Key: none. Mark: change. Never run by AI tools.
+- Block Claude Code's feedback requests. Menu: Options, Claude Code settings. Key: none. Mark: act. Never run by AI tools.
+- Claude-drafted feedback: a card for each, Claude Code's default. Menu: Options, Claude Code settings. Key: none. Mark: act. Never run by AI tools.
+- Claude-drafted feedback: off, Claude drafts none. Menu: Options, Claude Code settings. Key: none. Mark: act. Never run by AI tools.
+- Claude-drafted feedback: quiet, counted without a card. Menu: Options, Claude Code settings. Key: none. Mark: act. Never run by AI tools.
+- Hide the session recap after time away. Menu: Options, Claude Code settings. Key: none. Mark: act. Never run by AI tools.
+- Hide the turn duration after each reply. Menu: Options, Claude Code settings. Key: none. Mark: act. Never run by AI tools.
+- Hide tips while Claude works. Menu: Options, Claude Code settings. Key: none. Mark: act. Never run by AI tools.
+- No reply from Claude after my ! commands. Menu: Options, Claude Code settings. Key: none. Mark: act. Never run by AI tools.
+- Events from Claude Code's hooks. Menu: Options, Developer. Key: none. Mark: act. Never run by AI tools.
+- Ground the conversation in Claude Code's session file. Menu: Options, Developer. Key: none. Mark: act. Never run by AI tools.
+- Record raw stream for a bug report. Menu: Options, Developer. Key: none. Mark: act. Never run by AI tools.
+- Say the event sources. Menu: Options, Developer. Key: none. Mark: read. Never run by AI tools.
+- Keep recordings and exported conversations out of git. Menu: Options, General. Key: none. Mark: act. Never run by AI tools.
+- Answer from a list. Menu: Options, Questions. Key: none. Mark: change. Never run by AI tools.
+- Dismiss Claude's feedback surveys unheard. Menu: Options, Questions. Key: none. Mark: change. Never run by AI tools.
+- Go to them at once, interrupting speech. Menu: Options, Questions. Key: none. Mark: change. Never run by AI tools.
+- Open Claude's feedback drafts by themselves. Menu: Options, Questions. Key: none. Mark: change. Never run by AI tools.
+- Review answers before they go to Claude. Menu: Options, Questions. Key: none. Mark: act. Never run by AI tools.
+- Background music while Claude works. Menu: Options, Sounds. Key: Ctrl+M. Mark: change. Never run by AI tools.
+- Chimes: ready, sent, replying, done, question. Menu: Options, Sounds. Key: none. Mark: change. Never run by AI tools.
+- Ticks for new lines and tool calls. Menu: Options, Sounds. Key: none. Mark: change. Never run by AI tools.
+- Speak each tool call. Menu: Options, Speech. Key: none. Mark: change. Never run by AI tools.
+- Speak replies: all lines. Menu: Options, Speech. Key: none. Mark: change. Never run by AI tools.
+- Speak replies: first lines. Menu: Options, Speech. Key: none. Mark: change. Never run by AI tools.
+- Speak replies: none. Menu: Options, Speech. Key: none. Mark: change. Never run by AI tools.
+- Words that keep a reply line silent. Menu: Options, Speech. Key: none. Mark: change. Never run by AI tools.
+- Markers in the text. Menu: Options, Text. Key: none. Mark: change. Never run by AI tools.
+- Time stamps on Input and Output lines. Menu: Options, Text. Key: none. Mark: change. Never run by AI tools.
+- Announce "Done". Menu: Options, When Claude is done. Key: none. Mark: change. Never run by AI tools.
+- Flash the taskbar button. Menu: Options, When Claude is done. Key: none. Mark: change. Never run by AI tools.
+- Louder alert when the window is in the background. Menu: Options, When Claude is done. Key: none. Mark: change. Never run by AI tools.
+- Export conversation. Menu: Session. Key: Ctrl+S. Mark: act.
 - Forget this folder's trust. Menu: Session. Key: none. Mark: change.
 - New session. Menu: Session. Key: Ctrl+N. Mark: act.
 - Open folder. Menu: Session. Key: none. Mark: act.
 - Open folder in new window. Menu: Session. Key: none. Mark: act.
 - axFile. Menu: Session, Show current folder in. Key: none. Mark: open.
-- axGIT, access layer for Git. Menu: Session, Show current folder in. Key: none. Mark: open.
+- axGIT, access layer for Git. Menu: Session, Show current folder in. Key: none. Mark: act.
 - axTerminal, access layer for your shell. Menu: Session, Show current folder in. Key: none. Mark: act.
 - File Explorer. Menu: Session, Show current folder in. Key: none. Mark: open.
 - Background music on or off. Menu: none, a key alone. Key: Ctrl+M. Mark: change. Never run by AI tools.
@@ -307,10 +307,10 @@ every window" or under a heading that names the windows without it; under an app
 - Remove. Menu: Context. Key: Delete. Mark: change.
 - Clipboard in Windows. Menu: Help, Windows resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
-- Hotkey. Menu: Options. Key: none. Mark: open.
-- Pause recording. Menu: Options. Key: Ctrl+P. Mark: change.
-- Say the first match while typing. Menu: Options, General. Key: none. Mark: change.
-- Start with Windows. Menu: Options, General. Key: none. Mark: act.
+- Hotkey. Menu: Options. Key: none. Mark: open. Never run by AI tools.
+- Pause recording. Menu: Options. Key: Ctrl+P. Mark: change. Never run by AI tools.
+- Say the first match while typing. Menu: Options, General. Key: none. Mark: change. Never run by AI tools.
+- Start with Windows. Menu: Options, General. Key: none. Mark: act. Never run by AI tools.
 - Hide. Menu: Session. Key: Escape. Mark: change.
 - Open this window to axKit Tools. Menu: Session. Key: none. Mark: act. Never run by AI tools.
 - Quit axClip. Menu: Session. Key: none. Mark: act.
@@ -390,16 +390,16 @@ every window" or under a heading that names the windows without it; under an app
 - List item. Menu: Navigation, Previous. Key: Ctrl+Shift+I. Mark: read.
 - Paragraph. Menu: Navigation, Previous. Key: Ctrl+Shift+P. Mark: read.
 - Table. Menu: Navigation, Previous. Key: Ctrl+Shift+T. Mark: read.
-- Templates in axTemplate. Menu: Options, General. Key: none. Mark: open.
-- Word wrap. Menu: Options, Text. Key: F11. Mark: change.
+- Templates in axTemplate. Menu: Options, General. Key: none. Mark: open. Never run by AI tools.
+- Word wrap. Menu: Options, Text. Key: F11. Mark: change. Never run by AI tools.
 - New. Menu: Session. Key: Ctrl+N. Mark: change.
 - New window. Menu: Session. Key: none. Mark: open.
 - Open. Menu: Session. Key: Ctrl+O. Mark: open.
-- Save. Menu: Session. Key: Ctrl+S. Also: Ctrl+Enter. Mark: change.
-- Save as. Menu: Session. Key: Ctrl+Shift+S. Mark: change.
+- Save. Menu: Session. Key: Ctrl+S. Also: Ctrl+Enter. Mark: act.
+- Save as. Menu: Session. Key: Ctrl+Shift+S. Mark: act.
 - axClaude, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current file in. Key: none. Mark: open.
-- axGIT, access layer for Git. Menu: Session, Show current file in. Key: none. Mark: open.
+- axGIT, access layer for Git. Menu: Session, Show current file in. Key: none. Mark: act.
 - axTerminal, access layer for your shell. Menu: Session, Show current file in. Key: none. Mark: act.
 - File Explorer. Menu: Session, Show current file in. Key: none. Mark: open.
 - Between the text and the field under it. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
@@ -432,9 +432,9 @@ every window" or under a heading that names the windows without it; under an app
 - Show in File Explorer. Menu: Context. Key: none. Mark: open.
 - Windows menu. Menu: Context. Key: none. Mark: act.
 - axClaude, access layer for Claude Code. Menu: Context, Open with axKit access layers. Key: none. Mark: act.
-- axGIT, access layer for Git. Menu: Context, Open with axKit access layers. Key: none. Mark: open.
-- axMCP, access layer for MCP servers. Menu: Context, Open with axKit access layers. Key: none. Mark: open.
-- axPass, access layer for KeePassXC. Menu: Context, Open with axKit access layers. Key: none. Mark: open. Never run by AI tools.
+- axGIT, access layer for Git. Menu: Context, Open with axKit access layers. Key: none. Mark: act.
+- axMCP, access layer for MCP servers. Menu: Context, Open with axKit access layers. Key: none. Mark: act.
+- axPass, access layer for KeePassXC. Menu: Context, Open with axKit access layers. Key: none. Mark: act. Never run by AI tools.
 - axTerminal, access layer for your shell. Menu: Context, Open with axKit access layers. Key: none. Mark: act.
 - axAutomate. Menu: Context, Open with axKit apps. Key: none. Mark: open.
 - axDown. Menu: Context, Open with axKit apps. Key: none. Mark: open.
@@ -457,18 +457,18 @@ every window" or under a heading that names the windows without it; under an app
 - The Favorites list. Menu: Navigation. Key: none. Mark: open.
 - Up one level. Menu: Navigation. Key: Backspace. Mark: open.
 - Add or remove this folder. Menu: Navigation, Favorites. Key: Ctrl+D. Mark: change.
-- Add a program to Open with. Menu: Options. Key: none. Mark: change.
-- Filter. Menu: Options. Key: none. Mark: change.
-- Show files and folders starting with a period. Menu: Options, General. Key: none. Mark: change.
-- Show hidden files and folders. Menu: Options, General. Key: none. Mark: change.
-- Date. Menu: Options, Sort by. Key: none. Mark: change.
-- Name. Menu: Options, Sort by. Key: none. Mark: change.
-- Size. Menu: Options, Sort by. Key: none. Mark: change.
+- Add a program to Open with. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Filter. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Show files and folders starting with a period. Menu: Options, General. Key: none. Mark: change. Never run by AI tools.
+- Show hidden files and folders. Menu: Options, General. Key: none. Mark: change. Never run by AI tools.
+- Date. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
+- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
+- Size. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
 - New window. Menu: Session. Key: Ctrl+N. Mark: open.
 - Open folder. Menu: Session. Key: Ctrl+O. Mark: open.
 - Refresh. Menu: Session. Key: F5. Mark: read.
 - axClaude, access layer for Claude Code. Menu: Session, Show current folder in. Key: none. Mark: act.
-- axGIT, access layer for Git. Menu: Session, Show current folder in. Key: none. Mark: open.
+- axGIT, access layer for Git. Menu: Session, Show current folder in. Key: none. Mark: act.
 - axTerminal, access layer for your shell. Menu: Session, Show current folder in. Key: none. Mark: act.
 - File Explorer. Menu: Session, Show current folder in. Key: none. Mark: open.
 - Add to or remove from Favorites. Menu: none, a key alone. Key: Ctrl+D. Mark: change. Never run by AI tools.
@@ -528,14 +528,14 @@ every window" or under a heading that names the windows without it; under an app
 - Changes. Menu: Navigation. Key: Alt+1. Mark: open.
 - Log. Menu: Navigation. Key: Alt+2. Mark: open.
 - Up to the repository. Menu: Navigation. Key: Left. Mark: open.
-- Filter. Menu: Options. Key: none. Mark: change.
-- Name. Menu: Options, Sort by. Key: none. Mark: change.
-- The list's own order. Menu: Options, Sort by. Key: none. Mark: change.
+- Filter. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
+- The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
 - Open in axTerminal. Menu: Session. Key: Ctrl+T. Mark: act.
 - Open repository. Menu: Session. Key: Ctrl+O. Mark: open.
 - Refresh. Menu: Session. Key: F5. Mark: read.
 - Repository hooks. Menu: Session. Key: Ctrl+K. Mark: read.
-- Save repository hooks as text. Menu: Session. Key: none. Mark: change.
+- Save repository hooks as text. Menu: Session. Key: none. Mark: act.
 - axClaude, access layer for Claude Code. Menu: Session, Show current repository in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current repository in. Key: none. Mark: open.
 - axTerminal, access layer for your shell. Menu: Session, Show current repository in. Key: none. Mark: act.
@@ -582,12 +582,12 @@ every window" or under a heading that names the windows without it; under an app
 - Nothing for the focus here yet. Menu: Context. Key: none. Mark: read.
 - Claude Code. Menu: Help, Claude resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
-- Hotkey. Menu: Options. Key: none. Mark: open.
-- Keep the conversation ready in the background. Menu: Options. Key: none. Mark: act.
-- Balanced (Sonnet). Menu: Options, Conversation model. Key: none. Mark: change.
-- Fast (Haiku). Menu: Options, Conversation model. Key: none. Mark: change.
-- Strongest (Opus). Menu: Options, Conversation model. Key: none. Mark: change.
-- Start with Windows. Menu: Options, General. Key: none. Mark: act.
+- Hotkey. Menu: Options. Key: none. Mark: open. Never run by AI tools.
+- Keep the conversation ready in the background. Menu: Options. Key: none. Mark: act. Never run by AI tools.
+- Balanced (Sonnet). Menu: Options, Conversation model. Key: none. Mark: change. Never run by AI tools.
+- Fast (Haiku). Menu: Options, Conversation model. Key: none. Mark: change. Never run by AI tools.
+- Strongest (Opus). Menu: Options, Conversation model. Key: none. Mark: change. Never run by AI tools.
+- Start with Windows. Menu: Options, General. Key: none. Mark: act. Never run by AI tools.
 - Hide. Menu: Session. Key: Escape. Mark: change.
 - Quit axHelp. Menu: Session. Key: none. Mark: act.
 
@@ -639,16 +639,16 @@ every window" or under a heading that names the windows without it; under an app
 - Item. Menu: Navigation, Previous. Key: Ctrl+Shift+I. Mark: read.
 - Key. Menu: Navigation, Previous. Key: Ctrl+Shift+K. Mark: read.
 - Object. Menu: Navigation, Previous. Key: Ctrl+Shift+J. Mark: read.
-- Templates in axTemplate. Menu: Options, General. Key: none. Mark: open.
-- Word wrap. Menu: Options, Text. Key: F11. Mark: change.
+- Templates in axTemplate. Menu: Options, General. Key: none. Mark: open. Never run by AI tools.
+- Word wrap. Menu: Options, Text. Key: F11. Mark: change. Never run by AI tools.
 - New. Menu: Session. Key: Ctrl+N. Mark: change.
 - New window. Menu: Session. Key: none. Mark: open.
 - Open. Menu: Session. Key: Ctrl+O. Mark: open.
-- Save. Menu: Session. Key: Ctrl+S. Also: Ctrl+Enter. Mark: change.
-- Save as. Menu: Session. Key: Ctrl+Shift+S. Mark: change.
+- Save. Menu: Session. Key: Ctrl+S. Also: Ctrl+Enter. Mark: act.
+- Save as. Menu: Session. Key: Ctrl+Shift+S. Mark: act.
 - axClaude, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current file in. Key: none. Mark: open.
-- axGIT, access layer for Git. Menu: Session, Show current file in. Key: none. Mark: open.
+- axGIT, access layer for Git. Menu: Session, Show current file in. Key: none. Mark: act.
 - axTerminal, access layer for your shell. Menu: Session, Show current file in. Key: none. Mark: act.
 - File Explorer. Menu: Session, Show current file in. Key: none. Mark: open.
 - Between the text and the field under it. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
@@ -663,9 +663,9 @@ every window" or under a heading that names the windows without it; under an app
 - MCP servers in Claude Code. Menu: Help, MCP resources. Key: none. Mark: act.
 - The Model Context Protocol. Menu: Help, MCP resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
-- Filter. Menu: Options. Key: none. Mark: change.
-- Name. Menu: Options, Sort by. Key: none. Mark: change.
-- The list's own order. Menu: Options, Sort by. Key: none. Mark: change.
+- Filter. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
+- The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
 - Refresh. Menu: Session. Key: F5. Mark: read.
 - Change the field. Menu: none, a key alone. Key: Enter. Mark: change. Never run by AI tools.
 - Check the field. Menu: none, a key alone. Key: Space. Mark: change. Never run by AI tools.
@@ -726,17 +726,17 @@ every window" or under a heading that names the windows without it; under an app
 - Go to time. Menu: Navigation. Key: F12. Mark: open.
 - Next file. Menu: Navigation. Key: Ctrl+Shift+Right. Mark: open.
 - Previous file. Menu: Navigation. Key: Ctrl+Shift+Left. Mark: open.
-- Filter. Menu: Options. Key: none. Mark: change.
-- Say each file as it starts. Menu: Options. Key: none. Mark: change.
-- Name. Menu: Options, Sort by. Key: none. Mark: change.
-- The order added. Menu: Options, Sort by. Key: none. Mark: change.
+- Filter. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Say each file as it starts. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
+- The order added. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
 - Add files. Menu: Session. Key: Ctrl+O. Mark: open.
 - Add folder. Menu: Session. Key: Ctrl+Shift+O. Mark: open.
 - Clear queue. Menu: Session. Key: none. Mark: change.
 - New window. Menu: Session. Key: Ctrl+N. Mark: open.
 - axClaude, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current file in. Key: none. Mark: open.
-- axGIT, access layer for Git. Menu: Session, Show current file in. Key: none. Mark: open.
+- axGIT, access layer for Git. Menu: Session, Show current file in. Key: none. Mark: act.
 - axTerminal, access layer for your shell. Menu: Session, Show current file in. Key: none. Mark: act.
 - File Explorer. Menu: Session, Show current file in. Key: none. Mark: open.
 - Back to the list. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
@@ -782,15 +782,15 @@ every window" or under a heading that names the windows without it; under an app
 - KeePassXC. Menu: Help, KeePass resources. Key: none. Mark: act.
 - The KDBX format. Menu: Help, KeePass resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
-- Filter. Menu: Options. Key: none. Mark: change.
-- KeePassXC's tool. Menu: Options. Key: none. Mark: act.
-- 10 minutes. Menu: Options, Lock after. Key: none. Mark: change.
-- 30 minutes. Menu: Options, Lock after. Key: none. Mark: change.
-- 5 minutes. Menu: Options, Lock after. Key: none. Mark: change.
-- 60 minutes. Menu: Options, Lock after. Key: none. Mark: change.
-- Never. Menu: Options, Lock after. Key: none. Mark: change.
-- Name. Menu: Options, Sort by. Key: none. Mark: change.
-- The list's own order. Menu: Options, Sort by. Key: none. Mark: change.
+- Filter. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- KeePassXC's tool. Menu: Options. Key: none. Mark: act. Never run by AI tools.
+- 10 minutes. Menu: Options, Lock after. Key: none. Mark: change. Never run by AI tools.
+- 30 minutes. Menu: Options, Lock after. Key: none. Mark: change. Never run by AI tools.
+- 5 minutes. Menu: Options, Lock after. Key: none. Mark: change. Never run by AI tools.
+- 60 minutes. Menu: Options, Lock after. Key: none. Mark: change. Never run by AI tools.
+- Never. Menu: Options, Lock after. Key: none. Mark: change. Never run by AI tools.
+- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
+- The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
 - Back up now. Menu: Session. Key: none. Mark: act.
 - New database. Menu: Session. Key: none. Mark: act.
 - Open database. Menu: Session. Key: Ctrl+O. Mark: open.
@@ -883,7 +883,7 @@ every window" or under a heading that names the windows without it; under an app
 - List item. Menu: Navigation, Previous. Key: Ctrl+Shift+I. Mark: read.
 - Paragraph. Menu: Navigation, Previous. Key: Ctrl+Shift+P. Mark: read.
 - Table. Menu: Navigation, Previous. Key: Ctrl+Shift+T. Mark: read.
-- Word wrap. Menu: Options, Text. Key: F11. Mark: change.
+- Word wrap. Menu: Options, Text. Key: F11. Mark: change. Never run by AI tools.
 - Edit in axDown. Menu: Session. Key: Ctrl+E. Mark: open.
 - New window. Menu: Session. Key: Ctrl+N. Mark: open.
 - Open. Menu: Session. Key: Ctrl+O. Mark: open.
@@ -891,7 +891,7 @@ every window" or under a heading that names the windows without it; under an app
 - Reload. Menu: Session. Key: F5. Mark: change.
 - axClaude, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current file in. Key: none. Mark: open.
-- axGIT, access layer for Git. Menu: Session, Show current file in. Key: none. Mark: open.
+- axGIT, access layer for Git. Menu: Session, Show current file in. Key: none. Mark: act.
 - axTerminal, access layer for your shell. Menu: Session, Show current file in. Key: none. Mark: act.
 - File Explorer. Menu: Session, Show current file in. Key: none. Mark: open.
 - Between the text and the details. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
@@ -918,10 +918,10 @@ every window" or under a heading that names the windows without it; under an app
 - Services. Menu: Navigation. Key: Alt+2. Mark: open.
 - Startup. Menu: Navigation. Key: Alt+3. Mark: open.
 - Up to This computer. Menu: Navigation. Key: Left. Mark: open.
-- Filter. Menu: Options. Key: none. Mark: change.
-- Memory. Menu: Options, Sort by. Key: none. Mark: change.
-- Name. Menu: Options, Sort by. Key: none. Mark: change.
-- Processor. Menu: Options, Sort by. Key: none. Mark: change.
+- Filter. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Memory. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
+- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
+- Processor. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
 - Refresh. Menu: Session. Key: F5. Mark: read.
 - Back to the list. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
 - Clear the filter. Menu: none, a key alone. Key: Ctrl+Delete. Mark: change. Never run by AI tools.
@@ -962,9 +962,9 @@ every window" or under a heading that names the windows without it; under an app
 - Start as administrator. Menu: Context. Key: Ctrl+Shift+Enter. Mark: act.
 - Keyboard shortcuts in Windows. Menu: Help, Windows resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
-- Hotkey. Menu: Options. Key: none. Mark: open.
-- Say the first match while typing. Menu: Options, General. Key: none. Mark: change.
-- Start with Windows. Menu: Options, General. Key: none. Mark: act.
+- Hotkey. Menu: Options. Key: none. Mark: open. Never run by AI tools.
+- Say the first match while typing. Menu: Options, General. Key: none. Mark: change. Never run by AI tools.
+- Start with Windows. Menu: Options, General. Key: none. Mark: act. Never run by AI tools.
 - Hide. Menu: Session. Key: Escape. Mark: change.
 - Quit axStart. Menu: Session. Key: none. Mark: act.
 - Refresh programs. Menu: Session. Key: F5. Mark: read.
@@ -1017,14 +1017,14 @@ every window" or under a heading that names the windows without it; under an app
 - Find in every list. Menu: Navigation. Key: Ctrl+Shift+F. Mark: read.
 - Next section. Menu: Navigation. Key: Ctrl+Shift+Down. Mark: open.
 - Previous section. Menu: Navigation. Key: Ctrl+Shift+Up. Mark: open.
-- Add a project folder. Menu: Options. Key: none. Mark: change.
+- Add a project folder. Menu: Options. Key: none. Mark: change. Never run by AI tools.
 - Approval passphrase. Menu: Options. Key: none. Mark: act. Never run by AI tools.
-- Filter. Menu: Options. Key: none. Mark: change.
-- Hide done tasks. Menu: Options. Key: Ctrl+H. Mark: change.
-- Keep a history of changes in this list. Menu: Options. Key: none. Mark: change.
-- New items at the top of this list. Menu: Options. Key: none. Mark: change.
-- Name. Menu: Options, Sort by. Key: none. Mark: change.
-- The list's own order. Menu: Options, Sort by. Key: none. Mark: change.
+- Filter. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Hide done tasks. Menu: Options. Key: Ctrl+H. Mark: change. Never run by AI tools.
+- Keep a history of changes in this list. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- New items at the top of this list. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
+- The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
 - Refresh. Menu: Session. Key: F5. Mark: read.
 - Top folder. Menu: Session. Key: none. Mark: act.
 - Action key 1. Menu: none, a key alone. Key: Ctrl+1. Mark: act. Never run by AI tools.
@@ -1104,24 +1104,24 @@ every window" or under a heading that names the windows without it; under an app
 - Read in full. Menu: Context. Key: F7. Mark: read.
 - The marks of a template. Menu: Help, axTemplate resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
-- Filter. Menu: Options. Key: none. Mark: change.
-- Hotkey. Menu: Options. Key: none. Mark: open.
-- Say the first match while typing. Menu: Options, General. Key: none. Mark: change.
-- Start with Windows. Menu: Options, General. Key: none. Mark: act.
-- Name. Menu: Options, Sort by. Key: none. Mark: change.
-- The list's own order. Menu: Options, Sort by. Key: none. Mark: change.
-- 0.3 seconds. Menu: Options, Wait before the clipboard comes back. Key: none. Mark: change.
-- 0.6 seconds, the default. Menu: Options, Wait before the clipboard comes back. Key: none. Mark: change.
-- 1 second. Menu: Options, Wait before the clipboard comes back. Key: none. Mark: change.
-- 2 seconds. Menu: Options, Wait before the clipboard comes back. Key: none. Mark: change.
-- 4 seconds. Menu: Options, Wait before the clipboard comes back. Key: none. Mark: change.
+- Filter. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Hotkey. Menu: Options. Key: none. Mark: open. Never run by AI tools.
+- Say the first match while typing. Menu: Options, General. Key: none. Mark: change. Never run by AI tools.
+- Start with Windows. Menu: Options, General. Key: none. Mark: act. Never run by AI tools.
+- Name. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
+- The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
+- 0.3 seconds. Menu: Options, Wait before the clipboard comes back. Key: none. Mark: change. Never run by AI tools.
+- 0.6 seconds, the default. Menu: Options, Wait before the clipboard comes back. Key: none. Mark: change. Never run by AI tools.
+- 1 second. Menu: Options, Wait before the clipboard comes back. Key: none. Mark: change. Never run by AI tools.
+- 2 seconds. Menu: Options, Wait before the clipboard comes back. Key: none. Mark: change. Never run by AI tools.
+- 4 seconds. Menu: Options, Wait before the clipboard comes back. Key: none. Mark: change. Never run by AI tools.
 - Hide. Menu: Session. Key: Escape. Mark: change.
 - Open the browser. Menu: Session. Key: Ctrl+B. Mark: open.
 - Quit axTemplate. Menu: Session. Key: none. Mark: act.
 - Refresh. Menu: Session. Key: F5. Mark: read.
 - axClaude, access layer for Claude Code. Menu: Session, Show the templates' folder in. Key: none. Mark: act.
 - axFile. Menu: Session, Show the templates' folder in. Key: none. Mark: open.
-- axGIT, access layer for Git. Menu: Session, Show the templates' folder in. Key: none. Mark: open.
+- axGIT, access layer for Git. Menu: Session, Show the templates' folder in. Key: none. Mark: act.
 - axTerminal, access layer for your shell. Menu: Session, Show the templates' folder in. Key: none. Mark: act.
 - File Explorer. Menu: Session, Show the templates' folder in. Key: none. Mark: open.
 - Change the field. Menu: none, a key alone. Key: Enter. Mark: change. Never run by AI tools.
@@ -1191,28 +1191,28 @@ every window" or under a heading that names the windows without it; under an app
 - Next bookmark. Menu: Navigation. Key: K in the terminal. Mark: open.
 - Previous bookmark. Menu: Navigation. Key: Shift+K in the terminal. Mark: open.
 - Terminal. Menu: Navigation. Key: Alt+2. Mark: open.
-- Record raw stream for a bug report. Menu: Options, Developer. Key: none. Mark: act.
-- Background music while a command runs. Menu: Options, Sounds. Key: Ctrl+M. Mark: change.
-- Chimes: ready, sent, done, question. Menu: Options, Sounds. Key: none. Mark: change.
-- Ticks for new lines. Menu: Options, Sounds. Key: none. Mark: change.
-- Say when a program asks. Menu: Options, Speech. Key: none. Mark: change.
-- Speak output: all lines. Menu: Options, Speech. Key: none. Mark: change.
-- Speak output: none. Menu: Options, Speech. Key: none. Mark: change.
-- Markers in the text. Menu: Options, Text. Key: none. Mark: change.
-- Time stamps on Input and Output lines. Menu: Options, Text. Key: none. Mark: change.
-- Announce "Done". Menu: Options, When a command is done. Key: none. Mark: change.
-- Flash the taskbar button. Menu: Options, When a command is done. Key: none. Mark: change.
-- Louder alert when the window is in the background. Menu: Options, When a command is done. Key: none. Mark: change.
+- Record raw stream for a bug report. Menu: Options, Developer. Key: none. Mark: act. Never run by AI tools.
+- Background music while a command runs. Menu: Options, Sounds. Key: Ctrl+M. Mark: change. Never run by AI tools.
+- Chimes: ready, sent, done, question. Menu: Options, Sounds. Key: none. Mark: change. Never run by AI tools.
+- Ticks for new lines. Menu: Options, Sounds. Key: none. Mark: change. Never run by AI tools.
+- Say when a program asks. Menu: Options, Speech. Key: none. Mark: change. Never run by AI tools.
+- Speak output: all lines. Menu: Options, Speech. Key: none. Mark: change. Never run by AI tools.
+- Speak output: none. Menu: Options, Speech. Key: none. Mark: change. Never run by AI tools.
+- Markers in the text. Menu: Options, Text. Key: none. Mark: change. Never run by AI tools.
+- Time stamps on Input and Output lines. Menu: Options, Text. Key: none. Mark: change. Never run by AI tools.
+- Announce "Done". Menu: Options, When a command is done. Key: none. Mark: change. Never run by AI tools.
+- Flash the taskbar button. Menu: Options, When a command is done. Key: none. Mark: change. Never run by AI tools.
+- Louder alert when the window is in the background. Menu: Options, When a command is done. Key: none. Mark: change. Never run by AI tools.
 - Add a shell. Menu: Session. Key: none. Mark: act.
 - Clear transcript. Menu: Session. Key: Ctrl+Shift+Delete. Mark: change.
 - Custom shell. Menu: Session. Key: none. Mark: act.
-- Export transcript. Menu: Session. Key: Ctrl+S. Mark: change.
+- Export transcript. Menu: Session. Key: Ctrl+S. Mark: act.
 - New session. Menu: Session. Key: Ctrl+N. Mark: act.
 - Restart shell. Menu: Session. Key: Ctrl+Shift+R. Mark: act.
 - Say current folder. Menu: Session. Key: F8. Mark: read.
 - axClaude, access layer for Claude Code. Menu: Session, Show current folder in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current folder in. Key: none. Mark: open.
-- axGIT, access layer for Git. Menu: Session, Show current folder in. Key: none. Mark: open.
+- axGIT, access layer for Git. Menu: Session, Show current folder in. Key: none. Mark: act.
 - File Explorer. Menu: Session, Show current folder in. Key: none. Mark: open.
 - Background music on or off. Menu: none, a key alone. Key: Ctrl+M. Mark: change. Never run by AI tools.
 - Send the command. Menu: none, a key alone. Key: Ctrl+Enter. Mark: act. Never run by AI tools.

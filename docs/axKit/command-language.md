@@ -112,7 +112,11 @@ the origin.
   - Conditions: 1 ("no menu item <label> in <menus> now"); 2 ("the window is in its key test", since 2026-11-25); 5.
 - **An AI tool, `axkit_window_run`**
   - read: runs and is said: "Claude ran Say the status", joined to the command's own words in one announcement.
-  - open: runs and is said: "Claude ran Go to line".
+  - open: **asks first**, as an act does (the lock-down of 2026-12-03, `mcp.md` MC-7: a tool does without a question
+    only what views the window and what Ctrl+Z undoes inside it). The question names what is opened and in which
+    app: "Command offer. Claude asks to open with this window's command Go to folder... (Navigation), with the text
+    C:\work, in axFile. Asked by Claude, an AI: read the explanation before you allow it". Its answers and its Yes are
+    the act's, below.
   - change: runs and is said: "Claude ran Word wrap. Word wrap, not checked".
   - act: **asks first**. The question is a list, with the offer's chime, named "Command offer. Claude asks to run this
     window's command Delete (Actions) on a.txt in files. Asked by Claude, an AI: read the explanation before you allow
@@ -146,8 +150,8 @@ The conditions:
 5. **Only in a test run.** The automation channel answers only a runner that started the window with its secret, on
    its own desktop.
 6. **In the AI tools mode** (`--ai-tools`, `user-workflows.md` WF-9) a `do` step whose command the tools may run
-   without asking goes through the AI tool's row instead, as the AI client the runner is; an act command stays
-   on the keyboard, since nothing answers the question for the user.
+   without asking goes through the AI tool's row instead, as the AI client the runner is; an act or an open command
+   stays on the keyboard, since nothing answers the question for the user.
 7. **A sensitive window answers no AI tool while its door is closed** (axClip, axPass and axChatLocal, `mcp.md`
    MC-4.6). Closed, their windows serve no pipe; should one be reached, it refuses: "axKit Tools are closed for axPass,
    a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools." (`McpRun.Closed`;

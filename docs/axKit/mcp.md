@@ -312,7 +312,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   true so that a withheld text is told apart from a notice without text (the closing look at 7ac85f6b, L3), the
   focused control without its value, the
   text answer is an error ("The window shows the user a notice whose text is not given to AI tools."), and what the
-  window says is not kept for `axkit_window_said`. The About, Licence item itself is withheld (AK-2.6, exception 3). `axkit_open` (`open`): an app by its verb, only while that app's read is on ("axKit Tools are closed for <app>: ..." otherwise), and never a sensitive app ("axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools.", 2026-12-03; every menu item that opens a sensitive app is withheld from the tools too, `WindowMenu.OpensApp`), on a path or none (axClaude and axTerminal, which start a program as they open, an act, MC-3.1, and axTask on a path, which makes the path its top folder, MC-D12, only after the user's yes, MC-6.5a); the path fully qualified, on this computer
+  window says is not kept for `axkit_window_said`. The About, Licence item itself is withheld (AK-2.6, exception 3). `axkit_open` (`open`): an app by its verb, only while that app's read is on ("axKit Tools are closed for <app>: ..." otherwise), and never a sensitive app ("axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools.", 2026-12-03; every menu item that opens a sensitive app is withheld from the tools too, `WindowMenu.OpensApp`), on a path or none (every access layer, which starts a program as it opens, an act, MC-3.1, `Dispatch.App.RunsAProgram`, and any app on a path, axTask's making the path its top folder, MC-D12, only after the user's yes, with the full path, MC-6.5a and MC-7.0); the path fully qualified, on this computer
   (`LocalPaths`), through no link (a junction or a symbolic link, which may lead to a share; asked part by part
   before anything follows it), existing, and of a kind the app opens (`Dispatch.PathFor`). The path is first read as
   Windows reads it (`Path.GetFullPath`, 2026-11-27): forward slashes become backslashes and `.` and `..` are worked
@@ -339,10 +339,12 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   app. What remains: with axClaude's window put away and no other axKit
   window open, an app opened over the stream is still one of Claude Code's processes and ends with it.
 - MC-6.5a **Asked first** (the maintainer's choice of 2026-11-24, "Yes, asked each time", after Claude, refused axTask
-  on the management folder, wrote list files directly). axClaude and axTerminal on a folder or none, and axTask on a
-  folder (`McpTools.AsksFirst`), are not started by the broker (axChatLocal was asked first from 2026-11-30, since it
+  on the management folder, wrote list files directly). An app that runs a program (`App.RunsAProgram` in
+  `Dispatch.Apps`: every access layer, since the lock-down of 2026-12-03, point 7; axClaude and axTerminal alone until
+  then) on a folder or none, and any app on a path a tool gave (point 5; axTask on a folder alone until then)
+  (`McpTools.AsksFirst`), are not started by the broker (axChatLocal was asked first from 2026-11-30, since it
   may start llama.cpp's server on its kept connection; since 2026-12-03 it is a sensitive app, never opened by a tool,
-  and stays in `McpTools.StartsAProgram` for the act mark of the items that open it). It sends the checked arguments to the window whose
+  and `RunsAProgram` still marks the items that open it act). It sends the checked arguments to the window whose
   process started this session's Claude Code (axClaude, axHelp; the same search as MC-9's offer), or else the newest
   axKit window, and that window checks them again and asks (`AxKitForm.McpAskToOpen`): the notice "Open axTask?" whose
   text starts with the AI caution (`AiCaution.OpenAsked`), then "Claude asks to open axTask on <folder>. This makes it
@@ -434,6 +436,53 @@ window, so that every menu command of every app is reachable at once. Typed tool
 axTask item made in a folder) are the next part. The rules of MC-7 are read together with those of the key, the
 menu, the palette and the automated checks in the table of `command-language.md` section 3.
 
+**The rule** (the lock-down of 2026-12-03, the maintainer's decision): a program that comes through axKit Tools does
+without a question only what views the window and what Ctrl+Z undoes inside it. Everything else asks the user first and
+shows exactly what will happen, or is not for axKit Tools at all. Nothing of it changes what the user hears or presses
+when he works himself: every door below passes his own work unchanged, and the tests hold that it does.
+
+- MC-7.0 **How the rule is held**:
+  - *The gate*: a command marked read or change runs at once; one marked open asks first, as act does
+    (`CommandGate.AsksTool`). The question of an open names the command, the text it is run with and the app: "Claude
+    asks to open with this window's command Go to folder with the text C:\work (Navigation), in axFile." A command
+    whose text is a full path asks whatever its mark.
+  - *The run*: `AxKit.Core/ToolScope`, three states, Outside, Unasked and Allowed, over the flow of the code
+    (`AsyncLocal`): set in one place, `AxKitForm.InToolRun`, Unasked for every request of the AI tools' pipe
+    (`McpChannel`, through `AsToolCall`) and Allowed for the user's yes to a question it asked, and cleared when the
+    run ends. It goes with the tasks and posts a run starts, never into the readers that live as long as a session
+    (`Thread.UnsafeStart`). `ToolDoorTests` holds the one setter.
+  - *The doors* (`AxKit.Core/ToolDoor`): inside a run the user was not asked about, the one shared piece of each kind
+    refuses with one sentence, said once in the window and logged: "Not done: a run through axKit Tools that the user
+    was not asked about never writes a file." (starts a program, reaches the network, reads the clipboard, changes
+    the clipboard, sends text to a program). Files: `SafeFile` and every other writer, which `ToolDoorTests` reads off
+    the sources; programs: `ProcessRun`, `PtyHost`, `StreamHost` and each start of its own, which
+    `tools/outside-calls.ps1 -Check` holds; the network: every request of axKit's clients (`AxKitHttp`); the
+    clipboard: `AxKit.Forms/AxClipboard`, the one piece (`ToolDoorTests`); text to a program: `KeySender`, the writes
+    of `PtyHost` and `StreamHost` and an MCP server's requests (`McpClient`). A write that only keeps a read going (a
+    list's configuration, the reports' list) is left out quietly, and made the next time the user opens it.
+  - *What passes every door*, each with its reason, and nothing else (`ToolDoor.Exceptions`): an item's edit in an item
+    window, which Ctrl+Z undoes, and `axkit_task_add`; the log; the log of events; the AI tools' own log; a window's
+    place and size.
+  - *Settings are the user's*: no kept setting is changed in a run through axKit Tools, asked or not
+    (`SettingsFile.Change`, which lets a window's place alone through; `AxKitForm.ChangeSettings`; the theme; the app
+    keys; Start with Windows; the hotkey; Add axKit to Claude Code; Claude Code's settings): "Not done: settings are
+    changed by the user, never through axKit Tools." The Options menu is withheld whole in every window, in the one
+    place that withholds the axKit and Window menus (`AxKitForm.PlaceMenuBar`), and so is every toggle (`Toggle`),
+    the hotkey's item and Start with Windows. A file opened or saved in such a run joins no recent list. axTask
+    opened on a folder through `axkit_open` makes it its folder after the user's yes, which is his own work.
+  - *A path a tool gives is asked about every time*: `axkit_open` with a path ("Claude, an AI model, asks to open
+    C:\work\notes.md in axDown." before the caution, No first and the default, MC-6.5a), and a command whose text is a
+    path. Some are never reached, with no question (`AxKit.Core/ToolPaths`, a closed list tested over a table):
+    axKit's own folders (its settings with mcp.json and consent.json, its logs), anything inside a `.claude` or a
+    `.git` folder at any depth, a file named `.mcp.json`, and the rule files of Claude's working folder (CLAUDE.md,
+    CLAUDE.local.md); a link on this computer's drives is followed to where it leads, and refuses as that place does.
+  - *What writes the window's document is act*: Save, Save as and Ctrl+Enter's Save in the editors, Save history,
+    Save conversation as text, Export conversation, Export transcript and Save repository hooks as text, asked first
+    with the file's full path in an editor (`TextEditorForm.McpTarget`); `CommandMarkTests` pins them.
+  - *Another app opened from a menu* goes through `WindowMenu.StartKept`, which asks `ToolDoor.AppStart`: in a run the
+    user was not asked about only what `axkit_open` starts without a question, an app whose door is open, that runs no
+    program and is given no path. Which apps run a program is a field of `Dispatch.Apps`, `App.RunsAProgram`: every
+    access layer.
 - MC-7.1 **The tool** `axkit_window_run`: a window's id from `axkit_windows`, a command's label as
   `axkit_window_commands` lists it (and the palette shows it; the letter's marker, the trailing dots and case do not
   matter), and, where two commands share a label (Heading under Next and under Previous), `menu`, the menus that hold

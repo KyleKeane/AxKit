@@ -188,14 +188,16 @@ public sealed partial class CommandGateTests
     public void Script_condition_6_in_the_AI_tools_mode_a_step_the_tools_may_run_unasked_is_the_AI_tool_s_and_an_act_stays_on_the_keyboard()
     {
         // The runner is then the paired client: the step is decided in the AI tool's row and is said.
-        foreach (var mark in new[] { CommandMark.Read, CommandMark.Open, CommandMark.Change })
+        foreach (var mark in new[] { CommandMark.Read, CommandMark.Change })
         {
             Assert.Equal(CommandVerdict.RunsAndIsSaid, Decide(CommandOrigin.AiTool, mark));
         }
 
-        // Nothing answers the question for the user, so an act is pressed: this row, which asks nothing.
+        // Nothing answers the question for the user, so an act or an open is pressed: this row, which asks nothing.
         Assert.Equal(CommandVerdict.AsksFirst, Decide(CommandOrigin.AiTool, CommandMark.Act));
+        Assert.Equal(CommandVerdict.AsksFirst, Decide(CommandOrigin.AiTool, CommandMark.Open));
         Assert.Equal(CommandVerdict.Runs, Decide(CommandOrigin.Script, CommandMark.Act));
+        Assert.Equal(CommandVerdict.Runs, Decide(CommandOrigin.Script, CommandMark.Open));
     }
 
     // ---- the channel's choose (the automated checks) ----
@@ -238,7 +240,7 @@ public sealed partial class CommandGateTests
     public void AiTool_read_runs_and_is_said() => Assert.Equal(CommandVerdict.RunsAndIsSaid, Decide(CommandOrigin.AiTool, CommandMark.Read));
 
     [Fact]
-    public void AiTool_open_runs_and_is_said() => Assert.Equal(CommandVerdict.RunsAndIsSaid, Decide(CommandOrigin.AiTool, CommandMark.Open));
+    public void AiTool_open_asks_first() => Assert.Equal(CommandVerdict.AsksFirst, Decide(CommandOrigin.AiTool, CommandMark.Open));
 
     [Fact]
     public void AiTool_change_runs_and_is_said() => Assert.Equal(CommandVerdict.RunsAndIsSaid, Decide(CommandOrigin.AiTool, CommandMark.Change));
@@ -314,8 +316,9 @@ public sealed partial class CommandGateTests
         Assert.Equal(CommandVerdict.Never(CommandRefusal.DeniedLately), Decide(CommandOrigin.AiTool, CommandMark.Act, Calm with { DeniedLately = true }));
         Assert.Equal("The user denied running a command a moment ago; this window asks no more within a minute.",
             McpRun.Refusal(CommandRefusal.DeniedLately, Dispatch.AxDown, null));
-        // Only what would be asked is held: the other marks run as before.
-        foreach (var mark in new[] { CommandMark.Read, CommandMark.Open, CommandMark.Change })
+        // Only what would be asked is held, an open as an act: the other marks run as before.
+        Assert.Equal(CommandVerdict.Never(CommandRefusal.DeniedLately), Decide(CommandOrigin.AiTool, CommandMark.Open, Calm with { DeniedLately = true }));
+        foreach (var mark in new[] { CommandMark.Read, CommandMark.Change })
         {
             Assert.Equal(CommandVerdict.RunsAndIsSaid, Decide(CommandOrigin.AiTool, mark, Calm with { DeniedLately = true }));
         }

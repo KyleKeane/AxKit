@@ -14,6 +14,10 @@ public static class AppPaths
     public static string SettingsFolder { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit");
 
+    /// <summary>The folder of what axKit keeps for itself on this computer alone (the logs, the AI tools' log, Claude Code's configurations, axChatLocal's keys, the updates), which axKit Tools never reach (<see cref="ToolPaths"/>).</summary>
+    public static string LocalFolder { get; } =
+        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit");
+
     /// <summary>
     /// The folder of what the user writes with axKit and would want to keep, find, back up or sync: <c>axKit</c> in
     /// the user's Documents (docs/axKit/SPEC.md AX-5.11; the maintainer's decision of 2026-11-23). Settings, logs and

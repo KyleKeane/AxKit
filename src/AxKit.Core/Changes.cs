@@ -200,7 +200,9 @@ public static class Changes
         // A file found in a Windows code page (written by another program) that cannot hold a character of the new
         // text is written as UTF-8 from now on: in its own encoding the character would become a question mark
         // without a word (AD-3.3a; until 2026-11-27 it did).
-        (document.Holds(text) ? document : document.AsUtf8()).Write(path, text);
+        // Past the file door: an item's edit is undone by Ctrl+Z, the one write a run through axKit Tools does without a
+        // question (ToolDoor.Exceptions; the lock-down of 2026-12-03).
+        (document.Holds(text) ? document : document.AsUtf8()).WritePastDoor(path, text);
     }
 
     private static void MovePath(string from, string to)

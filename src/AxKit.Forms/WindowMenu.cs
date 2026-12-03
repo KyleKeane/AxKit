@@ -92,8 +92,8 @@ public sealed class WindowMenu : ToolStripMenuItem
         FillWindows(_openWindows, AxKitWindows.Others(windows, current), current, "&No other open windows");
     }
 
-    /// <summary>Starting an app is open, but axClaude and axTerminal start Claude Code or a shell as they open: act (docs/axKit/mcp.md MC-3.1, app-kit.md AK-2.5).</summary>
-    public static CommandMark OpenMark(string verb) => AxKit.Core.Mcp.McpTools.StartsAProgram.Contains(verb) ? CommandMark.Act : CommandMark.Open;
+    /// <summary>Starting an app is open, but an access layer runs its program as it opens (<see cref="App.RunsAProgram"/>): act (docs/axKit/mcp.md MC-3.1, app-kit.md AK-2.5).</summary>
+    public static CommandMark OpenMark(string verb) => Dispatch.OfVerb(verb) is not { } app || app.RunsAProgram ? CommandMark.Act : CommandMark.Open;
 
     /// <summary>
     /// A menu item that opens an app (a new window, a recently closed one, Show in, axFile's Open with), marked by
@@ -190,7 +190,9 @@ public sealed class WindowMenu : ToolStripMenuItem
     /// </summary>
     public static Process? StartKept(string verb, IReadOnlyList<string> arguments)
     {
-        if (Environment.ProcessPath is not { } exe)
+        // The door of an app's start: in a run through axKit Tools the user was not asked about, only what axkit_open
+        // starts without a question (ToolDoor.AppStart); the door says why, once.
+        if (Environment.ProcessPath is not { } exe || ToolDoor.AppStart(verb, arguments) is not null)
         {
             return null;
         }

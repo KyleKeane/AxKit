@@ -16,7 +16,7 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxFile", "FileForm.cs"), "&Delete", "deletes"),
         (Path.Combine("src", "AxFile", "FileForm.cs"), "&Paste", "copies or moves files"),
         (Path.Combine("src", "AxFile", "FileForm.cs"), "Windows men&u...", "the shell's menu runs anything"),
-        (Path.Combine("src", "AxHelp", "HelpForm.cs"), "&Open the conversation", "starts Claude Code in an axClaude window (MC-6.5's StartsAProgram)"),
+        (Path.Combine("src", "AxHelp", "HelpForm.cs"), "&Open the conversation", "starts Claude Code in an axClaude window (Dispatch's RunsAProgram)"),
         (Path.Combine("src", "AxHelp", "HelpForm.cs"), "Put a picture &file into the conversation...", "starts Claude Code in an axClaude window"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.Viewer.cs"), "Read the clipboard's &picture", "brings in the clipboard, which the AI tools could not read (MC-7.6)"),
         (Path.Combine("src", "AxGit", "GitForm.cs"), "&Stage", "changes the repository"),
@@ -98,7 +98,7 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxKit.Forms", "AxKitForm.cs"), "ToggleBundleUpdateCheck()), CommandMark.Act", "turns a network contact on"),
         (Path.Combine("src", "AxKit.Forms", "AxKitForm.cs"), "OpenReports()), CommandMark.Act", "sends the unsent reports to GitHub"),
         (Path.Combine("src", "AxKit.Forms", "HotkeyForm.cs"), "}, CommandMark.Act); // Writes the user's Run key", "writes the user's Run key"),
-        (Path.Combine("src", "AxKit.Forms", "WindowMenu.cs"), "McpTools.StartsAProgram.Contains(verb) ? CommandMark.Act", "a new axClaude or axTerminal window starts a program"),
+        (Path.Combine("src", "AxKit.Forms", "WindowMenu.cs"), "app.RunsAProgram ? CommandMark.Act", "a new window of an access layer starts its program"),
         (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "s => s.ReviewAnswers = v), CommandMark.Act", "the review is the user's own check of what goes to Claude"),
         (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "}, CommandMark.Act))); // Writes into the project repository", "writes into the user's repository"),
         // The two sources of the events (docs/axClaude/events-and-grounding.md EG-9, pinned 2026-11-17).
@@ -120,7 +120,7 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxKit.Forms", "AxKitForm.cs"), "(_, _) => OpenUrl(url)), CommandMark.Act)", "opens the browser"),
         (Path.Combine("src", "AxKit.Forms", "AxKitForm.cs"), "(_, _) => Close()) { ShortcutKeyDisplayString = \"Alt+F4\" }, CommandMark.Act)", "ends the window and what it runs"),
         (Path.Combine("src", "AxKit.Forms", "AxKitForm.cs"), "CommandPalette.Marked(_checkItem, CommandMark.Act)", "reaches GitHub"),
-        (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "(_, _) => _editor.Copy()) { ShortcutKeyDisplayString = \"Ctrl+C\" }, CommandMark.Act)", "writes the user's clipboard"),
+        (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "_editor.Copy();\n            }\n        }) { ShortcutKeyDisplayString = \"Ctrl+C\" }, CommandMark.Act)", "writes the user's clipboard"),
         (Path.Combine("src", "AxTask", "TaskForm.Actions.cs"), "(_, _) => RunActionNamed(named)), CommandMark.Act)", "an action of a list may open the browser, start an app or run a program"),
         // axChatLocal's server (docs/axChatLocal/SPEC.md CH-10, 2026-11-30): the user's llama-server started as a program.
         (Path.Combine("src", "AxChatLocal", "ChatForm.cs"), "(_, _) => StartServer(null)), CommandMark.Act)", "starts the user's llama-server, a program"),
@@ -128,6 +128,16 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxFile", "FileForm.cs"), "Item(\"De&lete\", () => OnMarks(Delete), AxFileKeys.Delete, CommandMark.Act)", "deletes the marked entries"),
         (Path.Combine("src", "AxFile", "FileForm.Programs.cs"), "(_, _) => RunProgram(program)), CommandMark.Act)", "starts a program"),
         (Path.Combine("src", "AxMCP", "MCPForm.cs"), "Item(\"&Start, or open\", OpenSelected, ItemKeys.Open, CommandMark.Act)", "starts a server's program"),
+        // The lock-down of 2026-12-03, point 6 (mcp.md MC-7): what writes the window's document or exports it is act,
+        // asked first with the full path; an AI tool never writes a file without the user's yes.
+        (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "Item(\"&Save\", () => Save(), BundleKeys.Save, CommandMark.Act)", "writes the document's file"),
+        (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "new Command(\"Save\", BundleKeys.MainAction, () => Save()) { Mark = CommandMark.Act }", "writes the document's file"),
+        (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "new Command(\"Save &as...\", EditorKeys.SaveAs, () => SaveAs()) { Mark = CommandMark.Act }", "writes a file"),
+        (Path.Combine("src", "AxCalc", "CalcForm.cs"), "Item(\"&Save history...\", SaveHistory, BundleKeys.Save, CommandMark.Act)", "writes a file"),
+        (Path.Combine("src", "AxChatLocal", "ChatForm.cs"), "Item(\"&Save conversation as text...\", SaveConversation, BundleKeys.Save, CommandMark.Act)", "writes a file"),
+        (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "ExportConversation()) { ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Save) }, CommandMark.Act)", "writes a file"),
+        (Path.Combine("src", "AxTerminal", "TerminalForm.Ui.cs"), "ExportTranscript()) { ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Save) }, CommandMark.Act)", "writes a file"),
+        (Path.Combine("src", "AxGit", "GitForm.cs"), "new Command(\"Sa&ve repository hooks as text\", Keys.None, () => Do(SaveHooksAsync)) { Mark = CommandMark.Act }", "writes a file"),
     ];
 
     [Fact]

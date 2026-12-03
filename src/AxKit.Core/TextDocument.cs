@@ -55,6 +55,9 @@ public sealed record TextDocument(string Text, Encoding Encoding, bool ByteOrder
     /// <summary>Writes <paramref name="text"/> (with <c>\r\n</c> line endings, as the edit control gives it) back in this document's encoding and line ending.</summary>
     public void Write(string path, string text) => SafeFile.WriteAllBytes(path, ToBytes(text));
 
+    /// <summary>The text written as <see cref="Write"/> writes it, past the file door (<see cref="ToolDoor.Exceptions"/>): for an item's edit through <see cref="Changes"/> alone, which Ctrl+Z undoes.</summary>
+    public void WritePastDoor(string path, string text) => SafeFile.WritePastDoor(path, ToBytes(text));
+
     /// <summary>
     /// AD-3.1: a byte order mark decides UTF-8, UTF-16 little or big endian; without one, valid UTF-8 is UTF-8 and
     /// anything else the system's ANSI code page. AD-3.4: the first line ending in the file is the file's.

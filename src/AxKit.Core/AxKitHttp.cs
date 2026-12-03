@@ -50,6 +50,8 @@ public static class AxKitHttp
             },
             ConnectCallback = async (context, stop) =>
             {
+                // A run through axKit Tools the user was not asked about reaches no network (ToolDoor).
+                ToolDoor.Network();
                 var addresses = addressesOf(context.DnsEndPoint.Host, context.InitialRequestMessage.RequestUri?.Scheme == Uri.UriSchemeHttps);
                 if (addresses.Length == 0)
                 {
@@ -73,10 +75,23 @@ public static class AxKitHttp
 
     private static HttpClient Create(HttpMessageHandler handler)
     {
+        // Every request of every client passes the door as it is sent (ToolDoor.Network, in NetworkDoor below): a run
+        // through axKit Tools the user was not asked about reaches no network, whichever caller made the request.
         // Outside call, network, GitHub, Chat servers: the HTTP clients of axKit, for the update check, the two downloads
         // and the reports, and for axChatLocal's requests to its server; no other code makes a network request (AX-11.11).
-        var client = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(10) };
+        var client = new HttpClient(new NetworkDoor(handler)) { Timeout = TimeSpan.FromMinutes(10) };
         client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("AxKit", BundleInfo.Version));
         return client;
+    }
+
+    /// <summary>The network's door in every client (<see cref="ToolDoor.Network"/>): asked as each request is sent, in the flow of the code that sends it.</summary>
+    private sealed class NetworkDoor(HttpMessageHandler inner) : DelegatingHandler(inner)
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            ToolDoor.Network();
+            // Outside call, network, GitHub, Chat servers: each request of the clients above, after its door, handed on to the client's own handler.
+            return base.SendAsync(request, cancellationToken);
+        }
     }
 }

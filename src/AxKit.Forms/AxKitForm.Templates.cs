@@ -242,7 +242,7 @@ public abstract partial class AxKitForm
     {
         try
         {
-            return Clipboard.ContainsText() ? Clipboard.GetText() : string.Empty;
+            return AxClipboard.ContainsText() ? AxClipboard.GetText() : string.Empty;
         }
         catch (System.Runtime.InteropServices.ExternalException)
         {

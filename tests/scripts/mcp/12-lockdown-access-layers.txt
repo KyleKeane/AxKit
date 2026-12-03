@@ -1,0 +1,71 @@
+# Workflow: Be asked before an AI tool opens what an access layer shows in another window
+# Needs: Git installed.
+# The lock-down of 2026-12-03 (docs/axKit/mcp.md MC-7.0), the chains of the survey's access layers (lockdown-b, C3 and
+# C4): a command marked open now asks first, so an AI tool no longer puts a repository's file into an editor (C3) or
+# the last screenshot into axPreview (C4) at once. A scratch repository with one commit and a changed file; axHelp's own
+# window without its conversation, so neither Claude Code nor the network is needed.
+file home\AxKit\consent.json {"items":[{"app":"axGIT","target":"Git","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F9", "screenshotHotkey": "Ctrl+Alt+Shift+F11", "model": "haiku"}
+run git init -q -b main repo
+file repo\a.txt hello\nworld
+run git -C repo add .
+run git -C repo -c user.name=Test -c user.email=none commit -q -m first
+file repo\a.txt hello\nchanged world
+start git {temp}\repo
+# AG-1.6: every repository is asked about once before git runs in it; Alt+T trusts it.
+expect state "notice":"Run git in this repository?"
+wait 1200
+keys alt+t
+expect said ! Trusted
+expect focus Modified a.txt, unstaged
+
+# axGIT's read and control on, as in 03-run-asks-first.
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axGIT?"
+# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
+keys enter
+expect said axGIT, axKit Tools: read
+try said Not in a test run
+menu axKit Tools can control this app
+expect said axGIT, axKit Tools: read and control
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axGIT"
+
+# Goal: Decline an AI tool's request to open a repository's file in an editor
+# Chain C3: Open file in editor is marked open, so it is asked first, with the file it would act on. Escape is No.
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Open file in editor"}
+expect mcp The window asks the user whether to run Open file in editor
+expect focus asks to open with this window's command Open file in editor
+expect focus a.txt
+wait 1500
+keys escape
+expect said Open file in editor not run
+expect focus Modified a.txt, unstaged
+
+# Check: The last screenshot is opened in axPreview only after the user's yes
+# Chain C4: axHelp's Open the last screenshot in axPreview is marked open, so it is asked first. Escape is No. axGIT's
+# window is closed first, so that the list of windows names axHelp's alone.
+close
+expect closed
+start help
+expect focus "name":"axHelp","role":"Text"
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axHelp?"
+wait 1100
+keys enter
+expect said axHelp, axKit Tools: read
+try said Not in a test run
+menu axKit Tools can control this app
+expect said axHelp, axKit Tools: read and control
+mcp call axkit_windows
+expect mcp "app": "axHelp"
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Open the last screenshot in axPreview"}
+expect mcp The window asks the user whether to run Open the last screenshot in axPreview
+expect focus asks to open with this window's command Open the last screenshot in axPreview
+wait 1500
+keys escape
+expect said Open the last screenshot in axPreview not run

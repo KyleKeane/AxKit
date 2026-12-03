@@ -102,7 +102,7 @@ public sealed partial class ChatForm : ConversationForm
         Add(session, new Command("&New conversation...", AxChatLocalKeys.NewConversation, NewConversation) { Mark = CommandMark.Change });
         // CH-5.3: the kept conversations, decrypted for the list alone, off the window's thread.
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Open a con&versation...", null, (_, _) => OpenConversation()), CommandMark.Open));
-        session.DropDownItems.Add(Item("&Save conversation as text...", SaveConversation, BundleKeys.Save, CommandMark.Change));
+        session.DropDownItems.Add(Item("&Save conversation as text...", SaveConversation, BundleKeys.Save, CommandMark.Act)); // Writes a file: asked first for the AI tools (mcp.md MC-7).
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Forget the kept key", null, (_, _) => ForgetKey()), CommandMark.Change));
         session.DropDownItems.Add(new ToolStripSeparator());
         // The llama.cpp server axChatLocal starts itself (CH-10): starting it runs a program of the user's, an act.
@@ -954,6 +954,7 @@ public sealed partial class ChatForm : ConversationForm
         {
             try
             {
+                ToolDoor.WriteFile(path);
                 // Data written, a saved conversation: the user's Ctrl+S, to the file he chose in Windows' save dialog (CH-4.8).
                 await File.WriteAllLinesAsync(path, lines);
             }

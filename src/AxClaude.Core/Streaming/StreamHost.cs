@@ -109,6 +109,8 @@ public sealed class StreamHost : IDisposable
             start.Environment[name] = value;
         }
 
+        // A run through axKit Tools the user was not asked about starts no program (ToolDoor); thrown as a refused start.
+        ToolDoor.StartProgram();
         // Outside call, program, Claude Code: starts the user's Claude Code without a window as one process that
         // takes messages on its standard input and writes what happens on its standard output, line by line (its
         // non-interactive stream); Claude Code talks to Anthropic under the user's account. Only a window made for
@@ -126,7 +128,14 @@ public sealed class StreamHost : IDisposable
     }
 
     /// <summary>One line for the program's input, written after those given before it. Nothing after the input was closed or the program ended.</summary>
-    public void Write(string line) => Enqueue(line);
+    public void Write(string line)
+    {
+        // A line into Claude Code's input: a run through axKit Tools the user was not asked about sends none (AxKit.Core/ToolDoor).
+        if (ToolDoor.Check(Door.SendToProgram) is null)
+        {
+            Enqueue(line);
+        }
+    }
 
     /// <summary>Closes the program's input after what was written: Claude Code ends its run when its input ends.</summary>
     public void CloseInput() => Enqueue(null);
@@ -205,13 +214,15 @@ public sealed class StreamHost : IDisposable
 
     private void Run()
     {
+        // Unsafe: the stream's threads serve the user for the session's life, never as the run through axKit Tools that
+        // may have started it (AxKit.Core/ToolScope; the lock-down of 2026-12-03).
         _errors = new Thread(ReadErrors) { IsBackground = true, Name = "axClaude stream errors" };
-        _errors.Start();
-        new Thread(ReadOutput) { IsBackground = true, Name = "axClaude stream output" }.Start();
-        new Thread(WriteInput) { IsBackground = true, Name = "axClaude stream input" }.Start();
+        _errors.UnsafeStart();
+        new Thread(ReadOutput) { IsBackground = true, Name = "axClaude stream output" }.UnsafeStart();
+        new Thread(WriteInput) { IsBackground = true, Name = "axClaude stream input" }.UnsafeStart();
         if (_job is not null)
         {
-            new Thread(WatchEnd) { IsBackground = true, Name = "axClaude stream end" }.Start();
+            new Thread(WatchEnd) { IsBackground = true, Name = "axClaude stream end" }.UnsafeStart();
         }
     }
 

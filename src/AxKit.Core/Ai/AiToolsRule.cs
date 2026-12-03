@@ -106,7 +106,7 @@ public static class AiToolsRule
             "in one sentence what the command is for, then end your turn. Never urge the user to say yes."),
         [McpTools.Open] = new(
             "for \"open ...\", \"show me that folder\", \"open it in axDown\", with the full path.",
-            "for a path on a share, or for a sensitive app, which only the user opens. axClaude, axTerminal and axTask on a folder are asked of the user first, in an axKit window.",
+            "for a path on a share, or for a sensitive app, which only the user opens. An access layer, and any app on a path, are asked of the user first, in an axKit window, with the full path.",
             "before: \"I will open notes.md in axDown.\" The user hears the window open, or, for one asked first, the question."),
     };
 
@@ -117,7 +117,7 @@ public static class AiToolsRule
     {
         var sensitive = Dispatch.SensitiveNames("and");
         // A sensitive app among them is never opened by a tool at all, so it is not one that is asked first.
-        var starts = McpTools.StartsAProgram.Select(Dispatch.Of).Where(app => !app.Sensitive).Select(app => app.Name).ToList();
+        var starts = Dispatch.Apps.Where(app => app.RunsAProgram && !app.Sensitive).Select(app => app.Name).ToList();
         var asksFirst = starts.Count == 1 ? starts[0] : string.Join(", ", starts.Take(starts.Count - 1)) + " and " + starts[^1];
         var text = new StringBuilder();
         text.Append($"""
@@ -155,7 +155,7 @@ public static class AiToolsRule
             - "What did it just say", "I missed that": {McpTools.Said}.
             - "Read me the file", "what is in the list": {McpTools.Text} or {McpTools.List}.
             - "Open ...", "show me that folder": {McpTools.Apps} for the verb when unsure, then {McpTools.Open}.
-              {asksFirst}, which start a program, and axTask on a folder,
+              {asksFirst}, which start a program, and any app on a path,
               are asked of the user first: say why you ask, then wait.
             - "Press ...", "run ...", "turn on ...", "do X in that window": {McpTools.Commands} to find the
               command by its label, say which command you will run, then {McpTools.Run}.

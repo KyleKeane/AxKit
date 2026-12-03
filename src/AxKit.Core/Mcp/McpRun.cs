@@ -280,13 +280,23 @@ public static class McpRun
     public const string YesButton = "&Yes, run it";
     public const string NoButton = "&No, do not run it";
 
-    /// <summary>The list's name, read each time the focus comes to it: the label every offer starts with, who asks, the command with its menus and what it would act on, and that an AI asks (<see cref="AiCaution"/>).</summary>
-    public static string AskName(string client, string label, string menu, string target, string? text = null)
+    /// <summary>
+    /// The list's name, read each time the focus comes to it: the label every offer starts with, who asks, the command
+    /// with its menus and what it would act on, and that an AI asks (<see cref="AiCaution"/>). For a command marked
+    /// open (<paramref name="opens"/>, asked since the lock-down of 2026-12-03) the words say that it opens, and in
+    /// which app (<paramref name="app"/>, the window's): "Claude asks to open with this window's command Go to folder
+    /// with the text C:\work (Navigation), in axFile."
+    /// </summary>
+    public static string AskName(string client, string label, string menu, string target, string? text = null, bool opens = false, string app = "")
     {
         var place = menu.Length > 0 ? $" ({menu})" : string.Empty;
         var on = target.Trim().Length > 0 ? $" on {ShownTarget(target)}" : string.Empty;
-        return $"{McpOffer.Start(McpOffer.ReachWindow)}. {Speaker(client)} asks to run this window's command {Named(label, text)}{place}{on}. {AiCaution.Asked(Speaker(client))}";
+        var asks = opens ? $"asks to open with this window's command {Named(label, text)}{place}, in {app}{on}" : $"asks to run this window's command {Named(label, text)}{place}{on}";
+        return $"{McpOffer.Start(McpOffer.ReachWindow)}. {Speaker(client)} {asks}. {AiCaution.Asked(Speaker(client))}";
     }
+
+    /// <summary>What a command marked open may do, in the question and its explanation (the lock-down of 2026-12-03): it opens what it names, here or in another window.</summary>
+    public const string OpensReach = "It opens what the command names: a file or a folder in this window, another window, or an app, as when you run it yourself; what it opens can then be read through axKit Tools while their read is on.";
 
     /// <summary>
     /// What the window's recent actions keep of the question in place of its name, null where they keep the name as
@@ -295,8 +305,8 @@ public static class McpRun
     /// words about it, and with <see cref="SensitiveSpeaker"/> for the tool's own name, forty characters of its choosing
     /// (the closing look at 322f76d5, L3).
     /// </summary>
-    public static string? AskRecorded(bool sensitive, string client, string label, string menu) =>
-        sensitive ? AskName(SensitiveSpeaker, label, menu, string.Empty) : null;
+    public static string? AskRecorded(bool sensitive, string client, string label, string menu, bool opens = false, string app = "") =>
+        sensitive ? AskName(SensitiveSpeaker, label, menu, string.Empty, opens: opens, app: app) : null;
 
     /// <summary>The title of the question where a window asks it in a notice, which the recent actions keep: in a sensitive window without the run's text and with <see cref="SensitiveSpeaker"/> for the tool's name (<see cref="AskRecorded"/>); the notice's own text shows the text and the name whole.</summary>
     public static string AskTitleIn(bool sensitive, string client, string label, string? text) =>
@@ -308,13 +318,14 @@ public static class McpRun
     public const string ExplainTitle = "Command offer: about this window command";
 
     /// <summary>The explanation the list's first answer opens, a text to read by line and by heading: the caution first (bundle AX-11.12), the command, what it would act on, what an act may do, and what each answer does.</summary>
-    public static string ExplainText(string client, string label, string menu, string target, string? text = null)
+    public static string ExplainText(string client, string label, string menu, string target, string? text = null, bool opens = false)
     {
         var who = Speaker(client);
         var shown = ShownTarget(target);
+        var reach = opens ? OpensReach : "It acts outside this window: it may delete, move, send, open or start a program, or end something, exactly as when you run it yourself.";
         return $"# Read this first\n\n{AiCaution.RunAsked(who)} {AiCaution.Request} "
             + $"axKit does not know why {who} asks: the conversation with it may say. If you do not know what the command will do here, do not allow it. Allowing it is your own act.\n\n"
-            + "# How far it reaches\n\nIt acts outside this window: it may delete, move, send, open or start a program, or end something, exactly as when you run it yourself. It is this window's own menu command and does only what that menu item does; it is not a shell command.\n\n"
+            + $"# How far it reaches\n\n{reach} It is this window's own menu command and does only what that menu item does; it is not a shell command.\n\n"
             + $"# The command\n\n{Plain(label)}{(menu.Length > 0 ? $", in the menu {menu}" : string.Empty)}.\n\n"
             + (text is null ? string.Empty : $"# The text it is run with\n\n{WholeText(text)}\n\nIt is typed into the field the command asks for, and the field's main button pressed, as you would.\n\n")
             + $"# What it would act on\n\n{(shown.Length > 0 ? shown : "Nothing in particular: the window names no selection.")}\n\n"
@@ -350,12 +361,15 @@ public static class McpRun
     /// an act may do, and that a changed selection stops it. A text too long for the first sentence is given whole in
     /// a paragraph of its own (MC-7.9): where the question is a notice, this text is all the user reads before a Yes.
     /// </summary>
-    public static string AskText(string client, string label, string menu, string target, string? text = null)
+    public static string AskText(string client, string label, string menu, string target, string? text = null, bool opens = false, string app = "")
     {
         var place = menu.Length > 0 ? $" ({menu})" : string.Empty;
         var on = target.Trim().Length > 0 ? $" on {ShownTarget(target)}" : string.Empty;
         var whole = text is not null && WholeText(text).Length > TargetShownLength ? $"The whole text it is run with:\n\n{WholeText(text)}\n\n" : string.Empty;
-        return $"{Speaker(client)} asks to run {Named(label, text)}{place}{on} in this window. It acts outside the window: it may delete, move, send, open or start a program, or end something, as when you run it yourself. {AiCaution.Request}\n\n"
+        var asks = opens
+            ? $"{Speaker(client)} asks to open with {Named(label, text)}{place}{on}, in this {app} window. {OpensReach}"
+            : $"{Speaker(client)} asks to run {Named(label, text)}{place}{on} in this window. It acts outside the window: it may delete, move, send, open or start a program, or end something, as when you run it yourself.";
+        return $"{asks} {AiCaution.Request}\n\n"
             + whole
             + "Yes, run it runs it once, now, and not at all if what is selected has changed meanwhile. No, do not run it, does not.";
     }

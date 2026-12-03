@@ -111,7 +111,8 @@ public sealed partial class TextEditorForm
             RecentlyClosed.Remember(_app.Name, old);
         }
 
-        if (path is not null && !keepHistory)
+        // A file opened in a run through axKit Tools joins no recent list: that list is a setting (MC-7).
+        if (path is not null && !keepHistory && ToolScope.State == ToolRunState.Outside)
         {
             // AD-4.1: Open recent file, written at once so that another window of the app lists it too.
             _settings.RememberFile(path);
@@ -363,7 +364,8 @@ public sealed partial class TextEditorForm
             return false;
         }
 
-        if (remember)
+        // A file saved in a run through axKit Tools joins no recent list: that list is a setting (MC-7).
+        if (remember && ToolScope.State == ToolRunState.Outside)
         {
             _settings.RememberFile(path);
             ChangeSettings<EditorSettings>(settings => settings.RecentFiles = [.. _settings.RecentFiles]);

@@ -118,6 +118,13 @@ public static class ReportFiles
     /// </summary>
     public static void EnsureList(string folder)
     {
+        // Not in a run through axKit Tools the user was not asked about (ToolDoor; the lock-down of 2026-12-03): the
+        // list is read as it is, and made or brought up to date the next time the user opens it himself.
+        if (ToolDoor.Skips(Door.WriteFile))
+        {
+            return;
+        }
+
         Directory.CreateDirectory(folder);
         var list = Path.Combine(folder, ListConfig.FileName);
         try

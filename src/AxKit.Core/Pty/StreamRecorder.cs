@@ -19,6 +19,7 @@ public sealed class StreamRecorder : IDisposable
     public StreamRecorder(string path)
     {
         Path = path;
+        ToolDoor.WriteFile(path);
         _file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);
         _index = new StreamWriter(path + ".chunks.txt", false, new UTF8Encoding(false)) { AutoFlush = true };
         _index.WriteLine("# offset length elapsedMs");

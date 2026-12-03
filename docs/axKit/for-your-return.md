@@ -70,6 +70,14 @@ does not change what he hears or presses, his privacy or his security is in its 
    closes the door). Kept up it is an ordinary window that the other program covers, never on top of it, so that
    AI help's picture of another program cannot hold your clipboard list (the second look found that it could);
    its hotkey brings it back. Not yet known, and owed a hearing: whether Alt+Tab also reaches it. Not built yet: the title that says the door's state, and the remaining "AI tools" words.
+   **The lock-down, round 1 of 2 (your direction of 2026-12-03: an AI on the computer is a possibly dangerous
+   actor)**: a program through axKit Tools does without a question only what reads a window and what Ctrl+Z undoes
+   in it; opening, saving, exporting, starting a program, the clipboard, the network and text sent to a program are
+   asked of you or refused; settings, the Options menu, axKit's own folders, `.claude`, `.git`, `.mcp.json` and
+   Claude's rule files are never for a tool. What a tool loses, which you could ask back: every Options item (419
+   rows of the command list), the commands that open things without a question (now asked), Copy and Cut in a run
+   you were not asked about. Owed your ear: four points in `nvda-test-record.md`. Round 2 (a question shows exactly
+   what will be sent, a run is said where you are, axClip's door asks about the history) is not built yet.
    **The second look found that a tool with control could run any menu item through the command palette** (in the
    code since 2026-11-26, never released). Closed on 2026-12-03, and the class with it: the palette, the axKit menu
    and the Window menu are withheld from tools whole. What a tool loses by it, each of which you can ask back: Say

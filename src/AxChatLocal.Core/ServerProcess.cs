@@ -261,6 +261,8 @@ public sealed class ServerProcess : IDisposable
     /// </summary>
     private static Process Start(ProcessStartInfo start, ChildJob job)
     {
+        // A run through axKit Tools the user was not asked about starts no program (ToolDoor); thrown as a refused start.
+        ToolDoor.StartProgram();
         var mode = GetErrorMode();
         Process process;
         try

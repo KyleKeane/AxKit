@@ -91,6 +91,7 @@ public static class FileOperations
     /// <summary>Makes the folder inside <paramref name="folder"/> and returns its path; a name already taken is an error.</summary>
     public static string CreateFolder(string folder, string name)
     {
+        ToolDoor.WriteFile();
         var path = Path.Combine(folder, name.Trim());
         if (Directory.Exists(path) || File.Exists(path))
         {
@@ -107,6 +108,7 @@ public static class FileOperations
     /// </summary>
     public static string CreateFile(string folder, string extension = ".txt")
     {
+        ToolDoor.WriteFile();
         var path = ItemFiles.FreePath(folder, "New file", extension);
         File.WriteAllBytes(path, []);
         return path;
@@ -115,6 +117,7 @@ public static class FileOperations
     /// <summary>Renames the file or folder at <paramref name="path"/> inside its folder and returns the new path; a name already taken is an error, a changed case is a rename.</summary>
     public static string Rename(string path, string newName)
     {
+        ToolDoor.WriteFile();
         newName = newName.Trim();
         var folder = Path.GetDirectoryName(path) ?? throw new IOException("The entry has no folder");
         var target = Path.Combine(folder, newName);
@@ -279,6 +282,7 @@ public static class FileOperations
     {
         try
         {
+            ToolDoor.WriteFile();
             switch (operation.Kind)
             {
                 case OperationKind.Rename:
@@ -331,6 +335,8 @@ public static class FileOperations
     /// <summary>One line for the user from what the file system threw.</summary>
     public static string Message(Exception exception) => exception switch
     {
+        // A door's refusal (AxKit.Core/ToolDoor) is said in its own words.
+        UnauthorizedAccessException { Message: var refused } when refused.StartsWith("Not done: ", StringComparison.Ordinal) => refused,
         UnauthorizedAccessException => "Access denied",
         DirectoryNotFoundException => "The folder is gone",
         FileNotFoundException => "The file is gone",
@@ -366,6 +372,12 @@ public static class FileOperations
 
     private static string? RunShellOperation(uint function, IReadOnlyList<string> sources, IReadOnlyList<string>? destinations, string what)
     {
+        // The shell's copy, move and delete write files: a run through axKit Tools the user was not asked about is refused (ToolDoor).
+        if (ToolDoor.Check(Door.WriteFile) is { } refused)
+        {
+            return refused;
+        }
+
         var flags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI;
         if (destinations is not null)
         {

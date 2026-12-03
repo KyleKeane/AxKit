@@ -70,6 +70,15 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     public bool IsAccessLayer => AccessLayerFor.Length > 0;
 
     /// <summary>
+    /// Whether the app starts or talks to a program as it opens or soon after (Claude Code, a shell, Git, KeePassXC,
+    /// llama.cpp's server, MCP servers): every access layer, since that is what one is (AX-11.1). Opening one is an
+    /// act (docs/axKit/mcp.md MC-3.1): its menu items are marked act, and <c>axkit_open</c> and a menu item in a run
+    /// through axKit Tools ask the user first (MC-6.5a, MC-7), since what a new window does is its own process's,
+    /// past every door of the run that opened it (the lock-down of 2026-12-03, point 7).
+    /// </summary>
+    public bool RunsAProgram => IsAccessLayer;
+
+    /// <summary>
     /// What the app's window holds that a program could not simply read from the user's files, as one sentence ("This
     /// window holds passwords."), for a sensitive app; null for a standard app (docs/axKit/mcp.md MC-4.6; the
     /// maintainer's decision of 2026-12-02, docs/axKit/road-to-6.md: content unlocked by a secret the user typed, or

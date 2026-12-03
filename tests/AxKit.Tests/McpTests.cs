@@ -73,7 +73,7 @@ public sealed class McpTests
         bool IsFolder(string path) => path == folder;
         bool IsFile(string path) => path == file;
 
-        string[] Arguments(string verb, string? path) => McpTools.OpenArguments(verb, path, IsFolder, IsFile, _ => false).Arguments ?? [];
+        string[] Arguments(string verb, string? path) => McpTools.OpenArguments(verb, path, IsFolder, IsFile, _ => false, _ => null).Arguments ?? [];
 
         Assert.Equal(["down", file], Arguments("down", file));
         Assert.Equal(["file", folder], Arguments("FILE", folder));
@@ -88,15 +88,22 @@ public sealed class McpTests
     }
 
     [Fact]
-    public void An_app_that_starts_a_program_and_axTask_on_a_folder_are_asked_first()
+    public void An_app_that_runs_a_program_and_any_app_on_a_path_are_asked_first()
     {
         Assert.True(McpTools.AsksFirst("claude", null));
         Assert.True(McpTools.AsksFirst("terminal", @"C:\work"));
         // axChatLocal starts llama.cpp's server on its kept connection (the second look at axChatLocal's C2, M2).
         Assert.True(McpTools.AsksFirst("chatlocal", null));
+        // Every access layer runs its program (Dispatch's RunsAProgram; the lock-down of 2026-12-03, point 7).
+        Assert.True(McpTools.AsksFirst("git", null));
+        Assert.True(McpTools.AsksFirst("mcp", null));
         Assert.True(McpTools.AsksFirst("task", @"C:\work"));
         Assert.False(McpTools.AsksFirst("task", null));
-        Assert.False(McpTools.AsksFirst("down", @"C:\work\notes.md"));
+        Assert.False(McpTools.AsksFirst("down", null));
+        // A path a tool gives is asked about every time (point 5).
+        Assert.True(McpTools.AsksFirst("down", @"C:\work\notes.md"));
+        Assert.True(McpTools.AsksFirst("nosuchapp", null));
+        Assert.Equal(Dispatch.Apps.Where(app => app.IsAccessLayer), Dispatch.Apps.Where(app => app.RunsAProgram));
         Assert.StartsWith("makes it the folder axTask works in", McpTools.OpenMeans("task"), StringComparison.Ordinal);
         Assert.Contains("can be wrong", AiCaution.OpenAsked("Claude"), StringComparison.Ordinal);
     }
@@ -154,7 +161,7 @@ public sealed class McpTests
     {
         var folder = Path.GetTempPath();
         path = path == "FOLDER" ? folder : path;
-        var (arguments, refusal) = McpTools.OpenArguments(verb, path, p => p == folder, _ => false, p => p.EndsWith("linked", StringComparison.Ordinal));
+        var (arguments, refusal) = McpTools.OpenArguments(verb, path, p => p == folder, _ => false, p => p.EndsWith("linked", StringComparison.Ordinal), _ => null);
         Assert.Null(arguments);
         Assert.Contains(reason, refusal, StringComparison.Ordinal);
     }
@@ -172,15 +179,15 @@ public sealed class McpTests
             return path.EndsWith("linked", StringComparison.Ordinal);
         }
 
-        var (arguments, refusal) = McpTools.OpenArguments("down", file.Replace('\\', '/'), _ => false, p => p == file, Link);
+        var (arguments, refusal) = McpTools.OpenArguments("down", file.Replace('\\', '/'), _ => false, p => p == file, Link, _ => null);
         Assert.Null(refusal);
         Assert.Equal(["down", file], arguments!);
         Assert.Equal([file], asked);
 
         // ".." is worked out before the link is asked about, and a share stays a share with forward slashes.
-        Assert.Contains("through a link", McpTools.OpenArguments("down", @"C:\work\..\linked", _ => true, _ => false, Link).Refusal, StringComparison.Ordinal);
+        Assert.Contains("through a link", McpTools.OpenArguments("down", @"C:\work\..\linked", _ => true, _ => false, Link, _ => null).Refusal, StringComparison.Ordinal);
         Assert.Equal(@"C:\linked", asked[^1]);
-        Assert.Contains("full path", McpTools.OpenArguments("down", "//server/share/notes.md", _ => false, _ => true, Link).Refusal, StringComparison.Ordinal);
+        Assert.Contains("full path", McpTools.OpenArguments("down", "//server/share/notes.md", _ => false, _ => true, Link, _ => null).Refusal, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -209,7 +216,7 @@ public sealed class McpTests
 
             foreach (var path in new[] { through, through.Replace('\\', '/'), Path.Combine(target, "..", "link", "inner", "notes.md") })
             {
-                var (arguments, refusal) = McpTools.OpenArguments("down", path, Directory.Exists, File.Exists, McpTools.PassesLink);
+                var (arguments, refusal) = McpTools.OpenArguments("down", path, Directory.Exists, File.Exists, McpTools.PassesLink, _ => null);
                 Assert.Null(arguments);
                 Assert.Contains("through a link", refusal, StringComparison.Ordinal);
             }
@@ -222,7 +229,7 @@ public sealed class McpTests
     }
 
     /// <summary>A junction made with cmd's mklink /J; false when it could not be made.</summary>
-    private static bool MakeJunction(string link, string target)
+    internal static bool MakeJunction(string link, string target)
     {
         try
         {
@@ -693,7 +700,7 @@ public sealed class McpTests
 
         // And a tool's question in a sensitive window is kept in the recent actions without what it would act on and
         // without the run's text (the closing look at 54fc94be, L4), as a list and as a notice's title.
-        Assert.Contains("Recorded = McpRun.AskRecorded(Sensitive, client, label, menu),", form, StringComparison.Ordinal);
+        Assert.Contains("Recorded = McpRun.AskRecorded(Sensitive, client, label, menu, opens, AppName),", form, StringComparison.Ordinal);
         Assert.Contains("Recent.Add(RecentActionKind.Notice, request.Recorded ?? request.Name", form, StringComparison.Ordinal);
         Assert.Contains("new Notice(McpRun.AskTitleIn(Sensitive, client, label, text), request.Text,", form, StringComparison.Ordinal);
     }
@@ -953,12 +960,12 @@ public sealed class McpTests
     {
         foreach (var app in Dispatch.Apps.Where(app => app.Sensitive))
         {
-            var (arguments, refusal) = McpTools.OpenArguments(app.Verb, null, _ => false, _ => false, _ => false);
+            var (arguments, refusal) = McpTools.OpenArguments(app.Verb, null, _ => false, _ => false, _ => false, _ => null);
             Assert.Null(arguments);
             Assert.Equal(McpRun.Closed(app.Verb), refusal);
         }
 
-        Assert.NotNull(McpTools.OpenArguments(Dispatch.AxCalc, null, _ => false, _ => false, _ => false).Arguments);
+        Assert.NotNull(McpTools.OpenArguments(Dispatch.AxCalc, null, _ => false, _ => false, _ => false, _ => null).Arguments);
     }
 
     [Theory]
@@ -1121,6 +1128,22 @@ public sealed class McpTests
         Assert.Contains("# What it would act on\n\nreport.pdf", text, StringComparison.Ordinal);
         Assert.Contains("asks no more for a minute", text, StringComparison.Ordinal);
         Assert.Contains("Nothing in particular", McpRun.ExplainText("claude-code", "Open", string.Empty, string.Empty), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_command_marked_open_asks_with_what_it_opens_and_in_which_app()
+    {
+        // The lock-down of 2026-12-03 (mcp.md MC-7): an open asks first, and its question names the command, the
+        // text it is run with (a path a tool gave), and the app it opens in; the act's words stay as they were.
+        Assert.Equal("Command offer: it acts outside this window. Claude asks to open with this window's command Go to folder with the text C:\\work (Navigation), in axFile. Asked by Claude, an AI: read the explanation before you allow it",
+            McpRun.AskName("claude-code", "&Go to folder...", "Navigation", string.Empty, "C:\\work", opens: true, app: "axFile"));
+        var text = McpRun.AskText("claude-code", "&Go to folder...", "Navigation", string.Empty, "C:\\work", opens: true, app: "axFile");
+        Assert.StartsWith("Claude asks to open with Go to folder with the text C:\\work (Navigation), in this axFile window. " + McpRun.OpensReach + " " + AiCaution.Request, text, StringComparison.Ordinal);
+        Assert.DoesNotContain("It acts outside the window", text, StringComparison.Ordinal);
+        var explained = McpRun.ExplainText("claude-code", "&Go to folder...", "Navigation", string.Empty, "C:\\work", opens: true);
+        Assert.Contains("# How far it reaches\n\n" + McpRun.OpensReach, explained, StringComparison.Ordinal);
+        Assert.Equal(McpRun.AskName(McpRun.SensitiveSpeaker, "&Go to folder...", "Navigation", string.Empty, opens: true, app: "axPass"),
+            McpRun.AskRecorded(true, "claude-code", "&Go to folder...", "Navigation", opens: true, app: "axPass"));
     }
 
     [Fact]

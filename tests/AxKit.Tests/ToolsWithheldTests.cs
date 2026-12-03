@@ -44,6 +44,54 @@ public sealed class ToolsWithheldTests
         Assert.True(open.Count == 0, "These rows are offered to the AI tools; the palette and the axKit and Window menus are withheld (AxKitForm.CreateHelpMenu, PlaceMenuBar). Write the inventory again after the change:\n" + string.Join("\n", open));
     }
 
+    /// <summary>The commands that write the window's document or its contents to a file (mcp.md MC-7.0, the lock-down's point 6), by their labels in the inventory.</summary>
+    private static readonly string[] DocumentWrites =
+    [
+        "Save", "Save as", "Save a copy", "Save history", "Save conversation as text", "Export conversation", "Export transcript",
+        "Save repository hooks as text",
+    ];
+
+    /// <summary>
+    /// The lock-down of 2026-12-03 in the inventory (mcp.md MC-7.0): no row under Options is offered to the tools (a
+    /// setting is the user's, points 4), and no row that writes the window's document to a file, by the table above or
+    /// by a label that starts with Save or Export, is marked change or read: each is act, asked first with the full path
+    /// (point 6).
+    /// </summary>
+    [Fact]
+    public void No_option_is_offered_to_the_tools_and_every_save_and_export_is_act()
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "window-commands.json")));
+        var wrong = new List<string>();
+        var saves = 0;
+        foreach (var app in document.RootElement.GetProperty("apps").EnumerateArray())
+        {
+            var name = app.GetProperty("app").GetString();
+            foreach (var row in app.GetProperty("commands").EnumerateArray())
+            {
+                var label = row.GetProperty("label").GetString()!;
+                var menu = row.GetProperty("menu").GetString()!;
+                var mark = row.GetProperty("mark").GetString();
+                if ((menu == "Options" || menu.StartsWith("Options, ", StringComparison.Ordinal)) && row.GetProperty("ai").GetBoolean())
+                {
+                    wrong.Add($"{name}: {label} ({menu}) is offered to the tools");
+                }
+
+                var writes = DocumentWrites.Contains(label) || label.StartsWith("Save ", StringComparison.Ordinal) || label.StartsWith("Export ", StringComparison.Ordinal);
+                if (writes)
+                {
+                    saves++;
+                    if (mark is "change" or "read")
+                    {
+                        wrong.Add($"{name}: {label} ({menu}) is marked {mark}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(saves > 0, "the inventory holds the saves and exports");
+        Assert.True(wrong.Count == 0, "Options is withheld whole (AxKitForm.PlaceMenuBar) and a save or an export is act (CommandMark.Act where it is made). Write the inventory again after the change:\n" + string.Join("\n", wrong));
+    }
+
     /// <summary>
     /// The class of H1 (a run of the palette with a text clicked any item as the palette's, which asks nothing): a click
     /// axKit makes while a tool's run is under way is asked at the gate as the tool's. ClickFor, the one place axKit
@@ -64,10 +112,10 @@ public sealed class ToolsWithheldTests
         Assert.Contains("origin = CommandOrigin.AiTool;", click, StringComparison.Ordinal);
 
         var mcp = File.ReadAllText(Path.Combine(forms, "AxKitForm.Mcp.cs")).ReplaceLineEndings("\n");
-        Assert.Contains("InToolRun(client, () => ClickFor(CommandOrigin.AiTool, item, label, client, text));", Body(mcp, "private void RunForMcp("), StringComparison.Ordinal);
+        Assert.Contains("InToolRun(client, state, () => ClickFor(CommandOrigin.AiTool, item, label, client, text));", Body(mcp, "private void RunForMcp("), StringComparison.Ordinal);
         var fill = Body(mcp, "private void FillForMcp(");
-        Assert.Contains("InToolRun(client, () => Overlay.Fill(text));", fill, StringComparison.Ordinal);
-        Assert.Contains("InToolRun(client, () => area.Fill(text));", fill, StringComparison.Ordinal);
+        Assert.Contains("InToolRun(client, state, () => Overlay.Fill(text));", fill, StringComparison.Ordinal);
+        Assert.Contains("InToolRun(client, state, () => area.Fill(text));", fill, StringComparison.Ordinal);
         Assert.Equal(2, Regex.Matches(fill, @"\.Fill\(text\)").Count);
 
         var paletteFile = File.ReadAllText(Path.Combine(forms, "AxKitForm.Palette.cs")).ReplaceLineEndings("\n");
@@ -80,7 +128,7 @@ public sealed class ToolsWithheldTests
         var run = Body(paletteFile, "private void RunPaletteEntry()");
         var taken = run.IndexOf("var runner = _toolRun;", StringComparison.Ordinal);
         Assert.True(taken >= 0 && taken < run.IndexOf("BeginInvoke(", StringComparison.Ordinal), "RunPaletteEntry takes the runner before it posts the click");
-        Assert.Contains("BeginInvoke(runner is null ? entry.Run : () => InToolRun(runner, entry.Run));", run, StringComparison.Ordinal);
+        Assert.Contains("BeginInvoke(runner is null ? entry.Run : () => InToolRun(runner, state, entry.Run));", run, StringComparison.Ordinal);
         Assert.DoesNotContain("BeginInvoke(entry.Run)", run, StringComparison.Ordinal);
 
         // The only clicks of a menu item axKit's code makes, and the one caller of each kind.
@@ -137,7 +185,8 @@ public sealed class ToolsWithheldTests
     {
         var form = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.cs")).ReplaceLineEndings("\n");
         Assert.Contains("help.DropDownItems.Add(CommandPalette.NeverForAiTools(Item(\"Command &palette...\", ShowCommandPalette,", form, StringComparison.Ordinal);
-        Assert.Contains("bar.Items.AddRange([.. own, CommandPalette.NeverForAiTools(window), CommandPalette.NeverForAiTools(CreateAxKitMenu()), help]);", form, StringComparison.Ordinal);
+        // Options with them since the lock-down of 2026-12-03 (point 4): settings are the user's.
+        Assert.Contains("bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAiTools(options), CommandPalette.NeverForAiTools(window), CommandPalette.NeverForAiTools(CreateAxKitMenu()), help]);", form, StringComparison.Ordinal);
     }
 
     /// <summary>The text of the member that starts with <paramref name="signature"/>, to its closing brace at four spaces.</summary>

@@ -161,7 +161,8 @@ public abstract partial class AxKitForm
         }
 
         var runner = _toolRun;
+        var state = ToolScope.State is ToolRunState.Outside ? ToolRunState.Unasked : ToolScope.State;
         CloseNotice(null);
-        BeginInvoke(runner is null ? entry.Run : () => InToolRun(runner, entry.Run));
+        BeginInvoke(runner is null ? entry.Run : () => InToolRun(runner, state, entry.Run));
     }
 }

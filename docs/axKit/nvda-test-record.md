@@ -836,7 +836,23 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
-## Owed: axClip's history in memory only, a kept history removed and said once (2026-12-03)
+## Owed: the lock-down of axKit Tools, its questions and refusals (2026-12-03)
+
+A program that comes through axKit Tools does without a question only what views the window and what Ctrl+Z undoes
+inside it (`docs/axKit/mcp.md` MC-7.0): a command marked open asks first, as act does; Save, Save as and the exports
+are act; a path a tool gives is asked about every time, with the path and the app first; the Options menu is withheld
+from the tools; a run the user was not asked about writes no file, starts no program, reaches no network and touches no
+clipboard, and says so once ("Not done: ..."). Scripts `tests/scripts/mcp/11-lockdown-shared.txt`,
+`12-lockdown-access-layers.txt` and `13-lockdown-standalone.txt` play it on the hidden desktop; nothing was heard.
+Still owed:
+
+1. By ear, in axDown: axkit_open of axDown on a file; the notice "Open axDown?" is read with "<who>, an AI model, asks
+   to open <path> in axDown." first, the path whole, and the list starts on No.
+2. By ear, in axDown: an AI tool's run of a template that holds the clipboard; the refusal "Not done: a run through
+   axKit Tools that the user was not asked about never reads the clipboard." is said once, after the run's own words.
+3. By ear, in axDown: Save asked of an AI tool, the question naming the file; Yes saves, and nothing else is said.
+4. By ear, in any window: the menu bar unchanged for the user himself (Alt, the arrows across Options, Window, axKit,
+   Help), and every Options item still runs from the keyboard.
 
 The maintainer's decision of 2026-12-03 ("Remove the kept file", `docs/axClip/SPEC.md` CP-3.4, CP-D5): Options, Keep
 history between runs is gone; a settings file that still holds a kept history loses it at the first start, with the

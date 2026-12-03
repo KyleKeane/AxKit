@@ -86,6 +86,8 @@ public sealed class PtyHost : IDisposable
                 throw Native.Error("UpdateProcThreadAttribute");
             }
 
+            // A run through axKit Tools the user was not asked about starts no program (ToolDoor); thrown as a refused start.
+            ToolDoor.StartProgram();
             var startup = new Native.STARTUPINFOEX { lpAttributeList = attributeList };
             startup.StartupInfo.cb = Marshal.SizeOf<Native.STARTUPINFOEX>();
             var environmentBlock = Marshal.StringToHGlobalUni(BuildEnvironmentBlock(options.Environment));
@@ -149,13 +151,21 @@ public sealed class PtyHost : IDisposable
 
         host._reader = new Thread(host.ReadLoop) { IsBackground = true, Name = "pty-reader" };
         host._waiter = new Thread(host.WaitLoop) { IsBackground = true, Name = "pty-waiter" };
-        host._reader.Start();
-        host._waiter.Start();
+        // Unsafe: the console's readers serve the user for the console's life, never as the run through axKit Tools
+        // that may have started it (ToolScope; the lock-down of 2026-12-03).
+        host._reader.UnsafeStart();
+        host._waiter.UnsafeStart();
         return host;
     }
 
     public void Write(string text)
     {
+        // Text into the program under the console: a run through axKit Tools the user was not asked about sends none (ToolDoor).
+        if (ToolDoor.Check(Door.SendToProgram) is not null)
+        {
+            return;
+        }
+
         var bytes = Encoding.UTF8.GetBytes(text);
         lock (_writeLock)
         {

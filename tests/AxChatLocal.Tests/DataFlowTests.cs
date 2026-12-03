@@ -280,7 +280,8 @@ public sealed class DataFlowTests
     /// <summary>
     /// Whether a line writes to the disk: a mode that makes or changes a file, whatever the access; else any write of
     /// <see cref="WritePattern"/> once the reads are taken out (File.OpenRead and File.OpenText, and a file opened with
-    /// <c>FileAccess.Read</c> and no access that writes).
+    /// <c>FileAccess.Read</c> and no access that writes). The door of a write (<c>ToolDoor.WriteFile</c>, the lock-down of
+    /// 2026-12-03) writes nothing: the write it guards is found where it stands.
     /// </summary>
     private static bool Writes(string code)
     {
@@ -289,7 +290,7 @@ public sealed class DataFlowTests
             return true;
         }
 
-        var rest = Regex.Replace(code, @"\bFile\.Open(Read|Text)\b", " ");
+        var rest = Regex.Replace(code, @"\bFile\.Open(Read|Text)\b|\bToolDoor\.WriteFile\(", " ");
         if (Regex.IsMatch(rest, @"\bFileAccess\.Read\b") && !WriteAccess.IsMatch(rest))
         {
             rest = OpenWithAccess.Replace(rest, " ");

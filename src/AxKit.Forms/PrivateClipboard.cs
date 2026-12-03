@@ -27,7 +27,7 @@ public static class PrivateClipboard
 
         data.SetData(HistoryFormat, new MemoryStream(BitConverter.GetBytes(0)));
         data.SetData(CloudFormat, new MemoryStream(BitConverter.GetBytes(0)));
-        Clipboard.SetDataObject(data, copy: true);
+        AxClipboard.SetDataObject(data, copy: true);
         return GetClipboardSequenceNumber();
     }
 
@@ -41,7 +41,7 @@ public static class PrivateClipboard
 
         try
         {
-            Clipboard.Clear();
+            AxClipboard.Clear();
             return true;
         }
         catch (ExternalException)

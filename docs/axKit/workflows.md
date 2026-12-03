@@ -1301,6 +1301,12 @@ Steps and keys: `docs/axKit/workflows/ai-tools.md` (in Claude's working folder: 
     - Close this window to axKit Tools
 10. **A sensitive window that hides closes to axKit Tools**
     - Open axClip's window to axKit Tools
+11. **Be asked before an AI tool opens a file, starts a program or saves**
+    - Allow an AI tool to save the file
+12. **Be asked before an AI tool opens what an access layer shows in another window**
+    - Decline an AI tool's request to open a repository's file in an editor
+13. **Keep your settings and your files from an AI tool's run unless you say yes**
+    - Decline an AI tool's request to save the file
 
 ## NVDA only
 

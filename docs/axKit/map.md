@@ -156,7 +156,6 @@ What can be done here:
 - **Ctrl+K**, Bookmark this line: to the conversation; says "Empty".
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
-- **Ctrl+S**, Save history: stays here; says "History, empty".
 - **Ctrl+Shift+Tab**: to the conversation.
 - **Ctrl+Space**: stays here; says "Navigation mode".
 - **Ctrl+Tab**: to the conversation.
@@ -185,7 +184,6 @@ What can be done here:
 - **Ctrl+K**, Bookmark this line: stays here; says "Empty".
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
-- **Ctrl+S**, Save history: stays here; says "History, empty".
 - **Ctrl+Shift+Tab**: to the field.
 - **Ctrl+Space**: stays here; says "Read only: there is no edit mode here".
 - **Ctrl+Tab**: to the field.
@@ -220,7 +218,7 @@ Reached from anywhere: Ctrl+Shift+F5, free; from a Windows dialog over the field
 
 What can be done here:
 
-- **Alt+1**, Message field: stays here; says "Message to Claude".
+- **Alt+1**, Message field: stays here; says "Ready. Message to Claude".
 - **Alt+2**, Conversation: to the conversation.
 - **Alt+3**, Latest response: to the conversation; says "No response yet".
 - **Ctrl+Comma**: to the command palette over the field.
@@ -311,7 +309,6 @@ What can be done here:
 - **Ctrl+6**, Heading level 6: stays here; says "No next heading level 6".
 - **Ctrl+B**, Bold: stays here; says "Bold on".
 - **Ctrl+Comma**: to the command palette over the text.
-- **Ctrl+Enter**: to a Windows dialog over the text.
 - **Ctrl+F**, Find: to a question over the text.
 - **Ctrl+H**, Heading: stays here; says "No next heading".
 - **Ctrl+I**, List item: stays here; says "No next list item".
@@ -325,7 +322,6 @@ What can be done here:
 - **Ctrl+Page Up**, Start of the heading section: stays here.
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+Q**, Block quote: stays here; says "No next block quote".
-- **Ctrl+S**, Save: to a Windows dialog over the text.
 - **Ctrl+Shift+1**, Heading level 1: stays here; says "No previous heading level 1".
 - **Ctrl+Shift+2**, Heading level 2: stays here; says "No previous heading level 2".
 - **Ctrl+Shift+3**, Heading level 3: stays here; says "No previous heading level 3".
@@ -338,7 +334,6 @@ What can be done here:
 - **Ctrl+Shift+L**, List: stays here; says "No previous list".
 - **Ctrl+Shift+P**, Paragraph: stays here; says "No previous paragraph".
 - **Ctrl+Shift+Q**, Block quote: stays here; says "No previous block quote".
-- **Ctrl+Shift+S**, Save as: to a Windows dialog over the text.
 - **Ctrl+Shift+T**, Table: stays here; says "No previous table".
 - **Ctrl+Shift+Tab**: stays here.
 - **Ctrl+Space**: stays here; says "Navigation mode".
@@ -428,7 +423,6 @@ What can be done here:
 - **Ctrl+D**, Next value: stays here; says "axJSON has no options for this file: it has them for a list's configuration and for an item of a list".
 - **Ctrl+Down**, Next sibling: stays here.
 - **Ctrl+E**, Error: stays here; says "No next error".
-- **Ctrl+Enter**: to a Windows dialog over the text.
 - **Ctrl+F**, Find: to a question over the text.
 - **Ctrl+I**, Item: stays here; says "No next item".
 - **Ctrl+J**, Object: stays here; says "No next object".
@@ -443,7 +437,6 @@ What can be done here:
 - **Ctrl+Page Up**, First sibling: stays here.
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+R**, Format: stays here; says "Nothing to format".
-- **Ctrl+S**, Save: to a Windows dialog over the text.
 - **Ctrl+Shift+D**, Previous value: stays here; says "axJSON has no options for this file: it has them for a list's configuration and for an item of a list".
 - **Ctrl+Shift+Down**, Next sibling of the parent: stays here.
 - **Ctrl+Shift+E**, Error: stays here; says "No previous error".
@@ -451,7 +444,6 @@ What can be done here:
 - **Ctrl+Shift+J**, Object: stays here; says "No previous object".
 - **Ctrl+Shift+K**, Key: stays here; says "No previous key".
 - **Ctrl+Shift+L**, Array: stays here; says "No previous array".
-- **Ctrl+Shift+S**, Save as: to a Windows dialog over the text.
 - **Ctrl+Shift+Tab**: stays here.
 - **Ctrl+Shift+Up**, Previous sibling of the parent: stays here.
 - **Ctrl+Space**: stays here; says "Navigation mode".

@@ -92,6 +92,12 @@ public static class AppsFolder
     /// </summary>
     public static string? Start(ProgramEntry program, bool administrator)
     {
+        // A run through axKit Tools the user was not asked about starts no program (ToolDoor): its words are the reason.
+        if (ToolDoor.Check(Door.StartProgram) is { } refused)
+        {
+            return refused;
+        }
+
         if (administrator && program.Kind == ProgramKind.Store)
         {
             return "Cannot start as administrator";

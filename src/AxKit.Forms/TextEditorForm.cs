@@ -60,6 +60,13 @@ public sealed partial class TextEditorForm : AxKitForm
     private string? _path;
 
     /// <summary>
+    /// What a command of the editor acts on, for the question an act command asks an AI tool (MC-7.3): the document's
+    /// full path, so that Save names the file it writes (the lock-down of 2026-12-03, point 6), and the user's Yes is
+    /// refused when another file is open by then; a document never saved says what the base says.
+    /// </summary>
+    protected override AxKit.Core.Mcp.RunTarget McpTarget() => _path is { } path ? AxKit.Core.Mcp.RunTarget.Of(path) : base.McpTarget();
+
+    /// <summary>
     /// The bundle's text keys the app gives its structure's meaning in a document of its kind (axDown's and axPreview's
     /// Ctrl+Shift+Up and Down and Ctrl+Page Up and Down by heading in a Markdown file, AD-2.3b; axJSON's Ctrl+Up and
     /// Down, Ctrl+Shift with them and Ctrl+Page by value in a JSON file, AJ-6.2), and the menu items of the places:
@@ -143,11 +150,13 @@ public sealed partial class TextEditorForm : AxKitForm
         else
         {
             // Ctrl+S is the base's key (SaveCommand), so Save stays an item that shows it.
-            file.DropDownItems.Add(Item("&Save", () => Save(), BundleKeys.Save, CommandMark.Change));
+            // Save and Save as write the document's file: act, asked first for the AI tools with the file's full path
+            // (the lock-down of 2026-12-03, point 6; mcp.md MC-7).
+            file.DropDownItems.Add(Item("&Save", () => Save(), BundleKeys.Save, CommandMark.Act));
             // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Save in the editors, axDown and axJSON
             // (the maintainer, 2026-11-26); the viewer has none, so there it plays the edge sound.
-            AddKey(new Command("Save", BundleKeys.MainAction, () => Save()) { Mark = CommandMark.Change });
-            Add(file, new Command("Save &as...", EditorKeys.SaveAs, () => SaveAs()) { Mark = CommandMark.Change });
+            AddKey(new Command("Save", BundleKeys.MainAction, () => Save()) { Mark = CommandMark.Act });
+            Add(file, new Command("Save &as...", EditorKeys.SaveAs, () => SaveAs()) { Mark = CommandMark.Act });
             file.DropDownItems.Add(new ToolStripSeparator());
         }
 
@@ -395,19 +404,26 @@ public sealed partial class TextEditorForm : AxKitForm
             items.Add(new ToolStripSeparator());
             items.Add(CommandPalette.Marked(new ToolStripMenuItem("Cu&t", null, (_, _) =>
             {
-                if (!RefusedInNavigation(_editor))
+                // The EDIT control's own clipboard calls, behind the clipboard's door (ToolDoor; AxClipboard holds every other call).
+                if (!RefusedInNavigation(_editor) && ToolDoor.Check(Door.WriteClipboard) is null)
                 {
                     _editor.Cut();
                 }
             }) { ShortcutKeyDisplayString = "Ctrl+X" }, CommandMark.Act));
         }
 
-        items.Add(CommandPalette.Marked(new ToolStripMenuItem("&Copy", null, (_, _) => _editor.Copy()) { ShortcutKeyDisplayString = "Ctrl+C" }, CommandMark.Act));
+        items.Add(CommandPalette.Marked(new ToolStripMenuItem("&Copy", null, (_, _) =>
+        {
+            if (ToolDoor.Check(Door.WriteClipboard) is null)
+            {
+                _editor.Copy();
+            }
+        }) { ShortcutKeyDisplayString = "Ctrl+C" }, CommandMark.Act));
         if (!_app.ReadOnly)
         {
             items.Add(CommandPalette.Marked(new ToolStripMenuItem("&Paste", null, (_, _) =>
             {
-                if (RefusedInNavigation(_editor))
+                if (RefusedInNavigation(_editor) || ToolDoor.Check(Door.ReadClipboard) is not null)
                 {
                     return;
                 }

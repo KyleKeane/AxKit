@@ -80,6 +80,8 @@ public sealed class StdioServer : IDisposable
     /// <summary>Starts the server's program; throws as <see cref="Process.Start()"/> does when it cannot (MP-10), or with the reason when its command names no program or cannot be started safely.</summary>
     public static StdioServer Start(McpServer server, string? folder, Action<string> log)
     {
+        // A run through axKit Tools the user was not asked about starts no program (AxKit.Core.ToolDoor); thrown as a refused start.
+        AxKit.Core.ToolDoor.StartProgram();
         var program = Resolve(server.Command, Environment.GetEnvironmentVariable("PATH"), FolderOf(folder));
         if (IsBatch(program) && server.Args.FirstOrDefault(AxKit.Core.SystemPrograms.HasCmdSpecials) is { } unsafeArgument)
         {

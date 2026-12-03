@@ -29,13 +29,14 @@ Starts with: Open axDown with the file notes.md.
 4. Ask Claude to list the window's commands.
     The tool answers with menu: Session, Open recent file.
 5. Ask Claude to list the window's commands.
-    The tool answers with label: Word wrap.
+    The tool answers with label: Select all.
 6. Ask Claude to list the window's commands.
 7. Ask Claude to list the window's commands.
 8. Ask Claude to list the window's commands.
 9. Ask Claude to list the window's commands.
 10. Ask Claude to list the window's commands.
-11. Ask Claude to list axKit's apps.
+11. Ask Claude to list the window's commands.
+12. Ask Claude to list axKit's apps.
     The tool answers with verb: pass.
 
 ### Let axKit Tools read every app
@@ -65,16 +66,14 @@ Starts with: Open axDown with the file notes.md.
 
 ### Let an AI tool run a window's command
 
-1. Ask Claude to run the command Word wrap.
-    The tool answers: axAutomate ran Word wrap. Word wrap.
-    You hear: axAutomate ran Word wrap. Word wrap.
+1. Ask Claude to run the command Select all.
+    The tool answers: axAutomate ran Select all.
+    You hear: axAutomate ran Select all.
 
 ### Let an AI tool change a setting
 
 1. Ask Claude to run the command Say new line.
-    You hear: axAutomate ran Say new line. Say new line, not checked.
-2. Ask Claude to run the command Say new line.
-    You hear: axAutomate ran Say new line. Say new line, checked.
+    The tool answers: error: The window has no command Say new line.
 
 ### Let an AI tool run a command with its text
 
@@ -86,7 +85,7 @@ Starts with: Open axDown with the file notes.md.
 
 1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
     You hear: axDown, axKit Tools: read.
-2. Ask Claude to run the command Word wrap.
+2. Ask Claude to run the command Select all.
     The tool answers: error: axKit Tools cannot control axDown.
 3. Ask Claude to read the window's state.
     The tool answers: notes.md.
@@ -176,7 +175,7 @@ Starts with: Open axDown with the file notes.md.
 ### Deny a command an AI tool asks to run
 
 1. Press Escape.
-    You hear: Check for updates at start not run.
+    You hear: Copy diagnostics not run.
 
 ## Let an AI tool read a console window's conversation while you type
 
@@ -250,3 +249,38 @@ Starts with: Open axClip.
     You hear: axClip, axKit Tools: read.
 3. Ask Claude to list the open windows.
     The tool answers with app: axClip.
+
+## Be asked before an AI tool opens a file, starts a program or saves
+
+Starts with: Open axDown with the file notes.md.
+
+### Allow an AI tool to save the file
+
+1. Ask Claude to run the command Save.
+    The tool answers: The window asks the user whether to run Save.
+2. Press Down.
+3. Press Enter.
+    You hear: axAutomate ran Save.
+
+## Be asked before an AI tool opens what an access layer shows in another window
+
+Starts with: Open axGIT with the folder repo.
+
+### Decline an AI tool's request to open a repository's file in an editor
+
+1. Ask Claude to run the command Open file in editor.
+    The tool answers: The window asks the user whether to run Open file in editor.
+2. Press Escape.
+    You hear: Open file in editor not run.
+
+## Keep your settings and your files from an AI tool's run unless you say yes
+
+Starts with: Open axJSON with the file data.json.
+
+### Decline an AI tool's request to save the file
+
+1. Ask Claude to run the command Save.
+    The tool answers: The window asks the user whether to run Save.
+2. Press Escape.
+    You hear: Save not run.
+3. Close the window.

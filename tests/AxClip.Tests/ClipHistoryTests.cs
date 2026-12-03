@@ -101,7 +101,7 @@ public sealed class ClipHistoryTests
         var taken = read.IndexOf("var sequence = PrivateClipboard.Sequence;", StringComparison.Ordinal);
         var marks = read.IndexOf("excluded = ", StringComparison.Ordinal);
         var history = read.IndexOf("historyValue = PrivateClipboard.FlagValue(ClipPolicy.HistoryFormat, Handle);", StringComparison.Ordinal);
-        var text = read.IndexOf("text = Clipboard.GetText();", StringComparison.Ordinal);
+        var text = read.IndexOf("text = AxClipboard.GetText();", StringComparison.Ordinal);
         var compared = read.IndexOf("if (PrivateClipboard.Sequence != sequence)", StringComparison.Ordinal);
         var kept = read.IndexOf("ClipPolicy.Keeps(", StringComparison.Ordinal);
         Assert.True(taken >= 0 && taken < marks && marks < history && history < text && text < compared && compared < kept,

@@ -101,6 +101,10 @@ public sealed class AiToolsModeTests
         Assert.False(AiToolsMode.MayRun(InTheText, Row("Between the text and the details", string.Empty, keyOnly: true)));
         Assert.False(AiToolsMode.MayRun(InTheText, Row("Delete", "File", mark: "act")));
         Assert.False(AiToolsMode.MayRun(InTheText, Row("Delete", "File", mark: "Act")));
+
+        // An open asks the user first too (the lock-down of 2026-12-03, CommandGate.AsksTool), and a mark the gate does not know is no run.
+        Assert.False(AiToolsMode.MayRun(InTheText, Row("Go to line...", "Navigation", mark: "open")));
+        Assert.False(AiToolsMode.MayRun(InTheText, Row("Go to line...", "Navigation", mark: "nosuchmark")));
         Assert.False(AiToolsMode.MayRun(InTheText, Row("Recent file", "File", ai: false)));
         Assert.False(AiToolsMode.MayRun(InTheText with { Notice = "Find" }, Row("Find", "Navigation")));
         Assert.False(AiToolsMode.MayRun(InTheText with { Notice = string.Empty }, Row("Find", "Navigation")));

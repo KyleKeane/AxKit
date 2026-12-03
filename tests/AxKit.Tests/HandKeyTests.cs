@@ -40,6 +40,8 @@ public sealed partial class HandKeyTests
         ["src/AxKit.Core/ListOptions.cs"] = 2,
         ["src/AxKit.Core/Mcp/McpOffer.cs"] = 2,
         ["src/AxKit.Core/Mcp/McpTools.cs"] = 1,
+        // The lock-down of 2026-12-03: the exceptions' reason names the undo of an item's edit, Ctrl+Z (AxKit.Core has no key table).
+        ["src/AxKit.Core/ToolDoor.cs"] = 1,
         ["src/AxKit.Forms/AxKitForm.cs"] = 1,
         ["src/AxKit.Forms/ConversationForm.cs"] = 1,
         ["src/AxKit.Forms/TextEditorForm.Viewer.cs"] = 1,

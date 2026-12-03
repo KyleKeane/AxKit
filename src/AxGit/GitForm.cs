@@ -78,7 +78,7 @@ public sealed partial class GitForm : ItemForm
         repository.DropDownItems.Add(new ToolStripSeparator());
         // AG-1.6d: what the repository has that axGIT never runs, shown, saved, and handed to axTerminal on the user's word.
         Git(Add(repository, new Command("Repository &hooks", AxGitKeys.RepositoryHooks, () => Do(ShowHooksAsync)) { Mark = CommandMark.Read }));
-        Git(Add(repository, new Command("Sa&ve repository hooks as text", Keys.None, () => Do(SaveHooksAsync)) { Mark = CommandMark.Change }));
+        Git(Add(repository, new Command("Sa&ve repository hooks as text", Keys.None, () => Do(SaveHooksAsync)) { Mark = CommandMark.Act })); // Writes a file: asked first for the AI tools (mcp.md MC-7).
         Add(repository, new Command("Open in ax&Terminal...", AxGitKeys.OpenInTerminal, OpenHookInTerminal) { Mark = CommandMark.Act });
         repository.DropDownItems.Add(new ToolStripSeparator());
         // Show current repository in ▸ File Explorer, axClaude, axTerminal, axFile: the way back to where the user came

@@ -165,7 +165,10 @@ public static class ServiceManager
     }
 
     /// <summary>Starts the service and waits for it to run.</summary>
-    public static ServiceResult Start(string name) => Control(name, ServiceStartAccess, ServiceState.Running, service =>
+    public static ServiceResult Start(string name) =>
+        // A run through axKit Tools the user was not asked about starts no program (AxKit.Core.ToolDoor): its words are the error.
+        AxKit.Core.ToolDoor.Check(AxKit.Core.Door.StartProgram) is { } refused ? new ServiceResult(false, false, false, refused)
+        : Control(name, ServiceStartAccess, ServiceState.Running, service =>
         // Outside call, program, Windows: starts a Windows service the user chose in axProcess (Services view, Start),
         // through the Service Control Manager; Windows runs the service's own program.
         StartService(service, 0, null) ? 0 : Marshal.GetLastWin32Error(), ErrorAlreadyRunning);

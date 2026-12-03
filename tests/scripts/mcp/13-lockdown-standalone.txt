@@ -1,0 +1,101 @@
+# Workflow: Keep your settings and your files from an AI tool's run unless you say yes
+# The lock-down of 2026-12-03 (docs/axKit/mcp.md MC-7.0), the chains of the survey's standalone apps (lockdown-c, C1 to
+# C5): the settings files are not the tools' (C1), a .claude or .git folder is never reached (C2), a save is asked
+# first (C3), the shell is handed a file only after the user's yes (C4), and axTask is opened on a folder only after
+# it (C5). The paths are the computer's own C:\Windows, refused before anything is read.
+file data.json {"name": "axKit", "items": [1, 2]}
+file page.txt A page to view.
+mkdir lists\Tasks
+start json {temp}\data.json
+expect focus data.json
+
+# axJSON's read and control on, as in 03-run-asks-first.
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axJSON?"
+# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
+keys enter
+expect said axJSON, axKit Tools: read
+try said Not in a test run
+menu axKit Tools can control this app
+expect said axJSON, axKit Tools: read and control
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axJSON"
+
+# Check: The settings files are never an AI tool's to open
+# Chain C1: the Options menu is withheld from the tools whole, its settings file and app keys file among it.
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Open settings file"}
+expect mcp error: The window has no command Open settings file
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Edit app keys file"}
+expect mcp error: The window has no command Edit app keys file
+refuse said ran Edit app keys file
+
+# Check: A .claude or .git folder is never reached, by a path to open or by a command's text
+# Chain C2: refused with no question, in the words of the rule (ToolPaths).
+mcp call axkit_open {"app":"json","path":"C:\\Windows\\.claude\\settings.json"}
+expect mcp error: Not done: axKit Tools never reach C:\Windows\.claude\settings.json: it is inside a .claude folder
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Find","text":"C:\\Windows\\.git\\config"}
+expect mcp error: Not done: axKit Tools never reach C:\Windows\.git\config: it is inside a .git folder
+refuse state "notice":"Find
+
+# Goal: Decline an AI tool's request to save the file
+# Chain C3: Save is marked act and names the file; Escape is No.
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Save"}
+expect mcp The window asks the user whether to run Save
+expect focus asks to run this window's command Save (Session)
+wait 1500
+keys escape
+expect said Save not run
+close
+expect closed
+
+# Check: A file is handed to File Explorer only after the user's yes
+# Chain C4: Show current file in, File Explorer hands the file's folder to the shell; marked open, it is asked first.
+start preview {temp}\page.txt
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axPreview?"
+wait 1100
+keys enter
+expect said axPreview, axKit Tools: read
+try said Not in a test run
+menu axKit Tools can control this app
+expect said axPreview, axKit Tools: read and control
+mcp call axkit_windows
+expect mcp "app": "axPreview"
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"File Explorer","menu":"Session, Show current file in"}
+expect mcp The window asks the user whether to run File Explorer
+expect focus asks to open with this window's command File Explorer
+wait 1500
+keys escape
+expect said File Explorer not run
+close
+expect closed
+
+# Check: axTask is opened on a folder only after the user's yes
+# Chain C5: Open with axKit apps, axTask on a folder is marked open, so it is asked first; Escape is No.
+start file {temp}\lists
+expect focus Tasks
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axFile?"
+wait 1100
+keys enter
+expect said axFile, axKit Tools: read
+try said Not in a test run
+menu axKit Tools can control this app
+expect said axFile, axKit Tools: read and control
+mcp call axkit_windows
+expect mcp "app": "axFile"
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"axTask","menu":"Context, Open with axKit apps"}
+expect mcp The window asks the user whether to run axTask
+expect focus asks to open with this window's command axTask
+wait 1500
+keys escape
+expect said axTask not run
+expect focus Tasks
