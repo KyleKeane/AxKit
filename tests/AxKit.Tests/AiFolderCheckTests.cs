@@ -323,10 +323,10 @@ public sealed class AiFolderCheckTests : IDisposable
         Assert.Equal([Path.Combine(".claude", "plugins", "p", "f07.md")], PathsOf(since.Changed));
         Assert.Equal([Path.Combine(".claude", "commands", "go.md")], PathsOf(since.Gone));
         Assert.Equal(
-            "42 files in Claude's working folder can make Claude Code run commands by themselves, and axKit did not write them. Since your last yes:\n"
-            + "New:\n.claude\\settings.json\n.mcp.json\n"
+            "42 files in Claude's working folder can make Claude Code run commands by themselves, and axKit did not write them. Since the last yes axKit kept:\n"
+            + "New among them:\n.claude\\settings.json\n.mcp.json\n"
             + "Changed:\n.claude\\plugins\\p\\f07.md\n"
-            + "Gone:\n.claude\\commands\\go.md\n"
+            + "No longer among them:\n.claude\\commands\\go.md\n"
             + "The other 39 are as you accepted them.\n"
             + "Claude Code would obey them from its start. They may be your own. "
             + Tail, Notice());
@@ -334,7 +334,7 @@ public sealed class AiFolderCheckTests : IDisposable
         // Accepted again: the snapshot follows the yes, and the next change is named alone.
         AcceptAll();
         Put(Path.Combine(".claude", "plugins", "p", "f00.md"), "plugin file 0, changed");
-        Assert.Contains("Since your last yes:\nChanged:\n.claude\\plugins\\p\\f00.md\nThe other 41 are as you accepted them.\n", Notice(), StringComparison.Ordinal);
+        Assert.Contains("Since the last yes axKit kept:\nChanged:\n.claude\\plugins\\p\\f00.md\nThe other 41 are as you accepted them.\n", Notice(), StringComparison.Ordinal);
     }
 
     /// <summary>M1: the cap of names counts what is cut, and an unchanged file is never named in place of a changed one.</summary>
@@ -351,8 +351,98 @@ public sealed class AiFolderCheckTests : IDisposable
 
         // Over the groups: what is left of the cap after the new ones goes to the changed ones, each group counting its cut.
         var both = AiFolderCheck.NoticeText(files, new SinceLastYes(LastYes.ChangesKnown, files.Take(18).ToList(), files.Skip(18).Take(5).ToList(), []));
-        Assert.Contains("New:\nf00.md\n", both, StringComparison.Ordinal);
+        Assert.Contains("New among them:\nf00.md\n", both, StringComparison.Ordinal);
         Assert.Contains("f17.md\nChanged:\nf18.md\nf19.md\nand 3 more.\nThe other 32 are as you accepted them.\n", both, StringComparison.Ordinal);
+    }
+
+    private static List<ObeyedFile> Plugins(int count) => Enumerable.Range(0, count).Select(n => new ObeyedFile($@".claude\plugins\p\f{n:D2}.md", "A")).ToList();
+
+    private static SinceLastYes Known(IReadOnlyList<ObeyedFile> added, IReadOnlyList<ObeyedFile> changed, IReadOnlyList<ObeyedFile> gone) =>
+        new(LastYes.ChangesKnown, AiFolderCheck.InNoticeOrder(added), AiFolderCheck.InNoticeOrder(changed), AiFolderCheck.InNoticeOrder(gone));
+
+    /// <summary>
+    /// The closing look at c1bb8699, M1: the two settings files and .mcp.json are named in every group and in the list
+    /// of all files whatever is left of the cap, which counts the other names alone; a group with no name shown says
+    /// how many on its heading's line.
+    /// </summary>
+    [Fact]
+    public void The_settings_files_and_the_servers_file_are_named_whatever_is_left_of_the_cap()
+    {
+        var added = Plugins(25);
+        var rules = Enumerable.Range(0, 5).Select(n => new ObeyedFile($@".claude\rules\r{n}.md", "R")).ToList();
+        var settings = new ObeyedFile(@".claude\settings.json", "B");
+
+        // 25 new and a changed settings file: the settings file is named, not "and 1 more.".
+        var first = AiFolderCheck.NoticeText([.. added, settings, .. rules], Known(added, [settings], []));
+        Assert.Contains("Since the last yes axKit kept:\nNew among them:\n.claude\\plugins\\p\\f00.md\n", first, StringComparison.Ordinal);
+        Assert.Contains("f19.md\nand 5 more.\nChanged:\n.claude\\settings.json\nThe other 5 are as you accepted them.\n", first, StringComparison.Ordinal);
+        Assert.DoesNotContain("f20.md", first, StringComparison.Ordinal);
+
+        // 25 new, 3 changed and a gone .mcp.json: no room is left for the changed ones, which are counted on their
+        // heading's line; the gone .mcp.json is named.
+        var second = AiFolderCheck.NoticeText([.. added, .. rules], Known(added, rules.Take(3).ToList(), [new ObeyedFile(".mcp.json", "M")]));
+        Assert.Contains("f19.md\nand 5 more.\nChanged: 3 files, not named here.\nNo longer among them:\n.mcp.json\nThe other 2 are as you accepted them.\n", second, StringComparison.Ordinal);
+        Assert.DoesNotContain("r0.md", second, StringComparison.Ordinal);
+
+        // The group with no room, of one file.
+        var third = AiFolderCheck.NoticeText([.. added.Take(20), rules[0]], Known(added.Take(20).ToList(), [rules[0]], []));
+        Assert.Contains("f19.md\nChanged: 1 file, not named here.\nClaude Code would obey them", third, StringComparison.Ordinal);
+
+        // A new settings file among 26 new ones comes first and takes none of the twenty.
+        var local = new ObeyedFile(@".claude\settings.local.json", "L");
+        var fourth = AiFolderCheck.NoticeText([.. added, local], Known([.. added, local], [], []));
+        Assert.Contains("New among them:\n.claude\\settings.local.json\n.claude\\plugins\\p\\f00.md\n", fourth, StringComparison.Ordinal);
+        Assert.Contains("f19.md\nand 5 more.\n", fourth, StringComparison.Ordinal);
+
+        // The list of all files: the three first, then twenty others.
+        var all = AiFolderCheck.NoticeText([.. added.Take(23), local, settings, new ObeyedFile(".mcp.json", "M")], SinceLastYes.NotKnown);
+        Assert.Contains("They are:\n.claude\\settings.json\n.claude\\settings.local.json\n.mcp.json\n.claude\\plugins\\p\\f00.md\n", all, StringComparison.Ordinal);
+        Assert.Contains("f19.md\nand 3 more.\n", all, StringComparison.Ordinal);
+    }
+
+    /// <summary>The closing look at c1bb8699, L6: the files as accepted are counted in the words of what changed, one or many.</summary>
+    [Fact]
+    public void The_files_as_accepted_are_counted_in_the_words_of_what_changed()
+    {
+        ObeyedFile a = new(@".claude\rules\a.md", "A"), b = new(@".claude\rules\b.md", "B"), c = new(@".claude\rules\c.md", "C");
+        Assert.Contains("Changed:\n.claude\\rules\\a.md\nThe other file is as you accepted it.\nClaude Code", AiFolderCheck.NoticeText([a, b], Known([], [a], [])), StringComparison.Ordinal);
+        Assert.Contains("New among them:\n.claude\\rules\\b.md\nNo longer among them:\n.claude\\rules\\c.md\nThe other file is as you accepted it.\n", AiFolderCheck.NoticeText([a, b], Known([b], [], [c])), StringComparison.Ordinal);
+        // Only files no longer among them: the rest are the ones that remain.
+        Assert.Contains("No longer among them:\n.claude\\rules\\c.md\nThe 2 that remain are as you accepted them.\nClaude Code", AiFolderCheck.NoticeText([a, b], Known([], [], [c])), StringComparison.Ordinal);
+        Assert.Contains("No longer among them:\n.claude\\rules\\c.md\nThe one that remains is as you accepted it.\nClaude Code", AiFolderCheck.NoticeText([a], Known([], [], [c])), StringComparison.Ordinal);
+    }
+
+    /// <summary>The closing look at c1bb8699: an agreement newer than the snapshot (written again, its snapshot not) is not matched by it, and nothing is named as changed.</summary>
+    [Fact]
+    public void An_older_snapshot_beside_a_newer_agreement_names_nothing_as_changed()
+    {
+        var rule = Put(Path.Combine(".claude", "rules", "r.md"), "rule");
+        AcceptAll();
+        File.WriteAllText(rule, "another rule");
+        Assert.True(Consent.Record(_accepted, AiFolderCheck.ConsentApp, AiFolderCheck.AcceptanceTarget(_folder), "6.0.0", new DateTime(2026, 12, 3), AiFolderCheck.Mark(AiFolderCheck.Obeyed(_folder, Written))));
+        Assert.Empty(Named());
+        Put(Path.Combine(".claude", "rules", "s.md"), "a second rule");
+        Assert.Equal(LastYes.ChangesNotKnown, Since().State);
+    }
+
+    /// <summary>
+    /// The closing look at c1bb8699, L2: a snapshot file that is there and does not read is written fresh at the next
+    /// yes, its copy kept beside it, so that a change after it is named again.
+    /// </summary>
+    [Theory]
+    [InlineData("{ not json")]
+    [InlineData("[]")]
+    public void A_yes_after_a_damaged_snapshot_writes_it_fresh(string damaged)
+    {
+        var rule = Put(Path.Combine(".claude", "rules", "r.md"), "rule");
+        Directory.CreateDirectory(Path.GetDirectoryName(_snapshot)!);
+        File.WriteAllText(_snapshot, damaged);
+        AcceptAll();
+        Assert.Equal(damaged, File.ReadAllText(_snapshot + ".bad"));
+        File.WriteAllText(rule, "another rule");
+        var since = Since();
+        Assert.Equal(LastYes.ChangesKnown, since.State);
+        Assert.Equal([Path.Combine(".claude", "rules", "r.md")], PathsOf(since.Changed));
     }
 
     /// <summary>

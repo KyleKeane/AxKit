@@ -211,6 +211,61 @@ public static class SettingsFile
         }
     }
 
+    /// <summary>
+    /// A file that is there, was read and holds no object a setting could be taken from ("{ not json", "[]"), written
+    /// whole with <paramref name="settings"/>, under the file's mutex (the closing look at c1bb8699, L2): for a file of
+    /// axKit's own whose loss costs nothing but what it lets a notice name (AI help's snapshot of the working folder),
+    /// so that one damaged file is not refused by every later <see cref="Change{T}"/>. The read that found it damaged
+    /// kept the copy beside it (.bad), as <see cref="Load{T}"/> does. False, nothing written, when the file is missing,
+    /// reads, could not be opened (another program holds it) or the mutex was not had, or when the write failed.
+    /// </summary>
+    public static bool ReplaceUnread<T>(string path, T settings) where T : class, new()
+    {
+        try
+        {
+            using var mutex = new Mutex(false, MutexName(path));
+            if (!FileMutex.Held(mutex, MutexWaitMilliseconds))
+            {
+                return false;
+            }
+
+            try
+            {
+                if (!File.Exists(path))
+                {
+                    return false;
+                }
+
+                try
+                {
+                    ReadText(path);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    return false;
+                }
+
+                if (ReadObject<T>(path, out _) is not null)
+                {
+                    return false;
+                }
+
+                SafeFile.WriteAllText(path, JsonSerializer.Serialize(settings, JsonOptions));
+                Log.Info("A file that could not be read was written fresh: " + Path.GetFileName(path));
+                return true;
+            }
+            finally
+            {
+                mutex.ReleaseMutex();
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WaitHandleCannotBeOpenedException)
+        {
+            Log.Error("A file that could not be read was not written fresh: " + Path.GetFileName(path), ex);
+            return false;
+        }
+    }
+
     /// <summary>The name of a settings file's mutex: the same for every process that changes that file, whatever the case of its path.</summary>
     public static string MutexName(string path) => FileMutex.Name("AxKit.Settings.", path);
 

@@ -1945,7 +1945,9 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
     covered, each file's path and hash (`ai-folder-files.json`, `AiFolderCheck.Remember`; the closing look at
     7ac85f6b, M1): it is no trust store and decides nothing, the decision never reads it, and the notice believes it
     only while the mark made of its own entries is the agreement's mark; then it names only what is new, changed and
-    gone since the yes (`AiFolderCheck.Compare`), and otherwise every file with one sentence of which case it is.
+    gone since the yes (`AiFolderCheck.Compare`), and otherwise every file with one sentence of which case it is. A
+    snapshot file that does not read is written fresh at the next yes (`SettingsFile.ReplaceUnread`; the closing look
+    at c1bb8699, L2). No window takes this agreement back, so no snapshot entry is removed with one.
   The record gained one member for it, `mark` (written only when there is one): an agreement with a mark counts only
   for the same mark, so a changed file, another `.git` at the path or a changed action is asked about again, and a
   new yes for the same target replaces the old one. Every decision reads the file fresh at the moment it decides,

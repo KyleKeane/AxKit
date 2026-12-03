@@ -896,6 +896,20 @@ last folder after it says the folder. Held by `SettingsChangeTests`, `ReportSend
    the system line "Your yes could not be remembered: the consent file could not be written. ...".
 2. By ear, in axFile: Enter on a folder says the folder, its count and the entry as before.
 
+## Owed: AI help's notice names the settings files and .mcp.json whatever the cap (the closing look at c1bb8699, 2026-12-03)
+
+The closing look at c1bb8699 and 205cfc35 (`docs/axKit/ai-help.md` AH-7.8; `docs/axHelp/SPEC.md` HE-2.9;
+`docs/axClip/SPEC.md` CP-3.6): AI help's notice always names the two settings files and `.mcp.json`, counts a group
+with no room left on its heading's line, and says "Since the last yes axKit kept:" with the headings "New among them:",
+"Changed:" and "No longer among them:"; the start after a yes the consent file took checks the folder again; a damaged
+snapshot is written fresh at the next yes; axClip writes the empty history at the first showing, only with the copy
+beside the file. Held by `AiFolderCheckTests`, `HelpTests`, `ClipHistoryTests` and `tests/scripts/axClip/03-history-not-read.txt`,
+axClaude's 84 and 85, played on the hidden desktop; nothing was heard. Still owed:
+
+1. By ear, in axHelp: more than twenty new files under `.claude\commands` and a changed hook in `.claude\settings.json`,
+   the hotkey: "New among them:", twenty names, "and N more.", then "Changed:" and `.claude\settings.json`, each line
+   read plainly with the arrows.
+
 ## Owed: AI help's question names what changed; axClip's unread history said for one start (the closing look at 7ac85f6b, 2026-12-03)
 
 The closing look at 7ac85f6b (`docs/axKit/ai-help.md` AH-7.8; `docs/axHelp/SPEC.md` HE-2.9; `docs/axKit/SPEC.md`
@@ -908,8 +922,8 @@ heard. Still owed:
 
 1. By ear, in axHelp: a `.mcp.json` in Claude's working folder, the hotkey: the notice says "axKit keeps no yes of yours
    for this folder's files. It is:" before the name; Start anyway; then a second file under `.claude\commands` and the
-   hotkey again: "Since your last yes:", "New:", the one name, "The other file is as you accepted it.", each line
-   read plainly with the arrows.
+   hotkey again: "Since the last yes axKit kept:", "New among them:", the one name, "The other file is as you
+   accepted it.", each line read plainly with the arrows (the words of the closing look at c1bb8699, L6).
 2. By ear, in axHelp: the hotkey pressed twice quickly after Start anyway: one conversation, no second question.
 
 ## Owed: AI help's one yes for the working folder, About, Licence kept from the AI tools (Q2c's fix round, 2026-12-02)

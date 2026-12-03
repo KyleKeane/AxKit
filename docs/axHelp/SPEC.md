@@ -224,12 +224,18 @@ agreement (AX-11.4) asked the first time.
   at 2032522e, M1), written once and off the window's thread; any file changed, added or removed since asks again.
   One the file did not take is written to the log alone and asked about at the next start. After the agreement,
   the snapshot of what it covered (each file's path and hash, `ai-folder-files.json`; the closing look at 7ac85f6b,
-  M1), which decides nothing: with a snapshot that matches the agreement the notice names only the files new,
-  changed and gone since the last yes, under "New:", "Changed:" and "Gone:", and counts the others; without one it
-  names every file and says once that no yes is kept for the folder's files, or that at least one changed, came or
-  went and axKit cannot say which (AH-7.8 has the words). While the yes is being written a second start (the
-  hotkey, a picture) waits for it rather than ask again, and the start that follows skips the check for the folder
-  the yes was given for alone (`Conversation.Next`'s third input, `AiFolderCheck.SameFolder`; the same look, L2).
+  M1), which decides nothing: with a snapshot that matches the agreement the notice says "Since the last yes axKit
+  kept:" and names only the files new, changed and no longer among them, under "New among them:", "Changed:" and
+  "No longer among them:", and counts the others (the closing look at c1bb8699, L6); without one it names every
+  file and says once that no yes is kept for the folder's files, or that at least one changed, came or went and
+  axKit cannot say which. The two settings files and `.mcp.json` are always named; the cap of twenty counts the
+  other names alone (the same look, M1; AH-7.8 has the words). A snapshot that does not read is written fresh at
+  the next yes (L2). While the yes is being written a second start (the hotkey, a picture) waits for it rather than
+  ask again (`Conversation.Next`'s third input; the closing look at 7ac85f6b, L2). The start that follows a yes the
+  consent file took checks again: it finds the agreement, or asks again about a file that came or changed while the
+  notice stood open (Open the folder keeps it open). One the file did not take skips the check for the folder it
+  was given for alone, and only while the files are as they were shown (`AiFolderCheck.SkipsCheck`, which compares
+  the two marks; the closing look at c1bb8699, L1).
   When there is none, nothing is said and nothing is asked. The start ahead of HE-2.7 never starts in such a folder: it
   writes one log line and leaves the start to the user's next ask, which shows the notice. A conversation that is
   already running is brought up as before, without a check. Pure part tested in `HelpTests` and

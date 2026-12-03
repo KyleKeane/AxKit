@@ -291,7 +291,8 @@ mode each is simply absent, and the window says so where the user would look for
   Claude Code asks again before it starts there over its stream", and the choice asks again (the second look at
   2032522e, L6: until then it was said "not trusted", and the choice started without asking), and so while the
   conversations are still being read for the list (the closing look at 7ac85f6b, L1: the yes lived only in the
-  reading's continuation then; now in a field Forget clears). A forget the file did not take is said as not
+  reading's continuation then; now in a field Forget clears, and so does every stop, beside the count that ends the
+  reading, the closing look at c1bb8699, L7). A forget the file did not take is said as not
   done, "Trust of <folder> not forgotten: the consent file could not be written", and the folder stays trusted (M1).
   Folders are compared without regard to case: a case-sensitive folder (one of WSL, or one git made so) is rare,
   and two folders of it that differ in case alone count as one (L5). The words are section 12's.

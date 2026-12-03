@@ -50,6 +50,22 @@ public sealed class ClipSettings : HotkeySettings
     [JsonIgnore]
     public bool HistoryNotRead { get; private set; }
 
+    /// <summary>
+    /// After a load that could not open the kept history (<see cref="HistoryNotRead"/>): the copy beside the file
+    /// (<c>.bad</c>) holds the file as it is, made by this load or by an earlier one, and the file was not written since
+    /// (the closing look at c1bb8699, L4).
+    /// </summary>
+    [JsonIgnore]
+    public bool UnreadCopyKept { get; private set; }
+
+    /// <summary>
+    /// Whether the window writes the empty history at its first showing, where it says <see cref="HistoryNotReadText"/>
+    /// (CP-3.6; the closing look at c1bb8699, L3 to L5): only after a load that could not open the kept history and
+    /// whose copy beside the file holds it. Without the copy the file is left as it is, and the sentence comes again
+    /// at the next start.
+    /// </summary>
+    public bool WritesEmptyHistoryAtStart => HistoryNotRead && UnreadCopyKept;
+
     public static ClipSettings Load(string path, out string? error)
     {
         var settings = SettingsFile.Load<ClipSettings>(path, out error);
@@ -57,7 +73,8 @@ public sealed class ClipSettings : HotkeySettings
         if (settings.HistoryNotRead)
         {
             // Not an error of axClip's: the account or the computer changed. The window says it.
-            Log.Info("The kept clipboard history could not be read and starts empty" + (KeepUnreadCopy(path) ? "; the file as it was is kept with .bad at the end of its name" : string.Empty));
+            settings.UnreadCopyKept = KeepUnreadCopy(path);
+            Log.Info("The kept clipboard history could not be read and starts empty" + (settings.UnreadCopyKept ? "; the file as it was is kept with .bad at the end of its name" : "; no copy of the file could be kept beside it, so it is left as it is"));
         }
 
         return settings;
@@ -126,16 +143,23 @@ public sealed class ClipSettings : HotkeySettings
     /// this window's, which started empty, over the one that could not be opened (the file itself was read, so its
     /// changes are written, AX-5.3): on the computer or account it was kept on it can still be read. The
     /// copy holds the history only as the file did, encrypted. Once: not again while the copy is as new as the file.
-    /// False when the copy is there already or cannot be made. Clear history removes it (CP-6.1).
+    /// True when the copy holds the file as it is: made now, or made by an earlier start and the file not written
+    /// since (a start that was never shown writes nothing, the closing look at c1bb8699, L3); false when it cannot be
+    /// made. Clear history removes it (CP-6.1).
     /// </summary>
     private static bool KeepUnreadCopy(string path)
     {
         var bad = path + ".bad";
         try
         {
-            if (!File.Exists(path) || (File.Exists(bad) && File.GetLastWriteTimeUtc(bad) >= File.GetLastWriteTimeUtc(path)))
+            if (!File.Exists(path))
             {
                 return false;
+            }
+
+            if (File.Exists(bad) && File.GetLastWriteTimeUtc(bad) >= File.GetLastWriteTimeUtc(path))
+            {
+                return true;
             }
 
             File.Copy(path, bad, overwrite: true);

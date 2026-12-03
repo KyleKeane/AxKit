@@ -738,8 +738,10 @@ internal sealed partial class MainForm
     private void StopStream(bool terminateAtOnce)
     {
         // A start that still reads the session's file is over too, and so is one that waits on the choice of a
-        // conversation (SM-8.5): its list goes.
+        // conversation (SM-8.5): its list goes, and so does a yes the consent file did not take that the reading carried
+        // (the closing look at c1bb8699, L7).
         _streamStarts++;
+        _unsavedYesWhileReading = false;
         if (_resuming is not null)
         {
             StreamConversationChoiceOver();

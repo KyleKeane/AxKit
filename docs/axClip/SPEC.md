@@ -95,8 +95,12 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   (the history in it still encrypted, readable again only on the account that wrote it; Clear history deletes the
   copy, CP-6.1), writes one line to the log, and says at its first showing, once: "The kept clipboard history
   could not be read on this computer and starts empty." (`ClipSettings.HistoryNotReadText`; an announcement that
-  interrupts nothing, no notice and no question). Keep history stays on, and the empty history is written at once at
-  that start (the copy beside the file keeps the old one), so the sentence is said for one start; a settings file
+  interrupts nothing, no notice and no question). Keep history stays on, and the empty history is written where the
+  sentence is said, at the first showing, so the sentence is said for one start; and only while the copy beside the
+  file holds the history that could not be opened, made at this start or at an earlier one and the file not written
+  since (`ClipSettings.WritesEmptyHistoryAtStart`, `UnreadCopyKept`). An axClip started hidden and never shown in that
+  run says nothing and writes nothing, so the next start says it; one whose copy could not be made leaves the file as
+  it is, and the sentence comes again at the next start (the closing look at c1bb8699, L3 to L5). A settings file
   that could not be read is not written (bundle AX-5.3). Until 6c130610 the hide wrote it; since then no hide writes
   the settings, and the sentence came at every start until 2026-12-03 (`tests/scripts/axClip/03`). What Windows gives
   back and is no list of items counts the same.

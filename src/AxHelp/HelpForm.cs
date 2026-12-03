@@ -314,10 +314,12 @@ public sealed class HelpForm : HotkeyForm
     /// <c>--title axHelp</c> and <c>--message</c>, which continues the folder's last conversation (axClaude FR-9.1).
     /// This window hides first, so that the conversation comes up in front. Before a start, the files in the folder
     /// that Claude Code would obey and the user has not accepted are asked about (HE-2.9, <see cref="AskAboutFiles"/>);
-    /// <paramref name="acceptedFolder"/> is the folder the user's Start anyway was given for: the check is skipped for
-    /// that folder alone (the closing look at 7ac85f6b, L2), and a working folder resolved otherwise since is asked about.
+    /// <paramref name="yes"/> is the user's Start anyway just given: after one the consent file took, the check decides
+    /// again and finds it (or asks again about what came or changed while the notice stood open); one the file did not
+    /// take skips the check for its folder alone and only while the files are as they were shown
+    /// (<see cref="AiFolderCheck.SkipsCheck"/>; the closing looks at 7ac85f6b, L2, and c1bb8699, L1).
     /// </summary>
-    private void OpenConversation(string? message, string? acceptedFolder = null)
+    private void OpenConversation(string? message, StartAnyway? yes = null)
     {
         var shown = Visible;
         if (Visible)
@@ -358,7 +360,8 @@ public sealed class HelpForm : HotkeyForm
         }
 
         PrepareWorkingFolder(folder);
-        if (!AiFolderCheck.SameFolder(acceptedFolder, folder) && AiFolderCheck.NotAccepted(folder, AppPaths.ConsentFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files)
+        if (AiFolderCheck.NotAccepted(folder, AppPaths.ConsentFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files
+            && !AiFolderCheck.SkipsCheck(yes, folder, AiFolderCheck.Mark(files)))
         {
             AskAboutFiles(folder, files, message, shown);
             return;
@@ -392,9 +395,10 @@ public sealed class HelpForm : HotkeyForm
                 // files again. Nothing is said, as before: this window goes out of sight for the conversation. While it
                 // is written, a second start waits (_yesBeingWritten; the closing look at 7ac85f6b, L2).
                 _yesBeingWritten = true;
+                bool written;
                 try
                 {
-                    await Task.Run(() => AiFolderCheck.Accept(folder, AppPaths.ConsentFile, AppPaths.AiFolderFilesFile, files, BundleInfo.Version, DateTime.Now));
+                    written = await Task.Run(() => AiFolderCheck.Accept(folder, AppPaths.ConsentFile, AppPaths.AiFolderFilesFile, files, BundleInfo.Version, DateTime.Now));
                 }
                 finally
                 {
@@ -403,7 +407,7 @@ public sealed class HelpForm : HotkeyForm
 
                 if (!IsDisposed)
                 {
-                    OpenConversation(message, acceptedFolder: folder);
+                    OpenConversation(message, new StartAnyway(folder, AiFolderCheck.Mark(files), written));
                 }
             })),
             new OverlayChoice("&Cancel", () =>

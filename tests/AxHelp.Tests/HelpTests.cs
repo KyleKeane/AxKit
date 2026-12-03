@@ -142,16 +142,21 @@ public sealed class HelpTests : IDisposable
     }
 
     /// <summary>
-    /// The closing look at 7ac85f6b, L2: the start after Start anyway skips the check for the folder the yes was given
-    /// for alone; a working folder resolved otherwise since, or no yes, is checked.
+    /// The closing looks at 7ac85f6b, L2, and c1bb8699, L1: after a Start anyway the consent file took, the start never
+    /// skips the check (it finds the agreement, or asks again about what came or changed while the notice stood open);
+    /// one the file did not take skips it for its own folder alone and only while the files make the mark of those
+    /// shown; no yes, no skip.
     /// </summary>
     [Fact]
-    public void Start_anyway_skips_the_check_for_its_own_folder_alone()
+    public void Start_anyway_skips_the_check_only_when_not_written_for_its_folder_and_the_files_shown()
     {
-        Assert.True(AxKit.Core.Ai.AiFolderCheck.SameFolder(@"C:\work\ai", @"C:\work\ai"));
-        Assert.True(AxKit.Core.Ai.AiFolderCheck.SameFolder(@"C:\work\ai\", @"c:\WORK\ai"));
-        Assert.False(AxKit.Core.Ai.AiFolderCheck.SameFolder(@"C:\work\ai", @"C:\work\other"));
-        Assert.False(AxKit.Core.Ai.AiFolderCheck.SameFolder(null, @"C:\work\ai"));
+        const string Shown = "MARK-SHOWN";
+        Assert.True(AxKit.Core.Ai.AiFolderCheck.SkipsCheck(new(@"C:\work\ai", Shown, Written: false), @"C:\work\ai", Shown));
+        Assert.True(AxKit.Core.Ai.AiFolderCheck.SkipsCheck(new(@"C:\work\ai\", Shown, Written: false), @"c:\WORK\ai", Shown));
+        Assert.False(AxKit.Core.Ai.AiFolderCheck.SkipsCheck(new(@"C:\work\ai", Shown, Written: false), @"C:\work\other", Shown));
+        Assert.False(AxKit.Core.Ai.AiFolderCheck.SkipsCheck(new(@"C:\work\ai", Shown, Written: false), @"C:\work\ai", "MARK-NOW"));
+        Assert.False(AxKit.Core.Ai.AiFolderCheck.SkipsCheck(new(@"C:\work\ai", Shown, Written: true), @"C:\work\ai", Shown));
+        Assert.False(AxKit.Core.Ai.AiFolderCheck.SkipsCheck(null, @"C:\work\ai", Shown));
     }
 
     [Fact]

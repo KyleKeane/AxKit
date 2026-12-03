@@ -252,7 +252,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-64, axHelp.**
 
-- Does: The snapshot of what AI help's last yes covered in Claude's working folder decides nothing: one missing, not readable or changed by hand, whose own mark is not the agreement's, is not believed, and the question names every file; whether the files are accepted is read from the consent file alone.
+- Does: The snapshot of what AI help's last yes covered in Claude's working folder decides nothing: one missing, not readable or changed by hand, whose own mark is not the agreement's, is not believed, and the question names every file; whether the files are accepted is read from the consent file alone. One that does not read is written fresh at the next yes.
 - Says: Since your last yes, at least one such file changed, came or went, and axKit cannot say which.
 - The file: `AppPaths.AiFolderFilesFile`.
 - Proved by: `AxKit.Tests/AiFolderCheckTests.A_snapshot_that_does_not_match_the_agreement_names_nothing_as_changed`.

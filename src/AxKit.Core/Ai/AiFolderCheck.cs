@@ -46,6 +46,9 @@ public sealed record SinceLastYes(LastYes State, IReadOnlyList<ObeyedFile> New, 
     public static readonly SinceLastYes NotKnown = new(LastYes.ChangesNotKnown, [], [], []);
 }
 
+/// <summary>The user's Start anyway, for the start that follows it: the folder, the mark of the files as they were shown (<see cref="AiFolderCheck.Mark"/>), and whether the consent file took the agreement.</summary>
+public sealed record StartAnyway(string Folder, string Mark, bool Written);
+
 /// <summary>
 /// The files in Claude's working folder that can make Claude Code run something by itself and that axKit did not
 /// write (docs/axKit/ai-help.md AH-7.8; repairs.md R-54): found by name and place alone, each with a hash, and
@@ -85,7 +88,7 @@ public static class AiFolderCheck
     /// <summary>The notice's title (AH-7.8).</summary>
     public const string NoticeTitle = "Claude's working folder holds files that can run commands";
 
-    /// <summary>How many names the notice lists before "and N more".</summary>
+    /// <summary>How many names the notice lists before "and N more", the two settings files and <c>.mcp.json</c> not counted: they are always named (the closing look at c1bb8699, M1).</summary>
     public const int NamesShown = 20;
 
     /// <summary>
@@ -190,13 +193,16 @@ public static class AiFolderCheck
     /// <summary>
     /// The snapshot of what the yes covered (the closing look at 7ac85f6b, M1): the folder's entry in
     /// <paramref name="snapshotFile"/> replaced by the files with their paths and hashes. One not written costs only
-    /// the names next time: it is logged, nothing is said. Whether it was written.
+    /// the names next time: it is logged, nothing is said. A snapshot file that is there and does not read ("{ not
+    /// json", "[]") is written fresh with this folder's entry alone, once, the copy beside it kept (the closing look at
+    /// c1bb8699, L2: until then every later question said "cannot say which"). Whether it was written.
     /// </summary>
     public static bool Remember(string folder, string snapshotFile, IReadOnlyList<ObeyedFile> files)
     {
         var full = FullFolder(folder);
         var written = SettingsFile.Change<AiFolderSnapshot>(snapshotFile, snapshot =>
-            snapshot.Folders = [.. Sound(snapshot).Folders.Where(entry => !Same(entry.Folder, full)), new SnapshotFolder { Folder = full, Files = [.. files] }]);
+            snapshot.Folders = [.. Sound(snapshot).Folders.Where(entry => !Same(entry.Folder, full)), new SnapshotFolder { Folder = full, Files = [.. files] }])
+            || SettingsFile.ReplaceUnread(snapshotFile, new AiFolderSnapshot { Folders = [new SnapshotFolder { Folder = full, Files = [.. files] }] });
         if (!written)
         {
             Log.Error("The snapshot of the working folder's files was not written: the next question names them all");
@@ -253,11 +259,15 @@ public static class AiFolderCheck
         : 3;
 
     /// <summary>
-    /// Whether <paramref name="folder"/>, the working folder resolved now, is the one the user's Start anyway was given
-    /// for (<paramref name="accepted"/>, null when none was): only then does that start skip the check (the closing look
-    /// at 7ac85f6b, L2).
+    /// Whether the start that follows the user's Start anyway (<paramref name="yes"/>, null when there was none) skips
+    /// the check of <paramref name="folder"/>, the working folder resolved now, whose obeyed files make
+    /// <paramref name="markNow"/> (the closing look at c1bb8699, L1). Never after a yes the consent file took:
+    /// <see cref="NotAccepted"/> decides again, and finds the agreement or asks again about what came or changed while
+    /// the notice stood open. A yes the file did not take carries the skip for its own folder alone (the closing look at
+    /// 7ac85f6b, L2) and only while the files obeyed now make the mark of those shown.
     /// </summary>
-    public static bool SameFolder(string? accepted, string folder) => accepted is not null && Same(FullFolder(accepted), FullFolder(folder));
+    public static bool SkipsCheck(StartAnyway? yes, string folder, string markNow) =>
+        yes is { Written: false } && Same(FullFolder(yes.Folder), FullFolder(folder)) && yes.Mark == markNow;
 
     /// <summary>The folder as the snapshot keys it: its full path without a closing separator.</summary>
     private static string FullFolder(string folder) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
@@ -274,9 +284,10 @@ public static class AiFolderCheck
 
     /// <summary>
     /// The notice's text (AH-7.8): how many files, then what changed since the user's last yes (<paramref name="since"/>):
-    /// when it is known, the files new, changed and gone, each under its word, and how many others are as accepted;
-    /// when it is not, every file, with the one sentence of which case it is. At most <see cref="NamesShown"/> names, the
-    /// rest counted; the two settings files and <c>.mcp.json</c> first. Then that Claude Code would obey them from its
+    /// when it is known, the files new, changed and no longer among them, each under its heading, and how many others
+    /// are as accepted; when it is not, every file, with the one sentence of which case it is. The two settings files
+    /// and <c>.mcp.json</c> come first and are always named; the others up to <see cref="NamesShown"/> names over the
+    /// whole notice, the rest counted (the closing look at c1bb8699, M1). Then that Claude Code would obey them from its
     /// start, that they may be the user's own, and what the three choices do.
     /// </summary>
     public static string NoticeText(IReadOnlyList<ObeyedFile> files, SinceLastYes since)
@@ -288,12 +299,18 @@ public static class AiFolderCheck
         var left = NamesShown;
         if (since.State == LastYes.ChangesKnown)
         {
-            text.Append(" Since your last yes:\n");
-            AppendGroup(text, "New:", since.New, ref left);
+            // The closing look at c1bb8699, L6: a settings file that gains hooks is not a new file, and one that lost
+            // them is not gone, so the headings say "among them".
+            text.Append(" Since the last yes axKit kept:\n");
+            AppendGroup(text, "New among them:", since.New, ref left);
             AppendGroup(text, "Changed:", since.Changed, ref left);
-            AppendGroup(text, "Gone:", since.Gone, ref left);
+            AppendGroup(text, "No longer among them:", since.Gone, ref left);
             var others = files.Count - since.New.Count - since.Changed.Count;
-            if (others > 0)
+            if (others > 0 && since.New.Count + since.Changed.Count == 0)
+            {
+                text.Append(others == 1 ? "The one that remains is as you accepted it.\n" : $"The {others} that remain are as you accepted them.\n");
+            }
+            else if (others > 0)
             {
                 text.Append(others == 1 ? "The other file is as you accepted it.\n" : $"The other {others} are as you accepted them.\n");
             }
@@ -314,31 +331,54 @@ public static class AiFolderCheck
         return text.ToString();
     }
 
-    /// <summary>A word on its own line and the files under it, none when there are none.</summary>
-    private static void AppendGroup(StringBuilder text, string word, IReadOnlyList<ObeyedFile> files, ref int left)
+    /// <summary>
+    /// A heading on its own line and the files under it, none when there are none; a group none of whose names is left
+    /// room for is the heading and "N files, not named here." on one line (the closing look at c1bb8699, M1).
+    /// </summary>
+    private static void AppendGroup(StringBuilder text, string heading, IReadOnlyList<ObeyedFile> files, ref int left)
     {
-        if (files.Count > 0)
+        if (files.Count == 0)
         {
-            text.Append(word).Append('\n');
-            AppendNames(text, files, ref left);
+            return;
         }
+
+        if (left == 0 && files.All(file => !AlwaysNamed(file)))
+        {
+            text.Append(heading).Append(' ').Append(files.Count == 1 ? "1 file, not named here.\n" : $"{files.Count} files, not named here.\n");
+            return;
+        }
+
+        text.Append(heading).Append('\n');
+        AppendNames(text, files, ref left);
     }
 
-    /// <summary>The files' names one a line, as many as <paramref name="left"/> allows, the rest counted as "and N more.".</summary>
+    /// <summary>
+    /// The files' names one a line, in the order they come in: the two settings files and <c>.mcp.json</c> always (at
+    /// most three a group), the others as many as <paramref name="left"/> allows, which counts them alone (the closing
+    /// look at c1bb8699, M1); the rest counted as "and N more.".
+    /// </summary>
     private static void AppendNames(StringBuilder text, IReadOnlyList<ObeyedFile> files, ref int left)
     {
-        var shown = Math.Min(files.Count, left);
-        foreach (var file in files.Take(shown))
+        var others = files.Count(file => !AlwaysNamed(file));
+        var shown = Math.Min(others, left);
+        var taken = 0;
+        foreach (var file in files)
         {
-            text.Append(file.Path).Append('\n');
+            if (AlwaysNamed(file) || taken++ < shown)
+            {
+                text.Append(file.Path).Append('\n');
+            }
         }
 
         left -= shown;
-        if (files.Count > shown)
+        if (others > shown)
         {
-            text.Append("and ").Append(files.Count - shown).Append(" more.\n");
+            text.Append("and ").Append(others - shown).Append(" more.\n");
         }
     }
+
+    /// <summary>The two settings files and <c>.mcp.json</c>: named in the notice whatever is left of the cap.</summary>
+    private static bool AlwaysNamed(ObeyedFile file) => Rank(file.Path) < 3;
 
     /// <summary>axKit's two rule files, which the self-repair keeps at axKit's text before every start (AH-7.7).</summary>
     private static bool IsAxKits(string relative) =>

@@ -211,9 +211,11 @@ public sealed class ClipHistoryTests
     }
 
     /// <summary>
-    /// CP-3.6 (found 2026-12-03 by tests/scripts/axClip/03): the window writes the empty history at the start that could
-    /// not open the kept one, as ClipForm does with KeepHistoryNow; the file then holds no history and the next start
-    /// says nothing, Keep history still on, and the copy beside the file keeps the old one.
+    /// CP-3.6 (found 2026-12-03 by tests/scripts/axClip/03; the closing look at c1bb8699, L3 to L5): the window writes the
+    /// empty history at the first showing of the start that could not open the kept one, as ClipForm's StartNote does
+    /// when <see cref="ClipSettings.WritesEmptyHistoryAtStart"/>; a start never shown writes nothing, so the next one
+    /// still says it and still writes; the file then holds no history and the next start says nothing, Keep history
+    /// still on, and the copy beside the file keeps the old one.
     /// </summary>
     [Fact]
     public void The_empty_history_written_at_that_start_is_said_for_one_start()
@@ -222,17 +224,41 @@ public sealed class ClipHistoryTests
         var path = Path.Combine(temp.Path, "axClip.json");
         var text = """{ "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA==" }""";
         File.WriteAllText(path, text);
+        var hidden = ClipSettings.Load(path, out _);
+        Assert.True(hidden.WritesEmptyHistoryAtStart);
+
+        // A start never shown wrote nothing; the next one finds the copy made then, and writes.
         var settings = ClipSettings.Load(path, out var error);
         Assert.True(settings.HistoryNotRead);
         Assert.True(AxKit.Core.SettingsFile.ReadWhole(error));
+        Assert.True(settings.WritesEmptyHistoryAtStart);
 
         Assert.True(settings.Change(path, changed => ((ClipSettings)changed).Keep([])));
         Assert.DoesNotContain("bm90IHByb3RlY3RlZA==", File.ReadAllText(path), StringComparison.Ordinal);
         var next = ClipSettings.Load(path, out _);
         Assert.False(next.HistoryNotRead);
+        Assert.False(next.WritesEmptyHistoryAtStart);
         Assert.True(next.KeepHistory);
         Assert.Empty(next.History);
         Assert.Equal(text, File.ReadAllText(path + ".bad"));
+    }
+
+    /// <summary>
+    /// CP-3.6 (the closing look at c1bb8699, L4): when the copy beside the file cannot be made, the empty history is not
+    /// written at that start: the file keeps the history that could not be opened, and the next start says it again.
+    /// </summary>
+    [Fact]
+    public void Without_the_copy_beside_the_file_the_empty_history_is_not_written()
+    {
+        using var temp = new TempFolder("axclip-tests");
+        var path = Path.Combine(temp.Path, "axClip.json");
+        File.WriteAllText(path, """{ "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA==" }""");
+        // A folder where the copy would go: File.Copy cannot make it.
+        Directory.CreateDirectory(path + ".bad");
+        var settings = ClipSettings.Load(path, out _);
+        Assert.True(settings.HistoryNotRead);
+        Assert.False(settings.UnreadCopyKept);
+        Assert.False(settings.WritesEmptyHistoryAtStart);
     }
 
     /// <summary>CP-3.6: a history this account protected that is no list of items is not read either; one that is off or absent says nothing.</summary>

@@ -341,17 +341,25 @@ simple and manageable." Both uses of the working folder get it: Shift+F1 (AH-6) 
   working folder, each obeyed file's path from the folder and its hash (`AiFolderCheck.Remember`). It is not a trust
   store and decides nothing: the check never reads it. It only lets the notice say what changed, and it is believed
   only while the mark made of its own entries is the agreement's mark (`AiFolderCheck.Compare`). A snapshot that
-  cannot be written costs only the names next time: it is logged, and nothing is said. Before axHelp starts its
+  cannot be written costs only the names next time: it is logged, and nothing is said. A snapshot file that is there
+  and does not read is written fresh at the next yes with that folder's entry alone, its copy kept beside it with
+  `.bad` (`SettingsFile.ReplaceUnread`; the closing look at c1bb8699, L2). Before axHelp starts its
   conversation in the folder (axHelp HE-2.9) and the check returns anything, axHelp's window shows the notice
   **"Claude's working folder holds files that can run commands"** before Claude Code starts. It says how many files
-  there are and that axKit did not write them. Then, with a snapshot that matches the agreement, "Since your last
-  yes:" and the files new, changed and gone since, each under its word ("New:", "Changed:", "Gone:"), the two
-  settings files and `.mcp.json` first within each, and no other file, then "The other N are as you accepted them."
-  Without one (a first yes, an install from before, a snapshot missing, edited by hand or not readable), every file,
-  the two settings files and `.mcp.json` first, after one sentence of which case it is: "axKit keeps no yes of yours
-  for this folder's files." when the consent file holds no agreement for the folder, or "Since your last yes, at
-  least one such file changed, came or went, and axKit cannot say which." when it holds one. At most twenty names,
-  the rest counted ("and N more."); a changed file is never cut while an unchanged one is named. Then that Claude
+  there are and that axKit did not write them. Then, with a snapshot that matches the agreement, "Since the last yes
+  axKit kept:" and the files new, changed and no longer among them since, each under its heading ("New among them:",
+  "Changed:", "No longer among them:"; a settings file that gains hooks is not a new file, and one that lost them is
+  not gone, the closing look at c1bb8699, L6), the two settings files and `.mcp.json` first within each, and no
+  other file, then "The other N are as you accepted them." ("The other file is as you accepted it." for one); when
+  nothing is new or changed, only files no longer among them, "The N that remain are as you accepted them." ("The one
+  that remains is as you accepted it."). Without one (a first yes, an install from before, a snapshot missing, edited
+  by hand or not readable), every file, the two settings files and `.mcp.json` first, after one sentence of which
+  case it is: "axKit keeps no yes of yours for this folder's files." when the consent file holds no agreement for the
+  folder, or "Since your last yes, at least one such file changed, came or went, and axKit cannot say which." when it
+  holds one. The two settings files and `.mcp.json` are always named, in every group and in the list of all files;
+  of the others at most twenty names over the whole notice, the rest counted ("and N more."), and a group none of
+  whose names has room left is its heading and "N files, not named here." ("1 file, not named here.") on one line
+  (the closing look at c1bb8699, M1); a changed file is never cut while an unchanged one is named. Then that Claude
   Code would obey them from its start, and that they may be the user's own;
   that Start anyway "does not ask again until one of these files changes or goes, or a new one comes";
   **Open the folder** (the notice stays), **Start anyway and remember these files**, which keeps the one agreement
