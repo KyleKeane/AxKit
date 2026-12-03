@@ -84,7 +84,9 @@ Every builder and reviewer prompt names these, and `brief-b5.md` ("How to work (
 A release (`release.ps1` at his word only), a sound for a kind of event (his ear), an outside report's work (his signed
 approval), a change of a rule of the bundle, and every choice the return page marks as his. The assistant decides the
 rest, records each decision on the return page with how to turn it back, and asks only through the question tool, one
-question at a time, its recommendation first.
+question at a time, its recommendation first. What a decision of his implies is carried out in full without another
+question (2026-12-03: "let us not seek unnecessary approval for things that are already decided"): a rename's
+baselines, pages and inventories are rewritten as part of the rename.
 
 ## 5. Where each thing is the one source
 
@@ -287,6 +289,9 @@ errors the next time"). A snag that comes back without its tool is a defect of t
 | A test listed script lines by their number, so a wait put in above one refused a push, twice (12-02) | `BareSaidTests` lists by the script and the expectation's words; no test keys a script's line number |
 | A test that showed a window on a desktop of its own from inside the test process passed alone and failed three full runs of ten, refusing two pushes (the thread could not be moved to its desktop, error 170) (12-02) | No unit test moves a thread to a desktop: a behaviour that needs the focus is held by a window script, the unit test reads the source; an unsteady test is caught by running the whole project ten times in a copy, which prints its message |
 | Scripts that are live or NVDA-only pressed Enter or Escape inside a notice's key hold, and 14 failed in the first full pass after the hold (12-02) | A script waits 1100 ms before the key that answers a notice; a change to the hold is followed by an NVDA pass of the live scripts |
+| A builder renamed nine goal titles with the words it was changing, and graph-check held the commit (12-03) | Every brief says: keep each existing `# Goal:` title; a decided rename's titles are changed by the coordinator, with one `graph-check -Write` for that rename (section 12, rule 6) |
+| Two key-hold tests failed in the full run only while the maintainer typed, and a push was refused (12-03) | `KeyMessages.Deliver` asserts the modifiers it set and that no focus arrived, so the failure names its cause; a push check refused with one of those two sentences is run again |
+| The push watched a commit that was no longer HEAD and waited an hour for a build named after a later one (12-02) | Read the pushed id from the push's own output; its item moves the watch to exactly the commit pushed |
 
 ## 11. The hearing checkpoint
 
@@ -305,3 +310,49 @@ before it owes one. A checkpoint, in order:
    meet in daily use first), not as the owed page.
 6. The return page is folded: the stage's entries become one paragraph, and only decisions that change what he hears or
    presses, his privacy or his security stay as entries of their own.
+
+## 12. The coordinator's loop, and where it stops
+
+Written on 2026-12-03 at the maintainer's word, for whichever model coordinates next ("make sure Opus can carry forward
+using whatever guiding principles and practices you are using"): what kept the rounds of 2026-12-02 and 12-03 short,
+and what turned an earlier push into time spirals. The coordinator designs, briefs, checks and records; it builds
+nothing itself beyond a line or two that a look named.
+
+**The loop, one round.** A brief (section 2, step 1) is written before a builder starts, and it holds four things
+without which a round grows: the scope, "Not in this round" with where each left-out thing goes, how to work, and the
+one report wanted. Then: the builder; the coordinator reads the diff of the risky files and writes the changelog line
+and the return page; the commit; the push; the second look by risk; one fix round. While a builder holds the checkout
+the coordinator writes the next brief, the items and the handoff: waiting is never idle, and never a second builder.
+
+**Where it stops.** Each of these is a rule, not a matter of mood:
+
+1. **Two tries, then change the approach.** A problem tried twice without new information is not tried a third time
+   the same way. Write what is ruled out on its item; then either make the failure name its own cause the next time
+   (an assertion, a log line), hand the hunt to an agent in a copy (`git archive` into `%TEMP%`) with a count of runs
+   after which it reports "not reproduced", or park it on the item. (The two key-hold tests of 2026-12-03: 60 runs in
+   a copy, not reproduced, a diagnostic committed, the push went through, the item stayed open.)
+2. **A side finding is an item, at once, and the round goes on.** What a builder, a look or a hunt finds beside its
+   task is written with `tools\item.ps1 new` in the same turn and is not fixed in the round in hand.
+3. **A fix round fixes what the look named.** Its closing look reads the fix and what the fix touches, not the feature
+   afresh. When a look finds a narrower case of a fault already fixed once, the next fix closes the class (a rule in
+   one place and a test over the class), not the instance: a third instance means the fix was an instance again.
+4. **Lows do not start a round.** A Low that is one line goes into the next fix round of the same files; every other
+   Low is a note on the item. A chain of the full class ends when a look finds no High and no Medium.
+5. **Nothing is repaired that a decided stage deletes.** A check that fails in code on its way out is named on its
+   item and left (the screen mode's scripts with Claude Code 2.1.334).
+6. **A generated baseline is not fought.** A builder keeps every existing goal title and row; when a decided rename
+   changes them, the coordinator rewrites the baseline once, for that rename (the maintainer, 2026-12-03: what a
+   decision implies is carried out in full, without another question).
+7. **The checkout belongs to one builder.** Verification beside it happens in a copy of the commit; the coordinator
+   commits a file of its own with `-Paths` and says in the builder's prompt which files will change under it.
+8. **The clock is read at every stage** (the start of a builder, its report, a push): a round that has taken twice the
+   time of the ones before it is stopped and looked at, and a long quiet is a paused session, not a busy one.
+9. **The maintainer is asked only what is his** (section 4), one question at a time; everything else is decided,
+   recorded with how to turn it back, and done. He is told when something starts in the background and when it ends,
+   and at a stable point, "ready for you to test", not before.
+
+**Which model does what, when the session itself runs on Opus.** Opus coordinates and builds from the briefs. The
+second look of the full class is then a fresh agent that never saw the builder's report, told the guarantee and told
+to refute it. A session on the larger model is worth its cost for three things: the design of a stage and its briefs,
+the second looks on trust, secrets, settings, the network and program starts, and any problem on which rule 1 has
+already been used once.
