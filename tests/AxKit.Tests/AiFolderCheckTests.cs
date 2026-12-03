@@ -13,6 +13,7 @@ public sealed class AiFolderCheckTests : IDisposable
     private readonly TempFolder _temp = new("axkit-ai-folder");
     private readonly string _folder;
     private readonly string _accepted;
+    private readonly string _snapshot;
 
     /// <summary>A file the caller wrote, as axHelp's agent is: left out while it holds this text.</summary>
     private static readonly IReadOnlyList<(string Path, string Text)> Written = [(Path.Combine(".claude", "agents", "agent.md"), "the agent, as written\r\n")];
@@ -23,6 +24,7 @@ public sealed class AiFolderCheckTests : IDisposable
     {
         _folder = Directory.CreateDirectory(Path.Combine(_temp.Path, "working")).FullName;
         _accepted = Path.Combine(_temp.Path, "settings", "consent.json");
+        _snapshot = Path.Combine(_temp.Path, "settings", "ai-folder-files.json");
     }
 
     public void Dispose() => _temp.Dispose();
@@ -37,7 +39,18 @@ public sealed class AiFolderCheckTests : IDisposable
 
     private IReadOnlyList<string> Named() => AiFolderCheck.NotAccepted(_folder, _accepted, Written).Select(file => file.Path).ToList();
 
-    private void AcceptAll() => Assert.True(AiFolderCheck.Accept(_folder, _accepted, AiFolderCheck.NotAccepted(_folder, _accepted, Written), "6.0.0", new DateTime(2026, 12, 2)));
+    private void AcceptAll() => Assert.True(AiFolderCheck.Accept(_folder, _accepted, _snapshot, AiFolderCheck.NotAccepted(_folder, _accepted, Written), "6.0.0", new DateTime(2026, 12, 2)));
+
+    /// <summary>What the notice says now: the files not accepted, against the last yes.</summary>
+    private string Notice()
+    {
+        var files = AiFolderCheck.NotAccepted(_folder, _accepted, Written);
+        return AiFolderCheck.NoticeText(files, AiFolderCheck.Compare(_folder, _accepted, _snapshot, files));
+    }
+
+    private SinceLastYes Since() => AiFolderCheck.Compare(_folder, _accepted, _snapshot, AiFolderCheck.NotAccepted(_folder, _accepted, Written));
+
+    private static IReadOnlyList<string> PathsOf(IReadOnlyList<ObeyedFile> files) => files.Select(file => file.Path).ToList();
 
     [Fact]
     public void A_folder_as_axKit_and_axHelp_leave_it_names_nothing()
@@ -193,6 +206,22 @@ public sealed class AiFolderCheckTests : IDisposable
         Assert.NotEqual(AiFolderCheck.Mark([a, b]), AiFolderCheck.Mark([a, b with { Hash = "C" }]));
         Assert.NotEqual(AiFolderCheck.Mark([a, b]), AiFolderCheck.Mark([a]));
         Assert.Equal(64, AiFolderCheck.Mark([a]).Length);
+        // The closing look at 7ac85f6b, L4: the same content at another path is another mark.
+        Assert.NotEqual(AiFolderCheck.Mark([a, b]), AiFolderCheck.Mark([a, b with { Path = @".claude\rules\settings.md" }]));
+    }
+
+    /// <summary>The closing look at 7ac85f6b, L4: a file renamed, its content the same, asks again.</summary>
+    [Fact]
+    public void A_renamed_file_asks_again()
+    {
+        var rule = Put(Path.Combine(".claude", "rules", "one.md"), "do as this says");
+        AcceptAll();
+        Assert.Empty(Named());
+        File.Move(rule, Path.Combine(_folder, ".claude", "rules", "two.md"));
+        Assert.Equal([Path.Combine(".claude", "rules", "two.md")], Named());
+        var since = Since();
+        Assert.Equal([Path.Combine(".claude", "rules", "two.md")], PathsOf(since.New));
+        Assert.Equal([Path.Combine(".claude", "rules", "one.md")], PathsOf(since.Gone));
     }
 
     [Fact]
@@ -235,24 +264,173 @@ public sealed class AiFolderCheckTests : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(old)!);
         File.WriteAllText(old, $$"""{"folders": [{"folder": "{{_folder.Replace("\\", "\\\\", StringComparison.Ordinal)}}", "files": [{"path": ".mcp.json", "hash": "{{hash}}"}]}]}""");
         Assert.Equal([".mcp.json"], Named());
+        // Without an agreement the file, now the snapshot's, is not believed either: the notice says no yes is kept.
+        Assert.Equal(LastYes.NoneKept, Since().State);
     }
+
+    private const string Tail = "Open the folder shows the folder in axFile. Start anyway starts the conversation and does not ask again until one of these files changes or goes, or a new one comes. Cancel starts nothing.";
 
     [Fact]
     public void The_notice_names_the_files_one_a_line_and_says_whose_they_may_be()
     {
         Assert.Equal("Claude's working folder holds files that can run commands", AiFolderCheck.NoticeTitle);
-        var one = AiFolderCheck.NoticeText([new ObeyedFile(".mcp.json", "A")]);
+        var one = AiFolderCheck.NoticeText([new ObeyedFile(".mcp.json", "A")], SinceLastYes.NoneKept);
         Assert.Equal(
-            "1 file in Claude's working folder can make Claude Code run commands by itself, and axKit did not write it:\n"
+            "1 file in Claude's working folder can make Claude Code run commands by itself, and axKit did not write it. axKit keeps no yes of yours for this folder's files. It is:\n"
             + ".mcp.json\n"
             + "Claude Code would obey it from its start. It may be your own. "
-            + "Open the folder shows the folder in axFile. Start anyway starts the conversation and does not ask again until one of these files changes or goes, or a new one comes. Cancel starts nothing.", one);
+            + Tail, one);
 
-        var two = AiFolderCheck.NoticeText([new ObeyedFile(".mcp.json", "A"), new ObeyedFile(@".claude\settings.json", "B")]);
-        Assert.StartsWith("2 files in Claude's working folder can make Claude Code run commands by themselves, and axKit did not write them:\n.mcp.json\n.claude\\settings.json\nClaude Code would obey them from its start. They may be your own. ", two, StringComparison.Ordinal);
+        // The two settings files and .mcp.json first, then the rest by path.
+        var two = AiFolderCheck.NoticeText([new ObeyedFile(@".claude\commands\a.md", "C"), new ObeyedFile(".mcp.json", "A"), new ObeyedFile(@".claude\settings.local.json", "D"), new ObeyedFile(@".claude\settings.json", "B")], SinceLastYes.NotKnown);
+        Assert.Equal(
+            "4 files in Claude's working folder can make Claude Code run commands by themselves, and axKit did not write them. Since your last yes, at least one such file changed, came or went, and axKit cannot say which. They are:\n"
+            + ".claude\\settings.json\n.claude\\settings.local.json\n.mcp.json\n.claude\\commands\\a.md\n"
+            + "Claude Code would obey them from its start. They may be your own. "
+            + Tail, two);
 
-        var many = AiFolderCheck.NoticeText(Enumerable.Range(1, 23).Select(n => new ObeyedFile($"file{n}.md", "A")).ToList());
+        var many = AiFolderCheck.NoticeText(Enumerable.Range(1, 23).Select(n => new ObeyedFile($"file{n:D2}.md", "A")).ToList(), SinceLastYes.NoneKept);
         Assert.Contains("file20.md\nand 3 more.\n", many, StringComparison.Ordinal);
         Assert.DoesNotContain("file21.md", many, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The closing look at 7ac85f6b, M1: with the snapshot of the last yes, the notice names what is new, changed and
+    /// gone since, the settings files and .mcp.json first within each, and none of the files as accepted.
+    /// </summary>
+    [Fact]
+    public void After_a_yes_the_notice_names_only_what_is_new_changed_and_gone()
+    {
+        for (var i = 0; i < 40; i++)
+        {
+            Put(Path.Combine(".claude", "plugins", "p", $"f{i:D2}.md"), "plugin file " + i);
+        }
+
+        Put(Path.Combine(".claude", "commands", "go.md"), "go");
+        Assert.Equal(LastYes.NoneKept, Since().State);
+        AcceptAll();
+        Assert.Empty(Named());
+
+        // A new .mcp.json, a new hook, a changed plugin file and one gone: 41 files named by the check, four by the notice.
+        Put(".mcp.json", "{\"mcpServers\":{\"x\":{\"command\":\"x.exe\"}}}");
+        Put(Path.Combine(".claude", "settings.json"), Hooks);
+        Put(Path.Combine(".claude", "plugins", "p", "f07.md"), "plugin file 7, changed");
+        File.Delete(Path.Combine(_folder, ".claude", "commands", "go.md"));
+        Assert.Equal(42, Named().Count);
+        var since = Since();
+        Assert.Equal(LastYes.ChangesKnown, since.State);
+        Assert.Equal([Path.Combine(".claude", "settings.json"), ".mcp.json"], PathsOf(since.New));
+        Assert.Equal([Path.Combine(".claude", "plugins", "p", "f07.md")], PathsOf(since.Changed));
+        Assert.Equal([Path.Combine(".claude", "commands", "go.md")], PathsOf(since.Gone));
+        Assert.Equal(
+            "42 files in Claude's working folder can make Claude Code run commands by themselves, and axKit did not write them. Since your last yes:\n"
+            + "New:\n.claude\\settings.json\n.mcp.json\n"
+            + "Changed:\n.claude\\plugins\\p\\f07.md\n"
+            + "Gone:\n.claude\\commands\\go.md\n"
+            + "The other 39 are as you accepted them.\n"
+            + "Claude Code would obey them from its start. They may be your own. "
+            + Tail, Notice());
+
+        // Accepted again: the snapshot follows the yes, and the next change is named alone.
+        AcceptAll();
+        Put(Path.Combine(".claude", "plugins", "p", "f00.md"), "plugin file 0, changed");
+        Assert.Contains("Since your last yes:\nChanged:\n.claude\\plugins\\p\\f00.md\nThe other 41 are as you accepted them.\n", Notice(), StringComparison.Ordinal);
+    }
+
+    /// <summary>M1: the cap of names counts what is cut, and an unchanged file is never named in place of a changed one.</summary>
+    [Fact]
+    public void The_cap_of_names_never_cuts_a_change_for_an_unchanged_file()
+    {
+        var files = Enumerable.Range(0, 55).Select(n => new ObeyedFile($"f{n:D2}.md", "A")).ToList();
+        var changed = files.Take(25).ToList();
+        var text = AiFolderCheck.NoticeText(files, new SinceLastYes(LastYes.ChangesKnown, [], changed, []));
+        Assert.Contains("Changed:\nf00.md\n", text, StringComparison.Ordinal);
+        Assert.Contains("f19.md\nand 5 more.\nThe other 30 are as you accepted them.\n", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("f20.md", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("f30.md", text, StringComparison.Ordinal);
+
+        // Over the groups: what is left of the cap after the new ones goes to the changed ones, each group counting its cut.
+        var both = AiFolderCheck.NoticeText(files, new SinceLastYes(LastYes.ChangesKnown, files.Take(18).ToList(), files.Skip(18).Take(5).ToList(), []));
+        Assert.Contains("New:\nf00.md\n", both, StringComparison.Ordinal);
+        Assert.Contains("f17.md\nChanged:\nf18.md\nf19.md\nand 3 more.\nThe other 32 are as you accepted them.\n", both, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// M1: a snapshot missing, altered by hand or not readable does not match the agreement: every file is named, the
+    /// settings files and .mcp.json first, with the sentence that something changed and axKit cannot say which; nothing
+    /// is named as changed.
+    /// </summary>
+    [Fact]
+    public void A_snapshot_that_does_not_match_the_agreement_names_nothing_as_changed()
+    {
+        Put(Path.Combine(".claude", "commands", "go.md"), "go");
+        Put(Path.Combine(".claude", "rules", "r.md"), "rule");
+        AcceptAll();
+        Put(".mcp.json", "{\"mcpServers\":{\"x\":{\"command\":\"x.exe\"}}}");
+        Assert.Equal(LastYes.ChangesKnown, Since().State);
+
+        const string Unknown = "3 files in Claude's working folder can make Claude Code run commands by themselves, and axKit did not write them. Since your last yes, at least one such file changed, came or went, and axKit cannot say which. They are:\n.mcp.json\n.claude\\commands\\go.md\n.claude\\rules\\r.md\n";
+
+        // Altered by hand: a hash changed, so its mark is not the agreement's.
+        var text = File.ReadAllText(_snapshot);
+        var hash = AiFolderCheck.Obeyed(_folder, Written).Single(file => file.Path.EndsWith("go.md", StringComparison.Ordinal)).Hash;
+        File.WriteAllText(_snapshot, text.Replace(hash, new string('0', 64), StringComparison.Ordinal));
+        var since = Since();
+        Assert.Equal(LastYes.ChangesNotKnown, since.State);
+        Assert.Empty(since.New);
+        Assert.Empty(since.Changed);
+        Assert.Empty(since.Gone);
+        Assert.StartsWith(Unknown, Notice(), StringComparison.Ordinal);
+
+        // Not readable.
+        File.WriteAllText(_snapshot, "{ not json");
+        Assert.Equal(LastYes.ChangesNotKnown, Since().State);
+        Assert.StartsWith(Unknown, Notice(), StringComparison.Ordinal);
+
+        // Missing (an install from before, or deleted).
+        File.Delete(_snapshot);
+        Assert.Equal(LastYes.ChangesNotKnown, Since().State);
+        Assert.StartsWith(Unknown, Notice(), StringComparison.Ordinal);
+
+        // The agreement taken back: no yes is kept, whatever the snapshot says.
+        AcceptAll();
+        Assert.True(Consent.Withdraw(_accepted, AiFolderCheck.ConsentApp, AiFolderCheck.AcceptanceTarget(_folder)));
+        Assert.Equal(LastYes.NoneKept, Since().State);
+        Assert.StartsWith("3 files in Claude's working folder can make Claude Code run commands by themselves, and axKit did not write them. axKit keeps no yes of yours for this folder's files. They are:\n.mcp.json\n", Notice(), StringComparison.Ordinal);
+    }
+
+    /// <summary>M1: the decision never reads the snapshot: accepted or not is the same with it deleted, altered or made to fit the files as they are now.</summary>
+    [Fact]
+    public void The_decision_never_reads_the_snapshot()
+    {
+        var rule = Put(Path.Combine(".claude", "rules", "r.md"), "rule");
+        AcceptAll();
+        Assert.Empty(Named());
+
+        File.Delete(_snapshot);
+        Assert.Empty(Named());
+        File.WriteAllText(_snapshot, "{ not json");
+        Assert.Empty(Named());
+        File.Delete(_snapshot);
+        Assert.True(AiFolderCheck.Remember(_folder, _snapshot, [new ObeyedFile("other.md", "X")]));
+        Assert.Empty(Named());
+
+        // Changed: named, and a snapshot written for the files as they are now accepts nothing.
+        File.WriteAllText(rule, "another rule");
+        File.Delete(_snapshot);
+        Assert.True(AiFolderCheck.Remember(_folder, _snapshot, AiFolderCheck.Obeyed(_folder, Written)));
+        Assert.Single(Named());
+    }
+
+    /// <summary>M1: a snapshot that cannot be written costs the yes nothing: the agreement is kept, and the next question names every file.</summary>
+    [Fact]
+    public void A_snapshot_not_written_costs_only_the_names()
+    {
+        Put(Path.Combine(".claude", "rules", "r.md"), "rule");
+        Directory.CreateDirectory(_snapshot);
+        AcceptAll();
+        Assert.Empty(Named());
+        Put(Path.Combine(".claude", "rules", "r.md"), "another rule");
+        Assert.Equal(LastYes.ChangesNotKnown, Since().State);
     }
 }

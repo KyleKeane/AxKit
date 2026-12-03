@@ -163,6 +163,14 @@ public static class AppPaths
     public static string ConsentFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "consent.json");
 
+    /// <summary>
+    /// What AI help's last yes for each working folder covered (docs/axKit/ai-help.md AH-7.8): each obeyed file's path
+    /// from the folder and hash, written after the agreement in <see cref="ConsentFile"/>. It decides nothing (AX-11.5a);
+    /// it only lets the next question name what is new, changed or gone (the closing look at 7ac85f6b, M1).
+    /// </summary>
+    public static string AiFolderFilesFile { get; } =
+        Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "ai-folder-files.json");
+
     /// <summary>The user's own sounds (AX-7.12, 2026-11-24): a WAV file named as a sound plays in its place (<c>Audio/CustomSounds</c>).</summary>
     public static string SoundsFolder { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "sounds");

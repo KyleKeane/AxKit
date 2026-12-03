@@ -34,8 +34,9 @@ does not change what he hears or presses, his privacy or his security is in its 
    trusted for Claude Code, the repositories axGIT trusts, axTask's accepted list actions, the accepted files of
    Claude's working folder. Each is asked once more after the update, and Help, About, Licence lists them; that
    list, which now holds paths, is never offered to AI tools nor read to them. What you could turn back: AI help keeps
-   one yes for the whole working folder, so after any change its question names every file it obeys, not only the
-   changed ones; the file keeps its newest 1,000 agreements of the kinds that can grow, and never drops a first
+   one yes for the whole working folder; after a change its question says which files are new, changed or gone since
+   your yes (from a plain list beside the agreement, `ai-folder-files.json`, which decides nothing and is believed only
+   while it matches the agreement; otherwise the question says it cannot tell and names them all); the file keeps its newest 1,000 agreements of the kinds that can grow, and never drops a first
    connection or an update's terms; a yes that could not be written is said every time, not once. Still missing, on
    an item: a list in a window where each yes can be taken back (today only axClaude's folder has that).
    **How settings are saved changed with it (2026-12-02)**: each change writes its one setting into the file at once,

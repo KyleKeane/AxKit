@@ -252,7 +252,7 @@ public sealed class HelpForm : HotkeyForm
         var agreed = Consent.Given(AppPaths.ConsentFile, Dispatch.Of(Dispatch.AxClaude).Name, ConsentTarget.ClaudeCode.Program);
         var installed = ClaudeCodeProgram.Find(null) is not null;
         if (!HelpSettings.StartsConversationHidden(_startedHidden, _settings.KeepConversationReady, agreed, installed)
-            || Conversation.Next(FindConversation() != 0, ConversationProcessRuns) != ConversationStep.Start)
+            || Conversation.Next(FindConversation() != 0, ConversationProcessRuns, _yesBeingWritten) != ConversationStep.Start)
         {
             Log.Info($"The conversation not started ahead: the setting {(_settings.KeepConversationReady ? "on" : "off")}, agreed {agreed}, Claude Code {(installed ? "found" : "not found")}");
             return;
@@ -314,9 +314,10 @@ public sealed class HelpForm : HotkeyForm
     /// <c>--title axHelp</c> and <c>--message</c>, which continues the folder's last conversation (axClaude FR-9.1).
     /// This window hides first, so that the conversation comes up in front. Before a start, the files in the folder
     /// that Claude Code would obey and the user has not accepted are asked about (HE-2.9, <see cref="AskAboutFiles"/>);
-    /// <paramref name="accepted"/> is the user's Start anyway.
+    /// <paramref name="acceptedFolder"/> is the folder the user's Start anyway was given for: the check is skipped for
+    /// that folder alone (the closing look at 7ac85f6b, L2), and a working folder resolved otherwise since is asked about.
     /// </summary>
-    private void OpenConversation(string? message, bool accepted = false)
+    private void OpenConversation(string? message, string? acceptedFolder = null)
     {
         var shown = Visible;
         if (Visible)
@@ -325,7 +326,7 @@ public sealed class HelpForm : HotkeyForm
         }
 
         var open = FindConversation();
-        var step = Conversation.Next(open != 0, ConversationProcessRuns);
+        var step = Conversation.Next(open != 0, ConversationProcessRuns, _yesBeingWritten);
         if (step == ConversationStep.HandOver)
         {
             // The window brings itself up, hidden or behind others, and puts the focus in its message field (axClaude
@@ -344,8 +345,9 @@ public sealed class HelpForm : HotkeyForm
 
         if (step == ConversationStep.Wait)
         {
-            // Started (the start in the background, or a first press) and its window not made yet: wait for that one
-            // while its process lives, never a second conversation. Nothing is read or written while waiting.
+            // Started (the start in the background, or a first press) and its window not made yet, or the user's Start
+            // anyway still being written (the closing look at 7ac85f6b, L2): wait for that one, never a second
+            // conversation or a second question. Nothing is read or written while waiting.
             After(300, () => OpenConversation(message));
             return;
         }
@@ -356,7 +358,7 @@ public sealed class HelpForm : HotkeyForm
         }
 
         PrepareWorkingFolder(folder);
-        if (!accepted && AiFolderCheck.NotAccepted(folder,AppPaths.ConsentFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files)
+        if (!AiFolderCheck.SameFolder(acceptedFolder, folder) && AiFolderCheck.NotAccepted(folder, AppPaths.ConsentFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files)
         {
             AskAboutFiles(folder, files, message, shown);
             return;
@@ -375,21 +377,33 @@ public sealed class HelpForm : HotkeyForm
     /// </summary>
     private void AskAboutFiles(string folder, IReadOnlyList<ObeyedFile> files, string? message, bool shown)
     {
-        Log.Info($"The conversation waits: {files.Count} files in Claude's working folder that axKit did not write");
+        // What changed since the user's last yes, for the notice's words alone (the closing look at 7ac85f6b, M1).
+        var since = AiFolderCheck.Compare(folder, AppPaths.ConsentFile, AppPaths.AiFolderFilesFile, files);
+        Log.Info($"The conversation waits: {files.Count} files in Claude's working folder that axKit did not write; since the last yes: {since.State}, {since.New.Count} new, {since.Changed.Count} changed, {since.Gone.Count} gone");
         ShowWindowInFront();
-        ShowNotice(new Notice(AiFolderCheck.NoticeTitle, AiFolderCheck.NoticeText(files),
+        ShowNotice(new Notice(AiFolderCheck.NoticeTitle, AiFolderCheck.NoticeText(files, since),
         [
             new OverlayChoice("&Open the folder", OpenAiWorkingFolder, StaysOpen: true),
             new OverlayChoice("&Start anyway and remember these files", () => Do(async () =>
             {
                 // One agreement for the folder in the consent file (bundle AX-11.5a; the second look at 2032522e, M1),
-                // written off the window's thread as axGIT's trust is. One the file did not take is logged there and
-                // counts for this start alone: the next start names the files again. Nothing is said, as before: this
-                // window goes out of sight for the conversation.
-                await Task.Run(() => AiFolderCheck.Accept(folder, AppPaths.ConsentFile, files, BundleInfo.Version, DateTime.Now));
+                // then the snapshot of the files beside it, written off the window's thread as axGIT's trust is. One
+                // the file did not take is logged there and counts for this start alone: the next start names the
+                // files again. Nothing is said, as before: this window goes out of sight for the conversation. While it
+                // is written, a second start waits (_yesBeingWritten; the closing look at 7ac85f6b, L2).
+                _yesBeingWritten = true;
+                try
+                {
+                    await Task.Run(() => AiFolderCheck.Accept(folder, AppPaths.ConsentFile, AppPaths.AiFolderFilesFile, files, BundleInfo.Version, DateTime.Now));
+                }
+                finally
+                {
+                    _yesBeingWritten = false;
+                }
+
                 if (!IsDisposed)
                 {
-                    OpenConversation(message, accepted: true);
+                    OpenConversation(message, acceptedFolder: folder);
                 }
             })),
             new OverlayChoice("&Cancel", () =>
@@ -402,6 +416,12 @@ public sealed class HelpForm : HotkeyForm
             }, IsDefault: true, IsCancel: true),
         ]));
     }
+
+    /// <summary>
+    /// The user's Start anyway is being written (the closing look at 7ac85f6b, L2): a second start in that moment (the
+    /// hotkey, a picture) waits for it, as for a conversation whose window is not made yet, rather than ask again.
+    /// </summary>
+    private bool _yesBeingWritten;
 
     /// <summary>The working folder's two files, written where missing before a start (HE-2.4); a failure is logged, the conversation starts all the same.</summary>
     private static void PrepareWorkingFolder(string folder)

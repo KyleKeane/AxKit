@@ -333,13 +333,26 @@ simple and manageable." Both uses of the working folder get it: Shift+F1 (AH-6) 
   of Claude's working folder, <full path of the folder>", its mark one SHA-256 over every obeyed file's path and hash
   in the ordinal order of the paths (`AiFolderCheck.Mark`), a plain file (bundle AX-5.6). The check
   (`AiFolderCheck.NotAccepted`) reads the consent file fresh and returns every obeyed file unless the folder's
-  agreement has the mark they make now; so after any of them is changed, added or removed it names them all again,
+  agreement has the mark they make now; so after any of them is changed, added or removed it returns them all,
   since one mark cannot tell which changed. An acceptance is one write of the consent file, off the window's thread;
   one the file did not take is written to the log alone, as before (the window is hidden then), and the next start
-  asks again. Before axHelp starts its conversation in the folder (axHelp
-  HE-2.9) and the check returns anything, axHelp's window shows the notice **"Claude's working folder holds files
-  that can run commands"** before Claude Code starts: how many, their names one a line (the first twenty), that
-  axKit did not write them, that Claude Code would obey them from its start, and that they may be the user's own;
+  asks again. After the agreement is written, and only then, axKit writes beside it a snapshot of what the yes
+  covered (the closing look at 7ac85f6b, M1): `ai-folder-files.json` in the settings folder again, one entry per
+  working folder, each obeyed file's path from the folder and its hash (`AiFolderCheck.Remember`). It is not a trust
+  store and decides nothing: the check never reads it. It only lets the notice say what changed, and it is believed
+  only while the mark made of its own entries is the agreement's mark (`AiFolderCheck.Compare`). A snapshot that
+  cannot be written costs only the names next time: it is logged, and nothing is said. Before axHelp starts its
+  conversation in the folder (axHelp HE-2.9) and the check returns anything, axHelp's window shows the notice
+  **"Claude's working folder holds files that can run commands"** before Claude Code starts. It says how many files
+  there are and that axKit did not write them. Then, with a snapshot that matches the agreement, "Since your last
+  yes:" and the files new, changed and gone since, each under its word ("New:", "Changed:", "Gone:"), the two
+  settings files and `.mcp.json` first within each, and no other file, then "The other N are as you accepted them."
+  Without one (a first yes, an install from before, a snapshot missing, edited by hand or not readable), every file,
+  the two settings files and `.mcp.json` first, after one sentence of which case it is: "axKit keeps no yes of yours
+  for this folder's files." when the consent file holds no agreement for the folder, or "Since your last yes, at
+  least one such file changed, came or went, and axKit cannot say which." when it holds one. At most twenty names,
+  the rest counted ("and N more."); a changed file is never cut while an unchanged one is named. Then that Claude
+  Code would obey them from its start, and that they may be the user's own;
   that Start anyway "does not ask again until one of these files changes or goes, or a new one comes";
   **Open the folder** (the notice stays), **Start anyway and remember these files**, which keeps the one agreement
   for them as they were named and starts, and **Cancel**, the answer to Enter and Escape, which starts nothing. When

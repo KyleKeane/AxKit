@@ -69,10 +69,15 @@ Some files in that folder can make Claude Code run commands by itself: a hook in
 a skill, a command, an agent or a rule. When axHelp finds one there that axKit did not write, it asks before it
 starts the conversation, in the notice "Claude's working folder holds files that can run commands", which names the
 files. Open the folder shows them in axFile; Start anyway and remember these files starts the conversation and does
-not ask again until one of them changes or goes, or a new one comes; then it names them all again. Cancel, which
-Enter and Escape choose, starts nothing. The files may well be your own. Your yes to them is kept as one agreement
-in axKit's consent file with your other yeses, and Help, About, Licence lists it as "AI help, the files of Claude's
-working folder" with the folder's path; files remembered before this version are asked about once more.
+not ask again until one of them changes or goes, or a new one comes. When it asks again, it says what changed since
+your last yes: the new files under "New:", the changed ones under "Changed:" and those gone under "Gone:", and how
+many others are as you accepted them. When it cannot tell, because this is the first time or its record of your
+last yes is missing, it names every file and says so in one sentence. The settings files and `.mcp.json` always come
+first. Cancel, which Enter and Escape choose, starts nothing. The files may well be your own. Your yes to them is
+kept as one agreement in axKit's consent file with your other yeses, and Help, About, Licence lists it as "AI help,
+the files of Claude's working folder" with the folder's path; beside it, the file `ai-folder-files.json` in axKit's
+settings folder keeps the names and fingerprints of the files your yes covered, only so that the next question can
+say what changed: it decides nothing. Files remembered before this version are asked about once more.
 
 You can ask about axKit itself: "how do I select several files in axFile?" The folder `documentation` there holds
 axKit's own guides, one file per app and an index, and Claude reads the fitting one before it answers, and says when

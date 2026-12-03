@@ -685,7 +685,7 @@ public abstract partial class AxKitForm
         }
     }
 
-    /// <summary>What the pipe's <c>state</c> reads (MC-6.5): the title, the notice and its text (its title alone for one withheld from the AI tools), the status bar, the focused control and its value, and the fields of a form the notice is (MC-7.10).</summary>
+    /// <summary>What the pipe's <c>state</c> reads (MC-6.5): the title, the notice and its text (its title alone for one withheld from the AI tools, with <c>noticeWithheld</c> true), the status bar, the focused control and its value, and the fields of a form the notice is (MC-7.10).</summary>
     internal object McpState()
     {
         var focused = Control.FromChildHandle(GetFocus());
@@ -694,6 +694,8 @@ public abstract partial class AxKitForm
             title = Text,
             notice = NoticeOpen ? Overlay.Shown?.Title : null,
             noticeText = NoticeTextForAiTools,
+            // A withheld text is told apart from a notice without text (the closing look at 7ac85f6b, L3).
+            noticeWithheld = WithholdsFromAiTools ? true : (bool?)null,
             form = OpenForm()?.Shown().Select(field => new { number = field.Number, name = field.Name, keys = field.Keys, kind = field.Kind, value = field.Value, focused = field.Focused }).ToArray(),
             status = StatusTexts(),
             // The caret's line of a notice withheld from the AI tools is its text too.

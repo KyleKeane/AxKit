@@ -6,7 +6,11 @@ public enum ConversationStep
     /// <summary>The window exists, on view or hidden: it is handed "show" or the "message" and brings itself up.</summary>
     HandOver,
 
-    /// <summary>axHelp started the window's process, which still runs, and the window is not there yet: wait for it.</summary>
+    /// <summary>
+    /// axHelp started the window's process, which still runs, and the window is not there yet; or the user's yes to the
+    /// working folder's files is being written, after which the conversation starts (the closing look at 7ac85f6b, L2):
+    /// wait for it.
+    /// </summary>
     Wait,
 
     /// <summary>No window and no process of axHelp's starting: start the conversation.</summary>
@@ -34,9 +38,9 @@ public enum ConversationEnd
 /// </summary>
 public static class Conversation
 {
-    public static ConversationStep Next(bool windowExists, bool startedProcessRuns) =>
+    public static ConversationStep Next(bool windowExists, bool startedProcessRuns, bool yesBeingWritten) =>
         windowExists ? ConversationStep.HandOver
-        : startedProcessRuns ? ConversationStep.Wait
+        : startedProcessRuns || yesBeingWritten ? ConversationStep.Wait
         : ConversationStep.Start;
 
     public static ConversationEnd AtQuit(bool windowExists, bool startedProcessRuns) =>

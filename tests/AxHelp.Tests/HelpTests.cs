@@ -135,9 +135,23 @@ public sealed class HelpTests : IDisposable
         Assert.Equal([WorkingFolderFiles.AgentPath, Path.Combine(".claude", "settings.json")], named.Select(file => file.Path));
 
         // Start anyway and remember these files: one agreement, silent from then on.
-        Assert.True(AxKit.Core.Ai.AiFolderCheck.Accept(_folder, accepted, named, "6.0.0", new DateTime(2026, 12, 2)));
+        var snapshot = Path.Combine(_folder, "kept", "ai-folder-files.json");
+        Assert.True(AxKit.Core.Ai.AiFolderCheck.Accept(_folder, accepted, snapshot, named, "6.0.0", new DateTime(2026, 12, 2)));
         Assert.Single(AxKit.Core.Consent.Read(accepted));
         Assert.Empty(AxKit.Core.Ai.AiFolderCheck.NotAccepted(_folder, accepted, WorkingFolderFiles.Obeyed));
+    }
+
+    /// <summary>
+    /// The closing look at 7ac85f6b, L2: the start after Start anyway skips the check for the folder the yes was given
+    /// for alone; a working folder resolved otherwise since, or no yes, is checked.
+    /// </summary>
+    [Fact]
+    public void Start_anyway_skips_the_check_for_its_own_folder_alone()
+    {
+        Assert.True(AxKit.Core.Ai.AiFolderCheck.SameFolder(@"C:\work\ai", @"C:\work\ai"));
+        Assert.True(AxKit.Core.Ai.AiFolderCheck.SameFolder(@"C:\work\ai\", @"c:\WORK\ai"));
+        Assert.False(AxKit.Core.Ai.AiFolderCheck.SameFolder(@"C:\work\ai", @"C:\work\other"));
+        Assert.False(AxKit.Core.Ai.AiFolderCheck.SameFolder(null, @"C:\work\ai"));
     }
 
     [Fact]
@@ -213,11 +227,15 @@ public sealed class HelpTests : IDisposable
     [Fact]
     public void A_press_hands_over_to_the_window_waits_for_a_started_process_and_starts_only_when_there_is_neither()
     {
-        Assert.Equal(ConversationStep.HandOver, Conversation.Next(windowExists: true, startedProcessRuns: false));
-        Assert.Equal(ConversationStep.HandOver, Conversation.Next(windowExists: true, startedProcessRuns: true));
+        Assert.Equal(ConversationStep.HandOver, Conversation.Next(windowExists: true, startedProcessRuns: false, yesBeingWritten: false));
+        Assert.Equal(ConversationStep.HandOver, Conversation.Next(windowExists: true, startedProcessRuns: true, yesBeingWritten: false));
         // Started and its window not there yet: wait, however long, never a second start.
-        Assert.Equal(ConversationStep.Wait, Conversation.Next(windowExists: false, startedProcessRuns: true));
-        Assert.Equal(ConversationStep.Start, Conversation.Next(windowExists: false, startedProcessRuns: false));
+        Assert.Equal(ConversationStep.Wait, Conversation.Next(windowExists: false, startedProcessRuns: true, yesBeingWritten: false));
+        Assert.Equal(ConversationStep.Start, Conversation.Next(windowExists: false, startedProcessRuns: false, yesBeingWritten: false));
+        // The closing look at 7ac85f6b, L2: while the user's Start anyway is written, a second start waits for it,
+        // never a second question; a window that exists is handed over to as always.
+        Assert.Equal(ConversationStep.Wait, Conversation.Next(windowExists: false, startedProcessRuns: false, yesBeingWritten: true));
+        Assert.Equal(ConversationStep.HandOver, Conversation.Next(windowExists: true, startedProcessRuns: false, yesBeingWritten: true));
 
         Assert.Equal(ConversationEnd.AskToEnd, Conversation.AtQuit(windowExists: true, startedProcessRuns: true));
         Assert.Equal(ConversationEnd.AskToEnd, Conversation.AtQuit(windowExists: true, startedProcessRuns: false));

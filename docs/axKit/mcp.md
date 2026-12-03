@@ -269,7 +269,9 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   mark, and since 2026-11-11 the menus that hold it; MC-7 runs one) and `axkit_window_said` (what the window announced since the last call, the
   last 50). A notice withheld from the AI tools (`Notice.NotForAiTools`; About, Licence, whose list of the user's
   agreements holds folders, repositories and files, bundle AX-11.5a; the second look at 2032522e, M2): while it is
-  open, the state and a run's answer give its title and never its text, the focused control without its value, the
+  open, the state and a run's answer give its title and never its text, the state with the member `noticeWithheld`
+  true so that a withheld text is told apart from a notice without text (the closing look at 7ac85f6b, L3), the
+  focused control without its value, the
   text answer is an error ("The window shows the user a notice whose text is not given to AI tools."), and what the
   window says is not kept for `axkit_window_said`. The About, Licence item itself is withheld (AK-2.6, exception 3). `axkit_open` (`open`): an app by its verb, only while that app's read is on ("axKit Tools are closed for <app>: ..." otherwise), and never a sensitive app ("axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window.", 2026-12-03; every menu item that opens a sensitive app is withheld from the tools too, `WindowMenu.OpensApp`), on a path or none (axClaude and axTerminal, which start a program as they open, an act, MC-3.1, and axTask on a path, which makes the path its top folder, MC-D12, only after the user's yes, MC-6.5a); the path fully qualified, on this computer
   (`LocalPaths`), through no link (a junction or a symbolic link, which may lead to a share; asked part by part

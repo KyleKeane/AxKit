@@ -80,11 +80,20 @@ expect state kept-repository
 mcp call axkit_window_state {"window":"{window}"}
 expect mcp "notice": "Licence"
 refuse mcp kept-repository
+# The closing look at 7ac85f6b, L3: a withheld text is told apart from a notice without text.
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp "noticeWithheld": true
 mcp call axkit_window_text {"window":"{window}"}
 expect mcp error: The window shows the user a notice whose text is not given to AI tools.
+# The closing look at 7ac85f6b, L4: the text read again with its key (F7, read in full) is said to the user, and after
+# the notice is closed the tool's said holds nothing of the list.
+keys f7
+expect said kept-repository
 wait 1100
 keys escape
 expect focus notes.md
+mcp call axkit_window_said {"window":"{window}"}
+refuse mcp kept-repository
 
 # Check: An axPass window is never listed to axKit Tools while its door is closed
 # MC-4.6: axPass is a sensitive app; its window serves no pipe until the user opens it to axKit Tools, in it.

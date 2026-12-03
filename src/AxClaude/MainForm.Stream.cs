@@ -151,6 +151,8 @@ internal sealed partial class MainForm
     {
         var unsavedYes = _unsavedYes;
         _unsavedYes = false;
+        // One left by a start overtaken while it read the conversations is over with it.
+        _unsavedYesWhileReading = false;
         if (_streamModel is null || _folder is not { } folder)
         {
             return;
@@ -284,6 +286,9 @@ internal sealed partial class MainForm
     {
         var projectFolders = SessionHandover.ProjectFolders(SessionProjectsFolders(), folder);
         var start = ++_streamStarts;
+        // The yes is kept in a field while the conversations are read, never in this closure alone, so that a Forget in
+        // that moment takes it back (the closing look at 7ac85f6b, L1).
+        _unsavedYesWhileReading = unsavedYes;
         Task.Run(() =>
         {
             var found = ConversationChoice.Find(projectFolders);
@@ -294,17 +299,20 @@ internal sealed partial class MainForm
                     return;
                 }
 
+                var carried = _unsavedYesWhileReading;
+                _unsavedYesWhileReading = false;
+
                 Log.Info($"Stream: {found.Count} earlier conversations of the folder offered to resume");
                 if (ConversationChoice.Of(found, DateTime.Now) is not { } choice)
                 {
                     _model.AddSystemLine("This folder has no earlier conversation to resume, so a new one begins.");
                     _claudeArgs = [.. SessionHandover.WithChosen(ClaudeArgs, null)];
-                    _unsavedYes = unsavedYes;
+                    _unsavedYes = carried;
                     StartStream(claude);
                     return;
                 }
 
-                _resuming = (choice, claude, unsavedYes);
+                _resuming = (choice, claude, carried);
                 model.Ask(choice.Question);
                 UpdateStatus();
             });
@@ -816,6 +824,13 @@ internal sealed partial class MainForm
     private bool _unsavedYes;
 
     /// <summary>
+    /// The same yes while the folder's conversations are read for the choice (<see cref="ChooseConversation"/>), until
+    /// the list is shown and carries it in <see cref="_resuming"/>: kept here and not in the reading's closure, so that
+    /// Forget this folder's trust in that moment takes it back (the closing look at 7ac85f6b, L1).
+    /// </summary>
+    private bool _unsavedYesWhileReading;
+
+    /// <summary>
     /// Session, Forget this folder's trust (CC-D5): the window's folder asks again before Claude Code starts in it over
     /// its stream. The agreement is asked of the consent file as it is now and taken back there, off the window's
     /// thread (M1 of the second look at 1efae85d): a folder trusted in another window since is forgotten, one forgotten
@@ -833,8 +848,11 @@ internal sealed partial class MainForm
         // A yes of this start that the consent file did not take, carried while the list of conversations waits, is
         // taken back here too, so that the choice asks again (the second look at 2032522e, L6: it was said "not
         // trusted" and the choice then started without asking).
-        var carried = _unsavedYes || _resuming is { UnsavedYes: true };
+        // So is one while the conversations are still being read (the closing look at 7ac85f6b, L1), which the
+        // reading's continuation takes from its field.
+        var carried = _unsavedYes || _unsavedYesWhileReading || _resuming is { UnsavedYes: true };
         _unsavedYes = false;
+        _unsavedYesWhileReading = false;
         if (_resuming is { } resuming)
         {
             _resuming = (resuming.Choice, resuming.Claude, false);

@@ -7,8 +7,8 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 ## Where it stands
 
-- 63 cases, 54 with a proof, 9 without.
-- A settings file: 31.
+- 64 cases, 55 with a proof, 9 without.
+- A settings file: 32.
 - A key: 2.
 - A remembered path: 3.
 - A data folder or file: 9.
@@ -249,6 +249,14 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Says: <how> in this list now <what it does>. Press it again to do it. (a move or an open); Run <name>? (a program)
 - Proved by: `AxTask.Tests/ActionKeysTests.An_action_is_accepted_whole_for_one_list_and_any_change_to_it_is_not`.
 - From: AX-5.6.
+
+**C-64, axHelp.**
+
+- Does: The snapshot of what AI help's last yes covered in Claude's working folder decides nothing: one missing, not readable or changed by hand, whose own mark is not the agreement's, is not believed, and the question names every file; whether the files are accepted is read from the consent file alone.
+- Says: Since your last yes, at least one such file changed, came or went, and axKit cannot say which.
+- The file: `AppPaths.AiFolderFilesFile`.
+- Proved by: `AxKit.Tests/AiFolderCheckTests.A_snapshot_that_does_not_match_the_agreement_names_nothing_as_changed`.
+- From: AX-11.5a.
 
 ### A settings file: written by two windows
 

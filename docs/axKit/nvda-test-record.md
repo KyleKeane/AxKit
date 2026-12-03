@@ -879,6 +879,22 @@ last folder after it says the folder. Held by `SettingsChangeTests`, `ReportSend
    the system line "Your yes could not be remembered: the consent file could not be written. ...".
 2. By ear, in axFile: Enter on a folder says the folder, its count and the entry as before.
 
+## Owed: AI help's question names what changed; axClip's unread history said for one start (the closing look at 7ac85f6b, 2026-12-03)
+
+The closing look at 7ac85f6b (`docs/axKit/ai-help.md` AH-7.8; `docs/axHelp/SPEC.md` HE-2.9; `docs/axKit/SPEC.md`
+AX-11.5a; `docs/axKit/mcp.md` MC-6.5; `docs/axClip/SPEC.md` CP-3.6): AI help's notice names only what is new, changed
+and gone since the last yes, from a snapshot beside the agreement that decides nothing; a second start waits while the
+yes is written; the state says `noticeWithheld`; axClip writes the empty history at the start that could not open the
+kept one. Held by `AiFolderCheckTests`, `HelpTests`, `ClipHistoryTests`, `tests/scripts/mcp/01-read-and-pair.txt`,
+`tests/scripts/axClip/03-history-not-read.txt` and axClaude's 84 and 85, played on the hidden desktop; nothing was
+heard. Still owed:
+
+1. By ear, in axHelp: a `.mcp.json` in Claude's working folder, the hotkey: the notice says "axKit keeps no yes of yours
+   for this folder's files. It is:" before the name; Start anyway; then a second file under `.claude\commands` and the
+   hotkey again: "Since your last yes:", "New:", the one name, "The other file is as you accepted it.", each line
+   read plainly with the arrows.
+2. By ear, in axHelp: the hotkey pressed twice quickly after Start anyway: one conversation, no second question.
+
 ## Owed: AI help's one yes for the working folder, About, Licence kept from the AI tools (Q2c's fix round, 2026-12-02)
 
 The second look at 2032522e (`docs/axKit/SPEC.md` AX-11.5a, AX-11.8; `docs/axKit/ai-help.md` AH-7.8; `docs/axKit/mcp.md`

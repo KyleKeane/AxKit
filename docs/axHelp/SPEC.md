@@ -221,8 +221,16 @@ agreement (AX-11.4) asked the first time.
   the answer to Enter and Escape, which starts nothing and puts the window back out of sight when it was. Remember
   keeps one agreement of AI help for the folder in the bundle's consent file, its mark one hash over every file's
   path and hash (bundle AX-11.5a, `AiFolderCheck.Accept`; one agreement a file from 2026-12-02 until the second look
-  at 2032522e, M1), written once and off the window's thread; any file changed, added or removed since names them
-  all again. One the file did not take is written to the log alone and asked about at the next start. When there is none, nothing is said and nothing is asked. The start ahead of HE-2.7 never starts in such a folder: it
+  at 2032522e, M1), written once and off the window's thread; any file changed, added or removed since asks again.
+  One the file did not take is written to the log alone and asked about at the next start. After the agreement,
+  the snapshot of what it covered (each file's path and hash, `ai-folder-files.json`; the closing look at 7ac85f6b,
+  M1), which decides nothing: with a snapshot that matches the agreement the notice names only the files new,
+  changed and gone since the last yes, under "New:", "Changed:" and "Gone:", and counts the others; without one it
+  names every file and says once that no yes is kept for the folder's files, or that at least one changed, came or
+  went and axKit cannot say which (AH-7.8 has the words). While the yes is being written a second start (the
+  hotkey, a picture) waits for it rather than ask again, and the start that follows skips the check for the folder
+  the yes was given for alone (`Conversation.Next`'s third input, `AiFolderCheck.SameFolder`; the same look, L2).
+  When there is none, nothing is said and nothing is asked. The start ahead of HE-2.7 never starts in such a folder: it
   writes one log line and leaves the start to the user's next ask, which shows the notice. A conversation that is
   already running is brought up as before, without a check. Pure part tested in `HelpTests` and
   `tests/AxKit.Tests/AiFolderCheckTests`; the notice itself is owed a window check and a hearing with NVDA (no

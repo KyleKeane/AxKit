@@ -297,10 +297,13 @@ stays refused in axChatLocal, and a password field is never read.
 - **Your yeses inside the apps**: `%APPDATA%\AxKit\consent.json`, beside your agreements to programs and updates: the
   folders you let axClaude start Claude Code in, the repositories you let axGIT run git in (with an identity of the
   repository's `.git`), the actions of an axTask list you accepted (a hash alone, nothing of the list) and the files
-  you accepted in Claude's working folder (each file's path and a hash of it, never a file's text). Help, About,
-  Licence lists them all. Earlier versions kept these in the apps' settings files and in
-  `%APPDATA%\AxKit\ai-folder-files.json`; this version neither reads nor writes them there, and you can delete that
-  file.
+  you accepted in Claude's working folder (the folder's path and one hash over its files, never a file's text). Help,
+  About, Licence lists them all. Earlier versions kept these in the apps' settings files; this version neither reads
+  nor writes them there.
+- **What your yes to Claude's working folder covered**: `%APPDATA%\AxKit\ai-folder-files.json`, each accepted file's
+  path in the folder and a hash of it, never a file's text, written after the yes, so that the next question can say
+  which files are new, changed or gone. It decides nothing; deleting it costs only those names next time. (Versions up
+  to 5.10.0 kept their list of accepted files in a file of the same name, which counts for nothing now.)
 - **A file of earlier versions**: `%APPDATA%\AxKit\reports-written.json`, the names of the reports the report form
   had saved. This version neither reads nor writes it: what waits in your reports folder is sent with your next
   report, so keep nothing there that is not a report of yours. You can delete the file.

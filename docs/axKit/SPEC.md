@@ -1933,9 +1933,13 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   - AI help: "the files of Claude's working folder, <full path of the folder>", one agreement for the folder, its mark
     one SHA-256 over every obeyed file's path and content hash in the ordinal order of the paths (docs/axKit/ai-help.md
     AH-7.8; `AiFolderCheck.Mark`, `AiFolderCheck.NotAccepted`, `AiFolderCheck.Accept`). Any of them changed, added or
-    removed gives another mark, and the notice names them all again (the second look at 2032522e, M1: one agreement a
+    removed gives another mark, and the question is asked again (the second look at 2032522e, M1: one agreement a
     file had frozen the window for seconds at a few hundred files and pushed the other agreements out of the file).
-    The yes is one write, off the window's thread.
+    The yes is one write, off the window's thread. After it, beside the consent file, a snapshot of what the yes
+    covered, each file's path and hash (`ai-folder-files.json`, `AiFolderCheck.Remember`; the closing look at
+    7ac85f6b, M1): it is no trust store and decides nothing, the decision never reads it, and the notice believes it
+    only while the mark made of its own entries is the agreement's mark; then it names only what is new, changed and
+    gone since the yes (`AiFolderCheck.Compare`), and otherwise every file with one sentence of which case it is.
   The record gained one member for it, `mark` (written only when there is one): an agreement with a mark counts only
   for the same mark, so a changed file, another `.git` at the path or a changed action is asked about again, and a
   new yes for the same target replaces the old one. Every decision reads the file fresh at the moment it decides,
@@ -1955,8 +1959,10 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   what the window says then is not kept for `axkit_window_said` (docs/axKit/mcp.md MC-6.5). A question to Claude about
   the window (AH-6.2) and a report (RP-4.2) never held it: they carry a notice's title alone.
   An older settings file's member (axClaude's `trustedFolders`, axGIT's `trusted` and `trustedRepositories`, axTask's
-  `acceptedActionKeys`) and the file `ai-folder-files.json` are passed over: they count for nothing and are never
-  written again, and no yes is carried over (each is asked once more). Left where they are, as the user's own lists or
+  `acceptedActionKeys`) and the list of `ai-folder-files.json` written before 2026-12-02 are passed over: they count
+  for nothing, and no yes is carried over (each is asked once more); the file of that name holds AI help's snapshot
+  since the closing look at 7ac85f6b, which decides nothing, and an old list in it is believed by no notice, since no
+  agreement's mark is made of it. Left where they are, as the user's own lists or
   settings and not a yes to a question: axFile's Open with programs, AI help's folders in `ai-help.json` and the AI
   tools' two switches in `mcp.json`.
 - AX-11.6 **Reminders at sign-in.** One line says whose account it is, without a check box: axClaude, on sending
