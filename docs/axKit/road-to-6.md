@@ -397,6 +397,33 @@ The order after them (it replaces P1 to P5 above):
 - After 6.0.0: axSettings (the settings of Windows, Wi-Fi and Bluetooth first) and axKit, the bundle's main app
   (`plan.md`).
 
+### The threat model restated (the maintainer, 2026-12-03)
+
+"With an AI running on device we need to assume that there is a potentially dangerous actor on the computer so we
+should lock down anything they can do, especially with our axKit Tools; but we also must think about their access to
+sensitive data and ensure that anything private is locally managed and only our app can unlock it ... we should hold
+this together with a systematic assurance that we do not violate this accidentally as we continue to develop things."
+
+It joins the sentence of 2026-12-02 (axKit does not defend against code already running as the user), which stays
+true of what axKit can enforce. In three parts:
+
+1. **What axKit itself hands an AI, axKit Tools**: closed by default, per app; a sensitive app only by the user's own
+   command in its window; every command a tool can run is marked, and the dangerous ones are withheld or ask the
+   user first. Tests on the command inventory hold it, and Stage D makes one pass over every command a tool can run.
+2. **What an AI can reach around axKit** (the user's files, his keys) axKit cannot stop. So data is private only when
+   it is locked by a secret he types: KeePass through axPass, and Cryptomator later (`plan.md`). Data encrypted for
+   the Windows account alone (axClip's kept history, axChatLocal's kept conversations) can be read by any program
+   running as him, an AI with a shell included: `PRIVACY.md` and `SECURITY.md` say exactly this, and whether such data
+   moves under a typed secret is decided with the Cryptomator layer.
+3. **The assurance**: the data map with a class for every piece of data and tests holding it (Stage C; its classes
+   gain "sensitive" and "locked by a typed secret"), the audit of every app against it (Stage D), and the push check
+   refusing an undeclared write, outside call or program start (Stage E). All three are in 6.0.0.
+
+His decision the same night on the releases: **6.0.0 is the stable and secure baseline**, and gains from 6.1 the
+security parts alone: a guard so that no workflow opens a sensitive app's door until workflows carry their consent,
+the pass over every command a tool can run, and the plain statement about data encrypted for the account. The
+features, the signing of the program file and the localization stay in 6.1.
+
 ## 5. Target dates (the maintainer, 2026-12-02)
 
 A release is planned by its number and, where the world sets one, by a date: "in our release plan can we also add target
