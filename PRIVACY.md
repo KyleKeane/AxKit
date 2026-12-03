@@ -329,7 +329,10 @@ stays refused in axChatLocal, and a password field is never read.
 - **axClip** keeps its history in memory only and writes no clipboard text to disk: the history ends when axClip
   ends. Keep history between runs, which up to 5.10.0 kept it in axClip's settings file encrypted for your Windows
   account, is removed (2026-12-03); a kept history found in that file is deleted at axClip's first start, with the
-  copy of the file beside it.
+  copy of the file beside it, except in a file left from an earlier version that axClip cannot read: that file and
+  its copy (`axClip.json` and `axClip.json.bad` in `%APPDATA%\AxKit`) are left as they are until you delete them.
+  axClip says the removal the first time you bring it up; a start in the background that ends before that removes it
+  without a word.
 - **axPass** never stores your passwords: KeePassXC's own tool reads and writes your database, and the master password
   goes to it on a pipe. A copied password is marked private for Windows' clipboard history and cleared after 30
   seconds.

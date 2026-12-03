@@ -47,7 +47,10 @@ does not change what he hears or presses, his privacy or his security is in its 
    kept file"): Options, Keep history between runs is gone, and a history kept by 5.10.0 is deleted at axClip's
    first start, said once the first time you bring it up: "The kept clipboard history was removed: axClip now keeps
    its history only while it runs." An axClip that starts hidden and is quit before you ever bring it up has removed
-   the history without that sentence being heard. Still to discuss for 6.1, on its item: protecting the history while
+   the history without that sentence being heard; and a settings file that axClip cannot read at all is left as it
+   is, so a history in such a file stays until you delete `axClip.json` and `axClip.json.bad` yourself (the guide
+   and `PRIVACY.md` say both). A test now fails when code is added to axClip that writes a file or logs anything
+   but fixed words. Still to discuss for 6.1, on its item: protecting the history while
    it is held in memory. The second look at this found one serious fault, mended the same evening before any release: a window that
    could not read its settings file as it opened could later write its empty lists over the file's. Such a window now
    writes nothing into the file, not even its place, and says "Nothing is saved until the app is started again."; and

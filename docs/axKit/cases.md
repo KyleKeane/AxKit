@@ -295,7 +295,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-46, axClip.**
 
-- Does: A settings file in which a version up to 5.10.0 kept the clipboard history between runs loses it at the first start: its two members and the copy beside the file, with .bad at the end of its name, are removed in one change, and the window says it once, at its first showing. A file that held no history loses the members without a word; one that could not be read is left as it is.
+- Does: A settings file in which a version up to 5.10.0 kept the clipboard history between runs loses it at the first start: its members are removed in one change, a copy beside the file, with .bad at the end of its name, is deleted when it names them, and the window says it once, at its first showing, when no history is left in either. A file that held no history loses the members without a word; one that could not be read is left as it is, with its copy; a removal or a delete that failed comes again at the next start.
 - Says: The kept clipboard history was removed: axClip now keeps its history only while it runs.
 - The words in the code: `ClipSettings.KeptHistoryRemovedText`.
 - Proved by: `AxClip.Tests/ClipHistoryTests.A_file_with_a_kept_history_loses_it_and_says_so_once`.

@@ -87,22 +87,37 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   sequence number is taken before and after them, so that a password copied in between is never read with the
   marks of the copy before it.
 - CP-3.4 **The history lives in memory only** (the maintainer's decision of 2026-12-03, CP-D5; `ClipSettings`,
-  tested). axClip writes no clipboard text to disk: the history ends with the process. Options, Keep history between
+  tested). axClip writes no clipboard text to disk: the history ends with the process (held against a later change
+  by `NoClipboardTextOnDiskTests`, which reads axClip's sources for every write of a file and every log line; the
+  closing look at 52d89d62, L7). Options, Keep history between
   runs (3.7.0 to 5.10.0: the history written to `axClip.json`, encrypted for the Windows account, each time an item
   was kept or removed) is removed, with everything that existed only for it: the encrypted items, the 8 MB limit of
   the file, the sentence for a kept history that could not be opened (CP-3.6) and the copy kept beside such a file.
   A settings file that still holds a kept history (an update from 5.10.0 or a development build) loses it at the
-  first start: its two members `keepHistory` and `protectedHistory` and a copy beside the file, `axClip.json.bad`,
-  are removed through one change of the file (`ClipSettings.Load`, `SettingsFile.Change`, `RetiredMembers`), and
-  axClip says once, at its first showing, as its start note (an announcement that interrupts nothing): "The kept
-  clipboard history was removed: axClip now keeps its history only while it runs."
-  (`ClipSettings.KeptHistoryRemovedText`). Nothing is said when the file held no history (`keepHistory` alone, or
-  `protectedHistory` empty or null): the members and the copy are removed without a word. A load that could not read
-  the file writes nothing (bundle AX-5.3): then nothing is removed and nothing is said, and the next start that reads
-  the file removes it. A removal that cannot be written (a read-only file) is logged and tried again at the next
-  start, with nothing said. An axClip started hidden and quit before it was ever shown has removed the history and
-  says nothing of it. The members are then unknown to the settings class: every change passes them over and never
-  writes them again (`WindowSettings.Retire`).
+  first start. **The remover** is the load alone (`ClipSettings.Load`; the closing look at 52d89d62, M1): its
+  retired members, `keepHistory`, `protectedHistory` and the plain `history` a development build of 2026-10-23 wrote
+  (no release did; `RetiredMembers`), are taken out through one change of the file (`SettingsFile.Change`); a change
+  of a setting in the window leaves them in the file as any member this version does not know, so that a removal the
+  load could not write (a read-only file) is logged and comes again at the next start. **The copy** beside the file,
+  `axClip.json.bad`, is judged by what it holds at every load that read the file, whatever the file held: when its
+  text names a retired member (a plain search for the name in quotes, since the copy of a file that did not read may
+  be no JSON) it is deleted; a copy that names none is left; a delete that fails is logged and comes again at the next
+  start, the copy being still there to be found; after a removal not written nothing is deleted. **The sentence**,
+  "The kept clipboard history was removed: axClip now keeps its history only while it runs."
+  (`ClipSettings.KeptHistoryRemovedText`), is said once, at the first showing, as the start note (an announcement
+  that interrupts nothing), when and only when a kept history was found (the file's `protectedHistory` a text with
+  something in it, or a copy that named `protectedHistory`) and after the load neither the file nor the copy holds
+  one: when the file was written and the copy could not be deleted, nothing is said, and the next start deletes the
+  copy and says it then. Nothing is said when no history was found (`keepHistory` alone, `protectedHistory` empty or
+  null, the plain `history`): the members and the copy are removed without a word. A load that could not read the
+  file writes and deletes nothing (bundle AX-5.3): the file and its copy are left as they are and nothing is said, and
+  the next start that reads the file removes it; a history kept in a file that never reads again stays in it and in
+  its copy until the user deletes the two. **The partly read file** (bundle R-52), whose load made the copy: the
+  removal writes the file without the values that did not read and the copy, which holds the history, is deleted, so
+  those values are lost with it, and the error the window shows names no copy (the sentence "A copy is kept as ..."
+  taken out of it by `ClipSettings.Load`; the closing look at 52d89d62, L2). An axClip started hidden (the installer
+  starts it so after an update) says the sentence the first time it is brought up; one quit before it was ever shown
+  has removed the history and says nothing of it.
 - CP-3.5 Options, Pause recording (Ctrl+P): "Recording paused", "Recording" again; it is off at every start.
 - CP-3.6 (Withdrawn on 2026-12-03, with Keep history between runs, CP-3.4.) A kept history that Windows no longer gave
   back (a profile moved to another computer, a password reset) was said once, "The kept clipboard history could not
@@ -147,7 +162,8 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 - CP-6.1 `%APPDATA%\AxKit\axClip.json` (AX-5.3; `ClipSettings`): `fontFamily`, `fontSize`, `fontBold`,
   `checkForUpdates`, `hotkey` (`Ctrl+Shift+Comma`), `startWithWindows` (true), `sayFirstMatch` (true). No clipboard
   text: `keepHistory` and `protectedHistory`, through which a version up to 5.10.0 kept the history encrypted for the
-  Windows account (security audit S-21), are removed at the first start and never written again (CP-3.4).
+  Windows account (security audit S-21), and a development build's plain `history`, are removed by the first load
+  that can write the file, and kept as they were by a change before that (CP-3.4).
 - CP-6.2 Announcements (AX-7.3): the matches as in CP-2.3 and CP-2.4; "Removed"; "Clipboard history
   cleared"; "Recording paused"; "Recording"; "The clipboard history is empty"; "The kept clipboard history was
   removed: axClip now keeps its history only while it runs." (CP-3.4); the Hotkey notice's words (AS-4.2);

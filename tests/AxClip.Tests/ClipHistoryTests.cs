@@ -61,7 +61,9 @@ public sealed class ClipHistoryTests
     [Fact]
     public void Remove_and_clear()
     {
-        var history = new ClipHistory([new ClipEntry("a", Now), new ClipEntry("b", Now), new ClipEntry("a", Now)]);
+        var history = new ClipHistory();
+        history.Add("b", Now);
+        history.Add("a", Now.AddMinutes(1));
         Assert.Equal(["a", "b"], history.Items.Select(item => item.Text));
         history.Remove(history.Items[0]);
         Assert.Equal(["b"], history.Items.Select(item => item.Text));
@@ -135,7 +137,26 @@ public sealed class ClipHistoryTests
         var text = File.ReadAllText(path);
         Assert.Contains("fontSize", text, StringComparison.Ordinal);
         Assert.DoesNotContain("istory", text, StringComparison.Ordinal);
-        Assert.Equal(["keepHistory", "protectedHistory"], ClipSettings.RetiredMembers);
+        Assert.Equal(["keepHistory", "protectedHistory", "history"], ClipSettings.RetiredMembers);
+    }
+
+    /// <summary>
+    /// CP-3.4 (the closing look at 52d89d62, L5): the plain <c>history</c> a development build of 2026-10-23 wrote is
+    /// retired too, removed at the first start without a word, and never written back.
+    /// </summary>
+    [Fact]
+    public void A_plain_history_of_a_development_build_is_removed()
+    {
+        using var temp = new TempFolder("axclip-tests");
+        var path = Path.Combine(temp.Path, "axClip.json");
+        File.WriteAllText(path, """{ "hotkey": "Ctrl+Alt+Shift+V", "history": [ { "text": "axkit plain", "copied": "2026-10-23T14:00:00" } ] }""");
+        var settings = ClipSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.False(settings.KeptHistoryRemoved);
+        var text = File.ReadAllText(path);
+        Assert.DoesNotContain("axkit plain", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("istory", text, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("Ctrl+Alt+Shift+V", settings.HotkeyText);
     }
 
     /// <summary>CP-D1: Windows+Alt+V, the key until 2026-11-14, Ctrl+Shift+Semicolon, until 2026-11-23 (axTemplate's now), and Ctrl+Shift+Apostrophe, until 2026-11-24, are taken over to the new one and saved so; a key the user chose is kept.</summary>
@@ -207,7 +228,7 @@ public sealed class ClipHistoryTests
 
     /// <summary>
     /// CP-3.4: a file without a kept history says nothing; one that holds only the switch (5.10.0 wrote it off, and an
-    /// empty history as null) loses the members and its copy without a word.
+    /// empty history as null) loses the members, and a copy that names only the switch is deleted, without a word.
     /// </summary>
     [Fact]
     public void A_file_without_a_kept_history_says_nothing()
@@ -221,7 +242,7 @@ public sealed class ClipHistoryTests
         foreach (var held in new[] { """{ "keepHistory": false, "protectedHistory": null }""", """{ "keepHistory": true, "protectedHistory": "" }""", """{ "KeepHistory": true }""" })
         {
             File.WriteAllText(path, held);
-            File.WriteAllText(path + ".bad", held);
+            File.WriteAllText(path + ".bad", """{ "KeepHistory": false }""");
             Assert.False(ClipSettings.Load(path, out _).KeptHistoryRemoved);
             Assert.DoesNotContain("istory", File.ReadAllText(path), StringComparison.OrdinalIgnoreCase);
             Assert.False(File.Exists(path + ".bad"));
@@ -259,9 +280,14 @@ public sealed class ClipHistoryTests
         Assert.True(File.Exists(path + ".bad"));
         Assert.True(ClipSettings.Load(path, out _).KeptHistoryRemoved);
         Assert.DoesNotContain("istory", File.ReadAllText(path), StringComparison.OrdinalIgnoreCase);
+        // The copy of the unread file, which held the history too, went with it.
+        Assert.False(File.Exists(path + ".bad"));
     }
 
-    /// <summary>CP-3.4: a removal that cannot be written (a read-only file) says nothing and is tried again at the next start.</summary>
+    /// <summary>
+    /// CP-3.4: a removal that cannot be written (a read-only file) says nothing, deletes nothing, not even a copy that
+    /// names the history (the closing look at 52d89d62, L7), and is tried again at the next start.
+    /// </summary>
     [Fact]
     public void A_removal_not_written_says_nothing_and_comes_again()
     {
@@ -269,11 +295,13 @@ public sealed class ClipHistoryTests
         var path = Path.Combine(temp.Path, "axClip.json");
         const string Kept = """{ "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA==" }""";
         File.WriteAllText(path, Kept);
+        File.WriteAllText(path + ".bad", Kept);
         File.SetAttributes(path, FileAttributes.ReadOnly);
         try
         {
             Assert.False(ClipSettings.Load(path, out _).KeptHistoryRemoved);
             Assert.Equal(Kept, File.ReadAllText(path));
+            Assert.Equal(Kept, File.ReadAllText(path + ".bad"));
         }
         finally
         {
@@ -281,5 +309,118 @@ public sealed class ClipHistoryTests
         }
 
         Assert.True(ClipSettings.Load(path, out _).KeptHistoryRemoved);
+        Assert.False(File.Exists(path + ".bad"));
+    }
+
+    /// <summary>
+    /// CP-3.4 (the closing look at 52d89d62, M1): Load is the one remover. After its own change was not written, a
+    /// later change in the same run (the font here) leaves the two members in the file as it found them, so that the
+    /// next start removes them and says so; the change itself is written.
+    /// </summary>
+    [Fact]
+    public void A_later_change_leaves_the_members_for_the_next_start()
+    {
+        using var temp = new TempFolder("axclip-tests");
+        var path = Path.Combine(temp.Path, "axClip.json");
+        File.WriteAllText(path, """{ "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA==" }""");
+        File.SetAttributes(path, FileAttributes.ReadOnly);
+        ClipSettings settings;
+        try
+        {
+            settings = ClipSettings.Load(path, out _);
+            Assert.False(settings.KeptHistoryRemoved);
+        }
+        finally
+        {
+            File.SetAttributes(path, FileAttributes.Normal);
+        }
+
+        Assert.True(settings.Change(path, changed => changed.FontSize = 12));
+        var text = File.ReadAllText(path);
+        Assert.Contains("fontSize", text, StringComparison.Ordinal);
+        Assert.Contains("protectedHistory", text, StringComparison.Ordinal);
+        Assert.Contains("bm90IHByb3RlY3RlZA==", text, StringComparison.Ordinal);
+
+        var next = ClipSettings.Load(path, out _);
+        Assert.True(next.KeptHistoryRemoved);
+        Assert.Equal(12, next.FontSize);
+        Assert.DoesNotContain("istory", File.ReadAllText(path), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// CP-3.4 (the closing look at 52d89d62, M1): the copy beside the file is judged by what it holds, at every load
+    /// that read the file: one that names the kept history is deleted though the file holds none any more (a copy
+    /// left from an earlier file that did not read), and the start says so; one that names no retired member is left.
+    /// </summary>
+    [Fact]
+    public void A_copy_is_judged_by_what_it_holds()
+    {
+        using var temp = new TempFolder("axclip-tests");
+        var path = Path.Combine(temp.Path, "axClip.json");
+        const string Clean = """{ "hotkey": "Ctrl+Alt+Shift+V" }""";
+        File.WriteAllText(path, Clean);
+        File.WriteAllText(path + ".bad", """{ "keepHistory": true, "protectedHistory": "an older copy" """);
+        Assert.True(ClipSettings.Load(path, out _).KeptHistoryRemoved);
+        Assert.False(File.Exists(path + ".bad"));
+        Assert.Equal(Clean, File.ReadAllText(path));
+
+        // The plain history of a development build: deleted, without a word.
+        File.WriteAllText(path + ".bad", """{ "history": [ { "text": "axkit plain" } ] }""");
+        Assert.False(ClipSettings.Load(path, out _).KeptHistoryRemoved);
+        Assert.False(File.Exists(path + ".bad"));
+
+        // A copy that names no retired member is left, beside a file that held a history as beside one that did not.
+        const string Other = """{ "hotkey": "Ctrl+Alt+Shift+V", "fontSize": "big" }""";
+        File.WriteAllText(path + ".bad", Other);
+        Assert.False(ClipSettings.Load(path, out _).KeptHistoryRemoved);
+        Assert.Equal(Other, File.ReadAllText(path + ".bad"));
+        File.WriteAllText(path, """{ "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA==" }""");
+        Assert.True(ClipSettings.Load(path, out _).KeptHistoryRemoved);
+        Assert.Equal(Other, File.ReadAllText(path + ".bad"));
+    }
+
+    /// <summary>
+    /// CP-3.4 (the closing look at 52d89d62, M1): a copy that cannot be deleted (another program holds it) keeps the
+    /// sentence back, since a kept history is still on the disk; the next start deletes it and says it then.
+    /// </summary>
+    [Fact]
+    public void A_copy_held_open_is_deleted_at_the_next_start()
+    {
+        using var temp = new TempFolder("axclip-tests");
+        var path = Path.Combine(temp.Path, "axClip.json");
+        File.WriteAllText(path, """{ "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA==" }""");
+        File.WriteAllText(path + ".bad", """{ "keepHistory": true, "protectedHistory": "an older copy" }""");
+        using (new FileStream(path + ".bad", FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Assert.False(ClipSettings.Load(path, out _).KeptHistoryRemoved);
+            Assert.DoesNotContain("istory", File.ReadAllText(path), StringComparison.OrdinalIgnoreCase);
+            Assert.True(File.Exists(path + ".bad"));
+        }
+
+        Assert.True(ClipSettings.Load(path, out _).KeptHistoryRemoved);
+        Assert.False(File.Exists(path + ".bad"));
+    }
+
+    /// <summary>
+    /// CP-3.4 (the closing look at 52d89d62, L2): a file read in part (bundle R-52) that holds the kept history. The
+    /// load makes the copy, the removal writes the file without the values that did not read, and the copy, which
+    /// holds the history, is deleted: the error names the values and no copy, and the history is in neither file.
+    /// </summary>
+    [Fact]
+    public void A_partly_read_file_loses_its_copy_and_the_error_names_none()
+    {
+        using var temp = new TempFolder("axclip-tests");
+        var path = Path.Combine(temp.Path, "axClip.json");
+        File.WriteAllText(path, """{ "fontSize": "big", "hotkey": "Ctrl+Alt+Shift+V", "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA==" }""");
+        var settings = ClipSettings.Load(path, out var error);
+        Assert.NotNull(error);
+        Assert.False(AxKit.Core.SettingsFile.NotRead(error));
+        Assert.Contains("fontSize", error, StringComparison.Ordinal);
+        Assert.DoesNotContain("A copy is kept", error, StringComparison.Ordinal);
+        Assert.DoesNotContain(".bad", error, StringComparison.Ordinal);
+        Assert.True(settings.KeptHistoryRemoved);
+        Assert.False(File.Exists(path + ".bad"));
+        Assert.DoesNotContain("istory", File.ReadAllText(path), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("Ctrl+Alt+Shift+V", settings.HotkeyText);
     }
 }

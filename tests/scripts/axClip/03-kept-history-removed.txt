@@ -2,17 +2,18 @@
 # axClip: a settings file in which 5.10.0 kept the history between runs (Keep history between runs, removed on
 # 2026-12-03, the maintainer's decision) loses it at the first start, which says so once at its first showing, and the
 # history starts empty (docs/axClip/nvda-test-plan.md 4.2a; SPEC CP-3.4). The file's protectedHistory here is text no
-# account protected. The hotkey is one nobody uses, as in 01-basics, and every step filters on the script's own text.
+# account protected. The hotkey is one nobody uses, as in 01-basics.
 file home\AxKit\axClip.json {"hotkey": "Ctrl+Alt+Shift+F11", "sayFirstMatch": false, "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA=="}
 
 # Check: A kept history from an earlier version is removed and said once
 start clip
 expect focus Search the clipboard
 expect said The kept clipboard history was removed: axClip now keeps its history only while it runs.
-type axkitremoved
-keys down
-expect said ♪ Edge
-refuse list axkitremoved
+# The file is still there with the hotkey, and holds neither member: findstr finds a text with exit 0, so the second
+# line fails when any word with "istory" in it is left (the closing look at 52d89d62, L7: a list step passed whatever
+# became of the history).
+run findstr /i Ctrl home\AxKit\axClip.json
+run findstr /i istory home\AxKit\axClip.json >nul && exit 1 || exit 0
 
 # Check: The next start says nothing of it
 menu Quit axClip
@@ -22,3 +23,8 @@ expect focus Search the clipboard
 refuse said The kept clipboard history
 menu Quit axClip
 expect closed
+
+# The real path, a start with --hidden as the installer's after an update and the sentence at the first showing, is not
+# played here: a hidden window opens the runner's pipe only when it first shows, so "start clip --hidden" times out
+# (tried 2026-12-03), and "launch" waits for a process that ends. It is owed by ear (docs/axKit/nvda-test-record.md,
+# "Owed: axClip's history in memory only", 3; plan step 4.2a).

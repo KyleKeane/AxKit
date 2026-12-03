@@ -3,7 +3,7 @@ using AxKit.Core;
 
 namespace AxClip.Core;
 
-/// <summary>One item of the history (SPEC.md CP-2.5, CP-3): the copied text and when it was copied, saved as it is (CP-6.1).</summary>
+/// <summary>One item of the history (SPEC.md CP-2.5, CP-3): the copied text and when it was copied, in memory only (CP-3.4).</summary>
 public sealed record ClipEntry(string Text, DateTime Copied)
 {
     public const int LabelLength = 120;
@@ -46,17 +46,6 @@ public sealed class ClipHistory
     public const int MaxItems = 200;
 
     private readonly List<ClipEntry> _items = [];
-
-    public ClipHistory(IEnumerable<ClipEntry>? items = null)
-    {
-        foreach (var item in (items ?? []).Take(MaxItems))
-        {
-            if (!_items.Any(kept => kept.Text == item.Text))
-            {
-                _items.Add(item);
-            }
-        }
-    }
 
     /// <summary>The items, newest first.</summary>
     public IReadOnlyList<ClipEntry> Items => _items;

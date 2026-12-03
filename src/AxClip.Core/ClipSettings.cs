@@ -24,56 +24,78 @@ public sealed class ClipSettings : HotkeySettings
     public const string KeptHistoryRemovedText = "The kept clipboard history was removed: axClip now keeps its history only while it runs.";
 
     /// <summary>
-    /// The two members of the file through which a version up to 5.10.0 kept the history between runs (Keep history
-    /// between runs and the history encrypted for the account): retired, so that they are passed over on read and
-    /// never written back (CP-3.4).
+    /// The members of the file through which an earlier version kept the history between runs: up to 5.10.0 Keep
+    /// history between runs and the history encrypted for the account, and the plain <c>history</c> a development build
+    /// of 2026-10-23 wrote (no release did; the closing look at 52d89d62, L5). <see cref="Load"/> alone takes them out
+    /// of the file (CP-3.4).
     /// </summary>
-    public static readonly IReadOnlyList<string> RetiredMembers = ["keepHistory", "protectedHistory"];
+    public static readonly IReadOnlyList<string> RetiredMembers = ["keepHistory", "protectedHistory", "history"];
+
+    /// <summary>The member that held the kept history itself (5.10.0): what the sentence of <see cref="KeptHistoryRemovedText"/> is about.</summary>
+    private const string HistoryMember = "protectedHistory";
 
     /// <summary>
-    /// This load removed a kept history from the file (CP-3.4): the file held one, and the removal was written. Said
-    /// once, as the window's start note (<see cref="KeptHistoryRemovedText"/>).
+    /// This load removed a kept history (CP-3.4): the file's <c>protectedHistory</c> held one, or the copy beside the
+    /// file named it, and after the load neither the file nor the copy holds one. Said once, as the window's start
+    /// note (<see cref="KeptHistoryRemovedText"/>).
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool KeptHistoryRemoved { get; private set; }
 
     /// <summary>
-    /// The file read and put in order. A file that still holds the two retired members (an update from 5.10.0 or a
-    /// development build) loses them through one <see cref="SettingsFile.Change{T}"/>, and the copy beside it
-    /// (<c>.bad</c>), which can hold an older kept history, is deleted; <see cref="KeptHistoryRemoved"/> when the file
-    /// held a history. A load that could not read the file writes and deletes nothing (bundle AX-5.3), and a change not
-    /// written is logged and tried again at the next start.
+    /// The file read and put in order, and the one remover of a kept history (CP-3.4). A file that still holds a
+    /// retired member (an update from 5.10.0 or a development build) loses them through one
+    /// <see cref="SettingsFile.Change{T}"/>; then, at every load that read the file, the copy beside it (<c>.bad</c>)
+    /// is deleted when it names a retired member. A load that could not read the file writes and deletes nothing
+    /// (bundle AX-5.3); a removal not written deletes nothing either, and a removal or a delete that failed is logged
+    /// and comes again at the next start, since what it was about is still there to be found.
     /// </summary>
     public static ClipSettings Load(string path, out string? error)
     {
         var settings = SettingsFile.Load<ClipSettings>(path, out error);
         var held = HeldHistory(settings);
         var retired = settings.Sanitize();
-        if (retired && !SettingsFile.NotRead(error))
+        if (SettingsFile.NotRead(error))
         {
-            if (SettingsFile.Change<ClipSettings>(path, changed => changed.Sanitize()))
-            {
-                DeleteCopyBeside(path);
-                settings.KeptHistoryRemoved = held;
-                Log.Info(held ? "The kept clipboard history was removed from the settings file" : "The retired Keep history setting was removed from the settings file");
-            }
-            else
-            {
-                Log.Error("The kept clipboard history could not be removed from the settings file; the next start tries again");
-            }
+            return settings;
         }
 
+        if (retired)
+        {
+            if (!SettingsFile.Change<ClipSettings>(path, changed => changed.Sanitize()))
+            {
+                Log.Error("The kept clipboard history could not be removed from the settings file; the next start tries again");
+                return settings;
+            }
+
+            Log.Info("The members of Keep history between runs were removed from the settings file");
+        }
+
+        var copy = RemoveCopyBeside(path);
+        if (copy.Deleted && error is not null)
+        {
+            // The load's copy of a file read in part (R-52), which held the history: SettingsFile.ReadObject's sentence
+            // about it, written there in these words, would name a copy that is gone (the closing look at 52d89d62, L2).
+            error = error.Replace($" A copy is kept as {path}.bad.", string.Empty, StringComparison.Ordinal);
+        }
+
+        settings.KeptHistoryRemoved = (held || copy.NamedHistory) && !copy.HistoryLeft;
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<ClipSettings>(path, settings => { settings.Sanitize(); change(settings); });
+    /// <summary>
+    /// A change of a setting: the file read fresh, its values put in order and the change made. The retired members
+    /// ride along as any member this version does not know: <see cref="Load"/> is the one remover, so a removal it
+    /// could not write comes again at the next start, with its sentence (the closing look at 52d89d62, M1).
+    /// </summary>
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<ClipSettings>(path, settings => { settings.SanitizeHotkey(); change(settings); });
 
     /// <summary>Whether the file held a kept history: its <c>protectedHistory</c> member a text with something in it.</summary>
     private static bool HeldHistory(ClipSettings settings) =>
-        settings.OtherMembers?.FirstOrDefault(member => string.Equals(member.Key, RetiredMembers[1], StringComparison.OrdinalIgnoreCase)) is { Value: { ValueKind: JsonValueKind.String } value }
+        settings.OtherMembers?.FirstOrDefault(member => string.Equals(member.Key, HistoryMember, StringComparison.OrdinalIgnoreCase)) is { Value: { ValueKind: JsonValueKind.String } value }
         && !string.IsNullOrEmpty(value.GetString());
 
-    /// <summary>The values put in order, on every read, a change's fresh read included; whether a retired member was there.</summary>
+    /// <summary>The values put in order and the retired members taken out, on Load's read and its removal's fresh read; whether a retired member was there.</summary>
     private bool Sanitize()
     {
         SanitizeHotkey();
@@ -86,16 +108,53 @@ public sealed class ClipSettings : HotkeySettings
         return retired;
     }
 
-    /// <summary>The copy of the file beside it (<c>axClip.json.bad</c>), deleted: it may hold an older kept history.</summary>
-    private static void DeleteCopyBeside(string path)
+    /// <summary>
+    /// What became of the copy beside the file: whether it named the kept history (<c>protectedHistory</c>), whether
+    /// it was deleted, and whether one that may hold a kept history is still there (not deleted, or not read).
+    /// </summary>
+    private readonly record struct CopyBeside(bool NamedHistory, bool Deleted, bool HistoryLeft);
+
+    /// <summary>
+    /// The copy of the file beside it (<c>axClip.json.bad</c>), judged by what it holds whatever the file held (CP-3.4):
+    /// deleted when its text names a retired member in quotes, a plain search, since the copy of a file that did not
+    /// read may be no JSON; left otherwise. A copy that cannot be read or deleted is logged and found again at the next
+    /// start.
+    /// </summary>
+    private static CopyBeside RemoveCopyBeside(string path)
     {
+        var bad = path + ".bad";
+        string text;
         try
         {
-            File.Delete(path + ".bad");
+            if (!File.Exists(bad))
+            {
+                return new CopyBeside(false, false, false);
+            }
+
+            text = File.ReadAllText(bad);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log.Error("The copy beside axClip's settings file could not be deleted", ex);
+            Log.Error("The copy beside axClip's settings file could not be read; the next start looks at it again", ex);
+            return new CopyBeside(false, false, true);
+        }
+
+        if (!RetiredMembers.Any(name => text.Contains($"\"{name}\"", StringComparison.OrdinalIgnoreCase)))
+        {
+            return new CopyBeside(false, false, false);
+        }
+
+        var namedHistory = text.Contains($"\"{HistoryMember}\"", StringComparison.OrdinalIgnoreCase);
+        try
+        {
+            File.Delete(bad);
+            Log.Info("The copy beside axClip's settings file was deleted, since it held the kept clipboard history or its setting");
+            return new CopyBeside(namedHistory, true, false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Error("The copy beside axClip's settings file, which holds the kept clipboard history or its setting, could not be deleted; the next start tries again", ex);
+            return new CopyBeside(namedHistory, false, namedHistory);
         }
     }
 }

@@ -334,7 +334,7 @@
     {"workflow": "Find and paste something you copied earlier", "goal": "Clear the clipboard history", "script": "tests/scripts/axClip/01-basics.txt", "actions": 3},
     {"workflow": "Find and paste something you copied earlier", "goal": "Hide the window and show it again", "script": "tests/scripts/axClip/01-basics.txt", "actions": 1},
     {"workflow": "Find and paste something you copied earlier", "goal": "Quit axClip", "script": "tests/scripts/axClip/01-basics.txt", "actions": 2},
-    {"workflow": "Copy again, read a long copy, and the history ends with axClip", "goal": "Read a copy of several lines in full", "script": "tests/scripts/axClip/02-history-kept.txt", "actions": 3},
+    {"workflow": "Copy again, read a long copy, and the history ends with axClip", "goal": "Read a copy of several lines in full", "script": "tests/scripts/axClip/02-history-ends-with-axclip.txt", "actions": 3},
     {"workflow": "Narrow the clipboard history with several words", "goal": "Type a second word to narrow the list", "script": "tests/scripts/axClip/04-several-words.txt", "actions": 3},
     {"workflow": "Open a text file in axDown", "goal": "Open axDown with an empty document", "script": "tests/scripts/axDown/01-start.txt", "actions": 0},
     {"workflow": "Open a text file in axDown", "goal": "Open a file in axDown", "script": "tests/scripts/axDown/01-start.txt", "actions": 0},

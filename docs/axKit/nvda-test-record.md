@@ -848,6 +848,9 @@ on the hidden desktop; nothing was heard. Still owed:
    next start (heard by tests/scripts/axClip/03-kept-history-removed.txt).
 2. By ear, in axClip: Options no longer offers Keep history between runs; Alt+O and the arrows read Hotkey, Pause
    recording, Text and the rest.
+3. By ear, the plan's step 4.2b (the closing look at 52d89d62, L7): started with --hidden, as the installer starts it
+   after an update, nothing is said; the hotkey brings it up and the sentence comes after the field's name, once. The
+   window scripts cannot play it: a hidden window opens the runner's pipe only when it first shows.
 
 ## Owed: a sensitive window's door in its Session menu, closed as axClip hides (the second look at 15d63a62, 2026-12-03)
 
