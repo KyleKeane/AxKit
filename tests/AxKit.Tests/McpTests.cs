@@ -325,7 +325,9 @@ public sealed class McpTests
         serve = serve[..serve.IndexOf("\n    }\n", StringComparison.Ordinal)];
         Assert.Equal(1, serve.Split("NamedPipeServerStreamAcl.Create(").Length - 1);
         Assert.Contains("pipe ??= NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous,", serve, StringComparison.Ordinal);
-        Assert.Contains("Answer(pipe);\n                    pipe.Disconnect();", serve, StringComparison.Ordinal);
+        // A client that leaves mid-exchange does not cost the instance: the IOException is taken before Disconnect.
+        Assert.Contains("Answer(pipe);\n                    }\n                    catch (IOException)\n", serve, StringComparison.Ordinal);
+        Assert.Contains("                    }\n\n                    pipe.Disconnect();", serve, StringComparison.Ordinal);
         Assert.DoesNotContain("using var pipe", serve, StringComparison.Ordinal);
 
         Assert.Contains("private const int ReadLimitMs = 2000;", channel, StringComparison.Ordinal);

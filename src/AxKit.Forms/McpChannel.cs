@@ -109,7 +109,16 @@ internal sealed class McpChannel
                     pipe ??= NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, UserPipe.Security());
                     pipe.WaitForConnection();
                     failures = 0;
-                    Answer(pipe);
+                    try
+                    {
+                        Answer(pipe);
+                    }
+                    catch (IOException)
+                    {
+                        // The client left before it sent a whole line or read its answer: the instance is kept and
+                        // disconnected like any other, so that the name stays held (the closing look at 5f017ffe, Low 1).
+                    }
+
                     pipe.Disconnect();
                 }
                 catch (UnauthorizedAccessException ex)
