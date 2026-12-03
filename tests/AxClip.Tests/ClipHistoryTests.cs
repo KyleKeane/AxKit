@@ -210,6 +210,31 @@ public sealed class ClipHistoryTests
         Assert.Equal(text, File.ReadAllText(path + ".bad"));
     }
 
+    /// <summary>
+    /// CP-3.6 (found 2026-12-03 by tests/scripts/axClip/03): the window writes the empty history at the start that could
+    /// not open the kept one, as ClipForm does with KeepHistoryNow; the file then holds no history and the next start
+    /// says nothing, Keep history still on, and the copy beside the file keeps the old one.
+    /// </summary>
+    [Fact]
+    public void The_empty_history_written_at_that_start_is_said_for_one_start()
+    {
+        using var temp = new TempFolder("axclip-tests");
+        var path = Path.Combine(temp.Path, "axClip.json");
+        var text = """{ "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA==" }""";
+        File.WriteAllText(path, text);
+        var settings = ClipSettings.Load(path, out var error);
+        Assert.True(settings.HistoryNotRead);
+        Assert.True(AxKit.Core.SettingsFile.ReadWhole(error));
+
+        Assert.True(settings.Change(path, changed => ((ClipSettings)changed).Keep([])));
+        Assert.DoesNotContain("bm90IHByb3RlY3RlZA==", File.ReadAllText(path), StringComparison.Ordinal);
+        var next = ClipSettings.Load(path, out _);
+        Assert.False(next.HistoryNotRead);
+        Assert.True(next.KeepHistory);
+        Assert.Empty(next.History);
+        Assert.Equal(text, File.ReadAllText(path + ".bad"));
+    }
+
     /// <summary>CP-3.6: a history this account protected that is no list of items is not read either; one that is off or absent says nothing.</summary>
     [Fact]
     public void What_Windows_gives_back_must_be_a_list_of_items_and_no_kept_history_says_nothing()

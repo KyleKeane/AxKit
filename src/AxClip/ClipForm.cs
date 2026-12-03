@@ -42,9 +42,15 @@ public sealed class ClipForm : HotkeyForm
     {
         _settings = settings;
         _history = new ClipHistory(settings.History);
-        // CP-3.6: a kept history that could not be opened is said at the first showing; the hide after it saves the
-        // empty one, so it is said for one start.
+        // CP-3.6: a kept history that could not be opened is said at the first showing, and the empty one is written at
+        // once (the load kept the file as it was beside it), so it is said for one start. Until 6c130610 the hide wrote
+        // the whole settings; since then no hide writes them, and the sentence came at every start (found 2026-12-03,
+        // tests/scripts/axClip/03). A load that could not read the file writes nothing (ChangeSettings, AX-5.3).
         SayAtStart(settings.HistoryNotRead ? ClipSettings.HistoryNotReadText : null);
+        if (settings.HistoryNotRead)
+        {
+            KeepHistoryNow();
+        }
 
         // ---- menus and keys (CP-2.4, CP-5.1, CP-5.2): one command list (docs/axKit/app-kit.md AK-2), each key from the
         // table; the match keys first, as the switch had them ----
