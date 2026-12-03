@@ -43,8 +43,16 @@ does not change what he hears or presses, his privacy or his security is in its 
 
 ## Owed your ear (each is new since 2026-11-26)
 
-7. **A fast run of arrows** in a list or a question's answers: the item you land on is said last (your report).
-8. **The moves and the keys that moved**: Alt+Up and Alt+Down in axDown, in lists (axTask, axFile's Favorites, axMedia's
+7. **The full NVDA pass ran on 2026-12-02**, the first since 2026-11-26 (`nvda-test-record.md`, top): 247 of 271
+   scripts passed at once, and of the 24 that failed, 19 pass after their repair. It found one real fault, made the
+   same day by the fix of the Tab that selected everything and never released: a conversation held its new lines four
+   seconds after the focus moved into it; fixed and heard right. Left: three scripts of the screen mode, which goes,
+   and two of the test runner's. **One thing it showed for you to decide**: a notice holds Enter, Escape and Space for
+   a second after it appears, also a notice you opened yourself from a menu (Help, Keyboard shortcuts; About; Turn on
+   AI tools): press sooner and you hear the Refused sound and the notice stays. Fourteen scripts failed on exactly
+   that. Say if a notice you opened yourself should take its keys at once.
+8. **A fast run of arrows** in a list or a question's answers: the item you land on is said last (your report).
+   **The moves and the keys that moved**: Alt+Up and Alt+Down in axDown, in lists (axTask, axFile's Favorites, axMedia's
    queue) and in axJSON; in axDown a move that would change what the text means is refused with why. axMedia's speed is
    Ctrl+U and Ctrl+Shift+U; axJSON's Choose a value is Ctrl+P, next and previous value Ctrl+D and Ctrl+Shift+D, Add a
    member Ctrl+M. In a JSON file Ctrl+Up and Ctrl+Down go by value: NVDA may read its own line as well.
@@ -55,4 +63,6 @@ does not change what he hears or presses, his privacy or his security is in its 
    time); a form opened on a field, a field reached by its key and a notice's field still select their value on
    purpose. Say if those should stop too, or if Tab into a form's field should select again.
 10. **axChatLocal**: F7 says whether the server listens on this computer alone and whether Windows Firewall blocks its
-    outgoing traffic; a kept conversation opens on the connection you are using, with no question.
+    outgoing traffic; a kept conversation opens on the connection you are using, with no question. And once by hand:
+    Session, Connections, rename a connection and type the new name the moment the form opens: in the NVDA pass the
+    first letters typed in that first fraction of a second did not arrive, twice, and the cause was not found.

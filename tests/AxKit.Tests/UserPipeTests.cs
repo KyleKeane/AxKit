@@ -92,10 +92,12 @@ public sealed class UserPipeTests
         using var squat = WindowsIdentity.RunImpersonated(low, () => new NamedPipeServerStream(name, served, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous));
         Assert.Equal(UserPipe.LowIntegrity, UserPipe.IntegrityOf(squat));
 
+        // Thirty seconds, not five: beside every other test class the thread pool was once too busy to hand over the
+        // connection in five (one full run of twelve, 2026-12-02); alone it takes milliseconds.
         var waited = squat.WaitForConnectionAsync();
         Assert.Null(UserPipe.Connect(name, connected, 2000));
-        await waited.WaitAsync(TimeSpan.FromSeconds(5));
-        Assert.Equal(-1, await Task.Run(squat.ReadByte).WaitAsync(TimeSpan.FromSeconds(5)));
+        await waited.WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.Equal(-1, await Task.Run(squat.ReadByte).WaitAsync(TimeSpan.FromSeconds(30)));
     }
 
     /// <summary>
