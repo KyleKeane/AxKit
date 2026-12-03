@@ -13,6 +13,10 @@
          a Release build, which is what release.ps1 and the workflows run, fails on them. -->
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
+    <!-- NuGet's audit could not fetch the vulnerability data (NU1900, an error fetching it; NU1905, a source that
+         gave none, which is what an unreachable source gives): said, never an error, so that a Release build works
+         offline (local first, SPEC G6); a vulnerability it does find (NU1901 to NU1904) stays an error in Release. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900;NU1905</WarningsNotAsErrors>
   </PropertyGroup>
 
   <!-- Every project is Windows code: the WinForms ones say so by their framework, and this attribute says it for the

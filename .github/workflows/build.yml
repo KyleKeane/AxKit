@@ -49,6 +49,8 @@ jobs:
         #                                     here, this computer has its own (automation.md)
         #   ./tools/script-lint.ps1 -Check    every .ps1 is ASCII, parses, has no local named like a parameter, and
         #                                     no culture's sort in a page script
+        #   ./tools/packages.ps1 -Check       the test projects' lock files hold exactly the packages of
+        #                                     tests/packages-allowed.json
         run: ./tools/pages.ps1 -Check
       - name: Build and test
         # ContinuousIntegrationBuild: deterministic paths; the test packages restore exactly as their lock files say (S-34).

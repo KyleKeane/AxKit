@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Writes every generated page again, in one run; or, with -Check, runs every quick check of the repository at once:
-  the pages, the documents' menu paths, the record of the outside programs and the scripts' rules.
+  the pages, the documents' menu paths, the record of the outside programs, the scripts' rules and the packages.
 
 .DESCRIPTION
   A change to a script, a command, a key or a document often makes several pages stale at once (the workflow pages,
@@ -60,19 +60,21 @@ foreach ($page in $pages) {
 $other = New-Object System.Collections.Generic.List[string]
 # doc-menus: the menu paths the documents name; upstream: the record of the outside programs' verified versions, only
 # that it is well formed (the installed versions are compared by tools\upstream.ps1 alone, never here, since CI's
-# computer has other versions); script-lint: the scripts' rules, each a gotcha of the root CLAUDE.md until 2026-11-16.
+# computer has other versions); script-lint: the scripts' rules, each a gotcha of the root CLAUDE.md until 2026-11-16;
+# packages: the test projects' lock files against the allowed list (the hard blocks of 2026-12-03).
 $fixes = @{
     'doc-menus' = 'correct the menu paths in the documents its lines name'
     'upstream' = 'correct docs\axKit\upstream.json as its lines say'
     'script-lint' = 'correct the scripts as its lines say'
+    'packages' = 'put back a lock file nobody meant to change, or take a wanted update in with tools\packages.ps1 -Write'
 }
-foreach ($name in 'doc-menus', 'upstream', 'script-lint') {
+foreach ($name in 'doc-menus', 'upstream', 'script-lint', 'packages') {
     & (Join-Path $here "$name.ps1") -Check
     if ($LASTEXITCODE -ne 0) { $other.Add("tools\$name.ps1 -Check failed: $($fixes[$name])") }
 }
 
 if ($stalePages.Count -eq 0 -and $other.Count -eq 0) {
-    Write-Host 'Every quick check passed: the pages, the menu paths, the record of the outside programs, the scripts.'
+    Write-Host 'Every quick check passed: the pages, the menu paths, the record of the outside programs, the scripts, the packages.'
     exit 0
 }
 

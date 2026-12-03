@@ -1,0 +1,17 @@
+{
+  "about": "Every package of the test projects' lock files, direct and transitive, as tools/packages.ps1 -Write wrote it. A package or a version not on this list fails the quick checks and the push check; a wanted update is dotnet restore AxKit.sln --force-evaluate, then tools/packages.ps1 -Write, in one commit.",
+  "packages": [
+    { "id": "Microsoft.CodeCoverage", "version": "18.11.0" },
+    { "id": "Microsoft.NET.Test.Sdk", "version": "18.11.0" },
+    { "id": "Microsoft.TestPlatform.ObjectModel", "version": "18.11.0" },
+    { "id": "Microsoft.TestPlatform.TestHost", "version": "18.11.0" },
+    { "id": "xunit", "version": "2.9.3" },
+    { "id": "xunit.abstractions", "version": "2.0.3" },
+    { "id": "xunit.analyzers", "version": "1.18.0" },
+    { "id": "xunit.assert", "version": "2.9.3" },
+    { "id": "xunit.core", "version": "2.9.3" },
+    { "id": "xunit.extensibility.core", "version": "2.9.3" },
+    { "id": "xunit.extensibility.execution", "version": "2.9.3" },
+    { "id": "xunit.runner.visualstudio", "version": "4.0.1" }
+  ]
+}

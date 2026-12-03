@@ -15,8 +15,20 @@
     <!-- A lock file per test project (packages.lock.json, committed), so that a test run years from now restores
          exactly the packages that run today (docs/axKit/longevity.md 3.12); Dependabot moves the lock files with the packages. -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <!-- In CI the lock files are the law: a package that does not match them fails the restore (security audit S-34). -->
-    <RestoreLockedMode Condition="'$(ContinuousIntegrationBuild)' == 'true'">true</RestoreLockedMode>
+    <!-- The lock files are the law, on this computer as in CI (security audit S-34; everywhere since the hard blocks of
+         2026-12-03): a package or a version that is not in a project's committed lock file fails its restore (NU1004).
+         A wanted update is one command, dotnet restore AxKit.sln with NuGet's option force-evaluate (docs/axKit/commands.md
+         writes it out: an XML comment cannot hold its two hyphens), which rewrites the lock files (NuGet's own way past
+         locked mode, and the restore Dependabot runs for its pull requests), then
+         tools/packages.ps1 -Write for the allowed list tests/packages-allowed.json, both in the same commit; the quick
+         checks and the push check refuse lock files and an allowed list that differ. -->
+    <RestoreLockedMode>true</RestoreLockedMode>
+    <!-- NuGet's audit of the test packages against the known vulnerabilities, direct and transitive (the SDK's default
+         for .NET 10, written here so that it does not move with the SDK). A vulnerability found is a warning, an error
+         in Release; an audit that could not fetch its data (NU1900 or NU1905, no network) is never an error: root
+         Directory.Build.props, local first. -->
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
   </PropertyGroup>
 
   <ItemGroup>

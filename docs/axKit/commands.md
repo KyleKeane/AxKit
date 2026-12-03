@@ -16,7 +16,7 @@ points here. Each app's own commands are in its `CLAUDE.md`.
 ## Test
 
 - `test.ps1 [<App>]` first runs every quick check at once, `tools/pages.ps1 -Check` (the generated pages, the menu
-  paths the documents name, the record of the outside programs, the scripts; not with an app named), then every test
+  paths the documents name, the record of the outside programs, the scripts, the packages; not with an app named), then every test
   project in one `dotnet test` over a solution filter of the test projects, written for the run, or one app's
   project, in Release; no test project references `src/AxKit`, so a running axKit's `bin` is never touched. After
   the run it counts the tests' own folders in the temporary folder (the table `$testFolderPrefixes`; every
@@ -32,9 +32,20 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   local variable named like one of its parameters, and a script that takes `-Check` (the page scripts) sorts with
   `Sort-Ordinal` of `tools/ordinal.ps1`, never with `Sort-Object`, whose order differs between Windows PowerShell and
   PowerShell 7; its header says what each rule cost.
+- `tools/packages.ps1 -Check | -Write | -Resolved`: the test projects' packages (the only ones axKit takes) against
+  `tests/packages-allowed.json`, the list it writes. `-Check`, one of the quick checks, compares every committed
+  `packages.lock.json` with the list; `-Resolved`, in the push check, also restores the solution and compares what
+  `dotnet list package --include-transitive --format json` reports; `-Write` writes the list from the lock files.
+  Exit 0 when they agree, 1 when a package came, went or changed (each named), 2 when a file cannot be read. The lock
+  files are held by `RestoreLockedMode` everywhere (`tests/Directory.Build.props`), so a wanted update is two
+  commands in one commit: `dotnet restore AxKit.sln --force-evaluate`, which rewrites the lock files (Dependabot runs
+  the same restore), then `tools\packages.ps1 -Write`. `nuget.config` names nuget.org alone, for every package and
+  for the audit; the root `Directory.Build.targets` fails a project outside `tests` that takes a package, an assembly
+  file or a COM reference (error AXKIT001).
 - The rules of the bundle that the tests hold, read off the sources in `tests/AxKit.Tests`: `LayoutTests` (references
   point one way), `ListTests` (every list is `AxKitList`), `SecondWindowTests` (no message box, dialog or bare form
-  outside its list of files), `StackTests` (no package, WPF or web view outside the tests), `KeyTests` (no key
+  outside its list of files), `StackTests` (no package, WPF or web view outside the tests, and no committed `.dll`, `.exe`, `.nupkg`,
+  `.snupkg`, `.msi` or `.jar`), `GuardTests` (the guard's rows and examples, `tools/hooks/claude-guard.ps1`), `KeyTests` (no key
   collides, and its tables name exactly the apps of `Dispatch.Apps`), `InventoryTests` (every app in every place),
   `NotesTests` (the notes name what exists and stay small), `PrivacyTests` (no e-mail address, account path, GitHub
   token or private key in any file, `.claude` included), `HookTests` and `ReleaseScriptTests` (the hooks' and the
@@ -291,6 +302,14 @@ made up for the occasion.
 - `tools/hooks/claude-powershell-check.ps1`: Claude Code's check before each command of its PowerShell tool
   (`.claude/settings.json`, PreToolUse): a command that does not parse as Windows PowerShell 5.1 is refused with the
   parser's message and how to write it, before any of it runs.
+- `tools/hooks/claude-guard.ps1`: Claude Code's guard before every call of the tools Bash, PowerShell, Read, Edit,
+  Write, Grep, Glob and Agent, in the main session and in every subagent: it reads the call as JSON on its input and
+  refuses it (exit 2, the reason on its error output) or asks the maintainer (exit 0 with an "ask" answer) by the rows
+  of `tools/hooks/claude-guard.json`, G1 to G12, each with its sentence, its reason and examples that must be refused
+  and must pass; what it cannot read passes. `tools/hooks/claude-guard-settings.json` keeps, as data, the hook entry
+  and the deny rules that `.claude/settings.json` carries once the maintainer has copied them in; `GuardTests` holds the
+  table, the examples, the commands of this page that must pass, and the entry; `tools/session-start.ps1` says whether
+  it is installed. What it holds, in short: `working-process.md`, "The hard blocks".
 - `tools/item.ps1` and the commit-msg hook name the three nearest titles when words name no item.
 
 ## Other tools
@@ -304,7 +323,7 @@ made up for the occasion.
   priorities list is beside the repository, that every commit of the push that is no merge names its item (rule 9,
   with the commit hook's passes; the hook itself runs only where it is installed); then the page checks,
   `tools/upstream.ps1 -Check` and `tools/script-lint.ps1`, every one, so that all the stale pages are named at once and
-  in seconds; then `tests/AxKit.Tests` always and the test projects of the apps the pushed commits changed (every
+  in seconds; then `tools/packages.ps1 -Resolved`; then `tests/AxKit.Tests` always and the test projects of the apps the pushed commits changed (every
   project when shared code changed); a failure refuses the push. With a change not committed, or a file never added
   under `src`, `tests`, `tools` or `docs` (it names them), the checks run on a clean copy of HEAD, where such a file
   is missing as it will be on GitHub.
@@ -320,7 +339,9 @@ made up for the occasion.
 - `tools/session-start.ps1`: the start of a working session in one run, its checks in order, each by the script that
   owns it: `git fetch origin` and whether `main` (and the branch in hand) lacks commits of `origin/main`, every
   worktree's branch that holds commits `main` lacks (work finished beside main and never merged), and how GitHub's
-  build of `origin/main` ended; `tools/sync-repos.ps1 -Status`; `tools/reports-check.ps1`;
+  build of `origin/main` ended; whether GitHub's protection of `main` refuses force pushes and its deletion, admins
+  included (read with `gh`, said and passed over without it); whether `.claude/settings.json` runs the guard
+  `tools/hooks/claude-guard.ps1`; `tools/sync-repos.ps1 -Status`; `tools/reports-check.ps1`;
   `tools/outside-check.ps1`; `tools/upstream.ps1`. One line each, starting with what
   was checked and ending with "ok" or with what to do ("code: main is 2 commits behind origin/main: git pull
   --ff-only"; "reports: 1 open report without an item: read it and write its item"), the owning script's own lines

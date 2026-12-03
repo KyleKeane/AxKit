@@ -11,7 +11,9 @@
       privacy, the documents);
     - the test project of every app the pushed commits changed (src\Ax<Name>, src\Ax<Name>.Core or its tests), and
       every test project when a shared piece changed (src\AxKit.Core, src\AxKit.Forms, src\AxKit, Directory.Build.*);
-    - the page checks, tools\upstream.ps1 -Check and tools\script-lint.ps1, as test.ps1 runs them;
+    - the page checks, tools\upstream.ps1 -Check, tools\script-lint.ps1 and tools\packages.ps1 -Check, as test.ps1
+      runs them; then tools\packages.ps1 -Resolved, the packages MSBuild resolves for the whole solution against the
+      allowed list tests\packages-allowed.json;
     - first of all, where the priorities list is beside the repository: that every commit of the push that is no
       merge names its item on a line of its own (CLAUDE.md rule 9), with the passes of the commit-msg hook
       (tools\item-of-commit.ps1). The hook asks it at the commit, but only where it is installed and not past
@@ -142,6 +144,15 @@ Write-Host "Push check: the quick checks, then the test projects $($projects -jo
 & (Join-Path $root 'tools\pages.ps1') -Check
 if ($LASTEXITCODE -ne 0) {
     Write-Host 'Push check: the quick checks above failed; nothing was pushed.'
+    exit 1
+}
+
+# The packages once more, as MSBuild resolves them on this fresh copy (the hard blocks of 2026-12-03): a restore of the
+# whole solution in locked mode, then every package it resolved, direct and transitive, against the allowed list,
+# which the quick checks held to the lock files. A difference refuses the push.
+& (Join-Path $root 'tools\packages.ps1') -Resolved
+if ($LASTEXITCODE -ne 0) {
+    Write-Host 'Push check: the packages MSBuild resolves are not the allowed list''s; nothing was pushed.'
     exit 1
 }
 

@@ -15,7 +15,9 @@
     3. tools\reports-check.ps1: the reports on GitHub against the items of the priorities list (CLAUDE.md rule 9).
     4. tools\outside-check.ps1: no item from an outside report worked on without the maintainer's signed approval.
     5. tools\upstream.ps1: the outside programs' versions against the ones the checks last passed with (rule 12).
-  The first check gives three lines: the code, the worktrees and GitHub's build.
+  The first check gives five lines: the code, the worktrees, GitHub's build, main's protection on GitHub (no force
+  push, no deletion, admins included; asked with gh api, read only) and whether Claude Code's settings run the guard
+  tools\hooks\claude-guard.ps1 (the hard blocks of 2026-12-03, docs/axKit/working-process.md).
 
   It commits nothing and pushes nothing, here or beside; what it changes is what a fetch changes, the remote-tracking
   branches of this repository and of the two beside it. Run twice, it says the same twice. Without the network it says
@@ -151,6 +153,85 @@ if ($hasOrigin) {
             Write-Asked "build: GitHub's build of origin/main ended with $($built.conclusion): read it with gh run view $($built.databaseId) --repo KyleKeane/AxKit --log-failed and repair it before anything else is pushed" @()
         }
     }
+}
+
+# ---- 1c. main's protection on GitHub ----
+# The hard blocks of 2026-12-03: a force push to main or its deletion is refused by GitHub itself, for admins too, so
+# that no session's mistake can rewrite what was released. Classic branch protection is read first; a main without it
+# is asked for the rules of a ruleset that apply to it. Reading the protection takes the owner's rights, which the
+# maintainer's gh has; nothing is changed (a change is his, in the repository's settings).
+
+# What GitHub's answer lacks: one phrase per missing piece, none when main is held. $classic is the branch protection
+# as GitHub gives it, or $null when main has none; $rules the rules of rulesets that apply to main.
+function Get-ProtectionGaps($classic, $rules) {
+    $gaps = @()
+    if ($classic) {
+        if ($classic.allow_force_pushes.enabled) { $gaps += 'force pushes are allowed' }
+        if ($classic.allow_deletions.enabled) { $gaps += 'deletion is allowed' }
+        if (-not $classic.enforce_admins.enabled) { $gaps += 'admins are not included' }
+        return $gaps
+    }
+    $types = @($rules | ForEach-Object { "$($_.type)" })
+    if ($types -notcontains 'non_fast_forward') { $gaps += 'force pushes are allowed' }
+    if ($types -notcontains 'deletion') { $gaps += 'deletion is allowed' }
+    return $gaps
+}
+
+if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
+    Write-Host 'main''s protection: gh is not on this computer: not checked.'
+} else {
+    # Outside call, program, gh: reads main's branch protection on GitHub; read only.
+    $answer = (@(& gh api repos/KyleKeane/AxKit/branches/main/protection 2>&1 | ForEach-Object { "$_" }) -join "`n").Trim()
+    $protectionCode = $LASTEXITCODE
+    $classic = $null
+    $rules = @()
+    $known = $false
+    if ($protectionCode -eq 0 -and $answer.StartsWith('{')) {
+        try { $classic = $answer | ConvertFrom-Json; $known = $true } catch { $known = $false }
+    } elseif ($answer -match 'Branch not protected') {
+        # Outside call, program, gh: reads the rules of the rulesets that apply to main; read only.
+        $ruleAnswer = (@(& gh api repos/KyleKeane/AxKit/rules/branches/main 2>&1 | ForEach-Object { "$_" }) -join "`n").Trim()
+        if ($LASTEXITCODE -eq 0 -and $ruleAnswer.StartsWith('[')) {
+            try { $rules = @($ruleAnswer | ConvertFrom-Json); $known = $true } catch { $known = $false }
+        }
+    }
+    if (-not $known) {
+        Write-Host 'main''s protection: GitHub could not be asked (no network, gh signed out, or no owner''s rights): not checked.'
+    } else {
+        $gaps = @(Get-ProtectionGaps $classic $rules)
+        $how = if ($classic) { 'branch protection' } else { 'a ruleset' }
+        if ($gaps.Count -eq 0) {
+            Write-Host "main's protection: $how refuses force pushes and deletion, admins included: ok"
+        } else {
+            Write-Asked "main's protection on GitHub lacks: $($gaps -join ', '): the maintainer sets it in the repository's Settings, Branches or Rules, for main (no force pushes, no deletion, no bypass for admins)" @()
+        }
+    }
+}
+
+# ---- 1d. the guard in Claude Code's settings ----
+# tools\hooks\claude-guard.ps1 refuses what an agent never does (G1 to G12, tools\hooks\claude-guard.json); it holds only
+# while .claude\settings.json runs it before every tool call, failing closed. The maintainer installs that file; until
+# he has, this line says so every session (GuardTests holds the entry's shape either way).
+
+$installed = $false
+$settingsFile = Join-Path $root '.claude\settings.json'
+if (Test-Path -LiteralPath $settingsFile) {
+    try {
+        $settings = [IO.File]::ReadAllText($settingsFile) | ConvertFrom-Json
+        foreach ($entry in @($settings.hooks.PreToolUse)) {
+            foreach ($hook in @($entry.hooks)) {
+                $named = "$($hook.command) $(@($hook.args) -join ' ')"
+                if ($named -match 'tools/hooks/claude-guard\.ps1' -and "$($hook.onFailure)" -eq 'block') { $installed = $true }
+            }
+        }
+    } catch {
+        $installed = $false
+    }
+}
+if ($installed) {
+    Write-Host 'guard: installed in .claude/settings.json: ok'
+} else {
+    Write-Asked 'guard: NOT installed: the hook''s entry is missing from .claude/settings.json (the maintainer copies C:\Temp\axkit-tools\settings-proposed.json over it)' @()
 }
 
 # ---- 2. the repositories beside this one, as they stand ----

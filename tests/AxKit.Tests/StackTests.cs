@@ -53,6 +53,52 @@ public sealed partial class StackTests
         Assert.True(problems.Count == 0, "A web view (NVDA reads native controls reliably; a browser inside a window it does not): " + string.Join("; ", problems));
     }
 
+    /// <summary>
+    /// No built program or package is committed (the hard blocks, 2026-12-03): nothing comes into the repository that
+    /// was not built from its sources. Every tracked file is asked of git; a copy without git's history (git archive)
+    /// is read from the disk, the folders git ignores left out. There is no exception today: the Windows SDK's
+    /// packaging tools of <c>tools/sdk</c> are fetched by <c>tools/get-sdk-tools.ps1</c> and ignored, and the build's
+    /// output is in bin, obj and publish.
+    /// </summary>
+    [Fact]
+    public void No_tracked_file_is_a_program_or_a_package()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        string[] kinds = [".dll", ".exe", ".nupkg", ".snupkg", ".msi", ".jar"];
+        var found = TrackedFiles(root).Where(file => kinds.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase)).ToList();
+        Assert.True(found.Count == 0, "A program or a package is committed (axKit takes nothing that is not built from its sources; build it, or fetch it with a script as tools/get-sdk-tools.ps1 does): " + string.Join(", ", found));
+    }
+
+    /// <summary>The repository's files as git tracks them; without git, the files on disk outside what git ignores.</summary>
+    private static List<string> TrackedFiles(string root)
+    {
+        try
+        {
+            var start = new System.Diagnostics.ProcessStartInfo("git");
+            foreach (var argument in new[] { "-C", root, "ls-files", "-z" })
+            {
+                start.ArgumentList.Add(argument);
+            }
+
+            // Outside call, program, git: lists the files this repository tracks.
+            var result = AxKit.Core.ProcessRun.Run(start, [], TimeSpan.FromSeconds(60));
+            if (!result.Stopped && result.ExitCode == 0 && result.Output.Length > 0)
+            {
+                return [.. result.Output.Split('\0', StringSplitOptions.RemoveEmptyEntries)];
+            }
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // No git on this computer: the disk is read below.
+        }
+
+        var separator = Path.DirectorySeparatorChar;
+        string[] ignored = ["bin", "obj", ".git", ".vs", "publish", "artifacts", "TestResults", "sdk", "manual_tests"];
+        return [.. Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
+            .Select(file => Path.GetRelativePath(root, file))
+            .Where(file => !file.Split(separator).Any(part => ignored.Contains(part, StringComparer.OrdinalIgnoreCase)))];
+    }
+
     /// <summary>The files of the patterns under <c>src</c> and <c>tools</c>, and those in the repository's root folder itself; build output left out.</summary>
     private static IEnumerable<string> FilesOutsideTests(string root, params string[] patterns)
     {

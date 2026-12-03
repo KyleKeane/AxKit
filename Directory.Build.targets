@@ -1,0 +1,28 @@
+<Project>
+
+  <!-- Nothing from outside .NET in a project that ships or builds axKit (the root CLAUDE.md, Stack and constraints: zero
+       third-party runtime dependencies, no NuGet package; the hard blocks of 2026-12-03, docs/axKit/working-process.md).
+       Every project that is not under tests\ fails its restore and its build, before anything is downloaded, when it
+       has a package reference the SDK did not add itself, a reference to an assembly by its file (a HintPath), or a COM
+       reference. StackTests reads the project files for the same words; this is the build's own refusal, which also
+       sees what an imported file or a property adds.
+
+       What is allowed, and why: a package reference the SDK marks IsImplicitlyDefined (the platform's own packs and
+       tasks, which it adds for publishing, trimming or a runtime), and a reference without a HintPath (a framework
+       assembly by name). On 2026-12-03 no project outside tests\ had any of the three, so nothing else is allowed. The
+       test projects take their three packages from tests/Directory.Build.props, held by their lock files and by
+       tests/packages-allowed.json (tools/packages.ps1). -->
+  <Target Name="AxKitTakesNoOutsideCode"
+          BeforeTargets="CollectPackageReferences;ResolveAssemblyReferences;ResolveComReferences;BeforeBuild"
+          Condition="!$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '$(MSBuildProjectDirectory)').StartsWith('tests'))">
+    <ItemGroup>
+      <_AxKitOutsidePackage Include="@(PackageReference)" Condition="'%(PackageReference.IsImplicitlyDefined)' != 'true'" />
+      <_AxKitOutsideAssembly Include="@(Reference)" Condition="'%(Reference.HintPath)' != ''" />
+      <_AxKitOutsideCom Include="@(COMReference);@(COMFileReference)" />
+    </ItemGroup>
+    <Error Code="AXKIT001" Condition="'@(_AxKitOutsidePackage)' != ''" Text="$(MSBuildProjectName) takes the package @(_AxKitOutsidePackage, ', '), and axKit takes no package outside its test projects: write the code, or call Windows through P/Invoke (the root CLAUDE.md, Stack and constraints)." />
+    <Error Code="AXKIT001" Condition="'@(_AxKitOutsideAssembly)' != ''" Text="$(MSBuildProjectName) references the assembly file of @(_AxKitOutsideAssembly, ', '), and axKit takes no code that is not built from its sources: take the reference out (the root CLAUDE.md, Stack and constraints)." />
+    <Error Code="AXKIT001" Condition="'@(_AxKitOutsideCom)' != ''" Text="$(MSBuildProjectName) has the COM reference @(_AxKitOutsideCom, ', '), and axKit declares the COM interfaces it calls in its own code: take the reference out (the root CLAUDE.md, Stack and constraints)." />
+  </Target>
+
+</Project>
