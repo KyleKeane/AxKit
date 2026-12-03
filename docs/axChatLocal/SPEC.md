@@ -372,8 +372,11 @@ Non-goals:
   docs/axKit/mcp.md MC-4.6; until 2026-12-03 a row of the apps that were never read). Its window records no
   announcement in its recent actions, only its commands and the titles of its notices (RP-4.2); serves no pipe to
   axKit Tools, which never list, read or run anything in it, but while the user has opened it to them, in it, with
-  axKit menu, axKit Tools, Open this window to axKit Tools, until it closes (no tool opens axChatLocal, and no file or
-  action for all apps opens its door); refuses AI help, Shift+F1
+  Session, Open this window to axKit Tools (W, since Start the server has the T), until the user chooses Session,
+  Close this window to axKit Tools (W) or the window closes (no tool opens axChatLocal, no file or action for all apps
+  opens its door, and no AI tool drafts a report in it; the two items were in the axKit menu's axKit Tools until the
+  second look at 15d63a62, which holds one item in their place now, This app is sensitive: Session, Open this window
+  to axKit Tools, saying that and nothing else); refuses AI help, Shift+F1
   and every other ask, with "AI help is not offered in axChatLocal: what this window holds stays on this computer"
   (ai-help.md AH-1.5); and its report form says "Nothing of the conversation is in this report: axChatLocal adds its
   commands and the titles of its notices alone." as it opens. `PrivateWindowsTests` keeps the next app of the kind

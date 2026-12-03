@@ -276,11 +276,13 @@ can control this app (Read on, Control on and Off for all apps set every app at 
 program that runs under your Windows account, an AI tool such as Claude Code and any other program of yours, can read
 what that app's windows show and open the app (`docs/axKit/mcp.md`): the switch is the permission, and no tool is
 asked about one by one. axClip, axPass and axChatLocal are sensitive apps: no file and no action for all apps opens
-them; a window of theirs is read only after you open it to axKit Tools in that window (axKit menu, axKit Tools, Open
-this window to axKit Tools), until you close it there or the window closes, and no tool opens one. This happens through named pipes
+them; a window of theirs is read only after you open it to axKit Tools in that window (Session, Open this window to
+axKit Tools), until you close it there or the window closes or hides, no tool opens one, and no AI tool drafts a
+report in one. This happens through named pipes
 for your Windows account alone, never over the network, and no other Windows account can open them or stand in for them; what the tool then does with what it read is under its own
 terms (Claude Code: Anthropic's). While any app's read is on, every axClaude window, axHelp's conversation among them, starts Claude Code with them loaded: a file on your computer, `claude-mcp.json` in `%LOCALAPPDATA%\AxKit`, names this axKit as the program Claude Code starts for them, unless you added axKit to Claude Code yourself, which axClaude learns by reading Claude Code's own `.claude.json` on your computer, and then nothing more is loaded; while every app is closed, nothing is loaded. This adds no network contact of axKit's: the tools are local pipes, and what Claude reads through them becomes part of the conversation, which goes to Anthropic as every conversation with Claude Code does. An app's control, off unless you turn it on (turning it on turns read on too),
-lets such a program run that app's windows' menu commands by name through the same pipes;
+lets such a program run that app's windows' own menu commands by name through the same pipes (never the command
+palette, the axKit menu or the Window menu, which are yours alone);
 each is said in the window as it runs, one that acts outside the window asks you first, and none answers a question the
 window asks you; with an axTask window open, axTask's control lets the tool add an item to your axTask lists, said in the window, and the tool reads those lists through that window while axTask's read is on. It adds no network contact and no program of its own: a command does what it does when you run it. Every call is written to `mcp-audit.log` on your
 computer by the window that answered it, with the program that asked and its arguments hashed.

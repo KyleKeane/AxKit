@@ -64,8 +64,8 @@ public abstract partial class AxKitForm
     /// <summary>Whether a sensitive window's door is open (on the window's thread, for the menu).</summary>
     internal bool SensitiveDoorOpen => Sensitive && _sensitiveDoor != (int)ToolsAccess.None;
 
-    /// <summary>The refusal in a sensitive window whose door is closed, or null: asked again where a request is answered, in case one came as the door closed.</summary>
-    private string? ClosedRefusal() => Sensitive && _sensitiveDoor == (int)ToolsAccess.None ? McpRun.Closed(AppVerb) : null;
+    /// <summary>The refusal in a sensitive window whose door is closed, or null: asked again where a request is answered, on the window's thread, in case one came as the door closed (every verb of the pipe, the reads too: <c>McpChannel.Execute</c>).</summary>
+    internal string? ClosedRefusal() => Sensitive && _sensitiveDoor == (int)ToolsAccess.None ? McpRun.Closed(AppVerb) : null;
 
     /// <summary>
     /// What an AI tool sees and runs in this window (docs/axKit/app-kit.md AK-2.5): the command palette's entries, the
@@ -165,9 +165,12 @@ public abstract partial class AxKitForm
     /// notice shown inside the run's click, recorded there (<see cref="_runNotice"/>, <see cref="Notice.ShownForRun"/>;
     /// the sixth review of 2026-11-27, L3): until then a notice shown since the click was taken for the click's, and on
     /// the pass after the posted messages that could be one that came by itself in between. A field of a control area
-    /// may come a moment later and is filled on that pass.
+    /// may come a moment later and is filled on that pass. The fill is a part of <paramref name="client"/>'s run
+    /// (<see cref="InToolRun"/>): what its answer sets off is the tool's. A field is filled only for the command that
+    /// opened it, whose own second half its button runs (Find's search, a new folder's name, a filter); the field of
+    /// the one notice whose answer chose another command, the command palette, is never the tool's (H1).
     /// </summary>
-    private void FillForMcp(string text, IReadOnlyList<(ControlArea Area, Control? Shown)> before, Action<string?> noted, bool again = true)
+    private void FillForMcp(string client, string text, IReadOnlyList<(ControlArea Area, Control? Shown)> before, Action<string?> noted, bool again = true)
     {
         if (IsDisposed)
         {
@@ -185,7 +188,7 @@ public abstract partial class AxKitForm
 
             // As the area's Fill: no key of the user's, so it passes no hold; the notice holds against the user's keys.
             noted(null);
-            Overlay.Fill(text);
+            InToolRun(client, () => Overlay.Fill(text));
             return;
         }
 
@@ -197,14 +200,14 @@ public abstract partial class AxKitForm
             if (area.Current is TextBoxBase && area.Current != was)
             {
                 noted(null);
-                area.Fill(text);
+                InToolRun(client, () => area.Fill(text));
                 return;
             }
         }
 
         if (again && !NoticeOpen)
         {
-            BeginInvoke(() => FillForMcp(text, before, noted, again: false));
+            BeginInvoke(() => FillForMcp(client, text, before, noted, again: false));
         }
         else
         {
@@ -405,7 +408,7 @@ public abstract partial class AxKitForm
         _runNotice = null;
         // A notice the click opens holds though the command's code says ByUser for the user's key (ShowNotice asks
         // ClickedForAiTool), and when the window is behind it waits there held, again from when the focus comes.
-        ClickFor(CommandOrigin.AiTool, item, label, client, text);
+        InToolRun(client, () => ClickFor(CommandOrigin.AiTool, item, label, client, text));
         // A list or a field the click put into a control area was opened for an AI tool, not by a key of the user's:
         // it holds its answering keys as everything does that arrives by itself (KeyHold, the one rule), from now and
         // again from when the focus comes to it, though the command's own code says hold: false, as it may for the
@@ -420,8 +423,42 @@ public abstract partial class AxKitForm
 
         if (text is not null)
         {
-            FillForMcp(text, before, noted ?? (_ => { }));
+            FillForMcp(client, text, before, noted ?? (_ => { }));
         }
+    }
+
+    /// <summary>
+    /// The program whose run's click, or the fill of what that click opened (<see cref="FillForMcp"/>), runs on the
+    /// window's thread now; null at every other moment. A command chosen while it is set (by the notice the run opened
+    /// and the fill answered, a list's Enter, any way nobody thought of) is that program's, never the user's or the
+    /// palette's: <see cref="ClickFor"/> asks the gate for it as the tool's (the second look at 15d63a62, H1).
+    /// </summary>
+    private string? _toolRun;
+
+    /// <summary>Runs <paramref name="act"/> as a part of <paramref name="client"/>'s run (<see cref="_toolRun"/>), the one before put back after it.</summary>
+    private void InToolRun(string client, Action act)
+    {
+        var outer = _toolRun;
+        _toolRun = client;
+        try
+        {
+            act();
+        }
+        finally
+        {
+            _toolRun = outer;
+        }
+    }
+
+    /// <summary>
+    /// Why a menu item chosen inside an AI tool's run does not run, or null when it does (H1, the class): the gate's
+    /// cell for the tool's origin with the item's mark and whether it is withheld; only a command the tool could have
+    /// run itself without a question runs, said as the tool's. The window's conditions were asked for the run itself.
+    /// </summary>
+    private static string? SecondCommandRefusal(ToolStripMenuItem item)
+    {
+        var verdict = CommandGate.Decide(CommandOrigin.AiTool, CommandPalette.MarkOf(item), new CommandState { NeverForAiTools = !CommandPalette.ForAiTools(item) });
+        return verdict.Answer == CommandAnswer.RunsAndIsSaid ? null : McpRun.SecondCommand(verdict.Why);
     }
 
     /// <summary>The notice shown inside the last run's click for an AI tool (<see cref="ClickedForAiTool"/>, set by <see cref="ShowNotice"/>), the only one <see cref="FillForMcp"/> fills; null when the click showed none.</summary>
@@ -519,7 +556,10 @@ public abstract partial class AxKitForm
                 }
 
                 Yes();
-            });
+            })
+        {
+            Recorded = Sensitive ? McpRun.AskName(client, label, menu, string.Empty, text) : null,
+        };
         if (ShowOfferedRequest(request))
         {
             FlashIfBehind();
@@ -557,7 +597,11 @@ public abstract partial class AxKitForm
     /// with which one explains and which one is No (Escape); and what a chosen answer other than Explain does, called
     /// once, after the list has gone.
     /// </summary>
-    protected sealed record OfferedRequest(string Name, string Text, string ExplainTitle, string ExplainText, IReadOnlyList<string> Answers, int Explain, int No, Action<int> Answer);
+    protected sealed record OfferedRequest(string Name, string Text, string ExplainTitle, string ExplainText, IReadOnlyList<string> Answers, int Explain, int No, Action<int> Answer)
+    {
+        /// <summary>What the window's recent actions keep of it, when not its <see cref="Name"/>: in a sensitive window the name without what the command would act on (the second look at 15d63a62, L4: the selected entry's title is the window's content).</summary>
+        public string? Recorded { get; init; }
+    }
 
     /// <summary>
     /// Shows an AI's request as a list answered with the arrows. The console windows and the text editors show it at
@@ -654,7 +698,7 @@ public abstract partial class AxKitForm
             request.Answer(answer);
         }
 
-        Recent.Add(RecentActionKind.Notice, request.Name, DateTime.UtcNow);
+        Recent.Add(RecentActionKind.Notice, request.Recorded ?? request.Name, DateTime.UtcNow);
         area.ShowList(request.Name, request.Answers, request.Explain, null, focus: true, hold: true, (chosen, _) => Answer(chosen), () => Answer(request.No));
         OfferedRequestShownIn(area);
         shown();
@@ -707,14 +751,21 @@ public abstract partial class AxKitForm
     /// <c>axkit_draft_report</c> (MC-9.11), on the window's thread: the report form opened with the AI tool's draft for the
     /// user to read, change and send, or cancel; the AI tool never sends. Refused while the window's door is closed, while a notice or
     /// a Windows dialog is open or the key test runs, and while the user works in the window in front (MC-7.8); not
-    /// held to the app's control, since nothing happens before the user's own Send, as an offered command is not. In a
-    /// sensitive window the report holds nothing of its content, whatever the door (<c>AxKitForm.Report.cs</c>).
+    /// held to the app's control, since nothing happens before the user's own Send, as an offered command is not. Never
+    /// in a sensitive window, whose report holds nothing of its content (<c>AxKitForm.Report.cs</c>), whatever the door.
     /// </summary>
     internal object McpDraftReport(string? text, string? kind, string client)
     {
         if (ClosedRefusal() is { } refused)
         {
             return new { error = refused };
+        }
+
+        // The second look at 15d63a62, L4: the report form of a sensitive window says that nothing of what it holds is
+        // in the report, and a draft by a program that read the window could hold it; refused whatever the door.
+        if (Sensitive)
+        {
+            return new { error = McpReport.SensitiveRefusal(AppName) };
         }
 
         // The draft's limits are asked here, by the window that shows it (the second look at d439333f, M2): until
@@ -853,10 +904,10 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// axKit → axKit Tools ▸ (MC-6.1): this app's door and every standard app's at once, in the bundle's menu, never an
-    /// app's Options. In a standard app its two switches, checked from the file as the submenu opens (another window may
-    /// have changed them); in a sensitive app, in their place, the command that opens this window's door, or closes it
-    /// while it is open. Then, in every app, the actions for all apps, Add axKit to Claude Code and Read the log.
+    /// axKit → axKit Tools ▸ (MC-6.1): what is kept in the file, in the bundle's menu, never an app's Options. In a
+    /// standard app its two switches, checked from the file as the submenu opens (another window may have changed them);
+    /// in a sensitive app, in their place, one item that says where its door is (the window's Session menu,
+    /// <see cref="AddSessionDoor"/>). Then, in every app, the actions for all apps, Add axKit to Claude Code and Read the log.
     /// </summary>
     internal ToolStripMenuItem CreateMcpMenu()
     {
@@ -865,17 +916,9 @@ public abstract partial class AxKitForm
         var menu = CommandPalette.NeverForAiTools(new ToolStripMenuItem("axKit &Tools"));
         if (Sensitive)
         {
-            var open = CommandPalette.Marked(new ToolStripMenuItem("&Open this window to axKit Tools", null, (_, _) => _aiTools.OpenThisWindow()), CommandMark.Act);
-            var close = CommandPalette.Marked(new ToolStripMenuItem("&Close this window to axKit Tools", null, (_, _) => _aiTools.CloseThisWindow()), CommandMark.Act);
-            menu.DropDownItems.Add(open);
-            menu.DropDownItems.Add(close);
-            CommandPalette.RefreshedOnOpening(menu, () =>
-            {
-                open.Available = !SensitiveDoorOpen;
-                close.Available = SensitiveDoorOpen;
-            });
-            open.Available = true;
-            close.Available = false;
+            // The maintainer's decision of 2026-12-03: what lasts for this window alone is in its Session menu, what is
+            // kept for all sessions here. The item only says where the door is, and does nothing else.
+            menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&" + SensitiveDoorWhere, null, (_, _) => Announce(SensitiveDoorWhere, true)), CommandMark.Read));
         }
         else
         {
@@ -899,6 +942,53 @@ public abstract partial class AxKitForm
         menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("A&dd axKit to Claude Code", null, (_, _) => _aiTools.AddToClaudeCode()), CommandMark.Act));
         menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Read the &log", null, (_, _) => _aiTools.ReadMcpLog()), CommandMark.Act));
         return menu;
+    }
+
+    /// <summary>What a sensitive app's axKit Tools submenu says in place of the two switches: where its door is.</summary>
+    internal const string SensitiveDoorWhere = "This app is sensitive: " + McpRun.SessionOpen;
+
+    /// <summary>
+    /// A sensitive window's door in its Session menu (MC-4.6; the maintainer's decision of 2026-12-03: "the session menu
+    /// clearly states the scope of actions in it"): Open this window to axKit Tools while it is closed, Close this window
+    /// to axKit Tools while it is open, after the window's own items and before its last group (Exit, or Hide and Quit),
+    /// or first where Session has no group of its own (axClip). Marked act and withheld from the tools; the one place
+    /// that makes them, from <see cref="PlaceMenuBar"/>. Their letter is T, or W where an item of that Session already
+    /// has T (axChatLocal's Start the server).
+    /// </summary>
+    private void AddSessionDoor(ToolStripMenuItem session)
+    {
+        var letter = session.DropDownItems.OfType<ToolStripMenuItem>().Any(item => AccessLetter(item.Text) == 'T') ? "this &window to axKit Tools" : "this window to axKit &Tools";
+        var open = CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Open " + letter, null, (_, _) => _aiTools.OpenThisWindow()), CommandMark.Act));
+        var close = CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Close " + letter, null, (_, _) => _aiTools.CloseThisWindow()), CommandMark.Act));
+        var last = session.DropDownItems.Cast<ToolStripItem>().ToList().FindLastIndex(item => item is ToolStripSeparator);
+        if (last < 0)
+        {
+            session.DropDownItems.Insert(0, open);
+            session.DropDownItems.Insert(1, close);
+            session.DropDownItems.Insert(2, new ToolStripSeparator());
+        }
+        else
+        {
+            session.DropDownItems.Insert(last, new ToolStripSeparator());
+            session.DropDownItems.Insert(last + 1, open);
+            session.DropDownItems.Insert(last + 2, close);
+        }
+
+        CommandPalette.RefreshedOnOpening(session, () =>
+        {
+            open.Available = !SensitiveDoorOpen;
+            close.Available = SensitiveDoorOpen;
+        });
+        open.Available = true;
+        close.Available = false;
+    }
+
+    /// <summary>The letter a menu text marks with an ampersand, upper case; none for a text without one ("&amp;&amp;" is an ampersand, not a mark).</summary>
+    private static char? AccessLetter(string? text)
+    {
+        var plain = (text ?? string.Empty).Replace("&&", string.Empty, StringComparison.Ordinal);
+        var at = plain.IndexOf('&');
+        return at >= 0 && at + 1 < plain.Length ? char.ToUpperInvariant(plain[at + 1]) : null;
     }
 
     /// <summary>The app's <see cref="Fail"/>, for the services the window holds.</summary>

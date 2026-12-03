@@ -8,36 +8,36 @@ every window" or under a heading that names the windows without it; under an app
 ## In every window
 
 - axChatLocal, access layer for language model servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F6. Mark: act. Never run by AI tools.
-- axClaude, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F5. Mark: act.
-- axGIT, access layer for Git. Menu: axKit, Access layers. Key: Ctrl+Shift+F2. Mark: open.
-- axHelp, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F9. Mark: open.
-- axMCP, access layer for MCP servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F10. Mark: open.
+- axClaude, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F5. Mark: act. Never run by AI tools.
+- axGIT, access layer for Git. Menu: axKit, Access layers. Key: Ctrl+Shift+F2. Mark: open. Never run by AI tools.
+- axHelp, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F9. Mark: open. Never run by AI tools.
+- axMCP, access layer for MCP servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F10. Mark: open. Never run by AI tools.
 - axPass, access layer for KeePassXC. Menu: axKit, Access layers. Key: Ctrl+Shift+F3. Mark: open. Never run by AI tools.
-- axTerminal, access layer for your shell. Menu: axKit, Access layers. Key: Ctrl+Shift+F1. Mark: act.
-- axAutomate. Menu: axKit, Apps. Key: Ctrl+F12. Mark: open.
-- axCalc. Menu: axKit, Apps. Key: Ctrl+F10. Mark: open.
+- axTerminal, access layer for your shell. Menu: axKit, Access layers. Key: Ctrl+Shift+F1. Mark: act. Never run by AI tools.
+- axAutomate. Menu: axKit, Apps. Key: Ctrl+F12. Mark: open. Never run by AI tools.
+- axCalc. Menu: axKit, Apps. Key: Ctrl+F10. Mark: open. Never run by AI tools.
 - axClip. Menu: axKit, Apps. Key: Ctrl+F3. Mark: open. Never run by AI tools.
-- axDown. Menu: axKit, Apps. Key: Ctrl+F5. Mark: open.
-- axFile. Menu: axKit, Apps. Key: Ctrl+F2. Mark: open.
-- axJSON. Menu: axKit, Apps. Key: Ctrl+F6. Mark: open.
-- axMedia. Menu: axKit, Apps. Key: Ctrl+F8. Mark: open.
-- axPreview. Menu: axKit, Apps. Key: Ctrl+F7. Mark: open.
-- axProcess. Menu: axKit, Apps. Key: Ctrl+F11. Mark: open.
-- axStart. Menu: axKit, Apps. Key: Ctrl+F1. Mark: open.
-- axTask. Menu: axKit, Apps. Key: Ctrl+F9. Mark: open.
-- axTemplate. Menu: axKit, Apps. Key: Ctrl+F4. Mark: open.
+- axDown. Menu: axKit, Apps. Key: Ctrl+F5. Mark: open. Never run by AI tools.
+- axFile. Menu: axKit, Apps. Key: Ctrl+F2. Mark: open. Never run by AI tools.
+- axJSON. Menu: axKit, Apps. Key: Ctrl+F6. Mark: open. Never run by AI tools.
+- axMedia. Menu: axKit, Apps. Key: Ctrl+F8. Mark: open. Never run by AI tools.
+- axPreview. Menu: axKit, Apps. Key: Ctrl+F7. Mark: open. Never run by AI tools.
+- axProcess. Menu: axKit, Apps. Key: Ctrl+F11. Mark: open. Never run by AI tools.
+- axStart. Menu: axKit, Apps. Key: Ctrl+F1. Mark: open. Never run by AI tools.
+- axTask. Menu: axKit, Apps. Key: Ctrl+F9. Mark: open. Never run by AI tools.
+- axTemplate. Menu: axKit, Apps. Key: Ctrl+F4. Mark: open. Never run by AI tools.
 - Add axKit to Claude Code. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run by AI tools.
 - Control on for all apps. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run by AI tools.
 - Off for all apps. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run by AI tools.
 - Read on for all apps. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run by AI tools.
 - Read the log. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run by AI tools.
-- Ask about this window. Menu: axKit, Claude. Key: Shift+F1. Also: Ctrl+Slash. Mark: act.
+- Ask about this window. Menu: axKit, Claude. Key: Shift+F1. Also: Ctrl+Slash. Mark: act. Never run by AI tools.
 - Choose Claude Code's program. Menu: axKit, Claude. Key: none. Mark: act. Never run by AI tools.
 - Choose Claude's working folder. Menu: axKit, Claude. Key: none. Mark: act. Never run by AI tools.
-- Claude's working folder. Menu: axKit, Claude. Key: none. Mark: open.
+- Claude's working folder. Menu: axKit, Claude. Key: none. Mark: open. Never run by AI tools.
 - Folders Claude may read. Menu: axKit, Claude. Key: none. Mark: act. Never run by AI tools.
 - Use Claude in axKit. Menu: axKit, Claude. Key: none. Mark: act. Never run by AI tools.
-- Command palette. Menu: Help. Key: F1. Mark: read.
+- Command palette. Menu: Help. Key: F1. Mark: read. Never run by AI tools.
 - Keyboard shortcuts. Menu: Help. Key: none. Mark: read.
 - Send a report. Menu: Help. Key: F4. Mark: open.
 - User guide. Menu: Help. Key: none. Mark: read.
@@ -66,8 +66,8 @@ every window" or under a heading that names the windows without it; under an app
 - Edit theme file. Menu: Options, Theme. Key: none. Mark: open.
 - Reload theme. Menu: Options, Theme. Key: none. Mark: change.
 - Theme on. Menu: Options, Theme. Key: none. Mark: change.
-- Close all windows. Menu: Window. Key: none. Mark: act.
-- Say the status. Menu: Window. Key: F9. Mark: read.
+- Close all windows. Menu: Window. Key: none. Mark: act. Never run by AI tools.
+- Say the status. Menu: Window. Key: F9. Mark: read. Never run by AI tools.
 
 ## In every window but axChatLocal, axClip and axPass
 
@@ -167,7 +167,7 @@ every window" or under a heading that names the windows without it; under an app
 - Say the details. Menu: Actions. Key: F8. Mark: read.
 - Send the message. Menu: Actions. Key: Ctrl+Enter. Mark: act.
 - Stop the reply. Menu: Actions. Key: Ctrl+I. Mark: change.
-- Open this window to axKit Tools. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run by AI tools.
+- This app is sensitive: Session, Open this window to axKit Tools. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run by AI tools.
 - Bookmark this line. Menu: Context. Key: Ctrl+K, or M in the conversation. Mark: change.
 - Copy the selection. Menu: Context. Key: Ctrl+C in the conversation. Mark: act.
 - Quote this line into the message. Menu: Context. Key: Enter in the conversation. Mark: change.
@@ -194,6 +194,7 @@ every window" or under a heading that names the windows without it; under an app
 - Models. Menu: Session. Key: none. Mark: open.
 - New conversation. Menu: Session. Key: Ctrl+N. Mark: change.
 - Open a conversation. Menu: Session. Key: none. Mark: open.
+- Open this window to axKit Tools. Menu: Session. Key: none. Mark: act. Never run by AI tools.
 - Safety. Menu: Session. Key: F7. Mark: read.
 - Save conversation as text. Menu: Session. Key: Ctrl+S. Mark: change.
 - Start the server. Menu: Session. Key: none. Mark: act.
@@ -299,7 +300,7 @@ every window" or under a heading that names the windows without it; under an app
 ## axClip
 
 - Clear history. Menu: Actions. Key: Ctrl+Shift+Delete. Mark: act.
-- Open this window to axKit Tools. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run by AI tools.
+- This app is sensitive: Session, Open this window to axKit Tools. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run by AI tools.
 - Copy without pasting. Menu: Context. Key: Shift+Enter. Mark: act.
 - Paste. Menu: Context. Key: Enter. Mark: act.
 - Read in full. Menu: Context. Key: F7. Mark: read.
@@ -312,6 +313,7 @@ every window" or under a heading that names the windows without it; under an app
 - Say the first match while typing. Menu: Options, General. Key: none. Mark: change.
 - Start with Windows. Menu: Options, General. Key: none. Mark: act.
 - Hide. Menu: Session. Key: Escape. Mark: change.
+- Open this window to axKit Tools. Menu: Session. Key: none. Mark: act. Never run by AI tools.
 - Quit axClip. Menu: Session. Key: none. Mark: act.
 - First match. Menu: none, a key alone. Key: Ctrl+Home. Mark: read. Never run by AI tools.
 - Last match. Menu: none, a key alone. Key: Ctrl+End. Mark: read. Never run by AI tools.
@@ -775,7 +777,7 @@ every window" or under a heading that names the windows without it; under an app
 - New group. Menu: Actions. Key: Ctrl+Shift+N. Mark: change.
 - Select all entries. Menu: Actions. Key: Ctrl+A. Mark: change.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: change.
-- Open this window to axKit Tools. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run by AI tools.
+- This app is sensitive: Session, Open this window to axKit Tools. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run by AI tools.
 - Open. Menu: Context. Key: Enter. Mark: open.
 - To the Recycle Bin. Menu: Context. Key: Delete. Mark: act.
 - KeePassXC. Menu: Help, KeePass resources. Key: none. Mark: act.
@@ -793,6 +795,7 @@ every window" or under a heading that names the windows without it; under an app
 - Back up now. Menu: Session. Key: none. Mark: act.
 - New database. Menu: Session. Key: none. Mark: act.
 - Open database. Menu: Session. Key: Ctrl+O. Mark: open.
+- Open this window to axKit Tools. Menu: Session. Key: none. Mark: act. Never run by AI tools.
 - Refresh. Menu: Session. Key: F5. Mark: read.
 - Show backups in axFile. Menu: Session. Key: none. Mark: open.
 - Ask about this window. Menu: none, a key alone. Key: Ctrl+Slash. Mark: act. Never run by AI tools.

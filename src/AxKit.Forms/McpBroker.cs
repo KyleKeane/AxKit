@@ -165,7 +165,7 @@ public static class McpBroker
             verb = app.Verb,
             name = app.Name,
             opens = app.Opens.ToString().ToLowerInvariant(),
-            tools = app.Sensitive ? "sensitive: only the user opens it, in its window" : McpAccess.Words(McpAccess.AccessIn(settings, app.Verb)),
+            tools = app.Sensitive ? $"sensitive: only the user opens it, in its window ({McpRun.SessionOpen})" : McpAccess.Words(McpAccess.AccessIn(settings, app.Verb)),
             asksFirst = !app.Sensitive && McpTools.StartsAProgram.Contains(app.Verb),
         }), Readable));
     }

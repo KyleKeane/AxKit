@@ -95,7 +95,7 @@ in a password field rather than in the notes.
 Each menu with its commands and their keys, as the window lists them:
 
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
-- **Session**: Back up now; Exit (Alt+F4); New database; Open database (Ctrl+O); Refresh (F5); Show backups in axFile.
+- **Session**: Back up now; Exit (Alt+F4); New database; Open database (Ctrl+O); Open this window to axKit Tools; Refresh (F5); Show backups in axFile.
 - **Actions**: Deselect all (Ctrl+Shift+A); Lock (Ctrl+L); New entry (Ctrl+N); New group (Ctrl+Shift+N); Select all entries (Ctrl+A); Undo (Ctrl+Z).
 - **Navigation**: Nothing to move to here yet.
 - **Context**: Open (Enter); To the Recycle Bin (Delete).
@@ -114,8 +114,8 @@ Each menu with its commands and their keys, as the window lists them:
 - Help, Diagnostics, Copy diagnostics puts what is needed for a bug report on the clipboard. It never holds a
   password or anything from the database.
 - AI tools such as Claude Code cannot see an axPass window or run its commands, and none can start axPass, unless
-  you open that window to them yourself: axKit menu, axKit Tools, Open this window to axKit Tools, which asks first
-  and lasts until you choose Close this window to axKit Tools or close the window (every start begins closed, and
+  you open that window to them yourself: Session, Open this window to axKit Tools, which asks first
+  and lasts until you choose Session, Close this window to axKit Tools or close the window (every start begins closed, and
   Read on for all apps leaves it closed). Even then a password is never shown to them.
 
 ## Filter and sort

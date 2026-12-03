@@ -24,16 +24,22 @@ public sealed record RunTarget(string Shown, string Identity)
 /// </summary>
 public static class McpRun
 {
+    /// <summary>Where a sensitive window's door is opened (MC-4.6; the maintainer's decision of 2026-12-03): its Session menu, which holds what lasts for this window alone.</summary>
+    public const string SessionOpen = "Session, Open this window to axKit Tools";
+
+    /// <summary>Where a sensitive window's door is closed, beside <see cref="SessionOpen"/>.</summary>
+    public const string SessionClose = "Session, Close this window to axKit Tools";
+
     /// <summary>
     /// What a program is told while an app's door of axKit Tools is closed (MC-6.4), naming the app and where the user
     /// opens it: the switch in the axKit menu for a standard app; for a sensitive app, that only the user opens it, in
-    /// its window. <paramref name="appVerb"/> in any case.
+    /// its window's Session menu. <paramref name="appVerb"/> in any case.
     /// </summary>
     public static string Closed(string appVerb)
     {
         var app = Dispatch.OfVerb(appVerb) ?? throw new ArgumentException($"No app has the verb {appVerb}.", nameof(appVerb));
         return app.Sensitive
-            ? $"axKit Tools are closed for {app.Name}, a sensitive app: only the user opens it, in its window."
+            ? $"axKit Tools are closed for {app.Name}, a sensitive app: only the user opens it, in its window: {SessionOpen}."
             : $"axKit Tools are closed for {app.Name}: axKit menu, axKit Tools, axKit Tools can read this app.";
     }
 
@@ -42,9 +48,21 @@ public static class McpRun
     {
         var app = Dispatch.OfVerb(appVerb) ?? throw new ArgumentException($"No app has the verb {appVerb}.", nameof(appVerb));
         return app.Sensitive
-            ? $"axKit Tools cannot control {app.Name}, a sensitive app: only the user opens it for control, in its window."
+            ? $"axKit Tools cannot control {app.Name}, a sensitive app: only the user opens it for control, in its window: {SessionClose}, then {SessionOpen}, Read and control."
             : $"axKit Tools cannot control {app.Name}: axKit menu, axKit Tools, axKit Tools can control this app.";
     }
+
+    /// <summary>
+    /// Why a second command chosen inside an AI tool's run does not run (the second look at 15d63a62, H1): whatever a
+    /// run sets off is asked at the gate as the tool's (<see cref="CommandGate"/>, origin AI tool), and only a command
+    /// the tool could run itself without a question runs. The reason after "not run:", as the user hears it.
+    /// </summary>
+    public static string SecondCommand(CommandRefusal why) => why == CommandRefusal.Withheld
+        ? "it was chosen inside an AI tool's run, and AI tools never run it"
+        : "it was chosen inside an AI tool's run, and it acts outside the window, which only you choose";
+
+    /// <summary>What the window says when the command palette would open inside an AI tool's run (H1): the palette is never an AI tool's; its list of commands is axkit_window_commands.</summary>
+    public const string PaletteNotForTools = "Command palette not opened: it is never opened for an AI tool";
 
     /// <summary>Why a run that waited does not run, when control was turned off meanwhile (MC-7.3): the reason after "not run:".</summary>
     public const string ControlTurnedOff = "axKit Tools can no longer control this app";

@@ -1531,7 +1531,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     checked" or "not checked". A new bundle-wide setting joins this section, never an app's own part of Options.
   - **Window** (W; `AxKit.Forms/WindowMenu`, `CreateWindowMenu`), after Options: Open windows ▸ (O),
     Recently closed ▸ (R) and Close all windows (C); then, after a separator, Say the status (S, F9, AX-7.10), the
-    one item about this window alone.
+    one item about this window alone. The whole menu is the user's, withheld from the AI tools where the bar is made
+    (`CommandPalette.NeverForAiTools`, `mcp.md` MC-7.1; the second look at 15d63a62, L2).
   - **axKit** (K since 2026-11-11, A before; `AxKitForm.CreateAxKitMenu`): what is the bundle's rather than the app's and is no setting, each a submenu: Apps ▸ (A) and Access layers ▸ (L), the bundle's apps
     (AX-9.2; in the Window menu until 2026-11-23, the maintainer: "you should move the apps and access layets into
     the axkit menu rather than the window menu"), then after a separator Claude ▸ (C;
@@ -1542,15 +1543,20 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     in the window, an act one asked first, never in a window in front the user is typing in, and for axTask an item
     added to its lists, MC-8; turned off with the app's read; a run may move the caret or the focus as the command's key
     would, the one exception to AX-7's caret rule, `mcp.md` MC-7.8, MC-D8); in a sensitive app, axClip, axPass and
-    axChatLocal, Open this window to axKit Tools, or while open Close this window to axKit Tools (MC-4.6: the door in
-    the window's memory until it closes); then Read on for all apps, Control on for all apps, Off for all apps, Add
-    axKit to Claude Code, Read the log). The two services keep their switches with their
-    commands, one subject each. What stood here until 2026-11-26 and is a setting moved to the end of Options: Theme
+    axChatLocal, the one item This app is sensitive: Session, Open this window to axKit Tools, which says that and
+    does nothing else, since the window's door is in its Session menu, Open this window to axKit Tools and Close this
+    window to axKit Tools (T, or W where the Session menu has a T; MC-4.6: the door in the window's memory until it
+    closes or hides; in this submenu until the second look at 15d63a62); then Read on for all apps, Control on for all
+    apps, Off for all apps, Add axKit to Claude Code, Read the log). The two services keep their switches with their
+    commands, one subject each. The whole menu is the user's, withheld from the AI tools where the bar is made
+    (`CommandPalette.NeverForAiTools`, `mcp.md` MC-7.1; the second look at 15d63a62, L1): a tool reaches the other
+    apps through `axkit_windows` and `axkit_open` alone. What stood here until 2026-11-26 and is a setting moved to the end of Options: Theme
     ▸ (Options, Text, Theme until 5.7.0), Open the sounds folder, Edit app keys file…, Check for updates at start and
     Keep a log of events. A new bundle-wide action that is no setting joins here; a setting joins Options' section
     for all of axKit; neither ever joins an app's own menus.
   - **Help** (H; `AxKitForm.CreateHelpMenu`, which the window calls with its guide and pages): Command palette… (P,
-    F1, AX-10; Ctrl+Shift+P until 2026-11-26), Keyboard shortcuts (K, the F1 text as a text of its own, with its
+    F1, AX-10; Ctrl+Shift+P until 2026-11-26; never an AI tool's, and refused when a tool's run would open it, `mcp.md`
+    MC-7.1), Keyboard shortcuts (K, the F1 text as a text of its own, with its
     heading keys and find; F1 until 2026-11-26, no key since), User guide (G), the app's resources ▸; Send a report… (S, F4),
     Your reports (Y, docs/axKit/reports.md RP-2.2) and Diagnostics ▸ (D; `CreateDiagnosticsMenu`, 2026-11-15, the
     user's submenu: what finds out why something does not work, the same two items in every window: Test a key, T,

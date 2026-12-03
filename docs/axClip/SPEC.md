@@ -149,10 +149,14 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   paste left undone, errors; never a copied text.
 - CP-6.4 **A sensitive app** (`Dispatch.App.Holds`, the bundle's `mcp.md` MC-4.6, 2026-12-03): axClip records no
   announcement for a report, so a report from it carries its commands and notices alone, and no AI tool opens it. Its door to axKit Tools is in
-  the window's memory, closed at every start: axKit menu, axKit Tools, Open this window to axKit Tools asks first
+  the window's memory, closed at every start: Session, Open this window to axKit Tools (T) asks first
   ("Open this window to axKit Tools?", Read, Read and control, Cancel), and only then does the window serve the
-  tools; Close this window to axKit Tools, or Quit axClip, closes it again. Hiding the window does not close it, since
-  the window lives on. The switches of the standard apps, Read on for all apps among them, never open it.
+  tools; Session, Close this window to axKit Tools (T), every hiding of the window (Escape, Session, Hide,
+  a paste, a copy without pasting) or Quit axClip closes it again, the hiding without a word, since the user hid the window (the second look
+  at 15d63a62, M1: until then hiding kept it open, and a window the user no longer saw could be read). A second start
+  that shows it again finds it closed. The axKit menu's axKit Tools holds one item in their place, This app is
+  sensitive: Session, Open this window to axKit Tools, which says that and does nothing else. The switches of the
+  standard apps, Read on for all apps among them, never open it.
 
 ## 5. Architecture
 

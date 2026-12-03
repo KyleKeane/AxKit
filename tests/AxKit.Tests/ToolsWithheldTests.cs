@@ -1,0 +1,117 @@
+using System.Text.RegularExpressions;
+
+namespace AxKit.Tests;
+
+/// <summary>
+/// What an AI tool may choose in a window (docs/axKit/mcp.md MC-6.5, MC-7; the second look at 15d63a62): never the
+/// command palette, whose field chooses any command of the window (H1), nor the bundle's own menus, Window and axKit,
+/// whose items reach past the window (L1, L2); and whatever a tool's run sets off is asked at the gate as the tool's.
+/// The first is read in the command inventory, which the window runs write from what each window lists; the second in
+/// the sources, since what it guards against is a way in that nobody meant.
+/// </summary>
+public sealed class ToolsWithheldTests
+{
+    /// <summary>
+    /// In every app's rows of docs/axKit/window-commands.json, the entries that open the palette and every entry of
+    /// the axKit and Window menus are withheld from the tools (ai false). A row the tools may see there is a door the
+    /// next run of the inventory found open.
+    /// </summary>
+    [Fact]
+    public void No_app_lists_the_palette_or_the_bundles_menus_to_the_tools()
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "window-commands.json")));
+        var open = new List<string>();
+        var apps = 0;
+        foreach (var app in document.RootElement.GetProperty("apps").EnumerateArray())
+        {
+            apps++;
+            var name = app.GetProperty("app").GetString();
+            foreach (var row in app.GetProperty("commands").EnumerateArray())
+            {
+                var label = row.GetProperty("label").GetString()!;
+                var menu = row.GetProperty("menu").GetString()!;
+                var palette = label == "Command palette";
+                var bundle = menu == "Window" || menu.StartsWith("Window, ", StringComparison.Ordinal) || menu == "axKit" || menu.StartsWith("axKit, ", StringComparison.Ordinal);
+                if ((palette || bundle) && row.GetProperty("ai").GetBoolean())
+                {
+                    open.Add($"{name}: {label} ({menu})");
+                }
+            }
+        }
+
+        Assert.True(apps >= AxKit.Core.Dispatch.Apps.Count, "the inventory holds every app");
+        Assert.True(open.Count == 0, "These rows are offered to the AI tools; the palette and the axKit and Window menus are withheld (AxKitForm.CreateHelpMenu, PlaceMenuBar). Write the inventory again after the change:\n" + string.Join("\n", open));
+    }
+
+    /// <summary>
+    /// The class of H1 (a run of the palette with a text clicked any item as the palette's, which asks nothing): a click
+    /// axKit makes while a tool's run is under way is asked at the gate as the tool's. ClickFor, the one place axKit
+    /// clicks a menu item, starts with it; a tool's run marks its click and the fill of what the click opened
+    /// (InToolRun); the palette never opens inside one; and no other menu item is clicked by axKit's code (the notice's
+    /// buttons are its own, NativeMenu's choice is the user's own in Windows' popup menu).
+    /// </summary>
+    [Fact]
+    public void What_a_tools_run_sets_off_is_asked_at_the_gate_as_the_tools()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var forms = Path.Combine(root, "src", "AxKit.Forms");
+        var commands = File.ReadAllText(Path.Combine(forms, "AxKitForm.Commands.cs")).ReplaceLineEndings("\n");
+        var click = Body(commands, "private void ClickFor(");
+        var gate = click.IndexOf("_toolRun is { } runner", StringComparison.Ordinal);
+        Assert.True(gate >= 0 && gate < click.IndexOf("PerformClick()", StringComparison.Ordinal), "ClickFor asks first whether a tool's run is under way");
+        Assert.Contains("SecondCommandRefusal(item)", click, StringComparison.Ordinal);
+        Assert.Contains("origin = CommandOrigin.AiTool;", click, StringComparison.Ordinal);
+
+        var mcp = File.ReadAllText(Path.Combine(forms, "AxKitForm.Mcp.cs")).ReplaceLineEndings("\n");
+        Assert.Contains("CommandGate.Decide(CommandOrigin.AiTool, CommandPalette.MarkOf(item), new CommandState { NeverForAiTools = !CommandPalette.ForAiTools(item) })", Body(mcp, "private static string? SecondCommandRefusal("), StringComparison.Ordinal);
+        Assert.Contains("InToolRun(client, () => ClickFor(CommandOrigin.AiTool, item, label, client, text));", Body(mcp, "private void RunForMcp("), StringComparison.Ordinal);
+        var fill = Body(mcp, "private void FillForMcp(");
+        Assert.Contains("InToolRun(client, () => Overlay.Fill(text));", fill, StringComparison.Ordinal);
+        Assert.Contains("InToolRun(client, () => area.Fill(text));", fill, StringComparison.Ordinal);
+        Assert.Equal(2, Regex.Matches(fill, @"\.Fill\(text\)").Count);
+
+        var palette = Body(File.ReadAllText(Path.Combine(forms, "AxKitForm.Palette.cs")).ReplaceLineEndings("\n"), "protected void ShowCommandPalette()");
+        var refused = palette.IndexOf("_toolRun is not null", StringComparison.Ordinal);
+        Assert.True(refused >= 0 && refused < palette.IndexOf("MenuLines(", StringComparison.Ordinal), "the palette refuses to open inside a tool's run before it reads a command");
+
+        // The only clicks of a menu item axKit's code makes, and the one caller of each kind.
+        var clicks = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories).Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)))
+        {
+            var lines = File.ReadAllLines(file);
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Contains(".PerformClick()", StringComparison.Ordinal) && !lines[i].TrimStart().StartsWith("//", StringComparison.Ordinal))
+                {
+                    clicks.Add($"{Path.GetFileName(file)}: {lines[i].Trim()}");
+                }
+            }
+        }
+
+        Assert.Equal(
+            [
+                "AxKitForm.Commands.cs: item.PerformClick();",
+                "NativeMenu.cs: items[id - 1].PerformClick();",
+                "OverlayPanel.cs: button.PerformClick();",
+                "OverlayPanel.cs: public void PressDefault() => DefaultButton?.PerformClick();",
+            ],
+            clicks.Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>The withholding itself, where each is made: the palette's item, and the Window and axKit menus whole.</summary>
+    [Fact]
+    public void The_palette_and_the_bundles_menus_are_withheld_where_they_are_made()
+    {
+        var form = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.cs")).ReplaceLineEndings("\n");
+        Assert.Contains("help.DropDownItems.Add(CommandPalette.NeverForAiTools(Item(\"Command &palette...\", ShowCommandPalette,", form, StringComparison.Ordinal);
+        Assert.Contains("bar.Items.AddRange([.. own, CommandPalette.NeverForAiTools(window), CommandPalette.NeverForAiTools(CreateAxKitMenu()), help]);", form, StringComparison.Ordinal);
+    }
+
+    /// <summary>The text of the member that starts with <paramref name="signature"/>, to its closing brace at four spaces.</summary>
+    private static string Body(string text, string signature)
+    {
+        var start = text.IndexOf(signature, StringComparison.Ordinal);
+        Assert.True(start >= 0, $"no {signature}");
+        return text[start..text.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
+    }
+}

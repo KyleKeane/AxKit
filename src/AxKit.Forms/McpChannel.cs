@@ -341,14 +341,22 @@ internal sealed class McpChannel
 
     private string Execute(string verb)
     {
+        // The door asked again on the window's thread, as run, field, report and app ask it (the second look at
+        // 15d63a62, L3): a read that came as the user closed a sensitive window's door is refused, never answered.
+        if (_form.ClosedRefusal() is { } closed)
+        {
+            return JsonSerializer.Serialize(new { error = closed }, Plain);
+        }
+
         object result = verb switch
         {
             "hello" => new { app = _form.AppNameForTools, title = _form.Text, handle = (long)_form.Handle, process = Environment.ProcessId },
             "state" => _form.McpState(),
             "list" => List(),
             "text" => Text(),
-            // The palette's entries (docs/axKit/app-kit.md AK-2.5): what the user finds with Ctrl+Shift+P, settings and
-            // recent files included, each with its mark; the AI tools' own switches left out (AK-2.6).
+            // The palette's entries (docs/axKit/app-kit.md AK-2.5): what the user finds with F1, settings and recent
+            // files included, each with its mark; what is withheld left out (AK-2.6): axKit Tools' own switches, the
+            // palette itself, and the axKit and Window menus whole (the second look at 15d63a62, H1, L1, L2).
             "commands" => _form.ToolEntries().Select(entry => new
             {
                 label = entry.Name,

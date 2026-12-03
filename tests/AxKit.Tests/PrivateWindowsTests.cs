@@ -96,7 +96,7 @@ public sealed class PrivateWindowsTests
         Assert.Equal("This window holds the clipboard's history.", Dispatch.Of(Dispatch.AxClip).Holds);
         Assert.Equal("This window holds a private conversation with a language model on this computer or your local network.", Dispatch.Of(Dispatch.AxChatLocal).Holds);
         // MC-7.4: the refusal of a sensitive app names it.
-        Assert.Equal("axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window.", McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxPass, null));
+        Assert.Equal("axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools.", McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxPass, null));
         // AH-1.5: AI help is not offered in axChatLocal, with the reason; axPass and axClip keep it.
         Assert.Equal("AI help is not offered in axChatLocal: what this window holds stays on this computer", Dispatch.Of(Dispatch.AxChatLocal).NoAiHelp);
         Assert.Null(Dispatch.Of(Dispatch.AxPass).NoAiHelp);

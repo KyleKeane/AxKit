@@ -836,6 +836,23 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: a sensitive window's door in its Session menu, closed as axClip hides (the second look at 15d63a62, 2026-12-03)
+
+The door of axKit Tools in axClip, axPass and axChatLocal moved from the axKit menu's axKit Tools to the window's
+Session menu (`docs/axKit/mcp.md` MC-4.6); the axKit Tools submenu of a sensitive app holds one item that says where
+it is; axClip's door closes, without a word, as its window hides; the notice gained a sentence. Scripts
+`tests/scripts/mcp/09-sensitive-door.txt` and `10-sensitive-door-hides.txt` play it on the hidden desktop. Still owed:
+
+1. By ear, in axChatLocal: Alt+S, then W opens "Open this window to axKit Tools?"; its text is read whole, the
+   sentence "With Read and control they can also run this window's commands, each said as it runs." among it, and
+   "It lasts until this window closes, hides, or you choose Session, Close this window to axKit Tools.".
+2. By ear, in axPass and axClip: Session, Open this window to axKit Tools with the letter T, and after the answer the
+   Session menu offers Close this window to axKit Tools in its place.
+3. By ear, in any of the three: axKit menu, axKit Tools, This app is sensitive: Session, Open this window to axKit
+   Tools says those words and nothing opens.
+4. By ear, in axClip: with the door open, Escape hides the window with nothing said; the hotkey shows it again, and
+   the Session menu offers Open this window to axKit Tools once more.
+
 ## Owed: letters typed the moment a form opens (the NVDA pass of 2026-12-02)
 
 In the full pass and its first replay, axChatLocal's script 07 typed "Lab model" a sixth of a second after the rename

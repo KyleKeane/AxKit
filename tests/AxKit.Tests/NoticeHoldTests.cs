@@ -305,7 +305,9 @@ public sealed partial class NoticeHoldTests : IDisposable
         Assert.Equal("Notes", _panel.InputText);
 
         var mcp = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
-        Assert.Contains("Overlay.Fill(text);", mcp, StringComparison.Ordinal);
+        // Inside the tool's run, so that a command its answer chooses is asked at the gate as the tool's (the second
+        // look at 15d63a62, H1; ToolsWithheldTests).
+        Assert.Contains("InToolRun(client, () => Overlay.Fill(text));", mcp, StringComparison.Ordinal);
         // Only the notice shown inside the click, recorded there, is filled, on the second pass too (the sixth review of
         // 2026-11-27, L3; the rule itself is run below, Only_the_notice_the_runs_click_showed_is_filled).
         Assert.Contains("Notice.ShownForRun(Overlay.Shown, _runNotice) is { Input: { } input }", mcp, StringComparison.Ordinal);

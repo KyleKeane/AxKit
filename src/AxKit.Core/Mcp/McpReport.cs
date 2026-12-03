@@ -38,6 +38,14 @@ public static class McpReport
         AiCaution.ReportMark(McpRun.Speaker(client)) + "\r\n\r\n"
         + string.Join("\r\n", text.Trim().ReplaceLineEndings("\n").Split('\n').Select(DisplayText.Visible));
 
+    /// <summary>
+    /// What the tool answers when the newest window is a sensitive app's (the second look at 15d63a62, L4): its report
+    /// form says that nothing of what the window holds is in the report, and a draft written by a program that read the
+    /// window could hold it, so no draft opens there, whatever its door.
+    /// </summary>
+    public static string SensitiveRefusal(string appName) =>
+        $"No draft opens in {appName}, a sensitive app: its report holds nothing of what its window shows, and a draft could. The user sends a report from another app's window.";
+
     /// <summary>What the tool answers once the form is open: nothing is sent, and the user decides.</summary>
     public const string Opened = "The report form is open in the axKit window with your draft. Nothing is sent: the user reads it, changes it if they like, and sends it with Send, or cancels. Say that it waits there, and end your turn.";
 }

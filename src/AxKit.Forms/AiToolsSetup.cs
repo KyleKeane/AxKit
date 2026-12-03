@@ -6,8 +6,8 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The doors of axKit Tools set from a window (docs/axKit/mcp.md MC-6.1, MC-6.4): what the items of the axKit menu's
-/// axKit Tools submenu do (this app's two switches, or a sensitive window's door; the actions for all apps; Add axKit
-/// to Claude Code; Read the log). The switches are the permission (the maintainer's decision of 2026-12-02): no
+/// axKit Tools submenu do (this app's two switches; the actions for all apps; Add axKit to Claude Code; Read the log),
+/// and of a sensitive window's Session menu (its door, opened and closed). The switches are the permission (the maintainer's decision of 2026-12-02): no
 /// program is asked about one by one, and none is remembered. A window holds one of these (<c>AxKitForm.Mcp.cs</c>
 /// makes the submenu and calls it). It keeps nothing itself: a standard app's switches are in the file
 /// (<see cref="McpAccess"/>), a sensitive window's door in the window (<see cref="AxKitForm.OpenSensitiveDoor"/>); it
@@ -86,7 +86,7 @@ internal sealed class AiToolsSetup
         var runs = control
             ? $"Control is turned on with it, so such a program may also run the windows' commands{lists}, each said as it happens, a command that acts outside its window asked of you first."
             : $"The windows' commands are run{(lists.Length > 0 ? " and items added to your axTask lists" : string.Empty)} only after you also turn on control ({(forAll ? "Control on for all apps, or axKit Tools can control this app in an app's window" : "axKit Tools can control this app")}), which is off.";
-        var untouched = forAll ? $" {Dispatch.SensitiveNames("and")} are not touched: each is opened only in its own window, by you, until that window closes." : string.Empty;
+        var untouched = forAll ? $" {Dispatch.SensitiveNames("and")} are not touched: each is opened only in its own window, by you, with Session, Open this window to axKit Tools, until that window closes or hides." : string.Empty;
         var text = $"{McpAccess.Explanation}\n\n"
             + $"While it is on, any program that runs under your Windows account can read what {which} show (their text, lists and status) and open {(forAll ? "these apps" : App.Name)}: "
             + "an AI tool such as Claude Code, and any other program of yours. No program is asked about one by one: this switch is the permission. "
@@ -148,16 +148,18 @@ internal sealed class AiToolsSetup
     }
 
     /// <summary>
-    /// Open this window to axKit Tools (a sensitive app, MC-4.6): the notice that names what the window holds and what
-    /// opening it means, its answers Read (the default), Read and control, and Cancel; Read or Read and control opens
-    /// this window's door until it closes. The only way a sensitive window's door opens (<c>SensitiveDoorTests</c>).
-    /// Not <c>ByUser</c>: its answering keys are held as for a notice that came by itself, however it was opened.
+    /// Session, Open this window to axKit Tools (a sensitive app, MC-4.6): the notice that names what the window holds,
+    /// what opening it means for read and for read and control, and how it ends; its answers Read (the default), Read
+    /// and control, and Cancel; Read or Read and control opens this window's door until it closes or hides, or the user
+    /// closes it. The only way a sensitive window's door opens (<c>SensitiveDoorTests</c>). Not <c>ByUser</c>: its
+    /// answering keys are held as for a notice that came by itself, however it was opened.
     /// </summary>
     public void OpenThisWindow()
     {
         var app = App;
         var text = $"{app.Holds} While it is open, programs running as you can read what this window shows through axKit. "
-            + "An AI assistant may send what it reads to its maker. It lasts until this window closes.\n\n"
+            + "With Read and control they can also run this window's commands, each said as it runs. "
+            + $"An AI assistant may send what it reads to its maker. It lasts until this window closes, hides, or you choose {McpRun.SessionClose}.\n\n"
             + McpAccess.Explanation;
         void Open(ToolsAccess access)
         {
@@ -173,7 +175,7 @@ internal sealed class AiToolsSetup
         ]));
     }
 
-    /// <summary>Close this window to axKit Tools: at once, and said; the window's pipe stops.</summary>
+    /// <summary>Session, Close this window to axKit Tools: at once, and said; the window's pipe stops.</summary>
     public void CloseThisWindow()
     {
         _form.CloseSensitiveDoor();

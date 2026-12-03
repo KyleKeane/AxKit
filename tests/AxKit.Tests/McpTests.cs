@@ -609,9 +609,38 @@ public sealed class McpTests
         // MC-6.4, MC-7.2: the words a program gets, word for word, by the app's verb in any case.
         Assert.Equal("axKit Tools are closed for axCalc: axKit menu, axKit Tools, axKit Tools can read this app.", McpRun.Closed(Dispatch.AxCalc));
         Assert.Equal("axKit Tools cannot control axCalc: axKit menu, axKit Tools, axKit Tools can control this app.", McpRun.ControlOff("CALC"));
-        Assert.Equal("axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window.", McpRun.Closed(Dispatch.AxPass));
-        Assert.Equal("axKit Tools cannot control axClip, a sensitive app: only the user opens it for control, in its window.", McpRun.ControlOff(Dispatch.AxClip));
+        // A sensitive window's door is in its Session menu (the maintainer's decision of 2026-12-03).
+        Assert.Equal("axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools.", McpRun.Closed(Dispatch.AxPass));
+        Assert.Equal("axKit Tools cannot control axClip, a sensitive app: only the user opens it for control, in its window: Session, Close this window to axKit Tools, then Session, Open this window to axKit Tools, Read and control.", McpRun.ControlOff(Dispatch.AxClip));
         Assert.Throws<ArgumentException>(() => McpRun.Closed("no such app"));
+    }
+
+    [Fact]
+    public void A_command_chosen_inside_a_tools_run_is_refused_in_the_gates_words_for_the_tool()
+    {
+        // The second look at 15d63a62, H1: the gate's cell for the tool decides a second command; its words say why.
+        Assert.Equal(CommandAnswer.AsksFirst, CommandGate.Decide(CommandOrigin.AiTool, CommandMark.Act, new CommandState()).Answer);
+        Assert.Equal(CommandRefusal.Withheld, CommandGate.Decide(CommandOrigin.AiTool, CommandMark.Read, new CommandState { NeverForAiTools = true }).Why);
+        Assert.Equal(CommandAnswer.RunsAndIsSaid, CommandGate.Decide(CommandOrigin.AiTool, CommandMark.Change, new CommandState()).Answer);
+        Assert.Equal("it was chosen inside an AI tool's run, and AI tools never run it", McpRun.SecondCommand(CommandRefusal.Withheld));
+        Assert.Equal("it was chosen inside an AI tool's run, and it acts outside the window, which only you choose", McpRun.SecondCommand(CommandRefusal.None));
+        Assert.Equal("Command palette not opened: it is never opened for an AI tool", McpRun.PaletteNotForTools);
+    }
+
+    [Fact]
+    public void No_draft_opens_in_a_sensitive_window()
+    {
+        // L4: its report says nothing of what the window holds is in it; a draft could hold it.
+        Assert.Equal("No draft opens in axPass, a sensitive app: its report holds nothing of what its window shows, and a draft could. The user sends a report from another app's window.", McpReport.SensitiveRefusal("axPass"));
+        var root = SourceTexts.RepositoryRoot();
+        var form = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs")).ReplaceLineEndings("\n");
+        var start = form.IndexOf("internal object McpDraftReport(", StringComparison.Ordinal);
+        var body = form[start..form.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
+        Assert.True(body.IndexOf("if (Sensitive)", StringComparison.Ordinal) is var refused and >= 0 && refused < body.IndexOf("_reports.ShowReport(", StringComparison.Ordinal), "McpDraftReport refuses in a sensitive window before the form opens");
+
+        // And a tool's question in a sensitive window is kept in the recent actions without what it would act on.
+        Assert.Contains("Recorded = Sensitive ? McpRun.AskName(client, label, menu, string.Empty, text) : null", form, StringComparison.Ordinal);
+        Assert.Contains("Recent.Add(RecentActionKind.Notice, request.Recorded ?? request.Name", form, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -690,10 +719,66 @@ public sealed class McpTests
 
         // And as the file writes them: control never stands without read.
         var settings = McpAccess.With(new McpSettings(), Dispatch.AxTask, ToolsAccess.ReadAndControl);
-        Assert.True(settings.Apps[Dispatch.AxTask].Read);
+        Assert.True(settings.Apps[Dispatch.AxTask]!.Read);
         McpAccess.With(settings, Dispatch.AxTask, McpAccess.ReadTurned(ToolsAccess.ReadAndControl));
-        Assert.False(settings.Apps[Dispatch.AxTask].Read);
-        Assert.False(settings.Apps[Dispatch.AxTask].Control);
+        Assert.False(settings.Apps[Dispatch.AxTask]!.Read);
+        Assert.False(settings.Apps[Dispatch.AxTask]!.Control);
+    }
+
+    [Fact]
+    public void One_entry_that_does_not_read_costs_itself_alone()
+    {
+        // The second look at 15d63a62, L5: "calc": true or a switch written as a word closed every door until then, and
+        // the next change wrote the file with one app. Now that entry alone is closed, and the next change keeps the rest.
+        using var temp = new TempFolder("axkit-tests");
+        var file = temp.File("mcp.json", """{"apps": {"down": {"read": true, "control": true}, "calc": true, "file": {"read": "yes"}, "task": {"read": true}}}""");
+        var settings = SettingsFile.Load<McpSettings>(file, out var error);
+        Assert.Null(error);
+        Assert.Equal(ToolsAccess.ReadAndControl, McpAccess.AccessIn(settings, Dispatch.AxDown));
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(settings, Dispatch.AxCalc));
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(settings, Dispatch.AxFile));
+        Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(settings, Dispatch.AxTask));
+
+        McpAccess.Change(file, all => McpAccess.With(all, Dispatch.AxJSON, ToolsAccess.Read));
+        var written = McpAccess.Load(file);
+        Assert.Equal(ToolsAccess.ReadAndControl, McpAccess.AccessIn(written, Dispatch.AxDown));
+        Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(written, Dispatch.AxTask));
+        Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(written, Dispatch.AxJSON));
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(written, Dispatch.AxCalc));
+        // What did not read is left out of the file, closed as it was read.
+        var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!["apps"]!.AsObject();
+        Assert.Equal(["down", "json", "task"], json.Select(member => member.Key).Order());
+    }
+
+    [Fact]
+    public void An_entry_of_a_verb_no_app_has_is_dropped_at_the_next_write()
+    {
+        // L5: so that an app added later is never born open by an entry written before it existed.
+        using var temp = new TempFolder("axkit-tests");
+        var file = temp.File("mcp.json", """{"apps": {"later": {"read": true, "control": true}, "down": {"read": true, "control": false}}}""");
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), "later"));
+        McpAccess.Change(file, all => McpAccess.With(all, Dispatch.AxCalc, ToolsAccess.Read));
+        var keys = McpAccess.Load(file).Apps.Keys.Order().ToList();
+        Assert.Equal(["calc", "down"], keys);
+        McpAccess.Change(file, all => McpAccess.WithAll(all, ToolsAccess.None));
+        Assert.All(McpAccess.Load(file).Apps.Keys, key => Assert.NotNull(Dispatch.OfVerb(key)));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("[1, 2]")]
+    [InlineData("not json at all")]
+    public void A_file_that_is_empty_or_no_object_is_left_as_it_was_with_words_of_its_own(string text)
+    {
+        // L5: until then such a file got "could not be opened a moment ago ... Try again", which trying again never mends.
+        using var temp = new TempFolder("axkit-tests");
+        var file = temp.File("mcp.json", text);
+        Assert.False(McpAccess.AnyReadIn(McpAccess.Load(file)));
+        var thrown = Assert.Throws<IOException>(() => McpAccess.Change(file, all => McpAccess.With(all, Dispatch.AxDown, ToolsAccess.Read)));
+        Assert.Equal(McpAccess.NoObject, thrown.Message);
+        Assert.Equal(text, File.ReadAllText(file));
+        Assert.Equal("its file, mcp.json in axKit's settings folder, is empty or holds no JSON object, so it is left as it was and every door is closed. Delete the file, or put it right in axJSON, and turn the switch again.", McpAccess.NoObject);
     }
 
     [Fact]

@@ -1,0 +1,38 @@
+# Workflow: A sensitive window that hides closes to axKit Tools
+# docs/axKit/mcp.md MC-4.6, docs/axClip/SPEC.md (the second look at 15d63a62, M1): axClip's window hides rather than
+# closes, and a window that hides closes its door to axKit Tools at once and without a word, so that shown again it is
+# closed until the user opens it once more. The runner is the MCP client. Nothing of the list or the field is read: the
+# test desktop shares the clipboard with the user's session, and only the window's place among the windows is asked.
+# The hotkey is one nobody uses, so that the run never takes the user's.
+file home\AxKit\axClip.json {"hotkey": "Ctrl+Alt+Shift+F10", "sayFirstMatch": false}
+start clip
+expect focus Search the clipboard
+mcp start
+mcp call axkit_windows
+refuse mcp axClip
+
+# Goal: Open axClip's window to axKit Tools
+# MC-4.6: opened as the user opens it, with the Session menu and the notice's default.
+menu Open this window to axKit Tools
+expect state "notice":"Open this window to axKit Tools?"
+expect state It lasts until this window closes, hides, or you choose Session, Close this window to axKit Tools.
+wait 1100
+keys enter
+expect said axClip, axKit Tools: read
+mcp call axkit_windows
+expect mcp "app": "axClip"
+
+# Check: Hidden and shown again, the window is closed to axKit Tools
+# Escape hides the window; a second start shows it again, its door closed: its id answers nothing and it is listed
+# nowhere until the user opens it once more.
+expect focus Search the clipboard
+keys escape
+launch clip
+expect focus "name":"Search the clipboard","role":"Text","value":""
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp error: No such window
+mcp call axkit_windows
+refuse mcp axClip
+
+menu Quit axClip
+expect closed

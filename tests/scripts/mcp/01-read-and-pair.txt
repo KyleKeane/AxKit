@@ -15,7 +15,7 @@ refuse mcp axDown
 mcp call axkit_apps
 expect mcp "tools": "none"
 mcp call axkit_apps
-expect mcp "tools": "sensitive: only the user opens it, in its window"
+expect mcp "tools": "sensitive: only the user opens it, in its window (Session, Open this window to axKit Tools)"
 
 # Goal: Turn on the AI tools
 # On from the axKit menu, axKit Tools, in a window of the app: asked once. The default turns it on and adds axKit to
@@ -58,6 +58,13 @@ mcp call axkit_window_commands {"window":"{window}"}
 refuse mcp axKit Tools
 mcp call axkit_window_commands {"window":"{window}"}
 refuse mcp "label": "Licence"
+# The second look at 15d63a62 (H1, L1, L2): the command palette, the axKit menu and the Window menu are the user's.
+mcp call axkit_window_commands {"window":"{window}"}
+refuse mcp "label": "Command palette"
+mcp call axkit_window_commands {"window":"{window}"}
+refuse mcp "menu": "axKit
+mcp call axkit_window_commands {"window":"{window}"}
+refuse mcp "menu": "Window"
 mcp call axkit_apps
 expect mcp "verb": "pass"
 
@@ -116,7 +123,7 @@ expect mcp , axDown,
 # Check: A sensitive app is never opened by a tool, and another app only while its read is on
 # MC-6.5: axkit_open refuses a sensitive app in its own words, and a standard app whose door is closed.
 mcp call axkit_open {"app":"pass"}
-expect mcp error: axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window.
+expect mcp error: axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools.
 mcp call axkit_open {"app":"claude"}
 expect mcp error: axKit Tools are closed for axClaude: axKit menu, axKit Tools, axKit Tools can read this app.
 

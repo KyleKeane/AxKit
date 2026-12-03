@@ -94,10 +94,14 @@ After the kit:
   2. An act entry asks the user before an AI tool runs it, naming its target (MC-7.3).
   3. axKit Tools' own menu and AI help's two settings are never offered to an AI tool: a client never widens its
      own access. Withheld are the whole submenu axKit, axKit Tools, with everything in it (this app's two switches or
-     a sensitive window's Open and Close this window to axKit Tools, the three for all apps, Add axKit to Claude Code,
+     a sensitive window's one item that says where its door is, the three for all apps, Add axKit to Claude Code,
      Read the log;
-     `AxKitForm.CreateMcpMenu`), and of AI help Use Claude in axKit and Folders Claude may read (`AxKitForm.Ai.cs`;
-     `mcp.md` MC-7.1). Withheld too, not for access but for the user's paths: Help, About, Licence, whose list of
+     `AxKitForm.CreateMcpMenu`), a sensitive window's Session, Open and Close this window to axKit Tools
+     (`AxKitForm.AddSessionDoor`), and of AI help Use Claude in axKit and Folders Claude may read (`AxKitForm.Ai.cs`;
+     `mcp.md` MC-7.1). Since the second look at 15d63a62 (H1, L1, L2) the command palette itself, whose Run clicked
+     any item as the palette's own, and the whole axKit menu and Window menu, which reach other apps and windows,
+     are withheld too, where the bar is made (`AxKitForm.PlaceMenuBar`): a tool reaches other apps through
+     `axkit_windows` and `axkit_open` alone, and a command a tool's run sets off is asked at the gate as the tool's. Withheld too, not for access but for the user's paths: Help, About, Licence, whose list of
      agreements holds the folders, repositories and files the user said yes to (`SPEC.md` AX-11.5a; the second look
      at 2032522e, M2), and its notice's text (`mcp.md` MC-6.5).
   4. A setting that an AI tool changes is said in the window like any command it runs (MC-5.1); the consent and

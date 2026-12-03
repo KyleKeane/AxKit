@@ -1300,6 +1300,8 @@ Steps and keys: `docs/axKit/workflows/ai-tools.md` (in Claude's working folder: 
 9. **Open a sensitive window to axKit Tools until it closes**
     - Open this window to axKit Tools
     - Close this window to axKit Tools
+10. **A sensitive window that hides closes to axKit Tools**
+    - Open axClip's window to axKit Tools
 
 ## NVDA only
 

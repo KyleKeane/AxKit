@@ -32,7 +32,10 @@ Starts with: Open axDown with the file notes.md.
     The tool answers with label: Word wrap.
 6. Ask Claude to list the window's commands.
 7. Ask Claude to list the window's commands.
-8. Ask Claude to list axKit's apps.
+8. Ask Claude to list the window's commands.
+9. Ask Claude to list the window's commands.
+10. Ask Claude to list the window's commands.
+11. Ask Claude to list axKit's apps.
     The tool answers with verb: pass.
 
 ### Let axKit Tools read every app
@@ -224,7 +227,7 @@ Starts with: Open axChatLocal.
 
 ### Open this window to axKit Tools
 
-1. Choose Open this window to axKit Tools in the axKit menu, axKit Tools.
+1. Choose Open this window to axKit Tools in the Session menu.
 2. Press Enter.
     You hear: axChatLocal, axKit Tools: read.
 
@@ -235,3 +238,15 @@ Starts with: Open axChatLocal.
 2. Ask Claude to list the open windows.
 3. Ask Claude to read the window's state.
     The tool answers: error: No such window.
+
+## A sensitive window that hides closes to axKit Tools
+
+Starts with: Open axClip.
+
+### Open axClip's window to axKit Tools
+
+1. Choose Open this window to axKit Tools in the Session menu.
+2. Press Enter.
+    You hear: axClip, axKit Tools: read.
+3. Ask Claude to list the open windows.
+    The tool answers with app: axClip.

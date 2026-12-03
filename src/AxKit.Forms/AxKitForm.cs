@@ -248,11 +248,22 @@ public abstract partial class AxKitForm : Form
         // AX-9.1 (the consolidations of 2026-11-26): one Options menu, the app's settings and then, after a separator,
         // the settings of all of axKit, the same in every window.
         AddBundleOptions(options);
+        // MC-4.6 (the maintainer's decision of 2026-12-03): a sensitive window's door is in its Session menu, which
+        // holds what lasts for this window alone.
+        if (Sensitive)
+        {
+            AddSessionDoor(session);
+        }
+
         var window = CreateWindowMenu();
         window.Text = BarMenus[5];
         help.Text = BarMenus[7];
         bar.Items.Clear();
-        bar.Items.AddRange([.. own, window, CreateAxKitMenu(), help]);
+        // The bundle's own menus, Window and axKit, are never an AI tool's, whole and in every window (the second look
+        // at 15d63a62, L1 and L2): what they hold reaches past the window (another app started, every window closed,
+        // another window brought to the front, the doors of axKit Tools). A tool's ways across the apps are
+        // axkit_windows and axkit_open, which ask each app's door; the items keep their marks for the palette.
+        bar.Items.AddRange([.. own, CommandPalette.NeverForAiTools(window), CommandPalette.NeverForAiTools(CreateAxKitMenu()), help]);
         // AX-9.1: never deeper than the bar's menu, a submenu and an item; a deeper one is a defect, logged where it was made.
         foreach (var path in MenuShape.TooDeep(bar.Items))
         {
@@ -562,7 +573,10 @@ public abstract partial class AxKitForm : Form
         // Kept for a question about this window (docs/axKit/ai-help.md AH-6.2), which gives Claude the guide to answer from.
         _userGuide = userGuide;
         var help = new ToolStripMenuItem("&Help");
-        help.DropDownItems.Add(Item("Command &palette...", ShowCommandPalette, BundleKeys.CommandPalette, CommandMark.Read));
+        // Never an AI tool's (the second look at 15d63a62, H1): the palette runs whatever line its field finds, so a run
+        // of it with a text chose any command of the window, withheld or act, as the user's own. A tool's list of the
+        // window's commands is axkit_window_commands; F1 and Ctrl+Comma are keys with no item of their own here.
+        help.DropDownItems.Add(CommandPalette.NeverForAiTools(Item("Command &palette...", ShowCommandPalette, BundleKeys.CommandPalette, CommandMark.Read)));
         // The F1 text as a text of its own, with its heading keys and find (AX-7.2a): F1 is the palette since
         // 2026-11-26, whose list with nothing typed gives the same lines.
         help.DropDownItems.Add(Item("&Keyboard shortcuts", ShowShortcuts, Keys.None, CommandMark.Read));

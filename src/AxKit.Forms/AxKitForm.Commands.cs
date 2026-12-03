@@ -134,9 +134,27 @@ public abstract partial class AxKitForm
     /// since no menu shows it. The click is written into the recent actions by the menu that holds the item, before
     /// the item's own click, whoever clicks (<see cref="CommandPalette"/>'s <c>WritePicks</c>; a command of the
     /// window's list by <c>Run</c>). The user's own choice in a menu is WinForms' click and does not pass here.
+    ///
+    /// A click asked for by any origin while an AI tool's run is under way on this thread (<see cref="_toolRun"/>: its
+    /// own click, or the fill of the notice or field that click opened) is that tool's: asked at the gate with the
+    /// tool's origin (<see cref="SecondCommandRefusal"/>), refused and said when the tool could not have run it without
+    /// the user's word, else run and said as the tool's (the second look at 15d63a62, H1: the palette's Run, pressed by
+    /// a fill, clicked any item as the palette's, which asks nothing).
     /// </summary>
     private void ClickFor(CommandOrigin origin, ToolStripMenuItem item, string name, string? client = null, string? text = null)
     {
+        if (origin != CommandOrigin.AiTool && _toolRun is { } runner)
+        {
+            if (SecondCommandRefusal(item) is { } refused)
+            {
+                Refuse($"{name} not run: {refused}");
+                return;
+            }
+
+            origin = CommandOrigin.AiTool;
+            client = runner;
+        }
+
         if (origin == CommandOrigin.AiTool)
         {
             AnnounceBefore(McpRun.Said(client ?? string.Empty, name, text));
@@ -144,6 +162,8 @@ public abstract partial class AxKitForm
             ChimeForMcp();
         }
 
+        // A click inside another click keeps the outer one's flag when it ends.
+        var outer = ClickedForAiTool;
         ClickedForAiTool = origin == CommandOrigin.AiTool;
         try
         {
@@ -151,7 +171,7 @@ public abstract partial class AxKitForm
         }
         finally
         {
-            ClickedForAiTool = false;
+            ClickedForAiTool = outer;
         }
 
         if (origin != CommandOrigin.AiTool && item.CheckOnClick)

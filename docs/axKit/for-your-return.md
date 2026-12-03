@@ -51,10 +51,18 @@ does not change what he hears or presses, his privacy or his security is in its 
    forget of a folder's trust says "not forgotten", and a yes starts Claude Code that once.
 6. **AI tools are axKit Tools now, a door per app** (your decision of 2026-12-02; step 1 of 3 built on 2026-12-03).
    **After the update every app starts closed**: axKit menu, axKit Tools, Read on for all apps, once, and Control
-   on for all apps if you want that; or app by app. axClip, axPass and axChatLocal open only by "Open this window to
-   axKit Tools" in their own window, until it closes. What you could turn back: Read on for all apps turns control
+   on for all apps if you want that; or app by app. axClip, axPass and axChatLocal open only by Session, Open this window to
+   axKit Tools, in their own window, until it closes or hides (your decision of 2026-12-03: the Session menu, since
+   Options are kept for all sessions). What you could turn back: Read on for all apps turns control
    off where it was on; a tool can no longer open an axPass or axClip window at all; the sensitive notice starts on
-   Read. Not built yet: the title that says the door's state, and the remaining "AI tools" words.
+   Read; hiding axClip closes its door without a word; a tool drafts no report in a sensitive app. Not built yet:
+   the title that says the door's state, and the remaining "AI tools" words.
+   **The second look found that a tool with control could run any menu item through the command palette** (in the
+   code since 2026-11-26, never released). Closed on 2026-12-03, and the class with it: the palette, the axKit menu
+   and the Window menu are withheld from tools whole. What a tool loses by it, each of which you can ask back: Say
+   the status (F9), Ask about this window (Shift+F1), Claude's working folder, the Open windows and Recently closed
+   lists, Close all windows, and opening another app from the axKit menu (a tool still opens an app by asking for
+   it, which asks that app's door).
    **AI tools are no longer asked about one by one** (your decision of 2026-12-02: the switches are the
    permission). What went with the pairing question, each of which you can ask back: the menu item Forget AI tools
    (nothing is left to forget); the limit on how many calls a tool may make in a minute; the check box in the Turn on

@@ -84,10 +84,12 @@ forgets the master password and shows only the notice that asks for it.
   backup opens like any database (Ctrl+O), with the master password it had then.
 - **PW-4.6 A sensitive app** (`Dispatch.App.Holds`, the bundle's `mcp.md` MC-4.6, 2026-12-03): axPass records no
   announcement for a report, so a report from it carries its commands and notices alone, no AI tool opens it, and a
-  field it marks secret is never shown to one. Its door to axKit Tools is in the window's memory, closed at every start: axKit menu, axKit Tools,
-  Open this window to axKit Tools asks first ("Open this window to axKit Tools?", Read, Read and control, Cancel),
-  and only then does the window serve the tools; Close this window to axKit Tools, or closing the window, closes it
-  again. The switches of the standard apps, Read on for all apps among them, never open it.
+  field it marks secret is never shown to one. Its door to axKit Tools is in the window's memory, closed at every start: Session,
+  Open this window to axKit Tools (T) asks first ("Open this window to axKit Tools?", Read, Read and control, Cancel),
+  and only then does the window serve the tools; Session, Close this window to axKit Tools (T), or closing the window,
+  closes it again (in the axKit menu's axKit Tools until the second look at 15d63a62, which holds one item in their
+  place now, This app is sensitive: Session, Open this window to axKit Tools, saying that and nothing else). The
+  switches of the standard apps, Read on for all apps among them, never open it.
 
 ## 5. The engine (PW-D1)
 

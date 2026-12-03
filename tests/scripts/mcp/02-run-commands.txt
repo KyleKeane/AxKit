@@ -112,6 +112,24 @@ wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Find","text":"two\nlines"}
 expect mcp error: The text has a line break
 
+# Check: The command palette is never an AI tool's, so no text chooses a command through it
+# The second look at 15d63a62, H1: the palette's Run, pressed by the fill of a run's text, clicked any item as the
+# palette's, a switch of axKit Tools among them. The palette is withheld from the tools, so the run is refused by its
+# name, nothing opens and nothing runs; the bundle's menus are withheld too (L1, L2).
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Command palette","text":"Control on for all apps"}
+expect mcp error: The window has no command Command palette
+refuse said ran Command palette
+refuse said Control on for all apps
+refuse state "notice":"Command palette"
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Close all windows"}
+expect mcp error: The window has no command Close all windows
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Control on for all apps"}
+expect mcp error: The window has no command Control on for all apps
+refuse said Every app but
+
 # Check: Nothing runs while the key test runs, and the window is still read
 # Bundle AX-8.12: while the window's key test runs nothing is carried out, an AI tool's command no more than a key's;
 # the window is read as ever. After Escape the command runs again.

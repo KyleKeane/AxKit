@@ -1,5 +1,6 @@
 using AxKit.Core;
 using AxKit.Core.Events;
+using AxKit.Core.Mcp;
 
 namespace AxKit.Forms;
 
@@ -27,6 +28,15 @@ public abstract partial class AxKitForm
     {
         if (NoticeOpen)
         {
+            return;
+        }
+
+        // Never inside an AI tool's run (the second look at 15d63a62, H1): the palette's field chooses any command of
+        // the window, and its Run, pressed by the fill of the tool's text, clicked it as the palette's. Its menu item
+        // is withheld from the tools; this holds for any other way in.
+        if (_toolRun is not null)
+        {
+            Refuse(McpRun.PaletteNotForTools);
             return;
         }
 

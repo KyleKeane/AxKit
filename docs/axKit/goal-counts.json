@@ -958,6 +958,7 @@
     {"workflow": "Let an AI tool read a form's fields and move to one", "goal": "Let an AI tool move to a field of a form", "script": "tests/scripts/mcp/07-form-fields.txt", "actions": 0},
     {"workflow": "Answer the question a command an AI tool ran asks you", "goal": "Keep the history when a command an AI tool ran asks to clear it", "script": "tests/scripts/mcp/08-run-opens-a-question.txt", "actions": 1},
     {"workflow": "Open a sensitive window to axKit Tools until it closes", "goal": "Open this window to axKit Tools", "script": "tests/scripts/mcp/09-sensitive-door.txt", "actions": 3},
-    {"workflow": "Open a sensitive window to axKit Tools until it closes", "goal": "Close this window to axKit Tools", "script": "tests/scripts/mcp/09-sensitive-door.txt", "actions": 2}
+    {"workflow": "Open a sensitive window to axKit Tools until it closes", "goal": "Close this window to axKit Tools", "script": "tests/scripts/mcp/09-sensitive-door.txt", "actions": 2},
+    {"workflow": "A sensitive window that hides closes to axKit Tools", "goal": "Open axClip's window to axKit Tools", "script": "tests/scripts/mcp/10-sensitive-door-hides.txt", "actions": 3}
   ]
 }

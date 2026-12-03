@@ -452,6 +452,14 @@ public abstract class HotkeyForm : AxKitForm
     /// </summary>
     protected void HideWindow(bool giveBack = true)
     {
+        // MC-4.6 (the second look at 15d63a62, M1): a sensitive window's door closes as the window hides, as it does as
+        // the window closes: its notice says it lasts until then, and a hidden axClip runs from sign-in to sign-out.
+        // Nothing more is said: the door's state is said when the user closes it in the Session menu.
+        if (SensitiveDoorOpen)
+        {
+            CloseSensitiveDoor();
+        }
+
         _speak.Stop();
         if (NoticeOpen)
         {

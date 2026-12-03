@@ -33,7 +33,58 @@ public sealed class McpAppSwitches
 /// </summary>
 public sealed class McpSettings
 {
-    public Dictionary<string, McpAppSwitches> Apps { get; set; } = [];
+    /// <summary>Each entry read alone (<see cref="EachDoorAlone"/>): one that does not read is null and closed, and the others stand.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(EachDoorAlone))]
+    public Dictionary<string, McpAppSwitches?> Apps { get; set; } = [];
+}
+
+/// <summary>
+/// The doors read one app at a time, with the file's own reading options (the second look at 15d63a62, L5, as
+/// <c>Consent</c>'s agreements since 2032522e): an entry that does not read (<c>"calc": true</c>, a switch that is a
+/// word) is null in its place, so it is closed and costs itself alone, and the next change keeps every other app's
+/// entry. Until then one such entry dropped the whole member, every door read closed, and the next change wrote the
+/// file with one app. Written as a plain object, the nulls left out. A value that is no object does not read, as before.
+/// </summary>
+internal sealed class EachDoorAlone : System.Text.Json.Serialization.JsonConverter<Dictionary<string, McpAppSwitches?>>
+{
+    public override Dictionary<string, McpAppSwitches?> Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+    {
+        using var apps = System.Text.Json.JsonDocument.ParseValue(ref reader);
+        if (apps.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
+        {
+            throw new System.Text.Json.JsonException("The apps are not an object.");
+        }
+
+        var doors = new Dictionary<string, McpAppSwitches?>();
+        foreach (var entry in apps.RootElement.EnumerateObject())
+        {
+            try
+            {
+                doors[entry.Name] = System.Text.Json.JsonSerializer.Deserialize<McpAppSwitches>(entry.Value.GetRawText(), options);
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                doors[entry.Name] = null;
+            }
+        }
+
+        return doors;
+    }
+
+    public override void Write(System.Text.Json.Utf8JsonWriter writer, Dictionary<string, McpAppSwitches?> value, System.Text.Json.JsonSerializerOptions options)
+    {
+        writer.WriteStartObject();
+        foreach (var (verb, switches) in value)
+        {
+            if (switches is not null)
+            {
+                writer.WritePropertyName(verb);
+                System.Text.Json.JsonSerializer.Serialize(writer, switches, options);
+            }
+        }
+
+        writer.WriteEndObject();
+    }
 }
 
 /// <summary>
@@ -96,8 +147,9 @@ public static class McpAccess
     public static ToolsAccess ControlTurned(ToolsAccess access) => access == ToolsAccess.ReadAndControl ? ToolsAccess.Read : ToolsAccess.ReadAndControl;
 
     /// <summary>
-    /// The settings with one standard app's door set to <paramref name="access"/>, and every entry of a sensitive app
-    /// taken out, so that a change never writes one back. Refuses a sensitive app's door: no file holds it.
+    /// The settings with one standard app's door set to <paramref name="access"/>, and every entry that is not a
+    /// standard app's taken out (<see cref="OnlyStandard"/>), so that a change never writes one back. Refuses a
+    /// sensitive app's door: no file holds it.
     /// </summary>
     public static McpSettings With(McpSettings settings, string appVerb, ToolsAccess access)
     {
@@ -107,7 +159,7 @@ public static class McpAccess
             throw new ArgumentException($"{app.Name} is a sensitive app: its door is opened in its window alone, never in a file.", nameof(appVerb));
         }
 
-        WithoutSensitive(settings);
+        OnlyStandard(settings);
         foreach (var key in settings.Apps.Keys.Where(key => string.Equals(key, app.Verb, StringComparison.OrdinalIgnoreCase)).ToList())
         {
             settings.Apps.Remove(key);
@@ -125,15 +177,19 @@ public static class McpAccess
             With(settings, app.Verb, access);
         }
 
-        return WithoutSensitive(settings);
+        return OnlyStandard(settings);
     }
 
-    /// <summary>The settings with every entry of a sensitive app taken out.</summary>
-    private static McpSettings WithoutSensitive(McpSettings settings)
+    /// <summary>
+    /// The settings with every entry taken out that is not a standard app's of <see cref="Dispatch.Apps"/>: a sensitive
+    /// app's, which no file opens, and one of a verb no app has (the second look at 15d63a62, L5), so that an app added
+    /// later is never born open by an entry written before it existed.
+    /// </summary>
+    private static McpSettings OnlyStandard(McpSettings settings)
     {
         // "apps": null in a hand-written file is an empty list.
         settings.Apps ??= [];
-        foreach (var key in settings.Apps.Keys.Where(key => Dispatch.OfVerb(key) is { Sensitive: true }).ToList())
+        foreach (var key in settings.Apps.Keys.Where(key => Dispatch.OfVerb(key) is not { Sensitive: false }).ToList())
         {
             settings.Apps.Remove(key);
         }
@@ -171,15 +227,53 @@ public static class McpAccess
     public const string NotWritten = "the setting's file could not be opened a moment ago, so it is left as it was. Try again.";
 
     /// <summary>
+    /// What <see cref="Change"/> throws with when the file was read and is empty or holds no JSON object (the second
+    /// look at 15d63a62, L5): trying again changes nothing, so the words say what to do, and that every door is closed
+    /// meanwhile, which is how such a file is read.
+    /// </summary>
+    public const string NoObject = "its file, mcp.json in axKit's settings folder, is empty or holds no JSON object, so it is left as it was and every door is closed. Delete the file, or put it right in axJSON, and turn the switch again.";
+
+    /// <summary>
     /// One change of the file (<see cref="SettingsFile.Change{T}"/>). Throws <see cref="IOException"/> when nothing was
-    /// written (the file held, unreadable or read-only; repairs.md R-51): a door is never said closed or open while the
-    /// file still says otherwise (review, 2026-11-27).
+    /// written (the file held, unreadable or read-only; repairs.md R-51; or empty, or no JSON object): a door is never
+    /// said closed or open while the file still says otherwise (review, 2026-11-27).
     /// </summary>
     public static void Change(string file, Action<McpSettings> change)
     {
-        if (!SettingsFile.Change<McpSettings>(file, settings => change(WithoutSensitive(settings))))
+        if (!SettingsFile.Change<McpSettings>(file, settings => change(OnlyStandard(settings))))
         {
-            throw new IOException(NotWritten);
+            throw new IOException(HoldsNoObject(file) ? NoObject : NotWritten);
+        }
+    }
+
+    /// <summary>Whether <paramref name="file"/> is there, reads, and is empty or no JSON object: why a change was refused when it was not held or read-only.</summary>
+    private static bool HoldsNoObject(string file)
+    {
+        string text;
+        try
+        {
+            if (!File.Exists(file))
+            {
+                return false;
+            }
+
+            text = File.ReadAllText(file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Held or not readable: the plain words, which say to try again.
+            return false;
+        }
+
+        try
+        {
+            var reading = new System.Text.Json.JsonDocumentOptions { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true };
+            using var document = System.Text.Json.JsonDocument.Parse(text, reading);
+            return document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return true;
         }
     }
 }
