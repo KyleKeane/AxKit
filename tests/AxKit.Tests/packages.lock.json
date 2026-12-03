@@ -4,12 +4,12 @@
     "net10.0-windows7.0": {
       "Microsoft.NET.Test.Sdk": {
         "type": "Direct",
-        "requested": "[18.11.0, )",
-        "resolved": "18.11.0",
-        "contentHash": "xf/bR0LNkhK0SnadDRlZIQmC4sac5Wk0e1WAdiQjRN3MSo6gQ9M2c4c1XRNnVGjfOvckh704W5CJ19AL0/Xsdg==",
+        "requested": "[18.12.0, )",
+        "resolved": "18.12.0",
+        "contentHash": "MdVkskM2ZCKSlNts5DIbz9MZidX7SwcXKBoBqY4XT91b30hAwC8PkjWbdGKRak6BKAD1BQqaZnh/SD0AJGoDCQ==",
         "dependencies": {
-          "Microsoft.CodeCoverage": "18.11.0",
-          "Microsoft.TestPlatform.TestHost": "18.11.0"
+          "Microsoft.CodeCoverage": "18.12.0",
+          "Microsoft.TestPlatform.TestHost": "18.12.0"
         }
       },
       "xunit": {
@@ -31,20 +31,20 @@
       },
       "Microsoft.CodeCoverage": {
         "type": "Transitive",
-        "resolved": "18.11.0",
-        "contentHash": "MhN9wpvL1Es4hfIYslrsVgIsUdDFxuOBTbAl9mGIMvFo8PP5CLf4DrGdNrfwWSyn0lqi6sssm+I/qkkLL3MU+g=="
+        "resolved": "18.12.0",
+        "contentHash": "OhOPSaCAQhBJgXF1OrX0uK3eTkwZ1XnM44iGLZplYgKrmgKzQUdv9xtGGaE568RuQ738TlrTJ3pm9aWL5FH7iw=="
       },
       "Microsoft.TestPlatform.ObjectModel": {
         "type": "Transitive",
-        "resolved": "18.11.0",
-        "contentHash": "BXBHYnwSOljKute8UYCMXOLAdB7awxEMppPSpqOF1ZxLD/W/OH+vTBgFaXA7q0aditJTVXSMVenel+wOkEIyNg=="
+        "resolved": "18.12.0",
+        "contentHash": "ilT2o4v/c1joLgsfzS4dYQ71bWAy/RsA6fBY7f5OEUpUsUhwIzoliGeXdS3yctWuy4NZyuSVlO7dPX4ed7R06A=="
       },
       "Microsoft.TestPlatform.TestHost": {
         "type": "Transitive",
-        "resolved": "18.11.0",
-        "contentHash": "AKjwKpyRBwoQFQmpcchtoYlfJEBlaY/40uxBRi+qXP4NR7xT8t+XTJtOyEyumfvfJcH5pASs75LwNdXYRr4XNA==",
+        "resolved": "18.12.0",
+        "contentHash": "WTT912JUqmFa2BkCeXPkMCUpbYOqsbeRfRJdhaIQROx49iokgnGPAlKvXmHWKC9nJwWrHwSQfR+k+Qn7NCxfzw==",
         "dependencies": {
-          "Microsoft.TestPlatform.ObjectModel": "18.11.0"
+          "Microsoft.TestPlatform.ObjectModel": "18.12.0"
         }
       },
       "xunit.abstractions": {
@@ -87,7 +87,7 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
-      "axautomate": {
+      "axAutomate": {
         "type": "Project",
         "dependencies": {
           "AxAutomate.Core": "[1.0.0, )",
@@ -101,7 +101,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axcalc": {
+      "axCalc": {
         "type": "Project",
         "dependencies": {
           "AxCalc.Core": "[1.0.0, )",
@@ -115,7 +115,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axchatlocal": {
+      "axChatLocal": {
         "type": "Project",
         "dependencies": {
           "AxChatLocal.Core": "[1.0.0, )",
@@ -129,7 +129,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axclaude": {
+      "axClaude": {
         "type": "Project",
         "dependencies": {
           "AxClaude.Core": "[1.0.0, )",
@@ -143,7 +143,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axclip": {
+      "axClip": {
         "type": "Project",
         "dependencies": {
           "AxClip.Core": "[1.0.0, )",
@@ -157,14 +157,14 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axdown": {
+      "axDown": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )",
           "AxKit.Forms": "[1.0.0, )"
         }
       },
-      "axfile": {
+      "axFile": {
         "type": "Project",
         "dependencies": {
           "AxFile.Core": "[1.0.0, )",
@@ -178,7 +178,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axgit": {
+      "axGIT": {
         "type": "Project",
         "dependencies": {
           "AxGit.Core": "[1.0.0, )",
@@ -192,7 +192,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axhelp": {
+      "axHelp": {
         "type": "Project",
         "dependencies": {
           "AxHelp.Core": "[1.0.0, )",
@@ -206,7 +206,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axjson": {
+      "axJSON": {
         "type": "Project",
         "dependencies": {
           "AxJSON.Core": "[1.0.0, )",
@@ -229,7 +229,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axmcp": {
+      "axMCP": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )",
@@ -243,7 +243,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axmedia": {
+      "axMedia": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )",
@@ -257,7 +257,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axpass": {
+      "axPass": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )",
@@ -271,7 +271,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axpreview": {
+      "axPreview": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )",
@@ -285,7 +285,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axprocess": {
+      "axProcess": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )",
@@ -299,7 +299,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axstart": {
+      "axStart": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )",
@@ -313,7 +313,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axtask": {
+      "axTask": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )",
@@ -327,7 +327,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axtemplate": {
+      "axTemplate": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )",
@@ -341,7 +341,7 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axterminal": {
+      "axTerminal": {
         "type": "Project",
         "dependencies": {
           "AxKit.Core": "[1.0.0, )",
