@@ -103,6 +103,16 @@ public static class McpAudit
     private static string Clean(string text) =>
         new(text.Select(c => char.IsControl(c) ? ' ' : c).Take(200).ToArray());
 
+    /// <summary>The requests a window's pipe answers (docs/axKit/mcp.md MC-6.2): the first word of a request's line.</summary>
+    public static readonly IReadOnlyList<string> Requests = ["hello", "state", "list", "text", "commands", "said", "run", "field", "report", "open", "start", "app"];
+
+    /// <summary>
+    /// A request as the app's log names it (the look at 1d49fd6f, L2): "the request run" for a request the window
+    /// knows, and "an unknown request" for any other first word, which is whatever the connected program wrote and
+    /// never goes into the app's log.
+    /// </summary>
+    public static string LogName(string verb) => Requests.Contains(verb) ? "the request " + verb : "an unknown request";
+
     /// <summary>What a request names its client with when it names none: a program that connected to the window's pipe itself.</summary>
     public const string UnnamedClient = "An AI tool";
 

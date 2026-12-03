@@ -85,42 +85,69 @@ internal sealed class McpChannel
         thread.Start();
     }
 
+    /// <summary>How long one connection may take to send its request: as long as the questions' pipe gives (the look at 1d49fd6f, M1).</summary>
+    private const int ReadLimitMs = 2000;
+
+    /// <summary>
+    /// The pipe's thread. One instance of the pipe serves every connection in turn for the window's life, as the hooks'
+    /// and the questions' pipes do (the second look at 1d49fd6f, H1), so that the name is never free between two
+    /// requests for another program to take; a connection that fails gives the instance up, and the pipe is made
+    /// again after a pause.
+    /// </summary>
     private void Serve()
     {
+        NamedPipeServerStream? pipe = null;
         var failures = 0;
-        while (!_form.IsDisposed)
+        try
         {
-            try
+            while (!_form.IsDisposed)
             {
-                // Outside call, pipe, AI tools: the window's own named pipe, which only this Windows account may open,
-                // where the MCP server asks the window what it shows while the AI tools are on.
-                using var pipe = NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.None, 0, 0, UserPipe.Security());
-                pipe.WaitForConnection();
-                failures = 0;
-                Answer(pipe);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-                // The name taken by another program first: this window serves no pipe; the window goes on.
-                Log.Error("The AI tools' pipe was not opened: its name is held by another program", ex);
-                return;
-            }
-            catch (Exception ex)
-            {
-                // Never out of this thread: an exception escaping a background thread ends the process, and the
-                // window with it (an editor's unsaved text). The pipe is made again after a pause.
-                if (ex is not (IOException or ObjectDisposedException))
+                try
                 {
-                    Log.Error("The AI tools' pipe failed", ex);
+                    // Outside call, pipe, AI tools: the window's own named pipe, which only this Windows account may open,
+                    // where the MCP server asks the window what it shows while the AI tools are on.
+                    pipe ??= NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, UserPipe.Security());
+                    pipe.WaitForConnection();
+                    failures = 0;
+                    Answer(pipe);
+                    pipe.Disconnect();
                 }
-
-                if (_form.IsDisposed || ++failures > 20)
+                catch (UnauthorizedAccessException ex)
                 {
+                    // The name taken by another program first: this window serves no pipe; the window goes on.
+                    Log.Error("The AI tools' pipe was not opened: its name is held by another program", ex);
                     return;
                 }
+                catch (Exception ex)
+                {
+                    // Never out of this thread: an exception escaping a background thread ends the process, and the
+                    // window with it (an editor's unsaved text). The pipe is made again after a pause.
+                    if (ex is not (IOException or ObjectDisposedException))
+                    {
+                        Log.Error("The AI tools' pipe failed", ex);
+                    }
 
-                Thread.Sleep(Math.Min(2000, 50 * failures));
+                    pipe?.Dispose();
+                    pipe = null;
+                    if (_form.IsDisposed)
+                    {
+                        return;
+                    }
+
+                    if (++failures > 20)
+                    {
+                        // One line when the pipe gives up, a name another program holds (pipe busy) among the causes.
+                        Log.Error($"The AI tools' pipe gave up after {failures} failures in a row ({ex.GetType().Name}): this window serves no pipe");
+                        return;
+                    }
+
+                    Thread.Sleep(Math.Min(2000, 50 * failures));
+                }
             }
+        }
+        finally
+        {
+            pipe?.Dispose();
         }
     }
 
@@ -128,19 +155,33 @@ internal sealed class McpChannel
     internal const string HiddenWindow = "This window is hidden until its user brings it up. Nothing was read or done.";
 
     /// <summary>
-    /// One connection: one request read, one answer written, and then the call's line in the AI tools' log (MC-6.6;
-    /// the second look at d439333f, M2): every request but the broker's <c>hello</c>, a refusal too, with the program
-    /// at the pipe's other end as Windows names it (<see cref="McpAudit.Asker"/>). The window writes it, since the
-    /// window is what answers whoever connects; until 2026-12-02 the broker wrote it, and a program that connected to
-    /// the pipe itself left no line. Who connects is not asked beyond the pipe's access list (MC-6.3): the two
-    /// switches are the permission, the account's boundary is Windows', and a program of the same account is outside
-    /// the threat model (bundle AX-11.13).
+    /// One connection: one request read within <see cref="ReadLimitMs"/> (the look at 1d49fd6f, M1: a client that
+    /// connects and sends nothing held the window's single instance for good), then the call's line in the AI tools'
+    /// log (MC-6.6; the second look at d439333f, M2), and then the answer: every request but the broker's
+    /// <c>hello</c>, a refusal too, with the program at the pipe's other end as Windows names it
+    /// (<see cref="McpAudit.Asker"/>). The line comes before the answer, so that a client that never reads it cannot
+    /// keep it out (L1). The window writes it, since the window is what answers whoever connects; until 2026-12-02 the
+    /// broker wrote it, and a program that connected to the pipe itself left no line. Who connects is not asked beyond
+    /// the pipe's access list (MC-6.3): the two switches are the permission, the account's boundary is Windows', and
+    /// a program of the same account at Medium integrity or above is outside the threat model (bundle AX-11.13).
     /// </summary>
     private void Answer(NamedPipeServerStream pipe)
     {
-        using var reader = new StreamReader(pipe, new UTF8Encoding(false));
-        using var writer = new StreamWriter(pipe, new UTF8Encoding(false)) { AutoFlush = true };
-        if (UserPipe.ReadLine(reader) is not { } line)
+        using var reader = new StreamReader(pipe, new UTF8Encoding(false), false, 4096, leaveOpen: true);
+        using var writer = new StreamWriter(pipe, new UTF8Encoding(false), 4096, leaveOpen: true) { AutoFlush = true };
+        string? line;
+        try
+        {
+            using var limit = new CancellationTokenSource(ReadLimitMs);
+            line = UserPipe.ReadLine(reader, limit.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            Log.Info("The AI tools' pipe let go of a connection that sent no request in time");
+            return;
+        }
+
+        if (line is null)
         {
             return;
         }
@@ -149,18 +190,22 @@ internal sealed class McpChannel
         var verb = space < 0 ? line : line[..space];
         var argument = space < 0 ? string.Empty : line[(space + 1)..];
         var answer = AnswerTo(verb, argument);
+        // The line first: the window acted, whether or not the client reads the answer.
+        if (verb != "hello")
+        {
+            var (client, tool, result) = McpAudit.OfRequest(verb, argument, answer);
+            McpAudit.Write(client, McpAudit.Asker(UserPipe.ClientOf(pipe)), tool, argument, result);
+        }
+
+        writer.WriteLine(answer);
         try
         {
-            writer.WriteLine(answer);
+            // The answer read before the instance is disconnected, which would drop what is unread.
+            pipe.WaitForPipeDrain();
         }
-        finally
+        catch (IOException)
         {
-            // After the answer, and also when the client left before it was written: the window acted either way.
-            if (verb != "hello")
-            {
-                var (client, tool, result) = McpAudit.OfRequest(verb, argument, answer);
-                McpAudit.Write(client, McpAudit.Asker(UserPipe.ClientOf(pipe)), tool, argument, result);
-            }
+            // The client read it and has gone already.
         }
     }
 
@@ -212,13 +257,14 @@ internal sealed class McpChannel
         {
             // The window's thread was busy (a long read, a Windows dialog): nothing was done (OnWindow), and the client
             // is told so in words it can act on.
-            Log.Info("The AI tools' request " + verb + " was given up: the window did not answer in time");
+            Log.Info("The AI tools' pipe gave up " + McpAudit.LogName(verb) + ": the window did not answer in time");
             return JsonSerializer.Serialize(new { error = "The window is busy and did not answer in time; nothing was done. Ask again in a moment." }, Plain);
         }
         catch (Exception ex)
         {
-            // Whatever went wrong is the client's answer, never the end of the window's process. The log has the cause.
-            Log.Error("The AI tools' request " + verb + " failed", ex);
+            // Whatever went wrong is the client's answer, never the end of the window's process. The log has the cause,
+            // and the request by its name only when the window knows it (L2): the first word is the client's own.
+            Log.Error("The AI tools' pipe failed on " + McpAudit.LogName(verb), ex);
             return JsonSerializer.Serialize(new { error = $"The window could not answer {verb}: {ex.GetType().Name}. The cause is in the app's log under %LOCALAPPDATA%\\AxKit\\logs." }, Plain);
         }
     }

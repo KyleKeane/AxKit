@@ -786,7 +786,8 @@ first review had missed. Repaired the same day, each with its test:
   in the log, the name free from then on. A program of the same account could have taken the name, been handed the
   secret, and answered yes to every question, unheard. The relay now asks Windows which program serves the pipe and
   takes only this same program file (the hooks' relay does the same; since 2026-12-02 both ask instead whether this
-  Windows account owns the pipe, `AxKit.Core/UserPipe.Connect`, and no secret is written, SM-7.3), connects so
+  Windows account owns the pipe and it is not below Medium integrity, `AxKit.Core/UserPipe.Connect`, and no secret
+  is written, SM-7.3), connects so
   that the server cannot act as it, and a window that loses its pipe stops Claude Code at once, says why, and offers
   the way back (`StreamQuestionsLost`).
 - *A title that named nothing.* A command that began with a line break was asked about with no command in the

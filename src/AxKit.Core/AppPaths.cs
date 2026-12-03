@@ -183,7 +183,7 @@ public static class AppPaths
     public static string AiHelpFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "ai-help.json");
 
-    /// <summary>The AI tools' access (docs/axKit/mcp.md MC-6.1): on or off, and the clients the user paired.</summary>
+    /// <summary>The AI tools' access (docs/axKit/mcp.md MC-6.1): the two switches, reading and opening, and running commands.</summary>
     public static string McpFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "mcp.json");
 
@@ -218,7 +218,7 @@ public static class AppPaths
     /// This program file as the one MCP server Claude Code asks its questions of when axClaude runs it over its
     /// stream (docs/axClaude/stream-mode.md SM-7.3): the program file with the verb <c>ask</c>, for Claude Code's
     /// <c>--mcp-config</c>. Beside <see cref="ClaudeHooksFile"/> and for the same reason; it holds nothing of a
-    /// window's pipe or its secret, which travel in the environment alone.
+    /// window's pipe, whose name travels in the environment alone.
     /// </summary>
     public static string ClaudeAskFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "claude-ask.json");
@@ -281,8 +281,8 @@ public static class AppPaths
     /// <summary>
     /// The first start after the rename (docs/axKit/SPEC.md AX-5.4, B-16): what Axit, the bundle's name up to 4.0.0,
     /// kept in <c>%APPDATA%\Axit</c> and <c>%LOCALAPPDATA%\Axit</c> moves into the AxKit folders, so that every app
-    /// finds its settings, the recently closed list, the consents, the AI tools' pairings and their key, and the logs
-    /// as they were. Never in a test run, whose folders are its own.
+    /// finds its settings, the recently closed list, the consents, the AI tools' setting, and the logs as they were.
+    /// Never in a test run, whose folders are its own.
     /// </summary>
     public static void TakeOverOldFolders()
     {

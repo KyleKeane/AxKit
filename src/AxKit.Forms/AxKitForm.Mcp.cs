@@ -9,8 +9,7 @@ namespace AxKit.Forms;
 /// <summary>
 /// The window's part of the AI tools' access (docs/axKit/mcp.md MC-6): its pipe started as it first shows, the axKit
 /// menu's AI tools submenu, what the pipe reads of the window, and a command run for an AI tool, with the question an
-/// act command asks first. What the submenu's items do and the pairing notice are <see cref="AiToolsSetup"/>'s, which
-/// the window holds. The pipe itself is <see cref="McpChannel"/>; the broker, which the AI client starts, is
+/// act command asks first. What the submenu's items do is <see cref="AiToolsSetup"/>'s, which the window holds. The pipe itself is <see cref="McpChannel"/>; the broker, which the AI client starts, is
 /// <see cref="McpBroker"/>.
 /// </summary>
 public abstract partial class AxKitForm
@@ -68,7 +67,7 @@ public abstract partial class AxKitForm
         var menus = found.Menu;
         // The cell of the table for this command's mark, with the same facts as above and the one fact of the command:
         // after the user's Deny, the same window asks no more for a minute, so that a client that asks again at once
-        // does not wear the user down (as the pairing's Deny, MC-6.4); per window, whichever client asks, since the
+        // does not wear the user down; per window, whichever client asks, since the
         // broker does not learn of the user's Deny (MC-7.3). The entry found is one the AI tools may see and the menus
         // offer now, so the gate's other facts of a command are not set.
         var verdict = CommandGate.Decide(CommandOrigin.AiTool, CommandPalette.MarkOf(found.Item), state with { DeniedLately = Environment.TickCount64 < _mcpRunDeniedUntil });
@@ -265,8 +264,8 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// MC-8: what a window answers to a typed data tool of its app, on the window's thread, after the shared refusals of
-    /// <see cref="McpApp"/>; null for a tool it does not answer. <paramref name="client"/> is the name the pairing
-    /// recorded, for the words that say who changed something (<see cref="McpRun.Speaker"/>); a window that changes
+    /// <see cref="McpApp"/>; null for a tool it does not answer. <paramref name="client"/> is the name the client
+    /// gave, for the words that say who changed something (<see cref="McpRun.Speaker"/>); a window that changes
     /// something calls <see cref="ChimeForMcp"/> after its own announcement. An answer that takes a long read (many
     /// folders) is a <see cref="Task{Object}"/> started with what it needs taken on this thread; the pipe's thread
     /// waits for it (bundle rule 3).
@@ -613,7 +612,7 @@ public abstract partial class AxKitForm
     /// <summary>For the pipe's <c>hello</c>: the app's name.</summary>
     internal string AppNameForTools => AppName;
 
-    /// <summary>What the AI tools submenu's items do, and the pairing notice; made in the constructor (AxKitForm.cs).</summary>
+    /// <summary>What the AI tools submenu's items do; made in the constructor (AxKitForm.cs).</summary>
     private readonly AiToolsSetup _aiTools;
 
     private void StartMcp()

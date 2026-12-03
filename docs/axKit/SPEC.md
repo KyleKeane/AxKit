@@ -2057,7 +2057,9 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   from the network, and from its own logs, reports and AI tools. Windows holds the rest: the firewall, BitLocker, the
   account's boundary. Every review judges by this sentence. What follows from it, the same day: **the account's
   boundary is held at every pipe of axKit's own, with no secret** (a pipe is made for this account alone and is
-  connected to only when this account owns it, `AxKit.Core/UserPipe`; `docs/axKit/mcp.md` MC-6.3), and **axKit does
+  connected to only when this account owns it and it is not below Medium integrity, `AxKit.Core/UserPipe`;
+  `docs/axKit/mcp.md` MC-6.3): another Windows account, a program in an AppContainer and a program below Medium
+  integrity (a sandboxed one) are kept out; any other program of this account is not. And **axKit does
   not prove itself to itself**: no program-file check stands between its own processes (the hand-over between
   windows, the relays of Claude Code's questions and events, whose frames carry no secret), no AI tool is paired (the
   two switches are the permission, MC-6.4), and what waits in the reports folder is sent (`docs/axKit/reports.md`

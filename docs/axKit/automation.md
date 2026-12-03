@@ -142,8 +142,9 @@ including while the user works, because nothing takes the foreground.
   seeds it (a `file` step for a folder entry, a PowerShell `run` step for the registry) and deletes the key at its
   end. A view of a run therefore lists the stand-in's entries and no other.
 - **One named pipe per window**, `\\.\pipe\axkit-auto-<process id>`, for the current user alone and refused to
-  clients over the network (its access list); the runner connects with `CurrentUserOnly`, so a pipe another program
-  made under the name is refused. A pipe already taken ends the channel, never the window. One command per line, one
+  clients over the network (its access list); the runner connects through `AxKit.Core/UserPipe.Connect`, as every
+  client of an axKit pipe does, so a pipe another account or a program below Medium integrity made under the name is
+  refused. A pipe already taken ends the channel, never the window. One command per line, one
   answer per line (JSON).
 - **Secrets never leave**: a password field reads "protected" in `focus`, `text` and the timeline, as NVDA says it
   (S-12).

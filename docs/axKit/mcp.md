@@ -27,11 +27,12 @@ and the command lists of `app-kit.md`, which are what the tools are made from. R
 - MC-1.1 **The broker**: `AxKit.exe mcp`, started by the MCP client as its child, speaking MCP over standard input and
   output (JSON-RPC 2.0, the stdio transport). It is not a window and holds no state of the apps; it is configured in
   the client as `{"command": "<installed AxKit.exe>", "args": ["mcp"]}`.
-- MC-1.2 **The windows' side**: every axKit window serves one named pipe, `\\.\pipe\AxKit-<user SID>-<random>`, made
-  with an access list for the current user's SID alone, remote clients refused, written with its random name into a
-  per-user file only the user can read. The pipe answers only a client whose process is the installed `AxKit.exe`
-  (`GetNamedPipeClientProcessId`, its image path), that is, the broker. The same pipe replaces the hand-over message
-  of a second start (S-13).
+- MC-1.2 **The windows' side**: every axKit window serves one named pipe, `\\.\pipe\AxKit-mcp-<user SID>-<random>`,
+  made with an access list for the current user's SID alone, remote clients refused; the broker finds the windows'
+  pipes by that prefix. The pipe answers this user's programs at Medium integrity or above, the broker among them
+  (since 2026-12-02; until then only a client whose process was the installed `AxKit.exe`): another Windows account,
+  a program in an AppContainer and a program below Medium integrity are kept out, any other program of this account
+  is not (bundle AX-11.13, MC-6.3).
 - MC-1.3 The test channel (`automation.md`) stays a separate, test-only tool behind its own secret (S-11); MCP is never
   built on it.
 
@@ -96,7 +97,7 @@ where they differ from this section, they hold (MC-6.7 and MC-7.7 name what was 
   no announcement in its recent actions (`AxKitForm.RecordsAnnouncements`, RP-4.2), offers no AI help (ai-help.md
   AH-1.5) and says in its report form that nothing of the conversation is in it. The apps of MC-4.1, MC-4.2 and this
   one are one table, `McpTools.NeverReadApps`, each row with its words (the AI tools' refusal, AI help's, the report's
-  sentence); `McpTools.NeverRead`, `McpRun.NeverRun`, the pairing's words and the rule file's are read from it.
+  sentence); `McpTools.NeverRead`, `McpRun.NeverRun` and the rule file's words are read from it.
   `PrivateWindowsTests` holds every app of `Dispatch.Apps` on one side of the table, with the reason for each
   readable one, and fails on an app whose own code keeps a secret (`UserSecret`), talks to a model server
   (`AxKitHttp.ForChat`) or shows a model's replies (`AiCaution.Replies`) without its row.
@@ -165,26 +166,34 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
 - MC-6.3 **One request, one answer, on a pipe of this account's alone**: the broker connects to a window's pipe, writes
   one line and reads one line; the window reads the line, asks the setting, and answers. Neither end asks the other
   to prove itself (the maintainer's decision of 2026-12-02): the pipe's access list lets in this Windows account
-  alone and refuses the network (MC-6.2), the account's boundary is Windows', and a program of the same account is
-  outside the threat model (bundle AX-11.13). Until then the window answered only a process running this very program
+  alone and refuses the network (MC-6.2), the account's boundary is Windows', and a program of the same account at
+  Medium integrity or above is outside the threat model (bundle AX-11.13). Until then the window answered only a process running this very program
   file, the broker spoke only to a pipe served by it, and each end answered a challenge of the other's with an HMAC
   under a key in `%LOCALAPPDATA%\AxKit\mcp.key`; that file is no longer read or written. What follows from it: a
   broker reads the windows of every AxKit.exe of this account that is not a test run's (MC-6.2), a checkout's build
   and an installed one side by side included, and a program of this account can ask a window's pipe directly, where
   everything that guards holds as it does for the broker, since all of it is the window's: the two switches, the
   never-read apps, the question before a command that acts outside its window, the hidden windows' refusal, the
-  draft report's limits and the log (MC-6.6). **A pipe is answered only when this user owns it** (the second look at
-  d439333f, 2026-12-02): a pipe's name is free for anyone to make, another Windows account included, and until then
+  draft report's limits and the log (MC-6.6). **A pipe is used only when this user owns it and it is not below
+  Medium integrity** (the second looks at d439333f and 1d49fd6f, 2026-12-02): a pipe's name is free for anyone to make, another Windows account included, and until then
   the broker wrote its requests to any pipe of the right name and believed its answers. Every client of an axKit
-  pipe (the broker, the relays of Claude Code's questions and events) connects through `AxKit.Core/UserPipe.Connect`,
-  which reads the pipe's owner and gives the pipe only when it is this user (`UserPipe.Security` makes every pipe
-  with this user its owner); to a pipe of another owner nothing is written. That keeps other accounts out with no
-  secret. `UserPipeTests` holds that no file of `src` makes a pipe's client end itself; the test runner's client
-  holds the same comparison through .NET's `PipeOptions.CurrentUserOnly`. The
+  pipe (the broker, the relays of Claude Code's questions and events, the test runner) connects through
+  `AxKit.Core/UserPipe.Connect`, which reads the pipe's owner and its mandatory label on the connected handle and
+  gives the pipe only when this user owns it and it is not below Medium integrity (`UserPipe.Security` makes every
+  pipe with this user its owner; a pipe without a label is Medium): a process of this user at Low integrity, a
+  sandboxed one that is no AppContainer, makes a pipe this user owns, and until the second look at 1d49fd6f it was
+  sent an AI tool's request, a hook event or Claude Code's permission question and its answer was believed. To a
+  pipe refused nothing is written. That keeps out, with no secret, another Windows account, a program in an
+  AppContainer and a program below Medium integrity; any other program of this account is not kept out (AX-11.13).
+  `UserPipeTests` holds that no file of `src` makes a pipe's client end itself, and stages a Low pipe to show it
+  refused. A window serves one instance of its pipe for its life, disconnected after each request, so that the
+  name is never free between two (the hooks' and the questions' pipes did so already). The
   broker connects at the Identification level, so a window can never act as the user it serves. A request
   longer than 64 KB is not read, nor an answer longer than 8 million characters (eight times the longest text a
-  window gives), which ends the exchange; a request waits at most ten seconds for the window's thread; whatever
-  fails is the call's answer and never ends the window's process or the broker.
+  window gives), which ends the exchange; a request not sent within two seconds of the connection is not waited
+  for, so that a client that connects and sends nothing cannot hold the window's pipe; a request waits at most ten
+  seconds for the window's thread; whatever fails is the call's answer and never ends the window's process or the
+  broker.
 - MC-6.4 **The two switches are the permission** (the maintainer's decision of 2026-12-02; until then, pairing).
   Let AI tools read and open axKit (MC-6.1) and Let AI tools run commands (MC-7.2) are what the user allows, and
   nothing else is asked: no AI tool is allowed one by one, none is remembered, and no window asks about the program

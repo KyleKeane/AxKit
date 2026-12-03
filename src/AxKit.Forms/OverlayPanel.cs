@@ -156,7 +156,7 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// <summary>
     /// <paramref name="incoming"/> as it is shown in place of <paramref name="shown"/>: when it replaces a question the
     /// user has not answered (<see cref="ReplacesUnanswered"/>), that question's cancel runs first, as Escape would, so
-    /// that what waits on it hears a no at once (an AI tool's pairing call ends then, not after its two minutes), and
+    /// that what waits on it hears a no at once (an AI tool's run request is not run), and
     /// the incoming notice says which one it replaced (<see cref="Replacing"/>); else it is shown as it is. The window
     /// base calls it while it marks itself as answering a notice, so that what the cancel opens follows an answer.
     /// </summary>

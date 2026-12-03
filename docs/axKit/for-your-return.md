@@ -34,9 +34,12 @@ does not change what he hears or presses, his privacy or his security is in its 
    notice, whose reminder is now a sentence of the notice. Every call is in the log, written by the window that answered
    it, with the program that asked, by its own word and by the name Windows gives; neither is checked. Also gone, by
    the threat model's sentence: the secret between axClaude and Claude Code's helpers, so that any program of your
-   Windows account can put a question to an axClaude window or post an event to it (another account cannot: a window
-   and the helpers talk only to a pipe your own account made); and the list of reports "written by the form", so that
-   whatever waits in the reports folder is sent with the next send you make.
+   Windows account can put a question to an axClaude window or post an event to it (another account cannot, nor a
+   sandboxed program of your own account: a window and the helpers talk only to a pipe your own account made at
+   ordinary rights; the second look found the sandboxed case open for some hours on 2026-12-02 and it was closed the
+   same day, before any release); and the list of reports "written by the form", so that whatever waits in the reports
+   folder is sent with the next send you make. Two things the look left for you: the AI tools' log has no size limit
+   now, and one report that GitHub refuses holds every later report back.
 
 ## Owed your ear (each is new since 2026-11-26)
 

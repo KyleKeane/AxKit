@@ -277,9 +277,10 @@ public sealed class McpTests
     }
 
     /// <summary>
-    /// Read off the sources, as the window pieces are: the window writes the line after its answer for every request
-    /// but the broker's hello, with the program Windows names at the pipe's other end; the broker writes only what no
-    /// window answered; and the draft report's limits are asked by the window that shows it.
+    /// Read off the sources, as the window pieces are: the window writes the line before its answer (the look at
+    /// 1d49fd6f, L1: a client that never read the answer kept the line out) for every request but the broker's hello,
+    /// with the program Windows names at the pipe's other end; the broker writes only what no window answered; and the
+    /// draft report's limits are asked by the window that shows it.
     /// </summary>
     [Fact]
     public void Every_call_is_logged_by_the_window_that_answers_it()
@@ -288,10 +289,11 @@ public sealed class McpTests
         var channel = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpChannel.cs")).ReplaceLineEndings("\n");
         var answer = channel[channel.IndexOf("private void Answer(NamedPipeServerStream pipe)", StringComparison.Ordinal)..];
         answer = answer[..answer.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        var asked = answer.IndexOf("var answer = AnswerTo(verb, argument);", StringComparison.Ordinal);
         var written = answer.IndexOf("writer.WriteLine(answer);", StringComparison.Ordinal);
         var logged = answer.IndexOf("McpAudit.Write(client, McpAudit.Asker(UserPipe.ClientOf(pipe)), tool, argument, result);", StringComparison.Ordinal);
-        Assert.True(written >= 0 && logged > written, "the line is written after the answer");
-        Assert.Contains("if (verb != \"hello\")", answer[written..logged], StringComparison.Ordinal);
+        Assert.True(asked >= 0 && logged > asked && written > logged, "the line is written before the answer");
+        Assert.Contains("if (verb != \"hello\")", answer[asked..logged], StringComparison.Ordinal);
         // One way out of a request's answer: nothing returns before the line.
         Assert.DoesNotContain("return;", answer[answer.IndexOf("var answer = AnswerTo(verb, argument);", StringComparison.Ordinal)..], StringComparison.Ordinal);
 
@@ -306,6 +308,43 @@ public sealed class McpTests
         var window = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
         var draft = window[window.IndexOf("internal object McpDraftReport(", StringComparison.Ordinal)..];
         Assert.True(draft.IndexOf("McpReport.Refusal(text)", StringComparison.Ordinal) < draft.IndexOf("_reports.ShowReport(", StringComparison.Ordinal), "the draft's limits are asked before the form opens");
+    }
+
+    /// <summary>
+    /// The second look at 1d49fd6f, read off the window's pipe: one instance for the window's life, disconnected after
+    /// each exchange and made again only after a failure, so that its name is never free between two requests (H1);
+    /// the request read under a time limit on a pipe whose reads can be cancelled (M1); and the client's first word in
+    /// the app's log only as a request the window knows (L2).
+    /// </summary>
+    [Fact]
+    public void The_window_s_pipe_keeps_its_instance_reads_in_time_and_logs_no_unknown_word()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var channel = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpChannel.cs")).ReplaceLineEndings("\n");
+        var serve = channel[channel.IndexOf("private void Serve()", StringComparison.Ordinal)..];
+        serve = serve[..serve.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        Assert.Equal(1, serve.Split("NamedPipeServerStreamAcl.Create(").Length - 1);
+        Assert.Contains("pipe ??= NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous,", serve, StringComparison.Ordinal);
+        Assert.Contains("Answer(pipe);\n                    pipe.Disconnect();", serve, StringComparison.Ordinal);
+        Assert.DoesNotContain("using var pipe", serve, StringComparison.Ordinal);
+
+        Assert.Contains("private const int ReadLimitMs = 2000;", channel, StringComparison.Ordinal);
+        Assert.Contains("using var limit = new CancellationTokenSource(ReadLimitMs);\n            line = UserPipe.ReadLine(reader, limit.Token);", channel, StringComparison.Ordinal);
+
+        foreach (var line in channel.Split('\n').Where(line => line.Contains("Log.", StringComparison.Ordinal)))
+        {
+            Assert.DoesNotContain("+ verb", line, StringComparison.Ordinal);
+            Assert.DoesNotContain("{verb}", line, StringComparison.Ordinal);
+        }
+
+        Assert.Equal("the request run", McpAudit.LogName("run"));
+        Assert.Equal("the request state", McpAudit.LogName("state"));
+        Assert.Equal("an unknown request", McpAudit.LogName("pair"));
+        Assert.Equal("an unknown request", McpAudit.LogName("run\nforged line"));
+        Assert.Equal("an unknown request", McpAudit.LogName(string.Empty));
+        // Every request the window answers is one the log knows.
+        var answered = System.Text.RegularExpressions.Regex.Matches(channel, "^ +\"([a-z]+)\" => ", System.Text.RegularExpressions.RegexOptions.Multiline).Select(match => match.Groups[1].Value).Order().ToList();
+        Assert.Equal(McpAudit.Requests.Order(), answered);
     }
 
     /// <summary>

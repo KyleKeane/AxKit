@@ -215,8 +215,15 @@ internal sealed class AutomationChannel : IMessageFilter
             }
             catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
             {
-                if (_form.IsDisposed || ++failures > 20)
+                if (_form.IsDisposed)
                 {
+                    return;
+                }
+
+                if (++failures > 20)
+                {
+                    // One line when the channel gives up, a name another program holds (pipe busy) among the causes.
+                    Log.Error($"Automation channel closed after {failures} failures in a row ({ex.GetType().Name})");
                     return;
                 }
 

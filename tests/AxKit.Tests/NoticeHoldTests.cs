@@ -194,36 +194,31 @@ public sealed partial class NoticeHoldTests : IDisposable
 
     /// <summary>
     /// The sixth review of 2026-11-27 (L1, L7): every held question with a cancel and a second choice is cancelled
-    /// when a notice comes by itself in its place, whatever its default: the AI tools' pairing request and run request,
-    /// whose default is their No, included. Run, as the window base runs it (<see cref="Notice.InPlaceOf"/>): the
-    /// pairing's call, which waits on its answer, hears its no at once instead of after its two minutes.
+    /// when a notice comes by itself in its place, whatever its default: the AI tools' run request, whose default is
+    /// its No, included. Run, as the window base runs it (<see cref="Notice.InPlaceOf"/>): what waits on the question
+    /// hears its no at once, and nothing is run.
     /// </summary>
     [Fact]
     public async Task A_notice_by_itself_over_an_ai_tools_request_ends_its_wait_at_once()
     {
         var answer = new TaskCompletionSource<bool>();
-        var pairing = new Notice("axAutomate asks to use axKit", "It can read what the windows show.",
+        var request = new Notice("axAutomate asks to run Next permission mode", "x",
         [
-            new OverlayChoice("&Allow", () => answer.TrySetResult(true)),
-            new OverlayChoice("&Deny", () => answer.TrySetResult(false), IsDefault: true, IsCancel: true),
+            new OverlayChoice("&Yes, run it", () => answer.TrySetResult(true), StaysOpen: true),
+            new OverlayChoice("&No", () => answer.TrySetResult(false), IsDefault: true, IsCancel: true),
         ]).ByItself();
         var failure = Notice.Plain("Failed", "The disk is full.").ByItself();
-        var shown = Notice.InPlaceOf(pairing, failure, byItself: true);
+        Assert.True(Notice.ReplacesUnanswered(request, byItself: true));
+        var shown = Notice.InPlaceOf(request, failure, byItself: true);
         Assert.True(answer.Task.IsCompletedSuccessfully);
         Assert.False(await answer.Task);
-        Assert.StartsWith("Replaces: axAutomate asks to use axKit.", shown.Text, StringComparison.Ordinal);
-
-        var ran = false;
-        var request = new Notice("axAutomate asks to run Next permission mode", "x",
-            [new OverlayChoice("&Yes, run it", () => ran = true, StaysOpen: true), new OverlayChoice("&No", () => ran = false, IsDefault: true, IsCancel: true)]).ByItself();
-        Assert.True(Notice.ReplacesUnanswered(request, byItself: true));
-        Assert.False(ran);
+        Assert.StartsWith("Replaces: axAutomate asks to run Next permission mode.", shown.Text, StringComparison.Ordinal);
 
         // Not a notice with one choice, not one the user's key replaces, and nothing is run then.
         var close = Notice.Plain("Keyboard shortcuts", "F1.");
         Assert.Same(failure, Notice.InPlaceOf(close, failure, byItself: true));
         var untouched = new TaskCompletionSource<bool>();
-        var again = new Notice("Pair?", "x", [new OverlayChoice("&Allow"), new OverlayChoice("&Deny", () => untouched.TrySetResult(false), IsDefault: true, IsCancel: true)]);
+        var again = new Notice("Run it?", "x", [new OverlayChoice("&Yes"), new OverlayChoice("&No", () => untouched.TrySetResult(false), IsDefault: true, IsCancel: true)]);
         Assert.Same(failure, Notice.InPlaceOf(again, failure, byItself: false));
         Assert.False(untouched.Task.IsCompleted);
     }

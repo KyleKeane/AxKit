@@ -1,5 +1,7 @@
 using System.IO.Pipes;
+using System.Runtime.InteropServices;
 using System.Security.Principal;
+using Microsoft.Win32.SafeHandles;
 using System.Text;
 using System.Text.RegularExpressions;
 using AxKit.Core;
@@ -7,8 +9,9 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The pipes of axKit's own (security audit S-11, S-56; the second look at d439333f, M1): a pipe is connected to only
-/// when this user owns it, a line is read whole up to its cap and refused past it, and every client of an axKit pipe
+/// The pipes of axKit's own (security audit S-11, S-56; the second look at d439333f, M1; the second look at 1d49fd6f,
+/// H1, M1): a pipe is connected to only when this user owns it and it is not below Medium integrity, a line is read
+/// whole up to its cap and refused past it, within its time where one is given, and every client of an axKit pipe
 /// connects through the one place.
 /// </summary>
 public sealed class UserPipeTests
@@ -73,6 +76,87 @@ public sealed class UserPipeTests
         Assert.Equal(-1, await Task.Run(server.ReadByte).WaitAsync(TimeSpan.FromSeconds(5)));
     }
 
+    /// <summary>
+    /// The second look at 1d49fd6f, H1: a process of this same user at Low integrity (sandboxed, and no AppContainer)
+    /// can make a pipe under a free axKit name, and Windows makes this user its owner, so the owner alone let it in.
+    /// Staged as the look's probe staged it: the pipe made while this thread impersonates a copy of the process's own
+    /// token set to Low. It is not given, and nothing reaches it.
+    /// </summary>
+    [Theory]
+    [InlineData(PipeDirection.InOut, PipeDirection.InOut)]
+    [InlineData(PipeDirection.In, PipeDirection.Out)]
+    public async Task A_pipe_a_Low_integrity_process_of_this_user_made_is_not_given(PipeDirection served, PipeDirection connected)
+    {
+        var name = "AxKit-test-" + Guid.NewGuid().ToString("N");
+        using var low = LowToken();
+        using var squat = WindowsIdentity.RunImpersonated(low, () => new NamedPipeServerStream(name, served, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous));
+        Assert.Equal(UserPipe.LowIntegrity, UserPipe.IntegrityOf(squat));
+
+        var waited = squat.WaitForConnectionAsync();
+        Assert.Null(UserPipe.Connect(name, connected, 2000));
+        await waited.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(-1, await Task.Run(squat.ReadByte).WaitAsync(TimeSpan.FromSeconds(5)));
+    }
+
+    /// <summary>
+    /// H1's seam, beside the owner's: a label below Medium is refused, Medium and above are given. A pipe without a
+    /// label entry, as every pipe a Medium or High process of this user makes is, reads as Medium.
+    /// </summary>
+    [Theory]
+    [InlineData(0x0000, false)]
+    [InlineData(0x1000, false)]
+    [InlineData(0x1FFF, false)]
+    [InlineData(0x2000, true)]
+    [InlineData(0x2100, true)]
+    [InlineData(0x3000, true)]
+    [InlineData(0x4000, true)]
+    public void A_pipe_is_given_only_at_Medium_integrity_or_above(int integrity, bool given)
+    {
+        Assert.Equal(given, UserPipe.Trusted(integrity));
+    }
+
+    [Fact]
+    public void A_pipe_of_this_process_reads_as_Medium_or_above()
+    {
+        var name = "AxKit-test-" + Guid.NewGuid().ToString("N");
+        using var server = NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, UserPipe.Security());
+        Assert.True(UserPipe.IntegrityOf(server) >= UserPipe.MediumIntegrity);
+    }
+
+    /// <summary>
+    /// The look at 1d49fd6f, M1: a client that connects and sends nothing holds a window's single instance only until
+    /// the read's time is up; the instance is then let go of its client and serves the next one, its name never free.
+    /// </summary>
+    [Fact]
+    public async Task A_line_not_sent_in_time_ends_the_read_and_the_instance_serves_the_next_client()
+    {
+        var name = "AxKit-test-" + Guid.NewGuid().ToString("N");
+        using var server = NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, UserPipe.Security());
+        var first = server.WaitForConnectionAsync();
+        using var silent = UserPipe.Connect(name, PipeDirection.InOut, 2000);
+        Assert.NotNull(silent);
+        await first.WaitAsync(TimeSpan.FromSeconds(5));
+        using (var reader = new StreamReader(server, new UTF8Encoding(false), false, 1024, leaveOpen: true))
+        using (var limit = new CancellationTokenSource(200))
+        {
+            Assert.ThrowsAny<OperationCanceledException>(() => UserPipe.ReadLine(reader, limit.Token));
+        }
+
+        server.Disconnect();
+        var second = server.WaitForConnectionAsync();
+        using var next = UserPipe.Connect(name, PipeDirection.InOut, 2000);
+        Assert.NotNull(next);
+        await second.WaitAsync(TimeSpan.FromSeconds(5));
+        var read = Task.Run(() =>
+        {
+            using var reader = new StreamReader(server, new UTF8Encoding(false), false, 1024, leaveOpen: true);
+            using var limit = new CancellationTokenSource(5000);
+            return UserPipe.ReadLine(reader, limit.Token);
+        });
+        next.Write(Encoding.UTF8.GetBytes("state\n"));
+        Assert.Equal("state", await read.WaitAsync(TimeSpan.FromSeconds(5)));
+    }
+
     [Fact]
     public void A_pipe_that_is_not_there_is_no_pipe_in_time()
     {
@@ -81,14 +165,14 @@ public sealed class UserPipeTests
 
     /// <summary>
     /// The class of M1, closed: no file of <c>src</c> makes a pipe's client end itself. Every client is
-    /// <see cref="UserPipe.Connect(string, PipeDirection, int)"/>, which asks the owner, but the test runner's, which
-    /// holds the same comparison through .NET's <see cref="PipeOptions.CurrentUserOnly"/>.
+    /// <see cref="UserPipe.Connect(string, PipeDirection, int)"/>, which asks the owner and the label, the test
+    /// runner's too since the look at 1d49fd6f (L4).
     /// </summary>
     [Fact]
     public void Every_client_of_a_pipe_connects_through_the_one_place()
     {
         var root = SourceTexts.RepositoryRoot();
-        var allowed = new[] { "src/AxKit.Core/UserPipe.cs", "src/AxAutomate.Core/Window.cs" };
+        var allowed = new[] { "src/AxKit.Core/UserPipe.cs" };
         var offenders = new List<string>();
         foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories))
         {
@@ -105,6 +189,65 @@ public sealed class UserPipeTests
         }
 
         Assert.True(offenders.Count == 0, "A pipe is connected to outside UserPipe.Connect, which gives it only when this user owns it: " + string.Join("; ", offenders));
-        Assert.Contains("PipeOptions.CurrentUserOnly", File.ReadAllText(Path.Combine(root, "src", "AxAutomate.Core", "Window.cs")), StringComparison.Ordinal);
     }
+
+    /// <summary>A copy of this process's token for impersonation, its integrity set to Low (as the look's probe made it).</summary>
+    private static SafeAccessTokenHandle LowToken()
+    {
+        // TOKEN_ALL_ACCESS; a primary token copied as an impersonation token (SecurityImpersonation, TokenImpersonation).
+        Assert.True(OpenProcessToken(GetCurrentProcess(), 0x000F01FF, out var token));
+        try
+        {
+            Assert.True(DuplicateTokenEx(token, 0x02000000, 0, 2, 2, out var copy));
+            var handle = new SafeAccessTokenHandle(copy);
+            Assert.True(ConvertStringSidToSidW("S-1-16-4096", out var sid));
+            try
+            {
+                // TokenIntegrityLevel, SE_GROUP_INTEGRITY.
+                var label = new SidAndAttributes { Sid = sid, Attributes = 0x20 };
+                Assert.True(SetTokenInformation(copy, 25, ref label, Marshal.SizeOf<SidAndAttributes>() + GetLengthSid(sid)));
+            }
+            finally
+            {
+                LocalFree(sid);
+            }
+
+            return handle;
+        }
+        finally
+        {
+            CloseHandle(token);
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SidAndAttributes
+    {
+        public nint Sid;
+        public uint Attributes;
+    }
+
+    [DllImport("kernel32.dll")]
+    private static extern nint GetCurrentProcess();
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool OpenProcessToken(nint process, uint access, out nint token);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool DuplicateTokenEx(nint token, uint access, nint attributes, int level, int type, out nint duplicate);
+
+    [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool ConvertStringSidToSidW(string text, out nint sid);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool SetTokenInformation(nint token, int kind, ref SidAndAttributes value, int length);
+
+    [DllImport("advapi32.dll")]
+    private static extern int GetLengthSid(nint sid);
+
+    [DllImport("kernel32.dll")]
+    private static extern nint LocalFree(nint memory);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool CloseHandle(nint handle);
 }

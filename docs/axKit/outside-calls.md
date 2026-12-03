@@ -300,7 +300,7 @@ Calls (4):
 - **shared by every app**, `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Exchange`, by `UserPipe.Connect`: connects to one axKit window's pipe to ask it what it shows, for the AI tool's request (docs/axKit/mcp.md MC-6.3).
   Code: `using var pipe = UserPipe.Connect(pipeName, PipeDirection.InOut, 2000);`
 - **shared by every app**, `src/AxKit.Forms/McpChannel.cs`, in `McpChannel.Serve`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where the MCP server asks the window what it shows while the AI tools are on.
-  Code: `using var pipe = NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.None, 0, 0, UserPipe.Security());`
+  Code: `pipe ??= NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, UserPipe.Security());`
 
 #### Claude Code events
 
@@ -348,10 +348,12 @@ Calls (4):
 - **Documentation**: docs/axKit/automation.md.
 - **Apps**: every window, in a test run.
 
-Calls (2):
+Calls (3):
 
-- **axAutomate**, `src/AxAutomate.Core/Window.cs`, in `Window.Window`, by `new NamedPipeClientStream`: the automation channel of a window of the run, opened with the run's secret.
-  Code: `_pipe = new NamedPipeClientStream(".", $"axkit-auto-{process.Id}", PipeDirection.InOut, PipeOptions.CurrentUserOnly);`
+- **axAutomate**, `src/AxAutomate.Core/Window.cs`, in `Window.Window`, by `UserPipe.Connect`: the automation channel of a window of the run, opened with the run's secret.
+  Code: `_pipe = AxKit.Core.UserPipe.Connect($"axkit-auto-{process.Id}", PipeDirection.InOut, connectMs)`
+- **shared by every app**, `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, by `new NamedPipeClientStream`: the one place a pipe of axKit's own is connected to, on this computer and never over the network; which pipe and why is said at each call of Connect, in its own comment. Identification: the server may learn who connected, and may not act as them.
+  Code: `var pipe = new NamedPipeClientStream(".", name, direction, PipeOptions.None, TokenImpersonationLevel.Identification);`
 - **shared by every app**, `src/AxKit.Forms/AutomationChannel.cs`, in `AutomationChannel.Serve`, by `NamedPipeServerStreamAcl.Create`: the window's pipe of an automated test run only (AXKIT_AUTOMATION, set by tools/AxAutomate), which only this account may open, so that the test tool can drive the window; never opened in normal use (docs/axKit/automation.md).
   Code: `using var pipe = NamedPipeServerStreamAcl.Create($"axkit-auto-{Environment.ProcessId}", PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.None, 0, 0, UserPipe.Security());`
 
@@ -523,17 +525,17 @@ Used in 1 place:
 
 Defined in .NET, System.IO.Pipes: connects to a named pipe on this computer.
 
-Used in 2 places:
+Used in 1 place:
 
-- `src/AxAutomate.Core/Window.cs`, in `Window.Window`, for Test automation.
-- `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, for AI tools and Claude Code events and Claude Code questions.
+- `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, for AI tools and Claude Code events and Claude Code questions and Test automation.
 
 ### UserPipe.Connect, pipe
 
 Defined in this repository, `src/AxKit.Core/UserPipe.cs` (`public static NamedPipeClientStream? Connect(string name, PipeDirection direction, int timeoutMs, SecurityIdentifier owner)`).
 
-Used in 3 places:
+Used in 4 places:
 
+- `src/AxAutomate.Core/Window.cs`, in `Window.Window`, for Test automation.
 - `src/AxClaude.Core/Hooks/HookRelay.cs`, in `HookRelay.Connect`, for Claude Code events.
 - `src/AxClaude.Core/Streaming/AskRelay.cs`, in `AskRelay.Connect`, for Claude Code questions.
 - `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Exchange`, for AI tools.

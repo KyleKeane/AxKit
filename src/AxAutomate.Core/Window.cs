@@ -78,11 +78,11 @@ public sealed class Window : IDisposable
     private Window(Process process, string secret, int connectMs = 30_000)
     {
         _process = process;
-        // CurrentUserOnly: the pipe must be the user's own, never one another program made under the same name.
+        // Through the one place every axKit pipe is connected: the pipe must be the user's own and not below Medium
+        // integrity, never one another program made under the same name. The window opens its pipe when it first shows.
         // Outside call, pipe, Test automation: the automation channel of a window of the run, opened with the run's secret.
-        _pipe = new NamedPipeClientStream(".", $"axkit-auto-{process.Id}", PipeDirection.InOut, PipeOptions.CurrentUserOnly);
-        // The window opens its pipe when it first shows.
-        _pipe.Connect(connectMs);
+        _pipe = AxKit.Core.UserPipe.Connect($"axkit-auto-{process.Id}", PipeDirection.InOut, connectMs)
+            ?? throw new InvalidOperationException($"The pipe of process {process.Id} is not the window's own: another program made it.");
         _reader = new StreamReader(_pipe, new UTF8Encoding(false));
         _writer = new StreamWriter(_pipe, new UTF8Encoding(false)) { AutoFlush = true };
         _writer.WriteLine(secret);

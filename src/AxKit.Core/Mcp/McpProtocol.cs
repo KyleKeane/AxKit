@@ -21,7 +21,7 @@ public sealed class McpProtocol(Func<IReadOnlyList<McpTool>> tools, Func<string,
     /// <summary>The protocol versions understood, the newest first; a client asking for another is answered with the newest.</summary>
     public static readonly IReadOnlyList<string> Versions = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
-    /// <summary>The name the client gave in <c>initialize</c>, for the pairing notice and the log; "an AI tool" until then.</summary>
+    /// <summary>The name the client gave in <c>initialize</c>, for what the window says of its calls and for the log; "an AI tool" until then.</summary>
     public string ClientName { get; private set; } = "an AI tool";
 
     // Readable on the wire: a title with "é" or "·" stays itself, as the window shows it; still valid JSON.
@@ -74,7 +74,8 @@ public sealed class McpProtocol(Func<IReadOnlyList<McpTool>> tools, Func<string,
     {
         if (Text(parameters["clientInfo"]?["name"]) is { Length: > 0 } name)
         {
-            // The client's own word, shown in the pairing notice: hidden and reordering characters made visible (S-33).
+            // The client's own word, said by the window of what it ran and written in the log: hidden and reordering
+            // characters made visible (S-33).
             ClientName = DisplayText.Visible(name.Length > 60 ? name[..60] : name);
         }
 

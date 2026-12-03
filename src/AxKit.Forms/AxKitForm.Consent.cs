@@ -40,7 +40,7 @@ public abstract partial class AxKitForm
         return false;
     }
 
-    /// <summary>The check box's sentence (AX-11.4), the same under the AI tools' pairing notice, where axKit as a whole is the access layer.</summary>
+    /// <summary>The check box's sentence (AX-11.4).</summary>
     internal static string ConsentBox(string who, string program) =>
         $"I understand that {who} is only an access layer, and that following the terms of {program} is up to me";
 

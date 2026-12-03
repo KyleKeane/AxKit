@@ -75,7 +75,7 @@ public enum CommandRefusal
     /// <summary>Condition 8: an item withheld from the AI tools.</summary>
     Withheld,
 
-    /// <summary>Condition 10: Let AI tools read and open axKit is off, or the client is not paired.</summary>
+    /// <summary>Condition 10: Let AI tools read and open axKit is off.</summary>
     AiToolsOff,
 
     /// <summary>Condition 10: Let AI tools run commands is off.</summary>
@@ -105,7 +105,7 @@ public sealed record CommandVerdict(CommandAnswer Answer, CommandRefusal Why)
 /// </summary>
 public sealed record CommandState
 {
-    /// <summary>Condition 1: a notice is open (a question, an error, a help text, the palette, a pairing).</summary>
+    /// <summary>Condition 1: a notice is open (a question, an error, a help text, the palette).</summary>
     public bool NoticeOpen { get; init; }
 
     /// <summary>Condition 1: the window shows a Windows dialog. Asked for the AI tool alone: the user's own keys go to the dialog.</summary>
@@ -120,7 +120,7 @@ public sealed record CommandState
     /// <summary>Condition 7: the app serves no AI tool (axPass, axClip, axChatLocal).</summary>
     public bool AppServesNoAiTool { get; init; }
 
-    /// <summary>Condition 10: Let AI tools read and open axKit is off, or the client is not paired.</summary>
+    /// <summary>Condition 10: Let AI tools read and open axKit is off.</summary>
     public bool AiToolsOff { get; init; }
 
     /// <summary>Condition 10: Let AI tools run commands is off.</summary>
