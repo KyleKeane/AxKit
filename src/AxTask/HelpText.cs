@@ -46,7 +46,7 @@ public static class HelpText
           Right on a project shows its lists, smart lists and Archive, changed in place as your own. Left from its top goes back to your lists, on the project.
 
         ## AI tools
-          While this window is open, an AI tool you allowed reads your lists, and adds an item while axKit menu, AI tools, Let AI tools run commands is on: "Claude added Call the dentist to Personal". Undo takes it back.
+          While this window is open and axKit Tools can read axTask (axKit menu, axKit Tools, axKit Tools can read this app), an AI tool reads your lists, and adds an item while axKit Tools can control this app is on too: "Claude added Call the dentist to Personal". Undo takes it back.
 
         ## Everywhere in axTask
           {BundleKeys.Text(AxTaskKeys.OpenInAxJson)} on a list edits its configuration in axJSON: its details, the fields of its items and its actions, written first when the list has none. On an item or a smart list, it opens its file there. Back in axTask, one line says what the configuration holds now, or that it does not read and at which line.

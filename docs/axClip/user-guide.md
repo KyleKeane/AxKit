@@ -30,6 +30,8 @@ The history is kept in memory only: it is gone when axClip ends, unless you turn
 
 A kept history can be read only by the Windows account that wrote it. After a move to another computer, or a password reset by an administrator, axClip says once, the first time you bring it up: "The kept clipboard history could not be read on this computer and starts empty." Nothing else changes: Keep history between runs stays on and the new history is kept from then on. The settings file as it was is kept once beside itself, with .bad at the end of its name, the old history in it still encrypted; Actions, Clear history deletes that copy too. The kept history holds 8 MB of text at most: beyond that the oldest items are left out of the file.
 
+AI tools such as Claude Code cannot see axClip's window or run its commands, and none can start axClip, unless you open the window to them yourself: axKit menu, axKit Tools, Open this window to axKit Tools, which asks first and lasts until you choose Close this window to axKit Tools or quit axClip (hiding it does not close it; every start begins closed, and Read on for all apps leaves it closed). A report (F4) from axClip carries its commands and the titles of its notices, never a copied text.
+
 ## Menus
 
 Each menu with its commands and their keys, as the window lists them:

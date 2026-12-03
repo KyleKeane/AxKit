@@ -403,11 +403,12 @@ moving them.
 ## AI tools and your lists
 
 An AI tool such as Claude Code, or your conversation in axHelp, can read your lists and add to them while an axTask
-window is open, once you have turned the AI tools on and allowed it (axKit menu, AI tools; the axKit guide says how).
+window is open, once you have opened axTask to axKit Tools (axKit menu, axKit Tools, axKit Tools can read this app,
+in the axTask window; the axKit guide says how).
 
 - Reading: it can list your lists, your own top folder's and your projects', with how many items each has, and read
   one list's items with their fields. Nothing is said while it reads.
-- Adding: only while axKit menu, AI tools, Let AI tools run commands is on. Ask it, for instance, "remind me next week
+- Adding: only while axKit Tools can control this app is on too, in the same menu. Ask it, for instance, "remind me next week
   to call the dentist": it adds the item to the list it names, made from that list's fields as Ctrl+N makes one, with
   a Due date, a Priority from the list's choices or Notes if it gives them and the list has those fields; a field the
   list does not have is refused, and the tool is told which fields there are. The window says "Claude added Call the

@@ -13,9 +13,9 @@ Starts with: Open axHelp.
 
 ### Turn on the AI tools
 
-1. Choose Let AI tools read and open axKit in the axKit menu, AI tools.
+1. Choose axKit Tools can read this app in the axKit menu, axKit Tools.
 2. Press Enter.
-    You hear: AI tools on.
+    You hear: axHelp, axKit Tools: read.
     You may hear: Not in a test run.
 
 ### Open a conversation with Claude

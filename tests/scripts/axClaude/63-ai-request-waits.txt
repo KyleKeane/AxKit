@@ -16,16 +16,16 @@ start claude {temp}\rq --claude {temp}\claude.cmd --source screen -- --model hai
 expect said Ready
 expect focus "name":"Message to Claude"
 
-# The access and the run switch on, as in mcp\05-run-asks-in-a-list.
-menu Let AI tools read and open axKit
-expect state "notice":"Turn on AI tools?"
+# axClaude's read and control on, as in mcp\05-run-asks-in-a-list.
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axClaude?"
 # A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
 wait 1100
 keys enter
-expect said AI tools on
+expect said axClaude, axKit Tools: read
 try said Not in a test run
-menu Let AI tools run commands
-expect said AI tools may run commands
+menu axKit Tools can control this app
+expect said axClaude, axKit Tools: read and control
 mcp start
 mcp call axkit_windows
 expect mcp "app": "axClaude"

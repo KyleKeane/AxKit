@@ -435,13 +435,13 @@ public abstract partial class AxKitForm : Form
         menu.DropDownItems.Add(explorer);
         foreach (var app in Dispatch.Apps.Where(app => app.ShowIn && !string.Equals(app.Name, AppName, StringComparison.OrdinalIgnoreCase)))
         {
-            menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem(AxKitWindows.AppLabel(app), null, (_, _) =>
+            menu.DropDownItems.Add(WindowMenu.OpensApp(new ToolStripMenuItem(AxKitWindows.AppLabel(app), null, (_, _) =>
             {
                 if (place() is { } path && !SaidMissing(path, missing) && Dispatch.PathFor(app, path, Directory.Exists(path)) is { } target)
                 {
                     WindowMenu.Start(app.Verb, target);
                 }
-            }), WindowMenu.OpenMark(app.Verb)));
+            }), app.Verb));
         }
 
         return menu;
@@ -1291,13 +1291,13 @@ public abstract partial class AxKitForm : Form
     }
 
     /// <summary>
-    /// Whether what the window says goes into <see cref="Recent"/> (RP-4.2). Not for axPass, axClip and axChatLocal, whose
-    /// announcements may be a field's value, a clipboard entry or a model's reply (the MCP's never-read apps,
-    /// <see cref="McpTools.NeverReadApps"/>), and not for the console
+    /// Whether what the window says goes into <see cref="Recent"/> (RP-4.2). Not for the sensitive apps (axPass, axClip and
+    /// axChatLocal, <see cref="App.Sensitive"/>), whose announcements may be a field's value, a clipboard entry or a
+    /// model's reply, whatever the state of their door of axKit Tools; and not for the console
     /// windows, whose spoken replies and output are the user's conversation (<c>ConsoleForm</c>): those record their
     /// commands and notices alone.
     /// </summary>
-    protected virtual bool RecordsAnnouncements => !McpTools.NeverRead.Contains(AppVerb);
+    protected virtual bool RecordsAnnouncements => !Sensitive;
 
     /// <summary>Runs a command and records it: "Find, Ctrl+F", the label without its mnemonic and the key as the menu shows it.</summary>
     private void Run(Command command)

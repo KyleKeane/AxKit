@@ -70,6 +70,26 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     public bool IsAccessLayer => AccessLayerFor.Length > 0;
 
     /// <summary>
+    /// What the app's window holds that a program could not simply read from the user's files, as one sentence ("This
+    /// window holds passwords."), for a sensitive app; null for a standard app (docs/axKit/mcp.md MC-4.6; the
+    /// maintainer's decision of 2026-12-02, docs/axKit/road-to-6.md: content unlocked by a secret the user typed, or
+    /// content that lives only in memory). A sensitive app's door of axKit Tools is never opened by a file, by "for
+    /// all" or by a tool: only by the user, with the command in its window, until that window closes; and nothing of
+    /// its content enters axKit's recent actions, a report or AI help, whatever the door's state. A new app is asked
+    /// this one question at its birth (PrivateWindowsTests).
+    /// </summary>
+    public string? Holds { get; init; }
+
+    /// <summary>Whether the app is sensitive (<see cref="Holds"/>).</summary>
+    public bool Sensitive => Holds is not null;
+
+    /// <summary>AI help's refusal where AI help is not offered in the app's windows (axChatLocal); null where it is offered.</summary>
+    public string? NoAiHelp { get; init; }
+
+    /// <summary>The sentence the report form adds in the app's windows (axChatLocal's: nothing of the conversation is in it); null for none.</summary>
+    public string? Report { get; init; }
+
+    /// <summary>
     /// The app's name wherever the user meets it (AX-11.2): the name alone for a standalone app, "axClaude, access layer
     /// for Claude Code" for an access layer. Window titles, menus, About and the installer's entries use this, never
     /// <see cref="Name"/> alone.
@@ -190,6 +210,7 @@ public static class Dispatch
         new("axClip", AxClip, "AxClip", AppGroup.GettingAround, Opens.Nothing)
         {
             Description = "axClip, a clipboard history behind a hotkey", Icon = new("Ab", 160, 50, 50), AtSignIn = true, StoreEntry = true,
+            Holds = "This window holds the clipboard's history.",
         },
         new("axTemplate", AxTemplate, "AxTemplate", AppGroup.GettingAround, Opens.Nothing)
         {
@@ -244,6 +265,7 @@ public static class Dispatch
         {
             AccessLayerFor = "KeePassXC", Description = "axPass, access layer for KeePassXC: a KeePass password database", Icon = new("Aw", 20, 40, 100),
             Types = [".kdbx"], OpenWith = [".kdbx"], TypeName = "KeePass database (axPass)",
+            Holds = "This window holds passwords.",
         },
         new("axClaude", AxClaude, "AxClaude", AppGroup.Ai, Opens.Folders, ShowIn: true)
         {
@@ -252,6 +274,9 @@ public static class Dispatch
         new("axChatLocal", AxChatLocal, "AxChatLocal", AppGroup.Ai, Opens.Nothing)
         {
             Description = "axChatLocal, access layer for language model servers: a conversation with a language model on this computer or your local network, heard as it is written", AccessLayerFor = "language model servers", Icon = new("Ai", 40, 100, 90),
+            Holds = "This window holds a private conversation with a language model on this computer or your local network.",
+            NoAiHelp = "AI help is not offered in axChatLocal: what this window holds stays on this computer",
+            Report = "Nothing of the conversation is in this report: axChatLocal adds its commands and the titles of its notices alone.",
         },
         new("axHelp", AxHelp, "AxHelp", AppGroup.Utilities, Opens.Nothing)
         {
@@ -294,6 +319,16 @@ public static class Dispatch
 
     /// <summary>The app of a verb.</summary>
     public static App Of(string verb) => Apps.First(app => app.Verb == verb);
+
+    /// <summary>The app of a verb in any case, null for a word no app has.</summary>
+    public static App? OfVerb(string? verb) => Apps.FirstOrDefault(app => string.Equals(app.Verb, verb, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The names of the sensitive apps (<see cref="App.Sensitive"/>) for a sentence: "axPass, axClip and axChatLocal" with <paramref name="last"/> "and", in the list's order.</summary>
+    public static string SensitiveNames(string last)
+    {
+        var names = Apps.Where(app => app.Sensitive).Select(app => app.Name).ToList();
+        return names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + $" {last} " + names[^1];
+    }
 
     /// <summary>The app of a name as shown and spoken ("axDown", any case), null for a name no app has; the one place a name is matched (review, 2026-11-02).</summary>
     public static App? ByName(string name) => Apps.FirstOrDefault(app => string.Equals(app.Name, name, StringComparison.OrdinalIgnoreCase));

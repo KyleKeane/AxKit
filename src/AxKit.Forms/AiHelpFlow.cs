@@ -202,13 +202,13 @@ internal sealed class AiHelpFlow
     }
 
     /// <summary>
-    /// Whether AI help is not offered in this window (AH-1.5; docs/axChatLocal/local-system.md D1, D2): an app whose row of
-    /// <see cref="McpTools.NeverReadApps"/> has its refusal (axChatLocal), refused with those words before anything is asked
-    /// or turned on.
+    /// Whether AI help is not offered in this window (AH-1.5; docs/axChatLocal/local-system.md D1, D2): an app that has
+    /// its refusal (<see cref="App.NoAiHelp"/>, axChatLocal), refused with those words before anything is asked or
+    /// turned on, whatever the state of its door of axKit Tools.
     /// </summary>
     private bool Refused()
     {
-        if (McpTools.NeverReadOf(_form.AppVerb)?.NoAiHelp is not { } refusal)
+        if (Dispatch.Of(_form.AppVerb).NoAiHelp is not { } refusal)
         {
             return false;
         }

@@ -92,11 +92,12 @@
 //                tools\workflows.ps1.
 //   --ai-tools   the AI tools mode (AiToolsMode, WF-9), on the hidden desktop alone: the scripts' do steps run through
 //                the AI tools, with the runner as the MCP client it is in a script's own mcp steps. Only a script of
-//                one window (one start; no launch, adopt or use), of an app the AI tools read (not axPass, not
-//                axClip), with a do step and no mcp step plays; a line says how many were passed over. Right before
-//                such a script's first input step after its start, the access is turned on as a user turns it on, by
-//                the steps of tests\scripts\mcp\02-run-commands.txt: the menu item, the pairing answered in the
-//                window's notice, Let AI tools run commands; the report shows them once, each marked "AI tools:".
+//                one window (one start; no launch, adopt or use), of a standard app (never a sensitive one: axClip,
+//                axPass, axChatLocal), with a do step and no mcp step plays; a line says how many were passed over.
+//                Right before such a script's first input step after its start, the app's read and control of axKit
+//                Tools are turned on as a user turns them on, by the steps of tests\scripts\mcp\02-run-commands.txt:
+//                the menu item, the read notice answered, the control item; the report shows them once, each marked
+//                "AI tools:".
 //                Nothing is written into a settings file and no gate of docs/axKit/mcp.md is passed by. Then every do
 //                step whose command the tools may run without asking (a menu command that is for them and is not
 //                marked act, no notice showing) is run with axkit_window_run by its label and menus, and the step

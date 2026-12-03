@@ -27,7 +27,7 @@ does not change what he hears or presses, his privacy or his security is in its 
    the record of the checked version stays at 2.1.332 until then (the item "Claude Code 2.1.334").
 5. **The seals are gone (your decision of 2026-12-02)**, so these now rest on the settings file alone, with no question
    beyond the first agreement where one existed: the program started as Claude Code (the path in axClaude's and AI
-   help's settings), AI help's own settings, the AI tools' two switches (`mcp.json`), axFile's Open with programs; and
+   help's settings), AI help's own settings, the switches of axKit Tools (`mcp.json`), axFile's Open with programs; and
    a line written into the consent file counts as an agreement. That is the plain-data rule you chose; say if any of
    these should ask again.
    **Every yes you give inside an app is now in that one consent file** (your decision of 2026-12-02): the folders
@@ -48,7 +48,13 @@ does not change what he hears or presses, his privacy or his security is in its 
    at such a start axChatLocal removes no kept conversation by its age, and a hotkey app leaves Start with Windows as
    it is. And in axClaude, while the settings file cannot be written, a
    forget of a folder's trust says "not forgotten", and a yes starts Claude Code that once.
-6. **AI tools are no longer asked about one by one** (your decision of 2026-12-02: the two switches are the
+6. **AI tools are axKit Tools now, a door per app** (your decision of 2026-12-02; step 1 of 3 built on 2026-12-03).
+   **After the update every app starts closed**: axKit menu, axKit Tools, Read on for all apps, once, and Control
+   on for all apps if you want that; or app by app. axClip, axPass and axChatLocal open only by "Open this window to
+   axKit Tools" in their own window, until it closes. What you could turn back: Read on for all apps turns control
+   off where it was on; a tool can no longer open an axPass or axClip window at all; the sensitive notice starts on
+   Read. Not built yet: the title that says the door's state, and the remaining "AI tools" words.
+   **AI tools are no longer asked about one by one** (your decision of 2026-12-02: the switches are the
    permission). What went with the pairing question, each of which you can ask back: the menu item Forget AI tools
    (nothing is left to forget); the limit on how many calls a tool may make in a minute; the check box in the Turn on
    notice, whose reminder is now a sentence of the notice. Every call is in the log, written by the window that answered

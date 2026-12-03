@@ -46,8 +46,10 @@ public sealed class AiToolsRuleTests
         Assert.StartsWith("# axKit's AI tools\n", text, StringComparison.Ordinal);
         Assert.Contains("\"What did it just say\", \"I missed that\": axkit_window_said.", text, StringComparison.Ordinal);
         Assert.Contains("the guides in the folder documentation, not a tool", text, StringComparison.Ordinal);
-        Assert.Contains("axClaude, axTerminal and axChatLocal, which start a program, and axTask on a folder,\n  are asked of the user first: say why you ask, then wait.", text, StringComparison.Ordinal);
-        Assert.Contains("axPass, axClip and axChatLocal are never readable", text, StringComparison.Ordinal);
+        Assert.Contains("axClaude and axTerminal, which start a program, and axTask on a folder,\n  are asked of the user first: say why you ask, then wait.", text, StringComparison.Ordinal);
+        Assert.Contains("axClip, axPass and axChatLocal are sensitive apps: no tool opens one", text, StringComparison.Ordinal);
+        Assert.Contains("The user lets axKit Tools read each app, and separately control it, in that app's own window.", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("whether Claude Code may use axKit", text, StringComparison.Ordinal);
         Assert.Contains("Nothing answers a question a window asks the user", text, StringComparison.Ordinal);
         Assert.Contains("A refused call is not retried another way", text, StringComparison.Ordinal);
         Assert.Contains(AiToolsRule.WhereOn, text, StringComparison.Ordinal);

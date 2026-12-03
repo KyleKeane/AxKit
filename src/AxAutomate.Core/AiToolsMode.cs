@@ -18,26 +18,28 @@ namespace AxAutomate.Core;
 public static class AiToolsMode
 {
     /// <summary>
-    /// WF-9.3: the access on in the menu, the first call answered, Let AI tools run commands on (the two switches are
-    /// the permission, docs/axKit/mcp.md MC-6.4: no tool is asked about, so nothing in the window is answered).
-    /// Each is a line of <c>tests/scripts/mcp/02-run-commands.txt</c> as it stands, in that script's order (the line
-    /// <c>expect mcp "app":</c> is the script's without the app's name); a test holds them to the script, so a changed
-    /// notice is changed there and shows here at once.
+    /// WF-9.3: the window's own app opened to axKit Tools in its menu, the first call answered, control turned on (the
+    /// app's two switches are the permission, docs/axKit/mcp.md MC-6.4: no tool is asked about, so nothing in the
+    /// window is answered). Each is a line of <c>tests/scripts/mcp/02-run-commands.txt</c> as it stands, or the start of
+    /// one, in that script's order (the notice's line is the script's without the app's name, and so is the line
+    /// <c>expect mcp "app":</c>); a test holds them to the script, so a changed notice is changed there and shows here at
+    /// once. The switches are the window's own app's, whichever app the script starts (never a sensitive one,
+    /// <see cref="Covers"/>).
     /// </summary>
     public static readonly IReadOnlyList<string> Preamble =
     [
-        "menu Let AI tools read and open axKit",
-        "expect state \"notice\":\"Turn on AI tools?\"",
+        "menu axKit Tools can read this app",
+        "expect state \"notice\":\"Let axKit Tools read ",
         // A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
         "wait 1100",
         "keys enter",
-        "expect said AI tools on",
+        "expect said axKit Tools: read",
         "try said Not in a test run",
         "mcp start",
         "mcp call axkit_windows",
         "expect mcp \"app\":",
-        "menu Let AI tools run commands",
-        "expect said AI tools may run commands: each is said as it runs",
+        "menu axKit Tools can control this app",
+        "expect said axKit Tools: read and control",
     ];
 
     /// <summary>What a step that ran through the tools shows after its line, before the command's label (WF-9.4).</summary>
@@ -51,9 +53,9 @@ public static class AiToolsMode
     /// <summary>
     /// WF-9.2: whether the mode plays the script: it holds at least one <c>do</c> line (an <c>iffound do</c> counts),
     /// no line whose step word is <c>mcp</c>, <c>launch</c>, <c>adopt</c> or <c>use</c>, and exactly one
-    /// <c>start</c>, whose first word is a verb of <see cref="Dispatch.Apps"/> that is not among
-    /// <see cref="McpTools.NeverRead"/> (an axPass, axClip or axChatLocal window gives the tools nothing, so the first call would
-    /// find no window). Every other script is the keyboard run's.
+    /// <c>start</c>, whose first word is the verb of an app of <see cref="Dispatch.Apps"/> that is not sensitive
+    /// (<see cref="App.Sensitive"/>: axPass, axClip and axChatLocal, whose door only the user opens, in the window, and
+    /// the mode never does; road-to-6.md, "Workflows and the sensitive apps"). Every other script is the keyboard run's.
     /// </summary>
     public static bool Covers(IReadOnlyList<string> fileLines)
     {
@@ -85,8 +87,7 @@ public static class AiToolsMode
                 case "start":
                     starts++;
                     var first = rest.Split(' ', 2)[0];
-                    if (!Dispatch.Apps.Any(app => string.Equals(app.Verb, first, StringComparison.OrdinalIgnoreCase))
-                        || McpTools.NeverRead.Contains(first, StringComparer.OrdinalIgnoreCase))
+                    if (Dispatch.OfVerb(first) is not { Sensitive: false })
                     {
                         return false;
                     }

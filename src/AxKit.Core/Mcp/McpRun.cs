@@ -17,24 +17,37 @@ public sealed record RunTarget(string Shown, string Identity)
 }
 
 /// <summary>
-/// The pure rules of <c>axkit_window_run</c> (docs/axKit/mcp.md MC-7): which windows never run a command for an AI tool,
-/// the words of a refusal, how a command's name is matched, and what the window says when a command ran. The window
-/// does the running (<c>AxKit.Forms/AxKitForm.Mcp.cs</c>); the switch is <see cref="McpSettings.RunCommands"/>. Tested
+/// The pure rules of <c>axkit_window_run</c> (docs/axKit/mcp.md MC-7): the words of a refusal (a closed door, control
+/// off), how a command's name is matched, and what the window says when a command ran. The window does the running
+/// (<c>AxKit.Forms/AxKitForm.Mcp.cs</c>); the switch is the app's control (<see cref="McpAccess"/>). Tested
 /// in <c>tests/AxKit.Tests/McpTests</c>.
 /// </summary>
 public static class McpRun
 {
-    /// <summary>The apps whose commands an AI tool never runs (MC-7.4): the apps that are never read (<see cref="McpTools.NeverReadApps"/>), which serve no pipe at all.</summary>
-    public static readonly IReadOnlyList<string> NeverRun = McpTools.NeverRead;
+    /// <summary>
+    /// What a program is told while an app's door of axKit Tools is closed (MC-6.4), naming the app and where the user
+    /// opens it: the switch in the axKit menu for a standard app; for a sensitive app, that only the user opens it, in
+    /// its window. <paramref name="appVerb"/> in any case.
+    /// </summary>
+    public static string Closed(string appVerb)
+    {
+        var app = Dispatch.OfVerb(appVerb) ?? throw new ArgumentException($"No app has the verb {appVerb}.", nameof(appVerb));
+        return app.Sensitive
+            ? $"axKit Tools are closed for {app.Name}, a sensitive app: only the user opens it, in its window."
+            : $"axKit Tools are closed for {app.Name}: axKit menu, axKit Tools, axKit Tools can read this app.";
+    }
 
-    /// <summary>What the tool answers while the switch is off (MC-7.2), the way to allow it included.</summary>
-    public const string SwitchOff = "The user has not allowed AI tools to run commands in axKit. The user allows it in any axKit window: axKit menu, AI tools, Let AI tools run commands.";
+    /// <summary>What a program is told while an app's door is open to reading and not to control (MC-7.2), naming the app and where the user turns control on.</summary>
+    public static string ControlOff(string appVerb)
+    {
+        var app = Dispatch.OfVerb(appVerb) ?? throw new ArgumentException($"No app has the verb {appVerb}.", nameof(appVerb));
+        return app.Sensitive
+            ? $"axKit Tools cannot control {app.Name}, a sensitive app: only the user opens it for control, in its window."
+            : $"axKit Tools cannot control {app.Name}: axKit menu, axKit Tools, axKit Tools can control this app.";
+    }
 
-    /// <summary>The refusal for an app that never runs a command for an AI tool, in its row's words ("axPass's commands are never run by AI tools: its windows hold passwords. The user runs them."), or null when it may.</summary>
-    public static string? AppRefusal(string appVerb) =>
-        McpTools.NeverReadOf(appVerb) is { } app
-            ? $"{Dispatch.Of(app.Verb).Name}'s commands are never run by AI tools: {app.Holds}. The user runs them."
-            : null;
+    /// <summary>Why a run that waited does not run, when control was turned off meanwhile (MC-7.3): the reason after "not run:".</summary>
+    public const string ControlTurnedOff = "axKit Tools can no longer control this app";
 
     /// <summary>What the tool answers while the window shows a Windows dialog (MC-7.3).</summary>
     public const string DialogShown = "The window shows the user a Windows dialog: commands run once the user has closed it.";
@@ -61,8 +74,8 @@ public static class McpRun
     /// </summary>
     public static string Refusal(CommandRefusal why, string appVerb, string? noticeTitle) => why switch
     {
-        CommandRefusal.AppNeverRun => AppRefusal(appVerb) ?? throw new ArgumentOutOfRangeException(nameof(appVerb), appVerb, "an app whose commands AI tools may run"),
-        CommandRefusal.RunCommandsOff => SwitchOff,
+        CommandRefusal.AppNeverRun => Dispatch.OfVerb(appVerb) is { Sensitive: true } ? Closed(appVerb) : throw new ArgumentOutOfRangeException(nameof(appVerb), appVerb, "a standard app, whose closed door is the pipe's own answer"),
+        CommandRefusal.RunCommandsOff => ControlOff(appVerb),
         CommandRefusal.KeyTest => KeyTest.AiToolsRefusal,
         CommandRefusal.Notice => NoticeShown(noticeTitle),
         CommandRefusal.Dialog => DialogShown,

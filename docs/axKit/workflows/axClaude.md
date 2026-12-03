@@ -979,8 +979,8 @@ Starts with: Open axClaude with the folder offer.
 
 ### Let an AI tool run a window command
 
-1. Choose Let AI tools run commands in the axKit menu, AI tools.
-    You hear: AI tools may run commands.
+1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
+    You hear: axClaude, axKit Tools: read and control.
 2. Ask Claude to run the command Check for updates at start.
     The tool answers: The window asks the user whether to run Check for updates at start.
     You hear the sound Offer.
@@ -1744,9 +1744,9 @@ Starts with: Open axClaude with the folder tools.
 
 ### Turn on the AI tools and have Claude know them
 
-1. Choose Let AI tools read and open axKit in the axKit menu, AI tools.
+1. Choose axKit Tools can read this app in the axKit menu, axKit Tools.
 2. Press Enter.
-    You hear: AI tools on.
+    You hear: axClaude, axKit Tools: read.
     You may hear: Not in a test run.
 3. Press Ctrl+Shift+R (Force Claude to restart; Actions menu).
 4. Press Enter.

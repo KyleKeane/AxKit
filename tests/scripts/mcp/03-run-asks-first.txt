@@ -7,16 +7,16 @@ file files\notes.md Some notes.
 start file {temp}\files
 expect focus notes.md
 
-menu Let AI tools read and open axKit
-expect state "notice":"Turn on AI tools?"
-expect state Let AI tools run commands, which is off
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axFile?"
+expect state only after you also turn on control (axKit Tools can control this app), which is off
 # A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
 wait 1100
 keys enter
-expect said AI tools on
+expect said axFile, axKit Tools: read
 try said Not in a test run
-menu Let AI tools run commands
-expect said AI tools may run commands
+menu axKit Tools can control this app
+expect said axFile, axKit Tools: read and control
 mcp start
 mcp call axkit_windows
 expect mcp "app": "axFile"

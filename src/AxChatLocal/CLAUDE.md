@@ -25,7 +25,7 @@ The WinForms side of axChatLocal: the bundle's conversation window (`AxKit.Forms
 1. Every control gets an `AccessibleName`; nothing speaks on an arrow key; the reply never moves the caret.
 2. No second window (bundle AX-7.2): the connection form, questions and errors are notices; lists are in the control area.
 3. The window never reads the API: everything from the server comes as `ChatEvent`s through `ChatRun` (root rule 12).
-4. Nothing of a message, a reply, an address or a key reaches the log or the diagnostics: numbers and fixed words only (CH-7.4; `KeptConversationsTests` scans the window's log lines). Nothing of the conversation leaves the window by axKit's own means (CH-7.5): axChatLocal is a row of `AxKit.Core/Mcp/McpTools.NeverReadApps`; keep it so.
+4. Nothing of a message, a reply, an address or a key reaches the log or the diagnostics: numbers and fixed words only (CH-7.4; `KeptConversationsTests` scans the window's log lines). Nothing of the conversation leaves the window by axKit's own means (CH-7.5) but while the user has opened this window to axKit Tools, in it, until it closes: axChatLocal is a sensitive app (`Holds` in `AxKit.Core/Dispatch.cs`, docs/axKit/mcp.md MC-4.6), never opened by a tool, no announcement of it recorded, no report holding its content, AI help refused; keep it so.
 5. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
 
 ## Gotchas

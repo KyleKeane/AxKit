@@ -1,6 +1,5 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using AxKit.Core.Mcp;
 
 namespace AxKit.Core;
 
@@ -93,14 +92,6 @@ public static class CommandListing
         return rows.Select(row => new ListedCommand(row.Label, row.Menu, row.Key, row.Also, row.KeyText, row.Mark, row.Checked, row.KeyOnly, row.Ai,
             Chords(row).FirstOrDefault(chord => Acts(row, chord, keys)) ?? string.Empty)).ToList();
     }
-
-    /// <summary>
-    /// Whether an AI tool may see and run a menu item (WF-2.3): never in a window of an app the tools never read
-    /// (<see cref="McpTools.NeverRead"/>, axPass, axClip and axChatLocal, whose commands they never run either), whatever the item
-    /// says; in every other app the item's own answer, <paramref name="forAiTools"/>.
-    /// </summary>
-    public static bool Ai(bool forAiTools, string appVerb) =>
-        forAiTools && !McpTools.NeverRead.Contains(appVerb, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// The listing as the one line of section 5.2. The automation channel sends this text as it is: it is the JSON

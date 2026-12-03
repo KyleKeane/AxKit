@@ -27,9 +27,9 @@ Starts with: Open axClaude with the folder heard.
 You hear: trust.
 1. Press Enter.
     You hear: Ready.
-2. Choose Let AI tools read and open axKit in the axKit menu, AI tools.
+2. Choose axKit Tools can read this app in the axKit menu, axKit Tools.
 3. Press Enter.
-    You hear: AI tools on.
+    You hear: axClaude, axKit Tools: read.
     You may hear: Not in a test run.
 4. Ask Claude to list the open windows.
     The tool answers with app: axClaude.

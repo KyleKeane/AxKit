@@ -21,11 +21,11 @@ public static class AiToolsRule
     /// <summary>What Claude Code puts before a tool's name in Claude's list: the server's name between its marks.</summary>
     public const string Prefix = "mcp__" + McpClaudeCode.ServerName + "__";
 
-    /// <summary>Where the user turns the tools on, as the broker's own refusal says it.</summary>
-    public const string WhereOn = "axKit menu, AI tools, Let AI tools read and open axKit";
+    /// <summary>Where the user lets the tools read an app, in a window of that app, as a window's own refusal says it (<see cref="McpRun.Closed"/>).</summary>
+    public const string WhereOn = "axKit menu, axKit Tools, axKit Tools can read this app";
 
-    /// <summary>Where the user allows commands to run and items to be added.</summary>
-    public const string WhereRun = "axKit menu, AI tools, Let AI tools run commands";
+    /// <summary>Where the user lets the tools control an app: run its commands, move to a form's field, add items (<see cref="McpRun.ControlOff"/>).</summary>
+    public const string WhereRun = "axKit menu, axKit Tools, axKit Tools can control this app";
 
     /// <summary>
     /// What the file says of tools that are listed and not yet loaded (AH-8.2; the user's own axHelp session,
@@ -106,7 +106,7 @@ public static class AiToolsRule
             "in one sentence what the command is for, then end your turn. Never urge the user to say yes."),
         [McpTools.Open] = new(
             "for \"open ...\", \"show me that folder\", \"open it in axDown\", with the full path.",
-            "for a path on a share. axClaude, axTerminal, axChatLocal and axTask on a folder are asked of the user first, in an axKit window.",
+            "for a path on a share, or for a sensitive app, which only the user opens. axClaude, axTerminal and axTask on a folder are asked of the user first, in an axKit window.",
             "before: \"I will open notes.md in axDown.\" The user hears the window open, or, for one asked first, the question."),
     };
 
@@ -115,8 +115,9 @@ public static class AiToolsRule
 
     private static string Build()
     {
-        var neverRead = McpTools.NeverReadNames("and");
-        var starts = McpTools.StartsAProgram.Select(verb => Dispatch.Of(verb).Name).ToList();
+        var sensitive = Dispatch.SensitiveNames("and");
+        // A sensitive app among them is never opened by a tool at all, so it is not one that is asked first.
+        var starts = McpTools.StartsAProgram.Select(Dispatch.Of).Where(app => !app.Sensitive).Select(app => app.Name).ToList();
         var asksFirst = starts.Count == 1 ? starts[0] : string.Join(", ", starts.Take(starts.Count - 1)) + " and " + starts[^1];
         var text = new StringBuilder();
         text.Append($"""
@@ -140,9 +141,8 @@ public static class AiToolsRule
               is talking to you in it. Call it axHelp, never an axClaude window, and leave it out when the
               user asks what else is open. Do not read it or run commands in it.
             - The user hears every command you run ("Claude ran Word wrap") and every item you add, as it happens.
-            - Every call is written in the user's log (axKit menu, AI tools, Read the log).
-            - The first call may make an axKit window ask the user whether Claude Code may use axKit.
-              Say that a question waits in an axKit window, and wait for the answer.
+            - Every call is written in the user's log (axKit menu, axKit Tools, Read the log).
+            - The user lets axKit Tools read each app, and separately control it, in that app's own window.
             - What you read through the tools is part of this conversation, as a file you read is.
             {ListedNotLoaded}
 
@@ -157,7 +157,7 @@ public static class AiToolsRule
               are asked of the user first: say why you ask, then wait.
             - "Press ...", "run ...", "turn on ...", "do X in that window": {McpTools.Commands} to find the
               command by its label, say which command you will run, then {McpTools.Run}.
-              Only while the user allows commands to run.
+              Only while the user lets axKit Tools control that app.
             - "Find X", "go to line 40": {McpTools.Run} with the command (Find first, Find, Go to line) and its text.
             - "Take me to the due date", "go to the name field" in a form: {McpTools.State}, then {McpTools.Field}.
             - "Add a task", "remind me", "put it on my list": {McpTools.TaskLists}, then {McpTools.TaskAdd}.
@@ -193,8 +193,9 @@ public static class AiToolsRule
 
             ## Limits
 
-            - {neverRead} are never readable: no tool lists, reads or runs anything in
-              them. Say so; do not look for another way.
+            - {sensitive} are sensitive apps: no tool opens one, and a window of theirs is
+              listed, read or controlled only while the user has opened it to axKit Tools, in that window,
+              until it closes. Say so; do not look for another way.
             - Nothing answers a question a window asks the user. When a window shows a notice or asks something,
               say what it asks and leave the answer to the user.
             - A command that acts outside its window (marked act) asks the user first, in that window.
@@ -206,11 +207,14 @@ public static class AiToolsRule
 
             ## When the tools are not there
 
-            - No {Prefix} tools in your list, or the answer "axKit's AI tools access is off": say that axKit's
-              AI tools are off, and that the user turns them on in any axKit window:
-              {WhereOn}. This conversation gets them at its next start:
-              Session, End Claude and close this window, then the hotkey again.
-            - "The user has not allowed AI tools to run commands": say so, and that it is
+            - No {Prefix} tools in your list: say that axKit Tools are closed for every app, and that the user
+              opens them in a window of the app: {WhereOn}.
+              This conversation gets them at its next start: Session, End Claude and close this window,
+              then the hotkey again.
+            - The answer "axKit Tools are closed for" an app: say so, and that it is
+              {WhereOn}, in a window of that app;
+              for a sensitive app, that only the user opens it, in its window.
+            - The answer "axKit Tools cannot control" an app: say so, and that it is
               {WhereRun}. Ask for it only when the task needs it.
             - Without the tools, answer from the guides and from what the user tells you, and say that you
               cannot see the window.

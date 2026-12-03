@@ -1536,11 +1536,15 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     (AX-9.2; in the Window menu until 2026-11-23, the maintainer: "you should move the apps and access layets into
     the axkit menu rather than the window menu"), then after a separator Claude ▸ (C;
     `CreateClaudeMenu`, `ai-help.md` AH-1.1: Use Claude in axKit, the switch; Ask about this window…, Shift+F1; Folders
-    Claude may read… and Claude's working folder), AI tools ▸ (I; `mcp.md` MC-6.1: Let AI tools read and open axKit, Let AI tools run commands (MC-7.2,
-    2026-11-11, `axkit_window_run`, a window's command run by its name, said in the window, an act one asked first,
-    never in a window in front the user is typing in, and an item added to axTask's lists, MC-8; turned off with the access; a run may move
-    the caret or the focus as the command's key would, the one exception to AX-7's caret rule, `mcp.md` MC-7.8, MC-D8),
-    Add axKit to Claude Code, Read the log). The two services keep their switches with their
+    Claude may read… and Claude's working folder), axKit Tools ▸ (T; `mcp.md` MC-6.1, a door per app since
+    2026-12-03, in place of AI tools ▸ and its two switches for the bundle: in a standard app axKit Tools can read
+    this app and axKit Tools can control this app (MC-7.2, `axkit_window_run`, a window's command run by its name, said
+    in the window, an act one asked first, never in a window in front the user is typing in, and for axTask an item
+    added to its lists, MC-8; turned off with the app's read; a run may move the caret or the focus as the command's key
+    would, the one exception to AX-7's caret rule, `mcp.md` MC-7.8, MC-D8); in a sensitive app, axClip, axPass and
+    axChatLocal, Open this window to axKit Tools, or while open Close this window to axKit Tools (MC-4.6: the door in
+    the window's memory until it closes); then Read on for all apps, Control on for all apps, Off for all apps, Add
+    axKit to Claude Code, Read the log). The two services keep their switches with their
     commands, one subject each. What stood here until 2026-11-26 and is a setting moved to the end of Options: Theme
     ▸ (Options, Text, Theme until 5.7.0), Open the sounds folder, Edit app keys file…, Check for updates at start and
     Keep a log of events. A new bundle-wide action that is no setting joins here; a setting joins Options' section

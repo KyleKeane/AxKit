@@ -1265,6 +1265,7 @@ Steps and keys: `docs/axKit/workflows/ai-tools.md` (in Claude's working folder: 
 1. **Let an AI tool read axKit, once you allow it**
     - Turn on the AI tools
     - Let an AI tool read a window's text, state and commands
+    - Let axKit Tools read every app
     - Turn the AI tools off
 2. **Let an AI tool run a window's commands**
     - Let AI tools run commands
@@ -1296,6 +1297,9 @@ Steps and keys: `docs/axKit/workflows/ai-tools.md` (in Claude's working folder: 
     - Let an AI tool move to a field of a form
 8. **Answer the question a command an AI tool ran asks you**
     - Keep the history when a command an AI tool ran asks to clear it
+9. **Open a sensitive window to axKit Tools until it closes**
+    - Open this window to axKit Tools
+    - Close this window to axKit Tools
 
 ## NVDA only
 

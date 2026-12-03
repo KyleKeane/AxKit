@@ -179,22 +179,23 @@ agreement (AX-11.4) asked the first time.
   - **The tools.** The conversation is an axClaude window, and every axClaude window gives Claude Code the tools
     (axClaude FR-9.7, since 2026-11-26; until then this conversation alone did, started with `--ai-tools`, which
     `HelpSettings.ConversationArguments` passes no more). At every start of Claude Code in that window, axClaude reads
-    the AI tools' setting (`mcp.md` MC-6.1). **On**, unless the user's own Claude Code configuration names the
+    the AI tools' setting (`mcp.md` MC-6.1). **At least one app open** (axKit Tools can read a standard app, since
+    2026-12-03; until then the bundle's switch on), unless the user's own Claude Code configuration names the
     server `axkit` already (MC-6.8), which then gives the tools itself: it writes `%LOCALAPPDATA%\AxKit\claude-mcp.json`, which names this very program file
     (`PackageIdentity.ProgramPath`: the Store copy's alias, the installed file, or a development build) as the server
     `axkit` with the argument `mcp`, when the file is missing or names another program file, and adds
-    `--mcp-config <that file>` to Claude Code's command line (`mcp.md` MC-6.9). **Off: nothing is written, nothing is
-    added, nothing is asked**, and the conversation is as it was before this requirement; the guide and the rule
-    file say where the tools are turned on. The existing switch stays the one gate: axHelp turns nothing on, shows
-    no new question, and the run switch (MC-7.2) and every question of the tools are
-    unchanged. A change of the switch counts from Claude Code's next start in the window (Session, End Claude and
+    `--mcp-config <that file>` to Claude Code's command line (`mcp.md` MC-6.9). **Every app closed: nothing is
+    written, nothing is added, nothing is asked**, and the conversation is as it was before this requirement; the
+    guide and the rule file say where an app is opened. Each app's switches stay the one gate: axHelp turns nothing
+    on, shows no new question, and each app's control (MC-7.2) and every question of the tools are
+    unchanged. Whether any app is open counts from Claude Code's next start in the window (Session, End Claude and
     close this window, then the hotkey; or Force Claude to restart).
   - **What the user meets the first time**, with the tools on: nothing at the start (a server given on the command
     line has no approval question, unlike a `.mcp.json` in the folder). At Claude's first use of a tool, Claude Code's
     own permission question for that tool (with its "don't ask again" answer, kept per folder by Claude Code), which
     reaches the user through axClaude's question flow as every permission question does (FR-2.x; this one for an
     MCP tool is not yet among the recorded fixtures, so its reading as a list is owed a pass). It is not new, and it is not answered for the
-    user. (Until 2026-12-02 a Claude Code never paired with axKit also met the pairing notice, which went: the two
+    user. (Until 2026-12-02 a Claude Code never paired with axKit also met the pairing notice, which went: the
     switches are the permission, MC-6.4.)
   - **The instructions.** A second rule file of axKit's, `<working folder>\.claude\rules\axkit-tools.md`
     (`ai-help.md` AH-8, `AxKit.Core/Ai/AiToolsRule`), written and kept current with the guides (HE-2.6: the same
@@ -361,7 +362,7 @@ names them all (`HelpText.Shortcuts`).
 version, a file of the user's kept); `AiToolsRuleTests` (HE-2.8: every tool of `McpTools` in the rule file and no
 tool that does not exist, the caution's words, the length) and `McpTests` (the config file, and nothing while the
 tools are off);
-`tests/scripts/axHelp` (`01-start.txt` turns the AI tools on and checks the rule file and the config file; the window, the conversation brought up from it and from a picture start, against the real
+`tests/scripts/axHelp` (`01-start.txt` opens axHelp to axKit Tools and checks the rule file and the config file; the window, the conversation brought up from it and from a picture start, against the real
 axClaude with Haiku; `02-hide-and-show.txt`: closing hides, the same window comes back with the focus in the message
 field, coming back otherwise keeps the focus, Quit axHelp ends a hidden conversation); the hidden start itself is
 `tests/scripts/axClaude/20-hide-on-close.txt`, and its conditions `HelpTests`: no script starts axHelp hidden, since

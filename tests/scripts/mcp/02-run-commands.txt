@@ -1,35 +1,36 @@
 # Workflow: Let an AI tool run a window's commands
 # axkit_window_run (docs/axKit/mcp.md MC-7): a window's command run by its name for an AI tool, only while the
-# user allows it (axKit menu, AI tools, Let AI tools run commands), said in the window as it runs; a name that names
-# two commands, a notice the user has in hand, and the switch off are refused. The runner is the MCP client.
+# user lets axKit Tools control the app (axKit menu, axKit Tools, axKit Tools can control this app), said in the
+# window as it runs; a name that names two commands, a notice the user has in hand, and control off are refused. The
+# runner is the MCP client. The lines that turn read and control on are the AI tools mode's preamble (AiToolsMode).
 file notes.md # Notes\nFirst line of the notes.\n\n## Second heading\nMore.
 start down {temp}\notes.md
 expect focus notes.md
 
-# The access on, as in 01-read-and-pair.
-menu Let AI tools read and open axKit
-expect state "notice":"Turn on AI tools?"
+# axDown's read on, as in 01-read-and-pair.
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axDown?"
 # A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
 wait 1100
 keys enter
-expect said AI tools on
+expect said axKit Tools: read
 try said Not in a test run
 mcp start
 mcp call axkit_windows
 expect mcp "app": "axDown"
 
-# Check: Running a command is refused until the user allows it
-# MC-7.2: off by default; the refusal says how the user allows it, and the window says nothing.
+# Check: Running a command is refused until the user lets axKit Tools control the app
+# MC-7.2: off by default; the refusal names the app and where its switch is, and the window says nothing.
 # Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Word wrap"}
-expect mcp error: The user has not allowed AI tools to run commands in axKit. The user allows it in any axKit window: axKit menu, AI tools, Let AI tools run commands.
+expect mcp error: axKit Tools cannot control axDown: axKit menu, axKit Tools, axKit Tools can control this app.
 refuse said ran Word wrap
 
 # Goal: Let AI tools run commands
-# On from the axKit menu, said.
-menu Let AI tools run commands
-expect said AI tools may run commands: each is said as it runs
+# On from the axKit menu, at once and said, since read is on.
+menu axKit Tools can control this app
+expect said axKit Tools: read and control
 
 # Goal: Let an AI tool run a window's command
 # MC-7.1, MC-7.5: run as the menu item would; the window says who ran it with the command's own words, and the
@@ -134,24 +135,31 @@ expect mcp "ran": "Word wrap"
 expect said ran Word wrap
 
 # Goal: Stop AI tools from running commands
-# MC-7.2: off again from the menu; the next run is refused at once.
-menu Let AI tools run commands
-expect said AI tools may no longer run commands
+# MC-7.2: off again from the menu, read staying on; the next run is refused at once, and the window is still read.
+menu axKit Tools can control this app
+expect said axDown, axKit Tools: read
 # Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Word wrap"}
-expect mcp error: The user has not allowed AI tools to run commands
+expect mcp error: axKit Tools cannot control axDown
 refuse said ran Word wrap
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp notes.md
 
-# Check: Turning the access on names the run switch as it is
-# MC-6.1: the access off, the switch turned on meanwhile; turning the access on names the switch as it is.
-menu Let AI tools read and open axKit
-expect said AI tools off
-menu Let AI tools run commands
-expect said once AI tools are on
-menu Let AI tools read and open axKit
-expect state Let AI tools run commands is on, so such a program may also run
-keys escape
+# Check: Control implies read, both ways
+# MC-7.2: read off takes control with it; control turned on while read is off asks the read notice first, which names
+# control as on, and its Turn on opens both.
+menu axKit Tools can read this app
+expect said axDown, axKit Tools: none
+menu axKit Tools can control this app
+expect state "notice":"Let axKit Tools read axDown?"
+expect state Control is turned on with it, so such a program may also run
+wait 1100
+keys enter
+expect said axDown, axKit Tools: read and control
+try said Not in a test run
+menu axKit Tools can read this app
+expect said axDown, axKit Tools: none
 
 # Check: The runs are in the log
 # MC-6.6: the runs are in the log by their tool.

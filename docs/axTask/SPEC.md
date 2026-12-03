@@ -607,7 +607,9 @@ MC-8); this section is what the axTask window does with them. Code: `TaskForm.Mc
 - **TK-8.4 Heard.** The window says "Claude added Call the dentist to Personal" (the client's name as MC-7.5 gives it),
   and the panes are filled again: the new item is selected when its list is the one shown, otherwise the selection
   stays where the user left it (MC-D15). In a window behind, the chime and the taskbar flash of MC-7.5 instead.
-- **TK-8.5 When it is refused.** An add needs Let AI tools run commands on (MC-7.2), and is refused while the window
+- **TK-8.5 When it is refused.** A read needs axTask's own "axKit Tools can read this app", an add its "axKit Tools
+  can control this app" too (MC-7.2; since 2026-12-03 axTask's door, until then Let AI tools run commands for the
+  bundle), each refused with the switch's place; an add is refused as well while the window
   shows a notice or a Windows dialog, while a rename is open in it, and in the window in front within 3 s of the
   user's key (MC-7.8), each with its reason. It never changes or deletes an item (MC-D11).
 
@@ -676,8 +678,8 @@ The process is `docs/axKit/outside-reports.md` (OR-n.m); axTask's part of it:
   folder of plain folders is not told from any other folder of folders without it.
 - **TK-D11 The AI tools act through the open window** (taken by the assistant for the user, who was away,
   2026-11-11, to confirm; `docs/axKit/mcp.md` MC-D10 to MC-D16): the window already knows the folders, the template,
-  the undo and the refresh, and shared code never references an app. Reading is free while the access is on; adding needs Let AI
-  tools run commands and is said; changing and deleting wait for a later version with the question of MC-7.3.
+  the undo and the refresh, and shared code never references an app. Reading is free while axTask's read is on; adding needs its
+  control (until 2026-12-03 Let AI tools run commands) and is said; changing and deleting wait for a later version with the question of MC-7.3.
 - **TK-D12 The folder picker opens after the notice closes** (2026-11-11, from the user's pass by ear: the folder was
   added, but "Added" was never heard, the empty field was read again and the folder was nowhere to be found). The
   picker gives the focus back to the control it took it from, which was the notice's field while the notice was still

@@ -269,18 +269,24 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   as File Explorer does. Its Open with, Properties and Windows menu hand the file to Windows and to the programs you
   choose.
 
-## The AI tools (off unless you turn them on)
+## axKit Tools, the AI tools (closed for every app unless you open one)
 
-axKit menu, AI tools, Let AI tools read and open axKit. When it is on, any program that runs under your Windows account, an AI tool such as
-Claude Code and any other program of yours, can read what axKit's windows show and open apps (`docs/axKit/mcp.md`):
-the switch is the permission, and no tool is asked about one by one. This happens through named pipes
+Each app has two switches, in the axKit menu of its windows, axKit Tools: axKit Tools can read this app, and axKit Tools
+can control this app (Read on, Control on and Off for all apps set every app at once). While an app's read is on, any
+program that runs under your Windows account, an AI tool such as Claude Code and any other program of yours, can read
+what that app's windows show and open the app (`docs/axKit/mcp.md`): the switch is the permission, and no tool is
+asked about one by one. axClip, axPass and axChatLocal are sensitive apps: no file and no action for all apps opens
+them; a window of theirs is read only after you open it to axKit Tools in that window (axKit menu, axKit Tools, Open
+this window to axKit Tools), until you close it there or the window closes, and no tool opens one. This happens through named pipes
 for your Windows account alone, never over the network, and no other Windows account can open them or stand in for them; what the tool then does with what it read is under its own
-terms (Claude Code: Anthropic's). While the AI tools are on, every axClaude window, axHelp's conversation among them, starts Claude Code with them loaded: a file on your computer, `claude-mcp.json` in `%LOCALAPPDATA%\AxKit`, names this axKit as the program Claude Code starts for them, unless you added axKit to Claude Code yourself, which axClaude learns by reading Claude Code's own `.claude.json` on your computer, and then nothing more is loaded; while they are off, nothing is loaded. This adds no network contact of axKit's: the tools are local pipes, and what Claude reads through them becomes part of the conversation, which goes to Anthropic as every conversation with Claude Code does. axPass, axClip and axChatLocal are never read. A second switch, AI tools, Let AI tools run
-commands, off unless you turn it on, lets such a program run a window's menu commands by name through the same pipes;
+terms (Claude Code: Anthropic's). While any app's read is on, every axClaude window, axHelp's conversation among them, starts Claude Code with them loaded: a file on your computer, `claude-mcp.json` in `%LOCALAPPDATA%\AxKit`, names this axKit as the program Claude Code starts for them, unless you added axKit to Claude Code yourself, which axClaude learns by reading Claude Code's own `.claude.json` on your computer, and then nothing more is loaded; while every app is closed, nothing is loaded. This adds no network contact of axKit's: the tools are local pipes, and what Claude reads through them becomes part of the conversation, which goes to Anthropic as every conversation with Claude Code does. An app's control, off unless you turn it on (turning it on turns read on too),
+lets such a program run that app's windows' menu commands by name through the same pipes;
 each is said in the window as it runs, one that acts outside the window asks you first, and none answers a question the
-window asks you; with an axTask window open, the same switch lets the tool add an item to your axTask lists, said in the window, and the tool reads those lists through that window. It adds no network contact and no program of its own: a command does what it does when you run it. Every call is written to `mcp-audit.log` on your
+window asks you; with an axTask window open, axTask's control lets the tool add an item to your axTask lists, said in the window, and the tool reads those lists through that window while axTask's read is on. It adds no network contact and no program of its own: a command does what it does when you run it. Every call is written to `mcp-audit.log` on your
 computer by the window that answered it, with the program that asked and its arguments hashed.
-Turning the access off ends access at the next call and turns Let AI tools run commands off too.
+Turning an app's read off ends access to it at the next call and turns its control off too. Whatever you open, a
+sensitive app's window records nothing it says for a report, a report from it holds none of its content, AI help
+stays refused in axChatLocal, and a password field is never read.
 
 ## What stays on your computer
 

@@ -86,17 +86,20 @@ changes in them; a file of your own that you add beside them stays. Nothing is s
 reads the files on your computer as it reads any file for an answer. The screenshots have their own folder there too,
 `screenshots`, so the top of the folder stays short: CLAUDE.md, `documentation` and `screenshots`.
 
-Claude can also work with your axKit windows, when you have turned axKit's AI tools on: axKit menu, AI tools, Let AI
-tools read and open axKit, in any window. The conversation then gets the tools by itself at its next start, and
-you can say "what is in my axDown window", "what did it just say", "open my Downloads folder in axFile" or "remind
-me on Friday to call the dentist". While the tools are off, nothing changes: Claude has none of them, and tells you
-where to turn them on if you ask for something that needs them. Running a window's commands and adding tasks need
-the second switch too, Let AI tools run commands. After Claude has given you the steps of a task, it may offer once
+Claude can also work with your axKit windows, app by app, as you open each to axKit Tools: axKit menu, axKit Tools,
+axKit Tools can read this app, in that app's window, or Read on for all apps. The conversation then gets the tools
+by itself at its next start, and you can say "what is in my axDown window", "what did it just say", "open my
+Downloads folder in axFile" or "remind me on Friday to call the dentist". While every app is closed to them, nothing
+changes: Claude has none of them, and tells you where to open an app if you ask for something that needs one.
+Running a window's commands and adding tasks need that app's second switch too, axKit Tools can control this app.
+axClip, axPass and axChatLocal are sensitive apps: no tool opens one, and Claude reads one only while you have opened
+its window to axKit Tools from that window (axKit Tools, Open this window to axKit Tools), until the window closes.
+After Claude has given you the steps of a task, it may offer once
 to carry them out for you in the open window, saying that it is an AI, that it can be wrong, and that you hear each
 command as it runs; nothing runs unless you say yes, and a step that is a key for you to press stays yours. Say
 "report this to axKit" and Claude fills the Send a report form in an axKit window with its draft: you read it,
 change it and send it yourself, or cancel. Claude never sends a report. The first time Claude uses a tool, Claude Code asks whether it
-may, as it asks before any tool, and an axKit window may ask once whether Claude Code may use axKit. What Claude
+may, as it asks before any tool. What Claude
 reads from a window becomes part of the conversation, as a file it reads does. axKit also keeps a file of
 instructions for Claude about these tools, `.claude\rules\axkit-tools.md` in the folder; it is axKit's, written
 again with each version, like the guides.

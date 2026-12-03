@@ -170,15 +170,15 @@ mm") and `beta\tasks\Bugs` (`Tap drips`). The runner's script is `tests/scripts/
 
 ## 7. AI tools over the lists (TK-8, docs/axKit/mcp.md MC-8)
 
-With Claude Code installed, axKit menu, AI tools, Let AI tools read and open axKit on and Claude Code added (the
-axKit guide), in a Claude session started in any folder. The runner's script `tests/scripts/mcp/04-task-items.txt`
+With Claude Code installed, in the axTask window axKit menu, axKit Tools, axKit Tools can read this app on and Claude
+Code added (the axKit guide), in a Claude session started in any folder. The runner's script `tests/scripts/mcp/04-task-items.txt`
 checks the same steps with the runner as the client.
 
 1. Ask Claude "which axTask lists do I have?": no notice in any axKit window (no tool is paired since 2026-12-02);
    Claude names the lists (Home, Shopping, Jottings, Course plan and the others) with their counts, and axTask says nothing.
-2. Let AI tools run commands off. Ask Claude "add Call the dentist to Home, due next Monday": Claude says it is not
-   allowed, and axTask says nothing.
-3. axKit menu, AI tools, Let AI tools run commands: "AI tools may run commands: ...". With Home shown and your hands
+2. axKit Tools can control this app off. Ask Claude "add Call the dentist to Home, due next Monday": Claude says
+   axKit Tools cannot control axTask and where the switch is, and axTask says nothing.
+3. axKit menu, axKit Tools, axKit Tools can control this app: "axTask, axKit Tools: read and control". With Home shown and your hands
    off the keys, ask the same: "Claude added Call the dentist to Home"; the navigator's selection is on "Call the
    dentist, due ..." and Tab reads its fields, Due the coming Monday. Ctrl+Z: "Undone: Claude added Call the dentist
    to Home".

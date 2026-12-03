@@ -13,13 +13,13 @@ keys enter
 expect said ♪ Done
 expect focus Command
 
-# On from the axKit menu, as in 01-read-and-pair.
-menu Let AI tools read and open axKit
-expect state "notice":"Turn on AI tools?"
+# axTerminal's read on from the axKit menu, as in 01-read-and-pair.
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axTerminal?"
 # A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
 wait 1100
 keys enter
-expect said AI tools on
+expect said axTerminal, axKit Tools: read
 try said Not in a test run
 mcp start
 mcp call axkit_windows
@@ -35,5 +35,5 @@ expect mcp "name": "Command"
 
 # Goal: Turn the AI tools off
 # Off again from the menu.
-menu Let AI tools read and open axKit
-expect said AI tools off
+menu axKit Tools can read this app
+expect said axTerminal, axKit Tools: none

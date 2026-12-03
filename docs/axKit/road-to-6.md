@@ -24,8 +24,8 @@ Most of the machinery exists; the stages below extend it rather than start it.
   (`map.md`), the bound of four actions (`over-the-bounds.md`, G7), `tools/window-passes.ps1`.
 - **Network and programs**: every outside call carries its comment, `outside-calls.md` is written from them, and
   `LocalFirstTests` holds who may reach the network.
-- **Privacy**: `PrivacyTests` (no personal data in a file), `ReportPrivacy`, `UserSecret` (DPAPI), the never-read apps
-  (`McpTools.NeverReadApps`, `PrivateWindowsTests`), and axChatLocal's data rules and data-flow page with `DataFlowTests`
+- **Privacy**: `PrivacyTests` (no personal data in a file), `ReportPrivacy`, `UserSecret` (DPAPI), the sensitive apps
+  (`Dispatch.App.Holds`, `PrivateWindowsTests`, `SensitiveDoorTests`), and axChatLocal's data rules and data-flow page with `DataFlowTests`
   (`docs/axChatLocal/local-system.md`, `docs/axChatLocal/data-flow.md`).
 - **The windows**: `SecondWindowTests`, `ListTests`, `TextBoxTests`, `ComponentsTests`, `EventKindTests`, `NotesTests`.
 - **The process**: `test.ps1` with its quick checks, `push-check.ps1` on every push, the commit hook's item line

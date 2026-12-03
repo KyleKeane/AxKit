@@ -368,9 +368,12 @@ Non-goals:
   a reply, an address's path or query, or a key.
 - CH-7.5 **Nothing of the conversation leaves the window by axKit's own means** (`local-system.md` D1, D2; 2026-11-30,
   the second look at C1, H1, which found its replies in the recent actions and so in a report's fuller form and in
-  AI help's context): axChatLocal is a row of `McpTools.NeverReadApps`, as axPass and axClip are. Its window records no
+  AI help's context): axChatLocal is a sensitive app, as axPass and axClip are (`Holds` in `Dispatch.Apps`,
+  docs/axKit/mcp.md MC-4.6; until 2026-12-03 a row of the apps that were never read). Its window records no
   announcement in its recent actions, only its commands and the titles of its notices (RP-4.2); serves no pipe to
-  the AI tools, which never list, read or run anything in it (docs/axKit/mcp.md MC-4.6); refuses AI help, Shift+F1
+  axKit Tools, which never list, read or run anything in it, but while the user has opened it to them, in it, with
+  axKit menu, axKit Tools, Open this window to axKit Tools, until it closes (no tool opens axChatLocal, and no file or
+  action for all apps opens its door); refuses AI help, Shift+F1
   and every other ask, with "AI help is not offered in axChatLocal: what this window holds stays on this computer"
   (ai-help.md AH-1.5); and its report form says "Nothing of the conversation is in this report: axChatLocal adds its
   commands and the titles of its notices alone." as it opens. `PrivateWindowsTests` keeps the next app of the kind
@@ -706,12 +709,12 @@ batches and gates.
   connection while the one global setting is on (FR-9.7), none for a local connection (CH-6.3). The line written when a
   Claude Code connection opens, and F8, say "axKit's AI tools: on" or "off"; a local connection says "none". There is
   no switch per connection.
-- CH-11.30 axChatLocal stays a row of `McpTools.NeverReadApps` whatever the source (CC-2.2, CH-7.5). On a Claude Code
+- CH-11.30 axChatLocal stays a sensitive app whatever the source (CC-2.2, CH-7.5). On a Claude Code
   connection, Shift+F1 says "AI help is not offered in axChatLocal: this conversation is between you and Claude Code alone"
   (`NoAiHelp`); a local connection keeps "what this window holds stays on this computer".
 - CH-11.31 The relay's pipe, through which Claude Code's questions come back, is not the AI tools' pipe (CC-2.2). An
-  axChatLocal window serves only `AxKit-ask-*`, only while a Claude Code connection runs, never the AI tools' pipe; a local
-  connection serves no pipe (tested, M2). The relay's pipe is open to this Windows account and to AxKit.exe, with a
+  axChatLocal window serves only `AxKit-ask-*`, only while a Claude Code connection runs, and the AI tools' pipe only
+  while the user has opened the window to axKit Tools (CH-7.5); a local connection serves no other pipe (tested, M2). The relay's pipe is open to this Windows account and to AxKit.exe, with a
   secret that every process Claude Code starts inherits (SM-7.3).
 
 *The keys* (CC-2.8; bundle AX-8.18), in `AxChatLocalKeys`, the one table.

@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-954 goals counted: 87 over four actions, 92 at four, 775 within three.
+957 goals counted: 87 over four actions, 92 at four, 778 within three.
 The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -62,7 +62,7 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 - **Choose which words axClaude says by itself: Turn the words Sent and Responding back on**, 5 actions (`tests/scripts/axClaude/17-what-is-spoken.txt`): "Sent" and "Queued" after a message (F1, its name and Enter: 2); "Responding" when a reply starts (F1, its name and Enter: 2); Type "Reply with the single word two..." and Enter.
 - **Choose which words axClaude says by itself: Keep reply lines with chosen words silent**, 5 actions (`tests/scripts/axClaude/17-what-is-spoken.txt`): Speak replies: all lines (F1, its name and Enter: 2); Words that keep a reply line silent (F1, its name and Enter: 2); Type "pelican; walrus" and Enter.
 - **Choose which words axClaude says by itself: Have every reply line spoken again**, 5 actions (`tests/scripts/axClaude/17-what-is-spoken.txt`): Words that keep a reply line silent (F1, its name and Enter: 2); Ctrl+A; Delete; Enter.
-- **Give Claude axKit's AI tools from the start: Turn on the AI tools and have Claude know them**, 5 actions (`tests/scripts/axClaude/60-ai-tools-at-start.txt`): Let AI tools read and open axKit (F1, its name and Enter: 2); Enter; Ctrl+Shift+R (Force Claude to restart); Enter.
+- **Give Claude axKit's AI tools from the start: Turn on the AI tools and have Claude know them**, 5 actions (`tests/scripts/axClaude/60-ai-tools-at-start.txt`): axKit Tools can read this app (F1, its name and Enter: 2); Enter; Ctrl+Shift+R (Force Claude to restart); Enter.
 
 ### At four actions, over the ideal three
 

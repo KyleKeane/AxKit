@@ -7,19 +7,19 @@ file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "sayFirstMatch":
 start template
 expect focus No templates yet: Ctrl+N makes one
 
-# The access on, as in 01-read-and-pair.
-menu Let AI tools read and open axKit
-expect state "notice":"Turn on AI tools?"
+# axTemplate's read on, as in 01-read-and-pair, then its control, which moving to a field needs.
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axTemplate?"
 # A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
 wait 1100
 keys enter
-expect said AI tools on
+expect said axTemplate, axKit Tools: read
 try said Not in a test run
 mcp start
 mcp call axkit_windows
 expect mcp "app": "axTemplate"
-menu Let AI tools run commands
-expect said AI tools may run commands: each is said as it runs
+menu axKit Tools can control this app
+expect said axTemplate, axKit Tools: read and control
 
 # Goal: Let an AI tool read the fields of a form
 # MC-7.10: the state lists the form's fields under form, the focused one marked.

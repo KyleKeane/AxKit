@@ -1,6 +1,5 @@
 using System.Text.Json;
 using AxKit.Core;
-using AxKit.Core.Mcp;
 
 namespace AxKit.Tests;
 
@@ -304,25 +303,5 @@ public sealed class CommandListingTests
         var read = CommandListing.Read("""{"app":"axDown","commands":[{"label":"Undo","also":"ctrl+z","checked":"yes"}]}""");
         Assert.NotNull(read);
         Assert.Equal("Undo|||||||False|False|", Fields(Assert.Single(read.Commands)));
-    }
-
-    [Fact]
-    public void A_row_of_an_app_the_tools_never_read_is_never_for_the_tools()
-    {
-        // axPass, axClip and axChatLocal: whatever the item says.
-        Assert.False(CommandListing.Ai(true, Dispatch.AxPass));
-        Assert.False(CommandListing.Ai(false, Dispatch.AxPass));
-        Assert.False(CommandListing.Ai(true, Dispatch.AxClip));
-        Assert.False(CommandListing.Ai(true, Dispatch.AxChatLocal));
-        Assert.False(CommandListing.Ai(true, "PASS"));
-
-        // Every other app: the item's own answer.
-        foreach (var app in Dispatch.Apps.Where(app => !McpTools.NeverRead.Contains(app.Verb)))
-        {
-            Assert.True(CommandListing.Ai(true, app.Verb), app.Name);
-            Assert.False(CommandListing.Ai(false, app.Verb), app.Name);
-        }
-
-        Assert.Equal(3, Dispatch.Apps.Count(app => !CommandListing.Ai(true, app.Verb)));
     }
 }

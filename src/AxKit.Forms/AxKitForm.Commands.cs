@@ -28,7 +28,6 @@ public abstract partial class AxKitForm
     /// </summary>
     internal WindowCommands CommandRows()
     {
-        var verb = AppVerb;
         var menus = new List<MenuCommand>();
         foreach (var entry in CommandPalette.Entries(MainMenuStrip))
         {
@@ -40,7 +39,9 @@ public abstract partial class AxKitForm
                 (entry.Key ?? string.Empty).TrimEnd('.'),
                 CommandPalette.MarkOf(entry.Item).ToString().ToLowerInvariant(),
                 entry.Item.CheckOnClick || entry.Checked ? entry.Checked : null,
-                CommandListing.Ai(CommandPalette.ForAiTools(entry.Item), verb)));
+                // WF-2.3: the item's own answer, in every app alike; a sensitive app's door decides whether a tool
+                // reaches the window at all, never which of its items it may see.
+                CommandPalette.ForAiTools(entry.Item)));
         }
 
         var keys = new List<KeyCommand>();

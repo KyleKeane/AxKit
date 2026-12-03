@@ -50,7 +50,8 @@ public abstract partial class AxKitForm
         }
 
         var name = control.AccessibleName is { Length: > 0 } accessible ? accessible : control.Name is { Length: > 0 } own ? own : control.GetType().Name;
-        var secret = McpTools.NeverRead.Contains(AppVerb) || WindowReading.IsSecret(control);
+        // A sensitive app's report holds nothing of its content, whatever its door of axKit Tools (RP-4.2).
+        var secret = Sensitive || WindowReading.IsSecret(control);
         switch (control)
         {
             case TextBoxBase box:

@@ -1,7 +1,22 @@
 # AxKit.Core notes: The AI tools (docs/axKit/mcp.md MC-6, 2026-10-24)
 
-- `Mcp/McpAccess` with `McpSettings`: the bundle's one setting in `%APPDATA%\AxKit\mcp.json` (off
-  until the user turns it on, and the run switch), read again at every connection by `Load`, and written by the two switches through `Change`, one `SettingsFile.Change` each (AX-5.7). The file is plain data (bundle AX-5.6, mcp.md MC-6.1, 2026-12-02): no seal, no key, no challenge. The two switches are the permission (mcp.md MC-6.4, the maintainer's decision of 2026-12-02): pairing went, with the clients list (an old file's `clients` member is passed over), the hosts never paired, the pairing's answer and its words, Forget and the minute after a Deny; do not bring a per-client permission back here, since a program of this account can write to a window's pipe without the broker. Since 2026-11-27: `Change` (what `SetEnabled` and `SetRunCommands` write through) throws `IOException` with `NotWritten` when nothing was written, so that no window says a change that was not written.
+- `Mcp/McpAccess` with `McpSettings`, `McpAppSwitches` and `ToolsAccess` (mcp.md MC-6.1, the door per app of axKit
+  Tools, 2026-12-03): each standard app's two switches, read and control, in `%APPDATA%\AxKit\mcp.json` as
+  `{"apps": {verb: {read, control}}}`, every door closed without an entry. `AccessIn` gives an app's `ToolsAccess`
+  (None, Read, ReadAndControl; control without read counts for nothing, a sensitive app or an unknown verb is None
+  whatever the file says), `Of` the same read fresh, `AnyRead`/`AnyReadIn` and `AllAtLeast`; `ReadTurned` and
+  `ControlTurned` are the two menu items' rule (control implies read: control on turns read on, read off turns control
+  off); `With` and `WithAll` change the settings (a sensitive verb throws), `Set` and `SetAll` write them through
+  `Change`, which takes every sensitive entry out at every write (`WithoutSensitive`), one `SettingsFile.Change` each
+  (AX-5.7); `StandardApps`; `Said` and `SaidForAll` the announcements; `Explanation` the one sentence of the
+  explanation. The old file's `enabled` and `runCommands` have no member, so they are passed over and gone at the
+  first write: no migration, every door closed after the update. A sensitive app's door is not here: it lives in its
+  window's memory (`AxKit.Forms/AxKitForm.Mcp.cs`). The file is plain data (bundle AX-5.6, 2026-12-02): no seal, no
+  key, no challenge. The switches are the permission (mcp.md MC-6.4, the maintainer's decision of 2026-12-02): pairing
+  went, with the clients list (an old file's `clients` member is passed over), the hosts never paired, the pairing's
+  answer and its words, Forget and the minute after a Deny; do not bring a per-client permission back here, since a
+  program of this account can write to a window's pipe without the broker. Since 2026-11-27: `Change` throws
+  `IOException` with `NotWritten` when nothing was written, so that no window says a change that was not written.
 - `Mcp/McpPipeName` (MC-6.2, 2026-11-12): a window's pipe name after the user's prefix, the random digits, after
   "run", the run's mark and a dash in a test run (`AppPaths.RunMark`, which `OneAtATime` uses too); `SameKind`, the
   broker's filter, so that a run's broker never knocks on the user's windows. Tested in `McpPipeNameTests`.
@@ -25,7 +40,7 @@
   Also MC-6.9's file for one start (`ConfigText`, `WriteConfig`, `SessionArguments`: while the tools are on and the user's own
   entry is not there), and since 2026-11-26 whether that entry is there: `UserFile` (Claude Code's `.claude.json`, in the
   home or `CLAUDE_CONFIG_DIR`) and `NamesServer` (the top-level `mcpServers` holds `axkit`; pure, never logs the text).
-- `Mcp/McpTools`: the tools, `AppTools` (MC-8, 2026-11-11: the typed data tools of one app by its verb, and whether each changes something; axTask's three), `NeverReadApps` with `NeverReadApp` (MC-4.6, 2026-11-30: the one table of the apps whose windows are never read, axPass, axClip and axChatLocal, each row with its words: what its window holds for the refusals, AI help's refusal where AI help is not offered, the report's sentence; `PrivateWindowsTests` holds every app on one side of it), `NeverRead` (their verbs), `NeverReadOf` and `NeverReadNames` (for a sentence), `StartsAProgram` (axClaude, axTerminal) with `AsksFirst` and `OpenMeans` (MC-6.5a, 2026-11-24: those two and axTask on a folder open only after the user's yes, asked by a window, `AxKitForm.McpAskToOpen`),
+- `Mcp/McpTools`: the tools, `AppTools` (MC-8, 2026-11-11: the typed data tools of one app by its verb, and whether each changes something; axTask's three; never a sensitive app's), `StartsAProgram` (axClaude, axTerminal, and axChatLocal, which is sensitive and never opened by a tool: `OpenArguments` refuses every sensitive app with `McpRun.Closed`; it stays here for the act mark of the items that open it) with `AsksFirst` and `OpenMeans` (MC-6.5a, 2026-11-24: those two and axTask on a folder open only after the user's yes, asked by a window, `AxKitForm.McpAskToOpen`),
   and `OpenArguments`, the check of `axkit_open`'s app and path (the path through `Path.GetFullPath` first, since
   2026-11-27, and `PassesLink` split at both separators: with forward slashes the link check saw one part and passed
   it; `OpenWhere` shows the path with its hidden characters visible), and `StartOutcomeOf` with `StartOutcome` and
@@ -43,14 +58,14 @@
   the candidates as indexes (the commands that share an ambiguous name, at most five near an unknown one). `Line`,
   `CanonicalOf`, and `Refusal`, the checks' words; `McpRun.Find` keeps its own. Tested in `CommandNamesTests`.
 - `CommandGate` with `CommandOrigin`, `CommandMark`, `CommandState`, `CommandVerdict`, `CommandAnswer` and `CommandRefusal` (docs/axKit/command-language.md section 3, CL-3.2, CL-4.9; 2026-11-16): the table of who may run a command as one pure function. `Decide(origin, mark, state)` answers a cell (runs, runs and is said, asks first, never with a reason code); `Window(origin, state)` is its first part, the conditions that need no command, for a caller that refuses before it reads the menus. `CommandState` holds the facts, each one something in a command's way, so a state with nothing set is a window at rest. The order inside `Window` and `Decide` for the AI tool is the order `AxKitForm.McpRunCommand` asked in before it called the gate, and decides which sentence a client gets when two conditions hold: change it only with the tests of the pairs. The gate holds no words: `McpRun.Refusal(why, appVerb, noticeTitle)` gives the AI tool's sentence for a code (`DialogShown`, `DeniedLately`, `NoticeShown` came from the window base unchanged), and throws for a code that path cannot get. Only the AI tool's path asks the gate; for the key, the menu, the palette, `do` and `choose` it is the description the tests hold (CL-4.9). `CommandMark` came from `AxKit.Forms/Command.cs`, unchanged, since the gate decides by it. `CommandGateTests`: one test per cell and condition, named after it, and two that read the document's section 3; a new origin or condition in the document needs its test, and a new origin in the enum its lines in the document.
-- `Mcp/McpRun` with `McpCommandName` (MC-7, 2026-11-11): the pure rules of `axkit_window_run`, `NeverRun` (axPass,
-  axClip, axChatLocal: `McpTools.NeverRead` itself) with `AppRefusal` (in the row's words), `SwitchOff`, `Find` (since 2026-11-15 a call of `CommandNames.Resolve` and a switch over
+- `Mcp/McpRun` with `McpCommandName` (MC-7, 2026-11-11): the pure rules of `axkit_window_run`, `Closed` (an app's door
+  closed; a sensitive app's in its own words) and `ControlOff` (an app's control off), `ControlTurnedOff` (a run asked
+  of the user whose app's control went off before the yes), `Find` (since 2026-11-15 a call of `CommandNames.Resolve` and a switch over
   its match, in the tool's own four refusals word for word; the whole line too, MC-7.1), `Plain` (`CommandNames.Plain`),
   `Speaker` (Claude Code's own names matched whole, `ClaudeCodeNames`), `Said` ("Claude ran Word wrap"), `AskTitle`, `AskText` with `Names`, `ShownTarget` and `TargetRefusal` (MC-7.3: the question names what the command would act on, and a Run after the selection changed is refused, by `RunTarget`'s identity, never its shown words), `Chimes` (MC-7.5: one chime for a burst),
   and `IsUserBusy` with `UserBusy` (MC-7.8: no run in a window in front within 3 s of the user's last input) and
   `UserWasBusy` (the reason in `notRun` when the second check, as the run is taken up, stops it; 2026-11-16); the
-  switch itself is `McpSettings.RunCommands`, `McpAccess.RunsCommands` over the pure `RunsCommandsIn`, and `SetRunCommands`; `Switched` (the access off
-  takes the switch with it) is the pure half of `SetEnabled` (MC-D9; Forget went with pairing, 2026-12-02). A run's text (MC-7.9, 2026-11-23): `TextRefusal` (one line, at most `TextLimit`
+  switch itself is the app's control in `McpAccess` (MC-7.2; Forget went with pairing, 2026-12-02). A run's text (MC-7.9, 2026-11-23): `TextRefusal` (one line, at most `TextLimit`
   characters), `Named` (the label with "with the text ..." for `Said`, `AskTitle`, `AskName`, `AskText`,
   `ExplainText`), and the answer's words `TextNotAsked` and `TextHidden`. Since 2026-11-27 the text is shown whole
   where the user decides (`WholeText` in `ExplainText`, and in `AskText` when it is longer than a name shows), and

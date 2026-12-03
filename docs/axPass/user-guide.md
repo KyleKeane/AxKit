@@ -113,6 +113,10 @@ Each menu with its commands and their keys, as the window lists them:
 - "Still working on the last command": a large database takes a moment for each command; wait for the last one.
 - Help, Diagnostics, Copy diagnostics puts what is needed for a bug report on the clipboard. It never holds a
   password or anything from the database.
+- AI tools such as Claude Code cannot see an axPass window or run its commands, and none can start axPass, unless
+  you open that window to them yourself: axKit menu, axKit Tools, Open this window to axKit Tools, which asks first
+  and lasts until you choose Close this window to axKit Tools or close the window (every start begins closed, and
+  Read on for all apps leaves it closed). Even then a password is never shown to them.
 
 ## Filter and sort
 

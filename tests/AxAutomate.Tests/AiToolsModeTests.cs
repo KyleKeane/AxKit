@@ -74,11 +74,14 @@ public sealed class AiToolsModeTests
     }
 
     [Fact]
-    public void A_script_of_axPass_or_axClip_is_passed_over()
+    public void A_script_of_a_sensitive_app_or_an_unknown_one_is_passed_over()
     {
+        // The preamble turns a standard app's switches on; a sensitive window's door is opened in it by the user alone.
         Assert.False(AiToolsMode.Covers(["start pass {temp}\\x.kdbx", "do Lock"]));
         Assert.False(AiToolsMode.Covers(["start clip", "do Clear"]));
         Assert.False(AiToolsMode.Covers(["start CLIP", "do Clear"]));
+        Assert.False(AiToolsMode.Covers(["start chatlocal", "do Clear"]));
+        Assert.False(AiToolsMode.Covers(["start nosuchapp", "do Clear"]));
     }
 
     [Fact]
@@ -124,7 +127,7 @@ public sealed class AiToolsModeTests
     {
         // The words of AxKit.Core's McpRun.UserBusy, as the broker gives a refusal to a script.
         Assert.True(AiToolsMode.IsBusyRefusal("error: " + AxKit.Core.Mcp.McpRun.UserBusy));
-        Assert.False(AiToolsMode.IsBusyRefusal("error: " + AxKit.Core.Mcp.McpRun.SwitchOff));
+        Assert.False(AiToolsMode.IsBusyRefusal("error: " + AxKit.Core.Mcp.McpRun.ControlOff(Dispatch.AxDown)));
         Assert.False(AiToolsMode.IsBusyRefusal("error: The window shows the user a notice, Find: commands run once the user has answered it, and AI tools never answer it."));
         Assert.False(AiToolsMode.IsBusyRefusal("{\"ran\": \"Find\"}"));
         Assert.False(AiToolsMode.IsBusyRefusal(string.Empty));

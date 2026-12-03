@@ -62,7 +62,7 @@ public sealed class WindowMenu : ToolStripMenuItem
     /// <summary>An app's item under Apps or Access layers, a new window of it, with the app's key as it holds (AX-8.18 rule 6, <see cref="AppLaunchKeys.Current"/>, the user's file over the defaults) shown, which the base handles in every window; no key shown for an app the file took it from.</summary>
     private static ToolStripMenuItem NewWindowItem(App app)
     {
-        var item = CommandPalette.Marked(new ToolStripMenuItem(AxKitWindows.AppLabel(app), null, (_, _) => Start(app.Verb, null)), OpenMark(app.Verb));
+        var item = OpensApp(new ToolStripMenuItem(AxKitWindows.AppLabel(app), null, (_, _) => Start(app.Verb, null)), app.Verb);
         if (AppLaunchKeys.Of(app.Name) is { } key)
         {
             item.ShortcutKeyDisplayString = key.Text;
@@ -81,7 +81,7 @@ public sealed class WindowMenu : ToolStripMenuItem
             var item = closed[i];
             if (Dispatch.ByName(item.App) is { } app)
             {
-                _recentlyClosed.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem(AxKitWindows.Label(i, RecentlyClosed.Title(item)), null, (_, _) => Start(app.Verb, item.Path.Length == 0 ? null : item.Path)), OpenMark(app.Verb)));
+                _recentlyClosed.DropDownItems.Add(OpensApp(new ToolStripMenuItem(AxKitWindows.Label(i, RecentlyClosed.Title(item)), null, (_, _) => Start(app.Verb, item.Path.Length == 0 ? null : item.Path)), app.Verb));
             }
         }
 
@@ -94,6 +94,18 @@ public sealed class WindowMenu : ToolStripMenuItem
 
     /// <summary>Starting an app is open, but axClaude and axTerminal start Claude Code or a shell as they open: act (docs/axKit/mcp.md MC-3.1, app-kit.md AK-2.5).</summary>
     public static CommandMark OpenMark(string verb) => AxKit.Core.Mcp.McpTools.StartsAProgram.Contains(verb) ? CommandMark.Act : CommandMark.Open;
+
+    /// <summary>
+    /// A menu item that opens an app (a new window, a recently closed one, Show in, axFile's Open with), marked by
+    /// <see cref="OpenMark"/>, and withheld from the AI tools when the app is sensitive (<see cref="App.Sensitive"/>;
+    /// docs/axKit/mcp.md MC-6.5: a sensitive app is never opened by a tool, by a menu item no more than by axkit_open).
+    /// Every item that opens an app is made through this.
+    /// </summary>
+    public static ToolStripMenuItem OpensApp(ToolStripMenuItem item, string verb)
+    {
+        CommandPalette.Marked(item, OpenMark(verb));
+        return Dispatch.Of(verb).Sensitive ? CommandPalette.NeverForAiTools(item) : item;
+    }
 
     private nint Current() => _owner.IsHandleCreated ? _owner.Handle : 0;
 

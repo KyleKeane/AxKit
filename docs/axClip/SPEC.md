@@ -144,6 +144,12 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   the bundle's. Nothing is said when the window hides, and nothing when a copy is kept.
 - CP-6.3 The log is `%LOCALAPPDATA%\AxKit\logs\axClip.log`: the start, the hotkey, the showing and hiding, a paste or a
   paste left undone, errors; never a copied text.
+- CP-6.4 **A sensitive app** (`Dispatch.App.Holds`, the bundle's `mcp.md` MC-4.6, 2026-12-03): axClip records no
+  announcement for a report, so a report from it carries its commands and notices alone, and no AI tool opens it. Its door to axKit Tools is in
+  the window's memory, closed at every start: axKit menu, axKit Tools, Open this window to axKit Tools asks first
+  ("Open this window to axKit Tools?", Read, Read and control, Cancel), and only then does the window serve the
+  tools; Close this window to axKit Tools, or Quit axClip, closes it again. Hiding the window does not close it, since
+  the window lives on. The switches of the standard apps, Read on for all apps among them, never open it.
 
 ## 5. Architecture
 

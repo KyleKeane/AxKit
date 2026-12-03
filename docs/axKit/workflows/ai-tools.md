@@ -13,9 +13,9 @@ Starts with: Open axDown with the file notes.md.
 
 ### Turn on the AI tools
 
-1. Choose Let AI tools read and open axKit in the axKit menu, AI tools.
+1. Choose axKit Tools can read this app in the axKit menu, axKit Tools.
 2. Press Enter.
-    You hear: AI tools on.
+    You hear: axDown, axKit Tools: read.
     You may hear: Not in a test run.
 
 ### Let an AI tool read a window's text, state and commands
@@ -35,12 +35,21 @@ Starts with: Open axDown with the file notes.md.
 8. Ask Claude to list axKit's apps.
     The tool answers with verb: pass.
 
+### Let axKit Tools read every app
+
+1. Choose Read on for all apps in the axKit menu, axKit Tools.
+2. Press Enter.
+    You hear: Every app but axClip, axPass and axChatLocal, axKit Tools: read.
+    You may hear: Not in a test run.
+3. Ask Claude to list the open windows.
+
 ### Turn the AI tools off
 
-1. Choose Let AI tools read and open axKit in the axKit menu, AI tools.
-    You hear: AI tools off.
+1. Choose Off for all apps in the axKit menu, axKit Tools.
+    You hear: Every app but axClip, axPass and axChatLocal, axKit Tools: none.
 2. Ask Claude to list the open windows.
-    The tool answers: error: axKit's AI tools access is off.
+3. Ask Claude to read the window's text.
+    The tool answers: error: axKit Tools are closed for axDown: axKit menu, axKit Tools, axKit Tools can read this app.
 
 ## Let an AI tool run a window's commands
 
@@ -48,8 +57,8 @@ Starts with: Open axDown with the file notes.md.
 
 ### Let AI tools run commands
 
-1. Choose Let AI tools run commands in the axKit menu, AI tools.
-    You hear: AI tools may run commands: each is said as it runs.
+1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
+    You hear: axKit Tools: read and control.
 
 ### Let an AI tool run a window's command
 
@@ -72,10 +81,12 @@ Starts with: Open axDown with the file notes.md.
 
 ### Stop AI tools from running commands
 
-1. Choose Let AI tools run commands in the axKit menu, AI tools.
-    You hear: AI tools may no longer run commands.
+1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
+    You hear: axDown, axKit Tools: read.
 2. Ask Claude to run the command Word wrap.
-    The tool answers: error: The user has not allowed AI tools to run commands.
+    The tool answers: error: axKit Tools cannot control axDown.
+3. Ask Claude to read the window's state.
+    The tool answers: notes.md.
 
 ## Approve or deny an AI tool before it acts
 
@@ -118,8 +129,8 @@ Starts with: Open axTask with the folder tasks.
 
 ### Let AI tools run commands
 
-1. Choose Let AI tools run commands in the axKit menu, AI tools.
-    You hear: AI tools may run commands: each is said as it runs.
+1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
+    You hear: axTask, axKit Tools: read and control.
 
 ### Let an AI tool add a task
 
@@ -146,10 +157,10 @@ Starts with: Open axTask with the folder tasks.
 
 ### Stop AI tools from running commands
 
-1. Choose Let AI tools run commands in the axKit menu, AI tools.
-    You hear: AI tools may no longer run commands.
+1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
+    You hear: axTask, axKit Tools: read.
 2. Ask Claude to add "Call the dentist" to the list Personal.
-    The tool answers: error: The user has not allowed AI tools to run commands.
+    The tool answers: error: axKit Tools cannot control axTask.
 
 ## Answer an AI tool's request in a list, with the text still there
 
@@ -177,8 +188,8 @@ Starts with: Open axTerminal with the folder myproject.
 
 ### Turn the AI tools off
 
-1. Choose Let AI tools read and open axKit in the axKit menu, AI tools.
-    You hear: AI tools off.
+1. Choose axKit Tools can read this app in the axKit menu, axKit Tools.
+    You hear: axTerminal, axKit Tools: none.
 
 ## Let an AI tool read a form's fields and move to one
 
@@ -206,3 +217,21 @@ Starts with: Open axCalc.
 ### Keep the history when a command an AI tool ran asks to clear it
 
 1. Press Escape.
+
+## Open a sensitive window to axKit Tools until it closes
+
+Starts with: Open axChatLocal.
+
+### Open this window to axKit Tools
+
+1. Choose Open this window to axKit Tools in the axKit menu, axKit Tools.
+2. Press Enter.
+    You hear: axChatLocal, axKit Tools: read.
+
+### Close this window to axKit Tools
+
+1. Choose the menu item Close this window to axKit Tools.
+    You hear: axChatLocal, axKit Tools: none.
+2. Ask Claude to list the open windows.
+3. Ask Claude to read the window's state.
+    The tool answers: error: No such window.

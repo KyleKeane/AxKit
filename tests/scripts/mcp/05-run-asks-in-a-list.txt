@@ -7,16 +7,16 @@ file notes.md # Notes\nFirst line of the notes.
 start down {temp}\notes.md
 expect focus notes.md
 
-# The access and the run switch on, as in 03-run-asks-first.
-menu Let AI tools read and open axKit
-expect state "notice":"Turn on AI tools?"
+# axDown's read and control on, as in 03-run-asks-first.
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axDown?"
 # A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
 wait 1100
 keys enter
-expect said AI tools on
+expect said axDown, axKit Tools: read
 try said Not in a test run
-menu Let AI tools run commands
-expect said AI tools may run commands
+menu axKit Tools can control this app
+expect said axDown, axKit Tools: read and control
 mcp start
 mcp call axkit_windows
 expect mcp "app": "axDown"

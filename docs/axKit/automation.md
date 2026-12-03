@@ -76,12 +76,13 @@ is converted whole: `tests\scripts\<app> --build --convert`, then the same folde
 
 **The AI tools mode.** A run given `--ai-tools` runs the scripts' `do` steps through the AI tools (user-workflows.md
 WF-9), on the desktop of their own alone, with the runner as the MCP client it is in a script's own `mcp` steps. It
-plays only a script of one window (one `start`; no `launch`, `adopt` or `use`), of an app the AI tools read (not
-axPass, not axClip), with a `do` step and no `mcp` step; one line at the start names each script passed over and why (`FolderChoice`),
+plays only a script of one window (one `start`; no `launch`, `adopt` or `use`), of a standard app (not
+axClip, axPass or axChatLocal, the sensitive apps), with a `do` step and no `mcp` step; one line at the start names each script passed over and why (`FolderChoice`),
 and the keyboard run is where those are checked. Right before such a script's first input step after its `start`, the
-access is turned on as a user turns it on, by twenty steps that are lines of `tests/scripts/mcp/02-run-commands.txt`
-(`AiToolsMode.Preamble`; a test holds them to that script): Let AI tools read and open axKit in the menu, the first
-call answered (no tool is asked about, mcp.md MC-6.4), Let AI tools run commands. The report shows them once,
+app's door is opened as a user opens it, by eleven steps that are lines of `tests/scripts/mcp/02-run-commands.txt`
+(`AiToolsMode.Preamble`; a test holds them to that script): axKit Tools can read this app in the menu and its
+notice answered, the first call answered (no tool is asked about, mcp.md MC-6.4), axKit Tools can control this app.
+A sensitive app's door is never opened this way. The report shows them once,
 each marked `AI tools:`; what they made the window say is taken, and what the script's own expectations had yet to
 take stays. Nothing is written into a settings file and no gate of `mcp.md` is passed by: the run's broker reads the
 run's own home folder and key and lists only the run's own windows (MC-6.2). Then every `do` step whose command the

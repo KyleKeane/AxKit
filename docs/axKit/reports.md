@@ -140,7 +140,8 @@ part sent leaves the box unchecked, or cancels.
 - **RP-4.2 Never the user's text.** The content of an edit field (the message to Claude, a document, a password), a
   conversation line of axClaude, a clipboard entry of axClip, a field value of axPass or a message or reply of axChatLocal
   is never in a report. The focus line names the control and its place only. axPass's, axClip's and axChatLocal's windows
-  (the MCP's never-read apps, `McpTools.NeverReadApps`, docs/axKit/mcp.md section 5, MC-4.6) and the console windows,
+  (the sensitive apps, `Dispatch.App.Holds` with its `Report` words, docs/axKit/mcp.md section 5, MC-4.6; whatever
+  the window's door to axKit Tools) and the console windows,
   axClaude and axTerminal, whose spoken replies and output are the user's conversation (the first real report,
   2026-11-08, carried a spoken reply of Claude's), put only their commands and notices in the ring, not their
   announcements (`AxKitForm.RecordsAnnouncements`). axChatLocal's report form says so as it opens, in its row's words:

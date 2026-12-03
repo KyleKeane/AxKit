@@ -354,8 +354,8 @@ public sealed class Run(string exe, string temp, bool hosted = false)
 
     /// <summary>
     /// WF-9.3: the lines of <see cref="AiToolsMode.Preamble"/> played through <see cref="Step"/>, as the script
-    /// <c>tests/scripts/mcp/02-run-commands.txt</c> plays them: the access on in the menu, the first call answered,
-    /// Let AI tools run commands on. What the script's expectations had taken and had yet to take is
+    /// <c>tests/scripts/mcp/02-run-commands.txt</c> plays them: the app's read of axKit Tools on in the menu, the first
+    /// call answered, the app's control on. What the script's expectations had taken and had yet to take is
     /// held before and put back after, with what the preamble made the window say taken (<see cref="Window.Hold"/>,
     /// <see cref="Window.Resume"/>), and the result of the script's last <c>try</c> is as it was. Null when every
     /// line passed; else why the step about to be played fails.

@@ -365,7 +365,8 @@ public sealed class McpTests
             Assert.DoesNotContain("Forget", source, StringComparison.Ordinal);
         }
 
-        Assert.Equal(["Enabled", "RunCommands"], typeof(McpSettings).GetProperties().Select(property => property.Name).Order());
+        Assert.Equal(["Apps"], typeof(McpSettings).GetProperties().Select(property => property.Name).Order());
+        Assert.Equal(["Control", "Read"], typeof(McpAppSwitches).GetProperties().Select(property => property.Name).Order());
     }
 
     [Fact]
@@ -424,7 +425,8 @@ public sealed class McpTests
         var start = channel[channel.IndexOf("private string StartApp(string argument)", StringComparison.Ordinal)..];
         start = start[..start.IndexOf("\n    }\n", StringComparison.Ordinal)];
         Assert.Equal(2, start.Split("Log.Info(").Length - 1);
-        Assert.Equal(2, start.Split("return JsonSerializer.Serialize(new { error = ").Length - 1);
+        // The app given up, the app that did not start, and an app whose door of axKit Tools is closed.
+        Assert.Equal(3, start.Split("return JsonSerializer.Serialize(new { error = ").Length - 1);
 
         var broker = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpBroker.cs")).ReplaceLineEndings("\n");
         Assert.Contains("writer.WriteLine(request);\n            sent = true;", broker, StringComparison.Ordinal);
@@ -449,24 +451,23 @@ public sealed class McpTests
     }
 
     /// <summary>
-    /// Bundle AX-5.6, MC-6.1: the setting's file is plain data. What it says is used, whoever wrote it; a seal an
-    /// earlier version wrote is passed over, and so is the list of clients a version before 2026-12-02 kept (MC-6.4:
-    /// the two switches are the permission, no client is allowed one by one).
+    /// Bundle AX-5.6, MC-6.1: the setting's file is plain data. What it says of a standard app is used, whoever wrote
+    /// it; a seal an earlier version wrote is passed over, and so is the list of clients a version before 2026-12-02
+    /// kept (MC-6.4: each app's switches are the permission, no client is allowed one by one).
     /// </summary>
     [Fact]
     public void The_setting_is_plain_data_a_hand_edit_is_used_and_an_old_seal_and_clients_list_are_passed_over()
     {
         using var temp = new TempFolder("axkit-tests");
-        var file = temp.File("mcp.json", """{"enabled": true, "runCommands": true, "seal": "c2VhbCBvZiBhbiBlYXJsaWVyIHZlcnNpb24=", "clients": [{"program": "C:\\Tools\\claude.exe", "name": "Claude Code", "paired": "2026-10-24 21:00"}, {"name": "no program"}, null]}""");
+        var file = temp.File("mcp.json", """{"apps": {"down": {"read": true, "control": true}}, "seal": "c2VhbCBvZiBhbiBlYXJsaWVyIHZlcnNpb24=", "clients": [{"program": "C:\\Tools\\claude.exe", "name": "Claude Code", "paired": "2026-10-24 21:00"}, {"name": "no program"}, null]}""");
         var settings = SettingsFile.Load<McpSettings>(file, out var error);
         Assert.Null(error);
-        Assert.True(settings.Enabled);
-        Assert.True(McpAccess.RunsCommandsIn(McpAccess.Load(file)));
+        Assert.Equal(ToolsAccess.ReadAndControl, McpAccess.AccessIn(settings, Dispatch.AxDown));
 
-        // No file: both switches off.
+        // No file: every door closed.
         var none = McpAccess.Load(Path.Combine(temp.Path, "none.json"));
-        Assert.False(none.Enabled);
-        Assert.False(none.RunCommands);
+        Assert.Empty(none.Apps);
+        Assert.False(McpAccess.AnyReadIn(none));
     }
 
     /// <summary>
@@ -586,21 +587,14 @@ public sealed class McpTests
     }
 
     [Fact]
-    public void The_password_database_and_the_clipboard_are_never_read()
+    public void The_typed_data_tools_are_listed_and_never_of_a_sensitive_app()
     {
-        Assert.Contains(Dispatch.AxPass, McpTools.NeverRead);
-        Assert.Contains(Dispatch.AxClip, McpTools.NeverRead);
-    }
-
-    [Fact]
-    public void The_typed_data_tools_are_listed_and_never_of_an_app_that_is_never_read()
-    {
-        // MC-8.1, MC-4.5: each app tool is a tool of the list, of an app of Dispatch.Apps, and never axPass's or axClip's.
+        // MC-8.1, MC-4.5: each app tool is a tool of the list, of an app of Dispatch.Apps, and never a sensitive app's.
         foreach (var (tool, (app, _)) in McpTools.AppTools)
         {
             Assert.Contains(tool, McpTools.All.Select(listed => listed.Name));
             Assert.Contains(app, Dispatch.Apps.Select(known => known.Verb));
-            Assert.DoesNotContain(app, McpTools.NeverRead);
+            Assert.False(Dispatch.Of(app).Sensitive, app);
         }
 
         // MC-8.3: only the add changes anything; reading never needs the run switch.
@@ -610,14 +604,14 @@ public sealed class McpTests
     }
 
     [Fact]
-    public void Run_is_never_for_the_password_database_or_the_clipboard()
+    public void A_refusal_names_the_app_and_where_its_switch_is()
     {
-        Assert.Contains("passwords", McpRun.AppRefusal(Dispatch.AxPass), StringComparison.Ordinal);
-        Assert.Contains("clipboard", McpRun.AppRefusal(Dispatch.AxClip), StringComparison.Ordinal);
-        Assert.NotNull(McpRun.AppRefusal("PASS"));
-        Assert.Null(McpRun.AppRefusal(Dispatch.AxDown));
-        // Every app run refuses is one that serves no pipe as well: nothing is reachable to run in the first place.
-        Assert.All(McpRun.NeverRun, verb => Assert.Contains(verb, McpTools.NeverRead));
+        // MC-6.4, MC-7.2: the words a program gets, word for word, by the app's verb in any case.
+        Assert.Equal("axKit Tools are closed for axCalc: axKit menu, axKit Tools, axKit Tools can read this app.", McpRun.Closed(Dispatch.AxCalc));
+        Assert.Equal("axKit Tools cannot control axCalc: axKit menu, axKit Tools, axKit Tools can control this app.", McpRun.ControlOff("CALC"));
+        Assert.Equal("axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window.", McpRun.Closed(Dispatch.AxPass));
+        Assert.Equal("axKit Tools cannot control axClip, a sensitive app: only the user opens it for control, in its window.", McpRun.ControlOff(Dispatch.AxClip));
+        Assert.Throws<ArgumentException>(() => McpRun.Closed("no such app"));
     }
 
     [Fact]
@@ -627,59 +621,151 @@ public sealed class McpTests
         // file (R-51). The change throws, and the callers show the failure.
         using var temp = new TempFolder("axkit-tests");
         var file = Path.Combine(temp.Path, "mcp.json");
-        McpAccess.Change(file, settings => settings.Enabled = settings.RunCommands = true);
+        McpAccess.Change(file, settings => McpAccess.With(settings, Dispatch.AxDown, ToolsAccess.ReadAndControl));
         var before = File.ReadAllBytes(file);
         using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            var thrown = Assert.Throws<IOException>(() => McpAccess.Change(file, settings => McpAccess.Switched(settings, false)));
+            var thrown = Assert.Throws<IOException>(() => McpAccess.Change(file, settings => McpAccess.With(settings, Dispatch.AxDown, ToolsAccess.None)));
             Assert.Equal(McpAccess.NotWritten, thrown.Message);
         }
 
         Assert.Equal(before, File.ReadAllBytes(file));
 
         // Once it is free, the setting is written again.
-        McpAccess.Change(file, settings => McpAccess.Switched(settings, false));
-        var off = SettingsFile.Load<McpSettings>(file, out _);
-        Assert.False(off.Enabled);
-        Assert.False(off.RunCommands);
+        McpAccess.Change(file, settings => McpAccess.With(settings, Dispatch.AxDown, ToolsAccess.None));
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxDown));
     }
 
     [Fact]
     public void What_another_window_wrote_is_kept()
     {
-        // AX-5.7 for the AI tools' setting: another window turns the access off; this window turns the run switch on.
+        // AX-5.7 for the doors: another window closes axDown's door; this window opens axCalc's. Both stand.
         using var temp = new TempFolder("axkit-tests");
         var file = Path.Combine(temp.Path, "mcp.json");
-        McpAccess.Change(file, settings => settings.Enabled = true);
-        File.WriteAllText(file, """{ "enabled": false }""");
-        McpAccess.Change(file, settings => settings.RunCommands = true);
+        McpAccess.Change(file, settings => McpAccess.With(settings, Dispatch.AxDown, ToolsAccess.Read));
+        File.WriteAllText(file, """{ "apps": { "down": { "read": false, "control": false } } }""");
+        McpAccess.Change(file, settings => McpAccess.With(settings, Dispatch.AxCalc, ToolsAccess.ReadAndControl));
 
-        var written = SettingsFile.Load<McpSettings>(file, out _);
-        Assert.False(written.Enabled);
-        Assert.True(written.RunCommands);
-        Assert.False(McpAccess.RunsCommandsIn(written));
+        var written = McpAccess.Load(file);
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(written, Dispatch.AxDown));
+        Assert.Equal(ToolsAccess.ReadAndControl, McpAccess.AccessIn(written, Dispatch.AxCalc));
     }
 
     [Fact]
-    public void Commands_run_only_while_the_access_and_the_switch_are_both_on()
+    public void The_file_holds_a_member_per_app_and_every_door_is_closed_without_one()
     {
-        Assert.False(McpAccess.RunsCommandsIn(new McpSettings()));
-        Assert.False(McpAccess.RunsCommandsIn(new McpSettings { Enabled = true }));
-        // The switch left on while the access is off counts for nothing.
-        Assert.False(McpAccess.RunsCommandsIn(new McpSettings { Enabled = false, RunCommands = true }));
-        Assert.True(McpAccess.RunsCommandsIn(new McpSettings { Enabled = true, RunCommands = true }));
+        // MC-6.1: {"apps": {"calc": {"read": true, "control": false}}}, by verb, read in any case.
+        using var temp = new TempFolder("axkit-tests");
+        var file = Path.Combine(temp.Path, "mcp.json");
+        Assert.All(Dispatch.Apps, app => Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), app.Verb)));
+        Assert.False(McpAccess.AnyReadIn(McpAccess.Load(file)));
+
+        McpAccess.Change(file, settings => McpAccess.With(settings, Dispatch.AxCalc, ToolsAccess.Read));
+        var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!;
+        Assert.True(json["apps"]!["calc"]!["read"]!.GetValue<bool>());
+        Assert.False(json["apps"]!["calc"]!["control"]!.GetValue<bool>());
+        Assert.Equal(["apps"], json.AsObject().Select(member => member.Key));
+        Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(McpAccess.Load(file), "CALC"));
+        Assert.True(McpAccess.AnyReadIn(McpAccess.Load(file)));
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxDown));
+
+        // Written by hand in another case, and with control left on while read is off, which counts for nothing.
+        File.WriteAllText(file, """{ "apps": { "CALC": { "read": true, "control": true }, "down": { "read": false, "control": true }, "git": null }, "nonsense": 1 }""");
+        Assert.Equal(ToolsAccess.ReadAndControl, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxCalc));
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxDown));
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxGit));
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), "no such app"));
     }
 
     [Fact]
-    public void Turning_the_access_off_turns_the_switch_off_and_on_again_leaves_it_off()
+    public void Control_implies_read_both_ways()
     {
-        var settings = new McpSettings { Enabled = true, RunCommands = true };
-        McpAccess.Switched(settings, enabled: false);
-        Assert.False(settings.Enabled);
-        Assert.False(settings.RunCommands);
-        McpAccess.Switched(settings, enabled: true);
-        Assert.True(settings.Enabled);
-        Assert.False(McpAccess.RunsCommandsIn(settings));
+        // Turning control on turns read on; turning read off turns control off.
+        Assert.Equal(ToolsAccess.ReadAndControl, McpAccess.ControlTurned(ToolsAccess.None));
+        Assert.Equal(ToolsAccess.ReadAndControl, McpAccess.ControlTurned(ToolsAccess.Read));
+        Assert.Equal(ToolsAccess.Read, McpAccess.ControlTurned(ToolsAccess.ReadAndControl));
+        Assert.Equal(ToolsAccess.None, McpAccess.ReadTurned(ToolsAccess.ReadAndControl));
+        Assert.Equal(ToolsAccess.None, McpAccess.ReadTurned(ToolsAccess.Read));
+        Assert.Equal(ToolsAccess.Read, McpAccess.ReadTurned(ToolsAccess.None));
+
+        // And as the file writes them: control never stands without read.
+        var settings = McpAccess.With(new McpSettings(), Dispatch.AxTask, ToolsAccess.ReadAndControl);
+        Assert.True(settings.Apps[Dispatch.AxTask].Read);
+        McpAccess.With(settings, Dispatch.AxTask, McpAccess.ReadTurned(ToolsAccess.ReadAndControl));
+        Assert.False(settings.Apps[Dispatch.AxTask].Read);
+        Assert.False(settings.Apps[Dispatch.AxTask].Control);
+    }
+
+    [Fact]
+    public void An_old_file_s_switches_open_nothing_and_are_never_written_again()
+    {
+        // The bundle's two switches of before the doors per app: passed over on read, gone at the first write. No
+        // migration: after the update every door is closed.
+        using var temp = new TempFolder("axkit-tests");
+        var file = temp.File("mcp.json", """{"enabled": true, "runCommands": true, "seal": "c2VhbCBvZiBhbiBlYXJsaWVyIHZlcnNpb24=", "clients": [{"name": "Claude Code"}]}""");
+        var old = McpAccess.Load(file);
+        Assert.All(Dispatch.Apps, app => Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(old, app.Verb)));
+        Assert.False(McpAccess.AnyReadIn(old));
+
+        McpAccess.Change(file, settings => McpAccess.With(settings, Dispatch.AxCalc, ToolsAccess.Read));
+        var text = File.ReadAllText(file);
+        foreach (var member in new[] { "enabled", "runCommands", "seal", "clients" })
+        {
+            Assert.DoesNotContain(member, text, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact]
+    public void A_sensitive_app_s_entry_opens_nothing_and_is_never_written()
+    {
+        // No file opens a sensitive app's door: an entry for one is passed over on read, taken out at every write, and
+        // "for all" never writes one.
+        using var temp = new TempFolder("axkit-tests");
+        var file = temp.File("mcp.json", """{"apps": {"pass": {"read": true, "control": true}, "clip": {"read": true, "control": true}, "CHATLOCAL": {"read": true, "control": true}}}""");
+        var settings = McpAccess.Load(file);
+        foreach (var app in Dispatch.Apps.Where(app => app.Sensitive))
+        {
+            Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(settings, app.Verb));
+        }
+
+        Assert.False(McpAccess.AnyReadIn(settings));
+        McpAccess.Change(file, all => McpAccess.WithAll(all, ToolsAccess.ReadAndControl));
+        var written = McpAccess.Load(file);
+        Assert.Equal(McpAccess.StandardApps.Select(app => app.Verb).Order(), written.Apps.Keys.Order());
+        Assert.True(McpAccess.AllAtLeast(written, ToolsAccess.ReadAndControl));
+        foreach (var app in Dispatch.Apps.Where(app => app.Sensitive))
+        {
+            Assert.DoesNotContain(app.Verb, written.Apps.Keys, StringComparer.OrdinalIgnoreCase);
+            Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(written, app.Verb));
+            Assert.Throws<ArgumentException>(() => McpAccess.With(new McpSettings(), app.Verb, ToolsAccess.Read));
+        }
+
+        // Off for all writes every standard app closed, and still none of the sensitive ones.
+        McpAccess.Change(file, all => McpAccess.WithAll(all, ToolsAccess.None));
+        Assert.All(McpAccess.StandardApps, app => Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), app.Verb)));
+    }
+
+    [Fact]
+    public void The_state_is_said_in_the_three_words_of_the_title()
+    {
+        Assert.Equal("axCalc, axKit Tools: none", McpAccess.Said("axCalc", ToolsAccess.None));
+        Assert.Equal("axCalc, axKit Tools: read", McpAccess.Said("axCalc", ToolsAccess.Read));
+        Assert.Equal("axCalc, axKit Tools: read and control", McpAccess.Said("axCalc", ToolsAccess.ReadAndControl));
+        Assert.Equal("Every app but axClip, axPass and axChatLocal, axKit Tools: read", McpAccess.SaidForAll(ToolsAccess.Read));
+        Assert.Equal("axKit Tools let programs running as you read or control this window through axKit; axKit cannot speak for other ways a program might watch your screen.", McpAccess.Explanation);
+    }
+
+    [Fact]
+    public void A_sensitive_app_is_never_opened_by_a_tool()
+    {
+        foreach (var app in Dispatch.Apps.Where(app => app.Sensitive))
+        {
+            var (arguments, refusal) = McpTools.OpenArguments(app.Verb, null, _ => false, _ => false, _ => false);
+            Assert.Null(arguments);
+            Assert.Equal(McpRun.Closed(app.Verb), refusal);
+        }
+
+        Assert.NotNull(McpTools.OpenArguments(Dispatch.AxCalc, null, _ => false, _ => false, _ => false).Arguments);
     }
 
     [Theory]
@@ -920,8 +1006,8 @@ public sealed class McpTests
         var run = Assert.Single(McpTools.All, tool => tool.Name == McpTools.Run);
         Assert.Equal(["window", "command"], run.InputSchema["required"]!.AsArray().Select(name => name!.GetValue<string>()));
         Assert.NotNull(run.InputSchema["properties"]!["menu"]);
-        Assert.Contains("Let AI tools run commands", McpRun.SwitchOff, StringComparison.Ordinal);
-        Assert.Contains("axKit menu, AI tools", McpRun.SwitchOff, StringComparison.Ordinal);
+        Assert.Contains("axKit Tools can control this app", McpRun.ControlOff(Dispatch.AxDown), StringComparison.Ordinal);
+        Assert.Contains("axKit menu, axKit Tools", McpRun.ControlOff(Dispatch.AxDown), StringComparison.Ordinal);
     }
 
     [Fact]

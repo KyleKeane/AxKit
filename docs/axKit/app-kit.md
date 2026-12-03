@@ -87,12 +87,15 @@ After the kit:
   asks it (`AxKitForm.McpRunCommand`), and for the user's key, menu and palette it describes what WinForms' message
   handling and the key test's filter enforce (`command-language.md` CL-3.2, CL-4.9).
 - AK-2.6 **The exceptions**, all here and nowhere else, each for security:
-  1. axPass, axClip and axChatLocal answer no AI tool (MC-4.3, MC-4.6): secrets, the clipboard and a conversation that
-     stays on this computer, one table (`McpTools.NeverReadApps`).
+  1. axClip, axPass and axChatLocal, the sensitive apps, answer no AI tool but while the user has opened that window
+     to axKit Tools from it, and no tool opens one (MC-4.3, MC-4.6): the clipboard, secrets and a conversation that
+     stays on this computer, one field (`Dispatch.App.Holds`; until 2026-12-03 the table `McpTools.NeverReadApps`);
+     every other app answers by its own switches, read and control.
   2. An act entry asks the user before an AI tool runs it, naming its target (MC-7.3).
-  3. The AI tools' own menu and AI help's two settings are never offered to an AI tool: a client never widens its
-     own access. Withheld are the whole submenu axKit, AI tools, with everything in it (Let AI tools read and open
-     axKit, Let AI tools run commands, Add axKit to Claude Code, Read the log;
+  3. axKit Tools' own menu and AI help's two settings are never offered to an AI tool: a client never widens its
+     own access. Withheld are the whole submenu axKit, axKit Tools, with everything in it (this app's two switches or
+     a sensitive window's Open and Close this window to axKit Tools, the three for all apps, Add axKit to Claude Code,
+     Read the log;
      `AxKitForm.CreateMcpMenu`), and of AI help Use Claude in axKit and Folders Claude may read (`AxKitForm.Ai.cs`;
      `mcp.md` MC-7.1). Withheld too, not for access but for the user's paths: Help, About, Licence, whose list of
      agreements holds the folders, repositories and files the user said yes to (`SPEC.md` AX-11.5a; the second look

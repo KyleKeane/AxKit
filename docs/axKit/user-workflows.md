@@ -175,9 +175,10 @@ where a step is a command the tools may run (WF-9), and the existing scripts mov
   per menu item that the palette would list (`CommandPalette.Entries`: available, enabled, not `NoEntry`, each menu
   refreshed first), then one row per label of the keys with no menu item. Each row: `label`, `menu`, `key` (a
   chord, or empty), `also` (further chords of the same command), `keyText`, `mark`, `checked`, `keyOnly`, `ai`
-  (whether the AI tools may see and run it: false for every row of an app of `McpTools.NeverRead`, axPass,
-  axClip and axChatLocal, whose windows the tools never read and whose commands they never run (`McpRun.NeverRun`), and for a key
-  with no menu item, which the tools never list; otherwise `CommandPalette.ForAiTools`), and `now`: the chord that
+  (whether the AI tools may see and run it: false for a key with no menu item, which the tools never list; otherwise
+  `CommandPalette.ForAiTools`, which withholds every item that opens a sensitive app, axClip, axPass or axChatLocal,
+  `WindowMenu.OpensApp`; since 2026-12-03 a sensitive app's own items are listed by what they are, since its window's
+  door decides at run time, mcp.md MC-4.6, where until then every row of such an app was false), and `now`: the chord that
   would run this command if pressed at this moment, or empty. The request `commands` without a word keeps answering
   the palette's lines; 166 `expect commands` steps read them. (WP-B2)
 - WF-2.4 **Keys with no menu item are folded by label**, so that a name is not made ambiguous by a second key
@@ -612,14 +613,16 @@ where a step is a command the tools may run (WF-9), and the existing scripts mov
 - WF-9.1 **A mode of the command line**, `--ai-tools`, on the hidden desktop only (never with `--nvda`): no new AI
   tool. The runner is the MCP client it already is (`Broker`). (WP-B16)
 - WF-9.2 **Which scripts the mode plays**: a script that holds at least one `do` line and no `mcp` step, that opens
-  one window (one `start`; no `launch`, `adopt` or `use`), and whose app is not one of `McpTools.NeverRead` (an
-  axPass, axClip or axChatLocal window gives the tools nothing, so the first call would find no window). Every other script is passed
+  one window (one `start`; no `launch`, `adopt` or `use`), and whose app is a standard one (`Dispatch.App.Sensitive` false: an
+  axClip, axPass or axChatLocal window gives the tools nothing until the user opens its door from it, mcp.md MC-4.6,
+  and the mode never does). Every other script is passed
   over, with one line at the run's start saying how many: the keyboard run is where those are checked, and playing
   them a second time by the keyboard would prove nothing (`AiToolsMode.Covers`).
 - WF-9.3 **The access is turned on as a user turns it on**, once per script, right before its first input step
   after its `start`, when the script's own expectations of its start have been played. The runner plays a fixed run
-  of steps, which are lines of `tests/scripts/mcp/02-run-commands.txt`: the access on in the menu, the first
-  call answered, Let AI tools run commands on (`AiToolsMode.Preamble`, section 6.3; a test holds
+  of steps, which are lines of `tests/scripts/mcp/02-run-commands.txt`: axKit Tools can read this app in the menu
+  and its notice answered, the first call answered, axKit Tools can control this app on (`AiToolsMode.Preamble`,
+  section 6.3; since 2026-12-03 the app's own door; a test holds
   them to that script). What was pending on the window's timeline before them stays pending for the script's own
   expectations, what they said is taken, and the result of the script's last `try` is as it was (`Window.Hold`,
   `Window.Resume`). Every gate of `mcp.md` stays as it is; nothing is seeded into a settings file. A step of the
@@ -1224,7 +1227,6 @@ public sealed record WindowCommands(string App, string? Notice, IReadOnlyList<Li
 public static class CommandListing
 {
     public static IReadOnlyList<ListedCommand> Rows(IReadOnlyList<MenuCommand> menus, IReadOnlyList<KeyCommand> keys);   // WF-2.4, WF-2.5
-    public static bool Ai(bool forAiTools, string appVerb);   // WF-2.3: false for an app of McpTools.NeverRead, else the item's own answer
     public static string Write(WindowCommands listing);       // the one line of 5.2, which the channel sends as it is
     public static WindowCommands? Read(string json);          // null for an answer that is not a listing: an array, an error, a JSON string
 }
@@ -1448,27 +1450,22 @@ order; the test `The_preamble_is_the_scripts_own_lines` reads the script from th
 not, so a changed notice is changed in the script and shows here at once:
 
 ```
-menu Let AI tools read and open axKit
-expect state "notice":"Turn on AI tools?"
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read 
+wait 1100
 keys enter
-expect said AI tools on
+expect said axKit Tools: read
 try said Not in a test run
 mcp start
 mcp call axkit_windows
-expect state "notice":"axAutomate asks to use axKit"
-wait 1500
-keys tab
-expect focus I understand
-keys space
-expect said ! checked
-keys tab
-expect focus &Allow
-keys enter
-expect said axAutomate may read axKit
 expect mcp "app":
-menu Let AI tools run commands
-expect said AI tools may run commands: each is said as it runs
+menu axKit Tools can control this app
+expect said axKit Tools: read and control
 ```
+
+Until 2026-12-03 the preamble turned on the bundle's two switches, Let AI tools read and open axKit and Let AI
+tools run commands, and until 2026-12-02 it answered the pairing notice as well. Each line is a prefix of the
+script's own: `expect state "notice":"Let axKit Tools read ` stands for the app's name the script names.
 
 The line `expect mcp "app":` is the script's `expect mcp "app": "axDown"` without the app's name: the test takes a
 line of the preamble for the script's when the script's line starts with it.

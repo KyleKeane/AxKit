@@ -1,33 +1,43 @@
 # Workflow: Let an AI tool read axKit, once you allow it
-# The AI tools' first stage (docs/axKit/mcp.md MC-6): off by default, turned on from the menu, which is the
-# permission (no tool is asked about one by one, MC-6.4), the reads, the refusals, the log, off again. The runner is the MCP client (mcp start, mcp call, expect mcp); it never
-# calls axkit_open on an app it may open, which would start a window on the user's own desktop.
+# axKit Tools' first stage (docs/axKit/mcp.md MC-6): every app's door closed by default, opened for one app from the
+# menu of its window, which is the permission (no tool is asked about one by one, MC-6.4), the reads, the refusals, the
+# log, closed again. The runner is the MCP client (mcp start, mcp call, expect mcp); it never calls axkit_open on an app
+# it may open, which would start a window on the user's own desktop.
 file notes.md First line of the notes.\nSecond line, for the AI tools.
 start down {temp}\notes.md
 
-# Check: Every call is refused while the AI tools are off
-# MC-6.1: off until the user turns it on; every call is refused before anything else.
+# Check: Every window is closed to axKit Tools until the user opens its app
+# MC-6.1: every door closed until the user opens it; a closed window is listed nowhere and answers nothing. The list
+# of apps is answered, with each app's state.
 mcp start
 mcp call axkit_windows
-expect mcp error: axKit's AI tools access is off
+refuse mcp axDown
+mcp call axkit_apps
+expect mcp "tools": "none"
+mcp call axkit_apps
+expect mcp "tools": "sensitive: only the user opens it, in its window"
 
 # Goal: Turn on the AI tools
-# On from the axKit menu, AI tools: asked once. The default turns it on and adds axKit to Claude Code, which a test run
-# never does (the user's Claude Code settings), and says so; or, without Claude Code here, Turn on alone.
-menu Let AI tools read and open axKit
-expect state "notice":"Turn on AI tools?"
+# On from the axKit menu, axKit Tools, in a window of the app: asked once. The default turns it on and adds axKit to
+# Claude Code, which a test run never does (the user's Claude Code settings), and says so; or, without Claude Code
+# here, Turn on alone.
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axDown?"
+expect state this switch is the permission
 # A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
 wait 1100
 keys enter
-expect said AI tools on
+expect said axDown, axKit Tools: read
 try said Not in a test run
 
-# Check: With the AI tools on a call is answered, and no window asks about the tool
-# MC-6.4 (the maintainer's decision of 2026-12-02): the two switches are the permission. The call is answered at
-# once, and the window shows no question about the program that asked.
+# Check: With axDown's read on a call is answered, and no window asks about the tool
+# MC-6.4 (the maintainer's decision of 2026-12-02): the switches are the permission. The call is answered at once,
+# and the window shows no question about the program that asked.
 mcp call axkit_windows
 expect mcp "app": "axDown"
 refuse state asks to use axKit
+mcp call axkit_apps
+expect mcp "tools": "read"
 
 # Goal: Let an AI tool read a window's text, state and commands
 # MC-6.5: the reads, by the id axkit_windows gave.
@@ -37,7 +47,7 @@ mcp call axkit_window_state {"window":"{window}"}
 expect mcp notes.md
 mcp call axkit_window_commands {"window":"{window}"}
 # docs/axKit/app-kit.md AK-2.5: the AI tools read the command palette's entries, named as the palette names them
-# ("Save as", no dots), the settings and the recent lists among them, each with its mark; the AI tools' own switches
+# ("Save as", no dots), the settings and the recent lists among them, each with its mark; axKit Tools' own switches
 # are never among them (AK-2.6, exception 3).
 expect mcp "label": "Save as"
 mcp call axkit_window_commands {"window":"{window}"}
@@ -45,7 +55,7 @@ expect mcp "menu": "Session, Open recent file"
 mcp call axkit_window_commands {"window":"{window}"}
 expect mcp "label": "Word wrap"
 mcp call axkit_window_commands {"window":"{window}"}
-refuse mcp Let AI tools
+refuse mcp axKit Tools
 mcp call axkit_window_commands {"window":"{window}"}
 refuse mcp "label": "Licence"
 mcp call axkit_apps
@@ -76,23 +86,42 @@ wait 1100
 keys escape
 expect focus notes.md
 
-# Check: An axPass window is never listed to the AI tools
-# MC-4.1: an axPass window serves no pipe, so it is never listed.
+# Check: An axPass window is never listed to axKit Tools while its door is closed
+# MC-4.6: axPass is a sensitive app; its window serves no pipe until the user opens it to axKit Tools, in it.
 start pass
 use 1
 mcp call axkit_windows
 refuse mcp axPass
 expect mcp , axDown,
 
-# Check: An axChatLocal window is never listed to the AI tools
-# MC-4.6 (the second look at axChatLocal's first batch, H1): a conversation with a model stays in its window, so axChatLocal
-# serves no pipe and is never listed.
+# Check: An axChatLocal window is never listed to axKit Tools while its door is closed
+# MC-4.6 (the second look at axChatLocal's first batch, H1): a conversation with a model stays in its window, so
+# axChatLocal, a sensitive app, serves no pipe until the user opens its window, and is never listed.
 file home\AxKit\axChatLocal.json {"checkForUpdates": false}
 start chatlocal
 use 1
 mcp call axkit_windows
 refuse mcp axChatLocal
 expect mcp , axDown,
+
+# Check: A sensitive app is never opened by a tool, and another app only while its read is on
+# MC-6.5: axkit_open refuses a sensitive app in its own words, and a standard app whose door is closed.
+mcp call axkit_open {"app":"pass"}
+expect mcp error: axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window.
+mcp call axkit_open {"app":"claude"}
+expect mcp error: axKit Tools are closed for axClaude: axKit menu, axKit Tools, axKit Tools can read this app.
+
+# Goal: Let axKit Tools read every app
+# MC-6.1: Read on for all apps asks once, as for one app, and names the sensitive apps it leaves alone.
+menu Read on for all apps
+expect state "notice":"Let axKit Tools read all apps?"
+expect state axClip, axPass and axChatLocal are not touched
+wait 1100
+keys enter
+expect said Every app but axClip, axPass and axChatLocal, axKit Tools: read
+try said Not in a test run
+mcp call axkit_windows
+refuse mcp axPass
 
 # Check: Opening a program's app is asked of the user first, and No opens nothing
 # MC-6.5a: axClaude starts a program, so the axKit window asks "Open axClaude?" with the AI caution, No the default;
@@ -121,8 +150,10 @@ run findstr /c:"axAutomate (" home\AxKit\mcp-audit.log
 run findstr /c:"axkit_apps" home\AxKit\mcp-audit.log
 
 # Goal: Turn the AI tools off
-# Off again from the menu: the next call is refused at once.
-menu Let AI tools read and open axKit
-expect said AI tools off
+# Off for all apps from the menu, at once: the next call finds no window open to the tools.
+menu Off for all apps
+expect said Every app but axClip, axPass and axChatLocal, axKit Tools: none
 mcp call axkit_windows
-expect mcp error: axKit's AI tools access is off
+refuse mcp axDown
+mcp call axkit_window_text {"window":"{window}"}
+expect mcp error: axKit Tools are closed for axDown: axKit menu, axKit Tools, axKit Tools can read this app.

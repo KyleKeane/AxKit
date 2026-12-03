@@ -9,12 +9,15 @@ using AxKit.Core.Mcp;
 namespace AxKit.Forms;
 
 /// <summary>
-/// A window's end of the AI tools' access (docs/axKit/mcp.md MC-6.2 to MC-6.5): one pipe per window,
+/// A window's end of axKit Tools (docs/axKit/mcp.md MC-6.2 to MC-6.5): one pipe per window,
 /// <c>AxKit-mcp-&lt;user SID&gt;-&lt;random&gt;</c>, for the current user alone and never over the network. A connection is
-/// one request: the window reads one line, checks that the bundle's setting is on, and answers the line on its own
-/// thread: <c>hello</c> (the app and the title), <c>state</c>, <c>list</c>, <c>text</c>, <c>commands</c>,
-/// <c>said</c>, or <c>run</c>, a command of the window's list run as its menu item would while the user allows it (MC-7), or <c>app</c>, a typed data tool of the window's app answered by its own code (MC-8); nothing here types a key or answers a notice. The
-/// window of an app that is never read (axPass, axClip, axChatLocal, <see cref="McpTools.NeverRead"/>) serves no pipe.
+/// one request: the window reads one line, checks that its own app's door is open (<see cref="AxKitForm.ToolsDoor"/>),
+/// and answers the line on its own thread: <c>hello</c> (the app and the title), <c>state</c>, <c>list</c>,
+/// <c>text</c>, <c>commands</c>, <c>said</c>, or <c>run</c>, a command of the window's list run as its menu item would
+/// while the app's control is on (MC-7), or <c>app</c>, a typed data tool of the window's app answered by its own code
+/// (MC-8); nothing here types a key or answers a notice. A standard app's window serves its pipe from its first show;
+/// a sensitive app's window (<see cref="App.Sensitive"/>) only while the user has its door open, started when the door
+/// opens and stopped when it closes (<see cref="Stop"/>).
 /// </summary>
 internal sealed class McpChannel
 {
@@ -45,46 +48,71 @@ internal sealed class McpChannel
     /// <summary>How long a request may wait for the window's thread before the call is refused: a busy or hung window never holds the pipe for good.</summary>
     private static readonly TimeSpan WindowWait = TimeSpan.FromSeconds(10);
 
+    /// <summary>Stops the pipe for good (<see cref="Stop"/>): the wait for a connection ends, and the pipe's thread with it.</summary>
+    private readonly CancellationTokenSource _stop = new();
+
+    /// <summary>When this pipe was started: a sensitive window's door opened then, and nothing it said before is handed over (S-49).</summary>
+    private readonly DateTime _startedUtc = DateTime.UtcNow;
+
     private McpChannel(AxKitForm form)
     {
         _form = form;
-        Announcer.Raised += (text, _) =>
-        {
-            // Nothing said while a notice withheld from the AI tools is open (About, Licence, its text read again):
-            // the second look at 2032522e, M2.
-            if (!_recording || _form.WithholdsFromAiTools)
-            {
-                return;
-            }
-
-            lock (_gate)
-            {
-                if (_heard is { } heard)
-                {
-                    heard.Add(text);
-                    _lastHeardTick = Environment.TickCount64;
-                }
-
-                _said.Enqueue((DateTime.UtcNow, text));
-                while (_said.Count > 50)
-                {
-                    _said.Dequeue();
-                }
-            }
-        };
+        Announcer.Raised += Heard;
     }
 
-    /// <summary>Starts the window's pipe, unless its app is never read; the setting is asked at each connection, so the pipe is there either way and answers nothing while it is off.</summary>
-    public static void Start(AxKitForm form, string appVerb)
+    /// <summary>What the window says, kept for <c>said</c> and for a run's answer while the pipe answers calls.</summary>
+    private void Heard(string text, bool _)
     {
-        if (McpTools.NeverRead.Contains(appVerb))
+        // Nothing said while a notice withheld from the AI tools is open (About, Licence, its text read again):
+        // the second look at 2032522e, M2.
+        if (!_recording || _form.WithholdsFromAiTools)
         {
             return;
         }
 
+        lock (_gate)
+        {
+            if (_heard is { } heard)
+            {
+                heard.Add(text);
+                _lastHeardTick = Environment.TickCount64;
+            }
+
+            _said.Enqueue((DateTime.UtcNow, text));
+            while (_said.Count > 50)
+            {
+                _said.Dequeue();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Starts the window's pipe. The door is asked at each connection, so a standard app's pipe is there either way and
+    /// answers nothing while its door is closed; a sensitive app's window calls this only as the user opens its door.
+    /// </summary>
+    public static McpChannel Start(AxKitForm form)
+    {
         var channel = new McpChannel(form);
         var thread = new Thread(channel.Serve) { IsBackground = true, Name = "AxKit MCP" };
         thread.Start();
+        return channel;
+    }
+
+    /// <summary>
+    /// Stops the pipe for good, as a sensitive window's door closes: nothing more is kept of what the window says, what
+    /// was kept is dropped, and the pipe is closed, so that no program finds the window any more. A request already
+    /// read is answered by the door's state, which is closed by then.
+    /// </summary>
+    public void Stop()
+    {
+        Announcer.Raised -= Heard;
+        _recording = false;
+        lock (_gate)
+        {
+            _said.Clear();
+        }
+
+        _stop.Cancel();
     }
 
     /// <summary>How long one connection may take to send its request: as long as the questions' pipe gives (the look at 1d49fd6f, M1).</summary>
@@ -102,14 +130,15 @@ internal sealed class McpChannel
         var failures = 0;
         try
         {
-            while (!_form.IsDisposed)
+            while (!_form.IsDisposed && !_stop.IsCancellationRequested)
             {
                 try
                 {
                     // Outside call, pipe, AI tools: the window's own named pipe, which only this Windows account may open,
-                    // where the MCP server asks the window what it shows while the AI tools are on.
+                    // where the MCP server asks the window what it shows while its app's door of axKit Tools is open.
                     pipe ??= NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, UserPipe.Security());
-                    pipe.WaitForConnection();
+                    // Cancelled by Stop, as a sensitive window's door closes.
+                    pipe.WaitForConnectionAsync(_stop.Token).GetAwaiter().GetResult();
                     failures = 0;
                     try
                     {
@@ -122,6 +151,11 @@ internal sealed class McpChannel
                     }
 
                     pipe.Disconnect();
+                }
+                catch (OperationCanceledException) when (_stop.IsCancellationRequested)
+                {
+                    // The door closed (Stop): the pipe goes, and no program finds the window any more.
+                    return;
                 }
                 catch (UnauthorizedAccessException ex)
                 {
@@ -140,7 +174,7 @@ internal sealed class McpChannel
 
                     pipe?.Dispose();
                     pipe = null;
-                    if (_form.IsDisposed)
+                    if (_form.IsDisposed || _stop.IsCancellationRequested)
                     {
                         return;
                     }
@@ -173,7 +207,7 @@ internal sealed class McpChannel
     /// (<see cref="McpAudit.Asker"/>). The line comes before the answer, so that a client that never reads it cannot
     /// keep it out (L1). The window writes it, since the window is what answers whoever connects; until 2026-12-02 the
     /// broker wrote it, and a program that connected to the pipe itself left no line. Who connects is not asked beyond
-    /// the pipe's access list (MC-6.3): the two switches are the permission, the account's boundary is Windows', and
+    /// the pipe's access list (MC-6.3): each app's door is the permission, the account's boundary is Windows', and
     /// a program of the same account at Medium integrity or above is outside the threat model (bundle AX-11.13).
     /// </summary>
     private void Answer(NamedPipeServerStream pipe)
@@ -220,19 +254,19 @@ internal sealed class McpChannel
         }
     }
 
-    /// <summary>The answer to one request: the first switch asked, a window that is not shown refused, then the request's own answer; never an exception.</summary>
+    /// <summary>The answer to one request: the window's own door asked, a window that is not shown refused, then the request's own answer; never an exception.</summary>
     private string AnswerTo(string verb, string argument)
     {
-        if (!McpAccess.Enabled)
+        if (_form.ToolsDoor == ToolsAccess.None)
         {
-            // S-49: nothing heard while access is off is kept for a later client.
+            // S-49: nothing heard while the door is closed is kept for a later client.
             _recording = false;
             lock (_gate)
             {
                 _said.Clear();
             }
 
-            return JsonSerializer.Serialize(new { error = "axKit's AI tools access is off: axKit menu, AI tools, Let AI tools read and open axKit." }, Plain);
+            return JsonSerializer.Serialize(new { error = McpRun.Closed(_form.AppVerb) }, Plain);
         }
 
         _recording = true;
@@ -383,8 +417,9 @@ internal sealed class McpChannel
     private object Said()
     {
         // S-49 (security review, 2026-10-25): only what was said since the setting last changed, so that what a window
-        // heard while access was off is never handed over, in any axKit process.
-        var since = McpAccess.ChangedAtUtc;
+        // heard while access was off is never handed over, in any axKit process; in a sensitive window, only what was
+        // said since its door opened, which is when this pipe started.
+        var since = _form.Sensitive ? _startedUtc : McpAccess.ChangedAtUtc;
         lock (_gate)
         {
             var said = _said.Where(entry => entry.At > since).Select(entry => entry.Text).ToArray();
@@ -419,9 +454,9 @@ internal sealed class McpChannel
 
         try
         {
-            // MC-7.6: the switch read here, on the pipe's thread, so that the window's thread never waits on the file
-            // (bundle rule 3); the window refuses when it is off.
-            var allowed = McpAccess.RunsCommands;
+            // MC-7.6: the app's control read here, on the pipe's thread, so that the window's thread never waits on the
+            // file (bundle rule 3); the window refuses when it is off.
+            var allowed = _form.ToolsDoor == ToolsAccess.ReadAndControl;
             var (error, label, asked, ticket) = OnWindow(() => _form.McpRunCommand(name, menu, client, allowed, text));
             if (error is not null)
             {
@@ -493,7 +528,7 @@ internal sealed class McpChannel
         var field = McpProtocol.Text(request?["field"]);
         var select = request?["select"] is System.Text.Json.Nodes.JsonValue value && value.TryGetValue<bool>(out var yes) && yes;
         var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
-        var allowed = McpAccess.RunsCommands;
+        var allowed = _form.ToolsDoor == ToolsAccess.ReadAndControl;
         return JsonSerializer.Serialize(OnWindow(() => _form.McpFocusField(field, select, client, allowed)), Plain);
     }
 
@@ -513,8 +548,23 @@ internal sealed class McpChannel
         var request = System.Text.Json.Nodes.JsonNode.Parse(argument);
         var arguments = (request?["arguments"] as System.Text.Json.Nodes.JsonArray)?.Select(McpProtocol.Text).OfType<string>().ToList() ?? [];
         var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
+        if (OpenRefusal(arguments) is { } closed)
+        {
+            return JsonSerializer.Serialize(new { error = closed }, Plain);
+        }
+
         return JsonSerializer.Serialize(OnWindow(() => _form.McpAskToOpen(arguments, client)), Plain);
     }
+
+    /// <summary>
+    /// MC-6.5: an app is opened through the tools only while the user lets axKit Tools read it, asked here on the pipe's
+    /// thread, off the window's (bundle rule 3); the refusal names the app and its switch. Null when it may open, or
+    /// when the arguments name no app, which the window's own check refuses in its words.
+    /// </summary>
+    private static string? OpenRefusal(IReadOnlyList<string> arguments) =>
+        arguments.Count > 0 && Dispatch.OfVerb(arguments[0]) is { } app && (app.Sensitive || McpAccess.Of(app.Verb) == ToolsAccess.None)
+            ? McpRun.Closed(app.Verb)
+            : null;
 
     /// <summary>
     /// MC-6.5: <c>axkit_open</c> of an app that is not asked first, started by this window for the broker
@@ -530,6 +580,11 @@ internal sealed class McpChannel
     {
         var request = System.Text.Json.Nodes.JsonNode.Parse(argument);
         var arguments = (request?["arguments"] as System.Text.Json.Nodes.JsonArray)?.Select(McpProtocol.Text).OfType<string>().ToList() ?? [];
+        if (OpenRefusal(arguments) is { } closed)
+        {
+            return JsonSerializer.Serialize(new { error = closed }, Plain);
+        }
+
         // 0: waiting for the window's thread; 1: taken up there; 2: given up here, never to be carried out.
         var state = 0;
         var call = _form.BeginInvoke(new Func<object?>(() => Interlocked.CompareExchange(ref state, 1, 0) == 0 ? _form.McpStartApp(arguments) : null));
@@ -569,7 +624,7 @@ internal sealed class McpChannel
         var tool = McpProtocol.Text(request?["tool"]) ?? string.Empty;
         var arguments = request?["arguments"] as System.Text.Json.Nodes.JsonObject ?? [];
         var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
-        var allowed = McpAccess.RunsCommands;
+        var allowed = _form.ToolsDoor == ToolsAccess.ReadAndControl;
         var start = Environment.TickCount64;
 
         // 0: waiting for the window's thread; 1: taken up there; 2: given up here, never to be carried out.

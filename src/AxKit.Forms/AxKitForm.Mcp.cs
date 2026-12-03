@@ -14,8 +14,58 @@ namespace AxKit.Forms;
 /// </summary>
 public abstract partial class AxKitForm
 {
-    /// <summary>The app's verb (<see cref="Dispatch.Apps"/>): the command line's word for this window, and what decides whether the window is read at all (<see cref="McpTools.NeverRead"/>). Every window's app is listed there (InventoryTests).</summary>
+    /// <summary>The app's verb (<see cref="Dispatch.Apps"/>): the command line's word for this window, and the app whose door of axKit Tools the window answers by. Every window's app is listed there (InventoryTests).</summary>
     protected internal string AppVerb => Dispatch.ByName(AppName)?.Verb ?? throw new InvalidOperationException($"{AppName} is not an app of Dispatch.Apps");
+
+    /// <summary>Whether the window's app is sensitive (<see cref="App.Sensitive"/>): its door is in this window's memory alone, and nothing of its content enters the recent actions, a report or AI help.</summary>
+    protected internal bool Sensitive => Dispatch.Of(AppVerb).Sensitive;
+
+    /// <summary>
+    /// A sensitive window's door of axKit Tools (<see cref="ToolsAccess"/> as a number, so that the pipe's thread reads
+    /// it whole): closed at every start, opened by the user alone with the axKit menu's command and its notice
+    /// (<see cref="OpenSensitiveDoor"/>), closed by the same menu or by the window's end. Nothing else sets it: no file,
+    /// no option, no tool. A standard window keeps none (its door is in the file).
+    /// </summary>
+    private volatile int _sensitiveDoor;
+
+    /// <summary>The window's pipe, kept so that a sensitive window can stop it as its door closes; null while it serves none.</summary>
+    private McpChannel? _channel;
+
+    /// <summary>
+    /// The window's door now, on any thread: a sensitive window's own, else its app's switches read from the file at
+    /// this moment (MC-6.4). Read by the pipe at every request, off the window's thread, since the file is read.
+    /// </summary>
+    internal ToolsAccess ToolsDoor => Sensitive ? (ToolsAccess)_sensitiveDoor : McpAccess.Of(AppVerb);
+
+    /// <summary>
+    /// Opens a sensitive window's door (MC-4.6): called from one place alone, the answer of the notice "Open this window
+    /// to axKit Tools?" that the user opened with the axKit menu's command (<see cref="AiToolsSetup"/>;
+    /// <c>SensitiveDoorTests</c> holds it so). The pipe starts now; it lasts until the door closes or the window does.
+    /// </summary>
+    internal void OpenSensitiveDoor(ToolsAccess access)
+    {
+        if (!Sensitive || access == ToolsAccess.None)
+        {
+            throw new InvalidOperationException("Only a sensitive window's door is opened here, to read or to read and control.");
+        }
+
+        _sensitiveDoor = (int)access;
+        _channel ??= McpChannel.Start(this);
+    }
+
+    /// <summary>Closes a sensitive window's door: the pipe stops, and no program finds the window any more.</summary>
+    internal void CloseSensitiveDoor()
+    {
+        _sensitiveDoor = (int)ToolsAccess.None;
+        _channel?.Stop();
+        _channel = null;
+    }
+
+    /// <summary>Whether a sensitive window's door is open (on the window's thread, for the menu).</summary>
+    internal bool SensitiveDoorOpen => Sensitive && _sensitiveDoor != (int)ToolsAccess.None;
+
+    /// <summary>The refusal in a sensitive window whose door is closed, or null: asked again where a request is answered, in case one came as the door closed.</summary>
+    private string? ClosedRefusal() => Sensitive && _sensitiveDoor == (int)ToolsAccess.None ? McpRun.Closed(AppVerb) : null;
 
     /// <summary>
     /// What an AI tool sees and runs in this window (docs/axKit/app-kit.md AK-2.5): the command palette's entries, the
@@ -26,8 +76,8 @@ public abstract partial class AxKitForm
         CommandPalette.Entries(MainMenuStrip).Where(entry => CommandPalette.ForAiTools(entry.Item)).ToList();
 
     /// <summary>
-    /// <c>axkit_window_run</c>, on the window's thread (docs/axKit/mcp.md MC-7): the refusals first (axPass, axClip and axChatLocal,
-    /// the switch off, a notice or a Windows dialog the user has in hand, the user working in the window in front, a name
+    /// <c>axkit_window_run</c>, on the window's thread (docs/axKit/mcp.md MC-7): the refusals first (a sensitive window whose
+    /// door closed, the app's control off, a notice or a Windows dialog the user has in hand, the user working in the window in front, a name
     /// that names no command or two, a key with no menu item, an item the menus do not offer now); then a command marked
     /// act asks the user (MC-7.3), and any other is posted to run as its menu item would, after the words that say who
     /// ran it (MC-7.5). Posted, so that the pipe's answer never waits on a command that shows a Windows dialog; the
@@ -216,7 +266,9 @@ public abstract partial class AxKitForm
     /// </summary>
     private CommandState McpGateState(bool allowed) => new()
     {
-        AppServesNoAiTool = McpRun.AppRefusal(AppVerb) is not null,
+        // Condition 7: a sensitive window whose door closed after the pipe took the request; a standard window's
+        // closed door is the pipe's own answer.
+        AppServesNoAiTool = ClosedRefusal() is not null,
         RunCommandsOff = !allowed,
         KeyTestRunning = KeyTestRunning,
         NoticeOpen = NoticeOpen || OfferedRequestShown,
@@ -230,13 +282,13 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// MC-8: a typed data tool of this window's app (<see cref="McpTools.AppTools"/>), on the window's thread: the
-    /// refusals every app shares first (axPass, axClip and axChatLocal; a tool of another app; for a change, the switch off as
-    /// <paramref name="allowed"/> was read off this thread, then <see cref="McpChangeRefusal"/>), then the app's own
-    /// <see cref="McpAppRequest"/>. The answer is an object the pipe writes as JSON, <c>error</c> for a refusal.
+    /// refusals every app shares first (a sensitive window whose door closed; a tool of another app; for a change, the
+    /// app's control off as <paramref name="allowed"/> was read off this thread, then <see cref="McpChangeRefusal"/>),
+    /// then the app's own <see cref="McpAppRequest"/>. The answer is an object the pipe writes as JSON, <c>error</c> for a refusal.
     /// </summary>
     internal object McpApp(string tool, System.Text.Json.Nodes.JsonObject arguments, string client, bool allowed)
     {
-        if (McpRun.AppRefusal(AppVerb) is { } refused)
+        if (ClosedRefusal() is { } refused)
         {
             return new { error = refused };
         }
@@ -250,7 +302,7 @@ public abstract partial class AxKitForm
         {
             if (!allowed)
             {
-                return new { error = McpRun.SwitchOff };
+                return new { error = McpRun.ControlOff(AppVerb) };
             }
 
             if (McpChangeRefusal() is { } busy)
@@ -330,7 +382,7 @@ public abstract partial class AxKitForm
 
         if (!allowed)
         {
-            return "Let AI tools run commands is off";
+            return McpRun.ControlTurnedOff;
         }
 
         if (NoticeOpen || DialogShowing)
@@ -424,8 +476,8 @@ public abstract partial class AxKitForm
 
             Do(async () =>
             {
-                // The user may have turned the switch off while the question waited.
-                var allowed = await Task.Run(() => McpAccess.RunsCommands);
+                // The user may have turned the app's control off while the question waited.
+                var allowed = await Task.Run(() => ToolsDoor == ToolsAccess.ReadAndControl);
                 var reason = WhyNotRunForMcp(allowed);
                 var item = reason is null ? ToolItem(label, menu) : null;
                 if (item is null)
@@ -624,9 +676,13 @@ public abstract partial class AxKitForm
     /// <summary>What the AI tools submenu's items do; made in the constructor (AxKitForm.cs).</summary>
     private readonly AiToolsSetup _aiTools;
 
+    /// <summary>A standard window's pipe, started as it first shows; a sensitive window starts its pipe only as the user opens its door (<see cref="OpenSensitiveDoor"/>).</summary>
     private void StartMcp()
     {
-        McpChannel.Start(this, AppVerb);
+        if (!Sensitive)
+        {
+            _channel = McpChannel.Start(this);
+        }
     }
 
     /// <summary>What the pipe's <c>state</c> reads (MC-6.5): the title, the notice and its text (its title alone for one withheld from the AI tools), the status bar, the focused control and its value, and the fields of a form the notice is (MC-7.10).</summary>
@@ -647,13 +703,14 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// <c>axkit_draft_report</c> (MC-9.11), on the window's thread: the report form opened with the AI tool's draft for the
-    /// user to read, change and send, or cancel; the AI tool never sends. Refused in axPass, axClip and axChatLocal, while a notice or
+    /// user to read, change and send, or cancel; the AI tool never sends. Refused while the window's door is closed, while a notice or
     /// a Windows dialog is open or the key test runs, and while the user works in the window in front (MC-7.8); not
-    /// held to the run switch, since nothing happens before the user's own Send, as an offered command is not.
+    /// held to the app's control, since nothing happens before the user's own Send, as an offered command is not. In a
+    /// sensitive window the report holds nothing of its content, whatever the door (<c>AxKitForm.Report.cs</c>).
     /// </summary>
     internal object McpDraftReport(string? text, string? kind, string client)
     {
-        if (McpRun.AppRefusal(AppVerb) is { } refused)
+        if (ClosedRefusal() is { } refused)
         {
             return new { error = refused };
         }
@@ -751,20 +808,20 @@ public abstract partial class AxKitForm
     /// <summary>
     /// <c>axkit_window_field</c> (MC-7.10), on the window's thread: the focus put on one field of the form the window
     /// shows, by its key, number or name, its text selected when asked, after the words that say who moved it; never
-    /// a value typed, a box checked or a button pressed, which stay the user's. Refused in the apps whose commands an AI
-    /// tool never runs, while the switch is off, without a form, and for the gate's other reasons but the notice, which
+    /// a value typed, a box checked or a button pressed, which stay the user's. Refused while the window's door is
+    /// closed, while the app's control is off, without a form, and for the gate's other reasons but the notice, which
     /// here is the form itself: the key test, a Windows dialog, the user's hands.
     /// </summary>
     internal object McpFocusField(string? field, bool selectContents, string client, bool allowed)
     {
-        if (McpRun.AppRefusal(AppVerb) is { } refused)
+        if (ClosedRefusal() is { } refused)
         {
             return new { error = refused };
         }
 
         if (!allowed)
         {
-            return new { error = McpRun.SwitchOff };
+            return new { error = McpRun.ControlOff(AppVerb) };
         }
 
         if (OpenForm() is not { } form)
@@ -794,26 +851,51 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// axKit → AI tools ▸ (MC-6.1): the bundle's own setting, in the bundle's menu, never an app's Options. The check
-    /// read as the submenu opens, since another window may have changed it.
+    /// axKit → axKit Tools ▸ (MC-6.1): this app's door and every standard app's at once, in the bundle's menu, never an
+    /// app's Options. In a standard app its two switches, checked from the file as the submenu opens (another window may
+    /// have changed them); in a sensitive app, in their place, the command that opens this window's door, or closes it
+    /// while it is open. Then, in every app, the actions for all apps, Add axKit to Claude Code and Read the log.
     /// </summary>
     internal ToolStripMenuItem CreateMcpMenu()
     {
-        // Never offered to an AI tool, nor anything in it (docs/axKit/app-kit.md AK-2.6, exception 3).
-        var menu = CommandPalette.NeverForAiTools(new ToolStripMenuItem("A&I tools"));
-        var access = CommandPalette.Marked(new ToolStripMenuItem("&Let AI tools read and open axKit", null, (_, _) => _aiTools.ToggleMcp()), CommandMark.Act);
-        menu.DropDownItems.Add(access);
-        // MC-7.2: the second switch, a menu item of the bundle's and never a command of the window's list, so that no AI tool can run it.
-        var run = CommandPalette.Marked(new ToolStripMenuItem("Let AI tools r&un commands", null, (_, _) => _aiTools.ToggleRunCommands()), CommandMark.Act);
-        menu.DropDownItems.Add(run);
-        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Add axKit to Claude Code", null, (_, _) => _aiTools.AddToClaudeCode()), CommandMark.Act));
-        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Read the log", null, (_, _) => _aiTools.ReadMcpLog()), CommandMark.Act));
-        CommandPalette.RefreshedOnOpening(menu, () =>
+        // Never offered to an AI tool, nor anything in it (docs/axKit/app-kit.md AK-2.6, exception 3): a program never
+        // widens its own access.
+        var menu = CommandPalette.NeverForAiTools(new ToolStripMenuItem("axKit &Tools"));
+        if (Sensitive)
         {
-            var settings = McpAccess.Load();
-            access.Checked = settings.Enabled;
-            run.Checked = settings.RunCommands;
-        });
+            var open = CommandPalette.Marked(new ToolStripMenuItem("&Open this window to axKit Tools", null, (_, _) => _aiTools.OpenThisWindow()), CommandMark.Act);
+            var close = CommandPalette.Marked(new ToolStripMenuItem("&Close this window to axKit Tools", null, (_, _) => _aiTools.CloseThisWindow()), CommandMark.Act);
+            menu.DropDownItems.Add(open);
+            menu.DropDownItems.Add(close);
+            CommandPalette.RefreshedOnOpening(menu, () =>
+            {
+                open.Available = !SensitiveDoorOpen;
+                close.Available = SensitiveDoorOpen;
+            });
+            open.Available = true;
+            close.Available = false;
+        }
+        else
+        {
+            var read = CommandPalette.Marked(new ToolStripMenuItem("axKit Tools can &read this app", null, (_, _) => _aiTools.ToggleRead()), CommandMark.Act);
+            var control = CommandPalette.Marked(new ToolStripMenuItem("axKit Tools can &control this app", null, (_, _) => _aiTools.ToggleControl()), CommandMark.Act);
+            menu.DropDownItems.Add(read);
+            menu.DropDownItems.Add(control);
+            CommandPalette.RefreshedOnOpening(menu, () =>
+            {
+                var access = McpAccess.Of(AppVerb);
+                read.Checked = access != ToolsAccess.None;
+                control.Checked = access == ToolsAccess.ReadAndControl;
+            });
+        }
+
+        menu.DropDownItems.Add(new ToolStripSeparator());
+        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Read on for &all apps", null, (_, _) => _aiTools.ForAll(ToolsAccess.Read)), CommandMark.Act));
+        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Co&ntrol on for all apps", null, (_, _) => _aiTools.ForAll(ToolsAccess.ReadAndControl)), CommandMark.Act));
+        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("O&ff for all apps", null, (_, _) => _aiTools.ForAll(ToolsAccess.None)), CommandMark.Act));
+        menu.DropDownItems.Add(new ToolStripSeparator());
+        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("A&dd axKit to Claude Code", null, (_, _) => _aiTools.AddToClaudeCode()), CommandMark.Act));
+        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Read the &log", null, (_, _) => _aiTools.ReadMcpLog()), CommandMark.Act));
         return menu;
     }
 

@@ -22,6 +22,10 @@ The WinForms side of axClip, the clipboard history: a background process with on
 2. Nothing is said when a copy is kept or when the window hides; a copied text never goes into the log (bundle rule 6).
 3. A paste is Ctrl+V to the window the user came from, and to no other (SPEC.md CP-D3).
 4. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan, axStart's too while the two share `HotkeyForm`.
+5. axClip is a sensitive app (`Dispatch.App.Holds`, SPEC.md CP-6.4, bundle `mcp.md` MC-4.6): its door to axKit Tools is
+   the window base's, in the window's memory, opened only by the axKit menu's Open this window to axKit Tools after
+   its notice (`AiToolsSetup.OpenThisWindow`), never by a setting, a file or a start option; hiding the window keeps
+   it, Quit ends it. Nothing here opens it.
 
 ## Gotchas
 

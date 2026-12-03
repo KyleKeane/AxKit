@@ -69,16 +69,16 @@ public enum CommandRefusal
     /// <summary>Condition 5: no test run, so there is no automation channel.</summary>
     NotATestRun,
 
-    /// <summary>Condition 7: the app's commands are never run by AI tools (axPass, axClip, axChatLocal).</summary>
+    /// <summary>Condition 7: a sensitive app's door of axKit Tools is closed (axPass, axClip, axChatLocal until the user opens it in the window).</summary>
     AppNeverRun,
 
     /// <summary>Condition 8: an item withheld from the AI tools.</summary>
     Withheld,
 
-    /// <summary>Condition 10: Let AI tools read and open axKit is off.</summary>
+    /// <summary>Condition 10: the app's door is closed to reading (axKit Tools can read this app is off).</summary>
     AiToolsOff,
 
-    /// <summary>Condition 10: Let AI tools run commands is off.</summary>
+    /// <summary>Condition 10: the app's door is closed to control (axKit Tools can control this app is off).</summary>
     RunCommandsOff,
 
     /// <summary>Condition 11: the window is in front and the user pressed a key or moved the mouse a moment ago.</summary>
@@ -117,13 +117,13 @@ public sealed record CommandState
     /// <summary>Condition 5: the window was not started by the test runner, so it has no automation channel.</summary>
     public bool NoTestRun { get; init; }
 
-    /// <summary>Condition 7: the app serves no AI tool (axPass, axClip, axChatLocal).</summary>
+    /// <summary>Condition 7: the window is a sensitive app's and its door is closed.</summary>
     public bool AppServesNoAiTool { get; init; }
 
-    /// <summary>Condition 10: Let AI tools read and open axKit is off.</summary>
+    /// <summary>Condition 10: the app's door is closed to reading.</summary>
     public bool AiToolsOff { get; init; }
 
-    /// <summary>Condition 10: Let AI tools run commands is off.</summary>
+    /// <summary>Condition 10: the app's door is closed to control.</summary>
     public bool RunCommandsOff { get; init; }
 
     /// <summary>Condition 11: the window is in front and the user's last key or mouse move is a moment ago.</summary>

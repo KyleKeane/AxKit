@@ -18,15 +18,16 @@ expect focus "name":"axHelp","role":"Text"
 expect state "title":"axHelp hotkeys"
 
 # Goal: Turn on the AI tools
-# HE-2.8: the AI tools turned on, as the user does it (asked once; a test run never touches Claude Code's settings),
-# so that the conversation below gets them by itself: axClaude writes the file that names this AxKit.exe and starts
-# Claude Code with --mcp-config. Off, as in 02-hide-and-show.txt, no file is written and nothing is added.
-menu Let AI tools read and open axKit
-expect state "notice":"Turn on AI tools?"
+# HE-2.8: axHelp's read of axKit Tools turned on, as the user does it (asked once; a test run never touches Claude
+# Code's settings), so that the conversation below gets the tools by itself: while any app's read is on, axClaude
+# writes the file that names this AxKit.exe and starts Claude Code with --mcp-config. Every door closed, as in
+# 02-hide-and-show.txt, no file is written and nothing is added.
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axHelp?"
 # A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
 wait 1100
 keys enter
-expect said AI tools on
+expect said axHelp, axKit Tools: read
 try said Not in a test run
 
 # Goal: Open a conversation with Claude

@@ -11,15 +11,15 @@ type 1+1
 keys enter
 expect said ! 2
 
-menu Let AI tools read and open axKit
-expect state "notice":"Turn on AI tools?"
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axCalc?"
 # A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
 wait 1100
 keys enter
-expect said AI tools on
+expect said axCalc, axKit Tools: read
 try said Not in a test run
-menu Let AI tools run commands
-expect said AI tools may run commands
+menu axKit Tools can control this app
+expect said axCalc, axKit Tools: read and control
 mcp start
 mcp call axkit_windows
 expect mcp "app": "axCalc"

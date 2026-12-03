@@ -276,7 +276,7 @@ public sealed partial class FileForm : ItemForm
         // Every app that opens a path (AF-4.9), by group as in the Window menu, the standalone apps and the access layers
         // as two entries (the maintainer, 2026-11-23: "you can call open with axKit Apps and open with axKit Access
         // Layers as separate things").
-        ToolStripMenuItem OpenItem(App app) => CommandPalette.Marked(new ToolStripMenuItem(AxKitWindows.AppLabel(app), null, (_, _) => OpenInAxKit(app)), WindowMenu.OpenMark(app.Verb));
+        ToolStripMenuItem OpenItem(App app) => WindowMenu.OpensApp(new ToolStripMenuItem(AxKitWindows.AppLabel(app), null, (_, _) => OpenInAxKit(app)), app.Verb);
         var apps = new ToolStripMenuItem("Open with axKit &apps");
         WindowMenu.AddApps(apps.DropDownItems, Dispatch.Apps.Where(app => app.Opens != Opens.Nothing && !app.IsAccessLayer), OpenItem);
         menu.DropDownItems.Add(apps);

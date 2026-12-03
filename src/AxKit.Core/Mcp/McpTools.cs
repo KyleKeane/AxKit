@@ -3,15 +3,6 @@ using System.Text.Json.Nodes;
 namespace AxKit.Core.Mcp;
 
 /// <summary>
-/// An app whose windows are never read (<see cref="McpTools.NeverReadApps"/>) and its words: <paramref name="Holds"/>,
-/// what its window holds, said after a colon in a refusal ("axPass's commands are never run by AI tools: its windows
-/// hold passwords"); <paramref name="NoAiHelp"/>, AI help's refusal where AI help is not offered in the app's windows
-/// (null where it is: what AI help gets of such a window is its commands alone); <paramref name="Report"/>, the
-/// sentence the report form adds in its windows (null for none).
-/// </summary>
-public sealed record NeverReadApp(string Verb, string Holds, string? NoAiHelp = null, string? Report = null);
-
-/// <summary>
 /// The tools of the first stage (docs/axKit/mcp.md MC-6.5): what they are called, what they say of themselves, and the
 /// check of <c>axkit_open</c>'s arguments, which is pure and tested. Reading a window is the window's own work
 /// (<c>AxKit.Forms/McpChannel</c>); listing and opening are the broker's (<c>AxKit.Forms/McpBroker</c>).
@@ -35,37 +26,10 @@ public static class McpTools
     public const string DraftReport = "axkit_draft_report";
 
     /// <summary>
-    /// The apps whose windows hold what never leaves them by axKit's own means (MC-4.1, MC-4.2; docs/axKit/reports.md
-    /// RP-4.2; docs/axChatLocal/local-system.md D1, D2), one row each with its words, the one table of them: the password
-    /// database, the clipboard's history, and a conversation with a language model on this computer or the local
-    /// network. From these rows alone come <see cref="NeverRead"/> (no pipe, no AI tool, no announcement in the
-    /// recent actions), <see cref="McpRun.AppRefusal"/>, AI help's refusal and the report's sentence. A new app whose
-    /// window shows a secret or a model's words that must stay on the computer gets its row here (PrivateWindowsTests).
+    /// The apps that start a program as they open (Claude Code, a shell, llama.cpp's server on axChatLocal's kept
+    /// connection), which is an act (MC-3.1): their menu items are marked act, and <c>axkit_open</c> asks the user first
+    /// (MC-6.5a). axChatLocal is sensitive, so no tool opens it at all (<see cref="OpenArguments"/>).
     /// </summary>
-    public static readonly IReadOnlyList<NeverReadApp> NeverReadApps =
-    [
-        new(Dispatch.AxPass, "its windows hold passwords"),
-        new(Dispatch.AxClip, "its window holds the clipboard's history"),
-        new(Dispatch.AxChatLocal, "what its window holds stays on this computer",
-            NoAiHelp: "AI help is not offered in axChatLocal: what this window holds stays on this computer",
-            Report: "Nothing of the conversation is in this report: axChatLocal adds its commands and the titles of its notices alone."),
-    ];
-
-    /// <summary>The apps that serve no pipe and so cannot be read (MC-4.1, MC-4.2): the verbs of <see cref="NeverReadApps"/>.</summary>
-    public static readonly IReadOnlyList<string> NeverRead = [.. NeverReadApps.Select(app => app.Verb)];
-
-    /// <summary>The row of an app that is never read, by its verb in any case; null for every other app.</summary>
-    public static NeverReadApp? NeverReadOf(string appVerb) =>
-        NeverReadApps.FirstOrDefault(app => app.Verb.Equals(appVerb, StringComparison.OrdinalIgnoreCase));
-
-    /// <summary>The names of the apps that are never read, for a sentence: "axPass, axClip and axChatLocal" with <paramref name="last"/> "and".</summary>
-    public static string NeverReadNames(string last)
-    {
-        var names = NeverRead.Select(verb => Dispatch.Of(verb).Name).ToList();
-        return names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + $" {last} " + names[^1];
-    }
-
-    /// <summary>The apps that start a program as they open (Claude Code, a shell, llama.cpp's server on axChatLocal's kept connection), which is an act (MC-3.1): <c>axkit_open</c> asks the user first (MC-6.5a).</summary>
     public static readonly IReadOnlyList<string> StartsAProgram = [Dispatch.AxClaude, Dispatch.AxTerminal, Dispatch.AxChatLocal];
 
     /// <summary>
@@ -164,7 +128,6 @@ public static class McpTools
         Dispatch.AxTask => "makes it the folder axTask works in: axTask shows its lists from now on, and the AI tools can read them and add to them.",
         Dispatch.AxClaude => "starts Claude Code there, which can read and change the files of that folder as you allow it.",
         Dispatch.AxTerminal => "starts a shell there, which runs whatever is typed into it.",
-        Dispatch.AxChatLocal => "may start your llama.cpp server on this computer, when the connection used last is the server axChatLocal starts.",
         _ => "opens the app.",
     };
 
@@ -180,7 +143,7 @@ public static class McpTools
 
     /// <summary>
     /// The typed data tools of one app (MC-8.1): each answered by an open window of that app (its verb here), never by the
-    /// broker itself, and whether it changes something, which needs Let AI tools run commands as a run does (MC-8.3).
+    /// broker itself, and whether it changes something, which needs the app's control as a run does (MC-8.3).
     /// The window's own code answers them (<c>AxKitForm.McpAppRequest</c>); the shared code holds no app's rules.
     /// </summary>
     public static readonly IReadOnlyDictionary<string, (string App, bool Changes)> AppTools = new Dictionary<string, (string App, bool Changes)>
@@ -194,21 +157,21 @@ public static class McpTools
 
     public static IReadOnlyList<McpTool> All { get; } =
     [
-        new(Apps, "The axKit apps: each one's verb for axkit_open, its name, and whether it opens files, folders or nothing.", Schema()),
-        new(Windows, "The open axKit windows that can be read: an id for the window tools, the app, the title. " + NeverReadNames("and") + " are never listed.", Schema()),
+        new(Apps, "The axKit apps: each one's verb for axkit_open, its name, whether it opens files, folders or nothing, and its access by axKit Tools as the user set it: none, read, or read and control; a sensitive app's is set in each of its windows by the user alone.", Schema()),
+        new(Windows, "The open axKit windows that can be read: an id for the window tools, the app, the title. A window is listed only while the user lets axKit Tools read its app; a window of a sensitive app (" + Dispatch.SensitiveNames("or") + ") only while the user has opened it, in that window.", Schema()),
         new(State, "One window's state: its title, its status bar, the notice it shows with its text, and the focused control with its value. A password field reads as protected.", Schema(("window", "The window's id from axkit_windows."))),
         new(List, "The items of the window's focused list, or of its first list, with the selected one.", Schema(("window", "The window's id from axkit_windows."))),
         new(Text, "The lines of the window's main text, at most 1 MB: an editor's file, a viewer's, the text field the focus is in, and in axClaude and axTerminal the conversation or the terminal wherever the focus is. When the focus is in another text field (axClaude's message field), its name and caret line are given beside it, never its text.", Schema(("window", "The window's id from axkit_windows."))),
         new(Commands, "The window's commands as the user's command palette lists them, every menu item: the commands, the settings with whether each is checked, the recent files and windows; each with its label, the menus that hold it, the key, and the mark (read, open, change, act). axkit_window_run runs one by its label.", Schema(("window", "The window's id from axkit_windows."))),
         new(Said, "What the window announced to the user since the last call, the last 50 announcements.", Schema(("window", "The window's id from axkit_windows."))),
-        new(Run, "Runs one command of a window, as its menu item would, by its label from axkit_window_commands, and gives what the window then said, or the question it now asks the user. Only while the user allows AI tools to run commands; never in axPass; never an answer to the window's question, which the user gives; a command that acts outside the window (marked act) asks the user first. The window says who ran it.", Require(Schema(("window", "The window's id from axkit_windows."), ("command", "The command's label as axkit_window_commands lists it, such as Word wrap."), ("menu", "Optional: the menus that hold it as axkit_window_commands lists them, such as Navigate, Next, when two commands share a label."), ("text", "Optional: for a command that asks for a text (Find, Go to line, a filter, a name), the text, one line: typed into the field it asks for and its main button pressed, as the user would. Never for a password.")), "window", "command")),
-        new(Field, "Puts the focus on one field of the form a window shows (axkit_window_state lists its fields under form, with their numbers, names, kinds and values), so that the user goes on there: by its number, its name or its key, its text selected when select is true. It never types, checks or presses anything: the user fills and sends the form. Only while the user allows AI tools to run commands; never in axPass. The window says who moved the focus.", FieldSchema()),
+        new(Run, "Runs one command of a window, as its menu item would, by its label from axkit_window_commands, and gives what the window then said, or the question it now asks the user. Only while the user lets axKit Tools control the window's app; never an answer to the window's question, which the user gives; a command that acts outside the window (marked act) asks the user first. The window says who ran it.", Require(Schema(("window", "The window's id from axkit_windows."), ("command", "The command's label as axkit_window_commands lists it, such as Word wrap."), ("menu", "Optional: the menus that hold it as axkit_window_commands lists them, such as Navigate, Next, when two commands share a label."), ("text", "Optional: for a command that asks for a text (Find, Go to line, a filter, a name), the text, one line: typed into the field it asks for and its main button pressed, as the user would. Never for a password.")), "window", "command")),
+        new(Field, "Puts the focus on one field of the form a window shows (axkit_window_state lists its fields under form, with their numbers, names, kinds and values), so that the user goes on there: by its number, its name or its key, its text selected when select is true. It never types, checks or presses anything: the user fills and sends the form. Only while the user lets axKit Tools control the window's app. The window says who moved the focus.", FieldSchema()),
         new(DraftReport, "Opens axKit's report form (Send a report, F4) in the newest axKit window with your draft in it, for the user to read, change and send to axKit's maintainer, or cancel. You never send it: only the user's own Send does, and the form says that an AI drafted it. For a bug, a feature request or feedback about axKit that the user asked you to report.", Require(Schema(("text", "The report in plain words, at most 4000 characters: what happened, what was expected, the steps. No names, paths or account details of the user's unless the user asked for them."), ("kind", "Optional: bug, feature or feedback.")), "text")),
         new(TaskLists, "The user's axTask lists as the open axTask window reaches them: the lists of its top folder and of the project folders it found, each with its name for axkit_task_items and axkit_task_add, its place, its number of items and of tasks not done. Needs an open axTask window: axkit_open with the app task opens one.", Schema()),
         new(TaskItems, "The items of one axTask list, each with its fields (title, type, value). Done items are left out unless done is true.", TaskItemsSchema()),
-        new(TaskAdd, "Adds an item to one axTask list, made from the list's template as the window's New item makes it: a Title and optional field values, a date as 2026-11-18, today, tomorrow, +7 or a weekday such as Monday, a choice as one of its options (Priority: High), anything else as text (Notes). Only while the user allows AI tools to run commands; the window says who added it, and Ctrl+Z there takes it back. It never changes or deletes an item.", TaskAddSchema()),
+        new(TaskAdd, "Adds an item to one axTask list, made from the list's template as the window's New item makes it: a Title and optional field values, a date as 2026-11-18, today, tomorrow, +7 or a weekday such as Monday, a choice as one of its options (Priority: High), anything else as text (Notes). Only while the user lets axKit Tools control axTask; the window says who added it, and Ctrl+Z there takes it back. It never changes or deletes an item.", TaskAddSchema()),
         new(Offer, "Offers the user one shell command to run themselves, for when you cannot or should not run it: a sign-in that asks questions, a command your permissions refuse, something the user asked to run by hand. Only when you run inside an axClaude window. The user hears the command whole there after your turn ends and decides; on Run it is sent as a ! line and what it prints joins the conversation. Call it, say what the command is for, and end your turn. Never for a command you may run yourself.", OfferSchema()),
-        new(Open, "Opens an axKit app in a new window, on a file or folder of this computer or on nothing. The user sees and hears it open.", Schema(("app", "The app's verb from axkit_apps: down, file, git ..."), ("path", "Optional: the full path of a file or folder on this computer."))),
+        new(Open, "Opens an axKit app in a new window, on a file or folder of this computer or on nothing. The user sees and hears it open. Only an app the user lets axKit Tools read; never a sensitive app (" + Dispatch.SensitiveNames("or") + "), which the user opens.", Schema(("app", "The app's verb from axkit_apps: down, file, git ..."), ("path", "Optional: the full path of a file or folder on this computer."))),
     ];
 
     /// <summary>
@@ -311,9 +274,15 @@ public static class McpTools
     /// </summary>
     public static (string[]? Arguments, string? Refusal) OpenArguments(string? verb, string? path, Func<string, bool> isFolder, Func<string, bool> isFile, Func<string, bool> passesLink)
     {
-        if (Dispatch.Apps.FirstOrDefault(app => string.Equals(app.Verb, verb, StringComparison.OrdinalIgnoreCase)) is not { } app)
+        if (Dispatch.OfVerb(verb) is not { } app)
         {
             return (null, $"No app has the verb {verb}; axkit_apps lists them.");
+        }
+
+        // A sensitive app is never opened by a tool (MC-6.5): only the user opens it, and its door, in its window.
+        if (app.Sensitive)
+        {
+            return (null, McpRun.Closed(app.Verb));
         }
 
         if (string.IsNullOrWhiteSpace(path))

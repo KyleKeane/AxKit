@@ -328,7 +328,7 @@ public sealed partial class NoticeHoldTests : IDisposable
         [Path.Combine("src", "AxKit.Forms", "AxKitForm.Palette.cs")] = (1, "the command palette (F1), typed into at once"),
         [Path.Combine("src", "AxKit.Forms", "AxKitForm.Mcp.cs")] = (1, "Explain, chosen from the list of an AI's request: its text, read after the list was heard"),
         [Path.Combine("src", "AxKit.Forms", "AiHelpFlow.cs")] = (2, "Ask Claude about this window (its field) and Folders Claude may read, from their keys and menu"),
-        [Path.Combine("src", "AxKit.Forms", "AiToolsSetup.cs")] = (1, "Turn on AI tools?, the menu item's own question"),
+        [Path.Combine("src", "AxKit.Forms", "AiToolsSetup.cs")] = (1, "Let axKit Tools read this app or all apps?, the menu item's own question; Open this window to axKit Tools? holds always"),
         [Path.Combine("src", "AxKit.Forms", "ConsoleForm.Session.cs")] = (1, "Restart now?, the restart command's own question (the closing question holds: a flow can ask it)"),
         [Path.Combine("src", "AxKit.Forms", "HotkeyForm.cs")] = (1, "Options, Hotkey: the field that takes the next key"),
         [Path.Combine("src", "AxKit.Forms", "ItemForm.Arrange.cs")] = (1, "Options, Filter: its field"),

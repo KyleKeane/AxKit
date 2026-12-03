@@ -14,10 +14,11 @@ namespace AxKit.Forms;
 /// over standard input and output. It holds no window and no state of the apps: each tool call is a connection to one
 /// window's pipe (<see cref="McpChannel"/>), which this Windows account alone may open and which is answered only
 /// when this account owns it (<see cref="UserPipe.Connect(string, PipeDirection, int)"/>), or the broker's own work
-/// (the apps, the open windows, opening an app). The two switches are the permission (MC-6.4, the maintainer's
-/// decision of 2026-12-02): the broker asks the first for its answer's words, and each window asks both again,
-/// which is what counts. A call a window answered is written to the log by that window (MC-6.6); the broker writes
-/// only what no window answered.
+/// (the apps, the open windows, opening an app). Each app's door is the permission (MC-6.4, the maintainer's
+/// decision of 2026-12-02): each window answers by its own app's door, which is what counts, and a window whose door
+/// is closed answers nothing, so it is not among the open windows; the broker asks a door itself only for an app it
+/// opens and for a typed data tool's app. A call a window answered is written to the log by that window (MC-6.6); the
+/// broker writes only what no window answered.
 /// </summary>
 public static class McpBroker
 {
@@ -86,20 +87,11 @@ public static class McpBroker
 
     private static McpResult Call(string tool, JsonObject arguments, string client)
     {
-        // MC-6.1: asked here for the answer's words; every window asks it again at each connection, which counts.
-        if (!McpAccess.Enabled)
-        {
-            return new McpResult("axKit's AI tools access is off. The user turns it on in any axKit window: axKit menu, AI tools, Let AI tools read and open axKit.", true);
-        }
-
+        // MC-6.4: each window answers by its own app's door, which is what counts; the broker asks a door itself only
+        // where no window answers (an app to open, a typed data tool's app with no window open to the tools).
         if (tool == McpTools.Run)
         {
-            // MC-7: the switch asked here for the answer's words and again by the window, whose answer is the one that counts.
-            if (!McpAccess.RunsCommands)
-            {
-                return new McpResult(McpRun.SwitchOff, true);
-            }
-
+            // MC-7: the window refuses while its app's control is off, in words that name the app.
             if (McpProtocol.Text(arguments["window"]) is not { } window || PipeOf(window) is not { } target)
             {
                 return new McpResult("No such window: axkit_windows lists the ids.", true);
@@ -111,12 +103,7 @@ public static class McpBroker
 
         if (tool == McpTools.Field)
         {
-            // MC-7.10: as a run, the switch asked here for the answer's words and again by the window.
-            if (!McpAccess.RunsCommands)
-            {
-                return new McpResult(McpRun.SwitchOff, true);
-            }
-
+            // MC-7.10: as a run, the window refuses while its app's control is off.
             if (McpProtocol.Text(arguments["window"]) is not { } window || PipeOf(window) is not { } target)
             {
                 return new McpResult("No such window: axkit_windows lists the ids.", true);
@@ -132,7 +119,7 @@ public static class McpBroker
             // too long (McpReport.Refusal, the window's since 2026-12-02); nothing is sent by the tool.
             if (Windows().FirstOrDefault() is not { } newest)
             {
-                return new McpResult("Open any axKit window first: the report form opens in one.", true);
+                return new McpResult("No axKit window is open to axKit Tools: the report form opens in a window of an app the user lets axKit Tools read.", true);
             }
 
             return Ask(newest.Pipe, "report " + JsonSerializer.Serialize(new { text = McpProtocol.Text(arguments["text"]), kind = McpProtocol.Text(arguments["kind"]), client }));
@@ -158,7 +145,7 @@ public static class McpBroker
 
         return tool switch
         {
-            McpTools.Apps => new McpResult(JsonSerializer.Serialize(Dispatch.Apps.Select(app => new { verb = app.Verb, name = app.Name, opens = app.Opens.ToString().ToLowerInvariant(), read = !McpTools.NeverRead.Contains(app.Verb), asksFirst = McpTools.StartsAProgram.Contains(app.Verb) }), Readable)),
+            McpTools.Apps => Apps(),
             McpTools.Windows => new McpResult(JsonSerializer.Serialize(Windows().Select(w => new { window = w.Id, app = w.App, title = w.Title }), Readable)),
             McpTools.Open => Open(McpProtocol.Text(arguments["app"]), McpProtocol.Text(arguments["path"]), client),
             _ => new McpResult($"No tool {tool}.", true),
@@ -166,15 +153,39 @@ public static class McpBroker
     }
 
     /// <summary>
-    /// MC-8: a typed data tool, answered by the newest open window of its app (MC-D10), never by the broker itself; a tool
-    /// that changes something needs Let AI tools run commands, asked here for the answer's words and again by the window,
-    /// whose check counts. With no window of the app open nothing happens, and the answer says how to open one.
+    /// MC-6.5: the apps, each with its verb, its name, what it opens, its access by axKit Tools as the file holds it
+    /// (none, read, read and control) or, for a sensitive app, that only the user opens it in its window, and whether
+    /// <c>axkit_open</c> asks the user first.
+    /// </summary>
+    private static McpResult Apps()
+    {
+        var settings = McpAccess.Load();
+        return new McpResult(JsonSerializer.Serialize(Dispatch.Apps.Select(app => new
+        {
+            verb = app.Verb,
+            name = app.Name,
+            opens = app.Opens.ToString().ToLowerInvariant(),
+            tools = app.Sensitive ? "sensitive: only the user opens it, in its window" : McpAccess.Words(McpAccess.AccessIn(settings, app.Verb)),
+            asksFirst = !app.Sensitive && McpTools.StartsAProgram.Contains(app.Verb),
+        }), Readable));
+    }
+
+    /// <summary>
+    /// MC-8: a typed data tool, answered by the newest open window of its app (MC-D10), never by the broker itself. The
+    /// app's door is asked here for the answer's words (read, and control for a tool that changes something) and again
+    /// by the window, whose check counts. With no window of the app open nothing happens, and the answer says how to open one.
     /// </summary>
     private static McpResult AppTool(string tool, string verb, bool changes, JsonObject arguments, string client)
     {
-        if (changes && !McpAccess.RunsCommandsIn(McpAccess.Load()))
+        var access = McpAccess.Of(verb);
+        if (access == ToolsAccess.None)
         {
-            return new McpResult(McpRun.SwitchOff, true);
+            return new McpResult(McpRun.Closed(verb), true);
+        }
+
+        if (changes && access != ToolsAccess.ReadAndControl)
+        {
+            return new McpResult(McpRun.ControlOff(verb), true);
         }
 
         var app = Dispatch.Of(verb);
@@ -198,6 +209,12 @@ public static class McpBroker
         if (McpOffer.Refusal(McpProtocol.Text(arguments["command"])) is { } refusal)
         {
             return new McpResult(refusal, true);
+        }
+
+        // The axClaude window answers by axClaude's door; closed, it is listed nowhere, so the answer says why here.
+        if (McpAccess.Of(Dispatch.AxClaude) == ToolsAccess.None)
+        {
+            return new McpResult(McpRun.Closed(Dispatch.AxClaude), true);
         }
 
         var claude = Dispatch.Of(Dispatch.AxClaude).Name;
@@ -389,6 +406,12 @@ public static class McpBroker
             return new McpResult(refusal!, true);
         }
 
+        // MC-6.5: only an app the user lets axKit Tools read is opened through them (a sensitive one never, above).
+        if (McpAccess.Of(arguments[0]) == ToolsAccess.None)
+        {
+            return new McpResult(McpRun.Closed(arguments[0]), true);
+        }
+
         var windows = Windows();
         var ancestors = Ancestors();
         var window = windows.FirstOrDefault(open => ancestors.Contains(open.ProcessId)) ?? windows.FirstOrDefault();
@@ -396,7 +419,7 @@ public static class McpBroker
         {
             if (window is null)
             {
-                return new McpResult("Open any axKit window first: the user is asked there before this app opens.", true);
+                return new McpResult("No axKit window is open to axKit Tools: the user is asked in one before this app opens, a window of an app the user lets axKit Tools read.", true);
             }
 
             return Ask(window.Pipe, "open " + JsonSerializer.Serialize(new { arguments, client }));

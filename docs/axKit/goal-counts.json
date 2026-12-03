@@ -932,6 +932,7 @@
     {"workflow": "Switch the shell with a handed command still in the field", "goal": "Switch the shell and find the handed command written for it", "script": "tests/scripts/axTerminal/15-handed-command-other-shell.txt", "actions": 3},
     {"workflow": "Let an AI tool read axKit, once you allow it", "goal": "Turn on the AI tools", "script": "tests/scripts/mcp/01-read-and-pair.txt", "actions": 3},
     {"workflow": "Let an AI tool read axKit, once you allow it", "goal": "Let an AI tool read a window's text, state and commands", "script": "tests/scripts/mcp/01-read-and-pair.txt", "actions": 0},
+    {"workflow": "Let an AI tool read axKit, once you allow it", "goal": "Let axKit Tools read every app", "script": "tests/scripts/mcp/01-read-and-pair.txt", "actions": 3},
     {"workflow": "Let an AI tool read axKit, once you allow it", "goal": "Turn the AI tools off", "script": "tests/scripts/mcp/01-read-and-pair.txt", "actions": 2},
     {"workflow": "Let an AI tool run a window's commands", "goal": "Let AI tools run commands", "script": "tests/scripts/mcp/02-run-commands.txt", "actions": 2},
     {"workflow": "Let an AI tool run a window's commands", "goal": "Let an AI tool run a window's command", "script": "tests/scripts/mcp/02-run-commands.txt", "actions": 0},
@@ -955,6 +956,8 @@
     {"workflow": "Let an AI tool read a console window's conversation while you type", "goal": "Turn the AI tools off", "script": "tests/scripts/mcp/06-console-text.txt", "actions": 2},
     {"workflow": "Let an AI tool read a form's fields and move to one", "goal": "Let an AI tool read the fields of a form", "script": "tests/scripts/mcp/07-form-fields.txt", "actions": 2},
     {"workflow": "Let an AI tool read a form's fields and move to one", "goal": "Let an AI tool move to a field of a form", "script": "tests/scripts/mcp/07-form-fields.txt", "actions": 0},
-    {"workflow": "Answer the question a command an AI tool ran asks you", "goal": "Keep the history when a command an AI tool ran asks to clear it", "script": "tests/scripts/mcp/08-run-opens-a-question.txt", "actions": 1}
+    {"workflow": "Answer the question a command an AI tool ran asks you", "goal": "Keep the history when a command an AI tool ran asks to clear it", "script": "tests/scripts/mcp/08-run-opens-a-question.txt", "actions": 1},
+    {"workflow": "Open a sensitive window to axKit Tools until it closes", "goal": "Open this window to axKit Tools", "script": "tests/scripts/mcp/09-sensitive-door.txt", "actions": 3},
+    {"workflow": "Open a sensitive window to axKit Tools until it closes", "goal": "Close this window to axKit Tools", "script": "tests/scripts/mcp/09-sensitive-door.txt", "actions": 2}
   ]
 }

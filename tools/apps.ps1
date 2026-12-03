@@ -6,7 +6,8 @@
 .DESCRIPTION
   Dot-source it, then call Get-AxKitApps with the repository's root. Each app is an object with Name (as shown,
   "axGIT"), Verb ("git"), Project ("AxGit"), Group, Opens (Nothing, Folders, Files, FilesAndFolders), Description,
-  AccessLayerFor (the program an access layer works through, empty for a standalone app), AtSignIn, StoreEntry and
+  AccessLayerFor (the program an access layer works through, empty for a standalone app), Holds (what a sensitive app's
+  window holds, empty for a standard app), AtSignIn, StoreEntry and
   Icon (Letters, Rgb), in the order of Dispatch.Apps. tools\apps-page.ps1 writes docs\axKit\apps.md from it. It reads the lines as Dispatch.cs writes them: each entry starts
   with new("name", Constant, "Project", AppGroup.X, Opens.Y on a line of its own, and its Icon = new("Ab", r, g, b)
   follows before the next entry. The installer runs without the source and reads the same list from the program,
@@ -40,6 +41,7 @@ function Get-AxKitApps([string]$Root) {
         $icon = [regex]::Match($body, 'Icon = new\("(?<letters>[^"]+)", (?<r>\d+), (?<g>\d+), (?<b>\d+)\)')
         $description = [regex]::Match($body, 'Description = "(?<text>[^"]*)"')
         $layer = [regex]::Match($body, 'AccessLayerFor = "(?<text>[^"]*)"')
+        $holds = [regex]::Match($body, 'Holds = "(?<text>[^"]*)"')
         $constant = $entry.Groups['verb'].Value
         if (-not $verbs.ContainsKey($constant)) { throw "The verb constant $constant of $($entry.Groups['name'].Value) was not found in $file." }
         [pscustomobject]@{
@@ -51,6 +53,7 @@ function Get-AxKitApps([string]$Root) {
             Opens = $entry.Groups['opens'].Value
             Description = if ($description.Success) { $description.Groups['text'].Value } else { '' }
             AccessLayerFor = if ($layer.Success) { $layer.Groups['text'].Value } else { '' }
+            Holds = if ($holds.Success) { $holds.Groups['text'].Value } else { '' }
             AtSignIn = $body -match 'AtSignIn = true'
             InBackground = $body -match 'InBackground = true'
             StoreEntry = $body -match 'StoreEntry = true'

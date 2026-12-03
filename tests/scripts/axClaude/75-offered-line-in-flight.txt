@@ -20,12 +20,12 @@ start claude {temp}\ol --claude {temp}\claude.cmd --source screen -- --model hai
 expect said Ready
 expect focus "name":"Message to Claude"
 
-# The access on, as in mcp\01-read-and-pair.
-menu Let AI tools read and open axKit
-expect state "notice":"Turn on AI tools?"
+# axClaude's read on, as in mcp\01-read-and-pair.
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axClaude?"
 wait 1100
 keys enter
-expect said AI tools on
+expect said axClaude, axKit Tools: read
 try said Not in a test run
 mcp start
 mcp call axkit_windows

@@ -82,6 +82,12 @@ forgets the master password and shows only the notice that asks for it.
   sync too), named with the time ("mine 2026-10-24 15-30-05.kdbx"); the newest 20 are kept. A change is refused when
   its backup cannot be made. Session, Back up now makes one at once; Session, Show backups in axFile opens the folder. A
   backup opens like any database (Ctrl+O), with the master password it had then.
+- **PW-4.6 A sensitive app** (`Dispatch.App.Holds`, the bundle's `mcp.md` MC-4.6, 2026-12-03): axPass records no
+  announcement for a report, so a report from it carries its commands and notices alone, no AI tool opens it, and a
+  field it marks secret is never shown to one. Its door to axKit Tools is in the window's memory, closed at every start: axKit menu, axKit Tools,
+  Open this window to axKit Tools asks first ("Open this window to axKit Tools?", Read, Read and control, Cancel),
+  and only then does the window serve the tools; Close this window to axKit Tools, or closing the window, closes it
+  again. The switches of the standard apps, Read on for all apps among them, never open it.
 
 ## 5. The engine (PW-D1)
 

@@ -168,7 +168,8 @@ public sealed partial class CommandMarkTests
             for (var i = 0; i < lines.Length; i++)
             {
                 var line = lines[i];
-                var marked = line.Contains("CommandPalette.Marked(", StringComparison.Ordinal) || line.Contains("NeverForAiTools(", StringComparison.Ordinal);
+                // WindowMenu.OpensApp marks an item that opens an app by WindowMenu.OpenMark (open, or act for an app that starts a program).
+                var marked = line.Contains("CommandPalette.Marked(", StringComparison.Ordinal) || line.Contains("NeverForAiTools(", StringComparison.Ordinal) || line.Contains("OpensApp(", StringComparison.Ordinal);
                 var made = line.Contains("new ToolStripMenuItem(", StringComparison.Ordinal) || line.Contains("ToolStripMenuItem", StringComparison.Ordinal) && line.Contains("=> new(", StringComparison.Ordinal);
                 if (made && line.Contains("(_, _) =>", StringComparison.Ordinal) && !marked)
                 {

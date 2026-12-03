@@ -87,7 +87,8 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   Let Claude help in the apps" and did nothing, which sent the user to a menu to find a switch to find a notice.
 - AH-1.4 Claude Code missing: the item says so and offers Install it now, as axClaude does (AX-2.9).
 - AH-1.5 **Not offered in axChatLocal** (2026-11-30, the second look at axChatLocal's first batch; `docs/axChatLocal/local-system.md`
-  D1, D2): an app whose row of `McpTools.NeverReadApps` carries a refusal of AI help refuses every ask in its windows
+  D1, D2): an app whose row of `Dispatch.Apps` carries a refusal of AI help (`App.NoAiHelp`, beside `Holds`; until
+  2026-12-03 a row of `McpTools.NeverReadApps`) refuses every ask in its windows
   with those words, before anything is asked or turned on: "AI help is not offered in axChatLocal: what this window holds
   stays on this computer" (`AiHelpFlow.Refused`). The item stays in the menu, as every AI item does (AH-1.3). axPass
   and axClip keep AI help: what it gets of their windows is their commands and notices alone (RP-4.2).
@@ -388,11 +389,13 @@ file of the working folder.
      three lines written by hand (`AiToolsRule.Tools`): when to use it, when not, what to say;
   4. the caution of an offered command, quoted from `AiCaution.Short` and `AiCaution.Command` (bundle AX-11.12,
      root rule 11: never written afresh), and that a No is the answer;
-  5. the limits: axPass, axClip and axChatLocal never readable (`McpTools.NeverRead`), nothing answers a question a window asks
+  5. the limits: axClip, axPass and axChatLocal sensitive apps that no tool opens (`Dispatch.SensitiveNames`), read
+     only while the user has opened that window to axKit Tools, nothing answers a question a window asks
      the user, a command that acts outside its window asks first, a refused call is not retried another way, no
      keys and no typing;
-  6. when the tools are not there: say so, and where the user turns them on (axKit menu, AI tools, Let AI tools read
-     and open axKit; the run switch beside it, asked for only when the task needs it).
+  6. when the tools are not there, or an app is closed to them: say so, and where the user opens it (axKit menu,
+     axKit Tools, axKit Tools can read this app, in that app's window; control beside it, asked for only when the
+     task needs it), as the refusal itself says.
 - AH-8.3 **It cannot drift.** The tools' names and descriptions come from the one table (`McpTools.All`), and
   `AiToolsRuleTests` fails when a tool has no guidance, when the file lacks a tool, or when the file names an
   `axkit_` tool that does not exist.

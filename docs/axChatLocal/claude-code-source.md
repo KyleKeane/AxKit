@@ -31,7 +31,8 @@ CC-2.9 to CC-2.11 and the changes to the others come from the review (section 6)
   axChat's encrypted files and read the local server's key from the environment they inherit. Nothing of this is new;
   it is now said, in the guide and in the data-flow file's Claude Code component, in these words: "Claude Code can
   read what your Windows account can read; axChat's encryption keeps out other accounts, not Claude Code."
-- CC-2.2 axChat stays never read by AI help and the AI tools, whatever the source (`McpTools.NeverReadApps`). The
+- CC-2.2 axChat stays a sensitive app, whatever the source: never read by AI help, and by axKit Tools only while the
+  user has opened its window to them, in it, until it closes (docs/axKit/mcp.md MC-4.6; until 2026-12-03 never). The
   relay's pipe (the pipe Claude Code's permission questions come back through) is not the AI tools' pipe; the rule and
   its tests tell the two apart. The relay's pipe is open to this Windows account and to AxKit.exe, with a secret that
   every process Claude Code starts inherits (SM-7.3). The never-read words follow the source: a local connection keeps

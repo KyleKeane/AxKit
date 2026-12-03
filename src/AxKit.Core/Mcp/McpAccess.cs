@@ -1,74 +1,183 @@
 namespace AxKit.Core.Mcp;
 
 /// <summary>
-/// The shape of <see cref="AppPaths.McpFile"/>: the two switches, both off until the user turns them on. A file of
-/// before 2026-12-02 also holds a <c>clients</c> list, the AI tools the user had allowed one by one; it is passed over.
+/// One app's door of axKit Tools as a word: closed, open to reading, or open to reading and control (docs/axKit/mcp.md
+/// MC-6.4). Control implies read, so there is no fourth state.
 /// </summary>
-public sealed class McpSettings
+public enum ToolsAccess
 {
-    /// <summary>Whether AI tools may read axKit's windows and open apps (docs/axKit/mcp.md MC-6.1): Let AI tools read and open axKit.</summary>
-    public bool Enabled { get; set; }
+    /// <summary>Closed: no program reads or does anything in the app's windows through axKit.</summary>
+    None,
 
-    /// <summary>Whether AI tools may run a window's commands (docs/axKit/mcp.md MC-7.2): off until the user turns it on in the axKit menu, AI tools, Let AI tools run commands.</summary>
-    public bool RunCommands { get; set; }
+    /// <summary>Programs may read what the app's windows show, and open the app.</summary>
+    Read,
+
+    /// <summary>Programs may read, and also run the windows' commands, put the focus on a form's field, and add to axTask's lists.</summary>
+    ReadAndControl,
+}
+
+/// <summary>One standard app's two switches in <see cref="AppPaths.McpFile"/>: <c>{"read": true, "control": false}</c>.</summary>
+public sealed class McpAppSwitches
+{
+    public bool Read { get; set; }
+
+    public bool Control { get; set; }
 }
 
 /// <summary>
-/// Whether AI tools may use axKit (docs/axKit/mcp.md MC-6.1, MC-6.4): the bundle's one setting, two switches, read
-/// again at every connection so that turning it off in one window ends every program's access at its next call. The
-/// two switches are the permission (the maintainer's decision of 2026-12-02): while the first is on, any program of
-/// this Windows account can read axKit's windows, and with the second run their commands; no AI tool is allowed one
-/// by one, and none is remembered. The file is changed through <see cref="SettingsFile.Change{T}"/> and is plain data
-/// (bundle AX-5.6): what it says is used, whoever wrote it. The pure parts are tested in <c>tests/AxKit.Tests</c>.
+/// The shape of <see cref="AppPaths.McpFile"/>: each standard app's two switches by its verb, every door closed until
+/// the user opens it (<c>{"apps": {"calc": {"read": true, "control": false}}}</c>). A file of before the doors per app
+/// holds the bundle's two switches, <c>enabled</c> and <c>runCommands</c>, and a file of before 2026-12-02 a
+/// <c>clients</c> list: all are passed over on read and never written again, so after the update every door is
+/// closed. An entry for a sensitive app is passed over too and never written: no file opens a sensitive app's door.
+/// </summary>
+public sealed class McpSettings
+{
+    public Dictionary<string, McpAppSwitches> Apps { get; set; } = [];
+}
+
+/// <summary>
+/// Which programs may use axKit's windows through axKit Tools (docs/axKit/mcp.md MC-6.1, MC-6.4; the maintainer's
+/// decision of 2026-12-02, docs/axKit/road-to-6.md decision 8 as revised): a door per app with two switches, read and
+/// control, control implying read. A standard app's switches are in the one file, read again at every call so that
+/// turning a door off in one window ends every program's access there at its next call; a sensitive app's door is in
+/// its window's memory alone (<c>AxKitForm</c>), and nothing here ever opens one. The switches are the permission:
+/// while an app's read is on, any program of this Windows account can read its windows, and with control run their
+/// commands; no program is allowed one by one, and none is remembered. The file is changed through
+/// <see cref="SettingsFile.Change{T}"/> and is plain data (bundle AX-5.6): what it says is used, whoever wrote it. The
+/// pure parts are tested in <c>tests/AxKit.Tests</c>.
 /// </summary>
 public static class McpAccess
 {
-    /// <summary>When the setting last changed (a switch turned on or off): what a window heard before it is never handed to a client (S-49).</summary>
+    /// <summary>When the file last changed (a switch turned on or off): what a standard app's window heard before it is never handed to a program (S-49).</summary>
     public static DateTime ChangedAtUtc => File.Exists(AppPaths.McpFile) ? File.GetLastWriteTimeUtc(AppPaths.McpFile) : DateTime.MaxValue;
 
-    /// <summary>The setting as its file holds it; both switches off when there is no file.</summary>
+    /// <summary>The switches as the file holds them; every door closed when there is no file.</summary>
     public static McpSettings Load() => Load(AppPaths.McpFile);
 
-    /// <summary>The setting in <paramref name="file"/>; both switches off when there is none.</summary>
+    /// <summary>The switches in <paramref name="file"/>; every door closed when there is none.</summary>
     public static McpSettings Load(string file) => SettingsFile.Load<McpSettings>(file, out _);
 
-    public static bool Enabled => Load().Enabled;
+    /// <summary>The apps whose doors the file holds and "for all" changes: every app that is not sensitive, in the list's order.</summary>
+    public static IEnumerable<App> StandardApps => Dispatch.Apps.Where(app => !app.Sensitive);
 
-    /// <summary>MC-7.2: whether AI tools may run commands, read from the setting's file; false whenever the access itself is off.</summary>
-    public static bool RunsCommands => RunsCommandsIn(Load());
-
-    /// <summary>MC-7.2: whether these settings let AI tools run commands: the switch on and the access itself on.</summary>
-    public static bool RunsCommandsIn(McpSettings settings) => settings is { Enabled: true, RunCommands: true };
-
-    /// <summary>MC-6.1, MC-7.2: the access turned on or off; off turns the run switch off too, so that turning the access on again never brings back running commands unsaid.</summary>
-    public static McpSettings Switched(McpSettings settings, bool enabled)
+    /// <summary>
+    /// A standard app's door as <paramref name="settings"/> hold it, by its verb in any case. Closed for a sensitive app
+    /// whatever the file says, for a word no app has, for an app with no entry, and for an entry whose read is off
+    /// (control without read counts for nothing, as the run switch without the access did before).
+    /// </summary>
+    public static ToolsAccess AccessIn(McpSettings settings, string appVerb)
     {
-        settings.Enabled = enabled;
-        if (!enabled)
+        if (Dispatch.OfVerb(appVerb) is not { Sensitive: false } app)
         {
-            settings.RunCommands = false;
+            return ToolsAccess.None;
+        }
+
+        var entry = (settings.Apps ?? []).FirstOrDefault(pair => string.Equals(pair.Key, app.Verb, StringComparison.OrdinalIgnoreCase)).Value;
+        return entry is not { Read: true } ? ToolsAccess.None : entry.Control ? ToolsAccess.ReadAndControl : ToolsAccess.Read;
+    }
+
+    /// <summary>A standard app's door, read from the file now; closed for a sensitive app (its window keeps its own).</summary>
+    public static ToolsAccess Of(string appVerb) => AccessIn(Load(), appVerb);
+
+    /// <summary>Whether any standard app's read is on in the file: axClaude then gives Claude Code the tools (MC-6.9).</summary>
+    public static bool AnyReadIn(McpSettings settings) => StandardApps.Any(app => AccessIn(settings, app.Verb) != ToolsAccess.None);
+
+    /// <summary>Whether any standard app's read is on, read from the file now.</summary>
+    public static bool AnyRead => AnyReadIn(Load());
+
+    /// <summary>Whether every standard app's door is at least <paramref name="access"/>.</summary>
+    public static bool AllAtLeast(McpSettings settings, ToolsAccess access) => StandardApps.All(app => AccessIn(settings, app.Verb) >= access);
+
+    /// <summary>The door after its read switch is turned: off from any open state (control goes with it), else on to read.</summary>
+    public static ToolsAccess ReadTurned(ToolsAccess access) => access == ToolsAccess.None ? ToolsAccess.Read : ToolsAccess.None;
+
+    /// <summary>The door after its control switch is turned: off to read alone, else on to read and control (read comes with it).</summary>
+    public static ToolsAccess ControlTurned(ToolsAccess access) => access == ToolsAccess.ReadAndControl ? ToolsAccess.Read : ToolsAccess.ReadAndControl;
+
+    /// <summary>
+    /// The settings with one standard app's door set to <paramref name="access"/>, and every entry of a sensitive app
+    /// taken out, so that a change never writes one back. Refuses a sensitive app's door: no file holds it.
+    /// </summary>
+    public static McpSettings With(McpSettings settings, string appVerb, ToolsAccess access)
+    {
+        var app = Dispatch.OfVerb(appVerb) ?? throw new ArgumentException($"No app has the verb {appVerb}.", nameof(appVerb));
+        if (app.Sensitive)
+        {
+            throw new ArgumentException($"{app.Name} is a sensitive app: its door is opened in its window alone, never in a file.", nameof(appVerb));
+        }
+
+        WithoutSensitive(settings);
+        foreach (var key in settings.Apps.Keys.Where(key => string.Equals(key, app.Verb, StringComparison.OrdinalIgnoreCase)).ToList())
+        {
+            settings.Apps.Remove(key);
+        }
+
+        settings.Apps[app.Verb] = new McpAppSwitches { Read = access != ToolsAccess.None, Control = access == ToolsAccess.ReadAndControl };
+        return settings;
+    }
+
+    /// <summary>The settings with every standard app's door set to <paramref name="access"/> (the axKit menu's actions for all apps); a sensitive app's never.</summary>
+    public static McpSettings WithAll(McpSettings settings, ToolsAccess access)
+    {
+        foreach (var app in StandardApps)
+        {
+            With(settings, app.Verb, access);
+        }
+
+        return WithoutSensitive(settings);
+    }
+
+    /// <summary>The settings with every entry of a sensitive app taken out.</summary>
+    private static McpSettings WithoutSensitive(McpSettings settings)
+    {
+        // "apps": null in a hand-written file is an empty list.
+        settings.Apps ??= [];
+        foreach (var key in settings.Apps.Keys.Where(key => Dispatch.OfVerb(key) is { Sensitive: true }).ToList())
+        {
+            settings.Apps.Remove(key);
         }
 
         return settings;
     }
 
-    /// <summary>MC-7.2: the switch Let AI tools run commands, written.</summary>
-    public static void SetRunCommands(bool on) => Change(AppPaths.McpFile, settings => settings.RunCommands = on);
+    /// <summary>One standard app's door set and written.</summary>
+    public static void Set(string appVerb, ToolsAccess access) => Change(AppPaths.McpFile, settings => With(settings, appVerb, access));
 
-    /// <summary>The access on or off, written.</summary>
-    public static void SetEnabled(bool enabled) => Change(AppPaths.McpFile, settings => Switched(settings, enabled));
+    /// <summary>Every standard app's door set and written in one write.</summary>
+    public static void SetAll(ToolsAccess access) => Change(AppPaths.McpFile, settings => WithAll(settings, access));
+
+    /// <summary>A door's state in the three words the window's title will use: "none", "read", "read and control".</summary>
+    public static string Words(ToolsAccess access) => access switch
+    {
+        ToolsAccess.Read => "read",
+        ToolsAccess.ReadAndControl => "read and control",
+        _ => "none",
+    };
+
+    /// <summary>What a window says after one app's door changed: "axCalc, axKit Tools: read".</summary>
+    public static string Said(string appName, ToolsAccess access) => $"{appName}, axKit Tools: {Words(access)}";
+
+    /// <summary>What a window says after every standard app's door changed: "Every app but axClip, axPass and axChatLocal, axKit Tools: read".</summary>
+    public static string SaidForAll(ToolsAccess access) => $"Every app but {Dispatch.SensitiveNames("and")}, axKit Tools: {Words(access)}";
+
+    /// <summary>
+    /// The explanation, said wherever a switch is turned on (the maintainer's words of 2026-12-02): what axKit Tools
+    /// are, and what axKit cannot speak for.
+    /// </summary>
+    public const string Explanation = "axKit Tools let programs running as you read or control this window through axKit; axKit cannot speak for other ways a program might watch your screen.";
 
     /// <summary>What <see cref="Change"/> throws with when nothing was written: the callers put "was not changed" before it.</summary>
     public const string NotWritten = "the setting's file could not be opened a moment ago, so it is left as it was. Try again.";
 
     /// <summary>
-    /// One change of a setting's file (<see cref="SettingsFile.Change{T}"/>). Throws <see cref="IOException"/> when
-    /// nothing was written (the file held, unreadable or read-only; repairs.md R-51): "AI tools off" and the run switch
-    /// are never said of a file that still says otherwise (review, 2026-11-27).
+    /// One change of the file (<see cref="SettingsFile.Change{T}"/>). Throws <see cref="IOException"/> when nothing was
+    /// written (the file held, unreadable or read-only; repairs.md R-51): a door is never said closed or open while the
+    /// file still says otherwise (review, 2026-11-27).
     /// </summary>
     public static void Change(string file, Action<McpSettings> change)
     {
-        if (!SettingsFile.Change(file, change))
+        if (!SettingsFile.Change<McpSettings>(file, settings => change(WithoutSensitive(settings))))
         {
             throw new IOException(NotWritten);
         }

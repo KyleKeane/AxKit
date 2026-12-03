@@ -16,9 +16,9 @@ internal sealed class ReportFlow
     private const string ReportTitle = "Report to axKit";
 
     /// <summary>
-    /// The form's text, said once as it opens; in a window of an app whose row of <see cref="McpTools.NeverReadApps"/>
-    /// has a sentence of its own for a report (axChatLocal's: nothing of the conversation is in it), that sentence after the
-    /// first part (RP-4.2).
+    /// The form's text, said once as it opens; in a window of an app that has a sentence of its own for a report
+    /// (<see cref="App.Report"/>, axChatLocal's: nothing of the conversation is in it), that sentence after the first
+    /// part (RP-4.2).
     /// </summary>
     private static string ReportText(string? ownSentence) =>
         "A report goes to axKit's maintainer. It is encrypted on your computer and stored in a private repository on GitHub; only the maintainer can read it. Nothing in it names you unless you write it. "
@@ -84,7 +84,7 @@ internal sealed class ReportFlow
         // The bundle's form (AX-8.10): the focus in the words, ready to type, the text, the explanation and
         // disclaimer, said once as it opens (rule 10), Send the default button, Ctrl+Enter from any control.
         var controls = new ReportControls(plain, full, draft, kind);
-        var own = McpTools.NeverReadOf(_form.AppVerb)?.Report;
+        var own = Dispatch.Of(_form.AppVerb).Report;
         var text = drafter is null ? ReportText(own) : AiCaution.Drafted(drafter) + " " + ReportText(own);
         _form.ShowForm(ReportTitle, text, controls.Panel, "&Send", () => SaveReport(controls), controls.Missing, Cancelled, sayText: true, byUser: byUser);
         return true;

@@ -5,13 +5,14 @@ using AxKit.Core.Mcp;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The setting up of the AI tools' access from a window (docs/axKit/mcp.md MC-6): what the items of the axKit menu's
-/// AI tools submenu do (the two switches, Add axKit to Claude Code, Read the log). The two switches are the
-/// permission (MC-6.4, the maintainer's decision of 2026-12-02): no AI tool is asked about one by one, and none is
-/// remembered. A window holds one of these (<c>AxKitForm.Mcp.cs</c> makes the submenu and calls it). It keeps nothing
-/// itself: the switches are in the AI tools' setting (<see cref="McpAccess"/>); it asks of the window its notices,
-/// its announcements and the consent. What an AI tool reads and runs in the window stays in the window base
-/// (docs/axKit/repairs.json R-15: out of the window base, 2026-11-14).
+/// The doors of axKit Tools set from a window (docs/axKit/mcp.md MC-6.1, MC-6.4): what the items of the axKit menu's
+/// axKit Tools submenu do (this app's two switches, or a sensitive window's door; the actions for all apps; Add axKit
+/// to Claude Code; Read the log). The switches are the permission (the maintainer's decision of 2026-12-02): no
+/// program is asked about one by one, and none is remembered. A window holds one of these (<c>AxKitForm.Mcp.cs</c>
+/// makes the submenu and calls it). It keeps nothing itself: a standard app's switches are in the file
+/// (<see cref="McpAccess"/>), a sensitive window's door in the window (<see cref="AxKitForm.OpenSensitiveDoor"/>); it
+/// asks of the window its notices, its announcements and the consent. What a program reads and runs in the window
+/// stays in the window base (docs/axKit/repairs.json R-15: out of the window base, 2026-11-14).
 /// </summary>
 internal sealed class AiToolsSetup
 {
@@ -22,90 +23,161 @@ internal sealed class AiToolsSetup
         _form = form;
     }
 
-    /// <summary>On: asked once, with what it allows (MC-6.1); off: at once, said.</summary>
-    public void ToggleMcp()
-    {
-        if (McpAccess.Enabled)
-        {
-            if (SetMcp(false))
-            {
-                _form.Announce("AI tools off: no AI tool can read, open or run anything in axKit, and Let AI tools run commands is off too", true);
-            }
+    /// <summary>The window's app.</summary>
+    private App App => Dispatch.Of(_form.AppVerb);
 
+    /// <summary>axKit Tools can read this app: on, asked first with what it allows (MC-6.1); off, at once and said, control going with it.</summary>
+    public void ToggleRead()
+    {
+        var now = McpAccess.Of(App.Verb);
+        if (now == ToolsAccess.None)
+        {
+            AskRead(forAll: false, ToolsAccess.Read);
             return;
         }
 
-        var claude = ClaudeCodeProgram.Find(null);
-        // The run switch as it really is: it can be turned on while the access is off, and then counts from Turn on.
-        var runs = McpAccess.Load().RunCommands
-            ? "Let AI tools run commands is on, so such a program may also run a window's commands and add items to your axTask lists, each said as it happens, a command that acts outside its window asked of you first"
-            : "A window's commands are run and items added to your axTask lists only after you also turn on Let AI tools run commands, which is off";
-        // MC-6.1, MC-6.4: what the switch allows, as it is. The two switches are the permission; no tool is asked about.
-        var text = "While this is on, any program that runs under your Windows account can read what the axKit windows show (their text, lists and status) "
-            + "and open apps: an AI tool such as Claude Code, and any other program of yours. No tool is asked about one by one: this switch is the permission. "
-            + $"{runs}; and no program reads {McpTools.NeverReadNames("or")} this way. Every call is written in the log by the window that answered it, "
-            + "with the program that asked (AI tools, Read the log). What an AI tool does with what it reads is under its maker's terms, and it may send it to its maker's service.\n\n"
-            + (claude is null
-                ? "Claude Code was not found here, so Turn on only; then add axKit to your AI tool with this command line:\n\n" + McpClaudeCode.AddCommandLine(PackageIdentity.ProgramPath!)
-                : "Turn on and add to Claude Code also adds axKit to Claude Code for every folder; a new Claude session can then use it.");
-        List<OverlayChoice> choices = claude is null
-            ? [new OverlayChoice("&Turn on", () => TurnMcpOn(addToClaude: false), IsDefault: true)]
-            : [new OverlayChoice("&Turn on and add to Claude Code", () => TurnMcpOn(addToClaude: true), IsDefault: true), new OverlayChoice("Turn on &only", () => TurnMcpOn(addToClaude: false))];
-        choices.Add(new OverlayChoice("&Cancel", IsCancel: true));
-        _form.ShowNotice(new Notice("Turn on AI tools?", text, choices).ByUser());
+        SetOne(McpAccess.ReadTurned(now));
     }
 
     /// <summary>
-    /// MC-7.2: Let AI tools run commands, on or off at once and said; kept in the AI tools' setting with the rest.
-    /// Said with what it needs while the access itself is off.
+    /// axKit Tools can control this app (MC-7.2): with read on, on or off at once and said; with read off, the read
+    /// notice first, since control implies read, and its Turn on opens both.
     /// </summary>
-    public void ToggleRunCommands()
+    public void ToggleControl()
     {
-        var on = !McpAccess.Load().RunCommands;
-        try
+        var now = McpAccess.Of(App.Verb);
+        if (now == ToolsAccess.None)
         {
-            McpAccess.SetRunCommands(on);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
-        {
-            _form.ShowFailure("The AI tools' setting was not changed: " + ex.Message);
+            AskRead(forAll: false, ToolsAccess.ReadAndControl);
             return;
         }
 
-        _form.Announce(!on
-            ? "AI tools may no longer run commands"
-            : McpAccess.Enabled
-                ? "AI tools may run commands: each is said as it runs, and one that acts outside its window asks you first. They may also add items to your axTask lists, each said as it is added"
-                : "AI tools may run commands once AI tools are on: Let AI tools read and open axKit", true);
+        SetOne(McpAccess.ControlTurned(now));
     }
 
-    private void TurnMcpOn(bool addToClaude)
+    /// <summary>
+    /// Read on, Control on or Off for all apps: every standard app's door set to <paramref name="access"/> in one write,
+    /// never a sensitive app's. Turning reading on where it was off anywhere asks first, as for one app; off, and
+    /// control where every app reads already, at once and said.
+    /// </summary>
+    public void ForAll(ToolsAccess access)
     {
-        if (!SetMcp(true))
+        if (access != ToolsAccess.None && !McpAccess.AllAtLeast(McpAccess.Load(), ToolsAccess.Read))
         {
+            AskRead(forAll: true, access);
             return;
         }
 
-        _form.Announce("AI tools on", true);
-        if (addToClaude)
-        {
-            AddToClaudeCode();
-        }
+        SetAll(access);
     }
 
-    /// <summary>The setting written; false after the notice that says why not.</summary>
-    private bool SetMcp(bool on)
+    /// <summary>
+    /// The notice before reading is turned on, for this app or for all (MC-6.1): the explanation, what it allows as it
+    /// is, that every call is in the log, for all that the sensitive apps are not touched, and Add to Claude Code.
+    /// <paramref name="access"/> is what Turn on sets: read, or read and control when the user asked for control.
+    /// </summary>
+    private void AskRead(bool forAll, ToolsAccess access)
+    {
+        var claude = ClaudeCodeProgram.Find(null);
+        var control = access == ToolsAccess.ReadAndControl;
+        var which = forAll ? "the axKit windows" : $"the {App.Name} windows";
+        var lists = forAll || App.Verb == Dispatch.AxTask ? " and add items to your axTask lists" : string.Empty;
+        // MC-7.2: control as it will be after Turn on.
+        var runs = control
+            ? $"Control is turned on with it, so such a program may also run the windows' commands{lists}, each said as it happens, a command that acts outside its window asked of you first."
+            : $"The windows' commands are run{(lists.Length > 0 ? " and items added to your axTask lists" : string.Empty)} only after you also turn on control ({(forAll ? "Control on for all apps, or axKit Tools can control this app in an app's window" : "axKit Tools can control this app")}), which is off.";
+        var untouched = forAll ? $" {Dispatch.SensitiveNames("and")} are not touched: each is opened only in its own window, by you, until that window closes." : string.Empty;
+        var text = $"{McpAccess.Explanation}\n\n"
+            + $"While it is on, any program that runs under your Windows account can read what {which} show (their text, lists and status) and open {(forAll ? "these apps" : App.Name)}: "
+            + "an AI tool such as Claude Code, and any other program of yours. No program is asked about one by one: this switch is the permission. "
+            + $"{runs}{untouched} Every call is written in the log by the window that answered it, with the program that asked (axKit Tools, Read the log). "
+            + "What an AI tool does with what it reads is under its maker's terms, and it may send it to its maker's service.\n\n"
+            + (claude is null
+                ? "Claude Code was not found here, so Turn on only; then add axKit to your AI tool with this command line:\n\n" + McpClaudeCode.AddCommandLine(PackageIdentity.ProgramPath!)
+                : "Turn on and add to Claude Code also adds axKit to Claude Code for every folder; a new Claude session can then use it.");
+        void TurnOn(bool addToClaude)
+        {
+            if (forAll ? SetAll(access) : SetOne(access))
+            {
+                if (addToClaude)
+                {
+                    AddToClaudeCode();
+                }
+            }
+        }
+
+        List<OverlayChoice> choices = claude is null
+            ? [new OverlayChoice("&Turn on", () => TurnOn(addToClaude: false), IsDefault: true)]
+            : [new OverlayChoice("&Turn on and add to Claude Code", () => TurnOn(addToClaude: true), IsDefault: true), new OverlayChoice("Turn on &only", () => TurnOn(addToClaude: false))];
+        choices.Add(new OverlayChoice("&Cancel", IsCancel: true));
+        _form.ShowNotice(new Notice(forAll ? "Let axKit Tools read all apps?" : $"Let axKit Tools read {App.Name}?", text, choices).ByUser());
+    }
+
+    /// <summary>This app's door written and said; false after the notice that says why not.</summary>
+    private bool SetOne(ToolsAccess access)
     {
         try
         {
-            McpAccess.SetEnabled(on);
-            return true;
+            McpAccess.Set(App.Verb, access);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            _form.ShowFailure("The AI tools' setting was not changed: " + ex.Message);
+            _form.ShowFailure("axKit Tools were not changed: " + ex.Message);
             return false;
         }
+
+        _form.Announce(McpAccess.Said(App.Name, access), true);
+        return true;
+    }
+
+    /// <summary>Every standard app's door written in one write and said; false after the notice that says why not.</summary>
+    private bool SetAll(ToolsAccess access)
+    {
+        try
+        {
+            McpAccess.SetAll(access);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _form.ShowFailure("axKit Tools were not changed: " + ex.Message);
+            return false;
+        }
+
+        _form.Announce(McpAccess.SaidForAll(access), true);
+        return true;
+    }
+
+    /// <summary>
+    /// Open this window to axKit Tools (a sensitive app, MC-4.6): the notice that names what the window holds and what
+    /// opening it means, its answers Read (the default), Read and control, and Cancel; Read or Read and control opens
+    /// this window's door until it closes. The only way a sensitive window's door opens (<c>SensitiveDoorTests</c>).
+    /// Not <c>ByUser</c>: its answering keys are held as for a notice that came by itself, however it was opened.
+    /// </summary>
+    public void OpenThisWindow()
+    {
+        var app = App;
+        var text = $"{app.Holds} While it is open, programs running as you can read what this window shows through axKit. "
+            + "An AI assistant may send what it reads to its maker. It lasts until this window closes.\n\n"
+            + McpAccess.Explanation;
+        void Open(ToolsAccess access)
+        {
+            _form.OpenSensitiveDoor(access);
+            _form.Announce(McpAccess.Said(app.Name, access), true);
+        }
+
+        _form.ShowNotice(new Notice("Open this window to axKit Tools?", text,
+        [
+            new OverlayChoice("&Read", () => Open(ToolsAccess.Read), IsDefault: true),
+            new OverlayChoice("Read &and control", () => Open(ToolsAccess.ReadAndControl)),
+            new OverlayChoice("&Cancel", IsCancel: true),
+        ]));
+    }
+
+    /// <summary>Close this window to axKit Tools: at once, and said; the window's pipe stops.</summary>
+    public void CloseThisWindow()
+    {
+        _form.CloseSensitiveDoor();
+        _form.Announce(McpAccess.Said(App.Name, ToolsAccess.None), true);
     }
 
     /// <summary>

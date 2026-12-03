@@ -148,19 +148,23 @@ The conditions:
 6. **In the AI tools mode** (`--ai-tools`, `user-workflows.md` WF-9) a `do` step whose command the tools may run
    without asking goes through the AI tool's row instead, as the AI client the runner is; an act command stays
    on the keyboard, since nothing answers the question for the user.
-7. **axPass, axClip and axChatLocal answer no AI tool.** Their windows serve no pipe; should one be reached, it refuses in
-   its row's words of `McpTools.NeverReadApps`: "axPass's commands are never run by AI tools: its windows hold
-   passwords. The user runs them." (`McpRun.NeverRun`.)
-8. **Never for AI tools: the switches that decide what an AI may do.** The whole axKit, AI tools submenu (Let AI
-   tools read and open axKit, Let AI tools run commands, Add axKit to Claude Code, Read the log) and
-   AI help's Use Claude in axKit and Folders Claude may read are not listed to an AI tool and cannot be named by one:
-   "The window has no command <name>". A client never widens its own access. (`CommandPalette.NeverForAiTools`.)
+7. **A sensitive window answers no AI tool while its door is closed** (axClip, axPass and axChatLocal, `mcp.md`
+   MC-4.6). Closed, their windows serve no pipe; should one be reached, it refuses: "axKit Tools are closed for axPass,
+   a sensitive app: only the user opens it, in its window." (`McpRun.Closed`.) The door is opened only by the user, in
+   that window, until it closes.
+8. **Never for AI tools: the switches that decide what an AI may do.** The whole axKit, axKit Tools submenu (axKit
+   Tools can read this app, axKit Tools can control this app, Open and Close this window to axKit Tools, the three
+   actions for all apps, Add axKit to Claude Code, Read the log), AI help's Use Claude in axKit and Folders Claude may
+   read, and every item that opens a sensitive app (`WindowMenu.OpensApp`) are not listed to an AI tool and cannot be
+   named by one: "The window has no command <name>". A client never widens its own access.
+   (`CommandPalette.NeverForAiTools`.)
 9. **Never for AI tools: a key with no menu item.** Its meaning depends on the focus, which the client does not hold
    (`mcp.md` MC-D5). It is not listed.
-10. **The two switches.** Let AI tools read and open axKit must be on;
-    otherwise every tool is refused (the switches are the permission, MC-6.4: no client is paired). Let AI tools run commands must be on as well; otherwise:
-    "The user has not allowed AI tools to run commands in axKit. The user allows it in any axKit window: axKit menu,
-    AI tools, Let AI tools run commands." Both are off at first, and turning the first off turns the second off.
+10. **This app's two switches.** axKit Tools can read this app must be on; otherwise every tool is refused, "axKit
+    Tools are closed for axCalc: axKit menu, axKit Tools, axKit Tools can read this app." (each app's door is the
+    permission, MC-6.4: no client is paired). axKit Tools can control this app must be on as well; otherwise:
+    "axKit Tools cannot control axCalc: axKit menu, axKit Tools, axKit Tools can control this app." Both are off at
+    first, and turning read off turns control off. In a sensitive window the door's Read and control stands for both.
 11. **Never under the user's hands.** While the window is in front and the user pressed a key or moved the mouse
     within the last 3 seconds, the run is refused: "The user is working in this window right now ...: Try again in a
     moment." The user's own Yes to an act is not held to this. A window that is hidden by its own close answers
@@ -170,7 +174,7 @@ The conditions:
 13. **After a No, the window asks no more for a minute**, whichever client asks: "The user denied running a command a
     moment ago; this window asks no more within a minute."
 14. **A Yes runs only what was asked.** At the Yes the window checks again: the selection is the one the question
-    named (by its identity, not its few words), Let AI tools run commands is still on, no notice came, the menu item
+    named (by its identity, not its few words), the app's control is still on, no notice came, the menu item
     is still offered. Otherwise it says "<command> not run: <reason>" ("Delete not run: the selection changed").
 15. **Heard and kept.** Every run by an AI tool is said in its window; a window that is not in front also chimes
     and flashes on the taskbar, once for a burst; every call is a line of the user's log. No AI tool presses a key or
@@ -287,7 +291,7 @@ Each origin, by function and file, down to the code that runs the command.
     `CommandGate.Decide` once the name gave an entry and its mark. A typed data tool that changes something asks the
     same conditions of the window through `McpChangeRefusal`, after its own checks of the app and the switch. The
     order in which the gate asks is the order the code asked before, and decides which words a client gets when two
-    conditions hold at once: the app, Let AI tools run commands, the key test, a notice, a Windows dialog, the user's
+    conditions hold at once: a sensitive window's door, the app's control, the key test, a notice, a Windows dialog, the user's
     hands, then the name, then the minute after a No. `CommandGateTests` holds every pair
     (`Of_two_conditions_that_hold_at_once_the_AI_tool_gets_the_earlier_one_s_refusal`), and each reason's sentence,
     by its constant or word for word.

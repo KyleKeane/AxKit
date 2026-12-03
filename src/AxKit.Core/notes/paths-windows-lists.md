@@ -64,7 +64,8 @@
   else the first row of that label gains the chord in `Also`; keys of one label with no menu row are one row, the
   first its key), and for each row `Now`, the first of its chords that would run it at this moment (a menu row's chord
   acts when no command has it or one that has it acts; a row of keys alone has a chord only when the first command
-  acting on it carries the row's label). `Ai` is false for every row of an app of `McpTools.NeverRead`. `Write` gives
+  acting on it carries the row's label). A row's `ai` is the item's own answer (`CommandPalette.ForAiTools`), the
+  same for a sensitive app, whose window's door decides at run time (mcp.md MC-4.6, 2026-12-03). `Write` gives
   the one line the automation channel answers `commands data` with (`WindowCommands`, its rows `ListedCommand`) and
   `Read` reads it back, null for any answer that is no listing (the palette's lines, an error, a JSON string). The
   window side is `AxKit.Forms/AxKitForm.Commands.cs`.

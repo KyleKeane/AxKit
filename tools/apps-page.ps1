@@ -67,6 +67,9 @@ foreach ($app in $apps) {
     $what = if ($app.Description.StartsWith($app.Name + ', ')) { $app.Description.Substring($app.Name.Length + 2) } else { $app.Description }
     $lines.Add("- What: $what.")
     if ($app.AccessLayerFor) { $lines.Add("- Access layer for: $($app.AccessLayerFor), which must be installed; the app reaches the network only through it.") }
+    # The one field that makes an app sensitive (Dispatch.App.Holds, docs/axKit/mcp.md MC-4.6).
+    if ($app.Holds) { $lines.Add("- Sensitive: $($app.Holds) Its door of axKit Tools is opened only in its window, by the user, until that window closes; never by a file, by the actions for all apps or by a tool.") }
+    else { $lines.Add('- axKit Tools: a standard app, its two switches (read, control) in the axKit menu of its windows.') }
     $facts = @("command ``axkit $($app.Verb)``", "opens $($opens[$app.Opens])")
     if ($keyOf.ContainsKey($app.Name)) { $facts = @("key $($keyOf[$app.Name]) in every axKit window") + $facts }
     if ($app.AtSignIn) { $facts += 'runs in the background from sign-in' }

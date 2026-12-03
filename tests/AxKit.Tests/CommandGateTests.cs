@@ -265,11 +265,13 @@ public sealed partial class CommandGateTests
     }
 
     [Fact]
-    public void AiTool_condition_7_axPass_and_axClip_answer_no_AI_tool()
+    public void AiTool_condition_7_a_sensitive_window_whose_door_is_closed_answers_no_tool()
     {
         Never(CommandRefusal.AppNeverRun, CommandOrigin.AiTool, Calm with { AppServesNoAiTool = true });
-        Assert.Equal(McpRun.AppRefusal(Dispatch.AxPass), McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxPass, null));
-        Assert.Equal(McpRun.AppRefusal(Dispatch.AxClip), McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxClip, null));
+        Assert.Equal(McpRun.Closed(Dispatch.AxPass), McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxPass, null));
+        Assert.Equal(McpRun.Closed(Dispatch.AxClip), McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxClip, null));
+        // A standard app's closed door is the pipe's own answer, before the gate.
+        Assert.Throws<ArgumentOutOfRangeException>(() => McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxDown, null));
     }
 
     [Fact]
@@ -286,11 +288,11 @@ public sealed partial class CommandGateTests
         Never(CommandRefusal.NoMenuItem, CommandOrigin.AiTool, Calm with { KeyOnly = true });
 
     [Fact]
-    public void AiTool_condition_10_the_two_switches_must_both_be_on()
+    public void AiTool_condition_10_this_app_s_read_and_control_must_both_be_on()
     {
         Never(CommandRefusal.AiToolsOff, CommandOrigin.AiTool, Calm with { AiToolsOff = true });
         Never(CommandRefusal.RunCommandsOff, CommandOrigin.AiTool, Calm with { RunCommandsOff = true });
-        Assert.Equal(McpRun.SwitchOff, McpRun.Refusal(CommandRefusal.RunCommandsOff, Dispatch.AxDown, null));
+        Assert.Equal(McpRun.ControlOff(Dispatch.AxDown), McpRun.Refusal(CommandRefusal.RunCommandsOff, Dispatch.AxDown, null));
         // The switches are about AI tools alone.
         RunsWhateverTheMark(CommandOrigin.Key, Calm with { AiToolsOff = true, RunCommandsOff = true });
     }

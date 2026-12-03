@@ -1,0 +1,85 @@
+# Workflow: Open a sensitive window to axKit Tools until it closes
+# docs/axKit/mcp.md MC-4.6: axClip, axPass and axChatLocal are sensitive apps. A window of theirs is closed to axKit
+# Tools until the user opens it, in that window, with the axKit menu's Open this window to axKit Tools and the answer
+# to its notice; nothing else opens it (no file, no action for all apps, no tool), and it closes with the menu or with
+# the window. axChatLocal stands in for the three: its window needs no server to open, and before a connection it
+# shows nothing of the user's (axClip would show what the user copied in this session, on the shared clipboard). The
+# door is opened here as the user opens it, with the menu and a key; the runner is the MCP client.
+file home\AxKit\axChatLocal.json {"checkForUpdates": false}
+start chatlocal
+expect state "notice":"Connect"
+# The connection form opened by itself and holds its keys for a moment (bundle AX-6.4).
+wait 1100
+keys escape
+expect state "notice":null
+
+# Check: A sensitive window is closed to axKit Tools until the user opens it
+# MC-4.6: closed at its start; the list of apps names it sensitive, and no tool opens it.
+mcp start
+mcp call axkit_windows
+refuse mcp axChatLocal
+mcp call axkit_apps
+expect mcp "tools": "sensitive: only the user opens it, in its window"
+mcp call axkit_open {"app":"chatlocal"}
+expect mcp error: axKit Tools are closed for axChatLocal, a sensitive app: only the user opens it, in its window.
+
+# Check: Read on for all apps leaves a sensitive window closed
+# MC-6.1: the actions for all apps set every standard app and never a sensitive one, from a sensitive window too.
+menu Read on for all apps
+expect state "notice":"Let axKit Tools read all apps?"
+wait 1100
+keys enter
+expect said Every app but axClip, axPass and axChatLocal, axKit Tools: read
+try said Not in a test run
+mcp call axkit_windows
+refuse mcp axChatLocal
+
+# Goal: Open this window to axKit Tools
+# MC-4.6: the notice names what the window holds and what opening it means, its answers Read (the default), Read and
+# control, and Cancel. It holds its keys however it was opened.
+menu Open this window to axKit Tools
+expect state "notice":"Open this window to axKit Tools?"
+expect state This window holds a private conversation with a language model
+expect state It lasts until this window closes.
+wait 1100
+keys enter
+expect said axChatLocal, axKit Tools: read
+
+# Check: While it is open the window is listed and read, and its commands are not run
+# Read alone: the window answers its reads; a command is refused in the sensitive app's own words.
+mcp call axkit_windows
+expect mcp "app": "axChatLocal"
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp axChatLocal
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Connect..."}
+expect mcp error: axKit Tools cannot control axChatLocal, a sensitive app: only the user opens it for control, in its window.
+
+# Goal: Close this window to axKit Tools
+# At once and said; the window's pipe stops, so it is listed nowhere and its id answers nothing.
+menu Close this window to axKit Tools
+expect said axChatLocal, axKit Tools: none
+mcp call axkit_windows
+refuse mcp axChatLocal
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp error: No such window
+
+# Check: The door opened again closes with the window
+# Opened once more, then the window closed: a new window of the app starts closed.
+menu Open this window to axKit Tools
+expect state "notice":"Open this window to axKit Tools?"
+wait 1100
+keys enter
+expect said axChatLocal, axKit Tools: read
+mcp call axkit_windows
+expect mcp "app": "axChatLocal"
+close
+expect closed
+start chatlocal
+expect state "notice":"Connect"
+mcp call axkit_windows
+refuse mcp axChatLocal
+
+# Check: Every call is in the log
+# MC-6.6: the reads the open window answered are written by it; the refusals by the broker.
+run findstr /c:"axkit_window_state" home\AxKit\mcp-audit.log
