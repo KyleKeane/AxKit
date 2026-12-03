@@ -30,6 +30,8 @@ do Ask about this window
 expect state "notice":"Before Claude helps in axKit"
 keys tab
 expect said I understand
+# The reminder, opened a second time, holds its keys for a second again (bundle AX-6.4).
+wait 1100
 keys enter
 expect said ! Check the box first
 keys space
@@ -37,6 +39,7 @@ expect said ! checked
 keys enter
 expect said ! Claude on
 expect focus Your question about this window
+wait 1100
 keys escape
 expect focus notes.md
 
@@ -63,7 +66,8 @@ expect focus Ask more about this answer
 type and back on
 keys enter
 expect state Claude says
-# Escape closes the answer; the focus is back in the text.
+# Escape closes the answer; the focus is back in the text. (A notice holds its keys for a second, bundle AX-6.4.)
+wait 1100
 keys escape
 expect focus notes.md
 
@@ -71,6 +75,7 @@ expect focus notes.md
 # Escape in the question field asks nothing.
 do Ask about this window
 expect focus Your question about this window
+wait 1100
 keys escape
 expect focus notes.md
 
@@ -78,10 +83,12 @@ expect focus notes.md
 # AX-8.15: both keys of the command, each from the text.
 keys ctrl+slash
 expect focus Your question about this window
+wait 1100
 keys escape
 expect focus notes.md
 keys shift+f1
 expect focus Your question about this window
+wait 1100
 keys escape
 expect focus notes.md
 
@@ -90,6 +97,7 @@ expect focus notes.md
 menu Folders Claude may read
 expect state No folders yet
 expect state axKit\Claude
+wait 1100
 keys escape
 expect focus notes.md
 

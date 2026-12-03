@@ -203,6 +203,8 @@ expect focus Message to Claude
 # chrome row (the mode line, Claude's "Removed 1 invisible character" row) as a line of the conversation.
 # (This failed on an earlier build and passes since; with Claude Code 2.1.326 on 2026-11-16.)
 close
+# The window has closed, and saved its settings, before the file is written anew.
+expect closed
 file home\AxKit\axClaude.json {"checkForUpdates":false}
 mkdir fast
 start claude {temp}\fast --source screen -- --model haiku --effort low

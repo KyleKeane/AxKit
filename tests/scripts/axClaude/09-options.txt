@@ -140,6 +140,7 @@ refuse said second
 # Ctrl+Shift+R: nothing of the conversation is spoken again, "Ready", and the next reply is spoken.
 keys ctrl+shift+r
 expect state "notice":"Force Claude to restart?"
+wait 1100
 keys enter
 expect said Restarting
 expect said Ready
@@ -218,6 +219,7 @@ keys tab
 expect focus Close
 keys tab
 expect focus Keyboard shortcuts
+wait 1100
 keys escape
 expect state "notice":null
 expect focus Message to Claude
@@ -228,8 +230,10 @@ keys alt+2 ctrl+home down
 expect focus "value":"System: Recording to 
 do Keyboard shortcuts
 expect state "notice":"Keyboard shortcuts"
+# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
 keys escape
-expect focus "value":"System: Recording to 
+expect focus "value":"System: Recording to
 # Goal: Read the user guide
 # Step 6: Help, User guide: "axClaude user guide" first; h moves by heading, "No next heading" at the end; Escape.
 menu User guide
@@ -242,6 +246,7 @@ keys shift+h
 expect said heading level
 keys ctrl+end h
 expect said ! No next heading
+wait 1100
 keys escape
 expect state "notice":null
 # Goal: Read the version, the licence and the axKit guide
@@ -252,15 +257,19 @@ expect state "noticeText":"axKit
 expect state axClaude
 expect state axStart
 expect state Latest release on GitHub
+# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
 keys escape
 expect state "notice":null
 # Goal: Read the licence
 menu Licence
 expect state "notice":"Licence"
+wait 1100
 keys escape
 # Goal: Read the attribution
 menu Attribution
 expect state "notice":"Attribution"
+wait 1100
 keys escape
 # Goal: Read the axKit guide
 menu axKit guide
@@ -274,6 +283,7 @@ keys h
 expect said If a key does nothing
 keys h
 expect said Update
+wait 1100
 keys escape
 expect state "notice":null
 # Step 7, the web pages, open the browser on the user's desktop (manual). Step 8, Export conversation, goes through the

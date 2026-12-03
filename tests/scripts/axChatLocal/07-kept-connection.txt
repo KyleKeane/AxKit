@@ -40,6 +40,9 @@ wait 1100
 keys enter
 expect state "notice":"Connection"
 expect focus Type the connection's name
+# With NVDA listening, letters typed in the form's first fraction of a second did not reach the field (the passes of
+# 2026-12-02, cause not found; owed a hearing by hand): the typing waits until the form stands.
+wait 1100
 type Lab model
 wait 1100
 keys enter

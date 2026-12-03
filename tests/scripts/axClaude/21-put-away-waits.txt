@@ -67,6 +67,8 @@ expect focus "name":"Message to Claude"
 # 21.3 Claude stops while the window is hidden (/exit, hidden at once): said when the window is brought up.
 said
 type /exit
+# The message field holds its Enter for a second after the offer closed (bundle AX-6.4).
+wait 1100
 keys enter
 close
 expect state "visible":false

@@ -61,6 +61,8 @@ expect state safety checks refused it, so run it with care
 expect state Why axAutomate offers it
 expect state A check of the question.
 expect state echo: prints its words
+# The explanation holds its keys for a second after it opens (bundle AX-6.4).
+wait 1100
 keys enter
 expect focus 1. Explain this command
 
