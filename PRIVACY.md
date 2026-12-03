@@ -287,8 +287,13 @@ Turning the access off ends access at the next call and turns Let AI tools run c
 - **Two key files of earlier versions**: `%LOCALAPPDATA%\AxKit\settings-seal.key` and `mcp.key` beside it, made by
   5.9.0 to 5.10.0 for a seal on the settings. This version neither reads nor writes them; you can delete them, and
   the `.changed` copies of settings files those versions left beside the settings.
-- **The files you accepted in Claude's working folder**: `%APPDATA%\AxKit\ai-folder-files.json`, with the folder, each
-  file's path and a hash of it, never a file's text.
+- **Your yeses inside the apps**: `%APPDATA%\AxKit\consent.json`, beside your agreements to programs and updates: the
+  folders you let axClaude start Claude Code in, the repositories you let axGIT run git in (with an identity of the
+  repository's `.git`), the actions of an axTask list you accepted (a hash alone, nothing of the list) and the files
+  you accepted in Claude's working folder (each file's path and a hash of it, never a file's text). Help, About,
+  Licence lists them all. Earlier versions kept these in the apps' settings files and in
+  `%APPDATA%\AxKit\ai-folder-files.json`; this version neither reads nor writes them there, and you can delete that
+  file.
 - **A file of earlier versions**: `%APPDATA%\AxKit\reports-written.json`, the names of the reports the report form
   had saved. This version neither reads nor writes it: what waits in your reports folder is sent with your next
   report, so keep nothing there that is not a report of yours. You can delete the file.

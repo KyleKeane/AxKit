@@ -217,8 +217,10 @@ agreement (AX-11.4) asked the first time.
   axHelp writes it, which is not asked about while it holds that text). When there is one, axHelp's own window
   comes up with the notice "Claude's working folder holds files that can run commands" (AH-7.8's text), before
   Claude Code starts: Open the folder (the notice stays open), Start anyway and remember these files, and Cancel,
-  the answer to Enter and Escape, which starts nothing and puts the window back out of sight when it was. When
-  there is none, nothing is said and nothing is asked. The start ahead of HE-2.7 never starts in such a folder: it
+  the answer to Enter and Escape, which starts nothing and puts the window back out of sight when it was. Remember
+  keeps each file as an agreement of AI help in the bundle's consent file, with its content's hash (bundle
+  AX-11.5a, `AiFolderCheck.Accept`, since 2026-12-02); one the file did not take is written to the log alone and
+  asked about at the next start. When there is none, nothing is said and nothing is asked. The start ahead of HE-2.7 never starts in such a folder: it
   writes one log line and leaves the start to the user's next ask, which shows the notice. A conversation that is
   already running is brought up as before, without a check. Pure part tested in `HelpTests` and
   `tests/AxKit.Tests/AiFolderCheckTests`; the notice itself is owed a window check and a hearing with NVDA (no

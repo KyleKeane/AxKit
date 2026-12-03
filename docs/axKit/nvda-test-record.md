@@ -862,8 +862,9 @@ nothing was heard. Still owed:
 2. By ear, in any window started while its settings file is held by another program: the notice ends its first
    sentence with "Nothing is saved until the app is started again.", and the first change says the not-saved sentence
    with the same words after it.
-3. By ear, in axClaude over the stream, with axClaude.json read-only, New session, Choose a conversation to resume, in
-   a folder not yet trusted: Start Claude Code, then a conversation chosen: Claude Code starts with no second question.
+3. By ear, in axClaude over the stream, with consent.json read-only (axClaude.json until batch Q2c), New session,
+   Choose a conversation to resume, in a folder not yet trusted: Start Claude Code, then a conversation chosen:
+   Claude Code starts with no second question.
 
 ## Owed: a settings file that was not read or not written (batch Q2b's fix round, 2026-12-02)
 
@@ -873,10 +874,27 @@ the file did not take is said as not done, and a yes it did not take starts Clau
 last folder after it says the folder. Held by `SettingsChangeTests`, `ReportSenderTests` and
 `tests/scripts/axClaude/84-stream-trust-not-written.txt`, played on the hidden desktop; nothing was heard. Still owed:
 
-1. By ear, in axClaude over the stream, with axClaude.json read-only: Session, Forget this folder's trust says "Trust
-   of <folder> not forgotten: the settings file could not be written" after the system line that the settings could
-   not be saved.
+1. By ear, in axClaude over the stream, with consent.json read-only (since batch Q2c; axClaude.json before): Session,
+   Forget this folder's trust says "Trust of <folder> not forgotten: the consent file could not be written" after
+   the system line "Your yes could not be remembered: the consent file could not be written. ...".
 2. By ear, in axFile: Enter on a folder says the folder, its count and the entry as before.
+
+## Owed: a yes the user gave lives in the consent file (batch Q2c, 2026-12-02)
+
+`docs/axKit/SPEC.md` AX-11.5a: axClaude's trusted folders, axGIT's answers, axTask's accepted list actions and AI
+help's accepted files are agreements in `consent.json`, read fresh at every decision, axClaude's also after the choice
+of a conversation to resume; a yes the file did not take says "Your yes could not be remembered: the consent file
+could not be written. It counts this once, and you are asked again next time." Held by `ConsentTests`,
+`FolderTrustTests`, `GitSettingsTests`, `ActionKeysTests`, `AiFolderCheckTests` and
+`tests/scripts/axClaude/84-stream-trust-not-written.txt` and `85-stream-trust-at-the-resume-choice.txt`, played on
+the hidden desktop; nothing was heard. Still owed:
+
+1. By ear, in axGIT, with consent.json read-only: Trust on a new repository: the Settings notice with the sentence
+   above, then "Trusted" and the repository open; closed and opened again, the question comes again.
+2. By ear, in axTask, with consent.json read-only: the second press of a move key, or Run it, and do not ask again:
+   the Settings notice with the sentence above, and the action done that once.
+3. By ear: Help, About, Licence after a folder trusted, a repository trusted and an action accepted: one line each
+   under "What you have agreed to on this computer", read in an order that makes sense.
 
 ## Owed: a text field keeps its caret when the focus comes back (2026-12-02)
 

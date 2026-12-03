@@ -28,6 +28,65 @@ public sealed class ConsentTests
         Directory.Delete(Path.GetDirectoryName(file)!, recursive: true);
     }
 
+    /// <summary>
+    /// AX-11.5a (2026-12-02): a yes with a mark (a repository's identity, a file's hash) counts only with that mark;
+    /// agreeing again replaces it whatever its mark; an agreement without one is not one with a mark; the mark is not
+    /// written for an agreement without it; and a withdrawal answers whether the file took it.
+    /// </summary>
+    [Fact]
+    public void An_agreement_with_a_mark_counts_for_that_mark_alone()
+    {
+        using var temp = new AxKit.TestShared.TempFolder("axkit-consent");
+        var file = Path.Combine(temp.Path, "consent.json");
+        Assert.True(Consent.Record(file, "axGIT", "Git in the repository C:\\repo", "6.0.0", new DateTime(2026, 12, 2), "NTFS 1 2"));
+        Assert.True(Consent.Given(file, "axGIT", "Git in the repository C:\\repo", "NTFS 1 2"));
+        Assert.False(Consent.Given(file, "axGIT", "Git in the repository C:\\repo", "ntfs 1 2"));
+        Assert.False(Consent.Given(file, "axGIT", "Git in the repository C:\\repo"));
+
+        Assert.True(Consent.Record(file, "axGIT", "Git in the repository C:\\repo", "6.0.0", new DateTime(2026, 12, 2), "NTFS 1 3"));
+        Assert.Equal("NTFS 1 3", Assert.Single(Consent.Read(file)).Mark);
+        Assert.True(Consent.Record(file, "axGIT", "Git", "6.0.0", new DateTime(2026, 12, 2)));
+        Assert.False(Consent.Given(file, "axGIT", "Git", "NTFS 1 3"));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), "\"mark\""));
+
+        Assert.True(Consent.Withdraw(file, "axGIT", "Git in the repository C:\\repo"));
+        Assert.False(Consent.Given(file, "axGIT", "Git in the repository C:\\repo", "NTFS 1 3"));
+        File.SetAttributes(file, FileAttributes.ReadOnly);
+        try
+        {
+            Assert.False(Consent.Withdraw(file, "axGIT", "Git"));
+            Assert.True(Consent.Given(file, "axGIT", "Git"));
+        }
+        finally
+        {
+            File.SetAttributes(file, FileAttributes.Normal);
+        }
+    }
+
+    /// <summary>The file's own bound (2026-12-02, in place of axTask's 500): the newest <see cref="Consent.MaxItems"/> agreements, the oldest going first.</summary>
+    [Fact]
+    public void The_file_keeps_its_newest_agreements_to_a_bound_the_oldest_going_first()
+    {
+        using var temp = new AxKit.TestShared.TempFolder("axkit-consent");
+        var file = temp.File("consent.json", "{}");
+        AxKit.TestShared.SettingsText.Change(file, whole =>
+        {
+            var items = new System.Text.Json.Nodes.JsonArray();
+            for (var i = 0; i < Consent.MaxItems; i++)
+            {
+                items.Add(new System.Text.Json.Nodes.JsonObject { ["app"] = "axTask", ["target"] = "an action of a list, " + i, ["version"] = "1", ["when"] = "2026-12-02T00:00:00" });
+            }
+
+            whole["items"] = items;
+        });
+        Assert.True(Consent.Given(file, "axTask", "an action of a list, 0"));
+        Assert.True(Consent.Record(file, "axTask", "the newest", "1", new DateTime(2026, 12, 2)));
+        Assert.Equal(Consent.MaxItems, Consent.Read(file).Count);
+        Assert.False(Consent.Given(file, "axTask", "an action of a list, 0"));
+        Assert.True(Consent.Given(file, "axTask", "an action of a list, 1"));
+        Assert.True(Consent.Given(file, "axTask", "the newest"));
+    }
+
     [Fact]
     public void An_agreement_is_not_said_recorded_when_the_file_was_passed_over()
     {

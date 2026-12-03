@@ -149,9 +149,9 @@ internal sealed partial class MainForm
     /// </summary>
     private void StartStream(string claude)
     {
-        var trustRead = _trustRead;
-        _trustRead = false;
-        if (_streamModel is not { } model || _folder is not { } folder)
+        var unsavedYes = _unsavedYes;
+        _unsavedYes = false;
+        if (_streamModel is null || _folder is not { } folder)
         {
             return;
         }
@@ -165,41 +165,60 @@ internal sealed partial class MainForm
             return;
         }
 
-        if (PackageIdentity.ProgramPath is not { } program)
+        if (PackageIdentity.ProgramPath is null)
         {
             StreamNotStarted("Claude Code was not started over its stream: axKit could not tell where its own program file is.");
             return;
         }
 
         // SM-7.1: Claude Code's own window asks before it works in a folder it has not seen; its stream does not. So
-        // the window asks, with no as the default, once for a folder: its yes is remembered for the folder in the
-        // settings (CC-D5, 2026-12-01; until then once in the life of the window), until the user forgets it. The list
-        // is the file's as it is now, read fresh off the window's thread first (the second look at 1efae85d, M1): a
-        // folder another window forgot since this one started is not trusted here, nor any in a file that does not read.
-        if (!trustRead)
+        // the window asks, with no as the default, once for a folder: its yes is remembered for the folder as an
+        // agreement in the consent file (CC-D5, 2026-12-01, in the settings until 2026-12-02, bundle AX-11.5a; until
+        // then once in the life of the window), until the user forgets it. The file is read fresh off the window's
+        // thread at every start, the choice of a conversation to resume included (the second look at 1efae85d, M1;
+        // the closing look at b7f4b8ba, M): a folder forgotten in another window since this one started is not trusted
+        // here, nor any in a file that does not read. The window keeps no copy of it. The one exception is a yes given
+        // in this window for this very start that the file did not take (<see cref="_unsavedYes"/>): it was never in
+        // the file, so no other window can have taken it back.
+        if (unsavedYes)
         {
-            var path = SettingsPath;
-            var reading = ++_streamStarts;
-            Task.Run(() =>
-            {
-                var trusted = AppSettings.Load(path, out _).TrustedFolders;
-                Post(() =>
-                {
-                    // A stop, a restart or a close while the file was read: this start is over.
-                    if (reading == _streamStarts && !ProcessRunning && !_windowCloses)
-                    {
-                        _settings.TrustedFolders = trusted;
-                        _trustRead = true;
-                        StartStream(claude);
-                    }
-                });
-            });
+            StartStreamTrusted(claude, unsavedYes: true);
             return;
         }
 
-        if (!FolderTrust.IsTrusted(_settings.TrustedFolders, folder))
+        var reading = ++_streamStarts;
+        Task.Run(() =>
         {
-            AskStreamTrust(folder);
+            var given = FolderTrust.IsTrusted(AppPaths.ConsentFile, folder);
+            Post(() =>
+            {
+                // A stop, a restart or a close while the file was read: this start is over.
+                if (reading != _streamStarts || ProcessRunning || _windowCloses)
+                {
+                    return;
+                }
+
+                if (given)
+                {
+                    StartStreamTrusted(claude, unsavedYes: false);
+                }
+                else
+                {
+                    AskStreamTrust(folder);
+                }
+            });
+        });
+    }
+
+    /// <summary>
+    /// The start in a folder trusted for it (<see cref="StartStream"/>): the choice of a conversation when one is asked
+    /// for, then the session named, its older part read, and the process. <paramref name="unsavedYes"/> is the yes of
+    /// this start that the consent file did not take, carried through the choice and no further.
+    /// </summary>
+    private void StartStreamTrusted(string claude, bool unsavedYes)
+    {
+        if (_streamModel is not { } model || _folder is not { } folder || PackageIdentity.ProgramPath is not { } program)
+        {
             return;
         }
 
@@ -207,9 +226,9 @@ internal sealed partial class MainForm
         // have. The window asks with a list of its own first, and the start goes on with the one chosen.
         if (SessionHandover.AsksToChoose(ClaudeArgs))
         {
-            // The trust as this start read it or was given it goes along with the list (the closing look at 95773473,
-            // L1): a yes the file did not take is not asked again when the start goes on with the conversation chosen.
-            ChooseConversation(claude, model, folder, trustRead);
+            // A yes the file did not take goes along with the list (the closing look at 95773473, L1), so that it is
+            // not asked again when the start goes on with the conversation chosen; any other trust is read again then.
+            ChooseConversation(claude, model, folder, unsavedYes);
             return;
         }
 
@@ -243,10 +262,10 @@ internal sealed partial class MainForm
 
     /// <summary>
     /// The window's own list of the folder's earlier conversations (SM-8.5), with the program it is to start and
-    /// whether the start that asked had the folder's trust read or just given (<see cref="_trustRead"/>, which
+    /// whether the start that asked had a yes the consent file did not take (<see cref="_unsavedYes"/>, which
     /// <see cref="ResumeChosen"/> sets from it alone); null when none is asked. A stop, a restart or a close clears it.
     /// </summary>
-    private (ConversationChoice Choice, string Claude, bool TrustRead)? _resuming;
+    private (ConversationChoice Choice, string Claude, bool UnsavedYes)? _resuming;
 
     /// <summary>The window waits on the user's choice of a conversation before Claude Code is started (SM-8.5): an answer is taken although nothing runs.</summary>
     private bool StreamChoosesConversation => _resuming is not null;
@@ -256,11 +275,12 @@ internal sealed partial class MainForm
     /// first, each named by its date and the first words of its first message, and offered as a list of the window's
     /// own in the control area, shown by the window's code for a question. A choice starts Claude Code with that
     /// conversation (<see cref="ResumeChosen"/>); Escape starts nothing. A folder with none begins a new conversation.
-    /// A stop, a restart or a close while the files are read ends this start. Numbers only in the log.
-    /// <paramref name="trustRead"/> is the start's own: the folder's trust read fresh or just given for it, which the
-    /// start's going on uses instead of reading the file again (the closing look at 95773473, L1).
+    /// A stop, a restart or a close while the files are read ends this start. Numbers only in the log. The start's
+    /// going on reads the folder's trust again from the consent file, as every start does (the closing look at
+    /// b7f4b8ba, M), unless <paramref name="unsavedYes"/>: the yes of this start that the file did not take, which is
+    /// carried to the start and no further (the closing look at 95773473, L1).
     /// </summary>
-    private void ChooseConversation(string claude, StreamModel model, string folder, bool trustRead)
+    private void ChooseConversation(string claude, StreamModel model, string folder, bool unsavedYes)
     {
         var projectFolders = SessionHandover.ProjectFolders(SessionProjectsFolders(), folder);
         var start = ++_streamStarts;
@@ -279,12 +299,12 @@ internal sealed partial class MainForm
                 {
                     _model.AddSystemLine("This folder has no earlier conversation to resume, so a new one begins.");
                     _claudeArgs = [.. SessionHandover.WithChosen(ClaudeArgs, null)];
-                    _trustRead = trustRead;
+                    _unsavedYes = unsavedYes;
                     StartStream(claude);
                     return;
                 }
 
-                _resuming = (choice, claude, trustRead);
+                _resuming = (choice, claude, unsavedYes);
                 model.Ask(choice.Question);
                 UpdateStatus();
             });
@@ -296,16 +316,17 @@ internal sealed partial class MainForm
     /// and Claude Code is started with it; the older part is shown from its file, as for every conversation taken up
     /// (SM-8.2).
     /// </summary>
-    private void ResumeChosen(string claude, string session, bool trustRead)
+    private void ResumeChosen(string claude, string session, bool unsavedYes)
     {
         StreamConversationChoiceOver();
         // The list goes now: the start can mark the window's wait as new before the settle that would close it.
         CloseArea();
         _claudeArgs = [.. SessionHandover.WithChosen(ClaudeArgs, session)];
         Log.Info("Stream: a conversation of the folder was chosen to resume");
-        // The trust as the start that asked had it (L1 of the closing look at 95773473), and nothing else: StartStream
-        // clears the flag at once.
-        _trustRead = trustRead;
+        // The folder's trust is read again from the consent file (the closing look at b7f4b8ba, M): one forgotten
+        // while the list waited asks again. Only a yes of this start the file did not take is carried (L1 of the
+        // closing look at 95773473), and StartStream clears the flag at once.
+        _unsavedYes = unsavedYes;
         StartStream(claude);
     }
 
@@ -757,19 +778,26 @@ internal sealed partial class MainForm
             + $"Start Claude Code in {PathName.Of(folder)} only if you trust what is in that folder. Your yes is remembered for this folder; Session, Forget this folder's trust, takes it back.\n{folder}",
             "&Start Claude Code", () =>
             {
-                // A yes the settings file did not take counts for this start alone (the second look at 6c130610, M2):
-                // the window's list holds it, and the start uses that list instead of reading the file again, which
-                // would ask once more without end. Any later start reads the file afresh (StartStream clears the flag;
-                // so does the finally, for a start that ended or threw before StartStream; L2 of the closing look at
-                // 95773473). A start that waits on the choice of a conversation carries it in _resuming instead.
-                _trustRead = !ChangeFolderTrust(folder, trust: true);
+                // The yes is an agreement in the consent file (bundle AX-11.5a). One the file did not take is said, and
+                // counts for this start alone (the second look at 6c130610, M2): the start goes on without reading the
+                // file, which would ask once more without end. Any later start reads the file afresh (StartStream
+                // clears the flag; so does the finally, for a start that ended or threw before StartStream; L2 of the
+                // closing look at 95773473). A start that waits on the choice of a conversation carries it in
+                // _resuming instead. A yes the file took is read from it by the start, as any trust is.
+                var kept = FolderTrust.Trust(AppPaths.ConsentFile, folder, BundleInfo.Version, DateTime.Now);
+                if (!kept)
+                {
+                    SettingsNotSaved(Consent.NotKept);
+                }
+
+                _unsavedYes = !kept;
                 try
                 {
                     StartClaude();
                 }
                 finally
                 {
-                    _trustRead = false;
+                    _unsavedYes = false;
                 }
             },
             "&Do not start", () =>
@@ -779,21 +807,19 @@ internal sealed partial class MainForm
             },
             cancelIsDefault: true).ByItself());
 
-    /// <summary>The trusted list was read from the settings file for the start that runs now (<see cref="StartStream"/>, M1 of the second look at 1efae85d).</summary>
-    private bool _trustRead;
-
     /// <summary>
-    /// A folder trusted or its trust forgotten (CC-D5): one change, made on this window's list and on the list as the
-    /// settings file has it at the change (the second look at 1efae85d, L1), so that another window's trust or
-    /// forgetting since is kept and this window's old list never writes a forgotten folder back. False when the file
-    /// was not written (the not-written line said once, as for any change).
+    /// The user's yes to the folder for the start that runs now could not be written into the consent file (the second
+    /// look at 6c130610, M2): it carries this start, through the choice of a conversation, and nothing later. True only
+    /// then; a trust the file holds is read from it at each start (<see cref="StartStream"/>; the closing look at
+    /// b7f4b8ba, M).
     /// </summary>
-    private bool ChangeFolderTrust(string folder, bool trust) => ChangeSettings<AppSettings>(settings => settings.Trust(folder, trust));
+    private bool _unsavedYes;
 
     /// <summary>
     /// Session, Forget this folder's trust (CC-D5): the window's folder asks again before Claude Code starts in it over
-    /// its stream. Asked of the list as the settings file holds it now, read off the window's thread (M1 of the second
-    /// look at 1efae85d): a folder another window trusted since is forgotten, one it forgot is said to be not trusted.
+    /// its stream. The agreement is asked of the consent file as it is now and taken back there, off the window's
+    /// thread (M1 of the second look at 1efae85d): a folder trusted in another window since is forgotten, one forgotten
+    /// there is said to be not trusted.
     /// </summary>
     private void ForgetFolderTrust()
     {
@@ -803,14 +829,13 @@ internal sealed partial class MainForm
             return;
         }
 
-        var path = SettingsPath;
         Task.Run(() =>
         {
-            var trusted = AppSettings.Load(path, out _).TrustedFolders;
+            var trusted = FolderTrust.IsTrusted(AppPaths.ConsentFile, folder);
+            var forgotten = trusted && FolderTrust.Forget(AppPaths.ConsentFile, folder);
             Post(() =>
             {
-                _settings.TrustedFolders = trusted;
-                if (!FolderTrust.IsTrusted(_settings.TrustedFolders, folder))
+                if (!trusted)
                 {
                     Refuse($"{PathName.Of(folder)} is not trusted: Claude Code asks before it starts there over its stream");
                     return;
@@ -818,9 +843,9 @@ internal sealed partial class MainForm
 
                 // M1 of the second look at 6c130610: a forget the file did not take is never said as done, since the
                 // next start reads the file and trusts the folder all the same.
-                Announce(ChangeFolderTrust(folder, trust: false)
+                Announce(forgotten
                     ? $"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream"
-                    : $"Trust of {PathName.Of(folder)} not forgotten: the settings file could not be written", true);
+                    : $"Trust of {PathName.Of(folder)} not forgotten: the consent file could not be written", true);
             });
         });
     }
@@ -902,7 +927,7 @@ internal sealed partial class MainForm
         else if (_resuming is { } resuming && resuming.Choice.SessionFor(given) is { } session)
         {
             // The conversation chosen (SM-8.5): Claude Code is started with it.
-            ResumeChosen(resuming.Claude, session, resuming.TrustRead);
+            ResumeChosen(resuming.Claude, session, resuming.UnsavedYes);
         }
     }
 

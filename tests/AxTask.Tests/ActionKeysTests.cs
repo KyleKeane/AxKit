@@ -63,54 +63,62 @@ public sealed class ActionKeysTests
         Assert.Contains("owner/repo", converted, StringComparison.Ordinal);
     }
 
-    // ---- an acceptance is kept as a mark (TK-7a.3, AF-7.2) ----
+    // ---- an acceptance, an agreement in the consent file (TK-7a.3, AF-7.2; bundle AX-11.5a) ----
 
     [Fact]
     public void An_action_is_accepted_whole_for_one_list_and_any_change_to_it_is_not()
     {
         using var temp = new TempFolder("axtask-keys");
-        var path = Path.Combine(temp.Path, "axTask.json");
+        var consent = Path.Combine(temp.Path, "consent.json");
         var home = Path.Combine(temp.Path, "tasks", "Home");
         static ConfiguredAction Action(string arguments) => ListActions.Read(ListConfig.Parse(
             $$"""{ "format": "axkit-list 2", "actions": [ { "name": "Answer", "does": "run", "program": "gh", "arguments": {{arguments}} } ] }"""))[0];
         var action = Action("""["issue", "view", "{Number}"]""");
-        var settings = TaskSettings.Load(path, out _);
-        Assert.False(settings.AcceptsAction(ListActions.MarkText(home, action)));
+        Assert.False(ListActions.Accepted(consent, ListActions.MarkText(home, action)));
 
-        Assert.True(settings.AcceptAction(ListActions.MarkText(home, action)));
-        Assert.False(settings.AcceptAction(ListActions.MarkText(home, action)));
-        Assert.True(settings.Change(path, changed => ((TaskSettings)changed).AcceptAction(ListActions.MarkText(home, action))));
-        var back = TaskSettings.Load(path, out _);
-        Assert.True(back.AcceptsAction(ListActions.MarkText(home.ToUpperInvariant() + Path.DirectorySeparatorChar, Action("""["issue", "view", "{Number}"]"""))));
+        Assert.True(ListActions.Accept(consent, ListActions.MarkText(home, action), "6.0.0", new DateTime(2026, 12, 2)));
+        // A second reader of the file, at once: the same action of the same list, whatever the folder's case.
+        Assert.True(ListActions.Accepted(consent, ListActions.MarkText(home.ToUpperInvariant() + Path.DirectorySeparatorChar, Action("""["issue", "view", "{Number}"]"""))));
         // An argument changed in the file asks again; so does the same action in another list.
-        Assert.False(back.AcceptsAction(ListActions.MarkText(home, Action("""["issue", "close", "{Number}"]"""))));
-        Assert.False(back.AcceptsAction(ListActions.MarkText(Path.Combine(temp.Path, "tasks", "Work"), action)));
-        // Nothing of the list or the action is readable in the settings: the mark is a hash, not the text.
-        Assert.DoesNotContain("issue", File.ReadAllText(path), StringComparison.Ordinal);
-        Assert.DoesNotContain("Home", File.ReadAllText(path), StringComparison.Ordinal);
-        Assert.Matches("^[0-9a-f]{64}$", Assert.Single(back.AcceptedActionKeys));
+        Assert.False(ListActions.Accepted(consent, ListActions.MarkText(home, Action("""["issue", "close", "{Number}"]"""))));
+        Assert.False(ListActions.Accepted(consent, ListActions.MarkText(Path.Combine(temp.Path, "tasks", "Work"), action)));
+        // Nothing of the list or the action is readable in the file: the mark is a hash, not the text.
+        Assert.DoesNotContain("issue", File.ReadAllText(consent), StringComparison.Ordinal);
+        Assert.DoesNotContain("Home", File.ReadAllText(consent), StringComparison.Ordinal);
+        var kept = Assert.Single(Consent.Read(consent));
+        Assert.Matches("^[0-9a-f]{64}$", kept.Mark);
+        Assert.Equal($"axTask, an action of a list, {kept.Mark![..8]}, 2 December 2026, axKit 6.0.0", Consent.Line(kept));
 
-        // The file is plain data (bundle AX-5.6): the same file read elsewhere holds the same acceptance, and the
-        // text itself written into the list by hand is no mark.
-        var otherPath = Path.Combine(temp.Path, "other.json");
-        File.Copy(path, otherPath);
-        Assert.True(TaskSettings.Load(otherPath, out _).AcceptsAction(ListActions.MarkText(home, action)));
-        var fresh = new TaskSettings();
-        fresh.AcceptedActionKeys.Add(ListActions.MarkText(home, action));
-        Assert.False(fresh.AcceptsAction(ListActions.MarkText(home, action)));
+        // The file is plain data (bundle AX-5.6): the text itself written in as the mark is no acceptance; one taken
+        // back is not accepted any more.
+        var forged = temp.File("forged.json", $$"""{"items": [{"app": "axTask", "target": "{{ListActions.AcceptanceTarget(kept.Mark!)}}", "version": "1", "when": "2026-12-02T00:00:00", "mark": "the text"}]}""");
+        Assert.False(ListActions.Accepted(forged, ListActions.MarkText(home, action)));
+        Assert.True(Consent.Withdraw(consent, kept.App, kept.Target));
+        Assert.False(ListActions.Accepted(consent, ListActions.MarkText(home, action)));
     }
 
+    /// <summary>
+    /// An axTask.json of before 2026-12-02 with its marks in <c>acceptedActionKeys</c>: they accept nothing, and the next
+    /// change does not write them back. The 500 of that list went: the consent file keeps its newest
+    /// <see cref="Consent.MaxItems"/> agreements (<c>ConsentTests</c>).
+    /// </summary>
     [Fact]
-    public void The_acceptances_are_kept_to_a_limit_the_oldest_going_first()
+    public void An_old_settings_files_acceptances_accept_nothing_and_are_never_written_again()
     {
-        var settings = new TaskSettings();
-        Assert.True(settings.AcceptAction("the first action"));
-        settings.AcceptedActionKeys.AddRange(Enumerable.Range(0, TaskSettings.MaxAcceptedActionKeys - 1).Select(i => "mark " + i));
-        Assert.True(settings.AcceptsAction("the first action"));
-        Assert.True(settings.AcceptAction("the newest action"));
-        Assert.Equal(TaskSettings.MaxAcceptedActionKeys, settings.AcceptedActionKeys.Count);
-        Assert.False(settings.AcceptsAction("the first action"));
-        Assert.True(settings.AcceptsAction("the newest action"));
+        using var temp = new TempFolder("axtask-keys");
+        var consent = Path.Combine(temp.Path, "consent.json");
+        var home = Path.Combine(temp.Path, "tasks", "Home");
+        var action = ListActions.Read(ListConfig.Parse("""{ "format": "axkit-list 2", "actions": [ { "name": "Later", "does": "move", "to": "../Later" } ] }"""))[0];
+        var mark = ListActions.Mark(ListActions.MarkText(home, action));
+        var path = temp.File("axTask.json", $$"""{"hideDone": true, "acceptedActionKeys": ["{{mark}}"]}""");
+
+        var settings = TaskSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.True(settings.HideDone);
+        Assert.False(ListActions.Accepted(consent, ListActions.MarkText(home, action)));
+        Assert.True(settings.Change(path, changed => ((TaskSettings)changed).HideDone = false));
+        Assert.DoesNotContain("acceptedActionKeys", File.ReadAllText(path), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(mark, File.ReadAllText(path), StringComparison.Ordinal);
     }
 
     // ---- the program a run action names (forms-framework.md AF-3.2, AF-4.3) ----

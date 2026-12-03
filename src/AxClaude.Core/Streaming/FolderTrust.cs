@@ -1,44 +1,32 @@
+using AxKit.Core;
+
 namespace AxClaude.Core.Streaming;
 
 /// <summary>
-/// The trust rule of the folders Claude Code works in over its stream (docs/axClaude/stream-mode.md SM-7.1; the
+/// The trust of the folders Claude Code works in over its stream (docs/axClaude/stream-mode.md SM-7.1; the
 /// maintainer's decision CC-D5 of 2026-12-01, docs/axChatLocal/claude-code-source.md): Claude Code's own screen asks before
 /// it works in a folder it has not seen, its stream does not, so the window asks; a "yes, I trust this folder" is
 /// remembered for that folder, and the window asks again only for a folder not yet trusted, or one whose trust the user
-/// forgot. The list is a list of folders' full paths, kept in the window's settings (axClaude's <c>AppSettings.TrustedFolders</c>,
-/// plain data, bundle AX-5.6). Pure, over a list handed
-/// in and given back, so that the step M1 of claude-code-source.md moves it into AxKit.ClaudeCode unchanged; tested in
+/// forgot. Since 2026-12-02 each yes is an agreement in the bundle's consent file (bundle AX-11.5a, <see cref="Consent"/>):
+/// the app axClaude, the target "Claude Code in the folder" and the folder's full path, read fresh at every decision.
+/// Until then it was the list <c>trustedFolders</c> of axClaude.json, which is passed over now. Tested in
 /// <c>FolderTrustTests</c>.
 /// </summary>
 public static class FolderTrust
 {
-    /// <summary>Whether the folder is on the list: one folder whatever its case and a separator at its end.</summary>
-    public static bool IsTrusted(IReadOnlyList<string>? trusted, string folder) =>
-        trusted is not null && trusted.Any(one => Same(one, folder));
+    /// <summary>The app the agreements are kept under: axClaude's own name, also for axHelp's conversation, which is an axClaude window.</summary>
+    public static string App => Dispatch.Of(Dispatch.AxClaude).Name;
 
-    /// <summary>The list with the folder trusted, first, once; the others as they were.</summary>
-    public static List<string> Trusted(IReadOnlyList<string>? trusted, string folder) =>
-        [folder, .. (trusted ?? []).Where(one => !Same(one, folder))];
+    /// <summary>What the yes is for, in the words About, Licence lists it with: one folder whatever a separator at its end.</summary>
+    public static string Target(string folder) => "Claude Code in the folder " + folder.TrimEnd('\\', '/');
 
-    /// <summary>The list without the folder.</summary>
-    public static List<string> Forgotten(IReadOnlyList<string>? trusted, string folder) =>
-        [.. (trusted ?? []).Where(one => !Same(one, folder))];
+    /// <summary>Whether the folder is trusted: the consent file read now.</summary>
+    public static bool IsTrusted(string consentFile, string folder) => Consent.Given(consentFile, App, Target(folder));
 
-    /// <summary>A list read from a file put in order: full paths alone, each once; anything else is no folder trusted.</summary>
-    public static List<string> Sound(IReadOnlyList<string>? trusted)
-    {
-        var sound = new List<string>();
-        foreach (var one in trusted ?? [])
-        {
-            if (!string.IsNullOrWhiteSpace(one) && Path.IsPathFullyQualified(one) && !IsTrusted(sound, one))
-            {
-                sound.Add(one);
-            }
-        }
+    /// <summary>The yes kept; whether the consent file took it.</summary>
+    public static bool Trust(string consentFile, string folder, string version, DateTime when) =>
+        Consent.Record(consentFile, App, Target(folder), version, when);
 
-        return sound;
-    }
-
-    private static bool Same(string? one, string? other) =>
-        string.Equals(one?.TrimEnd('\\', '/'), other?.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
+    /// <summary>The trust taken back; whether the consent file took it.</summary>
+    public static bool Forget(string consentFile, string folder) => Consent.Withdraw(consentFile, App, Target(folder));
 }

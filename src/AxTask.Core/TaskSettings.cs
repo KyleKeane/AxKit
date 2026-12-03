@@ -6,7 +6,7 @@ namespace AxTask.Core;
 /// Everything axTask remembers between runs (SPEC.md TK-7), in <c>%APPDATA%\AxKit\axTask.json</c> through the
 /// bundle's <see cref="SettingsFile"/>: the font, the update check and the window's place from
 /// <see cref="WindowSettings"/>, the top folder, the list open last, whether done tasks are hidden, and the project folders
-/// (TK-7b.1).
+/// (TK-7b.1). The actions of a list the user accepted are in the bundle's consent file (<see cref="ListActions.Accepted"/>).
 /// </summary>
 public sealed class TaskSettings : WindowSettings
 {
@@ -69,46 +69,6 @@ public sealed class TaskSettings : WindowSettings
         return full;
     }
 
-    /// <summary>The most acceptances kept (TK-7a.3): the newest; beyond them the oldest goes, and its key asks once more.</summary>
-    public const int MaxAcceptedActionKeys = 500;
-
-    /// <summary>
-    /// The actions of a list that the user accepted (<see cref="ConfiguredAction.AsksFirst"/> by a second press, a
-    /// program by its question; SPEC.md TK-7a.3, docs/axTask/forms-framework.md AF-7.2), the newest last: each the
-    /// mark of <see cref="ListActions.MarkText"/> (<see cref="Mark"/>), so that nothing of a list is readable from
-    /// this file. The file is plain data (bundle AX-5.6): a mark it holds is an acceptance, whoever wrote it.
-    /// </summary>
-    public List<string> AcceptedActionKeys { get; set; } = [];
-
-    /// <summary>The mark an acceptance is kept as: SHA-256 of the text, as hex.</summary>
-    public static string Mark(string markText) =>
-        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(markText))).ToLowerInvariant();
-
-    /// <summary>
-    /// Whether an action of a list was accepted (docs/axTask/forms-framework.md AF-7.2): <paramref name="markText"/>
-    /// is <see cref="ListActions.MarkText"/>, the list's folder and the whole action as the file holds it, so that any
-    /// change to the action is not accepted.
-    /// </summary>
-    public bool AcceptsAction(string markText) => AcceptedActionKeys.Contains(Mark(markText));
-
-    /// <summary>The action is accepted from now on; false when it was already.</summary>
-    public bool AcceptAction(string markText)
-    {
-        var mark = Mark(markText);
-        if (AcceptedActionKeys.Contains(mark))
-        {
-            return false;
-        }
-
-        AcceptedActionKeys.Add(mark);
-        if (AcceptedActionKeys.Count > MaxAcceptedActionKeys)
-        {
-            AcceptedActionKeys.RemoveRange(0, AcceptedActionKeys.Count - MaxAcceptedActionKeys);
-        }
-
-        return true;
-    }
-
     public static string DefaultPath => AppPaths.SettingsFile("axTask");
 
     /// <summary>The top folder in use: the chosen one, or the default.</summary>
@@ -126,7 +86,9 @@ public sealed class TaskSettings : WindowSettings
     private void Sanitize()
     {
         SanitizeWindow();
-        AcceptedActionKeys = [.. (AcceptedActionKeys ?? []).Where(mark => !string.IsNullOrWhiteSpace(mark)).Distinct().TakeLast(MaxAcceptedActionKeys)];
+        // The acceptances of a list's actions are agreements in the consent file since 2026-12-02 (ListActions.Accepted,
+        // bundle AX-11.5a): an older file's marks accept nothing and are never written again.
+        Retire("acceptedActionKeys");
         if (string.IsNullOrWhiteSpace(Folder))
         {
             Folder = null;

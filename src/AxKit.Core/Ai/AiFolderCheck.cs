@@ -7,25 +7,12 @@ namespace AxKit.Core.Ai;
 /// <summary>A file in Claude's working folder that Claude Code obeys: its path from the folder and what it holds, as a SHA-256 in hex.</summary>
 public sealed record ObeyedFile(string Path, string Hash);
 
-/// <summary>The files of one working folder the user accepted, in <see cref="AiFolderAccepted"/>.</summary>
-public sealed class AcceptedFolder
-{
-    public string Folder { get; set; } = string.Empty;
-
-    public List<ObeyedFile> Files { get; set; } = [];
-}
-
-/// <summary>The accepted files of every working folder (<see cref="AppPaths.AiFolderFilesFile"/>).</summary>
-public sealed class AiFolderAccepted
-{
-    public List<AcceptedFolder> Folders { get; set; } = [];
-}
-
 /// <summary>
 /// The files in Claude's working folder that can make Claude Code run something by itself and that axKit did not
 /// write (docs/axKit/ai-help.md AH-7.8; repairs.md R-54): found by name and place alone, each with a hash, and
-/// compared with the list the user last accepted, a plain file (bundle AX-5.6). Pure but for the files it is given;
-/// no network, no reasoning. What counts:
+/// compared with what the user accepted: since 2026-12-02 one agreement per file in the bundle's consent file (bundle
+/// AX-11.5a, <see cref="Consent"/>; the file ai-folder-files.json until then, passed over now), its hash the
+/// agreement's mark, a plain file (bundle AX-5.6). Pure but for the files it is given; no network, no reasoning. What counts:
 /// <c>.mcp.json</c>; <c>.claude\settings.json</c> and <c>.claude\settings.local.json</c> only for their
 /// <c>hooks</c> member (or when they are no JSON), since their other members are the user's answers and change in
 /// normal use; every file under <c>.claude\skills</c>, <c>commands</c>, <c>output-styles</c>, <c>plugins</c>,
@@ -107,36 +94,37 @@ public static class AiFolderCheck
         return found.OrderBy(file => file.Path, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    /// <summary>The obeyed files that are not on the accepted list of this folder with the hash they have now: new ones and changed ones.</summary>
-    public static IReadOnlyList<ObeyedFile> NewOrChanged(string folder, string acceptedFile, IReadOnlyList<(string Path, string Text)> written)
+    /// <summary>The app the accepted files are kept under in the consent file: AI help's, whose working folder this is.</summary>
+    public const string ConsentApp = "AI help";
+
+    /// <summary>What the agreement for one file is for, in the words About, Licence lists it with: the file's full path in the working folder.</summary>
+    public static string AcceptanceTarget(string folder, string path) =>
+        "a file of Claude's working folder, " + Path.Combine(Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)), path);
+
+    /// <summary>The obeyed files the consent file does not hold an agreement for with the hash they have now, read now: new ones and changed ones.</summary>
+    public static IReadOnlyList<ObeyedFile> NewOrChanged(string folder, string consentFile, IReadOnlyList<(string Path, string Text)> written)
     {
-        var accepted = AcceptedOf(Sound(SettingsFile.Load<AiFolderAccepted>(acceptedFile, out _)), folder)?.Files ?? [];
+        var agreed = Consent.Read(consentFile);
         return Obeyed(folder, written)
-            .Where(file => !accepted.Any(known => Same(known.Path, file.Path) && known.Hash == file.Hash))
+            .Where(file => !Consent.Given(agreed, ConsentApp, AcceptanceTarget(folder, file.Path), file.Hash))
             .ToList();
     }
 
     /// <summary>
-    /// The user's "Start anyway and remember these files": the files join the folder's accepted list as they were
-    /// shown, so that one changed since is named again, and the list is written. False when it could not be
-    /// written; the answer still counts for this start.
+    /// The user's "Start anyway and remember these files": one agreement for each file as it was shown, its hash the
+    /// mark, so that one changed since is named again. False when one could not be written; the answer still counts
+    /// for this start.
     /// </summary>
-    public static bool Accept(string folder, string acceptedFile, IReadOnlyList<ObeyedFile> files) =>
-        SettingsFile.Change<AiFolderAccepted>(acceptedFile, list =>
+    public static bool Accept(string folder, string consentFile, IReadOnlyList<ObeyedFile> files, string version, DateTime when)
+    {
+        var all = true;
+        foreach (var file in files)
         {
-            var entry = AcceptedOf(Sound(list), folder);
-            if (entry is null)
-            {
-                entry = new AcceptedFolder { Folder = Path.GetFullPath(folder) };
-                list.Folders.Add(entry);
-            }
+            all &= Consent.Record(consentFile, ConsentApp, AcceptanceTarget(folder, file.Path), version, when, file.Hash);
+        }
 
-            foreach (var file in files)
-            {
-                entry.Files.RemoveAll(known => Same(known.Path, file.Path));
-                entry.Files.Add(file);
-            }
-        });
+        return all;
+    }
 
     /// <summary>
     /// The notice's text (AH-7.8): how many, their names one a line (the first <see cref="NamesShown"/>), that
@@ -165,16 +153,6 @@ public static class AiFolderCheck
         text.Append("Open the folder shows the folder in axFile. Start anyway starts the conversation and does not ask again until one of these files changes or a new one comes. Cancel starts nothing.");
         return text.ToString();
     }
-
-    /// <summary>The accepted list as read (empty when it is missing or cannot be read), its entries without a folder, a file or a hash left out.</summary>
-    private static AiFolderAccepted Sound(AiFolderAccepted list)
-    {
-        list.Folders = (list.Folders ?? []).Where(entry => entry is { Folder: not null, Files: not null } && entry.Files.All(file => file is { Path: not null, Hash: not null })).ToList();
-        return list;
-    }
-
-    private static AcceptedFolder? AcceptedOf(AiFolderAccepted list, string folder) =>
-        list.Folders.FirstOrDefault(entry => Same(entry.Folder, Path.GetFullPath(folder)));
 
     /// <summary>axKit's two rule files, which the self-repair keeps at axKit's text before every start (AH-7.7).</summary>
     private static bool IsAxKits(string relative) =>

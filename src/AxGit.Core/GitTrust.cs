@@ -30,6 +30,28 @@ public static partial class GitTrust
     /// <summary>The whole question, as the documents quote it.</summary>
     public const string Question = QuestionTitle + " " + QuestionText;
 
+    // ---- The answer kept ----
+
+    /// <summary>The app the answers are kept under in the bundle's consent file (bundle AX-11.5a, 2026-12-02; in <c>trusted</c> of axGIT.json until then).</summary>
+    public static string ConsentApp => AxKit.Core.Dispatch.Of(AxKit.Core.Dispatch.AxGit).Name;
+
+    /// <summary>What the answer is for, in the words About, Licence lists it with: the repository by its root.</summary>
+    public static string ConsentTargetOf(string root) => "Git in the repository " + root.TrimEnd('\\', '/');
+
+    /// <summary>
+    /// Whether the user said to run git in the repository at <paramref name="root"/> whose <c>.git</c> is
+    /// <paramref name="identity"/> (AG-1.6): an agreement in the consent file, read now, for the same path with the same
+    /// lasting identity as its mark. Another repository at the same path (a clone made again) is asked about as a new
+    /// one, and one whose identity does not last (a share, a FAT drive, <see cref="FolderIdentity.Lasting"/>) at every
+    /// opening.
+    /// </summary>
+    public static bool Trusts(string consentFile, string root, FolderIdentity? identity) =>
+        identity is { Lasting: true } && AxKit.Core.Consent.Given(consentFile, ConsentApp, ConsentTargetOf(root), identity.Text);
+
+    /// <summary>The answer kept for the repository, replacing one for an earlier <c>.git</c> at its path; false when it could not be written, and when the identity does not last, where nothing is kept.</summary>
+    public static bool Keep(string consentFile, string root, FolderIdentity? identity, string version, DateTime when) =>
+        identity is { Lasting: true } && AxKit.Core.Consent.Record(consentFile, ConsentApp, ConsentTargetOf(root), version, when, identity.Text);
+
     /// <summary>
     /// What every command says, the opening first, while the repository's own settings hold any that is not
     /// <see cref="Known"/> (<see cref="Unknown"/>): "axGIT does not open this repository: its settings hold

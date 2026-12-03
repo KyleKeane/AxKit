@@ -1,0 +1,58 @@
+# Workflow: Choose a conversation to resume in a folder whose trust changed or could not be kept
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axClaude, docs/axClaude/stream-mode.md SM-7.1 and SM-8.5 (the closing look at b7f4b8ba, M): at the choice of a
+# conversation to resume, the folder's trust is read again from consent.json (bundle AX-11.5a), as at any start, so a
+# trust taken back while the list waited asks again; the one exception is a yes given for this very start that the
+# file did not take, which is carried through the choice and not asked twice. The first window's stand-in writes two
+# session files where Claude Code keeps them (as in 58-stream-resume-choice); the later windows start with a bare
+# --resume.
+file home\AxKit\axClaude.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @set "CLAUDE_CONFIG_DIR=%~dp0home\.claude"& "%AXKIT_STANDIN%" standin --stream turn --session plain-turn,stream-session %*
+allow error Settings could not be saved
+start claude {temp}\st --claude {temp}\claude.cmd --source stream
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+close
+wait 2000
+
+# Check: A trust taken back while the list of conversations waits is asked again at the choice
+# The folder is trusted: the list comes without a question. While it waits, the folder's agreement leaves the file,
+# as Session, Forget this folder's trust in another window takes it out.
+start claude {temp}\st --claude {temp}\claude.cmd --source stream -- --resume
+expect focus : Remember this word for later: kiwi.
+refuse said Start Claude Code in this folder?
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+wait 3000
+keys enter
+expect state "notice":"Start Claude Code in this folder?"
+wait 1500
+keys enter
+do Conversation
+expect text Claude Code was not started in this folder.
+expect state Claude: stopped
+close
+wait 2000
+
+# Check: A yes the consent file does not take is not asked again at the choice of a conversation
+run attrib +r home\AxKit\consent.json
+start claude {temp}\st --claude {temp}\claude.cmd --source stream -- --resume
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect focus : Remember this word for later: kiwi.
+wait 3000
+keys enter
+refuse said Start Claude Code in this folder?
+expect said Ready
+do Conversation
+expect text System: Your yes could not be remembered: the consent file could not be written.
+expect text you: Remember this word for later: kiwi.
+close
+run attrib -r home\AxKit\consent.json

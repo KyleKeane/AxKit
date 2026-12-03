@@ -195,8 +195,9 @@ so that a person and the assistant can both write an action by hand and know wha
   bundle AX-6.4; the input, which is text, keeps `DisplayText.Visible`); "axKit does not know what this program does or
   reaches". The answers: Cancel, where Enter is; Run it once; Run it, and do not ask again for this action. The
   acceptance is a mark of the list's folder and the whole action as the file holds it
-  (`TaskSettings.AcceptedActionKeys`, grown), so that a changed argument asks again; the settings file is plain
-  data (bundle AX-5.6).
+  (`ListActions.Accepted`, `ListActions.Accept`), kept as an agreement in the bundle's consent file since 2026-12-02
+  (bundle AX-11.5a; `TaskSettings.AcceptedActionKeys` until then), so that a changed argument asks again; the
+  consent file is plain data (bundle AX-5.6).
 - **AF-7.3 Every run is heard.** "Running <name>" as it starts; at its end "<name>: done" (with the fields a `then`
   set, "Answered: 2026-11-21") or "<name> failed, exit code 1", with the sound of a failure (`EventKind.Failed`). Context,
   Actions of this list, Read the last output shows what the program wrote, both streams, the last 64 KB, as a

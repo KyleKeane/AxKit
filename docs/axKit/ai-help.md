@@ -326,10 +326,12 @@ simple and manageable." Both uses of the working folder get it: Shift+F1 (AH-6) 
   - every file under `.claude\rules`, but axKit's two, which AH-7.7 keeps at axKit's text.
 
   Not on the list, by decision: `CLAUDE.md` and `CLAUDE.local.md` (the user's standing instructions; words, not
-  commands) and anything outside `.claude` but `.mcp.json`. The files the user accepted are kept, by working folder,
-  path and hash, in `%APPDATA%\AxKit\ai-folder-files.json`, a plain file (bundle AX-5.6): a file it names with the hash
-  the file has now is not asked about. The check returns
-  the files that are new or changed against that list. Before axHelp starts its conversation in the folder (axHelp
+  commands) and anything outside `.claude` but `.mcp.json`. The files the user accepted are kept as agreements of AI help in
+  the bundle's consent file (bundle AX-11.5a, since 2026-12-02; `ai-folder-files.json` until then, now passed over and
+  never written again), each "a file of Claude's working folder, <full path>" with the hash of its content as its mark,
+  a plain file (bundle AX-5.6): a file it names with the hash the file has now is not asked about. The check reads
+  the consent file fresh and returns the files that are new or changed against it. An acceptance the file did not
+  take is written to the log alone, as before (the window is hidden then), and the next start asks again. Before axHelp starts its conversation in the folder (axHelp
   HE-2.9) and the check returns anything, axHelp's window shows the notice **"Claude's working folder holds files
   that can run commands"** before Claude Code starts: how many, their names one a line (the first twenty), that
   axKit did not write them, that Claude Code would obey them from its start, and that they may be the user's own;

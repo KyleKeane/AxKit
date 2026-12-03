@@ -380,7 +380,9 @@ public static class KeptConversations
     /// either when the window's load of its settings gave an error (<paramref name="loadError"/>,
     /// <see cref="SettingsFile.ReadWhole"/>; the closing look at 95773473): the retention is then the default, a month,
     /// or may be, and would delete what the user's own year or until removed keeps. The settings' own value removes at
-    /// the next start that reads the file whole. Pure.
+    /// the next start that reads the file whole. A retention the load did not understand is until removed
+    /// (<see cref="ChatSettings.KeepConversationsFor"/>; the closing look at b7f4b8ba, L), so what a later change writes
+    /// back removes nothing either. Pure.
     /// </summary>
     public static IReadOnlyList<string> Expired(IEnumerable<(string Name, DateTime WrittenUtc)> files, DateTime nowUtc, KeepFor keep, string? loadError) =>
         SettingsFile.ReadWhole(loadError) && Cutoff(nowUtc, keep) is { } cutoff

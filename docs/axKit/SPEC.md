@@ -431,7 +431,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   a file (AX-5.7). Two cases lose
   less than that (the resilience audit of 2026-11-16, `repairs.md` R-51 and R-52). A file one or more of whose values
   do not read (a word where a number belongs, a kind that does not exist) loses those values alone: each is left at
-  its default and named in the error, the rest of the file is loaded, and the copy is kept as before; the window says
+  its default (axChatLocal's retention excepted, which is then until removed, the value that deletes nothing,
+  docs/axChatLocal/SPEC.md CH-5.3) and named in the error, the rest of the file is loaded, and the copy is kept as before; the window says
   before the error "The settings file was read, except for the settings named here.", and "The settings file could
   not be read, so the defaults are used. Nothing is saved until the app is started again." only of a file nothing
   could be taken from (`SettingsFile.Heading`, `NotReadHeading`; the second sentence since the closing look at
@@ -465,10 +466,11 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   file put back from a backup, a profile copied from another computer. axKit does not seal its own files or prove
   itself to itself: a file changed by another program is a file changed by code running as the user, which axKit does
   not defend against, and a seal refused the user's own edit and backup as well. It holds for every file of
-  `%APPDATA%\AxKit`: the apps' settings (axTerminal's shells, axGIT's answers to its question, axClaude's `claudePath`
-  and trusted folders, axMCP's servers, axFile's programs, axTask's acceptances of a list's actions), AI help's
-  settings, the AI tools' setting (docs/axKit/mcp.md MC-6.1), the agreements in `consent.json` (AX-11.5), the list of
-  the files accepted in Claude's working folder and the list of the reports the form wrote.
+  `%APPDATA%\AxKit`: the apps' settings (axTerminal's shells, axClaude's `claudePath`, axMCP's servers, axFile's
+  programs), AI help's settings, the AI tools' setting (docs/axKit/mcp.md MC-6.1), the agreements in `consent.json`
+  (AX-11.5; since 2026-12-02 also every yes given to a thing inside an app, AX-11.5a: axClaude's trusted folders,
+  axGIT's answers to its question, axTask's acceptances of a list's actions and the files accepted in Claude's working
+  folder) and the list of the reports the form wrote.
   - **Starting a program a settings file names still asks the first time**, where an agreement is asked today,
     through the one record of agreements (AX-11.5): a shell by its command line (docs/axTerminal/SPEC.md AT-1.6b), an
     MCP server by the whole of what would run (docs/axMCP/SPEC.md MP-2.1a), Claude Code, Git and KeePassXC by their
@@ -486,13 +488,13 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   `SettingsFile.Change`, the window base's `ChangeSettings`, tested in `SettingsFileTests`, `SettingsChangeTests` and
   each settings class's tests). Every write of a settings file is one change: under a mutex named after the file, the
   file is read as it is now, the change is made on what was read, and the file is written whole or not at all. A
-  window makes the same change on its own settings first, which it reads from. So a favourite, a shell, a trusted
-  repository or a server added in one window is never lost when another window changes anything; before 2026-11-16
+  window makes the same change on its own settings first, which it reads from. So a favourite, a shell or a server
+  added in one window is never lost when another window changes anything; before 2026-11-16
   each save wrote the whole of one window's memory over the file. Nothing is asked and nothing is said.
   - A change sets only the settings it is about. A list is set whole from a copy of the window's own list, so the
     other window's addition to that same list is lost when this window changes the list; lists are not merged. A
-    few changes are kept by name in the file's own list instead (axClaude's trusted folders and kept sessions,
-    axGIT's trusted repositories, axStart's start counts, axTask's accepted actions, axTerminal's removal of a shell),
+    few changes are kept by name in the file's own list instead (axClaude's kept sessions, axStart's start counts,
+    axTerminal's removal of a shell; the yeses of AX-11.5a are agreements in `consent.json`, one each),
     so that another window's entries stay. A window does not take the other's change into its own memory, so it
     shows it only after its next start.
   - Closing a window writes its place and nothing else; a setting is written where it is set. A window whose own load
@@ -501,8 +503,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     the change's included. A member the file holds that this version does not know is kept (AX-5.8).
   - A file that could not be opened, or holds no JSON object, is never replaced: the change writes nothing and the
     window says so (AX-5.9).
-  - A read that decides trust or a start (axClaude's trusted folders before a stream starts) is a fresh read of the
-    file; reading writes nothing.
+  - A read that decides trust or a start (an agreement of AX-11.5 or AX-11.5a, read from `consent.json` before
+    the start it decides) is a fresh read of the file; reading writes nothing.
 - AX-5.8 **Settings a version does not know are kept** (2026-11-16, `repairs.md` R-67). The base of the windows'
   settings classes (`WindowSettings`), the consent list and the recently closed list each hold the members of their
   file that this version has no property for (`OtherMembers`, the serializer's extension data) and write them back
@@ -1913,6 +1915,33 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   A custom shell has no address for its terms: its notice says so.
   The file is plain data (AX-5.6, 2026-12-02): an agreement it holds counts, whoever wrote it, and one taken out of
   it is asked again.
+- AX-11.5a **A yes to a thing inside an app** (2026-12-02, the second step of keeping every yes in one file). A yes the
+  user gives to a thing one app asks about is an agreement in the same `consent.json`, through `Consent`, beside the
+  agreements of AX-11.5, never a member or a file of the app's own. The kinds, each with its one target:
+  - axClaude: "Claude Code in the folder <full path>", the stream's trust question (docs/axClaude/stream-mode.md
+    SM-7.1; `FolderTrust`).
+  - axGIT: "Git in the repository <root>", the answer to the question before git runs there, with the `.git`'s
+    identity as its mark (docs/axGIT/SPEC.md AG-1.6; `GitTrust.Trusts`, `GitTrust.Keep`); none is kept for an identity
+    that does not last.
+  - axTask: "an action of a list, <the first 8 letters of its mark>", with the whole mark (the SHA-256 of the list's
+    folder and the action's whole text) as its mark (docs/axTask/SPEC.md TK-7a.3; `ListActions.Accepted`, `ListActions.Accept`).
+  - AI help: "a file of Claude's working folder, <full path>", with the file's content's mark (docs/axKit/ai-help.md;
+    `AiFolderCheck`).
+  The record gained one member for it, `mark` (written only when there is one): an agreement with a mark counts only
+  for the same mark, so a changed file, another `.git` at the path or a changed action is asked about again, and a
+  new yes for the same target replaces the old one. Every decision reads the file fresh at the moment it decides,
+  and the window keeps no copy (axClaude and axGIT off the window's thread, axClaude also after the choice of a
+  conversation to resume; axTask and AI help on it, as every agreement of AX-11.5 is read, a small local file); a take-back (axClaude's Forget
+  this folder's trust) is `Consent.Withdraw`. A yes the file did not take is said ("Your yes could not be remembered:
+  the consent file could not be written. It counts this once, and you are asked again next time.", `Consent.NotKept`;
+  axClaude a system line, axGIT and axTask a notice, AI help only its log, as before, since its window is hidden then)
+  and counts for the one start or run it was given for; a take-back the file did not take is said as not done. The
+  file keeps its newest 1000 agreements, the oldest going first (`Consent.MaxItems`); axTask's own cap of 500 is gone.
+  An older settings file's member (axClaude's `trustedFolders`, axGIT's `trusted` and `trustedRepositories`, axTask's
+  `acceptedActionKeys`) and the file `ai-folder-files.json` are passed over: they count for nothing and are never
+  written again, and no yes is carried over (each is asked once more). Left where they are, as the user's own lists or
+  settings and not a yes to a question: axFile's Open with programs, AI help's folders in `ai-help.json` and the AI
+  tools' two switches in `mcp.json`.
 - AX-11.6 **Reminders at sign-in.** One line says whose account it is, without a check box: axClaude, on sending
   `/login`: "You are signing in to Anthropic through Claude Code; the account and its terms are between you and
   Anthropic", spoken after "Sent" and kept as a system line. axGIT, the first time a window reaches each server
@@ -1929,7 +1958,10 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
 - AX-11.8 **About.** About, Version lists the apps in the two kinds ("Standalone apps, which need only Windows: axFile,
   … Access layers, which only show and pass on the work of a program you install, under its maker's terms: axClaude
   for Claude Code, …"). About, Licence (AX-9.9) is `NOTICE.md` followed by "What you have agreed to on this computer",
-  one line each ("axClaude, Claude Code, 29 October 2026, axKit 4.0.0"; "Update to axKit 4.0.0, 29 October 2026"),
+  one line each ("axClaude, Claude Code, 29 October 2026, axKit 4.0.0"; "Update to axKit 4.0.0, 29 October 2026";
+  and the yeses of AX-11.5a, such as "axClaude, Claude Code in the folder C:\Projects\notes, 2 December 2026, axKit
+  5.10.0", "axGIT, Git in the repository C:\Projects\notes, …", "axTask, an action of a list, 1a2b3c4d, …" and "AI
+  help, a file of Claude's working folder, C:\Projects\notes\CLAUDE.md, …"),
   "Nothing yet." when empty, and how to be asked again: delete consent.json in the settings folder. No menu of its
   own (2026-10-31: a Consents submenu with Withdraw was built on 2026-10-29 and folded in here, to keep the controls
   few).
@@ -1942,7 +1974,10 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
 - AX-11.9 **Tests.** The access layers are the last group and carry the keyword (`DispatchTests`); window titles are
   made by AX-9.6's rule, what is open, the app's name alone, the path, and read back to their app, a name with a
   comma in it included (`AxKitWindowsTests`); a closed item's title follows the same rule (`RecentlyClosedTests`); `Consent` records, reads, withdraws and takes a damaged file as nothing
-  agreed (`ConsentTests`); the servers' hosts (`GitRemoteTests`); every program Install it now offers has its
+  agreed, holds an agreement with a mark to that mark and keeps the newest agreements to its bound (`ConsentTests`);
+  each kind of AX-11.5a: an agreement written is found by a second reader, a withdrawn one is not, and an old file's
+  member neither trusts nor is written again (`FolderTrustTests`, `GitSettingsTests`, `ActionKeysTests`,
+  `AiFolderCheckTests`); the servers' hosts (`GitRemoteTests`); every program Install it now offers has its
   consent target with an address (`ConsentTests`).
 - AX-11.11 **How an access layer meets the network (2026-11-05).** An access layer starts its program as a child
   process of the window (Claude Code and the shells in a ConPTY pseudo console, git and `keepassxc-cli.exe` as

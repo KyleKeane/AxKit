@@ -124,7 +124,7 @@ public sealed class HelpTests : IDisposable
     public void A_working_folder_as_axHelp_prepares_it_holds_no_file_to_ask_about_and_a_changed_agent_is_one()
     {
         Directory.CreateDirectory(_folder);
-        var accepted = Path.Combine(_folder, "kept", "ai-folder-files.json");
+        var accepted = Path.Combine(_folder, "kept", "consent.json");
         WorkingFolderFiles.WriteMissing(_folder);
         AxKit.Core.Ai.AiDocumentation.Write(_folder, "1.2.3");
         Assert.Empty(AxKit.Core.Ai.AiFolderCheck.NewOrChanged(_folder, accepted, WorkingFolderFiles.Obeyed));
@@ -135,7 +135,7 @@ public sealed class HelpTests : IDisposable
         Assert.Equal([WorkingFolderFiles.AgentPath, Path.Combine(".claude", "settings.json")], named.Select(file => file.Path));
 
         // Start anyway and remember these files: silent from then on.
-        Assert.True(AxKit.Core.Ai.AiFolderCheck.Accept(_folder, accepted, named));
+        Assert.True(AxKit.Core.Ai.AiFolderCheck.Accept(_folder, accepted, named, "6.0.0", new DateTime(2026, 12, 2)));
         Assert.Empty(AxKit.Core.Ai.AiFolderCheck.NewOrChanged(_folder, accepted, WorkingFolderFiles.Obeyed));
     }
 

@@ -411,13 +411,18 @@ public sealed partial class GitForm : ItemForm
     /// <summary>
     /// AG-1.6 (the maintainer's decision of 2026-11-30): a repository the user has not said to run git in is asked
     /// about once, before any git runs in it (<see cref="AskToRun"/>); one whose answer was kept, by its path and the
-    /// identity of its .git (<see cref="GitSettings.Trusts"/>), opens at once. The identity is read off the window's
-    /// thread: the repository may lie on a share (rule 3). One on another computer is not opened and nothing is asked
-    /// (the one look at the allow-list, H2: <see cref="GitSession.OnAnotherComputer"/>).
+    /// identity of its .git, as an agreement in the consent file (<see cref="GitTrust.Trusts"/>, bundle AX-11.5a), opens
+    /// at once. The identity and the agreement are read off the window's thread, at every opening: the repository may
+    /// lie on a share (rule 3), and an answer is never kept by the window. One on another computer is not opened and
+    /// nothing is asked (the one look at the allow-list, H2: <see cref="GitSession.OnAnotherComputer"/>).
     /// </summary>
     private async Task OpenRepositoryAsync(string root)
     {
-        var (identity, away) = await Task.Run(() => (GitSession.IdentityOf(root), GitSession.OnAnotherComputer(root)));
+        var (identity, away, trusted) = await Task.Run(() =>
+        {
+            var identity = GitSession.IdentityOf(root);
+            return (identity, GitSession.OnAnotherComputer(root), GitTrust.Trusts(AppPaths.ConsentFile, root, identity));
+        });
         if (IsDisposed)
         {
             return;
@@ -429,7 +434,7 @@ public sealed partial class GitForm : ItemForm
             return;
         }
 
-        if (_settings.Trusts(root, identity))
+        if (trusted)
         {
             await OpenAnsweredAsync(root, identity);
             return;
@@ -453,13 +458,22 @@ public sealed partial class GitForm : ItemForm
         ]).ByItself());
     }
 
-    /// <summary>Trust: the answer kept where the .git's identity lasts (a share, a FAT drive: asked again at the next opening), then the repository opened.</summary>
+    /// <summary>
+    /// Trust: the answer kept in the consent file where the .git's identity lasts (a share, a FAT drive: asked again at
+    /// the next opening), then the repository opened. An answer the file did not take is said (<see cref="Consent.NotKept"/>)
+    /// and counts for this opening alone.
+    /// </summary>
     private async Task TrustAsync(string root, FolderIdentity? identity)
     {
-        if (_settings.Trust(root, identity))
+        var keptOrNotKeepable = identity is not { Lasting: true } || await Task.Run(() => GitTrust.Keep(AppPaths.ConsentFile, root, identity, BundleInfo.Version, DateTime.Now));
+        if (IsDisposed)
         {
-            // Made on the file's list too, so another window's answers stay.
-            ChangeSettings<GitSettings>(settings => settings.Trust(root, identity));
+            return;
+        }
+
+        if (!keptOrNotKeepable)
+        {
+            SettingsNotSaved(Consent.NotKept);
         }
 
         Announce("Trusted", true);

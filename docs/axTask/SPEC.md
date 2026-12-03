@@ -475,13 +475,18 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   the same key after the file changed, starts over. An acceptance is the user's own two presses: an action run for
   an AI tool (TK-8) is said at its first run and done at its second like any other, and is never accepted by that,
   nor by the user's one press after an AI tool's (2026-11-27; until then two runs by an AI tool accepted a move or
-  an open for good, unlike a `run` or a `terminal` action, which always ask for an AI tool). The acceptances are kept in axTask's settings as
-  `acceptedActionKeys`, the newest 500: each is a mark, the SHA-256 of the list's
-  folder and the whole action as the file holds it (`ListActions.MarkText`, `TaskSettings.Mark`), so that the file
-  says nothing of a list. The settings file is plain data (bundle AX-5.6, the maintainer's decision of 2026-12-02):
-  a mark it holds is an acceptance, whoever wrote it, and a file put back from a backup counts as it stands. The
-  acceptances of 5.9.0 to 5.10.0 were kept under the key of the settings' seal, which is gone: each action accepted
-  then asks once more, a Ctrl+digit key accepted before 2026-11-21 among them. The item of Context, Actions of
+  an open for good, unlike a `run` or a `terminal` action, which always ask for an AI tool). Since 2026-12-02 each acceptance is an agreement
+  of axTask in the bundle's consent file (bundle AX-11.5a; `ListActions.Accepted`, `ListActions.Accept`), "an action
+  of a list, <the first 8 letters of its mark>", with the whole mark: the SHA-256 of the list's folder and the whole
+  action as the file holds it (`ListActions.MarkText`, `ListActions.Mark`), so that the file says nothing of a list.
+  The consent file keeps its newest 1000 agreements of every kind (`Consent.MaxItems`; axTask's own cap of 500 is
+  gone) and is read fresh at every press. It is plain data (bundle AX-5.6, the maintainer's decision of 2026-12-02):
+  an agreement it holds is an acceptance, whoever wrote it, and a file put back from a backup counts as it stands;
+  Help, About, Licence lists each. An acceptance the file did not take is said ("Your yes could not be remembered:
+  the consent file could not be written. It counts this once, and you are asked again next time.", a Settings
+  notice): the action runs that once and is asked about again. A settings file's `acceptedActionKeys` (5.9.0 to
+  this change) accepts nothing and is never written again: each action accepted then asks once more, a Ctrl+digit
+  key accepted before 2026-11-21 among them. The item of Context, Actions of
   this list, does the same as the key. Tested in `ActionKeysTests`; the window in `tests/scripts/axTask/04-action-keys`.
 - **TK-7a.2 axTask is local only; the GitHub lists are gone** (the user's decision, 2026-11-14; RP-7, RP-D10).
   axTask makes no network request and keeps no token. From 2026-11-07 to 2026-11-14 a list whose `list.json` had

@@ -27,10 +27,13 @@ does not change what he hears or presses, his privacy or his security is in its 
    the record of the checked version stays at 2.1.332 until then (the item "Claude Code 2.1.334").
 5. **The seals are gone (your decision of 2026-12-02)**, so these now rest on the settings file alone, with no question
    beyond the first agreement where one existed: the program started as Claude Code (the path in axClaude's and AI
-   help's settings), AI help's own settings, the AI tools' two switches (`mcp.json`), axFile's Open with programs, the
-   repositories axGIT trusts, the folders trusted for Claude Code, axTask's accepted list actions, the accepted files of
-   Claude's working folder; and a line written into the consent file counts as an agreement. That is the plain-data
-   rule you chose; say if any of these should ask again.
+   help's settings), AI help's own settings, the AI tools' two switches (`mcp.json`), axFile's Open with programs; and
+   a line written into the consent file counts as an agreement. That is the plain-data rule you chose; say if any of
+   these should ask again.
+   **Every yes you give inside an app is now in that one consent file** (your decision of 2026-12-02): the folders
+   trusted for Claude Code, the repositories axGIT trusts, axTask's accepted list actions, the accepted files of
+   Claude's working folder. Each is asked once more after the update, and Help, About lists them. What you could turn
+   back: the file keeps its newest 1,000 agreements; a yes that could not be written is said every time, not once.
    **How settings are saved changed with it (2026-12-02)**: each change writes its one setting into the file at once,
    and closing a window writes only where the window was; the machinery that merged two windows' settings is gone
    (about 1,000 lines). What you could turn back: the notice "Settings could not be saved" no longer says the system's

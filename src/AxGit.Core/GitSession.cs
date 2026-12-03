@@ -6,7 +6,7 @@ namespace AxGit.Core;
 /// <list type="bullet">
 /// <item>Before the user's answer no git runs in the repository: <see cref="RunAsync"/>, <see cref="ChangeAsync"/>
 /// and <see cref="HooksAsync"/> refuse until <see cref="OpenAsync"/>, which the window calls once the user said to run
-/// git in it (or the answer was kept, <see cref="GitSettings.Trusts"/>). Before it axGIT reads nothing of the
+/// git in it (or the answer was kept, <see cref="GitTrust.Trusts"/>). Before it axGIT reads nothing of the
 /// repository but whether a folder holds a <c>.git</c> (<see cref="RootOf"/>) and that entry's identity
 /// (<see cref="IdentityOf"/>).</item>
 /// <item>Ask git, never imitate it: before each command git is asked what it reads

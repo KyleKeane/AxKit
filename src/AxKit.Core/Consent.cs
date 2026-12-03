@@ -3,11 +3,21 @@ using System.Globalization;
 namespace AxKit.Core;
 
 /// <summary>
-/// One thing the user agreed to (AX-11.5): an access layer's first connection to a program (App "axClaude", Target
-/// "Claude Code"), or the terms of an update (App <see cref="Consent.UpdateApp"/>, Target "axKit 4.0.0"), with axKit's
+/// One thing the user agreed to (AX-11.5, AX-11.5a): an access layer's first connection to a program (App "axClaude",
+/// Target "Claude Code"), the terms of an update (App <see cref="Consent.UpdateApp"/>, Target "axKit 4.0.0"), or a yes
+/// to a folder, a repository, an action of a list or a file (Target "Claude Code in the folder C:\work"), with axKit's
 /// version at the time and the date.
 /// </summary>
-public sealed record ConsentRecord(string App, string Target, string Version, DateTime When);
+public sealed record ConsentRecord(string App, string Target, string Version, DateTime When)
+{
+    /// <summary>
+    /// What exactly the yes was for, where the target's words cannot hold it (2026-12-02): a repository's <c>.git</c>
+    /// identity, a file's content as a SHA-256, an action's whole text as one. The agreement counts only while the thing
+    /// still has this mark. Null for every other agreement, and then not written.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Mark { get; init; }
+}
 
 /// <summary>
 /// A program or service an access layer connects to (AX-11.4): its name, which is the consent's target, what it does,
@@ -131,10 +141,12 @@ internal sealed class ConsentList
 
 /// <summary>
 /// What the user has agreed to (docs/axKit/SPEC.md AX-11.4 to AX-11.8), in one file for the bundle
-/// (<see cref="AppPaths.ConsentFile"/>). An access layer asks <see cref="Given"/> before it connects to a program and
-/// calls <see cref="Record"/> when the user checks the box and connects; About, Consents lists <see cref="Read"/> and
-/// <see cref="Withdraw"/> takes one back, so that the app asks again. A missing or damaged file means nothing was agreed,
-/// so the user is asked again rather than taken to have agreed. Tested in <c>tests/AxKit.Tests</c>.
+/// (<see cref="AppPaths.ConsentFile"/>). An access layer asks <see cref="Given(string, string, string, string?)"/> before
+/// it connects to a program and calls <see cref="Record"/> when the user checks the box and connects; since 2026-12-02
+/// every other yes an app keeps is here too (AX-11.5a: axClaude's folders, axGIT's repositories, axTask's actions of a
+/// list, the files of Claude's working folder), asked at the moment it decides. About, Licence lists <see cref="Read"/>,
+/// and <see cref="Withdraw"/> takes one back, so that the app asks again. A missing or damaged file means nothing was
+/// agreed, so the user is asked again rather than taken to have agreed. Tested in <c>tests/AxKit.Tests</c>.
 /// </summary>
 public static class Consent
 {
@@ -162,28 +174,52 @@ public static class Consent
     /// <summary>The last error of <see cref="Read"/> that went to the log.</summary>
     private static string? _saidError;
 
-    public static bool Given(string file, string app, string target) => Read(file).Any(item => Same(item, app, target));
+    /// <summary>
+    /// Whether the file holds the agreement: the same app and target, and the same <paramref name="mark"/> (none for an
+    /// agreement without one). Read fresh at every call: a yes given or taken back in another window counts at once.
+    /// </summary>
+    public static bool Given(string file, string app, string target, string? mark = null) => Given(Read(file), app, target, mark);
 
-    /// <summary>Keeps the agreement, replacing an earlier one for the same app and program; whether it was written. A file that cannot be written is logged: the user is then asked again next time (the window keeps the agreement for the session).</summary>
-    public static bool Record(string file, string app, string target, string version, DateTime when)
+    /// <summary><see cref="Given(string, string, string, string?)"/> over agreements read once, for a caller that asks about several things at one moment.</summary>
+    public static bool Given(IReadOnlyList<ConsentRecord> agreed, string app, string target, string? mark = null) =>
+        agreed.Any(item => Same(item, app, target) && string.Equals(item.Mark, mark, StringComparison.Ordinal));
+
+    /// <summary>
+    /// The most agreements the file keeps (2026-12-02, in place of axTask's own 500): beyond them the oldest goes, and
+    /// what it was for is asked about once more.
+    /// </summary>
+    public const int MaxItems = 1000;
+
+    /// <summary>
+    /// What a window says when a yes the user gave could not be written (2026-12-02; the console windows write it as a
+    /// line of the conversation): it counts for what it was given for, this once.
+    /// </summary>
+    public const string NotKept = "Your yes could not be remembered: the consent file could not be written. It counts this once, and you are asked again next time.";
+
+    /// <summary>Keeps the agreement, replacing an earlier one for the same app and target whatever its mark; whether it was written. A file that cannot be written is logged: the user is then asked again next time (the window keeps the agreement for the session).</summary>
+    public static bool Record(string file, string app, string target, string version, DateTime when, string? mark = null)
     {
-        if (!Write(file, items => items.Where(item => !Same(item, app, target)).Append(new ConsentRecord(app, target, version, when))))
+        if (!Write(file, items => items.Where(item => !Same(item, app, target)).Append(new ConsentRecord(app, target, version, when) { Mark = mark })))
         {
             return false;
         }
 
-        Log.Info($"Consent recorded: {app}, {target}, axKit {version}");
+        // The app alone: a target can name a folder, a repository or a file of the user's (AX-11.5a), which the log never holds.
+        Log.Info($"Consent recorded: {app}, axKit {version}");
         return true;
     }
 
-    public static void Withdraw(string file, string app, string target)
+    /// <summary>Takes the agreement back, whatever its mark, so that the app asks again; whether the file was written (false also when it could not be read).</summary>
+    public static bool Withdraw(string file, string app, string target)
     {
-        if (Write(file, items => items.Where(item => !Same(item, app, target))))
+        if (!Write(file, items => items.Where(item => !Same(item, app, target))))
         {
-            Log.Info($"Consent withdrawn: {app}, {target}");
+            return false;
         }
-    }
 
+        Log.Info($"Consent withdrawn: {app}");
+        return true;
+    }
 
     /// <summary>"axClaude, Claude Code, 29 October 2026, axKit 4.0.0"; "Update to axKit 4.0.0, 29 October 2026".</summary>
     public static string Line(ConsentRecord item)
@@ -195,10 +231,11 @@ public static class Consent
     /// <summary>
     /// One change of the file (<see cref="SettingsFile.Change{T}"/>): the agreements as it holds them now made into
     /// what <paramref name="change"/> gives, and what a newer version keeps beside them stays (AX-5.8). False when
-    /// nothing was written (held, unreadable, read-only): nothing is logged as recorded or withdrawn then.
+    /// nothing was written (held, unreadable, read-only): nothing is logged as recorded or withdrawn then. The newest
+    /// <see cref="MaxItems"/> are kept.
     /// </summary>
     private static bool Write(string file, Func<IEnumerable<ConsentRecord>, IEnumerable<ConsentRecord>> change) =>
-        SettingsFile.Change<ConsentList>(file, list => list.Items = [.. change((list.Items ?? []).Where(item => item is not null))]);
+        SettingsFile.Change<ConsentList>(file, list => list.Items = [.. change((list.Items ?? []).Where(item => item is not null)).TakeLast(MaxItems)]);
 
     private static bool Same(ConsentRecord item, string app, string target) =>
         string.Equals(item.App, app, StringComparison.OrdinalIgnoreCase) && string.Equals(item.Target, target, StringComparison.OrdinalIgnoreCase);

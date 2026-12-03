@@ -266,7 +266,7 @@ public sealed class HelpForm : HotkeyForm
         PrepareWorkingFolder(folder);
         // HE-2.9: never a silent start in a folder with files Claude Code would obey and the user has not accepted;
         // the start waits for the user's next ask, which shows the notice.
-        if (AiFolderCheck.NewOrChanged(folder, AppPaths.AiFolderFilesFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files)
+        if (AiFolderCheck.NewOrChanged(folder, AppPaths.ConsentFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files)
         {
             Log.Info($"The conversation not started ahead: {files.Count} files in Claude's working folder wait for the user's word");
             return;
@@ -356,7 +356,7 @@ public sealed class HelpForm : HotkeyForm
         }
 
         PrepareWorkingFolder(folder);
-        if (!accepted && AiFolderCheck.NewOrChanged(folder, AppPaths.AiFolderFilesFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files)
+        if (!accepted && AiFolderCheck.NewOrChanged(folder, AppPaths.ConsentFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files)
         {
             AskAboutFiles(folder, files, message, shown);
             return;
@@ -382,7 +382,10 @@ public sealed class HelpForm : HotkeyForm
             new OverlayChoice("&Open the folder", OpenAiWorkingFolder, StaysOpen: true),
             new OverlayChoice("&Start anyway and remember these files", () =>
             {
-                AiFolderCheck.Accept(folder, AppPaths.AiFolderFilesFile, files);
+                // Agreements in the consent file (bundle AX-11.5a). One the file did not take is logged there and
+                // counts for this start alone: the next start names the file again. Nothing is said, as before: this
+                // window goes out of sight for the conversation.
+                AiFolderCheck.Accept(folder, AppPaths.ConsentFile, files, BundleInfo.Version, DateTime.Now);
                 OpenConversation(message, accepted: true);
             }),
             new OverlayChoice("&Cancel", () =>

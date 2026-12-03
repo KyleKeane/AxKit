@@ -215,19 +215,6 @@ public sealed class AppSettings : ConsoleSettings
         return settings;
     }
 
-    /// <summary>
-    /// The folders the user trusted for Claude Code over its stream (docs/axClaude/stream-mode.md SM-7.1; the
-    /// maintainer's decision CC-D5 of 2026-12-01), the last trusted first: the window does not ask again for one of
-    /// them. The file is plain data (bundle AX-5.6): a folder it names is trusted. The rule is
-    /// <c>Streaming/FolderTrust</c>'s. A trust or a forgetting is one change of the settings, made on the list the
-    /// file holds at the change; a start reads the file fresh before it asks.
-    /// </summary>
-    public List<string> TrustedFolders { get; set; } = [];
-
-    /// <summary>A folder trusted, first in the list, or its trust forgotten (CC-D5): the one change of <see cref="TrustedFolders"/>, made on the window's list and on the file's.</summary>
-    public void Trust(string folder, bool trust) =>
-        TrustedFolders = trust ? Streaming.FolderTrust.Trusted(TrustedFolders, folder) : Streaming.FolderTrust.Forgotten(TrustedFolders, folder);
-
     public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<AppSettings>(path, settings => { settings.Sanitize(); change(settings); });
 
     /// <summary>The folder Claude starts in: the last one, and the front of the recent list (FR-8.1).</summary>
@@ -241,8 +228,10 @@ public sealed class AppSettings : ConsoleSettings
     {
         SanitizeConsole();
         // A setting this app itself retired is not one a newer version wrote: it goes with the next change and is not
-        // kept with the members this version does not know (bundle AX-5.8).
-        OtherMembers?.Remove("backgroundPulseSeconds");
+        // kept with the members this version does not know (bundle AX-5.8). The trusted folders of CC-D5 are agreements
+        // in the consent file since 2026-12-02 (Streaming/FolderTrust): an older file's list trusts nothing.
+        Retire("backgroundPulseSeconds");
+        Retire("trustedFolders");
         BackgroundChordPauseSeconds = BackgroundChords.SanitizePauseSeconds(BackgroundChordPauseSeconds);
         SilentWords = SpeechFilter.Words(SpeechFilter.Text(SilentWords ?? []));
         EventCore = string.Equals(EventCore?.Trim(), EventCoreShadow, StringComparison.OrdinalIgnoreCase) ? EventCoreShadow : EventCoreOn;
@@ -254,8 +243,6 @@ public sealed class AppSettings : ConsoleSettings
             .DistinctBy(kept => kept.Folder.TrimEnd('\\', '/'), StringComparer.OrdinalIgnoreCase)
             .Take(KeptStreamSessions)
             .ToList();
-        // CC-D5: full paths alone, each once.
-        TrustedFolders = Streaming.FolderTrust.Sound(TrustedFolders);
     }
 }
 

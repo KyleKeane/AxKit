@@ -1538,7 +1538,7 @@ public abstract partial class AxKitForm : Form
     /// <summary>Whether this window has said that a change of its settings could not be written: once in its run.</summary>
     private bool _notSavedSaid;
 
-    /// <summary>The settings file could not be written (AX-5.9): a notice, unless the window says it another way (the console windows write a system line).</summary>
+    /// <summary>The settings file could not be written (AX-5.9), or a yes the user gave could not be written into the consent file (<see cref="Consent.NotKept"/>, AX-11.5a): a notice, unless the window says it another way (the console windows write a system line).</summary>
     protected virtual void SettingsNotSaved(string sentence) =>
         ShowNotice(Notice.Plain("Settings", sentence).ByItself());
 

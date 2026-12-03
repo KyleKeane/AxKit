@@ -49,10 +49,7 @@ public abstract class WindowSettings
     {
         // The seal of a file from before the seals went (AX-5.6): a member no version knows, which would otherwise be
         // written back for good with the settings a newer version added (the second look at d439333f, L8).
-        if (OtherMembers?.Keys.FirstOrDefault(name => string.Equals(name, "seal", StringComparison.OrdinalIgnoreCase)) is { } seal)
-        {
-            OtherMembers.Remove(seal);
-        }
+        Retire("seal");
 
         if (FontSize is < 0 or > 96)
         {
@@ -67,6 +64,19 @@ public abstract class WindowSettings
         if (Window is { } w && (w.Width < 200 || w.Height < 150))
         {
             Window = null;
+        }
+    }
+
+    /// <summary>
+    /// A member an earlier version of this app wrote and no version reads any more (the seal; a yes kept here until it
+    /// moved into the consent file, 2026-12-02, AX-11.5a): taken out of the members this version does not know, so that
+    /// it is passed over on read and never written back.
+    /// </summary>
+    protected void Retire(string name)
+    {
+        if (OtherMembers?.Keys.FirstOrDefault(key => string.Equals(key, name, StringComparison.OrdinalIgnoreCase)) is { } found)
+        {
+            OtherMembers.Remove(found);
         }
     }
 }

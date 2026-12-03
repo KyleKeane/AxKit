@@ -102,7 +102,7 @@ A settings file is plain data: what it says is used, whoever wrote it. You can c
 
 ## Settings with several windows open
 
-Two windows of one app share one settings file. Each change you make writes only that setting into the file, as the file is at that moment, and closing a window writes only its place. So a favourite, a shell, a trusted repository or a server you add in one window stays when another window changes something else. Two limits: a window shows the other window's change only after it is started again, and a list you changed in both windows (say, a shell added in each) keeps the list of the window that changed it last. A setting that a newer version of axKit wrote and this version does not know is left in the file as it was.
+Two windows of one app share one settings file. Each change you make writes only that setting into the file, as the file is at that moment, and closing a window writes only its place. So a favourite, a shell or a server you add in one window stays when another window changes something else. Two limits: a window shows the other window's change only after it is started again, and a list you changed in both windows (say, a shell added in each) keeps the list of the window that changed it last. A setting that a newer version of axKit wrote and this version does not know is left in the file as it was.
 
 If a settings file cannot be written (it is read-only, the disk is full, another program holds it), the window says so once: "Settings could not be saved: the settings file could not be read or written. What you change lasts until this window closes." Every failure is in the log with its reason.
 

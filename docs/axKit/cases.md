@@ -177,10 +177,11 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-21, axGIT.**
 
-- Does: The file is plain data: an answer to the one question written into it by hand or by another program counts for the repository and the .git it names, and for no other; an entry without an identity counts for nothing.
+- Does: The consent file is plain data: an answer to the one question written into it by hand or by another program counts for the repository and the .git it names, and for no other; an entry without the identity counts for nothing, and an older settings file's answers count for nothing and are never written again.
 - Says: nothing: a repository the file names with its .git is not asked about again
-- Proved by: `AxGit.Tests/GitSettingsTests.The_file_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over`.
-- From: AX-5.6.
+- The file: `AppPaths.ConsentFile`.
+- Proved by: `AxGit.Tests/GitSettingsTests.The_consent_file_is_plain_data_a_hand_edit_is_used`.
+- From: AX-11.5a.
 
 **C-23, axFile.**
 
@@ -198,10 +199,10 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-25, axClaude.**
 
-- Does: The file is plain data: the place of Claude Code and the trusted folders written into it by hand or by another program are used as the file says.
-- Says: nothing: the program the file names is started as Claude Code, and a folder it names is not asked about
-- Proved by: `AxClaude.Tests/FolderTrustTests.The_file_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over`.
-- From: AX-5.6.
+- Does: The files are plain data: the place of Claude Code written into the settings file, and a trusted folder written into the consent file, by hand or by another program, are used as the files say; an older settings file's trusted folders trust nothing and are never written again.
+- Says: nothing: the program the file names is started as Claude Code, and a folder the consent file names is not asked about
+- Proved by: `AxClaude.Tests/FolderTrustTests.An_old_settings_files_trusted_folders_trust_nothing_and_are_never_written_again`.
+- From: AX-11.5a.
 
 **C-26, every app.**
 
@@ -229,11 +230,11 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-29, axHelp.**
 
-- Does: The list of the files accepted in Claude's working folder is plain data: a file it names with the hash the file has now is not asked about.
+- Does: The files accepted in Claude's working folder are agreements in the consent file, plain data: a file it names with the hash the file has now is not asked about; the older list of accepted files accepts nothing.
 - Says: nothing
-- The file: `AppPaths.AiFolderFilesFile`.
-- Proved by: `AxKit.Tests/AiFolderCheckTests.The_accepted_list_is_for_one_folder_and_is_plain_data`.
-- From: AX-5.6.
+- The file: `AppPaths.ConsentFile`.
+- Proved by: `AxKit.Tests/AiFolderCheckTests.The_accepted_files_are_for_one_folder_and_the_consent_file_is_plain_data`.
+- From: AX-11.5a.
 
 **C-30, every app.**
 
@@ -244,7 +245,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-32, axTask.**
 
-- Does: The acceptances of a list's actions are marks in the settings file, plain data: a mark the file holds is an acceptance, and an action whose mark is not there says what it does or asks before it acts. A mark kept by a version before 6.0.0 no longer counts, so each such action asks once more.
+- Does: The acceptances of a list's actions are agreements with their marks in the consent file, plain data: a mark the file holds is an acceptance, and an action whose mark is not there says what it does or asks before it acts. A mark an older settings file kept no longer counts and is never written again, so each such action asks once more.
 - Says: <how> in this list now <what it does>. Press it again to do it. (a move or an open); Run <name>? (a program)
 - Proved by: `AxTask.Tests/ActionKeysTests.An_action_is_accepted_whole_for_one_list_and_any_change_to_it_is_not`.
 - From: AX-5.6.

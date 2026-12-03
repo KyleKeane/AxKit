@@ -159,7 +159,7 @@ public static class AppPaths
     public static string RecentlyClosedFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "recently-closed.json");
 
-    /// <summary>What the user has agreed to (AX-11.5): each access layer's first connection to a program, and each update's terms.</summary>
+    /// <summary>What the user has agreed to (AX-11.5, AX-11.5a): each access layer's first connection to a program, each update's terms, and every yes an app keeps (a folder, a repository, an action of a list, a file of Claude's working folder).</summary>
     public static string ConsentFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "consent.json");
 
@@ -230,10 +230,6 @@ public static class AppPaths
     /// </summary>
     public static string ClaudeNoHooksFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "claude-no-hooks.json");
-
-    /// <summary>The files in Claude's working folder the user accepted (AH-7.8), each with its hash.</summary>
-    public static string AiFolderFilesFile { get; } =
-        Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "ai-folder-files.json");
 
     public static string LogsFolder { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "logs");

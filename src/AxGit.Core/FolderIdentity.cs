@@ -4,7 +4,7 @@ namespace AxGit.Core;
 /// Which folder a repository's <c>.git</c> is, beyond its path (SPEC.md AG-1.6): the name of its volume's file
 /// system, the volume's serial number and the entry's file ID, read by <see cref="RepositoryFiles.Identity"/>, and
 /// whether it lies on another computer (<paramref name="Remote"/>, a share, told by the handle). The answer to the
-/// question is kept with it and the repository's path (<see cref="GitSettings.Trust"/>), so that another repository
+/// question is kept with it, as the mark of the repository's agreement in the consent file (<see cref="GitTrust.Keep"/>), so that another repository
 /// put at the same path (a folder moved there, a clone made again) is asked about as a new one.
 /// </summary>
 public sealed record FolderIdentity(string FileSystem, string Volume, string FileId, bool Remote = false)

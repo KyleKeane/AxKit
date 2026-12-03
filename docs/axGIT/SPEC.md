@@ -136,7 +136,8 @@ opens in the editor for its type (AG-1.4, AG-D1).
     Cancel says "Not opened" and runs nothing. Trust opens the repository (AG-1.6b).
   - **What is kept.** The answer is kept by the repository's path and the identity of its `.git` entry
     (`FolderIdentity`: the file system, the volume's serial number and the 128-bit file ID, and whether it lies on
-    another computer; `GitSettings.Trust`, AG-8.1a), and nothing else: asked again when either
+    another computer), as an agreement in the bundle's consent file since 2026-12-02 (`GitTrust.Keep`, AG-8.1a,
+    bundle AX-11.5a), and nothing else: asked again when either
     changes (another clone at the same path). A drive whose identities do not last (anything but NTFS and ReFS on
     this computer) keeps no answer: such a repository is asked about at every opening. A repository on another
     computer is not opened at all, and nothing is asked (AG-1.6f). The trusts of a file of before the prune, kept with a mark of what axGIT's own reading found,
@@ -570,15 +571,18 @@ one). A failure that git explains in one line is announced as "Failed: <line>"; 
 ### AG-8 Settings, status
 
 - AG-8.1 `%APPDATA%\AxKit\axGIT.json` (AX-5.3; `GitSettings`): `fontFamily`, `fontSize`, `fontBold`,
-  `checkForUpdates`, `recentRepositories` (ten, newest first), `trusted`, `window`. The defaults are the
+  `checkForUpdates`, `recentRepositories` (ten, newest first), `window`. The defaults are the
   Windows font, the update check on, no repositories.
-- AG-8.1a **The answers to the question are plain data** (bundle AX-5.6, the maintainer's decision of 2026-12-02):
-  `trusted` is a list of `{"path", "identity"}`, the repository's root and the identity of its `.git` ("NTFS
-  9CC676A6C6768076 0000…", AG-1.6). An answer the file holds counts for that repository and that `.git`, whoever
-  wrote it; one without an identity counts for nothing; the `seal` an earlier version wrote is passed over. A file of
-  before 2026-11-30 holds trusts with a mark (`risks`) of what axGIT's own reading found, and one of 5.9.0 or earlier
-  bare paths (`trustedRepositories`): its trusts are dropped, and each repository is asked once more. `GitSettings`,
-  tested in `GitSettingsTests`.
+- AG-8.1a **The answers to the question are agreements in the consent file** (bundle AX-11.5a, 2026-12-02; plain
+  data, bundle AX-5.6): each answer is an agreement of axGIT, "Git in the repository <root>", with the identity of
+  its `.git` ("NTFS 9CC676A6C6768076 0000…", AG-1.6) as its mark (`GitTrust.Trusts`, `GitTrust.Keep`). An agreement
+  the file holds counts for that repository and that `.git`, whoever wrote it; one without the identity counts for
+  nothing; the file is read fresh at every opening. An answer the file did not take is said ("Your yes could not be
+  remembered: the consent file could not be written. It counts this once, and you are asked again next time.", a
+  Settings notice) and the repository opens that once. Help, About, Licence lists each answer. A settings file's
+  `trusted` (until 2026-12-02), `trusted` with a mark (`risks`, before 2026-11-30) and `trustedRepositories` (5.9.0
+  or earlier) count for nothing and are never written again, and each repository is asked once more. Tested in
+  `GitSettingsTests`.
 - AG-8.2 The log is `%LOCALAPPDATA%\AxKit\logs\axGIT.log`: every git command by its subcommand ("git commit") with its
   exit code and duration, never its arguments (a commit's message, the paths; until 2026-10-23 the whole argument
   list was logged) nor its output beyond the first line of an error, which is written without the sign-in of any

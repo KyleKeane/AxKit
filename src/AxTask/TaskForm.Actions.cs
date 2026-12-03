@@ -322,7 +322,7 @@ public sealed partial class TaskForm
     private bool AcceptedOrAsked(ConfiguredAction action, string folder, string how, bool pressed, bool forAiTool)
     {
         var mark = ListActions.MarkText(folder, action);
-        if (_settings.AcceptsAction(mark))
+        if (ListActions.Accepted(AppPaths.ConsentFile, mark))
         {
             return true;
         }
@@ -332,7 +332,7 @@ public sealed partial class TaskForm
             _askedAction = null;
             if (!forAiTool && !_askedActionForAiTool)
             {
-                ChangeSettings<TaskSettings>(settings => settings.AcceptAction(mark));
+                AcceptAction(mark);
             }
 
             return true;
@@ -342,6 +342,19 @@ public sealed partial class TaskForm
         _askedActionForAiTool = forAiTool;
         Announce($"{how} in this list now {action.Described}. {(pressed ? "Press it again" : "Choose it again")} to do it.", true);
         return false;
+    }
+
+    /// <summary>
+    /// The action accepted for good (TK-7a.3, AF-7.2): an agreement in the consent file (bundle AX-11.5a), read again
+    /// at every run. One the file did not take is said (<see cref="Consent.NotKept"/>), counts for this run, and asks
+    /// again next time.
+    /// </summary>
+    private void AcceptAction(string mark)
+    {
+        if (!ListActions.Accept(AppPaths.ConsentFile, mark, BundleInfo.Version, DateTime.Now))
+        {
+            SettingsNotSaved(Consent.NotKept);
+        }
     }
 
     /// <summary>A set action (RP-8.1): the fields written as one step, of one item ("Priority high: Priority: High") or of every selected one ("Priority high: 3 items", TK-4.7).</summary>
@@ -474,7 +487,7 @@ public sealed partial class TaskForm
         }
 
         var mark = ListActions.MarkText(folder, action);
-        if (!forAiTool && _settings.AcceptsAction(mark))
+        if (!forAiTool && ListActions.Accepted(AppPaths.ConsentFile, mark))
         {
             HandOver();
             return;
@@ -503,7 +516,7 @@ public sealed partial class TaskForm
             new OverlayChoice("Put it there &once", HandOver),
             new OverlayChoice("Put it there, and do not &ask again for this action", () =>
             {
-                ChangeSettings<TaskSettings>(settings => settings.AcceptAction(mark));
+                AcceptAction(mark);
                 HandOver();
             }),
         ]).ByUser());
@@ -554,7 +567,7 @@ public sealed partial class TaskForm
         }
 
         var mark = ListActions.MarkText(folder, action);
-        if (!forAiTool && _settings.AcceptsAction(mark))
+        if (!forAiTool && ListActions.Accepted(AppPaths.ConsentFile, mark))
         {
             RunNow(action, item, program, line, run);
             return;
@@ -601,7 +614,7 @@ public sealed partial class TaskForm
             new OverlayChoice("Run it &once", () => RunNow(action, item, program, line, run)),
             new OverlayChoice("Run it, and do not &ask again for this action", () =>
             {
-                ChangeSettings<TaskSettings>(settings => settings.AcceptAction(mark));
+                AcceptAction(mark);
                 RunNow(action, item, program, line, run);
             }),
         ]).ByUser());

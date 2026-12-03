@@ -296,7 +296,10 @@ Non-goals:
   removed"), each with its own temporary file. Nothing is removed by age at a start whose settings could not be read,
   or were read but for some values, a retention that is no kind among them (`KeptConversations.Expired`, bundle
   AX-5.3; the closing look at 95773473: the default, a month, would delete what a year or until removed keeps); the
-  next start that reads them removes by their value. Only files named as kept conversations, and each one's own
+  next start that reads them removes by their value. A `keepConversationsFor` not understood (a number, or a name this
+  version does not have) is read as until removed, and reported as not understood like any value (`ChatSettings.KeepForReader`),
+  so that a change of another setting written to the file afterwards writes "until removed", never the shorter month
+  (the second look, LOW, 2026-12-02). Only files named as kept conversations, and each one's own
   temporary file, are ever listed, opened or removed.
 
 ### CH-6 What the model wrote says so (AX-11.12, root rule 11)

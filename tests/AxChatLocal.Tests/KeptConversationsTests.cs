@@ -411,13 +411,53 @@ public sealed class KeptConversationsTests : IDisposable
         Assert.True(back.KeepConversations);
         Assert.Equal(KeepFor.UntilRemoved, back.KeepConversationsFor);
 
-        // A number of no kind reads without the reader's error: the load names it as a value not understood, so that
-        // nothing is removed by age at that start (the closing look at 95773473).
-        File.WriteAllText(path, """{"keepConversationsFor": 9}""");
-        Assert.Equal(KeepFor.Month, ChatSettings.Load(path, out var error).KeepConversationsFor);
-        Assert.Equal($"{path}: {SettingsFile.NotUnderstood}: keepConversationsFor.", error);
-        Assert.Equal(SettingsFile.PartlyReadHeading, SettingsFile.Heading(error!));
-        Assert.False(SettingsFile.ReadWhole(error));
+        // A number of no kind, and a name this version lacks, read without the reader's error: the load names each as a
+        // value not understood, so that nothing is removed by age at that start (the closing look at 95773473), and
+        // makes it until removed, the value that deletes nothing (the closing look at b7f4b8ba, L).
+        foreach (var notUnderstood in new[] { "9", "\"fortnight\"", "true" })
+        {
+            File.WriteAllText(path, $$"""{"keepConversationsFor": {{notUnderstood}}, "keepConversations": true}""");
+            var loaded = ChatSettings.Load(path, out var error);
+            Assert.Equal(KeepFor.UntilRemoved, loaded.KeepConversationsFor);
+            Assert.True(loaded.KeepConversations);
+            Assert.Equal($"{path}: {SettingsFile.NotUnderstood}: keepConversationsFor.", error);
+            Assert.Equal(SettingsFile.PartlyReadHeading, SettingsFile.Heading(error!));
+            Assert.False(SettingsFile.ReadWhole(error));
+        }
+
+        // The name in another case and the number of a known value are understood, as before.
+        File.WriteAllText(path, """{"keepConversationsFor": "YEAR"}""");
+        Assert.Equal(KeepFor.Year, ChatSettings.Load(path, out var cased).KeepConversationsFor);
+        Assert.Null(cased);
+        File.WriteAllText(path, """{"keepConversationsFor": 0}""");
+        Assert.Equal(KeepFor.Week, ChatSettings.Load(path, out var numbered).KeepConversationsFor);
+        Assert.Null(numbered);
+    }
+
+    /// <summary>
+    /// The closing look at b7f4b8ba, L: after a load that did not understand the retention, the window's next change (or
+    /// its close) writes the file; what it writes back is until removed, never a month, so the next start, which reads
+    /// the file whole, removes nothing by age.
+    /// </summary>
+    [Fact]
+    public void A_retention_not_understood_is_written_back_as_until_removed_never_a_month()
+    {
+        foreach (var notUnderstood in new[] { "9", "\"fortnight\"" })
+        {
+            var path = Path.Combine(_temp.Path, "axChatLocal.json");
+            File.WriteAllText(path, $$"""{"keepConversationsFor": {{notUnderstood}}, "keepConversations": true}""");
+            var window = ChatSettings.Load(path, out var error);
+            Assert.NotNull(error);
+            Assert.True(window.Change(path, changed => ((ChatSettings)changed).SpeakReplies = false));
+
+            var text = File.ReadAllText(path);
+            Assert.Contains("\"keepConversationsFor\": \"untilRemoved\"", text);
+            Assert.DoesNotContain("\"month\"", text);
+            var next = ChatSettings.Load(path, out var nextError);
+            Assert.Null(nextError);
+            Assert.Equal(KeepFor.UntilRemoved, next.KeepConversationsFor);
+            Assert.Empty(KeptConversations.Expired([("2020-01-01 1000 1.axchatlocal", new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc))], DateTime.UtcNow, next.KeepConversationsFor, nextError));
+        }
     }
 
     [Fact]

@@ -5,8 +5,8 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The files in Claude's working folder that Claude Code obeys and axKit did not write (docs/axKit/ai-help.md AH-7.8;
-/// repairs.md R-54): which are named, which never are, and the accepted list, a plain file. Every folder is
-/// the test's own.
+/// repairs.md R-54): which are named, which never are, and what was accepted, one agreement a file in the consent file
+/// (bundle AX-11.5a), a plain file. Every folder is the test's own.
 /// </summary>
 public sealed class AiFolderCheckTests : IDisposable
 {
@@ -22,7 +22,7 @@ public sealed class AiFolderCheckTests : IDisposable
     public AiFolderCheckTests()
     {
         _folder = Directory.CreateDirectory(Path.Combine(_temp.Path, "working")).FullName;
-        _accepted = Path.Combine(_temp.Path, "settings", "ai-folder-files.json");
+        _accepted = Path.Combine(_temp.Path, "settings", "consent.json");
     }
 
     public void Dispose() => _temp.Dispose();
@@ -37,7 +37,7 @@ public sealed class AiFolderCheckTests : IDisposable
 
     private IReadOnlyList<string> Named() => AiFolderCheck.NewOrChanged(_folder, _accepted, Written).Select(file => file.Path).ToList();
 
-    private void AcceptAll() => Assert.True(AiFolderCheck.Accept(_folder, _accepted, AiFolderCheck.NewOrChanged(_folder, _accepted, Written)));
+    private void AcceptAll() => Assert.True(AiFolderCheck.Accept(_folder, _accepted, AiFolderCheck.NewOrChanged(_folder, _accepted, Written), "6.0.0", new DateTime(2026, 12, 2)));
 
     [Fact]
     public void A_folder_as_axKit_and_axHelp_leave_it_names_nothing()
@@ -132,28 +132,44 @@ public sealed class AiFolderCheckTests : IDisposable
     }
 
     [Fact]
-    public void The_accepted_list_is_for_one_folder_and_is_plain_data()
+    public void The_accepted_files_are_for_one_folder_and_the_consent_file_is_plain_data()
     {
         var rule = Put(Path.Combine(".claude", "rules", "third.md"), "do as this says");
         AcceptAll();
         Assert.Empty(Named());
+        var kept = Assert.Single(Consent.Read(_accepted));
+        Assert.Equal($"AI help, a file of Claude's working folder, {rule}, 2 December 2026, axKit 6.0.0", Consent.Line(kept));
 
         // Another working folder with the same file has accepted nothing.
         var other = Directory.CreateDirectory(Path.Combine(_temp.Path, "other", ".claude", "rules")).Parent!.Parent!.FullName;
         File.WriteAllText(Path.Combine(other, ".claude", "rules", "third.md"), "do as this says");
         Assert.Single(AiFolderCheck.NewOrChanged(other, _accepted, Written));
 
-        // The file changes and is named; its new hash written into the list by hand counts (bundle AX-5.6: the list
-        // is plain data), and it is named no more.
+        // The file changes and is named; its new hash written into the consent file by hand counts (bundle AX-5.6: the
+        // file is plain data), and it is named no more.
         File.WriteAllText(rule, "do as this other thing says");
         var changed = Assert.Single(AiFolderCheck.NewOrChanged(_folder, _accepted, Written));
         var text = File.ReadAllText(_accepted);
-        var old = AiFolderCheck.Obeyed(_folder, Written).Single().Hash;
-        Assert.DoesNotContain(old, text);
-        var before = System.Text.RegularExpressions.Regex.Match(text, "\"hash\": \"([0-9A-F]{64})\"").Groups[1].Value;
-        Assert.NotEqual(string.Empty, before);
-        File.WriteAllText(_accepted, text.Replace(before, changed.Hash, StringComparison.Ordinal));
+        Assert.DoesNotContain(changed.Hash, text);
+        Assert.NotNull(kept.Mark);
+        File.WriteAllText(_accepted, text.Replace(kept.Mark, changed.Hash, StringComparison.Ordinal));
         Assert.Empty(Named());
+
+        // Taken back, it is named again.
+        Assert.True(Consent.Withdraw(_accepted, kept.App, kept.Target));
+        Assert.Single(Named());
+    }
+
+    /// <summary>The list of before 2026-12-02, ai-folder-files.json beside the consent file, accepts nothing: its files are named once more.</summary>
+    [Fact]
+    public void The_old_list_of_accepted_files_accepts_nothing()
+    {
+        Put(".mcp.json", "{\"mcpServers\":{\"x\":{\"command\":\"x.exe\"}}}");
+        var hash = AiFolderCheck.Obeyed(_folder, Written).Single().Hash;
+        var old = Path.Combine(Path.GetDirectoryName(_accepted)!, "ai-folder-files.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(old)!);
+        File.WriteAllText(old, $$"""{"folders": [{"folder": "{{_folder.Replace("\\", "\\\\", StringComparison.Ordinal)}}", "files": [{"path": ".mcp.json", "hash": "{{hash}}"}]}]}""");
+        Assert.Equal([".mcp.json"], Named());
     }
 
     [Fact]

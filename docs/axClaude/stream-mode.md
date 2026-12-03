@@ -271,21 +271,23 @@ mode each is simply absent, and the window says so where the user would look for
 - SM-7.1 **The folder's trust.** The interactive program asks before it works in a folder it has not seen; the
   stream does not ask (measured: twenty cases in new folders, no question). A project's own settings can name
   programs for Claude Code to run. So before the first start of the stream source in a folder, the window asks,
-  in a notice, with No as the default, and remembers a yes for that folder in the settings, as axGIT
-  remembers a trusted repository: built 2026-12-01 at the maintainer's decision CC-D5 (axClaude's
-  `trustedFolders`, plain data since 2026-12-02, bundle AX-5.6; the rule `AxClaude.Core/Streaming/FolderTrust`, which M1 of docs/axChatLocal/claude-code-source.md
-  moves into `AxKit.ClaudeCode` unchanged). The question is asked only for a folder not yet trusted; Session, Forget
-  this folder's trust, takes a yes back for the window's folder. Each change of the list is one change of the settings
-  file (bundle AX-5.7), made on the list as the file has it at the change, under the file's lock, so another window
-  never writes a forgotten folder back; the window asks and Forget checks over the file's list as it is then, read
-  fresh off the window's thread, so a folder another window forgot is not trusted here, and a file that cannot be read
-  trusts nothing (the second look at 1efae85d, M1 and L1). A change that cannot be written is said once in the window
-  (AX-5.9) and is not kept beyond it: the next start reads the file as it is. A yes the file did not take counts for
-  the start it was given for and for no other: that start goes on with the window's list instead of reading the file
-  again, which would ask once more without end, and every later start, in this folder or another, reads the file
-  (the second look at 6c130610, M2). The start goes on through the choice of a conversation to resume (SM-8.5),
-  and through the case of none to resume, without being asked again (the closing look at 95773473, L1). A forget the file did not take is said as not done, "Trust of <folder> not
-  forgotten: the settings file could not be written", and the folder stays trusted (M1).
+  in a notice, with No as the default, and remembers a yes for that folder, as axGIT
+  remembers a trusted repository: built 2026-12-01 at the maintainer's decision CC-D5; since 2026-12-02 the yes is an
+  agreement of axClaude in the bundle's consent file, "Claude Code in the folder <full path>" (bundle AX-11.5a; the rule
+  `AxClaude.Core/Streaming/FolderTrust`, which M1 of docs/axChatLocal/claude-code-source.md
+  moves into `AxKit.ClaudeCode` unchanged), and an older settings file's `trustedFolders` trusts nothing and is never
+  written again. The question is asked only for a folder not yet trusted; Session, Forget
+  this folder's trust, takes a yes back for the window's folder (`Consent.Withdraw`). Each change is one change of the
+  consent file, under its lock, so another window never writes a forgotten folder back; every start reads the file
+  fresh off the window's thread, the start after the choice of a conversation to resume (SM-8.5) as much as the first,
+  so a folder another window forgot, or one forgotten while the list waited, is not trusted here, and a file that
+  cannot be read trusts nothing (the second look at 1efae85d, M1 and L1). A yes the file did not take is said in the
+  window ("Your yes could not be remembered: the consent file could not be written. It counts this once, and you are
+  asked again next time.", `Consent.NotKept`) and counts for the start it was given for and for no other: that start
+  goes on without reading the file again, which would ask once more without end, through the choice of a
+  conversation and the case of none to resume, and every later start, in this folder or another, reads the file
+  (the second look at 6c130610, M2; the closing look at 95773473, L1). A forget the file did not take is said as not
+  done, "Trust of <folder> not forgotten: the consent file could not be written", and the folder stays trusted (M1).
   Folders are compared without regard to case: a case-sensitive folder (one of WSL, or one git made so) is rare,
   and two folders of it that differ in case alone count as one (L5). The words are section 12's.
 - SM-7.2 **Nothing runs without the user's word that would have asked with the screen source.** The stream source
@@ -731,7 +733,8 @@ was: its stand-in scripts pass unchanged, and nothing of its code runs different
   "Start Claude Code in this folder?", with why the window asks and the folder. Enter and Escape are no ("Do not
   start"); the yes is its own button. A no leaves a line that says so, and the next start asks again. As built that
   day, a yes held for the folder while the window was open; since 2026-12-01 (CC-D5, point 2 of section 12) it is
-  remembered for the folder in the settings, and Session, Forget this folder's trust, takes it back.
+  remembered for the folder (in the settings until 2026-12-02, in the consent file since, AX-11.5a), and Session,
+  Forget this folder's trust, takes it back.
 - The pipe (SM-7.3): `AskChannel`, the window's end, new for each start of Claude Code, open to this Windows account
   alone, its name given to Claude Code's environment and written nowhere (with a secret beside it until 2026-12-02, SM-7.3). One connection is one
   question; its thread waits for the answer as long as the user takes. Stopping Claude stops the pipe, and a

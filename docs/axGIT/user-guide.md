@@ -84,7 +84,7 @@ Each menu with its commands and their keys, as the window lists them:
 
 Everything you change is kept in `%APPDATA%\AxKit\axGIT.json`: the font and text size, the update check and the recent repositories. Options, Developer, Open settings file opens it in axJSON.
 
-The repositories you told axGIT to run git in (`trusted`) are plain settings in that file, each with the identity of its `.git`: a file put back from a backup counts as it stands, and taking a repository out of the list makes axGIT ask about it again.
+The repositories you told axGIT to run git in are kept in axKit's consent file, `%APPDATA%\AxKit\consent.json`, with your other yeses, each with the identity of its `.git`; Help, About, Licence lists each as "axGIT, Git in the repository" and its folder. A file put back from a backup counts as it stands, and taking a repository's line out of it makes axGIT ask about it again. When that file cannot be written, you hear that your yes could not be remembered: the repository opens that once, and the next opening asks again. A repository trusted before this version is asked about once more.
 
 ## Updates
 

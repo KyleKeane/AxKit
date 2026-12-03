@@ -145,6 +145,37 @@ public static class ListActions
     public static string MarkText(string listFolder, ConfiguredAction action) =>
         Path.TrimEndingDirectorySeparator(Path.GetFullPath(listFolder)).ToLowerInvariant() + "\n" + action.Source.ToJsonString();
 
+    // ---- an acceptance, an agreement in the consent file (TK-7a.3, AF-7.2; bundle AX-11.5a, 2026-12-02) ----
+
+    /// <summary>The mark an acceptance is kept with: the SHA-256 of <see cref="MarkText"/>, as hex, so that nothing of a list is readable from the consent file.</summary>
+    public static string Mark(string markText) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(markText))).ToLowerInvariant();
+
+    /// <summary>The app the acceptances are kept under.</summary>
+    public static string ConsentApp => Dispatch.Of(Dispatch.AxTask).Name;
+
+    /// <summary>
+    /// What an acceptance is for, in the words About, Licence lists it with: "an action of a list, " and the first
+    /// eight letters of its <see cref="Mark"/>, which tell the lines apart; the whole mark is the agreement's own
+    /// (<see cref="ConsentRecord.Mark"/>), so that only the very action counts. Two actions whose marks begin alike
+    /// take each other's place in the file, and the one put out is asked about once more.
+    /// </summary>
+    public static string AcceptanceTarget(string mark) => "an action of a list, " + mark[..8];
+
+    /// <summary>Whether an action of a list was accepted: the consent file read now. <paramref name="markText"/> is <see cref="MarkText"/>, so that another list or any change to the action is not accepted.</summary>
+    public static bool Accepted(string consentFile, string markText)
+    {
+        var mark = Mark(markText);
+        return Consent.Given(consentFile, ConsentApp, AcceptanceTarget(mark), mark);
+    }
+
+    /// <summary>The action accepted from now on; whether the consent file took it.</summary>
+    public static bool Accept(string consentFile, string markText, string version, DateTime when)
+    {
+        var mark = Mark(markText);
+        return Consent.Record(consentFile, ConsentApp, AcceptanceTarget(mark), version, when, mark);
+    }
+
     /// <summary>The list's actions in the file's order; none for a list without a configuration or without actions.</summary>
     public static IReadOnlyList<ConfiguredAction> Read(ListConfig? config)
     {
