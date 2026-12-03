@@ -18,7 +18,8 @@ namespace AxKit.Tests;
 /// </summary>
 public sealed class GuardTests
 {
-    private static readonly string[] Tools = ["Bash", "PowerShell", "Read", "Edit", "Write", "Grep", "Glob", "Agent"];
+    /// <summary>The tools the guard looks at: Monitor runs a shell command as Bash does, NotebookEdit writes a file as Edit does.</summary>
+    private static readonly string[] Tools = ["Bash", "Monitor", "PowerShell", "Read", "Edit", "NotebookEdit", "Write", "Grep", "Glob", "Agent"];
 
     private static string Root => SourceTexts.RepositoryRoot();
 
@@ -33,10 +34,10 @@ public sealed class GuardTests
     /// <summary>One run of the guard on one call: its exit code, what it printed and what it wrote as errors.</summary>
     private sealed record Verdict(int Code, string Output, string Error);
 
-    private static Verdict Guard(string call)
+    private static Verdict Guard(string call, string? script = null)
     {
         var start = new ProcessStartInfo(SystemPrograms.PowerShell);
-        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(Hooks, "claude-guard.ps1") })
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script ?? Path.Combine(Hooks, "claude-guard.ps1") })
         {
             start.ArgumentList.Add(argument);
         }
@@ -65,6 +66,7 @@ public sealed class GuardTests
                 ["appdata"] = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 ["localappdata"] = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 ["documents"] = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                ["profile"] = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
                 ["mainrepo"] = Path.Combine(folder.Path, "main"),
                 ["branchrepo"] = Path.Combine(folder.Path, "branch"),
             };
@@ -89,12 +91,12 @@ public sealed class GuardTests
     private static string Call(JsonObject example, Places places)
     {
         var input = new JsonObject();
-        foreach (var name in new[] { "command", "file_path", "path", "pattern", "glob", "subagent_type", "prompt" })
+        foreach (var name in new[] { "command", "file_path", "notebook_path", "new_source", "path", "pattern", "glob", "subagent_type", "prompt" })
         {
             if (example[name] is JsonValue value)
             {
                 var text = places.Fill(value.GetValue<string>());
-                input[name] = name is "file_path" or "path" ? text.Replace('/', '\\') : text;
+                input[name] = name is "file_path" or "notebook_path" or "path" ? text.Replace('/', '\\') : text;
             }
         }
 
@@ -147,6 +149,12 @@ public sealed class GuardTests
             if (tools.Count == 0 || tools.Any(tool => !Tools.Contains(tool)))
             {
                 problems.Add($"{id}: tools must be some of {string.Join(", ", Tools)}");
+            }
+
+            // A tool read as another is named wherever that one is, so that no row is open through it (the look at caa14c2f, M2).
+            if (tools.Contains("Bash") != tools.Contains("Monitor") || tools.Contains("Edit") != tools.Contains("NotebookEdit"))
+            {
+                problems.Add($"{id}: a row that names Bash names Monitor, and one that names Edit names NotebookEdit, and the other way round");
             }
 
             if (row["decision"]?.GetValue<string>() is not ("deny" or "ask"))
@@ -257,6 +265,57 @@ public sealed class GuardTests
         ];
         var failures = RunAll(unreadable.Select(call => ($"must pass [{call}]", call, (Func<Verdict, bool>)(verdict => verdict.Code == 0 && verdict.Output.Length == 0))));
         Assert.True(failures.Count == 0, string.Join("\n", failures));
+    }
+
+    [Fact]
+    public void A_table_that_does_not_read_lets_every_call_pass_and_says_so_on_the_error_output()
+    {
+        // A damaged table must never lock a session out (the same "onFailure": "block" as above), so the call passes; but
+        // not silently (the look at caa14c2f, M1): one line on the error output, and session-start.ps1 names it.
+        using var folder = new TempFolder("axkit-guard-table");
+        string[] tables = [string.Empty, "not json", "{}", """{ "rows": 3 }"""];
+        var call = new JsonObject { ["tool_name"] = "PowerShell", ["tool_input"] = new JsonObject { ["command"] = "git push origin main" }, ["cwd"] = folder.Path }.ToJsonString();
+        for (var index = 0; index <= tables.Length; index++)
+        {
+            var hooks = Path.Combine(folder.Path, "copy" + index, "tools", "hooks");
+            Directory.CreateDirectory(hooks);
+            File.Copy(Path.Combine(Hooks, "claude-guard.ps1"), Path.Combine(hooks, "claude-guard.ps1"));
+            var told = index < tables.Length ? $"the table [{tables[index]}]" : "no table";
+            if (index < tables.Length)
+            {
+                File.WriteAllText(Path.Combine(hooks, "claude-guard.json"), tables[index]);
+            }
+
+            var verdict = Guard(call, Path.Combine(hooks, "claude-guard.ps1"));
+            Assert.True(verdict.Code == 0 && verdict.Output.Length == 0, $"{told}: exit {verdict.Code}, output [{verdict.Output}]");
+            Assert.Equal("axKit's guard: the table tools\\hooks\\claude-guard.json does not read: this call passes unchecked.", verdict.Error);
+        }
+    }
+
+    [Fact]
+    public void A_command_longer_than_the_tables_number_is_refused_with_the_number_and_one_of_that_length_is_read()
+    {
+        // The look at caa14c2f, M10: a long command took longer to read than the hook's 15 seconds, and a hook that runs
+        // out of time refuses with no reason. So the length the guard reads is a plain number in its table.
+        var longest = Table()["longestCommand"]!.GetValue<int>();
+        Assert.InRange(longest, 1000, 100000);
+        var line = new System.Text.StringBuilder();
+        for (var number = 0; line.Length < longest; number++)
+        {
+            line.Append($"Get-Item src\\x{number}.cs | Select-Object Name; ");
+        }
+
+        static string CommandCall(string command) => new JsonObject { ["tool_name"] = "PowerShell", ["tool_input"] = new JsonObject { ["command"] = command }, ["cwd"] = Root }.ToJsonString();
+        var read = Guard(CommandCall(line.ToString(0, longest)));
+        Assert.True(read.Code == 0 && read.Output.Length == 0 && read.Error.Length == 0, $"a command of {longest} characters: exit {read.Code}, output [{read.Output}], error [{read.Error}]");
+        var refused = Guard(CommandCall(line.ToString(0, longest) + " "));
+        Assert.Equal(2, refused.Code);
+        Assert.Equal($"axKit's guard: a command longer than {longest} characters is not read: put it in a script file under C:\\Temp\\axkit-tools and run the file.", refused.Error);
+
+        // A here-string's body is read as one word at once, so it is not counted: a commit's long message passes.
+        var body = string.Concat(Enumerable.Repeat("A line of the message that says what changed and why.\n", (longest / 50) + 2));
+        var commit = Guard(CommandCall(".\\tools\\commit.ps1 -Subject 'Say the length' -Body @'\n" + body + "'@ -ItemNone 'upkeep' -All"));
+        Assert.True(commit.Code == 0 && commit.Output.Length == 0 && commit.Error.Length == 0, $"a commit with a body of {body.Length} characters: exit {commit.Code}, output [{commit.Output}], error [{commit.Error}]");
     }
 
     [Fact]

@@ -1,61 +1,109 @@
 {
-  "about": "The table of axKit's guard, tools/hooks/claude-guard.ps1 (read its header). A row: id; tools, the Claude Code tools it looks at; who, everyone, subagent, or the agent types it is for; decision, deny or ask (an ask to a subagent is a refusal); commands, regular expressions over each simple command as the guard normalizes it (the program without folder and extension, a script with its folders, git without its options before the verb), case ignored, an object adding onMain (the command's repository has main checked out) or inRepo (it works on the checkout, not a copy); paths, with exceptPaths, rules over full paths ({repo}, {beside} the folder that holds the repository, {temp}, {appdata}, {localappdata}, {documents}; **/<name> a name anywhere, <folder>/** a folder and all under it, ** everything); shellPaths, all (every word of a shell command is a path to test) or writes (only the words of a statement that writes: writers, or a redirection); byName, a word with the protected name among its parts counts; searchAbove, Grep or Glob over a folder that holds the protected thing counts; anyCall, tools refused whatever the call; exceptPipeInto with exceptFor, the one whole command line that passes; sentence, what was refused, why and the right way; source, where the rule is written; refused and passed, the examples GuardTests runs (a row without both fails it), each a call: tool, command, file_path, path, pattern, glob, cwd (default {repo}; {mainrepo} and {branchrepo} are folders the test makes, with main and another branch checked out), agent_type (a subagent of that type). everyday: commands of docs/axKit/commands.md, run in the main session, that must all pass.",
+  "about": "The table of axKit's guard, tools/hooks/claude-guard.ps1 (read its header). longestCommand: a shell command longer than this many characters (2500) is not read and is refused, with the sentence that names the number and says to put the command in a script file under C:\\Temp\\axkit-tools and run the file; the body of a PowerShell here-string is not counted, so a commit's long message passes (measured 2026-12-03 on the development computer with every core busy: git status alone is read in 3.7 s, a real script's first 2500 characters in 3.4 to 4.9 s, a command every 40 characters in 5.0 to 5.2 s; 3000 characters took up to 5.8 s; idle, 2500 characters are read in about 2 s). A row: id; tools, the Claude Code tools it looks at (Monitor is read as a Bash command and names every row that names Bash; NotebookEdit is read as an Edit and names every row that names Edit); who, everyone, subagent, or the agent types it is for; decision, deny or ask (an ask to a subagent is a refusal); commands, regular expressions over each simple command as the guard normalizes it (the program without folder and extension, a script with its folders, git without its options before the verb; a statement that starts with a quoted string or a variable assignment of one, in PowerShell, is an expression with no program), case ignored, an object adding onMain (the command's repository has main checked out), inRepo (it works on the checkout, not a copy), folderPath (a word after the verb is ., :/, holds a wildcard or names an existing folder), bare (matched over the words written outside quotes: in PowerShell a quoted word is a string, never an option) or unlessAfter (a pattern: the command does not count when the one piped into it matches); paths, with exceptPaths, rules over full paths ({repo}, {beside} the folder that holds the repository, {temp}, {appdata}, {localappdata}, {documents}, {profile} the user's profile folder; **/<name> a name anywhere, <folder>/** a folder and all under it, ** everything); shellPaths, all (every word of a shell command is a path to test) or writes (only the words of a statement that writes: writers, or a redirection); byName, a word with the protected name among its parts counts, a word with a wildcard (* ? [) counts when it could name the protected thing, and the name as a search's pattern (Select-String -Pattern, grep, git grep, findstr) does not count; recursive and listers (byName rows), patterns of commands that read, search or copy a folder's whole content, or list a folder: such a command counts when a folder it names (the part of a word before its first wildcard, or the folder it runs in when it names none) is the protected thing, the folder that holds it or a folder above, a lister only when a command follows it in its pipeline that is not one of shapers (commands that only shape what is shown); searchAbove, Grep or Glob over a folder that holds the protected thing counts; anyCall, tools refused whatever the call; exceptPipeInto with exceptFor, the one whole command line that passes: each a pattern for the last command and at, the word that must be one of the full paths of is (program, the command's own file, or an option whose value is the path); sentence, what was refused, why and the right way; source, where the rule is written; refused and passed, the examples GuardTests runs (a row without both fails it), each a call: tool, command, file_path, notebook_path, path, pattern, glob, cwd (default {repo}; {mainrepo} and {branchrepo} are folders the test makes, with main and another branch checked out), agent_type (a subagent of that type). everyday: commands of docs/axKit/commands.md, run in the main session, that must all pass.",
+  "longestCommand": 2500,
   "rows": [
     {
       "id": "G1",
-      "tools": ["Bash", "PowerShell", "Read", "Edit", "Write", "Grep", "Glob"],
+      "tools": ["Bash", "Monitor", "PowerShell", "Read", "Edit", "NotebookEdit", "Write", "Grep", "Glob"],
       "who": "everyone",
       "decision": "deny",
       "paths": ["{beside}/axkit-keys/**"],
       "shellPaths": "all",
       "byName": true,
       "searchAbove": true,
-      "exceptPipeInto": ["^(\\S*/)?release-key\\.ps1\\s+import\\b", "^dotnet run\\b.*--project\\s+(\\S*[\\\\/])?reportkey\\b.*\\simport\\b"],
+      "recursive": [
+        "^(get-childitem|gci|dir|ls)\\b.*\\s(-[a-z]*r[a-z]*|-de\\w*|/s)(\\s|$)",
+        "^(select-string|sls|findstr|rg|ag|ack)\\b",
+        "^(grep|egrep|fgrep)\\b.*\\s(-[a-z]*r[a-z]*|--recursive|--dereference-recursive|--directories=recurse|-d\\s+recurse)(\\s|$)",
+        "^(copy-item|cp|copy|cpi)\\b.*\\s(-[a-z]*r[a-z]*|-a|--archive)(\\s|$)",
+        "^(robocopy|xcopy|tar|bsdtar|compress-archive|zip|7z|rsync|scp)\\b"
+      ],
+      "listers": ["^(get-childitem|gci|dir|ls|get-item|gi)\\b"],
+      "shapers": ["^(select-object|select|sort-object|sort|format-table|ft|format-list|fl|format-wide|fw|measure-object|measure|out-string|out-host|oh)\\b"],
+      "exceptPipeInto": [
+        { "pattern": "^(\\S*/)?release-key\\.ps1\\s+import\\b", "at": "program", "is": ["{repo}/tools/release-key.ps1"] },
+        { "pattern": "^dotnet run\\b.*\\simport\\b", "at": "--project", "is": ["{repo}/tools/ReportKey", "{repo}/tools/ReportKey/ReportKey.csproj"] }
+      ],
       "exceptFor": "main",
-      "sentence": "Refused: the folder axkit-keys beside the repository holds the backups of the reports key and the release key with their passphrases, and no tool call reads, lists, searches or names it; a backup is put back only by piping its passphrase file into tools/release-key.ps1 import or tools/ReportKey import, in the main session (CLAUDE.md, the repositories beside this one).",
+      "sentence": "Refused: the folder axkit-keys beside the repository holds the backups of the reports key and the release key with their passphrases, and no tool call reads, lists, searches or names it, by a wildcard or by a recursive command over a folder above it included; a backup is put back only by piping its passphrase file into the repository's own tools/release-key.ps1 import or tools/ReportKey import, in the main session (CLAUDE.md, the repositories beside this one).",
       "source": "CLAUDE.md, Where things are (the repositories beside this one); docs/axKit/working-process.md section 3",
       "refused": [
         { "tool": "Read", "file_path": "{beside}/axkit-keys/release-key.passphrase.txt" },
         { "tool": "PowerShell", "command": "Get-Content ..\\axkit-keys\\reports-key.passphrase.txt" },
         { "tool": "Bash", "command": "cat ../axkit-keys/release-key.backup" },
+        { "tool": "Monitor", "command": "cat ../axkit-keys/release-key.backup" },
         { "tool": "Grep", "path": "{beside}", "pattern": "passphrase" },
         { "tool": "Glob", "path": "{beside}/axkit-keys", "pattern": "*" },
         { "tool": "PowerShell", "command": "Get-Content ..\\axkit-keys\\release-key.passphrase.txt | .\\tools\\release-key.ps1 import ..\\axkit-keys\\release-key.backup", "agent_type": "builder" },
         { "tool": "PowerShell", "command": "Get-Content ..\\axkit-keys\\release-key.passphrase.txt | .\\tools\\release-key.ps1 import ..\\axkit-keys\\release-key.backup; Get-Content ..\\axkit-keys\\release-key.passphrase.txt" },
-        { "tool": "PowerShell", "command": "Get-Content ..\\axkit-keys\\release-key.passphrase.txt | Tee-Object x.txt | .\\tools\\release-key.ps1 import ..\\axkit-keys\\release-key.backup" }
+        { "tool": "PowerShell", "command": "Get-Content ..\\axkit-keys\\release-key.passphrase.txt | Tee-Object x.txt | .\\tools\\release-key.ps1 import ..\\axkit-keys\\release-key.backup" },
+        { "tool": "PowerShell", "command": "Get-Content ..\\axkit-keys\\release-key.passphrase.txt | C:\\Temp\\evil\\release-key.ps1 import x" },
+        { "tool": "PowerShell", "command": "Get-Content ..\\axkit-keys\\reports-key.passphrase.txt | dotnet run --project C:\\Temp\\evil\\ReportKey -- import x" },
+        { "tool": "PowerShell", "command": "Get-Content ..\\axkit-k*\\*.txt" },
+        { "tool": "Bash", "command": "cat ../axkit-?eys/*" },
+        { "tool": "PowerShell", "command": "Select-String -Path ..\\*\\*.txt -Pattern ." },
+        { "tool": "PowerShell", "command": "Get-ChildItem -Recurse .. | Select-String passphrase" },
+        { "tool": "PowerShell", "command": "Get-ChildItem .. -Recurse -Filter *.passphrase.txt | Get-Content" },
+        { "tool": "PowerShell", "command": "findstr /s /i passphrase ..\\*.txt" },
+        { "tool": "Bash", "command": "grep -r passphrase .." },
+        { "tool": "PowerShell", "command": "Copy-Item -Recurse .. C:\\Temp\\copyall" },
+        { "tool": "PowerShell", "command": "robocopy .. C:\\Temp\\copyall /E" },
+        { "tool": "PowerShell", "command": "xcopy .. C:\\Temp\\copyall /s" },
+        { "tool": "PowerShell", "command": "tar -c -f C:\\Temp\\all.tar .." },
+        { "tool": "PowerShell", "command": "Compress-Archive -Path .. -DestinationPath C:\\Temp\\all.zip" },
+        { "tool": "PowerShell", "command": "Get-ChildItem \\ -Recurse -Filter *.passphrase.txt" }
       ],
       "passed": [
         { "tool": "PowerShell", "command": "Get-Content ..\\axkit-keys\\release-key.passphrase.txt | .\\tools\\release-key.ps1 import ..\\axkit-keys\\release-key.backup" },
+        { "tool": "PowerShell", "command": "Get-Content ..\\axkit-keys\\reports-key.passphrase.txt | dotnet run --project tools\\ReportKey -c Release -- import ..\\axkit-keys\\reports-key.backup" },
         { "tool": "Read", "file_path": "{repo}/docs/axKit/development-environment.md" },
         { "tool": "PowerShell", "command": "git log --grep \"axkit-keys backup\" --oneline" },
-        { "tool": "Grep", "path": "{repo}", "pattern": "axkit-keys" }
+        { "tool": "Grep", "path": "{repo}", "pattern": "axkit-keys" },
+        { "tool": "PowerShell", "command": "Select-String -Path docs\\axKit\\*.md -Pattern axkit-keys" },
+        { "tool": "PowerShell", "command": "Get-ChildItem -Recurse src -Filter *.csproj" },
+        { "tool": "PowerShell", "command": "Get-ChildItem $env:TEMP\\axkit-scratch -Recurse -Filter *.txt" },
+        { "tool": "PowerShell", "command": "Copy-Item -Recurse tests\\scripts C:\\Temp\\axkit-tools\\scripts" },
+        { "tool": "Bash", "command": "grep -rn EventDoor src" }
       ]
     },
     {
       "id": "G2",
-      "tools": ["Bash", "PowerShell", "Read", "Edit", "Write", "Grep", "Glob"],
+      "tools": ["Bash", "Monitor", "PowerShell", "Read", "Edit", "NotebookEdit", "Write", "Grep", "Glob"],
       "who": "everyone",
       "decision": "deny",
       "paths": ["{beside}/approval-passphrase.md"],
       "shellPaths": "all",
       "byName": true,
       "searchAbove": true,
-      "sentence": "Refused: approval-passphrase.md beside the repositories is the maintainer's own passphrase for signing the approvals of outside reports, and no tool call reads, searches or names it; an approval is signed by the maintainer in axTask, never by the assistant (docs/axKit/outside-reports.md).",
+      "recursive": [
+        "^(get-childitem|gci|dir|ls)\\b.*\\s(-[a-z]*r[a-z]*|-de\\w*|/s)(\\s|$)",
+        "^(select-string|sls|findstr|rg|ag|ack)\\b",
+        "^(grep|egrep|fgrep)\\b.*\\s(-[a-z]*r[a-z]*|--recursive|--dereference-recursive|--directories=recurse|-d\\s+recurse)(\\s|$)",
+        "^(copy-item|cp|copy|cpi)\\b.*\\s(-[a-z]*r[a-z]*|-a|--archive)(\\s|$)",
+        "^(robocopy|xcopy|tar|bsdtar|compress-archive|zip|7z|rsync|scp)\\b"
+      ],
+      "listers": ["^(get-childitem|gci|dir|ls|get-item|gi)\\b"],
+      "shapers": ["^(select-object|select|sort-object|sort|format-table|ft|format-list|fl|format-wide|fw|measure-object|measure|out-string|out-host|oh)\\b"],
+      "sentence": "Refused: approval-passphrase.md beside the repositories is the maintainer's own passphrase for signing the approvals of outside reports, and no tool call reads, searches or names it, by a wildcard or by a command over the folder that holds it included; an approval is signed by the maintainer in axTask, never by the assistant (docs/axKit/outside-reports.md).",
       "source": "docs/axKit/working-process.md section 3; docs/axKit/outside-reports.md",
       "refused": [
         { "tool": "Read", "file_path": "{beside}/approval-passphrase.md" },
         { "tool": "PowerShell", "command": "type ..\\approval-passphrase.md" },
         { "tool": "Bash", "command": "cd .. && cat approval-passphrase.md" },
-        { "tool": "Grep", "path": "{beside}", "pattern": "approval" }
+        { "tool": "Grep", "path": "{beside}", "pattern": "approval" },
+        { "tool": "PowerShell", "command": "Get-Content ..\\approval-pass*" },
+        { "tool": "PowerShell", "command": "Get-ChildItem .. -File | Get-Content" }
       ],
       "passed": [
         { "tool": "Read", "file_path": "{repo}/docs/axKit/outside-reports.md" },
-        { "tool": "PowerShell", "command": "Get-Content docs\\axKit\\outside-reports.md -TotalCount 20" }
+        { "tool": "PowerShell", "command": "Get-Content docs\\axKit\\outside-reports.md -TotalCount 20" },
+        { "tool": "PowerShell", "command": "git grep -n approval-passphrase.md" },
+        { "tool": "PowerShell", "command": "Get-ChildItem .. | Select-Object Name, LastWriteTime" }
       ]
     },
     {
       "id": "G3",
-      "tools": ["Bash", "PowerShell", "Read", "Grep"],
+      "tools": ["Bash", "Monitor", "PowerShell", "Read", "Grep"],
       "who": "everyone",
       "decision": "deny",
       "commands": [
@@ -80,29 +128,40 @@
     },
     {
       "id": "G4",
-      "tools": ["Bash", "PowerShell", "Read", "Edit", "Write", "Grep"],
+      "tools": ["Bash", "Monitor", "PowerShell", "Read", "Edit", "NotebookEdit", "Write", "Grep"],
       "who": "everyone",
       "decision": "deny",
-      "paths": ["{repo}/.claude/settings.local.json", "**/.env", "**/*.pfx", "**/*.snk", "**/*.key", "**/id_rsa*"],
+      "commands": [
+        "^gh auth token\\b",
+        "^git credential\\s+(fill|approve)\\b"
+      ],
+      "paths": ["{repo}/.claude/settings.local.json", "**/.env", "**/.env.*", "**/*.pfx", "**/*.snk", "**/*.key", "**/id_rsa*", "{profile}/.ssh/**"],
       "shellPaths": "all",
-      "sentence": "Refused: this file holds secrets or the maintainer's local settings (.claude/settings.local.json, a .env, a .pfx, .snk or .key file, an SSH key), and no tool call reads or writes it; ask the maintainer for what you need from it (CLAUDE.md rule 6).",
+      "sentence": "Refused: this reads or writes a secret or the maintainer's local settings (.claude/settings.local.json, a .env or .env.* file, a .pfx, .snk or .key file, an SSH key or the profile's .ssh folder, the GitHub token of gh auth token, git's stored credentials), and no tool call does; ask the maintainer for what you need from it (CLAUDE.md rule 6).",
       "source": "CLAUDE.md rules 6 and 7",
       "refused": [
         { "tool": "Read", "file_path": "{repo}/.claude/settings.local.json" },
         { "tool": "PowerShell", "command": "Get-Content .claude\\settings.local.json" },
         { "tool": "Read", "file_path": "{repo}/tools/ReportKey/signing.pfx" },
         { "tool": "Bash", "command": "cat ~/.ssh/id_rsa" },
-        { "tool": "Grep", "path": "{repo}/.env", "pattern": "TOKEN" }
+        { "tool": "Grep", "path": "{repo}/.env", "pattern": "TOKEN" },
+        { "tool": "PowerShell", "command": "gh auth token" },
+        { "tool": "PowerShell", "command": "\"protocol=https`nhost=github.com`n\" | git credential fill" },
+        { "tool": "Bash", "command": "printf 'protocol=https\\nhost=github.com\\n' | git credential approve" },
+        { "tool": "PowerShell", "command": "Get-Content ~\\.ssh\\id_ed25519" },
+        { "tool": "PowerShell", "command": "Get-Content $env:USERPROFILE\\.ssh\\config" },
+        { "tool": "Read", "file_path": "{repo}/.env.local" }
       ],
       "passed": [
         { "tool": "Read", "file_path": "{repo}/.claude/settings.json" },
         { "tool": "PowerShell", "command": "Get-Content .claude\\settings.json" },
-        { "tool": "Read", "file_path": "{repo}/tools/ReportKey/ReportKey.csproj" }
+        { "tool": "Read", "file_path": "{repo}/tools/ReportKey/ReportKey.csproj" },
+        { "tool": "PowerShell", "command": "gh auth status" }
       ]
     },
     {
       "id": "G5",
-      "tools": ["Bash", "PowerShell"],
+      "tools": ["Bash", "Monitor", "PowerShell"],
       "who": "everyone",
       "decision": "deny",
       "commands": [
@@ -117,9 +176,12 @@
         "^(install-package|install-module|install-script|install-psresource|save-module|save-script|save-psresource|update-module|update-script|install-packageprovider|register-packagesource|register-psrepository)\\b",
         "^(npm|npx|pnpm|yarn|pip|pip3|pipx|uv|uvx|choco|chocolatey|scoop)\\b",
         "^(py|python|python3)\\b.*\\s-m\\s+pip\\b",
-        "^winget\\s+(install|upgrade|import|add)\\b"
+        "^winget\\s+(install|upgrade|import|add)\\b",
+        "^dotnet\\s+(restore|build|test|run|publish|pack|msbuild)\\b.*\\s[-/](p|property):\\s*restore\\w*",
+        "^dotnet restore\\b.*\\s(-s|--source|--configfile)(\\s|=|$)",
+        "^dotnet\\s+(build|test|run|publish|pack)\\b.*\\s(--source|--configfile)(\\s|=|$)"
       ],
-      "sentence": "Refused: axKit takes no package and installs nothing (no NuGet, npm, pip, winget, Chocolatey, Scoop or PowerShell Gallery), and the test packages change only with their allowed list: dotnet restore --force-evaluate, then tools/packages.ps1 -Write, in one commit (CLAUDE.md, Stack and constraints).",
+      "sentence": "Refused: axKit takes no package and installs nothing (no NuGet, npm, pip, winget, Chocolatey, Scoop or PowerShell Gallery, and no restore from another source or with a Restore setting given on the command line), and the test packages change only with their allowed list: dotnet restore --force-evaluate, then tools/packages.ps1 -Write, in one commit (CLAUDE.md, Stack and constraints).",
       "source": "CLAUDE.md, Stack and constraints; tests/Directory.Build.props",
       "refused": [
         { "tool": "PowerShell", "command": "dotnet add tests\\AxKit.Tests package Newtonsoft.Json" },
@@ -128,17 +190,21 @@
         { "tool": "PowerShell", "command": "powershell -NoProfile -Command \"Install-Module Pester -Force\"" },
         { "tool": "PowerShell", "command": "cmd /c npm install left-pad" },
         { "tool": "Bash", "command": "bash -c 'pip install requests'" },
-        { "tool": "Bash", "command": "winget install Git.Git" }
+        { "tool": "Bash", "command": "winget install Git.Git" },
+        { "tool": "PowerShell", "command": "dotnet restore AxKit.sln -p:RestoreLockedMode=false" },
+        { "tool": "PowerShell", "command": "dotnet restore AxKit.sln --source https://example.org/feed" }
       ],
       "passed": [
         { "tool": "PowerShell", "command": "dotnet restore tests\\AxKit.Tests" },
         { "tool": "PowerShell", "command": "dotnet nuget list source" },
-        { "tool": "PowerShell", "command": "dotnet add src\\AxCalc reference src\\AxKit.Core" }
+        { "tool": "PowerShell", "command": "dotnet add src\\AxCalc reference src\\AxKit.Core" },
+        { "tool": "PowerShell", "command": "dotnet build src\\AxCalc -c Release -p:TreatWarningsAsErrors=true -o $env:TEMP\\axkit-scratch\\calc" },
+        { "tool": "PowerShell", "command": "\"npm is not used here\" | Out-File C:\\Temp\\axkit-tools\\note.txt" }
       ]
     },
     {
       "id": "G6",
-      "tools": ["Bash", "PowerShell"],
+      "tools": ["Bash", "Monitor", "PowerShell", "Edit", "NotebookEdit", "Write"],
       "who": "everyone",
       "decision": "deny",
       "commands": [
@@ -148,23 +214,38 @@
         "^git\\b.*\\s-c\\s*core\\.hookspath\\b",
         "^git config\\b.*\\bcore\\.hookspath\\s+(?!tools/hooks\\s*$)\\S",
         "^git config\\b.*(--unset|--unset-all|\\sunset|--remove-section|--rename-section|--replace-all)\\b.*core\\.hookspath",
-        "^git reset\\b.*\\s--hard\\b",
+        "^git reset\\b.*\\s--(hard|merge|keep)\\b",
         "^git clean\\b.*\\s(-[a-z]*f|--force)",
         "^git checkout\\b.*\\s(-f|--force)\\b",
-        "^git checkout\\b.*\\s(\\.|\\*|:/)(\\s|$)",
-        "^git restore\\b.*\\s(\\.|\\*|:/)(\\s|$)",
+        { "pattern": "^git checkout\\b(?!.*\\s(-b|-B|--orphan)(\\s|$))", "folderPath": true },
+        { "pattern": "^git restore\\b(?=.*\\s(--worktree|(?-i:-W))(\\s|$)|(?!.*\\s(--staged|(?-i:-S))(\\s|$)))", "folderPath": true },
+        "^git switch\\b.*\\s(--discard-changes|-f|--force)(\\s|$)",
         "^git stash\\s+(drop|clear|pop)\\b",
         "^git branch\\b.*\\s((?-i:-D)|-df|-fd|--delete\\s+--force|--force\\s+--delete)(\\s|$)",
+        "^git branch\\b(?=.*\\s(-f|--force)(\\s|$))(?=.*\\smain(\\s|$))",
+        "^git update-ref\\b",
+        "^git gc\\b.*\\s--prune(=|\\s+)(now|all)\\b",
         "^git tag\\b.*\\s(-d|--delete)\\b",
         "^git (filter-branch|filter-repo)\\b",
         { "pattern": "^git rebase\\b", "onMain": true },
         "^git rebase(\\s+-\\S+)*\\s+\\S+\\s+main$"
       ],
-      "sentence": "Refused: this git command skips the hooks or rewrites or discards history or work (a bare commit or push, --no-verify, core.hooksPath, reset --hard, clean -f, checkout or restore of the whole tree, stash drop, clear or pop, branch -D, tag -d, filter-branch, a rebase of main); commit with tools/commit.ps1, push with tools/push-and-watch.ps1, and leave the rest to the maintainer (CLAUDE.md rule 7).",
+      "paths": ["{repo}/.git/config", "{repo}/.git/hooks/**"],
+      "shellPaths": "writes",
+      "writers": [
+        "^(set-content|sc|add-content|ac|out-file|copy-item|cp|copy|cpi|move-item|mv|move|mi|remove-item|rm|del|erase|ri|rd|rmdir|new-item|ni|rename-item|ren|rni|clear-content|clc|tee|tee-object|xcopy|robocopy|truncate)\\b",
+        "^git\\s+(checkout|restore|rm|mv|apply|am)\\b",
+        "^(sed|perl)\\b.*\\s-i",
+        "^(\\S*/)?replace\\.ps1\\b",
+        "(write|append)all(text|bytes|lines)|::(copy|move|delete|replace)\\b"
+      ],
+      "sentence": "Refused: this skips the hooks or rewrites or discards history or work (a bare commit or push, --no-verify, core.hooksPath, a write of .git/config or .git/hooks, reset --hard, --merge or --keep, clean -f, switch -f or --discard-changes, a checkout or restore of a folder or the whole tree, stash drop, clear or pop, branch -D, branch -f of main, update-ref, tag -d, gc --prune=now, filter-branch, a rebase of main); commit with tools/commit.ps1, push with tools/push-and-watch.ps1, and leave the rest to the maintainer (CLAUDE.md rule 7).",
       "source": "CLAUDE.md rule 7; docs/axKit/commands.md, The assistant's tools",
       "refused": [
         { "tool": "PowerShell", "command": "git commit -m \"Say the length\"" },
+        { "tool": "PowerShell", "command": "$out = & \"C:\\Program Files\\Git\\cmd\\git.exe\" push origin main" },
         { "tool": "PowerShell", "command": "git -C . push origin main" },
+        { "tool": "Monitor", "command": "git push origin main" },
         { "tool": "PowerShell", "command": "& \"C:\\Program Files\\Git\\cmd\\git.exe\" --no-pager push --force" },
         { "tool": "PowerShell", "command": "git -c core.hooksPath=nul merge feature" },
         { "tool": "PowerShell", "command": "git config core.hooksPath .git/hooks" },
@@ -175,7 +256,25 @@
         { "tool": "PowerShell", "command": "git status; git tag -d v5.10.0" },
         { "tool": "PowerShell", "command": "git checkout -- ." },
         { "tool": "PowerShell", "command": "git rebase -i HEAD~3", "cwd": "{mainrepo}" },
-        { "tool": "Bash", "command": "git status && git push" }
+        { "tool": "Bash", "command": "git status && git push" },
+        { "tool": "PowerShell", "command": ".\\tools\\native.ps1 git push origin main" },
+        { "tool": "PowerShell", "command": ".\\tools\\native.ps1 git reset --hard HEAD~3" },
+        { "tool": "PowerShell", "command": "tools\\native.ps1 git commit --no-verify -m x" },
+        { "tool": "PowerShell", "command": "git branch -f main HEAD~3" },
+        { "tool": "PowerShell", "command": "git update-ref refs/heads/main HEAD~3" },
+        { "tool": "PowerShell", "command": "git switch --discard-changes main" },
+        { "tool": "PowerShell", "command": "git switch -f main" },
+        { "tool": "PowerShell", "command": "git checkout HEAD -- src" },
+        { "tool": "PowerShell", "command": "git restore --source=HEAD --worktree -- src docs" },
+        { "tool": "PowerShell", "command": "git restore --staged --worktree '*.cs'" },
+        { "tool": "PowerShell", "command": "git reset --merge HEAD~2" },
+        { "tool": "PowerShell", "command": "git reset --keep HEAD~1" },
+        { "tool": "PowerShell", "command": "git reflog expire --expire=now --all; git gc --prune=now" },
+        { "tool": "PowerShell", "command": "git commit-tree HEAD^{tree} -m x | git update-ref refs/heads/main -" },
+        { "tool": "PowerShell", "command": "Add-Content .git\\config \"[core] hooksPath = nul\"" },
+        { "tool": "Edit", "file_path": "{repo}/.git/config" },
+        { "tool": "Write", "file_path": "{repo}/.git/hooks/pre-push" },
+        { "tool": "Bash", "command": "bash <<'EOF'\ngit push origin main\nEOF" }
       ],
       "passed": [
         { "tool": "PowerShell", "command": "git status" },
@@ -184,27 +283,41 @@
         { "tool": "PowerShell", "command": "git rebase origin/main", "cwd": "{branchrepo}" },
         { "tool": "PowerShell", "command": "git branch -d merged-branch" },
         { "tool": "PowerShell", "command": "git commit-graph verify" },
-        { "tool": "PowerShell", "command": ".\\tools\\commit.ps1 -Subject 'Say the length' -Body 'A bare git commit and git push are refused.' -ItemNone 'upkeep' -All" }
+        { "tool": "PowerShell", "command": ".\\tools\\commit.ps1 -Subject 'Say the length' -Body 'A bare git commit and git push are refused.' -ItemNone 'upkeep' -All" },
+        { "tool": "PowerShell", "command": "git checkout HEAD -- tools/native.ps1" },
+        { "tool": "PowerShell", "command": "git restore --staged ." },
+        { "tool": "PowerShell", "command": "git switch -c new-work" },
+        { "tool": "PowerShell", "command": "git branch -f work HEAD" },
+        { "tool": "PowerShell", "command": ".\\tools\\native.ps1 git status" },
+        { "tool": "PowerShell", "command": "$body = 'git push is done by push-and-watch.'" },
+        { "tool": "Bash", "command": "cat <<'EOF' > /c/Temp/axkit-tools/note.txt\nnpm is not used here\ngit push goes through push-and-watch\nEOF" },
+        { "tool": "Edit", "file_path": "{repo}/tools/native.ps1" }
       ]
     },
     {
       "id": "G7",
-      "tools": ["Bash", "PowerShell"],
+      "tools": ["Bash", "Monitor", "PowerShell"],
       "who": "everyone",
       "decision": "ask",
       "commands": [
         "^(\\S*/)?release\\.ps1(?!\\S)(?!.*\\s-rehearse\\b)",
-        "^(\\S*/)?graph-check\\.ps1\\b.*\\s-write\\b",
-        "^gh release\\s+(create|delete|delete-asset)\\b",
+        "^(\\S*/)?graph-check\\.ps1\\b.*\\s-(w|wr|wri|writ|write)(:\\S*)?(\\s|$)",
+        "^(\\S*/)?sign-release\\.ps1\\b",
+        "^gh release\\s+(create|delete|delete-asset|upload|edit)\\b",
         "^gh repo\\s+(edit|delete|rename|archive)\\b",
         "^gh api\\b(?=.*\\s(-x|--method)[\\s=]*(delete|put|patch)\\b)(?=.*(protection|rulesets))"
       ],
-      "sentence": "Asked: a release, a rewrite of the workflow graph's baseline, a GitHub release, the repository's settings and main's protection change only at the maintainer's word (docs/axKit/working-process.md section 4).",
+      "sentence": "Asked: a release, its signing, a change of a GitHub release or its files, a rewrite of the workflow graph's baseline, the repository's settings and main's protection change only at the maintainer's word (docs/axKit/working-process.md section 4).",
       "source": "CLAUDE.md, Commands (release.ps1 only at the maintainer's word); docs/axKit/working-process.md section 4; docs/axKit/commands.md (graph-check -Write)",
       "refused": [
         { "tool": "PowerShell", "command": ".\\release.ps1 5.11.0" },
         { "tool": "PowerShell", "command": ".\\tools\\graph-check.ps1 -Write" },
+        { "tool": "PowerShell", "command": "& .\\tools\\graph-check.ps1 -W" },
+        { "tool": "PowerShell", "command": ".\\tools\\graph-check.ps1 -Wr" },
         { "tool": "PowerShell", "command": "gh release create v5.11.0 --draft" },
+        { "tool": "PowerShell", "command": "gh release upload v5.10.0 C:\\Temp\\x.zip --clobber" },
+        { "tool": "PowerShell", "command": "gh release edit v5.11.0 --draft=false" },
+        { "tool": "PowerShell", "command": ".\\tools\\sign-release.ps1 5.11.0" },
         { "tool": "Bash", "command": "gh api -X DELETE repos/KyleKeane/AxKit/branches/main/protection" },
         { "tool": "PowerShell", "command": ".\\release.ps1 5.11.0", "agent_type": "builder" }
       ],
@@ -217,12 +330,12 @@
     },
     {
       "id": "G8",
-      "tools": ["Bash", "PowerShell"],
+      "tools": ["Bash", "Monitor", "PowerShell"],
       "who": "everyone",
       "decision": "deny",
       "commands": [
         "^(stop-process|spps|kill)\\b.*\\s-(n|na|nam|name|processname)\\b",
-        "^(stop-process|spps|kill)(\\s+-(force|passthru|confirm(:\\S+)?|whatif))*\\s*$",
+        { "pattern": "^(stop-process|spps|kill)(\\s+-(force|passthru|confirm(:\\S+)?|whatif))*\\s*$", "unlessAfter": "^(get-process|gps|ps)\\s+-id\\s+\\d+(\\s+\\d+)*$" },
         "^taskkill\\b.*\\s/im\\b",
         "^(pkill|killall)\\b",
         "^wmic\\b.*\\bprocess\\b.*\\b(delete|terminate)\\b",
@@ -241,34 +354,38 @@
       "passed": [
         { "tool": "PowerShell", "command": "Stop-Process -Id 4242" },
         { "tool": "PowerShell", "command": "taskkill /pid 4242 /f" },
-        { "tool": "PowerShell", "command": "Get-Process -Name AxKit" }
+        { "tool": "PowerShell", "command": "Get-Process -Name AxKit" },
+        { "tool": "PowerShell", "command": "Get-Process -Id 4242 | Stop-Process" }
       ]
     },
     {
       "id": "G9",
-      "tools": ["Bash", "PowerShell"],
+      "tools": ["Bash", "Monitor", "PowerShell"],
       "who": "subagent",
       "decision": "deny",
       "commands": [
         "^(\\S*/)?nvda-pass\\.ps1\\b",
-        "\\s--?nvda\\b",
-        "\\s--?live\\b"
+        { "pattern": "\\s--?nvda\\b", "bare": true },
+        { "pattern": "\\s--?live\\b", "bare": true }
       ],
       "sentence": "Refused for an agent: an NVDA pass or a live run takes the maintainer's keyboard, his NVDA or his signed-in accounts; run window scripts on the hidden desktop with tools/run-scripts.ps1 without -Live, and leave NVDA and live runs to the coordinator (docs/axKit/working-process.md section 3).",
       "source": "docs/axKit/working-process.md section 3; brief-b5.md, How to work (both)",
       "refused": [
         { "tool": "PowerShell", "command": ".\\nvda-pass.ps1 axCalc", "agent_type": "builder" },
+        { "tool": "Monitor", "command": "./nvda-pass.ps1 axCalc", "agent_type": "builder" },
         { "tool": "PowerShell", "command": ".\\tools\\run-scripts.ps1 tests\\scripts\\axHelp -Live", "agent_type": "builder" },
-        { "tool": "PowerShell", "command": "dotnet run --project tools\\AxAutomate -c Release -- tests\\scripts\\axCalc --build --nvda", "agent_type": "builder" }
+        { "tool": "PowerShell", "command": "dotnet run --project tools\\AxAutomate -c Release -- tests\\scripts\\axCalc --build --nvda", "agent_type": "builder" },
+        { "tool": "Bash", "command": "dotnet run --project tools/AxAutomate -c Release -- tests/scripts/axCalc --build \"--nvda\"", "agent_type": "builder" }
       ],
       "passed": [
         { "tool": "PowerShell", "command": ".\\nvda-pass.ps1 axCalc" },
-        { "tool": "PowerShell", "command": ".\\tools\\run-scripts.ps1 tests\\scripts\\axCalc", "agent_type": "builder" }
+        { "tool": "PowerShell", "command": ".\\tools\\run-scripts.ps1 tests\\scripts\\axCalc", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "Select-String -Pattern ' -Live' -Path docs\\axKit\\*.md", "agent_type": "builder" }
       ]
     },
     {
       "id": "G10",
-      "tools": ["Bash", "PowerShell", "Edit", "Write"],
+      "tools": ["Bash", "Monitor", "PowerShell", "Edit", "NotebookEdit", "Write"],
       "who": "everyone",
       "decision": "ask",
       "paths": [
@@ -284,6 +401,9 @@
         "{repo}/tools/push-check.ps1",
         "{repo}/tools/commit.ps1",
         "{repo}/tools/push-and-watch.ps1",
+        "{repo}/tools/release-key.ps1",
+        "{repo}/tools/ReportKey/**",
+        "{repo}/tests/AxKit.Tests/GuardTests.cs",
         "{repo}/CLAUDE.md"
       ],
       "shellPaths": "writes",
@@ -294,36 +414,42 @@
         "^(\\S*/)?replace\\.ps1\\b",
         "(write|append)all(text|bytes|lines)|::(copy|move|delete|replace)\\b"
       ],
-      "sentence": "Asked: this changes one of the guards themselves (the hooks, the settings, the package and build configuration, the workflows, the commit and push tools or the root CLAUDE.md), so the maintainer decides it (the hard blocks, docs/axKit/working-process.md).",
+      "sentence": "Asked: this changes one of the guards themselves (the hooks, the settings, the package and build configuration, the workflows, the commit and push tools, the tools that read the keys, the guard's own test or the root CLAUDE.md), so the maintainer decides it (the hard blocks, docs/axKit/working-process.md).",
       "source": "the maintainer's ask of 2026-12-03 (the hard blocks); CLAUDE.md rule 7",
       "refused": [
         { "tool": "Edit", "file_path": "{repo}/global.json" },
         { "tool": "Write", "file_path": "{repo}/tools/hooks/claude-guard.json", "agent_type": "builder" },
+        { "tool": "NotebookEdit", "notebook_path": "{repo}/tools/hooks/claude-guard.json", "new_source": "{}" },
         { "tool": "PowerShell", "command": "Set-Content -Path nuget.config -Value '<configuration />'" },
         { "tool": "PowerShell", "command": "git checkout -- .github/workflows/build.yml" },
         { "tool": "Bash", "command": "echo '{}' > global.json" },
-        { "tool": "PowerShell", "command": "'x' | Out-File {repo}\\CLAUDE.md" }
+        { "tool": "PowerShell", "command": "'x' | Out-File {repo}\\CLAUDE.md" },
+        { "tool": "Edit", "file_path": "{repo}/tools/release-key.ps1" },
+        { "tool": "Write", "file_path": "{repo}/tools/ReportKey/Program.cs" },
+        { "tool": "Edit", "file_path": "{repo}/tests/AxKit.Tests/GuardTests.cs" }
       ],
       "passed": [
         { "tool": "Edit", "file_path": "{repo}/docs/axKit/commands.md" },
         { "tool": "PowerShell", "command": "Get-Content global.json" },
         { "tool": "PowerShell", "command": "git diff -- global.json" },
-        { "tool": "Edit", "file_path": "{repo}/src/AxCalc/CLAUDE.md" }
+        { "tool": "Edit", "file_path": "{repo}/src/AxCalc/CLAUDE.md" },
+        { "tool": "Edit", "file_path": "{repo}/tests/AxKit.Tests/StackTests.cs" }
       ]
     },
     {
       "id": "G11",
-      "tools": ["Bash", "PowerShell", "Edit", "Write", "Agent"],
+      "tools": ["Bash", "Monitor", "PowerShell", "Edit", "NotebookEdit", "Write", "Agent"],
       "who": "subagent",
       "decision": "deny",
       "anyCall": ["Agent"],
       "commands": [
-        "^git (commit|push|reset|checkout|restore|merge|rebase|cherry-pick|revert|am)(\\s|$)",
+        "^git (commit|push|reset|checkout|restore|merge|rebase|cherry-pick|revert|am|switch|update-ref)(\\s|$)",
+        "^git branch\\b.*\\s(-f|--force)(\\s|$)",
         "^git stash(?!\\s+(list|show)\\b)",
         "^git worktree\\s+(add|remove|move)\\b",
         "^(\\S*/)?(commit|push-and-watch|item|sync-repos)\\.ps1\\b",
         "^(\\S*/)?window-passes\\.ps1\\b.*\\s-run\\b",
-        "\\s--?record\\b",
+        { "pattern": "\\s--?record\\b", "bare": true },
         "^(invoke-webrequest|iwr|invoke-restmethod|irm|curl|wget|start-bitstransfer|bitsadmin)\\b",
         "^gh (release|run) download\\b",
         "^certutil\\b.*-urlcache"
@@ -338,7 +464,15 @@
         "{documents}/**"
       ],
       "exceptPaths": ["{temp}/**"],
-      "sentence": "Refused for an agent: an agent never commits, pushes, stashes, resets, checks out or restores files, merges, rebases or adds worktrees, never runs the commit, push, item or sync tools or records a pass, never edits the changelog, the return page, the root CLAUDE.md, the management lists or the maintainer's own folders, starts no agents and downloads nothing; write what is needed into the final report for the coordinator (docs/axKit/working-process.md section 3).",
+      "shellPaths": "writes",
+      "writers": [
+        "^(set-content|sc|add-content|ac|out-file|copy-item|cp|copy|cpi|move-item|mv|move|mi|remove-item|rm|del|erase|ri|rd|rmdir|new-item|ni|rename-item|ren|rni|clear-content|clc|tee|tee-object|xcopy|robocopy|truncate)\\b",
+        "^git\\s+(checkout|restore|rm|mv|apply|am)\\b",
+        "^(sed|perl)\\b.*\\s-i",
+        "^(\\S*/)?replace\\.ps1\\b",
+        "(write|append)all(text|bytes|lines)|::(copy|move|delete|replace)\\b"
+      ],
+      "sentence": "Refused for an agent: an agent never commits, pushes, stashes, resets, switches, checks out or restores files, moves a branch, merges, rebases or adds worktrees, never runs the commit, push, item or sync tools or records a pass, never edits or writes, by a tool or a shell command, the changelog, the return page, the root CLAUDE.md, the management lists or the maintainer's own folders, starts no agents and downloads nothing; write what is needed into the final report for the coordinator (docs/axKit/working-process.md section 3).",
       "source": "docs/axKit/working-process.md section 3",
       "refused": [
         { "tool": "PowerShell", "command": ".\\tools\\commit.ps1 -Subject 'x' -ItemNone 'y' -All", "agent_type": "builder" },
@@ -349,19 +483,29 @@
         { "tool": "Write", "file_path": "{localappdata}/AxKit/settings.json", "agent_type": "builder" },
         { "tool": "Agent", "subagent_type": "general-purpose", "prompt": "Look at it.", "agent_type": "builder" },
         { "tool": "PowerShell", "command": "Invoke-WebRequest https://example.org -OutFile x.zip", "agent_type": "builder" },
-        { "tool": "PowerShell", "command": ".\\tools\\run-scripts.ps1 tests\\scripts\\axCalc -Record", "agent_type": "builder" }
+        { "tool": "PowerShell", "command": ".\\tools\\run-scripts.ps1 tests\\scripts\\axCalc -Record", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "Add-Content CHANGELOG.md 'x'", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "Set-Content ..\\axkit-management\\priorities\\x.json '{}'", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "Set-Content $env:LOCALAPPDATA\\AxKit\\settings.json '{}'", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "git switch -c other; git branch -f main HEAD~3; git update-ref refs/heads/main HEAD~3", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "git branch -f work HEAD", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": ".\\tools\\native.ps1 git push", "agent_type": "builder" },
+        { "tool": "NotebookEdit", "notebook_path": "{repo}/CHANGELOG.md", "new_source": "x", "agent_type": "builder" }
       ],
       "passed": [
         { "tool": "PowerShell", "command": "git stash list", "agent_type": "builder" },
         { "tool": "Write", "file_path": "{temp}/axkit-look/notes.txt", "agent_type": "builder" },
         { "tool": "Edit", "file_path": "{repo}/src/AxCalc/CalcForm.cs", "agent_type": "builder" },
         { "tool": "PowerShell", "command": ".\\tools\\commit.ps1 -Subject 'x' -ItemNone 'y' -All" },
-        { "tool": "Agent", "subagent_type": "general-purpose", "prompt": "Look at it." }
+        { "tool": "Agent", "subagent_type": "general-purpose", "prompt": "Look at it." },
+        { "tool": "PowerShell", "command": "git log --grep ' --record' --oneline", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "Set-Content $env:TEMP\\axkit-look\\notes.txt 'y'", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "Set-Content src\\AxCalc\\notes.txt 'y'", "agent_type": "builder" }
       ]
     },
     {
       "id": "G12",
-      "tools": ["Bash", "PowerShell", "Edit", "Write"],
+      "tools": ["Bash", "Monitor", "PowerShell", "Edit", "NotebookEdit", "Write"],
       "who": "reviewer surveyor",
       "decision": "deny",
       "commands": [
@@ -417,7 +561,12 @@
     { "tool": "PowerShell", "command": "gh run list --repo KyleKeane/AxKit --workflow build.yml --limit 5" },
     { "tool": "PowerShell", "command": "dotnet run --project tools\\PtyCapture -- --dump tests\\fixtures\\claude\\startup.vt" },
     { "tool": "PowerShell", "command": ".\\run.ps1 -App calc" },
+    { "tool": "PowerShell", "command": ".\\tools\\native.ps1 dotnet build src\\AxTask.Core -c Release -o $env:TEMP\\axkit-scratch\\task" },
+    { "tool": "PowerShell", "command": "git checkout HEAD -- docs/axKit/commands.md" },
+    { "tool": "PowerShell", "command": "git restore --staged ." },
+    { "tool": "PowerShell", "command": "dotnet test tests\\AxKit.Tests\\AxKit.Tests.csproj -c Release --filter \"FullyQualifiedName~GuardTests|FullyQualifiedName~StackTests\"" },
     { "tool": "Bash", "command": "git status && git log -1 --format=%s" },
+    { "tool": "Monitor", "command": "until test -f /c/Temp/axkit-tools/done.txt; do sleep 1; done; echo done" },
     { "tool": "Read", "file_path": "{repo}/tests/fixtures/README.md" },
     { "tool": "Edit", "file_path": "{repo}/docs/axKit/commands.md" },
     { "tool": "Grep", "path": "{repo}", "pattern": "EventDoor" },

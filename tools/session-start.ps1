@@ -212,7 +212,9 @@ if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
 # ---- 1d. the guard in Claude Code's settings ----
 # tools\hooks\claude-guard.ps1 refuses what an agent never does (G1 to G12, tools\hooks\claude-guard.json); it holds only
 # while .claude\settings.json runs it before every tool call, failing closed. The maintainer installs that file; until
-# he has, this line says so every session (GuardTests holds the entry's shape either way).
+# he has, this line says so every session (GuardTests holds the entry's shape either way). A table that does not read
+# (missing, not JSON, no rows) makes the guard let every call pass, so that it never locks a session out; a second line
+# says so, not ok (the second look at caa14c2f, M1: it passed silently).
 
 $installed = $false
 $settingsFile = Join-Path $root '.claude\settings.json'
@@ -228,6 +230,15 @@ if (Test-Path -LiteralPath $settingsFile) {
     } catch {
         $installed = $false
     }
+}
+$guardTable = $null
+try {
+    $guardTable = [IO.File]::ReadAllText((Join-Path $here 'hooks\claude-guard.json')) | ConvertFrom-Json
+} catch {
+    $guardTable = $null
+}
+if (-not $guardTable -or @($guardTable.rows).Count -eq 0 -or -not ($guardTable.rows -is [array])) {
+    Write-Asked 'guard: the table tools\hooks\claude-guard.json does not read: every call passes unchecked' @()
 }
 if ($installed) {
     Write-Host 'guard: installed in .claude/settings.json: ok'

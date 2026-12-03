@@ -40,8 +40,10 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   files are held by `RestoreLockedMode` everywhere (`tests/Directory.Build.props`), so a wanted update is two
   commands in one commit: `dotnet restore AxKit.sln --force-evaluate`, which rewrites the lock files (Dependabot runs
   the same restore), then `tools\packages.ps1 -Write`. `nuget.config` names nuget.org alone, for every package and
-  for the audit; the root `Directory.Build.targets` fails a project outside `tests` that takes a package, an assembly
-  file or a COM reference (error AXKIT001).
+  for the audit; the root `Directory.Build.targets` fails a project outside `tests` that takes a package or an
+  analyzer the SDK did not declare, downloads a package, references an assembly by its file or has a COM reference
+  (error AXKIT001), and `StackTests` refuses the restore's settings, a second `nuget.config` and a project reference or
+  import outside the repository in any project file.
 - The rules of the bundle that the tests hold, read off the sources in `tests/AxKit.Tests`: `LayoutTests` (references
   point one way), `ListTests` (every list is `AxKitList`), `SecondWindowTests` (no message box, dialog or bare form
   outside its list of files), `StackTests` (no package, WPF or web view outside the tests, and no committed `.dll`, `.exe`, `.nupkg`,
@@ -302,14 +304,18 @@ made up for the occasion.
 - `tools/hooks/claude-powershell-check.ps1`: Claude Code's check before each command of its PowerShell tool
   (`.claude/settings.json`, PreToolUse): a command that does not parse as Windows PowerShell 5.1 is refused with the
   parser's message and how to write it, before any of it runs.
-- `tools/hooks/claude-guard.ps1`: Claude Code's guard before every call of the tools Bash, PowerShell, Read, Edit,
-  Write, Grep, Glob and Agent, in the main session and in every subagent: it reads the call as JSON on its input and
-  refuses it (exit 2, the reason on its error output) or asks the maintainer (exit 0 with an "ask" answer) by the rows
-  of `tools/hooks/claude-guard.json`, G1 to G12, each with its sentence, its reason and examples that must be refused
-  and must pass; what it cannot read passes. `tools/hooks/claude-guard-settings.json` keeps, as data, the hook entry
+- `tools/hooks/claude-guard.ps1`: Claude Code's guard before every call of the tools Bash, Monitor, PowerShell, Read,
+  Edit, NotebookEdit, Write, Grep, Glob and Agent, in the main session and in every subagent: it reads the call as JSON
+  on its input and refuses it (exit 2, the reason on its error output) or asks the maintainer (exit 0 with an "ask"
+  answer) by the rows of `tools/hooks/claude-guard.json`, G1 to G12, each with its sentence, its reason and examples
+  that must be refused and must pass; what it cannot read passes, and a table that does not read lets every call pass
+  with one line on the error output. A shell command longer than the table's `longestCommand` (2500 characters, a
+  here-string's body not counted) is refused unread: write it to a script file under `C:\Temp\axkit-tools` and run the file. `tools\native.ps1 <program>`
+  is read as the program it runs. `tools/hooks/claude-guard-settings.json` keeps, as data, the hook entry
   and the deny rules that `.claude/settings.json` carries once the maintainer has copied them in; `GuardTests` holds the
   table, the examples, the commands of this page that must pass, and the entry; `tools/session-start.ps1` says whether
-  it is installed. What it holds, in short: `working-process.md`, "The hard blocks".
+  it is installed and whether its table reads. What it holds, its stated limits and the way back:
+  `working-process.md`, "The hard blocks".
 - `tools/item.ps1` and the commit-msg hook name the three nearest titles when words name no item.
 
 ## Other tools

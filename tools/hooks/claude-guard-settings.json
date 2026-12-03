@@ -1,7 +1,7 @@
 {
   "about": "The guard's entry for .claude/settings.json, kept here as data: hook is the member of hooks.PreToolUse that runs tools/hooks/claude-guard.ps1 for Claude Code's tools (exec form, so that the script is found from the project's root whatever folder the session is in; a failure or a timeout refuses the call), and deny the rules merged into permissions.deny, the second lock for what the rule syntax expresses exactly (code.claude.com/docs/en/permissions). The maintainer installs them: the proposed settings file is the present one with these merged in. GuardTests holds this file's shape, and once .claude/settings.json names the guard, that the file carries this entry and these rules unchanged.",
   "hook": {
-    "matcher": "Bash|PowerShell|Read|Edit|Write|Grep|Glob|Agent",
+    "matcher": "Bash|Monitor|PowerShell|Read|Edit|NotebookEdit|Write|Grep|Glob|Agent",
     "hooks": [
       {
         "type": "command",

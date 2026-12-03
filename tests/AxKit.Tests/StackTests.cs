@@ -69,6 +69,84 @@ public sealed partial class StackTests
         Assert.True(found.Count == 0, "A program or a package is committed (axKit takes nothing that is not built from its sources; build it, or fetch it with a script as tools/get-sdk-tools.ps1 does): " + string.Join(", ", found));
     }
 
+    /// <summary>
+    /// Where packages come from and what a build can reach, read off every tracked project, props, targets and MSBuild
+    /// response file (the second look at caa14c2f, part D: each of these reached a restore or a build there, and neither
+    /// AXKIT001 nor the word check above saw it). No file sets the restore's sources, its extra sources, its package
+    /// folder or its locked mode (that one is tests/Directory.Build.props' own, set to true); the one nuget.config is
+    /// the root's; a project reference or an import names a file inside the repository (the one form that is not a plain
+    /// path is tests/Directory.Build.props' import of the root's props); and no top folder's name starts with "tests"
+    /// but tests itself, since the build's own refusal exempts that folder alone. What no file shows is not held here:
+    /// the same settings given on a command line (-p:) or as environment variables (the guard refuses the two restore
+    /// options of the commands page's own forms, G5).
+    /// </summary>
+    [Fact]
+    public void No_project_file_changes_where_packages_come_from_or_reaches_outside_the_repository()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var full = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        var tracked = TrackedFiles(root).Select(file => file.Replace('\\', '/')).ToList();
+        string[] kinds = [".csproj", ".props", ".targets", ".rsp"];
+        const string LockedModeFile = "tests/Directory.Build.props";
+        const string RootPropsImport = "$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))";
+        var problems = new List<string>();
+        foreach (var file in tracked.Where(file => kinds.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase)))
+        {
+            var path = Path.Combine(root, file);
+            if (!File.Exists(path))
+            {
+                continue;
+            }
+
+            var text = File.ReadAllText(path);
+            var settings = file == LockedModeFile ? text.Replace("<RestoreLockedMode>true</RestoreLockedMode>", string.Empty, StringComparison.Ordinal) : text;
+            foreach (Match setting in RestoreSetting().Matches(settings))
+            {
+                problems.Add($"{file} names {setting.Value} (the restore's sources, package folder and locked mode are set in nuget.config and {LockedModeFile} alone)");
+            }
+
+            var folder = Path.GetDirectoryName(path)!;
+            foreach (Match reference in ReferenceOrImport().Matches(text))
+            {
+                var value = reference.Groups["path"].Value;
+                if (file == LockedModeFile && value == RootPropsImport)
+                {
+                    continue;
+                }
+
+                var written = value.Replace("$(MSBuildThisFileDirectory)", folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+                    .Replace("$(MSBuildProjectDirectory)", folder, StringComparison.OrdinalIgnoreCase);
+                if (written.Contains("$(", StringComparison.Ordinal) || written.Contains('%'))
+                {
+                    problems.Add($"{file}: the {reference.Groups["kind"].Value} {value} cannot be read as a path (write a path inside the repository)");
+                    continue;
+                }
+
+                var target = Path.GetFullPath(Path.Combine(folder, written));
+                if (!target.StartsWith(full, StringComparison.OrdinalIgnoreCase))
+                {
+                    problems.Add($"{file}: the {reference.Groups["kind"].Value} {value} lies outside the repository");
+                }
+            }
+        }
+
+        foreach (var file in tracked)
+        {
+            if (Path.GetFileName(file).Equals("nuget.config", StringComparison.OrdinalIgnoreCase) && file != "nuget.config")
+            {
+                problems.Add($"{file} is a second nuget.config (the root's names the one source, nuget.org)");
+            }
+
+            var top = file.Split('/')[0];
+            if (file.Contains('/', StringComparison.Ordinal) && top.StartsWith("tests", StringComparison.OrdinalIgnoreCase) && !top.Equals("tests", StringComparison.OrdinalIgnoreCase))
+            {
+                problems.Add($"{file} is in the folder {top}, whose name starts like tests (Directory.Build.targets exempts tests\\ alone)");
+            }
+        }
+
+        Assert.True(problems.Count == 0, string.Join("\n", problems.Distinct(StringComparer.Ordinal)));
+    }
+
     /// <summary>The repository's files as git tracks them; without git, the files on disk outside what git ignores.</summary>
     private static List<string> TrackedFiles(string root)
     {
@@ -126,6 +204,14 @@ public sealed partial class StackTests
 
     [GeneratedRegex(@"<PackageReference\b|<UseWPF\b|WebView", RegexOptions.IgnoreCase)]
     private static partial Regex Forbidden();
+
+    /// <summary>The settings of NuGet's restore that change where packages come from or how they are held.</summary>
+    [GeneratedRegex(@"\b(RestoreSources|RestoreAdditionalProjectSources|RestoreLockedMode|RestorePackagesPath)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex RestoreSetting();
+
+    /// <summary>A project reference's Include or an import's Project, with the kind and the path.</summary>
+    [GeneratedRegex(@"<(?<kind>ProjectReference|Import)\b[^>]*?\b(Include|Project)\s*=\s*""(?<path>[^""]+)""", RegexOptions.IgnoreCase)]
+    private static partial Regex ReferenceOrImport();
 
     /// <summary>WinForms' browser control and WebView2, as a type made or declared.</summary>
     [GeneratedRegex(@"\b(WebBrowser|WebView2?)\b")]

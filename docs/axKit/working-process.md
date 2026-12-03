@@ -86,19 +86,49 @@ each has one table, changed with its examples and its test in one commit.
 
 | Block | What it refuses | Its table |
 | --- | --- | --- |
-| The guard, `tools/hooks/claude-guard.ps1`, before every call of Bash, PowerShell, Read, Edit, Write, Grep, Glob and Agent, in every session and subagent; a guard that fails blocks | G1 the keys folder, G2 the approval passphrase, G3 raw recordings, G4 secret files, G5 installing packages or tools, G6 commit, push and the git commands that lose work, G7 a release and GitHub's protection (asked), G8 stopping a process by name, G9 hearing passes, G10 changes to the guard itself (asked), G11 what a subagent never does, G12 a reviewer's or surveyor's writes and builds | `tools/hooks/claude-guard.json` |
+| The guard, `tools/hooks/claude-guard.ps1`, before every call of Bash, Monitor, PowerShell, Read, Edit, NotebookEdit, Write, Grep, Glob and Agent, in every session and subagent; a guard that fails blocks | G1 the keys folder and G2 the approval passphrase: by path, by name, by a wildcard that could name them, by a recursive read, search or copy (or a listing piped onward) over the folder beside the repositories or above it; a key's backup is put back only by piping its passphrase into the repository's own `tools/release-key.ps1` or `tools/ReportKey`; G3 raw recordings; G4 secret files, the profile's `.ssh`, `.env.*`, `gh auth token` and git's stored credentials; G5 installing packages or tools, and a restore from another source or with a `Restore` setting on its command line; G6 commit, push and the git commands that lose work or move main (reset `--hard`, `--merge`, `--keep`, `switch -f`, a checkout or restore of a folder, `branch -f main`, `update-ref`, `gc --prune=now`) and a write of `.git/config` or `.git/hooks`; G7 a release, its signing, a change of a GitHub release and `graph-check.ps1 -Write` by any prefix (asked); G8 stopping a process by name; G9 hearing passes; G10 changes to the guard itself, the key tools and `GuardTests` (asked); G11 what a subagent never does, its shell writes to the changelog, the lists and the maintainer's folders included; G12 a reviewer's or surveyor's writes and builds | `tools/hooks/claude-guard.json` |
 | The deny rules of `.claude/settings.json` | the same package and git commands as patterns, and reading secret files: a first layer, not a boundary | `tools/hooks/claude-guard-settings.json` |
 | `nuget.config` | any package or audit source but nuget.org | the file |
 | Locked restore (`tests/Directory.Build.props`) | a package or version not in a project's lock file (NU1004) | `tests/*/packages.lock.json` |
 | `tools/packages.ps1`, in the quick checks and the push check | lock files, the allowed list and what restores that disagree | `tests/packages-allowed.json` |
-| `Directory.Build.targets` | a package, an assembly file or a COM reference outside `tests` (AXKIT001) | the file |
-| `StackTests` | a committed `.dll`, `.exe`, `.nupkg`, `.snupkg`, `.msi` or `.jar` | the test |
+| `Directory.Build.targets` | outside `tests` (that folder alone, not one whose name starts like it): a package or an analyzer the SDK did not declare, a package download, an assembly by its file (a HintPath, a path or a `.dll`), a COM reference (AXKIT001) | the file |
+| `StackTests` | a committed `.dll`, `.exe`, `.nupkg`, `.snupkg`, `.msi` or `.jar`; in any tracked project, props, targets or response file the restore's sources, extra sources, package folder or locked mode (but the tests' own), a second `nuget.config`, a project reference or import outside the repository, a top folder named like `tests` | the test |
 | The commit-msg and pre-push hooks | a commit without its item line; a push whose checks fail | `tools/hooks` |
 | GitHub's protection of `main` | a force push and the branch's deletion, admins included | GitHub; `session-start.ps1` says |
 
 The guard's entry reaches `.claude/settings.json` only by the maintainer's copy (`session-start.ps1` says "guard: NOT
-installed" until then); `GuardTests` holds the entry to its data copy once it is there. A command the guard refuses
-that the work needs is the maintainer's to run, or a row to change at his word (G10 asks him for every change).
+installed" until then), copied and committed in one step: settings that name the guard, left uncommitted while the
+checkout moves to a commit before the guard, run a script that is not there, and a missing script refuses every call.
+`GuardTests` holds the entry to its data copy once it is there. A command the guard refuses that the work needs is the
+maintainer's to run, or a row to change at his word (G10 asks him for every change).
+
+A table that does not read (`tools/hooks/claude-guard.json` missing, not JSON or without rows) does the opposite: the
+guard lets every call pass, so that a damaged table never locks a session out, and says so on its error output in one
+line, "axKit's guard: the table tools\hooks\claude-guard.json does not read: this call passes unchecked."; every
+session, `session-start.ps1` says "guard: the table tools\hooks\claude-guard.json does not read: every call passes
+unchecked", not ok, until it reads again. A shell command longer than the table's `longestCommand` (2500 characters,
+the body of a PowerShell here-string not counted, so a commit's long message passes) is not read and is refused,
+"axKit's guard: a command longer than 2500 characters is not read: put it in a script file under C:\Temp\axkit-tools
+and run the file.": reading takes time, and a hook that runs past its 15 seconds refuses with no reason at all. The
+number is measured: with every core of the development computer busy, 2500 characters are read in 5 s at most, and
+`git status` alone takes 3.7 s.
+
+What the guard does not hold, its stated limits (the second look at caa14c2f; each needs a deliberate evasion, and
+none is built): an 8.3 short name of a path; a `\\?\` or `\\localhost\C$` prefix; a trailing dot or space on a folder's
+name; a drive made with `subst` or a junction made at run time; a script written to a file first and then run; a
+command built at run time (`"$(...)"`, a variable, Bash's `$'...'`); `git -c alias.x=push`, `GIT_CONFIG_PARAMETERS`
+and the hooks path set through the environment; a change of `main` through GitHub's API or an admin merge; what a
+script or a program does inside, and the files a program reads without naming them. G12 names the agent types
+reviewer and surveyor, which no agent has until those types are made (round B): until then it holds for no agent.
+The packages: a `-p:` setting or an environment variable on a command line is not held by any file or test (G5
+refuses a `Restore` setting and `--source` or `--configfile` given to `dotnet restore`, build, test, run, publish or
+pack); an `Sdk` attribute naming an SDK from outside resolves before any target runs.
+
+The way back, if the guard locks a session out: in a Command Prompt outside Claude Code,
+`git -C "%USERPROFILE%\Desktop\axkit-development\axkit" checkout 90526ba4 -- .claude/settings.json` (in PowerShell,
+`$env:USERPROFILE` in place of `%USERPROFILE%`), then start Claude Code again. 90526ba4 is the last commit that
+changed `.claude/settings.json` before the guard: the settings without the guard and its deny rules. Renaming or
+deleting `claude-guard.ps1` is not a way back: a missing script refuses every call.
 
 ## 4. What only the maintainer decides
 

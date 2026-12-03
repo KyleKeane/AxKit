@@ -2,26 +2,42 @@
 
   <!-- Nothing from outside .NET in a project that ships or builds axKit (the root CLAUDE.md, Stack and constraints: zero
        third-party runtime dependencies, no NuGet package; the hard blocks of 2026-12-03, docs/axKit/working-process.md).
-       Every project that is not under tests\ fails its restore and its build, before anything is downloaded, when it
-       has a package reference the SDK did not add itself, a reference to an assembly by its file (a HintPath), or a COM
-       reference. StackTests reads the project files for the same words; this is the build's own refusal, which also
-       sees what an imported file or a property adds.
+       Every project that is not under the folder tests\ fails its restore and its build, before anything is downloaded,
+       when it has a package reference the SDK did not add itself, a package download, a reference to an assembly by its
+       file (a HintPath, or a path or a .dll as the reference itself), an analyzer the SDK did not add, or a COM
+       reference. StackTests reads the project files for the same words and for what a target cannot see (imports and
+       project references outside the repository, the settings of the restore, a second nuget.config); this is the
+       build's own refusal, which also sees what an imported file or a property adds.
 
-       What is allowed, and why: a package reference the SDK marks IsImplicitlyDefined (the platform's own packs and
-       tasks, which it adds for publishing, trimming or a runtime), and a reference without a HintPath (a framework
-       assembly by name). On 2026-12-03 no project outside tests\ had any of the three, so nothing else is allowed. The
-       test projects take their three packages from tests/Directory.Build.props, held by their lock files and by
-       tests/packages-allowed.json (tools/packages.ps1). -->
+       What is allowed, and why: a package reference or an analyzer that the SDK itself declares (the platform's own
+       packs, tasks and analyzers: an item defined in a file under the .NET installation, NetCoreRoot; a package
+       reference that a project file marks as implicitly defined is not the SDK's and is refused, the look at caa14c2f),
+       and a reference by a plain name (a framework assembly). On 2026-12-03 no project outside tests\ had any of these,
+       so nothing else is allowed. The test projects take their three packages from tests/Directory.Build.props, held by
+       their lock files and by tests/packages-allowed.json (tools/packages.ps1). A folder whose name only starts with
+       tests (testsOther) is not the tests folder (the look at caa14c2f). -->
   <Target Name="AxKitTakesNoOutsideCode"
-          BeforeTargets="CollectPackageReferences;ResolveAssemblyReferences;ResolveComReferences;BeforeBuild"
-          Condition="!$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '$(MSBuildProjectDirectory)').StartsWith('tests'))">
+          BeforeTargets="CollectPackageReferences;CollectPackageDownloads;ResolveAssemblyReferences;ResolveComReferences;BeforeBuild"
+          Condition="!$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '$(MSBuildProjectDirectory)').StartsWith('tests\'))">
+    <PropertyGroup>
+      <!-- The .NET installation, lower case, ending in its separator; a sign no path holds when it is not known, so that
+           nothing counts as the SDK's then. -->
+      <_AxKitSdkRoot>$(NetCoreRoot)</_AxKitSdkRoot>
+      <_AxKitSdkRoot Condition="'$(_AxKitSdkRoot)' != ''">$([MSBuild]::EnsureTrailingSlash('$(_AxKitSdkRoot)').ToLowerInvariant())</_AxKitSdkRoot>
+      <_AxKitSdkRoot Condition="'$(_AxKitSdkRoot)' == ''">|</_AxKitSdkRoot>
+    </PropertyGroup>
     <ItemGroup>
-      <_AxKitOutsidePackage Include="@(PackageReference)" Condition="'%(PackageReference.IsImplicitlyDefined)' != 'true'" />
+      <_AxKitOutsidePackage Include="@(PackageReference)" Condition="'%(PackageReference.IsImplicitlyDefined)' != 'true' or !$([System.String]::Copy('%(PackageReference.DefiningProjectFullPath)').ToLowerInvariant().StartsWith('$(_AxKitSdkRoot)'))" />
+      <_AxKitOutsideDownload Include="@(PackageDownload)" />
       <_AxKitOutsideAssembly Include="@(Reference)" Condition="'%(Reference.HintPath)' != ''" />
+      <_AxKitOutsideAssembly Include="@(Reference)" Condition="'%(Reference.HintPath)' == '' and ($([System.String]::Copy('%(Reference.Identity)').Contains('\')) or $([System.String]::Copy('%(Reference.Identity)').Contains('/')) or $([System.String]::Copy('%(Reference.Identity)').ToLowerInvariant().EndsWith('.dll'))) and !$([System.String]::Copy('%(Reference.DefiningProjectFullPath)').ToLowerInvariant().StartsWith('$(_AxKitSdkRoot)'))" />
+      <_AxKitOutsideAnalyzer Include="@(Analyzer)" Condition="!$([System.String]::Copy('%(Analyzer.DefiningProjectFullPath)').ToLowerInvariant().StartsWith('$(_AxKitSdkRoot)'))" />
       <_AxKitOutsideCom Include="@(COMReference);@(COMFileReference)" />
     </ItemGroup>
     <Error Code="AXKIT001" Condition="'@(_AxKitOutsidePackage)' != ''" Text="$(MSBuildProjectName) takes the package @(_AxKitOutsidePackage, ', '), and axKit takes no package outside its test projects: write the code, or call Windows through P/Invoke (the root CLAUDE.md, Stack and constraints)." />
+    <Error Code="AXKIT001" Condition="'@(_AxKitOutsideDownload)' != ''" Text="$(MSBuildProjectName) downloads the package @(_AxKitOutsideDownload, ', '), and axKit takes no package outside its test projects: take the download out (the root CLAUDE.md, Stack and constraints)." />
     <Error Code="AXKIT001" Condition="'@(_AxKitOutsideAssembly)' != ''" Text="$(MSBuildProjectName) references the assembly file of @(_AxKitOutsideAssembly, ', '), and axKit takes no code that is not built from its sources: take the reference out (the root CLAUDE.md, Stack and constraints)." />
+    <Error Code="AXKIT001" Condition="'@(_AxKitOutsideAnalyzer)' != ''" Text="$(MSBuildProjectName) runs the analyzer @(_AxKitOutsideAnalyzer, ', ') inside the compiler, and axKit runs no code in its build that the SDK did not bring: take the analyzer out (the root CLAUDE.md, Stack and constraints)." />
     <Error Code="AXKIT001" Condition="'@(_AxKitOutsideCom)' != ''" Text="$(MSBuildProjectName) has the COM reference @(_AxKitOutsideCom, ', '), and axKit declares the COM interfaces it calls in its own code: take the reference out (the root CLAUDE.md, Stack and constraints)." />
   </Target>
 
