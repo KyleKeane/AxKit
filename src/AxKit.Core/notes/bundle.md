@@ -87,10 +87,15 @@
   is never replaced), or when the write failed. Each settings class overrides `WindowSettings.Change` with its own
   type and its `Sanitize`, so that a migration runs on every fresh read. `Heading` is the sentence a window says
   before a load's error text: that the file was read except for the settings named (`PartlyReadHeading`), or that it
-  could not be read and the defaults are used (`NotReadHeading`); `NotRead` asks the second of a load's error, after
+  could not be read and the defaults are used (`NotReadHeading`, which ends with `NothingSavedUntilStarted`, the
+  closing look at 95773473, L3); `NotRead` asks the second of a load's error, after
   which nothing loaded is written (the window base through `WindowSettings.ChangeIfRead`, the report sender in its
-  `Keep`; AX-5.3, the second look at 6c130610, H1). `NotWritten` is the sentence of a change that
-  could not be written (AX-5.9, R-63), said once in a window's run by `AxKitForm.ChangeSettings`.
+  `Keep`; AX-5.3, the second look at 6c130610, H1). `ReadWhole` (the closing look at 95773473) is true of a load with
+  no error alone, and only then may a loaded value act outside the file: axChatLocal's removal by age
+  (`KeptConversations.Expired`), the Run key at a hotkey app's start (`SignInStart.ApplyAtStart`); a load that read
+  but for some values names them only in its error's words, so any error counts. `NotWritten` is the sentence of a change that
+  could not be written (AX-5.9, R-63), said once in a window's run by `AxKitForm.ChangeSettings` through
+  `NotWrittenWords`, which adds `NothingSavedUntilStarted` after a load that could not read.
 - `FileMutex` (AX-5.7; repairs.md R-62; from `RecentlyClosed` on its second use, the settings files, 2026-11-22): the mutex of a file several windows read, change and write. `Name(kind, file)` is the same for every process that writes the file, whatever the case of its path; `Held(mutex, wait)` waits and counts a mutex left by an ended process as held. `SettingsFile.Change` does its read, its change and its write under it (`MutexWaitMilliseconds`; a change that does not get it in time writes nothing and says so, never a hang). The check is `tests/scripts/axFile/11-two-windows-save.txt`.
 - `FileCase` (AX-5.1, 2026-11-10): `Match(path)` renames a file that exists under another case to the path's own
   spelling, so that a settings or log file an earlier version left as `axdown.json` becomes `axDown.json`, the name

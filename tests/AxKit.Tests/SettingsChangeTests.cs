@@ -111,7 +111,38 @@ public sealed class SettingsChangeTests
         // The window base asks it for every change and for the close (read off the source, as no test makes a window).
         var form = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.cs"));
         Assert.Contains("Settings.ChangeIfRead(SettingsPath, _settingsError, settings => change((T)settings))", form, StringComparison.Ordinal);
-        Assert.DoesNotContain("Settings.Change(SettingsPath", form, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// No window writes its own settings file around <see cref="WindowSettings.ChangeIfRead"/> (AX-5.3; the closing look
+    /// at 95773473, L4): in every source of src, no change on the window's settings path, and in the window projects
+    /// (every project but the pure <c>.Core</c> ones) no change of a window's settings object and no direct
+    /// <see cref="SettingsFile.Change{T}"/>. The other files' own classes (<c>BundleSettings.Change</c>,
+    /// <c>AiSettings.Change</c>) read the file fresh and are theirs.
+    /// </summary>
+    [Fact]
+    public void No_window_changes_its_settings_file_but_through_ChangeIfRead()
+    {
+        var src = Path.Combine(SourceTexts.RepositoryRoot(), "src");
+        var anywhere = new System.Text.RegularExpressions.Regex(@"\.Change\(\s*SettingsPath\b");
+        var inWindows = new System.Text.RegularExpressions.Regex(@"(?<![A-Za-z])_?[sS]ettings\.Change\(|\bSettingsFile\.Change\b");
+        var found = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
+            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)))
+        {
+            var project = Path.GetRelativePath(src, file).Split(Path.DirectorySeparatorChar)[0];
+            var window = !project.EndsWith(".Core", StringComparison.Ordinal);
+            var lines = File.ReadAllLines(file);
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (anywhere.IsMatch(lines[i]) || (window && inWindows.IsMatch(lines[i])))
+                {
+                    found.Add($"{Path.GetRelativePath(src, file)}: {lines[i].Trim()}");
+                }
+            }
+        }
+
+        Assert.Empty(found);
     }
 
     /// <summary>

@@ -230,18 +230,24 @@ public sealed partial class ChatForm
         }
     }
 
-    /// <summary>D4: the kept conversations last written longer ago than Keep conversations for removed at the start, off the window's thread; said once, and written as a line of axChatLocal's own.</summary>
+    /// <summary>
+    /// D4: the kept conversations last written longer ago than Keep conversations for removed at the start, off the
+    /// window's thread; said once, and written as a line of axChatLocal's own. Nothing after a load of the settings that
+    /// gave an error (<see cref="KeptConversations.Expired"/>; the closing look at 95773473): the default would delete
+    /// what the user's own retention keeps.
+    /// </summary>
     private void RemoveOldKept()
     {
         var keep = _settings.KeepConversationsFor;
-        if (keep == KeepFor.UntilRemoved)
+        var loadError = SettingsLoadError;
+        if (keep == KeepFor.UntilRemoved || !SettingsFile.ReadWhole(loadError))
         {
             return;
         }
 
         Do(async () =>
         {
-            var removed = await Task.Run(() => KeptConversations.RemoveExpired(AppPaths.ChatConversationsFolder, keep, DateTime.UtcNow));
+            var removed = await Task.Run(() => KeptConversations.RemoveExpired(AppPaths.ChatConversationsFolder, keep, loadError, DateTime.UtcNow));
             if (removed == 0 || IsDisposed)
             {
                 return;

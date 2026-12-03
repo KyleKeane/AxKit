@@ -58,9 +58,20 @@ public sealed class ChatSettings : WindowSettings
     /// <summary>How many models the server axChatLocal starts may have loaded at once (<c>--models-max</c>; CH-10.1).</summary>
     public int ModelsMax { get; set; } = LlamaServer.DefaultModelsMax;
 
+    /// <summary>
+    /// The file read and put in order. A retention the file holds as a number of no kind (<c>9</c>) reads without the
+    /// reader's error and is set to its default by <see cref="Sanitize"/>, so it is named here as a value not understood
+    /// (<see cref="SettingsFile.NotUnderstood"/>), unless the load gave an error already: with the error, nothing is
+    /// removed by age at this start (<see cref="KeptConversations.Expired"/>; the closing look at 95773473).
+    /// </summary>
     public static ChatSettings Load(string path, out string? error)
     {
         var settings = SettingsFile.Load<ChatSettings>(path, out error);
+        if (!Enum.IsDefined(settings.KeepConversationsFor))
+        {
+            error ??= $"{path}: {SettingsFile.NotUnderstood}: keepConversationsFor.";
+        }
+
         settings.Sanitize();
         return settings;
     }

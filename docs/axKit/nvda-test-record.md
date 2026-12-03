@@ -846,6 +846,25 @@ cause was not found, and the script now waits a second before it types. Still ow
 1. By ear, in axChatLocal: Session, Connections, the rename of a connection, and the new name typed the moment the
    form opens: every letter is in the field, and Enter says the name as typed.
 
+## Owed: the defaults of a settings file not read act on nothing, and say how saving comes back (the closing look at 95773473, 2026-12-02)
+
+After a load that gave an error, axChatLocal removes no kept conversation by age and a hotkey app does not write its
+Run key (`docs/axKit/SPEC.md` AX-5.3, `docs/axChatLocal/SPEC.md` CH-5.3); a window whose load could not read the file
+says "Nothing is saved until the app is started again." at the start and with its first change not written (AX-5.9);
+axClaude's yes that the file did not take is not asked again when the start goes on through the choice of a
+conversation to resume. Held by `KeptConversationsTests`, `SettingsFileTests` and `SettingsChangeTests`; scripts 84
+of axClaude and 10 of axChatLocal pass on the hidden desktop; no script plays a held file at axChatLocal's start, and
+nothing was heard. Still owed:
+
+1. By ear, in axChatLocal, with axChatLocal.json holding `"keepConversationsFor": 9` and a kept conversation last
+   written two months ago: the start's notice says the file was read except for keepConversationsFor, and nothing is
+   said of a removal; the conversation is still in Session, Open a conversation.
+2. By ear, in any window started while its settings file is held by another program: the notice ends its first
+   sentence with "Nothing is saved until the app is started again.", and the first change says the not-saved sentence
+   with the same words after it.
+3. By ear, in axClaude over the stream, with axClaude.json read-only, New session, Choose a conversation to resume, in
+   a folder not yet trusted: Start Claude Code, then a conversation chosen: Claude Code starts with no second question.
+
 ## Owed: a settings file that was not read or not written (batch Q2b's fix round, 2026-12-02)
 
 The second look at 6c130610 (`docs/axKit/SPEC.md` AX-5.3; `docs/axClaude/stream-mode.md` SM-7.1): a window whose

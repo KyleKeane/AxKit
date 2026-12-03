@@ -33,8 +33,14 @@ public static class SettingsFile
     /// <summary>What the error text says before the names of the values that did not read (R-52); axHelp's guide quotes it, so that Claude can explain it.</summary>
     public const string NotUnderstood = "these settings were not understood and are at their defaults";
 
-    /// <summary>What a window says before a load's error text when the file could not be read at all: not opened (R-51), or no JSON a setting could be taken from.</summary>
-    public const string NotReadHeading = "The settings file could not be read, so the defaults are used.";
+    /// <summary>
+    /// What a window whose load could not read the file adds to what it says (AX-5.3; the closing look at 95773473, L3):
+    /// such a window writes nothing for as long as it is open, and a new start reads the file again.
+    /// </summary>
+    public const string NothingSavedUntilStarted = "Nothing is saved until the app is started again.";
+
+    /// <summary>What a window says before a load's error text when the file could not be read at all: not opened (R-51), or no JSON a setting could be taken from; it ends with <see cref="NothingSavedUntilStarted"/> (one literal, which the table of cases reads off the source; SettingsFileTests holds the two together).</summary>
+    public const string NotReadHeading = "The settings file could not be read, so the defaults are used. Nothing is saved until the app is started again.";
 
     /// <summary>What a window says before the error text of <see cref="NotUnderstood"/> (R-52): the file was read and is in use, so <see cref="NotReadHeading"/> would be untrue of it.</summary>
     public const string PartlyReadHeading = "The settings file was read, except for the settings named here.";
@@ -51,10 +57,28 @@ public static class SettingsFile
     public static bool NotRead(string? error) => error is not null && Heading(error) == NotReadHeading;
 
     /// <summary>
+    /// Whether what a load gave may act on anything outside the settings file (AX-5.3; the closing look at 95773473):
+    /// kept files removed by their age, the Run key of Start with Windows. Only after a load with no error at all.
+    /// After a load that could not read, every value is the default; after one that read the file but not some of its
+    /// values, each of those is at its default, and the load names them in the words of its error alone, so no value
+    /// of it is trusted to delete or overwrite. A setting the user changes in the window acts as always.
+    /// </summary>
+    public static bool ReadWhole(string? error) => error is null;
+
+    /// <summary>
     /// What a window says, once in its run, when a change of its settings could not be written (AX-5.9; repairs.md
     /// R-63); the log holds every failure with its reason.
     /// </summary>
     public const string NotWritten = "Settings could not be saved: the settings file could not be read or written. What you change lasts until this window closes.";
+
+    /// <summary>
+    /// The not-written sentence a window says at its first change not written (AX-5.9): <see cref="NotWritten"/>, and
+    /// after a load that could not read the file (<see cref="NotRead"/>), which keeps every change from being written
+    /// for as long as the window is open, <see cref="NothingSavedUntilStarted"/> after it. A write that failed on a
+    /// file that was read says <see cref="NotWritten"/> alone.
+    /// </summary>
+    public static string NotWrittenWords(string? loadError) =>
+        NotRead(loadError) ? NotWritten + " " + NothingSavedUntilStarted : NotWritten;
 
     /// <summary>The file's text; a file another program holds is tried again three times, a tenth of a second apart, before the failure counts.</summary>
     private static string ReadText(string path)

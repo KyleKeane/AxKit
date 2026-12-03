@@ -8,8 +8,8 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 87 owed in all.
-- Owed a hearing with NVDA: 71.
+- 88 owed in all.
+- Owed a hearing with NVDA: 72.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
@@ -17,6 +17,7 @@ dated pass; then the script writes this page again.
 ## Owed a hearing with NVDA
 
 - The NVDA test record: letters typed the moment a form opens (the NVDA pass of 2026-12-02). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
+- The NVDA test record: the defaults of a settings file not read act on nothing, and say how saving comes back (the closing look at 95773473, 2026-12-02). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: a settings file that was not read or not written (batch Q2b's fix round, 2026-12-02). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: a text field keeps its caret when the focus comes back (2026-12-02). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: pairing gone, the two switches are the permission; every AI-tool call logged by the window (batch Q2a2, 2026-12-02). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.

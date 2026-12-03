@@ -39,6 +39,13 @@ public abstract partial class AxKitForm : Form
     /// <summary>Why the settings file could not be read, reported once the window shows; null when it was read.</summary>
     private readonly string? _settingsError;
 
+    /// <summary>
+    /// What the window's load said of the settings file, null when it read the whole file (AX-5.3): a derived window
+    /// asks <see cref="SettingsFile.ReadWhole"/> of it before a value of its settings acts on anything outside the file
+    /// (the closing look at 95773473: axChatLocal's removal by age, the hotkey windows' Run key).
+    /// </summary>
+    protected string? SettingsLoadError => _settingsError;
+
     /// <param name="settingsError">What the settings loader reported for a file it could not read; the defaults are in use then (AX-5.3).</param>
     protected AxKitForm(string appName, WindowSettings settings, string settingsPath, string? settingsError = null)
     {
@@ -1522,7 +1529,7 @@ public abstract partial class AxKitForm : Form
         if (!_notSavedSaid && Visible)
         {
             _notSavedSaid = true;
-            SettingsNotSaved(SettingsFile.NotWritten);
+            SettingsNotSaved(SettingsFile.NotWrittenWords(_settingsError));
         }
 
         return false;

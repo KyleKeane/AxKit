@@ -433,7 +433,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   do not read (a word where a number belongs, a kind that does not exist) loses those values alone: each is left at
   its default and named in the error, the rest of the file is loaded, and the copy is kept as before; the window says
   before the error "The settings file was read, except for the settings named here.", and "The settings file could
-  not be read, so the defaults are used." only of a file nothing could be taken from (`SettingsFile.Heading`). A file that is
+  not be read, so the defaults are used. Nothing is saved until the app is started again." only of a file nothing
+  could be taken from (`SettingsFile.Heading`, `NotReadHeading`; the second sentence since the closing look at
+  95773473, L3). A file that is
   there and cannot be opened (another program holds it: a sync client, a backup, a virus scanner) is tried again
   three times, a tenth of a second apart; if it still cannot be opened, the defaults serve that run, and they are
   never written over it. A window whose own load could not read the file (it could not be opened, or holds nothing
@@ -442,7 +444,13 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   and its place is not kept as it closes (`WindowSettings.ChangeIfRead`, `SettingsFile.NotRead`; the second look at
   6c130610, H1: such a window's empty history and lists had been written over the file's). The report sender keeps
   the same rule for its own file. A file one or more of whose values did not read was read, and its changes are
-  written (AX-5.7, AX-5.9).
+  written (AX-5.7, AX-5.9). **The defaults never act on the user's content or on Windows** (the closing look at
+  95773473): a value of a load that gave any error, the file not read or some of its values not understood (each
+  of those at its default), deletes, moves and overwrites nothing outside the settings file. axChatLocal removes no
+  kept conversation by age at such a start (docs/axChatLocal/SPEC.md CH-5.3), and a hotkey app does not write its
+  Start with Windows value under the Run key (`SignInStart.ApplyAtStart`); the next start that reads the file whole
+  acts on its values. `SettingsFile.ReadWhole` is the rule, the window base's `SettingsLoadError` what a window asks
+  it of; a setting the user changes in the window acts as always.
 - AX-5.4 The first start after the rename (B-16, 5.0.0) moves what Axit, the bundle's name up to 4.0.0, kept in
   `%APPDATA%\Axit` and `%LOCALAPPDATA%\Axit` into the AxKit folders (`AppPaths.TakeOverOldFolders`, called by `Program`
   before anything reads a setting), entry by entry: a file the new folder lacks is moved, one it has stays, a subfolder
@@ -509,7 +517,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   read the file, AX-5.3), the window says once in its run, as a notice, or as
   a system line in the console windows: "Settings could not be saved: the settings file could not be read or
   written. What you change lasts until this window closes." (`SettingsFile.NotWritten`), and goes on with its own
-  value. Every failure is logged with its reason; the close of a window says nothing. Until 2026-11-16 the failure
+  value. A window whose own load could not read the file adds "Nothing is saved until the app is started again."
+  (`SettingsFile.NotWrittenWords`; the closing look at 95773473, L3); a write that failed on a file that was read
+  does not. Every failure is logged with its reason; the close of a window says nothing. Until 2026-11-16 the failure
   was only logged.
 - AX-5.10 **The table of cases** (2026-11-16, the maintainer's ask for a stability reference). How axKit handles
   each unexpected situation is written once, as data: `docs/axKit/cases.json`, one row per case, with the thing acted

@@ -293,8 +293,11 @@ Non-goals:
   CH-2.4a's question says it stays kept. *Retention* (D4): one setting, Options, Keep conversations for (a week, a
   month, a year, until removed; a month at first), a list in the field's place; at axChatLocal's start the kept files last
   written longer ago are removed, said once and written as a line ("2 kept conversations older than a month were
-  removed"), each with its own temporary file. Only files named as kept conversations, and each one's own temporary
-  file, are ever listed, opened or removed.
+  removed"), each with its own temporary file. Nothing is removed by age at a start whose settings could not be read,
+  or were read but for some values, a retention that is no kind among them (`KeptConversations.Expired`, bundle
+  AX-5.3; the closing look at 95773473: the default, a month, would delete what a year or until removed keeps); the
+  next start that reads them removes by their value. Only files named as kept conversations, and each one's own
+  temporary file, are ever listed, opened or removed.
 
 ### CH-6 What the model wrote says so (AX-11.12, root rule 11)
 

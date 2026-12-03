@@ -78,8 +78,8 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-2, every app.**
 
-- Does: Reads again three times, a tenth of a second apart; a file still held gives the defaults for this run, and the window writes nothing into it for as long as it is open, even once the file is free: its changes last until it closes.
-- Says: The settings file could not be read, so the defaults are used. <path>: <the system's reason>
+- Does: Reads again three times, a tenth of a second apart; a file still held gives the defaults for this run, and the window writes nothing into it for as long as it is open, even once the file is free: its changes last until it closes. The defaults act on nothing outside the file: axChatLocal removes no kept conversation by age, and a hotkey app does not write its Run key.
+- Says: The settings file could not be read, so the defaults are used. Nothing is saved until the app is started again. <path>: <the system's reason>
 - The words in the code: `SettingsFile.NotReadHeading`.
 - Proved by: `AxKit.Tests/SettingsChangeTests.A_window_whose_load_could_not_read_the_file_never_writes_its_lists_over_it`.
 - From: R-51.
@@ -107,7 +107,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 **C-5, every app.**
 
 - Does: A file whose text is no JSON object gives the defaults, and the file as it was is copied once beside it with .bad at the end of its name; no change writes over it, and the window writes nothing into it while it is open, even once the file is mended.
-- Says: The settings file could not be read, so the defaults are used. <path>: <the reader's reason> A copy is kept as <path>.bad.
+- Says: The settings file could not be read, so the defaults are used. Nothing is saved until the app is started again. <path>: <the reader's reason> A copy is kept as <path>.bad.
 - The words in the code: `SettingsFile.NotReadHeading`.
 - Proved by: `AxKit.Tests/SettingsFileTests.Broken_file_gives_defaults_names_the_file_and_is_never_replaced_by_a_change`.
 - From: AX-5.3.

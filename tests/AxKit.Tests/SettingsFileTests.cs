@@ -221,10 +221,13 @@ public sealed class SettingsFileTests
         // (Windows hands it over with the AbandonedMutexException), so the change is made and written.
         using var temp = new TempFolder("axkit-tests");
         var path = temp.File("sample.json", """{ "name": "first" }""");
+        // The holder's mutex is kept here, outside its thread, until the end (the closing look at 95773473, L5): a
+        // collection that finalized it before the change would close the last handle, and the change would make a new
+        // mutex, so the test would pass without an abandoned one.
+        using var held = new Mutex(false, SettingsFile.MutexName(path));
         var holder = new Thread(() =>
         {
-            var mutex = new Mutex(false, SettingsFile.MutexName(path));
-            mutex.WaitOne();
+            held.WaitOne();
             // The thread ends holding it: abandoned.
         });
         holder.Start();
@@ -258,6 +261,40 @@ public sealed class SettingsFileTests
 
         Assert.StartsWith("Settings could not be saved: ", SettingsFile.NotWritten, StringComparison.Ordinal);
         Assert.EndsWith("What you change lasts until this window closes.", SettingsFile.NotWritten, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_window_that_could_not_read_its_file_says_how_saving_comes_back_and_no_other_does()
+    {
+        // The closing look at 95773473, L3: after a load that could not read, nothing is written while the window is
+        // open, and the words say so; a write that failed on a file that was read says the sentence of AX-5.9 alone.
+        const string Until = "Nothing is saved until the app is started again.";
+        Assert.Equal(Until, SettingsFile.NothingSavedUntilStarted);
+        Assert.Equal("The settings file could not be read, so the defaults are used. " + Until, SettingsFile.NotReadHeading);
+        Assert.EndsWith(SettingsFile.NothingSavedUntilStarted, SettingsFile.NotReadHeading, StringComparison.Ordinal);
+        Assert.DoesNotContain(Until, SettingsFile.PartlyReadHeading, StringComparison.Ordinal);
+
+        var notRead = @"C:\x\axDown.json: The process cannot access the file because it is being used by another process.";
+        var partly = $@"C:\x\axDown.json: {SettingsFile.NotUnderstood}: fontSize.";
+        Assert.Equal(SettingsFile.NotWritten + " " + Until, SettingsFile.NotWrittenWords(notRead));
+        Assert.Equal(SettingsFile.NotWritten, SettingsFile.NotWrittenWords(partly));
+        Assert.Equal(SettingsFile.NotWritten, SettingsFile.NotWrittenWords(null));
+    }
+
+    [Fact]
+    public void Only_a_load_with_no_error_lets_its_values_act_outside_the_file()
+    {
+        // The closing look at 95773473: a value of a load that could not read, or of one that lost a value, may be the
+        // default, and never removes files or writes the Run key.
+        Assert.True(SettingsFile.ReadWhole(null));
+        Assert.False(SettingsFile.ReadWhole(@"C:\x\axStart.json: held"));
+        Assert.False(SettingsFile.ReadWhole($@"C:\x\axStart.json: {SettingsFile.NotUnderstood}: startWithWindows."));
+
+        Assert.True(SignInStart.AppliesAtStart(packaged: false, testRun: false, loadError: null));
+        Assert.False(SignInStart.AppliesAtStart(packaged: false, testRun: false, loadError: @"C:\x\axStart.json: held"));
+        Assert.False(SignInStart.AppliesAtStart(packaged: false, testRun: false, loadError: $@"C:\x\axStart.json: {SettingsFile.NotUnderstood}: hotkeyText."));
+        Assert.False(SignInStart.AppliesAtStart(packaged: true, testRun: false, loadError: null));
+        Assert.False(SignInStart.AppliesAtStart(packaged: false, testRun: true, loadError: null));
     }
 
     [Fact]

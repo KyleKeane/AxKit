@@ -279,8 +279,9 @@ public abstract class HotkeyForm : AxKitForm
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        // AS-1.3: the Run key as the setting says, on every start (the installed program alone writes it; the Store's copy never).
-        SignInStart.Apply(AppName, AppVerb, _settings.StartWithWindows);
+        // AS-1.3: the Run key as the setting says, on every start (the installed program alone writes it; the Store's copy never),
+        // and never from settings the load did not read whole (AX-5.3, the closing look at 95773473).
+        SignInStart.ApplyAtStart(AppName, AppVerb, _settings.StartWithWindows, SettingsLoadError);
         RestartAfterUpdate();
         if (!Register(CurrentHotkey))
         {

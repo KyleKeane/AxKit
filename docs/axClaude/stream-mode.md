@@ -283,7 +283,8 @@ mode each is simply absent, and the window says so where the user would look for
   (AX-5.9) and is not kept beyond it: the next start reads the file as it is. A yes the file did not take counts for
   the start it was given for and for no other: that start goes on with the window's list instead of reading the file
   again, which would ask once more without end, and every later start, in this folder or another, reads the file
-  (the second look at 6c130610, M2). A forget the file did not take is said as not done, "Trust of <folder> not
+  (the second look at 6c130610, M2). The start goes on through the choice of a conversation to resume (SM-8.5),
+  and through the case of none to resume, without being asked again (the closing look at 95773473, L1). A forget the file did not take is said as not done, "Trust of <folder> not
   forgotten: the settings file could not be written", and the folder stays trusted (M1).
   Folders are compared without regard to case: a case-sensitive folder (one of WSL, or one git made so) is rare,
   and two folders of it that differ in case alone count as one (L5). The words are section 12's.

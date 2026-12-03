@@ -207,7 +207,9 @@ internal sealed partial class MainForm
         // have. The window asks with a list of its own first, and the start goes on with the one chosen.
         if (SessionHandover.AsksToChoose(ClaudeArgs))
         {
-            ChooseConversation(claude, model, folder);
+            // The trust as this start read it or was given it goes along with the list (the closing look at 95773473,
+            // L1): a yes the file did not take is not asked again when the start goes on with the conversation chosen.
+            ChooseConversation(claude, model, folder, trustRead);
             return;
         }
 
@@ -239,8 +241,12 @@ internal sealed partial class MainForm
         });
     }
 
-    /// <summary>The window's own list of the folder's earlier conversations (SM-8.5), with the program it is to start; null when none is asked.</summary>
-    private (ConversationChoice Choice, string Claude)? _resuming;
+    /// <summary>
+    /// The window's own list of the folder's earlier conversations (SM-8.5), with the program it is to start and
+    /// whether the start that asked had the folder's trust read or just given (<see cref="_trustRead"/>, which
+    /// <see cref="ResumeChosen"/> sets from it alone); null when none is asked. A stop, a restart or a close clears it.
+    /// </summary>
+    private (ConversationChoice Choice, string Claude, bool TrustRead)? _resuming;
 
     /// <summary>The window waits on the user's choice of a conversation before Claude Code is started (SM-8.5): an answer is taken although nothing runs.</summary>
     private bool StreamChoosesConversation => _resuming is not null;
@@ -251,8 +257,10 @@ internal sealed partial class MainForm
     /// own in the control area, shown by the window's code for a question. A choice starts Claude Code with that
     /// conversation (<see cref="ResumeChosen"/>); Escape starts nothing. A folder with none begins a new conversation.
     /// A stop, a restart or a close while the files are read ends this start. Numbers only in the log.
+    /// <paramref name="trustRead"/> is the start's own: the folder's trust read fresh or just given for it, which the
+    /// start's going on uses instead of reading the file again (the closing look at 95773473, L1).
     /// </summary>
-    private void ChooseConversation(string claude, StreamModel model, string folder)
+    private void ChooseConversation(string claude, StreamModel model, string folder, bool trustRead)
     {
         var projectFolders = SessionHandover.ProjectFolders(SessionProjectsFolders(), folder);
         var start = ++_streamStarts;
@@ -271,11 +279,12 @@ internal sealed partial class MainForm
                 {
                     _model.AddSystemLine("This folder has no earlier conversation to resume, so a new one begins.");
                     _claudeArgs = [.. SessionHandover.WithChosen(ClaudeArgs, null)];
+                    _trustRead = trustRead;
                     StartStream(claude);
                     return;
                 }
 
-                _resuming = (choice, claude);
+                _resuming = (choice, claude, trustRead);
                 model.Ask(choice.Question);
                 UpdateStatus();
             });
@@ -287,13 +296,16 @@ internal sealed partial class MainForm
     /// and Claude Code is started with it; the older part is shown from its file, as for every conversation taken up
     /// (SM-8.2).
     /// </summary>
-    private void ResumeChosen(string claude, string session)
+    private void ResumeChosen(string claude, string session, bool trustRead)
     {
         StreamConversationChoiceOver();
         // The list goes now: the start can mark the window's wait as new before the settle that would close it.
         CloseArea();
         _claudeArgs = [.. SessionHandover.WithChosen(ClaudeArgs, session)];
         Log.Info("Stream: a conversation of the folder was chosen to resume");
+        // The trust as the start that asked had it (L1 of the closing look at 95773473), and nothing else: StartStream
+        // clears the flag at once.
+        _trustRead = trustRead;
         StartStream(claude);
     }
 
@@ -748,10 +760,17 @@ internal sealed partial class MainForm
                 // A yes the settings file did not take counts for this start alone (the second look at 6c130610, M2):
                 // the window's list holds it, and the start uses that list instead of reading the file again, which
                 // would ask once more without end. Any later start reads the file afresh (StartStream clears the flag;
-                // so does the line after the start, for a start that ended before StartStream).
+                // so does the finally, for a start that ended or threw before StartStream; L2 of the closing look at
+                // 95773473). A start that waits on the choice of a conversation carries it in _resuming instead.
                 _trustRead = !ChangeFolderTrust(folder, trust: true);
-                StartClaude();
-                _trustRead = false;
+                try
+                {
+                    StartClaude();
+                }
+                finally
+                {
+                    _trustRead = false;
+                }
             },
             "&Do not start", () =>
             {
@@ -883,7 +902,7 @@ internal sealed partial class MainForm
         else if (_resuming is { } resuming && resuming.Choice.SessionFor(given) is { } session)
         {
             // The conversation chosen (SM-8.5): Claude Code is started with it.
-            ResumeChosen(resuming.Claude, session);
+            ResumeChosen(resuming.Claude, session, resuming.TrustRead);
         }
     }
 

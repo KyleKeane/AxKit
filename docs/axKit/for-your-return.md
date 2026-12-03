@@ -37,7 +37,9 @@ does not change what he hears or presses, his privacy or his security is in its 
    reason (it is in the log); axClip writes its kept, encrypted history after every copy, not only when its window
    hides. The second look at this found one serious fault, mended the same evening before any release: a window that
    could not read its settings file as it opened could later write its empty lists over the file's. Such a window now
-   writes nothing into the file, not even its place. And in axClaude, while the settings file cannot be written, a
+   writes nothing into the file, not even its place, and says "Nothing is saved until the app is started again."; and
+   at such a start axChatLocal removes no kept conversation by its age, and a hotkey app leaves Start with Windows as
+   it is. And in axClaude, while the settings file cannot be written, a
    forget of a folder's trust says "not forgotten", and a yes starts Claude Code that once.
 6. **AI tools are no longer asked about one by one** (your decision of 2026-12-02: the two switches are the
    permission). What went with the pairing question, each of which you can ask back: the menu item Forget AI tools

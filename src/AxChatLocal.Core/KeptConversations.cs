@@ -375,16 +375,22 @@ public static class KeptConversations
         _ => null,
     };
 
-    /// <summary>The kept files to remove (D4): those last written before the retention's cutoff; none for until removed. Pure.</summary>
-    public static IReadOnlyList<string> Expired(IEnumerable<(string Name, DateTime WrittenUtc)> files, DateTime nowUtc, KeepFor keep) =>
-        Cutoff(nowUtc, keep) is { } cutoff
+    /// <summary>
+    /// The kept files to remove (D4): those last written before the retention's cutoff; none for until removed. None
+    /// either when the window's load of its settings gave an error (<paramref name="loadError"/>,
+    /// <see cref="SettingsFile.ReadWhole"/>; the closing look at 95773473): the retention is then the default, a month,
+    /// or may be, and would delete what the user's own year or until removed keeps. The settings' own value removes at
+    /// the next start that reads the file whole. Pure.
+    /// </summary>
+    public static IReadOnlyList<string> Expired(IEnumerable<(string Name, DateTime WrittenUtc)> files, DateTime nowUtc, KeepFor keep, string? loadError) =>
+        SettingsFile.ReadWhole(loadError) && Cutoff(nowUtc, keep) is { } cutoff
             ? [.. files.Where(file => IsKeptName(file.Name) && file.WrittenUtc < cutoff).Select(file => file.Name)]
             : [];
 
-    /// <summary>Removes the kept files older than the retention (at axChatLocal's start), each with its temporary file; the number of kept files removed.</summary>
-    public static int RemoveExpired(string folder, KeepFor keep, DateTime nowUtc)
+    /// <summary>Removes the kept files older than the retention (at axChatLocal's start), each with its temporary file, as <see cref="Expired"/> names them, so nothing after a load of the settings that gave an error; the number of kept files removed.</summary>
+    public static int RemoveExpired(string folder, KeepFor keep, string? loadError, DateTime nowUtc)
     {
-        if (Cutoff(nowUtc, keep) is null || !Directory.Exists(folder))
+        if (!SettingsFile.ReadWhole(loadError) || Cutoff(nowUtc, keep) is null || !Directory.Exists(folder))
         {
             return 0;
         }
@@ -392,7 +398,7 @@ public static class KeptConversations
         try
         {
             var files = NamesIn(folder).Select(name => (name, File.GetLastWriteTimeUtc(Path.Combine(folder, name)))).ToList();
-            return Expired(files, nowUtc, keep).Count(name => Remove(folder, name) is null);
+            return Expired(files, nowUtc, keep, loadError).Count(name => Remove(folder, name) is null);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

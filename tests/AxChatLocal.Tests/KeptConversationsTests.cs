@@ -244,7 +244,64 @@ public sealed class KeptConversationsTests : IDisposable
             ("old notes.axchatlocal", new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc)),
         ];
 
-        Assert.Equal(expired, KeptConversations.Expired(files, now, keep));
+        Assert.Equal(expired, KeptConversations.Expired(files, now, keep, loadError: null));
+    }
+
+    [Theory]
+    [InlineData(KeepFor.Week)]
+    [InlineData(KeepFor.Month)]
+    public void After_a_load_of_the_settings_that_gave_an_error_nothing_is_removed_by_age(KeepFor keep)
+    {
+        // The closing look at 95773473: the settings file held at the start, or damaged, gives the default retention,
+        // a month, which would delete what the user's year or until removed keeps; a file read but for the retention
+        // (or any value) gives it at its default too. Nothing is removed then; the file's own value at the next start.
+        var now = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
+        (string, DateTime)[] files =
+        [
+            ("2026-11-01 1000 1.axchatlocal", new DateTime(2026, 10, 15, 0, 0, 0, DateTimeKind.Utc)),
+            ("2026-11-20 1000 1.axchatlocal", new DateTime(2026, 11, 21, 0, 0, 0, DateTimeKind.Utc)),
+        ];
+        var notRead = @"C:\x\axChatLocal.json: The process cannot access the file because it is being used by another process.";
+        var partly = $@"C:\x\axChatLocal.json: {SettingsFile.NotUnderstood}: keepConversationsFor.";
+
+        Assert.Empty(KeptConversations.Expired(files, now, keep, notRead));
+        Assert.Empty(KeptConversations.Expired(files, now, keep, partly));
+        Assert.NotEmpty(KeptConversations.Expired(files, now, keep, loadError: null));
+    }
+
+    [Fact]
+    public void A_settings_file_held_at_the_start_removes_no_kept_file_and_the_files_own_retention_does()
+    {
+        // The whole path of the start's removal: the settings as a window loads them, then the removal with the load's error.
+        var folder = Path.Combine(_temp.Path, "conversations");
+        Directory.CreateDirectory(folder);
+        var old = KeptConversations.NameOf(new DateTime(2026, 6, 1, 10, 0, 0), 1);
+        KeptConversations.Create(folder, old, Sample(DateTime.Now));
+        var now = DateTime.UtcNow;
+        File.SetLastWriteTimeUtc(Path.Combine(folder, old), now.AddDays(-90));
+        var path = _temp.File("axChatLocal.json", """{ "keepConversations": true, "keepConversationsFor": "year" }""");
+
+        ChatSettings held;
+        string? error;
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            held = ChatSettings.Load(path, out error);
+        }
+
+        Assert.True(SettingsFile.NotRead(error));
+        Assert.Equal(KeepFor.Month, held.KeepConversationsFor);
+        Assert.Equal(0, KeptConversations.RemoveExpired(folder, held.KeepConversationsFor, error, now));
+        Assert.Equal([old], KeptConversations.NamesIn(folder));
+
+        // Read, the file's own value keeps the file of 90 days; a month from the file removes it.
+        var read = ChatSettings.Load(path, out var none);
+        Assert.Null(none);
+        Assert.Equal(KeepFor.Year, read.KeepConversationsFor);
+        Assert.Equal(0, KeptConversations.RemoveExpired(folder, read.KeepConversationsFor, none, now));
+        File.WriteAllText(path, """{ "keepConversations": true, "keepConversationsFor": "month" }""");
+        var month = ChatSettings.Load(path, out var noneAgain);
+        Assert.Equal(1, KeptConversations.RemoveExpired(folder, month.KeepConversationsFor, noneAgain, now));
+        Assert.Empty(KeptConversations.NamesIn(folder));
     }
 
     [Fact]
@@ -264,7 +321,7 @@ public sealed class KeptConversationsTests : IDisposable
         File.SetLastWriteTimeUtc(Path.Combine(_temp.Path, older), now.AddDays(-90));
         File.SetLastWriteTimeUtc(stranger, now.AddYears(-3));
 
-        var removed = KeptConversations.RemoveExpired(_temp.Path, KeepFor.Month, now);
+        var removed = KeptConversations.RemoveExpired(_temp.Path, KeepFor.Month, null, now);
 
         Assert.Equal(2, removed);
         Assert.Equal([recent], KeptConversations.NamesIn(_temp.Path));
@@ -354,8 +411,13 @@ public sealed class KeptConversationsTests : IDisposable
         Assert.True(back.KeepConversations);
         Assert.Equal(KeepFor.UntilRemoved, back.KeepConversationsFor);
 
+        // A number of no kind reads without the reader's error: the load names it as a value not understood, so that
+        // nothing is removed by age at that start (the closing look at 95773473).
         File.WriteAllText(path, """{"keepConversationsFor": 9}""");
-        Assert.Equal(KeepFor.Month, ChatSettings.Load(path, out _).KeepConversationsFor);
+        Assert.Equal(KeepFor.Month, ChatSettings.Load(path, out var error).KeepConversationsFor);
+        Assert.Equal($"{path}: {SettingsFile.NotUnderstood}: keepConversationsFor.", error);
+        Assert.Equal(SettingsFile.PartlyReadHeading, SettingsFile.Heading(error!));
+        Assert.False(SettingsFile.ReadWhole(error));
     }
 
     [Fact]
