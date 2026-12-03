@@ -66,8 +66,11 @@
 - `Mcp/McpRun` with `McpCommandName` (MC-7, 2026-11-11): the pure rules of `axkit_window_run`, `Closed` (an app's door
   closed; a sensitive app's in its own words, which name its Session menu's items, `SessionOpen` and `SessionClose`)
   and `ControlOff` (an app's control off), `SecondCommand` (a command chosen inside a tool's run that the gate would
-  not run for the tool without a question) and `PaletteNotForTools` (the palette opened inside one; the second look at
-  15d63a62, H1), `ControlTurnedOff` (a run asked
+  not run for the tool without a question) with `SecondCommandRefusal(runner, mark, forAiTools)`, the gate's answer for
+  such a click, which `AxKitForm.ClickFor` asks (null with no runner; the closing look at 54fc94be, L1), and
+  `PaletteNotForTools` (the palette opened inside one; the second look at 15d63a62, H1), `AskRecorded` and
+  `AskTitleIn` (what a sensitive window's recent actions keep of a tool's question: neither target nor text, the
+  closing look at 54fc94be, L4), `ControlTurnedOff` (a run asked
   of the user whose app's control went off before the yes), `Find` (since 2026-11-15 a call of `CommandNames.Resolve` and a switch over
   its match, in the tool's own four refusals word for word; the whole line too, MC-7.1), `Plain` (`CommandNames.Plain`),
   `Speaker` (Claude Code's own names matched whole, `ClaudeCodeNames`), `Said` ("Claude ran Word wrap"), `AskTitle`, `AskText` with `Names`, `ShownTarget` and `TargetRefusal` (MC-7.3: the question names what the command would act on, and a Run after the selection changed is refused, by `RunTarget`'s identity, never its shown words), `Chimes` (MC-7.5: one chime for a burst),

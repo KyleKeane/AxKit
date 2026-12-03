@@ -56,8 +56,11 @@ does not change what he hears or presses, his privacy or his security is in its 
    axKit Tools, in their own window, until it closes or hides (your decision of 2026-12-03: the Session menu, since
    Options are kept for all sessions). What you could turn back: Read on for all apps turns control
    off where it was on; a tool can no longer open an axPass or axClip window at all; the sensitive notice starts on
-   Read; hiding axClip closes its door without a word; a tool drafts no report in a sensitive app. Not built yet:
-   the title that says the door's state, and the remaining "AI tools" words.
+   Read; hiding axClip closes its door without a word; a tool drafts no report in a sensitive app (the draft opens
+   in your newest window that is not one of theirs); **axClip stays on screen while its door is open**, also when
+   you go to another program, since a hidden axClip is a closed one and the tool could never read it otherwise (the
+   assistant's decision of 2026-12-03, said in the door's notice; you hide it with Escape as always, and that
+   closes the door). Not built yet: the title that says the door's state, and the remaining "AI tools" words.
    **The second look found that a tool with control could run any menu item through the command palette** (in the
    code since 2026-11-26, never released). Closed on 2026-12-03, and the class with it: the palette, the axKit menu
    and the Window menu are withheld from tools whole. What a tool loses by it, each of which you can ask back: Say

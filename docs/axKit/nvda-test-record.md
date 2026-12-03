@@ -848,10 +848,26 @@ it is; axClip's door closes, without a word, as its window hides; the notice gai
    "It lasts until this window closes, hides, or you choose Session, Close this window to axKit Tools.".
 2. By ear, in axPass and axClip: Session, Open this window to axKit Tools with the letter T, and after the answer the
    Session menu offers Close this window to axKit Tools in its place.
-3. By ear, in any of the three: axKit menu, axKit Tools, This app is sensitive: Session, Open this window to axKit
-   Tools says those words and nothing opens.
+3. By ear, in any of the three: axKit menu, axKit Tools, This app is sensitive: its door to axKit Tools is in the
+   Session menu says those words and nothing opens (its words since the closing look at 54fc94be, L5).
 4. By ear, in axClip: with the door open, Escape hides the window with nothing said; the hotkey shows it again, and
    the Session menu offers Open this window to axKit Tools once more.
+
+## Owed: axClip stays up while its door to axKit Tools is open (the closing look at 54fc94be, 2026-12-03)
+
+While axClip's door is open, another program coming to the front no longer hides its window (`HotkeyForm`,
+`docs/axClip/SPEC.md` CP-6.4); its notice gained "axClip stays up while it is open to axKit Tools; hiding it closes it
+to them."; the axKit Tools submenu of a sensitive app says "This app is sensitive: its door to axKit Tools is in the
+Session menu". `SensitiveDoorTests` holds the hide's question to the door; `tests/scripts/mcp/10-sensitive-door-hides.txt`
+plays the reads and the Escape on the hidden desktop, where the start of another app does not take the activation
+from axClip, so the automatic hide itself is not played there. Still owed:
+
+1. By ear, in axClip: Session, Open this window to axKit Tools; the notice's text ends its paragraph with "axClip
+   stays up while it is open to axKit Tools; hiding it closes it to them."
+2. By ear, with the door open: Alt+Tab to another program; axClip stays on screen and nothing is said; back with
+   Alt+Tab, Escape hides it with nothing said, and the hotkey shows it again with Session offering Open this window
+   to axKit Tools.
+3. By ear, with the door closed: Alt+Tab to another program hides axClip as before.
 
 ## Owed: letters typed the moment a form opens (the NVDA pass of 2026-12-02)
 

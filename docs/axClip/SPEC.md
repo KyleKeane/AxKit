@@ -51,7 +51,8 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   it taken over as it is read); Options, Hotkey… chooses another the way axStart's does (AS-4.2),
   and a hotkey another program holds is said in a notice with the window shown (AS-4.3).
 - CP-1.4 The window hides on Enter, Shift+Enter, Escape, Alt+F4 and another program coming to the front, and gives the
-  front back to the program that had it (AS-3.4, the bundle's `HotkeyForm`). Only Session, Quit axClip ends the
+  front back to the program that had it (AS-3.4, the bundle's `HotkeyForm`); not on another program coming to the
+  front while its door to axKit Tools is open (CP-6.4). Only Session, Quit axClip ends the
   process, and with it the history unless it is kept (CP-3.4).
 
 ### CP-2 The window
@@ -155,12 +156,17 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   announcement for a report, so a report from it carries its commands and notices alone, and no AI tool opens it. Its door to axKit Tools is in
   the window's memory, closed at every start: Session, Open this window to axKit Tools (T) asks first
   ("Open this window to axKit Tools?", Read, Read and control, Cancel), and only then does the window serve the
-  tools; Session, Close this window to axKit Tools (T), every hiding of the window (Escape, Session, Hide,
-  a paste, a copy without pasting) or Quit axClip closes it again, the hiding without a word, since the user hid the window (the second look
-  at 15d63a62, M1: until then hiding kept it open, and a window the user no longer saw could be read). A second start
-  that shows it again finds it closed. The axKit menu's axKit Tools holds one item in their place, This app is
-  sensitive: Session, Open this window to axKit Tools, which says that and does nothing else. The switches of the
-  standard apps, Read on for all apps among them, never open it.
+  tools; Session, Close this window to axKit Tools (T), every hiding of the window or Quit axClip closes it again.
+  The hidings are Escape, Session, Hide, Alt+F4, the hotkey pressed while axClip is in front,
+  the Window menu's Close all windows, a paste (Enter) and a copy without pasting (Shift+Enter); each closes the door without a word, since
+  the user hid the window (the second look at 15d63a62, M1: until then hiding kept it open, and a window the user no
+  longer saw could be read). The one exception to CP-1.4 (the closing look at 54fc94be, M1, the coordinator's
+  decision, which the maintainer can turn back): while the door is open, another program coming to the front does
+  not hide the window, so that the user can go to the assistant and the door stays open; axClip stays up until the
+  user hides it. The door's notice says so in one more sentence: "axClip stays up while it is open to axKit Tools;
+  hiding it closes it to them." A second start that shows it again finds it closed. The axKit menu's axKit Tools
+  holds one item in their place, This app is sensitive: its door to axKit Tools is in the Session menu, which says
+  that and does nothing else. The switches of the standard apps, Read on for all apps among them, never open it.
 
 ## 5. Architecture
 

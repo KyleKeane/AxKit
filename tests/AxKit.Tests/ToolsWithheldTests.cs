@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AxKit.Forms;
 
 namespace AxKit.Tests;
 
@@ -59,20 +60,28 @@ public sealed class ToolsWithheldTests
         var click = Body(commands, "private void ClickFor(");
         var gate = click.IndexOf("_toolRun is { } runner", StringComparison.Ordinal);
         Assert.True(gate >= 0 && gate < click.IndexOf("PerformClick()", StringComparison.Ordinal), "ClickFor asks first whether a tool's run is under way");
-        Assert.Contains("SecondCommandRefusal(item)", click, StringComparison.Ordinal);
+        Assert.Contains("McpRun.SecondCommandRefusal(runner, CommandPalette.MarkOf(item), CommandPalette.ForAiTools(item))", click, StringComparison.Ordinal);
         Assert.Contains("origin = CommandOrigin.AiTool;", click, StringComparison.Ordinal);
 
         var mcp = File.ReadAllText(Path.Combine(forms, "AxKitForm.Mcp.cs")).ReplaceLineEndings("\n");
-        Assert.Contains("CommandGate.Decide(CommandOrigin.AiTool, CommandPalette.MarkOf(item), new CommandState { NeverForAiTools = !CommandPalette.ForAiTools(item) })", Body(mcp, "private static string? SecondCommandRefusal("), StringComparison.Ordinal);
         Assert.Contains("InToolRun(client, () => ClickFor(CommandOrigin.AiTool, item, label, client, text));", Body(mcp, "private void RunForMcp("), StringComparison.Ordinal);
         var fill = Body(mcp, "private void FillForMcp(");
         Assert.Contains("InToolRun(client, () => Overlay.Fill(text));", fill, StringComparison.Ordinal);
         Assert.Contains("InToolRun(client, () => area.Fill(text));", fill, StringComparison.Ordinal);
         Assert.Equal(2, Regex.Matches(fill, @"\.Fill\(text\)").Count);
 
-        var palette = Body(File.ReadAllText(Path.Combine(forms, "AxKitForm.Palette.cs")).ReplaceLineEndings("\n"), "protected void ShowCommandPalette()");
+        var paletteFile = File.ReadAllText(Path.Combine(forms, "AxKitForm.Palette.cs")).ReplaceLineEndings("\n");
+        var palette = Body(paletteFile, "protected void ShowCommandPalette()");
         var refused = palette.IndexOf("_toolRun is not null", StringComparison.Ordinal);
         Assert.True(refused >= 0 && refused < palette.IndexOf("MenuLines(", StringComparison.Ordinal), "the palette refuses to open inside a tool's run before it reads a command");
+
+        // The palette's Run posts its click: the runner is taken at the call and carried with the post (the closing look
+        // at 54fc94be, L1), since the flag is put back before a posted click runs.
+        var run = Body(paletteFile, "private void RunPaletteEntry()");
+        var taken = run.IndexOf("var runner = _toolRun;", StringComparison.Ordinal);
+        Assert.True(taken >= 0 && taken < run.IndexOf("BeginInvoke(", StringComparison.Ordinal), "RunPaletteEntry takes the runner before it posts the click");
+        Assert.Contains("BeginInvoke(runner is null ? entry.Run : () => InToolRun(runner, entry.Run));", run, StringComparison.Ordinal);
+        Assert.DoesNotContain("BeginInvoke(entry.Run)", run, StringComparison.Ordinal);
 
         // The only clicks of a menu item axKit's code makes, and the one caller of each kind.
         var clicks = new List<string>();
@@ -96,6 +105,30 @@ public sealed class ToolsWithheldTests
                 "OverlayPanel.cs: public void PressDefault() => DefaultButton?.PerformClick();",
             ],
             clicks.Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// The gate's function for a click inside a tool's run (McpRun.SecondCommandRefusal, which ClickFor asks with the
+    /// item's mark and whether it is withheld; the closing look at 54fc94be, L1), on menu items as the windows make
+    /// them: with a runner set, an act item and a withheld one are refused in the words the user hears, and a plain one
+    /// runs as the tool's; with none, the click is whoever's it is.
+    /// </summary>
+    [Fact]
+    public void A_click_inside_a_run_is_refused_unless_the_tool_could_run_it_itself()
+    {
+        var act = CommandPalette.Marked(new System.Windows.Forms.ToolStripMenuItem("&Delete"), AxKit.Core.CommandMark.Act);
+        var read = CommandPalette.Marked(new System.Windows.Forms.ToolStripMenuItem("Say the &status"), AxKit.Core.CommandMark.Read);
+        var withheld = CommandPalette.NeverForAiTools(CommandPalette.Marked(new System.Windows.Forms.ToolStripMenuItem("Command &palette..."), AxKit.Core.CommandMark.Read));
+        var unmarked = new System.Windows.Forms.ToolStripMenuItem("&Run it");
+        static string? Gate(string? runner, System.Windows.Forms.ToolStripMenuItem item) =>
+            AxKit.Core.Mcp.McpRun.SecondCommandRefusal(runner, CommandPalette.MarkOf(item), CommandPalette.ForAiTools(item));
+
+        Assert.Equal("it was chosen inside an AI tool's run, and it acts outside the window, which only you choose", Gate("Claude Code", act));
+        Assert.Equal("it was chosen inside an AI tool's run, and it acts outside the window, which only you choose", Gate("Claude Code", unmarked));
+        Assert.Equal("it was chosen inside an AI tool's run, and AI tools never run it", Gate("Claude Code", withheld));
+        Assert.Null(Gate("Claude Code", read));
+        Assert.Null(Gate(null, act));
+        Assert.Null(Gate(null, withheld));
     }
 
     /// <summary>The withholding itself, where each is made: the palette's item, and the Window and axKit menus whole.</summary>

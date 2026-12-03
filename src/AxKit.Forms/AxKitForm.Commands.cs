@@ -137,15 +137,17 @@ public abstract partial class AxKitForm
     ///
     /// A click asked for by any origin while an AI tool's run is under way on this thread (<see cref="_toolRun"/>: its
     /// own click, or the fill of the notice or field that click opened) is that tool's: asked at the gate with the
-    /// tool's origin (<see cref="SecondCommandRefusal"/>), refused and said when the tool could not have run it without
-    /// the user's word, else run and said as the tool's (the second look at 15d63a62, H1: the palette's Run, pressed by
-    /// a fill, clicked any item as the palette's, which asks nothing).
+    /// tool's origin (<see cref="McpRun.SecondCommandRefusal"/>), refused and said when the tool could not have run it
+    /// without the user's word, else run and said as the tool's (the second look at 15d63a62, H1: the palette's Run,
+    /// pressed by a fill, clicked any item as the palette's, which asks nothing). The flag holds for the run's own
+    /// thread and time: a click posted, timed or awaited from inside a run carries its runner (<see cref="InToolRun"/>
+    /// around the posted click, as the palette's Run does, the closing look at 54fc94be, L1), or it runs as nobody's.
     /// </summary>
     private void ClickFor(CommandOrigin origin, ToolStripMenuItem item, string name, string? client = null, string? text = null)
     {
         if (origin != CommandOrigin.AiTool && _toolRun is { } runner)
         {
-            if (SecondCommandRefusal(item) is { } refused)
+            if (McpRun.SecondCommandRefusal(runner, CommandPalette.MarkOf(item), CommandPalette.ForAiTools(item)) is { } refused)
             {
                 Refuse($"{name} not run: {refused}");
                 return;

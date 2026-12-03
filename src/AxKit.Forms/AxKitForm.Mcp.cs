@@ -22,9 +22,10 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// A sensitive window's door of axKit Tools (<see cref="ToolsAccess"/> as a number, so that the pipe's thread reads
-    /// it whole): closed at every start, opened by the user alone with the axKit menu's command and its notice
-    /// (<see cref="OpenSensitiveDoor"/>), closed by the same menu or by the window's end. Nothing else sets it: no file,
-    /// no option, no tool. A standard window keeps none (its door is in the file).
+    /// it whole): closed at every start, opened by the user alone with the Session menu's command and its notice
+    /// (<see cref="OpenSensitiveDoor"/>), closed by the same menu, by the window's hiding (<c>HotkeyForm.HideWindow</c>)
+    /// or by its end. Nothing else sets it: no file, no option, no tool. A standard window keeps none (its door is in
+    /// the file).
     /// </summary>
     private volatile int _sensitiveDoor;
 
@@ -39,7 +40,7 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// Opens a sensitive window's door (MC-4.6): called from one place alone, the answer of the notice "Open this window
-    /// to axKit Tools?" that the user opened with the axKit menu's command (<see cref="AiToolsSetup"/>;
+    /// to axKit Tools?" that the user opened with the Session menu's command (<see cref="AiToolsSetup"/>;
     /// <c>SensitiveDoorTests</c> holds it so). The pipe starts now; it lasts until the door closes or the window does.
     /// </summary>
     internal void OpenSensitiveDoor(ToolsAccess access)
@@ -357,13 +358,20 @@ public abstract partial class AxKitForm
     /// <summary>
     /// What a command left the window doing, for the run's answer: the notice it shows the user, or a Windows dialog; and
     /// for the run of <paramref name="ticket"/>, whether it ran (null while not known: not taken up yet, or another run
-    /// came after it) and why not.
+    /// came after it) and why not. First the door asked again (<see cref="ClosedRefusal"/>; the closing look at
+    /// 54fc94be, L2): a sensitive window whose door closed while the run's answer was listening answers the refusal
+    /// alone, <paramref name="ticket"/>'s outcome and the window's notice left out.
     /// </summary>
-    internal (string? Notice, string? NoticeText, bool Dialog, bool? Ran, string? NotRun, string? TextNote) McpAfterRun(int ticket)
+    internal (string? Closed, string? Notice, string? NoticeText, bool Dialog, bool? Ran, string? NotRun, string? TextNote) McpAfterRun(int ticket)
     {
+        if (ClosedRefusal() is { } closed)
+        {
+            return (closed, null, null, false, null, null, null);
+        }
+
         var (current, done, notRun, textNote) = _mcpRun;
         bool? ran = current == ticket && done ? notRun is null : null;
-        return (NoticeOpen ? Overlay.Shown?.Title : null, NoticeTextForAiTools, DialogShowing, ran, ran == false ? notRun : null, ran == true ? textNote : null);
+        return (null, NoticeOpen ? Overlay.Shown?.Title : null, NoticeTextForAiTools, DialogShowing, ran, ran == false ? notRun : null, ran == true ? textNote : null);
     }
 
     /// <summary>The open notice's text for an AI tool's answer; null while none is open or the open one is withheld from them (<see cref="Notice.NotForAiTools"/>).</summary>
@@ -431,7 +439,10 @@ public abstract partial class AxKitForm
     /// The program whose run's click, or the fill of what that click opened (<see cref="FillForMcp"/>), runs on the
     /// window's thread now; null at every other moment. A command chosen while it is set (by the notice the run opened
     /// and the fill answered, a list's Enter, any way nobody thought of) is that program's, never the user's or the
-    /// palette's: <see cref="ClickFor"/> asks the gate for it as the tool's (the second look at 15d63a62, H1).
+    /// palette's: <see cref="ClickFor"/> asks the gate for it as the tool's (the second look at 15d63a62, H1). It holds
+    /// for the run's own thread and time and no longer: a click posted, timed or awaited from inside a run takes the
+    /// runner at the call and carries it (<c>InToolRun(runner, ...)</c> around the posted click, as the palette's Run
+    /// does; the closing look at 54fc94be, L1), or it runs after the flag was put back, as nobody's.
     /// </summary>
     private string? _toolRun;
 
@@ -448,17 +459,6 @@ public abstract partial class AxKitForm
         {
             _toolRun = outer;
         }
-    }
-
-    /// <summary>
-    /// Why a menu item chosen inside an AI tool's run does not run, or null when it does (H1, the class): the gate's
-    /// cell for the tool's origin with the item's mark and whether it is withheld; only a command the tool could have
-    /// run itself without a question runs, said as the tool's. The window's conditions were asked for the run itself.
-    /// </summary>
-    private static string? SecondCommandRefusal(ToolStripMenuItem item)
-    {
-        var verdict = CommandGate.Decide(CommandOrigin.AiTool, CommandPalette.MarkOf(item), new CommandState { NeverForAiTools = !CommandPalette.ForAiTools(item) });
-        return verdict.Answer == CommandAnswer.RunsAndIsSaid ? null : McpRun.SecondCommand(verdict.Why);
     }
 
     /// <summary>The notice shown inside the last run's click for an AI tool (<see cref="ClickedForAiTool"/>, set by <see cref="ShowNotice"/>), the only one <see cref="FillForMcp"/> fills; null when the click showed none.</summary>
@@ -558,7 +558,7 @@ public abstract partial class AxKitForm
                 Yes();
             })
         {
-            Recorded = Sensitive ? McpRun.AskName(client, label, menu, string.Empty, text) : null,
+            Recorded = McpRun.AskRecorded(Sensitive, client, label, menu),
         };
         if (ShowOfferedRequest(request))
         {
@@ -572,7 +572,8 @@ public abstract partial class AxKitForm
             EventDoor.Raise(EventKind.AiAsksToRun);
         }
 
-        ShowNotice(new Notice(McpRun.AskTitle(client, label, text), request.Text,
+        // Its title is kept in the recent actions as every notice's: in a sensitive window without the run's text.
+        ShowNotice(new Notice(McpRun.AskTitleIn(Sensitive, client, label, text), request.Text,
         [
             new OverlayChoice(McpRun.YesButton, () =>
             {
@@ -599,7 +600,7 @@ public abstract partial class AxKitForm
     /// </summary>
     protected sealed record OfferedRequest(string Name, string Text, string ExplainTitle, string ExplainText, IReadOnlyList<string> Answers, int Explain, int No, Action<int> Answer)
     {
-        /// <summary>What the window's recent actions keep of it, when not its <see cref="Name"/>: in a sensitive window the name without what the command would act on (the second look at 15d63a62, L4: the selected entry's title is the window's content).</summary>
+        /// <summary>What the window's recent actions keep of it, when not its <see cref="Name"/>: in a sensitive window the name without what the command would act on and without the run's text (<see cref="McpRun.AskRecorded"/>; the second look at 15d63a62, L4: the selected entry's title is the window's content; the closing look at 54fc94be, L4: the text too).</summary>
         public string? Recorded { get; init; }
     }
 
@@ -795,10 +796,16 @@ public abstract partial class AxKitForm
     /// again here, then the question "Open axTask?" with the AI caution, what opening does and where, No first and the
     /// default; Open starts the app as the Window menu does. Refused as a drafted report is (MC-7.8: a notice or a
     /// Windows dialog open, the key test, the user's hands); not held to the run switch, since nothing happens before
-    /// the user's own Open.
+    /// the user's own Open. The door first, on the window's thread, as every request asks it (the closing look at
+    /// 54fc94be, L3).
     /// </summary>
     internal object McpAskToOpen(IReadOnlyList<string> arguments, string client)
     {
+        if (ClosedRefusal() is { } refused)
+        {
+            return new { error = refused };
+        }
+
         if (CommandGate.Window(CommandOrigin.AiTool, McpGateState(allowed: true) with { AppServesNoAiTool = false }) is { } held)
         {
             return new { error = McpRefusal(held) };
@@ -831,10 +838,16 @@ public abstract partial class AxKitForm
     /// not by the broker, whose process is a child of the AI tool and ends with it where that tool's processes are
     /// ended together (Claude Code over axClaude's stream). An app that is asked first is never started here: that is
     /// <see cref="McpAskToOpen"/>'s alone. Nothing of the window changes, so the gate is not asked, as it was not
-    /// while the broker started the app.
+    /// while the broker started the app; the door is, first, on the window's thread, as every request asks it (the
+    /// closing look at 54fc94be, L3).
     /// </summary>
     internal object McpStartApp(IReadOnlyList<string> arguments)
     {
+        if (ClosedRefusal() is { } refused)
+        {
+            return new { error = refused };
+        }
+
         var (checkedArguments, refusal) = McpTools.OpenArguments(arguments.Count > 0 ? arguments[0] : null, arguments.Count > 1 ? arguments[1] : null, Directory.Exists, File.Exists, McpTools.PassesLink);
         if (checkedArguments is null)
         {
@@ -944,8 +957,12 @@ public abstract partial class AxKitForm
         return menu;
     }
 
-    /// <summary>What a sensitive app's axKit Tools submenu says in place of the two switches: where its door is.</summary>
-    internal const string SensitiveDoorWhere = "This app is sensitive: " + McpRun.SessionOpen;
+    /// <summary>
+    /// What a sensitive app's axKit Tools submenu says in place of the two switches: where its door is, whatever its
+    /// state (the closing look at 54fc94be, L5: until then it named the Open item, which the Session menu hides while
+    /// the door is open).
+    /// </summary>
+    internal const string SensitiveDoorWhere = "This app is sensitive: its door to axKit Tools is in the Session menu";
 
     /// <summary>
     /// A sensitive window's door in its Session menu (MC-4.6; the maintainer's decision of 2026-12-03: "the session menu

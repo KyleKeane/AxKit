@@ -88,7 +88,7 @@ forgets the master password and shows only the notice that asks for it.
   Open this window to axKit Tools (T) asks first ("Open this window to axKit Tools?", Read, Read and control, Cancel),
   and only then does the window serve the tools; Session, Close this window to axKit Tools (T), or closing the window,
   closes it again (in the axKit menu's axKit Tools until the second look at 15d63a62, which holds one item in their
-  place now, This app is sensitive: Session, Open this window to axKit Tools, saying that and nothing else). The
+  place now, This app is sensitive: its door to axKit Tools is in the Session menu, saying that and nothing else). The
   switches of the standard apps, Read on for all apps among them, never open it.
 
 ## 5. The engine (PW-D1)

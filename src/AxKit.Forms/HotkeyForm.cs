@@ -454,7 +454,8 @@ public abstract class HotkeyForm : AxKitForm
     {
         // MC-4.6 (the second look at 15d63a62, M1): a sensitive window's door closes as the window hides, as it does as
         // the window closes: its notice says it lasts until then, and a hidden axClip runs from sign-in to sign-out.
-        // Nothing more is said: the door's state is said when the user closes it in the Session menu.
+        // Nothing more is said: every hide is the user's own while the door is open (the automatic hide when another
+        // program comes to the front waits for it to close, HideIfAnotherProgramIsInFront), and the notice said so.
         if (SensitiveDoorOpen)
         {
             CloseSensitiveDoor();
@@ -496,11 +497,14 @@ public abstract class HotkeyForm : AxKitForm
     /// <summary>
     /// The focus went elsewhere (AS-3.5): the window hides when another program took the front, as the Start menu
     /// does; it stays for a picker of its own (the font) and for NVDA's own windows (its menu, its settings), since
-    /// NVDA is how the window is seen, not another program (decided 2026-10-23).
+    /// NVDA is how the window is seen, not another program (decided 2026-10-23). It stays, too, while a sensitive
+    /// window's door of axKit Tools is open (MC-4.6; the closing look at 54fc94be, M1): a hide closes that door, and the
+    /// user who opened it and went to the assistant found it closed without a word. Only the user's own hide closes it
+    /// then (Escape, Hide, Alt+F4, the hotkey, Close all windows, a paste or copy that hides), as the door's notice says.
     /// </summary>
     private void HideIfAnotherProgramIsInFront()
     {
-        if (!Visible || NoticeOpen)
+        if (!Visible || NoticeOpen || SensitiveDoorOpen)
         {
             return;
         }

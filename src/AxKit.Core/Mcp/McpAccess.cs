@@ -182,8 +182,9 @@ public static class McpAccess
 
     /// <summary>
     /// The settings with every entry taken out that is not a standard app's of <see cref="Dispatch.Apps"/>: a sensitive
-    /// app's, which no file opens, and one of a verb no app has (the second look at 15d63a62, L5), so that an app added
-    /// later is never born open by an entry written before it existed.
+    /// app's, which no file opens, and one of a verb no app has (the second look at 15d63a62, L5). Such an entry is
+    /// dropped at the next write, not before: until a switch is turned it stays in the file as it was written, and an
+    /// app added later with that verb would read it (the closing look at 54fc94be, L7, which corrected "never born open").
     /// </summary>
     private static McpSettings OnlyStandard(McpSettings settings)
     {
@@ -228,10 +229,11 @@ public static class McpAccess
 
     /// <summary>
     /// What <see cref="Change"/> throws with when the file was read and is empty or holds no JSON object (the second
-    /// look at 15d63a62, L5): trying again changes nothing, so the words say what to do, and that every door is closed
-    /// meanwhile, which is how such a file is read.
+    /// look at 15d63a62, L5): trying again changes nothing, so the words say what to do, and that every standard app's
+    /// door is closed meanwhile, which is how such a file is read (a sensitive window's door is in its window, not the
+    /// file: the closing look at 54fc94be, L8).
     /// </summary>
-    public const string NoObject = "its file, mcp.json in axKit's settings folder, is empty or holds no JSON object, so it is left as it was and every door is closed. Delete the file, or put it right in axJSON, and turn the switch again.";
+    public const string NoObject = "its file, mcp.json in axKit's settings folder, is empty or holds no JSON object, so it is left as it was and every standard app's door is closed. Delete the file, or put it right in axJSON, and turn the switch again.";
 
     /// <summary>
     /// One change of the file (<see cref="SettingsFile.Change{T}"/>). Throws <see cref="IOException"/> when nothing was

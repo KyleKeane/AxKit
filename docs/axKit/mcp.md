@@ -104,12 +104,20 @@ where they differ from this section, they hold (MC-6.7 and MC-7.7 name what was 
   `NoAiHelp` and `Report` are a sensitive app's words beside it. A sensitive window's door of axKit Tools lives in the
   window's memory: closed when the window opens, opened only by the user, in that window, with Session, Open this
   window to axKit Tools and the answer to its notice (Read, Read and control, or Cancel), closed by Session, Close
-  this window to axKit Tools, by the window's hiding (axClip's Escape, `HotkeyForm.HideWindow`, without a word, since
-  the user hid it) or by the window's end. The two items are in the app's Session menu since the second look at
+  this window to axKit Tools, by the window's hiding (axClip, `HotkeyForm.HideWindow`) or by the window's end. While
+  the door is open a hotkey window does not hide by itself when another program comes to the front (the closing look
+  at 54fc94be, M1, the coordinator's decision, which the maintainer can turn back: until then the door closed as the
+  user went to the assistant, without a word); it stays up until the user hides it, with Escape, Session, Hide,
+  Alt+F4, the hotkey, the Window menu's Close all windows, or a paste or copy that hides it, and each of these closes
+  the door. That hide is silent: every hide is then the user's own, and the door's notice says it beforehand, in a
+  hotkey window with the sentence "axClip stays up while it is open to axKit Tools; hiding it closes it to them." (the
+  app's name from `Dispatch`). The two items are in the app's Session menu since the second look at
   15d63a62 (until then axKit menu, axKit Tools), added in one place of the window base (`AxKitForm.AddSessionDoor`),
   their letter T, or W where the Session menu has a T already (axChatLocal's Start the server), marked act and
   withheld from the tools; the axKit Tools submenu of a sensitive app holds one item in their place, "This app is
-  sensitive: Session, Open this window to axKit Tools", which says that and does nothing else. Its pipe starts when the door opens and stops when it closes, so
+  sensitive: its door to axKit Tools is in the Session menu", which says that and does nothing else, whatever the
+  door's state (the closing look at 54fc94be, L5: until then it named the Open item, which the Session menu shows only
+  while the door is closed). Its pipe starts when the door opens and stops when it closes, so
   that while closed the window is listed nowhere and answers nothing; what it said before the door opened is never
   handed over. No file opens it (an entry for a sensitive app in `mcp.json` is passed over and never written), the
   actions for all apps never touch it, and no tool opens a sensitive app (`axkit_open` refuses it, and every menu item
@@ -117,10 +125,12 @@ where they differ from this section, they hold (MC-6.7 and MC-7.7 name what was 
   announcement in its recent actions (`AxKitForm.RecordsAnnouncements`, RP-4.2), its report holds no content of the
   window (every field taken as secret, and axChatLocal's report form says that nothing of the conversation is in it),
   AI help refuses where the app says so (axChatLocal, ai-help.md AH-1.5), a field marked secret is never read (MC-4.3),
-  an item withheld from the tools stays withheld, no report is drafted in it (`axkit_draft_report` answers "No draft
-  opens in axPass, a sensitive app: its report holds nothing of what its window shows, and a draft could. The user
-  sends a report from another app's window.", `McpReport.SensitiveRefusal`), and a tool's request it asks the user
-  about is recorded in its recent actions without its target or text (`OfferedRequest.Recorded`). `PrivateWindowsTests` holds every app of `Dispatch.Apps` on one
+  an item withheld from the tools stays withheld, no report is drafted in it (the broker hands a draft to the newest
+  window that is not a sensitive app's, MC-9.11; a request that reaches one all the same is answered "No draft opens
+  in axPass, a sensitive app: its report holds nothing of what its window shows, and a draft could.",
+  `McpReport.SensitiveRefusal`), and a tool's request it asks the user about is recorded in its recent actions without
+  its target or text, as a list's name and as a notice's title (`McpRun.AskRecorded`, `McpRun.AskTitleIn`; the
+  closing look at 54fc94be, L4: until then the text was kept). `PrivateWindowsTests` holds every app of `Dispatch.Apps` on one
   side of the field, with the reason for each standard one, and fails on an app whose own code keeps a secret
   (`UserSecret`), talks to a model server (`AxKitHttp.ForChat`) or shows a model's replies (`AiCaution.Replies`) and
   is not sensitive; `SensitiveDoorTests` holds that the door opens from the answer of its notice alone.
@@ -154,9 +164,9 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   (MC-4.6): an entry for one is passed over and taken out at every write. The switches are in the bundle's menu,
   never an app's Options (the user's rule of 2026-10-24): axKit → axKit Tools ▸ (T) in every window. In a standard
   app: **axKit Tools can read this app** (R) and **axKit Tools can control this app** (C), checked from the file as
-  the submenu opens; in a sensitive app, in their place, the one item **This app is sensitive: Session, Open this
-  window to axKit Tools** (T), which says where the window's door is (MC-4.6; until the second look at 15d63a62 the
-  door's two items were here). Then in every app **Read on for all apps** (A), **Control on for all
+  the submenu opens; in a sensitive app, in their place, the one item **This app is sensitive: its door to axKit
+  Tools is in the Session menu** (T), which says where the window's door is, whatever its state (MC-4.6; until the
+  second look at 15d63a62 the door's two items were here). Then in every app **Read on for all apps** (A), **Control on for all
   apps** (N) and **Off for all apps** (F), which set every standard app's door in one write and never a sensitive
   one's, then **Add axKit to Claude Code** (D) and **Read the log** (L). The whole submenu is withheld from the tools
   (AK-2.6, exception 3). Turning reading on, for this app or for all where any was off, asks once, a notice saying
@@ -190,13 +200,16 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   made (2026-11-27): when the file could not be opened or written (another program held it, `repairs.md` R-51),
   nothing is written and the window shows "axKit Tools were not changed: the setting's file could not be opened a
   moment ago, so it is left as it was. Try again." (`McpAccess.Change`); when the file is empty or holds no JSON
-  object, nothing is written either, every door stays closed, and the window says so in words of its own: "axKit
-  Tools were not changed: its file, mcp.json in axKit's settings folder, is empty or holds no JSON object, so it is
-  left as it was and every door is closed. Delete the file, or put it right in axJSON, and turn the switch again."
-  (`McpAccess.NoObject`; the second look at 15d63a62, L5). One app's entry that does not read (a value of the wrong
-  type) costs that entry alone: the others are used, and it is left out at the next write (`EachDoorAlone`, as
-  consent.json's agreements are read). Only standard apps' verbs are kept: an entry for a sensitive app or for a verb
-  no app has is left out at every write. What another window wrote meanwhile is kept
+  object, nothing is written either, every standard app's door stays closed, and the window says so in words of its
+  own: "axKit Tools were not changed: its file, mcp.json in axKit's settings folder, is empty or holds no JSON object,
+  so it is left as it was and every standard app's door is closed. Delete the file, or put it right in axJSON, and
+  turn the switch again." (`McpAccess.NoObject`; the second look at 15d63a62, L5; "every standard app's door" since
+  the closing look at 54fc94be, L8, since a sensitive window's door is not in the file). One app's entry that does not
+  read (a value of the wrong type) costs that entry alone: the others are used, and it is left out at the next write
+  (`EachDoorAlone`, as consent.json's agreements are read). Only standard apps' verbs are kept: an entry for a
+  sensitive app or for a verb no app has is left out at every write, and not before (the closing look at 54fc94be,
+  L7): until a switch is turned an entry of a verb no app has stays in the file, and an app added later with that verb
+  would read it. What another window wrote meanwhile is kept
   (bundle AX-5.7).
 - MC-6.2 **The windows' pipes**: every window serves its own pipe, `\\.\pipe\AxKit-mcp-<user SID>-<random>`, for the
   current user alone and refused over the network (the access list of S-11). The broker finds them by listing the
@@ -434,7 +447,9 @@ menu, the palette and the automated checks in the table of `command-language.md`
   fill of a run's text (MC-7.9), had clicked any item as the palette's own, a switch of axKit Tools among them; the
   two menus opened other apps, activated and closed other windows and set the actions for all apps. A tool reaches
   the other apps through `axkit_windows` and `axkit_open` alone. Whatever a run sets off is asked at the gate with
-  the tool's origin too (`AxKitForm.InToolRun`, `SecondCommandRefusal`): a command a run's click or the answer of the
+  the tool's origin too (`AxKitForm.InToolRun`, `McpRun.SecondCommandRefusal`; the mark holds for the run's own thread
+  and time, so a click posted, timed or awaited from inside a run takes the runner at the call and carries it, as the
+  palette's Run does since the closing look at 54fc94be, L1, whose posted click ran as nobody's until then): a command a run's click or the answer of the
   notice it opened chooses in its turn runs only where the gate would run it for the tool without a question, and is
   otherwise refused, "<command> not run: it was chosen inside an AI tool's run, and AI tools never run it" for a
   withheld one, "<command> not run: it was chosen inside an AI tool's run, and it acts outside the window, which only
@@ -504,7 +519,9 @@ menu, the palette and the automated checks in the table of `command-language.md`
   it, in its window: Session, Open this window to axKit Tools." (`McpRun.Closed`; the gate's condition 7,
   command-language.md). Every request asks the door again on the window's thread, the reads included, at the top of
   `McpChannel.Execute` (the second look at 15d63a62, L3), so that a read waiting for the thread while the door closed
-  is refused. Opened to Read, a run is refused as control off (MC-7.2); opened to Read and control, a command runs as
+  is refused; since the closing look at 54fc94be (L2, L3) also an app asked for and an app started
+  (`AxKitForm.McpAskToOpen`, `McpStartApp`), and the second half of a run's answer, which asks it in the same call on
+  the window's thread (`McpAfterRun`) and answers the refusal alone when the door closed while the answer listened. Opened to Read, a run is refused as control off (MC-7.2); opened to Read and control, a command runs as
   in a standard window.
 - MC-7.5 **Heard**: as the command runs, the window says who ran it, "Claude ran Word wrap" ("Claude" for Claude Code
   by one of its own client names, `claude-code`, `Claude Code` or `claude` in any case, matched whole, so that
@@ -544,9 +561,13 @@ menu, the palette and the automated checks in the table of `command-language.md`
   control area's field that a command opens a moment later is filled on that pass. No run starts while a notice is
   open. The fill and its press are inside the tool's run (`AxKitForm.InToolRun`), so that a command the answer
   chooses is asked at the gate as the tool's (MC-7.1); the notices a fill answers are each a field of the command the
-  tool named, whose answer completes that command and chooses no other (Find and Find first, a filter, Go to time,
-  an item's title or field, a new folder, list, item, entry, group or branch, a commit's message, a resource to read,
-  the words that keep a reply line silent, AI help's question, a hotkey's capture, which a typed text never sets);
+  tool named, whose answer completes that command and chooses no other (each checked in the code at the closing look
+  at 54fc94be, L9: Find and Find first, axTask's Find in every list, a filter, the editors' Go to line in their
+  control area, Go to time, an item's title or field, a new folder, list, smart list, item, entry, group or branch, a
+  commit's message; those that take a path: axFile's Go to folder and Move to folder, axTask's Add a project folder;
+  those that set a kept setting: axClaude's words that keep a reply line silent, the name of axFile's Add a program,
+  and a hotkey's capture, which a typed text never sets. Not among them: AI help's question, in the axKit menu, which
+  is withheld whole, and axMCP's address of a resource to read, asked by Enter, a key with no menu item);
   the palette, whose answer chose a second command, is withheld (MC-7.1). A hidden field (a password) is never filled. A list or a field that a command run for an AI tool put into a
   window's control area holds its answering keys for a moment, as everything does that the user did not open with a
   key of their own (bundle AX-6.4; `AxKitForm.RunForMcp`, 2026-11-27), though the command's own code starts no hold
@@ -798,14 +819,16 @@ which overwrote what the user had there. Now it offers the command through a too
 - MC-9.11 **A report drafted by an AI tool** (`axkit_draft_report`, 2026-11-24; the maintainer's request through axHelp:
   an AI tool may draft a Send a report submission and show it for review before anything is sent, the review every
   time): `text` (at most 4000 characters, `McpReport.Refusal`, asked by the window that shows the form since 2026-12-02, and no longer by the broker alone) and `kind` (bug, feature or feedback). The newest axKit
-  window opens its report form (bundle AX-12, docs/axKit/reports.md) with the words filled, a first line saying who
+  window open to axKit Tools that is not a sensitive app's opens its report form (the closing look at 54fc94be, L6:
+  until then the newest of all, an open axClip among them, which refused the draft; with no such window the tool
+  answers "No window can take a draft: open an axKit window that is not a sensitive app's.", `McpReport.NoWindow`) (bundle AX-12, docs/axKit/reports.md) with the words filled, a first line saying who
   drafted them ("(Drafted by Claude, an AI tool; read by me before sending.)", which the report keeps unless the user
   takes it out), the kind chosen, and the form's text starting with `AiCaution.Drafted`, said as the form opens: who
   drafted it, that it can be wrong, to read every word, and that nothing is sent until the user presses Send. The AI
   tool can never send: only the user's own Send or Ctrl+Enter does, and Escape cancels and keeps nothing. As an
   offered command, it is not held to the run switch, since nothing happens before the user acts; it is refused in
   axPass, axClip and axChatLocal, their door open or not ("No draft opens in axPass, a sensitive app: its report holds
-  nothing of what its window shows, and a draft could. The user sends a report from another app's window.",
+  nothing of what its window shows, and a draft could.",
   `McpReport.SensitiveRefusal`, the second look at 15d63a62, L4; until then only while the door was closed), while a notice or a dialog is open, in the key test and while the user works in the window in
   front (MC-7.8). The answer says the form waits there and nothing is sent.
 Decisions:

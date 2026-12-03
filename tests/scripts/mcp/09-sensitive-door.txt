@@ -35,8 +35,8 @@ expect said Every app but axClip, axPass and axChatLocal, axKit Tools: read
 try said Not in a test run
 mcp call axkit_windows
 refuse mcp axChatLocal
-menu This app is sensitive: Session, Open this window to axKit Tools
-expect said This app is sensitive: Session, Open this window to axKit Tools
+menu This app is sensitive: its door to axKit Tools is in the Session menu
+expect said This app is sensitive: its door to axKit Tools is in the Session menu
 mcp call axkit_windows
 refuse mcp axChatLocal
 
@@ -75,7 +75,8 @@ expect said axChatLocal, axKit Tools: read
 
 # Check: While it is open the window is listed and read, and its commands are not run
 # Read alone: the window answers its reads; a command is refused in the sensitive app's own words, and no report is
-# drafted in it (L4).
+# drafted in it (L4): the broker passes a sensitive window over, and with no other window open it says what to open
+# (the closing look at 54fc94be, L6).
 mcp call axkit_windows
 expect mcp "app": "axChatLocal"
 mcp call axkit_window_state {"window":"{window}"}
@@ -85,7 +86,7 @@ mcp call axkit_window_run {"window":"{window}","command":"Connect to"}
 expect mcp error: axKit Tools cannot control axChatLocal, a sensitive app: only the user opens it for control, in its window: Session, Close this window to axKit Tools, then Session, Open this window to axKit Tools, Read and control.
 wait 3500
 mcp call axkit_draft_report {"text":"A draft that must not open here."}
-expect mcp error: No draft opens in axChatLocal, a sensitive app
+expect mcp error: No window can take a draft: open an axKit window that is not a sensitive app's.
 refuse state "notice":"Report
 
 # Goal: Close this window to axKit Tools

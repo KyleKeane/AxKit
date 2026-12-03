@@ -150,11 +150,15 @@ The conditions:
    on the keyboard, since nothing answers the question for the user.
 7. **A sensitive window answers no AI tool while its door is closed** (axClip, axPass and axChatLocal, `mcp.md`
    MC-4.6). Closed, their windows serve no pipe; should one be reached, it refuses: "axKit Tools are closed for axPass,
-   a sensitive app: only the user opens it, in its window." (`McpRun.Closed`.) The door is opened only by the user, in
-   that window, until it closes.
+   a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools." (`McpRun.Closed`;
+   asked again on the window's thread by every request it answers.) The door is opened only by the user, in that
+   window, with Session, Open this window to axKit Tools, until the window closes or hides or the user chooses
+   Session, Close this window to axKit Tools.
 8. **Never for AI tools: the switches that decide what an AI may do.** The whole axKit, axKit Tools submenu (axKit
-   Tools can read this app, axKit Tools can control this app, Open and Close this window to axKit Tools, the three
-   actions for all apps, Add axKit to Claude Code, Read the log), AI help's Use Claude in axKit and Folders Claude may
+   Tools can read this app, axKit Tools can control this app, or in a sensitive app the one item that says where its
+   door is, the three actions for all apps, Add axKit to Claude Code, Read the log), a sensitive window's Session,
+   Open and Close this window to axKit Tools, the whole axKit and Window menus and the command palette (`mcp.md`
+   MC-7.1), AI help's Use Claude in axKit and Folders Claude may
    read, and every item that opens a sensitive app (`WindowMenu.OpensApp`) are not listed to an AI tool and cannot be
    named by one: "The window has no command <name>". A client never widens its own access.
    (`CommandPalette.NeverForAiTools`.)

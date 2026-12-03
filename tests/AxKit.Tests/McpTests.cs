@@ -631,16 +631,50 @@ public sealed class McpTests
     public void No_draft_opens_in_a_sensitive_window()
     {
         // L4: its report says nothing of what the window holds is in it; a draft could hold it.
-        Assert.Equal("No draft opens in axPass, a sensitive app: its report holds nothing of what its window shows, and a draft could. The user sends a report from another app's window.", McpReport.SensitiveRefusal("axPass"));
+        Assert.Equal("No draft opens in axPass, a sensitive app: its report holds nothing of what its window shows, and a draft could.", McpReport.SensitiveRefusal("axPass"));
         var root = SourceTexts.RepositoryRoot();
         var form = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs")).ReplaceLineEndings("\n");
         var start = form.IndexOf("internal object McpDraftReport(", StringComparison.Ordinal);
         var body = form[start..form.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
         Assert.True(body.IndexOf("if (Sensitive)", StringComparison.Ordinal) is var refused and >= 0 && refused < body.IndexOf("_reports.ShowReport(", StringComparison.Ordinal), "McpDraftReport refuses in a sensitive window before the form opens");
 
-        // And a tool's question in a sensitive window is kept in the recent actions without what it would act on.
-        Assert.Contains("Recorded = Sensitive ? McpRun.AskName(client, label, menu, string.Empty, text) : null", form, StringComparison.Ordinal);
+        // And a tool's question in a sensitive window is kept in the recent actions without what it would act on and
+        // without the run's text (the closing look at 54fc94be, L4), as a list and as a notice's title.
+        Assert.Contains("Recorded = McpRun.AskRecorded(Sensitive, client, label, menu),", form, StringComparison.Ordinal);
         Assert.Contains("Recent.Add(RecentActionKind.Notice, request.Recorded ?? request.Name", form, StringComparison.Ordinal);
+        Assert.Contains("new Notice(McpRun.AskTitleIn(Sensitive, client, label, text), request.Text,", form, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_draft_goes_to_the_newest_window_that_is_not_a_sensitive_apps()
+    {
+        // The closing look at 54fc94be, L6: a sensitive window refuses every draft, so the broker passes it over; with
+        // none left, the answer says what to open.
+        Assert.Equal("No window can take a draft: open an axKit window that is not a sensitive app's.", McpReport.NoWindow);
+        var broker = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "McpBroker.cs")).ReplaceLineEndings("\n");
+        var start = broker.IndexOf("if (tool == McpTools.DraftReport)", StringComparison.Ordinal);
+        var draft = broker[start..broker.IndexOf("\n        }\n", start, StringComparison.Ordinal)];
+        Assert.Contains("Windows().FirstOrDefault(window => Dispatch.ByName(window.App) is { Sensitive: false })", draft, StringComparison.Ordinal);
+        Assert.Contains("McpReport.NoWindow", draft, StringComparison.Ordinal);
+        Assert.DoesNotContain("Windows().FirstOrDefault() is", draft, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_sensitive_windows_recent_actions_keep_a_tools_question_without_its_target_or_text()
+    {
+        // The closing look at 54fc94be, L4: until then the recorded name left out the target and kept the text, and the
+        // notice's title, which every notice leaves in the recent actions, kept the text too.
+        const string Text = "the surprise party list";
+        var recorded = McpRun.AskRecorded(sensitive: true, "Claude Code", "&Find...", "Search");
+        Assert.NotNull(recorded);
+        Assert.DoesNotContain("surprise", recorded, StringComparison.Ordinal);
+        Assert.DoesNotContain("with the text", recorded, StringComparison.Ordinal);
+        Assert.Equal(McpRun.AskName("Claude Code", "&Find...", "Search", string.Empty), recorded);
+        Assert.Null(McpRun.AskRecorded(sensitive: false, "Claude Code", "&Find...", "Search"));
+
+        Assert.Equal("Command offer: Claude asks to run Find", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Find...", Text));
+        Assert.Equal(McpRun.AskTitle("Claude Code", "&Find...", Text), McpRun.AskTitleIn(sensitive: false, "Claude Code", "&Find...", Text));
+        Assert.Contains("surprise", McpRun.AskTitleIn(sensitive: false, "Claude Code", "&Find...", Text), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -753,7 +787,8 @@ public sealed class McpTests
     [Fact]
     public void An_entry_of_a_verb_no_app_has_is_dropped_at_the_next_write()
     {
-        // L5: so that an app added later is never born open by an entry written before it existed.
+        // L5: an entry of a verb no app has is dropped at the next write, not before (the closing look at 54fc94be, L7):
+        // until a switch is turned it stays in the file, and an app added later with that verb would read it.
         using var temp = new TempFolder("axkit-tests");
         var file = temp.File("mcp.json", """{"apps": {"later": {"read": true, "control": true}, "down": {"read": true, "control": false}}}""");
         Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), "later"));
@@ -778,7 +813,7 @@ public sealed class McpTests
         var thrown = Assert.Throws<IOException>(() => McpAccess.Change(file, all => McpAccess.With(all, Dispatch.AxDown, ToolsAccess.Read)));
         Assert.Equal(McpAccess.NoObject, thrown.Message);
         Assert.Equal(text, File.ReadAllText(file));
-        Assert.Equal("its file, mcp.json in axKit's settings folder, is empty or holds no JSON object, so it is left as it was and every door is closed. Delete the file, or put it right in axJSON, and turn the switch again.", McpAccess.NoObject);
+        Assert.Equal("its file, mcp.json in axKit's settings folder, is empty or holds no JSON object, so it is left as it was and every standard app's door is closed. Delete the file, or put it right in axJSON, and turn the switch again.", McpAccess.NoObject);
     }
 
     [Fact]

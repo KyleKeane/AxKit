@@ -74,7 +74,8 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     /// window holds passwords."), for a sensitive app; null for a standard app (docs/axKit/mcp.md MC-4.6; the
     /// maintainer's decision of 2026-12-02, docs/axKit/road-to-6.md: content unlocked by a secret the user typed, or
     /// content that lives only in memory). A sensitive app's door of axKit Tools is never opened by a file, by "for
-    /// all" or by a tool: only by the user, with the command in its window, until that window closes; and nothing of
+    /// all" or by a tool: only by the user, with the command in its window's Session menu, until that window closes or
+    /// hides or the user closes the door there; and nothing of
     /// its content enters axKit's recent actions, a report or AI help, whatever the door's state. A new app is asked
     /// this one question at its birth (PrivateWindowsTests).
     /// </summary>

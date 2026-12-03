@@ -134,7 +134,14 @@ public abstract partial class AxKitForm
         return true;
     }
 
-    /// <summary>Enter: the palette closes, the focus goes back to the control it came from (the notice rule), and then the entry runs where the user was (AX-10.4).</summary>
+    /// <summary>
+    /// Enter: the palette closes, the focus goes back to the control it came from (the notice rule), and then the entry
+    /// runs where the user was (AX-10.4). Posted, so the click runs after the press that chose it has ended: the AI
+    /// tool's run that pressed it, if any (<see cref="_toolRun"/>), is taken here and carried with the post
+    /// (<see cref="InToolRun"/>), so that the click is asked at the gate as that tool's (<see cref="ClickFor"/>; the
+    /// closing look at 54fc94be, L1). The flag holds for the run's own thread and time; a click posted, timed or awaited
+    /// carries its runner as this one does, or it runs as nobody's.
+    /// </summary>
     private void RunPaletteEntry()
     {
         _paletteSpeak.Stop();
@@ -153,7 +160,8 @@ public abstract partial class AxKitForm
             return;
         }
 
+        var runner = _toolRun;
         CloseNotice(null);
-        BeginInvoke(entry.Run);
+        BeginInvoke(runner is null ? entry.Run : () => InToolRun(runner, entry.Run));
     }
 }

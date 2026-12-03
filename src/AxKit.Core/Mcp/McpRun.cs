@@ -61,6 +61,24 @@ public static class McpRun
         ? "it was chosen inside an AI tool's run, and AI tools never run it"
         : "it was chosen inside an AI tool's run, and it acts outside the window, which only you choose";
 
+    /// <summary>
+    /// The gate's answer for a menu item clicked by any other origin while <paramref name="runner"/>'s run is under way
+    /// on the window's thread (H1, the class; the closing look at 54fc94be, L1): null when no run is under way (the
+    /// click is whoever's it is), or when the tool could have run the item itself without a question (it then runs as
+    /// the tool's); else the reason after "not run:" (<see cref="SecondCommand"/>), for an item withheld from the tools
+    /// or one that asks first. The window's conditions were asked for the run itself. <c>AxKitForm.ClickFor</c> asks it.
+    /// </summary>
+    public static string? SecondCommandRefusal(string? runner, CommandMark mark, bool forAiTools)
+    {
+        if (runner is null)
+        {
+            return null;
+        }
+
+        var verdict = CommandGate.Decide(CommandOrigin.AiTool, mark, new CommandState { NeverForAiTools = !forAiTools });
+        return verdict.Answer == CommandAnswer.RunsAndIsSaid ? null : SecondCommand(verdict.Why);
+    }
+
     /// <summary>What the window says when the command palette would open inside an AI tool's run (H1): the palette is never an AI tool's; its list of commands is axkit_window_commands.</summary>
     public const string PaletteNotForTools = "Command palette not opened: it is never opened for an AI tool";
 
@@ -267,6 +285,19 @@ public static class McpRun
         var on = target.Trim().Length > 0 ? $" on {ShownTarget(target)}" : string.Empty;
         return $"{McpOffer.Start(McpOffer.ReachWindow)}. {Speaker(client)} asks to run this window's command {Named(label, text)}{place}{on}. {AiCaution.Asked(Speaker(client))}";
     }
+
+    /// <summary>
+    /// What the window's recent actions keep of the question in place of its name, null where they keep the name as
+    /// shown: in a sensitive window (MC-4.6; the second look at 15d63a62, L4, and the closing look at 54fc94be, L4) the
+    /// name without what the command would act on and without the run's text, both the window's content or the tool's
+    /// words about it.
+    /// </summary>
+    public static string? AskRecorded(bool sensitive, string client, string label, string menu) =>
+        sensitive ? AskName(client, label, menu, string.Empty) : null;
+
+    /// <summary>The title of the question where a window asks it in a notice, which the recent actions keep: in a sensitive window without the run's text (<see cref="AskRecorded"/>); the notice's own text shows the text whole.</summary>
+    public static string AskTitleIn(bool sensitive, string client, string label, string? text) =>
+        AskTitle(client, label, sensitive ? null : text);
 
     public const string ExplainTitle = "Command offer: about this window command";
 

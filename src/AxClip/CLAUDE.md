@@ -25,8 +25,10 @@ The WinForms side of axClip, the clipboard history: a background process with on
 5. axClip is a sensitive app (`Dispatch.App.Holds`, SPEC.md CP-6.4, bundle `mcp.md` MC-4.6): its door to axKit Tools is
    the window base's, in the window's memory, opened only by the Session menu's Open this window to axKit Tools after
    its notice (`AiToolsSetup.OpenThisWindow`), never by a setting, a file or a start option; every hiding of the
-   window closes it, silently (`HotkeyForm.HideWindow`, the second look at 15d63a62, M1), and so does Quit. Nothing
-   here opens it, and nothing here hides the window but through `HideWindow` (`SensitiveDoorTests`).
+   window closes it, silently (`HotkeyForm.HideWindow`, the second look at 15d63a62, M1), and so does Quit. While it is
+   open, another program coming to the front does not hide the window (`HideIfAnotherProgramIsInFront` asks the door;
+   the closing look at 54fc94be, M1), so only the user's own hides close it, and the notice says so. Nothing here
+   opens it, and nothing here hides the window but through `HideWindow` (`SensitiveDoorTests`).
 
 ## Gotchas
 

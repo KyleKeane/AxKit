@@ -157,9 +157,12 @@ internal sealed class AiToolsSetup
     public void OpenThisWindow()
     {
         var app = App;
+        // A hotkey window stays up while its door is open, though another program comes to the front (HotkeyForm,
+        // the closing look at 54fc94be, M1), and any hide closes the door: said here, where the door is opened.
+        var staysUp = _form is HotkeyForm ? $" {app.Name} stays up while it is open to axKit Tools; hiding it closes it to them." : string.Empty;
         var text = $"{app.Holds} While it is open, programs running as you can read what this window shows through axKit. "
             + "With Read and control they can also run this window's commands, each said as it runs. "
-            + $"An AI assistant may send what it reads to its maker. It lasts until this window closes, hides, or you choose {McpRun.SessionClose}.\n\n"
+            + $"An AI assistant may send what it reads to its maker. It lasts until this window closes, hides, or you choose {McpRun.SessionClose}.{staysUp}\n\n"
             + McpAccess.Explanation;
         void Open(ToolsAccess access)
         {

@@ -495,7 +495,14 @@ internal sealed class McpChannel
                 return JsonSerializer.Serialize(new { command = label, said, closed = "The window closed; whether the command ran is not known." }, RunAnswer);
             }
 
-            var (notice, noticeText, dialog, ran, notRun, textNote) = OnWindow(() => _form.McpAfterRun(ticket));
+            // The second half asks the door again in the same call on the window's thread (the closing look at 54fc94be,
+            // L2): a sensitive window's door closed while this thread listened answers the refusal, nothing heard.
+            var (closed, notice, noticeText, dialog, ran, notRun, textNote) = OnWindow(() => _form.McpAfterRun(ticket));
+            if (closed is not null)
+            {
+                return JsonSerializer.Serialize(new { error = closed }, RunAnswer);
+            }
+
             return JsonSerializer.Serialize(new
             {
                 // The label the window matched, whatever came of it: the AI tools' log names the command by it (MC-6.6).

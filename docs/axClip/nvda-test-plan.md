@@ -34,6 +34,7 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axClip
 3. Help, Keyboard shortcuts: the notice; Escape. F1: the command palette, Down reads the rules of the keys; Escape.
    Help, User guide: this guide.
 4. Alt+H, About, Version names axClip among the apps.
+5. The door to axKit Tools (CP-6.4): Session, Open this window to axKit Tools: the notice "Open this window to axKit Tools?", its text ending its first paragraph with "axClip stays up while it is open to axKit Tools; hiding it closes it to them."; Enter: "axClip, axKit Tools: read". Alt+Tab to axDown: axClip stays on screen and says nothing. Alt+Tab back, Escape: axClip hides with nothing said. Ctrl+Shift+Comma: Session offers Open this window to axKit Tools again. With the door closed, Alt+Tab to axDown hides axClip as before.
 
 ## The menu bar and Context (bundle AX-9.1, AX-9.11, 2026-11-11)
 

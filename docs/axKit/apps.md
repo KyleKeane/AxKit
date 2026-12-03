@@ -34,7 +34,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 ### axClip
 
 - What: a clipboard history behind a hotkey.
-- Sensitive: This window holds the clipboard's history. Its door of axKit Tools is opened only in its window, by the user, until that window closes; never by a file, by the actions for all apps or by a tool.
+- Sensitive: This window holds the clipboard's history. Its door of axKit Tools is opened only in its window, by the user, with Session, Open this window to axKit Tools, until that window closes or hides; never by a file, by the actions for all apps or by a tool.
 - key Ctrl+F3 in every axKit window; command `axkit clip`; opens nothing; runs in the background from sign-in; has a Start menu entry in the Store's copy.
 - Code: `src/AxClip` (the window), `src/AxClip.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxClip.Tests`.
@@ -175,7 +175,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 
 - What: access layer for KeePassXC: a KeePass password database.
 - Access layer for: KeePassXC, which must be installed; the app reaches the network only through it.
-- Sensitive: This window holds passwords. Its door of axKit Tools is opened only in its window, by the user, until that window closes; never by a file, by the actions for all apps or by a tool.
+- Sensitive: This window holds passwords. Its door of axKit Tools is opened only in its window, by the user, with Session, Open this window to axKit Tools, until that window closes or hides; never by a file, by the actions for all apps or by a tool.
 - key Ctrl+Shift+F3 in every axKit window; command `axkit pass`; opens a file.
 - Code: `src/AxPass` (the window), `src/AxPass.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxPass.Tests`.
@@ -201,7 +201,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 
 - What: access layer for language model servers: a conversation with a language model on this computer or your local network, heard as it is written.
 - Access layer for: language model servers, which must be installed; the app reaches the network only through it.
-- Sensitive: This window holds a private conversation with a language model on this computer or your local network. Its door of axKit Tools is opened only in its window, by the user, until that window closes; never by a file, by the actions for all apps or by a tool.
+- Sensitive: This window holds a private conversation with a language model on this computer or your local network. Its door of axKit Tools is opened only in its window, by the user, with Session, Open this window to axKit Tools, until that window closes or hides; never by a file, by the actions for all apps or by a tool.
 - key Ctrl+Shift+F6 in every axKit window; command `axkit chatlocal`; opens nothing.
 - Code: `src/AxChatLocal` (the window), `src/AxChatLocal.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxChatLocal.Tests`.

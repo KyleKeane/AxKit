@@ -1543,10 +1543,11 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     in the window, an act one asked first, never in a window in front the user is typing in, and for axTask an item
     added to its lists, MC-8; turned off with the app's read; a run may move the caret or the focus as the command's key
     would, the one exception to AX-7's caret rule, `mcp.md` MC-7.8, MC-D8); in a sensitive app, axClip, axPass and
-    axChatLocal, the one item This app is sensitive: Session, Open this window to axKit Tools, which says that and
-    does nothing else, since the window's door is in its Session menu, Open this window to axKit Tools and Close this
+    axChatLocal, the one item This app is sensitive: its door to axKit Tools is in the Session menu, which says that
+    and does nothing else, since the window's door is in its Session menu, Open this window to axKit Tools and Close this
     window to axKit Tools (T, or W where the Session menu has a T; MC-4.6: the door in the window's memory until it
-    closes or hides; in this submenu until the second look at 15d63a62); then Read on for all apps, Control on for all
+    closes or hides, a hotkey window not hiding by itself while it is open; in this submenu until the second look at
+    15d63a62); then Read on for all apps, Control on for all
     apps, Off for all apps, Add axKit to Claude Code, Read the log). The two services keep their switches with their
     commands, one subject each. The whole menu is the user's, withheld from the AI tools where the bar is made
     (`CommandPalette.NeverForAiTools`, `mcp.md` MC-7.1; the second look at 15d63a62, L1): a tool reaches the other

@@ -139,6 +139,15 @@ public sealed partial class SensitiveDoorTests
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal));
 
+    /// <summary>The body of the member whose signature holds <paramref name="signature"/>, from its opening brace at four spaces to its closing one.</summary>
+    private static string Member(string text, string signature)
+    {
+        var at = text.IndexOf(signature, StringComparison.Ordinal);
+        Assert.True(at >= 0, $"no member {signature.Trim()}");
+        var opened = text.IndexOf("\n    {\n", at, StringComparison.Ordinal);
+        return text[opened..text.IndexOf("\n    }\n", opened, StringComparison.Ordinal)];
+    }
+
     [GeneratedRegex(@"_sensitiveDoor\s*=[^=]")]
     private static partial Regex DoorWrite();
 
@@ -147,7 +156,7 @@ public sealed partial class SensitiveDoorTests
 
     /// <summary>
     /// The door closes as the window hides (the second look at 15d63a62, M1): axClip's Alt+F4, Escape, Hide, its hotkey
-    /// and the loss of the front only hide its window, and a hidden axClip runs from sign-in to sign-out, while the
+    /// and, while its door is closed, the loss of the front only hide its window, and a hidden axClip runs from sign-in to sign-out, while the
     /// notice says the door lasts until the window closes or hides. HotkeyForm.HideWindow, the one place a hotkey
     /// window hides, closes it first; no other sensitive window hides. Read in the source: a unit test never shows a
     /// window (tests/scripts/mcp/10-sensitive-door-hides.txt plays it).
@@ -176,6 +185,32 @@ public sealed partial class SensitiveDoorTests
     }
 
     /// <summary>
+    /// The one hide nobody asked for waits while the door is open (the closing look at 54fc94be, M1): a hotkey window
+    /// hides when another program comes to the front, and that hide closed axClip's door as the user went to the
+    /// assistant. HideIfAnotherProgramIsInFront asks the door before it hides, and the door's notice in a hotkey window
+    /// says so. Read in the source, as the test above: a unit test never shows a window
+    /// (tests/scripts/mcp/10-sensitive-door-hides.txt plays it).
+    /// </summary>
+    [Fact]
+    public void The_automatic_hide_waits_while_the_door_is_open()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var hotkey = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "HotkeyForm.cs")).ReplaceLineEndings("\n");
+        var start = hotkey.IndexOf("private void HideIfAnotherProgramIsInFront()", StringComparison.Ordinal);
+        Assert.True(start >= 0, "HotkeyForm has HideIfAnotherProgramIsInFront");
+        var body = hotkey[start..hotkey.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
+        var asked = body.IndexOf("SensitiveDoorOpen", StringComparison.Ordinal);
+        Assert.True(asked >= 0, "the automatic hide asks whether a sensitive window's door is open");
+        var leave = body.IndexOf("return;", asked, StringComparison.Ordinal);
+        Assert.True(leave >= 0 && leave < body.IndexOf("HideWindow(", StringComparison.Ordinal), "an open door returns before the window hides");
+        Assert.Single(Regex.Matches(hotkey, @"BeginInvoke\(\(\) => HideIfAnotherProgramIsInFront\(\)\)"));
+
+        var setup = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AiToolsSetup.cs")).ReplaceLineEndings("\n");
+        var open = setup[setup.IndexOf("public void OpenThisWindow()", StringComparison.Ordinal)..setup.IndexOf("public void CloseThisWindow()", StringComparison.Ordinal)];
+        Assert.Contains("_form is HotkeyForm ? $\" {app.Name} stays up while it is open to axKit Tools; hiding it closes it to them.\"", open, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// The pipe's reads ask a sensitive window's door again on the window's thread (the second look at 15d63a62, L3), as
     /// run, field, report and app do: McpChannel.Execute, where state, list, text, commands and said are answered,
     /// starts with it.
@@ -190,5 +225,28 @@ public sealed partial class SensitiveDoorTests
         var asked = body.IndexOf("_form.ClosedRefusal()", StringComparison.Ordinal);
         Assert.True(asked >= 0, "McpChannel.Execute asks the door again");
         Assert.True(asked < body.IndexOf("\"state\" =>", StringComparison.Ordinal), "the door is asked before any read is answered");
+
+        // The closing look at 54fc94be, L2 and L3: every other request the window answers on its thread asks it first
+        // too, the second half of a run, an app asked for and an app started among them; the run's answer refuses then.
+        var form = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs")).ReplaceLineEndings("\n");
+        foreach (var signature in new[] { "McpAfterRun(", "McpAskToOpen(", "McpStartApp(", "McpFocusField(", "McpDraftReport(", "McpApp(string tool" })
+        {
+            var member = Member(form, " " + signature);
+            Assert.True(member.TrimStart('\n', ' ', '{').StartsWith("if (ClosedRefusal() is { }", StringComparison.Ordinal), $"{signature} asks the door first, on the window's thread (ClosedRefusal)");
+        }
+
+        // A run asks it as the gate's condition 7, with the gate's other conditions, before anything else but its text.
+        var command = Member(form, " McpRunCommand(");
+        Assert.Contains("var state = McpGateState(allowed);", command, StringComparison.Ordinal);
+        Assert.Contains("AppServesNoAiTool = ClosedRefusal() is not null,", Member(form, "private CommandState McpGateState("), StringComparison.Ordinal);
+
+        var run = channel[channel.IndexOf("private string Run(string argument)", StringComparison.Ordinal)..];
+        run = run[..run.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        var after = run.IndexOf("_form.McpAfterRun(ticket)", StringComparison.Ordinal);
+        Assert.True(after >= 0, "the run's answer reads the window's second half");
+        Assert.True(run.IndexOf("if (closed is not null)", after, StringComparison.Ordinal) > after, "a door closed while the run's answer listened answers the refusal");
+        var afterRun = form[form.IndexOf(" McpAfterRun(int ticket)", StringComparison.Ordinal)..];
+        afterRun = afterRun[..afterRun.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        Assert.True(afterRun.IndexOf("ClosedRefusal()", StringComparison.Ordinal) < afterRun.IndexOf("_mcpRun", StringComparison.Ordinal), "McpAfterRun asks the door before it reads what came of the run");
     }
 }

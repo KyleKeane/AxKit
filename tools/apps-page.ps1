@@ -68,7 +68,7 @@ foreach ($app in $apps) {
     $lines.Add("- What: $what.")
     if ($app.AccessLayerFor) { $lines.Add("- Access layer for: $($app.AccessLayerFor), which must be installed; the app reaches the network only through it.") }
     # The one field that makes an app sensitive (Dispatch.App.Holds, docs/axKit/mcp.md MC-4.6).
-    if ($app.Holds) { $lines.Add("- Sensitive: $($app.Holds) Its door of axKit Tools is opened only in its window, by the user, until that window closes; never by a file, by the actions for all apps or by a tool.") }
+    if ($app.Holds) { $lines.Add("- Sensitive: $($app.Holds) Its door of axKit Tools is opened only in its window, by the user, with Session, Open this window to axKit Tools, until that window closes or hides; never by a file, by the actions for all apps or by a tool.") }
     else { $lines.Add('- axKit Tools: a standard app, its two switches (read, control) in the axKit menu of its windows.') }
     $facts = @("command ``axkit $($app.Verb)``", "opens $($opens[$app.Opens])")
     if ($keyOf.ContainsKey($app.Name)) { $facts = @("key $($keyOf[$app.Name]) in every axKit window") + $facts }

@@ -167,7 +167,7 @@ every window" or under a heading that names the windows without it; under an app
 - Say the details. Menu: Actions. Key: F8. Mark: read.
 - Send the message. Menu: Actions. Key: Ctrl+Enter. Mark: act.
 - Stop the reply. Menu: Actions. Key: Ctrl+I. Mark: change.
-- This app is sensitive: Session, Open this window to axKit Tools. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run by AI tools.
+- This app is sensitive: its door to axKit Tools is in the Session menu. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run by AI tools.
 - Bookmark this line. Menu: Context. Key: Ctrl+K, or M in the conversation. Mark: change.
 - Copy the selection. Menu: Context. Key: Ctrl+C in the conversation. Mark: act.
 - Quote this line into the message. Menu: Context. Key: Enter in the conversation. Mark: change.
@@ -300,7 +300,7 @@ every window" or under a heading that names the windows without it; under an app
 ## axClip
 
 - Clear history. Menu: Actions. Key: Ctrl+Shift+Delete. Mark: act.
-- This app is sensitive: Session, Open this window to axKit Tools. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run by AI tools.
+- This app is sensitive: its door to axKit Tools is in the Session menu. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run by AI tools.
 - Copy without pasting. Menu: Context. Key: Shift+Enter. Mark: act.
 - Paste. Menu: Context. Key: Enter. Mark: act.
 - Read in full. Menu: Context. Key: F7. Mark: read.
@@ -777,7 +777,7 @@ every window" or under a heading that names the windows without it; under an app
 - New group. Menu: Actions. Key: Ctrl+Shift+N. Mark: change.
 - Select all entries. Menu: Actions. Key: Ctrl+A. Mark: change.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: change.
-- This app is sensitive: Session, Open this window to axKit Tools. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run by AI tools.
+- This app is sensitive: its door to axKit Tools is in the Session menu. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run by AI tools.
 - Open. Menu: Context. Key: Enter. Mark: open.
 - To the Recycle Bin. Menu: Context. Key: Delete. Mark: act.
 - KeePassXC. Menu: Help, KeePass resources. Key: none. Mark: act.

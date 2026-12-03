@@ -1,9 +1,10 @@
 # Workflow: A sensitive window that hides closes to axKit Tools
 # docs/axKit/mcp.md MC-4.6, docs/axClip/SPEC.md (the second look at 15d63a62, M1): axClip's window hides rather than
 # closes, and a window that hides closes its door to axKit Tools at once and without a word, so that shown again it is
-# closed until the user opens it once more. The runner is the MCP client. Nothing of the list or the field is read: the
-# test desktop shares the clipboard with the user's session, and only the window's place among the windows is asked.
-# The hotkey is one nobody uses, so that the run never takes the user's.
+# closed until the user opens it once more. While the door is open, another program coming to the front does not hide
+# it (the closing look at 54fc94be, M1): only the user's own hide closes it. The runner is the MCP client. Nothing of
+# the list or the field is read: the test desktop shares the clipboard with the user's session, and only the window's
+# place among the windows and its title are asked. The hotkey is one nobody uses, so that the run never takes the user's.
 file home\AxKit\axClip.json {"hotkey": "Ctrl+Alt+Shift+F10", "sayFirstMatch": false}
 start clip
 expect focus Search the clipboard
@@ -16,17 +17,31 @@ refuse mcp axClip
 menu Open this window to axKit Tools
 expect state "notice":"Open this window to axKit Tools?"
 expect state It lasts until this window closes, hides, or you choose Session, Close this window to axKit Tools.
+expect state axClip stays up while it is open to axKit Tools; hiding it closes it to them.
 wait 1100
 keys enter
 expect said axClip, axKit Tools: read
 mcp call axkit_windows
 expect mcp "app": "axClip"
 
-# Check: Hidden and shown again, the window is closed to axKit Tools
-# Escape hides the window; a second start shows it again, its door closed: its id answers nothing and it is listed
-# nowhere until the user opens it once more.
+# Check: Another program in front, axClip stays up and open to axKit Tools
+# The closing look at 54fc94be, M1: another app's window comes to the front, and axClip does not hide, so the tool
+# still reads it; Escape, the user's own hide, then closes it, and the next read is refused. On the hidden desktop the
+# start of another app does not take the activation from axClip (a build with the old automatic hide passed this
+# check too): the hide's question to the door is held by SensitiveDoorTests, and heard with NVDA (nvda-test-record.md).
+start calc
+expect focus Expression
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp "title": "axClip"
+use 1
 expect focus Search the clipboard
 keys escape
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp error: No such window
+
+# Check: Hidden and shown again, the window is closed to axKit Tools
+# Escape hid the window above; a second start shows it again, its door closed: its id answers nothing and it is listed
+# nowhere until the user opens it once more.
 launch clip
 expect focus "name":"Search the clipboard","role":"Text","value":""
 mcp call axkit_window_state {"window":"{window}"}

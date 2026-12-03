@@ -115,11 +115,13 @@ public static class McpBroker
 
         if (tool == McpTools.DraftReport)
         {
-            // MC-9.11: the newest axKit window opens its report form with the draft, and refuses one that is empty or
-            // too long (McpReport.Refusal, the window's since 2026-12-02); nothing is sent by the tool.
-            if (Windows().FirstOrDefault() is not { } newest)
+            // MC-9.11: the newest axKit window that is not a sensitive app's opens its report form with the draft, and
+            // refuses one that is empty or too long (McpReport.Refusal, the window's since 2026-12-02); nothing is sent
+            // by the tool. A sensitive window refuses every draft (McpReport.SensitiveRefusal), so it is passed over
+            // here (the closing look at 54fc94be, L6): until then an open axClip in front took every draft and refused it.
+            if (Windows().FirstOrDefault(window => Dispatch.ByName(window.App) is { Sensitive: false }) is not { } newest)
             {
-                return new McpResult("No axKit window is open to axKit Tools: the report form opens in a window of an app the user lets axKit Tools read.", true);
+                return new McpResult(McpReport.NoWindow, true);
             }
 
             return Ask(newest.Pipe, "report " + JsonSerializer.Serialize(new { text = McpProtocol.Text(arguments["text"]), kind = McpProtocol.Text(arguments["kind"]), client }));

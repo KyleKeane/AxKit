@@ -101,7 +101,11 @@ After the kit:
      `mcp.md` MC-7.1). Since the second look at 15d63a62 (H1, L1, L2) the command palette itself, whose Run clicked
      any item as the palette's own, and the whole axKit menu and Window menu, which reach other apps and windows,
      are withheld too, where the bar is made (`AxKitForm.PlaceMenuBar`): a tool reaches other apps through
-     `axkit_windows` and `axkit_open` alone, and a command a tool's run sets off is asked at the gate as the tool's. Withheld too, not for access but for the user's paths: Help, About, Licence, whose list of
+     `axkit_windows` and `axkit_open` alone, and a command a tool's run sets off is asked at the gate as the tool's.
+     What marks a click as the run's (`AxKitForm.InToolRun`) holds for the run's own thread and time: a click posted,
+     timed or awaited from inside a run takes the runner at the call and carries it, as the palette's Run does (the
+     closing look at 54fc94be, L1; until then it posted the click bare, which ran after the mark was put back, as
+     nobody's), or it is not the run's. Withheld too, not for access but for the user's paths: Help, About, Licence, whose list of
      agreements holds the folders, repositories and files the user said yes to (`SPEC.md` AX-11.5a; the second look
      at 2032522e, M2), and its notice's text (`mcp.md` MC-6.5).
   4. A setting that an AI tool changes is said in the window like any command it runs (MC-5.1); the consent and
