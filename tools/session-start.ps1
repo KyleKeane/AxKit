@@ -17,7 +17,8 @@
     5. tools\upstream.ps1: the outside programs' versions against the ones the checks last passed with (rule 12).
   The first check gives five lines: the code, the worktrees, GitHub's build, main's protection on GitHub (no force
   push, no deletion, admins included; asked with gh api, read only) and whether Claude Code's settings run the guard
-  tools\hooks\claude-guard.ps1 (the hard blocks of 2026-12-03, docs/axKit/working-process.md).
+  tools\hooks\claude-guard.ps1 (the hard blocks of 2026-12-03, docs/axKit/working-process.md). A sixth follows them:
+  the asks of the maintainer still open (tools\item.ps1 asks -Summary, docs/axKit/working-process.md section 4).
 
   It commits nothing and pushes nothing, here or beside; what it changes is what a fetch changes, the remote-tracking
   branches of this repository and of the two beside it. Run twice, it says the same twice. Without the network it says
@@ -232,6 +233,23 @@ if ($installed) {
     Write-Host 'guard: installed in .claude/settings.json: ok'
 } else {
     Write-Asked 'guard: NOT installed: the hook''s entry is missing from .claude/settings.json (the maintainer copies C:\Temp\axkit-tools\settings-proposed.json over it)' @()
+}
+
+# ---- 1e. the asks of the maintainer ----
+# A step only the maintainer takes (a command, a decision, a hearing) is written in the asks list beside the priorities
+# (tools\item.ps1 ask) and stays open until it is confirmed (answered), so that a request made while he was away is
+# never lost in a scrolled reply (his ask of 2026-12-03). The line is tools\item.ps1's own (asks -Summary), as it is.
+
+$asksCheck = Invoke-Check 'item.ps1' @('asks', '-Summary')
+$asksLine = @($asksCheck.Lines | Where-Object { $_ -match '^asks of the maintainer: ' } | Select-Object -First 1)
+if ($asksCheck.Code -eq 0 -and $asksLine.Count -eq 1) {
+    Write-Host (Format-Line $asksLine[0])
+} elseif ($asksLine.Count -eq 1) {
+    Write-Asked (Format-Line $asksLine[0]) @()
+} elseif (($asksCheck.Lines -join ' ') -match 'the priorities list is not beside this repository') {
+    Write-Host 'asks of the maintainer: the lists are not beside this repository: passed over.'
+} else {
+    Write-Asked 'asks of the maintainer: tools\item.ps1 asks did not run to its end: run it by itself' $asksCheck.Lines
 }
 
 # ---- 2. the repositories beside this one, as they stand ----

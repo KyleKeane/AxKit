@@ -5,7 +5,7 @@
   pre-push hook, tools\sync-repos.ps1).
 
 .DESCRIPTION
-  The list is <parent>\axkit-management\priorities beside this repository, one JSON file per item. Four forms:
+  The list is <parent>\axkit-management\priorities beside this repository, one JSON file per item. The forms:
 
     new -Title <title> -App <app> -Priority <priority> -Where <where it is written> -Notes <notes>
         writes a new item as the list's items are (docs/axTask/forms-framework.md section 13): the link to the
@@ -19,7 +19,26 @@
         puts the text, with today's date before it, in front of the item's Notes.
 
     done -Name <words of the title>
-        checks the item's Done. (A commit whose message says "Item done: <words>" does the same by itself.)
+        checks the item's Done. (A commit whose message says "Item done: <words>" does the same by itself.) Refused
+        while an ask of the maintainer's (below) is open for the item, with the open asks' sentences.
+
+    ask -Text <the sentence> [-Name <words of an item's title>] [-Kind <kind>] [-Command <line>]
+        writes a step only the maintainer takes into the asks list, the folder "asks" beside the priorities
+        (docs/axKit/working-process.md section 4): the sentence as its Title (what he does, starting with a verb),
+        Asked today, Done not checked. -Name must name exactly one open item, matched and refused as for note, and the
+        item's full title is stored in the ask's Item. -Kind is one of the asks list's kinds (Command, Decision,
+        Hearing, Other): Command when -Command is given, Other otherwise; -Command (the exact line he runs) goes with
+        the kind Command and that kind needs it.
+
+    asks [-Summary]
+        prints the open asks, the oldest first, one line each (how long ago it was asked, its kind, its sentence, its
+        item), and an ask's command on a line of its own. It changes nothing. -Summary prints tools\session-start.ps1's
+        one line instead, and ends with 1 while an ask is open.
+
+    answered -Ask <words of the ask's sentence> -How <how it is known to be done>
+        checks the open ask's Done and writes its Confirmed: today's date and the -How, which is required (what was
+        seen: a session-start line that says ok, a file that is there, the maintainer's own word in the conversation;
+        a step no longer needed is answered with -How 'not needed: <why>').
 
     release -Name <words of the title> -Release <release>
         sets the item's Release, one of the list's own (6.0.0, 6.1, 6.2, 7.0, Later; the maintainer's decision of
@@ -44,10 +63,12 @@
   .\tools\item.ps1 new -Title 'axCalc: the history says its length' -App axCalc -Priority Low -Where 'docs/axCalc/SPEC.md AC-5' -Notes 'Small. Proposed Low: nothing waits on it.'
   .\tools\item.ps1 note -Name 'history says its length' -Text 'The words are decided: "12 entries".'
   .\tools\item.ps1 done -Name 'history says its length'
+  .\tools\item.ps1 ask -Text 'Copy the proposed settings file over .claude\settings.json.' -Name 'history says its length' -Kind Other
+  .\tools\item.ps1 answered -Ask 'proposed settings file' -How 'session-start says guard: installed: ok'
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'release', 'list', 'archive')][string]$Form,
+    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'release', 'list', 'archive', 'ask', 'asks', 'answered')][string]$Form,
     [string]$Title,
     [string]$App,
     [string]$Priority,
@@ -58,6 +79,12 @@ param(
     [string]$Notes,
     [string]$Name,
     [string]$Text,
+    # The asks of the maintainer: an ask's kind and command line, the words of an ask's sentence, how it is known done.
+    [string]$Kind,
+    [string]$Command,
+    [string]$Ask,
+    [string]$How,
+    [switch]$Summary,
     # Another list than the one beside the repository (the tests').
     [string]$Lists,
     # The code repository whose docs\axKit\approval-key.pub verifies an approval; this script's own by default (the tests' own).
@@ -94,11 +121,14 @@ function Get-FileStem([string]$of) {
     return $stem
 }
 
-# The one item the words name; none and several are refused, as a commit message's are.
-function Get-NamedItem([string]$words) {
+# The one item the words name; none and several are refused, as a commit message's are. With $openOnly, among the items
+# not done (an ask belongs to work still open).
+function Get-NamedItem([string]$words, [bool]$openOnly = $false) {
     if (-not $words) { Refuse 'say which item with -Name <words of its title>.' }
-    $found = @(Find-ListItems @(Get-ListItems $Lists) $words)
-    if ($found.Count -eq 0) { Refuse ("no item's title holds '$words'." + (Get-NearestTitles @(Get-ListItems $Lists) $words)) }
+    $pool = @(Get-ListItems $Lists)
+    if ($openOnly) { $pool = @($pool | Where-Object { -not (Get-ItemValue $_.Document 'Done') }) }
+    $found = @(Find-ListItems $pool $words)
+    if ($found.Count -eq 0) { Refuse ("no$(if ($openOnly) { ' open' }) item's title holds '$words'." + (Get-NearestTitles $pool $words)) }
     if ($found.Count -gt 1) {
         $titles = ($found | Select-Object -First 6 | ForEach-Object { '    ' + $_.Title }) -join "`n"
         Refuse "'$words' names $($found.Count) items; use more of the title:`n$titles"
@@ -216,6 +246,114 @@ if ($Form -eq 'archive') {
     exit 0
 }
 
+# ---- The asks of the maintainer (docs/axKit/working-process.md section 4; his ask of 2026-12-03) ----
+# A step only he takes (a command to run, a decision, a hearing) is written here before it is put to him, so that a
+# request made while he is away is never lost in a scrolled reply, and an item is not done while one is open.
+
+$asksFolder = Get-AsksFolder $Lists
+$noAsksList = 'the asks list is not beside the priorities list (the folder asks, with its list.json): the coordinator makes it.'
+
+# How long ago, in words: "today", "1 day", "4 days".
+function Get-DaysText([int]$days) {
+    if ($days -lt 0) { return 'no date' }
+    if ($days -eq 0) { return 'today' }
+    if ($days -eq 1) { return '1 day' }
+    return "$days days"
+}
+
+if ($Form -eq 'ask') {
+    if (-not "$Text".Trim()) { Refuse 'an ask needs -Text <what the maintainer does, one sentence that starts with a verb>.' }
+    if (-not (Test-Path -LiteralPath $asksFolder)) { Refuse $noAsksList }
+    $asksConfig = Get-ListConfig $asksFolder
+    if ($null -eq $asksConfig) { Refuse 'the asks list has no configuration that reads (asks\list.json, format axkit-list 2), so the fields of an ask are not known.' }
+
+    $kindField = @($asksConfig.'item fields') | Where-Object { "$($_.title)" -ieq 'Kind' } | Select-Object -First 1
+    if ($null -eq $kindField) { Refuse "the asks list's items have no field 'Kind' (asks\list.json, ""item fields"")." }
+    $kinds = @($kindField.options)
+    $wantedKind = if ("$Kind".Trim()) { "$Kind".Trim() } elseif ("$Command".Trim()) { 'Command' } else { 'Other' }
+    $spelledKind = @($kinds | Where-Object { $_ -ieq $wantedKind })
+    if ($spelledKind.Count -ne 1) { Refuse "the kind '$wantedKind' is not one of the asks list's: $($kinds -join ', ')." }
+    if ($spelledKind[0] -eq 'Command' -and -not "$Command".Trim()) { Refuse 'an ask of the kind Command needs -Command <the exact line he runs>.' }
+    if ($spelledKind[0] -ne 'Command' -and "$Command".Trim()) { Refuse "-Command goes with the kind Command, not $($spelledKind[0])." }
+
+    $forItem = ''
+    if ("$Name".Trim()) { $forItem = (Get-NamedItem $Name.Trim() $true).Title }
+
+    $sentence = $Text.Trim()
+    $document = New-ListItem $sentence $asksConfig
+    $titles = @(Get-ItemFieldTitles $asksConfig)
+    $values = [ordered]@{ 'Item' = $forItem; 'Kind' = $spelledKind[0]; 'Command' = "$Command".Trim(); 'Asked' = $today }
+    foreach ($key in $values.Keys) {
+        if ($titles -notcontains $key) { Refuse "the asks list's items have no field '$key' (asks\list.json, ""item fields"")." }
+        $document = Set-ItemValue $document $key $values[$key] $asksConfig
+    }
+
+    $file = Join-Path $asksFolder ((Get-FileStem $sentence) + '.json')
+    if (Test-Path -LiteralPath $file) { Refuse "an ask of that sentence exists: $([IO.Path]::GetFileName($file))." }
+    Save-ListItem $file $document
+    Write-Host "Asks list, new: $sentence (for: $(if ($forItem) { $forItem } else { 'no item' }))"
+    exit 0
+}
+
+if ($Form -eq 'asks') {
+    if (-not (Test-Path -LiteralPath $asksFolder)) {
+        if ($Summary) {
+            Write-Host 'asks of the maintainer: the asks list is not beside the priorities list: make the folder asks there, with its list.json'
+            exit 1
+        }
+        Refuse $noAsksList
+    }
+
+    $open = @(Get-OpenAsks $Lists)
+    if ($Summary) {
+        if ($open.Count -eq 0) {
+            Write-Host 'asks of the maintainer: none open: ok'
+            exit 0
+        }
+        $shortened = @($open | ForEach-Object {
+            $one = $_.Title.Trim().TrimEnd('.')
+            if ($one.Length -gt 60) { $one.Substring(0, 57).TrimEnd() + '...' } else { $one }
+        })
+        $days = @($open | ForEach-Object { Get-AskDays $_ } | Measure-Object -Maximum).Maximum
+        Write-Host "asks of the maintainer: $($open.Count) open, the oldest $(Get-DaysText ([int]$days)): $($shortened -join '; ')"
+        exit 1
+    }
+
+    if ($open.Count -eq 0) {
+        Write-Host 'Asks list: nothing is open.'
+        exit 0
+    }
+    Write-Host "Asks list: $($open.Count) open, the oldest first."
+    foreach ($one in $open) {
+        $forItem = "$(Get-ItemValue $one.Document 'Item')".Trim()
+        Write-Host "$(Get-DaysText (Get-AskDays $one)), $(Get-ItemValue $one.Document 'Kind'): $($one.Title) (for: $(if ($forItem) { $forItem } else { 'no item' }))"
+        $line = "$(Get-ItemValue $one.Document 'Command')".Trim()
+        if ($line) { Write-Host "    command: $line" }
+    }
+    exit 0
+}
+
+if ($Form -eq 'answered') {
+    if (-not "$Ask".Trim()) { Refuse 'say which ask with -Ask <words of its sentence>.' }
+    if (-not "$How".Trim()) { Refuse "an answer needs -How <how it is known to be done>: what was seen, such as a session-start line that says ok, a file that is there, or the maintainer's own word in the conversation; a step that is no longer needed is answered with -How 'not needed: <why>'." }
+    if (-not (Test-Path -LiteralPath $asksFolder)) { Refuse $noAsksList }
+
+    $open = @(Get-OpenAsks $Lists)
+    $found = @(Find-ListItems $open $Ask.Trim())
+    if ($found.Count -eq 0) { Refuse ("no open ask's sentence holds '$($Ask.Trim())'." + (Get-NearestTitles $open $Ask.Trim())) }
+    if ($found.Count -gt 1) {
+        $sentences = ($found | Select-Object -First 6 | ForEach-Object { '    ' + $_.Title }) -join "`n"
+        Refuse "'$($Ask.Trim())' names $($found.Count) open asks; use more of the sentence:`n$sentences"
+    }
+
+    $asksConfig = Get-ListConfig $asksFolder
+    $document = Set-ItemValue $found[0].Document 'Done' $true $asksConfig
+    $document = Set-ItemValue $document 'Confirmed' "${today}: $($How.Trim())" $asksConfig
+    Save-ListItem $found[0].File $document
+    Write-Host "Asks list, answered: $($found[0].Title)"
+    exit 0
+}
+
 $item = Get-NamedItem $Name
 
 # A field the item's file does not hold yet is one of the item's all the same when the list's configuration names it
@@ -251,6 +389,12 @@ Assert-ItemField 'Done'
 if (Get-ItemValue $item.Document 'Done') {
     Write-Host "Priorities list, already done: $($item.Title)"
     exit 0
+}
+# No item is done while a step of the maintainer's is open for it (the same refusal as the commit hook's Item done:).
+$openSteps = Get-OpenStepsRefusal $Lists $item.Title
+if ($openSteps) {
+    Write-Host $openSteps
+    exit 1
 }
 Save-ListItem $item.File (Set-ItemValue $item.Document 'Done' $true $listConfig)
 Write-Host "Priorities list, marked done: $($item.Title)"

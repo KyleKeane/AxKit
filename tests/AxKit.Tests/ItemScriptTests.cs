@@ -248,4 +248,198 @@ public sealed class ItemScriptTests
         Assert.Contains("items.ps1", File.ReadAllText(Path.Combine(root, "tools", "item.ps1")), StringComparison.Ordinal);
         Assert.Contains("tools/item.ps1", File.ReadAllText(Path.Combine(root, "CLAUDE.md")), StringComparison.Ordinal);
     }
+
+    // ---- The asks of the maintainer: the list "asks" beside the priorities (the maintainer's ask of 2026-12-03) ----
+
+    private const string LongAsk = "Run the history check with NVDA listening and say what it read aloud for the long history.";
+    private const string EdgeAsk = "Decide the sound of the edge.";
+
+    private static readonly string Today = DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The asks list's configuration as proposed for the real one, beside the priorities folder; gives the asks folder.</summary>
+    private static string AsksList(string priorities)
+    {
+        var asks = Path.Combine(Path.GetDirectoryName(priorities)!, "asks");
+        Directory.CreateDirectory(asks);
+        static System.Text.Json.Nodes.JsonNode Text(string text) => System.Text.Json.Nodes.JsonValue.Create(text);
+        File.WriteAllText(Path.Combine(asks, ListConfig.FileName), ListConfig.New(
+        [
+            new("Item", FieldTypes.Text, Text(string.Empty), []),
+            new("Kind", FieldTypes.Choice, Text("Other"), ["Command", "Decision", "Hearing", "Other"]),
+            new("Command", FieldTypes.Text, Text(string.Empty), []),
+            new("Asked", FieldTypes.Date, Text(string.Empty), []),
+            new("Done", FieldTypes.Check, System.Text.Json.Nodes.JsonValue.Create(false), []),
+            new("Confirmed", FieldTypes.Text, Text(string.Empty), []),
+            new("Notes", FieldTypes.LongText, Text(string.Empty), []),
+        ]).ToText());
+        return asks;
+    }
+
+    /// <summary>The lines a script printed, without empty ones.</summary>
+    private static string[] Lines(ProcessResult result) =>
+        [.. (result.Output ?? string.Empty).ReplaceLineEndings("\n").Split('\n').Select(line => line.TrimEnd()).Where(line => line.Length > 0)];
+
+    /// <summary>The refusal of an item's Done while its asks are open, word for word.</summary>
+    private static string OpenStepsRefusal(int count, string sentences) =>
+        $"Not marked done: {count} step(s) of the maintainer's are open for it: {sentences}. When a step is done, write it with tools\\item.ps1 answered -Ask ... -How ...; a step that is no longer needed is answered with -How 'not needed: <why>'.";
+
+    [Fact]
+    public void An_ask_is_written_with_and_without_its_item_and_words_that_name_no_open_item_or_two_are_refused()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        Assert.Equal(0, NewItem(lists, Title).ExitCode);
+        Assert.Equal(0, NewItem(lists, "axCalc: the history is kept").ExitCode);
+        Assert.Equal(0, NewItem(lists, "axCalc: the old finished thing").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "done", "-Name", "old finished thing").ExitCode);
+
+        // Without the asks list: said, nothing written.
+        var missing = Script("item.ps1", lists, "ask", "-Text", EdgeAsk, "-Kind", "Decision");
+        Assert.Equal(1, missing.ExitCode);
+        Assert.Contains("Not written: the asks list is not beside the priorities list", missing.Output, StringComparison.Ordinal);
+        var asks = AsksList(lists);
+
+        // Words that name two items, none, or only a done one; a kind the list lacks; a Command without its line and a line without Command.
+        var two = Script("item.ps1", lists, "ask", "-Text", EdgeAsk, "-Name", "history", "-Kind", "Hearing");
+        Assert.Equal(1, two.ExitCode);
+        Assert.StartsWith("Not written: 'history' names 2 items; use more of the title:", Lines(two)[0], StringComparison.Ordinal);
+        var none = Script("item.ps1", lists, "ask", "-Text", EdgeAsk, "-Name", "nothing like it");
+        Assert.Equal(1, none.ExitCode);
+        Assert.Equal("Not written: no open item's title holds 'nothing like it'.", Lines(none)[0]);
+        var finished = Script("item.ps1", lists, "ask", "-Text", EdgeAsk, "-Name", "old finished thing");
+        Assert.Equal(1, finished.ExitCode);
+        Assert.StartsWith("Not written: no open item's title holds 'old finished thing'.", Lines(finished)[0], StringComparison.Ordinal);
+        Assert.Equal("Not written: the kind 'Wish' is not one of the asks list's: Command, Decision, Hearing, Other.", Lines(Script("item.ps1", lists, "ask", "-Text", EdgeAsk, "-Kind", "Wish"))[0]);
+        Assert.Equal("Not written: an ask of the kind Command needs -Command <the exact line he runs>.", Lines(Script("item.ps1", lists, "ask", "-Text", EdgeAsk, "-Kind", "Command"))[0]);
+        Assert.Equal("Not written: -Command goes with the kind Command, not Decision.", Lines(Script("item.ps1", lists, "ask", "-Text", EdgeAsk, "-Kind", "Decision", "-Command", "x"))[0]);
+        Assert.Empty(Items(asks));
+
+        // With its item: the item's full title is stored; a -Command alone makes the kind Command.
+        var with = Script("item.ps1", lists, "ask", "-Text", LongAsk, "-Name", "says its length", "-Command", @".\nvda-pass.ps1 axCalc");
+        Assert.Equal(0, with.ExitCode);
+        Assert.Equal(["Asks list, new: " + LongAsk + " (for: " + Title + ")"], Lines(with));
+        var file = Path.Combine(asks, ItemFiles.FileStem(LongAsk) + ".json");
+        var item = FlatItem.Parse(File.ReadAllText(file));
+        Assert.Equal("Title, Item, Kind, Command, Asked, Done, Confirmed, Notes", string.Join(", ", item.Values.Select(pair => pair.Key)));
+        Assert.Equal(item.ToText(), File.ReadAllText(file));
+        Assert.Equal(Title, item.Text("Item"));
+        Assert.Equal("Command", item.Text("Kind"));
+        Assert.Equal(@".\nvda-pass.ps1 axCalc", item.Text("Command"));
+        Assert.Equal(Today, item.Text("Asked"));
+        Assert.False(FieldTypes.IsTrue(item.Value("Done")));
+
+        // Without an item; and the same sentence twice is refused.
+        var without = Script("item.ps1", lists, "ask", "-Text", EdgeAsk, "-Kind", "decision");
+        Assert.Equal(["Asks list, new: " + EdgeAsk + " (for: no item)"], Lines(without));
+        var edge = FlatItem.Parse(File.ReadAllText(Path.Combine(asks, ItemFiles.FileStem(EdgeAsk) + ".json")));
+        Assert.Equal(string.Empty, edge.Text("Item"));
+        Assert.Equal("Decision", edge.Text("Kind"));
+        Assert.Equal("Not written: an ask of that sentence exists: Decide the sound of the edge.json.", Lines(Script("item.ps1", lists, "ask", "-Text", EdgeAsk, "-Kind", "Decision"))[0]);
+        Assert.Equal(2, Items(asks).Length);
+    }
+
+    [Fact]
+    public void The_open_asks_are_listed_oldest_first_and_the_session_line_says_both_states()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        Assert.Equal(0, NewItem(lists, Title).ExitCode);
+        var asks = AsksList(lists);
+
+        Assert.Equal(["Asks list: nothing is open."], Lines(Script("item.ps1", lists, "asks")));
+        var calm = Script("item.ps1", lists, "asks", "-Summary");
+        Assert.Equal(0, calm.ExitCode);
+        Assert.Equal(["asks of the maintainer: none open: ok"], Lines(calm));
+
+        Assert.Equal(0, Script("item.ps1", lists, "ask", "-Text", LongAsk, "-Name", "says its length", "-Command", @".\nvda-pass.ps1 axCalc").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "ask", "-Text", EdgeAsk, "-Kind", "Decision").ExitCode);
+        // The edge's ask was asked four days ago: it is the oldest, though written second.
+        var edgeFile = Path.Combine(asks, ItemFiles.FileStem(EdgeAsk) + ".json");
+        var fourDaysAgo = DateTime.Now.AddDays(-4).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        File.WriteAllText(edgeFile, File.ReadAllText(edgeFile).Replace($"\"Asked\": \"{Today}\"", $"\"Asked\": \"{fourDaysAgo}\"", StringComparison.Ordinal));
+
+        var listed = Script("item.ps1", lists, "asks");
+        Assert.Equal(0, listed.ExitCode);
+        Assert.Equal(
+        [
+            "Asks list: 2 open, the oldest first.",
+            "4 days, Decision: " + EdgeAsk + " (for: no item)",
+            "today, Command: " + LongAsk + " (for: " + Title + ")",
+            @"    command: .\nvda-pass.ps1 axCalc",
+        ], Lines(listed));
+
+        // The session's line: each sentence shortened to 60 characters, and not ok while an ask is open.
+        var open = Script("item.ps1", lists, "asks", "-Summary");
+        Assert.Equal(1, open.ExitCode);
+        Assert.Equal(["asks of the maintainer: 2 open, the oldest 4 days: Decide the sound of the edge; Run the history check with NVDA listening and say what it..."], Lines(open));
+
+        // tools\session-start.ps1 prints that line as the script gives it, and asks for nothing more of it.
+        var session = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "session-start.ps1"));
+        Assert.Contains("Invoke-Check 'item.ps1' @('asks', '-Summary')", session, StringComparison.Ordinal);
+        Assert.Contains("'^asks of the maintainer: '", session, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_item_is_not_done_while_its_ask_is_open_by_the_form_or_the_commit_and_an_answer_needs_how_it_is_known()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        Assert.Equal(0, NewItem(lists, Title).ExitCode);
+        var asks = AsksList(lists);
+        var file = Path.Combine(lists, ItemFiles.FileStem(Title) + ".json");
+        Assert.Equal(0, Script("item.ps1", lists, "ask", "-Text", LongAsk, "-Name", "says its length", "-Command", @".\nvda-pass.ps1 axCalc").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "ask", "-Text", "Hear the history read.", "-Name", "says its length", "-Kind", "Hearing").ExitCode);
+        var refusal = OpenStepsRefusal(2, "Hear the history read; " + LongAsk.TrimEnd('.'));
+
+        // The form refuses, in these words.
+        var done = Script("item.ps1", lists, "done", "-Name", "says its length");
+        Assert.Equal(1, done.ExitCode);
+        Assert.Equal([refusal], Lines(done));
+        Assert.False(Field(file, "Done").GetBoolean());
+
+        // The commit hook refuses "Item done:" with the same words and writes nothing; "Item:" passes.
+        var commitDone = Script("item-of-commit.ps1", lists, temp.File("done.txt", "Finish it\n\nItem done: says its length\n"));
+        Assert.Equal(1, commitDone.ExitCode);
+        Assert.Equal(["Commit refused. " + refusal], Lines(commitDone));
+        Assert.False(Field(file, "Done").GetBoolean());
+        Assert.Equal(string.Empty, Field(file, "Started").GetString());
+        var commitWork = Script("item-of-commit.ps1", lists, temp.File("work.txt", "Work on it\n\nItem: says its length\n"));
+        Assert.Equal(0, commitWork.ExitCode);
+        Assert.Equal(Today, Field(file, "Started").GetString());
+
+        // An answer without -How, or with an empty one, is refused, and the ask stays open.
+        const string howRefusal = "Not written: an answer needs -How <how it is known to be done>: what was seen, such as a session-start line that says ok, a file that is there, or the maintainer's own word in the conversation; a step that is no longer needed is answered with -How 'not needed: <why>'.";
+        Assert.Equal([howRefusal], Lines(Script("item.ps1", lists, "answered", "-Ask", "history check")));
+        Assert.Equal([howRefusal], Lines(Script("item.ps1", lists, "answered", "-Ask", "history check", "-How", "   ")));
+        Assert.StartsWith("Not written: no open ask's sentence holds 'no such step'.", Lines(Script("item.ps1", lists, "answered", "-Ask", "no such step", "-How", "x"))[0], StringComparison.Ordinal);
+        Assert.Equal("Not written: 'history' names 2 open asks; use more of the sentence:", Lines(Script("item.ps1", lists, "answered", "-Ask", "history", "-How", "x"))[0]);
+        var askFile = Path.Combine(asks, ItemFiles.FileStem(LongAsk) + ".json");
+        Assert.False(FieldTypes.IsTrue(FlatItem.Parse(File.ReadAllText(askFile)).Value("Done")));
+
+        // Answered: Done, and Confirmed says the day and how it was known.
+        var answered = Script("item.ps1", lists, "answered", "-Ask", "history check", "-How", "his own word in the conversation");
+        Assert.Equal(0, answered.ExitCode);
+        Assert.Equal(["Asks list, answered: " + LongAsk], Lines(answered));
+        var ask = FlatItem.Parse(File.ReadAllText(askFile));
+        Assert.True(FieldTypes.IsTrue(ask.Value("Done")));
+        Assert.Equal($"{Today}: his own word in the conversation", ask.Text("Confirmed"));
+
+        // One step still open: still refused, naming that one.
+        Assert.Equal([OpenStepsRefusal(1, "Hear the history read")], Lines(Script("item.ps1", lists, "done", "-Name", "says its length")));
+        Assert.Equal(0, Script("item.ps1", lists, "answered", "-Ask", "Hear the history", "-How", "not needed: the history is read by the window script").ExitCode);
+
+        // Nothing open: the commit's Item done: marks it.
+        var finish = Script("item-of-commit.ps1", lists, temp.File("finish.txt", "Finish it\n\nItem done: says its length\n"));
+        Assert.Equal(0, finish.ExitCode);
+        Assert.True(Field(file, "Done").GetBoolean());
+
+        // And the form marks an item done once its ask is answered.
+        const string kept = "axCalc: the history is kept";
+        Assert.Equal(0, NewItem(lists, kept).ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "ask", "-Text", "Choose where the history is kept.", "-Name", "is kept", "-Kind", "Decision").ExitCode);
+        Assert.Equal([OpenStepsRefusal(1, "Choose where the history is kept")], Lines(Script("item.ps1", lists, "done", "-Name", "is kept")));
+        Assert.Equal(0, Script("item.ps1", lists, "answered", "-Ask", "Choose where", "-How", "his own word in the conversation").ExitCode);
+        Assert.Equal(["Priorities list, marked done: " + kept], Lines(Script("item.ps1", lists, "done", "-Name", "is kept")));
+        Assert.Equal(["Asks list: nothing is open."], Lines(Script("item.ps1", lists, "asks")));
+    }
 }

@@ -23,6 +23,13 @@
   the value a new item starts with. Save-ListItem <file> <document> writes a file as axTask writes it
   (ConvertTo-ListJson: one member a line, two spaces, Windows line ends, UTF-8 without a byte order mark), so that
   a file reads the same whoever wrote it last.
+
+  The asks of the maintainer (docs/axKit/working-process.md section 4) are a list of the same shape, the folder "asks"
+  beside the priorities: one item per step only he takes, its Item the full title of the priorities item it belongs to.
+  Get-AsksFolder <priorities folder> gives that folder; Get-OpenAsks <priorities folder> the asks not done, the oldest
+  first (by Asked, then by the sentence); Get-AskDays <ask> how many days ago it was asked (-1 without a date it
+  reads); Get-OpenStepsRefusal <priorities folder> <item title> the one refusal of an item's Done while an ask names
+  it, or an empty text. tools\item.ps1 done and tools\item-of-commit.ps1's "Item done:" both refuse with it.
 #>
 
 function Get-ListItems([string]$Lists) {
@@ -206,4 +213,39 @@ function ConvertTo-ListJson($Document) {
 
 function Save-ListItem([string]$File, $Document) {
     [System.IO.File]::WriteAllText($File, (ConvertTo-ListJson $Document), (New-Object System.Text.UTF8Encoding($false)))
+}
+
+# ---- The asks of the maintainer: the list "asks" beside the priorities (the maintainer's ask of 2026-12-03) ----
+
+function Get-AsksFolder([string]$Lists) {
+    return Join-Path (Split-Path $Lists -Parent) 'asks'
+}
+
+# The asks not done, the oldest first: by Asked (yyyy-MM-dd sorts as its days), then by the sentence, in the
+# characters' own order, so that two runs and two PowerShells give one order.
+function Get-OpenAsks([string]$Lists) {
+    $folder = Get-AsksFolder $Lists
+    if (-not (Test-Path -LiteralPath $folder)) { return @() }
+    $open = [object[]]@(Get-ListItems $folder | Where-Object { -not (Get-ItemValue $_.Document 'Done') })
+    if ($open.Count -lt 2) { return $open }
+    $keys = [string[]]@($open | ForEach-Object { "$(Get-ItemValue $_.Document 'Asked')" + "`t" + $_.Title })
+    [Array]::Sort($keys, $open, [StringComparer]::OrdinalIgnoreCase)
+    return $open
+}
+
+function Get-AskDays($Ask) {
+    $asked = [datetime]::MinValue
+    if (-not [datetime]::TryParseExact("$(Get-ItemValue $Ask.Document 'Asked')".Trim(), 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$asked)) {
+        return -1
+    }
+    return [int]((Get-Date).Date - $asked.Date).TotalDays
+}
+
+# The one refusal of an item's Done while a step of the maintainer's is open for it: an ask whose Item is the item's
+# title, case aside. An empty text when none is open (and when there is no asks list beside the priorities).
+function Get-OpenStepsRefusal([string]$Lists, [string]$ItemTitle) {
+    $steps = @(Get-OpenAsks $Lists | Where-Object { "$(Get-ItemValue $_.Document 'Item')".Trim() -ieq $ItemTitle.Trim() })
+    if ($steps.Count -eq 0) { return '' }
+    $sentences = ($steps | ForEach-Object { $_.Title.Trim().TrimEnd('.') }) -join '; '
+    return "Not marked done: $($steps.Count) step(s) of the maintainer's are open for it: $sentences. When a step is done, write it with tools\item.ps1 answered -Ask ... -How ...; a step that is no longer needed is answered with -How 'not needed: <why>'."
 }

@@ -17,7 +17,9 @@
 
     Item:       Started gets today's date, when it is empty (written where the list's configuration has the field,
                 when the item's file does not hold it yet);
-    Item done:  Started as above, and Done is checked.
+    Item done:  Started as above, and Done is checked; refused while an ask of the maintainer's is open for the item
+                (the asks list beside the priorities, tools\item.ps1 ask and answered), with the words of
+                tools\item.ps1 done.
 
   A commit without such a line, a line that names no item or more than one, and "none" without a reason are refused,
   with what to write. Where the lists are not beside the repository (another person's clone, the build service), the
@@ -178,6 +180,17 @@ foreach ($one in $named) {
             exit 1
         }
     }
+    # No item is done while a step of the maintainer's is open for it (the asks list beside the priorities,
+    # docs/axKit/working-process.md section 4): the same refusal, in the same words, as tools\item.ps1 done.
+    if ($one.Done -and -not (Get-ItemValue $item.Document 'Done')) {
+        $openSteps = Get-OpenStepsRefusal $Lists $item.Title
+        if ($openSteps) {
+            Write-Host ''
+            Write-Host "Commit refused. $openSteps"
+            exit 1
+        }
+    }
+
     # The item is its values (docs/axTask/forms-framework.md section 13): Started is written where the list's
     # configuration has the field, when the file does not hold it yet; Done is checked for an item that holds it or
     # whose list names it (an item shows a field of its list as not done until it is given a value).

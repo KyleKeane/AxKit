@@ -341,7 +341,8 @@ made up for the occasion.
   worktree's branch that holds commits `main` lacks (work finished beside main and never merged), and how GitHub's
   build of `origin/main` ended; whether GitHub's protection of `main` refuses force pushes and its deletion, admins
   included (read with `gh`, said and passed over without it); whether `.claude/settings.json` runs the guard
-  `tools/hooks/claude-guard.ps1`; `tools/sync-repos.ps1 -Status`; `tools/reports-check.ps1`;
+  `tools/hooks/claude-guard.ps1`; the asks of the maintainer still open (`tools/item.ps1 asks -Summary`, "asks of the
+  maintainer: 3 open, the oldest 4 days: ..." or "none open: ok"); `tools/sync-repos.ps1 -Status`; `tools/reports-check.ps1`;
   `tools/outside-check.ps1`; `tools/upstream.ps1`. One line each, starting with what
   was checked and ending with "ok" or with what to do ("code: main is 2 commits behind origin/main: git pull
   --ff-only"; "reports: 1 open report without an item: read it and write its item"), the owning script's own lines
@@ -358,7 +359,8 @@ made up for the occasion.
 - `tools/item-of-commit.ps1 <message file>`: the priorities list's bookkeeping from a commit message (the root
   `CLAUDE.md`, rule 9). The message names its item on a line of its own: `Item: <words of the title>` (the item's
   Started field gets today's date), `Item done: <words>` (its Done is checked too) or `Item: none, <the reason>`. A
-  message without such a line, or with words that name no item or several, is refused. Git runs it for every commit
+  message without such a line, or with words that name no item or several, is refused, and so is `Item done:` while
+  an ask of the maintainer's is open for the item (`tools/item.ps1 ask`, `answered`). Git runs it for every commit
   through the hook `tools/hooks/commit-msg`; where the lists are not beside the repository, every commit passes.
   What passes without a line: git's own revert and fixup messages, the release script's "Release 1.2.3", and "Merge
   ..." only while git has a merge to commit (the hook asks for `MERGE_HEAD`). Its guard on the pinned approval key
@@ -373,6 +375,13 @@ made up for the occasion.
   which the sync of every push does by itself (the maintainer's ask of 2026-11-23). The words must name exactly one item, as a commit message's (`tools/items.ps1` is the matching
   both scripts use). One line says what was written, with the title and nothing else of the item. It never commits
   or pushes; without the lists beside the repository it says so, exit code 1. `-Lists <folder>` names another list.
+  The asks of the maintainer, the list `asks` beside the priorities (`working-process.md` sections 4 and 6): `ask
+  -Text <the sentence> [-Name <words of an open item's title>] [-Kind Command|Decision|Hearing|Other] [-Command
+  <line>]` writes a step only he takes, dated today, with the item's full title ("Asks list, new: <sentence> (for:
+  <item>)"); `asks` lists the open ones, the oldest first, and `asks -Summary` prints `session-start.ps1`'s line
+  (exit code 1 while one is open); `answered -Ask <words of the sentence> -How <how it is known to be done>` checks its
+  Done and writes Confirmed, the date and the -How, which is required. `done` refuses an item while an ask of it is
+  open, naming the asks, with the same words as the commit hook's `Item done:`.
 - `tools/reports-check.ps1`: the reports on GitHub (the issues of `KyleKeane/AxKit-reports`) against the items of the
   priorities list (the root `CLAUDE.md`, rule 9). An item points at its reports in Where it is written with
   `KyleKeane/AxKit-reports issue 8` or `issues 8 and 9`, up to the next semicolon. One line per disagreement: "new" (an

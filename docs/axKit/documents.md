@@ -183,7 +183,8 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - `road-to-6.md`: the stages to 6.0.0 (the work in flight, the review's batches, one data map of the bundle, the audit of every app, documents and procedures into code, the release preparation) and the standard enforced after it.
 - `working-process.md`: how a session and a batch of work run, from the brief to the pushed commit and its second look; what an agent may do; where each thing is the one source.
 - The priorities list of the private management repository (`..\axkit-management\priorities`) is the one place for
-  open work (root `CLAUDE.md`, rule 9).
+  open work (root `CLAUDE.md`, rule 9); the asks list beside it (`..\axkit-management\asks`) for the steps only the
+  maintainer takes, each tied to its item (`working-process.md` section 4).
 - Dated records. A finished review, inventory, audit, plan or report is deleted once its results are in the code, a
   specification or the priorities list; the git history is the archive (the maintainer's word, 2026-11-17). Gone
   that day, each last present at commit ab8cf1b1 (`git show ab8cf1b1:docs/axKit/<name>`): `review-2026-10-23.md`,

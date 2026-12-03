@@ -109,6 +109,17 @@ question at a time, its recommendation first. What a decision of his implies is 
 question (2026-12-03: "let us not seek unnecessary approval for things that are already decided"): a rename's
 baselines, pages and inventories are rewritten as part of the rename.
 
+**What the maintainer must do himself** (his ask of 2026-12-03: a request made while he is away must not be missed
+when he returns). A step only he can take, a command to run, a decision, a hearing by ear, is first written in the
+asks list beside the priorities (`..\axkit-management\asks`, which he reads in axTask, the smart list "For me to do")
+with `tools\item.ps1 ask`, naming the priorities item it belongs to; then it is put to him through the question form
+(a decision) or `axkit_offer_command` in an axClaude window (a command), never in the words of a reply alone. Once it
+is seen done (a session-start line that says ok, a file that is there, his own word in the conversation), it is
+confirmed with `tools\item.ps1 answered -How <what was seen>` before its item is marked done. Held by: an item is not
+marked done while one of its asks is open (`tools\item.ps1 done` and the commit hook's `Item done:` refuse it, in one
+function, `tools\items.ps1`), and `tools\session-start.ps1` names the open asks every session; the rest (writing the
+ask first, putting it through the form) is words only.
+
 ## 5. Where each thing is the one source
 
 | Responsibility | The one source |
@@ -155,6 +166,15 @@ issue 8` (or `issues 8 and 9`); `tools/reports-check.ps1`, which runs with every
 session, names every disagreement: an open report without an item (new: read it and write its item), an open report
 whose item is done (answer it with the commit and close it), a closed report whose item is not done. The pre-push
 hook pushes the lists with the next push of the code, so nothing of this lives in a session or a memory.
+
+The steps only the maintainer takes for an item are the asks list beside the priorities (`..\axkit-management\asks`,
+section 4), with three forms of `tools/item.ps1`: `ask -Text <the sentence> [-Name <words of the item's title>]
+[-Kind Command|Decision|Hearing|Other] [-Command <the exact line>]` writes one, dated today, the item's full title in
+its Item; `asks` lists the open ones, the oldest first, each with its command on a line of its own; `answered -Ask
+<words of the sentence> -How <how it is known to be done>` checks its Done and writes Confirmed, the date and the -How,
+which is required (a step no longer needed: `-How 'not needed: <why>'`). An item is not done while an ask of it is
+open: `tools/item.ps1 done` and the commit hook's `Item done:` refuse it with the same words, naming the open asks;
+`Item:` is not refused.
 
 ## 7. Probes and the user's desktop
 
@@ -220,6 +240,8 @@ made enforced by Stage E of `road-to-6.md`). A step moves from by hand to enforc
 ### 9.3 Every commit
 
 - Through `tools/commit.ps1`, naming its item: **enforced** (the commit-msg hook, `tools/item-of-commit.ps1`).
+- No item done while a step of the maintainer's for it is open: **enforced** (the commit-msg hook and `tools/item.ps1
+  done`, section 4); writing the step as an ask before it is put to him: **by hand**.
 - No personal data, no secret: **enforced** (`PrivacyTests`).
 - The rules of the bundle (keys, lists, no second window, references, outside calls, events): **enforced** (`KeyTests`,
   `ListTests`, `SecondWindowTests`, `LayoutTests`, `LocalFirstTests`, `EventDoorTests`, `DataFlowTests` for axChatLocal).
