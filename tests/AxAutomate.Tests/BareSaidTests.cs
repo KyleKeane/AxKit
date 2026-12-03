@@ -33,14 +33,16 @@ public sealed class BareSaidTests
     /// line of its script (the signature of the snag: the window's own word, and a line that holds it) is one looked at
     /// and listed here with its reason, since only the rule above keeps the line read from answering it.
     /// </summary>
+    /// <remarks>
+    /// Keyed by the script and the expectation's words, not by its line: a line put in above one of these (a wait, a
+    /// comment) broke this test twice on 2026-12-02 with nothing about the expectation changed.
+    /// </remarks>
     private static readonly Dictionary<string, string> Looked = new(StringComparer.Ordinal)
     {
-        ["tests/scripts/axClaude/02-conversation.txt:220"] = "the announcement Done after a turn; the transcript's done line read before is not taken for it",
-        ["tests/scripts/axClaude/04-headings.txt:405"] = "the announcement Done after a turn; the transcript's done line read before is not taken for it",
-        ["tests/scripts/axClaude/04-headings.txt:437"] = "the announcement Done after a turn; the transcript's done line read before is not taken for it",
-        ["tests/scripts/axClaude/04-headings.txt:495"] = "the announcement Done after a turn; the transcript's done line read before is not taken for it",
-        ["tests/scripts/axClaude/18-offered-command.txt:91"] = "the announcement Not run after the answer; the answer's row \"No, do not run it\" read before is not taken for it",
-        ["tests/scripts/axTerminal/13-handed-command.txt:38"] = "the announcement Sent after Enter; the field's name \"... not sent ...\" read before is not taken for it",
+        ["tests/scripts/axClaude/02-conversation.txt: Done"] = "the announcement Done after a turn; the transcript's done line read before is not taken for it",
+        ["tests/scripts/axClaude/04-headings.txt: Done"] = "the announcement Done after a turn; the transcript's done line read before is not taken for it",
+        ["tests/scripts/axClaude/18-offered-command.txt: Not run"] = "the announcement Not run after the answer; the answer's row \"No, do not run it\" read before is not taken for it",
+        ["tests/scripts/axTerminal/13-handed-command.txt: Sent"] = "the announcement Sent after Enter; the field's name \"... not sent ...\" read before is not taken for it",
     };
 
     [Fact]
@@ -64,7 +66,10 @@ public sealed class BareSaidTests
                 if (Bare(text) is { } words
                     && read.Any(line => line.Contains(words, StringComparison.OrdinalIgnoreCase) && !line.Contains(words, StringComparison.Ordinal)))
                 {
-                    found.Add($"{name}:{i + 1}");
+                    if (!found.Contains($"{name}: {words}"))
+                    {
+                        found.Add($"{name}: {words}");
+                    }
                 }
 
                 if (text.StartsWith("expect text ", StringComparison.Ordinal) || text.StartsWith("expect focus ", StringComparison.Ordinal))
