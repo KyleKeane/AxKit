@@ -25,7 +25,7 @@ public sealed class ScreenAlternateTests
         {
         }
 
-        protected override void TextChanged(Line line, string text)
+        protected internal override void TextChanged(Line line, string text)
         {
             Rewritten.Add(text);
             base.TextChanged(line, text);

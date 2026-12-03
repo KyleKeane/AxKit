@@ -335,6 +335,7 @@ errors the next time"). A snag that comes back without its tool is a defect of t
 | A builder renamed nine goal titles with the words it was changing, and graph-check held the commit (12-03) | Every brief says: keep each existing `# Goal:` title; a decided rename's titles are changed by the coordinator, with one `graph-check -Write` for that rename (section 12, rule 6) |
 | Two key-hold tests failed in the full run only while the maintainer typed, and a push was refused (12-03) | `KeyMessages.Deliver` asserts the modifiers it set and that no focus arrived, so the failure names its cause; a push check refused with one of those two sentences is run again |
 | The push watched a commit that was no longer HEAD and waited an hour for a build named after a later one (12-02) | Read the pushed id from the push's own output; its item moves the watch to exactly the commit pushed |
+| Two pushes were refused by ProcessRunTests under load, and the push check kept only the `[FAIL]` line, so which assertion failed was not known: at `-v q` the runner prints no message at all (12-03) | `test.ps1` and `tools/push-check.ps1` ask the runner's console logger for the failures (`verbosity=minimal`); the push check prints each failing test's name and its message (20 lines each) and writes the whole output to `axkit-push-check-<project>-<time>.log` in the temporary folder. The two tests end their limit themselves once the program printed (`ProcessRun`'s internal overload with a token), so they no longer depend on the computer's speed |
 
 ## 11. The hearing checkpoint
 

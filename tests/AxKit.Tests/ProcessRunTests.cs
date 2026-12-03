@@ -8,6 +8,16 @@ public class ProcessRunTests
 {
     private static string System32(string name) => Path.Combine(Environment.SystemDirectory, name);
 
+    /// <summary>
+    /// What a run gave, for an assertion's message, so that a failing test says what was there (2026-12-03: two
+    /// pushes were refused by these tests under load, and only the name of the test was kept). On one line, the line
+    /// breaks of what was printed written as \r and \n.
+    /// </summary>
+    private static string Said(ProcessResult result, Stopwatch watch) =>
+        $"printed \"{OneLine(result.Printed)}\", error \"{OneLine(result.Error)}\", TimedOut {result.TimedOut}, Finished {result.Finished}, exit code {result.ExitCode}, {watch.ElapsedMilliseconds} ms";
+
+    private static string OneLine(string text) => text.Replace("\r", "\\r", StringComparison.Ordinal).Replace("\n", "\\n", StringComparison.Ordinal);
+
     [Fact]
     public async Task The_output_and_the_exit_code_come_back()
     {
@@ -67,38 +77,91 @@ public class ProcessRunTests
     public async Task A_program_past_its_time_keeps_what_it_printed_until_then()
     {
         // Review of 2026-11-27: a read cancelled at the limit threw its part away, so a run that timed out had
-        // printed nothing, whatever it printed.
-        var start = new ProcessStartInfo(SystemPrograms.Cmd);
-        start.ArgumentList.Add("/d");
-        start.ArgumentList.Add("/c");
-        start.ArgumentList.Add("echo so far& echo oops 1>&2& ping -n 40 127.0.0.1 >nul");
-        // The limit leaves cmd time to start and print under a loaded test run (2 s failed so on 2026-11-29).
-        var result = await ProcessRun.RunAsync(start, [], TimeSpan.FromSeconds(6));
-        Assert.True(result.TimedOut);
-        Assert.False(result.Finished);
-        Assert.Null(result.Output);
-        Assert.Equal("so far", result.Printed.Trim());
-        Assert.Equal("oops", result.Error.Trim());
+        // printed nothing, whatever it printed. The limit is the test's (2026-12-03): the program writes a marker file
+        // as its last step before it waits, and the limit is ended only once the marker is there, so that nothing
+        // asserted depends on how fast cmd started (a limit of 2 s failed on 2026-11-29 and one of 6 s on 2026-12-03,
+        // in loaded test runs).
+        using var temp = new TempFolder("processrun");
+        var marker = Path.Combine(temp.Path, "printed.txt");
+        var start = new ProcessStartInfo(SystemPrograms.Cmd) { Arguments = $"/d /c echo so far& echo oops 1>&2& echo x> \"{marker}\"& ping -n 40 127.0.0.1 >nul" };
+        using var limit = new CancellationTokenSource();
+        var watch = Stopwatch.StartNew();
+        var run = ProcessRun.RunAsync(start, [], limit.Token, CancellationToken.None, started: null);
+        var seen = await Until(() => File.Exists(marker));
+        var ended = watch.ElapsedMilliseconds;
+        limit.Cancel();
+        var result = await run;
+        var said = Said(result, watch) + $", the limit ended at {ended} ms, the marker {(seen ? "seen" : "not seen in 60 s")}";
+        Assert.True(seen, said);
+        Assert.True(result.TimedOut, said);
+        Assert.False(result.Finished, said);
+        Assert.True(result.Output is null, said);
+        Assert.True(result.Printed.Trim() == "so far", said);
+        Assert.True(result.Error.Trim() == "oops", said);
     }
 
     [Fact]
     public async Task A_program_that_ended_while_another_holds_its_output_gives_all_it_printed()
     {
-        // The program ends at once with code 4; the ping it started inherits the output pipe and keeps it open.
-        var start = new ProcessStartInfo(SystemPrograms.Cmd);
-        start.ArgumentList.Add("/d");
-        start.ArgumentList.Add("/c");
-        start.ArgumentList.Add("echo early& start /b ping -n 60 127.0.0.1 >nul& exit 4");
+        // The program ends with code 4 right after its marker; the ping it started inherits the output pipe and keeps
+        // it open. The limit is the test's, ended once the marker is there and the program has ended (2 s failed on
+        // 2026-11-30 and 6 s on 2026-12-03 as a time); the ping holds the pipe well past it, so the run ends at the
+        // limit, not at the ping's end.
+        using var temp = new TempFolder("processrun");
+        var marker = Path.Combine(temp.Path, "printed.txt");
+        var start = new ProcessStartInfo(SystemPrograms.Cmd) { Arguments = $"/d /c echo early& start /b ping -n 60 127.0.0.1 >nul& echo x> \"{marker}\"& exit 4" };
+        using var limit = new CancellationTokenSource();
+        Process? program = null;
         var watch = Stopwatch.StartNew();
-        // The limit leaves cmd time to start, print and end under a loaded test run (2 s failed so on 2026-11-30);
-        // the ping holds the pipe well past it, so the run still ends at the limit, not at the ping's end.
-        var result = await ProcessRun.RunAsync(start, [], TimeSpan.FromSeconds(6));
-        Assert.True(result.TimedOut);
-        Assert.True(result.Finished);
-        Assert.Equal(4, result.ExitCode);
-        Assert.Equal("early", result.Output?.Trim());
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(40));
-        Assert.False(result.Stopped);
+        var run = ProcessRun.RunAsync(start, [], limit.Token, CancellationToken.None, process => program = process);
+        var seen = await Until(() => File.Exists(marker) && program is { HasExited: true });
+        var ended = watch.ElapsedMilliseconds;
+        limit.Cancel();
+        var result = await run;
+        var after = watch.ElapsedMilliseconds - ended;
+        var said = Said(result, watch) + $", the limit ended at {ended} ms, the marker and the end {(seen ? "seen" : "not seen in 60 s")}, the run ended {after} ms after the limit";
+        Assert.True(seen, said);
+        Assert.True(result.TimedOut, said);
+        Assert.True(result.Finished, said);
+        Assert.True(result.ExitCode == 4, said);
+        Assert.True(result.Output?.Trim() == "early", said);
+        Assert.True(after < 30_000, said);
+        Assert.False(result.Stopped, said);
+    }
+
+    [Fact]
+    public async Task A_limit_given_as_a_time_ends_the_run()
+    {
+        // The public overload's own clock, beside the two tests above, whose limit is theirs (2026-12-03).
+        var start = new ProcessStartInfo(System32("ping.exe"));
+        foreach (var argument in new[] { "-n", "40", "127.0.0.1" })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var watch = Stopwatch.StartNew();
+        var result = await ProcessRun.RunAsync(start, [], TimeSpan.FromSeconds(1));
+        var said = Said(result, watch);
+        Assert.True(result.TimedOut, said);
+        Assert.True(result.Stopped, said);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), said);
+    }
+
+    /// <summary>Waits until the condition holds, 60 s at most; whether it came to hold.</summary>
+    private static async Task<bool> Until(Func<bool> condition)
+    {
+        var watch = Stopwatch.StartNew();
+        while (!condition())
+        {
+            if (watch.Elapsed > TimeSpan.FromSeconds(60))
+            {
+                return false;
+            }
+
+            await Task.Delay(20);
+        }
+
+        return true;
     }
 
     [Fact]

@@ -156,12 +156,38 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+# What a failing test project said, kept: each failing test's name and the lines of its message (the runner's "Error
+# Message:" block up to its stack trace, 20 lines at most), the runner's summary and the build's errors. Until
+# 2026-12-03 only the [FAIL] line was kept: the runner, at -v q, printed no message at all, and two pushes refused by a
+# test under load left no word of which assertion failed. The runner's console logger is asked for the failures now
+# (verbosity minimal: the failures with their messages, no line for a test that passed).
+function Get-FailureLines([string[]]$Lines) {
+    $kept = New-Object System.Collections.Generic.List[string]
+    $inMessage = $false
+    $taken = 0
+    foreach ($line in $Lines) {
+        if ($line -match '^\s*Error Message:\s*$') { $kept.Add($line); $inMessage = $true; $taken = 0; continue }
+        if ($line -match '^\s*(Stack Trace|Standard Output Messages|Standard Error Messages):\s*$' -or $line -match '^\s*Failed \S') {
+            if ($inMessage -and $taken -gt 20) { $kept.Add("   ($($taken - 20) more line(s) of the message in the log)") }
+            $inMessage = $false
+        }
+        if ($inMessage) {
+            $taken++
+            if ($taken -le 20) { $kept.Add($line) }
+            continue
+        }
+        if ($line -match '^\s*Failed \S' -or $line -match 'Failed!|\[FAIL\]|: error ') { $kept.Add($line) }
+    }
+    if ($inMessage -and $taken -gt 20) { $kept.Add("   ($($taken - 20) more line(s) of the message in the log)") }
+    return @($kept | Select-Object -First 200)
+}
+
 try {
     foreach ($project in $projects) {
         $path = Join-Path $root "tests\$project.Tests\$project.Tests.csproj"
         if (-not (Test-Path -LiteralPath $path)) { continue }
         # Outside call, program, dotnet: runs one test project of this repository in Release, as test.ps1 does.
-        $lines = @(& dotnet test $path --configuration Release --nologo -v q 2>&1 | ForEach-Object { "$_" })
+        $lines = @(& dotnet test $path --configuration Release --nologo -v q --logger 'console;verbosity=minimal' 2>&1 | ForEach-Object { "$_" })
         if ($LASTEXITCODE -ne 0) {
             # Files edited while the check ran (2026-11-24: a push refused on a half-made change that was never
             # committed): the failure says nothing of the commits, so the whole check runs again on a clean copy.
@@ -173,8 +199,11 @@ try {
                 exit $LASTEXITCODE
             }
 
-            $lines | Where-Object { $_ -match 'error|Assert|Expected|Actual|Failed |\[FAIL\]' } | Select-Object -First 40 | ForEach-Object { Write-Host "  $_" }
-            Write-Host "Push check: $project.Tests failed."
+            Get-FailureLines $lines | ForEach-Object { Write-Host "  $_" }
+            # The whole output in a log in the temporary folder, outside the clean copy, which is removed at the end.
+            $log = Join-Path ([IO.Path]::GetTempPath()) ("axkit-push-check-$project-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
+            [IO.File]::WriteAllLines($log, [string[]]$lines, (New-Object System.Text.UTF8Encoding($false)))
+            Write-Host "Push check: $project.Tests failed. Its whole output: $log"
             exit 1
         }
         Write-Host "  $project.Tests passed"

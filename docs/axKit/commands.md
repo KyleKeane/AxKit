@@ -324,7 +324,9 @@ made up for the occasion.
   with the commit hook's passes; the hook itself runs only where it is installed); then the page checks,
   `tools/upstream.ps1 -Check` and `tools/script-lint.ps1`, every one, so that all the stale pages are named at once and
   in seconds; then `tools/packages.ps1 -Resolved`; then `tests/AxKit.Tests` always and the test projects of the apps the pushed commits changed (every
-  project when shared code changed); a failure refuses the push. With a change not committed, or a file never added
+  project when shared code changed); a failure refuses the push and is printed as each failing test's name with its
+  message (the runner's "Error Message:" block, 20 lines at most), the whole output of the project written to
+  `axkit-push-check-<project>-<time>.log` in the temporary folder, whose path it names. With a change not committed, or a file never added
   under `src`, `tests`, `tools` or `docs` (it names them), the checks run on a clean copy of HEAD, where such a file
   is missing as it will be on GitHub.
 - `tools/pages.ps1`: every generated page written again in one run, the same scripts the checks run; run it before a

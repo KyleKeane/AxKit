@@ -69,6 +69,24 @@ public static class ProcessRun
     /// </summary>
     public static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, TimeSpan timeout, CancellationToken cancellation = default, Action<Process>? started = null)
     {
+        // The time limit is a token whose clock starts once the program has started and the caller was handed it, as
+        // it always did; the run itself, the door first, is the overload below.
+        using var time = new CancellationTokenSource();
+        return await RunAsync(start, input, time.Token, cancellation, process =>
+        {
+            started?.Invoke(process);
+            time.CancelAfter(timeout);
+        }).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// The run with a limit that is a token, cancelled by whoever holds it (2026-12-03): a test ends the limit itself
+    /// once the program has printed, so that what it asserts never depends on how fast the computer started the
+    /// program. <paramref name="timeLimit"/> stands for the time limit: a run ended by it is a timeout, as the public
+    /// overload's is; <paramref name="cancellation"/> is the caller giving up, which throws.
+    /// </summary>
+    internal static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, CancellationToken timeLimit, CancellationToken cancellation, Action<Process>? started)
+    {
         // A run through axKit Tools the user was not asked about starts no program (ToolDoor); thrown as a refused start.
         ToolDoor.StartProgram();
         start.UseShellExecute = false;
@@ -83,8 +101,7 @@ public static class ProcessRun
         process.Start();
         started?.Invoke(process);
 
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
-        limit.CancelAfter(timeout);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellation, timeLimit);
         // The reads start before the input is written: a program that answers as it reads could fill a pipe first.
         // Each keeps what it has read as it reads, so that a run that is ended still says what it printed.
         using var readsEnd = new CancellationTokenSource();
@@ -143,8 +160,14 @@ public static class ProcessRun
     public static ProcessResult Run(ProcessStartInfo start, IReadOnlyList<string> input, TimeSpan timeout) =>
         RunAsync(start, input, timeout).GetAwaiter().GetResult();
 
-    /// <summary>How long the reads go on after the time ran out, for what is already in the pipes.</summary>
-    private static readonly TimeSpan Drain = TimeSpan.FromMilliseconds(500);
+    /// <summary>
+    /// How long the reads go on after the time ran out, for what is already in the pipes. Once the tree is ended the
+    /// reads end by themselves as soon as they get a thread, unless a program outside the tree holds a pipe open, so
+    /// a longer wait costs nothing in the ordinary case; half a second until 2026-12-03, when a process starved of
+    /// threads (a loaded test run on the 7 GB computer) could lose what was printed just before the limit, its reads
+    /// not yet run when the wait ended. A run that comes to its own end never waits here.
+    /// </summary>
+    private static readonly TimeSpan Drain = TimeSpan.FromSeconds(3);
 
     /// <summary>
     /// One output read to its end into <paramref name="text"/>, piece by piece, so that what was read is there

@@ -100,7 +100,9 @@ try {
         [IO.File]::WriteAllText($filter, $json, (New-Object System.Text.UTF8Encoding($false)))
         Write-Host "Testing $($projects.Count) test projects in one run..."
         try {
-            dotnet test $filter --configuration Release --nologo -v q
+            # The runner's console logger at minimal: a failing test with its message and stack trace, no line for a
+            # test that passed (at -v q alone the runner printed a failure's name and no word of why, 2026-12-03).
+            dotnet test $filter --configuration Release --nologo -v q --logger 'console;verbosity=minimal'
             $code = $LASTEXITCODE
         } finally {
             Remove-Item -LiteralPath $filter -ErrorAction SilentlyContinue
@@ -112,7 +114,7 @@ try {
     } else {
         foreach ($project in $projects) {
             Write-Host "Testing $($project.BaseName)..."
-            dotnet test $project.FullName --configuration Release --nologo -v q
+            dotnet test $project.FullName --configuration Release --nologo -v q --logger 'console;verbosity=minimal'
             if ($LASTEXITCODE -ne 0) {
                 Write-Host "$($project.BaseName) failed."
                 exit $LASTEXITCODE
