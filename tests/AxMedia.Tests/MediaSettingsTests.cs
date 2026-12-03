@@ -44,9 +44,8 @@ public sealed class MediaSettingsTests
             Assert.Equal(["C:\\x"], settings.Recent);
             Assert.Equal(0, settings.FontSize);
 
-            settings.Speed = 1.5;
-            settings.SayEachFile = false;
-            settings.Save(path);
+            Assert.True(settings.Change(path, changed => ((MediaSettings)changed).Speed = 1.5));
+            Assert.True(settings.Change(path, changed => ((MediaSettings)changed).SayEachFile = false));
             var loaded = MediaSettings.Load(path, out _);
             Assert.Equal(1.5, loaded.Speed);
             Assert.False(loaded.SayEachFile);

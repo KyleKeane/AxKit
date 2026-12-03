@@ -275,14 +275,12 @@ mode each is simply absent, and the window says so where the user would look for
   remembers a trusted repository: built 2026-12-01 at the maintainer's decision CC-D5 (axClaude's
   `trustedFolders`, plain data since 2026-12-02, bundle AX-5.6; the rule `AxClaude.Core/Streaming/FolderTrust`, which M1 of docs/axChatLocal/claude-code-source.md
   moves into `AxKit.ClaudeCode` unchanged). The question is asked only for a folder not yet trusted; Session, Forget
-  this folder's trust, takes a yes back for the window's folder. Each change of the list is made over the list as the file has it at the save,
-  inside the save's mutex, so another window never writes a forgotten folder back and a trust and a forget one after
-  the other end as the last says; the window asks and Forget checks over the file's list as it is then, read off the
-  window's thread, so a folder another window forgot is not trusted here (the second look at 1efae85d, M1 and L1).
-  The list so made is written as it is, never compared with what the window held at its start, so a forget made after
-  another window trusted the folder is kept (the second look at 3f36a19a, H2); the window's changes are let go only
-  once a save has written them, so a save that fails keeps them, and a folder just forgotten is not trusted again at
-  the next start (M1 of that look).
+  this folder's trust, takes a yes back for the window's folder. Each change of the list is one change of the settings
+  file (bundle AX-5.7), made on the list as the file has it at the change, under the file's lock, so another window
+  never writes a forgotten folder back; the window asks and Forget checks over the file's list as it is then, read
+  fresh off the window's thread, so a folder another window forgot is not trusted here, and a file that cannot be read
+  trusts nothing (the second look at 1efae85d, M1 and L1). A change that cannot be written is said once in the window
+  (AX-5.9) and is not kept beyond it: the next start reads the file as it is.
   Folders are compared without regard to case: a case-sensitive folder (one of WSL, or one git made so) is rare,
   and two folders of it that differ in case alone count as one (L5). The words are section 12's.
 - SM-7.2 **Nothing runs without the user's word that would have asked with the screen source.** The stream source
@@ -887,8 +885,8 @@ Built on that:
   `ResumeShortOption`.
 - `StreamModel.ShowOlder` makes the lines of SM-8.2 from the entries and `HoldsConversation` says whether the view
   holds any. `AppSettings.StreamSessions` (`KeptSession`, the last 30 folders, sanitized as the file is read) with
-  `StreamSessionOf` and `KeepStreamSession`, which keeps over the list as the file has it now, since the file's
-  members are merged whole (R-62) and two windows of two folders would otherwise lose each other's.
+  `StreamSessionOf` and `KeepStreamSession`, made in one change of the settings on the list as the file has it then
+  (bundle AX-5.7), so that two windows of two folders keep each other's.
 - The window (`MainForm.Stream.cs`): the start names the session before anything else of the start; when a session
   file is to be shown, it is read on a thread of the pool and the start goes on in the window's thread when it is
   read (a stop, a restart or a close meanwhile ends that start), and the older lines are added right after the run's

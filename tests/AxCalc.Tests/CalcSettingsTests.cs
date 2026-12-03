@@ -23,11 +23,14 @@ public sealed class CalcSettingsTests : IDisposable
     [Fact]
     public void The_history_and_the_variables_go_round_the_file()
     {
-        // A folder that does not exist yet: Save makes it, as the first start does.
+        // A folder that does not exist yet: a change makes it, as the first start does; the window's way, Keep in the change.
         var path = Path.Combine(_folder.Path, "AxKit", "axCalc.json");
-        var settings = new CalcSettings { Degrees = false };
-        settings.Keep([new CalcEntry("2+3", "5", 5), new CalcEntry("rate = 1.25", "1.25", 1.25, "rate")], [new("rate", 1.25)]);
-        settings.Save(path);
+        Assert.True(new CalcSettings().Change(path, changed =>
+        {
+            var settings = (CalcSettings)changed;
+            settings.Degrees = false;
+            settings.Keep([new CalcEntry("2+3", "5", 5), new CalcEntry("rate = 1.25", "1.25", 1.25, "rate")], [new("rate", 1.25)]);
+        }));
 
         var loaded = CalcSettings.Load(path, out var error);
         Assert.Null(error);

@@ -154,10 +154,13 @@ public sealed class ChatTests : IDisposable
         Assert.True(settings.SpeakReplies);
         Assert.False(settings.ShowThinking);
 
-        settings.Dialect = "llama.cpp server";
-        settings.Address = "http://127.0.0.1:9931";
-        settings.Model = "qwen";
-        settings.Save(path);
+        Assert.True(settings.Change(path, changed =>
+        {
+            var chat = (ChatSettings)changed;
+            chat.Dialect = "llama.cpp server";
+            chat.Address = "http://127.0.0.1:9931";
+            chat.Model = "qwen";
+        }));
         var text = File.ReadAllText(path);
         Assert.DoesNotContain("key", text, StringComparison.OrdinalIgnoreCase);
         Assert.Equal("http://127.0.0.1:9931", ChatSettings.Load(path, out _).Address);

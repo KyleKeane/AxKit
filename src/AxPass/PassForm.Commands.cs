@@ -846,8 +846,7 @@ public sealed partial class PassForm
             return;
         }
 
-        _settings.CliPath = dialog.FileName;
-        SaveSettings();
+        ChangeSettings<PassSettings>(settings => settings.CliPath = dialog.FileName);
         Announce("axPass uses " + dialog.FileName, true);
     }
 }

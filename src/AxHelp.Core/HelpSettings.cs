@@ -106,22 +106,29 @@ public sealed class HelpSettings : HotkeySettings
     public static HelpSettings Load(string path, out string? error)
     {
         var settings = SettingsFile.Load<HelpSettings>(path, out error);
-        settings.SanitizeHotkey();
+        settings.Sanitize();
+        return settings;
+    }
+
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<HelpSettings>(path, settings => { settings.Sanitize(); change(settings); });
+
+    private void Sanitize()
+    {
+        SanitizeHotkey();
         foreach (var retired in RetiredScreenshotHotkeys)
         {
-            settings.ScreenshotHotkeyText = TakenOver(settings.ScreenshotHotkeyText, retired, DefaultScreenshotHotkey) ?? string.Empty;
+            ScreenshotHotkeyText = TakenOver(ScreenshotHotkeyText, retired, DefaultScreenshotHotkey) ?? string.Empty;
         }
 
-        settings.ScreenshotHotkeyText = settings.ScreenshotKey.ToString();
-        var model = ModelOrDefault(settings.Model);
-        if (!string.IsNullOrWhiteSpace(settings.Model) && model != settings.Model.Trim())
+        ScreenshotHotkeyText = ScreenshotKey.ToString();
+        var model = ModelOrDefault(Model);
+        if (!string.IsNullOrWhiteSpace(Model) && model != Model.Trim())
         {
             // The text itself is not written: it is what was refused.
-            Log.Info($"The conversation's model in the settings file is not a model's name ({settings.Model.Length} characters); the default is used");
+            Log.Info($"The conversation's model in the settings file is not a model's name ({Model.Length} characters); the default is used");
         }
 
-        settings.Model = model;
-        return settings;
+        Model = model;
     }
 
     /// <summary>
@@ -151,6 +158,4 @@ public sealed class HelpSettings : HotkeySettings
 
         return arguments;
     }
-
-    public override void Save(string path) => SettingsFile.Save(path, this);
 }

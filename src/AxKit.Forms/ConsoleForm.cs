@@ -136,12 +136,12 @@ public abstract partial class ConsoleForm : ConversationForm
     [
         Toggle("Time &stamps on Input and Output lines", ConsoleSettings.MarkerTimeStamps, v =>
         {
-            ConsoleSettings.MarkerTimeStamps = v;
+            ChangeSettings<ConsoleSettings>(s => s.MarkerTimeStamps = v);
             Model.TimeStamps = v;
         }),
         Toggle("Mar&kers in the text", ConsoleSettings.ShowMarkers, v =>
         {
-            ConsoleSettings.ShowMarkers = v;
+            ChangeSettings<ConsoleSettings>(s => s.ShowMarkers = v);
             Transcript.ShowMarkers = v;
             Transcript.Sync(Model.Lines);
         }),
@@ -153,7 +153,7 @@ public abstract partial class ConsoleForm : ConversationForm
         AddKey(new Command("Background music on or off", key, ToggleMusic) { Mark = CommandMark.Change });
         _musicItem = Toggle(text, ConsoleSettings.WorkingMusic, v =>
         {
-            ConsoleSettings.WorkingMusic = v;
+            ChangeSettings<ConsoleSettings>(s => s.WorkingMusic = v);
             UpdateMusic();
         });
         _musicItem.ShortcutKeyDisplayString = BundleKeys.Text(key);

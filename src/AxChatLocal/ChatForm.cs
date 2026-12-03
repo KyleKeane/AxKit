@@ -137,16 +137,14 @@ public sealed partial class ChatForm : ConversationForm
         var options = new ToolStripMenuItem();
         _speakItem = Toggle("S&peak replies", settings.SpeakReplies, on =>
         {
-            _settings.SpeakReplies = on;
-            SaveSettings();
+            ChangeSettings<ChatSettings>(settings => settings.SpeakReplies = on);
             Announce(EventKind.Changed, on ? "Replies spoken" : "Replies not spoken", true);
         });
         options.DropDownItems.Add(_speakItem);
         options.DropDownItems.Add(Toggle("Show the model's &thinking", settings.ShowThinking, on =>
         {
-            _settings.ShowThinking = on;
+            ChangeSettings<ChatSettings>(settings => settings.ShowThinking = on);
             _transcript.ShowThinking = on;
-            SaveSettings();
             Announce(EventKind.Changed, on ? "Thinking shown" : "Thinking hidden", true);
         }));
         // CH-5.3 (decided 2026-11-25: off until turned on) and D4: keeping and how long.

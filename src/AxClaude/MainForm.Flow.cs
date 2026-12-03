@@ -567,7 +567,7 @@ internal sealed partial class MainForm
     /// </summary>
     private void SetClaudeHooks(bool on)
     {
-        _settings.ClaudeHooks = on;
+        ChangeSettings<AppSettings>(s => s.ClaudeHooks = on);
         Announce($"Events from Claude Code's hooks {(on ? "on" : "off")}{(FlowWired ? ", from the next start of Claude" : ScreenSettingWords)}", true);
     }
 
@@ -578,7 +578,7 @@ internal sealed partial class MainForm
     /// </summary>
     private void SetGroundInSessionFile(bool on)
     {
-        _settings.GroundInSessionFile = on;
+        ChangeSettings<AppSettings>(s => s.GroundInSessionFile = on);
         if (!FlowWired)
         {
             // No reader in a window the stream feeds: the setting alone changes.

@@ -121,7 +121,7 @@ public sealed class TaskSettings : WindowSettings
         return settings;
     }
 
-    public override void Save(string path) => SettingsFile.Save(path, this);
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<TaskSettings>(path, settings => { settings.Sanitize(); change(settings); });
 
     private void Sanitize()
     {

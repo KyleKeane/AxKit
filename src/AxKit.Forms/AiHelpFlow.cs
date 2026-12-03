@@ -36,7 +36,7 @@ internal sealed class AiHelpFlow
     {
         try
         {
-            folder = AiSettings.Read(AiSettings.DefaultPath, out _).EnsureWorkingFolder();
+            folder = AiSettings.Load(AiSettings.DefaultPath, out _).EnsureWorkingFolder();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
@@ -119,11 +119,9 @@ internal sealed class AiHelpFlow
     /// <summary>The switch (AH-1.1): off at once, said; on through <see cref="TurnOnAi"/>.</summary>
     public void ToggleAiHelp()
     {
-        var settings = AiSettings.Load(AiSettings.DefaultPath, out _);
-        if (settings.Enabled)
+        if (AiSettings.Load(AiSettings.DefaultPath, out _).Enabled)
         {
-            settings.Enabled = false;
-            if (SaveAi(settings))
+            if (ChangeAi(settings => settings.Enabled = false))
             {
                 _form.Announce("Claude off", true);
             }
@@ -147,27 +145,23 @@ internal sealed class AiHelpFlow
             return;
         }
 
-        var settings = AiSettings.Load(AiSettings.DefaultPath, out _);
-        settings.Enabled = true;
-        if (SaveAi(settings))
+        if (ChangeAi(settings => settings.Enabled = true))
         {
             _form.Announce("Claude on", true);
             then();
         }
     }
 
-    private bool SaveAi(AiSettings settings)
+    /// <summary>One change of AI help's settings file; false after the notice that says it was not written (the reason is in the log).</summary>
+    private bool ChangeAi(Action<AiSettings> change)
     {
-        try
+        if (AiSettings.Change(AiSettings.DefaultPath, change))
         {
-            settings.Save(AiSettings.DefaultPath);
             return true;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _form.Failed("AI help", "The AI help settings could not be written: " + ex.Message);
-            return false;
-        }
+
+        _form.Failed("AI help", "The AI help settings could not be written.");
+        return false;
     }
 
     /// <summary>
@@ -334,8 +328,7 @@ internal sealed class AiHelpFlow
             return;
         }
 
-        settings.WorkingFolder = folder;
-        if (SaveAi(settings))
+        if (ChangeAi(settings => settings.WorkingFolder = folder))
         {
             _form.Announce("Claude's working folder: " + folder, true);
         }
@@ -357,8 +350,7 @@ internal sealed class AiHelpFlow
             return;
         }
 
-        settings.ClaudePath = path;
-        if (SaveAi(settings))
+        if (ChangeAi(settings => settings.ClaudePath = path))
         {
             _form.Announce("Claude Code's program: " + path, true);
         }
@@ -393,13 +385,13 @@ internal sealed class AiHelpFlow
             return;
         }
 
-        var settings = AiSettings.Load(AiSettings.DefaultPath, out _);
-        if (!settings.Folders.Contains(folder, StringComparer.OrdinalIgnoreCase))
-        {
-            settings.Folders.Add(folder);
-        }
-
-        if (SaveAi(settings))
+        if (ChangeAi(settings =>
+            {
+                if (!settings.Folders.Contains(folder, StringComparer.OrdinalIgnoreCase))
+                {
+                    settings.Folders.Add(folder);
+                }
+            }))
         {
             ShowAiFolders();
             _form.Announce($"Added {PathName.Of(folder)}", true);
@@ -411,9 +403,7 @@ internal sealed class AiHelpFlow
     {
         var choices = settings.Folders.Select((folder, index) => new OverlayChoice($"&{index + 1}. {folder}", () =>
         {
-            var current = AiSettings.Load(AiSettings.DefaultPath, out _);
-            current.Folders.RemoveAll(f => string.Equals(f, folder, StringComparison.OrdinalIgnoreCase));
-            if (SaveAi(current))
+            if (ChangeAi(current => current.Folders.RemoveAll(f => string.Equals(f, folder, StringComparison.OrdinalIgnoreCase))))
             {
                 ShowAiFolders();
                 _form.Announce($"Removed {PathName.Of(folder)}", true);

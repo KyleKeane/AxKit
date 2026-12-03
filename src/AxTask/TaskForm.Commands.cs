@@ -749,9 +749,9 @@ public sealed partial class TaskForm
 
     private void ToggleHideDone()
     {
-        _settings.HideDone = !_settings.HideDone;
-        _hideDoneItem.Checked = _settings.HideDone;
-        SaveSettings();
+        var hide = !_settings.HideDone;
+        ChangeSettings<TaskSettings>(settings => settings.HideDone = hide);
+        _hideDoneItem.Checked = hide;
         Fill(SelectedKey());
         Announce(MenuText.CheckSaid("Hide done tasks", _settings.HideDone), true);
     }
@@ -941,9 +941,7 @@ public sealed partial class TaskForm
 
         _settings.RememberFolder(_settings.TopFolder);
         _settings.RememberFolder(folder);
-        _settings.Folder = folder;
-        _settings.LastList = null;
-        SaveSettings();
+        ChangeSettings<TaskSettings>(settings => (settings.Folder, settings.LastList, settings.RecentFolders) = (folder, null, [.. _settings.RecentFolders]));
         _undo.Clear();
         _smart = null;
         _search = null;

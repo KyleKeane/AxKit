@@ -124,12 +124,14 @@ public sealed class AiTests
         Assert.Equal(@"D:\Docs\axKit Claude", AiSettings.WorkingFolderFor(@"D:\Docs\axKit", @"D:\Docs\axKit Claude", path => path == @"D:\Docs\axKit Claude"));
         Assert.Equal(@"D:\Docs\axKit\Claude", AiSettings.WorkingFolderFor(@"D:\Docs\axKit", @"D:\Docs\axKit Claude", _ => true));
 
-        missing.Enabled = true;
-        missing.Folders = [@"C:\notes", @" C:\notes ", string.Empty, @"C:\work"];
-        missing.Model = " ";
-        missing.ClaudePath = "fake-claude.cmd";
-        missing.WorkingFolder = " " + Path.Combine(temp.Path, "claude") + " ";
-        missing.Save(path);
+        Assert.True(AiSettings.Change(path, settings =>
+        {
+            settings.Enabled = true;
+            settings.Folders = [@"C:\notes", @" C:\notes ", string.Empty, @"C:\work"];
+            settings.Model = " ";
+            settings.ClaudePath = "fake-claude.cmd";
+            settings.WorkingFolder = " " + Path.Combine(temp.Path, "claude") + " ";
+        }));
         var text = File.ReadAllText(path);
         Assert.Contains("\"enabled\": true", text);
         Assert.DoesNotContain("\"folder\"", text);
@@ -155,7 +157,7 @@ public sealed class AiTests
             whole["folders"]!.AsArray().Add(@"C:\by-hand");
             whole["enabled"] = false;
         });
-        var edited = AiSettings.Read(path, out error);
+        var edited = AiSettings.Load(path, out error);
         Assert.Null(error);
         Assert.False(edited.Enabled);
         Assert.Equal([@"C:\notes", @"C:\work", @"C:\by-hand"], edited.Folders);

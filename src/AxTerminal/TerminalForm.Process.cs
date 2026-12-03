@@ -51,10 +51,12 @@ internal sealed partial class TerminalForm
             ? $"Shell started: {ShellName}, command line {commandLine}, in {_folder}"
             : $"Shell started: {ShellName} in {_folder}");
         _settings.RememberFolder(_folder);
-        _settings.Shell = ShellLauncher.Key(_shell);
-        _settings.CustomShell = _customShell;
-        _settings.UserShellName = _userShell?.Name;
-        SaveSettings();
+        var (folder, shell, custom, own) = (_folder, ShellLauncher.Key(_shell), _customShell, _userShell?.Name);
+        ChangeSettings<TerminalSettings>(settings =>
+        {
+            (settings.LastFolder, settings.Shell, settings.CustomShell, settings.UserShellName) = (folder, shell, custom, own);
+            settings.RecentFolders = [.. _settings.RecentFolders];
+        });
         _asks.Start();
         UpdateStatus();
         UpdateTitle();

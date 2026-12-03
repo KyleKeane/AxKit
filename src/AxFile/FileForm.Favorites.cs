@@ -93,7 +93,7 @@ public sealed partial class FileForm
         }
 
         _settings.RemoveFavorite(folder);
-        SaveSettings();
+        KeepFavorites();
         FillFavoritesPane();
         Announce("Removed from Favorites", true);
     }
@@ -116,7 +116,7 @@ public sealed partial class FileForm
         var before = _settings.Favorites.ToList();
         var lineOf = (string key) => int.Parse(key, System.Globalization.CultureInfo.InvariantCulture);
         _settings.Favorites = [.. moved.Keys.Select(key => before[lineOf(key)])];
-        SaveSettings();
+        KeepFavorites();
         FillFavoritesPane(before[lineOf(moved.Moved[0])]);
         Announce(moved.Said, true);
     }
@@ -140,8 +140,11 @@ public sealed partial class FileForm
         }
 
         var added = _settings.ToggleFavorite(folder);
-        SaveSettings();
+        KeepFavorites();
         FillFavoritesPane(added ? folder : null);
         Announce(added ? "Added to Favorites" : "Removed from Favorites", true);
     }
+
+    /// <summary>The favorites into the settings file, set whole from the window's own list (a list both windows changed is this window's whole).</summary>
+    private void KeepFavorites() => ChangeSettings<FileSettings>(settings => settings.Favorites = [.. _settings.Favorites]);
 }

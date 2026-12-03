@@ -47,8 +47,8 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axClaude and t
   calculator opens nothing. A path or any other argument is reported with the usage text (`AppHost`).
 - AC-1.2 `AxCalcApp.Run(args)` is the entry point (AX-1.7): the host's log (`axCalc.log`), crash handling, `--help`
   and `--version`, the settings (`axCalc.json`), then `CalcForm`.
-- AC-1.3 Several windows may be open; each keeps its own history while it runs, and the one closed last writes the
-  history it had into the settings file (AC-D4).
+- AC-1.3 Several windows may be open; each keeps its own history while it runs, and writes it whole into the settings
+  file with each answer and each clear, so the file holds the history of the window that answered last (AC-D4).
 
 ### AC-2 The window
 
@@ -217,7 +217,7 @@ fonts, the window's place, find and the update flow.
   (B-10). Hexadecimal, binary and octal come in as literals and as a reading key, which covers most of the need.
 - **AC-D4 One history in the settings file.** A calculator's history is small and personal; it lives in the settings
   file so that there is one file to read or delete, in the plain JSON every axKit file is (B-15). Two windows open at
-  once each keep their own while they run, and the last one closed wins, as with every other setting.
+  once each keep their own while they run, and the one that answered or cleared last wins.
 - **AC-D5 The arrow keys stay the field's.** Up in the field recalling the last expression is what many calculators
   do; the bundle's rule is that arrows never pull text into a field (the user's, 2026-10-20), so the way back is the
   history list and Enter.

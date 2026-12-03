@@ -330,9 +330,9 @@ public sealed partial class TaskForm
         if (_askedAction == mark)
         {
             _askedAction = null;
-            if (!forAiTool && !_askedActionForAiTool && _settings.AcceptAction(mark))
+            if (!forAiTool && !_askedActionForAiTool)
             {
-                SaveSettings();
+                ChangeSettings<TaskSettings>(settings => settings.AcceptAction(mark));
             }
 
             return true;
@@ -503,11 +503,7 @@ public sealed partial class TaskForm
             new OverlayChoice("Put it there &once", HandOver),
             new OverlayChoice("Put it there, and do not &ask again for this action", () =>
             {
-                if (_settings.AcceptAction(mark))
-                {
-                    SaveSettings();
-                }
-
+                ChangeSettings<TaskSettings>(settings => settings.AcceptAction(mark));
                 HandOver();
             }),
         ]).ByUser());
@@ -605,11 +601,7 @@ public sealed partial class TaskForm
             new OverlayChoice("Run it &once", () => RunNow(action, item, program, line, run)),
             new OverlayChoice("Run it, and do not &ask again for this action", () =>
             {
-                if (_settings.AcceptAction(mark))
-                {
-                    SaveSettings();
-                }
-
+                ChangeSettings<TaskSettings>(settings => settings.AcceptAction(mark));
                 RunNow(action, item, program, line, run);
             }),
         ]).ByUser());

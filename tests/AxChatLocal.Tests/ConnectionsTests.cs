@@ -115,8 +115,8 @@ public sealed class ConnectionsTests : IDisposable
     {
         var path = Path.Combine(_temp.Path, "axChatLocal.json");
         var settings = ChatSettings.Load(path, out _);
-        settings.Connections.Add(new KeptConnection { Name = "Work", Dialect = "llama.cpp server", Address = "http://127.0.0.1:9931", SystemPrompt = "Answer as the lighthouse keeper would." });
-        settings.Save(path);
+        Assert.True(settings.Change(path, changed => ((ChatSettings)changed).Connections =
+            [new KeptConnection { Name = "Work", Dialect = "llama.cpp server", Address = "http://127.0.0.1:9931", SystemPrompt = "Answer as the lighthouse keeper would." }]));
 
         var text = File.ReadAllText(path);
         Assert.DoesNotContain("lighthouse", text, StringComparison.OrdinalIgnoreCase);
@@ -130,10 +130,13 @@ public sealed class ConnectionsTests : IDisposable
     public void The_settings_keep_the_connections_and_the_server_and_never_a_key()
     {
         var path = Path.Combine(_temp.Path, "axChatLocal.json");
-        var settings = new ChatSettings { ServerProgram = @"C:\llama\llama-server.exe", ModelsFolder = @"C:\models", ChatModel = "qwen" };
-        Connections.Keep(settings.Connections, "llama.cpp server", "https://127.0.0.1:9931", "qwen", started: false);
-        settings.LastConnection = "llama.cpp server, 127.0.0.1";
-        settings.Save(path);
+        var settings = new ChatSettings();
+        Assert.True(settings.Change(path, changed =>
+        {
+            var chat = (ChatSettings)changed;
+            (chat.ServerProgram, chat.ModelsFolder, chat.ChatModel) = (@"C:\llama\llama-server.exe", @"C:\models", "qwen");
+            chat.LastConnection = Connections.Keep(chat.Connections, "llama.cpp server", "https://127.0.0.1:9931", "qwen", started: false);
+        }));
 
         var loaded = ChatSettings.Load(path, out var error);
         var text = File.ReadAllText(path);

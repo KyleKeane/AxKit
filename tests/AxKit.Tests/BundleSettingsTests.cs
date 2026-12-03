@@ -20,10 +20,14 @@ public sealed class BundleSettingsTests
     {
         using var temp = new TempFolder("bundle-settings-tests");
         var path = Path.Combine(temp.Path, "bundle.json");
-        Assert.False(BundleSettings.Load(path, () => ["{\"checkForUpdates\": false}"]).CheckForUpdates);
+        Assert.False(BundleSettings.Read(path, () => ["{\"checkForUpdates\": false}"]).CheckForUpdates);
 
-        new BundleSettings { CheckForUpdates = true }.Save(path);
-        Assert.True(BundleSettings.Load(path, () => ["{\"checkForUpdates\": false}"]).CheckForUpdates);
+        // The first change of another switch writes the update check the apps of before gave.
+        Assert.True(BundleSettings.Change(path, () => ["{\"checkForUpdates\": false}"], settings => settings.KeepEventLog = true));
+        Assert.False(BundleSettings.Read(path, () => []).CheckForUpdates);
+
+        Assert.True(BundleSettings.Change(path, () => [], settings => settings.CheckForUpdates = true));
+        Assert.True(BundleSettings.Read(path, () => ["{\"checkForUpdates\": false}"]).CheckForUpdates);
     }
 
     [Fact]
@@ -31,29 +35,25 @@ public sealed class BundleSettingsTests
     {
         // Review, 2026-11-27: the default is on, so a damaged or held file brought back a check the user had turned off.
         using var temp = new TempFolder("bundle-settings-tests");
-        var path = Path.Combine(temp.Path, "bundle.json");
-        new BundleSettings { CheckForUpdates = false }.Save(path);
+        var path = temp.File("bundle.json", "{ \"checkForUpdates\": false }");
         using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            Assert.False(BundleSettings.Load(path, () => []).CheckForUpdates);
+            Assert.False(BundleSettings.Read(path, () => []).CheckForUpdates);
         }
 
-        var damaged = Path.Combine(temp.Path, "damaged", "bundle.json");
-        Directory.CreateDirectory(Path.GetDirectoryName(damaged)!);
-        File.WriteAllText(damaged, "{ not json");
-        Assert.False(BundleSettings.Load(damaged, () => []).CheckForUpdates);
+        var damaged = temp.File(Path.Combine("damaged", "bundle.json"), "{ not json");
+        Assert.False(BundleSettings.Read(damaged, () => []).CheckForUpdates);
 
-        // One value that does not read: the rest is the file's, and the check stays off.
-        var partly = Path.Combine(temp.Path, "partly", "bundle.json");
-        Directory.CreateDirectory(Path.GetDirectoryName(partly)!);
-        File.WriteAllText(partly, "{ \"checkForUpdates\": \"no\", \"keepEventLog\": true }");
-        var read = BundleSettings.Load(partly, () => []);
+        // One value that does not read: the rest is the file's, and the check stays off, through a change of the other switch too.
+        var partly = temp.File(Path.Combine("partly", "bundle.json"), "{ \"checkForUpdates\": \"no\", \"keepEventLog\": true }");
+        var read = BundleSettings.Read(partly, () => []);
         Assert.False(read.CheckForUpdates);
         Assert.True(read.KeepEventLog);
+        Assert.True(BundleSettings.Change(partly, () => [], settings => settings.KeepEventLog = false));
+        Assert.False(BundleSettings.Read(partly, () => []).CheckForUpdates);
 
         // A file that reads is what it says.
-        var whole = Path.Combine(temp.Path, "whole", "bundle.json");
-        new BundleSettings { CheckForUpdates = true }.Save(whole);
-        Assert.True(BundleSettings.Load(whole, () => []).CheckForUpdates);
+        var whole = temp.File(Path.Combine("whole", "bundle.json"), "{ \"checkForUpdates\": true }");
+        Assert.True(BundleSettings.Read(whole, () => []).CheckForUpdates);
     }
 }

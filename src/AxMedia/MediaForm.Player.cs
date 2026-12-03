@@ -209,8 +209,7 @@ public sealed partial class MediaForm
             return;
         }
 
-        _settings.Speed = speed;
-        SaveSettings();
+        ChangeSettings<MediaSettings>(settings => settings.Speed = speed);
         UpdateStatusBar();
         Announce(MediaFiles.SpeedText(speed), true);
     }

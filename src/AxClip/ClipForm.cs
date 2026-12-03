@@ -66,9 +66,9 @@ public sealed class ClipForm : HotkeyForm
         _pauseItem = Add(options, new Command("&Pause recording", AxClipKeys.PauseRecording, TogglePause) { Mark = CommandMark.Change });
         options.DropDownItems.Add(Toggle("&Keep history between runs", settings.KeepHistory, v =>
         {
-            // CP-3.4: off, the file's history is emptied by the save that follows.
+            // CP-3.4: off, the file's history is emptied at once.
             _settings.KeepHistory = v;
-            _settings.Keep(_history.Items);
+            KeepHistoryNow();
         }));
         options.DropDownItems.Add(CreateTextMenu());
         options.DropDownItems.Add(CreateGeneralMenu(StartWithWindowsItem(), SayFirstMatchItem()));
@@ -145,14 +145,16 @@ public sealed class ClipForm : HotkeyForm
         }
     }
 
-    /// <summary>As the window hides: the timer stopped, and the history written when it is kept (CP-3.4).</summary>
-    protected override void OnHiding()
+    /// <summary>
+    /// The history into the settings file now, set whole from the window's own and encrypted once (CP-3.4): after
+    /// each item kept or removed while Keep history is on, after a clear, and when the option changes, which writes it
+    /// too. Off, the file holds no history.
+    /// </summary>
+    private void KeepHistoryNow()
     {
-        if (_settings.KeepHistory)
-        {
-            _settings.Keep(_history.Items);
-            SaveSettings();
-        }
+        _settings.Keep(_history.Items);
+        var (on, history, kept) = (_settings.KeepHistory, _settings.History, _settings.ProtectedHistory);
+        ChangeSettings<ClipSettings>(settings => (settings.KeepHistory, settings.History, settings.ProtectedHistory) = (on, [.. history], kept));
     }
 
     protected override void OnHandleCreated(EventArgs e)
@@ -168,12 +170,6 @@ public sealed class ClipForm : HotkeyForm
     {
         RemoveClipboardFormatListener(Handle);
         base.OnHandleDestroyed(e);
-    }
-
-    protected override void OnFormClosing(FormClosingEventArgs e)
-    {
-        _settings.Keep(_history.Items);
-        base.OnFormClosing(e);
     }
 
     protected override void WndProc(ref Message m)
@@ -250,6 +246,11 @@ public sealed class ClipForm : HotkeyForm
 
         var keep = Selected?.Text;
         _history.Add(text!, DateTime.Now);
+        if (_settings.KeepHistory)
+        {
+            KeepHistoryNow();
+        }
+
         Fill(keep);
     }
 
@@ -374,6 +375,11 @@ public sealed class ClipForm : HotkeyForm
         }
 
         Announce("Removed", true);
+        // Written after the word, so that the speech never waits on the file.
+        if (_settings.KeepHistory)
+        {
+            KeepHistoryNow();
+        }
     }
 
     private void ClearHistory()
@@ -388,8 +394,7 @@ public sealed class ClipForm : HotkeyForm
         ShowNotice(Notice.Ask("Clear the clipboard history?", count == 1 ? "Its item cannot be brought back." : $"Its {count} items cannot be brought back.", "C&lear", () =>
         {
             _history.Clear();
-            _settings.Keep(_history.Items);
-            SaveSettings();
+            KeepHistoryNow();
             // S-21: a copy of an unreadable settings file kept for mending would still hold the old history.
             try
             {

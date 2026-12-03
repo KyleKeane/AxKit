@@ -75,19 +75,22 @@ public sealed partial class ChatForm
     private void KeepConnection(Connection connection)
     {
         var address = connection.Address.AbsoluteUri.TrimEnd('/');
-        _settings.LastConnection = Connections.Keep(_settings.Connections, connection.Dialect.Name, address, connection.Model, connection.Started);
-        if (connection.Started)
+        var last = Connections.Keep(_settings.Connections, connection.Dialect.Name, address, connection.Model, connection.Started);
+        ChangeSettings<ChatSettings>(settings =>
         {
-            _settings.ChatModel = connection.Model;
-        }
-        else
-        {
-            _settings.Dialect = connection.Dialect.Name;
-            _settings.Address = address;
-            _settings.Model = connection.Model;
-        }
-
-        SaveSettings();
+            settings.Connections = [.. _settings.Connections];
+            settings.LastConnection = last;
+            if (connection.Started)
+            {
+                settings.ChatModel = connection.Model;
+            }
+            else
+            {
+                settings.Dialect = connection.Dialect.Name;
+                settings.Address = address;
+                settings.Model = connection.Model;
+            }
+        });
     }
 
     /// <summary>Session, Connect to (CH-2.4): the kept connections in the field's place, the one used last selected, and the form last; with none kept, the form.</summary>
@@ -184,17 +187,20 @@ public sealed partial class ChatForm
                 var promptChanged = text != connection.SystemPrompt;
                 connection.SystemPrompt = text;
                 var current = string.Equals(_settings.LastConnection, old, StringComparison.OrdinalIgnoreCase);
-                if (current)
+                if (current && _connection is not null)
                 {
-                    _settings.LastConnection = connection.Name;
-                    if (_connection is not null)
-                    {
-                        // CH-5.1: the connection in use sends its new system prompt from the next message.
-                        _conversation.SystemPrompt = text;
-                    }
+                    // CH-5.1: the connection in use sends its new system prompt from the next message.
+                    _conversation.SystemPrompt = text;
                 }
 
-                SaveSettings();
+                ChangeSettings<ChatSettings>(settings =>
+                {
+                    settings.Connections = [.. _settings.Connections];
+                    if (current)
+                    {
+                        settings.LastConnection = connection.Name;
+                    }
+                });
                 var renamed = old != connection.Name;
                 Announce(EventKind.Done, (renamed, promptChanged) switch
                 {
@@ -218,12 +224,15 @@ public sealed partial class ChatForm
             return;
         }
 
-        if (string.Equals(_settings.LastConnection, name, StringComparison.OrdinalIgnoreCase))
+        var wasLast = string.Equals(_settings.LastConnection, name, StringComparison.OrdinalIgnoreCase);
+        ChangeSettings<ChatSettings>(settings =>
         {
-            _settings.LastConnection = string.Empty;
-        }
-
-        SaveSettings();
+            settings.Connections = [.. _settings.Connections];
+            if (wasLast)
+            {
+                settings.LastConnection = string.Empty;
+            }
+        });
         Announce(EventKind.Done, "Removed " + name, true);
     }
 

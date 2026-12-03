@@ -341,9 +341,12 @@ public sealed class KeptConversationsTests : IDisposable
         Assert.False(fresh.KeepConversations);
         Assert.Equal(KeepFor.Month, fresh.KeepConversationsFor);
 
-        fresh.KeepConversations = true;
-        fresh.KeepConversationsFor = KeepFor.UntilRemoved;
-        fresh.Save(path);
+        Assert.True(fresh.Change(path, changed =>
+        {
+            var chat = (ChatSettings)changed;
+            chat.KeepConversations = true;
+            chat.KeepConversationsFor = KeepFor.UntilRemoved;
+        }));
         var text = File.ReadAllText(path);
         Assert.Contains("\"keepConversationsFor\": \"untilRemoved\"", text);
 

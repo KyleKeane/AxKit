@@ -111,8 +111,7 @@ public sealed class HelpForm : HotkeyForm
         var model = new ToolStripMenuItem("Conversation &model");
         _ = new ChoiceItems<string>(model, HelpSettings.Models.Select(choice => (choice.Model, choice.Label)), _settings.Model, chosen =>
         {
-            _settings.Model = chosen;
-            SaveSettings();
+            ChangeSettings<HelpSettings>(settings => settings.Model = chosen);
             Announce(FindConversation() != 0 ? $"{chosen}, from the conversation's next start: in its window, Session, End Claude and close this window, then the hotkey" : chosen, true);
         });
         options.DropDownItems.Add(model);
@@ -120,7 +119,7 @@ public sealed class HelpForm : HotkeyForm
         // ones; the item is all there is of it: no prompt, no reminder.
         options.DropDownItems.Add(Toggle("&Keep the conversation ready in the background", _settings.KeepConversationReady, v =>
         {
-            _settings.KeepConversationReady = v;
+            ChangeSettings<HelpSettings>(settings => settings.KeepConversationReady = v);
             Announce(v
                 ? "On: from axHelp's next start in the background, as at sign-in, Claude Code is started with it, may contact Anthropic then, and stays in memory"
                 : "Off: Claude Code starts at the first press of the hotkey; closing the conversation still hides it", true);
@@ -298,7 +297,7 @@ public sealed class HelpForm : HotkeyForm
 
     private void FillText() =>
         _text.Text = HelpText.Window(_settings.Key.ToString(), _settings.ScreenshotKey.ToString(), SecondHotkeyRegistered || !IsHandleCreated,
-            AiSettings.Read(AiSettings.DefaultPath, out _).ResolvedWorkingFolder()).ReplaceLineEndings("\r\n");
+            AiSettings.Load(AiSettings.DefaultPath, out _).ResolvedWorkingFolder()).ReplaceLineEndings("\r\n");
 
     // ---- the conversation (HE-2) ----
 
@@ -490,7 +489,7 @@ public sealed class HelpForm : HotkeyForm
     /// <summary>Ctrl+O: the newest screenshot in axPreview, whose reader gives the text in it; the window hidden first.</summary>
     private void OpenLastScreenshot()
     {
-        var folder = Path.Combine(AiSettings.Read(AiSettings.DefaultPath, out _).ResolvedWorkingFolder(), "screenshots");
+        var folder = Path.Combine(AiSettings.Load(AiSettings.DefaultPath, out _).ResolvedWorkingFolder(), "screenshots");
         var last = Directory.Exists(folder) ? Directory.GetFiles(folder, "*.png").OrderByDescending(file => file, StringComparer.Ordinal).FirstOrDefault() : null;
         if (last is null)
         {

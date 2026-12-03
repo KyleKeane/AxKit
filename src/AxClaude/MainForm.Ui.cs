@@ -104,7 +104,7 @@ internal sealed partial class MainForm
 
         speech.DropDownItems.Add(Toggle("Speak each &tool call", _settings.SpeakToolCalls, v =>
         {
-            _settings.SpeakToolCalls = v;
+            ChangeSettings<AppSettings>(s => s.SpeakToolCalls = v);
             _arrivals.Skip(_model.Lines);
         }));
         // FR-7.4a: the user's words that keep a reply line silent, one field, semicolons between them.
@@ -113,35 +113,35 @@ internal sealed partial class MainForm
 
         // FR-7.3a: each of the window's own status words, and Claude's bracketed notices, on or off.
         var announcements = new ToolStripMenuItem("&Announcements");
-        announcements.DropDownItems.Add(Toggle("\"&Ready\" when Claude starts", _settings.AnnounceReady, v => _settings.AnnounceReady = v));
+        announcements.DropDownItems.Add(Toggle("\"&Ready\" when Claude starts", _settings.AnnounceReady, v => ChangeSettings<AppSettings>(s => s.AnnounceReady = v)));
         // FR-7.3b: a turn Claude Code begins by itself, when work in the background ends, says so.
-        announcements.DropDownItems.Add(Toggle("\"Claude goes on by &itself\" when a turn starts that you did not send", _settings.AnnounceSelfStarted, v => _settings.AnnounceSelfStarted = v));
-        announcements.DropDownItems.Add(Toggle("\"&Sent\" and \"Queued\" after a message", _settings.AnnounceSent, v => _settings.AnnounceSent = v));
-        announcements.DropDownItems.Add(Toggle("\"Res&ponding\" when a reply starts", _settings.AnnounceResponding, v => _settings.AnnounceResponding = v));
-        announcements.DropDownItems.Add(Toggle("\"Question &closed\" when Claude closes one", _settings.AnnounceQuestionClosed, v => _settings.AnnounceQuestionClosed = v));
-        announcements.DropDownItems.Add(Toggle("Claude's own &notices, such as \"accept edits on\"", _settings.AnnounceClaudeNotices, v => _settings.AnnounceClaudeNotices = v));
+        announcements.DropDownItems.Add(Toggle("\"Claude goes on by &itself\" when a turn starts that you did not send", _settings.AnnounceSelfStarted, v => ChangeSettings<AppSettings>(s => s.AnnounceSelfStarted = v)));
+        announcements.DropDownItems.Add(Toggle("\"&Sent\" and \"Queued\" after a message", _settings.AnnounceSent, v => ChangeSettings<AppSettings>(s => s.AnnounceSent = v)));
+        announcements.DropDownItems.Add(Toggle("\"Res&ponding\" when a reply starts", _settings.AnnounceResponding, v => ChangeSettings<AppSettings>(s => s.AnnounceResponding = v)));
+        announcements.DropDownItems.Add(Toggle("\"Question &closed\" when Claude closes one", _settings.AnnounceQuestionClosed, v => ChangeSettings<AppSettings>(s => s.AnnounceQuestionClosed = v)));
+        announcements.DropDownItems.Add(Toggle("Claude's own &notices, such as \"accept edits on\"", _settings.AnnounceClaudeNotices, v => ChangeSettings<AppSettings>(s => s.AnnounceClaudeNotices = v)));
         options.DropDownItems.Add(announcements);
 
         // When Claude is done: the console window's menu; the word's switch is axClaude's own setting.
-        options.DropDownItems.Add(CreateDoneMenu("When Claude is &done", _settings.AnnounceBell, v => _settings.AnnounceBell = v));
+        options.DropDownItems.Add(CreateDoneMenu("When Claude is &done", _settings.AnnounceBell, v => ChangeSettings<AppSettings>(s => s.AnnounceBell = v)));
 
         // D33: with the list off, what Claude waits on is only announced, as before 1.4.0: no control area, no guard, no waiting screens.
         var questions = new ToolStripMenuItem("&Questions");
         questions.DropDownItems.Add(Toggle("&Answer from a list", _settings.QuestionNotices, v =>
         {
-            _settings.QuestionNotices = v;
+            ChangeSettings<AppSettings>(s => s.QuestionNotices = v);
             _model.DetectScreens = v;
             if (!v)
             {
                 CloseArea();
             }
         }));
-        questions.DropDownItems.Add(Toggle("&Go to them at once, interrupting speech", _settings.InterruptForQuestions, v => _settings.InterruptForQuestions = v));
+        questions.DropDownItems.Add(Toggle("&Go to them at once, interrupting speech", _settings.InterruptForQuestions, v => ChangeSettings<AppSettings>(s => s.InterruptForQuestions = v)));
         // Act for the AI tools: the review is the user's own check of what goes to Claude (docs/axKit/repairs.json R-04).
-        questions.DropDownItems.Add(Toggle("&Review answers before they go to Claude", _settings.ReviewAnswers, v => _settings.ReviewAnswers = v, CommandMark.Act));
+        questions.DropDownItems.Add(Toggle("&Review answers before they go to Claude", _settings.ReviewAnswers, v => ChangeSettings<AppSettings>(s => s.ReviewAnswers = v), CommandMark.Act));
         // D33, 2026-11-12: what Claude asks for itself, about itself, can be left unheard.
-        questions.DropDownItems.Add(Toggle("&Dismiss Claude's feedback surveys unheard", _settings.DismissSurveys, v => _settings.DismissSurveys = v));
-        questions.DropDownItems.Add(Toggle("&Open Claude's feedback drafts by themselves", _settings.OpenFeedbackDrafts, v => _settings.OpenFeedbackDrafts = v));
+        questions.DropDownItems.Add(Toggle("&Dismiss Claude's feedback surveys unheard", _settings.DismissSurveys, v => ChangeSettings<AppSettings>(s => s.DismissSurveys = v)));
+        questions.DropDownItems.Add(Toggle("&Open Claude's feedback drafts by themselves", _settings.OpenFeedbackDrafts, v => ChangeSettings<AppSettings>(s => s.OpenFeedbackDrafts = v)));
         options.DropDownItems.Add(questions);
         // FR-14: Claude Code's own settings, written into its user settings file at the user's choice; a submenu of
         // Options, since they are settings, and one level deep (bundle AX-9.1).
@@ -156,7 +156,7 @@ internal sealed partial class MainForm
         options.DropDownItems.Add(CreateTextMenu(TranscriptTextItems()));
         options.DropDownItems.Add(CreateGeneralMenu(Toggle("&Keep recordings and exported conversations out of git", _settings.KeepFilesOutOfGit, v =>
         {
-            _settings.KeepFilesOutOfGit = v;
+            ChangeSettings<AppSettings>(s => s.KeepFilesOutOfGit = v);
             KeepFilesOutOfGit();
         }, CommandMark.Act))); // Writes into the project repository's exclude file: act for the AI tools (R-04).
         // What only a developer or a bug report needs (FR-12.3, FR-13.3, FR-9.2), in one place. Since 2026-11-15 also
@@ -191,8 +191,8 @@ internal sealed partial class MainForm
             "A reply line holding one of these words is shown in the conversation and not spoken. Case does not matter. Put a semicolon between them; leave the field empty to speak every line.",
             "&Words, separated by semicolons", "Words that keep a reply line silent", SpeechFilter.Text(_settings.SilentWords), "&Save", text =>
             {
-                _settings.SilentWords = SpeechFilter.Words(text);
-                SaveSettings();
+                var words = SpeechFilter.Words(text);
+                ChangeSettings<AppSettings>(s => s.SilentWords = [.. words]);
                 Announce(_settings.SilentWords.Count switch
                 {
                     0 => "Every reply line is spoken",
@@ -204,10 +204,9 @@ internal sealed partial class MainForm
     /// <summary>Options → Speech → Speak replies: a mode (FR-7.4): speech starts with what arrives next.</summary>
     private void SetReplySpeech(ReplySpeechMode mode)
     {
-        _settings.ReplySpeech = mode;
+        ChangeSettings<AppSettings>(s => s.ReplySpeech = mode);
         _replySpeechItems?.Check(mode);
         _arrivals.Skip(_model.Lines);
-        SaveSettings();
         Announce(MenuText.Plain(ReplySpeechChoices.First(c => c.Mode == mode).Text), true);
     }
 }

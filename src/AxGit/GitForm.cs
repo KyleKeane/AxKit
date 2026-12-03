@@ -458,7 +458,8 @@ public sealed partial class GitForm : ItemForm
     {
         if (_settings.Trust(root, identity))
         {
-            SaveSettings();
+            // Made on the file's list too, so another window's answers stay.
+            ChangeSettings<GitSettings>(settings => settings.Trust(root, identity));
         }
 
         Announce("Trusted", true);
@@ -570,7 +571,7 @@ public sealed partial class GitForm : ItemForm
         TextPane.AccessibleName = "Details";
         SetTitle(Opened.At(root));
         _settings.RememberRepository(root);
-        SaveSettings();
+        ChangeSettings<GitSettings>(settings => settings.RecentRepositories = [.. _settings.RecentRepositories]);
         Log.Info($"Opened {root}");
         if (read)
         {

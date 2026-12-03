@@ -41,14 +41,19 @@ public sealed class TemplateSettings : HotkeySettings
     public static TemplateSettings Load(string path, out string? error)
     {
         var settings = SettingsFile.Load<TemplateSettings>(path, out error);
-        settings.SanitizeHotkey();
-        settings.RecentTemplates = [.. (settings.RecentTemplates ?? []).Where(name => !string.IsNullOrWhiteSpace(name)).Take(20)];
-        if (!GiveBackChoices.Contains(settings.GiveBackMs))
-        {
-            settings.GiveBackMs = DefaultGiveBackMs;
-        }
+        settings.Sanitize();
         return settings;
     }
 
-    public override void Save(string path) => SettingsFile.Save(path, this);
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<TemplateSettings>(path, settings => { settings.Sanitize(); change(settings); });
+
+    private void Sanitize()
+    {
+        SanitizeHotkey();
+        RecentTemplates = [.. (RecentTemplates ?? []).Where(name => !string.IsNullOrWhiteSpace(name)).Take(20)];
+        if (!GiveBackChoices.Contains(GiveBackMs))
+        {
+            GiveBackMs = DefaultGiveBackMs;
+        }
+    }
 }

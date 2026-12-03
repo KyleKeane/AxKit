@@ -17,7 +17,7 @@ public class SettingsTests
             settings.RememberFolder(@"C:\two");
             settings.RememberFolder(@"c:\ONE");
             settings.Window = new WindowPlacement { X = 10, Y = 20, Width = 800, Height = 600, Maximized = true };
-            settings.Save(path);
+            SettingsText.Write(path, settings);
 
             var loaded = AppSettings.Load(path, out var error);
             Assert.Null(error);
@@ -97,7 +97,8 @@ public class SettingsTests
             Assert.True(missing.GroundInSessionFile);
             Assert.Equal("on", missing.EventCore);
 
-            missing.Save(path);
+            // A change of nothing over no file writes the defaults (Open settings file).
+            Assert.True(missing.Change(path, _ => { }));
             var text = File.ReadAllText(path);
             Assert.Contains("\"claudeHooks\": false", text);
             Assert.Contains("\"groundInSessionFile\": true", text);
@@ -137,7 +138,7 @@ public class SettingsTests
             Assert.Null(error);
             Assert.Equal(AppSettings.SourceStream, missing.ClaudeSource);
             Assert.False(missing.ClaudeSourceChosen);
-            missing.Save(path);
+            Assert.True(missing.Change(path, _ => { }));
             Assert.Contains("\"claudeSource\": \"stream\"", File.ReadAllText(path));
 
             // A file written with the old default says the screen and holds no mark: nobody chose it, so it is the stream.
@@ -145,12 +146,12 @@ public class SettingsTests
             Assert.Equal(AppSettings.SourceStream, AppSettings.Load(path, out error).ClaudeSource);
             Assert.Null(error);
 
-            // The user's own choice of the screen holds, in any case, and is written back as it was.
+            // The user's own choice of the screen holds, in any case, and a change of another setting keeps it.
             File.WriteAllText(path, """{ "claudeSource": " Screen ", "claudeSourceChosen": true }""");
             var chosen = AppSettings.Load(path, out error);
             Assert.Equal(AppSettings.SourceScreen, chosen.ClaudeSource);
             Assert.True(chosen.ClaudeSourceChosen);
-            chosen.Save(path);
+            Assert.True(chosen.Change(path, settings => ((AppSettings)settings).SpeakToolCalls = true));
             Assert.Equal(AppSettings.SourceScreen, AppSettings.Load(path, out error).ClaudeSource);
 
             File.WriteAllText(path, """{ "claudeSource": " Stream ", "claudeSourceChosen": true }""");

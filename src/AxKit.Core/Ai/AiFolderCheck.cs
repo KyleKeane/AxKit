@@ -110,7 +110,7 @@ public static class AiFolderCheck
     /// <summary>The obeyed files that are not on the accepted list of this folder with the hash they have now: new ones and changed ones.</summary>
     public static IReadOnlyList<ObeyedFile> NewOrChanged(string folder, string acceptedFile, IReadOnlyList<(string Path, string Text)> written)
     {
-        var accepted = AcceptedOf(Load(acceptedFile, toChange: false), folder)?.Files ?? [];
+        var accepted = AcceptedOf(Sound(SettingsFile.Load<AiFolderAccepted>(acceptedFile, out _)), folder)?.Files ?? [];
         return Obeyed(folder, written)
             .Where(file => !accepted.Any(known => Same(known.Path, file.Path) && known.Hash == file.Hash))
             .ToList();
@@ -121,12 +121,10 @@ public static class AiFolderCheck
     /// shown, so that one changed since is named again, and the list is written. False when it could not be
     /// written; the answer still counts for this start.
     /// </summary>
-    public static bool Accept(string folder, string acceptedFile, IReadOnlyList<ObeyedFile> files)
-    {
-        try
+    public static bool Accept(string folder, string acceptedFile, IReadOnlyList<ObeyedFile> files) =>
+        SettingsFile.Change<AiFolderAccepted>(acceptedFile, list =>
         {
-            var list = Load(acceptedFile, toChange: true);
-            var entry = AcceptedOf(list, folder);
+            var entry = AcceptedOf(Sound(list), folder);
             if (entry is null)
             {
                 entry = new AcceptedFolder { Folder = Path.GetFullPath(folder) };
@@ -138,15 +136,7 @@ public static class AiFolderCheck
                 entry.Files.RemoveAll(known => Same(known.Path, file.Path));
                 entry.Files.Add(file);
             }
-
-            return SettingsFile.Save(acceptedFile, list);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Log.Error("The list of files accepted in Claude's working folder could not be written: " + ex.Message);
-            return false;
-        }
-    }
+        });
 
     /// <summary>
     /// The notice's text (AH-7.8): how many, their names one a line (the first <see cref="NamesShown"/>), that
@@ -176,14 +166,9 @@ public static class AiFolderCheck
         return text.ToString();
     }
 
-    /// <summary>
-    /// The accepted list read; empty when it is missing or cannot be read. Loaded with this window's view of the file
-    /// when it is changed and saved next (<paramref name="toChange"/>), read without it when it is only looked at
-    /// (R-62, <see cref="SettingsFile.Read{T}"/>).
-    /// </summary>
-    private static AiFolderAccepted Load(string acceptedFile, bool toChange)
+    /// <summary>The accepted list as read (empty when it is missing or cannot be read), its entries without a folder, a file or a hash left out.</summary>
+    private static AiFolderAccepted Sound(AiFolderAccepted list)
     {
-        var list = toChange ? SettingsFile.Load<AiFolderAccepted>(acceptedFile, out _) : SettingsFile.Read<AiFolderAccepted>(acceptedFile, out _, out _);
         list.Folders = (list.Folders ?? []).Where(entry => entry is { Folder: not null, Files: not null } && entry.Files.All(file => file is { Path: not null, Hash: not null })).ToList();
         return list;
     }

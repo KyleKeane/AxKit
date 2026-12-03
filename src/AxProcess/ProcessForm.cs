@@ -466,11 +466,7 @@ public sealed class ProcessForm : ItemForm
     protected override int SortChoice
     {
         get => Array.IndexOf(Orders, _settings.SortBy);
-        set
-        {
-            _settings.SortBy = Orders[value];
-            SaveSettings();
-        }
+        set => ChangeSettings<ProcessSettings>(settings => settings.SortBy = Orders[value]);
     }
 
     protected override bool OrdersRowsItself => true;

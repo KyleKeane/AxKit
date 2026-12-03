@@ -76,9 +76,12 @@ public sealed class CalcForm : ConversationForm
         options.DropDownItems.Add(angles);
         options.DropDownItems.Add(Toggle("&Keep history between runs", settings.KeepHistory, v =>
         {
-            // AC-9.1: off, the file holds no history from the save that follows.
-            _settings.KeepHistory = v;
-            _settings.Keep(_entries, _calculator.Variables);
+            // AC-9.1: off, the file holds no history from this change on.
+            ChangeSettings<CalcSettings>(s =>
+            {
+                s.KeepHistory = v;
+                s.Keep(_entries, _calculator.Variables);
+            });
         }));
         options.DropDownItems.Add(CreateTextMenu());
         options.DropDownItems.Add(CreateGeneralMenu());
@@ -134,13 +137,6 @@ public sealed class CalcForm : ConversationForm
     /// <summary>Ctrl+S, the bundle's save key: the history as a text file (AC-5.5).</summary>
     protected override void SaveCommand() => SaveHistory();
 
-    protected override void OnFormClosing(FormClosingEventArgs e)
-    {
-        // AC-9.1: the history and the variables into the settings, which the base then writes.
-        _settings.Keep(_entries, _calculator.Variables);
-        base.OnFormClosing(e);
-    }
-
     // ---- the answer (AC-3, AC-6) ----
 
     /// <summary>Enter in the field: the answer said and added to the history, the field emptied; an error said and the field kept to mend.</summary>
@@ -171,6 +167,8 @@ public sealed class CalcForm : ConversationForm
         Input.Clear();
         UpdateStatus();
         Announce(answer.Spoken, true);
+        // Written after the answer is said, so that the speech never waits on the file.
+        SaveState();
     }
 
     private void ClearField()
@@ -352,19 +350,14 @@ public sealed class CalcForm : ConversationForm
     private void SetDegrees(bool degrees)
     {
         _calculator.Degrees = degrees;
-        _settings.Degrees = degrees;
+        ChangeSettings<CalcSettings>(s => s.Degrees = degrees);
         UpdateAngles();
         UpdateStatus();
-        SaveSettings();
         Announce(degrees ? "Degrees" : "Radians", true);
     }
 
     private void UpdateAngles() => _angles.Check(_calculator.Degrees);
 
-    /// <summary>The history and the variables into the settings file now: after a clear, which should not come back after a crash.</summary>
-    private void SaveState()
-    {
-        _settings.Keep(_entries, _calculator.Variables);
-        SaveSettings();
-    }
+    /// <summary>The history and the variables into the settings file now, set whole from the window's own: after an answer and after a clear.</summary>
+    private void SaveState() => ChangeSettings<CalcSettings>(s => s.Keep(_entries, _calculator.Variables));
 }

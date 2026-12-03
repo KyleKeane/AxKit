@@ -15,4 +15,14 @@ internal static class SettingsText
         change(whole);
         File.WriteAllText(path, whole.ToJsonString());
     }
+
+    /// <summary>
+    /// A file set up from a settings object, every member of it, in the bundle's JSON (the folder made too): a file
+    /// as another version or a hand left it. A window writes only what a change touched (<c>SettingsFile.Change</c>).
+    /// </summary>
+    public static void Write(string path, object settings)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(settings, settings.GetType(), AxKit.Core.SettingsFile.JsonOptions));
+    }
 }

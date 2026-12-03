@@ -381,6 +381,9 @@ public sealed class MCPForm : ItemForm
 
     protected override string? RefusedName(ItemRow row, string name) => RefusedOwnName(name);
 
+    /// <summary>Your servers into the settings file, set whole from the window's own list (a list both windows changed is this window's whole): after each change and each undo.</summary>
+    private void KeepServers() => ChangeSettings<MCPSettings>(settings => settings.Servers = [.. _settings.Servers]);
+
     protected override void RenameTo(ItemRow row, string name)
     {
         if (row.Tag is not McpServer { Own: true } server || OwnOf(server) is not { } own)
@@ -390,13 +393,13 @@ public sealed class MCPForm : ItemForm
 
         var before = own.Name;
         own.Name = name.Trim();
-        SaveSettings();
+        KeepServers();
         ReadAndFill(ServerSources.Own + ": " + own.Name);
         Announce($"Renamed to {own.Name}", true);
         _undo = (() =>
         {
             own.Name = before;
-            SaveSettings();
+            KeepServers();
             ReadAndFill(ServerSources.Own + ": " + before);
         }, $"renamed {before} to {name.Trim()}");
     }
@@ -433,7 +436,7 @@ public sealed class MCPForm : ItemForm
                 _settings.Servers.Remove(own);
             }
 
-            SaveSettings();
+            KeepServers();
             Selection.Clear();
             ReadAndFill(null);
             Announce($"Removed {Count(removed.Count, "server")}", true);
@@ -444,7 +447,7 @@ public sealed class MCPForm : ItemForm
                     _settings.Servers.Insert(Math.Clamp(at, 0, _settings.Servers.Count), own);
                 }
 
-                SaveSettings();
+                KeepServers();
                 ReadAndFill(removed.Count > 0 ? removed[0].Server.Key : null);
             }, $"removed {Count(removed.Count, "server")}");
         }).ByUser());
@@ -473,13 +476,13 @@ public sealed class MCPForm : ItemForm
                     LetGo(server);
                     var at = _settings.Servers.IndexOf(own);
                     _settings.Servers.Remove(own);
-                    SaveSettings();
+                    KeepServers();
                     ReadAndFill(null);
                     Announce($"Removed {server.Name}", true);
                     _undo = (() =>
                     {
                         _settings.Servers.Insert(Math.Clamp(at, 0, _settings.Servers.Count), own);
-                        SaveSettings();
+                        KeepServers();
                         ReadAndFill(server.Key);
                     }, $"removed {server.Name}");
                 }).ByUser());
@@ -517,13 +520,13 @@ public sealed class MCPForm : ItemForm
             {
                 var own = new OwnServer { Name = name.Text.Trim(), CommandLine = command.Text.Trim(), Folder = folder.Text.Trim().Length == 0 ? null : folder.Text.Trim() };
                 _settings.Servers.Add(own);
-                SaveSettings();
+                KeepServers();
                 ReadAndFill(ServerSources.Own + ": " + own.Name);
                 Announce($"Added {own.Name}", true);
                 _undo = (() =>
                 {
                     _settings.Servers.Remove(own);
-                    SaveSettings();
+                    KeepServers();
                     ReadAndFill(null);
                 }, $"added {own.Name}");
             },

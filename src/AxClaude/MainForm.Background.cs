@@ -1,3 +1,4 @@
+using AxClaude.Core;
 using AxClaude.Core.Transcript;
 using AxKit.Core.Events;
 using AxKit.Forms;
@@ -175,18 +176,18 @@ internal sealed partial class MainForm
     private ToolStripMenuItem CreateBackgroundMenu()
     {
         var menu = new ToolStripMenuItem("&Background work");
-        menu.DropDownItems.Add(Toggle("Play a &sound when background work starts and ends", _settings.SoundOnBackgroundWork, v => _settings.SoundOnBackgroundWork = v));
+        menu.DropDownItems.Add(Toggle("Play a &sound when background work starts and ends", _settings.SoundOnBackgroundWork, v => ChangeSettings<AppSettings>(s => s.SoundOnBackgroundWork = v)));
         menu.DropDownItems.Add(Toggle("Play a sound &while background work runs", _settings.BackgroundPulse, v =>
         {
-            _settings.BackgroundPulse = v;
+            ChangeSettings<AppSettings>(s => s.BackgroundPulse = v);
             FollowBackgroundChords();
         }));
-        menu.DropDownItems.Add(Toggle("Sa&y background work as it starts and ends", _settings.SayBackgroundWork, v => _settings.SayBackgroundWork = v));
+        menu.DropDownItems.Add(Toggle("Sa&y background work as it starts and ends", _settings.SayBackgroundWork, v => ChangeSettings<AppSettings>(s => s.SayBackgroundWork = v)));
         // The user's decision of 2026-11-15, "an option, hidden at first": the rows shown, never spoken. Applied to the
         // screen as it stands at once (a frame end now, as the quiet timer gives one), not at Claude Code's next redraw.
         menu.DropDownItems.Add(Toggle("Show Claude Code's live &progress rows in the conversation", _settings.ShowProgressRows, v =>
         {
-            _settings.ShowProgressRows = v;
+            ChangeSettings<AppSettings>(s => s.ShowProgressRows = v);
             _model.ShowProgressRows = v;
             _model.EndFrame();
         }));
@@ -203,9 +204,8 @@ internal sealed partial class MainForm
 
     private void SetPauseSeconds(int seconds)
     {
-        _settings.BackgroundChordPauseSeconds = seconds;
+        ChangeSettings<AppSettings>(s => s.BackgroundChordPauseSeconds = seconds);
         _pauseItems?.Check(seconds);
-        SaveSettings();
         // The menu closes on a choice, so the choice is said (AX-6.4).
         Announce(AxKit.Core.MenuText.Plain(PauseChoice(seconds)), true);
     }

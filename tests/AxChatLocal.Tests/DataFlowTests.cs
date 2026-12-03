@@ -32,11 +32,11 @@ public sealed class DataFlowTests
     private static readonly Regex NotOutside = new(@"\b_transcript\.Send\(", RegexOptions.CultureInvariant);
 
     /// <summary>
-    /// What writes to the disk: a call of File, Directory, SafeFile, UserSecret or a settings save, also as a method
+    /// What writes to the disk: a call of File, Directory, SafeFile, UserSecret or a change of the settings file, also as a method
     /// group; a stream for writing; FileInfo's writes; RandomAccess's writes; Windows' own file functions by P/Invoke.
     /// </summary>
     private static readonly Regex WritePattern = new(
-        @"\bFile\.(Write|Append|Create|Delete|Move|Copy|Replace|Open|SetAttributes|Encrypt|Decrypt)\w*\b|\bSafeFile\.\w+|\bUserSecret\.Protect\b|\bSettingsFile\.Save\b|\bDirectory\.(CreateDirectory|Delete|Move)\b"
+        @"\bFile\.(Write|Append|Create|Delete|Move|Copy|Replace|Open|SetAttributes|Encrypt|Decrypt)\w*\b|\bSafeFile\.\w+|\bUserSecret\.Protect\b|\bSettingsFile\.Change\b|\bDirectory\.(CreateDirectory|Delete|Move)\b"
         + @"|new StreamWriter\(|new FileStream\(|\b(FileStream|StreamWriter)\s+\w+\s*=\s*new\s*\("
         + @"|\.(MoveTo|AppendText|OpenWrite|CreateText|Encrypt|Decrypt)\(|\.Delete\(\)|\bRandomAccess\.Write\w*\b"
         + @"|\b(DeleteFile|MoveFile|MoveFileEx|CopyFile|ReplaceFile|WriteFile|CreateFile|SetFileInformationByHandle|RemoveDirectory)W?\(",
@@ -135,7 +135,7 @@ public sealed class DataFlowTests
             "var process = new Process();",
             "using var read = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);",
             "// Data written, the settings: a place the file declares.",
-            "SettingsFile.Save(path, this);",
+            "SettingsFile.Change<ChatSettings>(path, change);",
         ]);
 
         var (problems, written) = Check([planted], flow);

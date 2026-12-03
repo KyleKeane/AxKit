@@ -143,8 +143,8 @@ internal sealed partial class MainForm
 
     /// <summary>
     /// The window put away: hidden, silent (announcements dropped, the sounds and the music muted, reply speech that
-    /// waited dropped), the settings saved since the process may now run for days, and the foreground given back by
-    /// the rule. Claude Code and the conversation are untouched; no question is asked, since nothing ends.
+    /// waited dropped), and the foreground given back by the rule; the settings need no save, each change was written as
+    /// it was made. Claude Code and the conversation are untouched; no question is asked, since nothing ends.
     /// </summary>
     private void PutAwayNow()
     {
@@ -155,7 +155,6 @@ internal sealed partial class MainForm
         _heldLines.Clear();
         // The core drops what it held for speech, as the lines above drop this code's (MainForm.Flow.cs).
         FlowActed(UserAction.PutAway);
-        SaveSettings();
         Hide();
         _front.GiveBack(Handle);
     }

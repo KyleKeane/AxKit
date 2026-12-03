@@ -56,7 +56,7 @@ public static class EventLogger
                 _settingsStamp = stamp;
                 // Read without taking the file as this process's view (R-62; the second look at 07535342, M1, of its kind):
                 // a Load here would make this process's next save of the bundle's settings undo another's changes.
-                _on = stamp != DateTime.MinValue && SettingsFile.Read<BundleSettings>(path, out _, out _).KeepEventLog;
+                _on = stamp != DateTime.MinValue && SettingsFile.Load<BundleSettings>(path, out _).KeepEventLog;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

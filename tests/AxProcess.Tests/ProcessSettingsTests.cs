@@ -14,8 +14,7 @@ public sealed class ProcessSettingsTests
         Assert.Null(error);
         Assert.Equal(ProcessSort.Memory, settings.SortBy);
 
-        settings.SortBy = ProcessSort.Name;
-        settings.Save(path);
+        Assert.True(settings.Change(path, changed => ((ProcessSettings)changed).SortBy = ProcessSort.Name));
         Assert.Equal(ProcessSort.Name, ProcessSettings.Load(path, out _).SortBy);
 
         File.WriteAllText(path, """{ "sortBy": 42 }""");

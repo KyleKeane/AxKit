@@ -61,7 +61,8 @@ public sealed class RecentlyClosedTests
         try
         {
             Assert.Empty(RecentlyClosed.Read(file));
-            RecentlyClosed.Write(file, [new("axDown", @"C:\work\a.md"), new("axClaude", @"C:\work")]);
+            Assert.True(RecentlyClosed.Remember(file, "axClaude", @"C:\work"));
+            Assert.True(RecentlyClosed.Remember(file, "axDown", @"C:\work\a.md"));
             var read = RecentlyClosed.Read(file);
             Assert.Equal(["axDown", "axClaude"], read.Select(i => i.App));
             Assert.Equal(@"C:\work", read[1].Path);
@@ -114,7 +115,7 @@ public sealed class RecentlyClosedTests
         try
         {
             var threads = Enumerable.Range(0, 8)
-                .Select(i => new Thread(() => Assert.True(RecentlyClosed.Remember(file, "axDown", $@"C:\work\{i}.md", waitMilliseconds: 30000))))
+                .Select(i => new Thread(() => Assert.True(RecentlyClosed.Remember(file, "axDown", $@"C:\work\{i}.md"))))
                 .ToList();
             threads.ForEach(thread => thread.Start());
             threads.ForEach(thread => thread.Join());
@@ -139,7 +140,7 @@ public sealed class RecentlyClosedTests
             using var release = new ManualResetEventSlim();
             var holder = new Thread(() =>
             {
-                using var mutex = new Mutex(false, RecentlyClosed.MutexName(file));
+                using var mutex = new Mutex(false, SettingsFile.MutexName(file));
                 mutex.WaitOne();
                 taken.Set();
                 release.Wait();
@@ -149,7 +150,7 @@ public sealed class RecentlyClosedTests
             taken.Wait();
             try
             {
-                Assert.False(RecentlyClosed.Remember(file, "axDown", @"C:\work\b.md", waitMilliseconds: 50));
+                Assert.False(RecentlyClosed.Remember(file, "axDown", @"C:\work\b.md"));
             }
             finally
             {

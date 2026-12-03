@@ -18,7 +18,7 @@ public sealed class McpSettings
 /// again at every connection so that turning it off in one window ends every program's access at its next call. The
 /// two switches are the permission (the maintainer's decision of 2026-12-02): while the first is on, any program of
 /// this Windows account can read axKit's windows, and with the second run their commands; no AI tool is allowed one
-/// by one, and none is remembered. The file is written whole through <see cref="SettingsFile"/> and is plain data
+/// by one, and none is remembered. The file is changed through <see cref="SettingsFile.Change{T}"/> and is plain data
 /// (bundle AX-5.6): what it says is used, whoever wrote it. The pure parts are tested in <c>tests/AxKit.Tests</c>.
 /// </summary>
 public static class McpAccess
@@ -29,16 +29,8 @@ public static class McpAccess
     /// <summary>The setting as its file holds it; both switches off when there is no file.</summary>
     public static McpSettings Load() => Load(AppPaths.McpFile);
 
-    /// <summary>
-    /// The setting in <paramref name="file"/>, read without being taken as this window's view (R-62,
-    /// <see cref="SettingsFile.Read{T}"/>): the menus, the broker's thread and the channel only look at it, and a load
-    /// there made a window's next change of it write its old values over another window's. A change loads it with the
-    /// view first (<see cref="ToChange"/>).
-    /// </summary>
-    public static McpSettings Load(string file) => SettingsFile.Read<McpSettings>(file, out _, out _);
-
-    /// <summary>The setting loaded to be changed and saved at once: the file taken as this window's view (R-62), so that the save keeps what another window saved since.</summary>
-    private static McpSettings ToChange() => SettingsFile.Load<McpSettings>(AppPaths.McpFile, out _);
+    /// <summary>The setting in <paramref name="file"/>; both switches off when there is none.</summary>
+    public static McpSettings Load(string file) => SettingsFile.Load<McpSettings>(file, out _);
 
     public static bool Enabled => Load().Enabled;
 
@@ -61,29 +53,22 @@ public static class McpAccess
     }
 
     /// <summary>MC-7.2: the switch Let AI tools run commands, written.</summary>
-    public static void SetRunCommands(bool on)
-    {
-        var settings = ToChange();
-        settings.RunCommands = on;
-        Save(settings);
-    }
+    public static void SetRunCommands(bool on) => Change(AppPaths.McpFile, settings => settings.RunCommands = on);
 
     /// <summary>The access on or off, written.</summary>
-    public static void SetEnabled(bool enabled) => Save(Switched(ToChange(), enabled));
+    public static void SetEnabled(bool enabled) => Change(AppPaths.McpFile, settings => Switched(settings, enabled));
 
-    private static void Save(McpSettings settings) => Write(AppPaths.McpFile, settings);
-
-    /// <summary>What <see cref="Write"/> throws with when the file was passed over: the callers put "was not changed" before it.</summary>
+    /// <summary>What <see cref="Change"/> throws with when nothing was written: the callers put "was not changed" before it.</summary>
     public const string NotWritten = "the setting's file could not be opened a moment ago, so it is left as it was. Try again.";
 
     /// <summary>
-    /// A setting's file written. Throws <see cref="IOException"/> when nothing was written, because the file was there
-    /// and could not be opened at the load just before (repairs.md R-51): "AI tools off" and the run switch are never
-    /// said of a file that still says otherwise (review, 2026-11-27). What another window wrote meanwhile is kept (R-62).
+    /// One change of a setting's file (<see cref="SettingsFile.Change{T}"/>). Throws <see cref="IOException"/> when
+    /// nothing was written (the file held, unreadable or read-only; repairs.md R-51): "AI tools off" and the run switch
+    /// are never said of a file that still says otherwise (review, 2026-11-27).
     /// </summary>
-    public static void Write(string file, McpSettings settings)
+    public static void Change(string file, Action<McpSettings> change)
     {
-        if (!SettingsFile.Save(file, settings))
+        if (!SettingsFile.Change(file, change))
         {
             throw new IOException(NotWritten);
         }

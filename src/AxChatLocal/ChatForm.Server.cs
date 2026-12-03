@@ -447,8 +447,7 @@ public sealed partial class ChatForm
             return false;
         }
 
-        _settings.ServerProgram = chosen;
-        SaveSettings();
+        ChangeSettings<ChatSettings>(settings => settings.ServerProgram = chosen);
         Announce(EventKind.Done, "The server program is " + Path.GetFileName(chosen), true);
         return true;
     }
@@ -461,8 +460,7 @@ public sealed partial class ChatForm
             return false;
         }
 
-        _settings.ModelsFolder = chosen;
-        SaveSettings();
+        ChangeSettings<ChatSettings>(settings => settings.ModelsFolder = chosen);
         Announce(EventKind.Done, "The model folder is " + Path.GetFileName(chosen.TrimEnd('\\')), true);
         return true;
     }

@@ -243,8 +243,8 @@ public sealed class LauncherForm : HotkeyForm
             return null;
         }
 
-        _settings.RecentTemplates = TemplateMatch.Used(_settings.RecentTemplates, template.Title);
-        SaveSettings();
+        var recent = TemplateMatch.Used(_settings.RecentTemplates, template.Title);
+        ChangeSettings<TemplateSettings>(settings => settings.RecentTemplates = [.. recent]);
         return text;
     }
 
@@ -265,8 +265,7 @@ public sealed class LauncherForm : HotkeyForm
             var said = (choice < 1000 ? words.Insert(2, "&") : "&" + words) + (choice == TemplateSettings.DefaultGiveBackMs ? ", the default" : "");
             var item = CommandPalette.Marked(new ToolStripMenuItem(said, null, (_, _) =>
             {
-                _settings.GiveBackMs = choice;
-                SaveSettings();
+                ChangeSettings<TemplateSettings>(settings => settings.GiveBackMs = choice);
                 Announce($"The clipboard comes back {TemplateSettings.SaidWait(choice)} after a template is put in", true);
             }), CommandMark.Change);
             menu.DropDownItems.Add(item);

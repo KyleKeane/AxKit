@@ -108,7 +108,7 @@ public sealed partial class MediaForm : ItemForm
 
         // Options, the app's own first (AX-9.1): Say each file as it starts, the play menu's until 2026-11-11.
         var options = new ToolStripMenuItem();
-        options.DropDownItems.Add(Toggle("Say &each file as it starts", _settings.SayEachFile, v => _settings.SayEachFile = v));
+        options.DropDownItems.Add(Toggle("Say &each file as it starts", _settings.SayEachFile, v => ChangeSettings<MediaSettings>(settings => settings.SayEachFile = v)));
         options.DropDownItems.Add(CreateTextMenu());
         options.DropDownItems.Add(CreateGeneralMenu());
         options.DropDownItems.Add(CreateDeveloperMenu());
@@ -434,9 +434,12 @@ public sealed partial class MediaForm : ItemForm
         if (paths.Count == 1)
         {
             _settings.Remember(paths[0]);
-            SaveSettings();
+            KeepRecent();
         }
     }
+
+    /// <summary>Open recent's list written whole from the window's own (AM-3.2).</summary>
+    private void KeepRecent() => ChangeSettings<MediaSettings>(settings => settings.Recent = [.. _settings.Recent]);
 
     private static string Describe(IReadOnlyList<string> paths) => paths.Count == 1 ? PathName.Of(paths[0]) : $"{paths.Count} paths";
 
@@ -479,7 +482,7 @@ public sealed partial class MediaForm : ItemForm
             _settings.Remember(path);
         }
 
-        SaveSettings();
+        KeepRecent();
         Do(async () =>
         {
             var expanded = await Task.Run(() => MediaFolder.Expand(paths));

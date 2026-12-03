@@ -341,20 +341,20 @@ public abstract partial class AxKitForm : Form
     /// <summary>Options, Keep a log of events: the bundle's switch turned over and saved, followed by this process at once and by every other window at its next activation, its new state said.</summary>
     private void ToggleEventLog()
     {
-        var settings = BundleSettings.Load();
-        settings.KeepEventLog = !settings.KeepEventLog;
-        try
+        var on = !BundleSettings.Read().KeepEventLog;
+        if (!BundleSettings.Change(settings => settings.KeepEventLog = on))
         {
-            settings.Save(BundleSettings.DefaultPath);
-            EventLogger.FollowSettings(BundleSettings.DefaultPath);
-            EventLogger.On = settings.KeepEventLog;
-            Announce(EventKind.Changed, MenuText.CheckSaid("Keep a log of events", settings.KeepEventLog), true);
+            Failed("Keep a log of events", BundleNotWritten);
+            return;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Failed("Keep a log of events", "The bundle's settings could not be written: " + ex.Message);
-        }
+
+        EventLogger.FollowSettings(BundleSettings.DefaultPath);
+        EventLogger.On = on;
+        Announce(EventKind.Changed, MenuText.CheckSaid("Keep a log of events", on), true);
     }
+
+    /// <summary>What a switch of the bundle's says when its file was not written (the reason is in the log).</summary>
+    private const string BundleNotWritten = "The bundle's settings could not be written.";
 
     /// <summary>
     /// Options, Open the sounds folder (AX-7.12): the folder made when it is missing, with the file that lists the names a
@@ -404,17 +404,14 @@ public abstract partial class AxKitForm : Form
     /// <summary>Options, Check for updates at start: the bundle's one switch turned over and saved, its new state said.</summary>
     private void ToggleBundleUpdateCheck()
     {
-        var settings = BundleSettings.Load();
-        settings.CheckForUpdates = !settings.CheckForUpdates;
-        try
+        var on = !BundleSettings.Read().CheckForUpdates;
+        if (!BundleSettings.Change(settings => settings.CheckForUpdates = on))
         {
-            settings.Save(BundleSettings.DefaultPath);
-            Announce(MenuText.CheckSaid("Check for updates at start", settings.CheckForUpdates), true);
+            Failed("Check for updates at start", BundleNotWritten);
+            return;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Failed("Check for updates at start", "The bundle's settings could not be written: " + ex.Message);
-        }
+
+        Announce(MenuText.CheckSaid("Check for updates at start", on), true);
     }
 
     /// <summary>
@@ -477,18 +474,13 @@ public abstract partial class AxKitForm : Form
         return item;
     }
 
-    /// <summary>A checked menu item for a setting: flipping it applies the value and saves the settings.</summary>
+    /// <summary>A checked menu item for a setting: flipping it applies the value, which saves the setting through <see cref="ChangeSettings{T}"/>.</summary>
     protected ToolStripMenuItem Toggle(string text, bool initial, Action<bool> apply, CommandMark mark = CommandMark.Change)
     {
         // A setting is a change (docs/axKit/app-kit.md AK-2.5); one whose effect reaches past the app's own settings (the
         // Run key, a network contact, a file in the user's repository, a check the user relies on) says act.
         var item = CommandPalette.Marked(new ToolStripMenuItem(text) { CheckOnClick = true, Checked = initial }, mark);
-        item.CheckedChanged += (_, _) =>
-        {
-            apply(item.Checked);
-            SaveSettings();
-        };
-
+        item.CheckedChanged += (_, _) => apply(item.Checked);
         return item;
     }
 
@@ -797,7 +789,7 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     protected virtual string? PathInHand => string.Empty;
 
-    /// <summary>The window joins Recently closed, the place and the settings are saved, and the installed new version started, unless the window cancels its closing before calling here.</summary>
+    /// <summary>The window joins Recently closed, its place is saved, and the installed new version started, unless the window cancels its closing before calling here.</summary>
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         if (!e.Cancel)
@@ -812,7 +804,6 @@ public abstract partial class AxKitForm : Form
                 SaveWindow();
             }
 
-            SaveSettings(say: false);
             StartInstalledVersion();
         }
 
@@ -1495,10 +1486,11 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     protected virtual bool SavesWindowPlace => true;
 
+    /// <summary>The window's place and state into the settings file as it closes, and nothing else of the settings (AX-5.7); a failure is logged, since a closing window has nothing left to say it in.</summary>
     private void SaveWindow()
     {
         var bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
-        Settings.Window = new WindowPlacement
+        var placement = new WindowPlacement
         {
             X = bounds.X,
             Y = bounds.Y,
@@ -1506,38 +1498,36 @@ public abstract partial class AxKitForm : Form
             Height = bounds.Height,
             Maximized = WindowState == FormWindowState.Maximized,
         };
+        Settings.Change(SettingsPath, settings => settings.Window = placement);
     }
 
     /// <summary>
-    /// The settings into their file. A file that cannot be written (read-only, a full disk) is logged every time and
-    /// said once in a run (AX-5.9; repairs.md R-63), the way a file that could not be read is said
-    /// (<see cref="SettingsNotSaved"/>); so is the first save passed over because the file could not be read at the
-    /// window's load (R-51, <see cref="SettingsFile.PassedOverOnce"/>).
+    /// One change of the window's settings (AX-5.7): <paramref name="change"/> made on the window's own settings, which
+    /// it reads from, and then on the settings file as it is now (<see cref="WindowSettings.Change"/>), so that the file
+    /// gains exactly what this change touched and keeps everything another window wrote. The change sets only the
+    /// members it is about, and a list whole from a copy of the window's own, never by an index: it runs twice. A
+    /// change that could not be written (the file held, unreadable or read-only) is said once in the window's run
+    /// (AX-5.9, <see cref="SettingsNotSaved"/>), and the window goes on with its own value; false then.
     /// </summary>
-    protected void SaveSettings() => SaveSettings(say: true);
-
-    /// <param name="say">False for the save of a closing window, which has nothing left to say it in.</param>
-    private void SaveSettings(bool say)
+    protected bool ChangeSettings<T>(Action<T> change) where T : WindowSettings
     {
-        try
+        change((T)Settings);
+        if (Settings.Change(SettingsPath, settings => change((T)settings)))
         {
-            Settings.Save(SettingsPath);
-            // R-51: a file not read at this window's load is not written; the first save it passes over says so (the
-            // second look at 3f36a19a, H1: never silence).
-            if (say && Visible && SettingsFile.PassedOverOnce(SettingsPath) is { } passedOver)
-            {
-                SettingsNotSaved(passedOver);
-            }
+            return true;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+
+        if (!_notSavedSaid && Visible)
         {
-            Log.Error("Settings could not be saved", ex);
-            if (say && Visible && SettingsFile.NotWrittenOnce(ex.Message) is { } sentence)
-            {
-                SettingsNotSaved(sentence);
-            }
+            _notSavedSaid = true;
+            SettingsNotSaved(SettingsFile.NotWritten);
         }
+
+        return false;
     }
+
+    /// <summary>Whether this window has said that a change of its settings could not be written: once in its run.</summary>
+    private bool _notSavedSaid;
 
     /// <summary>The settings file could not be written (AX-5.9): a notice, unless the window says it another way (the console windows write a system line).</summary>
     protected virtual void SettingsNotSaved(string sentence) =>
@@ -1643,10 +1633,14 @@ public abstract partial class AxKitForm : Form
         }
     }
 
-    /// <summary>Options → Developer → Open settings file: the app's settings, written first, in a new axJSON window, as any JSON file.</summary>
+    /// <summary>Options → Developer → Open settings file: the app's settings file in a new axJSON window, as any JSON file; written first with the defaults only when there is none.</summary>
     protected void OpenSettingsFile()
     {
-        SaveSettings();
+        if (!File.Exists(SettingsPath))
+        {
+            ChangeSettings<WindowSettings>(_ => { });
+        }
+
         WindowMenu.Start(Dispatch.AxJSON, SettingsPath);
     }
 

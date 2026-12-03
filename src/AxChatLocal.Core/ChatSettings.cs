@@ -65,17 +65,17 @@ public sealed class ChatSettings : WindowSettings
         return settings;
     }
 
-    /// <summary>Every save of the window's settings (CH-8.3), each connection's system prompt encrypted first.</summary>
-    public override void Save(string path)
+    /// <summary>Every change of the settings file (CH-8.3), each connection's system prompt encrypted before the write.</summary>
+    // Data written, the settings: every change of the window's settings goes through here (CH-8.3).
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<ChatSettings>(path, settings =>
     {
-        foreach (var connection in Connections)
+        settings.Sanitize();
+        change(settings);
+        foreach (var connection in settings.Connections)
         {
             connection.Seal();
         }
-
-        // Data written, the settings: every save of the window's settings goes through here (CH-8.3).
-        SettingsFile.Save(path, this);
-    }
+    });
 
     private void Sanitize()
     {

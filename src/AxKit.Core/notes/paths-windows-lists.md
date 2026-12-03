@@ -17,9 +17,9 @@
   swapped them, in `%APPDATA%\AxKit\recently-closed.json` through `SettingsFile`: `Remember` from a window, `Load` for
   the menu (entries whose path still exists), `Title` as a window's title is made, "notes.md, axDown, C:\notes\notes.md" (`AxKitWindows.Title`, AX-9.6, since 2026-11-26). Since 2026-11-16
   (R-68): `Keeps`, the entries the list holds (an app's name, and a whole path or none), applied by `Read` and by
-  `Remember`; and one writer at a time, `Remember` reading, adding and writing under a mutex named after the file
-  (`MutexName`), given up after `WaitMilliseconds` with a line in the log and nothing written, never a hang. Never
-  write the file another way.
+  `Remember`; and one writer at a time, `Remember` one `SettingsFile.Change` of the file (its mutex, given up after
+  `SettingsFile.MutexWaitMilliseconds` with a line in the log and nothing written, never a hang). Never write the
+  file another way.
 - `AxKitWindows` (AX-9): the window lists of the axKit menu from the windows `AxKit.Forms.WindowMenu` reads off the system
   in Z order, which is recency: `Title`, every window's title by one rule (AX-9.6, the maintainer's word of
   2026-11-26: what is open, an `Opened` with its name and path, then the app's name alone, then the path, ", "

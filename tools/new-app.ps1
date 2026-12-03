@@ -431,7 +431,7 @@ public sealed class {{Short}}Settings : WindowSettings
         return settings;
     }
 
-    public override void Save(string path) => SettingsFile.Save(path, this);
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<{{Short}}Settings>(path, settings => { settings.SanitizeWindow(); change(settings); });
 }
 '@
 

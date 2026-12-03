@@ -179,19 +179,19 @@ public sealed class AppSettings : ConsoleSettings
         StreamSessions.FirstOrDefault(kept => SameFolder(kept.Folder, folder))?.Session;
 
     /// <summary>
-    /// Keeps the session a window the stream feeds runs in the folder, first in the list, over what
-    /// <paramref name="saved"/> holds (the list as the settings file has it now, which another window may have
-    /// changed since this one read it: the file's members are merged whole, R-62). False, and nothing changed, for
-    /// an id that is no session's and for the session already kept first for the folder.
+    /// Keeps the session a window the stream feeds runs in the folder, first in the list; made in a change of the
+    /// settings, on the window's list and on the file's as it is then, which another window may have changed since this
+    /// one read it. False, and nothing changed, for an id that is no session's and for the session already kept first
+    /// for the folder.
     /// </summary>
-    public bool KeepStreamSession(string folder, string session, IReadOnlyList<KeptSession>? saved = null)
+    public bool KeepStreamSession(string folder, string session)
     {
         if (!Streaming.SessionHandover.IsSessionId(session) || string.IsNullOrWhiteSpace(folder))
         {
             return false;
         }
 
-        List<KeptSession> kept = [new KeptSession(folder, session), .. (saved ?? StreamSessions).Where(other => other is not null && !SameFolder(other.Folder, folder))];
+        List<KeptSession> kept = [new KeptSession(folder, session), .. StreamSessions.Where(other => other is not null && !SameFolder(other.Folder, folder))];
         kept = kept.Take(KeptStreamSessions).ToList();
         if (kept.SequenceEqual(StreamSessions))
         {
@@ -210,51 +210,7 @@ public sealed class AppSettings : ConsoleSettings
     /// <summary>Loads the file, or returns defaults. <paramref name="error"/> describes an unreadable file.</summary>
     public static AppSettings Load(string path, out string? error)
     {
-        var settings = Read(path, out error, out var opened, out var asRead);
-        if (opened)
-        {
-            // R-62's view after Sanitize (the second look at 07535342, L3): a value put in order on reading, the source
-            // of a file before G0 among them, is no change of this window's that would override another's at its next
-            // save; a retired member Sanitize took out stays in the view as read, so that the save drops it.
-            SettingsFile.TakeView(path, settings, asRead);
-        }
-        else
-        {
-            // R-51: the window's own load did not open the file, so no save of this run writes it.
-            SettingsFile.PassOver(path);
-        }
-
-        return settings;
-    }
-
-    /// <summary>
-    /// The file as another window left it, read without taking it as this window's view (R-62; the second look at
-    /// 07535342, M1: read with Load, a window's next save wrote its own old values over what another window had changed
-    /// meanwhile, the user's choice of the source among them), its values put in order as a load
-    /// does; null without a file or when it could not be opened. For a list this window changes over the file's own:
-    /// the folders' kept sessions, the trusted folders.
-    /// </summary>
-    public static AppSettings? Saved(string path)
-    {
-        // Null too while the file could not be opened at the window's load (R-51; the second look at 1efae85d, H1):
-        // the window holds the defaults then, and no list of the file's is to be made the window's.
-        if (!File.Exists(path) || SettingsFile.PassedOver(path))
-        {
-            return null;
-        }
-
-        var saved = Read(path, out _, out var opened, out _);
-        return opened ? saved : null;
-    }
-
-    /// <summary>The folders' kept sessions as the file holds them now (<see cref="Saved"/>); null without a file.</summary>
-    public static IReadOnlyList<KeptSession>? SavedStreamSessions(string path) => Saved(path)?.StreamSessions;
-
-    /// <summary>The file read and its values put in order, without the view (<see cref="Load"/>, <see cref="Saved"/>); <paramref name="asRead"/>, the settings before they were put in order.</summary>
-    private static AppSettings Read(string path, out string? error, out bool opened, out string asRead)
-    {
-        var settings = SettingsFile.Read<AppSettings>(path, out error, out opened);
-        asRead = System.Text.Json.JsonSerializer.Serialize(settings, SettingsFile.JsonOptions);
+        var settings = SettingsFile.Load<AppSettings>(path, out error);
         settings.Sanitize();
         return settings;
     }
@@ -263,65 +219,16 @@ public sealed class AppSettings : ConsoleSettings
     /// The folders the user trusted for Claude Code over its stream (docs/axClaude/stream-mode.md SM-7.1; the
     /// maintainer's decision CC-D5 of 2026-12-01), the last trusted first: the window does not ask again for one of
     /// them. The file is plain data (bundle AX-5.6): a folder it names is trusted. The rule is
-    /// <c>Streaming/FolderTrust</c>'s. Changed through <see cref="ChangeTrust"/> alone: every save takes the list the
-    /// file holds then, with this window's changes made over it, so a list set here by hand over a file that has one
-    /// is not written.
+    /// <c>Streaming/FolderTrust</c>'s. A trust or a forgetting is one change of the settings, made on the list the
+    /// file holds at the change; a start reads the file fresh before it asks.
     /// </summary>
     public List<string> TrustedFolders { get; set; } = [];
 
-    /// <summary>Writes the file atomically: a temporary file next to it is moved into place.</summary>
-    public override void Save(string path)
-    {
-        // R-62: what another window saved meanwhile is kept. The trusted folders are the file's as it is now, read
-        // inside the save's mutex, with this window's changes made over them, and are written as that makes them,
-        // never taken back by the view.
-        if (SettingsFile.Save(path, this,
-            first: own => own.TakeTrusted(Saved(path)?.TrustedFolders),
-            alwaysMine: [TrustedFoldersMember]))
-        {
-            // Only once they are written: a save that throws (R-63) or passes the file over (R-51) keeps them, to be
-            // made again over the file's list at the next take or save.
-            _trustChanges.Clear();
-        }
-    }
-
-    /// <summary>The JSON name of <see cref="TrustedFolders"/>, the member every save writes as this window made it (<see cref="Save"/>).</summary>
-    private const string TrustedFoldersMember = "trustedFolders";
-
-    /// <summary>The folders this window trusted or forgot since its last save, in order (CC-D5): made over the file's list at the save, which may hold another window's changes.</summary>
-    private readonly List<(string Folder, bool Trust)> _trustChanges = [];
-
-    /// <summary>
-    /// A folder trusted or its trust forgotten (CC-D5): at once in this window's list, and again over the file's list
-    /// as it is at the next save (<see cref="Save"/>, inside its mutex), so that another window's trust or forgetting
-    /// since is kept and this window's old list never writes a forgotten folder back (the second look at 1efae85d, L1).
-    /// </summary>
-    public void ChangeTrust(string folder, bool trust)
-    {
-        _trustChanges.Add((folder, trust));
+    /// <summary>A folder trusted, first in the list, or its trust forgotten (CC-D5): the one change of <see cref="TrustedFolders"/>, made on the window's list and on the file's.</summary>
+    public void Trust(string folder, bool trust) =>
         TrustedFolders = trust ? Streaming.FolderTrust.Trusted(TrustedFolders, folder) : Streaming.FolderTrust.Forgotten(TrustedFolders, folder);
-    }
 
-    /// <summary>
-    /// The trusted folders as the settings file holds them now (<paramref name="saved"/>, from <see cref="Saved"/>), with
-    /// this window's changes not yet saved made over them, made this window's list (the second look at 1efae85d, M1): a
-    /// folder forgotten in another window is not trusted here. Null, no file or one not read at the load, keeps the list.
-    /// </summary>
-    public void TakeTrusted(IReadOnlyList<string>? saved)
-    {
-        if (saved is null)
-        {
-            return;
-        }
-
-        var list = saved.ToList();
-        foreach (var (folder, trust) in _trustChanges)
-        {
-            list = trust ? Streaming.FolderTrust.Trusted(list, folder) : Streaming.FolderTrust.Forgotten(list, folder);
-        }
-
-        TrustedFolders = list;
-    }
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<AppSettings>(path, settings => { settings.Sanitize(); change(settings); });
 
     /// <summary>The folder Claude starts in: the last one, and the front of the recent list (FR-8.1).</summary>
     public void RememberFolder(string folder)
@@ -333,7 +240,7 @@ public sealed class AppSettings : ConsoleSettings
     private void Sanitize()
     {
         SanitizeConsole();
-        // A setting this app itself retired is not one a newer version wrote: it goes with the next save and is not
+        // A setting this app itself retired is not one a newer version wrote: it goes with the next change and is not
         // kept with the members this version does not know (bundle AX-5.8).
         OtherMembers?.Remove("backgroundPulseSeconds");
         BackgroundChordPauseSeconds = BackgroundChords.SanitizePauseSeconds(BackgroundChordPauseSeconds);

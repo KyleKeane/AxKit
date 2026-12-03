@@ -12,7 +12,7 @@ namespace AxFile.Core;
 public sealed class FileSettings : WindowSettings
 {
 
-    /// <summary>The folder the window had when it closed, for the start without a path.</summary>
+    /// <summary>The folder the window showed last, for the start without a path.</summary>
     public string? LastFolder { get; set; }
 
     /// <summary>The folders opened by command (the start, Open folder, Go to folder, a recent item, the close), newest first, for Folder → Open recent folder.</summary>
@@ -42,8 +42,7 @@ public sealed class FileSettings : WindowSettings
         return settings;
     }
 
-    /// <summary>The settings written; what another window saved meanwhile is kept (R-62).</summary>
-    public override void Save(string path) => SettingsFile.Save(path, this);
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<FileSettings>(path, settings => { settings.Sanitize(); change(settings); });
 
     /// <summary>Puts the folder at the front of <see cref="RecentFolders"/>, once, keeps the list to <see cref="RecentPaths.Max"/>, and makes it the last folder.</summary>
     public void RememberFolder(string folder)

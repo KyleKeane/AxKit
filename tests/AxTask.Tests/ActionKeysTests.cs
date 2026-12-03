@@ -79,7 +79,7 @@ public sealed class ActionKeysTests
 
         Assert.True(settings.AcceptAction(ListActions.MarkText(home, action)));
         Assert.False(settings.AcceptAction(ListActions.MarkText(home, action)));
-        settings.Save(path);
+        Assert.True(settings.Change(path, changed => ((TaskSettings)changed).AcceptAction(ListActions.MarkText(home, action))));
         var back = TaskSettings.Load(path, out _);
         Assert.True(back.AcceptsAction(ListActions.MarkText(home.ToUpperInvariant() + Path.DirectorySeparatorChar, Action("""["issue", "view", "{Number}"]"""))));
         // An argument changed in the file asks again; so does the same action in another list.

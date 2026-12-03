@@ -482,8 +482,8 @@ public class BackgroundWorkTests
             Assert.False(settings.BackgroundPulse);
             Assert.Equal(2, settings.BackgroundChordPauseSeconds);
 
-            // Saved again, the old key is gone and the new one is written.
-            settings.Save(path);
+            // At the next change, of anything, the old key is gone and the new one is written.
+            Assert.True(settings.Change(path, _ => { }));
             var text = File.ReadAllText(path);
             Assert.DoesNotContain("backgroundPulseSeconds", text, StringComparison.Ordinal);
             Assert.Contains("\"backgroundChordPauseSeconds\": 2", text, StringComparison.Ordinal);
@@ -513,8 +513,7 @@ public class BackgroundWorkTests
             Assert.False(settings.ShowProgressRows);
 
             // The option turned on is kept in the file under its name.
-            settings.ShowProgressRows = true;
-            settings.Save(path);
+            Assert.True(settings.Change(path, changed => ((AppSettings)changed).ShowProgressRows = true));
             Assert.Contains("\"showProgressRows\": true", File.ReadAllText(path), StringComparison.Ordinal);
             Assert.True(AppSettings.Load(path, out _).ShowProgressRows);
         }

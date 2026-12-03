@@ -174,21 +174,21 @@ internal sealed partial class MainForm
         // SM-7.1: Claude Code's own window asks before it works in a folder it has not seen; its stream does not. So
         // the window asks, with no as the default, once for a folder: its yes is remembered for the folder in the
         // settings (CC-D5, 2026-12-01; until then once in the life of the window), until the user forgets it. The list
-        // is the file's as it is now, read off the window's thread first (the second look at 1efae85d, M1): a folder
-        // another window forgot since this one started is not trusted here.
+        // is the file's as it is now, read fresh off the window's thread first (the second look at 1efae85d, M1): a
+        // folder another window forgot since this one started is not trusted here, nor any in a file that does not read.
         if (!trustRead)
         {
             var path = SettingsPath;
             var reading = ++_streamStarts;
             Task.Run(() =>
             {
-                var saved = AppSettings.Saved(path)?.TrustedFolders;
+                var trusted = AppSettings.Load(path, out _).TrustedFolders;
                 Post(() =>
                 {
                     // A stop, a restart or a close while the file was read: this start is over.
                     if (reading == _streamStarts && !ProcessRunning && !_windowCloses)
                     {
-                        _settings.TakeTrusted(saved);
+                        _settings.TrustedFolders = trusted;
                         _trustRead = true;
                         StartStream(claude);
                     }
@@ -660,33 +660,16 @@ internal sealed partial class MainForm
 
     /// <summary>
     /// The session the run is in, kept for its folder (SM-8.3), from its first start line on and anew after /clear,
-    /// which begins another (SM-8.4): a window of the screen started there takes it up by its id. Over the list as the
-    /// settings file has it now, since another window may have kept the session of its own folder meanwhile.
+    /// which begins another (SM-8.4): a window of the screen started there takes it up by its id. Made over the list as
+    /// the settings file has it at the change, since another window may have kept the session of its own folder meanwhile.
     /// </summary>
     private void KeepStreamSession(string session)
     {
-        if (_launchedFolder is not { } folder)
+        if (_launchedFolder is { } folder)
         {
-            return;
+            ChangeSettings<AppSettings>(settings => settings.KeepStreamSession(folder, session));
+            Log.Info("Stream: the session of the run is kept for its folder");
         }
-
-        // The settings file is read off the window's thread (bundle rule 3; on it until 2026-11-27), and the session is
-        // kept here once it is read, unless the run has named another meanwhile, which is kept by its own read.
-        var path = SettingsPath;
-        Task.Run(() =>
-        {
-            // Read without taking the file as this window's (R-62; the second look at 07535342, M1): a Load here made the
-            // save below write this window's old values over another window's, the source the user chose there among them.
-            var saved = AppSettings.SavedStreamSessions(path);
-            Post(() =>
-            {
-                if (session == _streamSessionKept && _settings.KeepStreamSession(folder, session, saved))
-                {
-                    Log.Info("Stream: the session of the run is kept for its folder");
-                    SaveSettings();
-                }
-            });
-        });
     }
 
     /// <summary>
@@ -776,16 +759,11 @@ internal sealed partial class MainForm
     private bool _trustRead;
 
     /// <summary>
-    /// A folder trusted or its trust forgotten (CC-D5): at once in this window, and made over the list as the settings
-    /// file has it at the save, inside the save's mutex (<see cref="AppSettings.ChangeTrust"/>; the second look at
-    /// 1efae85d, L1), so that another window's trust or forgetting since is kept, this window's old list never writes a
-    /// forgotten folder back, and a trust and a forget made one after the other end as the last one says.
+    /// A folder trusted or its trust forgotten (CC-D5): one change, made on this window's list and on the list as the
+    /// settings file has it at the change (the second look at 1efae85d, L1), so that another window's trust or
+    /// forgetting since is kept and this window's old list never writes a forgotten folder back.
     /// </summary>
-    private void ChangeFolderTrust(string folder, bool trust)
-    {
-        _settings.ChangeTrust(folder, trust);
-        SaveSettings();
-    }
+    private void ChangeFolderTrust(string folder, bool trust) => ChangeSettings<AppSettings>(settings => settings.Trust(folder, trust));
 
     /// <summary>
     /// Session, Forget this folder's trust (CC-D5): the window's folder asks again before Claude Code starts in it over
@@ -803,10 +781,10 @@ internal sealed partial class MainForm
         var path = SettingsPath;
         Task.Run(() =>
         {
-            var saved = AppSettings.Saved(path)?.TrustedFolders;
+            var trusted = AppSettings.Load(path, out _).TrustedFolders;
             Post(() =>
             {
-                _settings.TakeTrusted(saved);
+                _settings.TrustedFolders = trusted;
                 if (!FolderTrust.IsTrusted(_settings.TrustedFolders, folder))
                 {
                     Refuse($"{PathName.Of(folder)} is not trusted: Claude Code asks before it starts there over its stream");
@@ -1125,8 +1103,11 @@ internal sealed partial class MainForm
     /// </summary>
     private void SetScreenSource(bool screen)
     {
-        _settings.ClaudeSource = screen ? AppSettings.SourceScreen : AppSettings.SourceStream;
-        _settings.ClaudeSourceChosen = true;
+        ChangeSettings<AppSettings>(s =>
+        {
+            s.ClaudeSource = screen ? AppSettings.SourceScreen : AppSettings.SourceStream;
+            s.ClaudeSourceChosen = true;
+        });
         Announce($"Claude Code's {(screen ? "screen" : "stream")}, from the next axClaude window. This window keeps {(Streams ? "the stream" : "the screen")}", true);
     }
 

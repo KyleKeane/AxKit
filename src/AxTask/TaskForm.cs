@@ -233,9 +233,10 @@ public sealed partial class TaskForm : ItemForm
         string? select = null;
         if (path is not null && Directory.Exists(path))
         {
-            _settings.Folder = Path.GetFullPath(path);
+            var top = Path.GetFullPath(path);
             // TK-4.5a: a top folder opened from the command line is one used lately too.
-            _settings.RememberFolder(_settings.Folder);
+            _settings.RememberFolder(top);
+            ChangeSettings<TaskSettings>(settings => (settings.Folder, settings.RecentFolders) = (top, [.. _settings.RecentFolders]));
             _folder = TopFolder;
         }
         else if (path is not null && File.Exists(path))
@@ -244,7 +245,7 @@ public sealed partial class TaskForm : ItemForm
             var folder = Path.GetDirectoryName(full)!;
             if (!folder.Equals(TopFolder, StringComparison.OrdinalIgnoreCase) && !folder.StartsWith(TopFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             {
-                _settings.Folder = folder;
+                ChangeSettings<TaskSettings>(settings => settings.Folder = folder);
             }
 
             _folder = folder;
@@ -257,7 +258,6 @@ public sealed partial class TaskForm : ItemForm
             SayAtStart(notOpened);
         }
 
-        SaveSettings();
         Fill(select);
         FindProjects();
     }
@@ -351,10 +351,10 @@ public sealed partial class TaskForm : ItemForm
             return;
         }
 
-        _settings.LastList = _project is null && _smart is null && !AtTop && _folder.StartsWith(TopFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+        var last = _smart is null && !AtTop && _folder.StartsWith(TopFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
             ? Path.GetRelativePath(TopFolder, _folder)
             : null;
-        SaveSettings();
+        ChangeSettings<TaskSettings>(settings => settings.LastList = last);
     }
 
     protected override (IReadOnlyList<ItemRow> Rows, string Name, Opened? Title, string Place) ReadLevel()

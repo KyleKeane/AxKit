@@ -118,8 +118,8 @@ public sealed partial class FileForm
             typed =>
             {
                 var name = typed.Trim();
-                _settings.Programs.Add(new UserProgram(name, chosen));
-                SaveSettings();
+                List<UserProgram> programs = [.. _settings.Programs, new UserProgram(name, chosen)];
+                ChangeSettings<FileSettings>(settings => settings.Programs = [.. programs]);
                 Announce($"Added {name}", true);
             },
             typed => typed.Trim().Length == 0 ? "Type a name" : null, emptyMessage: "Type a name", byUser: true);
@@ -128,8 +128,8 @@ public sealed partial class FileForm
     /// <summary>Remove a program ▸ one program: taken off the list; "Removed <name>".</summary>
     private void RemoveProgram(UserProgram program)
     {
-        _settings.Programs.Remove(program);
-        SaveSettings();
+        List<UserProgram> programs = [.. _settings.Programs.Where(kept => kept != program)];
+        ChangeSettings<FileSettings>(settings => settings.Programs = [.. programs]);
         Announce($"Removed {program.Name}", true);
     }
 

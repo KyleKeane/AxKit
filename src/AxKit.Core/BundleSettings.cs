@@ -34,22 +34,11 @@ public sealed class BundleSettings
     /// no update check for that run: the default is on, and a network contact the user turned off must not come back
     /// through a damaged file (bundle rule 8; review, 2026-11-27).
     /// </summary>
-    public static BundleSettings Load(string path, Func<IEnumerable<string?>> appFiles) => Of(path, appFiles, toChange: true);
-
-    /// <summary>
-    /// The settings as <see cref="Load(string, Func{IEnumerable{string}})"/> gives them, read without being taken as
-    /// this window's view (R-62, <see cref="SettingsFile.Read{T}"/>): for a look that changes nothing (a menu's check
-    /// mark, the update check at start), so that it never resets what the window's next change of the file is told
-    /// against (the second look at 3f36a19a, L4).
-    /// </summary>
-    public static BundleSettings Read(string path, Func<IEnumerable<string?>> appFiles) => Of(path, appFiles, toChange: false);
-
-    private static BundleSettings Of(string path, Func<IEnumerable<string?>> appFiles, bool toChange)
+    public static BundleSettings Read(string path, Func<IEnumerable<string?>> appFiles)
     {
         if (File.Exists(path))
         {
-            string? error;
-            var settings = toChange ? SettingsFile.Load<BundleSettings>(path, out error) : SettingsFile.Read<BundleSettings>(path, out error, out _);
+            var settings = SettingsFile.Load<BundleSettings>(path, out var error);
             if (error is not null)
             {
                 settings.CheckForUpdates = false;
@@ -61,15 +50,26 @@ public sealed class BundleSettings
         return new BundleSettings { CheckForUpdates = FromApps(appFiles()) };
     }
 
-    /// <summary>The settings as every window reads them, right before a change it saves: the bundle's file, or the apps' own files of before.</summary>
-    public static BundleSettings Load() => Load(DefaultPath, AppFiles);
-
-    /// <summary>The settings as every window looks at them, changing nothing (<see cref="Read(string, Func{IEnumerable{string}})"/>).</summary>
+    /// <summary>The settings as every window reads them: the bundle's file, or the apps' own files of before.</summary>
     public static BundleSettings Read() => Read(DefaultPath, AppFiles);
 
-    private static IEnumerable<string?> AppFiles() => Dispatch.Apps.Select(app => AppPaths.SettingsFile(app.Name)).Select(ReadOrNull);
+    /// <summary>
+    /// One change of the file (AX-5.7, <see cref="SettingsFile.Change{T}"/>), its update check first as
+    /// <see cref="Read(string, Func{IEnumerable{string}})"/> gives it, read again inside the change: from the apps' own
+    /// files when there is none, off when the file does not read whole, so that no change writes back a check the user
+    /// had refused. False when nothing was written.
+    /// </summary>
+    public static bool Change(string path, Func<IEnumerable<string?>> appFiles, Action<BundleSettings> change) =>
+        SettingsFile.Change<BundleSettings>(path, settings =>
+        {
+            settings.CheckForUpdates = Read(path, appFiles).CheckForUpdates;
+            change(settings);
+        });
 
-    public void Save(string path) => SettingsFile.Save(path, this);
+    /// <summary>One change of the bundle's file (<see cref="Change(string, Func{IEnumerable{string}}, Action{BundleSettings})"/>).</summary>
+    public static bool Change(Action<BundleSettings> change) => Change(DefaultPath, AppFiles, change);
+
+    private static IEnumerable<string?> AppFiles() => Dispatch.Apps.Select(app => AppPaths.SettingsFile(app.Name)).Select(ReadOrNull);
 
     /// <summary>
     /// The switch as the apps' own files of before give it, each file's text or null for none: on unless one of them

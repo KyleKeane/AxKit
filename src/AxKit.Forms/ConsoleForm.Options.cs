@@ -18,8 +18,8 @@ public abstract partial class ConsoleForm
     protected ToolStripMenuItem CreateSoundsMenu(string chimes, string ticks, string music, Keys musicKey)
     {
         var sounds = new ToolStripMenuItem("&Sounds");
-        sounds.DropDownItems.Add(Toggle(chimes, ConsoleSettings.SoundOnBell, v => ConsoleSettings.SoundOnBell = v));
-        sounds.DropDownItems.Add(Toggle(ticks, ConsoleSettings.ClickOnNewLine, v => ConsoleSettings.ClickOnNewLine = v));
+        sounds.DropDownItems.Add(Toggle(chimes, ConsoleSettings.SoundOnBell, v => ChangeSettings<ConsoleSettings>(s => s.SoundOnBell = v)));
+        sounds.DropDownItems.Add(Toggle(ticks, ConsoleSettings.ClickOnNewLine, v => ChangeSettings<ConsoleSettings>(s => s.ClickOnNewLine = v)));
         // It starts or stops at once when toggled while the program works; the key anywhere flips the same item.
         sounds.DropDownItems.Add(CreateMusicItem(music, musicKey));
         return sounds;
@@ -34,8 +34,8 @@ public abstract partial class ConsoleForm
     {
         var done = new ToolStripMenuItem(name);
         done.DropDownItems.Add(Toggle("&Announce \"Done\"", announceDone, setAnnounceDone));
-        done.DropDownItems.Add(Toggle("&Flash the taskbar button", ConsoleSettings.FlashTaskbar, v => ConsoleSettings.FlashTaskbar = v));
-        done.DropDownItems.Add(Toggle("&Louder alert when the window is in the background", ConsoleSettings.BackgroundAlert, v => ConsoleSettings.BackgroundAlert = v));
+        done.DropDownItems.Add(Toggle("&Flash the taskbar button", ConsoleSettings.FlashTaskbar, v => ChangeSettings<ConsoleSettings>(s => s.FlashTaskbar = v)));
+        done.DropDownItems.Add(Toggle("&Louder alert when the window is in the background", ConsoleSettings.BackgroundAlert, v => ChangeSettings<ConsoleSettings>(s => s.BackgroundAlert = v)));
         return done;
     }
 }

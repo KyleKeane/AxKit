@@ -79,19 +79,17 @@
   holds every window's table off the Ctrl and Ctrl+Shift function keys, so a user's key never ends a window's command.
 - `SettingsFile` (AX-5.3): how every app's settings file is read and written, and an unreadable one copied to
   `.bad` once. A value that does not read costs that value alone
-  (`WithoutWhatDoesNotRead`); a file that is there and cannot be opened is tried again, then never saved over in
-  that process (`NotRead`, R-51). `Heading` is the sentence a window says before a load's error text: that the file
-  was read except for the settings named (`PartlyReadHeading`), or that it could not be read and the defaults are
-  used (`NotReadHeading`). `Save` returns whether it wrote. A save keeps what
-  another window saved meanwhile (AX-5.7, R-62): `Views` holds this window's settings per file as JSON (set by `Load`
-  and by each `Save`, or by an app's own load through `TakeView` after it put the values in order; `Read` reads a
-  file without touching the view, for a window that only looks at what another saved: a `Load` there made the next
-  save undo the other window's changes, the second look at 07535342, M1 and L3; `Load` and `TakeView` only where a settings object is first made, `SettingsLoadPlacesTests`; only `TakeView` lifts `NotRead`, never `Read`, and `PassedOver` asks it, the second look at 1efae85d, H1; only a load that could not open the file sets it, `PassOver`, called by `Load` and axClaude's `AppSettings.Load`, never by `Read`, the second look at 3f36a19a, H1; `Save`'s `first`, a step on the window's settings inside the mutex, L1, and its `alwaysMine`, the members written as the window holds them whatever the view, axClaude's trusted folders, H2 of the look at 3f36a19a), `Merged` takes the file's value of every top-level member this window did not change, whole
-  (no list merging).
-  `NotWritten` and `NotWrittenOnce` are the sentence of a file that could not be written (AX-5.9, R-63);
-  `PassedOverSaid` and `PassedOverOnce` the sentence of a save passed over, said by `AxKitForm.SaveSettings` once a
-  run (H1 of the look at 3f36a19a). `BundleSettings.Read` and `AiSettings.Read` look without the view (L4).
-- `FileMutex` (AX-5.7; repairs.md R-62; from `RecentlyClosed` on its second use, the settings files, 2026-11-22): the mutex of a file several windows read, change and write. `Name(kind, file)` is the same for every process that writes the file, whatever the case of its path; `Held(mutex, wait)` waits and counts a mutex left by an ended process as held. `SettingsFile.Save` does its read of what the file gained, its merge and its write under it (`MutexWaitMilliseconds`; a window that does not get it in time saves as before, so a save is never lost for the window itself and never hangs): two windows closed in the same instant each read the file, and the second could find it being put in place, give up the merge and write its own settings alone. The check is `tests/scripts/axFile/11-two-windows-save.txt`, which failed twice in a day before and passed 25 times in a row after.
+  (`WithoutWhatDoesNotRead`); a file that is there and cannot be opened is tried again three times (`ReadText`, R-51).
+  `Load` reads and writes nothing, so a window reads as often as it needs (a read that decides trust or a start is a
+  fresh `Load`). `Change` is the one write (AX-5.7, 2026-12-02): under the file's mutex (`MutexName`, waited for
+  `MutexWaitMilliseconds`) the file read fresh, the change made on it and the file written whole (`SafeFile`); false,
+  with the reason logged, when the mutex was not had, when the file could not be opened or read as an object (so it
+  is never replaced), or when the write failed. Each settings class overrides `WindowSettings.Change` with its own
+  type and its `Sanitize`, so that a migration runs on every fresh read. `Heading` is the sentence a window says
+  before a load's error text: that the file was read except for the settings named (`PartlyReadHeading`), or that it
+  could not be read and the defaults are used (`NotReadHeading`). `NotWritten` is the sentence of a change that
+  could not be written (AX-5.9, R-63), said once in a window's run by `AxKitForm.ChangeSettings`.
+- `FileMutex` (AX-5.7; repairs.md R-62; from `RecentlyClosed` on its second use, the settings files, 2026-11-22): the mutex of a file several windows read, change and write. `Name(kind, file)` is the same for every process that writes the file, whatever the case of its path; `Held(mutex, wait)` waits and counts a mutex left by an ended process as held. `SettingsFile.Change` does its read, its change and its write under it (`MutexWaitMilliseconds`; a change that does not get it in time writes nothing and says so, never a hang). The check is `tests/scripts/axFile/11-two-windows-save.txt`.
 - `FileCase` (AX-5.1, 2026-11-10): `Match(path)` renames a file that exists under another case to the path's own
   spelling, so that a settings or log file an earlier version left as `axdown.json` becomes `axDown.json`, the name
   NVDA says as the app is said; `SettingsFile.Load` and `Log.UseApp` call it first. Tested in `FileCaseTests`.

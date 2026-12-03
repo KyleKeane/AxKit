@@ -17,14 +17,18 @@ public sealed class AutomateSettings : WindowSettings
     public static AutomateSettings Load(string path, out string? error)
     {
         var settings = SettingsFile.Load<AutomateSettings>(path, out error);
-        settings.SanitizeWindow();
-        if (string.IsNullOrWhiteSpace(settings.Folder))
-        {
-            settings.Folder = null;
-        }
-
+        settings.Sanitize();
         return settings;
     }
 
-    public override void Save(string path) => SettingsFile.Save(path, this);
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<AutomateSettings>(path, settings => { settings.Sanitize(); change(settings); });
+
+    private void Sanitize()
+    {
+        SanitizeWindow();
+        if (string.IsNullOrWhiteSpace(Folder))
+        {
+            Folder = null;
+        }
+    }
 }

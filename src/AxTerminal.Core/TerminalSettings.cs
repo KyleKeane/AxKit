@@ -57,8 +57,7 @@ public sealed class TerminalSettings : ConsoleSettings
         return settings;
     }
 
-    /// <summary>The settings written; what another window saved meanwhile is kept (R-62).</summary>
-    public override void Save(string path) => SettingsFile.Save(path, this);
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<TerminalSettings>(path, settings => { settings.Sanitize(); change(settings); });
 
     /// <summary>The shell the settings name, or the machine's default.</summary>
     public ShellKind ShellKind => ShellLauncher.Parse(Shell);

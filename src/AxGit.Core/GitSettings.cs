@@ -75,8 +75,7 @@ public sealed class GitSettings : WindowSettings
         return settings;
     }
 
-    /// <summary>The settings written; what another window saved meanwhile is kept (R-62).</summary>
-    public override void Save(string path) => SettingsFile.Save(path, this);
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<GitSettings>(path, settings => { settings.Sanitize(); change(settings); });
 
     /// <summary>Puts the repository at the front of <see cref="RecentRepositories"/>, once, and keeps the list to <see cref="RecentPaths.Max"/>.</summary>
     public void RememberRepository(string root) => RecentPaths.Remember(RecentRepositories, root, RecentPaths.Max);

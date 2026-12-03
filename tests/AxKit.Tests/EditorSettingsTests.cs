@@ -14,7 +14,7 @@ public sealed class EditorSettingsTests
             var settings = new EditorSettings { FontFamily = "Consolas", FontSize = 14, FontBold = true };
             settings.Window = new WindowPlacement { X = 10, Y = 20, Width = 800, Height = 600, Maximized = true };
             settings.RememberFile(@"C:\work\a.md");
-            settings.Save(path);
+            SettingsText.Write(path, settings);
 
             var loaded = EditorSettings.Load(path, out var error);
             Assert.Null(error);

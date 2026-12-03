@@ -65,7 +65,7 @@ public abstract class HotkeyForm : AxKitForm
             // In the Store's copy Apply writes nothing: the setting alone is what the start with the others reads.
             return Toggle("&Start with Windows", _settings.StartWithWindows, v =>
             {
-                _settings.StartWithWindows = v;
+                ChangeSettings<HotkeySettings>(settings => settings.StartWithWindows = v);
                 SignInStart.Apply(AppName, AppVerb, v);
             }, CommandMark.Act); // Writes the user's Run key: act for the AI tools (R-04).
         }
@@ -88,7 +88,7 @@ public abstract class HotkeyForm : AxKitForm
     protected ToolStripMenuItem HotkeyItem() => CommandPalette.Marked(new ToolStripMenuItem("&Hotkey...", null, (_, _) => ShowHotkeyNotice()), CommandMark.Open);
 
     /// <summary>Options, General's Say the first match while typing (AS-3.2, CP-2.3).</summary>
-    protected ToolStripMenuItem SayFirstMatchItem() => Toggle("Say the first &match while typing", _settings.SayFirstMatch, v => _settings.SayFirstMatch = v);
+    protected ToolStripMenuItem SayFirstMatchItem() => Toggle("Say the first &match while typing", _settings.SayFirstMatch, v => ChangeSettings<HotkeySettings>(settings => settings.SayFirstMatch = v));
 
     /// <summary>The end of the app's own menu: a separator, Hide with the app's key (AS-3.4: hidden at once, whatever the field holds; the next showing starts empty), and Quit, the one close that ends the process (AS-1.4).</summary>
     protected void AddHideAndQuit(ToolStripMenuItem menu, Keys hideKey)
@@ -145,22 +145,13 @@ public abstract class HotkeyForm : AxKitForm
     protected Hotkey CurrentHotkey => _settings.Key;
 
     /// <summary>A new hotkey into the app's settings, saved.</summary>
-    private void KeepHotkey(Hotkey key)
-    {
-        _settings.HotkeyText = key.ToString();
-        SaveSettings();
-    }
+    private void KeepHotkey(Hotkey key) => ChangeSettings<HotkeySettings>(settings => settings.HotkeyText = key.ToString());
 
     /// <summary>Before the window shows: its bounds on <paramref name="area"/>, the working area of the screen of the program that had the focus; the field emptied unless <paramref name="keepText"/>.</summary>
     protected abstract void PrepareShowing(Rectangle area, bool keepText);
 
     /// <summary>After the window came to the front: the focus into its control, a fresh read.</summary>
     protected abstract void AfterShowing();
-
-    /// <summary>As the window hides: the app's timers stopped.</summary>
-    protected virtual void OnHiding()
-    {
-    }
 
     /// <summary>Whether the hotkey is registered now, for the diagnostics.</summary>
     protected bool HotkeyRegistered => _registered is not null;
@@ -461,7 +452,6 @@ public abstract class HotkeyForm : AxKitForm
     protected void HideWindow(bool giveBack = true)
     {
         _speak.Stop();
-        OnHiding();
         if (NoticeOpen)
         {
             CloseNotice(null);

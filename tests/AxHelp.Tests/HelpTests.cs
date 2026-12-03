@@ -28,7 +28,7 @@ public sealed class HelpTests : IDisposable
 
         settings.ScreenshotHotkeyText = "Ctrl+Alt+Shift+F11";
         settings.Model = "opus";
-        settings.Save(path);
+        SettingsText.Write(path, settings);
         var loaded = HelpSettings.Load(path, out error);
         Assert.Null(error);
         Assert.Equal("Ctrl+Alt+Shift+F11", loaded.ScreenshotKey.ToString());
@@ -57,7 +57,8 @@ public sealed class HelpTests : IDisposable
         Assert.Equal("opus", settings.Model);
         Assert.False(settings.StartWithWindows);
 
-        settings.Save(path);
+        // Written so with the next change of the settings, of anything.
+        Assert.True(settings.Change(path, _ => { }));
         // The file itself holds the new keys now (a plus sign may be written escaped, so only the key's name is looked for).
         var text = File.ReadAllText(path);
         Assert.DoesNotContain("Alt", text, StringComparison.Ordinal);
@@ -202,8 +203,7 @@ public sealed class HelpTests : IDisposable
         File.WriteAllText(path, """{ "model": "opus" }""");
         Assert.False(HelpSettings.Load(path, out _).KeepConversationReady);
 
-        settings.KeepConversationReady = true;
-        settings.Save(path);
+        Assert.True(settings.Change(path, changed => ((HelpSettings)changed).KeepConversationReady = true));
         Assert.Contains("\"keepConversationReady\": true", File.ReadAllText(path));
         Assert.True(HelpSettings.Load(path, out _).KeepConversationReady);
     }

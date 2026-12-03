@@ -55,23 +55,11 @@ public sealed class AiSettings
 
     public static string DefaultPath => AppPaths.AiHelpFile;
 
-    /// <summary>The settings read right before a change that is saved at once, taken as the window's view (R-62).</summary>
-    public static AiSettings Load(string path, out string? error)
-    {
-        var settings = SettingsFile.Load<AiSettings>(path, out error);
-        return InOrder(path, settings);
-    }
+    /// <summary>The settings as the file holds them now, put in order (<see cref="InOrder"/>).</summary>
+    public static AiSettings Load(string path, out string? error) => InOrder(path, SettingsFile.Load<AiSettings>(path, out error));
 
-    /// <summary>
-    /// The settings as <see cref="Load"/> gives them, read without being taken as the window's view (R-62,
-    /// <see cref="SettingsFile.Read{T}"/>): for a look that changes nothing (a menu's check mark, the working folder),
-    /// so that it never resets what the window's next change is told against (the second look at 3f36a19a, L4).
-    /// </summary>
-    public static AiSettings Read(string path, out string? error)
-    {
-        var settings = SettingsFile.Read<AiSettings>(path, out error, out _);
-        return InOrder(path, settings);
-    }
+    /// <summary>One change of the file (AX-5.7, <see cref="SettingsFile.Change{T}"/>), made on its settings put in order; false when nothing was written.</summary>
+    public static bool Change(string path, Action<AiSettings> change) => SettingsFile.Change<AiSettings>(path, settings => change(InOrder(path, settings)));
 
     /// <summary>The settings as read, with the folder they came from and their texts trimmed. The file is plain data (bundle AX-5.6): what it says is used.</summary>
     private static AiSettings InOrder(string path, AiSettings settings)
@@ -80,9 +68,6 @@ public sealed class AiSettings
         settings.Sanitize();
         return settings;
     }
-
-    /// <summary>The settings written; what another window saved meanwhile is kept (R-62).</summary>
-    public void Save(string path) => SettingsFile.Save(path, this);
 
     /// <summary>Claude Code's program file: the one named here, made absolute from the settings folder, or the one axClaude would find; null when there is none.</summary>
     public string? FindClaude() => ClaudeCodeProgram.Find(ResolvedClaudePath());

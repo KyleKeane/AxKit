@@ -150,7 +150,7 @@ public sealed partial class TaskForm
     private void AddChosenProjectFolder(string path, bool afterDialog)
     {
         var added = _settings.AddProjectFolder(path);
-        SaveSettings();
+        KeepProjectFolders();
         _projects = null;
         _search = null;
         _project = null;
@@ -172,6 +172,9 @@ public sealed partial class TaskForm
         }
     }
 
+    /// <summary>The project folders written whole from the window's own (TK-7b.1).</summary>
+    private void KeepProjectFolders() => ChangeSettings<TaskSettings>(settings => settings.ProjectFolders = [.. _settings.ProjectFolders]);
+
     /// <summary>
     /// Said once the window is in front again after a Windows dialog: an announcement raised as the dialog closes is lost
     /// under NVDA's reading of the window coming back (heard 2026-11-11).
@@ -185,7 +188,7 @@ public sealed partial class TaskForm
     private void RemoveProjectFolder(string folder)
     {
         _settings.ProjectFolders.RemoveAll(path => path.Equals(folder, StringComparison.OrdinalIgnoreCase));
-        SaveSettings();
+        KeepProjectFolders();
         if (_project is not null && _search is null && (_projects ?? []).Any(project => project.Path.Equals(_project, StringComparison.OrdinalIgnoreCase) && project.Root.Equals(folder, StringComparison.OrdinalIgnoreCase)))
         {
             // TK-7b.1: a project shown from the folder removed gives way to the user's own top level.

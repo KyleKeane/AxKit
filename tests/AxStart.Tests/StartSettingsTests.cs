@@ -18,10 +18,9 @@ public sealed class StartSettingsTests
         Assert.True(settings.StartWithWindows);
         Assert.True(settings.SayFirstMatch);
 
-        settings.HotkeyText = "Ctrl+Alt+K";
-        settings.Started("Notepad");
-        settings.Started("notepad");
-        settings.Save(path);
+        Assert.True(settings.Change(path, changed => ((StartSettings)changed).HotkeyText = "Ctrl+Alt+K"));
+        Assert.True(settings.Change(path, changed => ((StartSettings)changed).Started("Notepad")));
+        Assert.True(settings.Change(path, changed => ((StartSettings)changed).Started("notepad")));
         var back = StartSettings.Load(path, out _);
         Assert.Equal(new Hotkey(Hotkey.Control | Hotkey.Alt, 0x4B), back.Key);
         Assert.Equal(2, back.Starts["NOTEPAD"]);

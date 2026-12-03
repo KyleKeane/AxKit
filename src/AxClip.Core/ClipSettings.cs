@@ -63,15 +63,14 @@ public sealed class ClipSettings : HotkeySettings
         return settings;
     }
 
-    public override void Save(string path)
-    {
-        ProtectedHistory = KeepHistory && History.Count > 0 ? UserSecret.Protect(JsonSerializer.Serialize(History)) : null;
-        SettingsFile.Save(path, this);
-    }
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<ClipSettings>(path, settings => { settings.Sanitize(); change(settings); });
 
-    /// <summary>The window's history into the settings, or nothing of it with Keep history off.</summary>
-    public void Keep(IEnumerable<ClipEntry> history) =>
+    /// <summary>The window's history into the settings, and encrypted as the file holds it (<see cref="ProtectedHistory"/>), or nothing of it with Keep history off.</summary>
+    public void Keep(IEnumerable<ClipEntry> history)
+    {
         History = KeepHistory ? WithinTheLimit(history) : [];
+        ProtectedHistory = History.Count > 0 ? UserSecret.Protect(JsonSerializer.Serialize(History)) : null;
+    }
 
     /// <summary>
     /// The newest items of a history, at most <see cref="ClipHistory.MaxItems"/> and at most

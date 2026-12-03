@@ -31,7 +31,7 @@ public sealed class CalcSettings : WindowSettings
         return settings;
     }
 
-    public override void Save(string path) => SettingsFile.Save(path, this);
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<CalcSettings>(path, settings => { settings.Sanitize(); change(settings); });
 
     /// <summary>The window's history and variables into the settings, or nothing of them with Keep history off.</summary>
     public void Keep(IEnumerable<CalcEntry> history, IEnumerable<KeyValuePair<string, double>> variables)

@@ -26,7 +26,7 @@ public sealed class StartSettings : HotkeySettings
         return settings;
     }
 
-    public override void Save(string path) => SettingsFile.Save(path, this);
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<StartSettings>(path, settings => { settings.Sanitize(); change(settings); });
 
     /// <summary>One more start of the program (AS-2.3).</summary>
     public void Started(string name) => Starts[name] = (Starts.TryGetValue(name, out var count) ? count : 0) + 1;

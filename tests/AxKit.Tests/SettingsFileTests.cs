@@ -1,3 +1,4 @@
+using System.Text.Json;
 using AxKit.Core;
 
 namespace AxKit.Tests;
@@ -8,98 +9,94 @@ public enum SampleKind
     TwoWords,
 }
 
-/// <summary>A settings class as every app writes one: plain properties with defaults.</summary>
+/// <summary>A settings class as every app writes one: plain properties with defaults, and the members it does not know kept.</summary>
 public sealed class SampleSettings
 {
     public string Name { get; set; } = "default";
     public int Size { get; set; } = 3;
     public SampleKind Kind { get; set; }
     public List<string> Items { get; set; } = [];
+
+    [System.Text.Json.Serialization.JsonExtensionData]
+    public Dictionary<string, JsonElement>? OtherMembers { get; set; }
 }
 
-/// <summary>The shared read-and-write pattern of a settings file (docs/axKit/SPEC.md AX-5.3).</summary>
+/// <summary>The shared read and change of a settings file (docs/axKit/SPEC.md AX-5.3, AX-5.7).</summary>
 public sealed class SettingsFileTests
 {
-    private static string TempFolder() => Path.Combine(Path.GetTempPath(), "axkit-tests", Guid.NewGuid().ToString("N"));
-
     [Fact]
     public void Round_trip_writes_camel_case_json_and_leaves_no_temporary_file()
     {
-        var folder = TempFolder();
-        var path = Path.Combine(folder, "sample.json");
-        try
+        using var temp = new TempFolder("axkit-tests");
+        var path = Path.Combine(temp.Path, "folder", "sample.json");
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings =>
         {
-            SettingsFile.Save(path, new SampleSettings { Name = "Consolas", Size = 14, Kind = SampleKind.TwoWords });
-            var json = File.ReadAllText(path);
-            Assert.Contains("\"name\": \"Consolas\"", json);
-            Assert.Contains("\"kind\": \"twoWords\"", json);
-            Assert.False(File.Exists(path + ".tmp"));
+            settings.Name = "Consolas";
+            settings.Size = 14;
+            settings.Kind = SampleKind.TwoWords;
+        }));
+        var json = File.ReadAllText(path);
+        Assert.Contains("\"name\": \"Consolas\"", json);
+        Assert.Contains("\"kind\": \"twoWords\"", json);
+        Assert.False(File.Exists(path + ".tmp"));
 
-            var loaded = SettingsFile.Load<SampleSettings>(path, out var error);
-            Assert.Null(error);
-            Assert.Equal("Consolas", loaded.Name);
-            Assert.Equal(14, loaded.Size);
-            Assert.Equal(SampleKind.TwoWords, loaded.Kind);
-        }
-        finally
-        {
-            Directory.Delete(folder, true);
-        }
+        var loaded = SettingsFile.Load<SampleSettings>(path, out var error);
+        Assert.Null(error);
+        Assert.Equal("Consolas", loaded.Name);
+        Assert.Equal(14, loaded.Size);
+        Assert.Equal(SampleKind.TwoWords, loaded.Kind);
     }
 
     [Fact]
     public void Missing_file_gives_defaults_without_an_error()
     {
-        var loaded = SettingsFile.Load<SampleSettings>(Path.Combine(TempFolder(), "sample.json"), out var error);
+        using var temp = new TempFolder("axkit-tests");
+        var loaded = SettingsFile.Load<SampleSettings>(Path.Combine(temp.Path, "sample.json"), out var error);
         Assert.Null(error);
         Assert.Equal("default", loaded.Name);
         Assert.Equal(3, loaded.Size);
     }
 
     [Fact]
-    public void Broken_file_gives_defaults_and_names_the_file()
+    public void Broken_file_gives_defaults_names_the_file_and_is_never_replaced_by_a_change()
     {
         using var temp = new TempFolder("axkit-tests");
-        var folder = temp.Path;
-        var path = Path.Combine(folder, "sample.json");
-        File.WriteAllText(path, "{ not json");
+        var path = temp.File("sample.json", "{ not json");
         var loaded = SettingsFile.Load<SampleSettings>(path, out var error);
         Assert.NotNull(error);
         Assert.Contains(path, error);
         Assert.Equal(3, loaded.Size);
-
-        // The app saves soon after loading: the broken file is kept for mending, and the error says where.
         Assert.Equal("{ not json", File.ReadAllText(path + ".bad"));
         Assert.Contains(path + ".bad", error);
+
+        // A file that is no object at all gives a change nothing to change: it is left for mending.
+        Assert.False(SettingsFile.Change<SampleSettings>(path, settings => settings.Size = 9));
+        Assert.Equal("{ not json", File.ReadAllText(path));
     }
 
     [Fact]
-    public void A_file_that_cannot_be_opened_is_never_replaced_by_the_defaults()
+    public void A_file_that_cannot_be_opened_is_never_replaced()
     {
-        // R-51: another program holds the file while the app starts; the app's next save must not write over it.
+        // R-51: another program holds the file; the defaults stand in for it and no change writes over it.
         using var temp = new TempFolder("axkit-tests");
-        var path = Path.Combine(temp.Path, "sample.json");
-        File.WriteAllText(path, "{ \"name\": \"mine\", \"size\": 7 }");
+        var path = temp.File("sample.json", "{ \"name\": \"mine\", \"size\": 7 }");
         var before = File.ReadAllBytes(path);
         using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
         {
             var loaded = SettingsFile.Load<SampleSettings>(path, out var error);
             Assert.Equal("default", loaded.Name);
             Assert.NotNull(error);
-            Assert.Contains(SettingsFile.NotSaved, error);
             Assert.False(File.Exists(path + ".bad"));
+            Assert.False(SettingsFile.Change<SampleSettings>(path, settings => settings.Size = 9));
         }
 
-        SettingsFile.Save(path, new SampleSettings());
         Assert.Equal(before, File.ReadAllBytes(path));
 
-        // Read once it is free: the settings are the user's again, and saving works again.
-        var again = SettingsFile.Load<SampleSettings>(path, out var none);
-        Assert.Null(none);
+        // Once it is free, a change writes its member over what the file holds.
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Size = 9));
+        var again = SettingsFile.Load<SampleSettings>(path, out _);
         Assert.Equal("mine", again.Name);
-        again.Size = 9;
-        SettingsFile.Save(path, again);
-        Assert.Equal(9, SettingsFile.Load<SampleSettings>(path, out _).Size);
+        Assert.Equal(9, again.Size);
     }
 
     [Fact]
@@ -107,8 +104,7 @@ public sealed class SettingsFileTests
     {
         // R-52: a typed word where a number belongs, and a kind that does not exist.
         using var temp = new TempFolder("axkit-tests");
-        var path = Path.Combine(temp.Path, "sample.json");
-        File.WriteAllText(path, "{ \"name\": \"mine\", \"size\": \"wide\", \"kind\": \"twoWords\" }");
+        var path = temp.File("sample.json", "{ \"name\": \"mine\", \"size\": \"wide\", \"kind\": \"twoWords\" }");
         var loaded = SettingsFile.Load<SampleSettings>(path, out var error);
         Assert.Equal("mine", loaded.Name);
         Assert.Equal(3, loaded.Size);
@@ -134,27 +130,18 @@ public sealed class SettingsFileTests
         Assert.Equal(SettingsFile.NotReadHeading, SettingsFile.Heading(error!));
     }
 
-    /// <summary>Another window's save, as the file's text: its settings are written to another file and the text put in this one's place, so that this process's view of the file stays the first window's.</summary>
-    private static void SavedByAnotherWindow(TempFolder temp, string path, SampleSettings settings)
-    {
-        var other = Path.Combine(temp.Path, "other.json");
-        SettingsFile.Save(other, settings);
-        File.WriteAllText(path, File.ReadAllText(other));
-    }
-
     [Fact]
-    public void A_save_keeps_what_another_window_saved_since_this_one_loaded_the_file()
+    public void A_change_keeps_what_another_writer_put_in_the_file_since_this_window_read_it()
     {
-        // R-62 (AX-5.7): two windows of one app; each save keeps the other's changes and its own.
+        // AX-5.7: two windows of one app; each change writes its own member over the file as it is then.
         using var temp = new TempFolder("axkit-tests");
-        var path = Path.Combine(temp.Path, "sample.json");
-        SettingsFile.Save(path, new SampleSettings { Name = "first", Size = 5, Items = ["a"] });
+        var path = temp.File("sample.json", """{ "name": "first", "size": 5, "items": ["a"] }""");
         var mine = SettingsFile.Load<SampleSettings>(path, out _);
 
-        // The other window changed the name and added to the list; this one changes the size alone.
-        SavedByAnotherWindow(temp, path, new SampleSettings { Name = "theirs", Size = 5, Items = ["a", "b"] });
+        File.WriteAllText(path, """{ "name": "theirs", "size": 5, "items": ["a", "b"] }""");
         mine.Size = 9;
-        SettingsFile.Save(path, mine);
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Size = 9));
+
         var now = SettingsFile.Load<SampleSettings>(path, out var error);
         Assert.Null(error);
         Assert.Equal("theirs", now.Name);
@@ -163,125 +150,59 @@ public sealed class SettingsFileTests
     }
 
     [Fact]
-    public void A_later_save_of_the_same_window_does_not_take_back_what_the_other_window_changed()
-    {
-        // This window's memory still holds the old name after the first merge: it is not one this window changed.
-        using var temp = new TempFolder("axkit-tests");
-        var path = Path.Combine(temp.Path, "sample.json");
-        SettingsFile.Save(path, new SampleSettings { Name = "first", Size = 5 });
-        var mine = SettingsFile.Load<SampleSettings>(path, out _);
-        SavedByAnotherWindow(temp, path, new SampleSettings { Name = "theirs", Size = 5 });
-        mine.Size = 9;
-        SettingsFile.Save(path, mine);
-        mine.Kind = SampleKind.TwoWords;
-        SettingsFile.Save(path, mine);
-
-        var now = SettingsFile.Load<SampleSettings>(path, out _);
-        Assert.Equal("theirs", now.Name);
-        Assert.Equal(9, now.Size);
-        Assert.Equal(SampleKind.TwoWords, now.Kind);
-
-        // A setting this window changed and changed back is this window's still: the file's later value loses.
-        mine = SettingsFile.Load<SampleSettings>(path, out _);
-        mine.Name = "mine";
-        SettingsFile.Save(path, mine);
-        SavedByAnotherWindow(temp, path, new SampleSettings { Name = "other again", Size = 9, Kind = SampleKind.TwoWords });
-        mine.Name = "theirs";
-        SettingsFile.Save(path, mine);
-        Assert.Equal("theirs", SettingsFile.Load<SampleSettings>(path, out _).Name);
-    }
-
-    [Fact]
-    public void A_list_both_windows_changed_is_this_windows_whole()
-    {
-        // The limit AX-5.7 states: lists are not merged.
-        using var temp = new TempFolder("axkit-tests");
-        var path = Path.Combine(temp.Path, "sample.json");
-        SettingsFile.Save(path, new SampleSettings { Items = ["a"] });
-        var mine = SettingsFile.Load<SampleSettings>(path, out _);
-        SavedByAnotherWindow(temp, path, new SampleSettings { Items = ["a", "theirs"] });
-        mine.Items.Add("mine");
-        SettingsFile.Save(path, mine);
-        Assert.Equal(["a", "mine"], SettingsFile.Load<SampleSettings>(path, out _).Items);
-    }
-
-    [Fact]
-    public void A_file_that_is_no_object_or_holds_a_value_that_does_not_read_gives_nothing_to_a_save()
+    public void Changes_from_two_threads_both_land()
     {
         using var temp = new TempFolder("axkit-tests");
         var path = Path.Combine(temp.Path, "sample.json");
-        SettingsFile.Save(path, new SampleSettings { Name = "first" });
-        var mine = SettingsFile.Load<SampleSettings>(path, out _);
-        mine.Size = 9;
-
-        File.WriteAllText(path, "not json at all");
-        SettingsFile.Save(path, mine);
-        Assert.Equal("first", SettingsFile.Load<SampleSettings>(path, out var error).Name);
-        Assert.Null(error);
-
-        mine = SettingsFile.Load<SampleSettings>(path, out _);
-        File.WriteAllText(path, "{ \"name\": \"theirs\", \"size\": \"large\" }");
-        mine.Kind = SampleKind.TwoWords;
-        SettingsFile.Save(path, mine);
-        var now = SettingsFile.Load<SampleSettings>(path, out error);
-        Assert.Null(error);
-        Assert.Equal("first", now.Name);
-        Assert.Equal(9, now.Size);
+        var threads = Enumerable.Range(0, 8)
+            .Select(i => new Thread(() => Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Items.Add(i.ToString())))))
+            .ToList();
+        threads.ForEach(thread => thread.Start());
+        threads.ForEach(thread => thread.Join());
+        Assert.Equal(Enumerable.Range(0, 8).Select(i => i.ToString()), SettingsFile.Load<SampleSettings>(path, out _).Items.Order());
     }
 
     [Fact]
-    public void The_merge_takes_the_files_value_unless_this_window_changed_the_member()
+    public void A_held_lock_gives_false_writes_nothing_and_does_not_hang()
     {
-        var merged = SettingsFile.Merged(
-            view: """{"a": 1, "b": [1], "c": "x", "gone": true, "retired": 1}""",
-            mine: """{"a": 1, "b": [1, 2], "c": "x", "gone": true, "new": 5}""",
-            file: """{"A": 2, "b": [1, 3], "c": "x", "added": "kept", "retired": 1}""")!;
-        Assert.Equal(2, merged["a"]!.GetValue<int>());
-        Assert.Equal("[1,2]", merged["b"]!.ToJsonString());
-        Assert.Equal("x", merged["c"]!.GetValue<string>());
-        // A member the file lost keeps this window's value; one this window gained is its own; one only the file has is kept.
-        Assert.True(merged["gone"]!.GetValue<bool>());
-        Assert.Equal(5, merged["new"]!.GetValue<int>());
-        Assert.Equal("kept", merged["added"]!.GetValue<string>());
-        // A member this window held as loaded and writes no longer stays gone.
-        Assert.False(merged.ContainsKey("retired"));
-
-        Assert.Null(SettingsFile.Merged("{\"a\": 1}", "{\"a\": 2}", "{\"a\": 1}"));
-        Assert.Null(SettingsFile.Merged("{\"a\": 1}", "{\"a\": 1}", "[1]"));
-    }
-
-    /// <summary>
-    /// H2 of the second look at 3f36a19a: a member the save writes as the window made it is never taken back by the
-    /// view, even when the window's value is what it held at its load (a folder trusted in another window, then
-    /// forgotten in this one: the list is back to the view and was taken for no change).
-    /// </summary>
-    [Fact]
-    public void A_member_always_the_windows_is_written_as_the_window_holds_it()
-    {
-        const string view = """{"list": ["a"], "other": 1}""";
-        const string mine = """{"list": ["a"], "other": 1}""";
-        const string file = """{"list": ["b", "a"], "other": 2}""";
-        Assert.Equal("""["b","a"]""", SettingsFile.Merged(view, mine, file)!["list"]!.ToJsonString());
-
-        var merged = SettingsFile.Merged(view, mine, file, alwaysMine: ["List"])!;
-        Assert.Equal("""["a"]""", merged["list"]!.ToJsonString());
-        Assert.Equal(2, merged["other"]!.GetValue<int>());
-    }
-
-    [Fact]
-    public void A_file_that_cannot_be_written_is_said_once_in_a_run_with_the_reason()
-    {
-        // R-63 (AX-5.9): a read-only file refuses the save; the window says the sentence once and logs every time.
         using var temp = new TempFolder("axkit-tests");
-        var path = Path.Combine(temp.Path, "sample.json");
-        SettingsFile.Save(path, new SampleSettings { Name = "first" });
+        var path = temp.File("sample.json", """{ "name": "first" }""");
+        using var taken = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var holder = new Thread(() =>
+        {
+            using var mutex = new Mutex(false, SettingsFile.MutexName(path));
+            mutex.WaitOne();
+            taken.Set();
+            release.Wait();
+            mutex.ReleaseMutex();
+        });
+        holder.Start();
+        taken.Wait();
+        try
+        {
+            Assert.False(SettingsFile.Change<SampleSettings>(path, settings => settings.Name = "second"));
+        }
+        finally
+        {
+            release.Set();
+            holder.Join();
+        }
+
+        Assert.Equal("""{ "name": "first" }""", File.ReadAllText(path));
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Name = "second"));
+    }
+
+    [Fact]
+    public void A_file_that_cannot_be_written_gives_false_and_stays_as_it_was()
+    {
+        // R-63 (AX-5.9): a read-only file refuses the change; the window says it once (SettingsFile.NotWritten).
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("sample.json", """{ "name": "first" }""");
         File.SetAttributes(path, FileAttributes.ReadOnly);
         try
         {
-            var refused = Assert.ThrowsAny<Exception>(() => SettingsFile.Save(path, new SampleSettings { Name = "second" }));
-            Assert.True(refused is IOException or UnauthorizedAccessException);
-            Assert.Equal(SettingsFile.NotWritten(refused.Message), SettingsFile.NotWrittenOnce(refused.Message));
-            Assert.Null(SettingsFile.NotWrittenOnce(refused.Message));
+            Assert.False(SettingsFile.Change<SampleSettings>(path, settings => settings.Name = "second"));
             Assert.Equal("first", SettingsFile.Load<SampleSettings>(path, out _).Name);
         }
         finally
@@ -289,8 +210,19 @@ public sealed class SettingsFileTests
             File.SetAttributes(path, FileAttributes.Normal);
         }
 
-        // The reason ends with one full stop, whether the system gave one or not.
-        Assert.Equal(SettingsFile.NotWritten("The disk is full"), SettingsFile.NotWritten("The disk is full. "));
-        Assert.Contains(": The disk is full. ", SettingsFile.NotWritten("The disk is full"));
+        Assert.StartsWith("Settings could not be saved: ", SettingsFile.NotWritten, StringComparison.Ordinal);
+        Assert.EndsWith("What you change lasts until this window closes.", SettingsFile.NotWritten, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_members_this_version_does_not_know_are_kept()
+    {
+        // AX-5.8: a setting a newer version added stays in the file through a change of this version's.
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("sample.json", """{ "name": "first", "newer": { "deep": [1, 2] } }""");
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Size = 9));
+        var written = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!;
+        Assert.Equal("""{"deep":[1,2]}""", written["newer"]!.ToJsonString());
+        Assert.Equal(9, written["size"]!.GetValue<int>());
     }
 }

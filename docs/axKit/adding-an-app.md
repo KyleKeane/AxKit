@@ -42,7 +42,8 @@ The script writes the project, `ThingSettings`, a first pure class (`ThingLines`
 
 - `AxThing.Core.csproj` (net10.0), referencing `AxKit.Core` only. Everything that needs no window goes here.
 - `ThingSettings`: a plain class of properties with defaults, `DefaultPath => AppPaths.SettingsFile("axThing")`,
-  `Load` through `SettingsFile.Load` plus a `Sanitize`, `Save` through `SettingsFile.Save`.
+  `Load` through `SettingsFile.Load` plus a `Sanitize`, and `Change` through `SettingsFile.Change` with the same
+  `Sanitize` (bundle AX-5.7); the window writes a setting with the base's `ChangeSettings`, where it is set.
 - Tests for every rule in the spec that the pure code carries; the test project references only `AxThing.Core`; its file holds that one reference, since `tests/Directory.Build.props` makes every test project xunit on .NET 10.
 - `CLAUDE.md`: what is here, the commands, the gotchas.
 

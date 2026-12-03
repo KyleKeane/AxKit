@@ -458,7 +458,7 @@ public sealed class McpTests
     {
         using var temp = new TempFolder("axkit-tests");
         var file = temp.File("mcp.json", """{"enabled": true, "runCommands": true, "seal": "c2VhbCBvZiBhbiBlYXJsaWVyIHZlcnNpb24=", "clients": [{"program": "C:\\Tools\\claude.exe", "name": "Claude Code", "paired": "2026-10-24 21:00"}, {"name": "no program"}, null]}""");
-        var settings = SettingsFile.Read<McpSettings>(file, out var error, out _);
+        var settings = SettingsFile.Load<McpSettings>(file, out var error);
         Assert.Null(error);
         Assert.True(settings.Enabled);
         Assert.True(McpAccess.RunsCommandsIn(McpAccess.Load(file)));
@@ -621,27 +621,24 @@ public sealed class McpTests
     }
 
     [Fact]
-    public void The_setting_is_never_said_written_when_its_file_was_passed_over()
+    public void The_setting_is_never_said_written_when_its_file_was_not_written()
     {
         // Review, 2026-11-27: "AI tools off" was said although nothing was written, when another program held the
-        // file at the load just before (R-51). The write now throws, and the callers show the failure.
+        // file (R-51). The change throws, and the callers show the failure.
         using var temp = new TempFolder("axkit-tests");
         var file = Path.Combine(temp.Path, "mcp.json");
-        McpAccess.Write(file, new McpSettings { Enabled = true, RunCommands = true });
+        McpAccess.Change(file, settings => settings.Enabled = settings.RunCommands = true);
         var before = File.ReadAllBytes(file);
         using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            SettingsFile.Load<McpSettings>(file, out var error);
-            Assert.NotNull(error);
+            var thrown = Assert.Throws<IOException>(() => McpAccess.Change(file, settings => McpAccess.Switched(settings, false)));
+            Assert.Equal(McpAccess.NotWritten, thrown.Message);
         }
 
-        var thrown = Assert.Throws<IOException>(() => McpAccess.Write(file, new McpSettings()));
-        Assert.Equal(McpAccess.NotWritten, thrown.Message);
         Assert.Equal(before, File.ReadAllBytes(file));
 
-        // Read once it is free, the setting is written again.
-        var loaded = SettingsFile.Load<McpSettings>(file, out _);
-        McpAccess.Write(file, McpAccess.Switched(loaded, false));
+        // Once it is free, the setting is written again.
+        McpAccess.Change(file, settings => McpAccess.Switched(settings, false));
         var off = SettingsFile.Load<McpSettings>(file, out _);
         Assert.False(off.Enabled);
         Assert.False(off.RunCommands);
@@ -650,16 +647,12 @@ public sealed class McpTests
     [Fact]
     public void What_another_window_wrote_is_kept()
     {
-        // R-62 for the AI tools' setting.
+        // AX-5.7 for the AI tools' setting: another window turns the access off; this window turns the run switch on.
         using var temp = new TempFolder("axkit-tests");
         var file = Path.Combine(temp.Path, "mcp.json");
-        McpAccess.Write(file, new McpSettings { Enabled = true });
-
-        // This window loads; another window turns the access off; this window turns the run switch on.
-        var mine = SettingsFile.Load<McpSettings>(file, out _);
-        File.WriteAllText(file, System.Text.Json.JsonSerializer.Serialize(new McpSettings { Enabled = false }, SettingsFile.JsonOptions));
-        mine.RunCommands = true;
-        McpAccess.Write(file, mine);
+        McpAccess.Change(file, settings => settings.Enabled = true);
+        File.WriteAllText(file, """{ "enabled": false }""");
+        McpAccess.Change(file, settings => settings.RunCommands = true);
 
         var written = SettingsFile.Load<McpSettings>(file, out _);
         Assert.False(written.Enabled);

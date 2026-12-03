@@ -281,68 +281,31 @@ public class SessionHandoverTests
         Assert.Null(settings.StreamSessionOf(@"C:\elsewhere"));
     }
 
-    [Fact]
-    public void What_another_window_kept_meanwhile_stays()
-    {
-        var settings = new AppSettings();
-        settings.KeepStreamSession(@"C:\mine", One);
-        // The file now holds what another window kept for its own folder since this one read it.
-        List<KeptSession> saved = [new(@"C:\theirs", Two)];
-
-        Assert.True(settings.KeepStreamSession(@"C:\mine", One, saved));
-        Assert.Equal([new KeptSession(@"C:\mine", One), new KeptSession(@"C:\theirs", Two)], settings.StreamSessions);
-    }
-
-    /// <summary>What another axClaude process writes into the file: this process's view of it is not touched.</summary>
-    private static void WrittenByAnotherWindow(string path, AppSettings theirs) =>
-        File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(theirs, AxKit.Core.SettingsFile.JsonOptions));
-
     /// <summary>
-    /// The second look at 07535342, M1: window A reads the folders' sessions to keep its own, after window B chose the
-    /// screen and turned the working music off; A's save keeps both. Until G0b A read them with SettingsFile.Load, which
-    /// took B's file as A's own view, and A's next save wrote its old source and music over B's.
+    /// The second look at 07535342, M1 and L3: window A keeps its session after window B kept one of its own folder,
+    /// chose the screen and turned the working music off; A's change, made on the file as it is, keeps all of B's.
     /// </summary>
     [Fact]
-    public void G0b_M1_Keeping_a_session_never_undoes_what_another_window_chose()
+    public void Keeping_a_session_never_undoes_what_another_window_kept_or_chose()
     {
         using var temp = new TempFolder("g0b-m1");
-        var path = Path.Combine(temp.Path, "axClaude.json");
-        WrittenByAnotherWindow(path, new AppSettings());
-        var mine = AppSettings.Load(path, out _);
-        Assert.Equal(AppSettings.SourceStream, mine.ClaudeSource);
-
-        WrittenByAnotherWindow(path, new AppSettings { ClaudeSource = AppSettings.SourceScreen, ClaudeSourceChosen = true, WorkingMusic = false });
-        Assert.True(mine.KeepStreamSession(@"C:\mine", One, AppSettings.SavedStreamSessions(path)));
-        mine.Save(path);
-
-        var now = AppSettings.Load(path, out _);
-        Assert.Equal(AppSettings.SourceScreen, now.ClaudeSource);
-        Assert.True(now.ClaudeSourceChosen);
-        Assert.False(now.WorkingMusic);
-        Assert.Equal([new KeptSession(@"C:\mine", One)], now.StreamSessions);
-    }
-
-    /// <summary>
-    /// The second look at 07535342, L3: a file of before G0 with the screen as its source, the old default, is read as
-    /// the stream; another window then chooses the screen; this window's next save, of another setting, keeps that
-    /// choice. Until G0b the view was taken before Sanitize, so the stream read was this window's own change and won.
-    /// </summary>
-    [Fact]
-    public void G0b_L3_A_value_put_in_order_on_reading_does_not_override_a_later_choice()
-    {
-        using var temp = new TempFolder("g0b-l3");
         var path = Path.Combine(temp.Path, "axClaude.json");
         File.WriteAllText(path, """{"claudeSource":"screen"}""");
         var mine = AppSettings.Load(path, out _);
         Assert.Equal(AppSettings.SourceStream, mine.ClaudeSource);
 
-        WrittenByAnotherWindow(path, new AppSettings { ClaudeSource = AppSettings.SourceScreen, ClaudeSourceChosen = true });
-        mine.SpeakToolCalls = true;
-        mine.Save(path);
+        Assert.True(AppSettings.Load(path, out _).Change(path, settings =>
+        {
+            var theirs = (AppSettings)settings;
+            theirs.KeepStreamSession(@"C:\theirs", Two);
+            (theirs.ClaudeSource, theirs.ClaudeSourceChosen, theirs.WorkingMusic) = (AppSettings.SourceScreen, true, false);
+        }));
+        Assert.True(mine.Change(path, settings => ((AppSettings)settings).KeepStreamSession(@"C:\mine", One)));
 
         var now = AppSettings.Load(path, out _);
         Assert.Equal(AppSettings.SourceScreen, now.ClaudeSource);
-        Assert.True(now.SpeakToolCalls);
+        Assert.False(now.WorkingMusic);
+        Assert.Equal([new KeptSession(@"C:\mine", One), new KeptSession(@"C:\theirs", Two)], now.StreamSessions);
     }
 
     [Fact]

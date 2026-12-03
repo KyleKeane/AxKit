@@ -16,9 +16,8 @@ public sealed class PassSettingsTests
         Assert.Null(settings.LastDatabase);
         Assert.Null(settings.CliPath);
 
-        settings.LockMinutes = 30;
-        settings.LastDatabase = Path.Combine(temp.Path, "mine.kdbx");
-        settings.Save(path);
+        Assert.True(settings.Change(path, changed => ((PassSettings)changed).LockMinutes = 30));
+        Assert.True(settings.Change(path, changed => ((PassSettings)changed).LastDatabase = Path.Combine(temp.Path, "mine.kdbx")));
         var back = PassSettings.Load(path, out _);
         Assert.Equal(30, back.LockMinutes);
         Assert.Equal(Path.Combine(temp.Path, "mine.kdbx"), back.LastDatabase);

@@ -182,11 +182,16 @@ public sealed partial class FileForm
         else if (remember)
         {
             _settings.RememberFolder(folder);
-            SaveSettings();
+            ChangeSettings<FileSettings>(settings =>
+            {
+                settings.LastFolder = folder;
+                settings.RecentFolders = [.. _settings.RecentFolders];
+            });
         }
-        else
+        else if (!string.Equals(_settings.LastFolder, folder, StringComparison.OrdinalIgnoreCase))
         {
-            _settings.LastFolder = folder;
+            // AF-8.1: the last folder, for the start without a path, written as it changes (the close writes the window's place alone).
+            ChangeSettings<FileSettings>(settings => settings.LastFolder = folder);
         }
 
         UpdateStatusBar();
@@ -274,11 +279,7 @@ public sealed partial class FileForm
     protected override int SortChoice
     {
         get => (int)_settings.SortBy;
-        set
-        {
-            _settings.SortBy = (SortBy)value;
-            SaveSettings();
-        }
+        set => ChangeSettings<FileSettings>(settings => settings.SortBy = (SortBy)value);
     }
 
     protected override bool OrdersRowsItself => true;

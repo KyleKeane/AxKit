@@ -86,8 +86,7 @@ public sealed partial class ChatForm
     /// <summary>Options, Keep conversations (CH-5.3): on, the conversation shown is kept at once and every one after it; off, nothing more is written, and what is kept stays until it is removed.</summary>
     private void KeepConversations(bool on)
     {
-        _settings.KeepConversations = on;
-        SaveSettings();
+        ChangeSettings<ChatSettings>(settings => settings.KeepConversations = on);
         var keepFor = KeptConversations.Words(_settings.KeepConversationsFor);
         if (on)
         {
@@ -117,8 +116,7 @@ public sealed partial class ChatForm
             (index, _) =>
             {
                 CloseArea();
-                _settings.KeepConversationsFor = choices[index];
-                SaveSettings();
+                ChangeSettings<ChatSettings>(settings => settings.KeepConversationsFor = choices[index]);
                 Announce(EventKind.Changed, choices[index] == KeepFor.UntilRemoved
                     ? "Kept conversations stay until you remove them"
                     : $"Kept conversations are kept for {KeptConversations.Words(choices[index])}: older ones are removed when axChatLocal starts", true);

@@ -115,7 +115,7 @@ public sealed partial class TextEditorForm
         {
             // AD-4.1: Open recent file, written at once so that another window of the app lists it too.
             _settings.RememberFile(path);
-            SaveSettings();
+            ChangeSettings<EditorSettings>(settings => settings.RecentFiles = [.. _settings.RecentFiles]);
         }
 
         _path = path;
@@ -366,7 +366,7 @@ public sealed partial class TextEditorForm
         if (remember)
         {
             _settings.RememberFile(path);
-            SaveSettings();
+            ChangeSettings<EditorSettings>(settings => settings.RecentFiles = [.. _settings.RecentFiles]);
         }
 
         _document = document;

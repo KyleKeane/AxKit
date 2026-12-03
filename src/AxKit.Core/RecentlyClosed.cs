@@ -17,7 +17,7 @@ internal sealed class RecentlyClosedList
 /// The Recently closed list of the Window menu (docs/axKit/SPEC.md AX-9.4): the last ten files and folders the windows of
 /// every app held when they closed or swapped them, in one file for the bundle (<see cref="AppPaths.RecentlyClosedFile"/>,
 /// AX-5.1). A window calls <see cref="Remember"/> when it closes or replaces its file; the menu calls <see cref="Load"/>
-/// when it opens. The file is written whole through <see cref="SettingsFile"/>, by one window at a time, and only
+/// when it opens. The file is changed through <see cref="SettingsFile.Change{T}"/>, by one window at a time, and only
 /// whole paths are kept in it and read from it (repairs.md R-68). Tested in <c>tests/AxKit.Tests</c>.
 /// </summary>
 public static class RecentlyClosed
@@ -28,21 +28,16 @@ public static class RecentlyClosed
     public static IReadOnlyList<ClosedItem> Add(IReadOnlyList<ClosedItem> items, ClosedItem item) =>
         [item, .. items.Where(i => !Same(i, item)).Take(Capacity - 1)];
 
-    /// <summary>How long a window waits for another window's write of the list before it gives its own up: half a second.</summary>
-    public const int WaitMilliseconds = 500;
-
     /// <summary>Puts the app's file or folder at the front of the bundle's list. A file that cannot be written is logged and nothing else.</summary>
     public static void Remember(string app, string path) => Remember(AppPaths.RecentlyClosedFile, app, path);
 
     /// <summary>
     /// Puts the app's file or folder at the front of the list in <paramref name="file"/>; false when nothing was
     /// written. A path that is not whole is not kept (<see cref="Keeps"/>). One writer at a time (repairs.md R-68):
-    /// the reading, the adding and the writing happen under a mutex named after the file, so that two windows closing
-    /// in the same instant both end up on the list. A window that does not get the mutex within
-    /// <paramref name="waitMilliseconds"/> writes nothing and logs that, and never hangs; so does a file that cannot
-    /// be written.
+    /// one change of the file (<see cref="SettingsFile.Change{T}"/>), so that two windows closing in the same instant
+    /// both end up on the list; one that does not get its turn in time writes nothing, logs it and never hangs.
     /// </summary>
-    public static bool Remember(string file, string app, string path, int waitMilliseconds = WaitMilliseconds)
+    public static bool Remember(string file, string app, string path)
     {
         var item = new ClosedItem(app, path);
         if (!Keeps(item))
@@ -51,34 +46,8 @@ public static class RecentlyClosed
             return false;
         }
 
-        try
-        {
-            using var mutex = new Mutex(false, MutexName(file));
-            if (!FileMutex.Held(mutex, waitMilliseconds))
-            {
-                Log.Info("The recently closed list was not written: another window was writing it");
-                return false;
-            }
-
-            try
-            {
-                Write(file, Add(Read(file), item));
-                return true;
-            }
-            finally
-            {
-                mutex.ReleaseMutex();
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WaitHandleCannotBeOpenedException)
-        {
-            Log.Error("The recently closed list was not written", ex);
-            return false;
-        }
+        return SettingsFile.Change<RecentlyClosedList>(file, list => list.Items = [.. Add(Kept(list), item)]);
     }
-
-    /// <summary>The name of the mutex of a list's file: the same for every process that writes that file, whatever the case of its path.</summary>
-    public static string MutexName(string file) => FileMutex.Name("AxKit.RecentlyClosed.", file);
 
     /// <summary>
     /// Whether an entry is one the list keeps (repairs.md R-68): an app's name, and a path that is whole
@@ -93,17 +62,10 @@ public static class RecentlyClosed
     public static IReadOnlyList<ClosedItem> Load() =>
         Read(AppPaths.RecentlyClosedFile).Where(i => i.Path.Length == 0 || LocalPaths.ExistsQuickly(i.Path, path => File.Exists(path) || Directory.Exists(path))).ToList();
 
-    /// <summary>The entries of the file the list keeps (<see cref="Keeps"/>), the newest first; read without taking a view of the file (R-62), which <see cref="Write"/> takes before it changes it.</summary>
-    public static IReadOnlyList<ClosedItem> Read(string file) =>
-        [.. (SettingsFile.Read<RecentlyClosedList>(file, out _, out _).Items ?? []).Where(Keeps)];
+    /// <summary>The entries of the file the list keeps (<see cref="Keeps"/>), the newest first.</summary>
+    public static IReadOnlyList<ClosedItem> Read(string file) => Kept(SettingsFile.Load<RecentlyClosedList>(file, out _));
 
-    /// <summary>The file as it is, with the list replaced: what a newer version keeps beside it stays (AX-5.8).</summary>
-    public static void Write(string file, IReadOnlyList<ClosedItem> items)
-    {
-        var list = SettingsFile.Load<RecentlyClosedList>(file, out _);
-        list.Items = [.. items];
-        SettingsFile.Save(file, list);
-    }
+    private static IReadOnlyList<ClosedItem> Kept(RecentlyClosedList list) => [.. (list.Items ?? []).Where(Keeps)];
 
     /// <summary>"notes.md, axDown, C:\notes\notes.md", "myproject, axClaude, C:\src\myproject": as the window's own title was (AX-9.5, AX-9.6); an app that holds no file (axProcess) by its name alone.</summary>
     public static string Title(ClosedItem item) =>

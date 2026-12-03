@@ -61,11 +61,21 @@ public static class ReportSender
         {
             id = Guid.NewGuid();
             settings.ReporterId = id;
-            SettingsFile.Save(settingsFile, settings);
+            Keep(settingsFile, settings);
         }
 
         return id;
     }
+
+    /// <summary>What a run holds of the sender's settings into their file, member by member (<see cref="SettingsFile.Change{T}"/>); a file not written is logged there.</summary>
+    private static void Keep(string settingsFile, ReportSettings settings) =>
+        SettingsFile.Change<ReportSettings>(settingsFile, file =>
+        {
+            file.ReporterId = settings.ReporterId;
+            file.Blocklist = settings.Blocklist;
+            file.BlocklistReadUtc = settings.BlocklistReadUtc;
+            file.LastSentUtc = settings.LastSentUtc;
+        });
 
     /// <summary>
     /// Sends every unsent report of the folder (RP-6.7), each sealed for <paramref name="publicKey"/> before the
@@ -100,7 +110,7 @@ public static class ReportSender
 
         if (settings.LastSentUtc is { } lastSent && now - lastSent < MinimumGap && now >= lastSent)
         {
-            SettingsFile.Save(settingsFile, settings);
+            Keep(settingsFile, settings);
             return new SendOutcome(0, unsent.Count, GapReason, null);
         }
 
@@ -113,7 +123,7 @@ public static class ReportSender
         {
             var reason = GitHubIssues.ReasonOf(ex);
             Mark(unsent, reason);
-            SettingsFile.Save(settingsFile, settings);
+            Keep(settingsFile, settings);
             return new SendOutcome(0, unsent.Count, reason, null);
         }
 
@@ -123,7 +133,7 @@ public static class ReportSender
         {
             var blocked = blocklist.BlocksReporter(reporter) ? BlockedInstallReason : BlockedVersionReason;
             Mark(unsent, blocked);
-            SettingsFile.Save(settingsFile, settings);
+            Keep(settingsFile, settings);
             return new SendOutcome(0, unsent.Count, blocked, null);
         }
 
@@ -181,7 +191,7 @@ public static class ReportSender
             }
         }
 
-        SettingsFile.Save(settingsFile, settings);
+        Keep(settingsFile, settings);
         return new SendOutcome(sent, unsent.Count - sent, stopped, last);
     }
 

@@ -144,10 +144,10 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   wrote it, a hand edit and a restored backup included; the seal it carried from 3.7.0 until then is passed over, and
   its key file, `%LOCALAPPDATA%\AxKit\mcp.key`, is no longer read or written. The `clients` list a file of before
   2026-12-02 holds, the tools the user had allowed one by one, is passed over too.
-  A change that was not written is never said as made (2026-11-27): when the file could not be opened at the read
-  just before (another program held it, `repairs.md` R-51), the write is passed over and the window shows "The AI
+  A change that was not written is never said as made (2026-11-27): when the file could not be opened or written
+  (another program held it, `repairs.md` R-51), nothing is written and the window shows "The AI
   tools' setting was not changed: the setting's file could not be opened a moment ago, so it is left as it was. Try
-  again." in place of "AI tools off" or the run switch's words (`McpAccess.Write`). What another
+  again." in place of "AI tools off" or the run switch's words (`McpAccess.Change`). What another
   window wrote meanwhile is kept (bundle AX-5.7).
 - MC-6.2 **The windows' pipes**: every window serves its own pipe, `\\.\pipe\AxKit-mcp-<user SID>-<random>`, for the
   current user alone and refused over the network (the access list of S-11). The broker finds them by listing the

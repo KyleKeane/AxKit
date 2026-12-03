@@ -1,3 +1,5 @@
+using AxKit.Core;
+
 namespace AxKit.Forms;
 
 public abstract partial class AxKitForm
@@ -39,20 +41,21 @@ public abstract partial class AxKitForm
     protected void ChangeTextSize(int delta)
     {
         var size = Math.Clamp((int)Math.Round(TextFont().SizeInPoints) + delta, 6, 72);
-        Settings.FontSize = size;
+        ChangeSettings<WindowSettings>(settings => settings.FontSize = size);
         ApplyTextFont();
-        SaveSettings();
         Announce($"Text size {size}", true);
     }
 
     /// <summary>Options → Text → Windows text size: back to the Windows font, which follows the text size setting under Accessibility.</summary>
     protected void UseSystemFont()
     {
-        Settings.FontFamily = null;
-        Settings.FontSize = 0;
-        Settings.FontBold = false;
+        ChangeSettings<WindowSettings>(settings =>
+        {
+            settings.FontFamily = null;
+            settings.FontSize = 0;
+            settings.FontBold = false;
+        });
         ApplyTextFont();
-        SaveSettings();
         Announce("Windows text size", true);
     }
 
@@ -72,11 +75,14 @@ public abstract partial class AxKitForm
             return;
         }
 
-        Settings.FontFamily = dialog.Font.FontFamily.Name;
-        Settings.FontSize = dialog.Font.SizeInPoints;
-        Settings.FontBold = dialog.Font.Bold;
+        var chosen = dialog.Font;
+        ChangeSettings<WindowSettings>(settings =>
+        {
+            settings.FontFamily = chosen.FontFamily.Name;
+            settings.FontSize = chosen.SizeInPoints;
+            settings.FontBold = chosen.Bold;
+        });
         ApplyTextFont();
-        SaveSettings();
         Announce($"Font {dialog.Font.FontFamily.Name} {Math.Round(dialog.Font.SizeInPoints)} point", true);
     }
 }

@@ -84,8 +84,8 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   which the clipboard changed (2026-11-27): the marks and the text are read in three steps, and the clipboard's
   sequence number is taken before and after them, so that a password copied in between is never read with the
   marks of the copy before it.
-- CP-3.4 Options, Keep history between runs (off at first): on, the history is written to `axClip.json` when the window
-  hides and when the process ends, and read at the next start; off, the file holds none, and turning it off empties the
+- CP-3.4 Options, Keep history between runs (off at first): on, the history is written to `axClip.json` each time an item
+  is kept or removed, and read at the next start; off, the file holds none, and turning it off empties the
   file's history at once.
 - CP-3.5 Options, Pause recording (Ctrl+P): "Recording paused", "Recording" again; it is off at every start.
 - CP-3.6 **A kept history that cannot be opened, and the limit** (2026-11-16, bundle `repairs.md` R-69;
@@ -170,7 +170,7 @@ docs/axClip/        this spec, user-guide.md (embedded), nvda-test-plan.md
   Windows+V, Windows' own history. Until then the key was Windows+Alt+V, chosen on 2026-10-23 as free in Windows and
   in NVDA; it is retired with axHelp's Windows+Alt keys, which the user expected other programs to take or to act
   on. A settings file that still holds it is taken over to the new key as it is read, and so is Ctrl+Shift+Semicolon (`ClipSettings.RetiredDefaults`,
-  `HotkeySettings.TakenOver`, tested) and written with the next save; a key the user chose is kept, and one who had
+  `HotkeySettings.TakenOver`, tested) and written with the next change of the settings; a key the user chose is kept, and one who had
   chosen Windows+Alt+V themselves cannot be told from one who never chose: they get the new key and choose again
   (CP-1.3).
 - **CP-D2 Private by default.** A clipboard holds passwords, tokens and personal text. The history is in memory unless

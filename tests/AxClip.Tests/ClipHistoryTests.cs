@@ -133,7 +133,7 @@ public sealed class ClipHistoryTests
 
         settings.KeepHistory = true;
         settings.Keep([new ClipEntry("kept", Now)]);
-        settings.Save(path);
+        SettingsText.Write(path, settings);
         var back = ClipSettings.Load(path, out _);
         Assert.Equal("kept", back.History.Single().Text);
         // S-21: the file holds the history only encrypted for this Windows account.
@@ -164,7 +164,8 @@ public sealed class ClipHistoryTests
         // Nothing else of the file changes.
         Assert.False(settings.SayFirstMatch);
 
-        settings.Save(path);
+        // Written so with the next change of the settings, of anything.
+        Assert.True(settings.Change(path, _ => { }));
         // A plus sign may be written escaped, so only the key's name is looked for.
         var text = File.ReadAllText(path);
         Assert.Contains("Comma", text, StringComparison.Ordinal);
@@ -201,9 +202,8 @@ public sealed class ClipHistoryTests
         Assert.True(ClipSettings.Load(path, out _).HistoryNotRead);
         Assert.Equal(copied, File.GetLastWriteTimeUtc(path + ".bad"));
 
-        // The save writes the empty history, so the next start has nothing to say, and the copy stays as it was.
-        settings.Keep([new ClipEntry("new", Now)]);
-        settings.Save(path);
+        // The next change of the history writes it over the one not read, so the next start has nothing to say, and the copy stays as it was.
+        Assert.True(settings.Change(path, changed => ((ClipSettings)changed).Keep([new ClipEntry("new", Now)])));
         var back = ClipSettings.Load(path, out _);
         Assert.False(back.HistoryNotRead);
         Assert.Equal("new", back.History.Single().Text);
@@ -245,7 +245,7 @@ public sealed class ClipHistoryTests
         settings.KeepHistory = true;
         settings.Keep(Enumerable.Range(0, 10).Select(i => new ClipEntry(new string((char)('a' + i), ClipPolicy.MaxLength), Now)));
         Assert.Equal(8, settings.History.Count);
-        settings.Save(path);
+        SettingsText.Write(path, settings);
         var back = ClipSettings.Load(path, out _);
         Assert.Equal("abcdefgh", string.Concat(back.History.Select(entry => entry.Text[0])));
     }

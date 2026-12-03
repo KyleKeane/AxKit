@@ -40,11 +40,13 @@ public sealed class TerminalSettingsTests
         Assert.Equal(["C:\\src"], settings.RecentFolders);
         Assert.Equal(OutputSpeechMode.All, settings.OutputSpeech);
 
-        settings.Shell = "cmd";
-        settings.OutputSpeech = OutputSpeechMode.All;
-        settings.RememberFolder("C:\\work");
-        settings.RememberFolder("C:\\src");
-        settings.Save(path);
+        Assert.True(settings.Change(path, changed =>
+        {
+            var terminal = (TerminalSettings)changed;
+            terminal.Shell = "cmd";
+            terminal.RememberFolder("C:\\work");
+            terminal.RememberFolder("C:\\src");
+        }));
         var again = TerminalSettings.Load(path, out error);
         Assert.Null(error);
         Assert.Equal(ShellKind.CommandPrompt, again.ShellKind);
@@ -64,9 +66,12 @@ public sealed class TerminalSettingsTests
         Assert.Equal([new UserShell("Dev cmd", "cmd.exe /k")], settings.UserShells);
         Assert.Null(settings.UserShellName);
 
-        settings.UserShells.Add(new UserShell("Plain PowerShell", "powershell -NoProfile"));
-        settings.UserShellName = "plain powershell";
-        settings.Save(path);
+        Assert.True(settings.Change(path, changed =>
+        {
+            var terminal = (TerminalSettings)changed;
+            terminal.UserShells = [.. terminal.UserShells, new UserShell("Plain PowerShell", "powershell -NoProfile")];
+            terminal.UserShellName = "plain powershell";
+        }));
         Assert.Contains("\"commandLine\": \"powershell -NoProfile\"", File.ReadAllText(path));
         var again = TerminalSettings.Load(path, out error);
         Assert.Null(error);
@@ -155,7 +160,7 @@ public sealed class TerminalSettingsTests
         settings.UserShells.Add(new UserShell("Dev cmd", "cmd.exe /k"));
         settings.UserShellName = "Dev cmd";
         settings.RememberFolder(@"C:\work");
-        settings.Save(path);
+        SettingsText.Write(path, settings);
         return path;
     }
 
@@ -201,24 +206,22 @@ public sealed class TerminalSettingsTests
     }
 
     [Fact]
-    public void A_save_keeps_another_windows_shells()
+    public void A_change_keeps_another_windows_shells()
     {
-        // R-62 (bundle AX-5.7): the other window's save, made first.
+        // R-62 (bundle AX-5.7): this window loaded the file before another window's change.
         using var temp = new TempFolder("axterminal-tests");
         var path = Saved(temp);
-        var before = File.ReadAllText(path);
-        var other = TerminalSettings.Load(path, out _);
-        other.UserShells.Add(new UserShell("Plain", "powershell -NoProfile"));
-        other.OutputSpeech = OutputSpeechMode.All;
-        other.Save(path);
-        var theirs = File.ReadAllText(path);
-        File.WriteAllText(path, before);
-
-        // This window loaded the file before that save, and changes another setting.
         var mine = TerminalSettings.Load(path, out _);
-        File.WriteAllText(path, theirs);
-        mine.CustomShell = "pwsh -NoLogo";
-        mine.Save(path);
+        var other = TerminalSettings.Load(path, out _);
+        Assert.True(other.Change(path, changed =>
+        {
+            var terminal = (TerminalSettings)changed;
+            terminal.UserShells = [.. terminal.UserShells, new UserShell("Plain", "powershell -NoProfile")];
+            terminal.OutputSpeech = OutputSpeechMode.All;
+        }));
+
+        // It changes another setting.
+        Assert.True(mine.Change(path, changed => ((TerminalSettings)changed).CustomShell = "pwsh -NoLogo"));
 
         var now = TerminalSettings.Load(path, out var error);
         Assert.Null(error);
@@ -230,7 +233,7 @@ public sealed class TerminalSettingsTests
     [Fact]
     public void A_member_this_version_does_not_know_is_kept()
     {
-        // R-67 (bundle AX-5.8): a setting a newer version wrote stays in the file through a load and a save.
+        // R-67 (bundle AX-5.8): a setting a newer version wrote stays in the file through a load and a change.
         using var temp = new TempFolder("axterminal-tests");
         var path = Saved(temp);
         SettingsText.Change(path, whole => whole["aNewerSetting"] = new System.Text.Json.Nodes.JsonObject { ["level"] = 3 });
@@ -238,8 +241,7 @@ public sealed class TerminalSettingsTests
         var settings = TerminalSettings.Load(path, out var error);
         Assert.Null(error);
         Assert.Single(settings.UserShells);
-        settings.OutputSpeech = OutputSpeechMode.All;
-        settings.Save(path);
+        Assert.True(settings.Change(path, changed => ((TerminalSettings)changed).OutputSpeech = OutputSpeechMode.All));
 
         var whole = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
         Assert.Equal(3, whole["aNewerSetting"]!["level"]!.GetValue<int>());

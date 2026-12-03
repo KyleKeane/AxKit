@@ -20,7 +20,7 @@ public sealed class GitSettingsTests
         var settings = new GitSettings { FontSize = 14 };
         settings.RememberRepository(@"C:\repo");
         settings.Trust(@"C:\repo", Folder);
-        settings.Save(path);
+        SettingsText.Write(path, settings);
         return path;
     }
 
@@ -37,8 +37,8 @@ public sealed class GitSettingsTests
         Assert.Null(error);
         Assert.True(settings.Trusts(@"c:\REPO", Folder));
 
-        Assert.True(settings.Trust(@"C:\other", Folder with { FileId = "2" }));
-        settings.Save(path);
+        // The window's way: the answer made on the file's list, which keeps the other.
+        Assert.True(new GitSettings().Change(path, changed => ((GitSettings)changed).Trust(@"C:\other", Folder with { FileId = "2" })));
         settings = GitSettings.Load(path, out error);
         Assert.Null(error);
         Assert.True(settings.Trusts(@"C:\other", Folder with { FileId = "2" }));
@@ -127,7 +127,7 @@ public sealed class GitSettingsTests
         older.RememberRepository(@"C:\repo");
         older.Trusted.Add(new TrustedRepository(@"C:\repo", Folder.Text) { Risks = "0123456789ABCDEF" });
         older.Trusted.Add(new TrustedRepository(@"C:\before-identities") { Risks = "0123456789ABCDEF" });
-        older.Save(path);
+        SettingsText.Write(path, older);
         Assert.Contains("\"risks\"", File.ReadAllText(path));
 
         var settings = GitSettings.Load(path, out var error);
@@ -135,8 +135,7 @@ public sealed class GitSettingsTests
         Assert.Empty(settings.Trusted);
         Assert.False(settings.Trusts(@"C:\repo", Folder));
         Assert.Equal([@"C:\repo"], settings.RecentRepositories);
-        Assert.True(settings.Trust(@"C:\repo", Folder));
-        settings.Save(path);
+        Assert.True(settings.Change(path, changed => ((GitSettings)changed).Trust(@"C:\repo", Folder)));
         Assert.DoesNotContain("\"risks\"", File.ReadAllText(path));
         settings = GitSettings.Load(path, out error);
         Assert.Null(error);

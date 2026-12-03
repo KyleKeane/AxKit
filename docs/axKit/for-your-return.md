@@ -28,6 +28,11 @@ does not change what he hears or presses, his privacy or his security is in its 
    repositories axGIT trusts, the folders trusted for Claude Code, axTask's accepted list actions, the accepted files of
    Claude's working folder; and a line written into the consent file counts as an agreement. That is the plain-data
    rule you chose; say if any of these should ask again.
+   **How settings are saved changed with it (2026-12-02)**: each change writes its one setting into the file at once,
+   and closing a window writes only where the window was; the machinery that merged two windows' settings is gone
+   (about 1,000 lines). What you could turn back: the notice "Settings could not be saved" no longer says the system's
+   reason (it is in the log); a trust or a forget of a folder in axClaude that could not be written is not tried again
+   later; axClip writes its kept, encrypted history after every copy, not only when its window hides.
 6. **AI tools are no longer asked about one by one** (your decision of 2026-12-02: the two switches are the
    permission). What went with the pairing question, each of which you can ask back: the menu item Forget AI tools
    (nothing is left to forget); the limit on how many calls a tool may make in a minute; the check box in the Turn on

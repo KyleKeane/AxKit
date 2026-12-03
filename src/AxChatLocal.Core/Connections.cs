@@ -46,7 +46,7 @@ public sealed class KeptConnection
 
     private string _systemPrompt = string.Empty;
 
-    /// <summary>The text <see cref="SealedSystemPrompt"/> holds, so that a save seals again only a prompt that changed (the settings' merge compares the file's members).</summary>
+    /// <summary>The text <see cref="SealedSystemPrompt"/> holds, so that a change of the settings seals again only a prompt that changed.</summary>
     private string? _sealedText;
 
     /// <summary>

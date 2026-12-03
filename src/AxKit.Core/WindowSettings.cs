@@ -22,14 +22,18 @@ public abstract class WindowSettings
 
     /// <summary>
     /// The members of the file this version does not know (AX-5.8; repairs.md R-67): a setting a newer version added is
-    /// kept as it was and written back at every save. One member is never kept: the <c>seal</c> a version before
+    /// kept as it was and written back at every change. One member is never kept: the <c>seal</c> a version before
     /// 2026-12-02 wrote, which nothing reads any more (<see cref="SanitizeWindow"/>).
     /// </summary>
     [System.Text.Json.Serialization.JsonExtensionData]
     public Dictionary<string, System.Text.Json.JsonElement>? OtherMembers { get; set; }
 
-    /// <summary>Into the file; each class writes its own type, so that the serializer sees every property, not only these.</summary>
-    public abstract void Save(string path);
+    /// <summary>
+    /// One change of the file (AX-5.7, <see cref="SettingsFile.Change{T}"/>): the file read fresh as its own class, so
+    /// that the serializer sees every property, its values put in order as the class's load does, then
+    /// <paramref name="change"/> made on it and the file written. False when nothing was written.
+    /// </summary>
+    public abstract bool Change(string path, Action<WindowSettings> change);
 
     /// <summary>The common fields back to their defaults when the file holds nonsense; each class's Sanitize calls it first.</summary>
     protected void SanitizeWindow()

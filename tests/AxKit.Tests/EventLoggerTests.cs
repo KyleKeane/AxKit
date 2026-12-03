@@ -28,7 +28,7 @@ public sealed class EventLoggerTests
         using var temp = new TempFolder("event-log-tests");
         var path = Path.Combine(temp.Path, "events.log");
         var settings = Path.Combine(temp.Path, "bundle.json");
-        new BundleSettings { KeepEventLog = true }.Save(settings);
+        BundleSettings.Change(settings, () => [], bundle => bundle.KeepEventLog = true);
         var before = (EventLogger.On, EventLogger.FilePath, EventLogger.SettingsPath);
         try
         {
@@ -69,12 +69,12 @@ public sealed class EventLoggerTests
         {
             EventLogger.FilePath = path;
             EventLogger.SettingsPath = settings;
-            new BundleSettings { KeepEventLog = true }.Save(settings);
+            BundleSettings.Change(settings, () => [], bundle => bundle.KeepEventLog = true);
             EventLogger.FollowSettings(settings);
             Assert.True(EventLogger.On);
 
             // Another window turns the log off: the file says so, and this process has not looked yet.
-            new BundleSettings { KeepEventLog = false }.Save(settings);
+            BundleSettings.Change(settings, () => [], bundle => bundle.KeepEventLog = false);
             File.SetLastWriteTimeUtc(settings, File.GetLastWriteTimeUtc(settings).AddMinutes(1));
             EventLogger.Note(EventKind.Refused);
             EventLogger.Flush();
@@ -116,7 +116,7 @@ public sealed class EventLoggerTests
             EventLogger.FollowSettings(path);
             Assert.False(EventLogger.On);
 
-            new BundleSettings { KeepEventLog = true }.Save(path);
+            BundleSettings.Change(path, () => [], bundle => bundle.KeepEventLog = true);
             EventLogger.FollowSettings(path);
             Assert.True(EventLogger.On);
         }

@@ -110,12 +110,12 @@ internal sealed partial class TerminalForm
         _speechItems = new ChoiceItems<OutputSpeechMode>(speech, SpeechChoices, _settings.OutputSpeech, SetOutputSpeech);
 
         speech.DropDownItems.Add(new ToolStripSeparator());
-        speech.DropDownItems.Add(Toggle("Say &when a program asks", _settings.AnnounceQuestions, v => _settings.AnnounceQuestions = v));
+        speech.DropDownItems.Add(Toggle("Say &when a program asks", _settings.AnnounceQuestions, v => ChangeSettings<TerminalSettings>(settings => settings.AnnounceQuestions = v)));
         options.DropDownItems.Add(speech);
 
         // When a command is done: the console window's menu. AT-5.1: the word, as axClaude's Options, When Claude is
         // done, Announce "Done"; each app has its own switch for it.
-        options.DropDownItems.Add(CreateDoneMenu("When a command is &done", _settings.AnnounceDone, v => _settings.AnnounceDone = v));
+        options.DropDownItems.Add(CreateDoneMenu("When a command is &done", _settings.AnnounceDone, v => ChangeSettings<TerminalSettings>(settings => settings.AnnounceDone = v)));
 
         options.DropDownItems.Add(CreateTextMenu(TranscriptTextItems()));
         options.DropDownItems.Add(CreateGeneralMenu());
@@ -135,11 +135,10 @@ internal sealed partial class TerminalForm
     /// <summary>Options → Speech → Speak output: a mode (AT-5.3): speech starts with what arrives next.</summary>
     private void SetOutputSpeech(OutputSpeechMode mode)
     {
-        _settings.OutputSpeech = mode;
+        ChangeSettings<TerminalSettings>(settings => settings.OutputSpeech = mode);
         _speechItems?.Check(mode);
         // What is already there is not read out: the next frame's lines are the first spoken.
         _arrivals.Update(_model.Lines, _model.Running, speak: true);
-        SaveSettings();
         Announce(MenuText.Plain(SpeechChoices.First(c => c.Mode == mode).Text), true);
     }
 

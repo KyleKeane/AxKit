@@ -15,10 +15,11 @@ public sealed class TaskSettingsTests
         Assert.Null(settings.Folder);
         Assert.Null(settings.LastList);
 
-        settings.Folder = temp.Path;
-        settings.LastList = "Home";
-        settings.HideDone = true;
-        settings.Save(path);
+        Assert.True(settings.Change(path, changed =>
+        {
+            var task = (TaskSettings)changed;
+            (task.Folder, task.LastList, task.HideDone) = (temp.Path, "Home", true);
+        }));
         var back = TaskSettings.Load(path, out _);
         Assert.Equal(temp.Path, back.Folder);
         Assert.Equal("Home", back.LastList);
@@ -49,7 +50,7 @@ public sealed class TaskSettingsTests
         settings.RememberFolder(work.ToUpperInvariant());
         Assert.Equal([work.ToUpperInvariant(), home], settings.RecentFolders);
 
-        settings.Save(path);
+        Assert.True(settings.Change(path, changed => ((TaskSettings)changed).RecentFolders = [.. settings.RecentFolders]));
         Assert.Equal([work.ToUpperInvariant(), home], TaskSettings.Load(path, out _).RecentFolders);
 
         File.WriteAllText(path, "{ \"recentFolders\": [\"" + home.Replace("\\", "\\\\") + "\", \"relative\", \"--help\", \" \"] }");

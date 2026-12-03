@@ -156,12 +156,12 @@ public sealed partial class FileForm : ItemForm
         options.DropDownItems.Add(CreateGeneralMenu(
             Toggle("Show &hidden files and folders", _settings.ShowHidden, v =>
             {
-                _settings.ShowHidden = v;
+                ChangeSettings<FileSettings>(settings => settings.ShowHidden = v);
                 Do(() => RefreshAsync(announce: false));
             }),
             Toggle("Show files and folders starting with a &period", _settings.ShowDotFiles, v =>
             {
-                _settings.ShowDotFiles = v;
+                ChangeSettings<FileSettings>(settings => settings.ShowDotFiles = v);
                 Do(() => RefreshAsync(announce: false));
             })));
         options.DropDownItems.Add(CreateDeveloperMenu());
@@ -370,17 +370,6 @@ public sealed partial class FileForm : ItemForm
         var names = AxKit.Core.Mcp.McpRun.Names([.. entries.Select(entry => entry.Name)]);
         var identity = string.Join("\n", [RealFolder ?? "This PC", .. entries.Select(entry => entry.Path)]);
         return new AxKit.Core.Mcp.RunTarget(names.Length > 0 ? $"{names} in {folder}" : $"the folder {folder}", identity);
-    }
-
-    protected override void OnFormClosing(FormClosingEventArgs e)
-    {
-        if (RealFolder is { } closing)
-        {
-            // AF-8.1: the last folder; the window base puts it in Recently closed (PathInHand).
-            _settings.LastFolder = closing;
-        }
-
-        base.OnFormClosing(e);
     }
 
     protected override void WndProc(ref Message m)

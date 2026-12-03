@@ -115,9 +115,9 @@ public sealed class ConsentTests
         Assert.True(Consent.Given(consent, "axTerminal", "cmd"));
 
         var closed = Path.Combine(temp.Path, "recently-closed.json");
-        RecentlyClosed.Write(closed, [new("axDown", @"C:\work\a.md")]);
+        RecentlyClosed.Remember(closed, "axDown", @"C:\work\a.md");
         AxKit.TestShared.SettingsText.Change(closed, whole => whole["aNewerMember"] = 7);
-        RecentlyClosed.Write(closed, RecentlyClosed.Add(RecentlyClosed.Read(closed), new ClosedItem("axClaude", @"C:\work")));
+        RecentlyClosed.Remember(closed, "axClaude", @"C:\work");
         Assert.Contains("\"aNewerMember\": 7", File.ReadAllText(closed));
         Assert.Equal(["axClaude", "axDown"], RecentlyClosed.Read(closed).Select(item => item.App));
     }

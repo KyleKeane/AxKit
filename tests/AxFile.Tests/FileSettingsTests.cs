@@ -55,7 +55,7 @@ public sealed class FileSettingsTests
     }
 
     [Fact]
-    public void The_favorites_are_kept_in_their_order_through_a_save()
+    public void The_favorites_are_kept_in_their_order_through_a_change()
     {
         using var temp = new TempFolder("axfile-settings");
         var path = Path.Combine(temp.Path, "axFile.json");
@@ -64,7 +64,7 @@ public sealed class FileSettingsTests
         settings.ToggleFavorite("C:\\a");
         settings.ToggleFavorite("C:\\c");
         settings.RemoveFavorite("C:\\a");
-        settings.Save(path);
+        Assert.True(settings.Change(path, changed => ((FileSettings)changed).Favorites = [.. settings.Favorites]));
         Assert.Contains("\"favorites\"", File.ReadAllText(path));
         var loaded = FileSettings.Load(path, out var error);
         Assert.Null(error);
@@ -120,7 +120,7 @@ public sealed class FileSettingsTests
             var settings = new FileSettings { ShowHidden = true, SortBy = SortBy.Date };
             settings.RememberFolder("C:\\a");
             settings.Programs.Add(new UserProgram("tidy", "C:\\tools\\tidy.ps1"));
-            settings.Save(path);
+            SettingsText.Write(path, settings);
             Assert.Contains("\"sortBy\": \"date\"", File.ReadAllText(path));
             var loaded = FileSettings.Load(path, out _);
             Assert.Equal(SortBy.Date, loaded.SortBy);

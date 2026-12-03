@@ -47,8 +47,12 @@ public sealed partial class AutomateForm : ItemForm
         {
             _folders.Add(Path.GetFullPath(folder));
             // AU-4.1: the folder used last is the one a start named as well as Ctrl+O's (as axTask keeps the folder
-            // it was started on); written with the settings as the window closes. Until 2026-11-14 Ctrl+O's alone.
-            _settings.Folder = _folders[0];
+            // it was started on); written at once. Until 2026-11-14 Ctrl+O's alone.
+            var started = _folders[0];
+            if (!string.Equals(_settings.Folder, started, StringComparison.OrdinalIgnoreCase))
+            {
+                ChangeSettings<AutomateSettings>(settings => settings.Folder = started);
+            }
         }
 
         SayAtStart(notOpened);
@@ -299,8 +303,7 @@ public sealed partial class AutomateForm : ItemForm
         _folders.Add(folder);
         _workflow = null;
         _steps = [];
-        _settings.Folder = folder;
-        SaveSettings();
+        ChangeSettings<AutomateSettings>(settings => settings.Folder = folder);
         Fill(select: null);
         AnnounceLevel();
     }

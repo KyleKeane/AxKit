@@ -37,7 +37,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-1, every app.**
 
-- Does: Uses the defaults and writes the file at the first save.
+- Does: Uses the defaults; the first change of a setting writes the file.
 - Says: nothing: a first start is no fault
 - Proved by: `AxKit.Tests/SettingsFileTests.Missing_file_gives_defaults_without_an_error`.
 - From: AX-5.3.
@@ -78,19 +78,20 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-2, every app.**
 
-- Does: Reads again three times, a tenth of a second apart; a file still held gives the defaults for this run, and no save of this run writes over it.
-- Says: The settings file could not be read, so the defaults are used. <path>: <the system's reason> Settings are not saved in this run, so that the file is not replaced. Close the window and start it again.
-- The words in the code: `SettingsFile.NotReadHeading` and `SettingsFile.NotSaved`.
-- Proved by: `AxKit.Tests/SettingsFileTests.A_file_that_cannot_be_opened_is_never_replaced_by_the_defaults`.
+- Does: Reads again three times, a tenth of a second apart; a file still held gives the defaults for this run, and no change writes over it while it cannot be read.
+- Says: The settings file could not be read, so the defaults are used. <path>: <the system's reason>
+- The words in the code: `SettingsFile.NotReadHeading`.
+- Proved by: `AxKit.Tests/SettingsFileTests.A_file_that_cannot_be_opened_is_never_replaced`.
 - From: R-51.
 
 ### A settings file: cannot be written
 
 **C-3, every app.**
 
-- Does: Keeps what was changed until the window closes, logs every failed save and says it once in a run: a notice in a window, a system line in a console window.
-- Says: Settings could not be saved: <the system's reason>. What you change lasts until this window closes.
-- Proved by: `AxKit.Tests/SettingsFileTests.A_file_that_cannot_be_written_is_said_once_in_a_run_with_the_reason`.
+- Does: Keeps what was changed until the window closes, logs every change not written with its reason and says it once in the window's run: a notice in a window, a system line in a console window. A change that finds the file held or unreadable is not written either.
+- Says: Settings could not be saved: the settings file could not be read or written. What you change lasts until this window closes.
+- The words in the code: `SettingsFile.NotWritten`.
+- Proved by: `AxKit.Tests/SettingsFileTests.A_file_that_cannot_be_written_gives_false_and_stays_as_it_was`.
 - From: R-63.
 
 ### A settings file: a value does not read
@@ -105,10 +106,10 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-5, every app.**
 
-- Does: A file whose text is no JSON object gives the defaults, and the file as it was is copied once beside it with .bad at the end of its name before the next save writes the defaults.
+- Does: A file whose text is no JSON object gives the defaults, and the file as it was is copied once beside it with .bad at the end of its name; no change writes over it.
 - Says: The settings file could not be read, so the defaults are used. <path>: <the reader's reason> A copy is kept as <path>.bad.
 - The words in the code: `SettingsFile.NotReadHeading`.
-- Proved by: `AxKit.Tests/SettingsFileTests.Broken_file_gives_defaults_and_names_the_file`.
+- Proved by: `AxKit.Tests/SettingsFileTests.Broken_file_gives_defaults_names_the_file_and_is_never_replaced_by_a_change`.
 - From: AX-5.3.
 
 **C-6, every app.**
@@ -252,16 +253,16 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-8, every app.**
 
-- Does: A save keeps what the file gained since this window loaded it: each top-level setting keeps the file's value unless this window changed it, and a list both windows changed is this window's whole.
+- Does: Each change reads the file again and writes only the settings it is about, so what another window saved since is kept; a list this window changes is written whole from this window's own.
 - Says: nothing: nothing is lost that needs an answer
-- Proved by: `AxKit.Tests/SettingsFileTests.A_save_keeps_what_another_window_saved_since_this_one_loaded_the_file`.
+- Proved by: `AxKit.Tests/SettingsFileTests.A_change_keeps_what_another_writer_put_in_the_file_since_this_window_read_it`.
 - From: R-62.
 
 **C-31, axTerminal.**
 
-- Does: A save keeps the shells another window saved since this one loaded the file.
-- Says: nothing: the merge needs no answer
-- Proved by: `AxTerminal.Tests/TerminalSettingsTests.A_save_keeps_another_windows_shells`.
+- Does: A change keeps the shells another window saved since this one loaded the file.
+- Says: nothing: a change writes only what it set
+- Proved by: `AxTerminal.Tests/TerminalSettingsTests.A_change_keeps_another_windows_shells`.
 - From: R-62.
 
 ### A settings file: from a newer version

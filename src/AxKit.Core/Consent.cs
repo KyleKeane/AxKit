@@ -147,8 +147,7 @@ public static class Consent
     /// </summary>
     public static IReadOnlyList<ConsentRecord> Read(string file)
     {
-        // Read, not loaded: a look takes no view of the file (R-62); Write loads it with the view before it changes it.
-        var list = SettingsFile.Read<ConsentList>(file, out var error, out _);
+        var list = SettingsFile.Load<ConsentList>(file, out var error);
         if (error is not null && error != _saidError)
         {
             // One value that does not read costs every agreement, and each is asked again (the second look at
@@ -168,8 +167,7 @@ public static class Consent
     /// <summary>Keeps the agreement, replacing an earlier one for the same app and program; whether it was written. A file that cannot be written is logged: the user is then asked again next time (the window keeps the agreement for the session).</summary>
     public static bool Record(string file, string app, string target, string version, DateTime when)
     {
-        var items = Read(file).Where(item => !Same(item, app, target)).Append(new ConsentRecord(app, target, version, when));
-        if (!Write(file, items))
+        if (!Write(file, items => items.Where(item => !Same(item, app, target)).Append(new ConsentRecord(app, target, version, when))))
         {
             return false;
         }
@@ -180,7 +178,7 @@ public static class Consent
 
     public static void Withdraw(string file, string app, string target)
     {
-        if (Write(file, Read(file).Where(item => !Same(item, app, target))))
+        if (Write(file, items => items.Where(item => !Same(item, app, target))))
         {
             Log.Info($"Consent withdrawn: {app}, {target}");
         }
@@ -194,30 +192,13 @@ public static class Consent
         return item.App == UpdateApp ? $"Update to {item.Target}, {date}" : $"{item.App}, {item.Target}, {date}, axKit {item.Version}";
     }
 
-    private static bool Write(string file, IEnumerable<ConsentRecord> items)
-    {
-        try
-        {
-            // The file as it is, with the agreements replaced: what a newer version keeps beside them stays (AX-5.8).
-            List<ConsentRecord> agreed = [.. items];
-            var list = SettingsFile.Load<ConsentList>(file, out _);
-            list.Items = agreed;
-            if (SettingsFile.Save(file, list))
-            {
-                return true;
-            }
-
-            // The file was there and could not be opened just before (R-51): nothing was written, and nothing is
-            // logged as recorded or withdrawn (until 2026-11-27 this answered true).
-            Log.Error("The consent file was not written: it could not be opened when it was read");
-            return false;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Log.Error("The consent file was not written", ex);
-            return false;
-        }
-    }
+    /// <summary>
+    /// One change of the file (<see cref="SettingsFile.Change{T}"/>): the agreements as it holds them now made into
+    /// what <paramref name="change"/> gives, and what a newer version keeps beside them stays (AX-5.8). False when
+    /// nothing was written (held, unreadable, read-only): nothing is logged as recorded or withdrawn then.
+    /// </summary>
+    private static bool Write(string file, Func<IEnumerable<ConsentRecord>, IEnumerable<ConsentRecord>> change) =>
+        SettingsFile.Change<ConsentList>(file, list => list.Items = [.. change((list.Items ?? []).Where(item => item is not null))]);
 
     private static bool Same(ConsentRecord item, string app, string target) =>
         string.Equals(item.App, app, StringComparison.OrdinalIgnoreCase) && string.Equals(item.Target, target, StringComparison.OrdinalIgnoreCase);

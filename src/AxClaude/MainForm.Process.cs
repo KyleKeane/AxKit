@@ -1,3 +1,4 @@
+using AxClaude.Core;
 using AxClaude.Core.Hooks;
 using AxClaude.Core.Pty;
 using AxClaude.Core.Streaming;
@@ -249,8 +250,13 @@ internal sealed partial class MainForm
         // Its drafts are counted afresh when it is ready: none of them is a draft of a turn of this run.
         _drafts.Opened(0);
         _draft = null;
-        _settings.RememberFolder(_folder!);
-        SaveSettings();
+        var folder = _folder!;
+        _settings.RememberFolder(folder);
+        ChangeSettings<AppSettings>(s =>
+        {
+            s.LastProjectFolder = folder;
+            s.RecentFolders = [.. _settings.RecentFolders];
+        });
         UpdateStatus();
     }
 
@@ -332,8 +338,7 @@ internal sealed partial class MainForm
         }
 
         _options = _options with { ClaudePath = null };
-        _settings.ClaudePath = null;
-        SaveSettings();
+        ChangeSettings<AppSettings>(s => s.ClaudePath = null);
         return true;
     }
 
@@ -377,8 +382,8 @@ internal sealed partial class MainForm
         }
 
         CloseNotice(null);
-        _settings.ClaudePath = dialog.FileName;
-        SaveSettings();
+        var chosen = dialog.FileName;
+        ChangeSettings<AppSettings>(s => s.ClaudePath = chosen);
         StartClaude();
     }
 

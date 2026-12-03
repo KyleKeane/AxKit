@@ -150,8 +150,7 @@ public sealed partial class PassForm : ItemForm
         ChoiceItems<int> lockChoices = null!;
         lockChoices = new ChoiceItems<int>(lockAfter, new[] { 5, 10, 30, 60, 0 }.Select(minutes => (minutes, minutes == 0 ? "&Never" : $"&{minutes} minutes")), settings.LockMinutes, minutes =>
         {
-            _settings.LockMinutes = minutes;
-            SaveSettings();
+            ChangeSettings<PassSettings>(settings => settings.LockMinutes = minutes);
             lockChoices.Check(minutes);
             Announce(minutes == 0 ? $"axPass locks only on {BundleKeys.Text(AxPassKeys.Lock)}" : $"axPass locks after {minutes} minutes without a key", true);
         });
@@ -496,8 +495,7 @@ public sealed partial class PassForm : ItemForm
         _password = password;
         _binOn = info.Succeeded && PassBin.IsOn(info.Output);
         _tree = PassTree.Parse(result.Output);
-        _settings.LastDatabase = database;
-        SaveSettings();
+        ChangeSettings<PassSettings>(settings => settings.LastDatabase = database);
         Fill(select: null);
         Navigator.Select();
         AnnounceLevel();

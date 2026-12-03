@@ -239,8 +239,7 @@ public sealed class StartForm : HotkeyForm
             return;
         }
 
-        _settings.Started(entry.Name);
-        SaveSettings();
+        ChangeSettings<StartSettings>(settings => settings.Started(entry.Name));
         Do(GiveForegroundBackLaterAsync);
     }
 

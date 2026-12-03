@@ -424,27 +424,20 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   window's pipe); each is written before a start when it is missing or names another program file.
 - AX-5.2 (Withdrawn on 2026-11-26.) Until then axClaude copied axClaude 1.x's `%APPDATA%\AxClaude\settings.json` to
   `axClaude.json` on its first start under axKit; no install of 1.x is left to take over.
-- AX-5.3 The load-and-save pattern of a settings file (JSON, a missing or unreadable file falls back to the defaults
+- AX-5.3 The reading and writing of a settings file (JSON, a missing or unreadable file falls back to the defaults
   and the error is reported once) is one piece of shared code, `AxKit.Core/SettingsFile`; each app's settings class is
   its own plain record of properties. A file that is not valid JSON (a typo after Options → Developer → Open settings file) is
-  copied to `<app>.json.bad` before the defaults are used, and the error names the copy: the app saves its settings
-  soon after loading, which would otherwise write the defaults over every other setting in the file. Two cases lose
+  copied to `<app>.json.bad` before the defaults are used, and the error names the copy; no change writes over such
+  a file (AX-5.7). Two cases lose
   less than that (the resilience audit of 2026-11-16, `repairs.md` R-51 and R-52). A file one or more of whose values
   do not read (a word where a number belongs, a kind that does not exist) loses those values alone: each is left at
   its default and named in the error, the rest of the file is loaded, and the copy is kept as before; the window says
   before the error "The settings file was read, except for the settings named here.", and "The settings file could
   not be read, so the defaults are used." only of a file nothing could be taken from (`SettingsFile.Heading`). A file that is
   there and cannot be opened (another program holds it: a sync client, a backup, a virus scanner) is tried again
-  three times, a tenth of a second apart; if it still cannot be opened, the defaults serve that run and are never
-  saved over it: `SettingsFile.Save` passes that path over until a later load has read the file, and the error says
-  that settings are not saved in this run and to close the window and start it again. Only a load lifts that, never
-  a read of the file in the background (`SettingsFile.Read`, `PassedOver`; the second look at 1efae85d, H1: a read
-  that opened the file let the next save write the window's defaults over the whole of it). Only a load sets it, too
-  (`SettingsFile.PassOver`): a read in the window's mid-life that finds the file held for a moment stops no save (the
-  second look at 3f36a19a, H1: one such read stopped every later save of the run without a word). The first save a
-  window's settings are passed over at is said, once in the run: "Settings are not saved: the settings file could not
-  be read when this window opened, so it is not replaced. What you change lasts until this window closes. Close the
-  window and start it again." (`SettingsFile.PassedOverOnce`; a notice, a system line in the console windows).
+  three times, a tenth of a second apart; if it still cannot be opened, the defaults serve that run, and they are
+  never written over it: a change reads the file again and writes only the setting it is about, and refuses while
+  the file still cannot be read (AX-5.7, AX-5.9).
 - AX-5.4 The first start after the rename (B-16, 5.0.0) moves what Axit, the bundle's name up to 4.0.0, kept in
   `%APPDATA%\Axit` and `%LOCALAPPDATA%\Axit` into the AxKit folders (`AppPaths.TakeOverOldFolders`, called by `Program`
   before anything reads a setting), entry by entry: a file the new folder lacks is moved, one it has stays, a subfolder
@@ -476,47 +469,41 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     keeps from other accounts is inside what axKit defends (AX-11.13).
   - Tested in each settings class's tests (`The_file_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over`
     and its like).
-- AX-5.7 **Two windows of one app keep each other's settings** (2026-11-16, `repairs.md` R-62; `SettingsFile.Save`,
-  `SettingsFile.Merged`, tested in `SettingsFileTests` and `TerminalSettingsTests`). `SettingsFile` remembers, per file,
-  the settings of this window as JSON: as it loaded them, then as each of its saves was given them. A save reads the
-  file as it is now, and for each top-level setting it writes the file's value, unless this window changed the
-  setting, which is when its value differs from the remembered one. So a favourite, a shell, a trusted repository or
-  a server added in one window is no longer lost when a window opened earlier saves anything; before, each save wrote
-  the whole of one window's memory over the file. Nothing is asked and nothing is said.
-  - The limits. A setting is taken whole: a list that both windows changed is this window's list, and the other
-    window's addition to that same list is lost; lists are not merged. A window does not take the other's change
-    into its own memory, so it shows it only after its next start. A setting the file no longer has keeps this
-    window's value. A member the file gained that this window never held is kept; one this window held as loaded
-    and writes no longer (axGIT's `trustedRepositories` of its oldest files) stays gone.
-  - A file that is not a JSON object, or one of whose values does not read, gives nothing: this window's settings
-    are written as they are, as before.
-  - The remembered settings are taken only where a settings object is first made: an app's settings at its
-    window's start, and a file read at each use (the bundle's settings, AI help's, the AI tools' setting, the
-    agreements, the recently closed list, the reports' lists) right before a change that is saved at once. A read
-    in a window's mid-life that only looks goes through `SettingsFile.Read` and takes nothing, or the window's next
-    save took its old values for changes of its own and wrote them over another window's (2026-12-01;
-    `SettingsLoadPlacesTests` holds the places, each with its reason, and `SettingsReadTests` plays each read). The
-    bundle's settings and AI help's have a `Read` of their own for such a look (the menus' check marks, the update
-    check at start, Claude's working folder; the second look at 3f36a19a, L4), and the check finds a `Load` named as a
-    method group and one called without its class inside a settings class.
-  - A setting a window makes over the file's own value inside the save (axClaude's trusted folders, each change of
-    this window's made over the list the file holds as the save reads it) is written as the window made it, never
-    compared with the remembered one (`SettingsFile.Save`'s `alwaysMine`; the second look at 3f36a19a, H2: a folder
-    forgotten in one window after another window trusted it was back at its remembered list, taken for no change, and
-    trusted again).
+- AX-5.7 **A change writes only itself** (2026-11-16, `repairs.md` R-62; made one way on 2026-12-02;
+  `SettingsFile.Change`, the window base's `ChangeSettings`, tested in `SettingsFileTests`, `SettingsChangeTests` and
+  each settings class's tests). Every write of a settings file is one change: under a mutex named after the file, the
+  file is read as it is now, the change is made on what was read, and the file is written whole or not at all. A
+  window makes the same change on its own settings first, which it reads from. So a favourite, a shell, a trusted
+  repository or a server added in one window is never lost when another window changes anything; before 2026-11-16
+  each save wrote the whole of one window's memory over the file. Nothing is asked and nothing is said.
+  - A change sets only the settings it is about. A list is set whole from a copy of the window's own list, so the
+    other window's addition to that same list is lost when this window changes the list; lists are not merged. A
+    few changes are kept by name in the file's own list instead (axClaude's trusted folders and kept sessions,
+    axGIT's trusted repositories, axStart's start counts, axTask's accepted actions, axTerminal's removal of a shell),
+    so that another window's entries stay. A window does not take the other's change into its own memory, so it
+    shows it only after its next start.
+  - Closing a window writes its place and nothing else; a setting is written where it is set.
+  - Each settings class puts what it reads in order (its `Sanitize`, the migrations among it) on every fresh read,
+    the change's included. A member the file holds that this version does not know is kept (AX-5.8).
+  - A file that could not be opened, or holds no JSON object, is never replaced: the change writes nothing and the
+    window says so (AX-5.9).
+  - A read that decides trust or a start (axClaude's trusted folders before a stream starts) is a fresh read of the
+    file; reading writes nothing.
 - AX-5.8 **Settings a version does not know are kept** (2026-11-16, `repairs.md` R-67). The base of the windows'
   settings classes (`WindowSettings`), the consent list and the recently closed list each hold the members of their
   file that this version has no property for (`OtherMembers`, the serializer's extension data) and write them back
-  as they were at every save, so a setting a newer version added survives an older copy's save. It helps from this
+  as they were at every change, so a setting a newer version added survives an older copy's change. It helps from this
   version on: a copy older than this one still drops them. The two lists are read again as they are written, and
   only their entries replaced. A setting an app itself retired is not such a member: the app takes it out as it
-  loads (axClaude's `backgroundPulseSeconds`), so it goes with the next save. AI help's settings, the AI tools'
+  reads (axClaude's `backgroundPulseSeconds`), so it goes with the next change. AI help's settings, the AI tools'
   settings and the reports' settings are not on that base and keep only what they know.
-- AX-5.9 **A settings file that cannot be written is said** (2026-11-16, `repairs.md` R-63). When a save fails (a
-  read-only file, a full disk, a folder that refuses), the window says once in a run, as a notice, or as a system
-  line in the console windows: "Settings could not be saved: <the system's reason>. What you change lasts until this
-  window closes." (`SettingsFile.NotWritten`). Every failure is logged; the save of a closing window says nothing.
-  Until this the failure was only logged.
+- AX-5.9 **A settings file that cannot be written is said** (2026-11-16, `repairs.md` R-63). When a change cannot be
+  written (a read-only file, a full disk, a folder that refuses, a file another program holds or that does not read,
+  another window's change that does not end within two seconds), the window says once in its run, as a notice, or as
+  a system line in the console windows: "Settings could not be saved: the settings file could not be read or
+  written. What you change lasts until this window closes." (`SettingsFile.NotWritten`), and goes on with its own
+  value. Every failure is logged with its reason; the close of a window says nothing. Until 2026-11-16 the failure
+  was only logged.
 - AX-5.10 **The table of cases** (2026-11-16, the maintainer's ask for a stability reference). How axKit handles
   each unexpected situation is written once, as data: `docs/axKit/cases.json`, one row per case, with the thing acted
   on and the situation (each from a closed list in the file's head), the apps, what axKit does, the exact words it
