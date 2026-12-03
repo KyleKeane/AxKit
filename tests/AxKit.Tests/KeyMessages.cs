@@ -68,20 +68,36 @@ internal static class KeyMessages
         during[VK_CONTROL] = (byte)((modifiers & Keys.Control) != 0 ? 0x80 : 0);
         during[VK_MENU] = (byte)((modifiers & Keys.Alt) != 0 ? 0x80 : 0);
         Assert.True(SetKeyboardState(during));
+        Assert.True(Control.ModifierKeys == modifiers, $"The thread's keyboard state reads {Control.ModifierKeys} just after it was set to {modifiers}.");
+        // What the key is to prove arrived as sent: its event saw the modifiers given, and no focus came meanwhile (a
+        // focus arrival starts a hold again). Either going wrong is the machine's state reaching the test, and is said:
+        // two key-hold tests failed now and then in the full run while the user typed (2026-12-03), and were not
+        // reproduced in 60 runs with nobody at the keyboard.
+        Keys? arrived = null;
+        var focusArrivals = 0;
+        void OnKey(object? sender, KeyEventArgs e) => arrived ??= e.Modifiers;
+        void OnFocus(object? sender, EventArgs e) => focusArrivals++;
+        control.KeyDown += OnKey;
+        control.GotFocus += OnFocus;
+        bool processed;
         try
         {
             var sent = Message.Create(control.Handle, message, first, second);
-            if (control.PreProcessControlMessage(ref sent) == PreProcessControlState.MessageProcessed)
+            processed = control.PreProcessControlMessage(ref sent) == PreProcessControlState.MessageProcessed;
+            if (!processed)
             {
-                return true;
+                SendMessageW(sent.HWnd, sent.Msg, sent.WParam, sent.LParam);
             }
-
-            SendMessageW(sent.HWnd, sent.Msg, sent.WParam, sent.LParam);
-            return false;
         }
         finally
         {
+            control.KeyDown -= OnKey;
+            control.GotFocus -= OnFocus;
             SetKeyboardState(before);
         }
+
+        Assert.True(arrived is null || arrived == modifiers, $"The key {(Keys)(int)first} arrived with {arrived} where {modifiers} was sent: the thread's keyboard state changed during the call.");
+        Assert.True(focusArrivals == 0, $"The focus arrived at the control {focusArrivals} time(s) while the key {(Keys)(int)first} was handled, from outside the test.");
+        return processed;
     }
 }
