@@ -193,22 +193,69 @@ public static class AiFolderCheck
     /// <summary>
     /// The snapshot of what the yes covered (the closing look at 7ac85f6b, M1): the folder's entry in
     /// <paramref name="snapshotFile"/> replaced by the files with their paths and hashes. One not written costs only
-    /// the names next time: it is logged, nothing is said. A snapshot file that is there and does not read ("{ not
-    /// json", "[]") is written fresh with this folder's entry alone, once, the copy beside it kept (the closing look at
-    /// c1bb8699, L2: until then every later question said "cannot say which"). Whether it was written.
+    /// the names next time: it is logged, nothing is said. A snapshot file that was opened and holds no JSON object ("{
+    /// not json", "[]"), which <see cref="SettingsFile.Change{T}"/> refuses, is moved aside whole to
+    /// <c>ai-folder-files.json.bad</c> and the change made once more on the file now missing (<see cref="MovedAside"/>;
+    /// the closing looks at c1bb8699, L2, and a8331d23, M1: until then every later question said "cannot say which").
+    /// Whether it was written.
     /// </summary>
     public static bool Remember(string folder, string snapshotFile, IReadOnlyList<ObeyedFile> files)
     {
         var full = FullFolder(folder);
-        var written = SettingsFile.Change<AiFolderSnapshot>(snapshotFile, snapshot =>
-            snapshot.Folders = [.. Sound(snapshot).Folders.Where(entry => !Same(entry.Folder, full)), new SnapshotFolder { Folder = full, Files = [.. files] }])
-            || SettingsFile.ReplaceUnread(snapshotFile, new AiFolderSnapshot { Folders = [new SnapshotFolder { Folder = full, Files = [.. files] }] });
+        void Add(AiFolderSnapshot snapshot) =>
+            snapshot.Folders = [.. Sound(snapshot).Folders.Where(entry => !Same(entry.Folder, full)), new SnapshotFolder { Folder = full, Files = [.. files] }];
+        var written = SettingsFile.Change<AiFolderSnapshot>(snapshotFile, Add)
+            || (MovedAside(snapshotFile) && SettingsFile.Change<AiFolderSnapshot>(snapshotFile, Add));
         if (!written)
         {
             Log.Error("The snapshot of the working folder's files was not written: the next question names them all");
         }
 
         return written;
+    }
+
+    /// <summary>
+    /// The snapshot file moved to <c>.bad</c> beside it when it is there, was opened and holds no JSON object
+    /// (<see cref="SettingsFile.HoldsNoObject{T}"/>), an earlier <c>.bad</c> replaced: the move keeps the content whole,
+    /// so no copy needs checking. Under the file's mutex from the look to the move, so that a snapshot another window
+    /// writes in between is never moved. False, the file left as it was, when the mutex was not had, the file reads,
+    /// could not be opened, or could not be moved (a folder at <c>.bad</c>); the log says which. The one file of
+    /// axKit's own moved aside this way: it decides nothing (AX-5.7).
+    /// </summary>
+    private static bool MovedAside(string snapshotFile)
+    {
+        var name = Path.GetFileName(snapshotFile);
+        try
+        {
+            using var mutex = new Mutex(false, SettingsFile.MutexName(snapshotFile));
+            if (!FileMutex.Held(mutex, SettingsFile.MutexWaitMilliseconds))
+            {
+                Log.Error("The snapshot " + name + " was left as it was: another window was writing it");
+                return false;
+            }
+
+            try
+            {
+                if (!SettingsFile.HoldsNoObject<AiFolderSnapshot>(snapshotFile))
+                {
+                    Log.Error("The snapshot " + name + " was left as it was: it is missing, reads, or could not be opened");
+                    return false;
+                }
+
+                File.Move(snapshotFile, snapshotFile + ".bad", overwrite: true);
+                Log.Info("The snapshot " + name + " held no JSON object and was moved aside to " + name + ".bad");
+                return true;
+            }
+            finally
+            {
+                mutex.ReleaseMutex();
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WaitHandleCannotBeOpenedException)
+        {
+            Log.Error("The snapshot " + name + " held no JSON object and could not be moved aside: it was left as it was", ex);
+            return false;
+        }
     }
 
     /// <summary>

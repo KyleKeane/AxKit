@@ -318,10 +318,13 @@ public sealed class HelpForm : HotkeyForm
     /// again and finds it (or asks again about what came or changed while the notice stood open); one the file did not
     /// take skips the check for its folder alone and only while the files are as they were shown
     /// (<see cref="AiFolderCheck.SkipsCheck"/>; the closing looks at 7ac85f6b, L2, and c1bb8699, L1).
+    /// <paramref name="shownBefore"/> is whether this window was in sight before the first question, which Start anyway
+    /// hands on: the window is in sight then only for the question, so a second question's Cancel puts it back out of
+    /// sight as the first one's would have (the closing look at a8331d23, L2). Null: as it is now.
     /// </summary>
-    private void OpenConversation(string? message, StartAnyway? yes = null)
+    private void OpenConversation(string? message, StartAnyway? yes = null, bool? shownBefore = null)
     {
-        var shown = Visible;
+        var shown = shownBefore ?? Visible;
         if (Visible)
         {
             HideWindow(giveBack: false);
@@ -407,7 +410,7 @@ public sealed class HelpForm : HotkeyForm
 
                 if (!IsDisposed)
                 {
-                    OpenConversation(message, new StartAnyway(folder, AiFolderCheck.Mark(files), written));
+                    OpenConversation(message, new StartAnyway(folder, AiFolderCheck.Mark(files), written), shown);
                 }
             })),
             new OverlayChoice("&Cancel", () =>

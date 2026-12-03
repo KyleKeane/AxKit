@@ -229,13 +229,15 @@ agreement (AX-11.4) asked the first time.
   "No longer among them:", and counts the others (the closing look at c1bb8699, L6); without one it names every
   file and says once that no yes is kept for the folder's files, or that at least one changed, came or went and
   axKit cannot say which. The two settings files and `.mcp.json` are always named; the cap of twenty counts the
-  other names alone (the same look, M1; AH-7.8 has the words). A snapshot that does not read is written fresh at
-  the next yes (L2). While the yes is being written a second start (the hotkey, a picture) waits for it rather than
+  other names alone (the same look, M1; AH-7.8 has the words). A snapshot that holds no JSON object is moved aside
+  to `ai-folder-files.json.bad` at the next yes and written fresh (L2; the closing look at a8331d23, M1). While the yes is being written a second start (the hotkey, a picture) waits for it rather than
   ask again (`Conversation.Next`'s third input; the closing look at 7ac85f6b, L2). The start that follows a yes the
   consent file took checks again: it finds the agreement, or asks again about a file that came or changed while the
   notice stood open (Open the folder keeps it open). One the file did not take skips the check for the folder it
   was given for alone, and only while the files are as they were shown (`AiFolderCheck.SkipsCheck`, which compares
-  the two marks; the closing look at c1bb8699, L1).
+  the two marks; the closing look at c1bb8699, L1). A question asked again that way is answered as the first: its
+  Cancel puts the window back out of sight when it was out of sight before the first question (the closing look at
+  a8331d23, L2).
   When there is none, nothing is said and nothing is asked. The start ahead of HE-2.7 never starts in such a folder: it
   writes one log line and leaves the start to the user's next ask, which shows the notice. A conversation that is
   already running is brought up as before, without a check. Pure part tested in `HelpTests` and

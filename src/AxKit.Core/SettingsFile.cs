@@ -212,14 +212,14 @@ public static class SettingsFile
     }
 
     /// <summary>
-    /// A file that is there, was read and holds no object a setting could be taken from ("{ not json", "[]"), written
-    /// whole with <paramref name="settings"/>, under the file's mutex (the closing look at c1bb8699, L2): for a file of
-    /// axKit's own whose loss costs nothing but what it lets a notice name (AI help's snapshot of the working folder),
-    /// so that one damaged file is not refused by every later <see cref="Change{T}"/>. The read that found it damaged
-    /// kept the copy beside it (.bad), as <see cref="Load{T}"/> does. False, nothing written, when the file is missing,
-    /// reads, could not be opened (another program holds it) or the mutex was not had, or when the write failed.
+    /// Whether the file is there, was opened and holds no object a setting could be taken from ("{ not json", "[]"):
+    /// the one case in which <see cref="Change{T}"/> refuses a file it could read. It answers and writes nothing, not
+    /// even the copy beside the file; it reads under the file's mutex (a thread that holds it already takes it again).
+    /// False when the file is missing, could not be opened, or the mutex was not had. For AI help's snapshot alone
+    /// (<c>AiFolderCheck.Remember</c>; the closing look at a8331d23, M1), whose file decides nothing and is moved aside by
+    /// its own code; every settings file is still written by <see cref="Change{T}"/> alone.
     /// </summary>
-    public static bool ReplaceUnread<T>(string path, T settings) where T : class, new()
+    internal static bool HoldsNoObject<T>(string path) where T : class, new()
     {
         try
         {
@@ -231,28 +231,7 @@ public static class SettingsFile
 
             try
             {
-                if (!File.Exists(path))
-                {
-                    return false;
-                }
-
-                try
-                {
-                    ReadText(path);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    return false;
-                }
-
-                if (ReadObject<T>(path, out _) is not null)
-                {
-                    return false;
-                }
-
-                SafeFile.WriteAllText(path, JsonSerializer.Serialize(settings, JsonOptions));
-                Log.Info("A file that could not be read was written fresh: " + Path.GetFileName(path));
-                return true;
+                return File.Exists(path) && FromText<T>(ReadText(path), out _) is null;
             }
             finally
             {
@@ -261,7 +240,6 @@ public static class SettingsFile
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WaitHandleCannotBeOpenedException)
         {
-            Log.Error("A file that could not be read was not written fresh: " + Path.GetFileName(path), ex);
             return false;
         }
     }
@@ -297,6 +275,29 @@ public static class SettingsFile
             return null;
         }
 
+        var settings = FromText<T>(text, out var problem);
+        if (problem is not null)
+        {
+            error = $"{path}: {problem}";
+            if (KeepBadCopy(path))
+            {
+                error += $" A copy is kept as {path}.bad.";
+                // Logged here once per file, for every app, when the copy is made; the window says it too, as a notice.
+                Log.Error("Settings not readable, using defaults: " + error);
+            }
+        }
+
+        return settings;
+    }
+
+    /// <summary>
+    /// The settings a file's text holds: null when it holds no object a setting could be taken from ("null" among
+    /// them). One value that does not read costs that value alone (R-52). <paramref name="problem"/> says what did not
+    /// read, null when everything did. Reads nothing and writes nothing.
+    /// </summary>
+    private static T? FromText<T>(string text, out string? problem) where T : class, new()
+    {
+        problem = null;
         try
         {
             return JsonSerializer.Deserialize<T>(text, JsonOptions);
@@ -305,16 +306,7 @@ public static class SettingsFile
         {
             // R-52: one value that does not read costs that value alone, when the text is an object at all.
             var (settings, dropped) = WithoutWhatDoesNotRead<T>(text);
-            error = settings is null
-                ? $"{path}: {ex.Message}"
-                : $"{path}: {NotUnderstood}: {string.Join(", ", dropped)}.";
-            if (KeepBadCopy(path))
-            {
-                error += $" A copy is kept as {path}.bad.";
-                // Logged here once per file, for every app, when the copy is made; the window says it too, as a notice.
-                Log.Error("Settings not readable, using defaults: " + error);
-            }
-
+            problem = settings is null ? ex.Message : $"{NotUnderstood}: {string.Join(", ", dropped)}.";
             return settings;
         }
     }

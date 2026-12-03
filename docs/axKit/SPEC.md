@@ -502,7 +502,13 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   - Each settings class puts what it reads in order (its `Sanitize`, the migrations among it) on every fresh read,
     the change's included. A member the file holds that this version does not know is kept (AX-5.8).
   - A file that could not be opened, or holds no JSON object, is never replaced: the change writes nothing and the
-    window says so (AX-5.9).
+    window says so (AX-5.9). `Change` is the one member of `SettingsFile` that writes a settings file
+    (`SettingsFileTests`, `Change_is_the_one_member_that_writes_a_settings_file`). The one exception, in the
+    snapshot's own words (the closing look at a8331d23, M1): AI help's snapshot of what the last yes covered in
+    Claude's working folder (`ai-folder-files.json`, AX-11.5a) decides nothing, so when a yes's change of it is
+    refused and the file was opened and holds no JSON object, `AiFolderCheck.Remember` moves it aside whole to
+    `ai-folder-files.json.bad` (an older copy there replaced) and makes the change once more on the file now missing;
+    a file that could not be opened or moved is left as it was, and the log says so.
   - A read that decides trust or a start (an agreement of AX-11.5 or AX-11.5a, read from `consent.json` before
     the start it decides) is a fresh read of the file; reading writes nothing.
 - AX-5.8 **Settings a version does not know are kept** (2026-11-16, `repairs.md` R-67). The base of the windows'
@@ -1947,8 +1953,8 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
     7ac85f6b, M1): it is no trust store and decides nothing, the decision never reads it, and the notice believes it
     only while the mark made of its own entries is the agreement's mark; then it names only what is new, changed and
     gone since the yes (`AiFolderCheck.Compare`), and otherwise every file with one sentence of which case it is. A
-    snapshot file that does not read is written fresh at the next yes (`SettingsFile.ReplaceUnread`; the closing look
-    at c1bb8699, L2). No window takes this agreement back, so no snapshot entry is removed with one.
+    snapshot file that holds no JSON object is moved aside whole to `ai-folder-files.json.bad` at the next yes and
+    written fresh (AX-5.7, the one exception; the closing looks at c1bb8699, L2, and a8331d23, M1). No window takes this agreement back, so no snapshot entry is removed with one.
   The record gained one member for it, `mark` (written only when there is one): an agreement with a mark counts only
   for the same mark, so a changed file, another `.git` at the path or a changed action is asked about again, and a
   new yes for the same target replaces the old one. Every decision reads the file fresh at the moment it decides,

@@ -342,8 +342,9 @@ simple and manageable." Both uses of the working folder get it: Shift+F1 (AH-6) 
   store and decides nothing: the check never reads it. It only lets the notice say what changed, and it is believed
   only while the mark made of its own entries is the agreement's mark (`AiFolderCheck.Compare`). A snapshot that
   cannot be written costs only the names next time: it is logged, and nothing is said. A snapshot file that is there
-  and does not read is written fresh at the next yes with that folder's entry alone, its copy kept beside it with
-  `.bad` (`SettingsFile.ReplaceUnread`; the closing look at c1bb8699, L2). Before axHelp starts its
+  and holds no JSON object is moved aside whole to `ai-folder-files.json.bad` at the next yes and written fresh with
+  that folder's entry alone; one that could not be opened or moved is left as it was, and the log says so (bundle
+  AX-5.7, its one exception; the closing looks at c1bb8699, L2, and a8331d23, M1). Before axHelp starts its
   conversation in the folder (axHelp HE-2.9) and the check returns anything, axHelp's window shows the notice
   **"Claude's working folder holds files that can run commands"** before Claude Code starts. It says how many files
   there are and that axKit did not write them. Then, with a snapshot that matches the agreement, "Since the last yes

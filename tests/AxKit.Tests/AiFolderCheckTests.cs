@@ -426,23 +426,69 @@ public sealed class AiFolderCheckTests : IDisposable
     }
 
     /// <summary>
-    /// The closing look at c1bb8699, L2: a snapshot file that is there and does not read is written fresh at the next
-    /// yes, its copy kept beside it, so that a change after it is named again.
+    /// The closing looks at c1bb8699, L2, and a8331d23, M1: a snapshot file that is there and holds no JSON object is
+    /// moved aside whole to .bad (an older .bad replaced) and the next yes is kept, so that a change after it is named
+    /// again.
     /// </summary>
     [Theory]
     [InlineData("{ not json")]
     [InlineData("[]")]
-    public void A_yes_after_a_damaged_snapshot_writes_it_fresh(string damaged)
+    [InlineData("null")]
+    public void A_damaged_snapshot_is_moved_aside_whole_and_the_next_yes_is_kept(string damaged)
     {
         var rule = Put(Path.Combine(".claude", "rules", "r.md"), "rule");
         Directory.CreateDirectory(Path.GetDirectoryName(_snapshot)!);
         File.WriteAllText(_snapshot, damaged);
+        File.WriteAllText(_snapshot + ".bad", "an older copy");
         AcceptAll();
         Assert.Equal(damaged, File.ReadAllText(_snapshot + ".bad"));
+        Assert.Contains("r.md", File.ReadAllText(_snapshot), StringComparison.Ordinal);
         File.WriteAllText(rule, "another rule");
         var since = Since();
         Assert.Equal(LastYes.ChangesKnown, since.State);
         Assert.Equal([Path.Combine(".claude", "rules", "r.md")], PathsOf(since.Changed));
+    }
+
+    /// <summary>The closing look at a8331d23, M1: a snapshot that reads is never moved, not even when its change fails (a read-only file).</summary>
+    [Fact]
+    public void A_snapshot_that_reads_is_never_moved()
+    {
+        Put(Path.Combine(".claude", "rules", "r.md"), "rule");
+        AcceptAll();
+        var before = File.ReadAllText(_snapshot);
+        File.SetAttributes(_snapshot, FileAttributes.ReadOnly);
+        try
+        {
+            Assert.False(AiFolderCheck.Remember(_folder, _snapshot, [new ObeyedFile("other.md", "X")]));
+        }
+        finally
+        {
+            File.SetAttributes(_snapshot, FileAttributes.Normal);
+        }
+
+        Assert.Equal(before, File.ReadAllText(_snapshot));
+        Assert.False(File.Exists(_snapshot + ".bad"));
+    }
+
+    /// <summary>The closing look at a8331d23, M1: a damaged snapshot another program holds open is left as it was, and so is one whose .bad is a folder.</summary>
+    [Fact]
+    public void A_damaged_snapshot_that_cannot_be_opened_or_moved_is_left_as_it_was()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(_snapshot)!);
+        File.WriteAllText(_snapshot, "{ not json");
+        ObeyedFile[] files = [new ObeyedFile("other.md", "X")];
+        using (new FileStream(_snapshot, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.False(AiFolderCheck.Remember(_folder, _snapshot, files));
+        }
+
+        Assert.Equal("{ not json", File.ReadAllText(_snapshot));
+        Assert.False(File.Exists(_snapshot + ".bad"));
+
+        Directory.CreateDirectory(_snapshot + ".bad");
+        Assert.False(AiFolderCheck.Remember(_folder, _snapshot, files));
+        Assert.Equal("{ not json", File.ReadAllText(_snapshot));
+        Assert.True(Directory.Exists(_snapshot + ".bad"));
     }
 
     /// <summary>

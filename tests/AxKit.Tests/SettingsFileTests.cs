@@ -297,6 +297,50 @@ public sealed class SettingsFileTests
         Assert.False(SignInStart.AppliesAtStart(packaged: false, testRun: true, loadError: null));
     }
 
+    /// <summary>
+    /// AX-5.7 (the closing look at a8331d23, M1): Change is the one member of SettingsFile that writes a settings file.
+    /// Every call that writes, copies, moves, renames or deletes a file in its source stands in a member this table
+    /// allows it: Change's write; the copy beside an unreadable file (KeepBadCopy, to path.bad); the rename of a file an
+    /// earlier version left in another case (ReadObject, FileCase.Match, AX-5.1). A new writer fails here by name.
+    /// </summary>
+    [Fact]
+    public void Change_is_the_one_member_that_writes_a_settings_file()
+    {
+        string[] writes = ["SafeFile.", "File.Write", "File.Append", "File.Copy", "File.Move", "File.Replace", "File.Delete", "File.Create", "File.Open", "File.SetAttributes", "new FileStream", "new StreamWriter", "FileCase.Match"];
+        (string Member, string Call)[] allowed = [("Change", "SafeFile."), ("KeepBadCopy", "File.Copy"), ("ReadObject", "FileCase.Match")];
+        var source = File.ReadAllLines(Path.Combine(AxKit.TestShared.SourceTexts.RepositoryRoot(), "src", "AxKit.Core", "SettingsFile.cs"));
+        var member = new System.Text.RegularExpressions.Regex(@"^    (?:public|private|internal) [^=]*?\b(\w+)(?:<\w+>)?\(");
+        var current = string.Empty;
+        var found = new List<string>();
+        foreach (var line in source)
+        {
+            if (member.Match(line) is { Success: true } header)
+            {
+                current = header.Groups[1].Value;
+            }
+
+            var code = line.TrimStart();
+            if (code.StartsWith("//", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            // A call by its own name: "File.Write" is not found inside "SafeFile.WriteAllText".
+            foreach (var call in writes.Where(call => System.Text.RegularExpressions.Regex.IsMatch(code, @"(?<![\w.])" + System.Text.RegularExpressions.Regex.Escape(call))))
+            {
+                if (!allowed.Contains((current, call)))
+                {
+                    found.Add($"{current}: {code}");
+                }
+            }
+        }
+
+        Assert.Empty(found);
+        // The table is not stale: each allowed write is still where it says.
+        Assert.Contains(source, line => line.Contains("SafeFile.WriteAllText(path", StringComparison.Ordinal));
+        Assert.Contains(source, line => line.Contains("File.Copy(path, bad", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void The_members_this_version_does_not_know_are_kept()
     {
