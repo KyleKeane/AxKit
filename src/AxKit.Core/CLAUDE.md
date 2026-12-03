@@ -11,7 +11,7 @@ The notes of each piece are in `src/AxKit.Core/notes`, one file per kind (split 
 - `notes/paths-windows-lists.md`, paths, windows and lists: LocalPaths, FileSize, PathName, RecentPaths, RecentlyClosed, AxKitWindows, MenuText, Palette, TextMatch, TypeAhead, NaturalOrder, Marks, ListMove, ListArrange, Accents, KeyChord, KeyHold (the hold on a question's answering keys), CommandListing.
 - `notes/safety.md`, safety: SystemPrograms, ProgramInstall, AutomationEnvironment, ProcessRun, DisplayText, Signatures, Redaction, why no settings file is sealed, ThisProgram, UserPipe (every pipe of axKit's own), ChildJob.
 - `notes/ai-tools.md`, the AI tools: McpAccess, McpPipeName, McpProtocol, ClaudeCodeProgram, McpClaudeCode, McpTools, McpOffer, CommandNames, CommandGate, McpRun.
-- `notes/background-apps.md`, background apps: SignInStart, Hotkey.
+- `notes/background-apps.md`, background apps: SignInStart, Hotkey, HotkeyWindow.
 - `notes/text-and-editors.md`, text and the editors: TypedLineBreak, TextUnits, NoWrapView, TextLines, MarkdownOutline, MarkdownSections, MarkdownMove, MarkdownMoveCheck, MarkdownEdit, TextTemplate, TextDocument, EditorSettings, EditHistory, the item format, JsonText, FieldStep, Changes, TemplateStore, ItemFiles, Reports, AxKitHttp, MediaFiles.
 - `notes/console-and-transcript.md`, the console and the transcript: PtyHost, VtParser, Screen, Line, LineStore, TranscriptMirror, Utterance.
 

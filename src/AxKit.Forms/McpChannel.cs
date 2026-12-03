@@ -492,37 +492,19 @@ internal sealed class McpChannel
 
             if (_form.IsDisposed)
             {
-                return JsonSerializer.Serialize(new { command = label, said, closed = "The window closed; whether the command ran is not known." }, RunAnswer);
+                // Nothing a sensitive window said, its door gone with it (the closing look at 322f76d5, L1).
+                return McpRun.GoneAnswer(label, said, _form.Sensitive).ToJsonString(RunAnswer);
             }
 
             // The second half asks the door again in the same call on the window's thread (the closing look at 54fc94be,
-            // L2): a sensitive window's door closed while this thread listened answers the refusal, nothing heard.
+            // L2): a sensitive window's door closed while this thread listened answers what came of the run with the
+            // refusal, and nothing heard or shown (322f76d5, L1); McpRun.RunAnswer shapes it.
             var (closed, notice, noticeText, dialog, ran, notRun, textNote) = OnWindow(() => _form.McpAfterRun(ticket));
-            if (closed is not null)
-            {
-                return JsonSerializer.Serialize(new { error = closed }, RunAnswer);
-            }
-
-            return JsonSerializer.Serialize(new
-            {
-                // The label the window matched, whatever came of it: the AI tools' log names the command by it (MC-6.6).
-                command = label,
-                // "ran" only for a run the window took up and ran (MC-7.1): never for one that a notice or the switch stopped.
-                ran = !asked && ran == true ? label : null,
-                // MC-7.9: what became of the text, when it was not typed into the field the command asked for.
-                text = !asked && ran == true ? textNote : null,
-                notRun = !asked && ran == false ? $"{label} did not run: {notRun}." : null,
-                unknown = !asked && ran is null ? $"Whether {label} ran is not known yet: axkit_window_said tells." : null,
-                asked = asked ? $"The window asks the user whether to run {label}; the user answers there, and axkit_window_said tells what came of it." : null,
-                said,
-                notice,
-                noticeText,
-                dialog = dialog ? "The window shows the user a Windows dialog." : null,
-            }, RunAnswer);
+            return McpRun.RunAnswer(label, asked, ran, notRun, textNote, said, notice, noticeText, dialog, closed).ToJsonString(RunAnswer);
         }
         catch (InvalidOperationException) when (_form.IsDisposed)
         {
-            return JsonSerializer.Serialize(new { closed = "The window closed; whether the command ran is not known." }, RunAnswer);
+            return JsonSerializer.Serialize(new { closed = McpRun.WindowClosed }, RunAnswer);
         }
         finally
         {

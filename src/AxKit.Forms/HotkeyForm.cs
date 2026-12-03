@@ -32,7 +32,8 @@ public abstract class HotkeyForm : AxKitForm
     /// <summary>
     /// The window the foreground goes back to whenever this process holds it while the window is hidden (AS-3.4), and
     /// the rule itself (<see cref="ForegroundReturn"/>, shared with axClaude's window that hides on closing since
-    /// 2026-11-15); <see cref="ShowWindowInFront"/> is the one place that sets it.
+    /// 2026-11-15); <see cref="ShowWindowInFront"/> sets it, and so does <see cref="HideIfAnotherProgramIsInFront"/>
+    /// when the window stays up under another program while its door to axKit Tools is open (CP-D3).
     /// </summary>
     private readonly ForegroundReturn _front = new();
 
@@ -116,7 +117,9 @@ public abstract class HotkeyForm : AxKitForm
         // The title is the app's name alone: the second start finds the hidden window by it (FindRunning).
         Text = appName;
         ShowInTaskbar = false;
-        TopMost = true;
+        // On top of every program as the hotkey shows it; a door to axKit Tools, closed at every start, changes it
+        // (AxKitForm.PlaceForDoor, MC-4.6).
+        TopMost = HotkeyWindow.OnTop(doorOpen: false);
         StartPosition = FormStartPosition.Manual;
 
         // AS-3.5: the focus gone to another program hides the window, as the Start menu does.
@@ -156,7 +159,7 @@ public abstract class HotkeyForm : AxKitForm
     /// <summary>Whether the hotkey is registered now, for the diagnostics.</summary>
     protected bool HotkeyRegistered => _registered is not null;
 
-    /// <summary>The window of the program that was in front when this one last showed: where a paste goes (axClip).</summary>
+    /// <summary>The window of the program that was in front when this one last showed, or that last came in front of it while it stayed up: where a paste goes (axClip).</summary>
     protected nint ForegroundBefore => _front.Window;
 
     /// <summary>How many matches the list shows now (none: the list holds one line that says so).</summary>
@@ -501,10 +504,15 @@ public abstract class HotkeyForm : AxKitForm
     /// window's door of axKit Tools is open (MC-4.6; the closing look at 54fc94be, M1): a hide closes that door, and the
     /// user who opened it and went to the assistant found it closed without a word. Only the user's own hide closes it
     /// then (Escape, Hide, Alt+F4, the hotkey, Close all windows, a paste or copy that hides), as the door's notice says.
+    /// Kept up so, the window is not on top of every program (<see cref="HotkeyWindow.OnTop"/>, set by the door), and
+    /// the program that came to the front is the one the front goes back to and a paste goes into (CP-D3; the closing
+    /// look at 322f76d5, L2): the user who comes back by the hotkey came from it. The decision is
+    /// <see cref="HotkeyWindow.WhenAnotherProgramIsInFront"/>'s.
     /// </summary>
     private void HideIfAnotherProgramIsInFront()
     {
-        if (!Visible || NoticeOpen || SensitiveDoorOpen)
+        var step = HotkeyWindow.WhenAnotherProgramIsInFront(Visible, NoticeOpen, SensitiveDoorOpen);
+        if (step == AnotherProgramInFront.Nothing)
         {
             return;
         }
@@ -520,6 +528,13 @@ public abstract class HotkeyForm : AxKitForm
         if (name.StartsWith("nvda", StringComparison.OrdinalIgnoreCase))
         {
             Log.Info("NVDA came to the front; the window stays");
+            return;
+        }
+
+        if (step == AnotherProgramInFront.KeepUp)
+        {
+            _front.Remember();
+            Log.Info($"{name} came to the front; the window stays up while its door to axKit Tools is open");
             return;
         }
 

@@ -144,8 +144,10 @@ taskbar. It works entirely offline (bundle G6).
   Start menu does; a notice of its own (Hotkey…, Keyboard shortcuts, About) keeps it, and so do NVDA's own windows
   (its menu on NVDA+N, its settings), since NVDA is how the launcher is seen, not another program: a process named
   nvda is left out (decided 2026-10-23, before the NVDA pass). In the shared hotkey window (`HotkeyForm`) a sensitive
-  app's window whose door to axKit Tools is open keeps it too (axClip, axClip's CP-6.4, the bundle's `mcp.md` MC-4.6);
-  axStart is not sensitive, so this changes nothing here.
+  app's window whose door to axKit Tools is open keeps it too (axClip, axClip's CP-6.4, the bundle's `mcp.md` MC-4.6),
+  and is then an ordinary window, not on top of every program as the hotkey shows it (the closing look at 322f76d5,
+  M1; `AxKit.Core/HotkeyWindow`); axStart is not sensitive, so this changes nothing here: its window is on top of
+  every program while it shows, as the Start menu is.
 
 ### AS-4 The hotkey
 

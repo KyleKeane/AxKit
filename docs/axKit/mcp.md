@@ -109,7 +109,11 @@ where they differ from this section, they hold (MC-6.7 and MC-7.7 name what was 
   at 54fc94be, M1, the coordinator's decision, which the maintainer can turn back: until then the door closed as the
   user went to the assistant, without a word); it stays up until the user hides it, with Escape, Session, Hide,
   Alt+F4, the hotkey, the Window menu's Close all windows, or a paste or copy that hides it, and each of these closes
-  the door. That hide is silent: every hide is then the user's own, and the door's notice says it beforehand, in a
+  the door. Kept up so it is an ordinary window, not on top of every program as the hotkey shows it: the program the
+  user goes to lies over it, so that no picture of that program (AI help's, which copies the screen inside the front
+  window) holds it, and the program that came in front is the one the front goes back to and a paste goes into (the
+  closing look at 322f76d5, M1 and L2; `HotkeyWindow.WhenAnotherProgramIsInFront` and `HotkeyWindow.OnTop`, the
+  latter set by the door's own open and close). That hide is silent: every hide is then the user's own, and the door's notice says it beforehand, in a
   hotkey window with the sentence "axClip stays up while it is open to axKit Tools; hiding it closes it to them." (the
   app's name from `Dispatch`). The two items are in the app's Session menu since the second look at
   15d63a62 (until then axKit menu, axKit Tools), added in one place of the window base (`AxKitForm.AddSessionDoor`),
@@ -130,7 +134,9 @@ where they differ from this section, they hold (MC-6.7 and MC-7.7 name what was 
   in axPass, a sensitive app: its report holds nothing of what its window shows, and a draft could.",
   `McpReport.SensitiveRefusal`), and a tool's request it asks the user about is recorded in its recent actions without
   its target or text, as a list's name and as a notice's title (`McpRun.AskRecorded`, `McpRun.AskTitleIn`; the
-  closing look at 54fc94be, L4: until then the text was kept). `PrivateWindowsTests` holds every app of `Dispatch.Apps` on one
+  closing look at 54fc94be, L4: until then the text was kept), and with "An AI tool" in place of the name the tool
+  gave itself (`McpRun.SensitiveSpeaker`; the closing look at 322f76d5, L3: forty characters of the tool's choosing
+  would ride into a report; the notice's text, which is not kept, names the tool as before). `PrivateWindowsTests` holds every app of `Dispatch.Apps` on one
   side of the field, with the reason for each standard one, and fails on an app whose own code keeps a secret
   (`UserSecret`), talks to a model server (`AxKitHttp.ForChat`) or shows a model's replies (`AiCaution.Replies`) and
   is not sensitive; `SensitiveDoorTests` holds that the door opens from the answer of its notice alone.
@@ -320,7 +326,9 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   Claude Code is ended together when Claude Code is restarted or its window closes (`ChildJob`, which lets nothing
   leave it), so that an axDown the broker had started went with them, its unsaved text lost. With no window open, or
   one that says it did not start the app and will not, the broker starts the app itself, through ShellExecute on the
-  program file (which hands the new window none of the broker's handles). The app is started once (the second
+  program file (which hands the new window none of the broker's handles), after it has read the app's door once
+  more: a door closed since the first read, which may be why the window refused, is answered with the door's own
+  refusal and nothing is started (the closing look at 322f76d5, L4). The app is started once (the second
   review of 2026-11-27): the window answers one of three things, that it started the app, that it did not and will
   not (a refusal, or the request given up before its thread took it), or that it took the request up and has not
   finished (`notKnown`); the broker waits for that answer longer than the window may take over it (25 s against 20)
@@ -521,7 +529,13 @@ menu, the palette and the automated checks in the table of `command-language.md`
   `McpChannel.Execute` (the second look at 15d63a62, L3), so that a read waiting for the thread while the door closed
   is refused; since the closing look at 54fc94be (L2, L3) also an app asked for and an app started
   (`AxKitForm.McpAskToOpen`, `McpStartApp`), and the second half of a run's answer, which asks it in the same call on
-  the window's thread (`McpAfterRun`) and answers the refusal alone when the door closed while the answer listened. Opened to Read, a run is refused as control off (MC-7.2); opened to Read and control, a command runs as
+  the window's thread (`McpAfterRun`). When the door closed while the answer listened (a tool's run of axClip's Hide
+  closes it every time), the answer keeps the command and what came of it (`ran`, `notRun` or `unknown`), gives the
+  refusal as `closed`, not as an error, and leaves out everything of the window, what it said, its notice and its
+  text, a Windows dialog, so that the AI tools' log writes "done: ran Hide" and not "refused or failed" (the closing
+  look at 322f76d5, L1; `McpRun.RunAnswer`); a sensitive window that closed while the answer listened gives nothing
+  it said (`McpRun.GoneAnswer`). The posted halves of a run, the click and the user's Yes, ask the door first too
+  (`AxKitForm.WhyNotRunForMcp`; the same look, L5). Opened to Read, a run is refused as control off (MC-7.2); opened to Read and control, a command runs as
   in a standard window.
 - MC-7.5 **Heard**: as the command runs, the window says who ran it, "Claude ran Word wrap" ("Claude" for Claude Code
   by one of its own client names, `claude-code`, `Claude Code` or `claude` in any case, matched whole, so that
@@ -821,7 +835,9 @@ which overwrote what the user had there. Now it offers the command through a too
   time): `text` (at most 4000 characters, `McpReport.Refusal`, asked by the window that shows the form since 2026-12-02, and no longer by the broker alone) and `kind` (bug, feature or feedback). The newest axKit
   window open to axKit Tools that is not a sensitive app's opens its report form (the closing look at 54fc94be, L6:
   until then the newest of all, an open axClip among them, which refused the draft; with no such window the tool
-  answers "No window can take a draft: open an axKit window that is not a sensitive app's.", `McpReport.NoWindow`) (bundle AX-12, docs/axKit/reports.md) with the words filled, a first line saying who
+  answers "No window can take a draft: open an axKit window that is not a sensitive app's and that axKit Tools can
+  read.", `McpReport.NoWindow`, since a standard window whose door is closed is not found either: the closing look at
+  322f76d5, L6) (bundle AX-12, docs/axKit/reports.md) with the words filled, a first line saying who
   drafted them ("(Drafted by Claude, an AI tool; read by me before sending.)", which the report keeps unless the user
   takes it out), the kind chosen, and the form's text starting with `AiCaution.Drafted`, said as the form opens: who
   drafted it, that it can be wrong, to read every word, and that nothing is sent until the user presses Send. The AI

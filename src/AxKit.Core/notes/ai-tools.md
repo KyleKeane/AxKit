@@ -70,7 +70,10 @@
   such a click, which `AxKitForm.ClickFor` asks (null with no runner; the closing look at 54fc94be, L1), and
   `PaletteNotForTools` (the palette opened inside one; the second look at 15d63a62, H1), `AskRecorded` and
   `AskTitleIn` (what a sensitive window's recent actions keep of a tool's question: neither target nor text, the
-  closing look at 54fc94be, L4), `ControlTurnedOff` (a run asked
+  closing look at 54fc94be, L4, nor the name the tool gave itself, `SensitiveSpeaker` in its place, the closing look
+  at 322f76d5, L3), `RunAnswer` and `GoneAnswer` (the run's answer as the pipe writes it, MC-7.1; a door closed while
+  it listened keeps what ran with the refusal in `closed` and gives nothing of the window, and a sensitive window
+  that closed gives nothing it said, the closing look at 322f76d5, L1; `WindowClosed`), `ControlTurnedOff` (a run asked
   of the user whose app's control went off before the yes), `Find` (since 2026-11-15 a call of `CommandNames.Resolve` and a switch over
   its match, in the tool's own four refusals word for word; the whole line too, MC-7.1), `Plain` (`CommandNames.Plain`),
   `Speaker` (Claude Code's own names matched whole, `ClaudeCodeNames`), `Said` ("Claude ran Word wrap"), `AskTitle`, `AskText` with `Names`, `ShownTarget` and `TargetRefusal` (MC-7.3: the question names what the command would act on, and a Run after the selection changed is refused, by `RunTarget`'s identity, never its shown words), `Chimes` (MC-7.5: one chime for a burst),

@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace AxKit.Core.Mcp;
 
 /// <summary>One command of a window as <c>axkit_window_run</c> matches it: its label with its letter, and the menus that hold its item ("Navigate, Next"), empty for a key without an item.</summary>
@@ -290,14 +292,18 @@ public static class McpRun
     /// What the window's recent actions keep of the question in place of its name, null where they keep the name as
     /// shown: in a sensitive window (MC-4.6; the second look at 15d63a62, L4, and the closing look at 54fc94be, L4) the
     /// name without what the command would act on and without the run's text, both the window's content or the tool's
-    /// words about it.
+    /// words about it, and with <see cref="SensitiveSpeaker"/> for the tool's own name, forty characters of its choosing
+    /// (the closing look at 322f76d5, L3).
     /// </summary>
     public static string? AskRecorded(bool sensitive, string client, string label, string menu) =>
-        sensitive ? AskName(client, label, menu, string.Empty) : null;
+        sensitive ? AskName(SensitiveSpeaker, label, menu, string.Empty) : null;
 
-    /// <summary>The title of the question where a window asks it in a notice, which the recent actions keep: in a sensitive window without the run's text (<see cref="AskRecorded"/>); the notice's own text shows the text whole.</summary>
+    /// <summary>The title of the question where a window asks it in a notice, which the recent actions keep: in a sensitive window without the run's text and with <see cref="SensitiveSpeaker"/> for the tool's name (<see cref="AskRecorded"/>); the notice's own text shows the text and the name whole.</summary>
     public static string AskTitleIn(bool sensitive, string client, string label, string? text) =>
-        AskTitle(client, label, sensitive ? null : text);
+        sensitive ? AskTitle(SensitiveSpeaker, label) : AskTitle(client, label, text);
+
+    /// <summary>Who asks, in what a sensitive window's recent actions keep of a tool's question: the word for a caller that names none (<see cref="McpAudit.UnnamedClient"/>), never the name a tool gave itself.</summary>
+    public const string SensitiveSpeaker = McpAudit.UnnamedClient;
 
     public const string ExplainTitle = "Command offer: about this window command";
 
@@ -360,6 +366,68 @@ public static class McpRun
     /// </summary>
     public static string? TargetRefusal(RunTarget asked, RunTarget now) =>
         string.Equals(asked.Identity, now.Identity, StringComparison.Ordinal) ? null : SelectionChanged;
+
+    /// <summary>What a run's answer says when the window closed while the answer listened (MC-7.1).</summary>
+    public const string WindowClosed = "The window closed; whether the command ran is not known.";
+
+    /// <summary>
+    /// The answer of <c>axkit_window_run</c> (MC-7.1), without the parts that do not apply: the label the window matched
+    /// (the AI tools' log names the command by it, MC-6.6); <c>ran</c> only for a run the window took up and ran, with
+    /// what became of its text (MC-7.9); <c>notRun</c>, <c>unknown</c> or <c>asked</c> otherwise; then what the window
+    /// said while the answer listened, the notice and its text, and a Windows dialog. <paramref name="closed"/> is a
+    /// sensitive window's refusal when its door closed while the answer listened (MC-4.6; the closing look at
+    /// 322f76d5, L1): what came of the run is kept, since it is the tool's own and the log must say it ran (a tool's
+    /// run of axClip's Hide closes the door every time), and nothing of the window is given, neither what it said nor
+    /// its notice nor a dialog; the refusal is the answer's <c>closed</c>, never an <c>error</c>, which would stand for
+    /// the whole answer.
+    /// </summary>
+    public static JsonObject RunAnswer(string label, bool asked, bool? ran, string? notRun, string? textNote, IReadOnlyList<string> said, string? notice, string? noticeText, bool dialog, string? closed)
+    {
+        var answer = new JsonObject { ["command"] = label };
+        AddText(answer, "ran", !asked && ran == true ? label : null);
+        AddText(answer, "text", !asked && ran == true ? textNote : null);
+        AddText(answer, "notRun", !asked && ran == false ? $"{label} did not run: {notRun}." : null);
+        AddText(answer, "unknown", !asked && ran is null ? closed is null ? $"Whether {label} ran is not known yet: axkit_window_said tells." : $"Whether {label} ran is not known." : null);
+        AddText(answer, "asked", asked ? $"The window asks the user whether to run {label}; the user answers there, and axkit_window_said tells what came of it." : null);
+        if (closed is not null)
+        {
+            answer["closed"] = closed;
+            return answer;
+        }
+
+        answer["said"] = Texts(said);
+        AddText(answer, "notice", notice);
+        AddText(answer, "noticeText", noticeText);
+        AddText(answer, "dialog", dialog ? "The window shows the user a Windows dialog." : null);
+        return answer;
+    }
+
+    /// <summary>
+    /// The answer of a run whose window closed while the answer listened (MC-7.1): the label and that whether it ran is
+    /// not known, with what the window said meanwhile, but never from a sensitive window (<paramref name="sensitive"/>),
+    /// whose door ended with it (the closing look at 322f76d5, L1).
+    /// </summary>
+    public static JsonObject GoneAnswer(string label, IReadOnlyList<string> said, bool sensitive)
+    {
+        var answer = new JsonObject { ["command"] = label };
+        if (!sensitive)
+        {
+            answer["said"] = Texts(said);
+        }
+
+        answer["closed"] = WindowClosed;
+        return answer;
+    }
+
+    private static void AddText(JsonObject answer, string name, string? text)
+    {
+        if (text is not null)
+        {
+            answer[name] = text;
+        }
+    }
+
+    private static JsonArray Texts(IReadOnlyList<string> texts) => new([.. texts.Select(text => (JsonNode?)JsonValue.Create(text))]);
 
     /// <summary>How long after a chime for a run in a window behind the same window plays none for the next (MC-7.5): one chime for a burst of runs.</summary>
     public const int ChimeQuietMs = 5000;

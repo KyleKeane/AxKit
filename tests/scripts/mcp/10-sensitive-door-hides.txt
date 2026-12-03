@@ -35,6 +35,13 @@ mcp call axkit_window_state {"window":"{window}"}
 expect mcp "title": "axClip"
 use 1
 expect focus Search the clipboard
+# Shown again by a second start while its door is open (the hand-over's ShowWindowInFront, as the hotkey's; kept up it
+# is no longer on top of every program, the closing look at 322f76d5, M1): the field has the focus and the door stays
+# open. Whether it comes in front of another program is heard (nvda-test-record.md), not seen on this desktop.
+launch clip
+expect focus Search the clipboard
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp "title": "axClip"
 keys escape
 mcp call axkit_window_state {"window":"{window}"}
 expect mcp error: No such window
@@ -48,6 +55,26 @@ mcp call axkit_window_state {"window":"{window}"}
 expect mcp error: No such window
 mcp call axkit_windows
 refuse mcp axClip
+
+# Check: A tool's run of Hide is answered as run, and the next read is refused
+# The closing look at 322f76d5, L1: Hide closes the door before the run's answer reads the window again. The answer
+# names the command and that it ran, with the door's refusal and nothing the window said; the AI tools' log writes it
+# as run; the next read finds no window.
+menu Open this window to axKit Tools
+expect state "notice":"Open this window to axKit Tools?"
+wait 1100
+keys alt+a
+expect said axClip, axKit Tools: read and control
+mcp call axkit_windows
+expect mcp "app": "axClip"
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Hide"}
+expect mcp "command": "Hide",   "ran": "Hide",   "closed": "axKit Tools are closed for axClip, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools."
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp error: No such window
+run findstr /c:"done: ran Hide" home\AxKit\mcp-audit.log
+launch clip
+expect focus "name":"Search the clipboard","role":"Text","value":""
 
 menu Quit axClip
 expect closed

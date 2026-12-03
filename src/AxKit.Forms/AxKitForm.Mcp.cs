@@ -52,6 +52,7 @@ public abstract partial class AxKitForm
 
         _sensitiveDoor = (int)access;
         _channel ??= McpChannel.Start(this);
+        PlaceForDoor();
     }
 
     /// <summary>Closes a sensitive window's door: the pipe stops, and no program finds the window any more.</summary>
@@ -60,6 +61,21 @@ public abstract partial class AxKitForm
         _sensitiveDoor = (int)ToolsAccess.None;
         _channel?.Stop();
         _channel = null;
+        PlaceForDoor();
+    }
+
+    /// <summary>
+    /// A hotkey window on top of every program or not, as its door stands (<see cref="HotkeyWindow.OnTop"/>; the
+    /// closing look at 322f76d5, M1): kept up while its door is open, it is an ordinary window that another program
+    /// lies over, so that no picture of that program (AI help's) holds it. Called by the door's own open and close
+    /// alone; any other window is never on top.
+    /// </summary>
+    private void PlaceForDoor()
+    {
+        if (this is HotkeyForm)
+        {
+            TopMost = HotkeyWindow.OnTop(SensitiveDoorOpen);
+        }
     }
 
     /// <summary>Whether a sensitive window's door is open (on the window's thread, for the menu).</summary>
@@ -360,18 +376,27 @@ public abstract partial class AxKitForm
     /// for the run of <paramref name="ticket"/>, whether it ran (null while not known: not taken up yet, or another run
     /// came after it) and why not. First the door asked again (<see cref="ClosedRefusal"/>; the closing look at
     /// 54fc94be, L2): a sensitive window whose door closed while the run's answer was listening answers the refusal
-    /// alone, <paramref name="ticket"/>'s outcome and the window's notice left out.
+    /// with what came of <paramref name="ticket"/>'s run, which is the tool's own (it ran Hide; the closing look at
+    /// 322f76d5, L1), and nothing of the window: no notice, no Windows dialog.
     /// </summary>
     internal (string? Closed, string? Notice, string? NoticeText, bool Dialog, bool? Ran, string? NotRun, string? TextNote) McpAfterRun(int ticket)
     {
         if (ClosedRefusal() is { } closed)
         {
-            return (closed, null, null, false, null, null, null);
+            var (closedRan, closedNotRun, closedNote) = McpRunOutcome(ticket);
+            return (closed, null, null, false, closedRan, closedNotRun, closedNote);
         }
 
+        var (ran, notRun, textNote) = McpRunOutcome(ticket);
+        return (null, NoticeOpen ? Overlay.Shown?.Title : null, NoticeTextForAiTools, DialogShowing, ran, notRun, textNote);
+    }
+
+    /// <summary>What came of the posted run of <paramref name="ticket"/>: whether it ran (null while not known: not taken up yet, or another run came after it), why not, and what became of its text.</summary>
+    private (bool? Ran, string? NotRun, string? TextNote) McpRunOutcome(int ticket)
+    {
         var (current, done, notRun, textNote) = _mcpRun;
         bool? ran = current == ticket && done ? notRun is null : null;
-        return (null, NoticeOpen ? Overlay.Shown?.Title : null, NoticeTextForAiTools, DialogShowing, ran, ran == false ? notRun : null, ran == true ? textNote : null);
+        return (ran, ran == false ? notRun : null, ran == true ? textNote : null);
     }
 
     /// <summary>The open notice's text for an AI tool's answer; null while none is open or the open one is withheld from them (<see cref="Notice.NotForAiTools"/>).</summary>
@@ -383,9 +408,18 @@ public abstract partial class AxKitForm
     /// </summary>
     internal bool WithholdsFromAiTools => NoticeOpen && Overlay.Shown is { NotForAiTools: true };
 
-    /// <summary>Why a run that waited (posted, or asked of the user) does not run now, or null when it runs: checked again at the moment it would run.</summary>
+    /// <summary>
+    /// Why a run that waited (posted, or asked of the user) does not run now, or null when it runs: checked again at the
+    /// moment it would run, the door first, as every request asks it (the closing look at 322f76d5, L5), without its
+    /// full stop, since the reason follows "not run:".
+    /// </summary>
     private string? WhyNotRunForMcp(bool allowed)
     {
+        if (ClosedRefusal() is { } closed)
+        {
+            return closed.TrimEnd('.');
+        }
+
         if (IsDisposed)
         {
             return "the window closed";

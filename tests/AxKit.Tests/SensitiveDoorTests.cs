@@ -154,6 +154,9 @@ public sealed partial class SensitiveDoorTests
     [GeneratedRegex(@"\bOpenSensitiveDoor\b")]
     private static partial Regex NameUse();
 
+    [GeneratedRegex(@"\bTopMost\s*=[^=]")]
+    private static partial Regex TopMostSet();
+
     /// <summary>
     /// The door closes as the window hides (the second look at 15d63a62, M1): axClip's Alt+F4, Escape, Hide, its hotkey
     /// and, while its door is closed, the loss of the front only hide its window, and a hidden axClip runs from sign-in to sign-out, while the
@@ -188,8 +191,12 @@ public sealed partial class SensitiveDoorTests
     /// The one hide nobody asked for waits while the door is open (the closing look at 54fc94be, M1): a hotkey window
     /// hides when another program comes to the front, and that hide closed axClip's door as the user went to the
     /// assistant. HideIfAnotherProgramIsInFront asks the door before it hides, and the door's notice in a hotkey window
-    /// says so. Read in the source, as the test above: a unit test never shows a window
-    /// (tests/scripts/mcp/10-sensitive-door-hides.txt plays it).
+    /// says so. The decision is HotkeyWindow.WhenAnotherProgramIsInFront's, tested by table (HotkeyWindowTests; the
+    /// closing look at 322f76d5: until then this test read the condition's text, and passed for its opposite too);
+    /// here, that HotkeyForm calls it, and that a window kept up remembers the program that came in front (L2, CP-D3)
+    /// and is on top of every program only while its door is closed (M1), set by the door's own open and close. Read in
+    /// the source, as the test above: a unit test never shows a window (tests/scripts/mcp/10-sensitive-door-hides.txt
+    /// plays it).
     /// </summary>
     [Fact]
     public void The_automatic_hide_waits_while_the_door_is_open()
@@ -199,11 +206,31 @@ public sealed partial class SensitiveDoorTests
         var start = hotkey.IndexOf("private void HideIfAnotherProgramIsInFront()", StringComparison.Ordinal);
         Assert.True(start >= 0, "HotkeyForm has HideIfAnotherProgramIsInFront");
         var body = hotkey[start..hotkey.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
-        var asked = body.IndexOf("SensitiveDoorOpen", StringComparison.Ordinal);
-        Assert.True(asked >= 0, "the automatic hide asks whether a sensitive window's door is open");
-        var leave = body.IndexOf("return;", asked, StringComparison.Ordinal);
-        Assert.True(leave >= 0 && leave < body.IndexOf("HideWindow(", StringComparison.Ordinal), "an open door returns before the window hides");
+        var decided = body.IndexOf("var step = HotkeyWindow.WhenAnotherProgramIsInFront(Visible, NoticeOpen, SensitiveDoorOpen);", StringComparison.Ordinal);
+        Assert.True(decided >= 0, "the automatic hide asks HotkeyWindow.WhenAnotherProgramIsInFront with the window's visibility, its notice and its door");
+        Assert.Single(Regex.Matches(body, @"\bSensitiveDoorOpen\b"));
+        Assert.Single(Regex.Matches(body, @"\bNoticeOpen\b"));
+        var hide = body.IndexOf("HideWindow(", StringComparison.Ordinal);
+        var nothing = body.IndexOf("if (step == AnotherProgramInFront.Nothing)", StringComparison.Ordinal);
+        Assert.True(decided < nothing && nothing < hide && body.IndexOf("return;", nothing, StringComparison.Ordinal) < hide, "nothing to do returns before the window hides");
+        var keep = body.IndexOf("if (step == AnotherProgramInFront.KeepUp)", StringComparison.Ordinal);
+        Assert.True(keep > decided && keep < hide, "a window kept up returns before the window hides");
+        var kept = body[keep..hide];
+        Assert.True(kept.IndexOf("_front.Remember();", StringComparison.Ordinal) is var remember and >= 0 && remember < kept.IndexOf("return;", StringComparison.Ordinal), "a window kept up remembers the program that came in front, for the front's return and the paste (CP-D3)");
+        // NVDA's own windows and this process's are never remembered: the branch comes after both are passed over.
+        Assert.True(body.IndexOf("StartsWith(\"nvda\"", StringComparison.Ordinal) < keep && body.IndexOf("owner == (uint)Environment.ProcessId", StringComparison.Ordinal) < keep, "NVDA and this process are passed over before a window kept up remembers");
         Assert.Single(Regex.Matches(hotkey, @"BeginInvoke\(\(\) => HideIfAnotherProgramIsInFront\(\)\)"));
+
+        // M1: on top of every program as the hotkey shows it, an ordinary window while the door is open; set in the
+        // door's own open and close alone, and nowhere else in the sources.
+        Assert.Contains("TopMost = HotkeyWindow.OnTop(doorOpen: false);", hotkey, StringComparison.Ordinal);
+        var form = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs")).ReplaceLineEndings("\n");
+        Assert.Contains("PlaceForDoor();", Member(form, "internal void OpenSensitiveDoor("), StringComparison.Ordinal);
+        Assert.Contains("PlaceForDoor();", Member(form, "internal void CloseSensitiveDoor("), StringComparison.Ordinal);
+        Assert.Contains("TopMost = HotkeyWindow.OnTop(SensitiveDoorOpen);", Member(form, "private void PlaceForDoor("), StringComparison.Ordinal);
+        Assert.Equal(2, Regex.Matches(form, @"\bPlaceForDoor\(\);").Count);
+        var setters = SourceFiles(root).SelectMany(file => File.ReadAllLines(file).Where(line => TopMostSet().IsMatch(line)).Select(line => $"{Path.GetFileName(file)}: {line.Trim()}")).ToList();
+        Assert.Equal(new[] { "AxKitForm.Mcp.cs: TopMost = HotkeyWindow.OnTop(SensitiveDoorOpen);", "HotkeyForm.cs: TopMost = HotkeyWindow.OnTop(doorOpen: false);" }, setters.Order(StringComparer.Ordinal).ToArray());
 
         var setup = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AiToolsSetup.cs")).ReplaceLineEndings("\n");
         var open = setup[setup.IndexOf("public void OpenThisWindow()", StringComparison.Ordinal)..setup.IndexOf("public void CloseThisWindow()", StringComparison.Ordinal)];
@@ -240,13 +267,23 @@ public sealed partial class SensitiveDoorTests
         Assert.Contains("var state = McpGateState(allowed);", command, StringComparison.Ordinal);
         Assert.Contains("AppServesNoAiTool = ClosedRefusal() is not null,", Member(form, "private CommandState McpGateState("), StringComparison.Ordinal);
 
+        // The closing look at 322f76d5, L5: the posted halves of a run (the posted click, the user's Run of an act) ask
+        // it too, through WhyNotRunForMcp, first.
+        Assert.True(Member(form, "private string? WhyNotRunForMcp(").TrimStart('\n', ' ', '{').StartsWith("if (ClosedRefusal() is { }", StringComparison.Ordinal), "WhyNotRunForMcp asks the door first, on the window's thread (ClosedRefusal)");
+
+        // The run's answer reads the window's second half, and McpRun.RunAnswer shapes it with the door's refusal (L1:
+        // what ran is kept, nothing of the window given; McpTests holds the shape).
         var run = channel[channel.IndexOf("private string Run(string argument)", StringComparison.Ordinal)..];
         run = run[..run.IndexOf("\n    }\n", StringComparison.Ordinal)];
         var after = run.IndexOf("_form.McpAfterRun(ticket)", StringComparison.Ordinal);
         Assert.True(after >= 0, "the run's answer reads the window's second half");
-        Assert.True(run.IndexOf("if (closed is not null)", after, StringComparison.Ordinal) > after, "a door closed while the run's answer listened answers the refusal");
-        var afterRun = form[form.IndexOf(" McpAfterRun(int ticket)", StringComparison.Ordinal)..];
-        afterRun = afterRun[..afterRun.IndexOf("\n    }\n", StringComparison.Ordinal)];
-        Assert.True(afterRun.IndexOf("ClosedRefusal()", StringComparison.Ordinal) < afterRun.IndexOf("_mcpRun", StringComparison.Ordinal), "McpAfterRun asks the door before it reads what came of the run");
+        Assert.True(run.IndexOf("McpRun.RunAnswer(label, asked, ran, notRun, textNote, said, notice, noticeText, dialog, closed)", after, StringComparison.Ordinal) > after, "a door closed while the run's answer listened is handed to McpRun.RunAnswer");
+        Assert.Contains("McpRun.GoneAnswer(label, said, _form.Sensitive)", run, StringComparison.Ordinal);
+        Assert.DoesNotContain("new { error = closed }", run, StringComparison.Ordinal);
+        var afterRun = Member(form, " McpAfterRun(int ticket)");
+        var closedBranch = afterRun[..afterRun.IndexOf("\n        }\n", StringComparison.Ordinal)];
+        Assert.Contains("return (closed, null, null, false, closedRan, closedNotRun, closedNote);", closedBranch, StringComparison.Ordinal);
+        Assert.DoesNotContain("Notice", closedBranch, StringComparison.Ordinal);
+        Assert.DoesNotContain("Dialog", closedBranch, StringComparison.Ordinal);
     }
 }

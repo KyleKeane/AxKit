@@ -450,6 +450,59 @@ public sealed class McpTests
         Assert.Equal("asked the user: Delete", McpAudit.Result(McpTools.Run, failed: false, """{"command":"Delete","asked":"asked"}"""));
     }
 
+    [Fact]
+    public void A_run_whose_door_closed_while_its_answer_listened_says_what_ran_and_nothing_of_the_window()
+    {
+        // The closing look at 322f76d5, L1: a tool's run of axClip's Hide closes the door before the answer's second
+        // half, and the answer was the refusal alone, which the log wrote "refused or failed" though Hide ran.
+        var closed = McpRun.Closed(Dispatch.AxClip);
+        string[] said = ["Claude ran Hide", "what the window said"];
+        var answer = McpRun.RunAnswer("Hide", asked: false, ran: true, notRun: null, textNote: null, said, notice: "Hotkey", noticeText: "the notice text", dialog: true, closed);
+        Assert.Equal("""{"command":"Hide","ran":"Hide","closed":"axKit Tools are closed for axClip, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools."}""", answer.ToJsonString());
+        Assert.False(answer.ContainsKey("error"));
+        Assert.Equal("done: ran Hide", McpAudit.OfRequest("run", """{"command":"Hide","client":"claude-code"}""", answer.ToJsonString()).Result);
+        // The answer of before, the refusal alone, is what the log took for a refusal.
+        Assert.StartsWith("refused or failed", McpAudit.OfRequest("run", """{"command":"Hide"}""", new System.Text.Json.Nodes.JsonObject { ["error"] = closed }.ToJsonString()).Result, StringComparison.Ordinal);
+
+        // A run that did not run, or is not known, keeps that, with the refusal and nothing of the window.
+        var notRun = McpRun.RunAnswer("Hide", asked: false, ran: false, notRun: "the window showed the user a question first", textNote: null, said, notice: null, noticeText: null, dialog: false, closed);
+        Assert.Equal("Hide did not run: the window showed the user a question first.", McpProtocol.Text(notRun["notRun"]));
+        Assert.Equal("not run: Hide", McpAudit.RunResult(notRun.ToJsonString()));
+        var unknown = McpRun.RunAnswer("Hide", asked: false, ran: null, notRun: null, textNote: null, said, notice: null, noticeText: null, dialog: false, closed);
+        Assert.Equal("Whether Hide ran is not known.", McpProtocol.Text(unknown["unknown"]));
+        foreach (var shaped in new[] { notRun, unknown })
+        {
+            Assert.False(shaped.ContainsKey("said") || shaped.ContainsKey("notice") || shaped.ContainsKey("noticeText") || shaped.ContainsKey("dialog"));
+            Assert.Equal(closed, McpProtocol.Text(shaped["closed"]));
+        }
+
+        // With the door still open, the whole answer as before.
+        var open = McpRun.RunAnswer("Hide", asked: false, ran: true, notRun: null, textNote: null, said, notice: "Hotkey", noticeText: "the notice text", dialog: true, closed: null);
+        Assert.Equal("""{"command":"Hide","ran":"Hide","said":["Claude ran Hide","what the window said"],"notice":"Hotkey","noticeText":"the notice text","dialog":"The window shows the user a Windows dialog."}""", open.ToJsonString());
+        Assert.Equal("Whether Find ran is not known yet: axkit_window_said tells.", McpProtocol.Text(McpRun.RunAnswer("Find", false, null, null, null, [], null, null, false, null)["unknown"]));
+        Assert.Equal("The window asks the user whether to run Delete; the user answers there, and axkit_window_said tells what came of it.", McpProtocol.Text(McpRun.RunAnswer("Delete", true, null, null, null, [], null, null, false, null)["asked"]));
+
+        // A window that closed while the answer listened: what it said, but never a sensitive window's.
+        Assert.Equal("""{"command":"Hide","closed":"The window closed; whether the command ran is not known."}""", McpRun.GoneAnswer("Hide", said, sensitive: true).ToJsonString());
+        Assert.Equal("""{"command":"Find","said":["Claude ran Find","what the window said"],"closed":"The window closed; whether the command ran is not known."}""", McpRun.GoneAnswer("Find", ["Claude ran Find", "what the window said"], sensitive: false).ToJsonString());
+    }
+
+    [Fact]
+    public void The_broker_asks_the_apps_door_again_just_before_it_starts_the_app()
+    {
+        // The closing look at 322f76d5, L4: the door was read once, before a window was asked; a window's refusal on a
+        // door closed since then read as "not started", and the broker started the app.
+        var broker = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "McpBroker.cs")).ReplaceLineEndings("\n");
+        var open = broker[broker.IndexOf("private static McpResult Open(", StringComparison.Ordinal)..];
+        open = open[..open.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        const string Asked = "if (McpAccess.Of(arguments[0]) == ToolsAccess.None)\n        {\n            return new McpResult(McpRun.Closed(arguments[0]), true);\n        }";
+        var first = open.IndexOf(Asked, StringComparison.Ordinal);
+        var again = open.IndexOf(Asked, first + 1, StringComparison.Ordinal);
+        Assert.True(first >= 0 && again > first, "Open asks the app's door twice, with the door's own refusal");
+        Assert.True(open.IndexOf("McpTools.StartOutcomeOf(", StringComparison.Ordinal) < again, "the second read comes after the window was asked");
+        Assert.True(again < open.IndexOf("Process.Start(start)", StringComparison.Ordinal), "and before the broker starts the app");
+    }
+
     /// <summary>
     /// Bundle AX-5.6, MC-6.1: the setting's file is plain data. What it says of a standard app is used, whoever wrote
     /// it; a seal an earlier version wrote is passed over, and so is the list of clients a version before 2026-12-02
@@ -649,8 +702,9 @@ public sealed class McpTests
     public void A_draft_goes_to_the_newest_window_that_is_not_a_sensitive_apps()
     {
         // The closing look at 54fc94be, L6: a sensitive window refuses every draft, so the broker passes it over; with
-        // none left, the answer says what to open.
-        Assert.Equal("No window can take a draft: open an axKit window that is not a sensitive app's.", McpReport.NoWindow);
+        // none left, the answer says what to open (322f76d5, L6: a standard window whose door is closed is not found
+        // either). tests/scripts/mcp/09-sensitive-door.txt plays both: none left, and a standard window behind.
+        Assert.Equal("No window can take a draft: open an axKit window that is not a sensitive app's and that axKit Tools can read.", McpReport.NoWindow);
         var broker = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "McpBroker.cs")).ReplaceLineEndings("\n");
         var start = broker.IndexOf("if (tool == McpTools.DraftReport)", StringComparison.Ordinal);
         var draft = broker[start..broker.IndexOf("\n        }\n", start, StringComparison.Ordinal)];
@@ -669,12 +723,31 @@ public sealed class McpTests
         Assert.NotNull(recorded);
         Assert.DoesNotContain("surprise", recorded, StringComparison.Ordinal);
         Assert.DoesNotContain("with the text", recorded, StringComparison.Ordinal);
-        Assert.Equal(McpRun.AskName("Claude Code", "&Find...", "Search", string.Empty), recorded);
+        Assert.Equal(McpRun.AskName(McpRun.SensitiveSpeaker, "&Find...", "Search", string.Empty), recorded);
         Assert.Null(McpRun.AskRecorded(sensitive: false, "Claude Code", "&Find...", "Search"));
 
-        Assert.Equal("Command offer: Claude asks to run Find", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Find...", Text));
+        Assert.Equal("Command offer: An AI tool asks to run Find", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Find...", Text));
         Assert.Equal(McpRun.AskTitle("Claude Code", "&Find...", Text), McpRun.AskTitleIn(sensitive: false, "Claude Code", "&Find...", Text));
         Assert.Contains("surprise", McpRun.AskTitleIn(sensitive: false, "Claude Code", "&Find...", Text), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_sensitive_windows_recent_actions_keep_no_name_a_tool_gave_itself()
+    {
+        // The closing look at 322f76d5, L3: the client's name is forty characters of the tool's choosing, which a
+        // sensitive window's recent actions would carry into a report; there a fixed speaker stands in for it, and the
+        // notice's text, which is not kept, names the tool as before.
+        const string Client = "my bank 1234 5678 lives in this name";
+        Assert.Equal("An AI tool", McpRun.SensitiveSpeaker);
+        var recorded = McpRun.AskRecorded(sensitive: true, Client, "&Hide", "Session");
+        Assert.NotNull(recorded);
+        Assert.DoesNotContain("1234", recorded, StringComparison.Ordinal);
+        Assert.Contains("An AI tool asks to run this window's command Hide (Session).", recorded, StringComparison.Ordinal);
+        Assert.Equal("Command offer: An AI tool asks to run Hide", McpRun.AskTitleIn(sensitive: true, Client, "&Hide", null));
+        Assert.Equal("Command offer: An AI tool asks to run Hide", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Hide", "a text"));
+        // A standard window keeps the name as shown.
+        Assert.Contains("1234", McpRun.AskTitleIn(sensitive: false, Client, "&Hide", null), StringComparison.Ordinal);
+        Assert.Contains("1234", McpRun.AskText(Client, "&Hide", "Session", string.Empty), StringComparison.Ordinal);
     }
 
     [Fact]

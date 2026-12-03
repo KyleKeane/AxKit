@@ -48,9 +48,11 @@ public static class McpReport
 
     /// <summary>
     /// What the tool answers when no window open to axKit Tools can take a draft (the closing look at 54fc94be, L6): the
-    /// broker passes a sensitive app's window over, since it refuses every draft (<see cref="SensitiveRefusal"/>).
+    /// broker passes a sensitive app's window over, since it refuses every draft (<see cref="SensitiveRefusal"/>), and
+    /// a standard window whose door is closed is not found (the closing look at 322f76d5, L6: the words named only the
+    /// first).
     /// </summary>
-    public const string NoWindow = "No window can take a draft: open an axKit window that is not a sensitive app's.";
+    public const string NoWindow = "No window can take a draft: open an axKit window that is not a sensitive app's and that axKit Tools can read.";
 
     /// <summary>What the tool answers once the form is open: nothing is sent, and the user decides.</summary>
     public const string Opened = "The report form is open in the axKit window with your draft. Nothing is sent: the user reads it, changes it if they like, and sends it with Send, or cancels. Say that it waits there, and end your turn.";

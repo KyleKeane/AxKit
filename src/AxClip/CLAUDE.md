@@ -27,7 +27,9 @@ The WinForms side of axClip, the clipboard history: a background process with on
    its notice (`AiToolsSetup.OpenThisWindow`), never by a setting, a file or a start option; every hiding of the
    window closes it, silently (`HotkeyForm.HideWindow`, the second look at 15d63a62, M1), and so does Quit. While it is
    open, another program coming to the front does not hide the window (`HideIfAnotherProgramIsInFront` asks the door;
-   the closing look at 54fc94be, M1), so only the user's own hides close it, and the notice says so. Nothing here
+   the closing look at 54fc94be, M1), so only the user's own hides close it, and the notice says so. Kept up so, the
+   window is not on top of other programs and the program that came in front is the one a paste goes into
+   (`AxKit.Core/HotkeyWindow`, the door's own open and close; the closing look at 322f76d5, M1 and L2). Nothing here
    opens it, and nothing here hides the window but through `HideWindow` (`SensitiveDoorTests`).
 
 ## Gotchas

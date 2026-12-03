@@ -881,6 +881,12 @@ from axClip, so the automatic hide itself is not played there. Still owed:
    Alt+Tab, Escape hides it with nothing said, and the hotkey shows it again with Session offering Open this window
    to axKit Tools.
 3. By ear, with the door closed: Alt+Tab to another program hides axClip as before.
+4. Alt+Tab away: another program lies over axClip; Alt+Tab back, Enter pastes into the program you came from (the
+   closing look at 322f76d5, M1 and L2: kept up with its door open, axClip is no longer on top of every program, and
+   the program that came in front is the one it pastes into; `HotkeyWindow`, `SensitiveDoorTests`). Then, with the
+   door open and another program in front, the hotkey brings axClip in front with the caret in its field. Whether
+   Windows lists axClip under Alt+Tab at all is part of this hearing: its window is not on the taskbar, and such a
+   window may not be; the hotkey brings it back either way.
 
 ## Owed: letters typed the moment a form opens (the NVDA pass of 2026-12-02)
 

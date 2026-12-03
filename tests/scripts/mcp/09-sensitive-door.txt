@@ -86,8 +86,28 @@ mcp call axkit_window_run {"window":"{window}","command":"Connect to"}
 expect mcp error: axKit Tools cannot control axChatLocal, a sensitive app: only the user opens it for control, in its window: Session, Close this window to axKit Tools, then Session, Open this window to axKit Tools, Read and control.
 wait 3500
 mcp call axkit_draft_report {"text":"A draft that must not open here."}
-expect mcp error: No window can take a draft: open an axKit window that is not a sensitive app's.
+expect mcp error: No window can take a draft: open an axKit window that is not a sensitive app's and that axKit Tools can read.
 refuse state "notice":"Report
+
+# Check: A standard window open beside the sensitive one takes the draft
+# The closing look at 322f76d5, L6: a window of a standard app, open and read by axKit Tools (Read on for all apps,
+# above), opens its report form with the draft, the sensitive window passed over whatever the windows' order; the
+# sensitive window shows none. Closed again, so that the steps below find axChatLocal's window alone.
+start calc
+expect focus Expression
+use 1
+wait 3500
+mcp call axkit_draft_report {"text":"A draft for the window behind."}
+expect mcp The report form is open in the axKit window with your draft.
+refuse state "notice":"Report
+use 2
+expect state "notice":"Report
+wait 1100
+keys escape
+expect state "notice":null
+close
+expect closed
+use 1
 
 # Goal: Close this window to axKit Tools
 # At once and said; the window's pipe stops, so it is listed nowhere and its id answers nothing.

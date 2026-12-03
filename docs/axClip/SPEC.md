@@ -52,7 +52,8 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   and a hotkey another program holds is said in a notice with the window shown (AS-4.3).
 - CP-1.4 The window hides on Enter, Shift+Enter, Escape, Alt+F4 and another program coming to the front, and gives the
   front back to the program that had it (AS-3.4, the bundle's `HotkeyForm`); not on another program coming to the
-  front while its door to axKit Tools is open (CP-6.4). Only Session, Quit axClip ends the
+  front while its door to axKit Tools is open (CP-6.4), when it stays up under that program. As the hotkey shows it,
+  it is on top of every program, as the Start menu is. Only Session, Quit axClip ends the
   process, and with it the history (CP-3.4).
 
 ### CP-2 The window
@@ -164,8 +165,12 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   longer saw could be read). The one exception to CP-1.4 (the closing look at 54fc94be, M1, the coordinator's
   decision, which the maintainer can turn back): while the door is open, another program coming to the front does
   not hide the window, so that the user can go to the assistant and the door stays open; axClip stays up until the
-  user hides it. The door's notice says so in one more sentence: "axClip stays up while it is open to axKit Tools;
-  hiding it closes it to them." A second start that shows it again finds it closed. The axKit menu's axKit Tools
+  user hides it. Kept up so, it is an ordinary window and not on top of other programs (the closing look at
+  322f76d5, M1: on top, it lay over the program in front, and AI help's picture of that program, HE-4, held its
+  list): the program the user goes to lies over it, and the hotkey brings it back in front; the door's
+  own open and close set this (`HotkeyWindow.OnTop`). The program that came in front is the one axClip pastes into
+  and gives the front back to (CP-D3). The door's notice says so in one more sentence: "axClip stays up while it is
+  open to axKit Tools; hiding it closes it to them." A second start that shows it again finds it closed. The axKit menu's axKit Tools
   holds one item in their place, This app is sensitive: its door to axKit Tools is in the Session menu, which says
   that and does nothing else. The switches of the standard apps, Read on for all apps among them, never open it.
 
@@ -203,7 +208,10 @@ docs/axClip/        this spec, user-guide.md (embedded), nvda-test-plan.md
   (bundle rule 6).
 - **CP-D3 Paste with Ctrl+V, after the front is back.** Pasting is the program's own command; axClip only puts the
   text on the clipboard and presses Ctrl+V once the program's window is in front again, so that nothing is typed into
-  another window. A program whose paste is another key gets the text with Shift+Enter.
+  another window. A program whose paste is another key gets the text with Shift+Enter. The program is the one in
+  front when the hotkey showed axClip, or, while axClip stays up with its door to axKit Tools open (CP-6.4), the one
+  that last came in front of it (the closing look at 322f76d5, L2: until then a paste went to the program of the last
+  hotkey, not the one the user came back from).
 - **CP-D4 One window base with axStart.** The hidden window, the hotkey and the rule of the foreground are the
   bundle's `HotkeyForm`, moved out of axStart on this second use, so that a fix to the foreground reaches both.
 - **CP-D5 No kept file** (the maintainer's decision of 2026-12-03). Asked how the kept history should be protected,

@@ -453,6 +453,13 @@ public static class McpBroker
             start.ArgumentList.Add(argument);
         }
 
+        // The app's door asked again just before the start (the closing look at 322f76d5, L4): a door closed since the
+        // first read, which a window's refusal above may be, is honoured, in the door's own refusal.
+        if (McpAccess.Of(arguments[0]) == ToolsAccess.None)
+        {
+            return new McpResult(McpRun.Closed(arguments[0]), true);
+        }
+
         // Outside call, program, axKit: starts an axKit app for the AI tool axkit_open, this very program file with a
         // checked verb and path, through the shell so that the new window inherits none of the broker's pipes
         // (docs/axKit/mcp.md MC-6).
