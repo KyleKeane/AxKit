@@ -397,7 +397,35 @@ The order after them (it replaces P1 to P5 above):
 - After 6.0.0: axSettings (the settings of Windows, Wi-Fi and Bluetooth first) and axKit, the bundle's main app
   (`plan.md`).
 
-## 5. Where it stands
+## 5. Target dates (the maintainer, 2026-12-02)
+
+A release is planned by its number and, where the world sets one, by a date: "in our release plan can we also add target
+deadlines so that we can not only manage releases by number, but also tie some features into target dates. This should
+help us prioritize." The system is to stay simple and light, and becomes a core feature of axTask for anyone who
+manages items:
+
+- A date is the item's Due field, beside its Priority and its Release. An item without a date has none.
+- The dated open items are read soonest first at every session's start, and in axTask as a list by date.
+- When a date nears or has passed, the item asks one question: does its priority rise, or does the date move back.
+  The answer is written on the item. Nothing rises or moves by itself.
+- A date holds whatever the release number is: when a release slips, a dated item ships in whichever release is ready
+  by its date.
+
+The tool for this is not built yet: the item "Target dates" (`tools/item.ps1` gains a form for the date,
+`tools/session-start.ps1` its line, axTask its list and its question).
+
+Dated items:
+
+| Date | What | Why |
+|---|---|---|
+| 2027-01-31 | Localization: axKit in Spanish and German, each heard with NVDA in that language | An international conference the maintainer attends |
+
+What the first date means for the order above: the texts are translated after Q4, so that nothing is translated and
+then deleted with the screen mode or renamed with axClaude; gathering each app's texts into one place per app can
+start before, app by app; and the stages after Q4 are weighed against the date, each asked whether it must come
+before the localization or can follow it.
+
+## 6. Where it stands
 
 - 2026-12-01: written. Stage A running (K3). Stages C and E wait for their specifications with Fable.
 - 2026-12-01: K3 committed (0ccce427). The checklists by stage written (`working-process.md` section 9); Stage E locks them.
