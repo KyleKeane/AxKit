@@ -418,7 +418,7 @@ Dated items:
 
 | Date | What | Why |
 |---|---|---|
-| 2027-01-31 | Localization: axKit in Spanish and German, each heard with NVDA in that language | An international conference the maintainer attends |
+| 2027-01-31 | Localization: axKit in Spanish, German and Hindi, each heard with NVDA in that language | An international conference the maintainer attends |
 
 What the first date means for the order above: the texts are translated after Q4, so that nothing is translated and
 then deleted with the screen mode or renamed with axClaude; gathering each app's texts into one place per app can
