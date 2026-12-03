@@ -344,7 +344,19 @@ public sealed class TranscriptView : AxKitTextBox
 
     protected override void OnGotFocus(EventArgs e)
     {
-        base.OnGotFocus(e);
+        // The text box puts the caret back as the focus arrives (AxKitTextBox, 23c507ae), with a selection message:
+        // the view's own, never the reader's Say all, which held the output four seconds after every move into the
+        // conversation (the NVDA pass of 2026-12-02: k did not find a bookmark just announced).
+        _applying = true;
+        try
+        {
+            base.OnGotFocus(e);
+        }
+        finally
+        {
+            _applying = false;
+        }
+
         // The whole text checked against the mirror's as the reader comes to it (FR-3.3a): text that stands in a wrong
         // place with the right length passes the lengths of the self-check in Sync. One copy of the text, about a
         // millisecond at 20 000 lines, at a moment that is no frame; the caret stays at its position.
