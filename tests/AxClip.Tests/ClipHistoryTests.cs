@@ -118,31 +118,24 @@ public sealed class ClipHistoryTests
         Assert.False(ClipPolicy.Keeps("text", excluded: false, historyValue: 0, paused: false));
     }
 
+    /// <summary>
+    /// CP-3.4, CP-6.1 (the maintainer's decision of 2026-12-03, CP-D5): the settings hold no history and no switch for
+    /// one; whatever a change writes, the file holds none of the two members, and a new file says nothing at its start.
+    /// </summary>
     [Fact]
-    public void The_settings_keep_the_history_only_while_asked()
+    public void The_settings_hold_no_history()
     {
         using var temp = new TempFolder("axclip-tests");
-        var folder = temp.Path;
-        var path = Path.Combine(folder, "axClip.json");
+        var path = Path.Combine(temp.Path, "axClip.json");
         var settings = ClipSettings.Load(path, out var error);
         Assert.Null(error);
         Assert.Equal("Ctrl+Shift+Comma", settings.HotkeyText);
-        Assert.False(settings.KeepHistory);
-        settings.Keep([new ClipEntry("secret", Now)]);
-        Assert.Empty(settings.History);
-
-        settings.KeepHistory = true;
-        settings.Keep([new ClipEntry("kept", Now)]);
-        SettingsText.Write(path, settings);
-        var back = ClipSettings.Load(path, out _);
-        Assert.Equal("kept", back.History.Single().Text);
-        // S-21: the file holds the history only encrypted for this Windows account.
-        Assert.DoesNotContain("kept", File.ReadAllText(path), StringComparison.Ordinal);
-
-        File.WriteAllText(path, """{ "hotkey": "Shift+V", "keepHistory": false, "history": [ { "text": "left over", "copied": "2026-10-23T14:00:00" } ] }""");
-        var mended = ClipSettings.Load(path, out _);
-        Assert.Equal("Ctrl+Shift+Comma", mended.HotkeyText);
-        Assert.Empty(mended.History);
+        Assert.False(settings.KeptHistoryRemoved);
+        Assert.True(settings.Change(path, changed => changed.FontSize = 12));
+        var text = File.ReadAllText(path);
+        Assert.Contains("fontSize", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("istory", text, StringComparison.Ordinal);
+        Assert.Equal(["keepHistory", "protectedHistory"], ClipSettings.RetiredMembers);
     }
 
     /// <summary>CP-D1: Windows+Alt+V, the key until 2026-11-14, Ctrl+Shift+Semicolon, until 2026-11-23 (axTemplate's now), and Ctrl+Shift+Apostrophe, until 2026-11-24, are taken over to the new one and saved so; a key the user chose is kept.</summary>
@@ -178,126 +171,115 @@ public sealed class ClipHistoryTests
         Assert.Equal("Windows+Alt+C", ClipSettings.Load(path, out _).HotkeyText);
     }
 
-    /// <summary>CP-3.6 (bundle repairs.md R-69): a kept history Windows does not give back is kept once as .bad, the history starts empty and the settings say so for one start.</summary>
+    /// <summary>
+    /// CP-3.4 (the maintainer's decision of 2026-12-03, CP-D5): a file in which 5.10.0 kept the history loses both
+    /// members and the copy beside it at the first start, the other settings kept, and the start says so once; the next
+    /// start finds nothing and says nothing. A history that cannot be opened is removed the same way.
+    /// </summary>
     [Theory]
-    [InlineData("bm90IHByb3RlY3RlZCBmb3IgdGhpcyBhY2NvdW50")]
+    [InlineData("bm90IHByb3RlY3RlZA==")]
     [InlineData("not even base64")]
-    public void A_kept_history_that_cannot_be_opened_is_kept_once_as_bad_and_is_said(string kept)
+    public void A_file_with_a_kept_history_loses_it_and_says_so_once(string kept)
     {
         using var temp = new TempFolder("axclip-tests");
         var path = Path.Combine(temp.Path, "axClip.json");
-        var text = $$"""{ "hotkey": "Ctrl+Alt+Shift+V", "keepHistory": true, "protectedHistory": "{{kept}}" }""";
-        File.WriteAllText(path, text);
+        File.WriteAllText(path, $$"""{ "hotkey": "Ctrl+Alt+Shift+V", "sayFirstMatch": false, "keepHistory": true, "protectedHistory": "{{kept}}", "newer": 5 }""");
+        File.WriteAllText(path + ".bad", """{ "keepHistory": true, "protectedHistory": "an older copy" }""");
 
         var settings = ClipSettings.Load(path, out var error);
         Assert.Null(error);
-        Assert.True(settings.HistoryNotRead);
-        Assert.Empty(settings.History);
-        Assert.True(settings.KeepHistory);
+        Assert.True(settings.KeptHistoryRemoved);
+        Assert.Equal("The kept clipboard history was removed: axClip now keeps its history only while it runs.", ClipSettings.KeptHistoryRemovedText);
+        var text = File.ReadAllText(path);
+        Assert.DoesNotContain("keepHistory", text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("protectedHistory", text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(kept, text, StringComparison.Ordinal);
+        Assert.False(File.Exists(path + ".bad"));
+        // The other settings, and a member a newer version wrote, are as they were.
         Assert.Equal("Ctrl+Alt+Shift+V", settings.HotkeyText);
-        Assert.Equal(text, File.ReadAllText(path + ".bad"));
+        Assert.False(settings.SayFirstMatch);
+        Assert.Contains("\"newer\": 5", text, StringComparison.Ordinal);
 
-        // Read again before a save: the copy is not made again.
-        var copied = File.GetLastWriteTimeUtc(path + ".bad");
-        Assert.True(ClipSettings.Load(path, out _).HistoryNotRead);
-        Assert.Equal(copied, File.GetLastWriteTimeUtc(path + ".bad"));
-
-        // The next change of the history writes it over the one not read, so the next start has nothing to say, and the copy stays as it was.
-        Assert.True(settings.Change(path, changed => ((ClipSettings)changed).Keep([new ClipEntry("new", Now)])));
-        var back = ClipSettings.Load(path, out _);
-        Assert.False(back.HistoryNotRead);
-        Assert.Equal("new", back.History.Single().Text);
-        Assert.Equal(text, File.ReadAllText(path + ".bad"));
-    }
-
-    /// <summary>
-    /// CP-3.6 (found 2026-12-03 by tests/scripts/axClip/03; the closing look at c1bb8699, L3 to L5): the window writes the
-    /// empty history at the first showing of the start that could not open the kept one, as ClipForm's StartNote does
-    /// when <see cref="ClipSettings.WritesEmptyHistoryAtStart"/>; a start never shown writes nothing, so the next one
-    /// still says it and still writes; the file then holds no history and the next start says nothing, Keep history
-    /// still on, and the copy beside the file keeps the old one.
-    /// </summary>
-    [Fact]
-    public void The_empty_history_written_at_that_start_is_said_for_one_start()
-    {
-        using var temp = new TempFolder("axclip-tests");
-        var path = Path.Combine(temp.Path, "axClip.json");
-        var text = """{ "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA==" }""";
-        File.WriteAllText(path, text);
-        var hidden = ClipSettings.Load(path, out _);
-        Assert.True(hidden.WritesEmptyHistoryAtStart);
-
-        // A start never shown wrote nothing; the next one finds the copy made then, and writes.
-        var settings = ClipSettings.Load(path, out var error);
-        Assert.True(settings.HistoryNotRead);
-        Assert.True(AxKit.Core.SettingsFile.ReadWhole(error));
-        Assert.True(settings.WritesEmptyHistoryAtStart);
-
-        Assert.True(settings.Change(path, changed => ((ClipSettings)changed).Keep([])));
-        Assert.DoesNotContain("bm90IHByb3RlY3RlZA==", File.ReadAllText(path), StringComparison.Ordinal);
         var next = ClipSettings.Load(path, out _);
-        Assert.False(next.HistoryNotRead);
-        Assert.False(next.WritesEmptyHistoryAtStart);
-        Assert.True(next.KeepHistory);
-        Assert.Empty(next.History);
-        Assert.Equal(text, File.ReadAllText(path + ".bad"));
+        Assert.False(next.KeptHistoryRemoved);
+        Assert.Equal(text, File.ReadAllText(path));
     }
 
     /// <summary>
-    /// CP-3.6 (the closing look at c1bb8699, L4): when the copy beside the file cannot be made, the empty history is not
-    /// written at that start: the file keeps the history that could not be opened, and the next start says it again.
+    /// CP-3.4: a file without a kept history says nothing; one that holds only the switch (5.10.0 wrote it off, and an
+    /// empty history as null) loses the members and its copy without a word.
     /// </summary>
     [Fact]
-    public void Without_the_copy_beside_the_file_the_empty_history_is_not_written()
+    public void A_file_without_a_kept_history_says_nothing()
     {
         using var temp = new TempFolder("axclip-tests");
         var path = Path.Combine(temp.Path, "axClip.json");
-        File.WriteAllText(path, """{ "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA==" }""");
-        // A folder where the copy would go: File.Copy cannot make it.
-        Directory.CreateDirectory(path + ".bad");
-        var settings = ClipSettings.Load(path, out _);
-        Assert.True(settings.HistoryNotRead);
-        Assert.False(settings.UnreadCopyKept);
-        Assert.False(settings.WritesEmptyHistoryAtStart);
+        File.WriteAllText(path, """{ "hotkey": "Ctrl+Alt+Shift+V" }""");
+        Assert.False(ClipSettings.Load(path, out _).KeptHistoryRemoved);
+        Assert.Equal("""{ "hotkey": "Ctrl+Alt+Shift+V" }""", File.ReadAllText(path));
+
+        foreach (var held in new[] { """{ "keepHistory": false, "protectedHistory": null }""", """{ "keepHistory": true, "protectedHistory": "" }""", """{ "KeepHistory": true }""" })
+        {
+            File.WriteAllText(path, held);
+            File.WriteAllText(path + ".bad", held);
+            Assert.False(ClipSettings.Load(path, out _).KeptHistoryRemoved);
+            Assert.DoesNotContain("istory", File.ReadAllText(path), StringComparison.OrdinalIgnoreCase);
+            Assert.False(File.Exists(path + ".bad"));
+        }
     }
 
-    /// <summary>CP-3.6: a history this account protected that is no list of items is not read either; one that is off or absent says nothing.</summary>
+    /// <summary>
+    /// CP-3.4, bundle AX-5.3: a file that could not be read, as no JSON object or held by another program, is left as
+    /// it is with its kept history, nothing is said, and the copy beside it is not deleted; the start after it, which
+    /// reads the file, removes the history and says so.
+    /// </summary>
     [Fact]
-    public void What_Windows_gives_back_must_be_a_list_of_items_and_no_kept_history_says_nothing()
+    public void An_unread_file_is_left()
     {
         using var temp = new TempFolder("axclip-tests");
         var path = Path.Combine(temp.Path, "axClip.json");
-        var notAList = AxKit.Core.UserSecret.Protect("{ \"text\": 5 }");
-        File.WriteAllText(path, $$"""{ "keepHistory": true, "protectedHistory": "{{notAList}}" }""");
-        Assert.True(ClipSettings.Load(path, out _).HistoryNotRead);
+        const string Broken = """{ "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA==" """;
+        File.WriteAllText(path, Broken);
+        var settings = ClipSettings.Load(path, out var error);
+        Assert.True(AxKit.Core.SettingsFile.NotRead(error));
+        Assert.False(settings.KeptHistoryRemoved);
+        Assert.Equal(Broken, File.ReadAllText(path));
+        // The bundle's copy of an unreadable file, made by the load, stays.
+        Assert.True(File.Exists(path + ".bad"));
 
-        File.WriteAllText(path, """{ "keepHistory": true }""");
-        Assert.False(ClipSettings.Load(path, out _).HistoryNotRead);
-        File.WriteAllText(path, """{ "keepHistory": false, "protectedHistory": "bm90IHByb3RlY3RlZA==" }""");
-        Assert.False(ClipSettings.Load(path, out _).HistoryNotRead);
-        Assert.Equal("The kept clipboard history could not be read on this computer and starts empty.", ClipSettings.HistoryNotReadText);
+        const string Kept = """{ "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA==" }""";
+        File.WriteAllText(path, Kept);
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.False(ClipSettings.Load(path, out error).KeptHistoryRemoved);
+            Assert.True(AxKit.Core.SettingsFile.NotRead(error));
+        }
+
+        Assert.Equal(Kept, File.ReadAllText(path));
+        Assert.True(File.Exists(path + ".bad"));
+        Assert.True(ClipSettings.Load(path, out _).KeptHistoryRemoved);
+        Assert.DoesNotContain("istory", File.ReadAllText(path), StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>CP-3.6: the kept total has a limit, and the oldest items are the ones left out.</summary>
+    /// <summary>CP-3.4: a removal that cannot be written (a read-only file) says nothing and is tried again at the next start.</summary>
     [Fact]
-    public void The_kept_history_has_a_limit_and_the_oldest_are_dropped_first()
+    public void A_removal_not_written_says_nothing_and_comes_again()
     {
-        Assert.Equal(8 * 1024 * 1024, ClipSettings.MaxKeptCharacters);
-        List<ClipEntry> newestFirst = [new("aaaa", Now), new("bbbb", Now), new("cc", Now), new("d", Now)];
-        Assert.Equal(["aaaa", "bbbb"], ClipSettings.WithinTheLimit(newestFirst, maxCharacters: 9).Select(entry => entry.Text));
-        // No newer item is kept behind a dropped one: "d" would fit, and is older than "cc", which does not.
-        Assert.Equal(["aaaa", "bbbb", "cc"], ClipSettings.WithinTheLimit(newestFirst, maxCharacters: 10).Select(entry => entry.Text));
-        Assert.Equal(4, ClipSettings.WithinTheLimit(newestFirst).Count);
-
-        // Ten copies of a million characters: eight are kept, the newest ones, through a save and a load.
         using var temp = new TempFolder("axclip-tests");
         var path = Path.Combine(temp.Path, "axClip.json");
-        var settings = ClipSettings.Load(path, out _);
-        settings.KeepHistory = true;
-        settings.Keep(Enumerable.Range(0, 10).Select(i => new ClipEntry(new string((char)('a' + i), ClipPolicy.MaxLength), Now)));
-        Assert.Equal(8, settings.History.Count);
-        SettingsText.Write(path, settings);
-        var back = ClipSettings.Load(path, out _);
-        Assert.Equal("abcdefgh", string.Concat(back.History.Select(entry => entry.Text[0])));
+        const string Kept = """{ "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA==" }""";
+        File.WriteAllText(path, Kept);
+        File.SetAttributes(path, FileAttributes.ReadOnly);
+        try
+        {
+            Assert.False(ClipSettings.Load(path, out _).KeptHistoryRemoved);
+            Assert.Equal(Kept, File.ReadAllText(path));
+        }
+        finally
+        {
+            File.SetAttributes(path, FileAttributes.Normal);
+        }
+
+        Assert.True(ClipSettings.Load(path, out _).KeptHistoryRemoved);
     }
 }

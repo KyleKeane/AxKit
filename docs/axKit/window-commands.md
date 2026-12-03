@@ -308,7 +308,6 @@ every window" or under a heading that names the windows without it; under an app
 - Clipboard in Windows. Menu: Help, Windows resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
 - Hotkey. Menu: Options. Key: none. Mark: open.
-- Keep history between runs. Menu: Options. Key: none. Mark: change.
 - Pause recording. Menu: Options. Key: Ctrl+P. Mark: change.
 - Say the first match while typing. Menu: Options, General. Key: none. Mark: change.
 - Start with Windows. Menu: Options, General. Key: none. Mark: act.

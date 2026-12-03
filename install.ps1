@@ -264,8 +264,8 @@ function Get-Version([string]$path) {
 
 # axStart and axClip run in the background from sign-in (docs/axStart/SPEC.md AS-1.3, AS-1.5; docs/axClip/SPEC.md
 # CP-1.2): they are the apps that would always be running here, so they are stopped before anything is changed and
-# started again, hidden, afterwards. Their processes are told by their verbs; axStart holds nothing unsaved, axClip
-# writes a kept history as it ends. One table, the verb, the name, the settings file and what is said.
+# started again, hidden, afterwards. Their processes are told by their verbs; axStart holds nothing unsaved, and
+# axClip's history, in memory only, ends with it. One table, the verb, the name, the settings file and what is said.
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $background = @(
     @{ Verb = 'start'; Name = 'axStart'; Settings = 'axStart.json'; What = 'the launcher'; Started = 'axStart, the launcher, runs in the background: Ctrl+Shift+Space, or the hotkey you chose, brings up its search field' },

@@ -71,7 +71,7 @@ Starts with: Open axClip.
 
 1. Choose Quit axClip in the Session menu.
 
-## Copy again, read a long copy and keep the history between runs
+## Copy again, read a long copy, and the history ends with axClip
 
 Starts with: Open axClip.
 
@@ -81,10 +81,6 @@ Starts with: Open axClip.
     You hear: axkitkeep first, 3 lines, 1 of 3.
 2. Press F7 (Read in full; Context menu).
 3. Press Escape.
-
-### Keep the history between runs
-
-1. Choose Keep history between runs in the Options menu.
 
 ## Narrow the clipboard history with several words
 

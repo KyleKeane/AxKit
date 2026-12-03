@@ -8,14 +8,15 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 94 owed in all.
-- Owed a hearing with NVDA: 78.
+- 95 owed in all.
+- Owed a hearing with NVDA: 79.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
 
 ## Owed a hearing with NVDA
 
+- The NVDA test record: axClip's history in memory only, a kept history removed and said once (2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: a sensitive window's door in its Session menu, closed as axClip hides (the second look at 15d63a62, 2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axClip stays up while its door to axKit Tools is open (the closing look at 54fc94be, 2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: letters typed the moment a form opens (the NVDA pass of 2026-12-02). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
@@ -128,6 +129,5 @@ No longer owed: the script each names passed with NVDA listening (`docs/axKit/wo
 - R-63: the system line of a console window when the settings cannot be saved. Heard: `tests/scripts/axTerminal/12-settings-not-saved.txt` passed with NVDA at 23c507ae.
 - R-64: the sentence that a remembered path is on the network and was not opened. Heard: `tests/scripts/axFile/10-settings-changed-outside.txt` passed with NVDA at 23c507ae.
 - R-66: a damaged item named in its list in axTask. Heard: `tests/scripts/axTask/10-damaged-item.txt` passed with NVDA at 23c507ae.
-- R-69: the sentence of axClip at its first showing when the kept history could not be read. Heard: `tests/scripts/axClip/03-history-not-read.txt` passed with NVDA at 23c507ae.
 - R-72: the first press of an action key of a list that moves or opens, in axTask. Heard: `tests/scripts/axTask/04-action-keys.txt` passed with NVDA at 23c507ae.
 - R-74: the details of a started server in axMCP with their error lines. Heard: `tests/scripts/axMCP/01-start.txt` passed with NVDA at 23c507ae.

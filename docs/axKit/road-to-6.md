@@ -402,9 +402,10 @@ The order after them (it replaces P1 to P5 above):
   the specifications' security and privacy sections, this file's section 4, `SECURITY.md`, `PRIVACY.md`) against the
   code, each found tied to a check or a test, or named as held by words only.
   **axClip keeps no file** (the maintainer, 2026-12-03, asked how the kept history should be protected: "Remove the
-  kept file"): Keep history between runs goes, and the history lives only while axClip runs; a file encrypted for
-  the Windows account does not stop a program running as him, and axKit builds no encryption of its own. Opening
-  axClip to axKit Tools asks, in a plain list, whether to clear the history first or keep its items.
+  kept file"): Keep history between runs is gone and the history lives only while axClip runs (built 2026-12-03,
+  `docs/axClip/SPEC.md` CP-D5); a file encrypted for the Windows account does not stop a program running as him,
+  and axKit builds no encryption of its own. Still to build, in the lock-down's second round: opening axClip to
+  axKit Tools asks, in a plain list, whether to clear the history first or keep its items.
 - Q7 stage B's batches, each asked first whether it is still needed; then the hearing checkpoint and stage F.
 - After 6.0.0: axSettings (the settings of Windows, Wi-Fi and Bluetooth first) and axKit, the bundle's main app
   (`plan.md`).
@@ -424,7 +425,8 @@ true of what axKit can enforce. In three parts:
    user first. Tests on the command inventory hold it, and Stage D makes one pass over every command a tool can run.
 2. **What an AI can reach around axKit** (the user's files, his keys) axKit cannot stop. So data is private only when
    it is locked by a secret he types: KeePass through axPass, and Cryptomator later (`plan.md`). Data encrypted for
-   the Windows account alone (axClip's kept history, axChatLocal's kept conversations) can be read by any program
+   the Windows account alone (axChatLocal's kept conversations; axClip's kept history until it was removed on
+   2026-12-03) can be read by any program
    running as him, an AI with a shell included: `PRIVACY.md` and `SECURITY.md` say exactly this, and whether such data
    moves under a typed secret is decided with the Cryptomator layer.
 3. **The assurance**: the data map with a class for every piece of data and tests holding it (Stage C; its classes

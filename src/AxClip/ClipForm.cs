@@ -41,10 +41,10 @@ public sealed class ClipForm : HotkeyForm
         : base(AxClipApp.Name, settings, ClipSettings.DefaultPath, settingsError, hidden)
     {
         _settings = settings;
-        _history = new ClipHistory(settings.History);
-        // CP-3.6: a kept history that could not be opened is said at the first showing, and written empty there
-        // (StartNote), so that it is said for one start.
-        SayAtStart(settings.HistoryNotRead ? ClipSettings.HistoryNotReadText : null);
+        // CP-3.4: the history lives in memory only; a kept one an earlier version left in the file was removed as the
+        // settings were loaded, and that is said once, at the first showing.
+        _history = new ClipHistory();
+        SayAtStart(settings.KeptHistoryRemoved ? ClipSettings.KeptHistoryRemovedText : null);
 
         // ---- menus and keys (CP-2.4, CP-5.1, CP-5.2): one command list (docs/axKit/app-kit.md AK-2), each key from the
         // table; the match keys first, as the switch had them ----
@@ -64,12 +64,6 @@ public sealed class ClipForm : HotkeyForm
         var options = new ToolStripMenuItem();
         options.DropDownItems.Add(HotkeyItem());
         _pauseItem = Add(options, new Command("&Pause recording", AxClipKeys.PauseRecording, TogglePause) { Mark = CommandMark.Change });
-        options.DropDownItems.Add(Toggle("&Keep history between runs", settings.KeepHistory, v =>
-        {
-            // CP-3.4: off, the file's history is emptied at once.
-            _settings.KeepHistory = v;
-            KeepHistoryNow();
-        }));
         options.DropDownItems.Add(CreateTextMenu());
         options.DropDownItems.Add(CreateGeneralMenu(StartWithWindowsItem(), SayFirstMatchItem()));
         options.DropDownItems.Add(CreateDeveloperMenu());
@@ -109,24 +103,6 @@ public sealed class ClipForm : HotkeyForm
 
     protected override Control FocusTarget => SearchField;
 
-    /// <summary>
-    /// The start's sentence said, and after <see cref="ClipSettings.HistoryNotReadText"/> the empty history written
-    /// where it is said (CP-3.6; the closing look at c1bb8699, L3 and L4): an axClip started hidden and never shown says
-    /// nothing and writes nothing, so the next start says it; and only while the copy beside the file holds the history
-    /// that could not be opened (<see cref="ClipSettings.WritesEmptyHistoryAtStart"/>), otherwise the file is left and the
-    /// sentence comes again at the next start. Until 6c130610 the hide wrote the whole settings; since then no hide
-    /// writes them (found 2026-12-03, tests/scripts/axClip/03). A load that could not read the file writes nothing
-    /// (ChangeSettings, AX-5.3).
-    /// </summary>
-    protected override void StartNote(string sentence)
-    {
-        base.StartNote(sentence);
-        if (sentence == ClipSettings.HistoryNotReadText && _settings.WritesEmptyHistoryAtStart)
-        {
-            KeepHistoryNow();
-        }
-    }
-
     protected override void ApplyFont(Font font)
     {
         SearchField.Font = font;
@@ -136,7 +112,7 @@ public sealed class ClipForm : HotkeyForm
 
     protected override IEnumerable<string> DiagnosticsLines =>
     [
-        $"Items: {_history.Items.Count}, {(_paused ? "paused" : "recording")}, history {(_settings.KeepHistory ? "kept" : "in memory")}",
+        $"Items: {_history.Items.Count}, {(_paused ? "paused" : "recording")}, history in memory",
         $"Hotkey: {_settings.Key}, {(HotkeyRegistered ? "registered" : "not registered")}",
     ];
 
@@ -161,18 +137,6 @@ public sealed class ClipForm : HotkeyForm
         {
             SearchField.Select();
         }
-    }
-
-    /// <summary>
-    /// The history into the settings file now, set whole from the window's own and encrypted once (CP-3.4): after
-    /// each item kept or removed while Keep history is on, after a clear, and when the option changes, which writes it
-    /// too. Off, the file holds no history.
-    /// </summary>
-    private void KeepHistoryNow()
-    {
-        _settings.Keep(_history.Items);
-        var (on, history, kept) = (_settings.KeepHistory, _settings.History, _settings.ProtectedHistory);
-        ChangeSettings<ClipSettings>(settings => (settings.KeepHistory, settings.History, settings.ProtectedHistory) = (on, [.. history], kept));
     }
 
     protected override void OnHandleCreated(EventArgs e)
@@ -264,11 +228,6 @@ public sealed class ClipForm : HotkeyForm
 
         var keep = Selected?.Text;
         _history.Add(text!, DateTime.Now);
-        if (_settings.KeepHistory)
-        {
-            KeepHistoryNow();
-        }
-
         Fill(keep);
     }
 
@@ -393,11 +352,6 @@ public sealed class ClipForm : HotkeyForm
         }
 
         Announce("Removed", true);
-        // Written after the word, so that the speech never waits on the file.
-        if (_settings.KeepHistory)
-        {
-            KeepHistoryNow();
-        }
     }
 
     private void ClearHistory()
@@ -412,17 +366,6 @@ public sealed class ClipForm : HotkeyForm
         ShowNotice(Notice.Ask("Clear the clipboard history?", count == 1 ? "Its item cannot be brought back." : $"Its {count} items cannot be brought back.", "C&lear", () =>
         {
             _history.Clear();
-            KeepHistoryNow();
-            // S-21: a copy of an unreadable settings file kept for mending would still hold the old history.
-            try
-            {
-                File.Delete(SettingsPath + ".bad");
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // The copy is gone or locked; the history is cleared either way.
-            }
-
             Fill();
             Announce("Clipboard history cleared", true);
         }).ByUser());

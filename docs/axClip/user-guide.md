@@ -26,9 +26,9 @@ An item reads as its first line, cut at 120 characters, and says how many lines 
 
 ## Privacy
 
-The history is kept in memory only: it is gone when axClip ends, unless you turn on Options, Keep history between runs, which keeps it in axClip's settings file, encrypted so that only your Windows account can read it back. Password managers that mark a copy as private (most do) are respected: such a copy is never kept. axClip keeps only text, never pictures or files, and its log never holds what you copied.
+The history is kept in memory only: it is gone when axClip ends, and axClip writes nothing you copied to disk. Password managers that mark a copy as private (most do) are respected: such a copy is never kept. axClip keeps only text, never pictures or files, and its log never holds what you copied.
 
-A kept history can be read only by the Windows account that wrote it. After a move to another computer, or a password reset by an administrator, axClip says once, the first time you bring it up: "The kept clipboard history could not be read on this computer and starts empty." Nothing else changes: Keep history between runs stays on and the new history is kept from then on. The settings file as it was is kept once beside itself, with .bad at the end of its name, the old history in it still encrypted; Actions, Clear history deletes that copy too. The kept history holds 8 MB of text at most: beyond that the oldest items are left out of the file.
+Up to version 5.10.0, Options had Keep history between runs, which kept the history in axClip's settings file, encrypted for your Windows account. It is gone, since a file of everything you copied is a risk however it is locked. If you had it on, axClip removes the kept history from its settings file the first time it starts after the update, together with the copy of that file beside it (with .bad at the end of its name), and says once, the first time you bring it up: "The kept clipboard history was removed: axClip now keeps its history only while it runs."
 
 AI tools such as Claude Code cannot see axClip's window or run its commands, and none can start axClip, unless you open the window to them yourself: Session, Open this window to axKit Tools, which asks first and lasts until you choose Session, Close this window to axKit Tools, the window hides or you quit axClip. While it is open, axClip stays up when you go to another program, such as the assistant, so that the AI tool can still read it; it no longer hides by itself then. It hides only when you hide it: Escape, Session, Hide, Alt+F4, the hotkey, the Window menu's Close all windows, a paste (Enter) or a copy without pasting (Shift+Enter). Each of these closes it to the AI tools without a word, and the window shows again closed; every start begins closed, and Read on for all apps leaves it closed. A report (F4) from axClip carries its commands and the titles of its notices, never a copied text.
 
@@ -41,7 +41,7 @@ Each menu with its commands and their keys, as the window lists them:
 - **Actions**: Clear history (Ctrl+Shift+Delete).
 - **Navigation**: Nothing to move to here yet.
 - **Context**: Copy without pasting (Shift+Enter); Paste (Enter); Read in full (F7); Remove (Delete).
-- **Options**: Check for updates at start; Edit app keys file; Hotkey; Keep a log of events; Keep history between runs; Open the sounds folder; Pause recording (Ctrl+P); Developer (Open settings file); General (Say the first match while typing, Start with Windows); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say new line, Smaller text (Ctrl+Minus), Sound on headings, Windows text size); Theme (Edit theme file, Reload theme, Theme on).
+- **Options**: Check for updates at start; Edit app keys file; Hotkey; Keep a log of events; Open the sounds folder; Pause recording (Ctrl+P); Developer (Open settings file); General (Say the first match while typing, Start with Windows); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say new line, Smaller text (Ctrl+Minus), Sound on headings, Windows text size); Theme (Edit theme file, Reload theme, Theme on).
 - Keys without a menu item: Ctrl+Home (First match); Ctrl+End (Last match); Down (Next match); Page Down (Page down); Page Up (Page up); Up (Previous match).
 - **Window**, **axKit** and **Help**: the menus of the bundle, the same in every axKit window; the axKit guide describes them, and F1, the command palette, lists every key and command. Options ends with the settings of all of axKit.
 <!-- end of the menus -->
@@ -54,15 +54,15 @@ Up to version 5.8.0 the key was Windows+Alt+V. If you never changed it, axClip m
 
 ## Settings
 
-axClip keeps the font, the text size, the update check, the hotkey, Start with Windows, Say the first match while typing and Keep history between runs in `%APPDATA%\AxKit\axClip.json`, and the history there too while you keep it. Options, Developer, Open settings file opens it in axJSON.
+axClip keeps the font, the text size, the update check, the hotkey, Start with Windows and Say the first match while typing in `%APPDATA%\AxKit\axClip.json`, never the history. Options, Developer, Open settings file opens it in axJSON.
 
 ## Updates
 
-axClip checks for a newer axKit when it starts and offers it in a notice; the Help menu has Check for updates at any time. One update brings every app of axKit up to date; axClip is started again after it, and its history starts empty unless you keep it.
+axClip checks for a newer axKit when it starts and offers it in a notice; the Help menu has Check for updates at any time. One update brings every app of axKit up to date; axClip is started again after it, and its history starts empty.
 
 ## If something goes wrong
 
-If the hotkey does nothing, start axClip again from the Start menu. When the running axClip has stopped answering, the new start asks "axClip is running but does not answer. End it and start again?". No is the default and changes nothing; Yes ends that axClip alone and starts it again, and a history you do not keep on disk starts empty.
+If the hotkey does nothing, start axClip again from the Start menu. When the running axClip has stopped answering, the new start asks "axClip is running but does not answer. End it and start again?". No is the default and changes nothing; Yes ends that axClip alone and starts it again, and its history starts empty.
 
 axClip's log is `%LOCALAPPDATA%\AxKit\logs\axClip.log`. If Enter does not paste, the program you were in did not come back to the front in time, or it runs as administrator, where Windows does not let axClip press keys: the text is on the clipboard, so press Ctrl+V there yourself.
 
@@ -72,4 +72,4 @@ axClip is one app of axKit, by Dr. Kyle Keane (www.kylekeane.com), GNU AGPL 3 li
 
 ## Disclaimer
 
-A clipboard history holds whatever you copy. Pause recording before you copy something private that no password manager marks, and leave Keep history between runs off if others use this computer.
+A clipboard history holds whatever you copy. Pause recording before you copy something private that no password manager marks, and clear the history (Ctrl+Shift+Delete) before you leave this computer to others while axClip runs.

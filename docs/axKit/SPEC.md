@@ -169,7 +169,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     not started again. Sign out of Windows and in again, or end its AxKit.exe in Task Manager, then start axClip."
   - Nothing is asked by a start with `--hidden` (the sign-in's: nobody asked for anything) or inside a test run;
     such a start ends, and the log says that the copy did not answer.
-  - What the ended copy had only in memory is lost: axClip's history when it is not kept on disk.
+  - What the ended copy had only in memory is lost: axClip's history, which is never kept on disk.
   - The limits: a copy whose command line does not carry the verb is not ended and the second message box comes: a
     process the Store's package started from an entry without parameters (AX-1.8), and an axHelp started as
     `AxKit.exe describe`, its former verb. Not checked against a copy that really hangs by any script: a test run

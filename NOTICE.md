@@ -132,8 +132,8 @@ browser, or a file you choose to hand to another program.
 - **axCalc** calculates the expressions you type. Its results come with no warranty: check any result that matters
   before relying on it.
 - **axClip** keeps a history of the text you copy, which can include passwords and other private text that a program
-  did not mark to be kept out of clipboard histories. It keeps the history in memory, and on disk, encrypted for your
-  Windows account, only when you turn on Keep history. Reminder: pause recording (Options) before copying something
+  did not mark to be kept out of clipboard histories. It keeps the history in memory only, never on disk, until axClip
+  ends. Reminder: pause recording (Options) before copying something
   private, and clear the history when you need to.
 - **axStart** and **axClip** start with Windows and wait for their hotkeys until you turn them off or uninstall axKit.
 

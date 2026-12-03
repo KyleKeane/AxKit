@@ -2,7 +2,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>The user's secret store (DPAPI; axClip's kept history, the GitHub token): a text comes back for the same account, and nonsense is null, never an exception.</summary>
+/// <summary>The user's secret store (DPAPI; axChatLocal's keys and kept conversations, the reports key): a text comes back for the same account, and nonsense is null, never an exception.</summary>
 public sealed class UserSecretTests
 {
     [Fact]

@@ -541,7 +541,6 @@
         {"label": "Edit app keys file", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "open", "keyOnly": false, "ai": true},
         {"label": "Hotkey", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "open", "keyOnly": false, "ai": true},
         {"label": "Keep a log of events", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": true},
-        {"label": "Keep history between runs", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": true},
         {"label": "Open the sounds folder", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "open", "keyOnly": false, "ai": true},
         {"label": "Pause recording", "menu": "Options", "key": "ctrl+p", "also": [], "keyText": "Ctrl+P", "mark": "change", "keyOnly": false, "ai": true},
         {"label": "Open settings file", "menu": "Options, Developer", "key": "", "also": [], "keyText": "", "mark": "open", "keyOnly": false, "ai": true},

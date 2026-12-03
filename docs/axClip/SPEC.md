@@ -19,8 +19,8 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 - **G1 Everything copied, a key away.** The text of each copy, newest first, the same text once (a copy again moves
   it to the top).
 - **G2 axStart's way.** The same window, field and keys as the launcher (AS-3), so that one habit serves both.
-- **G3 Private by default** (CP-D2). The history lives in memory: it ends with the process unless the user turns on
-  Keep history between runs. A copy that a password manager marks as not for history is never kept. Recording can be
+- **G3 Private** (CP-D2, CP-D5). The history lives in memory only: it ends with the process, and axClip writes no
+  clipboard text to disk. A copy that a password manager marks as not for history is never kept. Recording can be
   paused.
 - **Non-goals.** Pictures, files and formatted text (only the plain text of a copy is kept), pinned items, sync
   between computers, editing an item, pasting as keystrokes.
@@ -41,8 +41,8 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 - CP-1.1 `AxKit.exe clip [--hidden]`; the console command `axClip`; the Start menu entry "axKit axClip". One axClip runs
   at a time (the mutex `Local\AxKit.AxClip`); a second start shows the running one's window (AS-1.2), or with
   `--hidden` just ends. Without `--hidden` the window shows at once. A running axClip that does not answer is asked
-  about: "axClip is running but does not answer. End it and start again?", No the default (bundle AX-1.9); a history
-  that is not kept on disk goes with the copy that is ended.
+  about: "axClip is running but does not answer. End it and start again?", No the default (bundle AX-1.9); the
+  history goes with the copy that is ended.
 - CP-1.2 Start with Windows (a setting, on at first): the value "axKit axClip" under the user's Run key,
   `"…\AxKit.exe" clip --hidden`, written only by the installed program (`SignInStart`, AS-1.3). The installer stops
   axClip before it changes anything and starts it again, hidden, after an install when the setting is on (AS-1.5).
@@ -53,7 +53,7 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 - CP-1.4 The window hides on Enter, Shift+Enter, Escape, Alt+F4 and another program coming to the front, and gives the
   front back to the program that had it (AS-3.4, the bundle's `HotkeyForm`); not on another program coming to the
   front while its door to axKit Tools is open (CP-6.4). Only Session, Quit axClip ends the
-  process, and with it the history unless it is kept (CP-3.4).
+  process, and with it the history (CP-3.4).
 
 ### CP-2 The window
 
@@ -85,29 +85,29 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   which the clipboard changed (2026-11-27): the marks and the text are read in three steps, and the clipboard's
   sequence number is taken before and after them, so that a password copied in between is never read with the
   marks of the copy before it.
-- CP-3.4 Options, Keep history between runs (off at first): on, the history is written to `axClip.json` each time an item
-  is kept or removed, and read at the next start; off, the file holds none, and turning it off empties the
-  file's history at once.
+- CP-3.4 **The history lives in memory only** (the maintainer's decision of 2026-12-03, CP-D5; `ClipSettings`,
+  tested). axClip writes no clipboard text to disk: the history ends with the process. Options, Keep history between
+  runs (3.7.0 to 5.10.0: the history written to `axClip.json`, encrypted for the Windows account, each time an item
+  was kept or removed) is removed, with everything that existed only for it: the encrypted items, the 8 MB limit of
+  the file, the sentence for a kept history that could not be opened (CP-3.6) and the copy kept beside such a file.
+  A settings file that still holds a kept history (an update from 5.10.0 or a development build) loses it at the
+  first start: its two members `keepHistory` and `protectedHistory` and a copy beside the file, `axClip.json.bad`,
+  are removed through one change of the file (`ClipSettings.Load`, `SettingsFile.Change`, `RetiredMembers`), and
+  axClip says once, at its first showing, as its start note (an announcement that interrupts nothing): "The kept
+  clipboard history was removed: axClip now keeps its history only while it runs."
+  (`ClipSettings.KeptHistoryRemovedText`). Nothing is said when the file held no history (`keepHistory` alone, or
+  `protectedHistory` empty or null): the members and the copy are removed without a word. A load that could not read
+  the file writes nothing (bundle AX-5.3): then nothing is removed and nothing is said, and the next start that reads
+  the file removes it. A removal that cannot be written (a read-only file) is logged and tried again at the next
+  start, with nothing said. An axClip started hidden and quit before it was ever shown has removed the history and
+  says nothing of it. The members are then unknown to the settings class: every change passes them over and never
+  writes them again (`WindowSettings.Retire`).
 - CP-3.5 Options, Pause recording (Ctrl+P): "Recording paused", "Recording" again; it is off at every start.
-- CP-3.6 **A kept history that cannot be opened, and the limit** (2026-11-16, bundle `repairs.md` R-69;
-  `ClipSettings`, tested). The kept history is encrypted for the Windows account (CP-6.1), so a profile moved to
-  another computer, or a password reset by an administrator, leaves a history Windows no longer gives back. axClip
-  then starts with an empty history, copies the settings file as it was beside itself once, as `axClip.json.bad`
-  (the history in it still encrypted, readable again only on the account that wrote it; Clear history deletes the
-  copy, CP-6.1), writes one line to the log, and says at its first showing, once: "The kept clipboard history
-  could not be read on this computer and starts empty." (`ClipSettings.HistoryNotReadText`; an announcement that
-  interrupts nothing, no notice and no question). Keep history stays on, and the empty history is written where the
-  sentence is said, at the first showing, so the sentence is said for one start; and only while the copy beside the
-  file holds the history that could not be opened, made at this start or at an earlier one and the file not written
-  since (`ClipSettings.WritesEmptyHistoryAtStart`, `UnreadCopyKept`). An axClip started hidden and never shown in that
-  run says nothing and writes nothing, so the next start says it; one whose copy could not be made leaves the file as
-  it is, and the sentence comes again at the next start (the closing look at c1bb8699, L3 to L5). A settings file
-  that could not be read is not written (bundle AX-5.3). Until 6c130610 the hide wrote it; since then no hide writes
-  the settings, and the sentence came at every start until 2026-12-03 (`tests/scripts/axClip/03`). What Windows gives
-  back and is no list of items counts the same.
-  The kept total has a limit, 8 MB of text (`ClipSettings.MaxKeptCharacters`, 8 x 1024 x 1024 characters): the
-  newest items are kept up to it and the older ones are left out of the file, oldest first, with nothing said; the
-  history in memory keeps its 200 items (CP-3.2).
+- CP-3.6 (Withdrawn on 2026-12-03, with Keep history between runs, CP-3.4.) A kept history that Windows no longer gave
+  back (a profile moved to another computer, a password reset) was said once, "The kept clipboard history could not
+  be read on this computer and starts empty.", the file copied beside itself once as `axClip.json.bad` and the empty
+  history written at the first showing (2026-11-16, bundle `repairs.md` R-69; the closing look at c1bb8699, L3 to
+  L5); the kept total had a limit of 8 MB of text.
 
 ### CP-4 Using an item
 
@@ -131,7 +131,7 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   Clear history… Ctrl+Shift+Delete. **Navigation (N):** one item saying there is nothing yet. **Context (C)**, the clip
   the selection is on (AX-9.11): Paste Enter | Copy without pasting Shift+Enter | Read in full F7 | Remove Delete.
   **Options (O):** Hotkey… | Pause
-  recording Ctrl+P ✓ | Keep history between runs ✓ | Text ▸ | General ▸ (Start with
+  recording Ctrl+P ✓ | Text ▸ | General ▸ (Start with
   Windows ✓ | Say the first match while typing ✓) | Developer ▸. **Window (W)** (before Options), **axKit (K)** (AX-9.1). **Help (H):** Command
   palette… F1 | Keyboard shortcuts | User guide | ─ | Windows resources ▸ (Clipboard in Windows). Every item has a mnemonic.
 - CP-5.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys (Ctrl+Shift+P until 2026-11-26), F7 (read in full), Page Up, Page Down, Ctrl+Plus, Ctrl+Minus, Alt+F4. Window-specific
@@ -144,11 +144,12 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 ### CP-6 Settings, announcements, log
 
 - CP-6.1 `%APPDATA%\AxKit\axClip.json` (AX-5.3; `ClipSettings`): `fontFamily`, `fontSize`, `fontBold`,
-  `checkForUpdates`, `hotkey` (`Ctrl+Shift+Comma`), `startWithWindows` (true), `sayFirstMatch` (true), `keepHistory`
-  (false), `protectedHistory` (the items, newest first, only while Keep history is on, as JSON of `text` and `copied`, the time, encrypted for the Windows account with DPAPI, `AxKit.Core/UserSecret`, so that the file elsewhere shows nothing; security audit S-21; Clear history also removes a `.bad` copy of the file).
+  `checkForUpdates`, `hotkey` (`Ctrl+Shift+Comma`), `startWithWindows` (true), `sayFirstMatch` (true). No clipboard
+  text: `keepHistory` and `protectedHistory`, through which a version up to 5.10.0 kept the history encrypted for the
+  Windows account (security audit S-21), are removed at the first start and never written again (CP-3.4).
 - CP-6.2 Announcements (AX-7.3): the matches as in CP-2.3 and CP-2.4; "Removed"; "Clipboard history
-  cleared"; "Recording paused"; "Recording"; "The clipboard history is empty"; "The kept clipboard history could not be read
-  on this computer and starts empty." (CP-3.6); the Hotkey notice's words (AS-4.2);
+  cleared"; "Recording paused"; "Recording"; "The clipboard history is empty"; "The kept clipboard history was
+  removed: axClip now keeps its history only while it runs." (CP-3.4); the Hotkey notice's words (AS-4.2);
   the bundle's. Nothing is said when the window hides, and nothing when a copy is kept.
 - CP-6.3 The log is `%LOCALAPPDATA%\AxKit\logs\axClip.log`: the start, the hotkey, the showing and hiding, a paste or a
   paste left undone, errors; never a copied text.
@@ -173,8 +174,9 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 ```
 src/AxClip.Core/    class library (net10.0): ClipEntry (one item: the text, the time, the label), ClipHistory (the
                     items newest first: add with the move to the top and the limit, remove, clear, find),
-                    ClipPolicy (whether a copy is kept, from the formats it carries), ClipSettings; references
-                    AxKit.Core (Hotkey, TextMatch, SettingsFile)
+                    ClipPolicy (whether a copy is kept, from the formats it carries), ClipSettings (no history;
+                    removes the kept one of an earlier version); references AxKit.Core (Hotkey, TextMatch,
+                    SettingsFile)
 src/AxClip/         class library (net10.0-windows): AxClipApp (Run, Usage, the mutex), ClipForm (the window on
                     AxKit.Forms/HotkeyForm: the listener, the field and the list, the paste), AxClipKeys, HelpText
 tests/AxClip.Tests/ ClipHistoryTests, ClipPolicyTests, ClipSettingsTests
@@ -196,14 +198,19 @@ docs/axClip/        this spec, user-guide.md (embedded), nvda-test-plan.md
   `HotkeySettings.TakenOver`, tested) and written with the next change of the settings; a key the user chose is kept, and one who had
   chosen Windows+Alt+V themselves cannot be told from one who never chose: they get the new key and choose again
   (CP-1.3).
-- **CP-D2 Private by default.** A clipboard holds passwords, tokens and personal text. The history is in memory unless
-  the user asks for the file; the formats password managers set are honoured; recording can be paused; the log never
-  holds a copied text (bundle rule 6).
+- **CP-D2 Private by default.** A clipboard holds passwords, tokens and personal text. The history is in memory only
+  (CP-D5); the formats password managers set are honoured; recording can be paused; the log never holds a copied text
+  (bundle rule 6).
 - **CP-D3 Paste with Ctrl+V, after the front is back.** Pasting is the program's own command; axClip only puts the
   text on the clipboard and presses Ctrl+V once the program's window is in front again, so that nothing is typed into
   another window. A program whose paste is another key gets the text with Shift+Enter.
 - **CP-D4 One window base with axStart.** The hidden window, the hotkey and the rule of the foreground are the
   bundle's `HotkeyForm`, moved out of axStart on this second use, so that a fix to the foreground reaches both.
+- **CP-D5 No kept file** (the maintainer's decision of 2026-12-03). Asked how the kept history should be protected,
+  he answered "Remove the kept file": "leaving ... a file with clipboard history is very dangerous", and a file
+  encrypted for the Windows account does not stop a program running as him (bundle AX-11.13). Keep history between
+  runs is removed, and with it every line that existed only for it; the history lives in memory only and ends with
+  axClip (CP-3.4). Whether to clear it when the door to axKit Tools opens is a question of its own (CP-6.4).
 
 ## 7. Open questions
 

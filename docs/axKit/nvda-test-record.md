@@ -836,6 +836,19 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axClip's history in memory only, a kept history removed and said once (2026-12-03)
+
+The maintainer's decision of 2026-12-03 ("Remove the kept file", `docs/axClip/SPEC.md` CP-3.4, CP-D5): Options, Keep
+history between runs is gone; a settings file that still holds a kept history loses it at the first start, with the
+copy beside it, and axClip says once at its first showing "The kept clipboard history was removed: axClip now keeps its
+history only while it runs." Held by `ClipHistoryTests` and `tests/scripts/axClip/03-kept-history-removed.txt`, played
+on the hidden desktop; nothing was heard. Still owed:
+
+1. By ear, the plan's step 4.2a: the sentence after the field's name at the first showing, once, and nothing at the
+   next start (heard by tests/scripts/axClip/03-kept-history-removed.txt).
+2. By ear, in axClip: Options no longer offers Keep history between runs; Alt+O and the arrows read Hotkey, Pause
+   recording, Text and the rest.
+
 ## Owed: a sensitive window's door in its Session menu, closed as axClip hides (the second look at 15d63a62, 2026-12-03)
 
 The door of axKit Tools in axClip, axPass and axChatLocal moved from the axKit menu's axKit Tools to the window's

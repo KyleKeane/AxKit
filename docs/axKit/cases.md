@@ -8,10 +8,10 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 ## Where it stands
 
 - 64 cases, 55 with a proof, 9 without.
-- A settings file: 32.
+- A settings file: 33.
 - A key: 2.
 - A remembered path: 3.
-- A data folder or file: 9.
+- A data folder or file: 8.
 - An outside program: 7.
 - Claude's working folder: 5.
 - A list of several windows: 2.
@@ -291,6 +291,16 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Proved by: `AxKit.Tests/ConsentTests.Members_this_version_does_not_know_are_kept_in_the_consent_file_and_in_the_recently_closed_list`.
 - From: R-67.
 
+### A settings file: from an earlier version
+
+**C-46, axClip.**
+
+- Does: A settings file in which a version up to 5.10.0 kept the clipboard history between runs loses it at the first start: its two members and the copy beside the file, with .bad at the end of its name, are removed in one change, and the window says it once, at its first showing. A file that held no history loses the members without a word; one that could not be read is left as it is.
+- Says: The kept clipboard history was removed: axClip now keeps its history only while it runs.
+- The words in the code: `ClipSettings.KeptHistoryRemovedText`.
+- Proved by: `AxClip.Tests/ClipHistoryTests.A_file_with_a_kept_history_loses_it_and_says_so_once`.
+- From: CP-3.4.
+
 ## A key
 
 ### A key: held by another program
@@ -337,16 +347,6 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - From: R-53.
 
 ## A data folder or file
-
-### A data folder or file: cannot be opened
-
-**C-46, axClip.**
-
-- Does: A kept clipboard history that Windows can no longer open for this account starts empty; the settings file as it was is copied once beside it with .bad at the end of its name, and the window says it once, at its first showing.
-- Says: The kept clipboard history could not be read on this computer and starts empty.
-- The words in the code: `ClipSettings.HistoryNotReadText`.
-- Proved by: `AxClip.Tests/ClipHistoryTests.A_kept_history_that_cannot_be_opened_is_kept_once_as_bad_and_is_said`.
-- From: R-69.
 
 ### A data folder or file: a value does not read
 

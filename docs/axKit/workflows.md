@@ -456,9 +456,8 @@ Steps and keys: `docs/axKit/workflows/axClip.md` (in Claude's working folder: `w
     - Clear the clipboard history
     - Hide the window and show it again
     - Quit axClip
-2. **Copy again, read a long copy and keep the history between runs**
+2. **Copy again, read a long copy, and the history ends with axClip**
     - Read a copy of several lines in full
-    - Keep the history between runs
 3. **Narrow the clipboard history with several words**
     - Type a second word to narrow the list
 

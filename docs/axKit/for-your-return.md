@@ -43,8 +43,12 @@ does not change what he hears or presses, his privacy or his security is in its 
    **How settings are saved changed with it (2026-12-02)**: each change writes its one setting into the file at once,
    and closing a window writes only where the window was; the machinery that merged two windows' settings is gone
    (about 1,000 lines). What you could turn back: the notice "Settings could not be saved" no longer says the system's
-   reason (it is in the log); axClip writes its kept, encrypted history after every copy, not only when its window
-   hides. The second look at this found one serious fault, mended the same evening before any release: a window that
+   reason (it is in the log). **axClip keeps no history file any more** (your decision of 2026-12-03, "Remove the
+   kept file"): Options, Keep history between runs is gone, and a history kept by 5.10.0 is deleted at axClip's
+   first start, said once the first time you bring it up: "The kept clipboard history was removed: axClip now keeps
+   its history only while it runs." An axClip that starts hidden and is quit before you ever bring it up has removed
+   the history without that sentence being heard. Still to discuss for 6.1, on its item: protecting the history while
+   it is held in memory. The second look at this found one serious fault, mended the same evening before any release: a window that
    could not read its settings file as it opened could later write its empty lists over the file's. Such a window now
    writes nothing into the file, not even its place, and says "Nothing is saved until the app is started again."; and
    at such a start axChatLocal removes no kept conversation by its age, and a hotkey app leaves Start with Windows as

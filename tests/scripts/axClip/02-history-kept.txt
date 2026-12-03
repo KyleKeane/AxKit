@@ -1,8 +1,8 @@
-# Workflow: Copy again, read a long copy and keep the history between runs
+# Workflow: Copy again, read a long copy, and the history ends with axClip
 # axClip: a text copied again moves to the top and stays one item (docs/axClip/nvda-test-plan.md 2.3; SPEC CP-3.2), a
 # copy of three lines says its count and reads in full (2.4; CP-2.5, CP-4.3), Alt+F4 hides and a second start shows the
-# running window with its items (1.4, 1.5; CP-1.1, CP-1.4), and the history is kept between runs only while the option
-# is on (4.2; CP-3.4). The hotkey is one nobody uses, as in 01-basics.
+# running window with its items (1.4, 1.5; CP-1.1, CP-1.4), and the history ends with the process (4.2; CP-3.4). The
+# hotkey is one nobody uses, as in 01-basics.
 #
 # The test desktop shares the clipboard with the user's session: as 01-basics does, the script copies texts of its own
 # through clip, which stay on the clipboard after the run, and every step filters on them, so that nothing the user
@@ -58,23 +58,9 @@ type axkitkeep
 keys down
 expect said axkitkeep one, 2 of 3
 
-# Goal: Keep the history between runs
-# 4.2 Keep history between runs on, Quit, a new start: the items are there.
-menu Keep history between runs
-# Check: After a quit and a new start the items are there
-menu Quit axClip
-expect closed
-start clip
-expect focus Search the clipboard
-type axkitkeep
-keys down
-expect said axkitkeep one, 2 of 3
-do Last match
-expect said axkitkeep two, 3 of 3
-
-# Check: With the option off, nothing of the history is left after a new start
-# 4.2 The option off, Quit, a new start: nothing of the history is left.
-menu Keep history between runs
+# Check: After a quit and a new start nothing of the history is left
+# 4.2 The history lives in memory only (CP-3.4; Keep history between runs removed on 2026-12-03): Quit, a new start,
+# and none of the texts is there.
 menu Quit axClip
 expect closed
 start clip
