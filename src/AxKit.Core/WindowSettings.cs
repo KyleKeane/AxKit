@@ -35,6 +35,15 @@ public abstract class WindowSettings
     /// </summary>
     public abstract bool Change(string path, Action<WindowSettings> change);
 
+    /// <summary>
+    /// <see cref="Change"/>, unless the window's own load could not read the file (<paramref name="loadError"/>,
+    /// <see cref="SettingsFile.NotRead"/>): such a window holds the defaults, its changes last until it closes, and
+    /// nothing is written, so that its lists never take the place of the file's (AX-5.3; the second look at 6c130610,
+    /// H1). False then, as for any change not written.
+    /// </summary>
+    public bool ChangeIfRead(string path, string? loadError, Action<WindowSettings> change) =>
+        !SettingsFile.NotRead(loadError) && Change(path, change);
+
     /// <summary>The common fields back to their defaults when the file holds nonsense; each class's Sanitize calls it first.</summary>
     protected void SanitizeWindow()
     {

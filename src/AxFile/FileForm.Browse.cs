@@ -175,6 +175,14 @@ public sealed partial class FileForm
         _dot = listing.Dot;
         _folderStamp = Stamp(folder);
         Rearrange(select);
+        UpdateStatusBar();
+        if (announce && changed)
+        {
+            Announce(FolderAnnouncement(), true);
+        }
+
+        // After the folder is said, as axCalc and axClip write after their words (the second look at 6c130610, L2): a
+        // file held a moment never holds back what the user hears.
         if (FolderListing.IsThisPC(folder))
         {
             // Not a folder to come back to: the last folder and the recent list keep the one before.
@@ -192,12 +200,6 @@ public sealed partial class FileForm
         {
             // AF-8.1: the last folder, for the start without a path, written as it changes (the close writes the window's place alone).
             ChangeSettings<FileSettings>(settings => settings.LastFolder = folder);
-        }
-
-        UpdateStatusBar();
-        if (announce && changed)
-        {
-            Announce(FolderAnnouncement(), true);
         }
 
         return true;

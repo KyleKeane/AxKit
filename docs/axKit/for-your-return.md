@@ -22,6 +22,9 @@ does not change what he hears or presses, his privacy or his security is in its 
    another computer of your network now needs https with a certificate Windows trusts (a Tailscale name has one).
 4. **axAutomate and Claude Code**: a workflow of yours now starts the real Claude Code only when its `# Needs:` line
    says "Claude Code signed in". If you start axClaude from your own workflows, say so.
+   **Claude Code 2.1.334 is on this computer** and was checked on 2026-12-02: over the stream, which is what you use,
+   everything passed. Eight checks of the screen mode failed, and since the screen mode goes they are not repaired;
+   the record of the checked version stays at 2.1.332 until then (the item "Claude Code 2.1.334").
 5. **The seals are gone (your decision of 2026-12-02)**, so these now rest on the settings file alone, with no question
    beyond the first agreement where one existed: the program started as Claude Code (the path in axClaude's and AI
    help's settings), AI help's own settings, the AI tools' two switches (`mcp.json`), axFile's Open with programs, the
@@ -31,8 +34,11 @@ does not change what he hears or presses, his privacy or his security is in its 
    **How settings are saved changed with it (2026-12-02)**: each change writes its one setting into the file at once,
    and closing a window writes only where the window was; the machinery that merged two windows' settings is gone
    (about 1,000 lines). What you could turn back: the notice "Settings could not be saved" no longer says the system's
-   reason (it is in the log); a trust or a forget of a folder in axClaude that could not be written is not tried again
-   later; axClip writes its kept, encrypted history after every copy, not only when its window hides.
+   reason (it is in the log); axClip writes its kept, encrypted history after every copy, not only when its window
+   hides. The second look at this found one serious fault, mended the same evening before any release: a window that
+   could not read its settings file as it opened could later write its empty lists over the file's. Such a window now
+   writes nothing into the file, not even its place. And in axClaude, while the settings file cannot be written, a
+   forget of a folder's trust says "not forgotten", and a yes starts Claude Code that once.
 6. **AI tools are no longer asked about one by one** (your decision of 2026-12-02: the two switches are the
    permission). What went with the pairing question, each of which you can ask back: the menu item Forget AI tools
    (nothing is left to forget); the limit on how many calls a tool may make in a minute; the check box in the Turn on

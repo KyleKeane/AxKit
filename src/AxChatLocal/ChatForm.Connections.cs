@@ -193,10 +193,12 @@ public sealed partial class ChatForm
                     _conversation.SystemPrompt = text;
                 }
 
+                // The last connection as each side holds it, the window's and the file's (the second look at 6c130610,
+                // L3): another window may have connected elsewhere since.
                 ChangeSettings<ChatSettings>(settings =>
                 {
                     settings.Connections = [.. _settings.Connections];
-                    if (current)
+                    if (string.Equals(settings.LastConnection, old, StringComparison.OrdinalIgnoreCase))
                     {
                         settings.LastConnection = connection.Name;
                     }
@@ -224,11 +226,11 @@ public sealed partial class ChatForm
             return;
         }
 
-        var wasLast = string.Equals(_settings.LastConnection, name, StringComparison.OrdinalIgnoreCase);
+        // The last connection as each side holds it, the window's and the file's (the second look at 6c130610, L3).
         ChangeSettings<ChatSettings>(settings =>
         {
             settings.Connections = [.. _settings.Connections];
-            if (wasLast)
+            if (string.Equals(settings.LastConnection, name, StringComparison.OrdinalIgnoreCase))
             {
                 settings.LastConnection = string.Empty;
             }

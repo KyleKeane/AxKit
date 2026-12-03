@@ -122,8 +122,9 @@ public sealed class ClipSettings : HotkeySettings
     }
 
     /// <summary>
-    /// The settings file copied beside itself as <c>.bad</c> (CP-3.6), since the next save writes the empty history
-    /// over the one that could not be opened: on the computer or account it was kept on it can still be read. The
+    /// The settings file copied beside itself as <c>.bad</c> (CP-3.6), since the next change of the kept history writes
+    /// this window's, which started empty, over the one that could not be opened (the file itself was read, so its
+    /// changes are written, AX-5.3): on the computer or account it was kept on it can still be read. The
     /// copy holds the history only as the file did, encrypted. Once: not again while the copy is as new as the file.
     /// False when the copy is there already or cannot be made. Clear history removes it (CP-6.1).
     /// </summary>

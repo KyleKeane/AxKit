@@ -295,6 +295,41 @@ public sealed class ReportSenderTests : IDisposable
         Assert.Contains(first.ToString("D"), File.ReadAllText(_settings));
     }
 
+    /// <summary>A request that first does <paramref name="meanwhile"/>, as another window or program would while the run waits on the network, then finds no network.</summary>
+    private sealed class Meanwhile(Action meanwhile) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            meanwhile();
+            throw new HttpRequestException("The remote name could not be resolved");
+        }
+    }
+
+    [Fact]
+    public async Task A_run_whose_read_of_its_settings_failed_writes_none_of_them()
+    {
+        // The second look at 6c130610, H1: the file was held as the run read it and is free by its end; the run's
+        // defaults (a new reporter id, no block list) must not take the place of the file's.
+        Save("Held", "words");
+        File.WriteAllText(_settings, """{ "reporterId": "11111111-2222-3333-4444-555555555555", "lastSentUtc": "2026-11-01T00:00:00Z" }""");
+        var before = File.ReadAllBytes(_settings);
+        using var held = new FileStream(_settings, FileMode.Open, FileAccess.Read, FileShare.None);
+        var outcome = await ReportSender.SendUnsentAsync(_folder, _settings, "5.1.0", "tok", ReportSealTests.Keys.Public, new HttpClient(new Meanwhile(held.Dispose)), () => _now, CancellationToken.None);
+        Assert.Equal("no network", outcome.Reason);
+        Assert.Equal(before, File.ReadAllBytes(_settings));
+    }
+
+    [Fact]
+    public async Task The_files_reporter_id_stays_when_another_run_made_one_meanwhile()
+    {
+        // L4 of the same look: the run made an id of its own; another run's id reached the file first and stays.
+        Save("Two runs", "words");
+        var outcome = await ReportSender.SendUnsentAsync(_folder, _settings, "5.1.0", "tok", ReportSealTests.Keys.Public,
+            new HttpClient(new Meanwhile(() => File.WriteAllText(_settings, """{ "reporterId": "11111111-2222-3333-4444-555555555555" }"""))), () => _now, CancellationToken.None);
+        Assert.Equal("no network", outcome.Reason);
+        Assert.Equal(Guid.Parse("11111111-2222-3333-4444-555555555555"), ReportSender.ReporterId(_settings));
+    }
+
     [Theory]
     [InlineData("github_pat_11ABCDEF_example")]
     [InlineData("ghp_short")]

@@ -192,7 +192,9 @@
   `BlockedVersionReason`, and asked again after the day; `BlocklistIssuesUrl`, where a blocked install asks; the
   half-minute gap; each item sealed for the public key handed in, then posted
   under `ReportBody.IssueTitle` and marked Sent with its issue, or marked with the reason, `SealReason` for one that
-  could not be sealed, which is never sent plain; the first failure stops the run), `SendOutcome`; `ReporterToken` (RP-6.2): the token the release build
+  could not be sealed, which is never sent plain; the first failure stops the run; its settings written member by
+  member by `Keep`, never after a load that could not read the file, and never over a reporter id the file has),
+  `SendOutcome`; `ReporterToken` (RP-6.2): the token the release build
   embeds from `Reports/reporter.token`, `Encode` and `Decode` (the mixing `tools/reporter-token.ps1` repeats), null in
   a build without it. Tested in `ReportSenderTests`.
 - `AxKitHttp` (AX-11.11, 2026-11-07): the one place of axKit's own HTTP clients, with the User-Agent `AxKit/<version>`;

@@ -280,7 +280,11 @@ mode each is simply absent, and the window says so where the user would look for
   never writes a forgotten folder back; the window asks and Forget checks over the file's list as it is then, read
   fresh off the window's thread, so a folder another window forgot is not trusted here, and a file that cannot be read
   trusts nothing (the second look at 1efae85d, M1 and L1). A change that cannot be written is said once in the window
-  (AX-5.9) and is not kept beyond it: the next start reads the file as it is.
+  (AX-5.9) and is not kept beyond it: the next start reads the file as it is. A yes the file did not take counts for
+  the start it was given for and for no other: that start goes on with the window's list instead of reading the file
+  again, which would ask once more without end, and every later start, in this folder or another, reads the file
+  (the second look at 6c130610, M2). A forget the file did not take is said as not done, "Trust of <folder> not
+  forgotten: the settings file could not be written", and the folder stays trusted (M1).
   Folders are compared without regard to case: a case-sensitive folder (one of WSL, or one git made so) is rare,
   and two folders of it that differ in case alone count as one (L5). The words are section 12's.
 - SM-7.2 **Nothing runs without the user's word that would have asked with the screen source.** The stream source

@@ -56,26 +56,42 @@ public static class ReportSender
     /// <summary>The install's reporter id (RP-6.3), made and kept on the first call.</summary>
     public static Guid ReporterId(string settingsFile)
     {
-        var settings = SettingsFile.Load<ReportSettings>(settingsFile, out _);
+        var settings = SettingsFile.Load<ReportSettings>(settingsFile, out var error);
         if (settings.ReporterId is not { } id || id == Guid.Empty)
         {
             id = Guid.NewGuid();
             settings.ReporterId = id;
-            Keep(settingsFile, settings);
+            Keep(settingsFile, settings, error);
         }
 
         return id;
     }
 
-    /// <summary>What a run holds of the sender's settings into their file, member by member (<see cref="SettingsFile.Change{T}"/>); a file not written is logged there.</summary>
-    private static void Keep(string settingsFile, ReportSettings settings) =>
+    /// <summary>
+    /// What a run holds of the sender's settings into their file, member by member (<see cref="SettingsFile.Change{T}"/>);
+    /// a file not written is logged there. Nothing when the run's load could not read the file (<paramref name="loadError"/>,
+    /// <see cref="SettingsFile.NotRead"/>): the run holds the defaults, which must not take the place of the file's
+    /// (the second look at 6c130610, H1). The file's reporter id stays when it has one (L4): the install keeps one id.
+    /// </summary>
+    private static void Keep(string settingsFile, ReportSettings settings, string? loadError)
+    {
+        if (SettingsFile.NotRead(loadError))
+        {
+            return;
+        }
+
         SettingsFile.Change<ReportSettings>(settingsFile, file =>
         {
-            file.ReporterId = settings.ReporterId;
+            if (file.ReporterId is not { } kept || kept == Guid.Empty)
+            {
+                file.ReporterId = settings.ReporterId;
+            }
+
             file.Blocklist = settings.Blocklist;
             file.BlocklistReadUtc = settings.BlocklistReadUtc;
             file.LastSentUtc = settings.LastSentUtc;
         });
+    }
 
     /// <summary>
     /// Sends every unsent report of the folder (RP-6.7), each sealed for <paramref name="publicKey"/> before the
@@ -101,7 +117,7 @@ public static class ReportSender
         }
 
         var now = clock?.Invoke() ?? DateTime.UtcNow;
-        var settings = SettingsFile.Load<ReportSettings>(settingsFile, out _);
+        var settings = SettingsFile.Load<ReportSettings>(settingsFile, out var loadError);
         if (settings.ReporterId is not { } reporter || reporter == Guid.Empty)
         {
             reporter = Guid.NewGuid();
@@ -110,7 +126,7 @@ public static class ReportSender
 
         if (settings.LastSentUtc is { } lastSent && now - lastSent < MinimumGap && now >= lastSent)
         {
-            Keep(settingsFile, settings);
+            Keep(settingsFile, settings, loadError);
             return new SendOutcome(0, unsent.Count, GapReason, null);
         }
 
@@ -123,7 +139,7 @@ public static class ReportSender
         {
             var reason = GitHubIssues.ReasonOf(ex);
             Mark(unsent, reason);
-            Keep(settingsFile, settings);
+            Keep(settingsFile, settings, loadError);
             return new SendOutcome(0, unsent.Count, reason, null);
         }
 
@@ -133,7 +149,7 @@ public static class ReportSender
         {
             var blocked = blocklist.BlocksReporter(reporter) ? BlockedInstallReason : BlockedVersionReason;
             Mark(unsent, blocked);
-            Keep(settingsFile, settings);
+            Keep(settingsFile, settings, loadError);
             return new SendOutcome(0, unsent.Count, blocked, null);
         }
 
@@ -191,7 +207,7 @@ public static class ReportSender
             }
         }
 
-        Keep(settingsFile, settings);
+        Keep(settingsFile, settings, loadError);
         return new SendOutcome(sent, unsent.Count - sent, stopped, last);
     }
 

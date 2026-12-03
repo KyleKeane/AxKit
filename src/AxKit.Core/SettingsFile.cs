@@ -44,6 +44,13 @@ public static class SettingsFile
         error.Contains(NotUnderstood, StringComparison.Ordinal) ? PartlyReadHeading : NotReadHeading;
 
     /// <summary>
+    /// Whether a load's error says the file could not be read at all (<see cref="NotReadHeading"/>): what was loaded is
+    /// the defaults, and nothing of it may be written over the file, a list least of all (AX-5.3; the second look at
+    /// 6c130610, H1: a held file freed after the load had its history written over by the window's empty one).
+    /// </summary>
+    public static bool NotRead(string? error) => error is not null && Heading(error) == NotReadHeading;
+
+    /// <summary>
     /// What a window says, once in its run, when a change of its settings could not be written (AX-5.9; repairs.md
     /// R-63); the log holds every failure with its reason.
     /// </summary>

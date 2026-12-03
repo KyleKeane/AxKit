@@ -846,6 +846,19 @@ cause was not found, and the script now waits a second before it types. Still ow
 1. By ear, in axChatLocal: Session, Connections, the rename of a connection, and the new name typed the moment the
    form opens: every letter is in the field, and Enter says the name as typed.
 
+## Owed: a settings file that was not read or not written (batch Q2b's fix round, 2026-12-02)
+
+The second look at 6c130610 (`docs/axKit/SPEC.md` AX-5.3; `docs/axClaude/stream-mode.md` SM-7.1): a window whose
+load could not read its settings file writes nothing into it while open; axClaude's forget of a folder's trust that
+the file did not take is said as not done, and a yes it did not take starts Claude Code that once; axFile writes its
+last folder after it says the folder. Held by `SettingsChangeTests`, `ReportSenderTests` and
+`tests/scripts/axClaude/84-stream-trust-not-written.txt`, played on the hidden desktop; nothing was heard. Still owed:
+
+1. By ear, in axClaude over the stream, with axClaude.json read-only: Session, Forget this folder's trust says "Trust
+   of <folder> not forgotten: the settings file could not be written" after the system line that the settings could
+   not be saved.
+2. By ear, in axFile: Enter on a folder says the folder, its count and the entry as before.
+
 ## Owed: a text field keeps its caret when the focus comes back (2026-12-02)
 
 The maintainer's report of 2026-12-02 (`docs/axKit/SPEC.md` AX-8.9): after the window had set a field's text, the

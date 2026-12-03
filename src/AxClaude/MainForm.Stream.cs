@@ -745,8 +745,13 @@ internal sealed partial class MainForm
             + $"Start Claude Code in {PathName.Of(folder)} only if you trust what is in that folder. Your yes is remembered for this folder; Session, Forget this folder's trust, takes it back.\n{folder}",
             "&Start Claude Code", () =>
             {
-                ChangeFolderTrust(folder, trust: true);
+                // A yes the settings file did not take counts for this start alone (the second look at 6c130610, M2):
+                // the window's list holds it, and the start uses that list instead of reading the file again, which
+                // would ask once more without end. Any later start reads the file afresh (StartStream clears the flag;
+                // so does the line after the start, for a start that ended before StartStream).
+                _trustRead = !ChangeFolderTrust(folder, trust: true);
                 StartClaude();
+                _trustRead = false;
             },
             "&Do not start", () =>
             {
@@ -761,9 +766,10 @@ internal sealed partial class MainForm
     /// <summary>
     /// A folder trusted or its trust forgotten (CC-D5): one change, made on this window's list and on the list as the
     /// settings file has it at the change (the second look at 1efae85d, L1), so that another window's trust or
-    /// forgetting since is kept and this window's old list never writes a forgotten folder back.
+    /// forgetting since is kept and this window's old list never writes a forgotten folder back. False when the file
+    /// was not written (the not-written line said once, as for any change).
     /// </summary>
-    private void ChangeFolderTrust(string folder, bool trust) => ChangeSettings<AppSettings>(settings => settings.Trust(folder, trust));
+    private bool ChangeFolderTrust(string folder, bool trust) => ChangeSettings<AppSettings>(settings => settings.Trust(folder, trust));
 
     /// <summary>
     /// Session, Forget this folder's trust (CC-D5): the window's folder asks again before Claude Code starts in it over
@@ -791,8 +797,11 @@ internal sealed partial class MainForm
                     return;
                 }
 
-                ChangeFolderTrust(folder, trust: false);
-                Announce($"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream", true);
+                // M1 of the second look at 6c130610: a forget the file did not take is never said as done, since the
+                // next start reads the file and trusts the folder all the same.
+                Announce(ChangeFolderTrust(folder, trust: false)
+                    ? $"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream"
+                    : $"Trust of {PathName.Of(folder)} not forgotten: the settings file could not be written", true);
             });
         });
     }

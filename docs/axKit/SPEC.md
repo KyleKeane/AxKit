@@ -436,8 +436,13 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   not be read, so the defaults are used." only of a file nothing could be taken from (`SettingsFile.Heading`). A file that is
   there and cannot be opened (another program holds it: a sync client, a backup, a virus scanner) is tried again
   three times, a tenth of a second apart; if it still cannot be opened, the defaults serve that run, and they are
-  never written over it: a change reads the file again and writes only the setting it is about, and refuses while
-  the file still cannot be read (AX-5.7, AX-5.9).
+  never written over it. A window whose own load could not read the file (it could not be opened, or holds nothing
+  a setting could be taken from) writes nothing into it for as long as it is open, even after the file is free or
+  mended: its changes last until it closes and are not written, the not-written sentence of AX-5.9 is said once,
+  and its place is not kept as it closes (`WindowSettings.ChangeIfRead`, `SettingsFile.NotRead`; the second look at
+  6c130610, H1: such a window's empty history and lists had been written over the file's). The report sender keeps
+  the same rule for its own file. A file one or more of whose values did not read was read, and its changes are
+  written (AX-5.7, AX-5.9).
 - AX-5.4 The first start after the rename (B-16, 5.0.0) moves what Axit, the bundle's name up to 4.0.0, kept in
   `%APPDATA%\Axit` and `%LOCALAPPDATA%\Axit` into the AxKit folders (`AppPaths.TakeOverOldFolders`, called by `Program`
   before anything reads a setting), entry by entry: a file the new folder lacks is moved, one it has stays, a subfolder
@@ -482,7 +487,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     axGIT's trusted repositories, axStart's start counts, axTask's accepted actions, axTerminal's removal of a shell),
     so that another window's entries stay. A window does not take the other's change into its own memory, so it
     shows it only after its next start.
-  - Closing a window writes its place and nothing else; a setting is written where it is set.
+  - Closing a window writes its place and nothing else; a setting is written where it is set. A window whose own load
+    could not read the file writes neither (AX-5.3).
   - Each settings class puts what it reads in order (its `Sanitize`, the migrations among it) on every fresh read,
     the change's included. A member the file holds that this version does not know is kept (AX-5.8).
   - A file that could not be opened, or holds no JSON object, is never replaced: the change writes nothing and the
@@ -499,7 +505,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   settings and the reports' settings are not on that base and keep only what they know.
 - AX-5.9 **A settings file that cannot be written is said** (2026-11-16, `repairs.md` R-63). When a change cannot be
   written (a read-only file, a full disk, a folder that refuses, a file another program holds or that does not read,
-  another window's change that does not end within two seconds), the window says once in its run, as a notice, or as
+  another window's change that does not end within two seconds; and every change of a window whose own load could not
+  read the file, AX-5.3), the window says once in its run, as a notice, or as
   a system line in the console windows: "Settings could not be saved: the settings file could not be read or
   written. What you change lasts until this window closes." (`SettingsFile.NotWritten`), and goes on with its own
   value. Every failure is logged with its reason; the close of a window says nothing. Until 2026-11-16 the failure

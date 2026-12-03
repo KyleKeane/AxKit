@@ -1486,7 +1486,7 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     protected virtual bool SavesWindowPlace => true;
 
-    /// <summary>The window's place and state into the settings file as it closes, and nothing else of the settings (AX-5.7); a failure is logged, since a closing window has nothing left to say it in.</summary>
+    /// <summary>The window's place and state into the settings file as it closes, and nothing else of the settings (AX-5.7), unless the window's load could not read the file (AX-5.3); a failure is logged, since a closing window has nothing left to say it in.</summary>
     private void SaveWindow()
     {
         var bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
@@ -1498,7 +1498,7 @@ public abstract partial class AxKitForm : Form
             Height = bounds.Height,
             Maximized = WindowState == FormWindowState.Maximized,
         };
-        Settings.Change(SettingsPath, settings => settings.Window = placement);
+        Settings.ChangeIfRead(SettingsPath, _settingsError, settings => settings.Window = placement);
     }
 
     /// <summary>
@@ -1506,13 +1506,15 @@ public abstract partial class AxKitForm : Form
     /// it reads from, and then on the settings file as it is now (<see cref="WindowSettings.Change"/>), so that the file
     /// gains exactly what this change touched and keeps everything another window wrote. The change sets only the
     /// members it is about, and a list whole from a copy of the window's own, never by an index: it runs twice. A
-    /// change that could not be written (the file held, unreadable or read-only) is said once in the window's run
-    /// (AX-5.9, <see cref="SettingsNotSaved"/>), and the window goes on with its own value; false then.
+    /// window whose own load could not read the file writes nothing (<see cref="WindowSettings.ChangeIfRead"/>, AX-5.3:
+    /// its lists are the defaults' and would take the place of the file's). A change that could not be written (that
+    /// window's, or the file held, unreadable or read-only) is said once in the window's run (AX-5.9,
+    /// <see cref="SettingsNotSaved"/>), and the window goes on with its own value; false then.
     /// </summary>
     protected bool ChangeSettings<T>(Action<T> change) where T : WindowSettings
     {
         change((T)Settings);
-        if (Settings.Change(SettingsPath, settings => change((T)settings)))
+        if (Settings.ChangeIfRead(SettingsPath, _settingsError, settings => change((T)settings)))
         {
             return true;
         }

@@ -73,7 +73,45 @@ public sealed class SettingsChangeTests
         closing = closing[..closing.IndexOf("base.OnFormClosing(e);", StringComparison.Ordinal)];
         Assert.Contains("SaveWindow();", closing, StringComparison.Ordinal);
         Assert.DoesNotContain("ChangeSettings", closing, StringComparison.Ordinal);
-        Assert.Contains("Settings.Change(SettingsPath, settings => settings.Window = placement);", form, StringComparison.Ordinal);
+        Assert.Contains("Settings.ChangeIfRead(SettingsPath, _settingsError, settings => settings.Window = placement);", form, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_window_whose_load_could_not_read_the_file_never_writes_its_lists_over_it()
+    {
+        // The second look at 6c130610, H1: another program held the file as the window started, so the window holds
+        // the defaults; the file is free again at its first change, and that change must leave it as it was.
+        using var temp = new TempFolder("axkit-settings-change");
+        var path = AnotherWindowsFile(temp);
+        var before = File.ReadAllBytes(path);
+        EditorSettings mine;
+        string? error;
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            mine = EditorSettings.Load(path, out error);
+        }
+
+        Assert.True(SettingsFile.NotRead(error));
+        Assert.Empty(mine.RecentFiles);
+        mine.RememberFile(@"C:\new.md");
+        Assert.False(mine.ChangeIfRead(path, error, settings => ((EditorSettings)settings).RecentFiles = [.. mine.RecentFiles]));
+        Assert.False(mine.ChangeIfRead(path, error, settings => settings.Window = new WindowPlacement { X = 1, Y = 2, Width = 800, Height = 600 }));
+        Assert.Equal(before, File.ReadAllBytes(path));
+        Assert.False(File.Exists(path + ".bad"));
+
+        // A load that read the file still writes, and so does one that lost a value alone (R-52: the file is in use).
+        var read = EditorSettings.Load(path, out var none);
+        Assert.Null(none);
+        Assert.True(read.ChangeIfRead(path, none, settings => ((EditorSettings)settings).RecentFiles = [@"C:\new.md", @"C:\theirs.md"]));
+        Assert.Equal([@"C:\new.md", @"C:\theirs.md"], EditorSettings.Load(path, out _).RecentFiles);
+        Assert.False(SettingsFile.NotRead($"{path}: {SettingsFile.NotUnderstood}: fontSize."));
+        Assert.True(read.ChangeIfRead(path, $"{path}: {SettingsFile.NotUnderstood}: fontSize.", settings => settings.FontBold = true));
+        Assert.True(EditorSettings.Load(path, out _).FontBold);
+
+        // The window base asks it for every change and for the close (read off the source, as no test makes a window).
+        var form = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.cs"));
+        Assert.Contains("Settings.ChangeIfRead(SettingsPath, _settingsError, settings => change((T)settings))", form, StringComparison.Ordinal);
+        Assert.DoesNotContain("Settings.Change(SettingsPath", form, StringComparison.Ordinal);
     }
 
     /// <summary>

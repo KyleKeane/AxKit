@@ -194,6 +194,52 @@ public sealed class SettingsFileTests
     }
 
     [Fact]
+    public void A_change_that_throws_writes_nothing_and_lets_go_of_the_lock()
+    {
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("sample.json", """{ "name": "first" }""");
+        Assert.Throws<InvalidOperationException>(() => SettingsFile.Change<SampleSettings>(path, settings =>
+        {
+            settings.Name = "half";
+            throw new InvalidOperationException("the change failed");
+        }));
+        Assert.Equal("""{ "name": "first" }""", File.ReadAllText(path));
+
+        // Another thread takes the lock at once: a lock still held would keep it waiting the full two seconds, for false.
+        var written = false;
+        var other = new Thread(() => written = SettingsFile.Change<SampleSettings>(path, settings => settings.Name = "second"));
+        other.Start();
+        other.Join();
+        Assert.True(written);
+        Assert.Equal("second", SettingsFile.Load<SampleSettings>(path, out _).Name);
+    }
+
+    [Fact]
+    public void A_lock_whose_holder_ended_without_letting_go_is_taken()
+    {
+        // FileMutex.Held: a mutex abandoned by a thread or process that ended holding it counts as taken by the waiter
+        // (Windows hands it over with the AbandonedMutexException), so the change is made and written.
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("sample.json", """{ "name": "first" }""");
+        var holder = new Thread(() =>
+        {
+            var mutex = new Mutex(false, SettingsFile.MutexName(path));
+            mutex.WaitOne();
+            // The thread ends holding it: abandoned.
+        });
+        holder.Start();
+        holder.Join();
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Name = "second"));
+        Assert.Equal("second", SettingsFile.Load<SampleSettings>(path, out _).Name);
+        // And let go after that change: another thread's next one is made too.
+        var written = false;
+        var other = new Thread(() => written = SettingsFile.Change<SampleSettings>(path, settings => settings.Size = 9));
+        other.Start();
+        other.Join();
+        Assert.True(written);
+    }
+
+    [Fact]
     public void A_file_that_cannot_be_written_gives_false_and_stays_as_it_was()
     {
         // R-63 (AX-5.9): a read-only file refuses the change; the window says it once (SettingsFile.NotWritten).
