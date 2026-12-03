@@ -751,15 +751,25 @@ function Test-RowPath([string]$full, $row) {
     if (-not $full) { return $false }
     if (-not [regex]::IsMatch($full, (Get-Quick $row), 'IgnoreCase')) { return $false }
     $inRepo = Test-Under $full $repo
-    $hit = $false
+    $hits = New-Object System.Collections.Generic.List[string]
     foreach ($rule in (Get-Rules $row 'paths')) {
         if ($inRepo -and (Test-AboveRepo $rule)) { continue }
-        if (Test-Rule $full $rule) { $hit = $true; break }
+        if (Test-Rule $full $rule) { $hits.Add($rule) }
     }
-    if (-not $hit) { return $false }
+    if ($hits.Count -eq 0) { return $false }
     foreach ($rule in (Get-Rules $row 'exceptPaths')) {
         if ($inRepo -and (Test-AboveRepo $rule)) { continue }
-        if (Test-Rule $full $rule) { return $false }
+        if (-not (Test-Rule $full $rule)) { continue }
+        # The narrower place wins: an exception for a folder (the temporary folder) does not cover a guarded folder
+        # inside it (the management lists beside the push check's clean copy, which lies under the temporary folder).
+        $narrower = $false
+        if ($rule.EndsWith('\**') -and -not $rule.StartsWith('**')) {
+            $folder = $rule.Substring(0, $rule.Length - 3)
+            foreach ($hit in $hits) {
+                if ($hit.EndsWith('\**') -and -not $hit.StartsWith('**') -and $hit.StartsWith($folder + '\', [StringComparison]::OrdinalIgnoreCase)) { $narrower = $true; break }
+            }
+        }
+        if (-not $narrower) { return $false }
     }
     return $true
 }
