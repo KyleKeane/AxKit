@@ -40,8 +40,20 @@ public sealed class TranscriptViewTests
         view.Sync([new Line(1, LineKind.Plain, "first line")]);
         other.Focus();
         Application.DoEvents();
-        view.Focus();
-        Application.DoEvents();
+        // The focus is asked for until it is there, for five seconds at most: in a full run, with every other test
+        // class at work beside this one, the first asking was once not answered in time (the push check of 2026-12-02).
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        while (!view.Focused && waited.ElapsedMilliseconds < 5000)
+        {
+            form.Activate();
+            view.Focus();
+            Application.DoEvents();
+            if (!view.Focused)
+            {
+                Thread.Sleep(20);
+            }
+        }
+
         if (!view.Focused)
         {
             return "the view did not get the focus on the test's desktop";

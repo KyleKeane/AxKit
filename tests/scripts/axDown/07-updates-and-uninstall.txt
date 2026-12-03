@@ -17,6 +17,8 @@ expect commands "Check for updates (axKit
 menu Version
 expect state "notice":"axKit
 expect state Latest release on GitHub: not checked yet
+# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
 keys escape
 expect focus a.md
 # Goal: Check for updates
@@ -24,10 +26,14 @@ expect focus a.md
 # the notice says GitHub could not be reached and the window logs an ERROR, which fails the run.
 menu Check for updates (axKit
 expect state "notice":"Check for updates"
+# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
 keys escape
 expect focus a.md
 # Check: Version names the latest release after the check
 menu Version
 expect state Latest release on GitHub: axKit
 expect state Releases: https://github.com/KyleKeane/AxKit/releases
+# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
 keys escape

@@ -68,6 +68,8 @@ menu Words that keep a reply line silent
 expect state "notice":"Words that keep a reply line silent"
 expect focus Words that keep a reply line silent
 type pelican; walrus
+# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
 keys enter
 expect said 2 words keep a line silent
 expect focus Message to Claude
@@ -87,6 +89,8 @@ expect text pelican feathers
 # The field emptied: every line spoken again.
 menu Words that keep a reply line silent
 expect focus Words that keep a reply line silent
+# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
 keys ctrl+a delete enter
 expect said Every reply line is spoken
 # Check: Every reply line is spoken again

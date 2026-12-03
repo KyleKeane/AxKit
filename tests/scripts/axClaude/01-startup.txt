@@ -27,6 +27,8 @@ keys shift+tab
 expect focus Conversation
 keys shift+tab
 expect focus "role":"List"
+# The focus coming back to a notice's list holds its keys for a second again (bundle AX-6.4, KeyHold of 2026-11-27).
+wait 1100
 keys enter
 expect said Ready
 expect focus Message to Claude

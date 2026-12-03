@@ -196,6 +196,8 @@ keys shift+f3
 expect focus "name":"Keyboard shortcuts"
 keys ctrl+f
 expect state "notice":"Find"
+# A notice opened after another closed holds its keys for a second (bundle AX-6.4, KeyHold of 2026-11-27).
+wait 1100
 keys escape
 expect state "notice":"Keyboard shortcuts"
 expect focus Keyboard shortcuts

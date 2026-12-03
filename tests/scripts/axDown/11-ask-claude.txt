@@ -17,6 +17,8 @@ expect focus notes.md
 # AH-1.3: off, Shift+F1 opens the reminder at once; Not now (Escape) leaves Claude off and asks nothing.
 do Ask about this window
 expect state "notice":"Before Claude helps in axKit"
+# A notice that comes by itself holds Escape for its first second, as it holds Enter (bundle AX-6.4, 2026-11-27).
+wait 1100
 keys escape
 expect said ! Claude stays off
 expect focus notes.md

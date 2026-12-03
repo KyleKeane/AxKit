@@ -21,5 +21,7 @@ keys alt+s
 expect spoken Save history
 keys f1
 expect state "notice":"Command palette"
+# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
 keys escape
 expect focus Expression

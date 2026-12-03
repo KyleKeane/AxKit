@@ -77,6 +77,8 @@ keys tab
 expect focus Close anyway
 keys tab
 expect focus Keep working
+# A notice that comes by itself holds Escape for its first second, as it holds Enter (bundle AX-6.4, 2026-11-27).
+wait 1100
 keys escape
 expect state "notice":null
 expect focus Message to Claude
@@ -94,6 +96,8 @@ expect focus and a message you sent is still waiting for it
 # close step comes first: it asks the same question again, and Enter then answers it.)
 close
 expect state "notice":"Close axClaude?"
+# A notice that comes by itself holds Enter for its first second (bundle AX-6.4, 2026-11-27).
+wait 1100
 keys enter
 wait 3000
 # Goal: Carry on the conversation after closing
