@@ -10,9 +10,10 @@ public sealed record ObeyedFile(string Path, string Hash);
 /// <summary>
 /// The files in Claude's working folder that can make Claude Code run something by itself and that axKit did not
 /// write (docs/axKit/ai-help.md AH-7.8; repairs.md R-54): found by name and place alone, each with a hash, and
-/// compared with what the user accepted: since 2026-12-02 one agreement per file in the bundle's consent file (bundle
-/// AX-11.5a, <see cref="Consent"/>; the file ai-folder-files.json until then, passed over now), its hash the
-/// agreement's mark, a plain file (bundle AX-5.6). Pure but for the files it is given; no network, no reasoning. What counts:
+/// compared with what the user accepted: one agreement per working folder in the bundle's consent file (bundle
+/// AX-11.5a, <see cref="Consent"/>; the file ai-folder-files.json until 2026-12-02 and one agreement per file until the
+/// second look at 2032522e, both passed over now), its mark one hash over all the files, a plain file (bundle AX-5.6).
+/// Pure but for the files it is given; no network, no reasoning. What counts:
 /// <c>.mcp.json</c>; <c>.claude\settings.json</c> and <c>.claude\settings.local.json</c> only for their
 /// <c>hooks</c> member (or when they are no JSON), since their other members are the user's answers and change in
 /// normal use; every file under <c>.claude\skills</c>, <c>commands</c>, <c>output-styles</c>, <c>plugins</c>,
@@ -97,34 +98,43 @@ public static class AiFolderCheck
     /// <summary>The app the accepted files are kept under in the consent file: AI help's, whose working folder this is.</summary>
     public const string ConsentApp = "AI help";
 
-    /// <summary>What the agreement for one file is for, in the words About, Licence lists it with: the file's full path in the working folder.</summary>
-    public static string AcceptanceTarget(string folder, string path) =>
-        "a file of Claude's working folder, " + Path.Combine(Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)), path);
+    /// <summary>What the one agreement of a working folder is for, in the words About, Licence lists it with: the folder's full path.</summary>
+    public static string AcceptanceTarget(string folder) =>
+        "the files of Claude's working folder, " + Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
 
-    /// <summary>The obeyed files the consent file does not hold an agreement for with the hash they have now, read now: new ones and changed ones.</summary>
-    public static IReadOnlyList<ObeyedFile> NewOrChanged(string folder, string consentFile, IReadOnlyList<(string Path, string Text)> written)
+    /// <summary>
+    /// The agreement's mark: one SHA-256 in hex over every obeyed file's path and hash, a line each, in the ordinal order
+    /// of their paths. Any file changed, added or gone gives another mark.
+    /// </summary>
+    public static string Mark(IReadOnlyList<ObeyedFile> files)
     {
-        var agreed = Consent.Read(consentFile);
-        return Obeyed(folder, written)
-            .Where(file => !Consent.Given(agreed, ConsentApp, AcceptanceTarget(folder, file.Path), file.Hash))
-            .ToList();
+        var text = new StringBuilder();
+        foreach (var file in files.OrderBy(file => file.Path, StringComparer.Ordinal))
+        {
+            text.Append(file.Path).Append('\t').Append(file.Hash).Append('\n');
+        }
+
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
     }
 
     /// <summary>
-    /// The user's "Start anyway and remember these files": one agreement for each file as it was shown, its hash the
-    /// mark, so that one changed since is named again. False when one could not be written; the answer still counts
-    /// for this start.
+    /// Every obeyed file of the folder, read now, unless the consent file holds the folder's agreement with the mark
+    /// they make now (<see cref="Mark"/>); none when there is none or the user accepted them as they are. Since the
+    /// second look at 2032522e (M1) one agreement for the folder, so after any change all of them are named again.
     /// </summary>
-    public static bool Accept(string folder, string consentFile, IReadOnlyList<ObeyedFile> files, string version, DateTime when)
+    public static IReadOnlyList<ObeyedFile> NotAccepted(string folder, string consentFile, IReadOnlyList<(string Path, string Text)> written)
     {
-        var all = true;
-        foreach (var file in files)
-        {
-            all &= Consent.Record(consentFile, ConsentApp, AcceptanceTarget(folder, file.Path), version, when, file.Hash);
-        }
-
-        return all;
+        var files = Obeyed(folder, written);
+        return files.Count == 0 || Consent.Given(consentFile, ConsentApp, AcceptanceTarget(folder), Mark(files)) ? [] : files;
     }
+
+    /// <summary>
+    /// The user's "Start anyway and remember these files": one agreement for the folder, its mark made of the files as
+    /// they were shown, so that any change since names them again. One write of the consent file. False when it could
+    /// not be written; the answer still counts for this start.
+    /// </summary>
+    public static bool Accept(string folder, string consentFile, IReadOnlyList<ObeyedFile> files, string version, DateTime when) =>
+        Consent.Record(consentFile, ConsentApp, AcceptanceTarget(folder), version, when, Mark(files));
 
     /// <summary>
     /// The notice's text (AH-7.8): how many, their names one a line (the first <see cref="NamesShown"/>), that
@@ -150,7 +160,7 @@ public static class AiFolderCheck
         text.Append(files.Count == 1
             ? "Claude Code would obey it from its start. It may be your own. "
             : "Claude Code would obey them from its start. They may be your own. ");
-        text.Append("Open the folder shows the folder in axFile. Start anyway starts the conversation and does not ask again until one of these files changes or a new one comes. Cancel starts nothing.");
+        text.Append("Open the folder shows the folder in axFile. Start anyway starts the conversation and does not ask again until one of these files changes or goes, or a new one comes. Cancel starts nothing.");
         return text.ToString();
     }
 

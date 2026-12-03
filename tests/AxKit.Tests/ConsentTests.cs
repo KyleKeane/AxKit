@@ -63,28 +63,76 @@ public sealed class ConsentTests
         }
     }
 
-    /// <summary>The file's own bound (2026-12-02, in place of axTask's 500): the newest <see cref="Consent.MaxItems"/> agreements, the oldest going first.</summary>
+    /// <summary>
+    /// The file's own bound (2026-12-02, in place of axTask's 500): the newest <see cref="Consent.MaxItems"/> agreements
+    /// with a mark, the oldest going first; an agreement without a mark (a first connection, an update's terms, the
+    /// reports, a folder for Claude Code) is never pushed out, older than all of them though it is (the second look at
+    /// 2032522e, M1).
+    /// </summary>
     [Fact]
-    public void The_file_keeps_its_newest_agreements_to_a_bound_the_oldest_going_first()
+    public void The_file_keeps_its_newest_marked_agreements_to_a_bound_and_every_unmarked_one()
+    {
+        using var temp = new AxKit.TestShared.TempFolder("axkit-consent");
+        var file = temp.File("consent.json", "{}");
+        string[] unmarked = ["Claude Code", "axKit 6.0.0", "GitHub, encrypted reports", "Claude Code in the folder C:\\work"];
+        AxKit.TestShared.SettingsText.Change(file, whole =>
+        {
+            var items = new System.Text.Json.Nodes.JsonArray();
+            foreach (var target in unmarked)
+            {
+                items.Add(new System.Text.Json.Nodes.JsonObject { ["app"] = "axClaude", ["target"] = target, ["version"] = "1", ["when"] = "2026-12-01T00:00:00" });
+            }
+
+            for (var i = 0; i < Consent.MaxItems; i++)
+            {
+                items.Add(new System.Text.Json.Nodes.JsonObject { ["app"] = "axTask", ["target"] = "an action of a list, " + i, ["version"] = "1", ["when"] = "2026-12-02T00:00:00", ["mark"] = "M" + i });
+            }
+
+            whole["items"] = items;
+        });
+        Assert.True(Consent.Given(file, "axTask", "an action of a list, 0", "M0"));
+        Assert.True(Consent.Record(file, "axTask", "the newest", "1", new DateTime(2026, 12, 2), "N"));
+        Assert.Equal(Consent.MaxItems + unmarked.Length, Consent.Read(file).Count);
+        Assert.False(Consent.Given(file, "axTask", "an action of a list, 0", "M0"));
+        Assert.True(Consent.Given(file, "axTask", "an action of a list, 1", "M1"));
+        Assert.True(Consent.Given(file, "axTask", "the newest", "N"));
+        Assert.All(unmarked, target => Assert.True(Consent.Given(file, "axClaude", target)));
+
+        // One more without a mark pushes nothing out.
+        Assert.True(Consent.Record(file, "axGIT", "Git", "1", new DateTime(2026, 12, 2)));
+        Assert.Equal(Consent.MaxItems + unmarked.Length + 1, Consent.Read(file).Count);
+        Assert.True(Consent.Given(file, "axTask", "an action of a list, 1", "M1"));
+    }
+
+    /// <summary>
+    /// The second look at 2032522e, L2: one agreement that does not read (a date made a word) costs itself alone; the
+    /// others count, and the next yes keeps them in the file.
+    /// </summary>
+    [Fact]
+    public void An_agreement_that_does_not_read_costs_itself_alone()
     {
         using var temp = new AxKit.TestShared.TempFolder("axkit-consent");
         var file = temp.File("consent.json", "{}");
         AxKit.TestShared.SettingsText.Change(file, whole =>
         {
             var items = new System.Text.Json.Nodes.JsonArray();
-            for (var i = 0; i < Consent.MaxItems; i++)
+            for (var i = 0; i < 50; i++)
             {
-                items.Add(new System.Text.Json.Nodes.JsonObject { ["app"] = "axTask", ["target"] = "an action of a list, " + i, ["version"] = "1", ["when"] = "2026-12-02T00:00:00" });
+                items.Add(new System.Text.Json.Nodes.JsonObject { ["app"] = "axClaude", ["target"] = "Claude Code in the folder C:\\w" + i, ["version"] = "1", ["when"] = i == 7 ? "a word" : "2026-12-02T00:00:00" });
             }
 
+            items.Add(null);
+            items.Add(new System.Text.Json.Nodes.JsonObject { ["version"] = "1" });
             whole["items"] = items;
         });
-        Assert.True(Consent.Given(file, "axTask", "an action of a list, 0"));
-        Assert.True(Consent.Record(file, "axTask", "the newest", "1", new DateTime(2026, 12, 2)));
-        Assert.Equal(Consent.MaxItems, Consent.Read(file).Count);
-        Assert.False(Consent.Given(file, "axTask", "an action of a list, 0"));
-        Assert.True(Consent.Given(file, "axTask", "an action of a list, 1"));
-        Assert.True(Consent.Given(file, "axTask", "the newest"));
+        Assert.Equal(49, Consent.Read(file).Count);
+        Assert.False(Consent.Given(file, "axClaude", "Claude Code in the folder C:\\w7"));
+        Assert.True(Consent.Given(file, "axClaude", "Claude Code in the folder C:\\w8"));
+
+        Assert.True(Consent.Record(file, "axGIT", "Git", "1", new DateTime(2026, 12, 2)));
+        Assert.Equal(50, Consent.Read(file).Count);
+        Assert.True(Consent.Given(file, "axClaude", "Claude Code in the folder C:\\w49"));
+        Assert.True(Consent.Given(file, "axGIT", "Git"));
     }
 
     [Fact]

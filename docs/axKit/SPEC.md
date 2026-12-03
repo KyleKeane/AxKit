@@ -1902,8 +1902,9 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   - The AI tools (AX-9, `docs/axKit/mcp.md`): no agreement of this kind since 2026-12-02 (MC-6.4, the maintainer's
     decision: the two switches are the permission). The notice of Turn on says what the first switch allows and
     that what an AI tool does with what it reads is under its maker's terms. Until then the pairing notice of each
-    tool carried the check box; an agreement it left in consent.json means nothing now, and About, Consents
-    still lists and withdraws it.
+    tool carried the check box; an agreement it left in consent.json means nothing now. About, Licence lists it
+    (AX-11.8); it goes only when the file is edited or deleted, since the one take-back inside a window is axClaude's,
+    for its folder's trust (AX-11.5a).
   - Every window, axKit menu, AI tools, Add axKit to Claude Code (MC-6.8): it runs Claude Code's program (`claude mcp
     add`), so the agreement for Claude Code comes first, under the window's own app (2026-11-02).
   - A program installed from Install it now (AX-2.9) is agreed to in the same step, under the name the app connects to
@@ -1925,8 +1926,12 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
     that does not last.
   - axTask: "an action of a list, <the first 8 letters of its mark>", with the whole mark (the SHA-256 of the list's
     folder and the action's whole text) as its mark (docs/axTask/SPEC.md TK-7a.3; `ListActions.Accepted`, `ListActions.Accept`).
-  - AI help: "a file of Claude's working folder, <full path>", with the file's content's mark (docs/axKit/ai-help.md;
-    `AiFolderCheck`).
+  - AI help: "the files of Claude's working folder, <full path of the folder>", one agreement for the folder, its mark
+    one SHA-256 over every obeyed file's path and content hash in the ordinal order of the paths (docs/axKit/ai-help.md
+    AH-7.8; `AiFolderCheck.Mark`, `AiFolderCheck.NotAccepted`, `AiFolderCheck.Accept`). Any of them changed, added or
+    removed gives another mark, and the notice names them all again (the second look at 2032522e, M1: one agreement a
+    file had frozen the window for seconds at a few hundred files and pushed the other agreements out of the file).
+    The yes is one write, off the window's thread.
   The record gained one member for it, `mark` (written only when there is one): an agreement with a mark counts only
   for the same mark, so a changed file, another `.git` at the path or a changed action is asked about again, and a
   new yes for the same target replaces the old one. Every decision reads the file fresh at the moment it decides,
@@ -1936,7 +1941,15 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   the consent file could not be written. It counts this once, and you are asked again next time.", `Consent.NotKept`;
   axClaude a system line, axGIT and axTask a notice, AI help only its log, as before, since its window is hidden then)
   and counts for the one start or run it was given for; a take-back the file did not take is said as not done. The
-  file keeps its newest 1000 agreements, the oldest going first (`Consent.MaxItems`); axTask's own cap of 500 is gone.
+  file keeps its newest 1000 agreements with a mark, the oldest with a mark going first (`Consent.MaxItems`); an
+  agreement without one (an access layer's first connection, an update's terms, the reports, a folder for Claude
+  Code) is never counted nor pushed out (the second look at 2032522e, M1); axTask's own cap of 500 is gone. Each
+  agreement is read alone: one that does not read (a date made a word) is asked again and left out at the next
+  write, and every other counts and is kept (L2). The list holds folder, repository and file paths, so it is not
+  for the AI tools: About, Licence is withheld from them (`CommandPalette.NeverForAiTools`), and while its notice is
+  open (`Notice.NotForAiTools`) the state and a run's answer give its title alone, the text answer gives nothing, and
+  what the window says then is not kept for `axkit_window_said` (docs/axKit/mcp.md MC-6.5). A question to Claude about
+  the window (AH-6.2) and a report (RP-4.2) never held it: they carry a notice's title alone.
   An older settings file's member (axClaude's `trustedFolders`, axGIT's `trusted` and `trustedRepositories`, axTask's
   `acceptedActionKeys`) and the file `ai-folder-files.json` are passed over: they count for nothing and are never
   written again, and no yes is carried over (each is asked once more). Left where they are, as the user's own lists or
@@ -1961,10 +1974,14 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   one line each ("axClaude, Claude Code, 29 October 2026, axKit 4.0.0"; "Update to axKit 4.0.0, 29 October 2026";
   and the yeses of AX-11.5a, such as "axClaude, Claude Code in the folder C:\Projects\notes, 2 December 2026, axKit
   5.10.0", "axGIT, Git in the repository C:\Projects\notes, …", "axTask, an action of a list, 1a2b3c4d, …" and "AI
-  help, a file of Claude's working folder, C:\Projects\notes\CLAUDE.md, …"),
-  "Nothing yet." when empty, and how to be asked again: delete consent.json in the settings folder. No menu of its
-  own (2026-10-31: a Consents submenu with Withdraw was built on 2026-10-29 and folded in here, to keep the controls
-  few).
+  help, the files of Claude's working folder, C:\Projects\Claude, …"),
+  "Nothing yet." when empty, and what deleting the file forgets, in one sentence: "Deleting consent.json in <the
+  settings folder> forgets every agreement at once: each program's first connection, each update's terms, the
+  reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working
+  folder, so that each is asked again." No menu of its own (2026-10-31: a Consents submenu with Withdraw was built on
+  2026-10-29 and folded in here, to keep the controls few); About lists, the one take-back inside a window is
+  axClaude's Forget this folder's trust, and every other agreement goes by the file. About, Licence is never offered
+  to the AI tools, nor its text given to them (AX-11.5a).
 - AX-11.10 **The framing** (2026-10-31, the user's decision): axKit is presented as the tools its maker uses every day
   as a blind scientist, shared in case they help others, and never as a product or a service: no customers, no
   support, no warranty. The texts the user meets (the consent reminder, the update notice, F1's access layer line, the

@@ -266,7 +266,7 @@ public sealed class HelpForm : HotkeyForm
         PrepareWorkingFolder(folder);
         // HE-2.9: never a silent start in a folder with files Claude Code would obey and the user has not accepted;
         // the start waits for the user's next ask, which shows the notice.
-        if (AiFolderCheck.NewOrChanged(folder, AppPaths.ConsentFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files)
+        if (AiFolderCheck.NotAccepted(folder, AppPaths.ConsentFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files)
         {
             Log.Info($"The conversation not started ahead: {files.Count} files in Claude's working folder wait for the user's word");
             return;
@@ -356,7 +356,7 @@ public sealed class HelpForm : HotkeyForm
         }
 
         PrepareWorkingFolder(folder);
-        if (!accepted && AiFolderCheck.NewOrChanged(folder, AppPaths.ConsentFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files)
+        if (!accepted && AiFolderCheck.NotAccepted(folder,AppPaths.ConsentFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files)
         {
             AskAboutFiles(folder, files, message, shown);
             return;
@@ -369,8 +369,8 @@ public sealed class HelpForm : HotkeyForm
 
     /// <summary>
     /// HE-2.9 (`ai-help.md` AH-7.8): before Claude Code starts in a folder with files it would obey that axKit did
-    /// not write and the user has not accepted, this window comes up with the notice that names them. Open the
-    /// folder leaves the notice open; Start anyway remembers the files as they were named and starts; Cancel, the
+    /// not write and the user has not accepted as they are now, this window comes up with the notice that names them all. Open the
+    /// folder leaves the notice open; Start anyway remembers the files as they were named, one agreement, and starts; Cancel, the
     /// answer to Enter and Escape, starts nothing, and the window goes back out of sight when it was.
     /// </summary>
     private void AskAboutFiles(string folder, IReadOnlyList<ObeyedFile> files, string? message, bool shown)
@@ -380,14 +380,18 @@ public sealed class HelpForm : HotkeyForm
         ShowNotice(new Notice(AiFolderCheck.NoticeTitle, AiFolderCheck.NoticeText(files),
         [
             new OverlayChoice("&Open the folder", OpenAiWorkingFolder, StaysOpen: true),
-            new OverlayChoice("&Start anyway and remember these files", () =>
+            new OverlayChoice("&Start anyway and remember these files", () => Do(async () =>
             {
-                // Agreements in the consent file (bundle AX-11.5a). One the file did not take is logged there and
-                // counts for this start alone: the next start names the file again. Nothing is said, as before: this
+                // One agreement for the folder in the consent file (bundle AX-11.5a; the second look at 2032522e, M1),
+                // written off the window's thread as axGIT's trust is. One the file did not take is logged there and
+                // counts for this start alone: the next start names the files again. Nothing is said, as before: this
                 // window goes out of sight for the conversation.
-                AiFolderCheck.Accept(folder, AppPaths.ConsentFile, files, BundleInfo.Version, DateTime.Now);
-                OpenConversation(message, accepted: true);
-            }),
+                await Task.Run(() => AiFolderCheck.Accept(folder, AppPaths.ConsentFile, files, BundleInfo.Version, DateTime.Now));
+                if (!IsDisposed)
+                {
+                    OpenConversation(message, accepted: true);
+                }
+            })),
             new OverlayChoice("&Cancel", () =>
             {
                 Announce("Not started", true);

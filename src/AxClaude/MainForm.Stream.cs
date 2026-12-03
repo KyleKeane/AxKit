@@ -819,7 +819,8 @@ internal sealed partial class MainForm
     /// Session, Forget this folder's trust (CC-D5): the window's folder asks again before Claude Code starts in it over
     /// its stream. The agreement is asked of the consent file as it is now and taken back there, off the window's
     /// thread (M1 of the second look at 1efae85d): a folder trusted in another window since is forgotten, one forgotten
-    /// there is said to be not trusted.
+    /// there is said to be not trusted. A yes of this start the file did not take is taken back as well, on the
+    /// window's thread before the file is asked (L6 of the second look at 2032522e).
     /// </summary>
     private void ForgetFolderTrust()
     {
@@ -829,12 +830,28 @@ internal sealed partial class MainForm
             return;
         }
 
+        // A yes of this start that the consent file did not take, carried while the list of conversations waits, is
+        // taken back here too, so that the choice asks again (the second look at 2032522e, L6: it was said "not
+        // trusted" and the choice then started without asking).
+        var carried = _unsavedYes || _resuming is { UnsavedYes: true };
+        _unsavedYes = false;
+        if (_resuming is { } resuming)
+        {
+            _resuming = (resuming.Choice, resuming.Claude, false);
+        }
+
         Task.Run(() =>
         {
             var trusted = FolderTrust.IsTrusted(AppPaths.ConsentFile, folder);
             var forgotten = trusted && FolderTrust.Forget(AppPaths.ConsentFile, folder);
             Post(() =>
             {
+                if (!trusted && carried)
+                {
+                    Announce($"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream", true);
+                    return;
+                }
+
                 if (!trusted)
                 {
                     Refuse($"{PathName.Of(folder)} is not trusted: Claude Code asks before it starts there over its stream");

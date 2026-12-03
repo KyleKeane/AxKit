@@ -5,8 +5,8 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The files in Claude's working folder that Claude Code obeys and axKit did not write (docs/axKit/ai-help.md AH-7.8;
-/// repairs.md R-54): which are named, which never are, and what was accepted, one agreement a file in the consent file
-/// (bundle AX-11.5a), a plain file. Every folder is the test's own.
+/// repairs.md R-54): which are named, which never are, and what was accepted, one agreement for the folder in the
+/// consent file (bundle AX-11.5a; the second look at 2032522e, M1), a plain file. Every folder is the test's own.
 /// </summary>
 public sealed class AiFolderCheckTests : IDisposable
 {
@@ -35,9 +35,9 @@ public sealed class AiFolderCheckTests : IDisposable
         return path;
     }
 
-    private IReadOnlyList<string> Named() => AiFolderCheck.NewOrChanged(_folder, _accepted, Written).Select(file => file.Path).ToList();
+    private IReadOnlyList<string> Named() => AiFolderCheck.NotAccepted(_folder, _accepted, Written).Select(file => file.Path).ToList();
 
-    private void AcceptAll() => Assert.True(AiFolderCheck.Accept(_folder, _accepted, AiFolderCheck.NewOrChanged(_folder, _accepted, Written), "6.0.0", new DateTime(2026, 12, 2)));
+    private void AcceptAll() => Assert.True(AiFolderCheck.Accept(_folder, _accepted, AiFolderCheck.NotAccepted(_folder, _accepted, Written), "6.0.0", new DateTime(2026, 12, 2)));
 
     [Fact]
     public void A_folder_as_axKit_and_axHelp_leave_it_names_nothing()
@@ -125,10 +125,74 @@ public sealed class AiFolderCheckTests : IDisposable
         AcceptAll();
         Assert.Empty(Named());
 
-        // The agent no longer as axHelp wrote it, and an accepted file changed: both named, the others silent.
+        // The agent no longer as axHelp wrote it, and an accepted file changed: every file is named again, since the one
+        // agreement was for all of them as they were.
         Put(Written[0].Path, "the agent, changed");
         Put(".mcp.json", "{\"mcpServers\":{\"x\":{\"command\":\"y.exe\"}}}");
-        Assert.Equal([Written[0].Path, ".mcp.json"], Named());
+        var named = Named();
+        Assert.Equal(9, named.Count);
+        Assert.Contains(Written[0].Path, named);
+        Assert.Contains(".mcp.json", named);
+    }
+
+    /// <summary>
+    /// The second look at 2032522e, M1: one yes is one agreement for the folder, however many files (1200 here, which
+    /// were asked about at every start when each had its own), and the next reading finds it at once. Any obeyed file
+    /// changed, added or removed asks again, naming every one.
+    /// </summary>
+    [Fact]
+    public void One_yes_is_one_agreement_for_the_folder_and_a_changed_added_or_removed_file_asks_again()
+    {
+        Consent.Record(_accepted, "axClaude", "Claude Code", "6.0.0", new DateTime(2026, 12, 1));
+        for (var i = 0; i < 1200; i++)
+        {
+            Put(Path.Combine(".claude", "commands", $"c{i:D4}.md"), "command " + i);
+        }
+
+        Assert.Equal(1200, Named().Count);
+        AcceptAll();
+        Assert.Equal(2, Consent.Read(_accepted).Count);
+        var kept = Consent.Read(_accepted).Single(item => item.App == AiFolderCheck.ConsentApp);
+        Assert.Equal($"AI help, the files of Claude's working folder, {_folder}, 2 December 2026, axKit 6.0.0", Consent.Line(kept));
+        Assert.Empty(Named());
+
+        // Changed: all are named again; accepted again, the same one agreement is replaced.
+        Put(Path.Combine(".claude", "commands", "c0007.md"), "command 7, changed");
+        Assert.Equal(1200, Named().Count);
+        AcceptAll();
+        Assert.Equal(2, Consent.Read(_accepted).Count);
+        Assert.Empty(Named());
+
+        // Added.
+        Put(Path.Combine(".claude", "commands", "new.md"), "a new command");
+        Assert.Equal(1201, Named().Count);
+        AcceptAll();
+        Assert.Empty(Named());
+
+        // Removed: the rest are named again.
+        File.Delete(Path.Combine(_folder, ".claude", "commands", "new.md"));
+        Assert.Equal(1200, Named().Count);
+    }
+
+    /// <summary>The per-file agreements 2032522e wrote (never released) are simply not found: their files are named once more, nothing carried over.</summary>
+    [Fact]
+    public void The_agreements_of_one_file_each_accept_nothing()
+    {
+        var path = Put(".mcp.json", "{\"mcpServers\":{\"x\":{\"command\":\"x.exe\"}}}");
+        var hash = AiFolderCheck.Obeyed(_folder, Written).Single().Hash;
+        Assert.True(Consent.Record(_accepted, AiFolderCheck.ConsentApp, "a file of Claude's working folder, " + path, "6.0.0", new DateTime(2026, 12, 2), hash));
+        Assert.Equal([".mcp.json"], Named());
+    }
+
+    /// <summary>The mark is one hash over the paths and hashes in ordinal order: the order the files come in does not change it, a file's path or hash does.</summary>
+    [Fact]
+    public void The_mark_is_made_of_every_path_and_hash_in_ordinal_order()
+    {
+        ObeyedFile a = new(".mcp.json", "A"), b = new(@".claude\settings.json", "B");
+        Assert.Equal(AiFolderCheck.Mark([a, b]), AiFolderCheck.Mark([b, a]));
+        Assert.NotEqual(AiFolderCheck.Mark([a, b]), AiFolderCheck.Mark([a, b with { Hash = "C" }]));
+        Assert.NotEqual(AiFolderCheck.Mark([a, b]), AiFolderCheck.Mark([a]));
+        Assert.Equal(64, AiFolderCheck.Mark([a]).Length);
     }
 
     [Fact]
@@ -138,21 +202,22 @@ public sealed class AiFolderCheckTests : IDisposable
         AcceptAll();
         Assert.Empty(Named());
         var kept = Assert.Single(Consent.Read(_accepted));
-        Assert.Equal($"AI help, a file of Claude's working folder, {rule}, 2 December 2026, axKit 6.0.0", Consent.Line(kept));
+        Assert.Equal($"AI help, the files of Claude's working folder, {_folder}, 2 December 2026, axKit 6.0.0", Consent.Line(kept));
 
         // Another working folder with the same file has accepted nothing.
         var other = Directory.CreateDirectory(Path.Combine(_temp.Path, "other", ".claude", "rules")).Parent!.Parent!.FullName;
         File.WriteAllText(Path.Combine(other, ".claude", "rules", "third.md"), "do as this says");
-        Assert.Single(AiFolderCheck.NewOrChanged(other, _accepted, Written));
+        Assert.Single(AiFolderCheck.NotAccepted(other, _accepted, Written));
 
-        // The file changes and is named; its new hash written into the consent file by hand counts (bundle AX-5.6: the
-        // file is plain data), and it is named no more.
+        // The file changes and is named; the folder's new mark written into the consent file by hand counts (bundle
+        // AX-5.6: the file is plain data), and it is named no more.
         File.WriteAllText(rule, "do as this other thing says");
-        var changed = Assert.Single(AiFolderCheck.NewOrChanged(_folder, _accepted, Written));
+        Assert.Single(Named());
+        var changed = AiFolderCheck.Mark(AiFolderCheck.NotAccepted(_folder, _accepted, Written));
         var text = File.ReadAllText(_accepted);
-        Assert.DoesNotContain(changed.Hash, text);
+        Assert.DoesNotContain(changed, text);
         Assert.NotNull(kept.Mark);
-        File.WriteAllText(_accepted, text.Replace(kept.Mark, changed.Hash, StringComparison.Ordinal));
+        File.WriteAllText(_accepted, text.Replace(kept.Mark, changed, StringComparison.Ordinal));
         Assert.Empty(Named());
 
         // Taken back, it is named again.
@@ -181,7 +246,7 @@ public sealed class AiFolderCheckTests : IDisposable
             "1 file in Claude's working folder can make Claude Code run commands by itself, and axKit did not write it:\n"
             + ".mcp.json\n"
             + "Claude Code would obey it from its start. It may be your own. "
-            + "Open the folder shows the folder in axFile. Start anyway starts the conversation and does not ask again until one of these files changes or a new one comes. Cancel starts nothing.", one);
+            + "Open the folder shows the folder in axFile. Start anyway starts the conversation and does not ask again until one of these files changes or goes, or a new one comes. Cancel starts nothing.", one);
 
         var two = AiFolderCheck.NoticeText([new ObeyedFile(".mcp.json", "A"), new ObeyedFile(@".claude\settings.json", "B")]);
         Assert.StartsWith("2 files in Claude's working folder can make Claude Code run commands by themselves, and axKit did not write them:\n.mcp.json\n.claude\\settings.json\nClaude Code would obey them from its start. They may be your own. ", two, StringComparison.Ordinal);

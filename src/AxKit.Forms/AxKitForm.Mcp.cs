@@ -308,8 +308,17 @@ public abstract partial class AxKitForm
     {
         var (current, done, notRun, textNote) = _mcpRun;
         bool? ran = current == ticket && done ? notRun is null : null;
-        return (NoticeOpen ? Overlay.Shown?.Title : null, NoticeOpen ? Overlay.Shown?.Text : null, DialogShowing, ran, ran == false ? notRun : null, ran == true ? textNote : null);
+        return (NoticeOpen ? Overlay.Shown?.Title : null, NoticeTextForAiTools, DialogShowing, ran, ran == false ? notRun : null, ran == true ? textNote : null);
     }
+
+    /// <summary>The open notice's text for an AI tool's answer; null while none is open or the open one is withheld from them (<see cref="Notice.NotForAiTools"/>).</summary>
+    private string? NoticeTextForAiTools => NoticeOpen && Overlay.Shown is { NotForAiTools: false } shown ? shown.Text : null;
+
+    /// <summary>
+    /// Whether the open notice's text is withheld from the AI tools (<see cref="Notice.NotForAiTools"/>): while it is,
+    /// the text answer gives nothing of the window and what the window says is not kept for them (<c>McpChannel</c>).
+    /// </summary>
+    internal bool WithholdsFromAiTools => NoticeOpen && Overlay.Shown is { NotForAiTools: true };
 
     /// <summary>Why a run that waited (posted, or asked of the user) does not run now, or null when it runs: checked again at the moment it would run.</summary>
     private string? WhyNotRunForMcp(bool allowed)
@@ -620,7 +629,7 @@ public abstract partial class AxKitForm
         McpChannel.Start(this, AppVerb);
     }
 
-    /// <summary>What the pipe's <c>state</c> reads (MC-6.5): the title, the notice and its text, the status bar, the focused control and its value, and the fields of a form the notice is (MC-7.10).</summary>
+    /// <summary>What the pipe's <c>state</c> reads (MC-6.5): the title, the notice and its text (its title alone for one withheld from the AI tools), the status bar, the focused control and its value, and the fields of a form the notice is (MC-7.10).</summary>
     internal object McpState()
     {
         var focused = Control.FromChildHandle(GetFocus());
@@ -628,10 +637,11 @@ public abstract partial class AxKitForm
         {
             title = Text,
             notice = NoticeOpen ? Overlay.Shown?.Title : null,
-            noticeText = NoticeOpen ? Overlay.Shown?.Text : null,
+            noticeText = NoticeTextForAiTools,
             form = OpenForm()?.Shown().Select(field => new { number = field.Number, name = field.Name, keys = field.Keys, kind = field.Kind, value = field.Value, focused = field.Focused }).ToArray(),
             status = StatusTexts(),
-            focus = focused is null || focused.FindForm() != this ? null : new { name = focused.AccessibleName, value = WindowReading.ValueOf(focused) },
+            // The caret's line of a notice withheld from the AI tools is its text too.
+            focus = focused is null || focused.FindForm() != this ? null : new { name = focused.AccessibleName, value = WithholdsFromAiTools ? null : WindowReading.ValueOf(focused) },
         };
     }
 

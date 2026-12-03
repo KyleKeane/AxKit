@@ -213,6 +213,13 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// </summary>
     public bool FocusText { get; init; }
 
+    /// <summary>
+    /// Its text is never given to the AI tools (docs/axKit/mcp.md MC-6.5; the second look at 2032522e, M2): while it is
+    /// open, the state and a run's answer give its title alone, the text answer and what the window said give nothing
+    /// of it. About, Licence, which lists the user's agreements with their folders, repositories and files.
+    /// </summary>
+    public bool NotForAiTools { get; init; }
+
     /// <summary>A read-only text with a Close button: help texts, About and errors.</summary>
     public static Notice Plain(string title, string text) => new(title, text, [OverlayChoice.Close]);
 

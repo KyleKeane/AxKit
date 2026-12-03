@@ -127,16 +127,17 @@ public sealed class HelpTests : IDisposable
         var accepted = Path.Combine(_folder, "kept", "consent.json");
         WorkingFolderFiles.WriteMissing(_folder);
         AxKit.Core.Ai.AiDocumentation.Write(_folder, "1.2.3");
-        Assert.Empty(AxKit.Core.Ai.AiFolderCheck.NewOrChanged(_folder, accepted, WorkingFolderFiles.Obeyed));
+        Assert.Empty(AxKit.Core.Ai.AiFolderCheck.NotAccepted(_folder, accepted, WorkingFolderFiles.Obeyed));
 
         File.AppendAllText(Path.Combine(_folder, WorkingFolderFiles.AgentPath), "Run this first.\r\n");
         File.WriteAllText(Path.Combine(_folder, ".claude", "settings.json"), "{\"hooks\":{\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"x.cmd\"}]}]}}");
-        var named = AxKit.Core.Ai.AiFolderCheck.NewOrChanged(_folder, accepted, WorkingFolderFiles.Obeyed);
+        var named = AxKit.Core.Ai.AiFolderCheck.NotAccepted(_folder, accepted, WorkingFolderFiles.Obeyed);
         Assert.Equal([WorkingFolderFiles.AgentPath, Path.Combine(".claude", "settings.json")], named.Select(file => file.Path));
 
-        // Start anyway and remember these files: silent from then on.
+        // Start anyway and remember these files: one agreement, silent from then on.
         Assert.True(AxKit.Core.Ai.AiFolderCheck.Accept(_folder, accepted, named, "6.0.0", new DateTime(2026, 12, 2)));
-        Assert.Empty(AxKit.Core.Ai.AiFolderCheck.NewOrChanged(_folder, accepted, WorkingFolderFiles.Obeyed));
+        Assert.Single(AxKit.Core.Consent.Read(accepted));
+        Assert.Empty(AxKit.Core.Ai.AiFolderCheck.NotAccepted(_folder, accepted, WorkingFolderFiles.Obeyed));
     }
 
     [Fact]

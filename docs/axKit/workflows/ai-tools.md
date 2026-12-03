@@ -31,7 +31,8 @@ Starts with: Open axDown with the file notes.md.
 5. Ask Claude to list the window's commands.
     The tool answers with label: Word wrap.
 6. Ask Claude to list the window's commands.
-7. Ask Claude to list axKit's apps.
+7. Ask Claude to list the window's commands.
+8. Ask Claude to list axKit's apps.
     The tool answers with verb: pass.
 
 ### Turn the AI tools off

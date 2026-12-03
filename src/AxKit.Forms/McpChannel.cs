@@ -50,7 +50,9 @@ internal sealed class McpChannel
         _form = form;
         Announcer.Raised += (text, _) =>
         {
-            if (!_recording)
+            // Nothing said while a notice withheld from the AI tools is open (About, Licence, its text read again):
+            // the second look at 2032522e, M2.
+            if (!_recording || _form.WithholdsFromAiTools)
             {
                 return;
             }
@@ -345,6 +347,12 @@ internal sealed class McpChannel
     /// </summary>
     private object Text()
     {
+        // A notice withheld from the AI tools (About, Licence) is open: the window's text is the notice's or behind it.
+        if (_form.WithholdsFromAiTools)
+        {
+            return new { error = "The window shows the user a notice whose text is not given to AI tools." };
+        }
+
         var focused = Control.FromChildHandle(User32.GetFocus()) is TextBoxBase own && own.FindForm() == _form ? own : null;
         if (_form.McpMainText(focused) is not { } box)
         {

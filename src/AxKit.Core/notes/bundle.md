@@ -54,11 +54,14 @@
   since 2026-12-02 (AX-11.5a, road-to-6.md section 4, decision 2) every yes an app keeps is an agreement here, asked
   of the file at the moment it decides: axClaude's folders (`Streaming/FolderTrust`), axGIT's repositories
   (`GitTrust.Trusts`, `Keep`), axTask's actions of a list (`ListActions.Accepted`, `Accept`) and the files of Claude's
-  working folder (`Ai/AiFolderCheck`). `ConsentRecord.Mark` is the one member the record gained for them: what exactly
-  the yes was for where the target's words cannot hold it (a repository's identity, a file's hash, an action's
-  hash), compared exactly by `Given`, never shown, not written when null; `Record` replaces an agreement of the same
-  app and target whatever its mark. `MaxItems` (1000) bounds the file, the oldest going first, in place of axTask's
-  500. `NotKept` is what a window says, through `SettingsNotSaved`, of a yes the file did not take;
+  working folder (`Ai/AiFolderCheck`, one agreement for the folder, `Mark` one hash over all its obeyed files, since
+  the second look at 2032522e, M1). `ConsentRecord.Mark` is the one member the record gained for them: what exactly
+  the yes was for where the target's words cannot hold it (a repository's identity, the working folder's files, an
+  action's hash), compared exactly by `Given`, never shown, not written when null; `Record` replaces an agreement of
+  the same app and target whatever its mark. `MaxItems` (1000) bounds the agreements with a mark, the oldest with a
+  mark going first, in place of axTask's 500; one without a mark is never pushed out (M1). Each agreement is read
+  alone (`EachAgreementAlone`, the converter of `ConsentList.Items`, with the file's own options): one that does not read costs itself alone and is left
+  out at the next write (L2). `NotKept` is what a window says, through `SettingsNotSaved`, of a yes the file did not take;
   the targets' words and addresses (`ClaudeCode`, `Git`, `KeePassXC`, `Shell` per shell, `Server` per host,
   `For` from an installed program's name, which throws for a name it does not know). Tested in `ConsentTests`.
   The file is plain data (AX-5.6, 2026-12-02; `notes/safety.md`): an agreement it holds counts, whoever wrote it.
@@ -145,6 +148,6 @@
   people say them; `CommandText` is how every command is written, by its name and key, an entry of a numbered list of
   the user's things by its menus and its number ("Session, Open recent file, entry 2", 2026-11-25). The window base
   fills one (`AxKitForm.Recent`). Tested in `RecentActionsTests`.
-- `Ai/AiFolderCheck` (docs/axKit/ai-help.md AH-7.8, repairs R-54, 2026-11-16): the files in Claude's working folder that Claude Code obeys and axKit did not write, found by name and place (`.mcp.json`; the two settings files for their `hooks` member alone, hashed by that member's text; every file under `.claude\skills`, `commands`, `output-styles`, `plugins`, `agents`, `rules` but axKit's two rules and a file the caller wrote that still holds its text), each with a SHA-256. `NewOrChanged` compares them with what was accepted, read from the consent file at the moment it decides (since 2026-12-02, AX-11.5a: one agreement a file under the app `ConsentApp`, AI help, its target `AcceptanceTarget`, the file's full path, its hash the agreement's `Mark`; `ai-folder-files.json` until then, passed over now), `Accept` records the user's Start anyway, one agreement a file, `NoticeTitle` and `NoticeText` are the notice's words. axHelp's window asks (HE-2.9); never flag `CLAUDE.md`, or a settings file for its permission answers. `AiRequest.Arguments` carries `--strict-mcp-config` and `--settings <AppPaths.ClaudeNoHooksFile>` (AH-2.6), so a question obeys no hook and no server of the folder. Tested in `AiFolderCheckTests` and `AiTests`.
+- `Ai/AiFolderCheck` (docs/axKit/ai-help.md AH-7.8, repairs R-54, 2026-11-16): the files in Claude's working folder that Claude Code obeys and axKit did not write, found by name and place (`.mcp.json`; the two settings files for their `hooks` member alone, hashed by that member's text; every file under `.claude\skills`, `commands`, `output-styles`, `plugins`, `agents`, `rules` but axKit's two rules and a file the caller wrote that still holds its text), each with a SHA-256. `NotAccepted` gives them all unless the consent file, read at the moment it decides, holds the folder's agreement with the mark they make now (AX-11.5a; the second look at 2032522e, M1: one agreement for the folder under the app `ConsentApp`, AI help, its target `AcceptanceTarget`, "the files of Claude's working folder" with the folder's full path, its `Mark` one SHA-256 over every file's path and hash in ordinal order; `ai-folder-files.json` until 2026-12-02 and one agreement a file until M1, both passed over now), `Accept` records the user's Start anyway, one write, `NoticeTitle` and `NoticeText` are the notice's words. axHelp's window asks (HE-2.9); never flag `CLAUDE.md`, or a settings file for its permission answers. `AiRequest.Arguments` carries `--strict-mcp-config` and `--settings <AppPaths.ClaudeNoHooksFile>` (AH-2.6), so a question obeys no hook and no server of the folder. Tested in `AiFolderCheckTests` and `AiTests`.
 
 - `CustomSounds.MaxBytes` (2026-11-27): a sound file over 64 MB is refused by its length in `Or`, before any of it is read.

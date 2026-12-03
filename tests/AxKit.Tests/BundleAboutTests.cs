@@ -36,10 +36,41 @@ public sealed class BundleAboutTests
     [Fact]
     public void The_licence_notice_ends_with_what_was_agreed()
     {
-        Assert.EndsWith("delete consent.json in " + Path.GetDirectoryName(AppPaths.ConsentFile) + ".\n", BundleAbout.LicenceWithAgreements([]));
+        // The second look at 2032522e, L1: what deleting the file forgets, in one sentence.
+        Assert.EndsWith(
+            "Deleting consent.json in " + Path.GetDirectoryName(AppPaths.ConsentFile) + " forgets every agreement at once: each program's first connection, each update's terms, the reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working folder, so that each is asked again.\n",
+            BundleAbout.LicenceWithAgreements([]));
         Assert.Contains("Nothing yet.", BundleAbout.LicenceWithAgreements([]));
         var text = BundleAbout.LicenceWithAgreements([new ConsentRecord("axClaude", "Claude Code", "4.0.0", new DateTime(2026, 10, 31))]);
         Assert.Contains("- axClaude, Claude Code, 31 October 2026, axKit 4.0.0", text);
+    }
+
+    /// <summary>
+    /// The second look at 2032522e, M2 (bundle AX-11.5a): the list of agreements holds folders, repositories and files,
+    /// so wherever a window shows it, the menu item is withheld from the AI tools and the notice's text is not given to
+    /// them; and that mark of the notice lasts through what the window base does to a notice as it shows it. The window
+    /// itself is checked by tests/scripts/mcp/01-read-and-pair.
+    /// </summary>
+    [Fact]
+    public void The_list_of_agreements_is_shown_only_withheld_from_the_AI_tools()
+    {
+        var root = AxKit.TestShared.SourceTexts.RepositoryRoot();
+        var shown = Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
+            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal) && Path.GetFileName(file) != "BundleAbout.cs")
+            .SelectMany(file => File.ReadLines(file).Where(line => line.Contains("LicenceWithAgreements(", StringComparison.Ordinal)))
+            .ToList();
+        Assert.NotEmpty(shown);
+        Assert.All(shown, line =>
+        {
+            Assert.Contains("CommandPalette.NeverForAiTools(", line, StringComparison.Ordinal);
+            Assert.Contains("NotForAiTools = true", line, StringComparison.Ordinal);
+        });
+
+        var notice = AxKit.Forms.Notice.Plain(BundleAbout.LicenceTitle, "the list") with { NotForAiTools = true };
+        Assert.True(notice.ByUser().NotForAiTools);
+        Assert.True(AxKit.Forms.Notice.AsShown(notice.ByUser(), followsAnswer: true, forAiTool: false, userKey: null).NotForAiTools);
+        Assert.True(notice.Replacing(AxKit.Forms.Notice.Plain("Asked", "x")).NotForAiTools);
+        Assert.False(AxKit.Forms.Notice.Plain("Version", "x").NotForAiTools);
     }
 
     [Fact]

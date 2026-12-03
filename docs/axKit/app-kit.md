@@ -94,7 +94,9 @@ After the kit:
      own access. Withheld are the whole submenu axKit, AI tools, with everything in it (Let AI tools read and open
      axKit, Let AI tools run commands, Add axKit to Claude Code, Read the log;
      `AxKitForm.CreateMcpMenu`), and of AI help Use Claude in axKit and Folders Claude may read (`AxKitForm.Ai.cs`;
-     `mcp.md` MC-7.1).
+     `mcp.md` MC-7.1). Withheld too, not for access but for the user's paths: Help, About, Licence, whose list of
+     agreements holds the folders, repositories and files the user said yes to (`SPEC.md` AX-11.5a; the second look
+     at 2032522e, M2), and its notice's text (`mcp.md` MC-6.5).
   4. A setting that an AI tool changes is said in the window like any command it runs (MC-5.1); the consent and
      access settings of AX-11 are under exception 3.
   Not security, and kept as few as possible: axFile's Drives and the Open with submenus are filled only when opened,

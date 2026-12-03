@@ -69,10 +69,10 @@ Some files in that folder can make Claude Code run commands by itself: a hook in
 a skill, a command, an agent or a rule. When axHelp finds one there that axKit did not write, it asks before it
 starts the conversation, in the notice "Claude's working folder holds files that can run commands", which names the
 files. Open the folder shows them in axFile; Start anyway and remember these files starts the conversation and does
-not ask again until one of them changes or a new one comes; Cancel, which Enter and Escape choose, starts nothing.
-The files may well be your own. The files you remembered are kept in axKit's consent file with your other yeses, and
-Help, About, Licence lists each as "AI help, a file of Claude's working folder" with its path; files remembered
-before this version are asked about once more.
+not ask again until one of them changes or goes, or a new one comes; then it names them all again. Cancel, which
+Enter and Escape choose, starts nothing. The files may well be your own. Your yes to them is kept as one agreement
+in axKit's consent file with your other yeses, and Help, About, Licence lists it as "AI help, the files of Claude's
+working folder" with the folder's path; files remembered before this version are asked about once more.
 
 You can ask about axKit itself: "how do I select several files in axFile?" The folder `documentation` there holds
 axKit's own guides, one file per app and an index, and Claude reads the fitting one before it answers, and says when

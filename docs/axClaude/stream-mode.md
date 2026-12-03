@@ -286,7 +286,10 @@ mode each is simply absent, and the window says so where the user would look for
   asked again next time.", `Consent.NotKept`) and counts for the start it was given for and for no other: that start
   goes on without reading the file again, which would ask once more without end, through the choice of a
   conversation and the case of none to resume, and every later start, in this folder or another, reads the file
-  (the second look at 6c130610, M2; the closing look at 95773473, L1). A forget the file did not take is said as not
+  (the second look at 6c130610, M2; the closing look at 95773473, L1). Forget this folder's trust takes back such a
+  yes too, while the list of conversations waits on it: it is said as forgotten, "Trust of <folder> forgotten:
+  Claude Code asks again before it starts there over its stream", and the choice asks again (the second look at
+  2032522e, L6: until then it was said "not trusted", and the choice started without asking). A forget the file did not take is said as not
   done, "Trust of <folder> not forgotten: the consent file could not be written", and the folder stays trusted (M1).
   Folders are compared without regard to case: a case-sensitive folder (one of WSL, or one git made so) is rare,
   and two folders of it that differ in case alone count as one (L5). The words are section 12's.

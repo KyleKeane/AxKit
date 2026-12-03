@@ -212,15 +212,16 @@ agreement (AX-11.4) asked the first time.
   `repairs.md` R-54; `ai-help.md` AH-7.8, which says which files and why). The conversation is Claude Code in its
   interactive mode: once the folder is trusted, a hook in its settings files runs without a further word, and a
   skill, a command, an agent or a rule file there leads Claude. Before axHelp starts the conversation
-  (`OpenConversation`, after `PrepareWorkingFolder`), `AxKit.Core/Ai/AiFolderCheck.NewOrChanged` lists such files
-  that axKit did not write and the user has not accepted (`WorkingFolderFiles.Obeyed` names the agent file as
+  (`OpenConversation`, after `PrepareWorkingFolder`), `AxKit.Core/Ai/AiFolderCheck.NotAccepted` lists such files
+  that axKit did not write, all of them unless the user accepted them as they are now (`WorkingFolderFiles.Obeyed` names the agent file as
   axHelp writes it, which is not asked about while it holds that text). When there is one, axHelp's own window
   comes up with the notice "Claude's working folder holds files that can run commands" (AH-7.8's text), before
   Claude Code starts: Open the folder (the notice stays open), Start anyway and remember these files, and Cancel,
   the answer to Enter and Escape, which starts nothing and puts the window back out of sight when it was. Remember
-  keeps each file as an agreement of AI help in the bundle's consent file, with its content's hash (bundle
-  AX-11.5a, `AiFolderCheck.Accept`, since 2026-12-02); one the file did not take is written to the log alone and
-  asked about at the next start. When there is none, nothing is said and nothing is asked. The start ahead of HE-2.7 never starts in such a folder: it
+  keeps one agreement of AI help for the folder in the bundle's consent file, its mark one hash over every file's
+  path and hash (bundle AX-11.5a, `AiFolderCheck.Accept`; one agreement a file from 2026-12-02 until the second look
+  at 2032522e, M1), written once and off the window's thread; any file changed, added or removed since names them
+  all again. One the file did not take is written to the log alone and asked about at the next start. When there is none, nothing is said and nothing is asked. The start ahead of HE-2.7 never starts in such a folder: it
   writes one log line and leaves the start to the user's next ask, which shows the notice. A conversation that is
   already running is brought up as before, without a check. Pure part tested in `HelpTests` and
   `tests/AxKit.Tests/AiFolderCheckTests`; the notice itself is owed a window check and a hearing with NVDA (no

@@ -227,7 +227,11 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   2026-11-15 the focused field came first there too, so the tool read the empty message field and never the
   conversation; each kind of window says its main text, `AxKitForm.McpMainText`; a secret field "protected"), `axkit_window_commands` (the window's command list: label, key,
   mark, and since 2026-11-11 the menus that hold it; MC-7 runs one) and `axkit_window_said` (what the window announced since the last call, the
-  last 50). `axkit_open` (`open`): an app by its verb, on a path or none (axClaude, axTerminal and axChatLocal, which start a program as they open, an act, MC-3.1, and axTask on a path, which makes the path its top folder, MC-D12, only after the user's yes, MC-6.5a); the path fully qualified, on this computer
+  last 50). A notice withheld from the AI tools (`Notice.NotForAiTools`; About, Licence, whose list of the user's
+  agreements holds folders, repositories and files, bundle AX-11.5a; the second look at 2032522e, M2): while it is
+  open, the state and a run's answer give its title and never its text, the focused control without its value, the
+  text answer is an error ("The window shows the user a notice whose text is not given to AI tools."), and what the
+  window says is not kept for `axkit_window_said`. The About, Licence item itself is withheld (AK-2.6, exception 3). `axkit_open` (`open`): an app by its verb, on a path or none (axClaude, axTerminal and axChatLocal, which start a program as they open, an act, MC-3.1, and axTask on a path, which makes the path its top folder, MC-D12, only after the user's yes, MC-6.5a); the path fully qualified, on this computer
   (`LocalPaths`), through no link (a junction or a symbolic link, which may lead to a share; asked part by part
   before anything follows it), existing, and of a kind the app opens (`Dispatch.PathFor`). The path is first read as
   Windows reads it (`Path.GetFullPath`, 2026-11-27): forward slashes become backslashes and `.` and `..` are worked

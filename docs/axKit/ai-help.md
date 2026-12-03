@@ -326,17 +326,22 @@ simple and manageable." Both uses of the working folder get it: Shift+F1 (AH-6) 
   - every file under `.claude\rules`, but axKit's two, which AH-7.7 keeps at axKit's text.
 
   Not on the list, by decision: `CLAUDE.md` and `CLAUDE.local.md` (the user's standing instructions; words, not
-  commands) and anything outside `.claude` but `.mcp.json`. The files the user accepted are kept as agreements of AI help in
-  the bundle's consent file (bundle AX-11.5a, since 2026-12-02; `ai-folder-files.json` until then, now passed over and
-  never written again), each "a file of Claude's working folder, <full path>" with the hash of its content as its mark,
-  a plain file (bundle AX-5.6): a file it names with the hash the file has now is not asked about. The check reads
-  the consent file fresh and returns the files that are new or changed against it. An acceptance the file did not
-  take is written to the log alone, as before (the window is hidden then), and the next start asks again. Before axHelp starts its conversation in the folder (axHelp
+  commands) and anything outside `.claude` but `.mcp.json`. The files the user accepted are kept as one agreement of AI
+  help for the folder in the bundle's consent file (bundle AX-11.5a, since 2026-12-02; `ai-folder-files.json` until
+  then, and one agreement a file in the unreleased 2032522e, both passed over and never written again), "the files
+  of Claude's working folder, <full path of the folder>", its mark one SHA-256 over every obeyed file's path and hash
+  in the ordinal order of the paths (`AiFolderCheck.Mark`), a plain file (bundle AX-5.6). The check
+  (`AiFolderCheck.NotAccepted`) reads the consent file fresh and returns every obeyed file unless the folder's
+  agreement has the mark they make now; so after any of them is changed, added or removed it names them all again,
+  since one mark cannot tell which changed. An acceptance is one write of the consent file, off the window's thread;
+  one the file did not take is written to the log alone, as before (the window is hidden then), and the next start
+  asks again. Before axHelp starts its conversation in the folder (axHelp
   HE-2.9) and the check returns anything, axHelp's window shows the notice **"Claude's working folder holds files
   that can run commands"** before Claude Code starts: how many, their names one a line (the first twenty), that
   axKit did not write them, that Claude Code would obey them from its start, and that they may be the user's own;
-  **Open the folder** (the notice stays), **Start anyway and remember these files**, which writes them onto the
-  list as they were named and starts, and **Cancel**, the answer to Enter and Escape, which starts nothing. When
+  that Start anyway "does not ask again until one of these files changes or goes, or a new one comes";
+  **Open the folder** (the notice stays), **Start anyway and remember these files**, which keeps the one agreement
+  for them as they were named and starts, and **Cancel**, the answer to Enter and Escape, which starts nothing. When
   the check returns nothing, nothing is said and nothing is asked. A conversation kept ready in the background
   (HE-2.7) is not started while the check returns anything: the start waits for the user's next ask, which shows
   the notice. The notice is axKit's own text, not an AI's, so AX-11.12 asks nothing of it. Shift+F1's questions

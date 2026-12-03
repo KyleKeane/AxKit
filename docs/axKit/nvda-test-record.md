@@ -879,6 +879,22 @@ last folder after it says the folder. Held by `SettingsChangeTests`, `ReportSend
    the system line "Your yes could not be remembered: the consent file could not be written. ...".
 2. By ear, in axFile: Enter on a folder says the folder, its count and the entry as before.
 
+## Owed: AI help's one yes for the working folder, About, Licence kept from the AI tools (Q2c's fix round, 2026-12-02)
+
+The second look at 2032522e (`docs/axKit/SPEC.md` AX-11.5a, AX-11.8; `docs/axKit/ai-help.md` AH-7.8; `docs/axKit/mcp.md`
+MC-6.5; `docs/axClaude/stream-mode.md` SM-7.1): AI help's Start anyway is one agreement for the working folder; About,
+Licence is withheld from the AI tools and ends with what deleting consent.json forgets; Forget this folder's trust
+takes back a yes the file did not take while the list of conversations waits. Held by `AiFolderCheckTests`,
+`ConsentTests`, `BundleAboutTests`, `tests/scripts/mcp/01-read-and-pair.txt` and
+`tests/scripts/axClaude/85-stream-trust-at-the-resume-choice.txt`, played on the hidden desktop; nothing was heard.
+Still owed:
+
+1. By ear, in axHelp: a `.mcp.json` in Claude's working folder, the hotkey: the notice ends "does not ask again until
+   one of these files changes or goes, or a new one comes"; Start anyway starts at once (no pause); the next hotkey
+   asks nothing.
+2. By ear: Help, About, Licence: the last paragraph, "Deleting consent.json in ... forgets every agreement at once: ...",
+   read whole and plainly.
+
 ## Owed: a yes the user gave lives in the consent file (batch Q2c, 2026-12-02)
 
 `docs/axKit/SPEC.md` AX-11.5a: axClaude's trusted folders, axGIT's answers, axTask's accepted list actions and AI

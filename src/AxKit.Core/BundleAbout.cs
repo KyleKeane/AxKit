@@ -29,14 +29,15 @@ public static class BundleAbout
 
     /// <summary>
     /// About, Licence (AX-11.8): NOTICE.md, then what the user has agreed to on this computer, one line each, so that the
-    /// record needs no menu of its own. To be asked again, delete consent.json in the settings folder.
+    /// record needs no menu of its own. Deleting consent.json forgets every agreement at once, which the last line says
+    /// (the second look at 2032522e, L1).
     /// </summary>
     public static string LicenceWithAgreements(IReadOnlyList<ConsentRecord> agreed) =>
         Licence().TrimEnd() + "\n\n## What you have agreed to on this computer\n\n" +
         (agreed.Count == 0
             ? "Nothing yet."
             : string.Join("\n", agreed.Select(item => "- " + Consent.Line(item)))) +
-        $"\n\nTo be asked again, delete consent.json in {Path.GetDirectoryName(AppPaths.ConsentFile)}.\n";
+        $"\n\nDeleting consent.json in {Path.GetDirectoryName(AppPaths.ConsentFile)} forgets every agreement at once: each program's first connection, each update's terms, the reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working folder, so that each is asked again.\n";
 
     public const string AttributionTitle = "Attribution";
 

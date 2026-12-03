@@ -32,8 +32,12 @@ does not change what he hears or presses, his privacy or his security is in its 
    these should ask again.
    **Every yes you give inside an app is now in that one consent file** (your decision of 2026-12-02): the folders
    trusted for Claude Code, the repositories axGIT trusts, axTask's accepted list actions, the accepted files of
-   Claude's working folder. Each is asked once more after the update, and Help, About lists them. What you could turn
-   back: the file keeps its newest 1,000 agreements; a yes that could not be written is said every time, not once.
+   Claude's working folder. Each is asked once more after the update, and Help, About, Licence lists them; that
+   list, which now holds paths, is never offered to AI tools nor read to them. What you could turn back: AI help keeps
+   one yes for the whole working folder, so after any change its question names every file it obeys, not only the
+   changed ones; the file keeps its newest 1,000 agreements of the kinds that can grow, and never drops a first
+   connection or an update's terms; a yes that could not be written is said every time, not once. Still missing, on
+   an item: a list in a window where each yes can be taken back (today only axClaude's folder has that).
    **How settings are saved changed with it (2026-12-02)**: each change writes its one setting into the file at once,
    and closing a window writes only where the window was; the machinery that merged two windows' settings is gone
    (about 1,000 lines). What you could turn back: the notice "Settings could not be saved" no longer says the system's

@@ -46,6 +46,8 @@ mcp call axkit_window_commands {"window":"{window}"}
 expect mcp "label": "Word wrap"
 mcp call axkit_window_commands {"window":"{window}"}
 refuse mcp Let AI tools
+mcp call axkit_window_commands {"window":"{window}"}
+refuse mcp "label": "Licence"
 mcp call axkit_apps
 expect mcp "verb": "pass"
 
@@ -57,6 +59,22 @@ mcp call axkit_window_said {"window":"{window}"}
 expect mcp Word wrap
 menu Word wrap
 expect said Word wrap
+
+# Check: About, Licence and its list of agreements are not for the AI tools
+# Bundle AX-11.5a (the second look at 2032522e, M2): the list holds folders, repositories and files. The item is not
+# among the commands (above), and while its notice is open the state gives its title alone and the text answer nothing.
+file home\AxKit\consent.json {"items":[{"app":"axGIT","target":"Git in the repository kept-repository","version":"0","when":"2026-12-02T00:00:00","mark":"NTFS 1 2"}]}
+menu Licence
+expect state "notice":"Licence"
+expect state kept-repository
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp "notice": "Licence"
+refuse mcp kept-repository
+mcp call axkit_window_text {"window":"{window}"}
+expect mcp error: The window shows the user a notice whose text is not given to AI tools.
+wait 1100
+keys escape
+expect focus notes.md
 
 # Check: An axPass window is never listed to the AI tools
 # MC-4.1: an axPass window serves no pipe, so it is never listed.

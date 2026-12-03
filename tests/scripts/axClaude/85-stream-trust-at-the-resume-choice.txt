@@ -55,4 +55,26 @@ do Conversation
 expect text System: Your yes could not be remembered: the consent file could not be written.
 expect text you: Remember this word for later: kiwi.
 close
+wait 2000
+
+# Check: Forget this folder's trust takes back a yes the consent file did not take while the list waits
+# The second look at 2032522e, L6: the yes carried to the choice is taken back and said as forgotten, and the choice
+# asks again (until then it was said "not trusted", and the choice started without asking).
+start claude {temp}\st --claude {temp}\claude.cmd --source stream -- --resume
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect focus : Remember this word for later: kiwi.
+do Forget this folder's trust
+expect said Trust of st forgotten: Claude Code asks again before it starts there over its stream
+wait 3000
+keys enter
+expect state "notice":"Start Claude Code in this folder?"
+wait 1500
+keys enter
+do Conversation
+expect text Claude Code was not started in this folder.
+expect state Claude: stopped
+close
 run attrib -r home\AxKit\consent.json

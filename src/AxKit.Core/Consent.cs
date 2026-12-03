@@ -1,18 +1,19 @@
 using System.Globalization;
+using System.Text.Json;
 
 namespace AxKit.Core;
 
 /// <summary>
 /// One thing the user agreed to (AX-11.5, AX-11.5a): an access layer's first connection to a program (App "axClaude",
 /// Target "Claude Code"), the terms of an update (App <see cref="Consent.UpdateApp"/>, Target "axKit 4.0.0"), or a yes
-/// to a folder, a repository, an action of a list or a file (Target "Claude Code in the folder C:\work"), with axKit's
+/// to a folder, a repository, an action of a list or the files of Claude's working folder (Target "Claude Code in the folder C:\work"), with axKit's
 /// version at the time and the date.
 /// </summary>
 public sealed record ConsentRecord(string App, string Target, string Version, DateTime When)
 {
     /// <summary>
     /// What exactly the yes was for, where the target's words cannot hold it (2026-12-02): a repository's <c>.git</c>
-    /// identity, a file's content as a SHA-256, an action's whole text as one. The agreement counts only while the thing
+    /// identity, the working folder's files as one SHA-256, an action's whole text as one. The agreement counts only while the thing
     /// still has this mark. Null for every other agreement, and then not written.
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -129,14 +130,65 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
         $"https://{host}/");
 }
 
-/// <summary>The shape of the file: one list, oldest first.</summary>
+/// <summary>
+/// The shape of the file: one list, oldest first. Each agreement is read alone (<see cref="EachAgreementAlone"/>), so
+/// that one that does not read costs itself alone (the second look at 2032522e, L2: one date made a word lost every
+/// agreement, and the next yes wrote the file with its one record).
+/// </summary>
 internal sealed class ConsentList
 {
-    public List<ConsentRecord> Items { get; set; } = [];
+    [System.Text.Json.Serialization.JsonConverter(typeof(EachAgreementAlone))]
+    public List<ConsentRecord?> Items { get; set; } = [];
 
     /// <summary>The members of the file this version does not know, kept and written back (AX-5.8; repairs.md R-67).</summary>
     [System.Text.Json.Serialization.JsonExtensionData]
     public Dictionary<string, System.Text.Json.JsonElement>? OtherMembers { get; set; }
+}
+
+/// <summary>
+/// The list of agreements read one at a time, with the file's own reading options: an agreement that does not read,
+/// or names no app or target, is null in its place, which <see cref="Consent"/> leaves out and counts. Written as a
+/// plain list, the nulls left out. A value that is no list does not read, as before.
+/// </summary>
+internal sealed class EachAgreementAlone : System.Text.Json.Serialization.JsonConverter<List<ConsentRecord?>>
+{
+    public override List<ConsentRecord?> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        using var list = JsonDocument.ParseValue(ref reader);
+        if (list.RootElement.ValueKind != JsonValueKind.Array)
+        {
+            throw new JsonException("The agreements are not a list.");
+        }
+
+        var items = new List<ConsentRecord?>();
+        foreach (var item in list.RootElement.EnumerateArray())
+        {
+            try
+            {
+                items.Add(item.Deserialize<ConsentRecord>(options) is { App: not null, Target: not null } record ? record : null);
+            }
+            catch (JsonException)
+            {
+                items.Add(null);
+            }
+        }
+
+        return items;
+    }
+
+    public override void Write(Utf8JsonWriter writer, List<ConsentRecord?> value, JsonSerializerOptions options)
+    {
+        writer.WriteStartArray();
+        foreach (var item in value)
+        {
+            if (item is not null)
+            {
+                JsonSerializer.Serialize(writer, item, options);
+            }
+        }
+
+        writer.WriteEndArray();
+    }
 }
 
 /// <summary>
@@ -160,19 +212,34 @@ public static class Consent
     public static IReadOnlyList<ConsentRecord> Read(string file)
     {
         var list = SettingsFile.Load<ConsentList>(file, out var error);
-        if (error is not null && error != _saidError)
+        var agreed = Records(list.Items, out var notRead);
+        if (error is null && notRead > 0)
         {
-            // One value that does not read costs every agreement, and each is asked again (the second look at
-            // d439333f, L3): the log says why, once for an error, since the file is read at every connection.
-            _saidError = error;
-            Log.Error("The agreements' file could not be read, so each agreement is asked again: " + error);
+            error = $"{file}: {notRead} of its agreements could not be read";
         }
 
-        return [.. (list.Items ?? []).Where(item => item is not null)];
+        if (error is not null && error != _saidError)
+        {
+            // An agreement that does not read is asked again, and the file's other agreements count (the second look
+            // at 2032522e, L2); a file that does not read at all costs every one (the second look at d439333f, L3).
+            // The log says why, once for an error, since the file is read at every connection.
+            _saidError = error;
+            Log.Error("The agreements' file could not be read whole, so what did not read is asked again: " + error);
+        }
+
+        return agreed;
     }
 
     /// <summary>The last error of <see cref="Read"/> that went to the log.</summary>
     private static string? _saidError;
+
+    /// <summary>The file's agreements that read (<see cref="EachAgreementAlone"/>); those that did not are left out and counted in <paramref name="notRead"/>.</summary>
+    private static List<ConsentRecord> Records(List<ConsentRecord?>? items, out int notRead)
+    {
+        var records = (items ?? []).OfType<ConsentRecord>().ToList();
+        notRead = (items?.Count ?? 0) - records.Count;
+        return records;
+    }
 
     /// <summary>
     /// Whether the file holds the agreement: the same app and target, and the same <paramref name="mark"/> (none for an
@@ -185,8 +252,10 @@ public static class Consent
         agreed.Any(item => Same(item, app, target) && string.Equals(item.Mark, mark, StringComparison.Ordinal));
 
     /// <summary>
-    /// The most agreements the file keeps (2026-12-02, in place of axTask's own 500): beyond them the oldest goes, and
-    /// what it was for is asked about once more.
+    /// The most agreements with a mark the file keeps (2026-12-02, in place of axTask's own 500): beyond them the oldest
+    /// with a mark goes, and what it was for is asked about once more. An agreement without a mark (an access layer's
+    /// first connection, an update's terms, the reports, a folder for Claude Code) is never counted nor pushed out (the
+    /// second look at 2032522e, M1).
     /// </summary>
     public const int MaxItems = 1000;
 
@@ -231,11 +300,28 @@ public static class Consent
     /// <summary>
     /// One change of the file (<see cref="SettingsFile.Change{T}"/>): the agreements as it holds them now made into
     /// what <paramref name="change"/> gives, and what a newer version keeps beside them stays (AX-5.8). False when
-    /// nothing was written (held, unreadable, read-only): nothing is logged as recorded or withdrawn then. The newest
-    /// <see cref="MaxItems"/> are kept.
+    /// nothing was written (held, unreadable, read-only): nothing is logged as recorded or withdrawn then. An agreement
+    /// that does not read is left out, and every other is kept (L2); of those with a mark, the newest
+    /// <see cref="MaxItems"/>.
     /// </summary>
     private static bool Write(string file, Func<IEnumerable<ConsentRecord>, IEnumerable<ConsentRecord>> change) =>
-        SettingsFile.Change<ConsentList>(file, list => list.Items = [.. change((list.Items ?? []).Where(item => item is not null)).TakeLast(MaxItems)]);
+        SettingsFile.Change<ConsentList>(file, list => list.Items = [.. Bounded([.. change(Records(list.Items, out _))])]);
+
+    /// <summary>The agreements in their order, the oldest with a mark left out beyond <see cref="MaxItems"/> of them; every one without a mark kept.</summary>
+    private static IEnumerable<ConsentRecord> Bounded(IReadOnlyList<ConsentRecord> items)
+    {
+        var over = items.Count(item => item.Mark is not null) - MaxItems;
+        foreach (var item in items)
+        {
+            if (item.Mark is not null && over > 0)
+            {
+                over--;
+                continue;
+            }
+
+            yield return item;
+        }
+    }
 
     private static bool Same(ConsentRecord item, string app, string target) =>
         string.Equals(item.App, app, StringComparison.OrdinalIgnoreCase) && string.Equals(item.Target, target, StringComparison.OrdinalIgnoreCase);

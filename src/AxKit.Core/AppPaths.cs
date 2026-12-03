@@ -159,7 +159,7 @@ public static class AppPaths
     public static string RecentlyClosedFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "recently-closed.json");
 
-    /// <summary>What the user has agreed to (AX-11.5, AX-11.5a): each access layer's first connection to a program, each update's terms, and every yes an app keeps (a folder, a repository, an action of a list, a file of Claude's working folder).</summary>
+    /// <summary>What the user has agreed to (AX-11.5, AX-11.5a): each access layer's first connection to a program, each update's terms, and every yes an app keeps (a folder, a repository, an action of a list, the files of Claude's working folder).</summary>
     public static string ConsentFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "consent.json");
 

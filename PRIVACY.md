@@ -254,8 +254,9 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   this computer when a question is about axKit; what it reads for an answer goes to Anthropic as any file it reads.
   Before axHelp starts its conversation, axKit looks in that folder for files Claude Code would obey that axKit did not
   write (a `.mcp.json`, hooks in the folder's settings files, skills, commands, plugins, agents, rules), by their
-  names and a hash, on this computer alone. When one is new or changed, a notice names them and Claude Code starts
-  only when you choose Start anyway and remember these files; nothing of this is sent anywhere.
+  names and a hash, on this computer alone. Until you have accepted them as they are, and again after any of them
+  changes, goes or comes, a notice names them and Claude Code starts only when you choose Start anyway and remember
+  these files; nothing of this is sent anywhere.
 - **Install it now.** When an app needs a program that is missing (Git, KeePassXC, Claude Code, PowerShell 7), its
   notice offers to install it, and does so only when you choose to. Git (`Git.Git`), KeePassXC
   (`KeePassXCTeam.KeePassXC`) and PowerShell 7 (`Microsoft.PowerShell`) come through Windows' own package manager,

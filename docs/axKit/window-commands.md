@@ -16,6 +16,7 @@ every window" or under a heading that names the windows without it; under an app
 - Choose Claude's working folder. Menu: axKit, Claude. Key: none. Mark: act. Never run by AI tools.
 - Folders Claude may read. Menu: axKit, Claude. Key: none. Mark: act. Never run by AI tools.
 - Use Claude in axKit. Menu: axKit, Claude. Key: none. Mark: act. Never run by AI tools.
+- Licence. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 
 ## In every window but axChatLocal, axClip and axPass
 
@@ -48,7 +49,6 @@ every window" or under a heading that names the windows without it; under an app
 - Attribution. Menu: Help, About. Key: none. Mark: read.
 - axKit guide. Menu: Help, About. Key: none. Mark: read.
 - axKit on GitHub. Menu: Help, About. Key: none. Mark: act.
-- Licence. Menu: Help, About. Key: none. Mark: read.
 - Privacy. Menu: Help, About. Key: none. Mark: read.
 - Third-party notices. Menu: Help, About. Key: none. Mark: read.
 - Version. Menu: Help, About. Key: none. Mark: read.
@@ -195,7 +195,6 @@ every window" or under a heading that names the windows without it; under an app
 - Attribution. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - axKit guide. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - axKit on GitHub. Menu: Help, About. Key: none. Mark: act. Never run by AI tools.
-- Licence. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - Privacy. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - Third-party notices. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - Version. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
@@ -381,7 +380,6 @@ every window" or under a heading that names the windows without it; under an app
 - Attribution. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - axKit guide. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - axKit on GitHub. Menu: Help, About. Key: none. Mark: act. Never run by AI tools.
-- Licence. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - Privacy. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - Third-party notices. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - Version. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
@@ -912,7 +910,6 @@ every window" or under a heading that names the windows without it; under an app
 - Attribution. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - axKit guide. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - axKit on GitHub. Menu: Help, About. Key: none. Mark: act. Never run by AI tools.
-- Licence. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - Privacy. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - Third-party notices. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
 - Version. Menu: Help, About. Key: none. Mark: read. Never run by AI tools.
