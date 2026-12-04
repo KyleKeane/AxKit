@@ -41,7 +41,7 @@ every window" or under a heading that names the windows without it; under an app
 - Keyboard shortcuts. Menu: Help. Key: none. Mark: read.
 - Send a report. Menu: Help. Key: F4. Mark: open.
 - User guide. Menu: Help. Key: none. Mark: read.
-- Your reports. Menu: Help. Key: none. Mark: act.
+- Your reports. Menu: Help. Key: none. Mark: act. Never run by AI tools.
 - Attribution. Menu: Help, About. Key: none. Mark: read.
 - axKit guide. Menu: Help, About. Key: none. Mark: read.
 - axKit on GitHub. Menu: Help, About. Key: none. Mark: act.
@@ -81,7 +81,7 @@ every window" or under a heading that names the windows without it; under an app
 ## axAutomate
 
 - Deselect all. Menu: Actions. Key: Ctrl+Shift+A. Also: Escape. Mark: change.
-- Run. Menu: Actions. Key: Ctrl+R. Also: Ctrl+Enter. Mark: act.
+- Run. Menu: Actions. Key: Ctrl+R. Also: Ctrl+Enter. Mark: act. Never run by AI tools.
 - Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
 - The last run's report. Menu: Actions. Key: F8. Mark: read.
 - Open. Menu: Context. Key: Enter. Mark: open.
@@ -353,7 +353,7 @@ every window" or under a heading that names the windows without it; under an app
 - Section up. Menu: Actions, Move. Key: Shift+Alt+Up. Mark: change.
 - Copy. Menu: Context. Key: Ctrl+C. Mark: act.
 - Cut. Menu: Context. Key: Ctrl+X. Mark: act.
-- Paste. Menu: Context. Key: Ctrl+V. Mark: act.
+- Paste. Menu: Context. Key: Ctrl+V. Mark: act. Never run by AI tools.
 - Select all. Menu: Context. Key: Ctrl+A. Mark: change.
 - GitHub Flavored Markdown. Menu: Help, Markdown resources. Key: none. Mark: act.
 - Markdown basics. Menu: Help, Markdown resources. Key: none. Mark: act.
@@ -411,7 +411,7 @@ every window" or under a heading that names the windows without it; under an app
 - New JSON file. Menu: Actions. Key: none. Mark: act.
 - New Markdown file. Menu: Actions. Key: none. Mark: act.
 - New text file. Menu: Actions. Key: Ctrl+T. Mark: act.
-- Paste. Menu: Actions. Key: Ctrl+V. Mark: act.
+- Paste. Menu: Actions. Key: Ctrl+V. Mark: act. Never run by AI tools.
 - Recent operations. Menu: Actions. Key: none. Mark: read.
 - Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: act.
@@ -614,7 +614,7 @@ every window" or under a heading that names the windows without it; under an app
 - Value up. Menu: Actions, Move. Key: Alt+Up. Mark: change.
 - Copy. Menu: Context. Key: Ctrl+C. Mark: act.
 - Cut. Menu: Context. Key: Ctrl+X. Mark: act.
-- Paste. Menu: Context. Key: Ctrl+V. Mark: act.
+- Paste. Menu: Context. Key: Ctrl+V. Mark: act. Never run by AI tools.
 - Select all. Menu: Context. Key: Ctrl+A. Mark: change.
 - Claude Code settings. Menu: Help, JSON resources. Key: none. Mark: act.
 - JSON syntax. Menu: Help, JSON resources. Key: none. Mark: act.
@@ -1101,8 +1101,8 @@ every window" or under a heading that names the windows without it; under an app
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: change. Never run by AI tools.
 - Copy without putting in. Menu: Context. Key: Shift+Enter. Mark: act.
 - No templates yet: Ctrl+N makes one. Menu: Context. Key: none. Mark: read.
-- Put in. Menu: Context. Key: Enter. Mark: act.
-- Put in, with that program's selection. Menu: Context. Key: Ctrl+Enter. Mark: act.
+- Put in. Menu: Context. Key: Enter. Mark: act. Never run by AI tools.
+- Put in, with that program's selection. Menu: Context. Key: Ctrl+Enter. Mark: act. Never run by AI tools.
 - Read in full. Menu: Context. Key: F7. Mark: read.
 - The marks of a template. Menu: Help, axTemplate resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.

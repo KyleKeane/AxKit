@@ -237,33 +237,55 @@ public static class McpAccess
     };
 
     /// <summary>
-    /// The door notice's answers while the window holds <paramref name="count"/> items, one list that starts on the
+    /// The door question's answers while the window holds <paramref name="count"/> items, one list that starts on the
     /// first, the clearing first (the maintainer's words, 2026-12-03): clear then open for Read, keep and open for Read,
     /// clear then open for Read and control, keep and open for Read and control. With none, the two plain answers of
-    /// every sensitive app, Read and Read and control. Escape, the notice's Cancel, opens nothing and clears nothing.
-    /// Each is a button's text with its letter (an ampersand before it, not read): Alt+R and Alt+A keep the letters of the
-    /// plain notice and clear first, the safe side; Alt+K and Alt+O keep the history.
+    /// every sensitive app, Read and Read and control. The rows of a list, without letters, since a question is a list
+    /// (the maintainer's rule; the closing look at d24044ba), answered with the arrows and Enter; after them come
+    /// <see cref="DoorDetails"/> and <see cref="DoorCancel"/>, which Escape takes too: nothing opened, nothing cleared.
     /// </summary>
     public static IReadOnlyList<string> DoorAnswers(string noun, int count)
     {
         if (count <= 0)
         {
-            return ["&Read", "Read &and control"];
+            return ["Read", "Read and control"];
         }
 
         var kept = count == 1 ? "Keep the 1 item" : $"Keep the {count} items";
         return
         [
-            $"Clear the {noun}, then open for &Read",
-            $"&{kept} and open for Read",
-            $"Clear the {noun}, then open for Read &and control",
-            $"{kept} and open for Read and c&ontrol",
+            $"Clear the {noun}, then open for Read",
+            $"{kept} and open for Read",
+            $"Clear the {noun}, then open for Read and control",
+            $"{kept} and open for Read and control",
         ];
     }
 
-    /// <summary>What the door notice says when the count changed between its opening and the answer: nothing was opened or cleared, and it asks again with the new count.</summary>
-    public static string HeldChanged(string noun, int before, int now) =>
-        $"The {noun} changed while you were asked: it held {before} {(before == 1 ? "item" : "items")} and holds {now} now. Nothing was opened or cleared; you are asked again.";
+    /// <summary>The door question's title, the first words of its list's name and of its details.</summary>
+    public const string DoorTitle = "Open this window to axKit Tools?";
+
+    /// <summary>The door question's row that shows its whole text, before the cancel row.</summary>
+    public const string DoorDetails = "Read the details";
+
+    /// <summary>The door question's last row, which Escape takes too: nothing opened, nothing cleared.</summary>
+    public const string DoorCancel = "Cancel (Escape)";
+
+    /// <summary>
+    /// The door question's list name, what must be heard to answer: the title, why it asks again when it does
+    /// (<paramref name="changed"/>), and what the window holds: the count (<see cref="HeldAtDoor"/>) or the app's own
+    /// sentence. The rest of the text is behind <see cref="DoorDetails"/>.
+    /// </summary>
+    public static string DoorName(string? changed, string? held, string holds) =>
+        $"{DoorTitle} {(changed is null ? string.Empty : changed + " ")}{held ?? holds}";
+
+    /// <summary>
+    /// What the door question says when what the window holds changed between its opening and the answer (the closing
+    /// look at d24044ba, L7: a copy at the history's cap leaves the count as it was): nothing was opened or cleared, and
+    /// it asks again with the count as it is now.
+    /// </summary>
+    public static string HeldChanged(string noun, int before, int now) => before == now
+        ? $"The {noun} changed while you were asked: it still holds {now} {(now == 1 ? "item" : "items")}, not the same. Nothing was opened or cleared; you are asked again."
+        : $"The {noun} changed while you were asked: it held {before} {(before == 1 ? "item" : "items")} and holds {now} now. Nothing was opened or cleared; you are asked again.";
 
     /// <summary>What <see cref="Change"/> throws with when nothing was written: the callers put "was not changed" before it.</summary>
     public const string NotWritten = "the setting's file could not be opened a moment ago, so it is left as it was. Try again.";

@@ -19,6 +19,17 @@ public sealed record RunTarget(string Shown, string Identity)
 }
 
 /// <summary>
+/// What a command would send (docs/axKit/mcp.md MC-7.3a): <paramref name="Words"/>, as the question says it, and
+/// <paramref name="Raw"/>, what the user's Yes compares (the field's text itself, the key, the tool and its arguments,
+/// the clip and the window it goes into), so that two payloads whose words read alike are never taken for one (the
+/// closing look at d24044ba, L1). <see cref="Of"/> for a payload whose words say it whole.
+/// </summary>
+public sealed record RunPayload(string Words, string Raw)
+{
+    public static RunPayload Of(string words) => new(words, words);
+}
+
+/// <summary>
 /// The pure rules of <c>axkit_window_run</c> (docs/axKit/mcp.md MC-7): the words of a refusal (a closed door, control
 /// off), how a command's name is matched, and what the window says when a command ran. The window does the running
 /// (<c>AxKit.Forms/AxKitForm.Mcp.cs</c>); the switch is the app's control (<see cref="McpAccess"/>). Tested
@@ -260,22 +271,33 @@ public static class McpRun
 
     /// <summary>
     /// A field's text as the question for a tool's run says what will be sent (MC-7.3a; the lock-down, round 2, point
-    /// 1): "an empty line" when the field is empty, the one line as it is, several lines numbered, "2 lines, line 1:
-    /// git status; line 2: exit"; every hidden character made visible (<see cref="DisplayText"/>), nothing trimmed, so
-    /// that what is heard is what goes.
+    /// 1), the line count first every time (the closing look at d24044ba, L1): "an empty line" when the field is empty,
+    /// "1 line: git status", "2 lines, line 1: git status; line 2: exit", an empty line of several "line 2 empty",
+    /// without a colon; every hidden character made visible (<see cref="DisplayText"/>), nothing trimmed, so that what
+    /// is heard is what goes. Inside a line of several, a semicolon followed by " line " is written as its code, so
+    /// that no line can read as a line break and the next line's number. The raw text beside the words is what the
+    /// user's Yes compares.
     /// </summary>
-    public static string SentText(string text)
+    public static RunPayload SentText(string text)
     {
-        var lines = text.ReplaceLineEndings("\n").Split('\n');
         if (text.Length == 0)
         {
-            return EmptyLine;
+            return new RunPayload(EmptyLine, text);
         }
 
-        return lines.Length == 1
-            ? DisplayText.Visible(lines[0])
-            : $"{lines.Length} lines, " + string.Join("; ", lines.Select((line, i) => $"line {i + 1}: {(line.Length == 0 ? "empty" : DisplayText.Visible(line))}"));
+        var lines = text.ReplaceLineEndings("\n").Split('\n');
+        var words = lines.Length == 1
+            ? $"1 line: {DisplayText.Visible(lines[0])}"
+            : $"{lines.Length} lines, " + string.Join("; ", lines.Select((line, i) => line.Length == 0 ? $"line {i + 1} empty" : $"line {i + 1}: {LineOfSeveral(line)}"));
+        return new RunPayload(words, text);
     }
+
+    /// <summary>One line of several as <see cref="SentText"/> says it: visible, and the words that start a line's number written so that no line holds them.</summary>
+    private static string LineOfSeveral(string line) =>
+        DisplayText.Visible(line).Replace(LineBreakWords, "‹U+003B› line ", StringComparison.Ordinal);
+
+    /// <summary>What separates the lines of several in <see cref="SentText"/>'s words, before the next line's number.</summary>
+    private const string LineBreakWords = "; line ";
 
     /// <summary>What an empty field sends, as the question says it: a bare Enter, which a program may take as the answer to whatever it shows.</summary>
     public const string EmptyLine = "an empty line";
@@ -299,6 +321,41 @@ public static class McpRun
     }
 
     /// <summary>
+    /// What a change by a typed tool, a field's focus or a drafted report is named in the words of
+    /// <see cref="HeardInFront"/> (the closing look at d24044ba, L2): "Add an item", "Move to the field Due", "Draft a
+    /// report"; a tool this table does not name by its own name.
+    /// </summary>
+    public static string ToolHeardLabel(string tool) => tool switch
+    {
+        McpTools.TaskAdd => "Add an item",
+        McpTools.DraftReport => "Draft a report",
+        _ => tool,
+    };
+
+    /// <summary>What a field's focus moved by a tool is named in <see cref="HeardInFront"/>.</summary>
+    public static string FieldHeardLabel(string field) => $"Move to the field {ShownTarget(field)}";
+
+    /// <summary>
+    /// What a run of an AI tool is refused with when the axKit window in front did not take the words that say it
+    /// (MC-7.5a; the closing look at d24044ba, L2): it was hung, or it went away; a change the user would not hear is
+    /// not done.
+    /// </summary>
+    public const string NotTaken = "Not done: the axKit window in front did not take the words that say it, so the user would not hear it.";
+
+    /// <summary>Why a posted run did not happen (after "not run:"): between the request and the run no axKit window was in front any more, or the one in front did not take the words (MC-7.5a, L2).</summary>
+    public const string NoLongerHeard = "no axKit window in front took the words that say it, so the user would not have heard it";
+
+    /// <summary>
+    /// The word the window in front puts before a "said" it is handed (MC-7.5a; the closing look at d24044ba, L6): the
+    /// receiver adds it, never the sender, so that a line any program hands a window is heard as axKit Tools' and never
+    /// as the window's own words.
+    /// </summary>
+    public const string SaidMark = "axKit Tools: ";
+
+    /// <summary>A handed "said" as the window in front says it: <see cref="SaidMark"/>, then the line with its hidden characters made visible.</summary>
+    public static string SaidInFront(string line) => SaidMark + DisplayText.Visible(line);
+
+    /// <summary>
     /// Whether a switch of the Windows session (its reason by name, <c>Microsoft.Win32.SessionSwitchReason</c>) closes a
     /// sensitive window's open door, and the cause the log names (the lock-down, round 2, point 4a): the session locked,
     /// the console or a remote connection left, the user signed out; null for the switches back.
@@ -312,15 +369,59 @@ public static class McpRun
         _ => null,
     };
 
-    /// <summary>A line put into the field the user sends next, as the question says it (the look at c48220bd, L7): nothing goes now, and the line waits for the user's own Enter.</summary>
-    public static string PutInField(string line) => $"nothing yet; it puts this line into the field, which your next Enter sends: {SentText(line)}";
+    /// <summary>
+    /// A line put into the field the user sends next, as the question says it (the look at c48220bd, L7; the closing
+    /// look at d24044ba, L0): nothing goes now; <paramref name="field"/> is the whole field as the window's own taking
+    /// of the line will make it, which the user's next Enter sends. Null when the line would go nowhere (an empty view,
+    /// a line that is no entry).
+    /// </summary>
+    public static RunPayload PutInField(string? field) => field is null
+        ? RunPayload.Of(NothingIntoField)
+        : new RunPayload($"nothing yet; it puts the line into the field, which then holds what your next Enter sends: {SentText(field).Words}", field);
+
+    /// <summary>What a line put into the field says when no line would go there: the view is empty, or the line is not one the window takes.</summary>
+    public const string NothingIntoField = "nothing: no line here would go into the field";
 
     /// <summary>A key sent to a program, as the question says it: "the key Ctrl+C".</summary>
-    public static string SentKey(string key) => $"the key {key}";
+    public static RunPayload SentKey(string key) => new($"the key {key}", key);
 
     /// <summary>A call of an MCP server's tool or prompt, as the question says it: its name and every argument, the arguments as the JSON that goes ("the tool search, with the arguments {"query":"x"}").</summary>
-    public static string SentCall(string kind, string name, string arguments) =>
-        $"the {kind} {DisplayText.Visible(name)}, " + (arguments is "" or "{}" ? "with no arguments" : $"with the arguments {DisplayText.Visible(arguments)}");
+    public static RunPayload SentCall(string kind, string name, string arguments) =>
+        new($"the {kind} {DisplayText.Visible(name)}, " + (arguments is "" or "{}" ? "with no arguments" : $"with the arguments {DisplayText.Visible(arguments)}"), $"{kind}\n{name}\n{arguments}");
+
+    /// <summary>
+    /// axClip's Paste as the question says it (the closing look at d24044ba, M2): the window that takes the paste first,
+    /// by its title and program (<paramref name="window"/>, <see cref="WindowNamed"/>), then the clip whole
+    /// (<see cref="SentText"/>); the window's handle is in what the Yes compares, so that a paste into another window
+    /// than the one named is never run. With no window to take it, or no clip selected, it says so.
+    /// </summary>
+    public static RunPayload SentPaste(string? clip, string window, long handle)
+    {
+        if (clip is null)
+        {
+            return RunPayload.Of("nothing: no clip is selected");
+        }
+
+        var text = SentText(clip);
+        var raw = $"{handle}\n{clip}";
+        return handle == 0
+            ? new RunPayload($"nothing to a program, since none was in front; it puts the clip on the clipboard: {text.Words}", raw)
+            : new RunPayload($"the key Ctrl+V into {window}, after the clip is put on the clipboard; the clip, {text.Words}", raw);
+    }
+
+    /// <summary>A window of another program as a question names it: "the window notes.txt - Notepad, of notepad"; its hidden characters made visible; what cannot be read said so.</summary>
+    public static string WindowNamed(string? program, string? title)
+    {
+        var shownTitle = string.IsNullOrWhiteSpace(title) ? null : DisplayText.Visible(title.ReplaceLineEndings(" ").Trim());
+        var shownProgram = string.IsNullOrWhiteSpace(program) ? null : DisplayText.Visible(program.Trim());
+        return (shownTitle, shownProgram) switch
+        {
+            (null, null) => "a window whose name and program cannot be read",
+            (null, { } only) => $"a window without a title, of {only}",
+            ({ } only, null) => $"the window {only}, of a program that cannot be read",
+            _ => $"the window {shownTitle}, of {shownProgram}",
+        };
+    }
 
     /// <summary>The sentence the question gives a command's payload (MC-7.3a), cut where the name is read, whole where the text is (F7) and the explanation.</summary>
     private static string Sends(string? payload, bool whole) =>
@@ -376,6 +477,16 @@ public static class McpRun
     public static string? AskRecorded(bool sensitive, string client, string label, string menu, bool opens = false, string app = "") =>
         sensitive ? AskName(SensitiveSpeaker, label, menu, string.Empty, opens: opens, app: app) : null;
 
+    /// <summary>
+    /// What a window's recent actions keep of the question for a tool's run, in every window (the closing look at
+    /// d24044ba, M3): a sensitive window's <see cref="AskRecorded"/>; else, when the command declares what it would send
+    /// (<paramref name="sends"/>: a field the user typed, a passphrase meant for Send without recording), the question's
+    /// name without it, <paramref name="nameWithout"/>, since the recent actions go to AI help and the fuller report and
+    /// never hold what the user typed; null, the name as shown, for a question that sends nothing.
+    /// </summary>
+    public static string? QuestionRecorded(bool sensitive, string client, string label, string menu, bool opens, string app, bool sends, string nameWithout) =>
+        AskRecorded(sensitive, client, label, menu, opens, app) ?? (sends ? nameWithout : null);
+
     /// <summary>The title of the question where a window asks it in a notice, which the recent actions keep: in a sensitive window without the run's text and with <see cref="SensitiveSpeaker"/> for the tool's name (<see cref="AskRecorded"/>); the notice's own text shows the text and the name whole.</summary>
     public static string AskTitleIn(bool sensitive, string client, string label, string? text) =>
         sensitive ? AskTitle(SensitiveSpeaker, label) : AskTitle(client, label, text);
@@ -412,9 +523,13 @@ public static class McpRun
     /// <summary>The reason a Run is refused when what the command would send is no longer what the question said (MC-7.3a).</summary>
     public const string PayloadChanged = "what it would send changed";
 
-    /// <summary>Why the user's Run does not run because the payload changed since the question (MC-7.3a), or null when it is the same.</summary>
-    public static string? PayloadRefusal(string? asked, string? now) =>
-        string.Equals(asked, now, StringComparison.Ordinal) ? null : PayloadChanged;
+    /// <summary>
+    /// Why the user's Run does not run because the payload changed since the question (MC-7.3a), or null when it is the
+    /// same: the raw payloads are compared, never the words (the closing look at d24044ba, L1), so that a one-line field
+    /// that reads like two lines is never taken for them.
+    /// </summary>
+    public static string? PayloadRefusal(RunPayload? asked, RunPayload? now) =>
+        string.Equals(asked?.Raw, now?.Raw, StringComparison.Ordinal) ? null : PayloadChanged;
 
     /// <summary>
     /// What a tool's run is told while the program under the window waits on a question of its own (MC-7.3a; the

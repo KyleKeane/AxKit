@@ -710,8 +710,9 @@ public sealed class McpTests
         Assert.True(body.IndexOf("if (Sensitive)", StringComparison.Ordinal) is var refused and >= 0 && refused < body.IndexOf("_reports.ShowReport(", StringComparison.Ordinal), "McpDraftReport refuses in a sensitive window before the form opens");
 
         // And a tool's question in a sensitive window is kept in the recent actions without what it would act on and
-        // without the run's text (the closing look at 54fc94be, L4), as a list and as a notice's title.
-        Assert.Contains("Recorded = McpRun.AskRecorded(Sensitive, client, label, menu, opens, AppName),", form, StringComparison.Ordinal);
+        // without the run's text (the closing look at 54fc94be, L4), as a list and as a notice's title; in any window
+        // without what it would send (the closing look at d24044ba, M3).
+        Assert.Contains("Recorded = McpRun.QuestionRecorded(Sensitive, client, label, menu, opens, AppName, sends: payload is not null, toolName),", form, StringComparison.Ordinal);
         Assert.Contains("Recent.Add(RecentActionKind.Notice, request.Recorded ?? request.Name", form, StringComparison.Ordinal);
         Assert.Contains("new Notice(McpRun.AskTitleIn(Sensitive, client, label, text), request.Text,", form, StringComparison.Ordinal);
     }

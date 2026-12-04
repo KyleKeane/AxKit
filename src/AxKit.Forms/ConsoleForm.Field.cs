@@ -34,6 +34,12 @@ public abstract partial class ConsoleForm
     /// </summary>
     protected abstract (string Field, string Said) WithLine(string existing, int number, int count, string line);
 
+    /// <summary>The field as <see cref="TakeLine"/> will make it, for the question an AI tool's run asks (the closing look at d24044ba, L0): the same call.</summary>
+    protected override string? FieldWithChosenLine(int number, int count, string line) => Taken(number, count, line).Field;
+
+    /// <summary>A line taken into the field as it stands now (<see cref="WithLine"/> over its text without its last line ends): what <see cref="TakeLine"/> puts there, and what the question names.</summary>
+    private (string Field, string Said) Taken(int number, int count, string line) => WithLine(Input.Text.TrimEnd('\r', '\n'), number, count, line);
+
     /// <summary>
     /// Why a line cannot be taken into the field while something stands in the field's place, said instead (axClaude:
     /// Claude's question, behind which the line would land unseen); null, the default, when what stands there is
@@ -113,7 +119,7 @@ public abstract partial class ConsoleForm
             CloseArea();
         }
 
-        var (field, said) = WithLine(Input.Text.TrimEnd('\r', '\n'), number, count, text);
+        var (field, said) = Taken(number, count, text);
         Input.Text = field;
         Input.Select(Input.TextLength, 0);
         Announce(said, true);

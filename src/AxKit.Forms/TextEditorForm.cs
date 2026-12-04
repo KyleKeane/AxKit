@@ -421,7 +421,9 @@ public sealed partial class TextEditorForm : AxKitForm
         }) { ShortcutKeyDisplayString = "Ctrl+C" }, CommandMark.Act));
         if (!_app.ReadOnly)
         {
-            items.Add(CommandPalette.Marked(new ToolStripMenuItem("&Paste", null, (_, _) =>
+            // Never for axKit Tools (the closing look at d24044ba, L5, the class): what it puts into the text is the
+            // clipboard's, which any program may have set and which a question asked inside a tool's call cannot read.
+            items.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Paste", null, (_, _) =>
             {
                 if (RefusedInNavigation(_editor) || ToolDoor.Check(Door.ReadClipboard) is not null)
                 {
@@ -430,7 +432,7 @@ public sealed partial class TextEditorForm : AxKitForm
 
                 _editor.Paste();
                 SayPasteAfter(_editor);
-            }) { ShortcutKeyDisplayString = "Ctrl+V" }, CommandMark.Act));
+            }) { ShortcutKeyDisplayString = "Ctrl+V" }, CommandMark.Act)));
         }
 
         // Change, as every list's Select all (docs/axKit/command-exceptions.json: one name, one mark, 2026-11-25).

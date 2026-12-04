@@ -85,13 +85,15 @@ forgets the master password and shows only the notice that asks for it.
 - **PW-4.6 A sensitive app** (`Dispatch.App.Holds`, the bundle's `mcp.md` MC-4.6, 2026-12-03): axPass records no
   announcement for a report, so a report from it carries its commands and notices alone, no AI tool opens it, and a
   field it marks secret is never shown to one. Its door to axKit Tools is in the window's memory, closed at every start: Session,
-  Open this window to axKit Tools (T) asks first ("Open this window to axKit Tools?", Read, Read and control, Cancel),
-  and only then does the window serve the tools; Session, Close this window to axKit Tools (T), or closing the window,
+  Open this window to axKit Tools (T) asks first, a list over the window as every question is ("Open this window to
+  axKit Tools?", Read, Read and control, Read the details, Cancel (Escape); buttons until the closing look at
+  d24044ba), and only then does the window serve the tools; Session, Close this window to axKit Tools (T), or closing the window,
   closes it again (in the axKit menu's axKit Tools until the second look at 15d63a62, which holds one item in their
   place now, This app is sensitive: its door to axKit Tools is in the Session menu, saying that and nothing else). The
   switches of the standard apps, Read on for all apps among them, never open it. Round 2 of the lock-down
   (2026-12-03): Copy user name and Copy password, in the entry's menu and the field's, are never run by an AI tool
-  (MC-4.6), so no tool puts a password on the clipboard; New entry, New group, Rename and Change are asked of the
+  (MC-4.6), so no tool puts a password on the clipboard; nor is Open URL (the closing look at d24044ba, L5: the
+  entry's address goes to the browser, and a question names the entry, not the address); New entry, New group, Rename and Change are asked of the
   user before an AI tool's run, as an act is (MC-7.3), since each writes to the database; Windows locking, a switch of
   user or a remote session ending closes the door (MC-4.6).
 

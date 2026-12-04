@@ -148,25 +148,29 @@ internal sealed class AiToolsSetup
     }
 
     /// <summary>
-    /// Session, Open this window to axKit Tools (a sensitive app, MC-4.6): the notice that names what the window holds,
-    /// what opening it means for read and for read and control, and how it ends; its answers Read (the default), Read
-    /// and control, and Cancel; Read or Read and control opens this window's door until it closes or hides, or the user
-    /// closes it. The only way a sensitive window's door opens (<c>SensitiveDoorTests</c>). Not <c>ByUser</c>: its
-    /// answering keys are held as for a notice that came by itself, however it was opened.
+    /// Session, Open this window to axKit Tools (a sensitive app, MC-4.6): the question that names what the window
+    /// holds, as one list over the window (<see cref="AxKitForm.ShowDoorQuestion"/>; a question is a list, the closing
+    /// look at d24044ba): its answers Read (the first, where the list starts) and Read and control, then Read the
+    /// details (what opening it means for read and for read and control, and how it ends) and Cancel (Escape); Read or
+    /// Read and control opens this window's door until it closes or hides, or the user closes it. The only way a
+    /// sensitive window's door opens (<c>SensitiveDoorTests</c>). Its answering keys are held as for a question that
+    /// came by itself, however it was opened.
     /// </summary>
     public void OpenThisWindow() => OpenThisWindow(changed: null);
 
     /// <summary>
-    /// The notice, with what the window holds that a program could read when the window says so
+    /// The question, with what the window holds that a program could read when the window says so
     /// (<see cref="AxKitForm.HoldingAtDoor"/>, axClip's history; the lock-down, round 2, point 3): its count, read now
-    /// and again at the answer, and the four answers that clear it first or keep it. A count that changed meanwhile
-    /// opens nothing and clears nothing: the notice comes again with <paramref name="changed"/> first.
+    /// and again at the answer, and the four answers that clear it first or keep it. A history that changed meanwhile
+    /// (its count, or its changes counted, the closing look at d24044ba, L7: a copy at the cap leaves the count as it
+    /// was) opens nothing and clears nothing: the question comes again with <paramref name="changed"/> first.
     /// </summary>
     private void OpenThisWindow(string? changed)
     {
         var app = App;
         var holding = _form.HoldingAtDoor;
         var count = holding?.Count() ?? 0;
+        var changes = holding?.Changes() ?? 0;
         // A hotkey window stays up while its door is open, though another program comes to the front (HotkeyForm,
         // the closing look at 54fc94be, M1), and any hide closes the door: said here, where the door is opened.
         var staysUp = _form is HotkeyForm ? $" {app.Name} stays up while it is open to axKit Tools; hiding it closes it to them." : string.Empty;
@@ -179,9 +183,9 @@ internal sealed class AiToolsSetup
             + McpAccess.Explanation;
         void Open(ToolsAccess access, bool clear)
         {
-            // The count asked again at the answer: an item copied meanwhile is not opened unheard.
+            // The count and the changes asked again at the answer: an item copied meanwhile is not opened unheard.
             var now = holding?.Count() ?? 0;
-            if (holding is not null && now != count)
+            if (holding is not null && (now != count || holding.Changes() != changes))
             {
                 OpenThisWindow(McpAccess.HeldChanged(holding.Noun, count, now));
                 return;
@@ -198,28 +202,26 @@ internal sealed class AiToolsSetup
             _form.Announce(McpAccess.Said(app.Name, access), !clear);
         }
 
-        if (holding is null || count == 0)
-        {
-            _form.ShowNotice(new Notice("Open this window to axKit Tools?", text,
-            [
-                new OverlayChoice("&Read", () => Open(ToolsAccess.Read, clear: false), IsDefault: true),
-                new OverlayChoice("Read &and control", () => Open(ToolsAccess.ReadAndControl, clear: false)),
-                new OverlayChoice("&Cancel", IsCancel: true),
-            ]));
-            return;
-        }
-
         // A plain list of answers, never a check box (the maintainer, 2026-12-03): the user hears and chooses whether
         // the history stays, every time; the list starts on the first, Escape opens nothing and clears nothing.
-        var answers = McpAccess.DoorAnswers(holding.Noun, count);
-        _form.ShowNotice(new Notice("Open this window to axKit Tools?", text,
-        [
-            new OverlayChoice(answers[0], () => Open(ToolsAccess.Read, clear: true), IsDefault: true),
-            new OverlayChoice(answers[1], () => Open(ToolsAccess.Read, clear: false)),
-            new OverlayChoice(answers[2], () => Open(ToolsAccess.ReadAndControl, clear: true)),
-            new OverlayChoice(answers[3], () => Open(ToolsAccess.ReadAndControl, clear: false)),
-            new OverlayChoice("&Cancel", IsCancel: true),
-        ]));
+        var answers = McpAccess.DoorAnswers(holding?.Noun ?? string.Empty, count);
+        List<(string Answer, Action Act)> rows = holding is null || count == 0
+            ?
+            [
+                (answers[0], () => Open(ToolsAccess.Read, clear: false)),
+                (answers[1], () => Open(ToolsAccess.ReadAndControl, clear: false)),
+            ]
+            :
+            [
+                (answers[0], () => Open(ToolsAccess.Read, clear: true)),
+                (answers[1], () => Open(ToolsAccess.Read, clear: false)),
+                (answers[2], () => Open(ToolsAccess.ReadAndControl, clear: true)),
+                (answers[3], () => Open(ToolsAccess.ReadAndControl, clear: false)),
+            ];
+        if (!_form.ShowDoorQuestion(McpAccess.DoorName(changed, held, app.Holds ?? string.Empty), text, rows))
+        {
+            _form.Announce("Not asked: answer what the window shows first", true);
+        }
     }
 
     /// <summary>Session, Close this window to axKit Tools: at once, and said; the window's pipe stops.</summary>
@@ -351,8 +353,9 @@ internal sealed class AiToolsSetup
 }
 
 /// <summary>
-/// What a sensitive window holds that a program could read once its door opens, for the door's notice (the lock-down,
-/// round 2, point 3): its name in the notice's words ("history"), its count as it stands, and the window's own clearing
-/// of it, done before the door opens. <see cref="AxKitForm.HoldingAtDoor"/>; axClip's alone today.
+/// What a sensitive window holds that a program could read once its door opens, for the door's question (the
+/// lock-down, round 2, point 3): its name in the question's words ("history"), its count as it stands, how many times it
+/// changed (compared with the count at the answer, the closing look at d24044ba, L7), and the window's own clearing of
+/// it, done before the door opens. <see cref="AxKitForm.HoldingAtDoor"/>; axClip's alone today.
 /// </summary>
-public sealed record DoorHolding(string Noun, Func<int> Count, Action Clear);
+public sealed record DoorHolding(string Noun, Func<int> Count, Func<long> Changes, Action Clear);

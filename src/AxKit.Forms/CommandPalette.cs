@@ -56,8 +56,8 @@ public static class CommandPalette
         /// <summary>The key the item shows, as a value; none when nobody gave one (<see cref="Keyed"/>).</summary>
         public Keys Key { get; set; }
 
-        /// <summary>What the item carries when it runs, in words, read at the moment of asking (<see cref="Carrying"/>); null when it carries nothing past its target.</summary>
-        public Func<string>? Payload { get; set; }
+        /// <summary>What the item carries when it runs, in words and raw, read at the moment of asking (<see cref="Carrying"/>); null when it carries nothing past its target.</summary>
+        public Func<AxKit.Core.Mcp.RunPayload>? Payload { get; set; }
     }
 
     private static readonly ConditionalWeakTable<ToolStripItem, ItemInfo> Infos = [];
@@ -166,16 +166,17 @@ public static class CommandPalette
     /// Declares what an item carries when it runs (docs/axKit/mcp.md MC-7.3a; the lock-down, round 2, point 1): the exact
     /// text it sends, the key, the tool and its arguments, in words made by <c>McpRun</c>'s payload words, read at
     /// the moment the question for an AI tool's run is asked, so that the user hears what will be sent and F7 reads it
-    /// whole. A <see cref="Command"/> declares it with its <c>Payload</c>. Returns the item.
+    /// whole, with the raw payload beside the words for the user's Yes to compare. A <see cref="Command"/> declares it
+    /// with its <c>Payload</c>. Returns the item.
     /// </summary>
-    public static ToolStripMenuItem Carrying(ToolStripMenuItem item, Func<string> payload)
+    public static ToolStripMenuItem Carrying(ToolStripMenuItem item, Func<AxKit.Core.Mcp.RunPayload> payload)
     {
         Infos.GetOrCreateValue(item).Payload = payload;
         return item;
     }
 
-    /// <summary>What the item carries now, in words (<see cref="Carrying"/>); null for an item that declared nothing.</summary>
-    public static string? PayloadOf(ToolStripItem item) => InfoOf(item)?.Payload?.Invoke();
+    /// <summary>What the item carries now (<see cref="Carrying"/>); null for an item that declared nothing.</summary>
+    public static AxKit.Core.Mcp.RunPayload? PayloadOf(ToolStripItem item) => InfoOf(item)?.Payload?.Invoke();
 
     /// <summary>Withholds a menu or an item from the AI tools, with everything under it (AK-2.6, exception 3: the AI tools' own switches). Returns the item.</summary>
     public static ToolStripMenuItem NeverForAiTools(ToolStripMenuItem item)

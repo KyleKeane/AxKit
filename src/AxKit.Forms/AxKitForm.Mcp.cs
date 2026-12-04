@@ -230,15 +230,18 @@ public abstract partial class AxKitForm
                 ?? (McpRun.IsUserBusy(GetForegroundWindow() == Handle, UserIdleMs()) ? McpRun.UserWasBusy : null);
             var item = notRun is null ? ToolItem(label, menus) : null;
             notRun ??= item is null ? NotAvailableNow : null;
+            // Where it is heard, asked again now (the closing look at d24044ba, L2): the user may have gone to another
+            // program since the request; and said in the axKit window in front first, through a window message as a
+            // hand-over goes (MC-7.5a), or not run when that window did not take the words.
+            if (notRun is null && mark != CommandMark.Read && !SaidWhereHeard(HeardIn(), label, client))
+            {
+                notRun = McpRun.NoLongerHeard;
+                item = null;
+            }
+
             _mcpRun = (ticket, true, notRun, null);
             if (item is not null)
             {
-                // Said in the axKit window in front first, through a window message as a hand-over goes (MC-7.5a).
-                if (heardIn > 0)
-                {
-                    AppMessage.SendTo(heardIn, AppName, AppMessage.Said, [McpRun.HeardInFront(AppName, Text, label, client)]);
-                }
-
                 RunForMcp(client, ToolRunState.Unasked, label, item, text, note =>
                 {
                     if (_mcpRun.Ticket == ticket)
@@ -266,6 +269,25 @@ public abstract partial class AxKitForm
         }
 
         return front != 0 && BundleWindows.Visible().Any(window => window.Handle == front) ? front : -1;
+    }
+
+    /// <summary>
+    /// A change for an AI tool said where the user is (MC-7.5a): true when this window is in front (<paramref name="heardIn"/>
+    /// 0; it says the run itself), or when the axKit window in front (its handle) took the words, through a window
+    /// message as a hand-over goes; false when no axKit window is in front (-1) or the one in front did not take them
+    /// (hung, or gone; the closing look at d24044ba, L2), and nothing is done then.
+    /// </summary>
+    private bool SaidWhereHeard(nint heardIn, string label, string client) =>
+        heardIn == 0 || heardIn > 0 && AppMessage.SendTo(heardIn, AppName, AppMessage.Said, [McpRun.HeardInFront(AppName, Text, label, client)]);
+
+    /// <summary>
+    /// The refusal of a typed tool's change, a field's focus or a drafted report (the closing look at d24044ba, L2), or
+    /// null when it may go on: said where the user is (<see cref="SaidWhereHeard"/>), as a command's run is.
+    /// </summary>
+    private string? NotHeardRefusal(string label, string client)
+    {
+        var heardIn = HeardIn();
+        return heardIn == -1 ? McpRun.NotHeard : SaidWhereHeard(heardIn, label, client) ? null : McpRun.NotTaken;
     }
 
     /// <summary>
@@ -432,6 +454,12 @@ public abstract partial class AxKitForm
             if (McpChangeRefusal() is { } busy)
             {
                 return new { error = busy };
+            }
+
+            // Said where the user is, as a command's run is (MC-7.5a; the closing look at d24044ba, L2).
+            if (NotHeardRefusal(McpRun.ToolHeardLabel(tool), client) is { } unheard)
+            {
+                return new { error = unheard };
             }
         }
 
@@ -723,8 +751,9 @@ public abstract partial class AxKitForm
     /// (found again then, <see cref="ToolItem"/>) and the window's selection still the one the question named
     /// (<paramref name="target"/>, <see cref="McpTarget"/>).
     /// </summary>
-    private void AskToRunMcp(string client, string label, string menu, RunTarget target, string? text, bool opens, bool takesPath, string? payload)
+    private void AskToRunMcp(string client, string label, string menu, RunTarget target, string? text, bool opens, bool takesPath, RunPayload? payload)
     {
+        var sends = payload?.Words;
         // The control that has the focus now is the one the target was read from, and the one a Yes reads it from again.
         var asked = FocusedControl();
 
@@ -737,7 +766,7 @@ public abstract partial class AxKitForm
             }
 
             // What it sends is what the question said, or nothing runs (MC-7.3a): the field typed in meanwhile, the
-            // arguments changed.
+            // arguments changed. The raw payloads are compared, never their words (the closing look at d24044ba, L1).
             if (McpRun.PayloadRefusal(payload, ToolItem(label, menu) is { } now ? CommandPalette.PayloadOf(now) : payload) is { } different)
             {
                 Announce($"{label} not run: {different}", true);
@@ -781,8 +810,10 @@ public abstract partial class AxKitForm
 
         // Where the window has a place for it, the question is the list an offered command's is (MC-7.3, MC-9.4): the
         // window's content stays there to read, and the list starts on the answer that only explains.
-        var request = new OfferedRequest(McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName, payload), McpRun.AskText(client, label, menu, target.Shown, text, opens, AppName, payload),
-            McpRun.ExplainTitle, McpRun.ExplainText(client, label, menu, target.Shown, text, opens, payload), McpRun.Answers, McpRun.Explain, McpRun.No, answer =>
+        // The question without what it sends: what the AI tools read of it, and what the recent actions keep.
+        var toolName = McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName);
+        var request = new OfferedRequest(McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName, sends), McpRun.AskText(client, label, menu, target.Shown, text, opens, AppName, sends),
+            McpRun.ExplainTitle, McpRun.ExplainText(client, label, menu, target.Shown, text, opens, sends), McpRun.Answers, McpRun.Explain, McpRun.No, answer =>
             {
                 if (answer != McpRun.Yes)
                 {
@@ -800,11 +831,14 @@ public abstract partial class AxKitForm
                 Yes();
             })
         {
-            Recorded = McpRun.AskRecorded(Sensitive, client, label, menu, opens, AppName),
-            // What it would send is the window's own (a field the user typed, a passphrase sent without recording): the
-            // list and its explanation show it to the user, and the AI tools read the question without it (MC-7.3a).
-            NotForAiTools = payload is not null,
-            ToolName = McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName),
+            // Never what it would send (the closing look at d24044ba, M3): the recent actions go to AI help and the
+            // fuller report, and the payload may be the user's own typing (a passphrase meant for Send without recording).
+            Recorded = McpRun.QuestionRecorded(Sensitive, client, label, menu, opens, AppName, sends: payload is not null, toolName),
+            // Every question about a tool's own run is the user's alone (MC-7.3a; the closing look at d24044ba, L4): the
+            // list, its text and its explanation show the user what it would send, and the AI tools, which know what
+            // they asked, read the list by its name without what it sends and nothing else of it.
+            NotForAiTools = true,
+            ToolName = toolName,
         };
         if (ShowOfferedRequest(request))
         {
@@ -834,9 +868,9 @@ public abstract partial class AxKitForm
         ])
         {
             Silent = true,
-            // What it would send is the window's (a field the user typed, a passphrase sent without recording): the
-            // question shows it to the user, and its text is never an AI tool's to read (MC-7.3a).
-            NotForAiTools = payload is not null,
+            // The question about a tool's own run is the user's alone (MC-7.3a; L4): its text, which shows what it
+            // would send, is never an AI tool's to read.
+            NotForAiTools = true,
         }.ByItself());
         FlashIfBehind();
     }
@@ -875,13 +909,7 @@ public abstract partial class AxKitForm
     {
         // A window with no section to leave in view (the user's decision of 2026-11-13): the same list over the whole
         // window, its sections hidden as for a notice, so that the arrows answer and Tab has nowhere else to go.
-        if (_overWindow is null)
-        {
-            _overWindow = new ControlArea { Dock = DockStyle.Fill };
-            Controls.Add(_overWindow);
-        }
-
-        var area = _overWindow;
+        var area = OverWindowArea();
         var before = FocusedControl();
         return ShowOfferedRequestIn(area, request, () =>
         {
@@ -897,8 +925,68 @@ public abstract partial class AxKitForm
         });
     }
 
-    /// <summary>The list of an AI's request over the whole window, made at the first request; null in a window that never had one, and in the windows that show the list at the bottom.</summary>
+    /// <summary>The list of an AI's request, or of a sensitive window's door question, over the whole window, made at the first; null in a window that never had one.</summary>
     private ControlArea? _overWindow;
+
+    /// <summary>The area over the whole window (<see cref="_overWindow"/>), made the first time it is asked for.</summary>
+    private ControlArea OverWindowArea()
+    {
+        if (_overWindow is null)
+        {
+            _overWindow = new ControlArea { Dock = DockStyle.Fill };
+            Controls.Add(_overWindow);
+        }
+
+        return _overWindow;
+    }
+
+    /// <summary>
+    /// A sensitive window's door question (docs/axKit/mcp.md MC-4.6; <see cref="AiToolsSetup"/>) as one list over the
+    /// whole window, the way an AI's request is asked where a window has no place of its own (the closing look at
+    /// d24044ba: a question is a list, Enter goes forward, Escape back, any typed character reads it again, the list
+    /// starting on the first answer). Its name is <paramref name="name"/>, what must be heard to answer; its rows the
+    /// answers, then Read the details, which shows <paramref name="details"/> as a text and comes back to the list, and
+    /// Cancel (Escape), which opens nothing. Held as everything is that the user did not open with a key a moment
+    /// ago. False when the place is taken (a notice, a Windows dialog, a list already there), and nothing is asked.
+    /// </summary>
+    internal bool ShowDoorQuestion(string name, string details, IReadOnlyList<(string Answer, Action Act)> answers)
+    {
+        var area = OverWindowArea();
+        if (area.Current is not null || NoticeOpen || DialogShowing)
+        {
+            return false;
+        }
+
+        var before = FocusedControl();
+        var detailsRow = answers.Count;
+        var cancelRow = answers.Count + 1;
+        void Choose(int row)
+        {
+            if (row == detailsRow)
+            {
+                ShowNotice(Notice.Plain(McpAccess.DoorTitle, details).ByUser());
+                return;
+            }
+
+            area.Clear();
+            ShowAfterNotice();
+            PerformLayout();
+            (before is { IsDisposed: false, Enabled: true } ? before : FocusTarget).Select();
+            if (row < answers.Count)
+            {
+                answers[row].Act();
+            }
+        }
+
+        Recent.Add(RecentActionKind.Notice, McpAccess.DoorTitle, DateTime.UtcNow);
+        area.ShowList(name, [.. answers.Select(answer => answer.Answer), McpAccess.DoorDetails, McpAccess.DoorCancel], 0, null, focus: true, hold: true,
+            (chosen, _) => Choose(chosen), () => Choose(cancelRow), typed: () => Announce(EventKind.QuestionReadAgain, name, true));
+        HideForNotice();
+        area.BringToFront();
+        PaintTheme(area);
+        PerformLayout();
+        return true;
+    }
 
     /// <summary>Whether an AI's request covers the window now: its sections stay hidden when a notice over it closes (the explanation).</summary>
     private bool RequestOverWindow => _overWindow is { Current: not null };
@@ -1061,6 +1149,12 @@ public abstract partial class AxKitForm
             return new { error = McpRefusal(held) };
         }
 
+        // Said where the user is, as a command's run is (MC-7.5a; the closing look at d24044ba, L2).
+        if (NotHeardRefusal(McpRun.ToolHeardLabel(McpTools.DraftReport), client) is { } unheard)
+        {
+            return new { error = unheard };
+        }
+
         if (!_reports.ShowReport(McpReport.Words(client, text), McpReport.Kind(kind), McpRun.Speaker(client)))
         {
             return new { error = McpRun.NoticeShown(Overlay.Shown?.Title) };
@@ -1122,7 +1216,12 @@ public abstract partial class AxKitForm
 
                 WindowMenu.StartWith(app.Verb, [.. again.Skip(1)], forTool: true);
             }),
-        ]).ByItself());
+        ])
+        {
+            // A question about the tool's own request is the user's alone (the closing look at d24044ba, L4): the tool
+            // knows what it asked, and reads its title alone.
+            NotForAiTools = true,
+        }.ByItself());
         ChimeForMcp();
         FlashIfBehind();
         return new { asked = $"The user is asked in this {AppName} window whether to open {app.Name}{where}; it opens only if they choose Open." };
@@ -1210,6 +1309,12 @@ public abstract partial class AxKitForm
         if (form.NameOfField(field) is not { } name)
         {
             return new { error = McpRun.NoSuchField(field) };
+        }
+
+        // Said where the user is, as a command's run is (MC-7.5a; the closing look at d24044ba, L2).
+        if (NotHeardRefusal(McpRun.FieldHeardLabel(name), client) is { } unheard)
+        {
+            return new { error = unheard };
         }
 
         AnnounceBefore(McpRun.MovedTo(client, name));

@@ -1,6 +1,6 @@
 # Workflow: Choose whether axClip's history stays when you open it to axKit Tools
 # docs/axKit/mcp.md MC-4.6, docs/axClip/SPEC.md CP-6.4 (the lock-down, round 2, point 3; the maintainer, 2026-12-03):
-# while the history holds items, the notice of Session, Open this window to axKit Tools says how many a program could
+# while the history holds items, the question of Session, Open this window to axKit Tools says how many a program could
 # read, and its answers clear the history first or keep it; the clearing is the first and Enter's. Kept, a tool lists
 # the items; cleared, it lists none. The test desktop shares the clipboard with the user's session: the script copies
 # texts of its own, which stay on the clipboard after the run, as axClip's own scripts do, and every check names them.
@@ -16,12 +16,16 @@ wait 500
 mcp start
 
 # Goal: Keep the clipboard history when you open axClip to axKit Tools
+# The question is a list over the window (the closing look at d24044ba); its name says how many items a program could
+# read. Down to the second answer: keep the items and open for Read.
 menu Open this window to axKit Tools
-expect state "notice":"Open this window to axKit Tools?"
-expect state items; a program can read every one.
+expect focus Open this window to axKit Tools?
+expect focus items; a program can read every one.
+expect focus "value":"Clear the history, then open for Read"
 wait 1100
-# Alt+K, the second answer: keep the items and open for Read.
-keys alt+k
+keys down
+expect focus "value":"Keep the
+keys enter
 expect said axClip, axKit Tools: read
 
 # Check: A tool lists the items kept
@@ -32,11 +36,28 @@ expect mcp axkitdoor beta
 menu Close this window to axKit Tools
 expect said axClip, axKit Tools: none
 
+# Check: A copy made while you are asked asks again, the count as it was
+# The closing look at d24044ba, L7: a text copied again moves to the top and leaves the count as it was; the answer
+# opens nothing and clears nothing, and the question comes again and says so.
+menu Open this window to axKit Tools
+expect focus items; a program can read every one.
+run powershell -NoProfile -ExecutionPolicy Bypass -File copy.ps1 "axkitdoor alpha"
+wait 1100
+keys down
+expect focus "value":"Keep the
+keys enter
+expect focus not the same. Nothing was opened or cleared; you are asked again.
+mcp call axkit_windows
+refuse mcp axClip
+wait 1100
+keys escape
+expect focus Search the clipboard
+
 # Goal: Clear the clipboard history as you open axClip to axKit Tools
 # Enter, the first answer: the history cleared, then the door opened; the tool lists none of the copies.
 menu Open this window to axKit Tools
-expect state "notice":"Open this window to axKit Tools?"
-expect state items; a program can read every one.
+expect focus Open this window to axKit Tools?
+expect focus items; a program can read every one.
 wait 1100
 keys enter
 expect said Clipboard history cleared

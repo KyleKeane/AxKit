@@ -12,12 +12,34 @@ mcp start
 mcp call axkit_windows
 refuse mcp axClip
 
-# Goal: Open axClip's window to axKit Tools
-# MC-4.6: opened as the user opens it, with the Session menu and the notice's default.
+# Check: The question's details say how it ends, and Escape leaves axClip up and closed
+# MC-4.6: the question is a list over the window (the closing look at d24044ba); its details say how the door ends.
+# Escape on the list answers it, nothing opened, and the window stays up with the focus in its field (Escape reaches
+# the list, never the window's Hide).
 menu Open this window to axKit Tools
+expect focus Open this window to axKit Tools?
+wait 1100
+keys down
+keys down
+expect focus "value":"Read the details"
+keys enter
 expect state "notice":"Open this window to axKit Tools?"
 expect state It lasts until this window closes, hides, or you choose Session, Close this window to axKit Tools.
 expect state axClip stays up while it is open to axKit Tools; hiding it closes it to them.
+wait 1100
+keys escape
+expect focus "value":"Read the details"
+# The details held their keys, so the list's hold starts again as the focus comes back (bundle AX-6.4).
+wait 1100
+keys escape
+expect focus Search the clipboard
+mcp call axkit_windows
+refuse mcp axClip
+
+# Goal: Open axClip's window to axKit Tools
+# Opened as the user opens it, with the Session menu and the question's first answer.
+menu Open this window to axKit Tools
+expect focus "value":"Read"
 wait 1100
 keys enter
 expect said axClip, axKit Tools: read
@@ -61,9 +83,11 @@ refuse mcp axClip
 # names the command and that it ran, with the door's refusal and nothing the window said; the AI tools' log writes it
 # as run; the next read finds no window.
 menu Open this window to axKit Tools
-expect state "notice":"Open this window to axKit Tools?"
+expect focus Open this window to axKit Tools?
 wait 1100
-keys alt+a
+keys down
+expect focus "value":"Read and control"
+keys enter
 expect said axClip, axKit Tools: read and control
 mcp call axkit_windows
 expect mcp "app": "axClip"

@@ -601,7 +601,8 @@ public abstract partial class AxKitForm : Form
         {
             ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Report),
         }, CommandMark.Open), BundleKeys.Report));
-        help.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Your reports", null, (_, _) => OpenReports()), CommandMark.Act));
+        // Never for the tools: Your reports can send, to GitHub, reports the user chose to send (rule 8: only the user).
+        help.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Your reports", null, (_, _) => OpenReports()), CommandMark.Act)));
         help.DropDownItems.Add(CreateDiagnosticsMenu());
         help.DropDownItems.Add(new ToolStripSeparator());
         help.DropDownItems.Add(_checkItem);
@@ -912,9 +913,14 @@ public abstract partial class AxKitForm : Form
         base.WndProc(ref m);
     }
 
-    /// <summary>A "said" hand-over (<see cref="AppMessage.Said"/>): its one line said as this window's announcement, without interrupting; nothing for a message without one.</summary>
+    /// <summary>
+    /// A "said" hand-over (<see cref="AppMessage.Said"/>): its one line said in this window, without interrupting, after
+    /// the word this window puts before it (<see cref="McpRun.SaidInFront"/>; the closing look at d24044ba, L6): any
+    /// program can send a window message, so the receiver, never the sender, marks the line as axKit Tools'; nothing for
+    /// a message without one.
+    /// </summary>
     private Action? SayHandedOver(HandOver message) =>
-        message.Paths.Count == 1 && message.Paths[0].Trim().Length > 0 ? () => Announce(DisplayText.Visible(message.Paths[0]), false) : null;
+        message.Paths.Count == 1 && message.Paths[0].Trim().Length > 0 ? () => Announce(McpRun.SaidInFront(message.Paths[0]), false) : null;
 
     /// <summary>
     /// The keys of the whole window, which need no selection and no caret (AX-6.6a): the palette (F1 and Ctrl+Comma),

@@ -181,6 +181,17 @@ internal sealed partial class TerminalForm
         Signal(question: true);
     }
 
+    /// <summary>
+    /// A program in the shell waits on a question of its own (docs/axKit/mcp.md MC-7.3a; the closing look at d24044ba,
+    /// L3), for the gate of axKit Tools: while a command runs, its cursor row ends like a question, by the same
+    /// heuristic as AT-5.4's "Asks:" (<see cref="ShellTexts.EndsLikeQuestion"/>), whatever the setting that says it and
+    /// without its two quiet seconds, so that no tool's run sends anything into it, an empty line or a key included. A
+    /// heuristic, as AT-5.4's is: a prompt that ends otherwise is not seen, and a row that only looks like one holds the
+    /// tools back while it stands; a shell without marks never says that a command runs, and so never holds them.
+    /// </summary>
+    protected override bool ProgramAsks =>
+        ProcessRunning && _model.Running && !ScreenShown && _model.CursorRowText?.TrimEnd() is { } row && ShellTexts.EndsLikeQuestion(row);
+
     /// <summary>Ctrl+Q (AT-2.3, AT-D8): the state, the command and how long it runs, and the prompt, from anywhere.</summary>
     private void SayWhatIsRunning()
     {

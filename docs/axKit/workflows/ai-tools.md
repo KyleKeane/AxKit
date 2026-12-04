@@ -303,7 +303,8 @@ Starts with: Open axClip.
 ### Keep the clipboard history when you open axClip to axKit Tools
 
 1. Choose Open this window to axKit Tools in the Session menu.
-2. Press Alt+K.
+2. Press Down.
+3. Press Enter.
     You hear: axClip, axKit Tools: read.
 
 ### Clear the clipboard history as you open axClip to axKit Tools

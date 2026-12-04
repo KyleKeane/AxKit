@@ -113,7 +113,7 @@ where they differ from this section, they hold (MC-6.7 and MC-7.7 name what was 
   user goes to lies over it, so that no picture of that program (AI help's, which copies the screen inside the front
   window) holds it, and the program that came in front is the one the front goes back to and a paste goes into (the
   closing look at 322f76d5, M1 and L2; `HotkeyWindow.WhenAnotherProgramIsInFront` and `HotkeyWindow.OnTop`, the
-  latter set by the door's own open and close). That hide is silent: every hide is then the user's own, and the door's notice says it beforehand, in a
+  latter set by the door's own open and close). That hide is silent: every hide is then the user's own, and the door's question says it beforehand, in its details, in a
   hotkey window with the sentence "axClip stays up while it is open to axKit Tools; hiding it closes it to them." (the
   app's name from `Dispatch`). The two items are in the app's Session menu since the second look at
   15d63a62 (until then axKit menu, axKit Tools), added in one place of the window base (`AxKitForm.AddSessionDoor`),
@@ -139,22 +139,30 @@ where they differ from this section, they hold (MC-6.7 and MC-7.7 name what was 
   would ride into a report; the notice's text, which is not kept, names the tool as before). `PrivateWindowsTests` holds every app of `Dispatch.Apps` on one
   side of the field, with the reason for each standard one, and fails on an app whose own code keeps a secret
   (`UserSecret`), talks to a model server (`AxKitHttp.ForChat`) or shows a model's replies (`AiCaution.Replies`) and
-  is not sensitive; `SensitiveDoorTests` holds that the door opens from the answer of its notice alone.
+  is not sensitive; `SensitiveDoorTests` holds that the door opens from the answer of its question alone.
 
   Since the lock-down, round 2 (point 3): whatever the door, never for axKit Tools: axPass's Copy password and Copy
-  user name (in the Entry and the Field menus), axClip's Remove and Clear history (no undo), axChatLocal's Forget the
-  kept key and Stop the server. axPass's changes of the database, New entry, New group, Rename and Change, are act:
-  asked first, the question naming the entry by its title, never a secret. axClip's door notice says what the
-  history holds, counted as the notice opens: "The history holds 14 items; a program can read every one.", and its
-  answers are one list that starts on the first: "Clear the history, then open for Read", "Keep the 14 items and open
-  for Read", "Clear the history, then open for Read and control", "Keep the 14 items and open for Read and control";
-  Escape opens nothing and clears nothing (the maintainer, 2026-12-03: the user hears and acknowledges the choice to
-  leave the history, never through a check box). With an empty history the two plain answers stand. The count is read
-  again at the answer: when it changed, nothing is opened or cleared and the notice comes again, its text first "The
-  history changed while you were asked: it held 14 items and holds 15 now. Nothing was opened or cleared; you are
-  asked again." The clearing is the window's own Clear history, done before the door opens. The window base builds
-  the notice; an app adds what it holds through one hook (`AxKitForm.HoldingAtDoor`, a `DoorHolding`: the noun, the
-  count and the clearing). A sensitive window's open door also closes when Windows locks, the user switches to
+  user name (in the Entry and the Field menus) and Open URL (the entry's address goes to the browser; the closing
+  look at d24044ba, L5), axClip's Remove and Clear history (no undo), axChatLocal's Forget the kept key and Stop the
+  server. axPass's changes of the database, New entry, New group, Rename and Change, are act: asked first, the
+  question naming the entry by its title, never a secret. The door's question is one list over the window, as every
+  question is (the maintainer's rule; the closing look at d24044ba): its name, heard as it opens and again at any
+  letter typed, is "Open this window to axKit Tools?" with what the window holds, for axClip "The history holds 14
+  items; a program can read every one.", counted as the question opens, for the other sensitive apps their own
+  sentence; its rows start on the first answer: "Clear the history, then open for Read", "Keep the 14 items and open
+  for Read", "Clear the history, then open for Read and control", "Keep the 14 items and open for Read and control",
+  then "Read the details", which shows the question's whole text, and "Cancel (Escape)"; Enter takes the row, Escape
+  opens nothing and clears nothing (the maintainer, 2026-12-03: the user hears and acknowledges the choice to leave
+  the history, never through a check box). With an empty history, and in the other sensitive apps, the two plain
+  answers "Read" and "Read and control" stand. The answering keys hold for a moment as every question's do. What the
+  window holds is read again at the answer, the count and a counter of every change (`ClipHistory.Changes`; the
+  closing look at d24044ba, L7: at the history's cap of 200 a copy leaves the count as it was): when either changed,
+  nothing is opened or cleared and the question comes again, its name then saying first "The history changed while
+  you were asked: it held 14 items and holds 15 now. Nothing was opened or cleared; you are asked again.", or, with
+  the count as it was, "The history changed while you were asked: it still holds 200 items, not the same. Nothing was
+  opened or cleared; you are asked again." The clearing is the window's own Clear history, done before the door
+  opens. The window base builds the question (`AxKitForm.ShowDoorQuestion`); an app adds what it holds through one
+  hook (`AxKitForm.HoldingAtDoor`, a `DoorHolding`: the noun, the count, the change counter and the clearing). A sensitive window's open door also closes when Windows locks, the user switches to
   another account, a remote session ends or the user signs out (`SystemEvents.SessionSwitch`; the coordinator's
   decision, which the maintainer can turn back), with the same line in the window's log as a hide: "The door to axKit
   Tools closed: Windows locked" ("...: the window hid"). Not built: shutting a sensitive window out of screen
@@ -513,7 +521,11 @@ when he works himself: every door below passes his own work unchanged, and the t
     `StreamAnswered`; the second look at c48220bd, L1; and, while Claude Code waits on a question, on either source, at
     the head of `SendAnswer`, `SendEscape`, `Interrupt`, `SendKey` and `SendInput`; the look at 6da8155d, L6.) Since
     round 2 the program's question counts for the gate as the window asking (`AxKitForm.ProgramAsks`, axClaude's:
-    a question the model read, or one on the screen not yet put to the user), so no tool's run goes on under it, and
+    a question the model read, or one on the screen not yet put to the user; axTerminal's: while a command runs, its
+    cursor row ends like a question, by the heuristic of AT-5.4's "Asks:", a colon, a question mark, a closing bracket
+    or parenthesis, whatever the setting that says it and without its two quiet seconds; a heuristic: a prompt that
+    ends otherwise is not seen, a row that only looks like one holds the tools back while it stands, and a shell
+    without marks never says that a command runs; the closing look at d24044ba, L3), so no tool's run goes on under it, and
     `SendInput` asks the door in that case too: until then an empty Send while Claude Code's question stood on the
     screen and had not yet reached the control area sent a bare Enter, which Claude Code takes as the answer it
     starts on. The tool reads: "The program in this window waits on the user's answer to a question of its own:
@@ -703,33 +715,62 @@ when he works himself: every door below passes his own work unchanged, and the t
 - MC-7.5a **Said where the user is, or not done** (the lock-down, round 2, point 2; the coordinator's decision, which
   the maintainer can turn back): a run for an AI tool of a command that is not marked read, in a window that is not
   in front, is said in the axKit window that is in front, through a window message of the kind a hand-over uses
-  (`AppMessage.Said`, which every window takes in the base, says as its own announcement without interrupting, and
-  which never brings a window to the front): "axTerminal, work: Clear transcript, run by Claude" (the app, what the
-  window holds open, the first part of its title, the command, who ran it; `McpRun.HeardInFront`), just before the
-  command runs. When no axKit window is in front (another program, the desktop), the run is not done, and the tool
-  reads: "Not done: no axKit window is in front, so the user would not hear it." A read is answered as before, and a
-  command that asks is asked in its window as before (the chime and the taskbar's flash). What it costs: an assistant
-  that works from a plain terminal, or from any program that is not an axKit window, has every change refused while
-  that program is in front; it works from axClaude, or while the user sits in any axKit window. The window in front
+  (`AppMessage.Said`, which every window takes in the base and says without interrupting, and which never brings a
+  window to the front): "axKit Tools: axTerminal, work: Clear transcript, run by Claude" (the app, what the window
+  holds open, the first part of its title, the command, who ran it; `McpRun.HeardInFront`), just before the command
+  runs. The words "axKit Tools: " are put first by the window that says it, never by the sender
+  (`McpRun.SaidInFront`; the closing look at d24044ba, L6): any program running as the user can send the message, and
+  what it sends is then still heard as a line of axKit Tools, not as the window's own words. When no axKit window is
+  in front (another program, the desktop), the run is not done, and the tool reads: "Not done: no axKit window is in
+  front, so the user would not hear it." Where it is heard is asked again inside the run, just before the command
+  (the closing look at d24044ba, L2): the user may have gone to another program since the request, and the axKit
+  window in front must take the words (a window that is hung or gone does not); otherwise the run is not done and
+  the tool reads "Clear transcript did not run: no axKit window in front took the words that say it, so the user
+  would not have heard it." The same holds for every typed tool that changes something, said with its own words ("Add an item",
+  "Draft a report", "Move to the field Search"): `axkit_task_add` and the other typed tools of an app when they
+  change, `axkit_window_field` and `axkit_draft_report`; when the axKit window in front did not take the words, the
+  tool reads "Not done: the axKit window in front did not take the words that say it, so the user would not hear
+  it." A read is answered as before, and a command that asks is asked in its window as before (the chime and the
+  taskbar's flash). What it costs: an assistant that works from a plain terminal, or from any program that is not an
+  axKit window, has every change refused while that program is in front, a typed tool's add, a field's focus and a
+  drafted report included; it works from axClaude, or while the user sits in any axKit window. The window in front
   is Windows' foreground window (`BundleWindows.InFront`); on a test run's hidden desktop, which has none of its own,
   the run's window highest in Z order stands for it, in a test run only (`tests/scripts/mcp/14-said-in-front.txt`).
 - MC-7.3a **The question shows what will happen** (the lock-down, round 2, point 1): a command that sends text or a
   key to a program, or puts a line into the field the user sends next, declares what it sends where it is made
-  (`Command.Payload`, `CommandPalette.Carrying`), read when the question is asked: the field's exact text for
-  axClaude's Send message, axTerminal's Send without recording and axChatLocal's Send the message, "an empty line"
-  when the field is empty, several lines numbered; the key for Interrupt, Send Escape, Send queued messages now, Next
-  permission mode and the Send key items; the slash command of Choose the model and Choose the effort; the tool and
-  every argument, as the JSON that goes, for axMCP's Call; the key and where it goes for axClip's Paste; and for
-  Quote this line, Copy this line into the command field and Take this line's expression into the field, now act,
-  "nothing yet; it puts this line into the field, which your next Enter sends:" and the line (the look at
-  c48220bd, L7). The question's name says "It sends: ..." before the caution, shortened as a name is; the text read
-  in full (F7) gives it whole under "It sends:", and the explanation under "# What it sends". At the user's Yes it is
-  read again, and a payload that changed meanwhile is not sent: "Send message not run: what it would send changed".
-  The question, its explanation and a notice in its place are the user's alone (`OfferedRequest.NotForAiTools`): an
-  AI tool reads the list by its name without the payload (`ToolName`), and nothing of it in the window's text or
-  what it said. A command a path is given to shows the full path (MC-7.0); a command on a row names the row (the
-  selection, MC-7.3). `CommandPayloadTests` fails for an act command of a window over a program that declares
-  neither a payload nor its place in a named list of those that send nothing a tool chose.
+  (`Command.Payload`, `CommandPalette.Carrying`, a `RunPayload`: the words heard and the raw text that goes), read
+  when the question is asked. A text always says its count of lines first, so that no text can read like another:
+  "1 line: git status", "2 lines, line 1: git status; line 2: exit", an empty line of several "line 2 empty", and a
+  line's own "; line " written with its semicolon spelled out, so that it never reads as the break before the next
+  line; "an empty line" when the field is empty (the closing look at d24044ba, L1). It is: the field's exact text for
+  axClaude's Send message, axTerminal's Send without recording and axChatLocal's Send the message; the key for
+  Interrupt, Send Escape, Send queued messages now, Next permission mode and the Send key items; the slash command of
+  Choose the model and Choose the effort; the tool and every argument, as the JSON that goes, for axMCP's Call; for
+  axClip's Paste the window that takes it and the clip whole, "the key Ctrl+V into the window work - PowerShell, of
+  pwsh, after the clip is put on the clipboard; the clip, 2 lines, ..." (the window first, named by its title and
+  program as Windows gives them when the question is asked; "nothing to a program, since none was in front" when
+  none was; the closing look at d24044ba, M2); and for Quote this line, Copy this line into the command field and
+  Take this line's expression into the field, now act, "nothing yet; it puts the line into the field, which then
+  holds what your next Enter sends:" and the field as that command would make it, from the line the view hands on
+  whole, a line a reading break split included (`TranscriptView.ChosenLine`, `ConversationForm.FieldWithChosenLine`,
+  which the command itself fills the field with; the look at c48220bd, L7; the closing look at d24044ba, L0). The
+  question's name says "It sends: ..." before the caution, shortened as a name is; the text read in full (F7) gives
+  it whole under "It sends:", and the explanation under "# What it sends". At the user's Yes it is read again and its
+  raw text compared, whatever the words (for axClip's Paste the window's handle and the clip), and a payload that
+  changed meanwhile is not sent: "Send message not run: what it would send changed". Every question about a tool's
+  own run, with a payload or without, its explanation and a notice in its place, are the user's alone
+  (`OfferedRequest.NotForAiTools`; the closing look at d24044ba, L4: the tool knows what it asked): an AI tool reads
+  the list by its name without the payload (`ToolName`), and nothing of it in the window's text or what it said; the
+  question of `axkit_open` too. The window's recent actions keep that name without the payload in every window
+  (`McpRun.QuestionRecorded`; the closing look at d24044ba, M3): they go to AI help and into the fuller report, and a
+  payload may be the user's own typing. A command a path is given to shows the full path (MC-7.0); a command on a row
+  names the row (the selection, MC-7.3). Where a question cannot show what goes, the command is never for the tools
+  (`CommandPalette.NeverForAiTools`): axTemplate's Put in and Put in with that program's selection (the filled
+  template, the clipboard's text and the other program's selection, read after the launcher hides), axFile's Paste
+  and the text editor's Paste (the clipboard's files or text), axAutomate's Run (a workflow's run steps) and axPass's
+  Open URL (the entry's address, to the browser). `CommandPayloadTests` reads every act command of every source and
+  fails for one that declares no payload, is not withheld from the tools, and is not named, with its reason, in its
+  list of those that send nothing the question does not show.
 - MC-7.6 **What a client can reach**: nothing it could not already read. The tool goes through the same pipe and the same
   first switch as the reads; a window id is a pipe's random part; a window of another user or of a test run is never
   asked (MC-6.2). The broker checks the switch for its answer's words, and

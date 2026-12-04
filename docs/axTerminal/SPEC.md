@@ -367,7 +367,12 @@ gets its page shown in place of the transcript while it holds the screen, and no
   command runs, when output has stopped for two seconds and the cursor row has text that ends in `:`, `?`, `]` or
   `)`, with or without a trailing space, "Asks: <the row's text>" is announced once for that text, with the question
   chime, the analog of "Claude asks" (axClaude FR-7.2) without Claude's bell. A heuristic, kept until a better signal
-  exists; off, the tick and the status are what tell.
+  exists; off, the tick and the status are what tell. The same heuristic holds axKit Tools back (bundle `mcp.md`
+  MC-7.3a, "A program's question is the user's"; the closing look at d24044ba, L3): while a command runs and the
+  cursor row ends so, at once and whatever this setting, no tool's run sends anything into the shell, an empty line
+  or a key included, and the tool reads that the program waits on the user's answer (`TerminalForm.ProgramAsks`).
+  As a heuristic it can miss a prompt that ends otherwise, and hold the tools back for a row that only looks like a
+  question; a shell without marks never says that a command runs, and so never holds them.
 - AT-5.5 axClaude's attention options, unchanged in meaning: the taskbar flash when the window is not active
   (`flashTaskbar`), the louder background alert (`backgroundAlert`) and the working music while a command runs, with
   Ctrl+M (Ctrl+Space until 2026-11-15, now the bundle's mode key, AX-8.13; `workingMusic`, axClaude FR-7.9), all

@@ -172,17 +172,24 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   paste left undone, errors; never a copied text.
 - CP-6.4 **A sensitive app** (`Dispatch.App.Holds`, the bundle's `mcp.md` MC-4.6, 2026-12-03): axClip records no
   announcement for a report, so a report from it carries its commands and notices alone, and no AI tool opens it. Its door to axKit Tools is in
-  the window's memory, closed at every start: Session, Open this window to axKit Tools (T) asks first
-  ("Open this window to axKit Tools?", Read, Read and control, Cancel), and only then does the window serve the
-  tools; Session, Close this window to axKit Tools (T), every hiding of the window or Quit axClip closes it again.
-  While the history holds items (round 2 of the lock-down, 2026-12-03), the question says how many and that a program
-  can read every one ("The history holds 14 items; a program can read every one."), and its answers are four: Clear
-  the history, then open for Read; Keep the 14 items and open for Read; Clear the history, then open for Read and
-  control; Keep the 14 items and open for Read and control; then Cancel, with the letters R, K, A, O and C (Alt+R and
-  Alt+A clear first, as the plain notice's letters open). The list starts on the first, so Enter clears; with an empty history it asks as before. If the history changed while the question waited, nothing is
-  opened or cleared and the question comes again with the new count ("The history changed while you were asked: it
-  held 14 items and holds 15 now. Nothing was opened or cleared; you are asked again."). Clear history and Remove
-  this item are never run by an AI tool (MC-4.6): only the user removes from the history. Windows locking, a
+  the window's memory, closed at every start: Session, Open this window to axKit Tools (T) asks first, a list over
+  the window as every question is ("Open this window to axKit Tools?", Read, Read and control, Read the details,
+  Cancel (Escape); Enter takes the row, Escape cancels, a letter typed reads the question again), and only then does
+  the window serve the tools; Session, Close this window to axKit Tools (T), every hiding of the window or Quit axClip
+  closes it again. While the history holds items (round 2 of the lock-down, 2026-12-03), the question says how many
+  and that a program can read every one ("Open this window to axKit Tools? The history holds 14 items; a program can
+  read every one."), and its answers are four: Clear the history, then open for Read; Keep the 14 items and open for
+  Read; Clear the history, then open for Read and control; Keep the 14 items and open for Read and control; then Read
+  the details and Cancel (Escape) (buttons with letters until the closing look at d24044ba). The list starts on the
+  first, so Enter clears; with an empty history it asks as before. If the history changed while the question waited,
+  its count or any copy at all (a change counter, `ClipHistory.Changes`: at the cap of 200 a copy leaves the count as
+  it was; the closing look at d24044ba, L7), nothing is opened or cleared and the question comes again ("The history
+  changed while you were asked: it held 14 items and holds 15 now. Nothing was opened or cleared; you are asked
+  again.", or "... it still holds 200 items, not the same. ..."). Clear history and Remove this item are never run
+  by an AI tool (MC-4.6): only the user removes from the history. Paste, run for an AI tool, asks first and names the
+  window that takes the paste and the clip whole ("It sends: the key Ctrl+V into the window work - PowerShell, of
+  pwsh, after the clip is put on the clipboard; the clip, 2 lines, line 1: ...; line 2: ..."), and at the Yes it is
+  not done when the window in front or the clip changed meanwhile (MC-7.3a; the closing look at d24044ba, M2). Windows locking, a
   switch of user or a remote session ending closes the door as a hiding does (MC-4.6).
   The hidings are Escape, Session, Hide, Alt+F4, the hotkey pressed while axClip is in front,
   the Window menu's Close all windows, a paste (Enter) and a copy without pasting (Shift+Enter); each closes the door without a word, since
@@ -194,7 +201,7 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   322f76d5, M1: on top, it lay over the program in front, and AI help's picture of that program, HE-4, held its
   list): the program the user goes to lies over it, and the hotkey brings it back in front; the door's
   own open and close set this (`HotkeyWindow.OnTop`). The program that came in front is the one axClip pastes into
-  and gives the front back to (CP-D3). The door's notice says so in one more sentence: "axClip stays up while it is
+  and gives the front back to (CP-D3). The door's question says so in its details, in one more sentence: "axClip stays up while it is
   open to axKit Tools; hiding it closes it to them." A second start that shows it again finds it closed. The axKit menu's axKit Tools
   holds one item in their place, This app is sensitive: its door to axKit Tools is in the Session menu, which says
   that and does nothing else. The switches of the standard apps, Read on for all apps among them, never open it.

@@ -50,6 +50,13 @@ public sealed class ClipHistory
     /// <summary>The items, newest first.</summary>
     public IReadOnlyList<ClipEntry> Items => _items;
 
+    /// <summary>
+    /// How many times the history changed since it was made: every add, removal and clearing counts one. axKit Tools'
+    /// door compares it as well as the count (the closing look at d24044ba, L7): at the cap of <see cref="MaxItems"/>
+    /// a copy leaves the count as it was.
+    /// </summary>
+    public long Changes { get; private set; }
+
     /// <summary>A copy's text as the newest item; one already kept moves to the top with the new time.</summary>
     public void Add(string text, DateTime copied)
     {
@@ -59,11 +66,21 @@ public sealed class ClipHistory
         {
             _items.RemoveRange(MaxItems, _items.Count - MaxItems);
         }
+
+        Changes++;
     }
 
-    public void Remove(ClipEntry entry) => _items.Remove(entry);
+    public void Remove(ClipEntry entry)
+    {
+        _items.Remove(entry);
+        Changes++;
+    }
 
-    public void Clear() => _items.Clear();
+    public void Clear()
+    {
+        _items.Clear();
+        Changes++;
+    }
 
     /// <summary>The items whose text holds every word typed, case and accents ignored, newest first; all of them for an empty text.</summary>
     public IReadOnlyList<ClipEntry> Find(string typed)

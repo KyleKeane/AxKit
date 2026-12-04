@@ -20,22 +20,75 @@ public class CommandPayloadTests
     [Fact]
     public void A_fields_text_is_said_as_it_would_go()
     {
-        Assert.Equal("an empty line", McpRun.SentText(string.Empty));
-        Assert.Equal(McpRun.EmptyLine, McpRun.SentText(string.Empty));
-        Assert.Equal("git status", McpRun.SentText("git status"));
-        Assert.Equal("2 lines, line 1: git status; line 2: exit", McpRun.SentText("git status\nexit"));
-        Assert.Equal("3 lines, line 1: a; line 2: empty; line 3: b", McpRun.SentText("a\r\n\r\nb"));
+        Assert.Equal("an empty line", McpRun.SentText(string.Empty).Words);
+        Assert.Equal(McpRun.EmptyLine, McpRun.SentText(string.Empty).Words);
+        // The line count first, every time (the closing look at d24044ba, L1).
+        Assert.Equal("1 line: git status", McpRun.SentText("git status").Words);
+        Assert.Equal("2 lines, line 1: git status; line 2: exit", McpRun.SentText("git status\nexit").Words);
+        Assert.Equal("3 lines, line 1: a; line 2 empty; line 3: b", McpRun.SentText("a\r\n\r\nb").Words);
         // Nothing hidden: a character no one hears is written out, so what is heard is what goes.
-        Assert.NotEqual("rm\u200B -rf", McpRun.SentText("rm\u200B -rf"));
+        Assert.DoesNotContain("rm\u200B -rf", McpRun.SentText("rm\u200B -rf").Words, StringComparison.Ordinal);
+        // The raw text is kept beside the words, for the Yes to compare.
+        Assert.Equal("a\r\n\r\nb", McpRun.SentText("a\r\n\r\nb").Raw);
+    }
+
+    /// <summary>
+    /// The closing look at d24044ba, L1: a one-line field that reads like two lines, a line that holds a line break's
+    /// words, and a line that says "empty" are each heard otherwise than the text they imitate; and the Yes compares
+    /// the raw text, whatever the words.
+    /// </summary>
+    [Fact]
+    public void No_text_is_heard_as_another_and_the_yes_compares_the_raw_text()
+    {
+        var two = McpRun.SentText("git status\nexit");
+        var lookalike = McpRun.SentText("2 lines, line 1: git status; line 2: exit");
+        Assert.NotEqual(two.Words, lookalike.Words);
+        Assert.Equal(McpRun.PayloadChanged, McpRun.PayloadRefusal(two, lookalike));
+
+        // A line that holds "; line 2: " never reads as the break before line 2.
+        var split = McpRun.SentText("a; line 2: b\nc");
+        var other = McpRun.SentText("a\nb; line 2: c");
+        Assert.NotEqual(split.Words, other.Words);
+        Assert.DoesNotContain("a; line 2: b", split.Words, StringComparison.Ordinal);
+
+        // An empty line of several is told from a line that says "empty".
+        Assert.NotEqual(McpRun.SentText("a\n").Words, McpRun.SentText("a\nempty").Words);
+
+        // Words alike, raw texts apart: the Yes refuses (a payload's words could be made to match).
+        Assert.Equal(McpRun.PayloadChanged, McpRun.PayloadRefusal(new RunPayload("same", "one"), new RunPayload("same", "two")));
+        Assert.Null(McpRun.PayloadRefusal(new RunPayload("said once", "x"), new RunPayload("said again", "x")));
     }
 
     [Fact]
     public void A_key_a_call_and_a_line_put_in_the_field_are_named()
     {
-        Assert.Equal("the key Ctrl+C, the interrupt", McpRun.SentKey("Ctrl+C, the interrupt"));
-        Assert.Equal("the tool search, with the arguments {\"query\":\"x\"}", McpRun.SentCall("tool", "search", "{\"query\":\"x\"}"));
-        Assert.Equal("the prompt summary, with no arguments", McpRun.SentCall("prompt", "summary", "{}"));
-        Assert.Equal("nothing yet; it puts this line into the field, which your next Enter sends: git push --force", McpRun.PutInField("git push --force"));
+        Assert.Equal("the key Ctrl+C, the interrupt", McpRun.SentKey("Ctrl+C, the interrupt").Words);
+        Assert.Equal("the tool search, with the arguments {\"query\":\"x\"}", McpRun.SentCall("tool", "search", "{\"query\":\"x\"}").Words);
+        Assert.Equal("the prompt summary, with no arguments", McpRun.SentCall("prompt", "summary", "{}").Words);
+        Assert.Equal("nothing yet; it puts the line into the field, which then holds what your next Enter sends: 1 line: git push --force", McpRun.PutInField("git push --force").Words);
+        Assert.Equal("git push --force", McpRun.PutInField("git push --force").Raw);
+        Assert.Equal(McpRun.NothingIntoField, McpRun.PutInField(null).Words);
+    }
+
+    /// <summary>The closing look at d24044ba, M2: axClip's Paste names the window that takes the paste, then the clip whole; the window's handle is compared at the Yes.</summary>
+    [Fact]
+    public void A_paste_names_its_window_and_the_clip_whole()
+    {
+        var clip = "harmless paragraph\nRemove-Item -Recurse $HOME";
+        var window = McpRun.WindowNamed("pwsh", "work - PowerShell");
+        Assert.Equal("the window work - PowerShell, of pwsh", window);
+        var paste = McpRun.SentPaste(clip, window, 4242);
+        Assert.Equal("the key Ctrl+V into the window work - PowerShell, of pwsh, after the clip is put on the clipboard; the clip, 2 lines, line 1: harmless paragraph; line 2: Remove-Item -Recurse $HOME", paste.Words);
+        // The window first, so that a name cut to its first 200 characters still says where it goes.
+        Assert.StartsWith("the key Ctrl+V into the window work - PowerShell", McpRun.ShownText(McpRun.SentPaste(new string('x', 5000), window, 4242).Words), StringComparison.Ordinal);
+        // Another window, or another clip, is another payload.
+        Assert.Equal(McpRun.PayloadChanged, McpRun.PayloadRefusal(paste, McpRun.SentPaste(clip, window, 4343)));
+        Assert.Equal(McpRun.PayloadChanged, McpRun.PayloadRefusal(paste, McpRun.SentPaste(clip + " ", window, 4242)));
+        Assert.Equal("nothing: no clip is selected", McpRun.SentPaste(null, window, 4242).Words);
+        Assert.StartsWith("nothing to a program, since none was in front", McpRun.SentPaste(clip, window, 0).Words, StringComparison.Ordinal);
+        Assert.Equal("a window whose name and program cannot be read", McpRun.WindowNamed(null, " "));
+        Assert.Equal("a window without a title, of notepad", McpRun.WindowNamed("notepad", null));
+        Assert.Equal("the window a\u2039U+202E\u203Ab, of a program that cannot be read", McpRun.WindowNamed(null, "a\u202Eb"));
     }
 
     [Theory]
@@ -44,7 +97,7 @@ public class CommandPayloadTests
     [InlineData("a\nb")]
     public void The_question_carries_the_payload_in_its_name_its_text_and_its_explanation(string field)
     {
-        var payload = McpRun.SentText(field);
+        var payload = McpRun.SentText(field).Words;
         var name = McpRun.AskName("claude", "Send without recording", "Shell", string.Empty, payload: payload);
         var text = McpRun.AskText("claude", "Send without recording", "Shell", string.Empty, payload: payload);
         var explain = McpRun.ExplainText("claude", "Send without recording", "Shell", string.Empty, payload: payload);
@@ -62,10 +115,49 @@ public class CommandPayloadTests
     [Fact]
     public void A_payload_that_changed_since_the_question_is_not_sent()
     {
-        Assert.Null(McpRun.PayloadRefusal("git status", "git status"));
+        Assert.Null(McpRun.PayloadRefusal(McpRun.SentText("git status"), McpRun.SentText("git status")));
         Assert.Null(McpRun.PayloadRefusal(null, null));
-        Assert.Equal(McpRun.PayloadChanged, McpRun.PayloadRefusal("git status", "git status; rm -rf ."));
-        Assert.Equal(McpRun.PayloadChanged, McpRun.PayloadRefusal(McpRun.EmptyLine, "y"));
+        Assert.Equal(McpRun.PayloadChanged, McpRun.PayloadRefusal(McpRun.SentText("git status"), McpRun.SentText("git status; rm -rf .")));
+        Assert.Equal(McpRun.PayloadChanged, McpRun.PayloadRefusal(McpRun.SentText(string.Empty), McpRun.SentText("y")));
+        Assert.Equal(McpRun.PayloadChanged, McpRun.PayloadRefusal(McpRun.SentText("y"), null));
+    }
+
+    // ---- what the recent actions keep (pure; the closing look at d24044ba, M3) ----
+
+    /// <summary>
+    /// A declared payload never reaches the recent actions, in any window: what they keep of the question is its name
+    /// without what it sends, and AI help's context and the fuller report are made from those lines alone
+    /// (<see cref="AxKit.Core.RecentActions.Lines"/>; AxKitForm.Ai.cs, ReportFlow.cs).
+    /// </summary>
+    [Fact]
+    public void A_payload_never_reaches_the_recent_actions_AI_help_or_the_report()
+    {
+        const string passphrase = "correct horse battery staple";
+        var payload = McpRun.SentText(passphrase).Words;
+        var with = McpRun.AskName("claude", "Send &without recording", "Shell", string.Empty, payload: payload);
+        var without = McpRun.AskName("claude", "Send &without recording", "Shell", string.Empty);
+        Assert.Contains(passphrase, with, StringComparison.Ordinal);
+        Assert.DoesNotContain(passphrase, without, StringComparison.Ordinal);
+
+        // A standard window and a sensitive one alike.
+        foreach (var sensitive in new[] { false, true })
+        {
+            var recorded = McpRun.QuestionRecorded(sensitive, "claude", "Send &without recording", "Shell", opens: false, "axTerminal", sends: true, without);
+            Assert.NotNull(recorded);
+            var recent = new AxKit.Core.RecentActions();
+            recent.Add(AxKit.Core.RecentActionKind.Notice, recorded ?? with, DateTime.UtcNow);
+            Assert.All(recent.Lines(DateTime.UtcNow), line => Assert.DoesNotContain(passphrase, line, StringComparison.Ordinal));
+        }
+
+        // A question that sends nothing is kept by its name, as before.
+        Assert.Null(McpRun.QuestionRecorded(false, "claude", "&Clear transcript", "Session", opens: false, "axTerminal", sends: false, without));
+
+        // The window keeps the recorded words, never the name with the payload; the list that shows it is the user's alone.
+        var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
+        Assert.Contains("Recorded = McpRun.QuestionRecorded(Sensitive, client, label, menu, opens, AppName, sends: payload is not null, toolName),", mcp, StringComparison.Ordinal);
+        Assert.Contains("Recent.Add(RecentActionKind.Notice, request.Recorded ?? request.Name, DateTime.UtcNow);", mcp, StringComparison.Ordinal);
+        Assert.Contains("Recent.Lines(", Source("src/AxKit.Forms/AxKitForm.Ai.cs"), StringComparison.Ordinal);
+        Assert.Contains("Recent.Lines(", Source("src/AxKit.Forms/ReportFlow.cs"), StringComparison.Ordinal);
     }
 
     // ---- what is said where the user is (pure) ----
@@ -100,38 +192,82 @@ public class CommandPayloadTests
     public void The_door_notice_names_the_history_and_offers_to_clear_it_first()
     {
         Assert.Null(McpAccess.HeldAtDoor("history", 0));
-        Assert.Equal(["&Read", "Read &and control"], McpAccess.DoorAnswers("history", 0));
+        Assert.Equal(["Read", "Read and control"], McpAccess.DoorAnswers("history", 0));
 
         Assert.Equal("The history holds 1 item; a program can read it.", McpAccess.HeldAtDoor("history", 1));
         Assert.Equal(
-            ["Clear the history, then open for &Read", "&Keep the 1 item and open for Read", "Clear the history, then open for Read &and control", "Keep the 1 item and open for Read and c&ontrol"],
+            ["Clear the history, then open for Read", "Keep the 1 item and open for Read", "Clear the history, then open for Read and control", "Keep the 1 item and open for Read and control"],
             McpAccess.DoorAnswers("history", 1));
 
         Assert.Equal("The history holds 14 items; a program can read every one.", McpAccess.HeldAtDoor("history", 14));
         Assert.Equal(
-            ["Clear the history, then open for &Read", "&Keep the 14 items and open for Read", "Clear the history, then open for Read &and control", "Keep the 14 items and open for Read and c&ontrol"],
+            ["Clear the history, then open for Read", "Keep the 14 items and open for Read", "Clear the history, then open for Read and control", "Keep the 14 items and open for Read and control"],
             McpAccess.DoorAnswers("history", 14));
 
-        // Each answer has its own letter, none the Cancel's C, and the clearing answers keep the plain notice's R and A.
-        var letters = McpAccess.DoorAnswers("history", 14).Select(answer => char.ToLowerInvariant(answer[answer.IndexOf('&') + 1])).ToList();
-        Assert.Equal(['r', 'k', 'a', 'o'], letters);
+        // The rows of a list: no letters (a question is a list, answered with the arrows and Enter).
+        Assert.All(McpAccess.DoorAnswers("history", 14), answer => Assert.DoesNotContain('&', answer));
+
+        // The list's name: the title, why it asks again, and what the window holds.
+        Assert.Equal("Open this window to axKit Tools? The history holds 14 items; a program can read every one.", McpAccess.DoorName(null, McpAccess.HeldAtDoor("history", 14), "It holds passwords."));
+        Assert.Equal("Open this window to axKit Tools? It holds passwords.", McpAccess.DoorName(null, null, "It holds passwords."));
+        Assert.StartsWith("Open this window to axKit Tools? The history changed", McpAccess.DoorName(McpAccess.HeldChanged("history", 14, 15), "x", "y"), StringComparison.Ordinal);
 
         Assert.Equal("The history changed while you were asked: it held 14 items and holds 15 now. Nothing was opened or cleared; you are asked again.", McpAccess.HeldChanged("history", 14, 15));
+        // The closing look at d24044ba, L7: at the cap a copy leaves the count as it was, and is still a change.
+        Assert.Equal("The history changed while you were asked: it still holds 50 items, not the same. Nothing was opened or cleared; you are asked again.", McpAccess.HeldChanged("history", 50, 50));
     }
 
     [Fact]
-    public void The_door_notice_is_the_window_bases_and_axClip_only_says_what_it_holds()
+    public void The_door_question_is_the_window_bases_and_axClip_only_says_what_it_holds()
     {
         var setup = Source("src/AxKit.Forms/AiToolsSetup.cs");
         Assert.Contains("var holding = _form.HoldingAtDoor;", setup, StringComparison.Ordinal);
-        // The count is asked again at the answer, and the clearing comes before the door opens.
+        // The count and the change counter are asked again at the answer, and the clearing comes before the door opens.
         var open = setup[setup.IndexOf("void Open(ToolsAccess access, bool clear)", StringComparison.Ordinal)..];
         Assert.True(open.IndexOf("holding?.Count()", StringComparison.Ordinal) < open.IndexOf("holding!.Clear();", StringComparison.Ordinal));
+        Assert.True(open.IndexOf("holding.Changes() != changes", StringComparison.Ordinal) < open.IndexOf("holding!.Clear();", StringComparison.Ordinal));
         Assert.True(open.IndexOf("holding!.Clear();", StringComparison.Ordinal) < open.IndexOf("_form.OpenSensitiveDoor(access);", StringComparison.Ordinal));
+        // One list, as every question is (Enter forward, Escape back, any letter reads it again), never buttons.
+        Assert.Contains("_form.ShowDoorQuestion(McpAccess.DoorName(", setup, StringComparison.Ordinal);
+        Assert.DoesNotContain("new Notice(\"Open this window to axKit Tools?\"", setup, StringComparison.Ordinal);
+        var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
+        var door = mcp[mcp.IndexOf("internal bool ShowDoorQuestion(", StringComparison.Ordinal)..];
+        Assert.Contains("typed: () => Announce(EventKind.QuestionReadAgain, name, true)", door, StringComparison.Ordinal);
+        Assert.Contains("hold: true", door, StringComparison.Ordinal);
         var clip = Source("src/AxClip/ClipForm.cs");
-        Assert.Contains("protected override DoorHolding? HoldingAtDoor => new(\"history\", () => _history.Items.Count, ClearNow);", clip, StringComparison.Ordinal);
+        Assert.Contains("protected override DoorHolding? HoldingAtDoor => new(\"history\", () => _history.Items.Count, () => _history.Changes, ClearNow);", clip, StringComparison.Ordinal);
         Assert.DoesNotContain("Open this window to axKit Tools?", clip, StringComparison.Ordinal);
     }
+
+    // ---- the transcript's line, put into the field (the closing look at d24044ba, L0) ----
+
+    [Fact]
+    public void The_question_shows_what_the_field_would_be_made_of_by_the_same_call()
+    {
+        var conversation = Source("src/AxKit.Forms/ConversationForm.cs");
+        Assert.Contains("McpRun.PutInField(Transcript.ChosenLine() is { } line ? FieldWithChosenLine(line.Number, line.Count, line.Text) : null)", conversation, StringComparison.Ordinal);
+        var view = Source("src/AxKit.Forms/TranscriptView.cs");
+        var choose = view[view.IndexOf("void ChooseLine(", StringComparison.Ordinal)..];
+        Assert.Contains("ChosenLine()", choose[..choose.IndexOf("\n    }\n", StringComparison.Ordinal)], StringComparison.Ordinal);
+        // Each window fills its field by the same method the question reads.
+        Assert.Contains("Taken(", Source("src/AxKit.Forms/ConsoleForm.Field.cs"), StringComparison.Ordinal);
+        Assert.Contains("Input.Text = FieldWithChosenLine(", Source("src/AxChatLocal/ChatForm.cs"), StringComparison.Ordinal);
+        Assert.Contains("FieldWithChosenLine(0, 0, line)", Source("src/AxCalc/CalcForm.cs"), StringComparison.Ordinal);
+    }
+
+    // ---- axTerminal's program that asks (the closing look at d24044ba, L3) ----
+
+    [Fact]
+    public void A_question_in_the_shell_holds_the_tools_back_by_the_asks_heuristic()
+    {
+        var model = Source("src/AxTerminal/TerminalForm.Model.cs");
+        Assert.Contains("protected override bool ProgramAsks =>", model, StringComparison.Ordinal);
+        var asks = model[model.IndexOf("protected override bool ProgramAsks =>", StringComparison.Ordinal)..];
+        Assert.Contains("ShellTexts.EndsLikeQuestion(row)", asks[..asks.IndexOf(";\n", StringComparison.Ordinal)], StringComparison.Ordinal);
+        Assert.True(AxTerminalEndsLikeQuestion("Continue? [y/N]"));
+    }
+
+    private static bool AxTerminalEndsLikeQuestion(string row) => AxTerminal.Core.ShellTexts.EndsLikeQuestion(row);
 
     // ---- the declarations (sources) ----
 
@@ -168,21 +304,29 @@ public class CommandPayloadTests
         }
     }
 
-    /// <summary>The files of the windows over a program that acts on text (the survey's X and N kinds): every act command on a menu there declares its payload or is named here with what the question shows instead.</summary>
-    private static readonly string[] SendingWindows =
-    [
-        "src/AxClaude/MainForm.Ui.cs", "src/AxClaude/MainForm.ClaudeCodeSettings.cs", "src/AxTerminal/TerminalForm.Ui.cs",
-        "src/AxChatLocal/ChatForm.cs", "src/AxMCP/MCPForm.cs", "src/AxClip/ClipForm.cs", "src/AxKit.Forms/ConversationForm.cs",
-    ];
-
     /// <summary>
-    /// The act commands of those windows that send nothing a tool chose (kind P, FW, FD or T: a program started, a file
-    /// written through the Windows picker, a server stopped, a setting): the question names the command and the
-    /// selection, and a path a tool gives is asked as a path (Command.TakesPath). Each by its file and the first text of
-    /// its line; a new one fails here until it declares its payload or is named with its reason.
+    /// The act commands of every window that send nothing the question does not show (the closing look at d24044ba, L5;
+    /// read from every source, <see cref="ActCommands"/>), each with its reason: P a program started, by the
+    /// selection or a form the user fills; FW a file written through the Windows picker or a form; S the window's own
+    /// text or the selection onto the clipboard, where no program acts on it; T a setting; R the selection's own
+    /// operation (files, a repository, a process, a list), named in the question; W withheld whole, in a submenu that is
+    /// never for the tools. A path a tool gives is asked as a path (Command.TakesPath). Each by its file and the first
+    /// text of its statement; a new one fails here until it declares its payload, is never for the tools, or is named
+    /// here with its reason.
     /// </summary>
     private static readonly (string File, string First)[] SendsNothingChosen =
     [
+        ("src/AxAutomate/AutomateForm.cs", "&Stop the run"), // ends a run
+        ("src/AxCalc/CalcForm.cs", "&Save history..."), // FW, the Windows picker
+        ("src/AxCalc/CalcForm.cs", "&Copy answer"), // S, the answer the window shows
+        ("src/AxCalc/CalcForm.cs", "&Hexadecimal"), // S, the same in another base
+        ("src/AxCalc/CalcForm.cs", "&Binary"), // S, the same
+        ("src/AxCalc/CalcForm.cs", "&Octal"), // S, the same
+        ("src/AxCalc/CalcForm.cs", "Clear &history..."), // R, asked again by its own question
+        ("src/AxChatLocal/ChatForm.cs", "&Save conversation as text..."), // FW, the Windows picker
+        ("src/AxChatLocal/ChatForm.cs", "S&tart the server"), // P, the user's chosen program
+        ("src/AxClaude/MainForm.ClaudeCodeSettings.cs", "var item = CommandPalette.Marked(new ToolStripMenuItem(setting.Name) { CheckOnClick = true }, CommandMark.Act);"), // T, Claude Code's settings file, behind the settings door
+        ("src/AxClaude/MainForm.ClaudeCodeSettings.cs", "var item = CommandPalette.Marked(new ToolStripMenuItem(setting.Choices[i].Text), CommandMark.Act);"), // T, the same
         ("src/AxClaude/MainForm.Ui.cs", "&New session..."), // P, a form the user fills
         ("src/AxClaude/MainForm.Ui.cs", "&Open folder..."), // P, the Windows picker
         ("src/AxClaude/MainForm.Ui.cs", "Open folder in new &window..."), // P, the Windows picker
@@ -191,52 +335,220 @@ public class CommandPayloadTests
         ("src/AxClaude/MainForm.Ui.cs", "Force Claude to res&tart"), // P, the same command line
         ("src/AxClaude/MainForm.Ui.cs", "&Review answers before they go to Claude"), // T, Options: withheld whole
         ("src/AxClaude/MainForm.Ui.cs", "AxKit.exe ask"), // T, Options: withheld whole
-        ("src/AxClaude/MainForm.Ui.cs", "(continued)"), // FW, the git exclude, Options: withheld whole
+        ("src/AxClaude/MainForm.Ui.cs", "&Keep recordings and exported conversations out of git"), // FW, the git exclude, Options: withheld whole
         ("src/AxClaude/MainForm.Ui.cs", "Events from Claude Code's &hooks"), // T, Options: withheld whole
         ("src/AxClaude/MainForm.Ui.cs", "&Ground the conversation in Claude Code's session file"), // T, Options: withheld whole
-        ("src/AxClaude/MainForm.ClaudeCodeSettings.cs", "ToolStripMenuItem(setting.Name"), // T, Claude Code's settings file, behind the settings door
-        ("src/AxClaude/MainForm.ClaudeCodeSettings.cs", "ToolStripMenuItem(setting.Choices[i].Text"), // T, the same
+        ("src/AxClip/ClipForm.cs", "&Copy without pasting"), // S, the selected clip onto the clipboard
+        ("src/AxFile/FileForm.Browse.cs", "&Eject this drive"), // R, the drive named
+        ("src/AxFile/FileForm.Browse.cs", "Drive p&roperties"), // P, Windows' own dialog, which the user answers
+        ("src/AxFile/FileForm.Programs.cs", "Windows &default"), // P, the selected file in its program
+        ("src/AxFile/FileForm.Programs.cs", "&Choose a program..."), // P, Windows' Open with dialog, which the user answers
+        ("src/AxFile/FileForm.Programs.cs", "{program.Name} ({program.Path})"), // P, the user's own program, named, on the selected file
+        ("src/AxFile/FileForm.cs", "Un&do"), // R, the newest operation, said
+        ("src/AxFile/FileForm.cs", "&New folder..."), // R, a name the user types in its notice
+        ("src/AxFile/FileForm.cs", "New text &file"), // R, an empty file, its name typed in the rename box
+        ("src/AxFile/FileForm.cs", "New &Markdown file"), // R, the same
+        ("src/AxFile/FileForm.cs", "New &JSON file"), // R, the same
+        ("src/AxFile/FileForm.cs", "Cu&t"), // S, the marked files' names onto the clipboard
+        ("src/AxFile/FileForm.cs", "&Copy"), // S, the same
+        ("src/AxFile/FileForm.cs", "De&lete"), // R, the marked entries, to the Recycle Bin
+        ("src/AxFile/FileForm.cs", "Mo&ve to folder..."), // R, a folder asked as a path
+        ("src/AxFile/FileForm.cs", "Compress to &zip"), // R, the marked entries, judged by the tools' paths
+        ("src/AxFile/FileForm.cs", "Add to axMedia's &queue"), // P, axMedia on the marked files
+        ("src/AxFile/FileForm.cs", "Copy &paths"), // S, the marked paths
+        ("src/AxFile/FileForm.cs", "&Open"), // P, the selected entry in its program
+        ("src/AxFile/FileForm.cs", "Cu&t"), // S, the selected file's name onto the clipboard
+        ("src/AxFile/FileForm.cs", "&Copy"), // S, the same
+        ("src/AxFile/FileForm.cs", "Rena&me"), // R, a name typed in the rename box
+        ("src/AxFile/FileForm.cs", "&Delete"), // R, the selected entry, to the Recycle Bin
+        ("src/AxFile/FileForm.cs", "Mo&ve to folder..."), // R, a folder asked as a path
+        ("src/AxFile/FileForm.cs", "Compress to &zip"), // R, the selected entry
+        ("src/AxFile/FileForm.cs", "E&xtract here"), // R, every entry judged before anything is written
+        ("src/AxFile/FileForm.cs", "Copy pat&h"), // S, the selected path
+        ("src/AxFile/FileForm.cs", "Prope&rties"), // P, Windows' own dialog, which the user answers
+        ("src/AxFile/FileForm.cs", "Windows men&u..."), // P, the shell's menu, which the user answers
+        ("src/AxGit/GitForm.cs", "Sa&ve repository hooks as text"), // FW, a file beside the repository
+        ("src/AxGit/GitForm.cs", "Open in ax&Terminal..."), // P, axTerminal in the hook's folder
+        ("src/AxGit/GitForm.cs", "&Stage"), // R, the selected file
+        ("src/AxGit/GitForm.cs", "&Unstage"), // R, the selected file
+        ("src/AxGit/GitForm.cs", "Stage &all"), // R, the repository named
+        ("src/AxGit/GitForm.cs", "U&nstage all"), // R, the same
+        ("src/AxGit/GitForm.cs", "&Commit..."), // R, a message the user types in its form
+        ("src/AxGit/GitForm.cs", "New &branch..."), // R, a name the user types in its notice
+        ("src/AxGit/GitForm.cs", "&Fetch"), // R, git with the repository's own remote
+        ("src/AxGit/GitForm.cs", "&Pull"), // R, the same
+        ("src/AxGit/GitForm.cs", "Pus&h"), // R, the same
+        ("src/AxGit/GitForm.cs", "Disca&rd changes..."), // R, the selected file, asked again by its own question
+        ("src/AxGit/GitForm.cs", "&Switch to branch"), // R, the selected branch
+        ("src/AxHelp/HelpForm.cs", "&Open the conversation"), // P, Claude Code in an axClaude window
+        ("src/AxHelp/HelpForm.cs", "Put a picture &file into the conversation..."), // P, the Windows picker
+        ("src/AxHelp/HelpForm.cs", "&Keep the conversation ready in the background"), // T
+        ("src/AxKit.Forms/AxKitForm.Ai.cs", "menu.DropDownItems.Add(Item(AskAboutThisWindowLabel, AskAboutThisWindow, BundleKeys.AskClaude, CommandMark.Act));"), // AI help's field, which the user types and sends
+        ("src/AxKit.Forms/AxKitForm.Mcp.cs", "axKit Tools can &read this app"), // W, the axKit Tools submenu
+        ("src/AxKit.Forms/AxKitForm.Mcp.cs", "axKit Tools can &control this app"), // W, the same
+        ("src/AxKit.Forms/AxKitForm.Mcp.cs", "Read on for &all apps"), // W, the same
+        ("src/AxKit.Forms/AxKitForm.Mcp.cs", "Co&ntrol on for all apps"), // W, the same
+        ("src/AxKit.Forms/AxKitForm.Mcp.cs", "O&ff for all apps"), // W, the same
+        ("src/AxKit.Forms/AxKitForm.Mcp.cs", "A&dd axKit to Claude Code"), // W, the same
+        ("src/AxKit.Forms/AxKitForm.Mcp.cs", "Read the &log"), // W, the same
+        ("src/AxKit.Forms/AxKitForm.cs", "CommandPalette.Marked(_checkItem, CommandMark.Act).Click += (_, _) => CheckForUpdates(manual: true);"), // GitHub's release list, read
+        ("src/AxKit.Forms/AxKitForm.cs", "CommandPalette.Marked(_updateItem, CommandMark.Act).Click += (_, _) => OfferKnownUpdate();"), // the update's own question, which the user answers
+        ("src/AxKit.Forms/AxKitForm.cs", "Check for &updates at start"), // T
+        ("src/AxKit.Forms/AxKitForm.cs", "E&xit"), // ends the window
+        ("src/AxKit.Forms/AxKitForm.cs", "&Test a key"), // takes the window's keys until the user ends it
+        ("src/AxKit.Forms/AxKitForm.cs", "&Copy diagnostics"), // S, the window's diagnostics
+        ("src/AxKit.Forms/AxKitForm.cs", "resources.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem(label, null, (_, _) => OpenUrl(url)), CommandMark.Act));"), // P, the browser on a fixed page of the bundle's
+        ("src/AxKit.Forms/AxKitForm.cs", "axKit on Git&Hub"), // P, the browser on the repository's page
+        ("src/AxKit.Forms/ConsoleForm.cs", "RecordItem = CommandPalette.Marked(new ToolStripMenuItem(RecordItemText), CommandMark.Act);"), // FW, the recording's file
+        ("src/AxKit.Forms/ConsoleForm.cs", "&No recent folders"), // P, the program again in a recent folder
+        ("src/AxKit.Forms/ConsoleForm.cs", "&No recent folders"), // P, the same in a new window
+        ("src/AxKit.Forms/ConversationForm.cs", "&Copy the selection"), // S, the user's own selection onto the clipboard
+        ("src/AxKit.Forms/HotkeyForm.cs", "&Start with Windows"), // T, the user's Run key
+        ("src/AxKit.Forms/HotkeyForm.cs", "&Quit {AppName}"), // ends the program
+        ("src/AxKit.Forms/ItemForm.cs", "Delete"), // R, the selected row, by each app's own question
+        ("src/AxKit.Forms/TextEditorForm.Viewer.cs", "Read the clipboard's &picture"), // brings the clipboard in, behind its read door
+        ("src/AxKit.Forms/TextEditorForm.Viewer.cs", "&Windows' program for it"), // P, the open file in its program
+        ("src/AxKit.Forms/TextEditorForm.Viewer.cs", "&Choose another program..."), // P, Windows' Open with dialog
+        ("src/AxKit.Forms/TextEditorForm.cs", "&Save"), // FW, the open file
+        ("src/AxKit.Forms/TextEditorForm.cs", "Save &as..."), // FW, the Windows picker
+        ("src/AxKit.Forms/TextEditorForm.cs", "Cu&t"), // S, the user's selection
+        ("src/AxKit.Forms/TextEditorForm.cs", "&Copy"), // S, the same
+        ("src/AxKit.Forms/WindowMenu.cs", "&Close all windows"), // ends the windows
+        ("src/AxMCP/MCPForm.cs", "&Start, or open"), // P, the server's command line after its own consent
+        ("src/AxMCP/MCPForm.cs", "S&top"), // ends the server
+        ("src/AxMCP/MCPForm.cs", "Re&move"), // a server of the user's list, undone by Ctrl+Z
+        ("src/AxPass/PassForm.cs", "&New database..."), // FW, the Windows picker and a master password the user types
+        ("src/AxPass/PassForm.cs", "&Back up now"), // FW, a copy beside the database
+        ("src/AxPass/PassForm.cs", "New &entry..."), // R, a form the user fills
+        ("src/AxPass/PassForm.cs", "New &group..."), // R, the same
+        ("src/AxPass/PassForm.cs", "To the &Recycle Bin"), // R, the selected entry, asked again
+        ("src/AxPass/PassForm.cs", "Rena&me"), // R, a name typed in the rename box
+        ("src/AxPass/PassForm.cs", "To the Recycle &Bin"), // R, the selected group, asked again
+        ("src/AxPass/PassForm.cs", "&Change..."), // R, the field's form, which the user fills
+        ("src/AxPass/PassForm.cs", "&KeePassXC's tool..."), // T, the Windows picker
+        ("src/AxProcess/ProcessForm.cs", "&Copy line"), // S, the selected line
+        ("src/AxProcess/ProcessForm.cs", "&End process..."), // R, the selected process, asked again
+        ("src/AxProcess/ProcessForm.cs", "End process &tree..."), // R, the same
+        ("src/AxProcess/ProcessForm.cs", "&Start"), // R, the selected service
+        ("src/AxProcess/ProcessForm.cs", "S&top"), // R, the same
+        ("src/AxProcess/ProcessForm.cs", "&Restart"), // R, the same
+        ("src/AxProcess/ProcessForm.cs", "Turn &off"), // R, the selected startup entry
+        ("src/AxProcess/ProcessForm.cs", "Turn o&n"), // R, the same
+        ("src/AxProcess/ProcessForm.cs", "&Remove..."), // R, the same, asked again
+        ("src/AxStart/StartForm.cs", "&Start"), // P, the selected program
+        ("src/AxStart/StartForm.cs", "Start as &administrator"), // P, the same, Windows' own question first
+        ("src/AxTask/TaskForm.Actions.cs", "&"), // P, a list's action, the user's configuration; one with a hidden field is never for the tools
+        ("src/AxTask/TaskForm.Commands.cs", "&No recent top folders"), // R, a recent top folder
+        ("src/AxTask/TaskForm.cs", "Add &Done to every item"), // R, the list named
+        ("src/AxTask/TaskForm.cs", "Remove Do&ne from every item"), // R, the same
+        ("src/AxTask/TaskForm.cs", "Sto&p the running action"), // ends an action
+        ("src/AxTask/TaskForm.cs", "Ar&chive"), // R, the selected list
+        ("src/AxTask/TaskForm.cs", "Ar&chive"), // R, the selected item
+        ("src/AxTemplate/LauncherForm.cs", "&Copy without putting in"), // S, the filled template onto the clipboard, where no program acts on it
+        ("src/AxTerminal/TerminalForm.NewShell.cs", "var item = CommandPalette.Marked(new ToolStripMenuItem(ShellMenuLabels.Switch(i, shell, taken), null, (_, _) => SwitchShell(shell))"), // P, the user's own shell by its name
         ("src/AxTerminal/TerminalForm.Ui.cs", "&New session..."), // P, a form the user fills
-        ("src/AxTerminal/TerminalForm.Ui.cs", "ToolStripMenuItem(text"), // P, a built-in shell by its name
+        ("src/AxTerminal/TerminalForm.Ui.cs", "var item = CommandPalette.Marked(new ToolStripMenuItem(text, null, (_, _) => SwitchShell(kind)), CommandMark.Act);"), // P, a built-in shell by its name
         ("src/AxTerminal/TerminalForm.Ui.cs", "Install &PowerShell 7..."), // P, winget, asked again by its own notice
         ("src/AxTerminal/TerminalForm.Ui.cs", "Install Git, for Git &Bash..."), // P, the same
         ("src/AxTerminal/TerminalForm.Ui.cs", "C&ustom shell..."), // P, a form the user fills
         ("src/AxTerminal/TerminalForm.Ui.cs", "&Add a shell..."), // T, two notices the user fills
         ("src/AxTerminal/TerminalForm.Ui.cs", "Res&tart shell"), // P, the same shell
         ("src/AxTerminal/TerminalForm.Ui.cs", "&Export transcript..."), // FW, the Windows picker
-        ("src/AxChatLocal/ChatForm.cs", "&Save conversation as text..."), // FW, the Windows picker
-        ("src/AxChatLocal/ChatForm.cs", "S&tart the server"), // P, the user's chosen program
-        ("src/AxChatLocal/ChatForm.cs", "Sto&p the server"), // never for axKit Tools
-        ("src/AxMCP/MCPForm.cs", "&Start, or open"), // P, the server's command line after its own consent
-        ("src/AxMCP/MCPForm.cs", "S&top"), // ends the server
-        ("src/AxMCP/MCPForm.cs", "Re&move"), // a server of the user's list, undone by Ctrl+Z
-        ("src/AxClip/ClipForm.cs", "C&lear history..."), // never for axKit Tools
-        ("src/AxClip/ClipForm.cs", "&Copy without pasting"), // S, the selected clip onto the clipboard
-        ("src/AxKit.Forms/ConversationForm.cs", "&Copy the selection"), // S, the user's own selection onto the clipboard
     ];
 
+    /// <summary>
+    /// Every act command of every window (the closing look at d24044ba, L5: read from the sources, never a hand list of
+    /// the windows that send): each declares its payload (<c>Payload =</c>, <c>CommandPalette.Carrying</c>), is never run
+    /// for the tools (<c>CommandPalette.NeverForAiTools</c>), has a key alone and no menu item a tool can run
+    /// (<c>AddKey</c>), or is named in <see cref="SendsNothingChosen"/> with what its question shows instead. A new act
+    /// command fails here, listed in the words to paste, until one of these is true.
+    /// </summary>
     [Fact]
-    public void Every_act_command_of_a_sending_window_declares_its_payload_or_is_named()
+    public void Every_act_command_declares_its_payload_is_never_for_the_tools_or_is_named()
     {
-        var found = new List<(string, string)>();
-        foreach (var file in SendingWindows)
+        var found = ActCommands().ToList();
+        var named = SendsNothingChosen.ToList();
+        var missing = found.ToList();
+        foreach (var entry in named)
         {
-            foreach (var line in Source(file).Split('\n'))
+            missing.Remove(entry);
+        }
+
+        var extra = named.ToList();
+        foreach (var entry in found)
+        {
+            extra.Remove(entry);
+        }
+
+        Assert.True(missing.Count == 0 && extra.Count == 0,
+            "Act commands without a payload that SendsNothingChosen does not name:\n"
+            + string.Join("\n", missing.Select(entry => $"        (\"{entry.File}\", \"{entry.First.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal)}\"),"))
+            + "\nNamed and no longer found:\n" + string.Join("\n", extra.Select(entry => $"{entry.File}: {entry.First}")));
+    }
+
+    /// <summary>
+    /// The act commands of every source outside AxKit.Core that send nothing declared: each by its file and the first
+    /// text of its statement (the first string written in it, or its first line), the statement read from the line of
+    /// the mark back to where its parentheses open and on to where they close, so that a mark on a later line of an
+    /// item is read with the item's start.
+    /// </summary>
+    private static IEnumerable<(string File, string First)> ActCommands()
+    {
+        var src = Path.Combine(Root, "src");
+        var files = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
+            .Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/'))
+            .Where(file => !file.StartsWith("src/AxKit.Core/", StringComparison.Ordinal) && !file.Contains("/bin/", StringComparison.Ordinal) && !file.Contains("/obj/", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal);
+        foreach (var file in files)
+        {
+            var lines = Source(file).Split('\n');
+            for (var i = 0; i < lines.Length; i++)
             {
-                if (!line.Contains("CommandMark.Act", StringComparison.Ordinal) || line.Contains("AddKey(", StringComparison.Ordinal)
-                    || line.Contains("Payload =", StringComparison.Ordinal) || line.Contains("Carrying(", StringComparison.Ordinal))
+                if (!lines[i].Contains("CommandMark.Act", StringComparison.Ordinal) || lines[i].Contains("public static", StringComparison.Ordinal))
                 {
                     continue;
                 }
 
-                var literal = Regex.Match(line, "\"([^\"]*)\"");
-                var item = Regex.Match(line, @"ToolStripMenuItem\(([^),]*)");
-                found.Add((file, literal.Success ? literal.Groups[1].Value : item.Success ? item.Value : "(continued)"));
+                var start = i;
+                while (start > 0 && Balance(lines, start, i) < 0)
+                {
+                    start--;
+                }
+
+                var end = i;
+                while (end < lines.Length - 1 && Balance(lines, start, end) > 0)
+                {
+                    end++;
+                }
+
+                var statement = string.Join("\n", lines[start..(end + 1)]);
+                if (statement.Contains("Payload =", StringComparison.Ordinal) || statement.Contains("Carrying(", StringComparison.Ordinal)
+                    || statement.Contains("NeverForAiTools(", StringComparison.Ordinal) || statement.Contains("AddKey(", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var literal = Regex.Match(statement, "\"([^\"]*)\"");
+                var first = lines[start];
+                var comment = first.IndexOf(" //", StringComparison.Ordinal);
+                yield return (file, literal.Success ? literal.Groups[1].Value : (comment >= 0 ? first[..comment] : first).Trim());
             }
         }
+    }
 
-        Assert.Equal(SendsNothingChosen.OrderBy(entry => entry.File, StringComparer.Ordinal).ThenBy(entry => entry.First, StringComparer.Ordinal),
-            found.OrderBy(entry => entry.Item1, StringComparer.Ordinal).ThenBy(entry => entry.Item2, StringComparer.Ordinal));
+    /// <summary>Opening minus closing parentheses and braces over the lines, outside strings and characters.</summary>
+    private static int Balance(string[] lines, int from, int to)
+    {
+        var balance = 0;
+        for (var i = from; i <= to; i++)
+        {
+            var code = Regex.Replace(lines[i], "\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)'", string.Empty);
+            var comment = code.IndexOf("//", StringComparison.Ordinal);
+            code = comment >= 0 ? code[..comment] : code;
+            balance += code.Count(c => c is '(' or '{') - code.Count(c => c is ')' or '}');
+        }
+
+        return balance;
     }
 
     [Fact]
@@ -245,10 +557,10 @@ public class CommandPayloadTests
         var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
         // The window's run asks with the declared payload, and the Yes sends only what the question showed.
         Assert.Contains("CommandPalette.PayloadOf(found.Item)", mcp, StringComparison.Ordinal);
-        Assert.Contains("McpRun.PayloadRefusal(payload,", mcp, StringComparison.Ordinal);
-        // The list, its explanation and a notice in its place are withheld from the AI tools; the tools read the
+        Assert.Contains("McpRun.PayloadRefusal(payload,", mcp, StringComparison.Ordinal);        // The list, its explanation and a notice in its place are withheld from the AI tools; the tools read the
         // question by its name without the payload.
-        Assert.Contains("NotForAiTools = payload is not null,\n            ToolName = McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName),", mcp, StringComparison.Ordinal);
+        Assert.Contains("var toolName = McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName);", mcp, StringComparison.Ordinal);
+        Assert.Contains("NotForAiTools = true,\n            ToolName = toolName,", mcp, StringComparison.Ordinal);
         Assert.Contains("public Notice ExplainNotice() => (Notice.Plain(ExplainTitle, ExplainText) with { NotForAiTools = NotForAiTools }).ByUser();", mcp, StringComparison.Ordinal);
         Assert.DoesNotContain("Notice.Plain(request.ExplainTitle, request.ExplainText)", Source("src/AxClaude/MainForm.Mcp.cs"), StringComparison.Ordinal);
         Assert.Contains("OfferedRequestShownIn(Area, offer.Request);", Source("src/AxClaude/MainForm.Mcp.cs"), StringComparison.Ordinal);
@@ -341,10 +653,59 @@ public class CommandPayloadTests
         var run = mcp[mcp.IndexOf("internal (string? Error, string Label, bool Asked, int Ticket) McpRunCommand(", StringComparison.Ordinal)..];
         Assert.True(run.IndexOf("var heardIn = mark == CommandMark.Read ? 0 : HeardIn();", StringComparison.Ordinal) < run.IndexOf("var ticket = ++_mcpRunTickets;", StringComparison.Ordinal));
         Assert.Contains("return (McpRun.NotHeard, label, false, 0);", run, StringComparison.Ordinal);
-        Assert.True(run.IndexOf("AppMessage.SendTo(heardIn, AppName, AppMessage.Said,", StringComparison.Ordinal) < run.IndexOf("RunForMcp(client, ToolRunState.Unasked", StringComparison.Ordinal));
+        // Asked again inside the posted run, and said there before it runs; not run when the window in front did not
+        // take the words (the closing look at d24044ba, L2).
+        Assert.True(run.IndexOf("!SaidWhereHeard(HeardIn(), label, client)", StringComparison.Ordinal) < run.IndexOf("RunForMcp(client, ToolRunState.Unasked", StringComparison.Ordinal));
+        Assert.True(run.IndexOf("BeginInvoke(", StringComparison.Ordinal) < run.IndexOf("!SaidWhereHeard(HeardIn(), label, client)", StringComparison.Ordinal));
+        Assert.Contains("heardIn == 0 || heardIn > 0 && AppMessage.SendTo(heardIn, AppName, AppMessage.Said, [McpRun.HeardInFront(AppName, Text, label, client)]);", mcp, StringComparison.Ordinal);
         Assert.False(AxKit.Forms.AppMessage.TakesFocus(AxKit.Forms.AppMessage.Said));
         Assert.Contains("handOver.Verb == AppMessage.Said ? SayHandedOver(handOver) : TakeHandOver(handOver)", Source("src/AxKit.Forms/AxKitForm.cs"), StringComparison.Ordinal);
         Assert.Contains("var front = BundleWindows.InFront();", mcp, StringComparison.Ordinal);
+    }
+
+    /// <summary>The closing look at d24044ba, L2: every typed tool that changes something is said where the user is first, or not done.</summary>
+    [Fact]
+    public void Every_changing_typed_tool_is_said_in_front_or_not_done()
+    {
+        var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
+        Assert.Contains("if (NotHeardRefusal(McpRun.ToolHeardLabel(tool), client) is { } unheard)", Between(mcp, "internal object McpApp(", "\n    }\n"), StringComparison.Ordinal);
+        var field = Between(mcp, "internal object McpFocusField(", "\n    }\n");
+        Assert.True(field.IndexOf("NotHeardRefusal(McpRun.FieldHeardLabel(name), client)", StringComparison.Ordinal) is > 0 and var refusal
+            && refusal < field.IndexOf("form.Reach(", StringComparison.Ordinal));
+        Assert.Contains("NotHeardRefusal(McpRun.ToolHeardLabel(McpTools.DraftReport), client)", Between(mcp, "McpDraftReport(", "\n    }\n"), StringComparison.Ordinal);
+        Assert.Equal("Add an item", McpRun.ToolHeardLabel(McpTools.TaskAdd));
+        Assert.Equal("Draft a report", McpRun.ToolHeardLabel(McpTools.DraftReport));
+        Assert.Equal("Move to the field Search", McpRun.FieldHeardLabel("Search"));
+    }
+
+    /// <summary>The closing look at d24044ba, L6: the window that says a run adds the marking words itself; the sender's text never carries them.</summary>
+    [Fact]
+    public void The_receiver_marks_what_it_says_for_a_tool()
+    {
+        Assert.Equal("axKit Tools: axCalc: Clear, run by Claude", McpRun.SaidInFront("axCalc: Clear, run by Claude"));
+        // A sender's text that pretends to be something else is still marked, and nothing hidden in it is heard as nothing.
+        Assert.StartsWith(McpRun.SaidMark, McpRun.SaidInFront("Update installed"), StringComparison.Ordinal);
+        Assert.DoesNotContain("‮", McpRun.SaidInFront("a‮b"), StringComparison.Ordinal);
+        Assert.Contains("McpRun.SaidInFront(", Source("src/AxKit.Forms/AxKitForm.cs"), StringComparison.Ordinal);
+        Assert.DoesNotContain(McpRun.SaidMark, McpRun.HeardInFront("axCalc", "axCalc", "C&lear", "claude"), StringComparison.Ordinal);
+    }
+
+    /// <summary>The closing look at d24044ba, L4: no question about a tool's own run is read by the tools, whether it carries a payload or not.</summary>
+    [Fact]
+    public void Every_question_about_a_tools_run_is_withheld_from_the_tools()
+    {
+        var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
+        var ask = Between(mcp, "private void AskToRunMcp(", "\n    }\n");
+        Assert.DoesNotContain("NotForAiTools = payload is not null", ask, StringComparison.Ordinal);
+        Assert.Equal(2, Regex.Matches(ask, @"NotForAiTools = true").Count);
+    }
+
+    private static string Between(string text, string start, string end)
+    {
+        var from = text.IndexOf(start, StringComparison.Ordinal);
+        Assert.True(from >= 0, start);
+        var to = text.IndexOf(end, from, StringComparison.Ordinal);
+        return text[from..(to < 0 ? text.Length : to)];
     }
 
     /// <summary>The stand-in for the window in front is a test run's alone: outside a run Windows' foreground decides.</summary>

@@ -1,7 +1,7 @@
 # Workflow: Open a sensitive window to axKit Tools until it closes
 # docs/axKit/mcp.md MC-4.6: axClip, axPass and axChatLocal are sensitive apps. A window of theirs is closed to axKit
 # Tools until the user opens it, in that window, with Session, Open this window to axKit Tools and the answer to its
-# notice; nothing else opens it (no file, no action for all apps, no tool, no key pressed inside the notice's hold), and
+# question; nothing else opens it (no file, no action for all apps, no tool, no key pressed inside the question's hold), and
 # it closes with the Session menu or with the window. axChatLocal stands in for the three: its window needs no server to
 # open, and before a connection it shows nothing of the user's (axClip would show what the user copied in this session,
 # on the shared clipboard; 10-sensitive-door-hides plays axClip's hide without reading its list). The door is opened
@@ -40,35 +40,61 @@ expect said This app is sensitive: its door to axKit Tools is in the Session men
 mcp call axkit_windows
 refuse mcp axChatLocal
 
-# Check: The window stays closed while the notice is up, after Escape, and after an Enter inside the hold
-# The second look at 15d63a62, L6: only the answer opens it, and only once the notice's hold has passed.
+# Check: The window stays closed while the question is up, after Escape, and after an Enter inside the hold
+# The second look at 15d63a62, L6: only the answer opens it, and only once the question's hold has passed. The
+# question is a list over the window, as every question is (the closing look at d24044ba).
 menu Open this window to axKit Tools
-expect state "notice":"Open this window to axKit Tools?"
+expect focus Open this window to axKit Tools?
 mcp call axkit_windows
 refuse mcp axChatLocal
 wait 1100
 keys escape
-expect state "notice":null
+refuse focus Open this window to axKit Tools?
 mcp call axkit_windows
 refuse mcp axChatLocal
 menu Open this window to axKit Tools
-expect state "notice":"Open this window to axKit Tools?"
+expect focus Open this window to axKit Tools?
+keys enter
+expect focus Open this window to axKit Tools?
+mcp call axkit_windows
+refuse mcp axChatLocal
+wait 1100
+keys escape
+refuse focus Open this window to axKit Tools?
+
+# Check: The question names what the window holds, reads itself again, and shows its details
+# MC-4.6: the question's name says what the window holds; its rows are Read (the first), Read and control, Read the
+# details and Cancel (Escape); the details say what read and read and control allow, and how it ends. A letter typed
+# reads the question again. It holds its keys however it was opened.
+menu Open this window to axKit Tools
+expect focus This window holds a private conversation with a language model
+expect focus "value":"Read"
+wait 1100
+keys x
+expect said Open this window to axKit Tools?
+keys down
+keys down
+expect focus "value":"Read the details"
 keys enter
 expect state "notice":"Open this window to axKit Tools?"
-mcp call axkit_windows
-refuse mcp axChatLocal
-wait 1100
-keys escape
-expect state "notice":null
-
-# Goal: Open this window to axKit Tools
-# MC-4.6: the notice names what the window holds, what read and read and control allow, and how it ends; its answers
-# Read (the default), Read and control, and Cancel. It holds its keys however it was opened.
-menu Open this window to axKit Tools
-expect state "notice":"Open this window to axKit Tools?"
-expect state This window holds a private conversation with a language model
 expect state With Read and control they can also run this window's commands, each said as it runs.
 expect state It lasts until this window closes, hides, or you choose Session, Close this window to axKit Tools.
+wait 1100
+keys escape
+expect focus "value":"Read the details"
+keys down
+expect focus "value":"Cancel (Escape)"
+# The details held their keys, so the list's hold starts again as the focus comes back (bundle AX-6.4).
+wait 1100
+keys enter
+refuse focus Open this window to axKit Tools?
+mcp call axkit_windows
+refuse mcp axChatLocal
+
+# Goal: Open this window to axKit Tools
+# The first answer, Read, where the list starts.
+menu Open this window to axKit Tools
+expect focus "value":"Read"
 wait 1100
 keys enter
 expect said axChatLocal, axKit Tools: read
@@ -126,9 +152,11 @@ expect mcp error: No such window
 # L6: Read and control answers a run, said in the window; closed with the Session menu, the next call finds no window.
 # Connect to is marked open, so since the lock-down of 2026-12-03 (mcp.md MC-7.0) it is asked first; Yes runs it.
 menu Open this window to axKit Tools
-expect state "notice":"Open this window to axKit Tools?"
+expect focus Open this window to axKit Tools?
 wait 1100
-keys alt+a
+keys down
+expect focus "value":"Read and control"
+keys enter
 expect said axChatLocal, axKit Tools: read and control
 mcp call axkit_windows
 expect mcp "app": "axChatLocal"
@@ -153,7 +181,7 @@ expect mcp error: No such window
 # Check: The door opened again closes with the window
 # Opened once more, then the window closed: a new window of the app starts closed.
 menu Open this window to axKit Tools
-expect state "notice":"Open this window to axKit Tools?"
+expect focus Open this window to axKit Tools?
 wait 1100
 keys enter
 expect said axChatLocal, axKit Tools: read

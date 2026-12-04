@@ -250,7 +250,10 @@ keys in place of its words on a line:
   files followed by keys that change and save it, axFile's operations, a command typed into axTerminal's field), none
   of which is confined or asked about. A workflow is a program: run only workflows you wrote or trust, as the guide
   and the F1 text say. The command line (`tools/AxAutomate`) is unchanged: it runs its
-  scripts as they are, without the confinement and without the question.
+  scripts as they are, without the confinement and without the question. Since a workflow is a program, the
+  window's Run is never run for an AI tool (`CommandPalette.NeverForAiTools`; bundle `mcp.md` MC-7.3a, the closing
+  look at d24044ba, L5): a question could name the workflow, not every step it plays; Ctrl+Enter, its second key, is
+  a key alone, which no tool presses.
 - AU-6b.9 Claude Code in a run (the second look at 3f36a19a, H3): a workflow whose `# Needs:` line names nothing live
   (Claude Code signed in, the network, GitHub; `ScriptReader.IsLive`) starts only a stand-in of Claude Code in the
   run's folder, never the real program. Every process the run starts, the command line's and the window's alike,

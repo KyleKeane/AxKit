@@ -59,10 +59,13 @@ public sealed class LauncherForm : HotkeyForm
         Add(session, new Command("Open the &browser", AxTemplateKeys.OpenBrowser, OpenBrowser) { Mark = CommandMark.Open });
         AddHideAndQuit(session, AxTemplateKeys.Hide);
         var context = new ToolStripMenuItem();
-        Add(context, new Command("&Put in", AxTemplateKeys.PutIn, () => PutIn(takeSelection: false)) { Mark = CommandMark.Act });
+        // Never for axKit Tools (the closing look at d24044ba, L5): what goes into the program in front is the template
+        // filled with the clipboard's text and the other program's selection, read only after the window hid, so no
+        // question could show it whole before it is typed there.
+        CommandPalette.NeverForAiTools(Add(context, new Command("&Put in", AxTemplateKeys.PutIn, () => PutIn(takeSelection: false)) { Mark = CommandMark.Act }));
         // Ctrl+Enter is the bundle's main action (AX-8.10): here, the template put in around what is selected in
         // the program in front, which is sent the copy key for it (TP-4.2, TP-D4).
-        Add(context, new Command("Put in, with that program's &selection", BundleKeys.MainAction, () => PutIn(takeSelection: true)) { Mark = CommandMark.Act });
+        CommandPalette.NeverForAiTools(Add(context, new Command("Put in, with that program's &selection", BundleKeys.MainAction, () => PutIn(takeSelection: true)) { Mark = CommandMark.Act }));
         Add(context, new Command("&Copy without putting in", AxTemplateKeys.CopyOnly, CopyOnly) { Mark = CommandMark.Act });
         Add(context, new Command("&Read in full", AxTemplateKeys.ReadInFull, ReadInFull) { Mark = CommandMark.Read });
 

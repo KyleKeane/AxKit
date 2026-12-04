@@ -130,12 +130,21 @@
   where the user decides (`WholeText` in `ExplainText`, and in `AskText` when it is longer than a name shows), and
   `ShownText` cuts it for a name, a title and `Said` with `MoreFollows` (", and more"), never with dots alone;
   `RequestWaits` is the refusal while the list of an AI's request waits for its answer (MC-7.3).
-  The lock-down, round 2 (2026-12-03): what a command sends, as the question shows it (MC-7.3a), `SentText` (the
-  field's text whole, "an empty line", several lines numbered), `SentKey`, `SentCall` and `PutInField`, with
-  `PayloadChanged` and `PayloadRefusal` for a payload that changed before the yes; `ProgramAsks` (the program's own
-  question counts as the window asking); `HeardInFront` ("axTerminal, work: Clear transcript, run by Claude") and
-  `NotHeard` (MC-7.5a); `SessionSwitchCloses` (the reason a session switch closes a sensitive door, by the name of
-  Windows' reason, null for one that does not). `McpAccess.HeldAtDoor`, `McpAccess.DoorAnswers` and
-  `McpAccess.HeldChanged` are the words of a door whose window holds what a program could read (MC-4.6, axClip's
-  history). All tested in `CommandPayloadTests`.
+  The lock-down, round 2 (2026-12-03): what a command sends, as the question shows it (MC-7.3a), a `RunPayload` (the
+  words heard and the raw text that goes, which the yes compares, never the words; the closing look at d24044ba,
+  L1): `SentText` (the field's text whole, its count of lines first every time, "1 line: ...", an empty line of
+  several "line 2 empty", a line's own "; line " spelled so that it never reads as a break; "an empty line"),
+  `SentKey`, `SentCall`, `PutInField` (`NothingIntoField` without a line), `SentPaste` with `WindowNamed` (axClip's
+  Paste: the window first, then the clip; the window's handle in the raw; M2), with `PayloadChanged` and
+  `PayloadRefusal` for a payload that changed before the yes; `QuestionRecorded`, what the recent actions keep of a
+  question, without its payload in every window (M3); `ProgramAsks` (the program's own question counts as the window
+  asking); `HeardInFront` ("axTerminal, work: Clear transcript, run by Claude"), `NotHeard`, `NotTaken` and
+  `NoLongerHeard` (the window in front did not take the words, before a typed tool's change and inside a run; L2),
+  `ToolHeardLabel` and `FieldHeardLabel` (the words for a typed tool and a field's focus), `SaidMark` and
+  `SaidInFront`, which the receiving window puts first ("axKit Tools: ..."; L6) (MC-7.5a); `SessionSwitchCloses`
+  (the reason a session switch closes a sensitive door, by the name of Windows' reason, null for one that does not).
+  `McpAccess.HeldAtDoor`, `McpAccess.DoorAnswers` (rows of a list, no letters), `McpAccess.DoorTitle`,
+  `McpAccess.DoorDetails`, `McpAccess.DoorCancel`, `McpAccess.DoorName` and `McpAccess.HeldChanged` (with the count
+  as it was, too: L7) are the words of a door's question, for a window that holds what a program could read (MC-4.6,
+  axClip's history). All tested in `CommandPayloadTests`.
 - `ClaudeCodeProgram`, the options of a run that obeys nothing of its folder (ai-help.md AH-2.6, 2026-11-16): `StrictMcpConfigOption`, `SettingsOption` (axClaude's `ClaudeCodeHooks.SettingsOption` is this one), `NoHooksSettings` (`{"disableAllHooks":true}`) and `WriteNoHooksSettings`, which writes the file when it holds anything else (through `SafeFile`, as `McpClaudeCode.WriteConfig` does, since 2026-11-27: whole or not at all). Always a file, never the JSON on the command line: `claude.cmd` is refused an argument with a double quote. A new option of Claude Code's that AxKit.Core passes goes here.

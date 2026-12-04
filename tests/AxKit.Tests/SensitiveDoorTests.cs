@@ -4,7 +4,7 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// A sensitive window's door of axKit Tools (docs/axKit/mcp.md MC-4.6) opens one way only: the user's answer to the
-/// notice "Open this window to axKit Tools?", shown by the menu item in that window. No command line option,
+/// question "Open this window to axKit Tools?", shown by the menu item in that window. No command line option,
 /// environment variable, settings member, debug switch, compile symbol or tool call opens it; a test opens it as the
 /// user does, with the menu and a key, on a desktop of its own (tests/scripts/mcp/09-sensitive-door.txt). Read in the
 /// sources, since a way in that nobody meant is what the test is for.
@@ -65,9 +65,11 @@ public sealed partial class SensitiveDoorTests
         Assert.Contains(Name + "(", localBody, StringComparison.Ordinal);
         var outside = body[..local] + body[localEnd..];
         Assert.DoesNotContain(Name, outside, StringComparison.Ordinal);
-        Assert.Contains("new Notice(\"Open this window to axKit Tools?\"", body, StringComparison.Ordinal);
-        // The local's every use but its declaration, a call or a method group, is one of the two answers' lambdas (the
-        // notice's title, "Open this window ...", is a text).
+        // The question is one list over the window, as every question is (the closing look at d24044ba): its rows are
+        // the answers, and the details and Cancel rows the window base adds open nothing.
+        Assert.Contains("_form.ShowDoorQuestion(McpAccess.DoorName(", body, StringComparison.Ordinal);
+        // The local's every use but its declaration, a call or a method group, is one of the answers' lambdas (the
+        // question's title, "Open this window ...", is a text).
         // The two plain answers, and the four of a window that holds items (axClip's history).
         var opens = Regex.Matches(outside, @"\bOpen\b(?! this window)").Select(match => outside[Math.Max(0, match.Index - 6)..Math.Min(outside.Length, match.Index + 30)]).ToList();
         Assert.Equal(6, opens.Count);

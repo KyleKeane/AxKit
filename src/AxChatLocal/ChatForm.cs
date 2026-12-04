@@ -897,6 +897,13 @@ public sealed partial class ChatForm : ConversationForm
         return model == "none" ? "the server's model" : model;
     }
 
+    /// <summary>The message field with the line quoted into it, on a line of its own: what <see cref="QuoteLine"/> puts there, and what the question an AI tool's run asks names (the closing look at d24044ba, L0).</summary>
+    protected override string FieldWithChosenLine(int number, int count, string line)
+    {
+        var quote = "> " + line;
+        return Input.TextLength == 0 ? quote + "\r\n" : Input.Text.TrimEnd() + "\r\n" + quote + "\r\n";
+    }
+
     /// <summary>Enter on a line of the conversation: the line quoted into the message field, on a line of its own, the caret after it.</summary>
     private void QuoteLine(int number, int count, string text)
     {
@@ -906,8 +913,7 @@ public sealed partial class ChatForm : ConversationForm
             return;
         }
 
-        var quote = "> " + text;
-        Input.Text = Input.TextLength == 0 ? quote + "\r\n" : Input.Text.TrimEnd() + "\r\n" + quote + "\r\n";
+        Input.Text = FieldWithChosenLine(number, count, text);
         Input.Select(Input.TextLength, 0);
         Input.Focus();
         Announce(EventKind.Done, $"Line {number} quoted", true);

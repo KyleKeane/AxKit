@@ -877,6 +877,33 @@ and `15-axclip-door-history.txt` play them on the hidden desktop; nothing was he
 7. By ear, axClaude: Quote this line in the message, run by a tool, is asked first and its question says "nothing yet;
    it puts this line into the field, which your next Enter sends: ...".
 
+## Owed: the repairs of the closing look at d24044ba (2026-12-03)
+
+The door's question of a sensitive window is one list over the window (its name the title with what the window
+holds; Read, Read and control, Read the details, Cancel (Escape)); a copy made while it waits asks again, the count as
+it was included; a text's payload says its count of lines first; axClip's Paste names the window that takes the
+paste and the clip; a line said in the window in front starts "axKit Tools: "; a typed tool's change is said in front
+or not done; axClip's match keys act in its field alone (`docs/axKit/mcp.md` MC-4.6, MC-7.3a, MC-7.5a).
+`tests/scripts/mcp/09-sensitive-door.txt`, `10-sensitive-door-hides.txt` and `15-axclip-door-history.txt` play the
+list and the asking again on the hidden desktop; nothing was heard. Still owed:
+
+1. By ear, axClip with a few copies kept: Session, Open this window to axKit Tools: the list's name heard whole with
+   the count, then "Clear the history, then open for Read"; Down reads each answer and its place; a letter typed reads
+   the question again; Read the details shows the text, Escape comes back to the same row; Escape on the list opens
+   nothing, and the search field has the focus again.
+2. By ear, the same in axPass and in axChatLocal: the two plain answers, the details and Cancel.
+3. By ear, axClip open to the tools for control, Notepad in front when it came up: a tool runs Paste; the question's
+   name says "It sends: the key Ctrl+V into the window ... of notepad, after the clip is put on the clipboard; the
+   clip, 1 line: ..." before the caution; Yes after Notepad was closed or the clip changed: "Paste not run: what it
+   would send changed".
+4. By ear, two axKit windows: the user in axDown, a tool runs Clear transcript in an axTerminal behind; axDown says
+   "axKit Tools: axTerminal, ...: Clear transcript, run by Claude".
+5. By ear: with axTask open behind and Notepad in front, a tool's axkit_task_add is refused "Not done: no axKit window
+   is in front, so the user would not hear it." and nothing is added; with axDown in front, axDown says "axKit Tools:
+   axTask, ...: Add an item, run by Claude".
+6. By ear, axStart, axHelp and axTemplate's launcher: Down, Up, Page Down, Home and End still move through the matches
+   from the field (they act in the field alone now).
+
 ## Owed: axTask's time estimates, the timeline and what is late on it (2026-12-03)
 
 In a list whose items have an Estimate, the open items are laid end to end in the order of work; an item expected

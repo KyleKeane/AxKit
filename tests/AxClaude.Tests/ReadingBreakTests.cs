@@ -49,6 +49,38 @@ public class ReadingBreakTests
         Assert.Equal(-1, mirror.BreakDisplayLine);
     }
 
+    /// <summary>
+    /// The closing look at d24044ba, L0: the line chosen on the part after a reading break is the whole line, as
+    /// TranscriptView.ChosenLine reads it, and the question of a tool's "put this line into the field" names that
+    /// line, not the part the edit control shows: the question and the field are made from the same text.
+    /// </summary>
+    [Fact]
+    public void A_line_split_by_a_break_is_chosen_whole_and_the_question_names_it_whole()
+    {
+        var mirror = new TranscriptMirror();
+        var marker = L("# Output 1");
+        var reply = L("claude: The quick brown");
+        var text = Apply(new StringBuilder(), mirror.Update([marker, reply]));
+        mirror.BreakAtEnd(0);
+        reply.Text = "claude: The quick brown fox jumps";
+        Apply(text, mirror.Update([marker, reply]));
+        var edit = text.ToString();
+        Assert.Equal("# Output 1\r\nclaude: The quick brown \r\nfox jumps", edit);
+
+        // The caret on the part after the break: what ChosenLine reads there (number, count, text).
+        var index = mirror.LineIndexAt(edit.IndexOf("fox", StringComparison.Ordinal));
+        Assert.Equal(2, mirror.DisplayLineOf(index) + 1);
+        Assert.Equal(2, mirror.DisplayLineCount);
+        var chosen = mirror.DisplayTextAt(index);
+        Assert.Equal("claude: The quick brown fox jumps", chosen);
+
+        // The payload is the chosen line's; the edit control's part is another payload, which the Yes refuses.
+        var payload = AxKit.Core.Mcp.McpRun.PutInField(chosen);
+        Assert.Equal(chosen, payload.Raw);
+        Assert.Contains("1 line: claude: The quick brown fox jumps", payload.Words, StringComparison.Ordinal);
+        Assert.Equal(AxKit.Core.Mcp.McpRun.PayloadChanged, AxKit.Core.Mcp.McpRun.PayloadRefusal(AxKit.Core.Mcp.McpRun.PutInField("fox jumps"), payload));
+    }
+
     [Fact]
     public void A_mark_inside_a_word_moves_in_front_of_the_word_but_not_in_front_of_the_caret()
     {

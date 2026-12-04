@@ -241,19 +241,23 @@ public sealed class CalcForm : ConversationForm
 
     private IReadOnlyList<string> Labels() => _entries.Select(entry => entry.Label).ToList();
 
+    /// <summary>The field a line of the history makes: its entry's expression; null for a line that is no answer (the closing look at d24044ba, L0: what the question an AI tool's run asks names).</summary>
+    protected override string? FieldWithChosenLine(int number, int count, string line) => EntryOf(line)?.Expression;
+
     /// <summary>
     /// Enter on a line of the history, and the Context menu's item for it: the line's expression in the field, the
     /// caret at its end, the focus there. A line that is no answer (a line of the app's own, a bookmark) says so.
     /// </summary>
     private void Recall(string line)
     {
-        if (EntryOf(line) is not { } entry)
+        // The field as FieldWithChosenLine says it, the one place for it and for the question an AI tool's run asks.
+        if (FieldWithChosenLine(0, 0, line) is not { } expression)
         {
             Announce(_entries.Count == 0 ? "History, empty" : "No answer on this line", true);
             return;
         }
 
-        Input.Text = entry.Expression;
+        Input.Text = expression;
         Input.Focus();
         Input.SelectionStart = Input.TextLength;
     }

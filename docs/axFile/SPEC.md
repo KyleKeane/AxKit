@@ -241,6 +241,8 @@ folder of the file or project in hand, and sends back. It works entirely offline
   where a folder Ctrl+D adds is selected, so that Tab lands on it. Being a setting, Add or remove this folder and the
   list's Remove from Favorites are never run for axKit Tools (docs/axKit/mcp.md MC-7.0; the second look at c48220bd,
   M3.3); a change of them the settings door refused leaves the favorites as they were and says nothing of its own.
+  Paste (Actions, Ctrl+V) is never run for axKit Tools either (mcp.md MC-7.3a; the closing look at d24044ba, L5):
+  what it copies or moves is the clipboard's list of files, which a question asked for a tool could not show.
 - AF-3.10 **This PC** (asked 2026-10-21): the level above the drives. Backspace or Left at a drive's root shows it,
   the drive just left selected; its entries are the ready drives in letter order, "Local Disk (C:), drive" (the
   volume's label, or the kind's name, Local Disk, Removable Disk, CD Drive, Network Drive, when it has none;

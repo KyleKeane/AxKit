@@ -76,7 +76,9 @@ public sealed partial class AutomateForm : ItemForm
         var partMenu = new ToolStripMenuItem("&Part");
         partMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
 
-        _runItem = Add(_actionsMenu, new Command("R&un", AxAutomateKeys.Run, RunCommand) { When = NotRenaming, Mark = CommandMark.Act });
+        // Never for axKit Tools (the closing look at d24044ba, L5): a run plays the workflow's steps, a run step's command
+        // line on the user's own desktop among them, and a question can name the workflow but not every step it plays.
+        _runItem = CommandPalette.NeverForAiTools(Add(_actionsMenu, new Command("R&un", AxAutomateKeys.Run, RunCommand) { When = NotRenaming, Mark = CommandMark.Act }));
         // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Run (the maintainer, 2026-11-26).
         AddKey(new Command("Run", BundleKeys.MainAction, RunCommand) { When = NotRenaming, Mark = CommandMark.Act });
         _stopItem = Add(_actionsMenu, new Command("&Stop the run", AxAutomateKeys.StopRun, StopRun) { When = () => Running, Mark = CommandMark.Act });

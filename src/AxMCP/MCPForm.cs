@@ -783,7 +783,7 @@ public sealed class MCPForm : ItemForm
     /// with every argument as the JSON that goes, from the same document <see cref="CallTool"/> reads; the reason in
     /// words when the arguments are not JSON or a required one is missing (nothing is sent then).
     /// </summary>
-    private string CallPayload()
+    private AxKit.Core.Mcp.RunPayload CallPayload()
     {
         var row = SelectedRow();
         try
@@ -792,12 +792,12 @@ public sealed class MCPForm : ItemForm
             {
                 ServerTool tool => AxKit.Core.Mcp.McpRun.SentCall("tool", tool.Name, ArgumentFields.ToArguments(ArgumentsFor(row.Key, () => ArgumentFields.ForTool(tool))).ToJsonString()),
                 ServerPrompt prompt => AxKit.Core.Mcp.McpRun.SentCall("prompt", prompt.Name, ArgumentFields.ToPromptArguments(ArgumentsFor(row.Key, () => ArgumentFields.ForPrompt(prompt))).ToJsonString()),
-                _ => "nothing: no tool or prompt is selected",
+                _ => AxKit.Core.Mcp.RunPayload.Of("nothing: no tool or prompt is selected"),
             };
         }
         catch (JsonException ex)
         {
-            return "nothing: the arguments are not JSON, " + ex.Message;
+            return AxKit.Core.Mcp.RunPayload.Of("nothing: the arguments are not JSON, " + ex.Message);
         }
     }
 

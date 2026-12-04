@@ -55,10 +55,10 @@ public sealed class ClipForm : HotkeyForm
         AddHideAndQuit(clip, AxClipKeys.Hide);
         var actions = new ToolStripMenuItem();
         // Never for axKit Tools, whatever the door (the lock-down, round 2, point 3): the clearing and a removal have no
-        // undo. The door's own notice offers the clearing to the user (HoldingAtDoor).
+        // undo. The door's own question offers the clearing to the user (HoldingAtDoor).
         CommandPalette.NeverForAiTools(Add(actions, new Command("C&lear history...", AxClipKeys.ClearHistory, ClearHistory) { Mark = CommandMark.Act }));
         var context = new ToolStripMenuItem();
-        Add(context, new Command("&Paste", AxClipKeys.Paste, Paste) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentKey(BundleKeys.Text(Keys.Control | Keys.V)) + ", to the program that was in front, after the selected clip is put on the clipboard" });
+        Add(context, new Command("&Paste", AxClipKeys.Paste, Paste) { Mark = CommandMark.Act, Payload = PastePayload });
         Add(context, new Command("&Copy without pasting", AxClipKeys.CopyOnly, CopyOnly) { Mark = CommandMark.Act });
         Add(context, new Command("&Read in full", AxClipKeys.ReadInFull, ReadInFull) { Mark = CommandMark.Read });
         CommandPalette.NeverForAiTools(Add(context, new Command("Re&move", AxClipKeys.Remove, RemoveSelected) { Mark = CommandMark.Change }));
@@ -307,6 +307,19 @@ public sealed class ClipForm : HotkeyForm
         });
     }
 
+    /// <summary>
+    /// What Paste sends, for the question an AI tool's run asks (docs/axKit/mcp.md MC-7.3a; the closing look at
+    /// d24044ba, M2): the window it goes into, named by its title and program as <see cref="Paste"/> finds it
+    /// (<c>ForegroundBefore</c>, the one window a paste ever goes to, CP-D3), and the selected clip whole; the window's
+    /// handle and the clip are what the user's Yes compares, so a paste into another window or of another clip is not run.
+    /// </summary>
+    private AxKit.Core.Mcp.RunPayload PastePayload()
+    {
+        var target = ForegroundBefore;
+        var (program, title) = WindowOwner.Describe(target);
+        return AxKit.Core.Mcp.McpRun.SentPaste(Selected?.Text, AxKit.Core.Mcp.McpRun.WindowNamed(program, title), target);
+    }
+
     /// <summary>Shift+Enter (CP-4.2).</summary>
     private void CopyOnly()
     {
@@ -380,7 +393,7 @@ public sealed class ClipForm : HotkeyForm
     /// What the door's notice asks about (the lock-down, round 2, point 3; the maintainer, 2026-12-03): the history's
     /// count, read as the notice opens and again at the answer, and the window's own clearing, done before the door opens.
     /// </summary>
-    protected override DoorHolding? HoldingAtDoor => new("history", () => _history.Items.Count, ClearNow);
+    protected override DoorHolding? HoldingAtDoor => new("history", () => _history.Items.Count, () => _history.Changes, ClearNow);
 
     // ---- the clipboard's own calls (CP-3); the paste's keys are AxKit.Forms/KeySender (CP-D3) ----
 

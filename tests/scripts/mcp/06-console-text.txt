@@ -47,7 +47,7 @@ expect said axKit Tools: read and control
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Send without recording"}
 expect mcp The window asks the user whether to run Send without recording
-expect focus It sends: Write-Output typed-not-sent
+expect focus It sends: 1 line: Write-Output typed-not-sent
 mcp call axkit_window_list {"window":"{window}"}
 expect mcp asks to run this window's command Send without recording
 refuse mcp typed-not-sent

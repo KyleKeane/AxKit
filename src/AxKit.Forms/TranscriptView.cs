@@ -619,21 +619,37 @@ public sealed class TranscriptView : AxKitTextBox
     /// <summary>Enter, and the bar's Context item for it: hands the caret's line, as the reader sees it (joined rows as one), to the window to quote in the message.</summary>
     public void ChooseLine()
     {
-        if (_mirror.LineCount == 0)
+        if (ChosenLine() is not { } line)
         {
             Announce(EventKind.NothingFound, "Empty", true);
             return;
         }
 
+        LineChosen?.Invoke(line.Number, line.Count, line.Text);
+    }
+
+    /// <summary>
+    /// The line <see cref="ChooseLine"/> hands on, as the reader sees it (joined rows as one, a line a reading break
+    /// split whole), with its number and the count; null in an empty view. The one place the chosen line is read: the
+    /// question an AI tool's run asks names what this gives (the closing look at d24044ba, L0), so that the question
+    /// and the field never part.
+    /// </summary>
+    public (int Number, int Count, string Text)? ChosenLine()
+    {
+        if (_mirror.LineCount == 0)
+        {
+            return null;
+        }
+
         var index = _mirror.LineIndexAt(SelectionStart);
-        LineChosen?.Invoke(_mirror.DisplayLineOf(index) + 1, _mirror.DisplayLineCount, _mirror.DisplayTextAt(index));
+        return (_mirror.DisplayLineOf(index) + 1, _mirror.DisplayLineCount, _mirror.DisplayTextAt(index));
     }
 
     /// <summary>
     /// The caret's line as the reader sees it (joined rows as one), or null in an empty view: for a window whose
     /// command acts on the line you are on without taking it anywhere (axCalc's answer of that line in other bases).
     /// </summary>
-    public string? CaretLineText() => _mirror.LineCount == 0 ? null : _mirror.DisplayTextAt(_mirror.LineIndexAt(SelectionStart));
+    public string? CaretLineText() => ChosenLine()?.Text;
 
     /// <summary>
     /// Backspace: the caret goes back to the line it left at the last jump, one jump per press (FR-3.12). A line that

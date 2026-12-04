@@ -367,7 +367,11 @@ answer to a key.
   about behaviour the user sees differing by a measure; this is one fixed step). Open to his ear and his use.
 - **TP-D7 A template is the user's own text.** axTemplate reads no template from outside its folder, takes none
   from an AI tool, and runs nothing: it pastes. A template of several lines pasted into a shell runs them, as any
-  paste of several lines does; F7 reads a template before it is used.
+  paste of several lines does; F7 reads a template before it is used. The launcher's Put in and Put in, with that
+  program's selection, are never run for an AI tool (`CommandPalette.NeverForAiTools`; the closing look at d24044ba,
+  L5): what they type into the program in front is the template filled with the clipboard's text and that program's
+  selection, read after the launcher hides, which a question asked before could not show. Copy without putting in
+  stays an act a tool may ask for: it only puts the filled text on the clipboard.
 - **TP-D8 Two windows, one app.** The launcher and the browser do two jobs: one is called in the middle of other
   work and must be gone at once, the other is sat in. The bundle has both shapes, and an app with one window of
   each is new: until now every app is one window type (framework section 5). They are no second window in the

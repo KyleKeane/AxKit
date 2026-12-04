@@ -203,13 +203,19 @@ public abstract class HotkeyForm : AxKitForm
     /// </summary>
     protected void AddMatchKeys(Keys next, Keys previous, Keys first, Keys last)
     {
-        AddKey(new Command("Next match", next, () => SelectMatch(Matches.SelectedIndex + 1)) { Mark = CommandMark.Read });
-        AddKey(new Command("Previous match", previous, () => SelectMatch(Matches.SelectedIndex - 1)) { Mark = CommandMark.Read });
-        AddKey(new Command("Page down", BundleKeys.PageDown, () => SelectMatch(Math.Min(Matches.SelectedIndex + Matches.PageRows, MatchCount - 1))) { Mark = CommandMark.Read });
-        AddKey(new Command("Page up", BundleKeys.PageUp, () => SelectMatch(Math.Max(Matches.SelectedIndex - Matches.PageRows, 0))) { Mark = CommandMark.Read });
-        AddKey(new Command("First match", first, () => SelectMatch(0)) { Mark = CommandMark.Read });
-        AddKey(new Command("Last match", last, () => SelectMatch(MatchCount - 1)) { Mark = CommandMark.Read });
+        // In the field alone (the closing look at d24044ba): a list shown over the window, the door's question or an
+        // AI's request, keeps its own arrows; until then the matches moved under it and the question could not be
+        // answered but with its first row.
+        AddKey(new Command("Next match", next, () => SelectMatch(Matches.SelectedIndex + 1)) { When = InField, Mark = CommandMark.Read });
+        AddKey(new Command("Previous match", previous, () => SelectMatch(Matches.SelectedIndex - 1)) { When = InField, Mark = CommandMark.Read });
+        AddKey(new Command("Page down", BundleKeys.PageDown, () => SelectMatch(Math.Min(Matches.SelectedIndex + Matches.PageRows, MatchCount - 1))) { When = InField, Mark = CommandMark.Read });
+        AddKey(new Command("Page up", BundleKeys.PageUp, () => SelectMatch(Math.Max(Matches.SelectedIndex - Matches.PageRows, 0))) { When = InField, Mark = CommandMark.Read });
+        AddKey(new Command("First match", first, () => SelectMatch(0)) { When = InField, Mark = CommandMark.Read });
+        AddKey(new Command("Last match", last, () => SelectMatch(MatchCount - 1)) { When = InField, Mark = CommandMark.Read });
     }
+
+    /// <summary>Whether the search field has the focus: the match keys act there alone.</summary>
+    private bool InField() => SearchField.Focused;
 
     private void OnTyped()
     {

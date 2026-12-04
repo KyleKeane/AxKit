@@ -521,6 +521,14 @@ public abstract class ConversationForm : AxKitForm
     }
 
     /// <summary>
+    /// The field as the window's taking of a chosen line (<see cref="TranscriptView.LineChosen"/>) will make it, its
+    /// number and the count with it; null when the line goes nowhere. The window's own taking calls it too, so that the
+    /// question an AI tool's run asks names exactly what the field will hold (the closing look at d24044ba, L0). By
+    /// default the line alone.
+    /// </summary>
+    protected virtual string? FieldWithChosenLine(int number, int count, string line) => line;
+
+    /// <summary>
     /// The bar's Context menu of a conversation window (AX-9.11, 2026-11-11): what acts on the line the transcript's
     /// caret is on and the selection: the line handed to the window (<paramref name="chooseText"/>: axClaude's quote
     /// into the message, axTerminal's copy into the field), Bookmark this line (a command with its key), Copy the
@@ -532,9 +540,11 @@ public abstract class ConversationForm : AxKitForm
         var view = _transcriptName.ToLowerInvariant();
         var menu = new ToolStripMenuItem();
         // Act, with the line in the question (the lock-down, round 2, point 4b; the look at c48220bd, L7): a tool that
-        // chose the line with Find would put words of its choice into the field the user's next Enter sends.
+        // chose the line with Find would put words of its choice into the field the user's next Enter sends. What the
+        // question names is the field as the window's own taking of the line makes it, from the line the choice hands
+        // on (the closing look at d24044ba, L0), never the caret's line of the text box, which a reading break splits.
         menu.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem(chooseText, null, (_, _) => Transcript.ChooseLine()) { ShortcutKeyDisplayString = $"Enter in the {view}" }, CommandMark.Act),
-            () => AxKit.Core.Mcp.McpRun.PutInField(WindowReading.CaretLine(Transcript))));
+            () => AxKit.Core.Mcp.McpRun.PutInField(Transcript.ChosenLine() is { } line ? FieldWithChosenLine(line.Number, line.Count, line.Text) : null)));
         var bookmark = Add(menu, new Command("&Bookmark this line", _keys.BookmarkLine, Transcript.ToggleBookmark) { Mark = CommandMark.Change });
         bookmark.ShortcutKeyDisplayString = $"{BundleKeys.Text(_keys.BookmarkLine)}, or {BundleKeys.Text(_keys.BookmarkToggle)} in the {view}";
         menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Copy the selection", null, (_, _) => Transcript.Copy()) { ShortcutKeyDisplayString = $"Ctrl+C in the {view}" }, CommandMark.Act));

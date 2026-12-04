@@ -40,6 +40,9 @@ public sealed partial class HandKeyTests
         ["src/AxKit.Core/BundleHelp.cs"] = 32,
         ["src/AxKit.Core/ListOptions.cs"] = 2,
         ["src/AxKit.Core/Mcp/McpOffer.cs"] = 2,
+        // The closing look at d24044ba, M2: axClip's Paste question names the key that goes to the window in front,
+        // Ctrl+V, that program's paste key and not one of axKit's tables (MC-7.3a).
+        ["src/AxKit.Core/Mcp/McpRun.cs"] = 1,
         ["src/AxKit.Core/Mcp/McpTools.cs"] = 1,
         // The lock-down of 2026-12-03: the exceptions' reason names the undo of an item's edit, Ctrl+Z (AxKit.Core has no key table).
         ["src/AxKit.Core/ToolDoor.cs"] = 1,

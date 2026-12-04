@@ -32,6 +32,34 @@ public sealed class ClipHistoryTests
         Assert.Equal("item 5", history.Items[^1].Text);
     }
 
+    /// <summary>
+    /// axKit Tools' door compares the change counter as well as the count (the closing look at d24044ba, L7): at the cap
+    /// a copy leaves the count as it was, and the counter still moves; every add, removal and clearing counts.
+    /// </summary>
+    [Fact]
+    public void Every_change_counts_even_when_the_count_stays()
+    {
+        var history = new ClipHistory();
+        for (var i = 0; i < ClipHistory.MaxItems; i++)
+        {
+            history.Add($"item {i}", Now.AddSeconds(i));
+        }
+
+        var count = history.Items.Count;
+        var changes = history.Changes;
+        history.Add("a secret copied at the cap", Now.AddHours(1));
+        Assert.Equal(count, history.Items.Count);
+        Assert.Equal(changes + 1, history.Changes);
+
+        // A copy again of the newest one leaves the count and the items as they were, and still counts: the door asks again.
+        history.Add("a secret copied at the cap", Now.AddHours(2));
+        Assert.Equal(changes + 2, history.Changes);
+        history.Remove(history.Items[0]);
+        Assert.Equal(changes + 3, history.Changes);
+        history.Clear();
+        Assert.Equal(changes + 4, history.Changes);
+    }
+
     [Fact]
     public void A_label_is_the_first_line_with_text_squeezed_and_cut()
     {
