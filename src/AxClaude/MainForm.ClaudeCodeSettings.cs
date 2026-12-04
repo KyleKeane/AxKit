@@ -133,8 +133,9 @@ internal sealed partial class MainForm
         }
 
         Log.Info($"Claude Code's settings: {setting.Target} {(json is null ? "removed" : "set to " + json)}");
-        // The menu closes on a choice, so the choice is said (AX-6.4).
-        Announce(MenuText.Plain(setting.Choices[choice].Text) + ", applies at once", true);
+        // The menu closes on a choice, so the choice is said (AX-6.4). Every key of the menu is of what Claude Code's
+        // screen shows or does; over the stream the file changes and this window does not use it (SM-3.6).
+        Announce(MenuText.Plain(setting.Choices[choice].Text) + (Streams ? ScreenSettingWords : ", applies at once"), true);
     }
 
     /// <summary>The file read, the one key changed and the file written whole, with the copy of what it was; null when done, else what went wrong.</summary>

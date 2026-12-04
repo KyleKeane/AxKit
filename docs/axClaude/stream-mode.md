@@ -91,7 +91,10 @@ screen, or mixed).
   handed to the core with a frame (`Work`, `Epoch`), and the turn the core hands back (`TurnOpen`). The machinery
   is wired only for the screen source. With the stream, whether Claude works is the model's `Working`, and a
   turn's end is the model's own (SM-4.6); the window's existing rule for a source without the core (the setting
-  `eventCore` set to `shadow` runs it today) is the one in force.
+  `eventCore` set to `shadow` runs it today) is the one in force. A switch of the screen's alone (the machinery's
+  two, Options, Claude Code settings, Questions' Answer from a list, Review answers and the surveys and drafts, the
+  live progress rows) changes its setting in a window the stream feeds and says after its choice ", for windows the
+  screen feeds; not used with the stream" (`ScreenSettingWords`, `SayScreenSwitch`; SPEC.md FR-16.7).
 - SM-3.7 **A test holds the seam** (`SourceSeamTests`), read off the window's sources: the window names
   `SessionModel` only where it makes the model, in `MainForm.cs`; `_screenModel` is asked only in the machinery's
   three files; `_model` is held as `ClaudeModel`; and the machinery's four members are not on the base class.
@@ -211,7 +214,10 @@ the method writes keystrokes for the screen source and a line for the stream sou
   - a command of the screen alone is **never sent**: the window says "Not with the stream source: /help. Options, Feed
     axClaude from the screen, has it", naming the way back (the second look at 07535342, L1), by the door as
     `not-with-source`, and the text stays in the field; a typed `/login` opens instead the notice that offers the
-    folder with the screen to sign in there (SM-6.2), each time it is typed;
+    folder with the screen to sign in there (SM-6.2), each time it is typed. A command the window has a way for says
+    that way in place of the way back, or the files it edits before it: `/hooks` and `/permissions` the settings
+    files, `/memory` the memory files, `/resume` New session's choice, `/tasks` F8, `/export` Export conversation,
+    `/exit` Exit, `/plan` the mode key (`StreamWay` in `SlashCommands`; the words are SPEC.md FR-16.7);
   - a name the run does not know is **held**, as a message is held during a question (SPEC.md FR-2.10): "Not sent:
     Claude Code takes no command /name. It would go to Claude as a message. Enter again sends it so"; sent again, it
     goes as a message and gets a message's block;

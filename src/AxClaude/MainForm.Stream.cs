@@ -6,6 +6,7 @@ using AxClaude.Core.Hooks;
 using AxClaude.Core.Pty;
 using AxClaude.Core.Record;
 using AxClaude.Core.Streaming;
+using AxClaude.Core.Transcript;
 using AxKit.Core;
 using AxKit.Core.Events;
 using AxKit.Forms;
@@ -549,13 +550,27 @@ internal sealed partial class MainForm
 
     private void SayNotWithStream() => Announce(EventKind.NotWithSource, NotWithStreamWords, true);
 
+    /// <summary>
+    /// A switch of the screen's alone, flipped in a window the stream feeds (SM-3.6): "Answer from a list off, for
+    /// windows the screen feeds; not used with the stream". The setting is kept; with the screen nothing is said, as
+    /// for every other switch.
+    /// </summary>
+    private void SayScreenSwitch(string item, bool on)
+    {
+        if (Streams)
+        {
+            Announce($"{MenuText.Plain(item)} {(on ? "on" : "off")}{ScreenSettingWords}", true);
+        }
+    }
+
     /// <summary>The way back named after a command of the screen alone (SM-5.8; the second look at 07535342, L1).</summary>
     private const string WayBackWords = "Options, Feed axClaude from the screen, has it";
 
     /// <summary>
     /// A slash command of Claude Code's screen alone, typed as a message over the stream (SM-5.8): not sent, and said
-    /// with the command and the way back, "Not with the stream source: /help. Options, Feed axClaude from the screen,
-    /// has it". The text stays in the field. A typed /login opens the sign-in notice that offers the screen (L1).
+    /// with the command and the window's way in its place (<see cref="StreamWayWords"/>), "Not with the stream source:
+    /// /help. Options, Feed axClaude from the screen, has it". The text stays in the field. A typed /login opens the
+    /// sign-in notice that offers the screen (L1).
     /// </summary>
     private void SayNotWithStream(string command)
     {
@@ -565,8 +580,26 @@ internal sealed partial class MainForm
             return;
         }
 
-        Announce(EventKind.NotWithSource, $"{NotWithStreamWords}: {command}. {WayBackWords}", true);
+        var way = SlashCommands.Find(command)?.Way ?? StreamWay.None;
+        Announce(EventKind.NotWithSource, $"{NotWithStreamWords}: {command}. {StreamWayWords(way)}", true);
     }
+
+    /// <summary>
+    /// What the window offers in place of a command of the screen alone (SM-5.8): its own command, or the file the
+    /// command edits and the way back; the way back alone for a command with no way of the window's.
+    /// </summary>
+    private string StreamWayWords(StreamWay way) => way switch
+    {
+        StreamWay.SettingsFiles => $"It edits Claude Code's settings files: settings.json in the .claude folder of your home folder, or of this project folder. {WayBackWords}",
+        StreamWay.MemoryFiles => $"It edits Claude Code's memory files: CLAUDE.md in this project folder, or in the .claude folder of your home folder. {WayBackWords}",
+        StreamWay.ChooseConversation => $"Session, New session, {BundleKeys.Text(AxClaudeKeys.NewSession)}, has Choose a conversation to resume",
+        StreamWay.BackgroundWork => $"{BundleKeys.Text(AxClaudeKeys.BackgroundWork)} says what runs in the background",
+        StreamWay.Export => $"Session, Export conversation, {BundleKeys.Text(BundleKeys.Save)}, saves it",
+        StreamWay.Exit when _options.HideOnClose => "Session, End Claude and close this window, does it",
+        StreamWay.Exit => "Session, Exit, does it",
+        StreamWay.PermissionMode => $"{BundleKeys.Text(AxClaudeKeys.NextPermissionMode)} goes to the next permission mode, plan mode among them",
+        _ => WayBackWords,
+    };
 
     /// <summary>
     /// A typed text that would not do over the stream what it does with the screen, said before anything is sent; true

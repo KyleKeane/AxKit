@@ -185,11 +185,14 @@ internal sealed partial class MainForm
         menu.DropDownItems.Add(Toggle("Sa&y background work as it starts and ends", _settings.SayBackgroundWork, v => ChangeSettings<AppSettings>(s => s.SayBackgroundWork = v)));
         // The user's decision of 2026-11-15, "an option, hidden at first": the rows shown, never spoken. Applied to the
         // screen as it stands at once (a frame end now, as the quiet timer gives one), not at Claude Code's next redraw.
-        menu.DropDownItems.Add(Toggle("Show Claude Code's live &progress rows in the conversation", _settings.ShowProgressRows, v =>
+        // The stream draws no progress rows: there the switch says that it is the screen's (SayScreenSwitch, SM-3.6).
+        const string progressRows = "Show Claude Code's live &progress rows in the conversation";
+        menu.DropDownItems.Add(Toggle(progressRows, _settings.ShowProgressRows, v =>
         {
             ChangeSettings<AppSettings>(s => s.ShowProgressRows = v);
             _model.ShowProgressRows = v;
             _model.EndFrame();
+            SayScreenSwitch(progressRows, v);
         }));
         menu.DropDownItems.Add(new ToolStripSeparator());
         _pauseItems = new ChoiceItems<int>(menu, BackgroundChords.PauseSeconds.Select(seconds => (seconds, PauseChoice(seconds))), _settings.BackgroundChordPauseSeconds, SetPauseSeconds);

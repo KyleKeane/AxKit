@@ -95,6 +95,11 @@ the must-build list, `stream-mode.md` section 13, steps 14 to 16 the second):
    sent: Claude Code takes no command /probe-word. It would go to Claude as a message. Enter again sends it so";
    Enter again: "Sent", and Claude answers it as a message. A path (`/tmp/notes is empty`) is a message at once.
    Whether the new kind of moment wants a sound (it has none: `not-with-source`, docs/axKit/earcons.md class 2).
+   Type `/hooks`, Enter: "Not with the stream source: /hooks. It edits Claude Code's settings files: settings.json in
+   the .claude folder of your home folder, or of this project folder. Options, Feed axClaude from the screen, has it";
+   `/tasks`: "... F8 says what runs in the background" (scripts 56, 88; SPEC.md FR-16.7). Alt+O, Q, A (Answer from a
+   list): "Answer from a list off, for windows the screen feeds; not used with the stream"; Alt+O, Q, A again puts it
+   back. Whether the words are short enough.
 11. A typed ! line (script 56, SM-5.9): type `!dir`, Enter: "Not sent: over the stream a ! line is no shell command.
    It would go to Claude as a message. Enter again sends it so", with the refused sound; Enter again: "Sent", and
    Claude may ask to run it with its own tool, a question like step 3.

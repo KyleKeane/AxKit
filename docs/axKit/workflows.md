@@ -444,8 +444,11 @@ Steps and keys: `docs/axKit/workflows/axClaude.md` (in Claude's working folder: 
     - Compact the conversation and go on
 75. **Turn the background music off and on during a reply over Claude Code's stream**
     - Turn the background music off and on during a reply
-76. **Have a short exchange with Claude**
-77. **Answer a set of two questions from Claude**
+76. **Hear what runs in the background, and flip a switch of the screen's, over Claude Code's stream**
+    - Hear what runs in the background
+    - Run a command the stream lists that prints its words, and go on
+77. **Have a short exchange with Claude**
+78. **Answer a set of two questions from Claude**
 
 ## axClip
 

@@ -2018,6 +2018,29 @@ Starts with: Open axClaude with the folder st, fed by Claude Code's stream.
     You hear the sound StopMusic.
     You hear: claude: second.
 
+## Hear what runs in the background, and flip a switch of the screen's, over Claude Code's stream
+
+Starts with: Open axClaude with the folder st, fed by Claude Code's stream.
+
+### Hear what runs in the background
+
+1. Type "Start a background task".
+2. Press Enter.
+    You hear: claude: started.
+3. Press F8 (What runs in the background; Actions menu).
+    You hear: 1 shell in the background.
+
+### Run a command the stream lists that prints its words, and go on
+
+1. Type "/goal".
+2. Press Enter.
+    You hear: Sent.
+3. Press Alt+2 (Conversation; Navigation menu).
+4. Press Alt+1 (Message field; Navigation menu).
+5. Type "Third".
+6. Press Enter.
+    You hear: claude: third.
+
 ## Have a short exchange with Claude
 
 Starts with: Open axClaude with the folder a.

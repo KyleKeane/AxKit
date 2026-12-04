@@ -32,11 +32,43 @@ public enum CommandInteraction
 }
 
 /// <summary>
+/// What axClaude's window offers in place of a command of Claude Code's screen alone, when it is typed over the stream
+/// (docs/axClaude/stream-mode.md SM-5.8): the window says the way with the refusal.
+/// </summary>
+public enum StreamWay
+{
+    /// <summary>No way of the window's: the refusal names the screen alone.</summary>
+    None,
+
+    /// <summary>What the command edits is in Claude Code's settings files (<c>/hooks</c>, <c>/permissions</c>).</summary>
+    SettingsFiles,
+
+    /// <summary>What the command edits is Claude Code's memory files (<c>/memory</c>).</summary>
+    MemoryFiles,
+
+    /// <summary>New session's choice of a conversation to resume (<c>/resume</c>).</summary>
+    ChooseConversation,
+
+    /// <summary>The window's key that says what runs in the background (<c>/tasks</c>).</summary>
+    BackgroundWork,
+
+    /// <summary>The window's Export conversation (<c>/export</c>).</summary>
+    Export,
+
+    /// <summary>The window's Exit (<c>/exit</c>).</summary>
+    Exit,
+
+    /// <summary>The window's key for the next permission mode, plan mode among them (<c>/plan</c>).</summary>
+    PermissionMode,
+}
+
+/// <summary>
 /// A built-in slash command: its name without the slash, its aliases, what it asks of the user, and how the entry is
 /// known (<c>docs</c>, <c>mentioned</c>, or the Claude Code version it was recorded with): provenance for whoever
-/// changes the table, read by no code.
+/// changes the table, read by no code. <see cref="Way"/> is the window's way in its place over the stream, for a command
+/// the stream does not take.
 /// </summary>
-public sealed record SlashCommand(string Name, CommandInteraction Interaction, string Source, IReadOnlyList<string>? Aliases = null)
+public sealed record SlashCommand(string Name, CommandInteraction Interaction, string Source, IReadOnlyList<string>? Aliases = null, StreamWay Way = StreamWay.None)
 {
     public IReadOnlyList<string> Aliases { get; init; } = Aliases ?? [];
 }
@@ -58,12 +90,12 @@ public static class SlashCommands
         new("effort", CommandInteraction.Picker, Recorded),
         new("advisor", CommandInteraction.Picker, Recorded),
         new("theme", CommandInteraction.Picker, Recorded),
-        new("export", CommandInteraction.Picker, Recorded),
-        new("memory", CommandInteraction.Picker, Recorded),
-        new("resume", CommandInteraction.Picker, Recorded),
+        new("export", CommandInteraction.Picker, Recorded, Way: StreamWay.Export),
+        new("memory", CommandInteraction.Picker, Recorded, Way: StreamWay.MemoryFiles),
+        new("resume", CommandInteraction.Picker, Recorded, Way: StreamWay.ChooseConversation),
         new("chrome", CommandInteraction.Picker, Recorded),
         new("mcp", CommandInteraction.Picker, Recorded),
-        new("hooks", CommandInteraction.Picker, Recorded),
+        new("hooks", CommandInteraction.Picker, Recorded, Way: StreamWay.SettingsFiles),
         // The settings: 44 numbered rows under the tab row and "Enter a number to change [1-44], or Escape to save and
         // close"; a number toggles its setting or opens a list of its values, and the settings list comes back.
         new("config", CommandInteraction.Picker, "2.1.282", Aliases: ["settings"]),
@@ -74,14 +106,14 @@ public static class SlashCommands
         new("cost", CommandInteraction.Viewer, Recorded),
         new("help", CommandInteraction.Viewer, Recorded),
         new("diff", CommandInteraction.Viewer, Recorded),
-        new("tasks", CommandInteraction.Viewer, Recorded),
+        new("tasks", CommandInteraction.Viewer, Recorded, Way: StreamWay.BackgroundWork),
         new("goal", CommandInteraction.Viewer, Recorded),
         new("mobile", CommandInteraction.Viewer, Recorded),
         new("rewind", CommandInteraction.Viewer, Recorded),
         new("ide", CommandInteraction.Viewer, Recorded),
 
         // Screens with tabs, search fields, sliders or a way on to typed text.
-        new("permissions", CommandInteraction.Panel, Recorded),
+        new("permissions", CommandInteraction.Panel, Recorded, Way: StreamWay.SettingsFiles),
         new("autocompact", CommandInteraction.Panel, Recorded),
         // /feedback lists the queued drafts as numbered answers; a draft leads to its review screen, which waits on a
         // hint row ("Enter to send · d to discard · Esc to later"). Recorded later than the rest (2026-10-18).
@@ -109,9 +141,9 @@ public static class SlashCommands
         // The session changes or ends; nothing to answer.
         new("clear", CommandInteraction.Session, Docs),
         new("compact", CommandInteraction.Session, Docs),
-        new("exit", CommandInteraction.Session, Docs),
+        new("exit", CommandInteraction.Session, Docs, Way: StreamWay.Exit),
         new("logout", CommandInteraction.Session, Docs),
-        new("plan", CommandInteraction.Session, Docs),
+        new("plan", CommandInteraction.Session, Docs, Way: StreamWay.PermissionMode),
         new("branch", CommandInteraction.Session, Docs),
         new("fork", CommandInteraction.Session, Docs),
         new("background", CommandInteraction.Session, Docs),

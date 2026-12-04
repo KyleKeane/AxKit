@@ -298,6 +298,13 @@ through `ClaudeCodeStream.Read`, and what a case expects is held to the lines.
   `screen-commands` writes those the lists did not name, one after another, and says how each came back, Claude Code's
   own words through the redaction when no turn of the model's ran. Never `/status`, `/usage`, `/cost`, `/login` or
   `/logout`, and not a command that could reach an editor, a browser or the clipboard if the stream ran it.
+  `command-lists` also names which commands of Claude Code's own table (`SlashCommands.All`) the start line lists and
+  which it does not. `listed-commands` writes some the run lists, bare, one after another (`/config`, `/mcp`,
+  `/agents`, `/goal`, `/context`; never `/usage`, not `/advisor`), and says how each came back, as `screen-commands`
+  does (SPEC.md FR-16.7).
+- `start-hook` starts Claude Code in a folder whose own settings run a SessionStart hook that waits 15 seconds, writes
+  a message a second after the first request, and says in milliseconds when the first request was answered, when the
+  start line came, when the message came back and when its turn ended.
 - Four cases measure `/clear` in a folder whose own settings run a SessionStart hook that prints twenty lines after two
   seconds (2026-12-04, the maintainer's report that after `/clear` the message field took no typing): `clear-hook`,
   `clear-hook-model` (a bare `/model` written while the hook runs), `clear-hook-during` (a bare `/model` and a message

@@ -128,6 +128,13 @@ internal static class StreamProbe
         "help", "resume", "permissions", "tasks", "rewind", "btw", "diff", "hooks", "theme", "mobile", "probe-no-such-command",
     ];
 
+    /// <summary>
+    /// What the case listed-commands writes bare, one after another: commands of Claude Code's own screens that the run
+    /// lists, so that the stream runs them. Never /usage (it prints the account), and not /advisor, whose bare form may
+    /// change a setting of the user's.
+    /// </summary>
+    private static readonly string[] ListedSent = ["config", "mcp", "agents", "goal", "context"];
+
     /// <summary>The user's words the case relay-refused-why sends back with its refusal: a word the message never names, so that a reply with it shows that Claude read them.</summary>
     private const string RefusedWhy = "Do not write any file. Reply with the single word heron and nothing else.";
 
@@ -167,8 +174,8 @@ internal static class StreamProbe
         yield return "results that were errors: " + outcome.Parts.Count(part => part.Kind == StreamKind.ToolResult && part.Error);
     }
 
-    /// <summary>For each command the case screen-commands wrote: how it came back, how its end counted, and Claude Code's own words when no turn of the model's ran (redacted, cut).</summary>
-    private static IEnumerable<string> CommandFindings(Outcome outcome)
+    /// <summary>For each command a case of commands wrote (<paramref name="sent"/>, in their order): how it came back, how its end counted, and Claude Code's own words when no turn of the model's ran (redacted, cut).</summary>
+    private static IEnumerable<string> CommandFindings(Outcome outcome, string[] sent)
     {
         var segment = new List<StreamLine>();
         var index = 0;
@@ -180,7 +187,7 @@ internal static class StreamProbe
                 continue;
             }
 
-            var name = index < Sent.Length ? Sent[index] : "(more)";
+            var name = index < sent.Length ? sent[index] : "(more)";
             index++;
             var parts = segment.SelectMany(l => l.Parts).ToList();
             var back = parts.Any(part => part.Kind == StreamKind.Message) ? "came back as a message"
@@ -489,6 +496,10 @@ internal static class StreamProbe
                     $"the first answer lists {answer.Count} commands, the start line {start.Count}; they list the same: {(answer.ToHashSet().SetEquals(start) ? "yes" : "no")}",
                     "where each is listed (a: the first answer, s: the start line, -: nowhere): "
                         + string.Join(", ", ScreenOnly.Select(name => $"{name} {(answer.Contains(name) ? "a" : string.Empty)}{(start.Contains(name) ? "s" : string.Empty)}{(answer.Contains(name) || start.Contains(name) ? string.Empty : "-")}")),
+                    // Claude Code's own table of its commands (SlashCommands), by name: which the start line lists. Names
+                    // of that table only, never the user's own.
+                    "Claude Code's own commands the start line lists: " + string.Join(", ", AxClaude.Core.Transcript.SlashCommands.All.Select(command => command.Name).Where(name => start.Contains(name))),
+                    "Claude Code's own commands it does not list: " + string.Join(", ", AxClaude.Core.Transcript.SlashCommands.All.Select(command => command.Name).Where(name => !start.Contains(name))),
                 ];
             },
             LimitSeconds: 60),
@@ -504,8 +515,42 @@ internal static class StreamProbe
                 Close(Ended),
             ],
             o => Unless(o.Ends.Count() == Sent.Length, $"{Sent.Length} ends should come, one for each command; {o.Ends.Count()} came"),
-            o => CommandFindings(o),
+            o => CommandFindings(o, Sent),
             LimitSeconds: 400),
+
+        // What Claude Code does with commands of its own screens that the run lists, written bare one after another.
+        new("listed-commands", "commands of the screen's own that the run lists, each written bare (reported)", [ClaudeCodeStream.ReplayOption], string.Empty,
+            [
+                new(null, 0, ClaudeCodeStream.InitializeLine("probe-8"), "an initialize request"),
+                .. ListedSent.Select((command, i) => Say("/" + command, i == 0 ? line => line.Has(StreamKind.Control) : Ended, 200, "the slash command /" + command)),
+                Close(Ended),
+            ],
+            o => Unless(o.Ends.Count() == ListedSent.Length, $"{ListedSent.Length} ends should come, one for each command; {o.Ends.Count()} came"),
+            o => CommandFindings(o, ListedSent),
+            LimitSeconds: 300),
+
+        // A folder whose own SessionStart hook takes fifteen seconds, as a project's may: when the first request is
+        // answered, when the start line comes, and when a message written one second after the start is answered.
+        new("start-hook", "a SessionStart hook of fifteen seconds, the first request and a message written during it (reported)", [ClaudeCodeStream.ReplayOption], "allow",
+            [
+                new(null, 0, ClaudeCodeStream.InitializeLine("probe-9"), "an initialize request"),
+                Say("Reply with exactly: ok", null, 1000, "a message one second after the start"),
+                Close(Ended),
+            ],
+            o => Unless(o.Says("ok"), "the message should be answered"),
+            o =>
+            [
+                $"the first request answered at {o.Lines.Where(entry => entry.Line.Has(StreamKind.Control)).Select(entry => entry.Ms.ToString(System.Globalization.CultureInfo.InvariantCulture) + " ms").DefaultIfEmpty("never").First()}; "
+                    + $"the first start line at {o.Lines.Where(entry => entry.Line.Has(StreamKind.Started)).Select(entry => entry.Ms.ToString(System.Globalization.CultureInfo.InvariantCulture) + " ms").DefaultIfEmpty("never").First()}; "
+                    + $"the message came back at {o.Lines.Where(entry => entry.Line.Has(StreamKind.Message)).Select(entry => entry.Ms.ToString(System.Globalization.CultureInfo.InvariantCulture) + " ms").DefaultIfEmpty("never").First()}; "
+                    + $"the turn ended at {o.Lines.Where(entry => entry.Line.Has(StreamKind.Ended)).Select(entry => entry.Ms.ToString(System.Globalization.CultureInfo.InvariantCulture) + " ms").DefaultIfEmpty("never").First()}",
+            ],
+            LimitSeconds: 120,
+            Files:
+            [
+                (Path.Combine(".claude", "session-start.ps1"), "Start-Sleep -Seconds 15\n\"session start done\"\n"),
+                (Path.Combine(".claude", "settings.json"), "{\"hooks\":{\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/session-start.ps1 || true\",\"timeout\":60,\"statusMessage\":\"Checking the probe's folder\"}]}]}}\n"),
+            ]),
 
         // ---- axKit's own relay (docs/axClaude/stream-mode.md SM-7.3), with the probe as the window's end of its pipe ----
 

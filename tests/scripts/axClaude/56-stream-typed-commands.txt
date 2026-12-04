@@ -2,7 +2,7 @@
 # Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
 # axClaude, docs/axClaude/stream-mode.md SM-5.8 and SM-5.9 (2026-11-26): the first request's answer lists the commands
 # the run takes. A command of Claude Code's screen alone that is not on the list is never sent: the window says "Not
-# with the stream source" and the command, and the text stays in the field. A name the run does not know as a command,
+# with the stream source", the command and the window's way in its place, and the text stays in the field. A name the run does not know as a command,
 # and a ! line, which the screen runs in its shell, are held as a message is held during a question: the window says
 # that they would go to Claude as a message, and Enter again sends them so. The stand-in answers the first request with
 # some of the commands Claude Code 2.1.332 listed, /help not among them, and plays a turn
@@ -28,6 +28,24 @@ expect said Not with the stream source: /help. Options, Feed axClaude from the s
 keys enter
 expect said Not with the stream source: /help. Options, Feed axClaude from the screen, has it
 expect state Claude: ready
+keys ctrl+a delete
+
+# Check: A command of the screen alone that edits files names them
+# /hooks edits Claude Code's settings files: the window names them, and the screen as the way back.
+type /hooks
+keys enter
+expect said ! Not with the stream source: /hooks. It edits Claude Code's settings files: settings.json in the .claude folder of your home folder, or of this project folder. Options, Feed axClaude from the screen, has it
+expect state Claude: ready
+expect focus Message to Claude
+keys ctrl+a delete
+
+# Check: A command of the screen alone that the window has names the window's command
+# /tasks is the window's What runs in the background, F8.
+type /tasks
+keys enter
+expect said ! Not with the stream source: /tasks. F8 says what runs in the background
+expect state Claude: ready
+expect focus Message to Claude
 keys ctrl+a delete
 
 # Check: A ! line is held, with what it would do

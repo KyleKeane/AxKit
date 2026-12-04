@@ -127,22 +127,42 @@ internal sealed partial class MainForm
         options.DropDownItems.Add(CreateDoneMenu("When Claude is &done", _settings.AnnounceBell, v => ChangeSettings<AppSettings>(s => s.AnnounceBell = v)));
 
         // D33: with the list off, what Claude waits on is only announced, as before 1.4.0: no control area, no guard, no waiting screens.
+        // Over the stream every question is in the area and none is reviewed, and the stream has no surveys or drafts:
+        // all but Go to them at once are switches of the screen's alone, and say so there (SayScreenSwitch, SM-3.6).
         var questions = new ToolStripMenuItem("&Questions");
-        questions.DropDownItems.Add(Toggle("&Answer from a list", _settings.QuestionNotices, v =>
+        const string answerFromList = "&Answer from a list";
+        questions.DropDownItems.Add(Toggle(answerFromList, _settings.QuestionNotices, v =>
         {
             ChangeSettings<AppSettings>(s => s.QuestionNotices = v);
             _model.DetectScreens = v;
-            if (!v)
+            if (!v && !Streams)
             {
                 CloseArea();
             }
+
+            SayScreenSwitch(answerFromList, v);
         }));
         questions.DropDownItems.Add(Toggle("&Go to them at once, interrupting speech", _settings.InterruptForQuestions, v => ChangeSettings<AppSettings>(s => s.InterruptForQuestions = v)));
         // Act for the AI tools: the review is the user's own check of what goes to Claude (docs/axKit/repairs.json R-04).
-        questions.DropDownItems.Add(Toggle("&Review answers before they go to Claude", _settings.ReviewAnswers, v => ChangeSettings<AppSettings>(s => s.ReviewAnswers = v), CommandMark.Act));
+        // The label written out on the item's line, where CommandPayloadTests names it.
+        questions.DropDownItems.Add(Toggle("&Review answers before they go to Claude", _settings.ReviewAnswers, v =>
+        {
+            ChangeSettings<AppSettings>(s => s.ReviewAnswers = v);
+            SayScreenSwitch("&Review answers before they go to Claude", v);
+        }, CommandMark.Act));
         // D33, 2026-11-12: what Claude asks for itself, about itself, can be left unheard.
-        questions.DropDownItems.Add(Toggle("&Dismiss Claude's feedback surveys unheard", _settings.DismissSurveys, v => ChangeSettings<AppSettings>(s => s.DismissSurveys = v)));
-        questions.DropDownItems.Add(Toggle("&Open Claude's feedback drafts by themselves", _settings.OpenFeedbackDrafts, v => ChangeSettings<AppSettings>(s => s.OpenFeedbackDrafts = v)));
+        const string dismissSurveys = "&Dismiss Claude's feedback surveys unheard";
+        questions.DropDownItems.Add(Toggle(dismissSurveys, _settings.DismissSurveys, v =>
+        {
+            ChangeSettings<AppSettings>(s => s.DismissSurveys = v);
+            SayScreenSwitch(dismissSurveys, v);
+        }));
+        const string openDrafts = "&Open Claude's feedback drafts by themselves";
+        questions.DropDownItems.Add(Toggle(openDrafts, _settings.OpenFeedbackDrafts, v =>
+        {
+            ChangeSettings<AppSettings>(s => s.OpenFeedbackDrafts = v);
+            SayScreenSwitch(openDrafts, v);
+        }));
         options.DropDownItems.Add(questions);
         // FR-14: Claude Code's own settings, written into its user settings file at the user's choice; a submenu of
         // Options, since they are settings, and one level deep (bundle AX-9.1).
