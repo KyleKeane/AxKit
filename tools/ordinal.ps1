@@ -26,6 +26,9 @@ function Sort-Ordinal($items, [scriptblock]$key) {
     $list = [object[]]@($items | Where-Object { $null -ne $_ })
     if ($list.Count -lt 2) { return $list }
     $keys = if ($key) { [string[]]@($list | ForEach-Object $key) } else { [string[]]@($list | ForEach-Object { [string]$_ }) }
-    [Array]::Sort($keys, $list, [StringComparer]::OrdinalIgnoreCase)
-    return $list
+    # An index array is sorted beside the keys, never the items themselves: PowerShell may hand .NET a copy of an
+    # array of its own objects, so that the keys come back sorted and the items as they were (found 2026-12-03).
+    $order = [int[]]@(0..($list.Count - 1))
+    [Array]::Sort($keys, $order, [StringComparer]::OrdinalIgnoreCase)
+    return [object[]]@($order | ForEach-Object { $list[$_] })
 }

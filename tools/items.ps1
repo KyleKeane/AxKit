@@ -229,8 +229,11 @@ function Get-OpenAsks([string]$Lists) {
     $open = [object[]]@(Get-ListItems $folder | Where-Object { -not (Get-ItemValue $_.Document 'Done') })
     if ($open.Count -lt 2) { return $open }
     $keys = [string[]]@($open | ForEach-Object { "$(Get-ItemValue $_.Document 'Asked')" + "`t" + $_.Title })
-    [Array]::Sort($keys, $open, [StringComparer]::OrdinalIgnoreCase)
-    return $open
+    # An index array is sorted beside the keys, never the objects themselves: PowerShell may hand .NET a copy of an
+    # array of its own objects, so that the keys came back sorted and the items as they were (found 2026-12-03).
+    $order = [int[]]@(0..($open.Count - 1))
+    [Array]::Sort($keys, $order, [StringComparer]::OrdinalIgnoreCase)
+    return [object[]]@($order | ForEach-Object { $open[$_] })
 }
 
 function Get-AskDays($Ask) {
