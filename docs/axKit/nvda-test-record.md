@@ -918,6 +918,20 @@ of work a day, for the timeline" and "Days worked" (`docs/axTask/SPEC.md` TK-4.1
    "Late item 2 of 2".
 3. By ear, step 5: the refusal of 30 hours heard with its sound, and the focus still on the field after it.
 
+## Owed: axTask's kinds of list, New list's form and Responsibilities with dates (2026-12-03)
+
+New list (Ctrl+Shift+N) is one form, the list's name and then the kind of list, which starts on the usual fields and
+holds the kinds that ship with axKit; a list made of Responsibilities with dates says its two timeline settings once,
+after "Made Work: Responsibilities with dates" (`docs/axTask/SPEC.md` TK-4.1b). Played on the hidden desktop by
+`tests/scripts/axTask/32-kinds-of-list.txt`; nothing was heard. Still owed:
+
+1. By ear, in axTask, the test plan's section 15 step 1: "Type the list's name, edit" then "New list, form", and Enter
+   after a typed name making the list as before.
+2. By ear, step 2: Tab to "Choose the kind of list", the list and its first answer read, Down to Responsibilities with
+   dates.
+3. By ear, step 3: "Made Work: Responsibilities with dates" heard whole and the settings' sentence after it, not cut
+   off by it nor by NVDA's reading of the new list's line.
+
 ## Owed: the lock-down of axKit Tools, its questions and refusals (2026-12-03)
 
 A program that comes through axKit Tools does without a question only what views the window and what Ctrl+Z undoes

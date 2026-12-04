@@ -263,8 +263,9 @@ public sealed partial class TaskForm
     }
 
     /// <summary>
-    /// Ctrl+Shift+N: a new list in the top folder (TK-D4), in the section of the row selected (TK-3a.3) and with the
-    /// template of the list selected or shown; the sections shown after, with the new list selected.
+    /// Ctrl+Shift+N: a new list in the top folder (TK-D4), in the section of the row selected (TK-3a.3). One form: its
+    /// name, then its kind (TK-4.1b), which starts on the fields of the list selected or shown (TK-4.1), with the kinds
+    /// that ship with axKit after it (<see cref="ListKinds"/>); the sections shown after, with the new list selected.
     /// </summary>
     protected override void NewList()
     {
@@ -282,17 +283,35 @@ public sealed partial class TaskForm
             _ => AtTop || _smart is not null || IsArchiveFolder(_folder) ? string.Empty : ItemFolder.SectionOf(_folder),
         };
         var templateFrom = SelectedRow() is { IsList: true, Tag: null } selected ? selected.Key : AtTop || _smart is not null ? null : _folder;
-        AskText("New list", section.Length == 0 ? "In Your lists." : $"In the section {section}.", "Name:", "Name", string.Empty, "&Make", name =>
-        {
-            var trimmed = name.Trim();
-            var listFile = Path.Combine(folder, trimmed, ItemDocument.ListFile);
-            // The fields of the list selected or shown, for its items; the section first among its details (TK-3a.3).
-            var template = TaskRules.TemplateOf(templateFrom is null ? null : ItemFolder.ReadList(templateFrom));
-            var details = ListConfig.New(template).WithDetail(ItemFolder.SectionField, JsonValue.Create(section));
-            _smart = null;
-            _folder = TopFolder;
-            Commit(new Step([FileChange.WriteInNewFolder(listFile, details.ToText())], "Made " + trimmed), Path.Combine(folder, trimmed));
-        }, typed => ItemFolder.RefusedListName(folder, typed) ?? (typed.Trim().Equals(ItemFolder.ArchiveName, StringComparison.OrdinalIgnoreCase) ? "Archive is the archive's own name" : null), byUser: true);
+        // The fields of the list selected or shown, for its items (TK-4.1); the kinds after them.
+        var template = TaskRules.TemplateOf(templateFrom is null ? null : ItemFolder.ReadList(templateFrom));
+        var kinds = ListKinds.All;
+        List<string> choices = [ListKinds.FieldsChoice(templateFrom is null ? null : Path.GetFileName(templateFrom), template), .. kinds.Select(kind => kind.Name)];
+        var form = new FormControls();
+        var name = form.AddText("Type the list's name");
+        var kindList = form.AddList("Choose the kind of list", choices, 0);
+        string? Refused(string typed) => ItemFolder.RefusedListName(folder, typed) ?? (typed.Trim().Equals(ItemFolder.ArchiveName, StringComparison.OrdinalIgnoreCase) ? "Archive is the archive's own name" : null);
+        ShowForm("New list",
+            $"{(section.Length == 0 ? "In Your lists." : $"In the section {section}.")} Type its name; then, for a kind of list that ships with axKit, Tab and choose it. Enter or {BundleKeys.Text(BundleKeys.MainAction)} makes the list.",
+            form, "&Make",
+            () =>
+            {
+                var trimmed = name.Text.Trim();
+                var listFile = Path.Combine(folder, trimmed, ItemDocument.ListFile);
+                var kind = kindList.SelectedIndex > 0 ? kinds[kindList.SelectedIndex - 1] : null;
+                // The section first among its details (TK-3a.3).
+                var details = kind is null ? ListConfig.New(template).WithDetail(ItemFolder.SectionField, JsonValue.Create(section)) : ListKinds.Made(kind, section);
+                _smart = null;
+                _folder = TopFolder;
+                if (Commit(new Step([FileChange.WriteInNewFolder(listFile, details.ToText())], kind is null ? "Made " + trimmed : ListKinds.MadeSaid(trimmed, kind)), Path.Combine(folder, trimmed))
+                    && kind is not null && ListKinds.TimelineSaid(details) is { } settings)
+                {
+                    // Once, after the step's own words (TK-4.1b): what the timeline of the new list goes by.
+                    Announce(settings, false);
+                }
+            },
+            () => Refused(name.Text) is { } refused ? (name, refused) : null,
+            byUser: true);
     }
 
     /// <summary>Why no list is made here: in the search's level (TK-7b.4), or on a project's row or section (TK-7b.3); null where lists are made.</summary>

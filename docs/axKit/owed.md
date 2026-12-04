@@ -20,6 +20,7 @@ dated pass; then the script writes this page again.
 - The NVDA test record: the lock-down's round 2, what the user hears and is shown (2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the repairs of the closing look at d24044ba (2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axTask's time estimates, the timeline and what is late on it (2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
+- The NVDA test record: axTask's kinds of list, New list's form and Responsibilities with dates (2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the lock-down of axKit Tools, its questions and refusals (2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the lock-down's first round of repairs (the second look at c48220bd, 2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the lock-down's second round of repairs (the look at 6da8155d, 2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.

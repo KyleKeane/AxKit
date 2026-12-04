@@ -125,6 +125,31 @@ selected ones (TK-4.4, TK-4.7).
   or Done (`check`), Start (`date`), Due (`date`) and Estimate (`number`, hours of work, TK-4.13; since 2026-12-03),
   empty. A folder with no `list.json` and no item gets these same fields, its configuration written in the same step
   as its first item.
+- **TK-4.1b Kinds of list that ship with axKit** (the maintainer, 2026-12-03: "i will want this time management
+  system included as an axkit template as well for managing my professional responsibilities using the deployed
+  system"; built the same day). New list (Ctrl+Shift+N) is one form: **Type the list's name**, then **Choose the kind
+  of list**, a plain list that starts on the list TK-4.1 makes, named by its fields ("The fields of Home: Done, Due",
+  "The usual fields: Done, Start, Due, Estimate"), with the kinds that ship with axKit after it, by name. Typing the
+  name and pressing Enter makes the list of TK-4.1, as before. A kind is a list's configuration (`list.json`, the
+  shape of `forms-framework.md` section 11), a file of `src/AxTask.Core/ListKinds` embedded in the program and named
+  after the file: data, not code, so that a new kind is a new file (`AxTask.Core/ListKinds`). A list made of a kind
+  gets the file whole, with its section among its details (TK-3a.3), and is the person's own from then on; Ctrl+Z
+  takes it away as it does any new list ("Undone: Made Work: Responsibilities with dates"). A kind is not one of
+  axTemplate's templates, which are texts put into a field. What is said: "Made Work: Responsibilities with dates",
+  and, once, for a kind whose items have an Estimate, its two settings of TK-4.13 as they stand: "Days worked:
+  Monday, Tuesday, Wednesday, Thursday, Friday. Set the hours of work a day in the list's details to see the expected
+  day". The first kind:
+  - **Responsibilities with dates** (the name is the maintainer's to change: it is the file's): the fields Done, Priority
+    (High, Normal, Low; a new item starts at Normal), Due (a date), Estimate (hours of work), Waiting on (a text) and
+    Notes (several lines), in that order after the Title; the actions Priority high (Ctrl+1), Priority normal (Ctrl+2)
+    and Move its date (Ctrl+3: a form with one date field, "Type the new date", starting on the item's date); Sort by,
+    Due date and Order of work, which its Due and Estimate bring (TK-4.12, TK-4.13); in its details, the hours a day
+    empty and the days worked Monday to Friday. Nothing of the maintainer's own priorities list is in it.
+  - A list of the person's own is not saved as a kind: the kinds are in the program, and a folder of the person's
+    own kinds would be a new place, a new command and its question. New list on a list already copies that list's
+    fields (TK-4.1). Tested in `ListKindsTests` (every kind reads without a passed-over member, its actions are
+    understood and set only fields it has, the timeline runs on a list made of it) and by
+    `tests/scripts/axTask/32-kinds-of-list.txt`.
 - **TK-4.1a The day an item was made** (the maintainer's wish of the old feature list, item 25: "we should have a
   creation date for each item"; built 2026-11-23). A list whose configuration names a field titled Created (any case),
   of type `date` or `datetime`, gets today's date in it, or the moment, for every item added, by Ctrl+N or by an AI

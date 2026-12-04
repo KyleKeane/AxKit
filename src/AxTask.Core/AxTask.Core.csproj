@@ -12,4 +12,10 @@
     <ProjectReference Include="..\AxKit.Core\AxKit.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The kinds of list New list offers (SPEC.md TK-4.1b): each file a list's configuration, its name the kind's.
+         Data, not code: a new kind is a new file in this folder. -->
+    <EmbeddedResource Include="ListKinds\*.json" LogicalName="ListKinds.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

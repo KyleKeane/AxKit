@@ -511,7 +511,11 @@ task to keep right, and it is: the same fact written in a thousand files cannot 
   A table and a graph have ways of moving of their own, and come when something cannot be done without them.
 - **AF-14.4 A form the user can change is a template and its values, both JSON**, wherever it is possible and has
   a point: a list's items (section 13), an action's form (section 5), and what comes later. One shape for a field
-  everywhere: `title`, `type`, `value`, `options`, `required`, `hidden`.
+  everywhere: `title`, `type`, `value`, `options`, `required`, `hidden`. *Since 2026-12-03 (SPEC.md TK-4.1b) a whole
+  list's configuration ships as such a template too: the kinds of list New list offers are `list.json` files in
+  `src/AxTask.Core/ListKinds`, embedded in the program and read by `AxTask.Core/ListKinds`; a new list of a kind is
+  that file with its section, and a new kind is a new file. They are not axTemplate's templates, which are texts
+  put into a field.*
 - **AF-14.5 JSON, not YAML** (his question). JSON stays, for four reasons. Its structure is said by characters that
   are there, braces and brackets, while YAML's is said by how far a line is indented, which a screen reader does
   not speak unless asked and which a single space changes without a sound: his own worry, and the deciding one. A

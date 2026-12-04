@@ -101,6 +101,27 @@ never guesses one: an item without an estimate takes no time, and you are told h
   is: "Late on the timeline: due 31 January 2027, expected 9 February 2027: 9 days late." Raising an item's
   priority puts it earlier in the order of work, so the review works the timeline out again before each question.
 
+## A list ready made: Responsibilities with dates
+
+New list (Ctrl+Shift+N) asks two things in one form: **Type the list's name**, then **Choose the kind of list**. The
+kind starts on the list axTask always made, named by its fields ("The usual fields: Done, Start, Due, Estimate");
+after it come the kinds of list that ship with axKit. Type the name, press Tab, choose a kind with Up and Down, and
+press Enter.
+
+**Responsibilities with dates** is the time management list ready made, for the work you are responsible for:
+
+- Its items have Done, Priority (High, Normal, Low; a new item starts at Normal), Due, Estimate (hours of work),
+  Waiting on (who or what you wait for) and Notes.
+- Its actions: **Priority high** (Ctrl+1), **Priority normal** (Ctrl+2) and **Move its date** (Ctrl+3, which asks for
+  the new date). They are in Context, Actions of this list.
+- Sort by Due date and Order of work are there, as in any list whose items have a Due and an Estimate.
+- Its days worked are Monday to Friday, and the hours of work a day are empty. When the list is made, axTask says
+  so once: "Made Work: Responsibilities with dates. Days worked: Monday, Tuesday, Wednesday, Thursday, Friday. Set the
+  hours of work a day in the list's details to see the expected day". Set them in the list's detail pane, as above.
+
+The list is yours once made: change its fields and actions in its configuration (Ctrl+J), as any list's. Ctrl+Z
+takes a list just made away again.
+
 ## Selecting several items
 
 The arrow keys choose the item you are on, as always. To act on several items at once, select them first. The keys
@@ -172,7 +193,8 @@ In the navigator:
   priority High". A list without a Due or a Priority field leaves the words in the title.
 - On a list among your lists, Ctrl+N adds the item to that list without going into it: type the title and press
   Enter; axTask says "Added" and the title "to" the list, and you stay on the list.
-- Ctrl+Shift+N makes a new list.
+- Ctrl+Shift+N makes a new list: type its name and press Enter. It gets the fields of the list you are on, or the
+  usual ones. For a kind of list that comes with axKit, press Tab after the name and choose it (below).
 - F2 renames the item or the list in place: a box over the line holds the name; type the new one and press Enter,
   or Escape to keep the old. Links to it from other items are kept.
 - Delete moves the item or the list into the Archive: an archived list is under **Archived lists**, archived items

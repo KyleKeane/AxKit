@@ -44,8 +44,7 @@ public sealed partial class TaskForm
 
     /// <summary>Whether the list's items have a Due field (its configuration's, or the one a list without a file gets).</summary>
     private static bool ListHasDue(string folder) =>
-        (ItemFolder.ReadConfig(folder).Config ?? ItemFolder.StarterConfig(folder)).ItemFields
-            .Any(field => field.Title.Equals(TaskRules.DueField, StringComparison.OrdinalIgnoreCase) && field.Type is FieldTypes.Date or FieldTypes.DateTime);
+        TaskRules.HasDue((ItemFolder.ReadConfig(folder).Config ?? ItemFolder.StarterConfig(folder)).ItemFields);
 
     /// <summary>The item rows put in the order of their Due dates while Sort by is Due date (the rows read are the level's items alone).</summary>
     private void OrderByDue(List<ItemRow> rows)

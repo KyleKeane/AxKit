@@ -1035,3 +1035,49 @@ Starts with: Open axTask with the folder tasks.
 4. Type "sunday, monday".
 5. Press Enter.
     You hear: Days worked.
+
+## Make a list of responsibilities with dates and see its timeline
+
+Starts with: Open axTask with the folder tasks.
+
+### Make a list of a kind that ships with axKit
+
+1. Press Ctrl+Shift+N (New list; Actions menu).
+2. Type "Work".
+3. Press Tab.
+4. Press Down.
+5. Press Enter.
+    You hear: Made Work: Responsibilities with dates.
+    You hear: Days worked: Monday, Tuesday, Wednesday, Thursday, Friday. Set the hours of work a day in the list's details to see the expected day.
+
+### Add an item with a date to the list
+
+1. Press Right.
+2. Press Ctrl+N (New item; Actions menu).
+3. Type "Prepare the budget 2099-06-01".
+4. Press Enter.
+    You hear: Added Prepare the budget, due.
+
+### Give the item its estimate
+
+1. Press Tab.
+2. Press Down four times.
+3. Press Enter.
+4. Type "3".
+5. Press Enter.
+
+### Set the hours of work a day in the list's details
+
+1. Press Tab.
+2. Press Down twice.
+3. Press Enter.
+4. Press Ctrl+A (Select all; Actions menu).
+5. Type "6".
+6. Press Enter.
+    You hear: Hours of work a day, for the timeline.
+
+### Hear the day an item is expected with F8
+
+1. Press Right.
+2. Press F8 (Read with details; Context menu).
+    You hear: Prepare the budget, due 1 June 2099: estimate 3 hours, no work before it. Due 1 June 2099, expected.

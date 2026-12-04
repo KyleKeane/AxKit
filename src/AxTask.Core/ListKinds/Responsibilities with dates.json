@@ -1,0 +1,27 @@
+{
+  "format": "axkit-list 2",
+  "details": {
+    "Notes": "",
+    "hours a day": "",
+    "days worked": "Monday, Tuesday, Wednesday, Thursday, Friday"
+  },
+  "item fields": [
+    { "title": "Done", "type": "check", "value": false },
+    { "title": "Priority", "type": "choice", "value": "Normal", "options": ["High", "Normal", "Low"] },
+    { "title": "Due", "type": "date", "value": "" },
+    { "title": "Estimate", "type": "number", "value": "" },
+    { "title": "Waiting on", "type": "text", "value": "" },
+    { "title": "Notes", "type": "longtext", "value": "" }
+  ],
+  "actions": [
+    { "name": "Priority high", "key": "Ctrl+1", "does": "set", "set": { "Priority": "High" } },
+    { "name": "Priority normal", "key": "Ctrl+2", "does": "set", "set": { "Priority": "Normal" } },
+    {
+      "name": "Move its date",
+      "key": "Ctrl+3",
+      "does": "set",
+      "fields": [ { "title": "Type the new date", "type": "date", "value": "{Due}" } ],
+      "set": { "Due": "{form:Type the new date}" }
+    }
+  ]
+}

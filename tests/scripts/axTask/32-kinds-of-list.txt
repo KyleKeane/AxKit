@@ -1,0 +1,87 @@
+# Workflow: Make a list of responsibilities with dates and see its timeline
+# axTask, docs/axTask/SPEC.md TK-4.1b (the maintainer, 2026-12-03: "i will want this time management system included as
+# an axkit template as well for managing my professional responsibilities using the deployed system"): New list asks
+# the list's name and its kind; Responsibilities with dates, the kind that ships with axKit, brings Priority, Due,
+# Estimate and Waiting on, three actions, and days worked Monday to Friday, said once as the list is made. The item's
+# date is far ahead, so that the script means the same on any day; the day expected is checked by the words around it.
+file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
+start task {temp}\tasks
+expect focus Your lists, heading level 1
+
+# Goal: Make a list of a kind that ships with axKit
+do New list
+expect state "notice":"New list"
+expect focus "name":"Type the list's name"
+type Work
+keys tab
+expect focus The usual fields: Done, Start, Due, Estimate
+keys down
+expect focus Responsibilities with dates
+keys enter
+expect said ! Made Work: Responsibilities with dates
+expect said Days worked: Monday, Tuesday, Wednesday, Thursday, Friday. Set the hours of work a day in the list's details to see the expected day
+expect focus Work, list, 0 items
+run findstr /l /c:"\"days worked\": \"Monday, Tuesday, Wednesday, Thursday, Friday\"" "tasks\Work\list.json"
+run findstr /l /c:"\"name\": \"Move its date\"" "tasks\Work\list.json"
+
+# Goal: Add an item with a date to the list
+keys right
+keys ctrl+n
+type Prepare the budget 2099-06-01
+keys enter
+expect said ! Added Prepare the budget, due
+run findstr /l /c:"\"Due\": \"2099-06-01\"" "tasks\Work\Prepare the budget.json"
+
+# Goal: Give the item its estimate
+keys tab
+keys down down down down
+expect focus Estimate, number
+keys enter
+expect state "notice":"Fields of Prepare the budget"
+type 3
+# A notice that Enter opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
+keys enter
+expect state "notice":null
+run findstr /l /c:"\"Estimate\": 3" "tasks\Work\Prepare the budget.json"
+# Check: Without the hours of work a day, F8 says how to see the expected day
+keys escape
+do Read with details
+expect said ! Prepare the budget, due 1 June 2099: estimate 3 hours, no work before it. Set the hours of work a day in the list's details to see the expected day.
+# Check: Left goes back to the list among the sections
+keys left
+expect focus Work, list, 1 item
+
+# Goal: Set the hours of work a day in the list's details
+keys tab
+keys down down
+expect focus Hours of work a day, for the timeline
+keys enter
+keys ctrl+a
+type 6
+# A field that Enter opens holds its Enter for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
+keys enter
+expect said ! Hours of work a day, for the timeline
+run findstr /l /c:"\"hours a day\": 6" "tasks\Work\list.json"
+# Check: Escape leaves the details
+keys escape
+expect focus Work, list, 1 item
+
+# Goal: Hear the day an item is expected with F8
+keys right
+expect focus Prepare the budget, due 1 June 2099
+do Read with details
+expect said ! Prepare the budget, due 1 June 2099: estimate 3 hours, no work before it. Due 1 June 2099, expected
+
+# Check: Move its date, an action of the kind, asks the new date and sets it
+keys ctrl+3
+expect state "notice":"Move its date"
+expect focus "name":"Type the new date"
+keys ctrl+a
+type 2099-07-01
+# A notice that a key opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
+keys enter
+expect state "notice":null
+run findstr /l /c:"\"Due\": \"2099-07-01\"" "tasks\Work\Prepare the budget.json"

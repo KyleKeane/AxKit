@@ -19,7 +19,7 @@ public static class HelpText
           Enter opens: a list shows its items, and an item opens its form, one control for each of its fields. Tab moves between them, {BundleKeys.Text(BundleKeys.MainAction)} saves them all as one step, and Escape leaves with nothing changed.
           Only items are selected, never lists, and another list starts with none; a selected item reads ", selected". Escape deselects all.
           With items selected, Done or not done, Delete, Move to a list and the list's actions that set fields or move act on all of them, as one step for Undo: "Done: 3 tasks", "Archived 3 items". Done or not done marks them all done while any is not, and all not done when every one is. Enter, F2 and the ways to open stay on the item you are on.
-          New list makes the list in the section of the line you are on.
+          New list makes the list in the section of the line you are on, with the fields of the list you are on or the usual ones. For a kind of list that comes with axKit, such as Responsibilities with dates, press Tab after the name and choose it.
           {BundleKeys.Text(AxTaskKeys.MoveToSection)} on a list moves it to a section, or to a new one; its Section field in the detail pane does the same.
           {BundleKeys.Text(AxTaskKeys.MoveToSection)} on an item, or with items selected, moves it, or all of them, to a list you choose in a form, or to a new list you name there, as one step for Undo: "3 items moved to Later".
           Moving an item up or down in its list makes the list keep that order from then on: "Moved up: Fix the tap, 3 of 12". Options, New items at the top of this list puts each new item there.

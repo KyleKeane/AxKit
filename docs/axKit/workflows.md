@@ -1180,6 +1180,12 @@ Steps and keys: `docs/axKit/workflows/axTask.md` (in Claude's working folder: `w
     - Review the due items and those late on the timeline
     - Set the hours of work a day in the list's details
     - Set the days worked in the list's details
+30. **Make a list of responsibilities with dates and see its timeline**
+    - Make a list of a kind that ships with axKit
+    - Add an item with a date to the list
+    - Give the item its estimate
+    - Set the hours of work a day in the list's details
+    - Hear the day an item is expected with F8
 
 ## axTemplate
 

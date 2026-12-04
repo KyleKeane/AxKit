@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-972 goals counted: 87 over four actions, 94 at four, 791 within three.
+977 goals counted: 87 over four actions, 96 at four, 794 within three.
 The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -278,6 +278,8 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 - **Convert a list written in axTask's earlier format: Convert every list of the earlier format at once**, 4 actions (`tests/scripts/axTask/16-convert-earlier-format.txt`): Enter; Tab; Tab; Enter.
 - **Review the items whose date has come: Review the due items one at a time**, 4 actions (`tests/scripts/axTask/30-review-due-items.txt`): Review due items (Ctrl+D); Enter; Type "2099-06-01" and Enter; Enter.
 - **See what stands before a date on the timeline: Review the due items and those late on the timeline**, 4 actions (`tests/scripts/axTask/31-timeline.txt`): Review due items (Ctrl+D); F7 (Read in full); Down, Down (one move), Enter; Enter.
+- **Make a list of responsibilities with dates and see its timeline: Make a list of a kind that ships with axKit**, 4 actions (`tests/scripts/axTask/32-kinds-of-list.txt`): New list (Ctrl+Shift+N); Type "Work"; Tab; Down, Enter.
+- **Make a list of responsibilities with dates and see its timeline: Set the hours of work a day in the list's details**, 4 actions (`tests/scripts/axTask/32-kinds-of-list.txt`): Tab; Down, Down (one move), Enter; Ctrl+A (Select all); Type "6" and Enter.
 
 ## axTemplate
 

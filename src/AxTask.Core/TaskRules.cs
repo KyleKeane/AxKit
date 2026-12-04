@@ -53,6 +53,10 @@ public static class TaskRules
         new(Timeline.EstimateField, FieldTypes.Number, JsonValue.Create(string.Empty), []),
     ];
 
+    /// <summary>Whether a list's items have a Due, a date or a date and time: such a list offers Sort by, Due date (TK-4.12).</summary>
+    public static bool HasDue(IReadOnlyList<ItemField> fields) =>
+        fields.Any(field => field.Title.Equals(DueField, StringComparison.OrdinalIgnoreCase) && field.Type is FieldTypes.Date or FieldTypes.DateTime);
+
     /// <summary>The fields a list gives its items: its configuration's, or the default for a list that has no configuration yet.</summary>
     public static IReadOnlyList<ItemField> TemplateOf(ListConfig? list) => list?.ItemFields ?? DefaultTemplate;
 
