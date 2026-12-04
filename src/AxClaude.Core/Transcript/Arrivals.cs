@@ -96,6 +96,7 @@ public sealed class Arrivals
         var lastVisible = -1;
         var afterMarker = false;
         var inReply = false;
+        var inPrint = false;
         var head = 0;
         var errorReply = false;
         var marker = -1;
@@ -131,7 +132,18 @@ public sealed class Arrivals
                 toolCall = true;
             }
 
-            if (!afterMarker || (mode == ReplySpeechMode.None && !toolCalls))
+            // What a slash command printed over the stream (LineKind.CommandOutput, FR-16.7) is spoken as a reply is,
+            // also when no exchange came before it: its rows are a block of their own.
+            if (line.Kind == LineKind.CommandOutput)
+            {
+                inPrint = true;
+            }
+            else if (line.Kind != LineKind.Plain)
+            {
+                inPrint = false;
+            }
+
+            if ((!afterMarker && !inPrint) || (mode == ReplySpeechMode.None && !toolCalls))
             {
                 continue;
             }
@@ -144,7 +156,7 @@ public sealed class Arrivals
             }
 
             // An error: row opens a reply like a claude: row: it is Claude's whole answer when the login has lapsed.
-            if (line.Kind is LineKind.ClaudeReply or LineKind.Error)
+            if (line.Kind is LineKind.ClaudeReply or LineKind.Error or LineKind.CommandOutput)
             {
                 // The head of the rows that follow it, down to the next labelled row (EG-5.1).
                 inReply = true;
@@ -157,7 +169,7 @@ public sealed class Arrivals
             }
 
             var wanted = inReply
-                ? mode == ReplySpeechMode.All || (mode == ReplySpeechMode.FirstLines && line.Kind is (LineKind.ClaudeReply or LineKind.Error))
+                ? mode == ReplySpeechMode.All || (mode == ReplySpeechMode.FirstLines && line.Kind is (LineKind.ClaudeReply or LineKind.Error or LineKind.CommandOutput))
                 : toolCalls && IsToolCall(line);
             if (wanted && line.Text.Length > 0)
             {

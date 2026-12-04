@@ -32,41 +32,41 @@ public enum CommandInteraction
 }
 
 /// <summary>
-/// What axClaude's window offers in place of a command of Claude Code's screen alone, when it is typed over the stream
-/// (docs/axClaude/stream-mode.md SM-5.8): the window says the way with the refusal.
+/// The command of axClaude's window that a command of Claude Code's screen alone runs when it is typed bare over the
+/// stream (docs/axClaude/SPEC.md FR-16.7); every other such command is not yet supported in axKit.
 /// </summary>
 public enum StreamWay
 {
-    /// <summary>No way of the window's: the refusal names the screen alone.</summary>
+    /// <summary>None of the window's: not yet supported in axKit.</summary>
     None,
 
-    /// <summary>What the command edits is in Claude Code's settings files (<c>/hooks</c>, <c>/permissions</c>).</summary>
-    SettingsFiles,
-
-    /// <summary>What the command edits is Claude Code's memory files (<c>/memory</c>).</summary>
-    MemoryFiles,
-
-    /// <summary>New session's choice of a conversation to resume (<c>/resume</c>).</summary>
+    /// <summary>New session's Choose a conversation to resume (<c>/resume</c>).</summary>
     ChooseConversation,
 
-    /// <summary>The window's key that says what runs in the background (<c>/tasks</c>).</summary>
+    /// <summary>What runs in the background, said and kept in the conversation (<c>/tasks</c>).</summary>
     BackgroundWork,
 
-    /// <summary>The window's Export conversation (<c>/export</c>).</summary>
+    /// <summary>Export conversation (<c>/export</c>).</summary>
     Export,
 
-    /// <summary>The window's Exit (<c>/exit</c>).</summary>
+    /// <summary>Exit, or End Claude and close this window (<c>/exit</c>).</summary>
     Exit,
 
-    /// <summary>The window's key for the next permission mode, plan mode among them (<c>/plan</c>).</summary>
-    PermissionMode,
+    /// <summary>Keyboard shortcuts (<c>/help</c>).</summary>
+    Shortcuts,
+
+    /// <summary>Say the status (<c>/status</c>).</summary>
+    Status,
+
+    /// <summary>Plan mode set in one request (<c>/plan</c>).</summary>
+    PlanMode,
 }
 
 /// <summary>
 /// A built-in slash command: its name without the slash, its aliases, what it asks of the user, and how the entry is
 /// known (<c>docs</c>, <c>mentioned</c>, or the Claude Code version it was recorded with): provenance for whoever
-/// changes the table, read by no code. <see cref="Way"/> is the window's way in its place over the stream, for a command
-/// the stream does not take.
+/// changes the table, read by no code. <see cref="Way"/> is the window's command a typed command the stream does not
+/// take runs in its place.
 /// </summary>
 public sealed record SlashCommand(string Name, CommandInteraction Interaction, string Source, IReadOnlyList<string>? Aliases = null, StreamWay Way = StreamWay.None)
 {
@@ -91,20 +91,20 @@ public static class SlashCommands
         new("advisor", CommandInteraction.Picker, Recorded),
         new("theme", CommandInteraction.Picker, Recorded),
         new("export", CommandInteraction.Picker, Recorded, Way: StreamWay.Export),
-        new("memory", CommandInteraction.Picker, Recorded, Way: StreamWay.MemoryFiles),
+        new("memory", CommandInteraction.Picker, Recorded),
         new("resume", CommandInteraction.Picker, Recorded, Way: StreamWay.ChooseConversation),
         new("chrome", CommandInteraction.Picker, Recorded),
         new("mcp", CommandInteraction.Picker, Recorded),
-        new("hooks", CommandInteraction.Picker, Recorded, Way: StreamWay.SettingsFiles),
+        new("hooks", CommandInteraction.Picker, Recorded),
         // The settings: 44 numbered rows under the tab row and "Enter a number to change [1-44], or Escape to save and
         // close"; a number toggles its setting or opens a list of its values, and the settings list comes back.
         new("config", CommandInteraction.Picker, "2.1.282", Aliases: ["settings"]),
 
         // Screens to read, waiting on the keys of their hint row.
-        new("status", CommandInteraction.Viewer, Recorded),
+        new("status", CommandInteraction.Viewer, Recorded, Way: StreamWay.Status),
         new("usage", CommandInteraction.Viewer, Recorded),
         new("cost", CommandInteraction.Viewer, Recorded),
-        new("help", CommandInteraction.Viewer, Recorded),
+        new("help", CommandInteraction.Viewer, Recorded, Way: StreamWay.Shortcuts),
         new("diff", CommandInteraction.Viewer, Recorded),
         new("tasks", CommandInteraction.Viewer, Recorded, Way: StreamWay.BackgroundWork),
         new("goal", CommandInteraction.Viewer, Recorded),
@@ -113,7 +113,7 @@ public static class SlashCommands
         new("ide", CommandInteraction.Viewer, Recorded),
 
         // Screens with tabs, search fields, sliders or a way on to typed text.
-        new("permissions", CommandInteraction.Panel, Recorded, Way: StreamWay.SettingsFiles),
+        new("permissions", CommandInteraction.Panel, Recorded),
         new("autocompact", CommandInteraction.Panel, Recorded),
         // /feedback lists the queued drafts as numbered answers; a draft leads to its review screen, which waits on a
         // hint row ("Enter to send · d to discard · Esc to later"). Recorded later than the rest (2026-10-18).
@@ -143,7 +143,7 @@ public static class SlashCommands
         new("compact", CommandInteraction.Session, Docs),
         new("exit", CommandInteraction.Session, Docs, Way: StreamWay.Exit),
         new("logout", CommandInteraction.Session, Docs),
-        new("plan", CommandInteraction.Session, Docs, Way: StreamWay.PermissionMode),
+        new("plan", CommandInteraction.Session, Docs, Way: StreamWay.PlanMode),
         new("branch", CommandInteraction.Session, Docs),
         new("fork", CommandInteraction.Session, Docs),
         new("background", CommandInteraction.Session, Docs),

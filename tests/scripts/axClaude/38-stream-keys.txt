@@ -36,11 +36,11 @@ expect text claude: written
 
 # Check: A command that needs Claude Code's screen says so
 do Send queued messages now
-expect said Not with the stream source
+expect said Send queued messages now is not yet supported in axKit
 menu Ctrl+D
-expect said Not with the stream source
+expect said Send key is not yet supported in axKit
 keys ctrl+o
-expect said Not with the stream source
+expect said Ctrl+O is not yet supported in axKit
 # Choose the model is a list of the window's own over the stream, made from the first request's answer, which in
 # this recording lists no models (50-stream-choices.txt has one that does).
 menu Choose the model

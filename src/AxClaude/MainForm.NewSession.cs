@@ -11,11 +11,13 @@ internal sealed partial class MainForm
     /// <summary>The recommended ways to start Claude, in the order of the notice; Custom comes after them.</summary>
     private static readonly SessionPreset ContinuePreset = new("Continue the last conversation", ["--continue"]);
 
+    private static readonly SessionPreset ResumePreset = new("Choose a conversation to resume", ["--resume"]);
+
     private static readonly SessionPreset[] SessionPresets =
     [
         new("New conversation", []),
         ContinuePreset,
-        new("Choose a conversation to resume", ["--resume"]),
+        ResumePreset,
         new("New conversation in plan mode", ["--permission-mode", "plan"]),
         new("New conversation, edits accepted without asking", ["--permission-mode", "acceptEdits"]),
     ];
@@ -55,6 +57,24 @@ internal sealed partial class MainForm
             Accepts = controls.Ready,
             HeadLine = controls.FolderLine,
         }.ByUser());
+    }
+
+    /// <summary>
+    /// A typed /resume over the stream (SPEC.md FR-16.7): New session's Choose a conversation to resume, started at
+    /// once in this window's folder. While Claude works, or with no folder, New session's notice opens instead, which
+    /// says what a new session stops.
+    /// </summary>
+    private void ChooseConversationToResume()
+    {
+        if (_folder is not { } folder || !ClaudeIdle || ClaudeBackground is not null)
+        {
+            NewSession();
+            return;
+        }
+
+        _claudeArgs = [.. ResumePreset.Arguments];
+        Announce($"New session in {PathName.Of(folder)}", false);
+        Relaunch($"New session in {folder} with {ClaudeLauncher.JoinArguments(ResumePreset.Arguments)}", clearConversation: true);
     }
 
     private void StartNewSession(SessionControls controls)

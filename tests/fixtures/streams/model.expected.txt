@@ -5,6 +5,7 @@
     now: working, mode manual mode on, 0 waiting
 < Text: Set model to `Haiku 5.5` for this session only
 < Ended, well, turns 0, 
+    the bell
     now: idle, mode manual mode on, 0 waiting
 > message: Reply with exactly: ok
     a block for it
@@ -22,7 +23,7 @@ the process ended with code 0
 
 -- the conversation
 [UserEcho] you: /model haiku
-[Plain] Set model to `Haiku 5.5` for this session only
+[CommandOutput] Set model to `Haiku 5.5` for this session only
 [InputMarker h1] # Input 1
 [UserMessage] Reply with exactly: ok
 [UserMessage] 

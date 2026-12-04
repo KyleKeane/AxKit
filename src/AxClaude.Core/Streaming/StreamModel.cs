@@ -78,6 +78,9 @@ public sealed class StreamModel : ClaudeModel
     /// </summary>
     private bool _commandTurn;
 
+    /// <summary>A slash command awaited printed words of its own in the turn that runs (/goal, /context): its end says Done.</summary>
+    private bool _printed;
+
     /// <summary>
     /// The folder Claude works in, for shortening the files its calls name; null when not known. Said with every
     /// start of Claude Code and not once with the model: a window keeps its model while its folder changes.
@@ -657,6 +660,7 @@ public sealed class StreamModel : ClaudeModel
         _taken = false;
         _responded = false;
         _commandTurn = false;
+        _printed = false;
         _commands = 0;
         Working = false;
         QueuedMessages = 0;
@@ -741,12 +745,14 @@ public sealed class StreamModel : ClaudeModel
 
         if (_commands > 0 && !_taken)
         {
-            // What a slash command prints, as the screen shows it: plain rows under the command's echo.
-            foreach (var line in lines)
+            // What a slash command prints, as the screen shows it, under the command's echo: the first row a command's
+            // output, spoken as a reply's head is, the rest plain; its end then says Done (TakeEnd).
+            for (var i = 0; i < lines.Length; i++)
             {
-                _lines.Add(Final(LineKind.Plain, line.TrimEnd()));
+                _lines.Add(Final(i == 0 ? LineKind.CommandOutput : LineKind.Plain, lines[i].TrimEnd()));
             }
 
+            _printed = true;
             return;
         }
 
@@ -894,10 +900,12 @@ public sealed class StreamModel : ClaudeModel
             _commands--;
         }
 
+        var printed = _printed;
         _turn = false;
         _taken = false;
         _responded = false;
         _commandTurn = false;
+        _printed = false;
         _calls.Clear();
         _questions.Clear();
         // Another turn follows while a message of the window's has not come back, or a command's end is still due.
@@ -910,12 +918,12 @@ public sealed class StreamModel : ClaudeModel
             _lines.Add(Final(LineKind.System, "System: " + InterruptedWords));
             Announcement?.Invoke(InterruptedWords);
         }
-        else if (!(command && line.Turns == 0))
+        else if (!(command && line.Turns == 0) || printed)
         {
             // A turn of the model's ended: the window's rule for a bell says Done (SM-4.6). Also after a turn that
             // failed, whose error line stands in the conversation, as with the screen: a turn that said nothing at
             // its end left the user without a word. A command Claude Code ran by itself, which counts no turn,
-            // rings none.
+            // rings only when it printed words of its own (FR-16.7), which Done then speaks.
             RaiseBell();
         }
     }

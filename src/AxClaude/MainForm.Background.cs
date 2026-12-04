@@ -158,6 +158,12 @@ internal sealed partial class MainForm
             return;
         }
 
+        // Background music on or off (Ctrl+M) is the one switch of every looping sound (FR-7.9): with it off, no chord.
+        if (!ConsoleSettings.WorkingMusic)
+        {
+            return;
+        }
+
         var now = Environment.TickCount64;
         if (_backgroundChords.Next(now, _backgroundHeard.Total, _settings.BackgroundChordPauseSeconds, held: false) is { } chord)
         {
@@ -166,8 +172,13 @@ internal sealed partial class MainForm
     }
 
     /// <summary>Actions, What runs in the background (<see cref="AxClaudeKeys.BackgroundWork"/>, F8): the number, each agent's type and description, each workflow's progress, on demand.</summary>
-    private void SayBackgroundWork() =>
-        Announce(BackgroundWork.Said(BackgroundNow, ProcessRunning ? _model.BackgroundAgents : [], ProcessRunning ? _model.BackgroundWorkflows : []), true);
+    private void SayBackgroundWork() => Announce(BackgroundWorkWords, true);
+
+    /// <summary>The chords have something to play, for the words of the music key (Ctrl+M): work runs in the background and their own switch is on.</summary>
+    protected override bool LoopRuns => _settings.BackgroundPulse && _backgroundHeard.Total > 0 && ProcessRunning;
+
+    /// <summary>What F8 says, also what a typed /tasks keeps in the conversation over the stream.</summary>
+    private string BackgroundWorkWords => BackgroundWork.Said(BackgroundNow, ProcessRunning ? _model.BackgroundAgents : [], ProcessRunning ? _model.BackgroundWorkflows : []);
 
     /// <summary>
     /// Options, Background work (FR-7.10): the two sounds, the words, Claude Code's live progress rows in the

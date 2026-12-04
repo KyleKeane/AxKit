@@ -67,7 +67,7 @@ the must-build list, `stream-mode.md` section 13, steps 14 to 16 the second):
    while Claude works says "Interrupted", F9 says "Claude: ready", and no "Done" is said. With nothing running:
    "Nothing to interrupt".
 6. The mode key and what only a screen takes (script 38): Ctrl+P says the next mode, "accept edits on", and
-   F9 has it. Send queued messages now, the Send key items and Ctrl+O say "Not with the stream source". Enter in the
+   F9 has it. Send queued messages now, the Send key items and Ctrl+O say "Send queued messages now is not yet supported in axKit", "Send key is not yet supported in axKit" and "Ctrl+O is not yet supported in axKit". Enter in the
    empty message field says "Nothing to send". Whether that one sentence is the right one (section 12, point 4).
    Choose the model and Choose the effort (script 50): a list of the window's own, "Choose the model. 1. Default
    (recommended)", the model in use marked; Enter says "Sent:" with the name, and the conversation gets "you: /model"
@@ -89,15 +89,15 @@ the must-build list, `stream-mode.md` section 13, steps 14 to 16 the second):
    the list, on "1. No". Down, Enter, type "Write notes.txt instead", Enter: "Sent:" with the words; Claude's reply
    follows the words (it writes notes.txt, or asks for it), and the conversation has "System: You refused Claude's
    use of Write and told Claude: Write notes.txt instead". Whether "Your words next" and the field's name say enough.
-10. A typed command of the screen alone (script 56, SM-5.8): type `/help`, Enter: "Not with the stream source: /help. Options, Feed axClaude from the screen, has it",
-   and `/help` stays in the message field; Enter again says it again and sends nothing. The same for `/resume`,
-   `/rewind`, `/tasks` and `/login`. `/compact` and `/context` are sent as before. Type `/probe-word`, Enter: "Not
+10. A typed command of the screen alone (script 56, SM-5.8): type `/hooks`, Enter: "/hooks is not yet supported in axKit",
+   and `/hooks` stays in the message field; Enter again says it again and sends nothing. The same for `/rewind`.
+   `/tasks`: the field is emptied and F8's words are said, "Nothing runs in the background"; `/help` opens Keyboard
+   shortcuts; `/login` opens the notice that offers the screen. `/compact` and `/context` are sent as before, and
+   `/goal` says "Done. No goal set." with its usage (script 88). Type `/probe-word`, Enter: "Not
    sent: Claude Code takes no command /probe-word. It would go to Claude as a message. Enter again sends it so";
    Enter again: "Sent", and Claude answers it as a message. A path (`/tmp/notes is empty`) is a message at once.
    Whether the new kind of moment wants a sound (it has none: `not-with-source`, docs/axKit/earcons.md class 2).
-   Type `/hooks`, Enter: "Not with the stream source: /hooks. It edits Claude Code's settings files: settings.json in
-   the .claude folder of your home folder, or of this project folder. Options, Feed axClaude from the screen, has it";
-   `/tasks`: "... F8 says what runs in the background" (scripts 56, 88; SPEC.md FR-16.7). Alt+O, Q, A (Answer from a
+   Whether "is not yet supported in axKit" is short enough (scripts 56, 88; SPEC.md FR-16.7). Alt+O, Q, A (Answer from a
    list): "Answer from a list off, for windows the screen feeds; not used with the stream"; Alt+O, Q, A again puts it
    back. Whether the words are short enough.
 11. A typed ! line (script 56, SM-5.9): type `!dir`, Enter: "Not sent: over the stream a ! line is no shell command.
@@ -372,6 +372,7 @@ same day, after the breath was heard in the app and rejected; this is the chords
    seconds, then 2 seconds of silence, then another chord, never the same twice running: a quiet progression that
    sounds like something going on, not like a notification, heard without effort among the ticks and speech and in
    tune with the background music (Ctrl+M) when both play. It does not cut or delay a chime, a tick or NVDA's speech.
+   Ctrl+M: "Background music off", and no new chord comes; Ctrl+M again: "Background music on", and the chords come again.
 3. F8: "1 shell in the background". Alt, A: the Actions menu has What runs in the background, F8.
 4. When the ping ends (a minute): the same three bell notes going down, quicker and softer than the Done chime's three notes and told apart from them; the
    chord sounding rings out and no new chord comes. F8: "Nothing runs in the background".

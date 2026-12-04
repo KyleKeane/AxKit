@@ -59,11 +59,14 @@ expect focus Message to Claude
 # Goal: Run a command the stream lists that prints its words, and go on
 # /goal, /context, /mcp, /agents and /config bare print their words and take no turn over the stream (Claude Code
 # 2.1.334, measured by tools/ClaudeProbe's case listed-commands); /goal stands for them. Their words stand in the
-# conversation under the command, as /model's do, and are not spoken. A message goes after it.
+# conversation under the command and are spoken as a reply's lines are, and the command's end says Done. A message
+# goes after it.
 type /goal
 keys enter
 expect said Sent
+expect said Done. No goal set
 expect state Claude: ready
+expect focus Message to Claude
 do Conversation
 expect text you: /goal
 expect text No goal set. Usage: `/goal <condition>`

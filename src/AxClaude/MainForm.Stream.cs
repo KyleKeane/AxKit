@@ -545,10 +545,11 @@ internal sealed partial class MainForm
 
     // ---- what the window sends over the stream (SM-5): one method for each of the window's ways to write ----
 
-    /// <summary>What a command says that has no meaning without Claude Code's screen (SM-5.7): one short sentence, the same everywhere.</summary>
-    private const string NotWithStreamWords = "Not with the stream source";
-
-    private void SayNotWithStream() => Announce(EventKind.NotWithSource, NotWithStreamWords, true);
+    /// <summary>
+    /// What a command, key or typed command of Claude Code's screen alone says over the stream when axKit has no way of
+    /// its own for it (SM-5.7, SM-5.8): one sentence, the same for all, "/hooks is not yet supported in axKit".
+    /// </summary>
+    private void SayNotWithStream(string item) => Announce(EventKind.NotWithSource, $"{item} is not yet supported in axKit", true);
 
     /// <summary>
     /// A switch of the screen's alone, flipped in a window the stream feeds (SM-3.6): "Answer from a list off, for
@@ -563,43 +564,59 @@ internal sealed partial class MainForm
         }
     }
 
-    /// <summary>The way back named after a command of the screen alone (SM-5.8; the second look at 07535342, L1).</summary>
-    private const string WayBackWords = "Options, Feed axClaude from the screen, has it";
-
     /// <summary>
-    /// A slash command of Claude Code's screen alone, typed as a message over the stream (SM-5.8): not sent, and said
-    /// with the command and the window's way in its place (<see cref="StreamWayWords"/>), "Not with the stream source:
-    /// /help. Options, Feed axClaude from the screen, has it". The text stays in the field. A typed /login opens the
-    /// sign-in notice that offers the screen (L1).
+    /// A slash command of Claude Code's screen alone, typed over the stream (SM-5.8, SPEC.md FR-16.7): typed bare, one
+    /// the window has a command of its own for runs that command, the field emptied, as from its key; a typed /login
+    /// opens the sign-in notice that offers the screen; every other is not sent, says that it is not yet supported in
+    /// axKit, and stays in the field.
     /// </summary>
-    private void SayNotWithStream(string command)
+    private void RunScreenCommand(string text)
     {
+        var command = StreamModel.CommandWord(text);
         if (StreamModel.IsSignIn(command))
         {
             OfferScreenForSignIn(typed: true);
             return;
         }
 
-        var way = SlashCommands.Find(command)?.Way ?? StreamWay.None;
-        Announce(EventKind.NotWithSource, $"{NotWithStreamWords}: {command}. {StreamWayWords(way)}", true);
-    }
+        var way = command == text.Trim() ? SlashCommands.Find(command)?.Way ?? StreamWay.None : StreamWay.None;
+        if (way == StreamWay.None)
+        {
+            SayNotWithStream(command);
+            return;
+        }
 
-    /// <summary>
-    /// What the window offers in place of a command of the screen alone (SM-5.8): its own command, or the file the
-    /// command edits and the way back; the way back alone for a command with no way of the window's.
-    /// </summary>
-    private string StreamWayWords(StreamWay way) => way switch
-    {
-        StreamWay.SettingsFiles => $"It edits Claude Code's settings files: settings.json in the .claude folder of your home folder, or of this project folder. {WayBackWords}",
-        StreamWay.MemoryFiles => $"It edits Claude Code's memory files: CLAUDE.md in this project folder, or in the .claude folder of your home folder. {WayBackWords}",
-        StreamWay.ChooseConversation => $"Session, New session, {BundleKeys.Text(AxClaudeKeys.NewSession)}, has Choose a conversation to resume",
-        StreamWay.BackgroundWork => $"{BundleKeys.Text(AxClaudeKeys.BackgroundWork)} says what runs in the background",
-        StreamWay.Export => $"Session, Export conversation, {BundleKeys.Text(BundleKeys.Save)}, saves it",
-        StreamWay.Exit when _options.HideOnClose => "Session, End Claude and close this window, does it",
-        StreamWay.Exit => "Session, Exit, does it",
-        StreamWay.PermissionMode => $"{BundleKeys.Text(AxClaudeKeys.NextPermissionMode)} goes to the next permission mode, plan mode among them",
-        _ => WayBackWords,
-    };
+        Input.Clear();
+        switch (way)
+        {
+            case StreamWay.ChooseConversation:
+                ChooseConversationToResume();
+                break;
+            case StreamWay.Export:
+                ExportConversation();
+                break;
+            case StreamWay.Exit when _options.HideOnClose:
+                EndForGood();
+                break;
+            case StreamWay.Exit:
+                Close();
+                break;
+            case StreamWay.BackgroundWork:
+                // Said as F8 says it, and kept in the conversation as /tasks prints its list on the screen.
+                _model.AddSystemLine(BackgroundWorkWords);
+                SayBackgroundWork();
+                break;
+            case StreamWay.Shortcuts:
+                ShowShortcuts();
+                break;
+            case StreamWay.Status:
+                SayStatus();
+                break;
+            case StreamWay.PlanMode:
+                StreamSetMode(ClaudeCodeStream.PlanMode);
+                break;
+        }
+    }
 
     /// <summary>
     /// A typed text that would not do over the stream what it does with the screen, said before anything is sent; true
@@ -617,7 +634,7 @@ internal sealed partial class MainForm
         switch (model.TypedTextOf(text))
         {
             case TypedText.ScreenCommand:
-                SayNotWithStream(StreamModel.CommandWord(text));
+                RunScreenCommand(text);
                 return true;
 
             case TypedText.ShellLine when text != _keptMessage:
@@ -697,7 +714,10 @@ internal sealed partial class MainForm
     /// round (<see cref="ClaudeCodeStream.NextMode"/>). Claude Code answers with the new mode, which the model
     /// announces in the screen's words, as the screen's own row is announced.
     /// </summary>
-    private void StreamNextMode()
+    private void StreamNextMode() => StreamSetMode(null);
+
+    /// <summary>The request that sets <paramref name="mode"/>, or the next mode when null (a typed /plan names plan, FR-16.7); the mode in force already is said again.</summary>
+    private void StreamSetMode(string? mode)
     {
         if (_stream is not { } host || _streamModel is not { } model)
         {
@@ -711,7 +731,13 @@ internal sealed partial class MainForm
             return;
         }
 
-        host.Write(ClaudeCodeStream.ModeLine(NextStreamRequest(), ClaudeCodeStream.NextMode(model.ModeName, model.ModesSeen)));
+        if (mode == model.ModeName && model.Mode is { } words)
+        {
+            Announce(words, true);
+            return;
+        }
+
+        host.Write(ClaudeCodeStream.ModeLine(NextStreamRequest(), mode ?? ClaudeCodeStream.NextMode(model.ModeName, model.ModesSeen)));
     }
 
     /// <summary>One line of the stream, on the window's thread: counted, and the model's. The version is noted when the model first knows it (FR-13.2).</summary>

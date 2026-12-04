@@ -1,11 +1,12 @@
 # Workflow: Type a slash command or a ! line over Claude Code's stream
 # Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
 # axClaude, docs/axClaude/stream-mode.md SM-5.8 and SM-5.9 (2026-11-26): the first request's answer lists the commands
-# the run takes. A command of Claude Code's screen alone that is not on the list is never sent: the window says "Not
-# with the stream source", the command and the window's way in its place, and the text stays in the field. A name the run does not know as a command,
+# the run takes. A command of Claude Code's screen alone that is not on the list is never sent: one the
+# window has a command of its own for runs that command, and every other says "/hooks is not yet supported in axKit",
+# its text kept in the field. A name the run does not know as a command,
 # and a ! line, which the screen runs in its shell, are held as a message is held during a question: the window says
 # that they would go to Claude as a message, and Enter again sends them so. The stand-in answers the first request with
-# some of the commands Claude Code 2.1.332 listed, /help not among them, and plays a turn
+# some of the commands Claude Code 2.1.332 listed, /help, /hooks and /tasks not among them, and plays a turn
 # (tests/fixtures/streams/turn.jsonl), whose message is the one the window sends.
 file home\AxKit\axClaude.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
@@ -21,32 +22,36 @@ expect said Ready
 wait 1100
 
 # Check: A command of the screen alone is said and never sent
-type /help
-keys enter
-expect said Not with the stream source: /help. Options, Feed axClaude from the screen, has it
-# Still in the field: Enter again says the same, and nothing is sent.
-keys enter
-expect said Not with the stream source: /help. Options, Feed axClaude from the screen, has it
-expect state Claude: ready
-keys ctrl+a delete
-
-# Check: A command of the screen alone that edits files names them
-# /hooks edits Claude Code's settings files: the window names them, and the screen as the way back.
+# /hooks has no command of the window's: one sentence, and the text stays in the field.
 type /hooks
 keys enter
-expect said ! Not with the stream source: /hooks. It edits Claude Code's settings files: settings.json in the .claude folder of your home folder, or of this project folder. Options, Feed axClaude from the screen, has it
+expect said ! /hooks is not yet supported in axKit
+# Still in the field: Enter again says the same, and nothing is sent.
+keys enter
+expect said ! /hooks is not yet supported in axKit
 expect state Claude: ready
-expect focus Message to Claude
+expect focus "value":"/hooks"
 keys ctrl+a delete
 
-# Check: A command of the screen alone that the window has names the window's command
-# /tasks is the window's What runs in the background, F8.
+# Check: A command of the screen alone that the window has runs the window's command
+# /tasks is the window's What runs in the background, F8: it is said, and the field is emptied.
 type /tasks
 keys enter
-expect said ! Not with the stream source: /tasks. F8 says what runs in the background
+expect said ! Nothing runs in the background
 expect state Claude: ready
-expect focus Message to Claude
-keys ctrl+a delete
+expect focus {"name":"Message to Claude","role":"Text","value":""}
+
+# Check: A typed /help opens the keyboard shortcuts
+type /help
+keys enter
+expect state "notice":"Keyboard shortcuts"
+# The notice holds its keys for a second (bundle AX-6.4).
+wait 1200
+keys escape
+expect state "notice":null
+expect focus {"name":"Message to Claude","role":"Text","value":""}
+# The notice held its keys, so the field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
 
 # Check: A ! line is held, with what it would do
 type !dir

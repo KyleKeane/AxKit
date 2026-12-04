@@ -797,7 +797,7 @@ internal sealed partial class MainForm
         if (Streams)
         {
             // stream-mode.md SM-5.7: the stream has no key for it; Claude Code takes a waiting message up by itself.
-            SayNotWithStream();
+            SayNotWithStream("Send queued messages now");
             return;
         }
 
@@ -944,7 +944,7 @@ internal sealed partial class MainForm
 
         if (Streams)
         {
-            SayNotWithStream();
+            SayNotWithStream("Send key");
             return;
         }
 

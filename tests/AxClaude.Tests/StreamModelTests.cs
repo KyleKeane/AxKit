@@ -137,17 +137,51 @@ public sealed class StreamModelTests
     }
 
     [Fact]
-    public void A_slash_commands_print_is_no_reply_and_its_end_no_turns_end()
+    public void A_slash_commands_print_is_no_reply_and_its_end_says_Done()
     {
+        // FR-16.7: what a command printed is its output, no reply of Claude's, spoken as a reply's head is; its end,
+        // which counts no turn, rings the bell, so that Done speaks it.
         var log = StreamReplay.Run("model", out var model);
 
         var texts = model.Lines.Select(line => line.Text).ToList();
         Assert.Equal("you: /model haiku", texts[0]);
         Assert.Equal(LineKind.UserEcho, model.Lines[0].Kind);
-        Assert.Equal(LineKind.Plain, model.Lines[1].Kind);
+        Assert.Equal(LineKind.CommandOutput, model.Lines[1].Kind);
         Assert.StartsWith("Set model to", texts[1]);
-        // One bell, for the message after it; none for the command.
-        Assert.Equal(1, log.Count(entry => entry == "    the bell"));
+        Assert.DoesNotContain(model.Lines, line => line.Kind == LineKind.ClaudeReply && line.Text.Contains("Set model to", StringComparison.Ordinal));
+        // Two bells: the command's, for its print, and the message's after it. No response starts for the print.
+        Assert.Equal(2, log.Count(entry => entry == "    the bell"));
+        Assert.Equal(1, log.Count(entry => entry == "    the response started"));
+    }
+
+    [Fact]
+    public void A_command_that_prints_nothing_rings_no_bell()
+    {
+        // /clear prints nothing and keeps its own words; no Done is added to it.
+        var model = new StreamModel();
+        var bells = 0;
+        model.Bell += () => bells++;
+        Assert.False(model.Send("/clear"));
+        model.Take(ClaudeCodeStream.Read("""{"type":"result","subtype":"success","is_error":false,"num_turns":0}"""));
+        Assert.Equal(0, bells);
+        Assert.False(model.Working);
+    }
+
+    [Fact]
+    public void What_a_command_printed_is_spoken_as_a_reply_is()
+    {
+        // Arrivals speaks a command's output by the reply speech setting, also with no exchange before it.
+        var model = new StreamModel();
+        Assert.False(model.Send("/goal"));
+        model.Take(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","permissionMode":"default","session_id":"s"}"""));
+        model.Take(ClaudeCodeStream.Read("""{"type":"assistant","message":{"content":[{"type":"text","text":"No goal set.\nUsage: /goal <condition>"}]}}"""));
+        model.Take(ClaudeCodeStream.Read("""{"type":"result","subtype":"success","is_error":false,"num_turns":0}"""));
+
+        var all = new Arrivals().Update(model.Lines, working: false, ReplySpeechMode.All, toolCalls: false);
+        Assert.Equal(["No goal set.", "Usage: /goal <condition>"], all.SpokenLines.Select(line => line.Text));
+        var first = new Arrivals().Update(model.Lines, working: false, ReplySpeechMode.FirstLines, toolCalls: false);
+        Assert.Equal(["No goal set."], first.SpokenLines.Select(line => line.Text));
+        Assert.Empty(new Arrivals().Update(model.Lines, working: false, ReplySpeechMode.None, toolCalls: false).SpokenLines);
     }
 
     [Fact]
@@ -312,7 +346,7 @@ public sealed class StreamModelTests
     public void The_first_requests_answer_lists_the_models_and_a_value_is_set_by_its_command()
     {
         // The fixture choices: the models with their efforts, before any message; /model and /effort with a value are
-        // taken mid-run as messages, each printing one line and ringing no bell.
+        // taken mid-run as messages, each printing one line, its output, and ringing the bell that says Done.
         var log = StreamReplay.Run("choices", out var model);
 
         Assert.Equal(14, model.Models.Count);
@@ -321,8 +355,8 @@ public sealed class StreamModelTests
         Assert.Equal(["low", "medium", "high", "xhigh", "max"], haiku.Efforts);
         Assert.Empty(Assert.Single(model.Models, choice => choice.Value == "claude-haiku-4-5-20251001").Efforts);
         Assert.Equal("claude-haiku-5-5", model.ModelInUse);
-        Assert.Contains(model.Lines, line => line.Kind == LineKind.Plain && line.Text.StartsWith("Set effort level to low", StringComparison.Ordinal));
-        Assert.Equal(1, log.Count(entry => entry == "    the bell"));
+        Assert.Contains(model.Lines, line => line.Kind == LineKind.CommandOutput && line.Text.StartsWith("Set effort level to low", StringComparison.Ordinal));
+        Assert.Equal(3, log.Count(entry => entry == "    the bell"));
     }
 
     [Fact]
@@ -366,7 +400,7 @@ public sealed class StreamModelTests
     public void A_command_sent_while_a_turn_runs_is_awaited_until_its_own_end()
     {
         // /model sent while Claude works: the running turn's end is the message's, with its bell, and the command's
-        // own end, which counts no turn, comes after and rings none.
+        // own end, which counts no turn, comes after and rings once more for what it printed.
         var model = new StreamModel();
         var bells = 0;
         model.Bell += () => bells++;
@@ -382,7 +416,7 @@ public sealed class StreamModelTests
         model.Take(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","permissionMode":"default","session_id":"s"}"""));
         model.Take(ClaudeCodeStream.Read("""{"type":"assistant","message":{"content":[{"type":"text","text":"Set model to haiku"}]}}"""));
         model.Take(ClaudeCodeStream.Read("""{"type":"result","subtype":"success","is_error":false,"num_turns":0}"""));
-        Assert.Equal(1, bells);
+        Assert.Equal(2, bells);
         Assert.False(model.Working);
     }
 

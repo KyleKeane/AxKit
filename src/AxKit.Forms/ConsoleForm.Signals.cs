@@ -59,8 +59,9 @@ public abstract partial class ConsoleForm
 
     /// <summary>
     /// The window's music key (Ctrl+M in both tables) anywhere in the window: the music option flips through its menu item (<see cref="CreateMusicItem"/>),
-    /// which applies and saves it, and the result is said; when nothing is running at that moment nothing is heard
-    /// yet, which is said too.
+    /// which applies and saves it, and the result is said. The option is the one switch of every looping sound: the
+    /// working music, and the recurring sounds of work in the background a window has (<see cref="LoopRuns"/>);
+    /// when none of them runs at that moment nothing is heard yet, which is said too.
     /// </summary>
     protected void ToggleMusic()
     {
@@ -70,6 +71,9 @@ public abstract partial class ConsoleForm
         }
 
         _musicItem.Checked = !_musicItem.Checked;
-        Announce(!ConsoleSettings.WorkingMusic ? "Background music off" : _music.On ? "Background music on" : "Background music on, nothing is running", true);
+        Announce(!ConsoleSettings.WorkingMusic ? "Background music off" : _music.On || LoopRuns ? "Background music on" : "Background music on, nothing is running", true);
     }
+
+    /// <summary>A looping sound of the window's own besides the working music has something to play (axClaude: work in the background).</summary>
+    protected virtual bool LoopRuns => false;
 }

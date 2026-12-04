@@ -2035,6 +2035,7 @@ Starts with: Open axClaude with the folder st, fed by Claude Code's stream.
 1. Type "/goal".
 2. Press Enter.
     You hear: Sent.
+    You hear: Done. No goal set.
 3. Press Alt+2 (Conversation; Navigation menu).
 4. Press Alt+1 (Message field; Navigation menu).
 5. Type "Third".

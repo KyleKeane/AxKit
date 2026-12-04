@@ -201,7 +201,8 @@ the method writes keystrokes for the screen source and a line for the stream sou
   shell tool for it. So an offer in stream mode says that it cannot be sent this way and how to run it (section 12).
 - SM-5.7 **Not sent at all in stream mode**, each said in a few words when asked for: Send queued messages now, the
   Send key submenu (Ctrl+C, Ctrl+D, Tab, the arrows), Ctrl+O's guard. Their menu items stay, so that the menus are
-  the same in both modes, and say "Not with the stream source" (the words are section 12's), raised at the door as
+  the same in both modes, and say that they are not yet supported in axKit ("Send key is not yet supported in
+  axKit"), raised at the door as
   the kind `not-with-source` (since 2026-11-26; `said` before), which has no sound until the maintainer has chosen one.
 - SM-5.8 **A typed slash command** (2026-11-26). The answer to the first request lists the
   commands the run takes, the same as each start line (measured: 69 with 2.1.332, the user's own among them; the
@@ -211,13 +212,10 @@ the method writes keystrokes for the screen source and a line for the stream sou
   the run does not know. Measured with the probe's cases `command-lists` and `screen-commands` (section 13): a
   command of Claude Code's screen alone is answered by Claude Code itself, "/help isn't available in this
   environment.", with no turn of the model's; a name it does not know goes to Claude as a message. So:
-  - a command of the screen alone is **never sent**: the window says "Not with the stream source: /help. Options, Feed
-    axClaude from the screen, has it", naming the way back (the second look at 07535342, L1), by the door as
-    `not-with-source`, and the text stays in the field; a typed `/login` opens instead the notice that offers the
-    folder with the screen to sign in there (SM-6.2), each time it is typed. A command the window has a way for says
-    that way in place of the way back, or the files it edits before it: `/hooks` and `/permissions` the settings
-    files, `/memory` the memory files, `/resume` New session's choice, `/tasks` F8, `/export` Export conversation,
-    `/exit` Exit, `/plan` the mode key (`StreamWay` in `SlashCommands`; the words are SPEC.md FR-16.7);
+  - a command of the screen alone is **never sent**. Typed bare, one the window has a command of its own for runs that
+    command at once, the field emptied (`StreamWay` in `SlashCommands`; the list is SPEC.md FR-16.7), and a typed
+    `/login` opens the notice that offers the folder with the screen to sign in there (SM-6.2); every other says
+    "/hooks is not yet supported in axKit", by the door as `not-with-source`, and the text stays in the field;
   - a name the run does not know is **held**, as a message is held during a question (SPEC.md FR-2.10): "Not sent:
     Claude Code takes no command /name. It would go to Claude as a message. Enter again sends it so"; sent again, it
     goes as a message and gets a message's block;
@@ -719,9 +717,9 @@ was: its stand-in scripts pass unchanged, and nothing of its code runs different
   turn running it says "Nothing to interrupt". The mode key asks for the next mode of a round: the three modes
   every run has, in the interactive program's order, then each other mode this run was itself in, so that the key
   comes back to a mode the user's own settings put the run in and never reaches one the run was not in (SM-5.4).
-  A bare Enter says "Nothing to send". What only a screen takes says "Not with the stream source": Send queued
-  messages now, the Send key items, Ctrl+O, Choose the model and Choose the effort (their pickers are screens,
-  SM-5.5; since 2026-11-25 these two have a list of the window's own). A command an AI offers is refused at the door with words for the AI, so that nothing is offered that
+  A bare Enter says "Nothing to send". What only a screen takes says that it is not yet supported in axKit: Send
+  queued messages now, the Send key items and Ctrl+O (Choose the model and Choose the effort have a list of the
+  window's own, SM-5.5). A command an AI offers is refused at the door with words for the AI, so that nothing is offered that
   could not be sent (SM-5.6).
 - The two switches of the screen's event sources stay in the menu and say, in a window the stream feeds, that the
   setting is for windows the screen feeds (SM-9.4 has what Say the event sources says).

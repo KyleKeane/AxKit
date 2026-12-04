@@ -50,6 +50,13 @@ public enum LineKind
     /// never spoken, no tick, never part of a reply. Given by the model to the rows of the live block, not by text.
     /// </summary>
     Progress,
+
+    /// <summary>
+    /// The first row of what a slash command printed over Claude Code's stream (<c>/goal</c>, <c>/context</c>; axClaude
+    /// FR-16.7): Claude Code's words, not Claude's reply, shown as printed and spoken as a reply's rows are, the rows
+    /// under it plain. Given by the stream's model, never by text.
+    /// </summary>
+    CommandOutput,
 }
 
 /// <summary>

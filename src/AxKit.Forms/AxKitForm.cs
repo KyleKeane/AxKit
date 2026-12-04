@@ -935,7 +935,7 @@ public abstract partial class AxKitForm : Form
     /// as it stands (<see cref="KeyReference"/>), so that no key the window has is missing from what it reads. F1 showed
     /// it until 2026-11-26; F1 is the palette now, which gives the same lines with nothing typed.
     /// </summary>
-    private void ShowShortcuts() => ShowNotice(Notice.Plain("Keyboard shortcuts", ShortcutsText()).ByUser());
+    protected void ShowShortcuts() => ShowNotice(Notice.Plain("Keyboard shortcuts", ShortcutsText()).ByUser());
 
     /// <summary>The whole F1 text: <see cref="Shortcuts"/> and the section made from the commands; Ask about this window reads it too.</summary>
     protected internal string ShortcutsText() => (Shortcuts.TrimEnd('\r', '\n') + "\n\n" + KeyReference.Section(CommandRows().Commands)).ReplaceLineEndings("\r\n");

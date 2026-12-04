@@ -394,7 +394,7 @@ internal sealed partial class MainForm : ConsoleForm
         else if (Streams)
         {
             // The stream has no detailed view (stream-mode.md SM-5.7).
-            SayNotWithStream();
+            SayNotWithStream(BundleKeys.Text(AxClaudeKeys.CtrlOGuard));
         }
         else
         {

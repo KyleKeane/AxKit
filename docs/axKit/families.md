@@ -147,7 +147,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
 - `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in a window Claude Code's stream feeds, a slash command of Claude Code's screen alone typed as a message, or a menu item of the screen's keys; in the copy from the Microsoft Store, the switch to the stream.
   - Started by: `typing`, `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
-  - Said: 'Not with the stream source', and for a typed command the command: 'Not with the stream source: /help'. The switch in the Store's copy says why the stream cannot start there.
+  - Said: The command, the item or the key and 'is not yet supported in axKit': '/hooks is not yet supported in axKit'. The switch in the Store's copy says why the stream cannot start there.
   - In: axClaude.
   - Note: 2026-11-26 (docs/axClaude/stream-mode.md SM-5.7, SM-5.8, SM-9.6). Raised as 'said' until then. It has no sound until the maintainer has chosen one by ear (docs/axKit/earcons.md, class 2).
 - `said`: A command that only tells you something said it: the status, the line number, the current folder.

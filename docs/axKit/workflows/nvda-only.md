@@ -114,9 +114,9 @@ You hear: Start Claude Code in this folder?
 1. Press Tab.
 2. Press Enter.
     You hear: Ready.
-3. Type "/help".
+3. Type "/hooks".
 4. Press Enter.
-    You hear: Not with the stream source: /help. Options, Feed axClaude from the screen, has it.
+    You hear: /hooks is not yet supported in axKit.
 5. Press Ctrl+A, Delete.
 6. Type "Write the file".
 7. Press Enter.

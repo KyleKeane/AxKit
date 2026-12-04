@@ -556,10 +556,10 @@ public class QuestionTests
     [Fact]
     public void Every_way_of_the_window_over_the_stream_is_given_to_a_command()
     {
-        // stream-mode.md SM-5.8: /hooks names the settings files, /tasks F8, and so on; each way is said for a command.
-        Assert.Equal(StreamWay.SettingsFiles, SlashCommands.Find("/hooks")?.Way);
-        Assert.Equal(StreamWay.SettingsFiles, SlashCommands.Find("/permissions")?.Way);
-        Assert.Equal(StreamWay.None, SlashCommands.Find("/help")?.Way);
+        // SPEC.md FR-16.7: a typed /tasks runs F8's words, /help the keyboard shortcuts; /hooks is not yet supported.
+        Assert.Equal(StreamWay.BackgroundWork, SlashCommands.Find("/tasks")?.Way);
+        Assert.Equal(StreamWay.Shortcuts, SlashCommands.Find("/help")?.Way);
+        Assert.Equal(StreamWay.None, SlashCommands.Find("/hooks")?.Way);
         var given = SlashCommands.All.Select(c => c.Way).ToHashSet();
         Assert.All(Enum.GetValues<StreamWay>(), way => Assert.Contains(way, given));
     }

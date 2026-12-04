@@ -964,7 +964,10 @@ public static class ClaudeCodeStream
     };
 
     /// <summary>The permission modes every Claude Code has, in the order the interactive program's Shift+Tab goes through them.</summary>
-    private static readonly string[] ModesOfEveryRun = ["default", "acceptEdits", "plan"];
+    private static readonly string[] ModesOfEveryRun = ["default", "acceptEdits", PlanMode];
+
+    /// <summary>Claude Code's name of plan mode, which a typed /plan sets over the stream (axClaude FR-16.7).</summary>
+    public const string PlanMode = "plan";
 
     /// <summary>
     /// The mode after <paramref name="current"/> for a window's mode key (docs/axClaude/stream-mode.md SM-5.4), each
