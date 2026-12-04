@@ -191,6 +191,40 @@ public static class ToolDoor
         return Mcp.McpTools.AsksFirst(verb, arguments.Count > 0 ? string.Join(" ", arguments) : null) ? Refused(Refusal(Door.StartProgram)) : null;
     }
 
+    /// <summary>
+    /// The variable a window gives an app it starts in a run through axKit Tools, or for axkit_open's Open (the look at
+    /// 1730bc60, L4): the new process judges the paths it is started on again (<see cref="JudgedAgainAtStart"/>), so
+    /// that a place swapped for a link between the run's judgement and the start is refused where it opens.
+    /// </summary>
+    public const string ToolStartVariable = "AXKIT_TOOL_START";
+
+    /// <summary>
+    /// In a process at its start: when <see cref="ToolStartVariable"/> says a run through axKit Tools started it, the
+    /// refusal of the first path of its command line (the arguments before the first option, where
+    /// <see cref="AppStart"/> looks) that <see cref="ToolPaths.Judge"/> refuses now, logged; null otherwise. The
+    /// variable is taken out of the environment first, so that nothing this process starts later inherits it.
+    /// </summary>
+    public static string? JudgedAgainAtStart(IReadOnlyList<string> arguments)
+    {
+        var fromTool = Environment.GetEnvironmentVariable(ToolStartVariable) == "1";
+        Environment.SetEnvironmentVariable(ToolStartVariable, null);
+        if (!fromTool)
+        {
+            return null;
+        }
+
+        foreach (var argument in arguments.TakeWhile(argument => !argument.StartsWith('-')))
+        {
+            if (ToolPaths.Judge(argument) is { } refused)
+            {
+                Log.Info("axKit Tools: at the start of a window a run through them opened: " + refused);
+                return refused;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>What the door of a program's question says: a question a program under an access layer asks the user (a permission, a plan) is his alone.</summary>
     public const string QuestionRefusal = "Not done: what a program asks the user is answered by the user, never through axKit Tools.";
 

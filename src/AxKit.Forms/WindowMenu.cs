@@ -181,14 +181,16 @@ public sealed class WindowMenu : ToolStripMenuItem
     public static void Start(string verb, string? path) => StartWith(verb, path is null ? [] : [path]);
 
     /// <summary>The app started with several arguments after its verb (axMedia's paths and --add, a viewer's --new); a new process, which may hand its paths to the app's open window and end (AppMessage).</summary>
-    public static void StartWith(string verb, IReadOnlyList<string> arguments) => StartKept(verb, arguments)?.Dispose();
+    public static void StartWith(string verb, IReadOnlyList<string> arguments, bool forTool = false) => StartKept(verb, arguments, forTool)?.Dispose();
 
     /// <summary>
     /// As <see cref="StartWith"/>, with the started process handed back for a caller that keeps one window of its own
     /// and must know whether it still lives before its window exists (axHelp's conversation, docs/axHelp/SPEC.md
-    /// HE-2.1); null when it could not be started. The caller disposes it.
+    /// HE-2.1); null when it could not be started. The caller disposes it. A start in a run through axKit Tools, or one
+    /// <paramref name="forTool"/> names so (axkit_open's Open), tells the new process so, which judges its paths again
+    /// before it opens them (<see cref="ToolDoor.JudgedAgainAtStart"/>; the look at 1730bc60, L4).
     /// </summary>
-    public static Process? StartKept(string verb, IReadOnlyList<string> arguments)
+    public static Process? StartKept(string verb, IReadOnlyList<string> arguments, bool forTool = false)
     {
         // The door of an app's start: in a run through axKit Tools the user was not asked about, only what axkit_open
         // starts without a question (ToolDoor.AppStart); the door says why, once.
@@ -200,6 +202,10 @@ public sealed class WindowMenu : ToolStripMenuItem
         var info = new ProcessStartInfo(exe) { UseShellExecute = false };
         // A new window of a test run joins the run; nothing else ever inherits its variables (security audit S-11).
         AutomationEnvironment.PassTo(info);
+        if (forTool || ToolScope.State != ToolRunState.Outside)
+        {
+            info.Environment[ToolDoor.ToolStartVariable] = "1";
+        }
         info.ArgumentList.Add(verb);
         foreach (var argument in arguments)
         {

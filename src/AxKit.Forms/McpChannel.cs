@@ -277,16 +277,18 @@ internal sealed class McpChannel
             return JsonSerializer.Serialize(new { error = "This window is hidden: its user put it away and brings it back. Nothing was read or done." }, Plain);
         }
 
-        if (!_form.Visible)
+        try
         {
             // A window that is not shown (a hotkey window running in the background: axStart, axHelp, axTemplate's
             // launcher) is no open window to the AI tools either (MC-6.2; review, 2026-11-27): the "Open axTask?"
-            // question or a drafted report opened in it would wait where nobody sees or hears them.
-            return JsonSerializer.Serialize(new { error = HiddenWindow }, Plain);
-        }
+            // question or a drafted report opened in it would wait where nobody sees or hears them. Asked on the
+            // window's thread at the moment of use, like the door (the closing look at 322f76d5; the lock-down, round 2,
+            // point 4a): until then the pipe's thread read the control's state itself.
+            if (!OnWindow(() => _form.Visible))
+            {
+                return JsonSerializer.Serialize(new { error = HiddenWindow }, Plain);
+            }
 
-        try
-        {
             return verb switch
             {
                 "run" => Run(argument),
@@ -295,7 +297,9 @@ internal sealed class McpChannel
                 "open" => AskToOpen(argument),
                 "start" => StartApp(argument),
                 "app" => App(argument),
-                _ => OnWindow(() => Execute(verb)),
+                // The reads too run as a tool's run (the look at c48220bd, L3): the commands' list opens the menus, whose
+                // opening handlers fill them, and a handler that wrote would do so for a tool with no door.
+                _ => OnWindow(() => _form.AsToolCall(ClientOf(argument), () => Execute(verb))),
             };
         }
         catch (TimeoutException)
@@ -348,6 +352,12 @@ internal sealed class McpChannel
             return JsonSerializer.Serialize(new { error = closed }, Plain);
         }
 
+        // A hotkey window hidden since the pipe asked is read no more (the lock-down, round 2, point 4a).
+        if (!_form.Visible)
+        {
+            return JsonSerializer.Serialize(new { error = HiddenWindow }, Plain);
+        }
+
         object result = verb switch
         {
             "hello" => new { app = _form.AppNameForTools, title = _form.Text, handle = (long)_form.Handle, process = Environment.ProcessId },
@@ -371,6 +381,22 @@ internal sealed class McpChannel
         return JsonSerializer.Serialize(result, Plain);
     }
 
+    /// <summary>The client's name a read carries (the broker sends it with every request), "An AI tool" when there is none or it does not read.</summary>
+    private static string ClientOf(string argument)
+    {
+        try
+        {
+            return McpProtocol.Text(System.Text.Json.Nodes.JsonNode.Parse(argument)?["client"]) ?? "An AI tool";
+        }
+        catch (JsonException)
+        {
+            return "An AI tool";
+        }
+    }
+
+    /// <summary>What the text and list answers say while the window shows the user a notice or a question withheld from the AI tools (<see cref="AxKitForm.WithholdsFromAiTools"/>).</summary>
+    internal const string WithheldWords = "The window shows the user a notice or a question whose text is not given to AI tools.";
+
     private object List()
     {
         var focused = Control.FromChildHandle(User32.GetFocus());
@@ -379,7 +405,14 @@ internal sealed class McpChannel
             return new { error = "The window shows no list." };
         }
 
-        return new { name = list.AccessibleName, items = list.Items.Cast<object>().Take(5000).Select(item => item.ToString()).ToArray(), selected = list.SelectedIndex, count = list.Items.Count };
+        // The one rule of what a tool may read (AxKitForm.ReadingForTools): a question that shows what a command would
+        // send is named without it; behind a notice withheld from the tools, no list is read.
+        if (_form.WithholdsFromAiTools && !ReferenceEquals(list, _form.WithheldRequestList))
+        {
+            return new { error = WithheldWords };
+        }
+
+        return new { name = _form.ReadingForTools(list).Name, items = list.Items.Cast<object>().Take(5000).Select(item => item.ToString()).ToArray(), selected = list.SelectedIndex, count = list.Items.Count };
     }
 
     /// <summary>
@@ -392,7 +425,7 @@ internal sealed class McpChannel
         // A notice withheld from the AI tools (About, Licence) is open: the window's text is the notice's or behind it.
         if (_form.WithholdsFromAiTools)
         {
-            return new { error = "The window shows the user a notice whose text is not given to AI tools." };
+            return new { error = WithheldWords };
         }
 
         var focused = Control.FromChildHandle(User32.GetFocus()) is TextBoxBase own && own.FindForm() == _form ? own : null;
@@ -402,7 +435,7 @@ internal sealed class McpChannel
         }
 
         var field = focused is not null && !ReferenceEquals(focused, box)
-            ? new { name = focused.AccessibleName, caretLine = WindowReading.IsSecret(focused) ? 0 : WindowReading.LogicalLine(focused) }
+            ? new { name = _form.ReadingForTools(focused).Name, caretLine = WindowReading.IsSecret(focused) ? 0 : WindowReading.LogicalLine(focused) }
             : null;
 
         // MC-4.3: a hidden field never leaves the window.
@@ -536,7 +569,10 @@ internal sealed class McpChannel
         var text = McpProtocol.Text(request?["text"]);
         var kind = McpProtocol.Text(request?["kind"]);
         var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
-        return JsonSerializer.Serialize(OnWindow(() => _form.AsToolCall(client, () => _form.McpDraftReport(text, kind, client))), Plain);
+        // The lock-down, round 2, point 4: a draft fills the window's report form, which is control, not a read; the
+        // switch read here, off the window's thread, as for a run.
+        var allowed = _form.ToolsDoor == ToolsAccess.ReadAndControl;
+        return JsonSerializer.Serialize(OnWindow(() => _form.AsToolCall(client, () => _form.McpDraftReport(text, kind, client, allowed))), Plain);
     }
 
     /// <summary>MC-6.5a: <c>axkit_open</c> of an app asked first, the question shown in this window (<see cref="AxKitForm.McpAskToOpen"/>).</summary>

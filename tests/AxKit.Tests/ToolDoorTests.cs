@@ -132,7 +132,6 @@ public sealed class ToolDoorTests
         {
             ("MainForm.Area.cs", "private void SendEscape()\n    {\n"),
             ("MainForm.Area.cs", "private void SendAnswer(string key, bool sound = true, bool? keyOnly = null)\n    {\n"),
-            ("MainForm.Input.cs", "private void SendInput()\n    {\n"),
             ("MainForm.Input.cs", "private void Interrupt()\n    {\n"),
             ("MainForm.Input.cs", "private void SendKey(string key)\n    {\n"),
         })
@@ -143,6 +142,18 @@ public sealed class ToolDoorTests
             var body = text[(start + declaration.Length)..];
             Assert.StartsWith("if (_model.PromptPending && ToolDoor.QuestionCheck() is not null)", Regex.Replace(body, @"^(\s*//[^\n]*\n)*\s*", string.Empty), StringComparison.Ordinal);
         }
+
+        // The lock-down, round 2, point 1: a typed line, an empty one included, goes in no run through the tools while
+        // Claude Code waits on a question or one on the screen is not yet put to the user; the gate counts the same
+        // question as the window asking.
+        var input = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude", "MainForm.Input.cs")).ReplaceLineEndings("\n");
+        const string send = "private void SendInput()\n    {\n";
+        var sendBody = input[(input.IndexOf(send, StringComparison.Ordinal) + send.Length)..];
+        Assert.StartsWith("if (ProgramAsks && ToolDoor.QuestionCheck() is not null)", Regex.Replace(sendBody, @"^(\s*//[^\n]*\n)*\s*", string.Empty), StringComparison.Ordinal);
+        var mcp = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude", "MainForm.Mcp.cs"));
+        Assert.Contains("protected override bool ProgramAsks => _model.PromptPending || WaitsUnheard;", mcp, StringComparison.Ordinal);
+        var gate = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
+        Assert.Contains("NoticeOpen = NoticeOpen || OfferedRequestShown || ProgramAsks,", gate, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -222,9 +233,9 @@ public sealed class ToolDoorTests
     [Fact]
     public void A_write_of_a_file_Claude_Code_obeys_is_refused_by_name_in_an_allowed_run()
     {
-        // The look at 6da8155d, M1: CLAUDE.md, .mcp.json and .git\config in a folder Claude Code works in (the test's
-        // default working folder of AI help), by every writer; the user's own write passes.
-        var claude = ToolPaths.Folders.DefaultClaudeFolder();
+        // The look at 6da8155d, M1: CLAUDE.md, .mcp.json and .git\config in any folder (a rule file anywhere since the
+        // look at 1730bc60), by every writer; the user's own write passes.
+        var claude = Path.Combine(TestToolPaths.Folder, "Claude");
         foreach (var (path, rule) in new[] { (Path.Combine(claude, "CLAUDE.md"), 4), (Path.Combine(claude, ".mcp.json"), 3), (Path.Combine(claude, ".git", "config"), 2), (Path.Combine(claude, ".claude", "settings.json"), 1) })
         {
             Assert.Equal(ToolPaths.Words(path, rule), InRun(ToolRunState.Allowed, () => ToolDoor.WriteCheck(path)));
@@ -526,7 +537,7 @@ public sealed class ToolDoorTests
         ("src/AxKit.Core/Ai/AiDocumentation.cs", "Write", "AI help's guides in Claude's working folder, written right before a question, whose program the program door holds"),
         ("src/AxKit.Core/Ai/AiFolderCheck.cs", "MovedAside", "AI help's snapshot of the working folder's files, written after the user's own yes"),
         ("src/AxKit.Core/Ai/AiSettings.cs", "EnsureWorkingFolder", "Claude's working folder made right before a question, whose program the program door holds"),
-        ("src/AxFile.Core/Archives.cs", "Add", "an entry written into the archive Compress is making, whose door Compress asked with the archive's path and its temporary one"),
+        ("src/AxFile.Core/Archives.cs", "Add", "an entry written into the archive Compress is making, whose door Compress asked with the archive's path and its temporary one, after every file and folder it reads was judged by ToolDoor.PathCheck (the look at 1730bc60, M1; held below in Every_open_of_a_path_in_a_tool_run_asks_the_judgement)"),
         ("src/AxFile.Core/FileOperations.cs", "SHFileOperationW", "the shell's file operation declared; its one caller, RunShellOperation, asks ToolDoor.WriteCheck with every source and destination"),
         ("src/AxKit.Core/SignInStart.cs", "Apply", "the Run key, a setting: the settings door (ToolDoor.SettingsCheck) is asked in the member, before the key is opened"),
         ("src/AxKit.Core/Pty/PtyHost.cs", "Start", "the pseudo console's input pipe, not a file; the send door is asked where text is written to it"),
@@ -721,6 +732,15 @@ public sealed class ToolDoorTests
             ("src/AxFile/FileForm.Programs.cs", "private void ShowProperties(", "ToolDoor.PathCheck(entry.Path)", "Shell.Properties("),
             ("src/AxFile/FileForm.Browse.cs", "private void ShowDriveProperties(", "ToolDoor.PathCheck(drive.Path)", "Shell.Properties("),
             ("src/AxFile/FileForm.Programs.cs", "private void ShowWindowsMenu(", "ToolDoor.PathCheck(entry.Path)", "Shell.ShowMenu("),
+            // The look at 1730bc60: a compress judges every file it reads, an extract every place an entry lands, the
+            // zip itself first; a console window's Open recent folder judges the folder as its "in new window" does.
+            ("src/AxFile.Core/Archives.cs", "public static string Compress(", "ToolDoor.PathCheck(read)", "ZipFile.Open("),
+            ("src/AxFile.Core/Archives.cs", "public static string Extract(", "ToolDoor.PathCheck(zip)", "ZipFile.OpenRead("),
+            ("src/AxFile.Core/Archives.cs", "public static string Extract(", "ToolDoor.WriteFile(target, destinations)", "Directory.CreateDirectory(target)"),
+            ("src/AxKit.Forms/ConsoleForm.Session.cs", "protected void SwitchFolder(", "ToolDoor.PathCheck(folder)", "StartInFolder(folder)"),
+            // A window started from a run through the tools is told so, and judges its paths again where it opens them.
+            ("src/AxKit.Forms/WindowMenu.cs", "public static Process? StartKept(", "info.Environment[ToolDoor.ToolStartVariable]", "Process.Start(info)"),
+            ("src/AxKit/Program.cs", "private static void Start(", "ToolDoor.JudgedAgainAtStart(launch.Arguments)", "run(launch.Arguments)"),
         })
         {
             var body = Member(file, declaration);
@@ -762,6 +782,28 @@ public sealed class ToolDoorTests
 
         Assert.Null(InRun(ToolRunState.Allowed, () => ToolDoor.AppStart(Dispatch.AxTerminal, [@"C:\work", "--command", @"C:\work\.git\config"])));
         Assert.Null(ToolDoor.AppStart(Dispatch.AxPreview, [settings]));
+    }
+
+    [Fact]
+    public void A_window_a_run_started_judges_its_paths_again_and_its_children_inherit_nothing()
+    {
+        // The look at 1730bc60, L4: the variable a run's start gives the new process; the paths before the first option
+        // judged there, and the variable taken out so that nothing the window starts later inherits it.
+        var settings = Path.Combine(ToolPaths.Folders.SettingsFolder, "consent.json");
+        try
+        {
+            Environment.SetEnvironmentVariable(ToolDoor.ToolStartVariable, "1");
+            Assert.Equal(ToolPaths.Words(settings, 0), ToolDoor.JudgedAgainAtStart([settings, "--add"]));
+            Assert.Null(Environment.GetEnvironmentVariable(ToolDoor.ToolStartVariable));
+            // Without the variable, the user's own start: nothing judged.
+            Assert.Null(ToolDoor.JudgedAgainAtStart([settings]));
+            Environment.SetEnvironmentVariable(ToolDoor.ToolStartVariable, "1");
+            Assert.Null(ToolDoor.JudgedAgainAtStart([@"C:\work", "--command", settings]));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(ToolDoor.ToolStartVariable, null);
+        }
     }
 
     [Fact]

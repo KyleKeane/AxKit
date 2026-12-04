@@ -147,7 +147,7 @@ every window" or under a heading that names the windows without it; under an app
 - Octal. Menu: Actions, Copy answer in. Key: none. Mark: act.
 - Bookmark this line. Menu: Context. Key: Ctrl+K, or M in the history. Mark: change.
 - Copy the selection. Menu: Context. Key: Ctrl+C in the history. Mark: act.
-- Take this line's expression into the field. Menu: Context. Key: Enter in the history. Mark: change.
+- Take this line's expression into the field. Menu: Context. Key: Enter in the history. Mark: act.
 - Floating point explained. Menu: Help, Calculator resources. Key: none. Mark: act.
 - Find. Menu: Navigation. Key: Ctrl+F. Mark: read.
 - Find next. Menu: Navigation. Key: F3. Mark: read.
@@ -170,7 +170,7 @@ every window" or under a heading that names the windows without it; under an app
 - This app is sensitive: its door to axKit Tools is in the Session menu. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run by AI tools.
 - Bookmark this line. Menu: Context. Key: Ctrl+K, or M in the conversation. Mark: change.
 - Copy the selection. Menu: Context. Key: Ctrl+C in the conversation. Mark: act.
-- Quote this line into the message. Menu: Context. Key: Enter in the conversation. Mark: change.
+- Quote this line into the message. Menu: Context. Key: Enter in the conversation. Mark: act.
 - llama.cpp's server. Menu: Help, Chat resources. Key: none. Mark: act.
 - Conversation. Menu: Navigation. Key: Alt+2. Mark: open.
 - Find. Menu: Navigation. Key: Ctrl+F. Mark: read.
@@ -190,7 +190,7 @@ every window" or under a heading that names the windows without it; under an app
 - Choose the server program. Menu: Session. Key: none. Mark: change. Never run by AI tools.
 - Connect to. Menu: Session. Key: none. Mark: open.
 - Connections. Menu: Session. Key: none. Mark: open.
-- Forget the kept key. Menu: Session. Key: none. Mark: change.
+- Forget the kept key. Menu: Session. Key: none. Mark: change. Never run by AI tools.
 - Models. Menu: Session. Key: none. Mark: open.
 - New conversation. Menu: Session. Key: Ctrl+N. Mark: change.
 - Open a conversation. Menu: Session. Key: none. Mark: open.
@@ -198,7 +198,7 @@ every window" or under a heading that names the windows without it; under an app
 - Safety. Menu: Session. Key: F7. Mark: read.
 - Save conversation as text. Menu: Session. Key: Ctrl+S. Mark: act.
 - Start the server. Menu: Session. Key: none. Mark: act.
-- Stop the server. Menu: Session. Key: none. Mark: act.
+- Stop the server. Menu: Session. Key: none. Mark: act. Never run by AI tools.
 - Remove the kept conversation: Delete in Open a conversation's list. Menu: none, a key alone. Key: Delete. Mark: act. Never run by AI tools.
 - Send: Enter in the message field. Menu: none, a key alone. Key: Enter. Mark: act. Never run by AI tools.
 - Switch between the view and the field. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
@@ -223,7 +223,7 @@ every window" or under a heading that names the windows without it; under an app
 - Up. Menu: Actions, Send key. Key: none. Mark: act.
 - Bookmark this line. Menu: Context. Key: Ctrl+K, or M in the conversation. Mark: change.
 - Copy the selection. Menu: Context. Key: Ctrl+C in the conversation. Mark: act.
-- Quote this line in the message. Menu: Context. Key: Enter in the conversation. Mark: change.
+- Quote this line in the message. Menu: Context. Key: Enter in the conversation. Mark: act.
 - Command line. Menu: Help, Claude Code resources. Key: none. Mark: act.
 - Documentation. Menu: Help, Claude Code resources. Key: none. Mark: act.
 - Install or update Claude Code. Menu: Help, Claude Code resources. Key: none. Mark: act.
@@ -299,12 +299,12 @@ every window" or under a heading that names the windows without it; under an app
 
 ## axClip
 
-- Clear history. Menu: Actions. Key: Ctrl+Shift+Delete. Mark: act.
+- Clear history. Menu: Actions. Key: Ctrl+Shift+Delete. Mark: act. Never run by AI tools.
 - This app is sensitive: its door to axKit Tools is in the Session menu. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run by AI tools.
 - Copy without pasting. Menu: Context. Key: Shift+Enter. Mark: act.
 - Paste. Menu: Context. Key: Enter. Mark: act.
 - Read in full. Menu: Context. Key: F7. Mark: read.
-- Remove. Menu: Context. Key: Delete. Mark: change.
+- Remove. Menu: Context. Key: Delete. Mark: change. Never run by AI tools.
 - Clipboard in Windows. Menu: Help, Windows resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
 - Hotkey. Menu: Options. Key: none. Mark: open. Never run by AI tools.
@@ -772,8 +772,8 @@ every window" or under a heading that names the windows without it; under an app
 
 - Deselect all. Menu: Actions. Key: Ctrl+Shift+A. Also: Escape. Mark: change.
 - Lock. Menu: Actions. Key: Ctrl+L. Mark: change.
-- New entry. Menu: Actions. Key: Ctrl+N. Mark: change.
-- New group. Menu: Actions. Key: Ctrl+Shift+N. Mark: change.
+- New entry. Menu: Actions. Key: Ctrl+N. Mark: act.
+- New group. Menu: Actions. Key: Ctrl+Shift+N. Mark: act.
 - Select all entries. Menu: Actions. Key: Ctrl+A. Mark: change.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: change.
 - This app is sensitive: its door to axKit Tools is in the Session menu. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run by AI tools.
@@ -1180,7 +1180,7 @@ every window" or under a heading that names the windows without it; under an app
 - Up. Menu: Actions, Send key. Key: none. Mark: act.
 - Bookmark this line. Menu: Context. Key: Ctrl+K, or M in the terminal. Mark: change.
 - Copy the selection. Menu: Context. Key: Ctrl+C in the terminal. Mark: act.
-- Copy this line into the command field. Menu: Context. Key: Enter in the terminal. Mark: change.
+- Copy this line into the command field. Menu: Context. Key: Enter in the terminal. Mark: act.
 - Bash manual. Menu: Help, Shell resources. Key: none. Mark: act.
 - PowerShell documentation. Menu: Help, Shell resources. Key: none. Mark: act.
 - Windows Terminal shell integration (the marks). Menu: Help, Shell resources. Key: none. Mark: act.

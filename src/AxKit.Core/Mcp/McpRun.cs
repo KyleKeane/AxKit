@@ -258,6 +258,74 @@ public static class McpRun
     /// <summary>MC-7.9: the text of a run whole, on one line, its hidden characters made visible (<see cref="DisplayText"/>): what the explanation and the question's text show, so that every character that would be typed can be read first (bundle AX-11.12).</summary>
     public static string WholeText(string text) => DisplayText.Visible(text.ReplaceLineEndings(" ").Trim());
 
+    /// <summary>
+    /// A field's text as the question for a tool's run says what will be sent (MC-7.3a; the lock-down, round 2, point
+    /// 1): "an empty line" when the field is empty, the one line as it is, several lines numbered, "2 lines, line 1:
+    /// git status; line 2: exit"; every hidden character made visible (<see cref="DisplayText"/>), nothing trimmed, so
+    /// that what is heard is what goes.
+    /// </summary>
+    public static string SentText(string text)
+    {
+        var lines = text.ReplaceLineEndings("\n").Split('\n');
+        if (text.Length == 0)
+        {
+            return EmptyLine;
+        }
+
+        return lines.Length == 1
+            ? DisplayText.Visible(lines[0])
+            : $"{lines.Length} lines, " + string.Join("; ", lines.Select((line, i) => $"line {i + 1}: {(line.Length == 0 ? "empty" : DisplayText.Visible(line))}"));
+    }
+
+    /// <summary>What an empty field sends, as the question says it: a bare Enter, which a program may take as the answer to whatever it shows.</summary>
+    public const string EmptyLine = "an empty line";
+
+    /// <summary>
+    /// What a run of an AI tool is refused with when no axKit window is in front to say it (MC-7.5a; the lock-down,
+    /// round 2, point 2): a change the user would not hear is not done.
+    /// </summary>
+    public const string NotHeard = "Not done: no axKit window is in front, so the user would not hear it.";
+
+    /// <summary>
+    /// What the axKit window in front says of a change run for an AI tool in another window (MC-7.5a): the app, what
+    /// that window holds open (the first part of its title, when the title names one), the command and who ran it:
+    /// "axTerminal, work: Clear transcript, run by Claude".
+    /// </summary>
+    public static string HeardInFront(string app, string title, string label, string client)
+    {
+        var first = title.Split(AxKitWindows.Separator)[0].Trim();
+        var what = first.Length == 0 || string.Equals(first, app, StringComparison.Ordinal) ? string.Empty : AxKitWindows.Separator + DisplayText.Visible(first);
+        return $"{app}{what}: {Plain(label)}, run by {Speaker(client)}";
+    }
+
+    /// <summary>
+    /// Whether a switch of the Windows session (its reason by name, <c>Microsoft.Win32.SessionSwitchReason</c>) closes a
+    /// sensitive window's open door, and the cause the log names (the lock-down, round 2, point 4a): the session locked,
+    /// the console or a remote connection left, the user signed out; null for the switches back.
+    /// </summary>
+    public static string? SessionSwitchCloses(string reason) => reason switch
+    {
+        "SessionLock" => "Windows locked",
+        "ConsoleDisconnect" => "the user switched away",
+        "RemoteDisconnect" => "the remote session ended",
+        "SessionLogoff" => "the user signed out",
+        _ => null,
+    };
+
+    /// <summary>A line put into the field the user sends next, as the question says it (the look at c48220bd, L7): nothing goes now, and the line waits for the user's own Enter.</summary>
+    public static string PutInField(string line) => $"nothing yet; it puts this line into the field, which your next Enter sends: {SentText(line)}";
+
+    /// <summary>A key sent to a program, as the question says it: "the key Ctrl+C".</summary>
+    public static string SentKey(string key) => $"the key {key}";
+
+    /// <summary>A call of an MCP server's tool or prompt, as the question says it: its name and every argument, the arguments as the JSON that goes ("the tool search, with the arguments {"query":"x"}").</summary>
+    public static string SentCall(string kind, string name, string arguments) =>
+        $"the {kind} {DisplayText.Visible(name)}, " + (arguments is "" or "{}" ? "with no arguments" : $"with the arguments {DisplayText.Visible(arguments)}");
+
+    /// <summary>The sentence the question gives a command's payload (MC-7.3a), cut where the name is read, whole where the text is (F7) and the explanation.</summary>
+    private static string Sends(string? payload, bool whole) =>
+        payload is null ? string.Empty : $" It sends: {(whole ? payload : ShownText(payload))}.";
+
     /// <summary>The title of the question an act command asks first (MC-7.3): "Claude asks to run Delete".</summary>
     public static string AskTitle(string client, string label, string? text = null) => $"{McpOffer.Label}: {Speaker(client)} asks to run {Named(label, text)}";
 
@@ -287,12 +355,12 @@ public static class McpRun
     /// which app (<paramref name="app"/>, the window's): "Claude asks to open with this window's command Go to folder
     /// with the text C:\work (Navigation), in axFile."
     /// </summary>
-    public static string AskName(string client, string label, string menu, string target, string? text = null, bool opens = false, string app = "")
+    public static string AskName(string client, string label, string menu, string target, string? text = null, bool opens = false, string app = "", string? payload = null)
     {
         var place = menu.Length > 0 ? $" ({menu})" : string.Empty;
         var on = target.Trim().Length > 0 ? $" on {ShownTarget(target)}" : string.Empty;
         var asks = opens ? $"asks to open with this window's command {Named(label, text)}{place}, in {app}{on}" : $"asks to run this window's command {Named(label, text)}{place}{on}";
-        return $"{McpOffer.Start(McpOffer.ReachWindow)}. {Speaker(client)} {asks}. {AiCaution.Asked(Speaker(client))}";
+        return $"{McpOffer.Start(McpOffer.ReachWindow)}. {Speaker(client)} {asks}.{Sends(payload, whole: false)} {AiCaution.Asked(Speaker(client))}";
     }
 
     /// <summary>What a command marked open may do, in the question and its explanation (the lock-down of 2026-12-03): it opens what it names, here or in another window.</summary>
@@ -318,7 +386,7 @@ public static class McpRun
     public const string ExplainTitle = "Command offer: about this window command";
 
     /// <summary>The explanation the list's first answer opens, a text to read by line and by heading: the caution first (bundle AX-11.12), the command, what it would act on, what an act may do, and what each answer does.</summary>
-    public static string ExplainText(string client, string label, string menu, string target, string? text = null, bool opens = false)
+    public static string ExplainText(string client, string label, string menu, string target, string? text = null, bool opens = false, string? payload = null)
     {
         var who = Speaker(client);
         var shown = ShownTarget(target);
@@ -328,6 +396,7 @@ public static class McpRun
             + $"# How far it reaches\n\n{reach} It is this window's own menu command and does only what that menu item does; it is not a shell command.\n\n"
             + $"# The command\n\n{Plain(label)}{(menu.Length > 0 ? $", in the menu {menu}" : string.Empty)}.\n\n"
             + (text is null ? string.Empty : $"# The text it is run with\n\n{WholeText(text)}\n\nIt is typed into the field the command asks for, and the field's main button pressed, as you would.\n\n")
+            + (payload is null ? string.Empty : $"# What it sends\n\n{payload}\n\nThis is what the window holds now; Yes sends it only while it is still the same.\n\n")
             + $"# What it would act on\n\n{(shown.Length > 0 ? shown : "Nothing in particular: the window names no selection.")}\n\n"
             + "# What your answers do\n\n"
             + "Yes, run it runs the command once, now, and not at all if what is selected has changed meanwhile.\n\n"
@@ -339,6 +408,19 @@ public static class McpRun
 
     /// <summary>The reason a Run is refused when the window's selection is no longer the one the question named (MC-7.3).</summary>
     public const string SelectionChanged = "the selection changed";
+
+    /// <summary>The reason a Run is refused when what the command would send is no longer what the question said (MC-7.3a).</summary>
+    public const string PayloadChanged = "what it would send changed";
+
+    /// <summary>Why the user's Run does not run because the payload changed since the question (MC-7.3a), or null when it is the same.</summary>
+    public static string? PayloadRefusal(string? asked, string? now) =>
+        string.Equals(asked, now, StringComparison.Ordinal) ? null : PayloadChanged;
+
+    /// <summary>
+    /// What a tool's run is told while the program under the window waits on a question of its own (MC-7.3a; the
+    /// lock-down, round 2, point 1): to the gate the program's question is the window asking, as a notice is.
+    /// </summary>
+    public const string ProgramAsks = "The program in this window waits on the user's answer to a question of its own: commands run once the user has answered it, and AI tools never answer it.";
 
     /// <summary>Names as one target (MC-7.3): "report.pdf", "a.txt and b.txt", "a.txt, b.txt and c.txt"; empty for none.</summary>
     public static string Names(IReadOnlyList<string> names) => names.Count switch
@@ -361,7 +443,7 @@ public static class McpRun
     /// an act may do, and that a changed selection stops it. A text too long for the first sentence is given whole in
     /// a paragraph of its own (MC-7.9): where the question is a notice, this text is all the user reads before a Yes.
     /// </summary>
-    public static string AskText(string client, string label, string menu, string target, string? text = null, bool opens = false, string app = "")
+    public static string AskText(string client, string label, string menu, string target, string? text = null, bool opens = false, string app = "", string? payload = null)
     {
         var place = menu.Length > 0 ? $" ({menu})" : string.Empty;
         var on = target.Trim().Length > 0 ? $" on {ShownTarget(target)}" : string.Empty;
@@ -370,6 +452,7 @@ public static class McpRun
             ? $"{Speaker(client)} asks to open with {Named(label, text)}{place}{on}, in this {app} window. {OpensReach}"
             : $"{Speaker(client)} asks to run {Named(label, text)}{place}{on} in this window. It acts outside the window: it may delete, move, send, open or start a program, or end something, as when you run it yourself.";
         return $"{asks} {AiCaution.Request}\n\n"
+            + (payload is null ? string.Empty : $"It sends:\n\n{payload}\n\n")
             + whole
             + "Yes, run it runs it once, now, and not at all if what is selected has changed meanwhile. No, do not run it, does not.";
     }

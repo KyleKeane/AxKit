@@ -63,8 +63,75 @@ public sealed class ToolRunTests : IDisposable
         Assert.True(File.Exists(mine));
         Assert.False(File.Exists(into));
 
-        // The same door passes the user's own delete (not run here: it would reach the Recycle Bin).
-        Assert.Null(ToolDoor.WriteCheck(file, [file]));
+        // The same door passes the user's own delete, carried out by the test's own delete in the shell's place (the
+        // look at 1730bc60), never the user's Recycle Bin.
+        FileOperations.DeleteInTests = paths =>
+        {
+            foreach (var path in paths)
+            {
+                File.Delete(path);
+            }
+
+            return null;
+        };
+        try
+        {
+            Assert.Null(await FileOperations.DeleteToRecycleBinAsync([file]));
+            Assert.False(File.Exists(file));
+            Assert.Equal(ToolDoor.Refusal(Door.WriteFile), await InRun(ToolRunState.Unasked, () => FileOperations.DeleteToRecycleBinAsync([mine])));
+            Assert.True(File.Exists(mine));
+        }
+        finally
+        {
+            FileOperations.DeleteInTests = null;
+        }
+    }
+
+    [Theory]
+    [InlineData(ToolRunState.Allowed)]
+    [InlineData(ToolRunState.Unasked)]
+    public void A_compress_never_reads_a_place_no_tool_reaches(ToolRunState state)
+    {
+        // The look at 1730bc60, M1: the settings folder compressed into a zip, or a project with its .git folder, is
+        // refused before anything is written, in the words of the place's rule; the user's own compress goes on.
+        File.WriteAllText(Path.Combine(_settings, "consent.json"), "{}");
+        var project = Directory.CreateDirectory(Path.Combine(_folder.Path, "project")).FullName;
+        File.WriteAllText(Path.Combine(project, "notes.md"), "x");
+        var git = Directory.CreateDirectory(Path.Combine(project, ".git")).FullName;
+        File.WriteAllText(Path.Combine(git, "config"), "[core]");
+
+        var refused = Assert.Throws<UnauthorizedAccessException>(() => InRun(state, () => Archives.Compress([_settings], _folder.Path)));
+        Assert.Equal(ToolPaths.Words(_settings, 0), refused.Message);
+        refused = Assert.Throws<UnauthorizedAccessException>(() => InRun(state, () => Archives.Compress([project], _folder.Path)));
+        Assert.Equal(ToolPaths.Words(git, 2), refused.Message);
+        Assert.Empty(Directory.GetFiles(_folder.Path, "*.zip"));
+
+        Assert.EndsWith("project.zip", Archives.Compress([project], _folder.Path), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(".git/config", ".git", 2)]
+    [InlineData(".claude/settings.json", ".claude", 1)]
+    [InlineData("CLAUDE.md", "CLAUDE.md", 4)]
+    [InlineData("sub/.mcp.json", @"sub\.mcp.json", 3)]
+    public void An_extract_never_plants_a_file_a_program_obeys(string entryName, string refusedPart, int rule)
+    {
+        // The look at 1730bc60, M1: every entry's destination is judged before anything is written, in an allowed run.
+        var zip = Path.Combine(_folder.Path, "parts.zip");
+        using (var archive = System.IO.Compression.ZipFile.Open(zip, System.IO.Compression.ZipArchiveMode.Create))
+        {
+            archive.CreateEntry("readme.txt");
+            archive.CreateEntry(entryName);
+        }
+
+        var refused = Assert.Throws<UnauthorizedAccessException>(() => InRun(ToolRunState.Allowed, () => Archives.Extract(zip, _folder.Path)));
+        var landed = Path.Combine(_folder.Path, "parts", entryName.Replace('/', Path.DirectorySeparatorChar));
+        Assert.Equal(ToolPaths.Words(landed, rule), refused.Message);
+        Assert.Contains(refusedPart, refused.Message, StringComparison.Ordinal);
+        Assert.False(Directory.Exists(Path.Combine(_folder.Path, "parts")));
+
+        // The user's own extract writes it.
+        Assert.True(File.Exists(Path.Combine(Archives.Extract(zip, _folder.Path), entryName.Replace('/', Path.DirectorySeparatorChar))));
     }
 
     [Fact]

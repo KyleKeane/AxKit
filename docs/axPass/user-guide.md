@@ -116,7 +116,9 @@ Each menu with its commands and their keys, as the window lists them:
 - AI tools such as Claude Code cannot see an axPass window or run its commands, and none can start axPass, unless
   you open that window to them yourself: Session, Open this window to axKit Tools, which asks first
   and lasts until you choose Session, Close this window to axKit Tools or close the window (every start begins closed, and
-  Read on for all apps leaves it closed). Even then a password is never shown to them.
+  Read on for all apps leaves it closed; Windows locking or a switch to another user closes it too). Even then a
+  password is never shown to them, they never run Copy user name or Copy password, and a change they ask for (New
+  entry, New group, Rename, Change) is asked of you first.
 
 ## Filter and sort
 

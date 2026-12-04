@@ -106,7 +106,7 @@ public sealed class MCPForm : ItemForm
         _serverMenu.DropDownItems.Add(Item("Se&lect or deselect", SelectRow, SelectionKeys.Select, CommandMark.Change));
         _serverMenu.DropDownItems.Add(Item("Select to &here", SelectToHere, SelectionKeys.SelectTo, CommandMark.Change));
 
-        Add(_itemMenu, new Command("&Call, or fetch the prompt", BundleKeys.MainAction, CallSelected) { When = NotRenaming, Mark = CommandMark.Act });
+        Add(_itemMenu, new Command("&Call, or fetch the prompt", BundleKeys.MainAction, CallSelected) { When = NotRenaming, Mark = CommandMark.Act, Payload = CallPayload });
         _itemMenu.DropDownItems.Add(Item("&Open its arguments", OpenSelected, ItemKeys.Open, CommandMark.Open));
         _itemMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
         Add(_itemMenu, new Command("The last result as &JSON", AxMCPKeys.LastResult, OpenLastResult) { When = NotRenaming, Mark = CommandMark.Open });
@@ -775,6 +775,29 @@ public sealed class MCPForm : ItemForm
             default:
                 Refuse("Select a tool or a prompt first");
                 break;
+        }
+    }
+
+    /// <summary>
+    /// What Call sends, for the question an AI tool's run asks (docs/axKit/mcp.md MC-7.3a): the selected tool or prompt
+    /// with every argument as the JSON that goes, from the same document <see cref="CallTool"/> reads; the reason in
+    /// words when the arguments are not JSON or a required one is missing (nothing is sent then).
+    /// </summary>
+    private string CallPayload()
+    {
+        var row = SelectedRow();
+        try
+        {
+            return row?.Tag switch
+            {
+                ServerTool tool => AxKit.Core.Mcp.McpRun.SentCall("tool", tool.Name, ArgumentFields.ToArguments(ArgumentsFor(row.Key, () => ArgumentFields.ForTool(tool))).ToJsonString()),
+                ServerPrompt prompt => AxKit.Core.Mcp.McpRun.SentCall("prompt", prompt.Name, ArgumentFields.ToPromptArguments(ArgumentsFor(row.Key, () => ArgumentFields.ForPrompt(prompt))).ToJsonString()),
+                _ => "nothing: no tool or prompt is selected",
+            };
+        }
+        catch (JsonException ex)
+        {
+            return "nothing: the arguments are not JSON, " + ex.Message;
         }
     }
 

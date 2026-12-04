@@ -1311,6 +1311,11 @@ Steps and keys: `docs/axKit/workflows/ai-tools.md` (in Claude's working folder: 
     - Decline an AI tool's request to open a repository's file in an editor
 13. **Keep your settings and your files from an AI tool's run unless you say yes**
     - Decline an AI tool's request to save the file
+14. **Hear a command an AI tool runs in a window behind the one you are in**
+    - Hear a change an AI tool runs in a window behind the one you are in
+15. **Choose whether axClip's history stays when you open it to axKit Tools**
+    - Keep the clipboard history when you open axClip to axKit Tools
+    - Clear the clipboard history as you open axClip to axKit Tools
 
 ## NVDA only
 

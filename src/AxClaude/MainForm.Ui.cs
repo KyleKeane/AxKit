@@ -52,13 +52,14 @@ internal sealed partial class MainForm
         // The process first (FR-1.8), then the turn.
         Add(claude, new Command("Force Claude to res&tart", AxClaudeKeys.RestartClaude, RestartProgram) { Mark = CommandMark.Act });
         claude.DropDownItems.Add(new ToolStripSeparator());
-        claude.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Send &message", null, (_, _) => SendInput()) { ShortcutKeyDisplayString = "Enter in the message field" }, CommandMark.Act));
+        // What it sends, as the question for an AI tool's run says it (docs/axKit/mcp.md MC-7.3a): the field's text as SendInput takes it.
+        claude.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Send &message", null, (_, _) => SendInput()) { ShortcutKeyDisplayString = "Enter in the message field" }, CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(Input.Text.Replace("\r\n", "\n").Trim())));
         // Ctrl+Enter, the bundle's main action (AX-8.10 rule 3), sends the message from the field as Enter does: the
         // console window's command, named by SendFieldName.
-        Add(claude, new Command("Send &queued messages now", AxClaudeKeys.SendNow, SendNow) { Mark = CommandMark.Act });
+        Add(claude, new Command("Send &queued messages now", AxClaudeKeys.SendNow, SendNow) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentKey("Ctrl+X Ctrl+S, which makes Claude take up a message it holds") });
         // The interrupt key (FR-2.3). Ctrl+Escape opens the Start menu and never reaches the app.
-        Add(claude, new Command("&Interrupt", AxClaudeKeys.Interrupt, Interrupt) { Mark = CommandMark.Act });
-        Add(claude, new Command("Next &permission mode", AxClaudeKeys.NextPermissionMode, NextPermissionMode) { Mark = CommandMark.Act });
+        Add(claude, new Command("&Interrupt", AxClaudeKeys.Interrupt, Interrupt) { Mark = CommandMark.Act, Payload = () => "the interrupt, which stops what Claude Code is doing" });
+        Add(claude, new Command("Next &permission mode", AxClaudeKeys.NextPermissionMode, NextPermissionMode) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentKey("Shift+Tab, which moves Claude Code to its next permission mode") });
         // FR-14.3: Choose the model, Choose the effort: Claude Code's own pickers, from ClaudeCodeSettings.
         AddClaudeCodeCommands(claude);
         // FR-7.10: on demand, the number of things running in the background and each agent by type and description.
@@ -69,13 +70,13 @@ internal sealed partial class MainForm
         // message field. The sequences are ClaudeCodeKeys' (rule 12).
         var sendKey = new ToolStripMenuItem("Send &key");
         // Without a key since 2026-11-26 (Ctrl+Shift+C until then): Interrupt is Ctrl+I, and this stays in the palette.
-        Add(sendKey, new Command("Ctrl+&C", Keys.None, () => SendKey(ClaudeCodeKeys.CtrlC)) { Mark = CommandMark.Act });
-        sendKey.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Ctrl+&D", null, (_, _) => SendKey(ClaudeCodeKeys.CtrlD)), CommandMark.Act));
-        sendKey.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Tab", null, (_, _) => SendKey(ClaudeCodeKeys.Tab)), CommandMark.Act));
-        sendKey.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Up", null, (_, _) => SendKey(ClaudeCodeKeys.Up)), CommandMark.Act));
-        sendKey.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Do&wn", null, (_, _) => SendKey(ClaudeCodeKeys.Down)), CommandMark.Act));
-        sendKey.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Shift+Up", null, (_, _) => SendKey(ClaudeCodeKeys.ShiftUp)), CommandMark.Act));
-        sendKey.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("S&hift+Down", null, (_, _) => SendKey(ClaudeCodeKeys.ShiftDown)), CommandMark.Act));
+        Add(sendKey, new Command("Ctrl+&C", Keys.None, () => SendKey(ClaudeCodeKeys.CtrlC)) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentKey("Ctrl+C") });
+        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Ctrl+&D", null, (_, _) => SendKey(ClaudeCodeKeys.CtrlD)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Ctrl+D")));
+        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("&Tab", null, (_, _) => SendKey(ClaudeCodeKeys.Tab)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Tab")));
+        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("&Up", null, (_, _) => SendKey(ClaudeCodeKeys.Up)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Up")));
+        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Do&wn", null, (_, _) => SendKey(ClaudeCodeKeys.Down)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Down")));
+        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("&Shift+Up", null, (_, _) => SendKey(ClaudeCodeKeys.ShiftUp)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Shift+Up")));
+        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("S&hift+Down", null, (_, _) => SendKey(ClaudeCodeKeys.ShiftDown)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Shift+Down")));
         claude.DropDownItems.Add(sendKey);
 
         var navigate = new ToolStripMenuItem();

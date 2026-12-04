@@ -849,6 +849,34 @@ nothing was heard. Still owed:
    first answer, and after the last answer "Review done" comes after the answer's own words, not over them.
 3. By ear, step 2: the window started on an item's file says "1 item is due" after the title and the line.
 
+## Owed: the lock-down's round 2, what the user hears and is shown (2026-12-03)
+
+A tool's run of a command that sends something on is asked with what it sends ("It sends: ..." in the list's name,
+"# What it sends" in the explanation), and that question is withheld from the tools; a change run for a tool in a
+window behind is said in the axKit window in front ("axTerminal, work: Clear transcript, run by Claude") or not done;
+axClip's door asks whether to clear its history first; a sensitive window's door closes when Windows locks; Quote this
+line and its kin are act (`docs/axKit/mcp.md` MC-7.3a, MC-7.5a, MC-4.6). `tests/scripts/mcp/06-console-text.txt`,
+`09-sensitive-door.txt`, `14-said-in-front.txt` (the run's window highest in Z order standing for the one in front)
+and `15-axclip-door-history.txt` play them on the hidden desktop; nothing was heard. Still owed:
+
+1. By ear, in axTerminal with axKit Tools able to control it: an AI tool runs Send without recording with
+   "Write-Output hello" typed; the question's name is heard with "It sends: Write-Output hello" before the caution, F7
+   gives the line whole, Explain shows "# What it sends"; No leaves the field as it was.
+2. By ear: the same run while the field is changed before Yes: "Send without recording not run: what it would send
+   changed".
+3. By ear, two axKit windows: the user in axDown, an AI tool runs Clear transcript in an axTerminal behind; axDown says
+   "axTerminal, ...: Clear transcript, run by Claude" without cutting off what it was saying, and the focus stays.
+4. By ear: the same with Notepad in front: nothing runs, and the tool is told "Not done: no axKit window is in front,
+   so the user would not hear it." (the hidden desktop has no foreground of its own, so this is not scripted).
+5. By ear, axClip with a few copies kept: Session, Open this window to axKit Tools; the count heard in the notice, the
+   answers starting on "Clear the history, then open for Read"; Enter clears and opens, "Clipboard history cleared"
+   heard whole before "axClip, axKit Tools: read"; a copy made while the notice waits brings "The history changed
+   while you were asked: ..." (the last not scripted).
+6. By ear: axPass or axClip open to the tools, Windows+L, sign in again: the door is closed (the Session menu offers
+   Open this window to axKit Tools again) and the log says "The door to axKit Tools closed: Windows locked".
+7. By ear, axClaude: Quote this line in the message, run by a tool, is asked first and its question says "nothing yet;
+   it puts this line into the field, which your next Enter sends: ...".
+
 ## Owed: the lock-down of axKit Tools, its questions and refusals (2026-12-03)
 
 A program that comes through axKit Tools does without a question only what views the window and what Ctrl+Z undoes

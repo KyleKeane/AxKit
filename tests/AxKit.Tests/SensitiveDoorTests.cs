@@ -52,11 +52,14 @@ public sealed partial class SensitiveDoorTests
 
         // Inside OpenThisWindow's local Open, and Open called only by the actions of its notice's two answers.
         var setup = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AiToolsSetup.cs")).ReplaceLineEndings("\n");
-        var start = setup.IndexOf("public void OpenThisWindow()", StringComparison.Ordinal);
+        // The notice is the private overload's, which the menu's OpenThisWindow() calls and which calls itself again
+        // when the count of what the window holds changed before the answer (the lock-down, round 2, point 3).
+        Assert.Contains("public void OpenThisWindow() => OpenThisWindow(changed: null);", setup, StringComparison.Ordinal);
+        var start = setup.IndexOf("private void OpenThisWindow(string? changed)", StringComparison.Ordinal);
         var end = setup.IndexOf("\n    }\n", start, StringComparison.Ordinal);
         var body = setup[start..end];
-        var local = body.IndexOf("void Open(ToolsAccess access)", StringComparison.Ordinal);
-        Assert.True(local >= 0, "OpenThisWindow opens the door in its local function Open(ToolsAccess access)");
+        var local = body.IndexOf("void Open(ToolsAccess access, bool clear)", StringComparison.Ordinal);
+        Assert.True(local >= 0, "OpenThisWindow opens the door in its local function Open(ToolsAccess access, bool clear)");
         var localEnd = body.IndexOf("\n        }\n", local, StringComparison.Ordinal);
         var localBody = body[local..localEnd];
         Assert.Contains(Name + "(", localBody, StringComparison.Ordinal);
@@ -65,11 +68,14 @@ public sealed partial class SensitiveDoorTests
         Assert.Contains("new Notice(\"Open this window to axKit Tools?\"", body, StringComparison.Ordinal);
         // The local's every use but its declaration, a call or a method group, is one of the two answers' lambdas (the
         // notice's title, "Open this window ...", is a text).
+        // The two plain answers, and the four of a window that holds items (axClip's history).
         var opens = Regex.Matches(outside, @"\bOpen\b(?! this window)").Select(match => outside[Math.Max(0, match.Index - 6)..Math.Min(outside.Length, match.Index + 30)]).ToList();
-        Assert.Equal(2, opens.Count);
+        Assert.Equal(6, opens.Count);
         Assert.All(opens, open => Assert.Contains("() => Open(ToolsAccess.", open, StringComparison.Ordinal));
-        Assert.Contains("() => Open(ToolsAccess.Read)", outside, StringComparison.Ordinal);
-        Assert.Contains("() => Open(ToolsAccess.ReadAndControl)", outside, StringComparison.Ordinal);
+        Assert.Contains("() => Open(ToolsAccess.Read, clear: false)", outside, StringComparison.Ordinal);
+        Assert.Contains("() => Open(ToolsAccess.ReadAndControl, clear: false)", outside, StringComparison.Ordinal);
+        Assert.Contains("() => Open(ToolsAccess.Read, clear: true)", outside, StringComparison.Ordinal);
+        Assert.Contains("() => Open(ToolsAccess.ReadAndControl, clear: true)", outside, StringComparison.Ordinal);
 
         // And OpenThisWindow from the Session menu's item alone, by a call or a method group.
         var menuUses = new List<string>();
@@ -78,7 +84,9 @@ public sealed partial class SensitiveDoorTests
             foreach (var line in File.ReadAllLines(file))
             {
                 var code = line.TrimStart();
-                if (!code.StartsWith("//", StringComparison.Ordinal) && !code.StartsWith("public void OpenThisWindow()", StringComparison.Ordinal) && Regex.IsMatch(line, @"\bOpenThisWindow\b"))
+                if (!code.StartsWith("//", StringComparison.Ordinal) && !code.StartsWith("public void OpenThisWindow()", StringComparison.Ordinal)
+                    && !code.StartsWith("private void OpenThisWindow(string? changed)", StringComparison.Ordinal)
+                    && !code.StartsWith("OpenThisWindow(McpAccess.HeldChanged(", StringComparison.Ordinal) && Regex.IsMatch(line, @"\bOpenThisWindow\b"))
                 {
                     menuUses.Add($"{Path.GetRelativePath(root, file)}: {code}");
                 }
@@ -172,7 +180,8 @@ public sealed partial class SensitiveDoorTests
         var start = hotkey.IndexOf("protected void HideWindow(", StringComparison.Ordinal);
         var end = hotkey.IndexOf("\n    }\n", start, StringComparison.Ordinal);
         var body = hotkey[start..end];
-        var close = body.IndexOf("CloseSensitiveDoor();", StringComparison.Ordinal);
+        // Through the one close with its log line (the lock-down, round 2, point 4a: the same words as Windows' lock).
+        var close = body.IndexOf("CloseSensitiveDoorFor(\"the window hid\");", StringComparison.Ordinal);
         Assert.True(close >= 0, "HotkeyForm.HideWindow closes a sensitive window's door");
         Assert.True(close < body.IndexOf("Hide();", StringComparison.Ordinal), "the door closes before the window hides");
         Assert.Single(Regex.Matches(hotkey, @"(?<![A-Za-z])Hide\(\);"));

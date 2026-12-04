@@ -111,8 +111,10 @@ public sealed partial class PassForm : ItemForm
         // Actions: what acts on the database as a whole, the same wherever the focus is (AX-9.1); Context holds what
         // acts on the group, the entry or the field the focus is on (AX-9.11, B-19).
         var actions = new ToolStripMenuItem("");
-        actions.DropDownItems.Add(Item("New &entry...", NewItem, ItemKeys.New, CommandMark.Change));
-        actions.DropDownItems.Add(Item("New &group...", NewList, ItemKeys.NewList, CommandMark.Change));
+        // A change of the database asks first for axKit Tools, the entry named and never a secret shown (the lock-down,
+        // round 2, point 3): act, here and for Rename and Change.
+        actions.DropDownItems.Add(Item("New &entry...", NewItem, ItemKeys.New, CommandMark.Act));
+        actions.DropDownItems.Add(Item("New &group...", NewList, ItemKeys.NewList, CommandMark.Act));
         actions.DropDownItems.Add(new ToolStripSeparator());
         actions.DropDownItems.Add(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Change));
         // The bundle's selection (AX-8.16, PW-6.4a): Space selects an entry, and Delete then moves the selected to the Recycle Bin.
@@ -125,8 +127,10 @@ public sealed partial class PassForm : ItemForm
         _groupMenu.DropDownItems.Add(Item("To the &Recycle Bin", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act));
 
         _entryMenu.DropDownItems.Add(Item("&Open its fields", OpenSelected, ItemKeys.Open, CommandMark.Open));
-        Add(_entryMenu, new Command("Copy &user name", AxPassKeys.CopyUserName, CopyUserName) { When = NotRenaming, Mark = CommandMark.Act });
-        Add(_entryMenu, new Command("Copy &password", AxPassKeys.CopyPassword, CopyPassword) { When = NotRenaming, Mark = CommandMark.Act });
+        // Never for axKit Tools, whatever the door (MC-4.1; the lock-down, round 2, point 3): a copy of a protected field
+        // puts it where any program reads it.
+        CommandPalette.NeverForAiTools(Add(_entryMenu, new Command("Copy &user name", AxPassKeys.CopyUserName, CopyUserName) { When = NotRenaming, Mark = CommandMark.Act }));
+        CommandPalette.NeverForAiTools(Add(_entryMenu, new Command("Copy &password", AxPassKeys.CopyPassword, CopyPassword) { When = NotRenaming, Mark = CommandMark.Act }));
         // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Copy password, on an entry of an unlocked
         // database (the maintainer, 2026-11-26); anywhere else it plays the edge sound.
         // The condition only looks (the review of 2026-11-27): it is asked whenever the keys are listed, for F1, the
@@ -134,17 +138,17 @@ public sealed partial class PassForm : ItemForm
         AddKey(new Command("Copy password", BundleKeys.MainAction, CopyPassword) { When = () => NotRenaming() && _password is not null && SelectedRow() is { Tag: PassNode { IsGroup: false } }, Mark = CommandMark.Act });
         Add(_entryMenu, new Command("Open U&RL", AxPassKeys.OpenUrl, OpenEntryUrl) { When = NotRenaming, Mark = CommandMark.Act });
         _entryMenu.DropDownItems.Add(Item("Read in &full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
-        _entryMenu.DropDownItems.Add(Item("Rena&me", RenameSelected, ItemKeys.Rename, CommandMark.Change));
+        _entryMenu.DropDownItems.Add(Item("Rena&me", RenameSelected, ItemKeys.Rename, CommandMark.Act));
         Add(_entryMenu, new Command("Move to a gr&oup...", AxPassKeys.MoveEntry, MoveEntry) { When = InNavigator, Mark = CommandMark.Change });
         _entryMenu.DropDownItems.Add(Item("To the Recycle &Bin", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act));
         _entryMenu.DropDownItems.Add(new ToolStripSeparator());
         _entryMenu.DropDownItems.Add(Item("&Select or deselect", SelectRow, SelectionKeys.Select, CommandMark.Change));
         _entryMenu.DropDownItems.Add(Item("Select to &here", SelectToHere, SelectionKeys.SelectTo, CommandMark.Change));
 
-        _fieldMenu.DropDownItems.Add(Item("&Change...", ChangeField, ItemKeys.Open, CommandMark.Change));
+        _fieldMenu.DropDownItems.Add(Item("&Change...", ChangeField, ItemKeys.Open, CommandMark.Act));
         _fieldMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
-        _fieldMenu.DropDownItems.Add(Item("Copy &user name", CopyUserName, AxPassKeys.CopyUserName, CommandMark.Act));
-        _fieldMenu.DropDownItems.Add(Item("Copy &password", CopyPassword, AxPassKeys.CopyPassword, CommandMark.Act));
+        _fieldMenu.DropDownItems.Add(CommandPalette.NeverForAiTools(Item("Copy &user name", CopyUserName, AxPassKeys.CopyUserName, CommandMark.Act)));
+        _fieldMenu.DropDownItems.Add(CommandPalette.NeverForAiTools(Item("Copy &password", CopyPassword, AxPassKeys.CopyPassword, CommandMark.Act)));
 
         var lockAfter = new ToolStripMenuItem("&Lock after");
         ChoiceItems<int> lockChoices = null!;

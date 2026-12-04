@@ -30,7 +30,10 @@ The WinForms side of axClip, the clipboard history: a background process with on
    the closing look at 54fc94be, M1), so only the user's own hides close it, and the notice says so. Kept up so, the
    window is not on top of other programs and the program that came in front is the one a paste goes into
    (`AxKit.Core/HotkeyWindow`, the door's own open and close; the closing look at 322f76d5, M1 and L2). Nothing here
-   opens it, and nothing here hides the window but through `HideWindow` (`SensitiveDoorTests`).
+   opens it, and nothing here hides the window but through `HideWindow` (`SensitiveDoorTests`). Since round 2 of the
+   lock-down (2026-12-03): `ClipForm.HoldingAtDoor` names the history to the door's notice, whose answers clear it
+   first through `ClearNow` (the same clearing as Clear history, without its question) or keep it; Clear history and
+   Remove this item are `CommandPalette.NeverForAiTools`; Paste declares what it sends (`CommandPalette.Carrying`).
 
 ## Gotchas
 

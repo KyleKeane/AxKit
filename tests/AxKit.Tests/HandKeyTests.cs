@@ -24,7 +24,8 @@ public sealed partial class HandKeyTests
         ["src/AxClaude/MainForm.Model.cs"] = 1,
         ["src/AxClaude/MainForm.NewSession.cs"] = 1,
         ["src/AxClaude/MainForm.PutAway.cs"] = 1,
-        ["src/AxClaude/MainForm.Ui.cs"] = 2,
+        // Two of axKit's, and seven of Claude Code's own keys that the run's question names as what goes (MC-7.3a): Shift+Tab, Ctrl+X Ctrl+S, the Send key items. Not keys of axKit's tables.
+        ["src/AxClaude/MainForm.Ui.cs"] = 9,
         ["src/AxClip/HelpText.cs"] = 1,
         ["src/AxDown/HelpText.cs"] = 5,
         ["src/AxGit/HelpText.cs"] = 7,
@@ -60,7 +61,8 @@ public sealed partial class HandKeyTests
         ["src/AxTemplate/HelpText.cs"] = 3,
         ["src/AxTerminal/HelpText.cs"] = 15,
         ["src/AxTerminal/TerminalForm.NewShell.cs"] = 1,
-        ["src/AxTerminal/TerminalForm.Ui.cs"] = 2,
+        // Two of axKit's, and the shell's own Ctrl+C and Ctrl+D that the run's question names as what goes (MC-7.3a).
+        ["src/AxTerminal/TerminalForm.Ui.cs"] = 4,
     };
 
     /// <summary>The key tables and the code that writes a key's name from its value: the one place a key is typed.</summary>

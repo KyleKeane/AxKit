@@ -119,7 +119,9 @@ public static class McpBroker
             // refuses one that is empty or too long (McpReport.Refusal, the window's since 2026-12-02); nothing is sent
             // by the tool. A sensitive window refuses every draft (McpReport.SensitiveRefusal), so it is passed over
             // here (the closing look at 54fc94be, L6): until then an open axClip in front took every draft and refused it.
-            if (Windows().FirstOrDefault(window => Dispatch.ByName(window.App) is { Sensitive: false }) is not { } newest)
+            // Since the lock-down, round 2 (point 4): a draft fills the window's form, which needs control, so the window is
+            // the newest whose app's control is on; the window asks it again itself.
+            if (Windows().FirstOrDefault(window => Dispatch.ByName(window.App) is { Sensitive: false } app && McpAccess.Of(app.Verb) == ToolsAccess.ReadAndControl) is not { } newest)
             {
                 return new McpResult(McpReport.NoWindow, true);
             }

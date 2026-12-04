@@ -460,10 +460,7 @@ public abstract class HotkeyForm : AxKitForm
         // the window closes: its notice says it lasts until then, and a hidden axClip runs from sign-in to sign-out.
         // Nothing more is said: every hide is the user's own while the door is open (the automatic hide when another
         // program comes to the front waits for it to close, HideIfAnotherProgramIsInFront), and the notice said so.
-        if (SensitiveDoorOpen)
-        {
-            CloseSensitiveDoor();
-        }
+        CloseSensitiveDoorFor("the window hid");
 
         _speak.Stop();
         if (NoticeOpen)

@@ -52,7 +52,7 @@ public static class McpReport
     /// a standard window whose door is closed is not found (the closing look at 322f76d5, L6: the words named only the
     /// first).
     /// </summary>
-    public const string NoWindow = "No window can take a draft: open an axKit window that is not a sensitive app's and that axKit Tools can read.";
+    public const string NoWindow = "No window can take a draft: open an axKit window that is not a sensitive app's and that axKit Tools can control.";
 
     /// <summary>What the tool answers once the form is open: nothing is sent, and the user decides.</summary>
     public const string Opened = "The report form is open in the axKit window with your draft. Nothing is sent: the user reads it, changes it if they like, and sends it with Send, or cancels. Say that it waits there, and end your turn.";

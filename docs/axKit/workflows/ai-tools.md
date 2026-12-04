@@ -284,3 +284,31 @@ Starts with: Open axJSON with the file data.json.
 2. Press Escape.
     You hear: Save not run.
 3. Close the window.
+
+## Hear a command an AI tool runs in a window behind the one you are in
+
+Starts with: Open axTerminal with the folder myproject.
+
+### Hear a change an AI tool runs in a window behind the one you are in
+
+1. Open axTemplate.
+2. Ask Claude to run the command Clear transcript.
+    The tool answers with ran: Clear transcript.
+    You hear: Clear transcript, run by axAutomate.
+
+## Choose whether axClip's history stays when you open it to axKit Tools
+
+Starts with: Open axClip.
+
+### Keep the clipboard history when you open axClip to axKit Tools
+
+1. Choose Open this window to axKit Tools in the Session menu.
+2. Press Alt+K.
+    You hear: axClip, axKit Tools: read.
+
+### Clear the clipboard history as you open axClip to axKit Tools
+
+1. Choose Open this window to axKit Tools in the Session menu.
+2. Press Enter.
+    You hear: Clipboard history cleared.
+    You hear: axClip, axKit Tools: read.

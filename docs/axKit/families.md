@@ -77,9 +77,9 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2291 in 
 - `navigation`, the Navigation menu: Go somewhere in what the window holds: find, the next heading, link or list, go to a line, a bookmark, the next file.
   - 143 commands in 19 apps: read 108, open 34, change 1.
 - `actions`, the Actions menu: Do something with the whole of what the window holds: undo and redo, run, push and pull, a new item, interrupt.
-  - 151 commands in 19 apps: read 13, open 7, change 83, act 48.
+  - 151 commands in 19 apps: read 13, open 7, change 81, act 50.
 - `context`, the Context menu: Do something with the one thing the focus is on: copy, cut, paste, rename, delete, open, information. Shift+F10 and Ctrl+Period open it.
-  - 123 commands in 19 apps: read 17, open 21, change 32, act 53.
+  - 123 commands in 19 apps: read 17, open 21, change 28, act 57.
 - `options`, the Options menu: Settings, each said with its new state: text, speech, sounds, announcements, what happens when something is done.
   - 420 commands in 19 apps: read 1, open 82, change 296, act 41.
 - `window`, the Window menu: The other windows of axKit: a new window of any app, close all windows, say the status.

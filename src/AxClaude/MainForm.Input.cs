@@ -123,8 +123,10 @@ internal sealed partial class MainForm
     private void SendInput()
     {
         // What Claude Code asks is answered by the user alone, on either source (ToolDoor.QuestionCheck; the look at
-        // 6da8155d, L6): in a run through axKit Tools nothing typed goes while Claude Code waits on a question.
-        if (_model.PromptPending && ToolDoor.QuestionCheck() is not null)
+        // 6da8155d, L6): in a run through axKit Tools nothing typed goes while Claude Code waits on a question, nor
+        // while one on the screen is not yet put to the user (ProgramAsks; the lock-down, round 2, point 1: an empty
+        // line sent then was a bare Enter on whatever the screen showed).
+        if (ProgramAsks && ToolDoor.QuestionCheck() is not null)
         {
             return;
         }

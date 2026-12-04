@@ -224,6 +224,47 @@ public static class McpAccess
     /// </summary>
     public const string Explanation = "axKit Tools let programs running as you read or control this window through axKit; axKit cannot speak for other ways a program might watch your screen.";
 
+    /// <summary>
+    /// What a sensitive window's door notice says of what the window holds that a program could read (the lock-down,
+    /// round 2, point 3; the maintainer, 2026-12-03, for axClip's history): "The history holds 14 items; a program can
+    /// read every one."; null when it holds none, and the notice is the other sensitive apps'.
+    /// </summary>
+    public static string? HeldAtDoor(string noun, int count) => count switch
+    {
+        <= 0 => null,
+        1 => $"The {noun} holds 1 item; a program can read it.",
+        _ => $"The {noun} holds {count} items; a program can read every one.",
+    };
+
+    /// <summary>
+    /// The door notice's answers while the window holds <paramref name="count"/> items, one list that starts on the
+    /// first, the clearing first (the maintainer's words, 2026-12-03): clear then open for Read, keep and open for Read,
+    /// clear then open for Read and control, keep and open for Read and control. With none, the two plain answers of
+    /// every sensitive app, Read and Read and control. Escape, the notice's Cancel, opens nothing and clears nothing.
+    /// Each is a button's text with its letter (an ampersand before it, not read): Alt+R and Alt+A keep the letters of the
+    /// plain notice and clear first, the safe side; Alt+K and Alt+O keep the history.
+    /// </summary>
+    public static IReadOnlyList<string> DoorAnswers(string noun, int count)
+    {
+        if (count <= 0)
+        {
+            return ["&Read", "Read &and control"];
+        }
+
+        var kept = count == 1 ? "Keep the 1 item" : $"Keep the {count} items";
+        return
+        [
+            $"Clear the {noun}, then open for &Read",
+            $"&{kept} and open for Read",
+            $"Clear the {noun}, then open for Read &and control",
+            $"{kept} and open for Read and c&ontrol",
+        ];
+    }
+
+    /// <summary>What the door notice says when the count changed between its opening and the answer: nothing was opened or cleared, and it asks again with the new count.</summary>
+    public static string HeldChanged(string noun, int before, int now) =>
+        $"The {noun} changed while you were asked: it held {before} {(before == 1 ? "item" : "items")} and holds {now} now. Nothing was opened or cleared; you are asked again.";
+
     /// <summary>What <see cref="Change"/> throws with when nothing was written: the callers put "was not changed" before it.</summary>
     public const string NotWritten = "the setting's file could not be opened a moment ago, so it is left as it was. Try again.";
 

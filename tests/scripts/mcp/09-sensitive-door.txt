@@ -86,7 +86,7 @@ mcp call axkit_window_run {"window":"{window}","command":"Connect to"}
 expect mcp error: axKit Tools cannot control axChatLocal, a sensitive app: only the user opens it for control, in its window: Session, Close this window to axKit Tools, then Session, Open this window to axKit Tools, Read and control.
 wait 3500
 mcp call axkit_draft_report {"text":"A draft that must not open here."}
-expect mcp error: No window can take a draft: open an axKit window that is not a sensitive app's and that axKit Tools can read.
+expect mcp error: No window can take a draft: open an axKit window that is not a sensitive app's and that axKit Tools can control.
 refuse state "notice":"Report
 
 # Check: A standard window open beside the sensitive one takes the draft
@@ -95,6 +95,10 @@ refuse state "notice":"Report
 # sensitive window shows none. Closed again, so that the steps below find axChatLocal's window alone.
 start calc
 expect focus Expression
+# A draft fills the window's report form, which needs control (the lock-down, round 2, point 4): on for axCalc, at
+# once since its read is on.
+menu axKit Tools can control this app
+expect said axCalc, axKit Tools: read and control
 use 1
 wait 3500
 mcp call axkit_draft_report {"text":"A draft for the window behind."}

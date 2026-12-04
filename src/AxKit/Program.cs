@@ -100,6 +100,13 @@ internal static class Program
 
         if (Runs.TryGetValue(launch.App, out var run))
         {
+            // A window a run through axKit Tools started judges its paths again where it opens them (the look at
+            // 1730bc60, L4): a place made a link meanwhile is refused, and the process ends with the reason in the log.
+            if (ToolDoor.JudgedAgainAtStart(launch.Arguments) is not null)
+            {
+                return;
+            }
+
             StartBackgroundApps(launch.App, launch.Arguments);
             // AX-1.6: the taskbar's id is the app's project name, AxKit.AxClaude and so on.
             SetAppId("AxKit." + Dispatch.Of(launch.App).Project);

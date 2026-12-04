@@ -89,6 +89,13 @@ public abstract partial class ConsoleForm
     /// </summary>
     protected void SwitchFolder(string folder)
     {
+        // A run through axKit Tools starts the program only in a place the judgement lets it reach, as the same list's
+        // "in new window" does (the look at 1730bc60, L5); the refusal is said by the door.
+        if (ToolDoor.PathCheck(folder) is not null)
+        {
+            return;
+        }
+
         if (!Directory.Exists(folder))
         {
             Fail("The folder no longer exists: " + folder);

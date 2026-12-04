@@ -34,7 +34,8 @@ Part of the notes of `src/AxKit.Forms` (the index is `src/AxKit.Forms/CLAUDE.md`
     - `ShowFind(TextBox)` with `FindNext`;
     - `ShowFind(Action<string>)` for a window with a search of its own (the transcripts);
     - `ShowFindInList` with `FindInList` (the next item whose name holds the text, wrapping once; from axFile on its second use, axMedia, 2026-10-22);
-    - and `ShowFindInNotice` with `FindInNotice` (Ctrl+F, F3 and Shift+F3 while a notice shows, AX-7.2: the Find notice in the notice's place, then the notice shown again from `Overlay.Shown` with the match selected in `Overlay.Body`).
+    - and `ShowFindInNotice` with `FindInNotice` (Ctrl+F, F3 and Shift+F3 while a notice shows, AX-7.2: the Find notice in the notice's place, then the notice shown again from `Overlay.Shown` with the match selected in `Overlay.Body`). Over a notice withheld from the AI tools (`Notice.NotForAiTools`, a payload question's explanation, mcp.md MC-7.3a) the Find notice is withheld too, and the text searched for there is not offered again in a Find that is not (2026-12-03).
+    - `After` and the menu timers carry the execution context of the call that set them (`Carried`), so an AI tool's call stays the tool's when its timer fires (mcp.md MC-7.0, round 2, 2026-12-03).
   - `AxKitForm.KeyTest.cs` (AX-8.12, 2026-11-15): Help, Diagnostics, Test a key, in every window.
     - `StartKeyTest` adds `KeyTestFilter`, a message filter that takes every keyboard message for the window or a control in it ahead of `ProcessCmdKey`, the menus and the controls, so nothing is carried out; `EndKeyTest` removes it and says "Key test ended" (Escape, `OnDeactivate`, the window hidden, `ShowNotice`, closing).
     - Each press once (the repeat bit) goes to `KeyTestSession` and `KeyTest.Describe`, both pure in `AxKit.Core/KeyTest.cs` and tested in `KeyTestTests`: Escape ending it at once and never named, a modifier alone on its release, the line "F9: Say the status".

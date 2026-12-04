@@ -175,6 +175,15 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   the window's memory, closed at every start: Session, Open this window to axKit Tools (T) asks first
   ("Open this window to axKit Tools?", Read, Read and control, Cancel), and only then does the window serve the
   tools; Session, Close this window to axKit Tools (T), every hiding of the window or Quit axClip closes it again.
+  While the history holds items (round 2 of the lock-down, 2026-12-03), the question says how many and that a program
+  can read every one ("The history holds 14 items; a program can read every one."), and its answers are four: Clear
+  the history, then open for Read; Keep the 14 items and open for Read; Clear the history, then open for Read and
+  control; Keep the 14 items and open for Read and control; then Cancel, with the letters R, K, A, O and C (Alt+R and
+  Alt+A clear first, as the plain notice's letters open). The list starts on the first, so Enter clears; with an empty history it asks as before. If the history changed while the question waited, nothing is
+  opened or cleared and the question comes again with the new count ("The history changed while you were asked: it
+  held 14 items and holds 15 now. Nothing was opened or cleared; you are asked again."). Clear history and Remove
+  this item are never run by an AI tool (MC-4.6): only the user removes from the history. Windows locking, a
+  switch of user or a remote session ending closes the door as a hiding does (MC-4.6).
   The hidings are Escape, Session, Hide, Alt+F4, the hotkey pressed while axClip is in front,
   the Window menu's Close all windows, a paste (Enter) and a copy without pasting (Shift+Enter); each closes the door without a word, since
   the user hid the window (the second look at 15d63a62, M1: until then hiding kept it open, and a window the user no

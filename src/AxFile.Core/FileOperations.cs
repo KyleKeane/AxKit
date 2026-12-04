@@ -346,6 +346,12 @@ public static class FileOperations
         _ => exception.Message.Replace("\r\n", " ").Replace('\n', ' ').Trim(),
     };
 
+    /// <summary>
+    /// A test's own delete in place of the shell's, asked after the door has passed, so that a test carries a delete out
+    /// without the user's Recycle Bin (the look at 1730bc60): the paths, and the reason or null. Null in the program.
+    /// </summary>
+    public static Func<IReadOnlyList<string>, string?>? DeleteInTests { get; set; }
+
     private static Task<string?> RunShellOperationAsync(uint function, IReadOnlyList<string> sources, IReadOnlyList<string>? destinations, string what) =>
         OnShellThreadAsync(() => RunShellOperation(function, sources, destinations, what));
 
@@ -383,6 +389,11 @@ public static class FileOperations
         if (ToolDoor.WriteCheck(sources[0], [.. sources, .. destinations ?? []]) is { } refused)
         {
             return refused;
+        }
+
+        if (function == FO_DELETE && DeleteInTests is { } delete)
+        {
+            return delete(sources);
         }
 
         var flags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI;

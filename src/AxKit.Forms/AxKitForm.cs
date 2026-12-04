@@ -627,6 +627,9 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     protected void After(int milliseconds, Action action)
     {
+        // A timer's tick carries no execution context, as an await and BeginInvoke do: what a tool's run schedules here
+        // runs as that run (ToolScope), and the doors ask it (the lock-down, round 2, point 4b; the look at c48220bd, L2).
+        var context = ExecutionContext.Capture();
         var timer = new System.Windows.Forms.Timer { Interval = Math.Max(1, milliseconds) };
         timer.Tick += (_, _) =>
         {
@@ -634,10 +637,22 @@ public abstract partial class AxKitForm : Form
             timer.Dispose();
             if (!IsDisposed)
             {
-                action();
+                Carried(context, action);
             }
         };
         timer.Start();
+    }
+
+    /// <summary>Runs <paramref name="action"/> in the execution context captured where its timer was started (<see cref="After"/>, <see cref="OpenBarMenu"/>), so that the run of axKit Tools it belongs to goes with it.</summary>
+    private static void Carried(ExecutionContext? context, Action action)
+    {
+        if (context is null)
+        {
+            action();
+            return;
+        }
+
+        ExecutionContext.Run(context, state => ((Action)state!)(), action);
     }
 
     /// <summary>
@@ -650,8 +665,11 @@ public abstract partial class AxKitForm : Form
     protected void OpenBarMenu(char letter)
     {
         var waited = 0;
+        // The run of axKit Tools this belongs to goes with the timer (After; the look at c48220bd, L2): the menu then
+        // opens from posted keys, which are the user's, as every key in the menu is.
+        var context = ExecutionContext.Capture();
         var timer = new System.Windows.Forms.Timer { Interval = 20 };
-        timer.Tick += (_, _) =>
+        timer.Tick += (_, _) => Carried(context, () =>
         {
             waited += timer.Interval;
             // Ctrl and the period key too (BundleKeys.ContextMenu, AX-8.15): with Ctrl down the letter is no letter.
@@ -669,7 +687,7 @@ public abstract partial class AxKitForm : Form
             PostMessage(Handle, WM_SYSCOMMAND, SC_KEYMENU, 0);
             PostMessage(Handle, WM_KEYDOWN, char.ToUpperInvariant(letter), 0);
             PostMessage(Handle, WM_KEYUP, char.ToUpperInvariant(letter), unchecked((nint)0xC0000001));
-        };
+        });
         timer.Start();
     }
 
@@ -693,8 +711,9 @@ public abstract partial class AxKitForm : Form
         // Once the keys that asked are up, as OpenBarMenu waits: F10 is itself the menu key, and its release closed a
         // menu shown at once (the second NVDA pass of 2026-11-24 heard nothing open).
         var waited = 0;
+        var context = ExecutionContext.Capture();
         var timer = new System.Windows.Forms.Timer { Interval = 20 };
-        timer.Tick += (_, _) =>
+        timer.Tick += (_, _) => Carried(context, () =>
         {
             waited += timer.Interval;
             if ((IsDown(VK_SHIFT) || IsDown(VK_F10) || IsDown(VK_APPS) || IsDown(VK_CONTROL) || IsDown(VK_OEM_PERIOD)) && waited < 3000)
@@ -715,7 +734,7 @@ public abstract partial class AxKitForm : Form
             var caret = box.GetPositionFromCharIndex(Math.Min(box.SelectionStart, Math.Max(0, box.TextLength - 1)));
             var at = box.PointToScreen(new Point(Math.Max(0, caret.X), Math.Max(0, caret.Y) + box.Font.Height));
             InModalLoop(() => NativeMenu.Choose(this, strip.Items.OfType<ToolStripMenuItem>().ToList(), at));
-        };
+        });
         timer.Start();
         return true;
     }
@@ -875,7 +894,8 @@ public abstract partial class AxKitForm : Form
             return;
         }
 
-        if (AppMessage.Receive(ref m) is { } handOver && TakeHandOver(handOver) is { } apply)
+        // A "said" is every window's own (MC-7.5a), taken before an app's hand-over, which may take every verb (axMedia).
+        if (AppMessage.Receive(ref m) is { } handOver && (handOver.Verb == AppMessage.Said ? SayHandedOver(handOver) : TakeHandOver(handOver)) is { } apply)
         {
             // Answered at once and applied after: the starting process waits on the answer, never on a read (AM-1.3).
             m.Result = 1;
@@ -891,6 +911,10 @@ public abstract partial class AxKitForm : Form
 
         base.WndProc(ref m);
     }
+
+    /// <summary>A "said" hand-over (<see cref="AppMessage.Said"/>): its one line said as this window's announcement, without interrupting; nothing for a message without one.</summary>
+    private Action? SayHandedOver(HandOver message) =>
+        message.Paths.Count == 1 && message.Paths[0].Trim().Length > 0 ? () => Announce(DisplayText.Visible(message.Paths[0]), false) : null;
 
     /// <summary>
     /// The keys of the whole window, which need no selection and no caret (AX-6.6a): the palette (F1 and Ctrl+Comma),
@@ -1248,6 +1272,11 @@ public abstract partial class AxKitForm : Form
 
         // The item carries the command's mark, for the AI tools, which read the menus (docs/axKit/app-kit.md AK-2.5).
         var item = Item(command.Label, () => Run(command), command.Key, command.Mark);
+        if (command.Payload is { } payload)
+        {
+            CommandPalette.Carrying(item, payload);
+        }
+
         _commandItems.AddOrUpdate(item, command);
         return item;
     }

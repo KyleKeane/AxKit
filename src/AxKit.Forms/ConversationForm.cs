@@ -531,7 +531,10 @@ public abstract class ConversationForm : AxKitForm
     {
         var view = _transcriptName.ToLowerInvariant();
         var menu = new ToolStripMenuItem();
-        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem(chooseText, null, (_, _) => Transcript.ChooseLine()) { ShortcutKeyDisplayString = $"Enter in the {view}" }, CommandMark.Change));
+        // Act, with the line in the question (the lock-down, round 2, point 4b; the look at c48220bd, L7): a tool that
+        // chose the line with Find would put words of its choice into the field the user's next Enter sends.
+        menu.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem(chooseText, null, (_, _) => Transcript.ChooseLine()) { ShortcutKeyDisplayString = $"Enter in the {view}" }, CommandMark.Act),
+            () => AxKit.Core.Mcp.McpRun.PutInField(WindowReading.CaretLine(Transcript))));
         var bookmark = Add(menu, new Command("&Bookmark this line", _keys.BookmarkLine, Transcript.ToggleBookmark) { Mark = CommandMark.Change });
         bookmark.ShortcutKeyDisplayString = $"{BundleKeys.Text(_keys.BookmarkLine)}, or {BundleKeys.Text(_keys.BookmarkToggle)} in the {view}";
         menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Copy the selection", null, (_, _) => Transcript.Copy()) { ShortcutKeyDisplayString = $"Ctrl+C in the {view}" }, CommandMark.Act));

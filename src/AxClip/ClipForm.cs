@@ -54,12 +54,14 @@ public sealed class ClipForm : HotkeyForm
         var clip = new ToolStripMenuItem();
         AddHideAndQuit(clip, AxClipKeys.Hide);
         var actions = new ToolStripMenuItem();
-        Add(actions, new Command("C&lear history...", AxClipKeys.ClearHistory, ClearHistory) { Mark = CommandMark.Act });
+        // Never for axKit Tools, whatever the door (the lock-down, round 2, point 3): the clearing and a removal have no
+        // undo. The door's own notice offers the clearing to the user (HoldingAtDoor).
+        CommandPalette.NeverForAiTools(Add(actions, new Command("C&lear history...", AxClipKeys.ClearHistory, ClearHistory) { Mark = CommandMark.Act }));
         var context = new ToolStripMenuItem();
-        Add(context, new Command("&Paste", AxClipKeys.Paste, Paste) { Mark = CommandMark.Act });
+        Add(context, new Command("&Paste", AxClipKeys.Paste, Paste) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentKey(BundleKeys.Text(Keys.Control | Keys.V)) + ", to the program that was in front, after the selected clip is put on the clipboard" });
         Add(context, new Command("&Copy without pasting", AxClipKeys.CopyOnly, CopyOnly) { Mark = CommandMark.Act });
         Add(context, new Command("&Read in full", AxClipKeys.ReadInFull, ReadInFull) { Mark = CommandMark.Read });
-        Add(context, new Command("Re&move", AxClipKeys.Remove, RemoveSelected) { Mark = CommandMark.Change });
+        CommandPalette.NeverForAiTools(Add(context, new Command("Re&move", AxClipKeys.Remove, RemoveSelected) { Mark = CommandMark.Change }));
 
         var options = new ToolStripMenuItem();
         options.DropDownItems.Add(HotkeyItem());
@@ -363,13 +365,22 @@ public sealed class ClipForm : HotkeyForm
             return;
         }
 
-        ShowNotice(Notice.Ask("Clear the clipboard history?", count == 1 ? "Its item cannot be brought back." : $"Its {count} items cannot be brought back.", "C&lear", () =>
-        {
-            _history.Clear();
-            Fill();
-            Announce("Clipboard history cleared", true);
-        }).ByUser());
+        ShowNotice(Notice.Ask("Clear the clipboard history?", count == 1 ? "Its item cannot be brought back." : $"Its {count} items cannot be brought back.", "C&lear", ClearNow).ByUser());
     }
+
+    /// <summary>The history emptied and said: Clear history's answer, and the door's own clearing before it opens (<see cref="HoldingAtDoor"/>).</summary>
+    private void ClearNow()
+    {
+        _history.Clear();
+        Fill();
+        Announce("Clipboard history cleared", true);
+    }
+
+    /// <summary>
+    /// What the door's notice asks about (the lock-down, round 2, point 3; the maintainer, 2026-12-03): the history's
+    /// count, read as the notice opens and again at the answer, and the window's own clearing, done before the door opens.
+    /// </summary>
+    protected override DoorHolding? HoldingAtDoor => new("history", () => _history.Items.Count, ClearNow);
 
     // ---- the clipboard's own calls (CP-3); the paste's keys are AxKit.Forms/KeySender (CP-D3) ----
 

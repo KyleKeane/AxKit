@@ -141,6 +141,27 @@ where they differ from this section, they hold (MC-6.7 and MC-7.7 name what was 
   (`UserSecret`), talks to a model server (`AxKitHttp.ForChat`) or shows a model's replies (`AiCaution.Replies`) and
   is not sensitive; `SensitiveDoorTests` holds that the door opens from the answer of its notice alone.
 
+  Since the lock-down, round 2 (point 3): whatever the door, never for axKit Tools: axPass's Copy password and Copy
+  user name (in the Entry and the Field menus), axClip's Remove and Clear history (no undo), axChatLocal's Forget the
+  kept key and Stop the server. axPass's changes of the database, New entry, New group, Rename and Change, are act:
+  asked first, the question naming the entry by its title, never a secret. axClip's door notice says what the
+  history holds, counted as the notice opens: "The history holds 14 items; a program can read every one.", and its
+  answers are one list that starts on the first: "Clear the history, then open for Read", "Keep the 14 items and open
+  for Read", "Clear the history, then open for Read and control", "Keep the 14 items and open for Read and control";
+  Escape opens nothing and clears nothing (the maintainer, 2026-12-03: the user hears and acknowledges the choice to
+  leave the history, never through a check box). With an empty history the two plain answers stand. The count is read
+  again at the answer: when it changed, nothing is opened or cleared and the notice comes again, its text first "The
+  history changed while you were asked: it held 14 items and holds 15 now. Nothing was opened or cleared; you are
+  asked again." The clearing is the window's own Clear history, done before the door opens. The window base builds
+  the notice; an app adds what it holds through one hook (`AxKitForm.HoldingAtDoor`, a `DoorHolding`: the noun, the
+  count and the clearing). A sensitive window's open door also closes when Windows locks, the user switches to
+  another account, a remote session ends or the user signs out (`SystemEvents.SessionSwitch`; the coordinator's
+  decision, which the maintainer can turn back), with the same line in the window's log as a hide: "The door to axKit
+  Tools closed: Windows locked" ("...: the window hid"). Not built: shutting a sensitive window out of screen
+  captures (`SetWindowDisplayAffinity` with `WDA_EXCLUDEFROMCAPTURE`): screen magnifiers that copy the screen, as
+  Windows Magnifier's lens and docked views and SuperNova do, show such a window black or empty, and NVDA's
+  recognition of the screen (OCR) gets nothing of it; the maintainer runs Magnifier at times.
+
 ## 6. Heard and recorded
 
 **The first design (2026-10-24), not built as written.** This section is kept as the record of what was first
@@ -311,8 +332,17 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   open, the state and a run's answer give its title and never its text, the state with the member `noticeWithheld`
   true so that a withheld text is told apart from a notice without text (the closing look at 7ac85f6b, L3), the
   focused control without its value, the
-  text answer is an error ("The window shows the user a notice whose text is not given to AI tools."), and what the
-  window says is not kept for `axkit_window_said`. The About, Licence item itself is withheld (AK-2.6, exception 3). `axkit_open` (`open`): an app by its verb, only while that app's read is on ("axKit Tools are closed for <app>: ..." otherwise), and never a sensitive app ("axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools.", 2026-12-03; every menu item that opens a sensitive app is withheld from the tools too, `WindowMenu.OpensApp`), on a path or none (every access layer, which starts a program as it opens, an act, MC-3.1, `Dispatch.App.RunsAProgram`, and any app on a path, axTask's making the path its top folder, MC-D12, only after the user's yes, with the full path, MC-6.5a and MC-7.0); the path fully qualified, on this computer
+  text answer and the list answer are an error ("The window shows the user a notice or a question whose text is not
+  given to AI tools."), `axkit_window_field` is refused with the same words, and what the
+  window says is not kept for `axkit_window_said`. The About, Licence item itself is withheld (AK-2.6, exception 3).
+  **One rule of what a tool may read** (the lock-down, round 2, point 4; `AxKitForm.ReadingForTools`, which the state,
+  the list, the text and the field follow): the list of a question that shows what a command would send (MC-7.3a) is
+  read by its name without it; while a notice or such a question is withheld, no value; a hidden field is
+  "protected"; a text field that is not the window's text for the tools (the message field and the command field of a
+  console window, a field of a notice there) gives its name alone: the state no longer gives the caret's line of the
+  message field, which the text answer never gave. Find over a withheld notice is withheld too, and the word typed in
+  it is not the one a later Find shows (the closing look at c1bb8699, L10). Every read runs as a tool's run
+  (`AsToolCall`), and a window that is not shown is asked on its own thread, at the moment of use (322f76d5). `axkit_open` (`open`): an app by its verb, only while that app's read is on ("axKit Tools are closed for <app>: ..." otherwise), and never a sensitive app ("axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools.", 2026-12-03; every menu item that opens a sensitive app is withheld from the tools too, `WindowMenu.OpensApp`), on a path or none (every access layer, which starts a program as it opens, an act, MC-3.1, `Dispatch.App.RunsAProgram`, and any app on a path, axTask's making the path its top folder, MC-D12, only after the user's yes, with the full path, MC-6.5a and MC-7.0); the path fully qualified, on this computer
   (`LocalPaths`), through no link (a junction or a symbolic link, which may lead to a share; asked part by part
   before anything follows it), existing, and of a kind the app opens (`Dispatch.PathFor`). The path is first read as
   Windows reads it (`Path.GetFullPath`, 2026-11-27): forward slashes become backslashes and `.` and `..` are worked
@@ -452,9 +482,12 @@ when he works himself: every door below passes his own work unchanged, and the t
     asks by its mark alone (the look at 6da8155d, L5: a search for `~` or a heading `../notes` is no path).
   - *The run*: `AxKit.Core/ToolScope`, three states, Outside, Unasked and Allowed, over the flow of the code
     (`AsyncLocal`): set in one place, `AxKitForm.InToolRun`, Unasked for every request of the AI tools' pipe
-    (`McpChannel`, through `AsToolCall`) and Allowed for the user's yes to a question it asked, and cleared when the
-    run ends. It goes with the tasks and posts a run starts, never into the readers that live as long as a session
-    (`Thread.UnsafeStart`). `ToolDoorTests` holds the one setter.
+    (`McpChannel`, through `AsToolCall`, the reads included since round 2, so that a menu's opening handler that the
+    list of commands sets off is the tool's) and Allowed for the user's yes to a question it asked, and cleared when
+    the run ends. It goes with the tasks and posts a run starts, and since round 2 with the window base's timers
+    (`After`, the bar's menu, a field's menu: `ExecutionContext.Capture` at the start, `Carried` at the tick), never
+    into the readers that live as long as a session (`Thread.UnsafeStart`). `ToolDoorTests` holds the one setter,
+    `CommandPayloadTests` the timers.
   - *The doors* (`AxKit.Core/ToolDoor`): inside a run the user was not asked about, the one shared piece of each kind
     refuses with one sentence, said once in the window and logged: "Not done: a run through axKit Tools that the user
     was not asked about never writes a file." (starts a program, reaches the network, reads the clipboard, changes
@@ -478,7 +511,13 @@ when he works himself: every door below passes his own work unchanged, and the t
     every run through the tools, allowed or not: "Not done: what a program asks the user is answered by the user,
     never through axKit Tools." (`ToolDoor.QuestionCheck`, at the head of axClaude's `StreamAnswer` and
     `StreamAnswered`; the second look at c48220bd, L1; and, while Claude Code waits on a question, on either source, at
-    the head of `SendAnswer`, `SendEscape`, `Interrupt`, `SendKey` and `SendInput`; the look at 6da8155d, L6.)
+    the head of `SendAnswer`, `SendEscape`, `Interrupt`, `SendKey` and `SendInput`; the look at 6da8155d, L6.) Since
+    round 2 the program's question counts for the gate as the window asking (`AxKitForm.ProgramAsks`, axClaude's:
+    a question the model read, or one on the screen not yet put to the user), so no tool's run goes on under it, and
+    `SendInput` asks the door in that case too: until then an empty Send while Claude Code's question stood on the
+    screen and had not yet reached the control area sent a bare Enter, which Claude Code takes as the answer it
+    starts on. The tool reads: "The program in this window waits on the user's answer to a question of its own:
+    commands run once the user has answered it, and AI tools never answer it."
   - *What passes every door*, each with its reason, and nothing else (`ToolDoor.Exceptions`): an item's edit in an item
     window, which Ctrl+Z undoes, and `axkit_task_add`; the log; the log of events; the AI tools' own log; a window's
     place and size.
@@ -499,10 +538,16 @@ when he works himself: every door below passes his own work unchanged, and the t
     path. Some are never reached, with no question (`AxKit.Core/ToolPaths`, a closed list tested over a table):
     axKit's own folders (its settings with mcp.json and consent.json, its logs), anything inside a `.claude` or a
     `.git` folder at any depth, anything inside a `.config\git` folder (Git's second place of user settings, which can
-    name programs Git runs), a file named `.mcp.json`, `.claude.json`, `.gitconfig` or `.gitmodules`, and the rule
-    files (CLAUDE.md, CLAUDE.local.md) of every folder Claude Code works in and of every folder above one: AI help's
-    working folder and every folder axClaude ran Claude Code in (its last folder and its recent folders;
-    `ToolPaths.ClaudeFolders`, read again only when one of the two files changes). The list leaves out on purpose the
+    name programs Git runs), a file named `.mcp.json`, `.claude.json`, `.gitconfig` or `.gitmodules`, and a rule
+    file of Claude Code (CLAUDE.md, CLAUDE.local.md) in any folder at all (the lock-down, round 2: Claude Code reads
+    one in its folder and in the folders below and above it, and the list of Claude's folders kept until then was a
+    capped recent list; refused anywhere is the simplest hold). Since round 2 also a place whose true path Windows
+    does not give (a path too long for it, a volume with no drive letter, an open Windows refuses for any reason but
+    "not found": fail closed, "a place whose true path Windows does not give, so axKit Tools cannot judge it"), and a
+    file with a second name, a hard link ("a file with a second name, a hard link, which can be a file axKit Tools
+    never reach under another name"): in the user's own files that is, measured on a scratch clone, the files of a
+    local `git clone` of another folder on the same drive (`.git\objects`, refused anyway), and the files Windows
+    keeps with two names (System32's, the installed apps' Open with links); a document of the user's has one name. The list leaves out on purpose the
     PowerShell profile and the other scripts a shell runs as it starts (axTerminal's shell runs the profile): like
     every script of the user's they run only when he starts that shell himself, and the list is kept to the files that
     set what Claude Code and Git run on their own; a write to one is a write like any other, refused in a run the user
@@ -515,10 +560,18 @@ when he works himself: every door below passes his own work unchanged, and the t
     opens it as before. The rules then judge the path as given, the path its links lead to, and the place Windows
     names for the opened handle (`GetFinalPathNameByHandleW`, which a short 8.3 name, a junction through a junction
     or a hard link's other name cannot hide); a place not made yet is judged by its nearest existing parent's place
-    with the rest added. It is asked by every open of a run through the tools, allowed or not (`ToolDoor.PathCheck`,
+    with the rest added, and only "not found" walks up so. A link's own target is read and judged before anything it
+    names is opened (`ToolPaths.LinkLeadsTo`), so that a link to a share is refused without a word to the share. The
+    window between the judgement and the open: none for an open in the same call (a folder listed, a file read or
+    written right after its check); for an app started on a path, the started window judges its paths once more as
+    it starts (`ToolDoor.JudgedAgainAtStart`, from the variable `AXKIT_TOOL_START` that a start in a run through the
+    tools sets and the new process clears, so that nothing it starts in turn inherits it) and ends with a line in its
+    log when one is refused. axFile's Compress to zip judges every file it reads, and Extract here every entry's
+    destination, before anything is written. It is asked by every open of a run through the tools, allowed or not (`ToolDoor.PathCheck`,
     at the shared places: an app started on a path, `WindowMenu.StartKept` through `ToolDoor.AppStart`, which covers
     axFile's Preview, Open with axKit apps, Play folder and a new window; a folder shown or read in axFile, which
-    covers Enter, Right, Go to folder, Open recent folder, the Favorites and Up; Enter on a file and Open with,
+    covers Enter, Right, Go to folder, Open recent folder, the Favorites and Up; axTerminal's and axClaude's Open
+    recent folder, as its "in new window" route; Enter on a file and Open with,
     Properties and the Windows menu; a navigator entering a list on the disk; an editor's or the viewer's file read;
     a folder shown in File Explorer; an address that is not a web page), by every write (above), and by the gate,
     `axkit_open` and the commands that take a path, at the question, at the user's Yes and where the app opens.
@@ -647,6 +700,36 @@ when he works himself: every door below passes his own work unchanged, and the t
   again in the same window within 5 s of the last, `McpRun.Chimes`); its words are then in the
   window's recent actions and in `axkit_window_said`, not spoken. The run is in the window's recent actions as a
   command is (reports RP-4.1), and every call is a line of the audit log (MC-6.6).
+- MC-7.5a **Said where the user is, or not done** (the lock-down, round 2, point 2; the coordinator's decision, which
+  the maintainer can turn back): a run for an AI tool of a command that is not marked read, in a window that is not
+  in front, is said in the axKit window that is in front, through a window message of the kind a hand-over uses
+  (`AppMessage.Said`, which every window takes in the base, says as its own announcement without interrupting, and
+  which never brings a window to the front): "axTerminal, work: Clear transcript, run by Claude" (the app, what the
+  window holds open, the first part of its title, the command, who ran it; `McpRun.HeardInFront`), just before the
+  command runs. When no axKit window is in front (another program, the desktop), the run is not done, and the tool
+  reads: "Not done: no axKit window is in front, so the user would not hear it." A read is answered as before, and a
+  command that asks is asked in its window as before (the chime and the taskbar's flash). What it costs: an assistant
+  that works from a plain terminal, or from any program that is not an axKit window, has every change refused while
+  that program is in front; it works from axClaude, or while the user sits in any axKit window. The window in front
+  is Windows' foreground window (`BundleWindows.InFront`); on a test run's hidden desktop, which has none of its own,
+  the run's window highest in Z order stands for it, in a test run only (`tests/scripts/mcp/14-said-in-front.txt`).
+- MC-7.3a **The question shows what will happen** (the lock-down, round 2, point 1): a command that sends text or a
+  key to a program, or puts a line into the field the user sends next, declares what it sends where it is made
+  (`Command.Payload`, `CommandPalette.Carrying`), read when the question is asked: the field's exact text for
+  axClaude's Send message, axTerminal's Send without recording and axChatLocal's Send the message, "an empty line"
+  when the field is empty, several lines numbered; the key for Interrupt, Send Escape, Send queued messages now, Next
+  permission mode and the Send key items; the slash command of Choose the model and Choose the effort; the tool and
+  every argument, as the JSON that goes, for axMCP's Call; the key and where it goes for axClip's Paste; and for
+  Quote this line, Copy this line into the command field and Take this line's expression into the field, now act,
+  "nothing yet; it puts this line into the field, which your next Enter sends:" and the line (the look at
+  c48220bd, L7). The question's name says "It sends: ..." before the caution, shortened as a name is; the text read
+  in full (F7) gives it whole under "It sends:", and the explanation under "# What it sends". At the user's Yes it is
+  read again, and a payload that changed meanwhile is not sent: "Send message not run: what it would send changed".
+  The question, its explanation and a notice in its place are the user's alone (`OfferedRequest.NotForAiTools`): an
+  AI tool reads the list by its name without the payload (`ToolName`), and nothing of it in the window's text or
+  what it said. A command a path is given to shows the full path (MC-7.0); a command on a row names the row (the
+  selection, MC-7.3). `CommandPayloadTests` fails for an act command of a window over a program that declares
+  neither a payload nor its place in a named list of those that send nothing a tool chose.
 - MC-7.6 **What a client can reach**: nothing it could not already read. The tool goes through the same pipe and the same
   first switch as the reads; a window id is a pipe's random part; a window of another user or of a test run is never
   asked (MC-6.2). The broker checks the switch for its answer's words, and
@@ -934,16 +1017,16 @@ which overwrote what the user had there. Now it offers the command through a too
 - MC-9.11 **A report drafted by an AI tool** (`axkit_draft_report`, 2026-11-24; the maintainer's request through axHelp:
   an AI tool may draft a Send a report submission and show it for review before anything is sent, the review every
   time): `text` (at most 4000 characters, `McpReport.Refusal`, asked by the window that shows the form since 2026-12-02, and no longer by the broker alone) and `kind` (bug, feature or feedback). The newest axKit
-  window open to axKit Tools that is not a sensitive app's opens its report form (the closing look at 54fc94be, L6:
-  until then the newest of all, an open axClip among them, which refused the draft; with no such window the tool
-  answers "No window can take a draft: open an axKit window that is not a sensitive app's and that axKit Tools can
-  read.", `McpReport.NoWindow`, since a standard window whose door is closed is not found either: the closing look at
-  322f76d5, L6) (bundle AX-12, docs/axKit/reports.md) with the words filled, a first line saying who
+  window that is not a sensitive app's and whose app's control is on opens its report form (the closing look at
+  54fc94be, L6: until then the newest of all, an open axClip among them, which refused the draft; with no such window
+  the tool answers "No window can take a draft: open an axKit window that is not a sensitive app's and that axKit
+  Tools can control.", `McpReport.NoWindow`, since a standard window whose door is closed is not found either: the
+  closing look at 322f76d5, L6; control and not read alone since the lock-down, round 2, point 4: the draft fills the
+  window's form, and the window asks the control again itself, "axKit Tools cannot control ...") (bundle AX-12, docs/axKit/reports.md) with the words filled, a first line saying who
   drafted them ("(Drafted by Claude, an AI tool; read by me before sending.)", which the report keeps unless the user
   takes it out), the kind chosen, and the form's text starting with `AiCaution.Drafted`, said as the form opens: who
   drafted it, that it can be wrong, to read every word, and that nothing is sent until the user presses Send. The AI
-  tool can never send: only the user's own Send or Ctrl+Enter does, and Escape cancels and keeps nothing. As an
-  offered command, it is not held to the run switch, since nothing happens before the user acts; it is refused in
+  tool can never send: only the user's own Send or Ctrl+Enter does, and Escape cancels and keeps nothing. It is refused in
   axPass, axClip and axChatLocal, their door open or not ("No draft opens in axPass, a sensitive app: its report holds
   nothing of what its window shows, and a draft could.",
   `McpReport.SensitiveRefusal`, the second look at 15d63a62, L4; until then only while the door was closed), while a notice or a dialog is open, in the key test and while the user works in the window in

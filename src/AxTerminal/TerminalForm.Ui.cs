@@ -75,17 +75,17 @@ internal sealed partial class TerminalForm
 
         // What goes to the shell itself (AT-3.5), and the field's extras.
         var shell = new ToolStripMenuItem();
-        Add(shell, new Command("&Interrupt", AxTerminalKeys.Interrupt, Interrupt) { Mark = CommandMark.Act });
-        Add(shell, new Command("Send &Escape", AxTerminalKeys.SendEscape, SendEscape) { Mark = CommandMark.Act });
+        Add(shell, new Command("&Interrupt", AxTerminalKeys.Interrupt, Interrupt) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentKey("Ctrl+C, the interrupt") });
+        Add(shell, new Command("Send &Escape", AxTerminalKeys.SendEscape, SendEscape) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentKey("Escape") });
         var sendKey = new ToolStripMenuItem("Send &key");
-        sendKey.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Up", null, (_, _) => SendKey(ShellTexts.Up, "Up sent")), CommandMark.Act));
-        sendKey.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Down", null, (_, _) => SendKey(ShellTexts.Down, "Down sent")), CommandMark.Act));
-        sendKey.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Ctrl+D (&end of input)", null, (_, _) => SendKey(ShellTexts.EndOfInput, "Ctrl+D sent")), CommandMark.Act));
+        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("&Up", null, (_, _) => SendKey(ShellTexts.Up, "Up sent")), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Up")));
+        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("&Down", null, (_, _) => SendKey(ShellTexts.Down, "Down sent")), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Down")));
+        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Ctrl+D (&end of input)", null, (_, _) => SendKey(ShellTexts.EndOfInput, "Ctrl+D sent")), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Ctrl+D, the end of input")));
         shell.DropDownItems.Add(sendKey);
         shell.DropDownItems.Add(new ToolStripSeparator());
         Add(shell, new Command("&Recent commands...", AxTerminalKeys.RecentCommands, ShowRecentCommands) { Mark = CommandMark.Open });
         // No key of its own since 2026-11-14 (AT-3.4, bundle AX-8.10 rule 3): the menu and the palette run it.
-        shell.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Send &without recording", null, (_, _) => SendInput(record: false)), CommandMark.Act));
+        shell.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Send &without recording", null, (_, _) => SendInput(record: false)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(Input.Text.Replace("\r\n", "\n").TrimEnd('\n', ' '))));
         // Ctrl+Enter, the bundle's main action (AX-8.10 rule 3), sends the command from the field exactly as Enter
         // does: the console window's command, named by SendFieldName.
         shell.DropDownItems.Add(new ToolStripSeparator());

@@ -53,6 +53,39 @@ public static class BundleWindows
     }
 
     /// <summary>
+    /// The window in front, for a run an AI tool asks that must be heard (docs/axKit/mcp.md MC-7.5a): Windows' foreground
+    /// window. A test run's hidden desktop has none of its own (Windows gives the user's desktop's), so there, and only in
+    /// a test run, the first of <see cref="Visible"/>, the run's window highest in Z order on this desktop, stands for it;
+    /// on the NVDA tier, where a run's windows are on the user's desktop, the foreground is Windows' own.
+    /// </summary>
+    public static nint InFront()
+    {
+        var front = User32.GetForegroundWindow();
+        if (AppPaths.RunMark is null || OnThisDesktop(front))
+        {
+            return front;
+        }
+
+        return Visible() is [var first, ..] ? first.Handle : 0;
+    }
+
+    /// <summary>Whether a window is a top-level window of this thread's desktop: Windows lists only those to the thread.</summary>
+    private static bool OnThisDesktop(nint window)
+    {
+        var found = false;
+        if (window != 0)
+        {
+            EnumWindows((handle, _) =>
+            {
+                found = handle == window;
+                return !found;
+            }, 0);
+        }
+
+        return found;
+    }
+
+    /// <summary>
     /// The window, hidden or not, with exactly this title in another process of this very program file
     /// (<see cref="ThisProgram.Runs"/>), and in a test run of the run's own; 0 when none. The program file says which
     /// window is this copy of axKit's, since a window of any program can carry the title (a folder named axStart in

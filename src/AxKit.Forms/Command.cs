@@ -24,4 +24,12 @@ public sealed record Command(string Label, Keys Key, Action Run)
     /// typed, and what it opens is judged where it opens.
     /// </summary>
     public bool TakesPath { get; init; }
+
+    /// <summary>
+    /// What the command carries when it runs, in words, for the question an AI tool's run asks (docs/axKit/mcp.md
+    /// MC-7.3a; the lock-down, round 2, point 1): the exact text a field sends ("an empty line" for none), the key sent,
+    /// a tool with its arguments; read at the moment of asking. Declared by every act command that sends text or a key
+    /// to a program (<c>CommandPayloadTests</c>); null for a command whose question names all it acts on (its target).
+    /// </summary>
+    public Func<string>? Payload { get; init; }
 }

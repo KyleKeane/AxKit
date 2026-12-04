@@ -103,12 +103,14 @@ public sealed partial class ChatForm : ConversationForm
         // CH-5.3: the kept conversations, decrypted for the list alone, off the window's thread.
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Open a con&versation...", null, (_, _) => OpenConversation()), CommandMark.Open));
         session.DropDownItems.Add(Item("&Save conversation as text...", SaveConversation, BundleKeys.Save, CommandMark.Act)); // Writes a file: asked first for the AI tools (mcp.md MC-7).
-        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Forget the kept key", null, (_, _) => ForgetKey()), CommandMark.Change));
+        // Never for axKit Tools, whatever the door (the lock-down, round 2, point 3): no undo.
+        session.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Forget the kept key", null, (_, _) => ForgetKey()), CommandMark.Change)));
         session.DropDownItems.Add(new ToolStripSeparator());
         // The llama.cpp server axChatLocal starts itself (CH-10): starting it runs a program of the user's, an act.
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("S&tart the server", null, (_, _) => StartServer(null)), CommandMark.Act));
-        // Ends a program and every model process it started: act, asked first for the AI tools (the second look at c48220bd, L6).
-        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Sto&p the server", null, (_, _) => StopServer()), CommandMark.Act));
+        // Ends a program and every model process it started: act (the second look at c48220bd, L6), and never for axKit
+        // Tools, whatever the door (the lock-down, round 2, point 3).
+        session.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Sto&p the server", null, (_, _) => StopServer()), CommandMark.Act)));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Mo&dels...", null, (_, _) => ShowModels()), CommandMark.Open));
         // A setting through a picker of Windows: the user's alone, never in a run through axKit Tools (L6; the settings door refused it there).
         session.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Choose the server p&rogram...", null, (_, _) => ChooseServerProgram()), CommandMark.Change)));
@@ -122,7 +124,7 @@ public sealed partial class ChatForm : ConversationForm
 
         var actions = new ToolStripMenuItem();
         // The message goes to the server the user connected to: an act that reaches past the window (MC-D7).
-        Add(actions, new Command("Send the &message", BundleKeys.MainAction, SendMessage) { When = () => Input.Focused, Mark = CommandMark.Act });
+        Add(actions, new Command("Send the &message", BundleKeys.MainAction, SendMessage) { When = () => Input.Focused, Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentText(Input.Text.TrimEnd()) });
         Add(actions, new Command("S&top the reply", AxChatLocalKeys.Stop, StopReply) { Mark = CommandMark.Change });
         Add(actions, new Command("Say the &details", AxChatLocalKeys.Details, SayDetails) { Mark = CommandMark.Read });
 

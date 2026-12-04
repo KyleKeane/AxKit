@@ -33,6 +33,31 @@ expect mcp marker-for-the-ai-tools
 mcp call axkit_window_text {"window":"{window}"}
 expect mcp "name": "Command"
 
+# Check: The question for a tool's run shows the command line it would send
+# The state gives the field's name and nothing of its line, as the text answer does (the lock-down, round 2, point 4).
+type Write-Output typed-not-sent
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp "name": "Command"
+refuse mcp typed-not-sent
+# MC-7.3a (the lock-down, round 2): Send without recording sends the command field's line; the question shows it
+# to the user, word for word, and an AI tool reads the question without it.
+menu axKit Tools can control this app
+expect said axKit Tools: read and control
+# Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Send without recording"}
+expect mcp The window asks the user whether to run Send without recording
+expect focus It sends: Write-Output typed-not-sent
+mcp call axkit_window_list {"window":"{window}"}
+expect mcp asks to run this window's command Send without recording
+refuse mcp typed-not-sent
+mcp call axkit_window_said {"window":"{window}"}
+refuse mcp typed-not-sent
+# A question that arrived by itself holds its keys for a moment (bundle AX-6.4).
+wait 1100
+keys escape
+expect said Send without recording not run
+
 # Goal: Turn the AI tools off
 # Off again from the menu.
 menu axKit Tools can read this app

@@ -22,6 +22,16 @@ public static class Archives
     /// </summary>
     public static string Compress(IReadOnlyList<string> sources, string folder, Action<int, int>? progress = null)
     {
+        // In a run through axKit Tools every file and folder the zip would read is judged first, as a read of it is
+        // (the look at 1730bc60, M1): one refused refuses the whole, before anything is written.
+        foreach (var read in sources.SelectMany(Reads))
+        {
+            if (ToolDoor.PathCheck(read) is { } refused)
+            {
+                throw new UnauthorizedAccessException(refused);
+            }
+        }
+
         var stem = sources.Count == 1 ? System.IO.Path.GetFileNameWithoutExtension(sources[0]) : AxKit.Core.PathName.Of(folder);
         var zip = ItemFiles.FreePath(folder, stem.Length == 0 ? "archive" : stem, ".zip");
         var temporary = zip + ".tmp";
@@ -63,6 +73,33 @@ public static class Archives
         Directory.Exists(path) ? Directory.EnumerateFileSystemEntries(path).Where(child => !IsLink(child)).Sum(CountFiles) : 1;
 
     /// <summary>
+    /// Every place a compress of the source reads, the source first, then each file and folder under it that
+    /// <see cref="Add"/> reads (links inside left out, as there); asked only in a run through axKit Tools, where each is
+    /// judged.
+    /// </summary>
+    private static IEnumerable<string> Reads(string source)
+    {
+        if (ToolScope.State == ToolRunState.Outside)
+        {
+            yield break;
+        }
+
+        yield return source;
+        if (!Directory.Exists(source))
+        {
+            yield break;
+        }
+
+        foreach (var child in Directory.EnumerateFileSystemEntries(source).Where(child => !IsLink(child)))
+        {
+            foreach (var read in Reads(child))
+            {
+                yield return read;
+            }
+        }
+    }
+
+    /// <summary>
     /// A link or a junction inside a folder being compressed: left out, never followed, since it can lead anywhere,
     /// into the user's own private folders or to a share (security audit S-8). A link the user chose itself is kept.
     /// </summary>
@@ -99,13 +136,14 @@ public static class Archives
     {
         var stem = System.IO.Path.GetFileNameWithoutExtension(zip);
         var target = ItemFiles.FreePath(folder, stem.Length == 0 ? "archive" : stem, string.Empty);
-        ToolDoor.WriteFile(target);
+        if (ToolDoor.PathCheck(zip) is { } refusedZip)
+        {
+            throw new UnauthorizedAccessException(refusedZip);
+        }
+
         using var archive = ZipFile.OpenRead(zip);
         var root = System.IO.Path.GetFullPath(target + System.IO.Path.DirectorySeparatorChar);
-        var total = archive.Entries.Count(entry => !IsFolderEntry(entry));
-        var done = 0;
-        var zone = DownloadMark(zip);
-        Directory.CreateDirectory(target);
+        var destinations = new List<string>();
         foreach (var entry in archive.Entries)
         {
             var destination = System.IO.Path.GetFullPath(System.IO.Path.Combine(target, entry.FullName.Replace('/', System.IO.Path.DirectorySeparatorChar)));
@@ -114,6 +152,20 @@ public static class Archives
                 throw new IOException($"{entry.FullName} would land outside the folder");
             }
 
+            destinations.Add(destination);
+        }
+
+        // Where every entry lands is judged before anything is written (the look at 1730bc60, M1): a zip's .git\config,
+        // .claude\settings.json, CLAUDE.md or .mcp.json is never planted by a run through axKit Tools.
+        ToolDoor.WriteFile(target, destinations);
+        var total = archive.Entries.Count(entry => !IsFolderEntry(entry));
+        var done = 0;
+        var zone = DownloadMark(zip);
+        Directory.CreateDirectory(target);
+        for (var i = 0; i < destinations.Count; i++)
+        {
+            var entry = archive.Entries[i];
+            var destination = destinations[i];
             if (IsFolderEntry(entry))
             {
                 Directory.CreateDirectory(destination);

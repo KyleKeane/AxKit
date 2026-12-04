@@ -103,6 +103,9 @@ public sealed class McpTests
         // A path a tool gives is asked about every time (point 5).
         Assert.True(McpTools.AsksFirst("down", @"C:\work\notes.md"));
         Assert.True(McpTools.AsksFirst("nosuchapp", null));
+        // The lock-down, round 2, point 5: a sound a tool names plays only after the user's Open.
+        Assert.True(McpTools.AsksFirst("media", @"C:\music\song.mp3"));
+        Assert.True(McpTools.AsksFirst("media", @"C:\music"));
         Assert.Equal(Dispatch.Apps.Where(app => app.IsAccessLayer), Dispatch.Apps.Where(app => app.RunsAProgram));
         Assert.StartsWith("makes it the folder axTask works in", McpTools.OpenMeans("task"), StringComparison.Ordinal);
         Assert.Contains("can be wrong", AiCaution.OpenAsked("Claude"), StringComparison.Ordinal);
@@ -317,6 +320,9 @@ public sealed class McpTests
         var window = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
         var draft = window[window.IndexOf("internal object McpDraftReport(", StringComparison.Ordinal)..];
         Assert.True(draft.IndexOf("McpReport.Refusal(text)", StringComparison.Ordinal) < draft.IndexOf("_reports.ShowReport(", StringComparison.Ordinal), "the draft's limits are asked before the form opens");
+        // The lock-down, round 2, point 4: a draft fills the window's form, which needs control, not read alone.
+        Assert.True(draft.IndexOf("if (!allowed)", StringComparison.Ordinal) is var control and > 0 && control < draft.IndexOf("_reports.ShowReport(", StringComparison.Ordinal), "the draft needs the app's control before the form opens");
+        Assert.Contains("_form.McpDraftReport(text, kind, client, allowed)", File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpChannel.cs")), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -578,7 +584,9 @@ public sealed class McpTests
         // so "Open axTask?" and a drafted report never open where nobody sees them. The refusal
         // comes before any request is carried out, the broker's hello included.
         var channel = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpChannel.cs"));
-        var hidden = channel.IndexOf("if (!_form.Visible)", StringComparison.Ordinal);
+        // Asked on the window's thread (the lock-down, round 2, point 4a), and again in Execute at the read.
+        var hidden = channel.IndexOf("if (!OnWindow(() => _form.Visible))", StringComparison.Ordinal);
+        Assert.Contains("        if (!_form.Visible)\n        {\n            return JsonSerializer.Serialize(new { error = HiddenWindow }, Plain);", channel.ReplaceLineEndings("\n"), StringComparison.Ordinal);
         var carriedOut = channel.IndexOf("return verb switch", StringComparison.Ordinal);
         Assert.True(hidden >= 0 && hidden < carriedOut);
         Assert.Contains("new { error = HiddenWindow }", channel[hidden..carriedOut], StringComparison.Ordinal);
@@ -587,8 +595,9 @@ public sealed class McpTests
         // MC-7.3 (review, 2026-11-27): the list of an AI's request that waits for the user's answer is a notice to
         // the gate, so that no further run goes on under it; its refusal has its own words, since it has no title.
         var window = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
-        Assert.Contains("NoticeOpen = NoticeOpen || OfferedRequestShown,", window, StringComparison.Ordinal);
-        Assert.Contains("? McpRun.RequestWaits :", window, StringComparison.Ordinal);
+        // And a question of the program under the window (the lock-down, round 2, point 1), with its own words.
+        Assert.Contains("NoticeOpen = NoticeOpen || OfferedRequestShown || ProgramAsks,", window, StringComparison.Ordinal);
+        Assert.Contains(": OfferedRequestShown ? McpRun.RequestWaits\n        : ProgramAsks ? McpRun.ProgramAsks", window.ReplaceLineEndings("\n"), StringComparison.Ordinal);
         Assert.StartsWith("The window asks the user about a command an AI tool asked to run", McpRun.RequestWaits, StringComparison.Ordinal);
         Assert.Equal(CommandRefusal.Notice, CommandGate.Window(CommandOrigin.AiTool, new CommandState { NoticeOpen = true }));
     }
@@ -713,11 +722,11 @@ public sealed class McpTests
         // The closing look at 54fc94be, L6: a sensitive window refuses every draft, so the broker passes it over; with
         // none left, the answer says what to open (322f76d5, L6: a standard window whose door is closed is not found
         // either). tests/scripts/mcp/09-sensitive-door.txt plays both: none left, and a standard window behind.
-        Assert.Equal("No window can take a draft: open an axKit window that is not a sensitive app's and that axKit Tools can read.", McpReport.NoWindow);
+        Assert.Equal("No window can take a draft: open an axKit window that is not a sensitive app's and that axKit Tools can control.", McpReport.NoWindow);
         var broker = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "McpBroker.cs")).ReplaceLineEndings("\n");
         var start = broker.IndexOf("if (tool == McpTools.DraftReport)", StringComparison.Ordinal);
         var draft = broker[start..broker.IndexOf("\n        }\n", start, StringComparison.Ordinal)];
-        Assert.Contains("Windows().FirstOrDefault(window => Dispatch.ByName(window.App) is { Sensitive: false })", draft, StringComparison.Ordinal);
+        Assert.Contains("Windows().FirstOrDefault(window => Dispatch.ByName(window.App) is { Sensitive: false } app && McpAccess.Of(app.Verb) == ToolsAccess.ReadAndControl)", draft, StringComparison.Ordinal);
         Assert.Contains("McpReport.NoWindow", draft, StringComparison.Ordinal);
         Assert.DoesNotContain("Windows().FirstOrDefault() is", draft, StringComparison.Ordinal);
     }

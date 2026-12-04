@@ -40,6 +40,13 @@ public static class AppMessage
     /// <summary>axClaude's window that hides on closing: closed for good, Claude ended, without a question (axHelp's Quit ends its conversation, docs/axHelp/SPEC.md HE-1.3); no paths, and the window does not come to the front.</summary>
     public const string End = "end";
 
+    /// <summary>
+    /// Any axKit window: the one line after the verb said, as the window's own announcement, and nothing else; the
+    /// window does not come to the front (docs/axKit/mcp.md MC-7.5a: a change run for an AI tool in a window behind,
+    /// said in the axKit window in front).
+    /// </summary>
+    public const string Said = "said";
+
     private const int WM_COPYDATA = 0x004A;
     private const uint SMTO_NORMAL = 0x0000;
     private const uint SMTO_ABORTIFHUNG = 0x0002;
@@ -49,7 +56,7 @@ public static class AppMessage
     private static readonly nint Signature = unchecked((nint)0x41584B4954L);
 
     /// <summary>Whether a verb brings the window to the front (the window does it itself, once the paths are applied): everything but an add, which leaves the user where they are (AM-D3). An end does: a window with something to lose comes up to ask before it closes (axClaude FR-9.6).</summary>
-    public static bool TakesFocus(string verb) => !string.Equals(verb, Add, StringComparison.Ordinal);
+    public static bool TakesFocus(string verb) => !string.Equals(verb, Add, StringComparison.Ordinal) && !string.Equals(verb, Said, StringComparison.Ordinal);
 
     /// <summary>
     /// Why a hand-over is refused by the window it reached, null when it is taken (2026-11-15, the review of FR-9.6):

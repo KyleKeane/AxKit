@@ -1,0 +1,54 @@
+# Workflow: Choose whether axClip's history stays when you open it to axKit Tools
+# docs/axKit/mcp.md MC-4.6, docs/axClip/SPEC.md CP-6.4 (the lock-down, round 2, point 3; the maintainer, 2026-12-03):
+# while the history holds items, the notice of Session, Open this window to axKit Tools says how many a program could
+# read, and its answers clear the history first or keep it; the clearing is the first and Enter's. Kept, a tool lists
+# the items; cleared, it lists none. The test desktop shares the clipboard with the user's session: the script copies
+# texts of its own, which stay on the clipboard after the run, as axClip's own scripts do, and every check names them.
+# The hotkey is one nobody uses, so that the run never takes the user's.
+file home\AxKit\axClip.json {"hotkey": "Ctrl+Alt+Shift+F10", "sayFirstMatch": false}
+file copy.ps1 # Copies its arguments, one line each, and reads the clipboard back: clip.exe gives up silently when another program holds the clipboard open (the NVDA pass, 2026-11-15).\n$v = $args -join "`r`n"\nfor ($i = 0; $i -lt 20; $i++) { try { Set-Clipboard -Value $v; if ((Get-Clipboard -Raw) -eq $v) { exit 0 } } catch { }; Start-Sleep -Milliseconds 100 }\nexit 1
+start clip
+expect focus Search the clipboard
+run powershell -NoProfile -ExecutionPolicy Bypass -File copy.ps1 "axkitdoor alpha"
+wait 500
+run powershell -NoProfile -ExecutionPolicy Bypass -File copy.ps1 "axkitdoor beta"
+wait 500
+mcp start
+
+# Goal: Keep the clipboard history when you open axClip to axKit Tools
+menu Open this window to axKit Tools
+expect state "notice":"Open this window to axKit Tools?"
+expect state items; a program can read every one.
+wait 1100
+# Alt+K, the second answer: keep the items and open for Read.
+keys alt+k
+expect said axClip, axKit Tools: read
+
+# Check: A tool lists the items kept
+mcp call axkit_windows
+expect mcp "app": "axClip"
+mcp call axkit_window_list {"window":"{window}"}
+expect mcp axkitdoor beta
+menu Close this window to axKit Tools
+expect said axClip, axKit Tools: none
+
+# Goal: Clear the clipboard history as you open axClip to axKit Tools
+# Enter, the first answer: the history cleared, then the door opened; the tool lists none of the copies.
+menu Open this window to axKit Tools
+expect state "notice":"Open this window to axKit Tools?"
+expect state items; a program can read every one.
+wait 1100
+keys enter
+expect said Clipboard history cleared
+expect said axClip, axKit Tools: read
+
+# Check: A tool lists none of the items cleared
+mcp call axkit_windows
+expect mcp "app": "axClip"
+mcp call axkit_window_list {"window":"{window}"}
+refuse mcp axkitdoor
+menu Close this window to axKit Tools
+expect said axClip, axKit Tools: none
+
+menu Quit axClip
+expect closed

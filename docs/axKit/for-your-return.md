@@ -86,8 +86,16 @@ does not change what he hears or presses, his privacy or his security is in its 
    every place a tool opens or writes is judged where Windows really puts it, and any path that is not a plain drive
    path is refused. What a tool lost with it, which you could ask back: every network path, even with your Yes; axTask's
    Top folder commands. One change for you: axFile's Go to folder and Move to folder read
-   a relative path in the folder shown. Owed your ear: the points in `nvda-test-record.md`. Round 2 (a question shows exactly
-   what will be sent, a run is said where you are, axClip's door asks about the history) is not built yet.
+   a relative path in the folder shown. Owed your ear: the points in `nvda-test-record.md`. **Round 2 is built
+   (2026-12-03)**: a tool's question says exactly what will be sent, and the tool cannot read that question; a change
+   run for a tool in a window behind is said in the axKit window you are in, and **when no axKit window is in front it
+   is not done** (so an assistant working while you are in another program, or away, changes nothing in axKit; it
+   still reads); axClip's door asks whether to clear the history first; a sensitive window's door closes when Windows
+   locks; axPass's copies, axClip's Remove and Clear, axChatLocal's Forget the kept key and Stop the server are never
+   for a tool; axPass's entry changes are asked; a tool never reaches a CLAUDE.md in any folder, a file with a second
+   name (a hard link) or a link to a network share. What you could turn back: each of these; and the shutting of
+   sensitive windows out of screen captures was not built, since Windows Magnifier's lens most likely shows such a
+   window black.
    **The second look found that a tool with control could run any menu item through the command palette** (in the
    code since 2026-11-26, never released). Closed on 2026-12-03, and the class with it: the palette, the axKit menu
    and the Window menu are withheld from tools whole. What a tool loses by it, each of which you can ask back: Say

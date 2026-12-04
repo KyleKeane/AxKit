@@ -964,6 +964,9 @@
     {"workflow": "A sensitive window that hides closes to axKit Tools", "goal": "Open axClip's window to axKit Tools", "script": "tests/scripts/mcp/10-sensitive-door-hides.txt", "actions": 3},
     {"workflow": "Be asked before an AI tool opens a file, starts a program or saves", "goal": "Allow an AI tool to save the file", "script": "tests/scripts/mcp/11-lockdown-shared.txt", "actions": 1},
     {"workflow": "Be asked before an AI tool opens what an access layer shows in another window", "goal": "Decline an AI tool's request to open a repository's file in an editor", "script": "tests/scripts/mcp/12-lockdown-access-layers.txt", "actions": 1},
-    {"workflow": "Keep your settings and your files from an AI tool's run unless you say yes", "goal": "Decline an AI tool's request to save the file", "script": "tests/scripts/mcp/13-lockdown-standalone.txt", "actions": 2}
+    {"workflow": "Keep your settings and your files from an AI tool's run unless you say yes", "goal": "Decline an AI tool's request to save the file", "script": "tests/scripts/mcp/13-lockdown-standalone.txt", "actions": 2},
+    {"workflow": "Hear a command an AI tool runs in a window behind the one you are in", "goal": "Hear a change an AI tool runs in a window behind the one you are in", "script": "tests/scripts/mcp/14-said-in-front.txt", "actions": 0},
+    {"workflow": "Choose whether axClip's history stays when you open it to axKit Tools", "goal": "Keep the clipboard history when you open axClip to axKit Tools", "script": "tests/scripts/mcp/15-axclip-door-history.txt", "actions": 3},
+    {"workflow": "Choose whether axClip's history stays when you open it to axKit Tools", "goal": "Clear the clipboard history as you open axClip to axKit Tools", "script": "tests/scripts/mcp/15-axclip-door-history.txt", "actions": 3}
   ]
 }

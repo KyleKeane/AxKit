@@ -442,7 +442,10 @@ Non-goals:
   chosen. Both are settings, so neither is ever run for axKit Tools (docs/axKit/mcp.md MC-7.0; the second look at
   c48220bd, L6); the user's own pick is kept and said, and a pick inside a start the user allowed for a tool is
   refused by the settings door, said once, and the start goes no further ("Not started: no server program is
-  chosen"). Stop the server ends a program and its model processes, so it is an act: a tool's run asks the user first.
+  chosen"). Stop the server ends a program and its model processes; since round 2 of the lock-down (2026-12-03) it
+  is never run by an AI tool at all (MC-4.6), and neither is Forget the kept key: only the user stops the server or
+  forgets a key. A tool's run of Send asks first and names the message it would send (MC-7.3a), and Quote this line
+  into the message is asked as an act, since it puts text in the field that the next Enter sends.
   Start the server starts it as a child with exactly `--host 127.0.0.1 --port <a free port> --cors-origins
   localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChatLocal's preset> --models-max <n>`
   (`LlamaServer.Arguments`; `n` is the settings' `modelsMax`, from 1 to 16, 1 at first on a computer of 7 GB: the

@@ -1,0 +1,43 @@
+# Workflow: Hear a command an AI tool runs in a window behind the one you are in
+# docs/axKit/mcp.md MC-7.5a (the lock-down, round 2, point 2): a change an AI tool runs in an axKit window that is not
+# in front is said in the axKit window that is, "<app>, <what it holds open>: <command>, run by <who>", without taking
+# the focus; when no axKit window is in front, it is not done. The runner drives one desktop of its own, where the
+# run's window highest in Z order stands for the window in front (BundleWindows.InFront); a run behind a program that
+# is not axKit's is heard by ear (nvda-test-record.md). axTerminal is the window behind, axTemplate's browser, whose
+# read stays off, the one in front.
+mkdir myproject
+# The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
+file home\AxKit\consent.json {"items":[{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"}]}
+start terminal {temp}\myproject
+expect said ♪ Ready
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axTerminal?"
+# A notice a menu item opens holds its keys for a second (bundle AX-6.4).
+wait 1100
+keys enter
+expect said axTerminal, axKit Tools: read
+try said Not in a test run
+menu axKit Tools can control this app
+expect said axTerminal, axKit Tools: read and control
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axTerminal"
+
+# Goal: Hear a change an AI tool runs in a window behind the one you are in
+# axTemplate's browser starts over axTerminal; the tool's Clear transcript runs in axTerminal and the browser says it,
+# its focus where it was.
+start template
+expect focus No templates yet: Ctrl+N makes one
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Clear transcript"}
+expect mcp "ran": "Clear transcript"
+expect said Clear transcript, run by axAutomate
+expect focus No templates yet: Ctrl+N makes one
+
+# Check: A read in the window behind is answered as before and said nowhere
+mcp call axkit_window_text {"window":"{window}"}
+expect mcp "name": "Command"
+refuse said run by axAutomate
+close
+expect closed
+use 1

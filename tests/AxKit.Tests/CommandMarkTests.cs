@@ -109,7 +109,7 @@ public sealed partial class CommandMarkTests
         // The items given their marks on 2026-11-13 (R-11) whose act must never be lost.
         // axClaude FR-14: Claude Code's own settings, written into its file or sent as a command.
         (Path.Combine("src", "AxClaude", "MainForm.ClaudeCodeSettings.cs"), "CommandMark.Act); // Writes Claude Code's user settings file", "writes Claude Code's user settings file"),
-        (Path.Combine("src", "AxClaude", "MainForm.ClaudeCodeSettings.cs"), "CommandMark.Act)); // Types a command into Claude Code", "types a slash command into Claude Code"),
+        (Path.Combine("src", "AxClaude", "MainForm.ClaudeCodeSettings.cs"), "CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(setting.Target))); // Types a command into Claude Code", "types a slash command into Claude Code"),
         (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "(_, _) => SendInput()) { ShortcutKeyDisplayString = \"Enter in the message field\" }, CommandMark.Act)", "sends the message field to Claude Code"),
         (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "(_, _) => SendKey(ClaudeCodeKeys.CtrlD)), CommandMark.Act)", "types a key into Claude Code"),
         (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "(_, _) => SendKey(ClaudeCodeKeys.ShiftUp)), CommandMark.Act)", "types a key into Claude Code"),

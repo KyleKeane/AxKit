@@ -89,6 +89,8 @@ public abstract partial class AxKitForm
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         EndKeyTest(say: false);
+        // Windows' session event lets go of a window whose door was open as it closed (AxKitForm.Mcp.cs).
+        Microsoft.Win32.SystemEvents.SessionSwitch -= DoorOnSessionSwitch;
         base.OnFormClosed(e);
     }
 

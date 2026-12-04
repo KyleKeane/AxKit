@@ -27,18 +27,20 @@ public abstract partial class AxKitForm
     /// the buttons leave the notice to the search (the find in a notice's text puts the notice back itself), and
     /// <paramref name="cancel"/> is what Cancel does then. An empty field keeps the notice open (OverlayPanel).
     /// </summary>
-    private Notice FindNotice(string label, string accessibleName, Action search, bool staysOpen = false, Action? cancel = null) =>
+    private Notice FindNotice(string label, string accessibleName, Action search, bool staysOpen = false, Action? cancel = null, bool withheld = false) =>
         new Notice("Find", string.Empty,
         [
             new OverlayChoice("&Find next", () =>
             {
                 _findText = Overlay.InputText;
+                _findTextWithheld = withheld;
                 search();
             }, IsDefault: true, StaysOpen: staysOpen),
             new OverlayChoice("&Cancel", cancel, IsCancel: true, StaysOpen: staysOpen),
         ])
         {
-            Input = new OverlayInput(label, accessibleName, _findText, "Type the text to find"),
+            Input = new OverlayInput(label, accessibleName, _findTextWithheld && !withheld ? string.Empty : _findText, "Type the text to find"),
+            NotForAiTools = withheld,
         }.ByUser();
 
     /// <summary>
@@ -139,12 +141,18 @@ public abstract partial class AxKitForm
             Overlay.Body.Select(caret, 0);
         }
 
+        // Over a notice withheld from the AI tools, the Find notice is withheld too, and the word typed in it is not the
+        // one a later Find shows (the lock-down, round 2, point 4; the closing look at c1bb8699, L10): what the user
+        // looks for in such a text tells of the text.
         ShowNotice(FindNotice("Text to find:", "Text to find", () =>
         {
             ShowAgain();
             FindNext(Overlay.Body, 1);
-        }, staysOpen: true, cancel: ShowAgain));
+        }, staysOpen: true, cancel: ShowAgain, withheld: notice.NotForAiTools));
     }
+
+    /// <summary>Whether <see cref="_findText"/> was typed over a notice withheld from the AI tools: a Find notice that is not withheld then starts empty.</summary>
+    private bool _findTextWithheld;
 
     /// <summary>F3 and Shift+F3 in a notice: the next or the previous match in its text, selected; the Find notice first when nothing was searched for yet.</summary>
     private void FindInNotice(int direction)

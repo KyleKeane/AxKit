@@ -339,7 +339,7 @@ public sealed partial class NoticeHoldTests : IDisposable
         [Path.Combine("src", "AxKit.Forms", "ReportFlow.cs")] = (1, "F4's report form; an AI tool's draft of it holds (M1)"),
         [Path.Combine("src", "AxKit.Forms", "TextEditorForm.Files.cs")] = (6, "Ctrl+S's own questions: the file changed on disk, Save as UTF-8; Save changes? for New, Open and a recent file, and its one ByUser (the window's closing asks it held: Windows or an update can close it)"),
         [Path.Combine("src", "AxKit.Forms", "TextEditorForm.Viewer.cs")] = (1, "Open in its program refused for a program, a script or a shortcut: the command's answer"),
-        [Path.Combine("src", "AxClaude", "MainForm.Mcp.cs")] = (2, "Explain, chosen from the list of an AI's request or of an offered command"),
+        [Path.Combine("src", "AxClaude", "MainForm.Mcp.cs")] = (1, "Explain, chosen from the list of an offered command (an AI's request explains through OfferedRequest.ExplainNotice, the base's)"),
         [Path.Combine("src", "AxClaude", "MainForm.Stream.cs")] = (1, "the answer that explains, chosen in the list or typed in the message field for a question of the stream"),
         [Path.Combine("src", "AxClaude", "MainForm.NewSession.cs")] = (1, "New session: its controls"),
         [Path.Combine("src", "AxClaude", "MainForm.Ui.cs")] = (1, "Options, Words that keep a reply line silent: its field"),

@@ -38,6 +38,13 @@ internal sealed partial class MainForm
         return true;
     }
 
+    /// <summary>
+    /// Claude Code waits on a question of its own (docs/axKit/mcp.md MC-7.3a; the lock-down, round 2, point 1): one the
+    /// model reads, or one on the screen not yet put to the user (<see cref="WaitsUnheard"/>). To the gate this is the
+    /// window asking, so no AI tool's run goes on, and nothing is sent, an empty line included, until the user answers.
+    /// </summary>
+    protected override bool ProgramAsks => _model.PromptPending || WaitsUnheard;
+
     /// <summary>The offers that wait for the user, the oldest first; <see cref="McpOffer.MaxWaiting"/> at most.</summary>
     private readonly List<Offer> _offers = [];
 
@@ -146,7 +153,7 @@ internal sealed partial class MainForm
         // The gate takes the list for a notice, as it takes every window's list of an AI's request (docs/axKit/mcp.md
         // MC-7.3): no AI tool's run goes on in the window under it. Until 2026-11-27 this window's own list was not
         // reported, and runs went on.
-        OfferedRequestShownIn(Area);
+        OfferedRequestShownIn(Area, offer.Request);
         if (unprompted)
         {
             // An offer has no signal of Claude's: the taskbar button flashes for it when the window is behind.
@@ -172,7 +179,7 @@ internal sealed partial class MainForm
         {
             if (answer == request.Explain)
             {
-                ShowNotice(Notice.Plain(request.ExplainTitle, request.ExplainText).ByUser());
+                ShowNotice(request.ExplainNotice());
                 return;
             }
 

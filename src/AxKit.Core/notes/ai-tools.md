@@ -19,19 +19,23 @@
   closed list in `ToolDoorTests`; `SafeFile.WriteOwnText` with it; `IsAxKitPlace` is the judgement's rule 0),
   `PathCheck` (a path opened, listed or read, asked where it opens in both runs), `AppStart` (each path an app is
   started on judged first, the arguments before the first option, in both runs; a new window in Unasked only as
-  `axkit_open` starts one without a question) and `Exceptions`, the closed table of what passes, each with its
-  reason. `ToolPaths`: the paths no tool reaches over the closed `Rules` (twelve since the look at 6da8155d: the
+  `axkit_open` starts one without a question; such a start carries `ToolStartVariable`, and the new process judges
+  its paths once more with `JudgedAgainAtStart` before anything opens, round 2) and `Exceptions`, the closed table of what passes, each with its
+  reason. `ToolPaths`: the paths no tool reaches over the closed `Rules` (fourteen since the lock-down's round 2: the
   spellings, a stream, a device or any shape but a drive's and a share's, a network path, `.claude.json`,
-  `.gitconfig`, `.gitmodules`, a `.config\git` folder, and the rule files of every folder Claude Code works in and
-  above one). `Judge` (the words) and `Judgement` (the rule and the words) are the one judgement every check calls:
-  `RuleIn` on the path as given (pure; `RefusalIn` its words), a mapped network drive, then the path its links lead
-  to (`Followed`) and the place Windows names for the opened handle (`FinalPath`: `CreateFileW` with backup
-  semantics and the read of attributes alone, `GetFinalPathNameByHandleW`; a place not made yet by its nearest
-  existing parent's), each by `RuleIn` (`JudgeIn` and `JudgementIn` take the folders, for the tests). `Folders` is a
-  `Places` record (the settings folder, the local folder, AI help's default folder; set to a test's own by
-  `tests/Shared/TestToolPaths.cs`, so that no test reads the user's, and removed as the test process ends),
-  `ClaudeFolders` (AI help's working folder and axClaude's last and recent folders, read from axClaude's settings
-  file as JSON, nothing else of it, kept until either file's write time changes), `Resolve` (the one way a tool's
+  `.gitconfig`, `.gitmodules`, a `.config\git` folder, a `CLAUDE.md` or `CLAUDE.local.md` in any folder (Claude Code
+  reads one in its folder and the folders below and above it; the capped recent list of Claude's folders went, the
+  simplest hold), a place whose true path Windows does not give (`Unjudged`: fail closed), and a file with a second
+  name, a hard link (`HardLink`)). `Judge` (the words) and `Judgement` (the rule and the words) are the one judgement
+  every check calls: `RuleIn` on the path as given (pure; `RefusalIn` its words), a mapped network drive, then the
+  path its links lead to (`Followed`, which reads each link's own target without following it and judges it by
+  `LinkLeadsTo` before anything it names is opened, so a link to a share is refused without contacting the share)
+  and the place Windows names for the opened handle (`FinalPath`: `CreateFileW` with backup semantics and the read of
+  attributes alone, `GetFinalPathNameByHandleW` with a buffer grown to the length asked, `GetFileInformationByHandle`
+  for the count of names; only "not found" walks up to the nearest existing parent, any other failure refuses), each
+  by `RuleIn` (`JudgeIn` and `JudgementIn` take the folders, for the tests). `Folders` is a `Places` record (the
+  settings folder, the local folder; set to a test's own by `tests/Shared/TestToolPaths.cs`, so that no test reads the
+  user's, and removed as the test process ends), `Resolve` (the one way a tool's
   text becomes the path a command opens: variables, `~`, a drive alone, made full against the window's folder) and
   `RefusalOfText` for the text of a command that takes a path, at the gate. Tests: `ToolDoorTests` (the doors in
   each state, every write and clipboard call of the sources at its write's door naming what it writes or judged,
@@ -126,4 +130,12 @@
   where the user decides (`WholeText` in `ExplainText`, and in `AskText` when it is longer than a name shows), and
   `ShownText` cuts it for a name, a title and `Said` with `MoreFollows` (", and more"), never with dots alone;
   `RequestWaits` is the refusal while the list of an AI's request waits for its answer (MC-7.3).
+  The lock-down, round 2 (2026-12-03): what a command sends, as the question shows it (MC-7.3a), `SentText` (the
+  field's text whole, "an empty line", several lines numbered), `SentKey`, `SentCall` and `PutInField`, with
+  `PayloadChanged` and `PayloadRefusal` for a payload that changed before the yes; `ProgramAsks` (the program's own
+  question counts as the window asking); `HeardInFront` ("axTerminal, work: Clear transcript, run by Claude") and
+  `NotHeard` (MC-7.5a); `SessionSwitchCloses` (the reason a session switch closes a sensitive door, by the name of
+  Windows' reason, null for one that does not). `McpAccess.HeldAtDoor`, `McpAccess.DoorAnswers` and
+  `McpAccess.HeldChanged` are the words of a door whose window holds what a program could read (MC-4.6, axClip's
+  history). All tested in `CommandPayloadTests`.
 - `ClaudeCodeProgram`, the options of a run that obeys nothing of its folder (ai-help.md AH-2.6, 2026-11-16): `StrictMcpConfigOption`, `SettingsOption` (axClaude's `ClaudeCodeHooks.SettingsOption` is this one), `NoHooksSettings` (`{"disableAllHooks":true}`) and `WriteNoHooksSettings`, which writes the file when it holds anything else (through `SafeFile`, as `McpClaudeCode.WriteConfig` does, since 2026-11-27: whole or not at all). Always a file, never the JSON on the command line: `claude.cmd` is refused an argument with a double quote. A new option of Claude Code's that AxKit.Core passes goes here.
