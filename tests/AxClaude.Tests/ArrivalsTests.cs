@@ -512,6 +512,42 @@ public class ArrivalsTests
             heard.Speech);
     }
 
+    /// <summary>The stream's model fed with the recording of a Markdown reply: spoken once, whole or by its first line, and never with None; every change that adds Claude's line ticks.</summary>
+    [Fact]
+    public void Over_the_stream_a_reply_is_spoken_once_whole_or_by_its_first_line()
+    {
+        Heard? all = null, first = null, none = null;
+        StreamReplay.Run("headings", out _, model =>
+        {
+            all = Listen(model, ReplySpeechMode.All);
+            first = Listen(model, ReplySpeechMode.FirstLines);
+            none = Listen(model, ReplySpeechMode.None);
+        });
+
+        var spoken = Assert.Single(all!.Speech);
+        Assert.StartsWith("claude: Why Blue Feels Calm. Blue is the color", spoken);
+        Assert.Contains("Calm and focus", spoken);
+        Assert.Equal(["claude: Why Blue Feels Calm"], first!.Speech);
+        Assert.Empty(none!.Speech);
+        Assert.Contains(true, none.Ticks);
+    }
+
+    /// <summary>The stream's model fed with the recording of two commands: the calls are spoken when asked for, what they printed never, and the reply alone otherwise.</summary>
+    [Fact]
+    public void Over_the_stream_a_tool_call_is_spoken_when_asked_for_and_its_output_never()
+    {
+        Heard? calls = null, replies = null;
+        StreamReplay.Run("tool-output", out _, model =>
+        {
+            calls = Listen(model, ReplySpeechMode.None, toolCalls: true);
+            replies = Listen(model, ReplySpeechMode.All);
+        });
+
+        Assert.Equal(["tool: Bash (seq 1 12)", "tool: Bash (true)"], calls!.Speech);
+        Assert.Equal(["claude: listed"], replies!.Speech);
+        Assert.Equal(2, replies.ToolCalls.Count(call => call));
+    }
+
     private sealed class Heard
     {
         public List<string> Speech { get; } = [];
@@ -519,7 +555,7 @@ public class ArrivalsTests
         public List<bool> ToolCalls { get; } = [];
     }
 
-    private static Heard Listen(SessionModel model, ReplySpeechMode mode, bool toolCalls = false)
+    private static Heard Listen(ClaudeModel model, ReplySpeechMode mode, bool toolCalls = false)
     {
         var arrivals = new Arrivals();
         var heard = new Heard();

@@ -226,4 +226,30 @@ public class ReadingBreakTests
         Apply(text, mirror.Update(model.Lines));
         Assert.Equal(TranscriptMirror.Render(model.Lines), text.ToString());
     }
+
+    public static IEnumerable<object[]> StreamCases() => StreamModelTests.Cases();
+
+    /// <summary>The test above, fed by the stream's model with the recordings of Claude Code's stream.</summary>
+    [Theory]
+    [MemberData(nameof(StreamCases))]
+    public void Over_the_stream_marking_every_change_keeps_the_rendering_consistent_and_clearing_restores_the_plain_text(string name)
+    {
+        var mirror = new TranscriptMirror();
+        var text = new StringBuilder();
+        StreamReplay.Run(name, out var model, watched => watched.Changed += () =>
+        {
+            mirror.BreakAtEnd(0);
+            Apply(text, mirror.Update(watched.Lines));
+            Assert.Equal(mirror.Length, text.Length);
+            for (var i = 0; i < mirror.LineCount; i++)
+            {
+                var rendered = text.ToString(mirror.StartAt(i), mirror.RenderedColumn(i, mirror.TextAt(i).Length));
+                Assert.Equal(mirror.TextAt(i), rendered.Replace("\r\n", string.Empty));
+            }
+        });
+
+        mirror.ClearBreaks();
+        Apply(text, mirror.Update(model.Lines));
+        Assert.Equal(TranscriptMirror.Render(model.Lines), text.ToString());
+    }
 }

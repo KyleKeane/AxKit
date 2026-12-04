@@ -30,3 +30,62 @@ expect text tool: Bash (seq 1 12)
 expect text … +9 lines
 expect text tool: Bash (true)
 expect text (Bash completed with no output)
+
+# Check: The quick keys jump to the message, the reply, the tool lines and Claude's line
+# SPEC.md 6.4: i the next message, o the next reply, t the next tool line, c the next line of Claude's; Shift with
+# each goes back, and a kind with nothing before the caret says so.
+keys ctrl+home
+keys o
+expect said ! Output 1 Reply from Claude heading level 1
+keys shift+o
+expect said ! No previous response
+keys shift+i
+expect said ! Input 1 heading level 1
+keys i
+expect said ! No next input
+keys t
+expect said Bash (seq 1 12)
+keys t
+expect said Bash (true)
+keys c
+expect said ! claude: listed
+keys escape
+expect focus Message to Claude
+expect state Claude: ready
+
+# Check: The line number, and Backspace back through the jumps
+# l says "Line N of M"; each Backspace goes back to where the caret was before the jump after it.
+do Conversation
+keys ctrl+home
+keys l
+expect said ! Line 1 of
+keys o t
+keys backspace
+expect said ! Back to Output 1 Reply from Claude heading level 1
+keys backspace
+expect said ! Back to Input 1 heading level 1
+keys escape
+expect focus Message to Claude
+expect state Claude: ready
+
+# Check: Select lines of the conversation and clear the selection
+# Shift+Down selects; Escape clears the selection and says so, and Escape again goes back to the message field.
+do Conversation
+keys ctrl+home
+keys o
+keys shift+down shift+down
+keys escape
+expect said ! Selection cleared
+keys escape
+expect focus Message to Claude
+expect state Claude: ready
+
+# Check: Move through the conversation by paragraph
+# p, the first line of the next paragraph; past the last, "No next paragraph".
+do Conversation
+keys ctrl+end
+keys p
+expect said ! No next paragraph
+keys escape
+expect focus Message to Claude
+expect state Claude: ready

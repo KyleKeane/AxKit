@@ -73,3 +73,49 @@ expect said Sent
 expect said Done. claude: ok
 expect state Claude: ready
 expect focus Message to Claude
+
+# Check: With the ticks off a reply plays no tick, and the chimes stay
+# SPEC.md FR-7.8: Options, Ticks for new lines and tool calls. A second window plays two turns
+# (tests/fixtures/streams/two-turns.jsonl).
+close
+wait 2000
+mkdir two
+file two.cmd @"%AXKIT_STANDIN%" standin --stream two-turns %*
+start claude {temp}\two --claude {temp}\two.cmd --source stream
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+menu Ticks for new lines and tool calls
+said
+type Reply with exactly: one
+keys enter
+expect said ♪ Sent
+expect said Done
+refuse said ♪ Click
+menu Ticks for new lines and tool calls
+expect state Claude: ready
+expect focus Message to Claude
+
+# Check: With the chimes off a turn plays none, and Time stamps marks the next Input and Output lines
+# SPEC.md FR-7.3: Options, Chimes; Options, Text, Time stamps on Input and Output lines: the markers of the next turn
+# carry the time, the earlier ones do not.
+menu Chimes
+menu Time stamps on Input and Output lines
+said
+type Reply with exactly: two
+keys enter
+expect said ♪ Click
+expect said Done
+refuse said ♪ Sent
+refuse said ♪ Done
+menu Chimes
+menu Time stamps on Input and Output lines
+do Conversation
+expect text # Output 1 Reply from Claude
+expect text Reply from Claude (
+do Message field
+expect state Claude: ready
+expect focus Message to Claude

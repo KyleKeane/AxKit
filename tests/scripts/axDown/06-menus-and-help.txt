@@ -3,6 +3,7 @@
 # The run's own settings: the update check at start off, the switch this script turns on and off below.
 file home\AxKit\axDown.json {"checkForUpdates": false}
 file a.md # A file for the menus\n\nSome text here.\nMore text.
+file b.md # A second file\n
 
 start down {temp}\a.md
 expect focus a.md
@@ -219,3 +220,81 @@ expect text : Send a report, F4"
 keys escape
 expect state "notice":null
 expect focus a.md
+
+# Check: A report with no words is refused, and Enter in the words makes a new line
+# docs/axKit/reports.md RP-3: Ctrl+Enter, the main action, with nothing typed is refused with the edge sound and the
+# form stays; Enter in the words makes a new line and never sends.
+keys f4
+expect focus "name":"Your report"
+keys ctrl+enter
+expect said ♪ Edge
+expect said Type a few words first
+expect state "notice":"Report to axKit"
+type The list loses my place
+keys enter
+expect said new line
+type every time
+expect text "The list loses my place","every time"
+expect focus "name":"Your report"
+
+# Check: Add detail that may name your files
+# RP-4.2a: the plain form names nothing of the user's; checked, the box adds the window's title and the control's name.
+keys tab tab
+expect focus Add detail that may name your files
+keys tab
+refuse text window:
+keys shift+tab space
+expect said checked
+keys tab
+expect text window:
+keys shift+tab space
+expect said not checked
+keys shift+tab shift+tab
+expect focus "name":"Your report"
+
+# Check: A report sent is saved, titled with its first line
+# This build has no sending token, or the run's home no agreement: either notice leaves the report saved and unsent,
+# and nothing reaches GitHub from a run (RP-6.5, RP-6.6).
+keys ctrl+enter
+refuse state "notice":"Report to axKit"
+keys escape
+expect state "notice":null
+expect focus a.md
+run cmd /c if exist "home\AxKit\reports\The list loses my place.json" (exit 0) else (exit 1)
+
+# Check: A report cancelled with words typed keeps no draft
+keys f4
+expect focus "name":"Your report"
+type Draft words
+keys escape
+expect said Cancelled
+expect state "notice":null
+expect focus a.md
+run cmd /c if exist "home\AxKit\reports\Draft words.json" (exit 1) else (exit 0)
+
+# Check: Close all windows asks each window with unsaved changes first
+# Window, Close all windows: each axDown window with unsaved changes asks before it closes. The runner counts a
+# window that closes without its own close step as ended by itself, so each gets the runner's close step before its
+# question is answered; the step asks the same question again.
+start down {temp}\b.md
+expect focus b.md
+type more
+use 1
+type more
+menu Close all windows
+expect state "notice":"Save changes to a.md?"
+use 2
+expect state "notice":"Save changes to b.md?"
+close
+expect state "notice":"Save changes to b.md?"
+keys tab tab
+expect focus t save"
+keys enter
+wait 2000
+use 1
+close
+expect state "notice":"Save changes to a.md?"
+keys tab tab
+expect focus t save"
+keys enter
+wait 2000

@@ -23,12 +23,13 @@ internal static class StreamReplay
     public static IEnumerable<string> Cases() =>
         Directory.GetFiles(FixturesFolder(), "*.jsonl").Select(file => Path.GetFileNameWithoutExtension(file)).Order(StringComparer.Ordinal);
 
-    /// <summary>Replays one case; the model is left as the recording left it.</summary>
-    public static List<string> Run(string name, out StreamModel model)
+    /// <summary>Replays one case; the model is left as the recording left it. <paramref name="watch"/> is given the model before the first line, for a test that follows each change.</summary>
+    public static List<string> Run(string name, out StreamModel model, Action<StreamModel>? watch = null)
     {
         var replayed = new StreamModel();
         replayed.WorksIn(Folder);
         model = replayed;
+        watch?.Invoke(replayed);
         var log = new List<string>();
         replayed.Bell += () => log.Add("    the bell");
         replayed.ResponseStarted += () => log.Add("    the response started");

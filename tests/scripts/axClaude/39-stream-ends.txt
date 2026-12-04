@@ -4,6 +4,7 @@
 # recording of a failure of the service, which ends Claude Code with the code 1 right after the message
 # (tests/fixtures/streams/failure.jsonl). The window says that Claude stopped, as it does for the screen, and since the
 # end came within seconds of the start, a notice offers to open the folder with the screen instead; Escape stays.
+allow error Claude Code was not found
 file home\AxKit\axClaude.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
@@ -39,3 +40,32 @@ do Message field
 type Still there?
 keys enter
 expect said Claude stopped. Ctrl+Shift+R starts it
+keys ctrl+a delete
+
+# Check: Claude Code missing offers to install it, and Close leaves the window stopped
+# SPEC.md FR-1.2, bundle AX-2.9: a second window with a claude.exe that does not exist. The notice "Claude Code was
+# not found" comes by itself in the conversation's place, names the path tried and the install command, and has
+# Install Claude Code now first; Close leaves the message field with Claude stopped. The installer itself, the copy
+# to the clipboard, the browser and the file picker reach past the run's desktop.
+close
+wait 2000
+mkdir gone
+start claude {temp}\gone --claude C:\nowhere\claude.exe --source stream
+expect state "notice":"Claude Code was not found"
+expect state C:\\nowhere\\claude.exe
+expect state irm https://claude.ai/install.ps1 | iex
+wait 1500
+keys tab
+expect focus "value":"&Install Claude Code now"
+keys tab
+expect focus "value":"Copy install
+keys tab
+expect focus install instructions"
+keys tab
+expect focus claude.exe..."
+keys tab
+expect focus Close"
+keys enter
+expect state "notice":null
+expect focus Message to Claude
+expect state Claude: stopped
