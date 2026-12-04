@@ -410,6 +410,26 @@ The order after them (it replaces P1 to P5 above):
 - After 6.0.0: axSettings (the settings of Windows, Wi-Fi and Bluetooth first) and axKit, the bundle's main app
   (`plan.md`).
 
+**Prune first (the maintainer, 2026-12-04).** After a `/clear` over the stream left the message field taking no
+typing, found by him and by no check: "these things should be within the nvda and automation tests so that core
+functionality is monitored and fixed ... i fear we are a bit out in front of ourselves ... one of the greatest things
+we can do for security is to maintain a clean and well structured project with well defined boundaries". Asked what
+follows the repair, he chose to prune first. So, from that day:
+
+- The rounds that had been put in front of Q3 on 2026-12-03 and are not yet built (axKit Tools steps 2 and 3, the
+  automation guard, the security record, the list of agreements, the key hold) move behind Q4: they are built once,
+  on the code without the screen source. What is built of the lock-down stays.
+- Next, in order: the repair of `/clear` with the audit of every menu item and command of axClaude over the stream;
+  axClaude's core set (below); Q3; his test; Q4.
+- **The core set** is Q5's wiring check brought forward and widened for an access layer: for each app the few goals
+  that must work every day, by name, each with a window script; for axClaude against the real program too (start, a
+  message and its reply, a question answered, each slash command the run takes and then a message again, the
+  interrupt, a new session). `tools/upstream.ps1 -Verify` runs it on every new version of the program, and it passes
+  before the maintainer is told of a point to test. Its item: "axKit: core functions watch".
+- No new feature and no new app until 6.0.0: what is asked for meanwhile goes on the list with its release, and is
+  built before 6.0.0 only when something he uses daily is broken or unsafe, or it deletes code.
+- The way back while the screen source goes: release 5.10.0 keeps it.
+
 ### The threat model restated (the maintainer, 2026-12-03)
 
 "With an AI running on device we need to assume that there is a potentially dangerous actor on the computer so we
