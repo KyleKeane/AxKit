@@ -8,8 +8,8 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 101 owed in all.
-- Owed a hearing with NVDA: 85.
+- 102 owed in all.
+- Owed a hearing with NVDA: 86.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
