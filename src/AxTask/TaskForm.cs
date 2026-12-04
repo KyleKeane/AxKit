@@ -72,6 +72,8 @@ public sealed partial class TaskForm : ItemForm
         var actions = new ToolStripMenuItem();
         actions.DropDownItems.Add(Item("New &item...", NewItem, ItemKeys.New, CommandMark.Change));
         actions.DropDownItems.Add(Item("New &list...", NewList, ItemKeys.NewList, CommandMark.Change));
+        // TK-4.1b: a list made in one form, its name and its template (AxTask.Core/ListTemplates).
+        Add(actions, new Command("New list from a &template...", AxTaskKeys.NewListFromTemplate, NewListFromTemplate) { When = NotRenaming, Mark = CommandMark.Change });
         actions.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("New &smart list...", null, (_, _) => NewSmartList()), CommandMark.Change));
         actions.DropDownItems.Add(new ToolStripSeparator());
         // TK-4.12: the list's items whose date has come, one question each (TaskForm.Due.cs). Withheld from the AI tools:
@@ -821,8 +823,9 @@ public sealed partial class TaskForm : ItemForm
     }
 
     /// <summary>
-    /// A list's details as the detail pane's fields: Section first, empty when the list has none (TK-3a.3), then the
-    /// others in the file's order; Notes a text of several lines, the rest by JSON's own kind (AF-11.2: a detail is a
+    /// A list's details as the detail pane's fields: Section first, empty when the list has none (TK-3a.3), then
+    /// Template, a choice of the templates, holding the one the list was last given (TK-4.1b), then the others in the
+    /// file's order; Notes a text of several lines, the rest by JSON's own kind (AF-11.2: a detail is a
     /// name and a value). A list whose items have an Estimate ends with the two settings of its timeline (TK-4.13), each
     /// under a name that says what to type, there whether the file holds them or not: the hours of work a day, a number,
     /// empty at first, and the days worked, every day of the week at first.
@@ -830,10 +833,15 @@ public sealed partial class TaskForm : ItemForm
     private static ItemDocument DetailsDocument(ListConfig config)
     {
         var timeline = Timeline.HasEstimate(config.ItemFields);
-        var fields = new List<ItemField> { new(ItemFolder.SectionField, FieldTypes.Text, System.Text.Json.Nodes.JsonValue.Create(config.Detail(ItemFolder.SectionField)), []) };
+        var fields = new List<ItemField>
+        {
+            new(ItemFolder.SectionField, FieldTypes.Text, System.Text.Json.Nodes.JsonValue.Create(config.Detail(ItemFolder.SectionField)), []),
+            // TK-4.1b: the template the list was last given, empty for none; choosing one applies it (SaveFields).
+            new(ListTemplates.TemplateTitle, FieldTypes.Choice, System.Text.Json.Nodes.JsonValue.Create(ListTemplates.NameOf(config)), [.. ListTemplates.Choices().Select(template => template.Name)]),
+        };
         foreach (var (name, value) in config.Details)
         {
-            if (!name.Equals(ItemFolder.SectionField, StringComparison.OrdinalIgnoreCase) && !(timeline && Timeline.IsSetting(name)))
+            if (!name.Equals(ItemFolder.SectionField, StringComparison.OrdinalIgnoreCase) && !name.Equals(ListTemplates.TemplateDetail, StringComparison.OrdinalIgnoreCase) && !(timeline && Timeline.IsSetting(name)))
             {
                 fields.Add(new ItemField(name, name.Equals(ItemFolder.NotesField, StringComparison.OrdinalIgnoreCase) ? FieldTypes.LongText : FieldTypes.OfKind(value), value, []));
             }

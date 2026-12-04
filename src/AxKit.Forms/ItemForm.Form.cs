@@ -27,6 +27,9 @@ public sealed record ItemFormSource(string Name, ItemDocument Document, Action<I
 
     /// <summary>The default button: Save, or Add for a new item's form.</summary>
     public string Button { get; init; } = "&Save";
+
+    /// <summary>The form's explanation in place of "The fields of ... saves them all as one step", for a form that makes something rather than changing it (axTask's New list from a template); the line about a box of several lines and the <see cref="Note"/> still follow it.</summary>
+    public string? Text { get; init; }
 }
 
 /// <summary>
@@ -170,7 +173,7 @@ public abstract partial class ItemForm
         }
 
         var save = BundleKeys.Text(BundleKeys.MainAction);
-        var text = $"The fields of {source.Name}. Tab moves from one to the next. {save} or the Save button saves them all as one step, which {BundleKeys.Text(ItemKeys.Undo)} takes back. Escape leaves, and nothing is changed."
+        var text = (source.Text ?? $"The fields of {source.Name}. Tab moves from one to the next. {save} or the Save button saves them all as one step, which {BundleKeys.Text(ItemKeys.Undo)} takes back. Escape leaves, and nothing is changed.")
             + (form.EnterMakesNewLine ? " In a box of several lines Enter makes a new line." : string.Empty)
             + (source.Note is { } note ? " " + note : string.Empty);
         ShowForm(source.Title ?? "Fields of " + source.Name, text, form, source.Button, () => SaveItemForm(source, Typed().Changed), Refused, byUser: true);

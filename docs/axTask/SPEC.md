@@ -121,34 +121,55 @@ selected ones (TK-4.4, TK-4.7).
   checked against the field's type, and a refusal names what the type takes. Every field is changed in the window
   through the form (Enter, three steps: open, change, Enter) or the detail pane, so no command is added for it; the
   priorities list's tool has the same rules (`tools\item.ps1 set`, AF-15.5).
-- **TK-4.1 The default fields.** A list made in axTask (Ctrl+Shift+N) gets the fields of the list selected or shown,
-  or Done (`check`), Start (`date`), Due (`date`) and Estimate (`number`, hours of work, TK-4.13; since 2026-12-03),
-  empty. A folder with no `list.json` and no item gets these same fields, its configuration written in the same step
-  as its first item.
-- **TK-4.1b Kinds of list that ship with axKit** (the maintainer, 2026-12-03: "i will want this time management
-  system included as an axkit template as well for managing my professional responsibilities using the deployed
-  system"; built the same day). New list (Ctrl+Shift+N) is one form: **Type the list's name**, then **Choose the kind
-  of list**, a plain list that starts on the list TK-4.1 makes, named by its fields ("The fields of Home: Done, Due",
-  "The usual fields: Done, Start, Due, Estimate"), with the kinds that ship with axKit after it, by name. Typing the
-  name and pressing Enter makes the list of TK-4.1, as before. A kind is a list's configuration (`list.json`, the
-  shape of `forms-framework.md` section 11), a file of `src/AxTask.Core/ListKinds` embedded in the program and named
-  after the file: data, not code, so that a new kind is a new file (`AxTask.Core/ListKinds`). A list made of a kind
-  gets the file whole, with its section among its details (TK-3a.3), and is the person's own from then on; Ctrl+Z
-  takes it away as it does any new list ("Undone: Made Work: Responsibilities with dates"). A kind is not one of
-  axTemplate's templates, which are texts put into a field. What is said: "Made Work: Responsibilities with dates",
-  and, once, for a kind whose items have an Estimate, its two settings of TK-4.13 as they stand: "Days worked:
-  Monday, Tuesday, Wednesday, Thursday, Friday. Set the hours of work a day in the list's details to see the expected
-  day". The first kind:
-  - **Responsibilities with dates** (the name is the maintainer's to change: it is the file's): the fields Done, Priority
-    (High, Normal, Low; a new item starts at Normal), Due (a date), Estimate (hours of work), Waiting on (a text) and
-    Notes (several lines), in that order after the Title; the actions Priority high (Ctrl+1), Priority normal (Ctrl+2)
-    and Move its date (Ctrl+3: a form with one date field, "Type the new date", starting on the item's date); Sort by,
-    Due date and Order of work, which its Due and Estimate bring (TK-4.12, TK-4.13); in its details, the hours a day
-    empty and the days worked Monday to Friday. Nothing of the maintainer's own priorities list is in it.
-  - A list of the person's own is not saved as a kind: the kinds are in the program, and a folder of the person's
-    own kinds would be a new place, a new command and its question. New list on a list already copies that list's
-    fields (TK-4.1). Tested in `ListKindsTests` (every kind reads without a passed-over member, its actions are
-    understood and set only fields it has, the timeline runs on a list made of it) and by
+- **TK-4.1 The default fields.** A list made in axTask with New list (Ctrl+Shift+N, one question, the list's name) is
+  the simple list (since 2026-12-03; until then it took the fields of the list selected or shown): Done (`check`),
+  Start (`date`), Due (`date`) and Estimate (`number`, hours of work, TK-4.13), empty, no actions, its section the
+  row's (TK-3a.3) and `"template": "Simple list"` among its details (TK-4.1b). A folder with no `list.json` and no item
+  gets these same fields, its configuration written in the same step as its first item.
+- **TK-4.1b Templates of a list** (the maintainer, 2026-12-03: "i will want this time management system included as an
+  axkit template as well for managing my professional responsibilities using the deployed system"; then "the short
+  term work is to just have all new lists be simple lists and then the user can tab onto its config pane to change
+  it. we should not touch projects yet"; built the same day). A template is a list's fields, actions and timeline
+  settings, by name. The templates are, in this order, **Simple list** (TK-4.1) and the kinds that ship with axKit, by
+  name: each kind a list's configuration (`list.json`, the shape of `forms-framework.md` section 11), a file of
+  `src/AxTask.Core/ListKinds` embedded in the program and named after the file, data and not code, so that a new kind
+  is a new file. One function gives them (`AxTask.Core/ListTemplates.Choices`), so that a kind of template added later
+  (a person's own list saved as one, an item template of the then-action that makes a new item) joins both places
+  below unchanged; none of those is built, and nothing of a section or a project has a template.
+  - **The Template line.** A list's details (Tab from the list in the navigator) have, after Section, the line
+    **Template**, a choice of the templates holding the one the list was last given ("Template, choice, Simple list";
+    empty for a list made before 2026-12-03 or by hand). It changes as every choice of the pane: Right and Left to the
+    next and the previous, Enter for the list of them. Choosing one **applies** it to the list's configuration: the
+    template's item fields and actions in place of the list's; the hours a day and the days worked the template's, or
+    emptied where the list had them and the template has none; its name kept in the details as `"template"`; the
+    list's Notes, Section, order and history switch as they were. No item's file is touched: a value whose field the
+    template does not have is kept and named in the item's last line, and shows again when a field of its name comes
+    back (AF-11.3). One step, which Ctrl+Z takes back, said in one line: "Template Responsibilities with dates: 6
+    fields, 3 actions" ("Template Simple list: 4 fields, no actions"); then, once, for a template other than the simple
+    list whose items have an Estimate and whose hours of work a day are empty, the sentence of TK-4.13: "Days worked:
+    Monday, Tuesday, Wednesday, Thursday, Friday. Set the hours of work a day in the list's details to see the
+    expected day". A configuration changed by hand afterwards (Ctrl+J) keeps the template's name: the line says where
+    the list started, not that it still matches.
+  - **New list from a template** (Actions, Ctrl+Shift+T: Ctrl+Shift with T for template, the wider form of making as
+    Ctrl+Shift+N is of Ctrl+N, AX-8.18 rule 2; Ctrl+T stays free for a new item from a template): one form, the item's
+    form of every item window (AF-14.1), titled "New list from a template", over the window: **Type the list's name**,
+    then **Choose the template**, the same choices, starting on the first kind that ships with axKit. Ctrl+Enter or
+    Make makes the list in the section of the row with the template applied, as one step ("Made Work:
+    Responsibilities with dates", "Undone: Made Work: Responsibilities with dates"), and the same sentence after it;
+    Escape leaves and nothing is made. A template's settings are not in this form: they are changed in the list's
+    details. Three steps: the command, the name (Tab, a template), Ctrl+Enter.
+  - A kind is not one of axTemplate's templates, which are texts put into a field. A list of the person's own is not
+    saved as a template: that needs a place for a person's own templates, a command and its question.
+  - The first kind, **Responsibilities with dates** (the name is the maintainer's to change: it is the file's): the
+    fields Done, Priority (High, Normal, Low; a new item starts at Normal), Due (a date), Estimate (hours of work),
+    Waiting on (a text) and Notes (several lines), in that order after the Title; the actions Priority high (Ctrl+1),
+    Priority normal (Ctrl+2) and Move its date (Ctrl+3: a form with one date field, "Type the new date", starting on
+    the item's date); Sort by, Due date and Order of work, which its Due and Estimate bring (TK-4.12, TK-4.13); in its
+    details, the hours a day empty and the days worked Monday to Friday. Nothing of the maintainer's own priorities
+    list is in it.
+  - Tested in `ListTemplatesTests` (the choices and the form; every kind reads without a passed-over member, its
+    actions are understood and set only fields it has, each set action works on a new item; a template applied keeps
+    the rest of the list and every item's values; the timeline runs on a list of the kind) and by
     `tests/scripts/axTask/32-kinds-of-list.txt`.
 - **TK-4.1a The day an item was made** (the maintainer's wish of the old feature list, item 25: "we should have a
   creation date for each item"; built 2026-11-23). A list whose configuration names a field titled Created (any case),
@@ -518,6 +539,7 @@ On top of IA-3:
 | Ctrl+H | navigator | hide or show done tasks in this list (Ctrl+Shift+D until 2026-11-26) |
 | Ctrl+D | anywhere, in a list | review the list's due items, one question each (TK-4.12), and those late on the timeline (TK-4.13) |
 | F8 | anywhere, on an item | read with details: the item and where it stands on its list's timeline (TK-4.13) |
+| Ctrl+Shift+T | anywhere | new list from a template, in one form: its name and its template (TK-4.1b) |
 | Alt+0 | anywhere | to All tasks (Ctrl+1 until 2026-11-07, when the digits became the action keys, TK-7a.1; Ctrl+0 until 2026-11-26) |
 | Ctrl+1 to Ctrl+9 | anywhere, in a list | the list's action key on the item selected (TK-7a.1) |
 | Ctrl+1, Ctrl+2, Ctrl+3 | navigator, at a top level | the next heading of level 1, 2 or 3 (TK-3a.2, TK-D14, TK-D20) |

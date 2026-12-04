@@ -476,9 +476,9 @@ names every item late on the timeline, not ok then: "decide: raise its priority,
 before it (tools\item.ps1 timeline)". In axTask, F8 on an item says where it stands, Sort by, Order of work puts the
 list in that order, a late item's line says so, and the review asks about it. The same system ships ready made for
 anyone (the maintainer, 2026-12-03: "i will want this time management system included as an axkit template as well";
-`docs/axTask/SPEC.md` TK-4.1b): New list (Ctrl+Shift+N), Tab, the kind of list Responsibilities with dates, a list
-with Priority, Due, Estimate and Waiting on, the actions Priority high, Priority normal and Move its date, and days
-worked Monday to Friday.
+`docs/axTask/SPEC.md` TK-4.1b): the template Responsibilities with dates, chosen on the Template line of a list's
+details or in New list from a template (Ctrl+Shift+T): Priority, Due, Estimate and Waiting on, the actions Priority
+high, Priority normal and Move its date, and days worked Monday to Friday.
 
 Dated items (each date is its item's Due, written with the set command above; the table follows the items, as
 `tools\item.ps1 list -Field Due` reads them):

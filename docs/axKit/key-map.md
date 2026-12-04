@@ -3,8 +3,8 @@
 Written by `tools/key-map.ps1` from `docs/axKit/window-commands.json`, `src/AxKit.Forms/BundleKeys.cs` and
 `docs/axKit/key-families.json`; never edit it by hand. Every key of every window and what it does in each app.
 
-The inventory holds 1201 commands with a key in 19 apps, on 156 different keys, counting the
-second keys some commands answer. 68 keys have one meaning wherever they are; 88 have several.
+The inventory holds 1202 commands with a key in 19 apps, on 156 different keys, counting the
+second keys some commands answer. 67 keys have one meaning wherever they are; 89 have several.
 26 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
 are window keys, each in its window's own table.
 
@@ -74,7 +74,6 @@ In this order: plain keys, F-keys, Ctrl, Ctrl+Shift, Alt, others.
 - Ctrl+Shift+O. Window key, in axMedia alone: Add folder.
 - Ctrl+Shift+P. Window key, in axDown and axPreview: Paragraph.
 - Ctrl+Shift+Q. Window key, in axDown and axPreview: Block quote.
-- Ctrl+Shift+T. Window key, in axDown and axPreview: Table.
 - Ctrl+Shift+V. Window key, in axPreview alone: Read the clipboard's picture.
 - Ctrl+Shift+Z. Window key, in axDown and axJSON: Redo.
 - Ctrl+Shift+Left arrow. Window key, in axMedia alone: Previous file.
@@ -806,6 +805,13 @@ Window key, in axDown, axGIT and axJSON. 2 meanings.
 
 - axDown and axJSON: Save as.
 - axGIT: Stage.
+
+### Ctrl+Shift+T
+
+Window key, in axDown, axPreview and axTask. 2 meanings.
+
+- axDown and axPreview: Table.
+- axTask: New list from a template.
 
 ### Ctrl+Shift+Delete
 

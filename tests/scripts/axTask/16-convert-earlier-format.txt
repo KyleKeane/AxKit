@@ -78,7 +78,8 @@ do Undo
 expect said ! Undone: Finish: Done: done
 keys left
 keys tab
-keys down
+# Section, then Template (TK-4.1b), then Notes.
+keys down down
 expect focus Notes, long text, Things at home.
 keys shift+tab
 

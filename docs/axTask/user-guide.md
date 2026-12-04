@@ -101,12 +101,21 @@ never guesses one: an item without an estimate takes no time, and you are told h
   is: "Late on the timeline: due 31 January 2027, expected 9 February 2027: 9 days late." Raising an item's
   priority puts it earlier in the order of work, so the review works the timeline out again before each question.
 
-## A list ready made: Responsibilities with dates
+## A list's template: Responsibilities with dates
 
-New list (Ctrl+Shift+N) asks two things in one form: **Type the list's name**, then **Choose the kind of list**. The
-kind starts on the list axTask always made, named by its fields ("The usual fields: Done, Start, Due, Estimate");
-after it come the kinds of list that ship with axKit. Type the name, press Tab, choose a kind with Up and Down, and
-press Enter.
+New list (Ctrl+Shift+N) makes a simple list: Done, Start, Due and Estimate. To make it another kind of list, give it
+a template:
+
+- In the navigator, on the list, press Tab: its details. The second line is **Template**, "Simple list" for a new
+  list. Right and Left go through the templates, and Enter lists them to choose one. Choosing one changes the list's
+  fields, actions and timeline settings to the template's, as one step that Ctrl+Z takes back: "Template
+  Responsibilities with dates: 6 fields, 3 actions". Your items keep every value: one whose field the template does
+  not have is kept in the item and named on its last line.
+- Or make the list from a template at once: **Actions, New list from a template** (Ctrl+Shift+T). Type the name,
+  press Tab, choose the template with Up and Down, and press Ctrl+Enter. Escape leaves, and nothing is made.
+
+The Template line keeps the name of the template the list was last given, even after you change its configuration by
+hand: it says where the list started.
 
 **Responsibilities with dates** is the time management list ready made, for the work you are responsible for:
 
@@ -115,12 +124,12 @@ press Enter.
 - Its actions: **Priority high** (Ctrl+1), **Priority normal** (Ctrl+2) and **Move its date** (Ctrl+3, which asks for
   the new date). They are in Context, Actions of this list.
 - Sort by Due date and Order of work are there, as in any list whose items have a Due and an Estimate.
-- Its days worked are Monday to Friday, and the hours of work a day are empty. When the list is made, axTask says
-  so once: "Made Work: Responsibilities with dates. Days worked: Monday, Tuesday, Wednesday, Thursday, Friday. Set the
-  hours of work a day in the list's details to see the expected day". Set them in the list's detail pane, as above.
+- Its days worked are Monday to Friday, and the hours of work a day are empty. When the template is given, axTask
+  says so once: "Days worked: Monday, Tuesday, Wednesday, Thursday, Friday. Set the hours of work a day in the list's
+  details to see the expected day". Set them in the list's details, two lines below Template.
 
-The list is yours once made: change its fields and actions in its configuration (Ctrl+J), as any list's. Ctrl+Z
-takes a list just made away again.
+The list is yours: change its fields and actions in its configuration (Ctrl+J), as any list's. Ctrl+Z takes a list
+just made away again.
 
 ## Selecting several items
 
@@ -193,8 +202,9 @@ In the navigator:
   priority High". A list without a Due or a Priority field leaves the words in the title.
 - On a list among your lists, Ctrl+N adds the item to that list without going into it: type the title and press
   Enter; axTask says "Added" and the title "to" the list, and you stay on the list.
-- Ctrl+Shift+N makes a new list: type its name and press Enter. It gets the fields of the list you are on, or the
-  usual ones. For a kind of list that comes with axKit, press Tab after the name and choose it (below).
+- Ctrl+Shift+N makes a new list: type its name and press Enter. It is a simple list, with Done, Start, Due and
+  Estimate; its template, in its details, makes it another kind (above). Ctrl+Shift+T makes a list from a template in
+  one form.
 - F2 renames the item or the list in place: a box over the line holds the name; type the new one and press Enter,
   or Escape to keep the old. Links to it from other items are kept.
 - Delete moves the item or the list into the Archive: an archived list is under **Archived lists**, archived items
@@ -259,7 +269,8 @@ the one you choose (axJSON's guide, "Choose instead of typing").
 }
 ```
 
-- `details` are the list's own values, shown in the detail pane when the list is selected: its Section, its Notes.
+- `details` are the list's own values, shown in the detail pane when the list is selected: its Section, its Notes,
+  and `template`, the name of the template it was last given, which the Template line shows.
 - `item fields` are the fields of its items, in the order they are shown after the Title. Each has a `title`, a
   `type` (`text`, `longtext`, `number`, `date`, `datetime`, `check`, `choice` or `link`), the `value` a new item
   starts with, and for a choice its `options`.
@@ -508,7 +519,7 @@ Each menu with its commands and their keys, as the window lists them:
 
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
 - **Session**: Exit (Alt+F4); Refresh (F5); Top folder.
-- **Actions**: Add Done to every item; Deselect all (Ctrl+Shift+A); New item (Ctrl+N); New list (Ctrl+Shift+N); New smart list; Remove Done from every item; Review due items (Ctrl+D); Select all (Ctrl+A); Stop the running action; Undo (Ctrl+Z).
+- **Actions**: Add Done to every item; Deselect all (Ctrl+Shift+A); New item (Ctrl+N); New list (Ctrl+Shift+N); New list from a template (Ctrl+Shift+T); New smart list; Remove Done from every item; Review due items (Ctrl+D); Select all (Ctrl+A); Stop the running action; Undo (Ctrl+Z).
 - **Navigation**: All tasks (Alt+0); Find in every list (Ctrl+Shift+F); Next section (Ctrl+Shift+Down); Previous section (Ctrl+Shift+Up).
 - **Context**: A heading: nothing to act on; Approve this report; Archive (Delete); Clear fields; Decline this report; Done or not done (Ctrl+Enter); Edit the list's configuration (Ctrl+J); History; Move down in the list (Alt+Down); Move to a list (Ctrl+M); Move to section (Ctrl+M); Move to the bottom of the list (Alt+Page Down); Move to the top of the list (Alt+Page Up); Move up in the list (Alt+Up); Open in axJSON (Ctrl+J); Open its form (Enter); Read in full (F7); Read with details (F8); Rename (F2); Select or deselect (Space); Select to here (Shift+Space); Set fields; Show in axFile (Ctrl+E); Actions of this list (Later (Ctrl+2), No actions in this list, Priority high (Ctrl+1), Read the last output).
 - **Options**: Add a project folder; Approval passphrase; Check for updates at start; Edit app keys file; Filter; Hide done tasks (Ctrl+H); Keep a history of changes in this list; Keep a log of events; New items at the top of this list; Open the sounds folder; Developer (Open settings file); Sort by (Name, The list's own order); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say new line, Smaller text (Ctrl+Minus), Sound on headings, Windows text size); Theme (Edit theme file, Reload theme, Theme on).

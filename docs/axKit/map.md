@@ -757,6 +757,7 @@ What can be done here:
 - **Ctrl+Shift+Down**, Next section: stays here.
 - **Ctrl+Shift+F**, Find in every list: to a question over the list.
 - **Ctrl+Shift+N**, New list: to a question over the list.
+- **Ctrl+Shift+T**, New list from a template: to a form over the list; says "New list from a template, form".
 - **Ctrl+Shift+Tab**: to the fields of the row.
 - **Ctrl+Shift+Up**, Previous section: stays here.
 - **Ctrl+Space**: stays here.
@@ -811,6 +812,7 @@ What can be done here:
 - **Ctrl+S**: stays here; says "Nothing to save here: every change is written at once".
 - **Ctrl+Shift+F**, Find in every list: to a question over the fields of the row.
 - **Ctrl+Shift+N**, New list: to a question over the fields of the row.
+- **Ctrl+Shift+T**, New list from a template: to a form over the fields of the row; says "New list from a template, form".
 - **Ctrl+Shift+Tab**: to the list.
 - **Ctrl+Space**: stays here.
 - **Ctrl+Tab**, Switch between the navigator and the detail pane: to the list.

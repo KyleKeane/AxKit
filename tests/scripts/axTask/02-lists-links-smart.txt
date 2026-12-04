@@ -18,6 +18,9 @@ expect focus Home, list, 2 items
 keys tab
 expect focus Section, text, empty
 keys down
+# TK-4.1b: the template the list was given, empty for a list made before templates.
+expect focus Template, choice, empty
+keys down
 expect focus Notes, long text, empty
 keys down
 expect focus Fields of its items: Done, Due, Waits on

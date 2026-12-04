@@ -1952,6 +1952,7 @@
         {"label": "Deselect all", "menu": "Actions", "key": "ctrl+shift+a", "also": ["escape"], "keyText": "Ctrl+Shift+A", "mark": "change", "keyOnly": false, "ai": true},
         {"label": "New item", "menu": "Actions", "key": "ctrl+n", "also": [], "keyText": "Ctrl+N", "mark": "change", "keyOnly": false, "ai": true},
         {"label": "New list", "menu": "Actions", "key": "ctrl+shift+n", "also": [], "keyText": "Ctrl+Shift+N", "mark": "change", "keyOnly": false, "ai": true},
+        {"label": "New list from a template", "menu": "Actions", "key": "ctrl+shift+t", "also": [], "keyText": "Ctrl+Shift+T", "mark": "change", "keyOnly": false, "ai": true},
         {"label": "New smart list", "menu": "Actions", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": true},
         {"label": "Remove Done from every item", "menu": "Actions", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": true},
         {"label": "Review due items", "menu": "Actions", "key": "ctrl+d", "also": [], "keyText": "Ctrl+D", "mark": "change", "keyOnly": false, "ai": false},

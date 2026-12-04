@@ -146,7 +146,7 @@ Starts with: Open axTask with the folder tasks.
 
 1. Press Down.
 2. Press Tab.
-3. Press Down twice.
+3. Press Down three times.
 
 ### Write notes of several lines
 
@@ -1040,15 +1040,29 @@ Starts with: Open axTask with the folder tasks.
 
 Starts with: Open axTask with the folder tasks.
 
-### Make a list of a kind that ships with axKit
+### Make a simple list
 
 1. Press Ctrl+Shift+N (New list; Actions menu).
 2. Type "Work".
-3. Press Tab.
-4. Press Down.
-5. Press Enter.
-    You hear: Made Work: Responsibilities with dates.
+3. Press Enter.
+    You hear: Made Work.
+
+### Give the list a template in its details
+
+1. Press Tab.
+2. Press Down.
+3. Press Right.
+    You hear: Template Responsibilities with dates: 6 fields, 3 actions.
     You hear: Days worked: Monday, Tuesday, Wednesday, Thursday, Friday. Set the hours of work a day in the list's details to see the expected day.
+
+### Set the hours of work a day in the list's details
+
+1. Press Down twice.
+2. Press Enter.
+3. Press Ctrl+A (Select all; Actions menu).
+4. Type "6".
+5. Press Enter.
+    You hear: Hours of work a day, for the timeline.
 
 ### Add an item with a date to the list
 
@@ -1066,18 +1080,17 @@ Starts with: Open axTask with the folder tasks.
 4. Type "3".
 5. Press Enter.
 
-### Set the hours of work a day in the list's details
-
-1. Press Tab.
-2. Press Down twice.
-3. Press Enter.
-4. Press Ctrl+A (Select all; Actions menu).
-5. Type "6".
-6. Press Enter.
-    You hear: Hours of work a day, for the timeline.
-
 ### Hear the day an item is expected with F8
 
-1. Press Right.
+1. Press Escape.
 2. Press F8 (Read with details; Context menu).
     You hear: Prepare the budget, due 1 June 2099: estimate 3 hours, no work before it. Due 1 June 2099, expected.
+
+### Make a list of a kind that ships with axKit
+
+1. Press Ctrl+Shift+T (New list from a template; Actions menu).
+2. Type "Clients".
+3. Press Tab.
+4. Press Ctrl+Enter (Done or not done; Context menu).
+    You hear: Made Clients: Responsibilities with dates.
+    You hear: Days worked: Monday, Tuesday, Wednesday, Thursday, Friday. Set the hours of work a day in the list's details to see the expected day.

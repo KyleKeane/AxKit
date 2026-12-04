@@ -27,6 +27,12 @@ public static class AxTaskKeys
     /// <summary>Review due items (TK-4.12): Ctrl with D for due, acting on the list you are in (AX-8.18 rule 2).</summary>
     public const Keys ReviewDue = Keys.Control | Keys.D;
 
+    /// <summary>
+    /// New list from a template (TK-4.1b): Ctrl+Shift with T for template, the wider form of making something as
+    /// Ctrl+Shift+N, New list, is of Ctrl+N (AX-8.18 rule 2); Ctrl+T stays free for a new item from a template.
+    /// </summary>
+    public const Keys NewListFromTemplate = Keys.Control | Keys.Shift | Keys.T;
+
     /// <summary>Read with details (TK-4.13): the item you are on and where it stands on its list's timeline; F8, read with details in every window (AX-8.18 rule 5).</summary>
     public const Keys ReadWithDetails = Keys.F8;
 
@@ -74,6 +80,7 @@ public static class AxTaskKeys
         ("Move: a list to a section, an item or the selected items to a list", MoveToSection),
         ("Find in every list", FindEverywhere),
         ("Review due items", ReviewDue),
+        ("New list from a template", NewListFromTemplate),
         ("Read with details", ReadWithDetails),
         // Ctrl+1 to Ctrl+3 are one entry each: the next heading at a top level, the action key in a list (TK-D14, TK-D20).
         ("Action key 1 in a list, the next heading of level 1 at a top level", NextHeading1),

@@ -981,6 +981,7 @@ every window" or under a heading that names the windows without it; under an app
 - Deselect all. Menu: Actions. Key: Ctrl+Shift+A. Also: Escape. Mark: change.
 - New item. Menu: Actions. Key: Ctrl+N. Mark: change.
 - New list. Menu: Actions. Key: Ctrl+Shift+N. Mark: change.
+- New list from a template. Menu: Actions. Key: Ctrl+Shift+T. Mark: change.
 - New smart list. Menu: Actions. Key: none. Mark: change.
 - Remove Done from every item. Menu: Actions. Key: none. Mark: act.
 - Review due items. Menu: Actions. Key: Ctrl+D. Mark: change. Never run by AI tools.

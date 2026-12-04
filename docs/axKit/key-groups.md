@@ -542,6 +542,7 @@ The keys:
 - Ctrl+Shift+S, axDown and axJSON: Save as.
 - Ctrl+Shift+S, axGIT: Stage.
 - Ctrl+Shift+T, axDown and axPreview: Table.
+- Ctrl+Shift+T, axTask: New list from a template.
 - Ctrl+Shift+U, axMedia: Slower.
 - Ctrl+Shift+U, axGIT: Unstage.
 - Ctrl+Shift+V, axPreview: Read the clipboard's picture.

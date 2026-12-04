@@ -773,7 +773,7 @@
      ]},
     {"id": "axTask.fields|form", "app": "axTask", "place": "axTask.fields", "over": "form", "modes": [], "waypoint": false, "words": "the fields of the row",
      "edges": [
-       {"action": "escape", "to": "axTask.fields|none", "kind": "said", "said": "Cancelled"}
+       {"action": "escape", "to": "axTask.fields|none", "kind": "list-entered", "said": ""}
      ]},
     {"id": "axTask.fields|none", "app": "axTask", "place": "axTask.fields", "over": "none", "modes": [], "waypoint": false, "words": "the fields of the row",
      "edges": [
@@ -794,6 +794,7 @@
        {"action": "ctrl+s", "to": "axTask.fields|none", "kind": "said", "said": "Nothing to save here: every change is written at once"},
        {"action": "ctrl+shift+f", "command": "Find in every list", "to": "axTask.fields|question", "kind": "field-entered", "said": ""},
        {"action": "ctrl+shift+n", "command": "New list", "to": "axTask.fields|question", "kind": "field-entered", "said": ""},
+       {"action": "ctrl+shift+t", "command": "New list from a template", "to": "axTask.fields|form", "kind": "form-entered", "said": "New list from a template, form"},
        {"action": "ctrl+shift+tab", "to": "axTask.list|none", "kind": "list-entered", "said": ""},
        {"action": "ctrl+space", "to": "axTask.fields|none", "kind": "no-command", "said": ""},
        {"action": "ctrl+tab", "command": "Switch between the navigator and the detail pane", "to": "axTask.list|none", "kind": "list-entered", "said": ""},
@@ -828,7 +829,7 @@
      ]},
     {"id": "axTask.list|form", "app": "axTask", "place": "axTask.list", "over": "form", "modes": [], "waypoint": false, "words": "the list",
      "edges": [
-       {"action": "escape", "to": "axTask.list|none", "kind": "said", "said": "Cancelled"}
+       {"action": "escape", "to": "axTask.list|none", "kind": "list-entered", "said": ""}
      ]},
     {"id": "axTask.list|none", "app": "axTask", "place": "axTask.list", "over": "none", "modes": [], "waypoint": true, "words": "the list",
      "edges": [
@@ -853,6 +854,7 @@
        {"action": "ctrl+shift+down", "command": "Next section", "to": "axTask.list|none", "kind": "landed-on-heading", "said": ""},
        {"action": "ctrl+shift+f", "command": "Find in every list", "to": "axTask.list|question", "kind": "field-entered", "said": ""},
        {"action": "ctrl+shift+n", "command": "New list", "to": "axTask.list|question", "kind": "field-entered", "said": ""},
+       {"action": "ctrl+shift+t", "command": "New list from a template", "to": "axTask.list|form", "kind": "form-entered", "said": "New list from a template, form"},
        {"action": "ctrl+shift+tab", "to": "axTask.fields|none", "kind": "list-entered", "said": ""},
        {"action": "ctrl+shift+up", "command": "Previous section", "to": "axTask.list|none", "kind": "landed-on-heading", "said": ""},
        {"action": "ctrl+space", "to": "axTask.list|none", "kind": "no-command", "said": ""},

@@ -362,20 +362,25 @@ and Write the novel, High, takes a million hours, so that Oil the hinge, due in 
 6. In Plain, whose items have no Estimate, Sort by has Order of work greyed, and F8 on Read says "No timeline: the
    items of this list have no Estimate field".
 
-## 15. Kinds of list that ship with axKit (TK-4.1b)
+## 15. Templates of a list (TK-4.1b)
 
 The runner's script is `tests/scripts/axTask/32-kinds-of-list.txt`.
 
-1. At the top, Ctrl+Shift+N: the form's sound, then "Type the list's name, edit", then "New list, form". Type
-   `Garden`, Enter: "Made Garden", as before the kinds.
-2. Ctrl+Shift+N, type `Work`, Tab: "Choose the kind of list, list, The usual fields: Done, Start, Due, Estimate" (on a
-   list selected, "The fields of" and its name). Down: "Responsibilities with dates". Listen that type-to-find works
-   (`r`), and that Up at the first answer gives the edge sound.
-3. Enter: "Made Work: Responsibilities with dates", then, after it and not over it, "Days worked: Monday, Tuesday,
-   Wednesday, Thursday, Friday. Set the hours of work a day in the list's details to see the expected day". Ctrl+Z:
-   "Undone: Made Work: Responsibilities with dates"; Ctrl+Z once more brings nothing back by mistake.
-4. Make Work again, Right into it, Ctrl+N, a title, Enter, then Enter on the item: its form has Done, Priority
-   (Normal), Due, Estimate, Waiting on and Notes, in that order. Context, Actions of this list: Priority high Ctrl+1,
-   Priority normal Ctrl+2, Move its date Ctrl+3. Ctrl+3: a form with "Type the new date"; type `+7`, Enter: the item's
-   Due is a week on.
-5. Left, Tab to the list's details, set the hours of work a day to 6, back to the item, F8: "... expected ...".
+1. At the top, Ctrl+Shift+N: "Type the list's name, edit", then "New list"; type `Work`, Enter: "Made Work", and the
+   line "Work, list, 0 items".
+2. Tab: "Section, text, empty"; Down: "Template, choice, Simple list". Left: the edge sound and nothing changed.
+   Right: "Template Responsibilities with dates: 6 fields, 3 actions", then, after it and not over it, "Days worked:
+   Monday, Tuesday, Wednesday, Thursday, Friday. Set the hours of work a day in the list's details to see the expected
+   day"; the focus still on the Template line, which now reads "Responsibilities with dates". Ctrl+Z: "Undone:
+   Template Responsibilities with dates: 6 fields, 3 actions" and the line "Simple list" again; Right once more.
+3. Enter on the Template line: "Change Template", the list of templates on the current one; Escape leaves it as it
+   was.
+4. Down twice to "Hours of work a day, for the timeline", set it to 6; Escape; Right into Work, Ctrl+N, a title with
+   a date, Enter, then Enter on the item: its form has Done, Priority (Normal), Due, Estimate, Waiting on and Notes, in
+   that order. Context, Actions of this list: Priority high Ctrl+1, Priority normal Ctrl+2, Move its date Ctrl+3.
+   Ctrl+3: a form with "Type the new date"; type `+7`, Enter: the item's Due is a week on. Give it an estimate, F8:
+   "... expected ...".
+5. Left, Ctrl+Shift+T: the form's sound, "Type the list's name, edit", then "New list from a template, form". Type
+   `Clients`, Tab: "Choose the template, list, Responsibilities with dates"; Up: "Simple list"; Down again. Escape:
+   nothing made. Again, then Ctrl+Enter: "Made Clients: Responsibilities with dates" and the settings' sentence after
+   it.

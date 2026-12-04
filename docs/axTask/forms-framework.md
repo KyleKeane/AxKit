@@ -326,7 +326,9 @@ There is no form of axTask's own for making an action: the configuration is the 
     between them, empty or missing for every day. Written by the person, never guessed: the list's details show them
     under names that are instructions, "Hours of work a day, for the timeline" and "Days worked", whether the file
     holds them or not, a value that does not read is refused with its sentence, and the days are written in the
-    week's order (`AxTask.Core/Timeline.SettingValue`).
+    week's order (`AxTask.Core/Timeline.SettingValue`). `"template"` (SPEC.md TK-4.1b, 2026-12-03): the name of the
+    template the list was last given, which the details' line Template shows and changes; a hand edit afterwards
+    keeps it.
   - `"item fields"`: **the fields of the list's items**, in the order they are shown; each a `title`, a `type` and
     the `value` a new item starts with, a choice with its `options` (`"new item"` until the conversion).
   - `"actions"`: section 3 (the `"keys"` of the action keys become actions in the conversion, AF-13.6).
@@ -512,10 +514,13 @@ task to keep right, and it is: the same fact written in a thousand files cannot 
 - **AF-14.4 A form the user can change is a template and its values, both JSON**, wherever it is possible and has
   a point: a list's items (section 13), an action's form (section 5), and what comes later. One shape for a field
   everywhere: `title`, `type`, `value`, `options`, `required`, `hidden`. *Since 2026-12-03 (SPEC.md TK-4.1b) a whole
-  list's configuration ships as such a template too: the kinds of list New list offers are `list.json` files in
-  `src/AxTask.Core/ListKinds`, embedded in the program and read by `AxTask.Core/ListKinds`; a new list of a kind is
-  that file with its section, and a new kind is a new file. They are not axTemplate's templates, which are texts
-  put into a field.*
+  list's configuration ships as such a template too: the kinds of list are `list.json` files in
+  `src/AxTask.Core/ListKinds`, embedded in the program and read by `AxTask.Core/ListKinds`, and a new kind is a new
+  file. With the simple list they are the templates of a list (`AxTask.Core/ListTemplates.Choices`, the one place
+  they come from): a list's details have the line Template, whose choice applies one (its fields, actions and
+  timeline settings in place of the list's, the rest of the list and every item's values kept, AF-11.3), and New list
+  from a template is the item's form (AF-14.1) of a name and that choice. They are not axTemplate's templates, which
+  are texts put into a field.*
 - **AF-14.5 JSON, not YAML** (his question). JSON stays, for four reasons. Its structure is said by characters that
   are there, braces and brackets, while YAML's is said by how far a line is indented, which a screen reader does
   not speak unless asked and which a single space changes without a sound: his own worry, and the deciding one. A

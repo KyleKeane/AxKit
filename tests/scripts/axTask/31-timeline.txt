@@ -81,7 +81,8 @@ keys left
 expect focus Home, list, 5 items
 keys tab
 expect focus Section, text, empty
-keys down down
+# Section, Template (TK-4.1b), Notes, then the hours.
+keys down down down
 expect focus Hours of work a day, for the timeline
 
 # Goal: Set the hours of work a day in the list's details

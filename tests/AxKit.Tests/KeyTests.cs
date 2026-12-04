@@ -339,6 +339,9 @@ public sealed class KeyTests
             // a level; Ctrl+Up and Down go to a value's siblings in a JSON file, where axTerminal's command field goes
             // through its history.
             "Alt+Right", "Alt+Left", "Shift+Alt+Right", "Shift+Alt+Left", "Ctrl+Up", "Ctrl+Down",
+            // TK-4.1b (2026-12-03): axTask's New list from a template, T for template, the wider form of Ctrl+T, which
+            // stays free there for a new item from a template (AX-8.18 rule 2); axDown's and axPreview's Previous table.
+            "Ctrl+Shift+T",
         ];
         var differing = Windows.SelectMany(w => w.Value.Select(k => (Window: w.Key, k.Name, k.Key)))
             .GroupBy(k => k.Key)
