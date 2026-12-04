@@ -42,7 +42,7 @@ pieces below. Learn a piece once and it works the same wherever it appears.
 ### The form
 
 - What: Several standard controls for one action, in Tab order, each named with an instruction.
-- Built into it: Tab between the controls; Ctrl+Enter or Enter does it; Escape leaves and nothing is changed. F7 reads its explanation.
+- Built into it: Tab between the controls, a field of one line with its value selected as Tab reaches it; Ctrl+Enter or Enter does it; Escape leaves and nothing is changed. F7 reads its explanation.
 - Its sound: three quick beeps up, then beeps and tones together (the kind of event `form-entered`, SPEC AX-7.11). It plays whenever the focus enters it from outside; moving inside it is silent. Then: After NVDA has read the first control: the title and the word 'form'.
 - Its keys, by family (`docs/axKit/key-groups.md`): ctrl-tab, enter, enter-forms, escape.
 - The code: `FormControls`, `src/AxKit.Forms/FormControls.cs`.

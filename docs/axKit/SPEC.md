@@ -915,7 +915,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   1. **A form opens with the focus in its first field, ready to type.**
   2. **Tab and Shift+Tab move between the fields and the buttons, in order.** Each is a real control with its
      `AccessibleName`, read by NVDA itself: a text box (`AxKitTextBox`), a list for a choice (`AxKitList`), a check
-     box that Space toggles (`AxKitCheckBox`), buttons. The window adds no speech of its own to a move.
+     box that Space toggles (`AxKitCheckBox`), buttons. The window adds no speech of its own to a move. As in
+     Windows' dialogs, Tab or Shift+Tab into a text box of one line that holds a value selects all of it, a hidden
+     one included: typing replaces the value, and an arrow key first keeps it and moves in it; NVDA reads the
+     selection itself. A box of several lines is never selected so, and the focus that comes another way (the form's
+     start, its check of a missing field, a button that filled the field, a click, Ctrl+Down) leaves the caret where
+     it was (`FormControls.SelectsOnTab`, with the window base's `ProcessTabKey`).
   3. **Ctrl+Enter does the main action, in every window and every form** (`BundleKeys.MainAction`, bundle-wide,
      AX-8.2): it sends a form from any of its controls. The table below says what it is in each app.
   4. **In the item window's fields pane, which is an item editor and not a form, Right and Left change the field in

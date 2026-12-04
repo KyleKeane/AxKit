@@ -836,6 +836,18 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: Tab into a form's field of one line selects its value
+
+The maintainer's choice, "Select it every time" (`docs/axKit/SPEC.md` AX-8.10 rule 2): in every form, Tab or
+Shift+Tab into a field of one line that holds a value selects all of it, as Windows' dialogs do. Held by
+`TextBoxTests` and by `tests/scripts/axTask/18-item-form.txt`, played on the hidden desktop; nothing was heard.
+Still owed:
+
+1. By ear, in axTask, an item's form with Due and Room filled: Tab and Shift+Tab onto them: NVDA reads each with its
+   value selected; a letter typed replaces it, End first keeps it. Tab onto Notes, several lines: nothing selected.
+2. By ear, a filled field the focus reaches another way, by the form's check of a value it refuses (Due, "30
+   Febuary") or by Ctrl+Down: the caret where it was, no "selected".
+
 ## Owed: signing in to Claude Code over its stream, and axHelp's conversation on the stream
 
 axClaude asks Claude Code's `claude auth status` before every start of the stream and offers its `claude auth login`
@@ -1172,8 +1184,8 @@ next Tab into the field selected everything in it. Fixed once in `AxKitTextBox`,
 
 1. By ear, in axClaude: send a message, type a new one, Tab away and Shift+Tab back: NVDA reads the field without
    "selected", and the next letter typed lands where the caret was.
-2. By ear, in a form with a filled field (axTask, an item's form): Tab from field to field: a field that holds a value
-   is read without "selected" (before, the first arrival selected it); a form opened on a field still says "selected".
+2. A form's field of one line is selected on every Tab into it since: its hearing is the section "Owed: Tab into a
+   form's field of one line selects its value" above.
 
 ## Owed: pairing gone, the two switches are the permission; every AI-tool call logged by the window (batch Q2a2, 2026-12-02)
 

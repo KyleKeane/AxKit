@@ -167,6 +167,28 @@ public sealed class TextBoxTests
         Assert.Equal((0, 13), (field.SelectionStart, field.SelectionLength));
     }
 
+    /// <summary>
+    /// AX-8.10 rule 2 (the maintainer's choice of 2026-12-04, "Select it every time"): Tab or Shift+Tab into a form's
+    /// field of one line that holds a value selects all of it, a hidden one included; never a field of several lines,
+    /// whose text one key would replace, and an empty field has nothing to select. That the move was a Tab is the
+    /// window's to know (<c>AxKitForm.MovingByTab</c>), held by axTask's script 18.
+    /// </summary>
+    [Fact]
+    public void A_forms_field_of_one_line_with_a_value_is_selected_on_Tab()
+    {
+        using var form = new FormControls();
+        var name = form.AddText("Type the name", "Kitchen");
+        var hidden = form.AddText("Type the key", "secret");
+        hidden.UseSystemPasswordChar = true;
+        var empty = form.AddText("Type the folder");
+        var notes = form.AddLines("Type the notes", 3, "First line");
+
+        Assert.True(FormControls.SelectsOnTab(name));
+        Assert.True(FormControls.SelectsOnTab(hidden));
+        Assert.False(FormControls.SelectsOnTab(empty));
+        Assert.False(FormControls.SelectsOnTab(notes));
+    }
+
     [Fact]
     public void A_written_out_key_is_read_by_its_value()
     {

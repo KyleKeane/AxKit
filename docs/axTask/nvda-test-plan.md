@@ -246,7 +246,8 @@ The runner's script is `tests/scripts/axTask/18-item-form.txt`.
    Escape.
 2. Tab through: "Done, check box, not checked"; "Type Start: a date such as …", an edit box; "Type Due: …"; "Choose
    Priority, list" on its option or on "Not chosen"; then Save and Cancel. Each is read by NVDA as the control it is.
-   Shift+Tab goes back the same way.
+   Shift+Tab goes back the same way. A box of one line that holds a value, Due, is read with its value selected
+   (bundle AX-8.10 rule 2): a letter typed replaces it, End first keeps it; the notes, several lines, are not selected.
 3. In the list of Priority, Up and Down move and NVDA reads each option; nothing is saved by moving.
 4. Change the title's box and press Escape: the form closes, the row reads as before.
 5. Enter again; Space on Done, a new date in Due, Down in Priority; Ctrl+Enter: "Saved", once, and the row reads the new state (Done, Due,

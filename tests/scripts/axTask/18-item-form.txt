@@ -56,6 +56,28 @@ expect state "notice":null
 expect focus Fix the tap, due 30 October 2099
 run findstr /l /c:"\"Room\":\"Kitchen\"" "tasks\Home\Fix the tap.json"
 
+# Check: Tab into a field of one line selects its value, which a letter typed replaces
+# The form's component (bundle AX-8.10 rule 2), as in Windows' dialogs: Tab or Shift+Tab into a field of one line
+# that holds a value selects all of it; an arrow key first keeps the value and moves in it. Escape leaves the form
+# unsaved, at rest on the item.
+keys enter
+expect state "notice":"Fields of Fix the tap"
+keys tab tab
+expect focus "name":"Type Due
+type 2
+expect focus "value":"2"
+keys shift+tab tab
+expect focus "name":"Type Due
+keys end
+type 1
+expect focus "value":"21"
+# A notice that Enter opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
+keys escape
+expect state "notice":null
+expect focus Fix the tap, due 30 October 2099
+run findstr /l /c:"\"Due\":\"2099-10-30\"" "tasks\Home\Fix the tap.json"
+
 # Goal: Change several fields of an item and save them as one step
 # The check checked, a date in words, a choice from its list, a text, two lines of notes, a link by the other item's
 # title: Ctrl+Enter saves them together and says each once; Ctrl+Z takes all of it back in one step.

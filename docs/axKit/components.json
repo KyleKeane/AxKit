@@ -56,7 +56,7 @@
       "class": "FormControls",
       "file": "src/AxKit.Forms/FormControls.cs",
       "what": "Several standard controls for one action, in Tab order, each named with an instruction.",
-      "built in": "Tab between the controls; Ctrl+Enter or Enter does it; Escape leaves and nothing is changed. F7 reads its explanation.",
+      "built in": "Tab between the controls, a field of one line with its value selected as Tab reaches it; Ctrl+Enter or Enter does it; Escape leaves and nothing is changed. F7 reads its explanation.",
       "selection": "",
       "entry event": "form-entered",
       "says": "After NVDA has read the first control: the title and the word 'form'.",

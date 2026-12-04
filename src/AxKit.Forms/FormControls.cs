@@ -194,12 +194,36 @@ public sealed class FormControls : FlowLayoutPanel
     /// <summary>Whether a text box here takes Enter as a new line: the form's text then says its keys itself (<see cref="Notice.KeyLine"/>).</summary>
     public bool EnterMakesNewLine { get; private set; }
 
-    /// <summary>A text box of one line, named with an instruction ("Type the name of the server"); Enter in it presses the form's default button.</summary>
+    /// <summary>
+    /// A text box of one line, named with an instruction ("Type the name of the server"); Enter in it presses the
+    /// form's default button. Tab or Shift+Tab into it selects its whole value (<see cref="SelectsOnTab"/>).
+    /// </summary>
     public AxKitTextBox AddText(string name, string text = "")
     {
         var box = new AxKitTextBox { AccessibleName = name, Text = text, Margin = new Padding(0) };
+        box.Enter += (_, _) => SelectIfTabbed(box);
         Add(box, name);
         return box;
+    }
+
+    /// <summary>
+    /// Whether a field's value is selected whole as Tab or Shift+Tab brings the focus to it (AX-8.10 rule 2, as in
+    /// Windows' dialogs: typing replaces the value, an arrow key keeps it and moves in it): a field of one line that
+    /// holds a value. Never a field of several lines, whose notes one key would replace; an empty one has nothing.
+    /// </summary>
+    public static bool SelectsOnTab(TextBoxBase field) => !field.Multiline && field.TextLength > 0;
+
+    /// <summary>
+    /// The focus arrived in a field of one line: its value selected when Tab or Shift+Tab brought it there, the
+    /// window base's own move (<see cref="AxKitForm.MovingByTab"/>); never when the form started in it, its check put
+    /// the focus there, a button of the form filled it or a click reached it. Nothing said: NVDA reads the selection.
+    /// </summary>
+    private static void SelectIfTabbed(TextBoxBase box)
+    {
+        if (box.FindForm() is AxKitForm { MovingByTab: true } && SelectsOnTab(box))
+        {
+            box.SelectAll();
+        }
     }
 
     /// <summary>A text box of several lines; Enter in it makes a new line unless it is only read, where Enter presses the default button.</summary>

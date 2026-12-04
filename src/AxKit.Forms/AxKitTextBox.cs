@@ -56,7 +56,8 @@ public class AxKitTextBox : TextBox
     /// all its text selected at the next Tab into it, and the next key typed replaced it. Setting the selection to
     /// what it already is sets that mark, so the base leaves the caret where the user left it; the EDIT control keeps
     /// it while it has no focus. A selection is never touched: the base selects only when there is none, and a form
-    /// that selects a field's value on purpose (<c>FormControls.FocusFirst</c>, a notice's field) keeps it.
+    /// that selects a field's value on purpose (<c>FormControls.FocusFirst</c>, a Tab into a form's field of one line,
+    /// a notice's field) keeps it.
     /// </summary>
     protected override void OnGotFocus(EventArgs e)
     {

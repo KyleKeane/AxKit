@@ -1104,6 +1104,27 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     protected internal T InModalLoop<T>(Func<T> loop) => _userKey.ModalLoop(loop);
 
+    /// <summary>
+    /// Whether the focus is moving by Tab or Shift+Tab now, for the length of that move: WinForms calls
+    /// <see cref="ProcessTabKey"/> only from its dialog keys, for Tab and Shift+Tab without Ctrl or Alt, and the
+    /// control the move reaches has its Enter inside it. A form selects a field's value so (<see cref="FormControls"/>,
+    /// AX-8.10 rule 2); a click, a command's move or a form's own check never passes here.
+    /// </summary>
+    internal bool MovingByTab { get; private set; }
+
+    protected override bool ProcessTabKey(bool forward)
+    {
+        MovingByTab = true;
+        try
+        {
+            return base.ProcessTabKey(forward);
+        }
+        finally
+        {
+            MovingByTab = false;
+        }
+    }
+
     /// <summary>The body of <see cref="ProcessCmdKey"/>, with <see cref="_userKey"/> set around it.</summary>
     private bool ProcessUsersKey(ref Message msg, Keys keyData)
     {
