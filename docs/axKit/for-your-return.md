@@ -122,7 +122,8 @@ does not change what he hears or presses, his privacy or his security is in its 
    **The moves and the keys that moved**: Alt+Up and Alt+Down in axDown, in lists (axTask, axFile's Favorites, axMedia's
    queue) and in axJSON; in axDown a move that would change what the text means is refused with why. axMedia's speed is
    Ctrl+U and Ctrl+Shift+U; axJSON's Choose a value is Ctrl+P, next and previous value Ctrl+D and Ctrl+Shift+D, Add a
-   member Ctrl+M. In a JSON file Ctrl+Up and Ctrl+Down go by value: NVDA may read its own line as well.
+   member Ctrl+M. axTask's new Review due items is Ctrl+D (your target dates of 2026-12-02; owed your ear: the level
+   and "2 items are due" heard as one). In a JSON file Ctrl+Up and Ctrl+Down go by value: NVDA may read its own line as well.
 9. **Text fields**: Ctrl+Up and Ctrl+Down by whole line, Alt+Enter a new line after the paragraph, Alt+Shift+Enter at
    the document's end, and no jump at the edge when word wrap is off. **Your report of the Tab that selected
    everything is fixed** in the one shared field: Tab out and back, and the cursor is where you left it. One thing to
