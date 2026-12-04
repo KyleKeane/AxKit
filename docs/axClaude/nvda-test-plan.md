@@ -109,10 +109,9 @@ the must-build list, `stream-mode.md` section 13, steps 14 to 16 the second):
    now) closes it and the field is empty. Signed out (not to be caused on purpose), a start says "Claude Code is not
    signed in" with the same words; Enter opens the browser and "Signing in to Claude Code" waits, Escape stops waiting
    and "Not signed in" is heard; signed in in the browser, "Signed in", then "Ready".
-13. The copy from the Microsoft Store (SM-9.6; only on a computer with the Store's copy installed): Options,
-   "Feed axClaude from the screen (the way back)" is a plain item; Enter says "The copy of axKit from the
-   Microsoft Store cannot start Claude Code over its stream yet, so every axClaude window is fed from the screen",
-   and a new window is fed from the screen whatever the setting says.
+13. The copy from the Microsoft Store (SM-9.6; only on a computer with the Store's copy installed): a new window
+   starts Claude Code over its stream, "Ready" is heard, and a tool call's question comes up in the control area as
+   in item 2; Options, "Feed axClaude from the screen (the way back)" is the same check item as in the zip's copy.
 14. What a tool printed (script 57, SM-4.11): ask Claude to run `seq 1 12` (or `dir`) with its shell tool. With Speak
    replies on all lines, the reply is said with "Done" and nothing of what the command printed. In the conversation,
    t to the tool line, then Down: the first three lines of the output, then "… +9 lines" (the count of the rest);

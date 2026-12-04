@@ -84,8 +84,7 @@ window scripts and the NVDA passes make safe.
   from both. The hand-over must close one side, as the modes do now.
 - **The stream has no promise of shape** (`stream-mode.md` SM-6.7), and the interactive program gets the new
   features first. axClaude's screen mode stays maintained either way.
-- **The Store's copy** cannot run the stream today (SM-9.6). axChat's Claude Code endpoint would be absent there until
-  measured.
+- **The Store's copy** runs the stream as every copy does (SM-9.6), so axChat's Claude Code endpoint is there too.
 - **Scope.** axChat's spec is a small HTTP app; A makes it the bundle's main app. Its specification (CH-1 to CH-9)
   is written for the HTTP endpoint alone and gains a section for the Claude Code endpoint before the build starts:
   what of axClaude's FR and SM requirements axChat takes as they are.

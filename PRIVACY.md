@@ -232,7 +232,7 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   working on; and the files Claude reads in its working folder (axKit's own guides are there, public texts) and in the
   folders you listed under Folders Claude may read, none by default. Such a question starts Claude Code with the
   servers a folder's `.mcp.json` names left out and with its hooks turned off for that run (`--strict-mcp-config`, and
-  `--settings` on axKit's file `%LOCALAPPDATA%\AxKit\claude-no-hooks.json`, which holds that one switch and nothing of
+  `--settings` on axKit's file `%TEMP%\AxKit\claude-no-hooks.json`, which holds that one switch and nothing of
   yours), so that no file in the working folder starts a program or reaches a server when you ask.
 - **axHelp, access layer for Claude Code** is a conversation in axClaude (above) on Claude's working folder,
   `Documents\axKit\Claude`, started with a model of axHelp's own; what goes to Anthropic is what axClaude sends.
@@ -280,7 +280,7 @@ them; a window of theirs is read only after you open it to axKit Tools in that w
 axKit Tools), until you close it there or the window closes or hides, no tool opens one, and no AI tool drafts a
 report in one. This happens through named pipes
 for your Windows account alone, never over the network, and no other Windows account can open them or stand in for them; what the tool then does with what it read is under its own
-terms (Claude Code: Anthropic's). While any app's read is on, every axClaude window, axHelp's conversation among them, starts Claude Code with them loaded: a file on your computer, `claude-mcp.json` in `%LOCALAPPDATA%\AxKit`, names this axKit as the program Claude Code starts for them, unless you added axKit to Claude Code yourself, which axClaude learns by reading Claude Code's own `.claude.json` on your computer, and then nothing more is loaded; while every app is closed, nothing is loaded. This adds no network contact of axKit's: the tools are local pipes, and what Claude reads through them becomes part of the conversation, which goes to Anthropic as every conversation with Claude Code does. An app's control, off unless you turn it on (turning it on turns read on too),
+terms (Claude Code: Anthropic's). While any app's read is on, every axClaude window, axHelp's conversation among them, starts Claude Code with them loaded: a file on your computer, `claude-mcp.json` in `%TEMP%\AxKit`, names this axKit as the program Claude Code starts for them, unless you added axKit to Claude Code yourself, which axClaude learns by reading Claude Code's own `.claude.json` on your computer, and then nothing more is loaded; while every app is closed, nothing is loaded. This adds no network contact of axKit's: the tools are local pipes, and what Claude reads through them becomes part of the conversation, which goes to Anthropic as every conversation with Claude Code does. An app's control, off unless you turn it on (turning it on turns read on too),
 lets such a program run that app's windows' own menu commands by name through the same pipes (never the command
 palette, the axKit menu or the Window menu, which are yours alone);
 each is said in the window as it runs, one that acts outside the window asks you first, and none answers a question the
@@ -320,10 +320,10 @@ stays refused in axChatLocal, and a password field is never read.
   app running in the background too, reads the switch again before it writes, so turning it off in one window stops
   them all. Turning it off leaves what was written until you delete the file. It rolls over at 1 MB into `events.old.log`, which replaces the one
   before. It stays on your computer; nothing sends it anywhere, and a report does not carry it.
-- **The hooks' file**: `%LOCALAPPDATA%\AxKit\claude-hooks.json`, which axClaude writes before it starts Claude Code.
+- **The hooks' file**: `%TEMP%\AxKit\claude-hooks.json`, which axClaude writes before it starts Claude Code.
   It names this axKit as the program Claude Code starts for an event of that session (axClaude, above) and holds
   nothing of yours but that program's path.
-- **The questions' file**: `%LOCALAPPDATA%\AxKit\claude-ask.json`, which axClaude writes before it starts Claude Code
+- **The questions' file**: `%TEMP%\AxKit\claude-ask.json`, which axClaude writes before it starts Claude Code
   over its stream (axClaude, above). It names this axKit as the program Claude Code asks its questions of and holds
   nothing of yours but that program's path; nothing of the window's pipe is in it.
 - **axClip** keeps its history in memory only and writes no clipboard text to disk: the history ends when axClip

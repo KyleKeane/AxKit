@@ -80,19 +80,20 @@ public class StartupOptionsTests
     }
 
     /// <summary>
-    /// SM-9.6: in the copy from the Microsoft Store the setting does not choose the stream, which cannot start there
-    /// yet, so the default stays the screen; a --source named for one start is still followed, and that window says why.
+    /// SM-9.1, SM-9.6: the setting chooses the stream unless the user chose the screen, in every copy, the Store's
+    /// included; a --source named for one start is followed over the setting.
     /// </summary>
     [Fact]
-    public void In_the_Store_copy_the_default_stays_the_screen()
+    public void The_setting_and_the_command_line_choose_the_source_in_every_copy()
     {
         var stream = new AppSettings { ClaudeSource = AppSettings.SourceStream };
+        var screen = new AppSettings { ClaudeSource = AppSettings.SourceScreen, ClaudeSourceChosen = true };
 
-        Assert.False(StartupOptions.Parse([Folder]).Streams(stream, storeCopy: true));
-        Assert.False(StartupOptions.Parse([Folder]).Streams(new AppSettings(), storeCopy: true));
-        Assert.True(StartupOptions.Parse([Folder]).Streams(stream, storeCopy: false));
-        Assert.True(StartupOptions.Parse([Folder, "--source", "stream"]).Streams(new AppSettings(), storeCopy: true));
-        Assert.False(StartupOptions.Parse([Folder, "--source", "screen"]).Streams(stream, storeCopy: true));
+        Assert.True(StartupOptions.Parse([Folder]).Streams(stream));
+        Assert.True(StartupOptions.Parse([Folder]).Streams(new AppSettings()));
+        Assert.False(StartupOptions.Parse([Folder]).Streams(screen));
+        Assert.True(StartupOptions.Parse([Folder, "--source", "stream"]).Streams(screen));
+        Assert.False(StartupOptions.Parse([Folder, "--source", "screen"]).Streams(stream));
     }
 
     [Fact]

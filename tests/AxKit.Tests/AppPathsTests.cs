@@ -26,6 +26,23 @@ public sealed class AppPathsTests
         Assert.DoesNotContain("AppData", AppPaths.UserFolder, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// AX-5.1, AX-13.5: the files Claude Code reads at its start are in one folder of the temporary path, the same for
+    /// the Store's copy and for Claude Code outside its package, never in axKit's folders under AppData, where a new
+    /// folder of the package's is private to it (docs/axKit/store-distribution.md 3.4).
+    /// </summary>
+    [Fact]
+    public void The_files_Claude_Code_reads_are_in_one_folder_of_the_temporary_path()
+    {
+        Assert.Equal(Path.Combine(Path.GetTempPath(), "AxKit"), AppPaths.ClaudeCodeFilesFolder);
+        foreach (var file in new[] { AppPaths.ClaudeAskFile, AppPaths.McpClaudeConfigFile, AppPaths.ClaudeHooksFile, AppPaths.ClaudeNoHooksFile })
+        {
+            Assert.Equal(AppPaths.ClaudeCodeFilesFolder, Path.GetDirectoryName(file));
+            Assert.False(file.StartsWith(AppPaths.LocalFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase), file);
+            Assert.False(file.StartsWith(AppPaths.SettingsFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase), file);
+        }
+    }
+
     /// <summary>AX-5.11: an update moves Documents\Tasks only when it holds axTask's lists, since the name is a common one.</summary>
     [Fact]
     public void A_folder_is_axTasks_only_when_it_holds_a_list_or_a_smart_list()

@@ -6,7 +6,8 @@ namespace AxKit.Core;
 /// <summary>
 /// The paths axKit Tools never reach, whoever answers (docs/axKit/mcp.md MC-7.0, the lock-down of 2026-12-03): a path a
 /// run through axKit Tools opens, lists, reads or writes is refused, with no question, when it is in axKit's own folders
-/// (the settings folder, with mcp.json and consent.json, and the local folder, with the logs), inside any folder named
+/// (the settings folder, with mcp.json and consent.json, the local folder, with the logs, and the folder of the files
+/// Claude Code reads at its start, which name the programs it starts), inside any folder named
 /// <c>.claude</c> or <c>.git</c> at any depth or in Git's second folder of user settings (<c>.config\git</c>), a file
 /// named <c>.mcp.json</c>, <c>.claude.json</c>, <c>.gitconfig</c> or <c>.gitmodules</c>, a rule file of Claude Code
 /// (CLAUDE.md, CLAUDE.local.md) anywhere, a file with a second name (a hard link), or on the network. One function
@@ -54,18 +55,21 @@ public static class ToolPaths
     /// <summary>The words of a refusal: the path and the rule.</summary>
     public static string Words(string path, int rule) => $"Not done: axKit Tools never reach {path}: it is {Rules[rule]}.";
 
-    /// <summary>The places the rules ask about: axKit's settings folder and its local folder.</summary>
-    public sealed record Places(string SettingsFolder, string LocalFolder);
+    /// <summary>
+    /// The places the rules ask about: axKit's settings folder, its local folder, and the folder of the files Claude
+    /// Code reads at its start (<see cref="AppPaths.ClaudeCodeFilesFolder"/>), which name the programs Claude Code starts.
+    /// </summary>
+    public sealed record Places(string SettingsFolder, string LocalFolder, string ClaudeCodeFolder);
 
     /// <summary>
     /// The places as they are for this process: the user's (or a test run's, <see cref="AppPaths"/>). Settable for the
     /// unit tests alone, which give folders of their own, so that no test reads or reaches the user's files (the second
     /// look at c48220bd, M1 point 5).
     /// </summary>
-    public static Places Folders { get; set; } = new(AppPaths.SettingsFolder, AppPaths.LocalFolder);
+    public static Places Folders { get; set; } = new(AppPaths.SettingsFolder, AppPaths.LocalFolder, AppPaths.ClaudeCodeFilesFolder);
 
-    /// <summary>axKit's own folders, the settings folder and the local folder, as <see cref="Folders"/> gives them.</summary>
-    public static IReadOnlyList<string> AxKitFolders => [Folders.SettingsFolder, Folders.LocalFolder];
+    /// <summary>axKit's own folders, the settings folder, the local folder and Claude Code's files' folder, as <see cref="Folders"/> gives them.</summary>
+    public static IReadOnlyList<string> AxKitFolders => [Folders.SettingsFolder, Folders.LocalFolder, Folders.ClaudeCodeFolder];
 
     /// <summary>The refusal of <see cref="RuleIn"/>'s rule in its words, or null when no rule refuses the path as written.</summary>
     public static string? RefusalIn(string path, IReadOnlyList<string> axKitFolders) =>

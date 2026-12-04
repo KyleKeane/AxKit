@@ -439,7 +439,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   (`McpAccess.AnyRead`; until 2026-12-03 while Let AI tools read and open axKit was on), and not
   when the user's own Claude Code configuration names `axkit` already (MC-6.8: that entry gives the same tools, and
   the server is never named twice). Otherwise it writes
-  `%LOCALAPPDATA%\AxKit\claude-mcp.json` (`McpClaudeCode.ConfigText`: `{"mcpServers": {"axkit": {"type": "stdio",
+  `%TEMP%\AxKit\claude-mcp.json` (`McpClaudeCode.ConfigText`: `{"mcpServers": {"axkit": {"type": "stdio",
   "command": "<this AxKit.exe>", "args": ["mcp"], "alwaysLoad": true}}}`; written again when it names another program
   file; `alwaysLoad`, since 2026-11-26, makes Claude Code wait for the server before its first request, five seconds at
   most, and load its tools up front, since a message sent in the first seconds once went out before the tools were
@@ -548,7 +548,8 @@ when he works himself: every door below passes his own work unchanged, and the t
   - *A path a tool gives is asked about every time*: `axkit_open` with a path ("Claude, an AI model, asks to open
     C:\work\notes.md in axDown." before the caution, No first and the default, MC-6.5a), and a command whose text is a
     path. Some are never reached, with no question (`AxKit.Core/ToolPaths`, a closed list tested over a table):
-    axKit's own folders (its settings with mcp.json and consent.json, its logs), anything inside a `.claude` or a
+    axKit's own folders (its settings with mcp.json and consent.json, its logs, and `%TEMP%\AxKit`, the files Claude
+    Code reads at its start, which name the programs it starts), anything inside a `.claude` or a
     `.git` folder at any depth, anything inside a `.config\git` folder (Git's second place of user settings, which can
     name programs Git runs), a file named `.mcp.json`, `.claude.json`, `.gitconfig` or `.gitmodules`, and a rule
     file of Claude Code (CLAUDE.md, CLAUDE.local.md) in any folder at all (the lock-down, round 2: Claude Code reads

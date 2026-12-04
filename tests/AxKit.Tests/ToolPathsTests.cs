@@ -299,9 +299,14 @@ public sealed class ToolPathsTests
         Assert.StartsWith(temp, ToolPaths.Folders.SettingsFolder, StringComparison.OrdinalIgnoreCase);
         Assert.StartsWith(temp, ToolPaths.Folders.LocalFolder, StringComparison.OrdinalIgnoreCase);
         Assert.NotEqual(AppPaths.SettingsFolder, ToolPaths.Folders.SettingsFolder, StringComparer.OrdinalIgnoreCase);
-        Assert.Equal([ToolPaths.Folders.SettingsFolder, ToolPaths.Folders.LocalFolder], ToolPaths.AxKitFolders);
+        Assert.StartsWith(temp, ToolPaths.Folders.ClaudeCodeFolder, StringComparison.OrdinalIgnoreCase);
+        Assert.NotEqual(AppPaths.ClaudeCodeFilesFolder, ToolPaths.Folders.ClaudeCodeFolder, StringComparer.OrdinalIgnoreCase);
+        Assert.Equal([ToolPaths.Folders.SettingsFolder, ToolPaths.Folders.LocalFolder, ToolPaths.Folders.ClaudeCodeFolder], ToolPaths.AxKitFolders);
         var settings = ToolPaths.Folders.SettingsFolder;
         Assert.Equal(ToolPaths.Words(Path.Combine(settings, "x.json"), 0), ToolPaths.Judge(Path.Combine(settings, "x.json")));
+        // The files Claude Code reads at its start name the programs it starts: no tool reaches them (AX-5.1).
+        var relayFile = Path.Combine(ToolPaths.Folders.ClaudeCodeFolder, "claude-ask.json");
+        Assert.Equal(ToolPaths.Words(relayFile, 0), ToolPaths.Judge(relayFile));
         // No settings file is read to judge a rule file: it is refused wherever it is (the look at 1730bc60).
         Assert.Equal(ToolPaths.Words(@"D:\Seam\project\CLAUDE.md", 4), ToolPaths.Judge(@"D:\Seam\project\CLAUDE.md"));
     }

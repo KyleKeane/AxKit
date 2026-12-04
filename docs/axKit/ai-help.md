@@ -131,7 +131,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   question carries two of Claude Code's own options (code.claude.com/docs/en/cli-reference, checked against
   2.1.325): `--strict-mcp-config`, which loads only servers named with `--mcp-config`, and the question names none;
   and `--settings <file>`, where the file holds `{"disableAllHooks":true}`, which turns every hook off for the run
-  and goes before the folder's own settings files. The file is `%LOCALAPPDATA%\AxKit\claude-no-hooks.json`
+  and goes before the folder's own settings files. The file is `%TEMP%\AxKit\claude-no-hooks.json`
   (`AppPaths.ClaudeNoHooksFile`), written again before each question when it does not hold exactly that text, and
   when it cannot be written Claude Code is not run and the answer says so. A file and not the text on the command
   line: npm's `claude.cmd` is refused any argument with a double quote (AH-2.1a). `--setting-sources user` is not

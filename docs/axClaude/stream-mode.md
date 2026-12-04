@@ -479,17 +479,14 @@ mode each is simply absent, and the window says so where the user would look for
   that no sentence of the screen source changed. Copy diagnostics names the source on a line of its own in both:
   "Source: the screen" or "Source: the stream", the latter with the stream's numbers under it.
 - SM-9.5 **axHelp's conversation** names no source: it is fed as every axClaude window is, by the setting (the stream
-  unless the user chose the screen; the screen in the Store's copy, SM-9.6). axHelp trusts its own working folder
+  unless the user chose the screen, the Store's copy included, SM-9.6). axHelp trusts its own working folder
   before it starts the conversation (SM-7.1, docs/axHelp/SPEC.md HE-2.1), so that a hidden window never waits on the
   folder's question.
-- SM-9.6 **The copy from the Microsoft Store** (2026-11-26): the stream does not start there, since it is not known
-  that Claude Code can read the relay's file under the package's folders, and without the relay nothing could be
-  asked (SM-7.2). So there the setting does not choose the stream and the default stays the screen
-  (`StartupOptions.Streams` with the Store's copy told; S-A2 of `docs/axChatLocal/claude-code-source.md` settles it); the
-  switch in Options (in Options, Developer until G0) only says why, "The copy of
-  axKit from the Microsoft Store cannot start Claude Code over its stream yet, so every axClaude window is fed from the
-  screen", and changes nothing; a `--source stream` named for one start is followed, and that window's notice says the
-  same and offers the screen (SM-9.3). Moving the file where Claude Code can read it is a measurement still to make.
+- SM-9.6 **The copy from the Microsoft Store** runs Claude Code over its stream as every other copy does, with the same
+  setting, switch and way back: the relay's file and the AI tools' file are written in the temporary folder
+  (`AppPaths.ClaudeCodeFilesFolder`), which the package and Claude Code, a program outside it, see alike, and they name
+  the package's console command (`PackageIdentity.ProgramPath`), which starts the relay and the AI tools' server inside
+  the package, where they reach the window's pipes. What was measured is `docs/axKit/store-distribution.md` 3.4.
 
 ## 10. Checks
 

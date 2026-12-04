@@ -168,11 +168,8 @@ internal sealed partial class MainForm
         // Options, since they are settings, and one level deep (bundle AX-9.1).
         options.DropDownItems.Add(CreateClaudeCodeSettingsMenu());
         // SM-9.1, the gate G0 (2026-12-01): the stream feeds axClaude at first, and the screen is the way back, a check
-        // item of Options itself, unchecked, moved out of Developer. SM-9.6: in the Store's copy the stream cannot start,
-        // so the item only says so and changes nothing.
-        options.DropDownItems.Add(PackageIdentity.IsPackaged
-            ? CommandPalette.Marked(new ToolStripMenuItem(ScreenSwitchText, null, (_, _) => SayNoStreamInStore()), CommandMark.Read)
-            : Toggle(ScreenSwitchText, !AppSettings.IsStream(_settings.ClaudeSource), SetScreenSource, CommandMark.Act)); // Changes how Claude Code is started in the next axClaude window: in a pseudo console, or as one process over pipes, which starts "AxKit.exe ask" for its questions.
+        // item of Options itself, unchecked, moved out of Developer; the same in the Store's copy (SM-9.6).
+        options.DropDownItems.Add(Toggle(ScreenSwitchText, !AppSettings.IsStream(_settings.ClaudeSource), SetScreenSource, CommandMark.Act)); // Changes how Claude Code is started in the next axClaude window: in a pseudo console, or as one process over pipes, which starts "AxKit.exe ask" for its questions.
 
         options.DropDownItems.Add(CreateTextMenu(TranscriptTextItems()));
         options.DropDownItems.Add(CreateGeneralMenu(Toggle("&Keep recordings and exported conversations out of git", _settings.KeepFilesOutOfGit, v =>

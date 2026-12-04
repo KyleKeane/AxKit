@@ -184,7 +184,7 @@ agreement (AX-11.4) asked the first time.
     `HelpSettings.ConversationArguments` passes no more). At every start of Claude Code in that window, axClaude reads
     the AI tools' setting (`mcp.md` MC-6.1). **At least one app open** (axKit Tools can read a standard app, since
     2026-12-03; until then the bundle's switch on), unless the user's own Claude Code configuration names the
-    server `axkit` already (MC-6.8), which then gives the tools itself: it writes `%LOCALAPPDATA%\AxKit\claude-mcp.json`, which names this very program file
+    server `axkit` already (MC-6.8), which then gives the tools itself: it writes `%TEMP%\AxKit\claude-mcp.json`, which names this very program file
     (`PackageIdentity.ProgramPath`: the Store copy's alias, the installed file, or a development build) as the server
     `axkit` with the argument `mcp`, when the file is missing or names another program file, and adds
     `--mcp-config <that file>` to Claude Code's command line (`mcp.md` MC-6.9). **Every app closed: nothing is

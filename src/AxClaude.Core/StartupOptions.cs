@@ -25,12 +25,10 @@ public sealed record StartupOptions(
     /// <summary>
     /// Whether this start's window is fed by Claude Code's stream (docs/axClaude/stream-mode.md SM-9.1): by
     /// <c>--source</c> when it was given, else by the setting, which is the stream unless the user chose the screen
-    /// (the gate G0, 2026-12-01). In the copy of axKit from the Microsoft Store (<paramref name="storeCopy"/>) the
-    /// setting is not followed and the default stays the screen (SM-9.6): the stream cannot start there yet. A <c>--source stream</c> named for one
-    /// start is still followed, and that window says why its stream does not start.
+    /// (the gate G0, 2026-12-01); the same in the copy of axKit from the Microsoft Store (SM-9.6).
     /// </summary>
-    public bool Streams(AppSettings settings, bool storeCopy = false) =>
-        Source is not null ? AppSettings.IsStream(Source) : !storeCopy && AppSettings.IsStream(settings.ClaudeSource);
+    public bool Streams(AppSettings settings) =>
+        Source is not null ? AppSettings.IsStream(Source) : AppSettings.IsStream(settings.ClaudeSource);
 
     /// <summary>The window starts hidden (FR-9.6): only together with <see cref="HideOnClose"/> and a folder, since a hidden window that asks for a folder, or that nothing can bring back, serves nobody.</summary>
     public bool StartsHidden => Hidden && HideOnClose && Folder is not null;

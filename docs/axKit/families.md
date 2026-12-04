@@ -144,12 +144,12 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Said: None for a key in navigation mode, and none for a key a question or a notice held back, so that NVDA's reading of the question is not cut off. From a menu, the palette or an AI tool the reason: 'Navigation mode: press Ctrl+Space to edit'. 'Not a task', 'Select an item first', 'Type the field's title'.
   - In: Every window.
   - Note: Some refusals have words and no sound: 'Read only: there is no edit mode here', axPass's 'Locked: Enter unlocks', axAutomate's 'This version views and runs the workflows'. A held key sounds at each press; the repeats of a key held down sound nothing and answer nothing. Whether the sound of a held key stays is the maintainer's to hear (2026-11-27).
-- `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in a window Claude Code's stream feeds, a slash command of Claude Code's screen alone typed as a message, or a menu item of the screen's keys; in the copy from the Microsoft Store, the switch to the stream.
+- `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in a window Claude Code's stream feeds, a slash command of Claude Code's screen alone typed as a message, or a menu item of the screen's keys.
   - Started by: `typing`, `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
-  - Said: The command, the item or the key and 'is not yet supported in axKit': '/hooks is not yet supported in axKit'. The switch in the Store's copy says why the stream cannot start there.
+  - Said: The command, the item or the key and 'is not yet supported in axKit': '/hooks is not yet supported in axKit'.
   - In: axClaude.
-  - Note: 2026-11-26 (docs/axClaude/stream-mode.md SM-5.7, SM-5.8, SM-9.6). Raised as 'said' until then. It has no sound until the maintainer has chosen one by ear (docs/axKit/earcons.md, class 2).
+  - Note: 2026-11-26 (docs/axClaude/stream-mode.md SM-5.7, SM-5.8). Raised as 'said' until then. It has no sound until the maintainer has chosen one by ear (docs/axKit/earcons.md, class 2).
 - `said`: A command that only tells you something said it: the status, the line number, the current folder.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
@@ -733,7 +733,7 @@ Every kind of event that has words or a change on the screen and no sound of its
 - What came of your own command:
   - `typed`: You typed a character into a field.
   - `landed`: The key or command moved you, and there is something there.
-  - `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in a window Claude Code's stream feeds, a slash command of Claude Code's screen alone typed as a message, or a menu item of the screen's keys; in the copy from the Microsoft Store, the switch to the stream.
+  - `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in a window Claude Code's stream feeds, a slash command of Claude Code's screen alone typed as a message, or a menu item of the screen's keys.
   - `said`: A command that only tells you something said it: the status, the line number, the current folder.
   - `question-read-again`: The question the program asks was read again: you typed a character in its list of answers (any but Space, which ticks an answer), or pressed the key that reads it again.
   - `changed`: A setting or a state of the window changed.

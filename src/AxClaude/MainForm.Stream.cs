@@ -276,15 +276,8 @@ internal sealed partial class MainForm
             return;
         }
 
-        // The relay is this program file, named in a file Claude Code reads. In the Store's copy it is not known that
-        // Claude Code can read a file under the package's folders (the hooks' file, EG-2.11), and without the relay
-        // nothing could be asked (SM-7.2): no start.
-        if (PackageIdentity.IsPackaged)
-        {
-            StreamNotStarted("Claude Code was not started over its stream. " + NoStreamInStoreWords + ".");
-            return;
-        }
-
+        // The relay is this program file (the package's console command in the Store's copy), named in a file Claude
+        // Code reads (AppPaths.ClaudeCodeFilesFolder, which both kinds of copy and Claude Code see alike, SM-9.6).
         if (PackageIdentity.ProgramPath is null)
         {
             StreamNotStarted("Claude Code was not started over its stream: axKit could not tell where its own program file is.");
@@ -1409,18 +1402,8 @@ internal sealed partial class MainForm
         EndForGood();
     }
 
-    /// <summary>The words of the switch of the source (SM-9.1, G0), the same whether it can be switched or only says why not.</summary>
+    /// <summary>The words of the switch of the source (SM-9.1, G0).</summary>
     private const string ScreenSwitchText = "&Feed axClaude from the screen (the way back)";
-
-    /// <summary>
-    /// Why the stream does not start in the copy of axKit from the Microsoft Store (SM-9.6), said by the switch and
-    /// by a window started there with <c>--source stream</c>: it is not known that Claude Code can read the relay's
-    /// file under the package's folders, and without the relay nothing could be asked (SM-7.2).
-    /// </summary>
-    private const string NoStreamInStoreWords = "The copy of axKit from the Microsoft Store cannot start Claude Code over its stream yet, so every axClaude window is fed from the screen";
-
-    /// <summary>The switch of the source in the Store's copy (SM-9.6): it says why, and changes nothing.</summary>
-    private void SayNoStreamInStore() => Announce(EventKind.NotWithSource, NoStreamInStoreWords, true);
 
     /// <summary>
     /// Options, Feed axClaude from the screen (the way back) (SM-9.1, the gate G0): the setting, for the next axClaude

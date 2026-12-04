@@ -416,12 +416,13 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   the spelling is what a screen reader says in a folder listing. A settings or log file an earlier version left in
   lower case is renamed to the app's case the first time it is read (`FileCase`). The bundle's own folders and the
   program file keep `AxKit`, the repository's spelling.
-  Three files name this program file for Claude Code and so never roam, all in `%LOCALAPPDATA%\AxKit`:
-  `claude-mcp.json`, the AI tools for every axClaude window's Claude Code (docs/axKit/mcp.md MC-6.9), `claude-hooks.json`
-  (2026-11-15), the hooks axClaude registers for each start of Claude Code (docs/axClaude/events-and-grounding.md
-  EG-2.2), and `claude-ask.json` (2026-11-17), which names `AxKit.exe ask` as the program Claude Code asks its
-  questions of when axClaude runs it over its stream (docs/axClaude/stream-mode.md SM-7.3; it holds nothing of a
-  window's pipe); each is written before a start when it is missing or names another program file.
+  The files axKit writes for Claude Code to read at its start are in `%TEMP%\AxKit` (`AppPaths.ClaudeCodeFilesFolder`),
+  which the Store's copy and Claude Code see alike (AX-13.5), and never roam: `claude-mcp.json`, the AI tools for every
+  axClaude window's Claude Code (docs/axKit/mcp.md MC-6.9), `claude-hooks.json`, the hooks axClaude registers for each
+  start of Claude Code (docs/axClaude/events-and-grounding.md EG-2.2), `claude-ask.json`, which names `AxKit.exe ask`
+  as the program Claude Code asks its questions of when axClaude runs it over its stream
+  (docs/axClaude/stream-mode.md SM-7.3; it holds nothing of a window's pipe), and `claude-no-hooks.json`, AI help's
+  settings (docs/axKit/ai-help.md AH-2.6); each is written before a start when it is missing or holds another text.
 - AX-5.2 (Withdrawn on 2026-11-26.) Until then axClaude copied axClaude 1.x's `%APPDATA%\AxClaude\settings.json` to
   `axClaude.json` on its first start under axKit; no install of 1.x is left to take over.
 - AX-5.3 The reading and writing of a settings file (JSON, a missing or unreadable file falls back to the defaults
@@ -2303,15 +2304,12 @@ The design is `docs/axKit/reports.md` (RP-n, 2026-11-07); this section fixes wha
   `%LOCALAPPDATA%\Microsoft\WindowsApps\axKit.exe`, since the package folder changes with every update (the AI tools'
   `claude mcp add` command line, AiToolsSetup.cs). The capability that turns virtualization off,
   `unvirtualizedResources`, is restricted to games and not used.
-  Not yet confirmed by use in the Store's copy (2026-11-15): the two files that name this program for Claude Code,
-  `claude-mcp.json` (the AI tools of every axClaude window, docs/axKit/mcp.md MC-6.9) and `claude-hooks.json`
-  (axClaude's hooks, AX-5.1), are new files under AppData and so private to the package, while Claude Code runs
-  outside it and may not find them at the path it is given. Until that is settled, the Store's copy passes no hooks
-  to Claude Code (docs/axClaude/events-and-grounding.md EG-2.11), and axClaude works there from the screen, the
-  marks and the session file. For the same reason the Store's copy does not start Claude Code over its stream
-  (docs/axClaude/stream-mode.md, 2026-11-17): the file that names `AxKit.exe ask` is a third such file,
-  `claude-ask.json`, and without the relay nothing could be asked. A window made for the stream says so there and
-  offers the same folder with the screen.
+  The files that name this program for Claude Code (AX-5.1) are written in the temporary folder, not under AppData,
+  where a new file is private to the package and Claude Code, running outside it, would not find it at the path it is
+  given (measured, docs/axKit/store-distribution.md 3.4). So the Store's copy starts Claude Code over its stream as
+  every copy does, with the relay and the AI tools (docs/axClaude/stream-mode.md SM-9.6). A window the screen feeds
+  passes no hooks to Claude Code in the Store's copy (docs/axClaude/events-and-grounding.md EG-2.11) and works there
+  from the screen, the marks and the session file.
 - AX-13.6 **The listing and the release.** The listing (name axKit, category Developer tools, free, every market,
   discoverable; its texts in `docs/axKit/store-listing.md`) begins with the programs the access layers need (Store
   policy 10.2.4), discloses that axClaude shows the output of a live generative AI (11.16; the F4 report is the means

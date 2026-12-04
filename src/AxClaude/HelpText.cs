@@ -12,7 +12,7 @@ public static class HelpText
     public static readonly string Shortcuts = BundleHelp.Section(
         "axClaude",
         [
-            "axClaude talks to Claude Code over its stream. Options, Feed axClaude from the screen (the way back) uses Claude Code's screen instead, from the next axClaude window, for what the stream does not have: Claude Code's own screens, such as /config or /permissions. The same item goes back to the stream. The copy of axKit from the Microsoft Store uses Claude Code's screen for now. Typing /login asks to sign in to Claude Code, which opens your browser.",
+            "axClaude talks to Claude Code over its stream. Options, Feed axClaude from the screen (the way back) uses Claude Code's screen instead, from the next axClaude window, for what the stream does not have: Claude Code's own screens, such as /config or /permissions. The same item goes back to the stream. Typing /login asks to sign in to Claude Code, which opens your browser.",
             "Alt+1 and Alt+2, the message field and the conversation, say where you are, also when you are there already.",
             $"Tab, Shift+Tab or F6 moves between the message field, or Claude's question in its place, and the conversation.",
             $"{BundleKeys.Text(AxClaudeKeys.Interrupt)} interrupts Claude, or closes one of Claude's dialogs.",

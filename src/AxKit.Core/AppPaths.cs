@@ -14,7 +14,7 @@ public static class AppPaths
     public static string SettingsFolder { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit");
 
-    /// <summary>The folder of what axKit keeps for itself on this computer alone (the logs, the AI tools' log, Claude Code's configurations, axChatLocal's keys, the updates), which axKit Tools never reach (<see cref="ToolPaths"/>).</summary>
+    /// <summary>The folder of what axKit keeps for itself on this computer alone (the logs, the AI tools' log, axChatLocal's keys, the updates), which axKit Tools never reach (<see cref="ToolPaths"/>).</summary>
     public static string LocalFolder { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit");
 
@@ -211,37 +211,49 @@ public static class AppPaths
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "mcp-audit.log");
 
     /// <summary>
+    /// The folder of the files axKit writes for Claude Code to read at its start (the four below): <c>AxKit</c> in the
+    /// user's temporary folder, a test run's own folder in a run. One rule for both kinds of copy: in the Store's copy
+    /// a folder the package makes under AppData is the package's private one, which Claude Code, a program outside the
+    /// package, does not see, while the temporary folder is the same folder for both (measured with a probe started as
+    /// an entry of the package, docs/axKit/store-distribution.md 3.4). Each file names a program file of this computer,
+    /// so it never roams, and each is written again before a start that names it when it is missing or holds another text,
+    /// so that a cleaned temporary folder loses nothing. axKit Tools never reach it, as they never reach the two folders
+    /// above (<see cref="ToolPaths"/>).
+    /// </summary>
+    public static string ClaudeCodeFilesFolder { get; } =
+        Path.Combine(AutomationEnvironment.Home ?? Path.GetTempPath(), "AxKit");
+
+    /// <summary>
     /// This AxKit.exe as an MCP server for Claude Code's <c>--mcp-config</c> (MC-6.9): written before a conversation
-    /// that loads the AI tools by itself starts (axHelp's); it names a program file of this computer, so it never roams.
+    /// that loads the AI tools starts; in <see cref="ClaudeCodeFilesFolder"/>.
     /// </summary>
     public static string McpClaudeConfigFile { get; } =
-        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "claude-mcp.json");
+        Path.Combine(ClaudeCodeFilesFolder, "claude-mcp.json");
 
     /// <summary>
     /// The hooks axClaude registers for each start of Claude Code with <c>--settings</c>
     /// (docs/axClaude/events-and-grounding.md EG-2.2, section 6.1): one command hook for each event, this program file
-    /// with the verb <c>hook</c>. Beside <see cref="McpClaudeConfigFile"/> and for the same reason: it names a program
-    /// file of this computer, so it never roams; a test run's own folder in a run.
+    /// with the verb <c>hook</c>; in <see cref="ClaudeCodeFilesFolder"/>.
     /// </summary>
     public static string ClaudeHooksFile { get; } =
-        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "claude-hooks.json");
+        Path.Combine(ClaudeCodeFilesFolder, "claude-hooks.json");
 
     /// <summary>
     /// This program file as the one MCP server Claude Code asks its questions of when axClaude runs it over its
     /// stream (docs/axClaude/stream-mode.md SM-7.3): the program file with the verb <c>ask</c>, for Claude Code's
-    /// <c>--mcp-config</c>. Beside <see cref="ClaudeHooksFile"/> and for the same reason; it holds nothing of a
-    /// window's pipe, whose name travels in the environment alone.
+    /// <c>--mcp-config</c>; in <see cref="ClaudeCodeFilesFolder"/>. It holds nothing of a window's pipe, whose name
+    /// travels in the environment alone.
     /// </summary>
     public static string ClaudeAskFile { get; } =
-        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "claude-ask.json");
+        Path.Combine(ClaudeCodeFilesFolder, "claude-ask.json");
 
     /// <summary>
     /// The settings file a question of AI help hands Claude Code with <c>--settings</c> (docs/axKit/ai-help.md
     /// AH-2.6): it turns the hooks off for that run. Written again before each question when it does not hold
-    /// axKit's text; beside <see cref="McpClaudeConfigFile"/>.
+    /// axKit's text; in <see cref="ClaudeCodeFilesFolder"/>.
     /// </summary>
     public static string ClaudeNoHooksFile { get; } =
-        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "claude-no-hooks.json");
+        Path.Combine(ClaudeCodeFilesFolder, "claude-no-hooks.json");
 
     public static string LogsFolder { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "logs");

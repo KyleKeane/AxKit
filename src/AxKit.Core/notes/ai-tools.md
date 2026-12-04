@@ -34,7 +34,8 @@
   attributes alone, `GetFinalPathNameByHandleW` with a buffer grown to the length asked, `GetFileInformationByHandle`
   for the count of names; only "not found" walks up to the nearest existing parent, any other failure refuses), each
   by `RuleIn` (`JudgeIn` and `JudgementIn` take the folders, for the tests). `Folders` is a `Places` record (the
-  settings folder, the local folder; set to a test's own by `tests/Shared/TestToolPaths.cs`, so that no test reads the
+  settings folder, the local folder, the folder of the files Claude Code reads at its start, `AppPaths.ClaudeCodeFilesFolder`,
+  which name the programs it starts; set to a test's own by `tests/Shared/TestToolPaths.cs`, so that no test reads the
   user's, and removed as the test process ends), `Resolve` (the one way a tool's
   text becomes the path a command opens: variables, `~`, a drive alone, made full against the window's folder) and
   `RefusalOfText` for the text of a command that takes a path, at the gate. Tests: `ToolDoorTests` (the doors in
