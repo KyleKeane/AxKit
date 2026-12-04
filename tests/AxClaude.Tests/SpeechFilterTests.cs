@@ -47,13 +47,11 @@ public class SpeechFilterTests
     }
 
     [Fact]
-    public void Every_announcement_is_on_and_surveys_are_asked_until_the_user_says_otherwise()
+    public void Every_announcement_is_on_until_the_user_says_otherwise()
     {
         var settings = new AppSettings();
         Assert.True(settings.AnnounceReady && settings.AnnounceSent && settings.AnnounceResponding && settings.AnnounceQuestionClosed && settings.AnnounceClaudeNotices);
         Assert.True(settings.AnnounceSelfStarted);
-        Assert.False(settings.DismissSurveys);
-        Assert.True(settings.OpenFeedbackDrafts);
         Assert.Empty(settings.SilentWords);
     }
 
@@ -65,7 +63,6 @@ public class SpeechFilterTests
         var settings = AppSettings.Load(path, out var error);
         Assert.Null(error);
         Assert.Equal(["Tip", "Cost:"], settings.SilentWords);
-        Assert.True(settings.DismissSurveys);
         // A switch of Options, Announcements turned off is read as off, under the name the file is written with.
         Assert.False(settings.AnnounceSelfStarted);
         Assert.True(settings.AnnounceReady);

@@ -6,7 +6,7 @@ Everything axKit reaches outside its own process: the network requests its own c
 
 The three kinds: **network**, a request over the network from axKit's own code; **program**, another program started on this computer, Windows' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axClaude, axGIT, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.
 
-Today: 12 network requests, 38 program starts and 12 pipes, in 44 files, under the 18 headings below.
+Today: 12 network requests, 38 program starts and 11 pipes, in 43 files, under the 18 headings below.
 
 ## What axKit reaches
 
@@ -70,12 +70,12 @@ Calls (7):
 #### Claude Code
 
 - **What**: Claude Code, Anthropic's command-line program, which the user installs: `claude.exe` of its native installer (`%USERPROFILE%\.local\bin`) or npm's `claude.cmd`, found on the PATH or in those folders, or where the user pointed axClaude.
-- **How**: for a session, `claude -p --input-format stream-json --output-format stream-json --verbose` over pipes (StreamHost), axClaude's default, or `claude --ax-screen-reader` in a ConPTY pseudo console (PtyHost): what it prints is read and the user's messages or keys are written to it. For its version and for `claude mcp add` and `claude mcp remove`, a process without a window whose output is read. For its sign-in (docs/axClaude/stream-mode.md SM-6.2), `claude auth status` before a start of the stream and after an error that names `/login` or an early end, and `claude auth login`, which opens the browser, when the user chooses Sign in: a process without a window whose exit code alone is used; nothing it prints (it names the account) is shown, logged or kept. For AI help (`docs/axKit/ai-help.md`), `claude -p --output-format json --allowedTools Read,Glob,Grep --strict-mcp-config --settings <a file of axKit's that turns the hooks off>` once per question, the prompt on its standard input, the folders the user allowed as `--add-dir`, a follow-up with `--resume`; read-only tools, so it changes no file and runs no command, and it loads no server and runs no hook of its working folder.
+- **How**: for a session, `claude -p --input-format stream-json --output-format stream-json --verbose` over pipes (StreamHost): what it prints is read and the user's messages or keys are written to it. For its version and for `claude mcp add` and `claude mcp remove`, a process without a window whose output is read. For its sign-in (docs/axClaude/stream-mode.md SM-6.2), `claude auth status` before a start of the stream and after an error that names `/login` or an early end, and `claude auth login`, which opens the browser, when the user chooses Sign in: a process without a window whose exit code alone is used; nothing it prints (it names the account) is shown, logged or kept. For AI help (`docs/axKit/ai-help.md`), `claude -p --output-format json --allowedTools Read,Glob,Grep --strict-mcp-config --settings <a file of axKit's that turns the hooks off>` once per question, the prompt on its standard input, the folders the user allowed as `--add-dir`, a follow-up with `--resume`; read-only tools, so it changes no file and runs no command, and it loads no server and runs no hook of its working folder.
 - **What it reaches**: Anthropic's service with the user's account, and whatever else Claude Code does from a terminal, its own update check included, under Anthropic's terms; axKit neither sees nor changes that traffic.
 - **Documentation**: https://code.claude.com/docs/en/cli-reference and https://code.claude.com/docs/en/setup; Anthropic's privacy policy, https://www.anthropic.com/legal/privacy.
 - **Apps**: axClaude, access layer for Claude Code; Add axKit to Claude Code (axKit menu, AI tools) in every window; AI help in every window (Shift+F1, the axKit menu, Claude); axHelp, access layer for Claude Code, through axClaude: at the user's key, and, only when the user turned on Keep the conversation ready in the background (off at first) and has agreed to Claude Code, hidden as axHelp starts in the background at sign-in (docs/axHelp/SPEC.md HE-2.7).
 
-Calls (8):
+Calls (6):
 
 - **axClaude**, `src/AxClaude.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.VersionAsync`, by `ProcessRun.RunAsync`: runs the user's Claude Code once with --version, without a window, so that axClaude knows which Claude Code it found and that it runs.
   Code: `var result = await ProcessRun.RunAsync(start, [], timeout).ConfigureAwait(false);`
@@ -87,12 +87,8 @@ Calls (8):
   Code: `var result = await ProcessRun.RunAsync(start, [prompt], Timeout, cancellation).ConfigureAwait(false);`
 - **shared by every app**, `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, by `new Process`: the one place a program is started without a window and run to its end with both outputs read; which program and why is said at each call of Run and RunAsync, in its own comment.
   Code: `using var process = new Process { StartInfo = start };`
-- **shared by every app**, `src/AxKit.Core/Pty/PtyHost.cs`, in `PtyHost.Start`, by `CreateProcess (Windows)`: the one place a program is started in a ConPTY pseudo console: Claude Code for axClaude, the user's shell for axTerminal; what the program prints is read from the console and the user's keys are written to it.
-  Code: `created = Native.CreateProcess(null, options.CommandLine, IntPtr.Zero, IntPtr.Zero, false,`
 - **shared by every app**, `src/AxKit.Forms/AiToolsSetup.cs`, in `AiToolsSetup.RunClaude`, by `Process.Start`: runs the user's Claude Code without a window for "claude mcp add" and "claude mcp remove", so that Add axKit to Claude Code registers axKit's AI tools there (docs/axKit/mcp.md MC-6.8).
   Code: `using var process = System.Diagnostics.Process.Start(start);`
-- **shared by every app**, `src/AxKit.Forms/ConsoleForm.Process.cs`, in `ConsoleForm.StartProcess`, by `PtyHost.Start`: starts the window's program in a pseudo console: "claude --ax-screen-reader" for axClaude, the chosen shell for axTerminal.
-  Code: `host = PtyHost.Start(options, OnData, OnExited);`
 
 #### Git
 
@@ -119,9 +115,9 @@ Calls (2):
 
 Calls (2):
 
-- **shared by every app**, `src/AxKit.Core/Pty/PtyHost.cs`, in `PtyHost.Start`, by `CreateProcess (Windows)`: the one place a program is started in a ConPTY pseudo console: Claude Code for axClaude, the user's shell for axTerminal; what the program prints is read from the console and the user's keys are written to it.
+- **shared by every app**, `src/AxKit.Core/Pty/PtyHost.cs`, in `PtyHost.Start`, by `CreateProcess (Windows)`: the one place a program is started in a ConPTY pseudo console: the user's shell for axTerminal (axClaude's Claude Code until 2026-12-04, which runs over its stream since); what the program prints is read from the console and the user's keys are written to it.
   Code: `created = Native.CreateProcess(null, options.CommandLine, IntPtr.Zero, IntPtr.Zero, false,`
-- **shared by every app**, `src/AxKit.Forms/ConsoleForm.Process.cs`, in `ConsoleForm.StartProcess`, by `PtyHost.Start`: starts the window's program in a pseudo console: "claude --ax-screen-reader" for axClaude, the chosen shell for axTerminal.
+- **shared by every app**, `src/AxKit.Forms/ConsoleForm.Process.cs`, in `ConsoleForm.StartProcess`, by `PtyHost.Start`: starts the window's program in a pseudo console: the chosen shell for axTerminal (axClaude ran Claude Code here until 2026-12-04; it runs it over its stream).
   Code: `host = PtyHost.Start(options, OnData, OnExited);`
 
 #### KeePassXC
@@ -316,14 +312,12 @@ Calls (4):
 - **Documentation**: https://code.claude.com/docs/en/hooks; docs/axClaude/events-and-grounding.md EG-2, EG-10.
 - **Apps**: axClaude, access layer for Claude Code.
 
-Calls (4):
+Calls (3):
 
 - **axClaude**, `src/AxClaude.Core/Hooks/HookRelay.cs`, in `HookRelay.Run`, by `Console.OpenStandardInput`: the standard input of "AxKit.exe hook", on which Claude Code writes the event it started the hook for.
   Code: `using var input = Console.OpenStandardInput();`
 - **axClaude**, `src/AxClaude.Core/Hooks/HookRelay.cs`, in `HookRelay.Connect`, by `UserPipe.Connect`: connects to the pipe of the axClaude window that started this Claude Code, named in the environment it gave, and writes the event; on this computer, never over the network.
   Code: `return AxKit.Core.UserPipe.Connect(name, PipeDirection.Out, timeoutMs);`
-- **axClaude**, `src/AxClaude/MainForm.Hooks.cs`, in `HookChannel.Open`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where "AxKit.exe hook", started by Claude Code for an event of the session, says that the event happened.
-  Code: `return NamedPipeServerStreamAcl.Create(_name, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, InBufferBytes, 0, UserPipe.Security());`
 - **shared by every app**, `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, by `new NamedPipeClientStream`: the one place a pipe of axKit's own is connected to, on this computer and never over the network; which pipe and why is said at each call of Connect, in its own comment. Identification: the server may learn who connected, and may not act as them.
   Code: `var pipe = new NamedPipeClientStream(".", name, direction, PipeOptions.None, TokenImpersonationLevel.Identification);`
 
@@ -485,7 +479,7 @@ Defined in this repository, `src/AxKit.Core/Pty/PtyHost.cs` (`public static PtyH
 
 Used in 1 place:
 
-- `src/AxKit.Forms/ConsoleForm.Process.cs`, in `ConsoleForm.StartProcess`, for Claude Code and Shells.
+- `src/AxKit.Forms/ConsoleForm.Process.cs`, in `ConsoleForm.StartProcess`, for Shells.
 
 ### CreateProcess (Windows), program
 
@@ -494,7 +488,7 @@ Defined in Windows' `kernel32.dll`, declared for axKit in `src/AxAutomate.Core/N
 Used in 2 places:
 
 - `src/AxAutomate.Core/Window.cs`, in `Window.Create`, for axKit.
-- `src/AxKit.Core/Pty/PtyHost.cs`, in `PtyHost.Start`, for Claude Code and Shells.
+- `src/AxKit.Core/Pty/PtyHost.cs`, in `PtyHost.Start`, for Shells.
 
 ### ShellExecuteEx (Windows), program
 
@@ -552,9 +546,8 @@ Used in 4 places:
 
 Defined in .NET, System.IO.Pipes: opens a named pipe on this computer with an access list.
 
-Used in 4 places:
+Used in 3 places:
 
-- `src/AxClaude/MainForm.Hooks.cs`, in `HookChannel.Open`, for Claude Code events.
 - `src/AxClaude/MainForm.Stream.cs`, in `AskChannel.Open`, for Claude Code questions.
 - `src/AxKit.Forms/AutomationChannel.cs`, in `AutomationChannel.Serve`, for Test automation.
 - `src/AxKit.Forms/McpChannel.cs`, in `McpChannel.Serve`, for AI tools.

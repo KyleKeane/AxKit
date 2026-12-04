@@ -32,7 +32,7 @@ internal sealed partial class MainForm
     /// <summary>What the bundle's folder picker (one of the few separate windows, D23; the console window's PickFolder) says it is for.</summary>
     protected override string FolderPickerText => "Choose the project folder for Claude";
 
-    /// <summary>Makes the folder the project folder: the title and the status bar follow, and the default arguments apply there again (FR-9.1).</summary>
+    /// <summary>Makes the folder the project folder: the title and the status bar follow.</summary>
     protected override void SetFolder(string folder)
     {
         if (_folder is { } old && !string.Equals(old, folder, StringComparison.OrdinalIgnoreCase))
@@ -42,7 +42,6 @@ internal sealed partial class MainForm
         }
 
         _folder = folder;
-        _nothingToContinue = false;
         UpdateFolderUi();
     }
 

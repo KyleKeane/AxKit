@@ -1,6 +1,4 @@
 using AxClaude.Core;
-using AxClaude.Core.Flow;
-using AxClaude.Core.Pty;
 using AxClaude.Core.Streaming;
 using AxClaude.Core.Transcript;
 using AxKit.Core;
@@ -12,10 +10,10 @@ namespace AxClaude;
 
 /// <summary>
 /// axClaude's window (SPEC.md §6): the bundle's console window (<see cref="ConsoleForm"/>: the conversation, the
-/// message field, the control area, the status bar, the pty bridge, the paced writes, the recording, the export,
-/// find, the signals and the music) around Claude Code in screen reader mode. What is Claude's stays here: the menus,
-/// the attention and the question flow in the control area (D33), the project folder, New session, the restart with
-/// --continue. One class in partial files, one per section (see src/AxClaude/CLAUDE.md).
+/// message field, the control area, the status bar, the recording, the export, find, the signals and the music)
+/// around Claude Code over its stream. What is Claude's stays here: the menus, the attention and the question flow in
+/// the control area (D33), the project folder, New session, the restart with --continue. One class in partial files,
+/// one per section (see src/AxClaude/CLAUDE.md).
 /// </summary>
 internal sealed partial class MainForm : ConsoleForm
 {
@@ -26,21 +24,12 @@ internal sealed partial class MainForm : ConsoleForm
     private StartupOptions _options;
     private readonly AppSettings _settings;
 
-    /// <summary>What the window reads of its source, whichever source feeds it (docs/axClaude/stream-mode.md SM-3.1): the conversation's lines and the facts, by one class.</summary>
+    /// <summary>What the window reads of Claude Code (docs/axClaude/stream-mode.md SM-3.1): the conversation's lines and the facts, by one class.</summary>
     private readonly ClaudeModel _model;
 
     /// <summary>
-    /// The same object as the screen's own model while the screen feeds the window, null while the stream does. For
-    /// the machinery beside the screen alone (SM-3.6): the turn marks, the frame and the turn the event core is handed
-    /// and hands back. Never asked by the window's own logic, which reads <see cref="_model"/>, so that it does not
-    /// know which source feeds it.
-    /// </summary>
-    private readonly SessionModel? _screenModel;
-
-    /// <summary>
-    /// The same object as the stream's own model while Claude Code's stream feeds the window, null while the screen
-    /// does (SM-9.2: a window is made for its source and keeps it). For the stream source alone
-    /// (<c>MainForm.Stream.cs</c>): the lines it hands the model and what it asks of it beyond the base class. Never
+    /// The same object as <see cref="_model"/>, as the stream's own model: for the stream source alone
+    /// (<c>MainForm.Stream.cs</c>), the lines it hands the model and what it asks of it beyond the base class. Never
     /// asked by the window's own logic.
     /// </summary>
     private readonly StreamModel? _streamModel;
@@ -48,7 +37,7 @@ internal sealed partial class MainForm : ConsoleForm
     /// <summary>The settle after which what Claude waits on is acted on (FR-7.2, D33): started by the bell and by a change of what waits; <see cref="OnFrameSettled"/> on its tick.</summary>
     private readonly System.Windows.Forms.Timer _attention = new() { Interval = SettleMs };
 
-    /// <summary>Reply speech waits this long for Claude's prompt row, which comes after a question's rows (D33); <see cref="SpeakHeld"/> on its tick.</summary>
+    /// <summary>Reply speech waits this long after the lines' arrival, so that a question that follows them drops them (D33); <see cref="SpeakHeld"/> on its tick.</summary>
     private readonly System.Windows.Forms.Timer _speechHold = new() { Interval = SpeechHoldMs };
 
     /// <summary>The reply lines waiting for <see cref="_speechHold"/>; a question's rows among them are dropped once Claude turns out to be waiting, the rest is spoken.</summary>
@@ -68,7 +57,7 @@ internal sealed partial class MainForm : ConsoleForm
 
     private string? _folder;
 
-    /// <summary>The bell rang (FR-7.2): "Done" or "Claude asks" once the screen has settled. While the core decides Done, only a bell the core found to be no turn's end (<see cref="FlowBell"/>).</summary>
+    /// <summary>The bell rang (FR-7.2): "Done" or "Claude asks" once the settle is over.</summary>
     private bool _bellPending;
 
     /// <summary>
@@ -82,20 +71,8 @@ internal sealed partial class MainForm : ConsoleForm
     /// <summary>Whether reply lines still held wait for a Done (FR-7.2a): the bell rang less than <see cref="DoneFirstMs"/> ago and its Done has not been said.</summary>
     private bool DoneAwaited => _doneAwaitedSince != 0 && Environment.TickCount64 - _doneAwaitedSince < DoneFirstMs;
 
-    /// <summary>The bell that is pending came in a run that has shown no mark (EG-6.5): the bell and the settle are all there is of a turn's end, and the settle says Done as before the core (<see cref="DoneBySettle"/>).</summary>
-    private bool _bellNoMarks;
-
-    /// <summary>Whether a feedback draft Claude queued in the turn that just ended waits (D33): the mode line's count against the count before the turn.</summary>
-    private readonly FeedbackDraftWatch _drafts = new();
-
-    /// <summary>The /config setting last chosen, where the list of settings starts when Claude's list comes back.</summary>
-    private string? _settingKey;
-
-    /// <summary>The question Claude asked last (shown or not), which the text prompt after Other names and whose step says what comes next.</summary>
+    /// <summary>The question Claude asked last (shown or not), which the field for the user's own words names and whose step says what comes next.</summary>
     private Question? _askedQuestion;
-
-    /// <summary>The slash command sent last, which the question that follows belongs to (QuestionRouter); null after a message.</summary>
-    private SlashCommand? _lastCommand;
 
     /// <summary>Bundle AX-11.6: the line said when the user signs in to Anthropic through Claude Code (/login, or Claude's error asking for it).</summary>
     private const string SignInReminder = "You are signing in to Anthropic through Claude Code; the account and its terms are between you and Anthropic";
@@ -103,24 +80,17 @@ internal sealed partial class MainForm : ConsoleForm
     /// <summary>A message kept out of a waiting question by the guard (FR-2.10, D33), sent after all when Enter is pressed again with the same text.</summary>
     private string? _keptMessage;
 
-    /// <summary>The last message Claude Code was seen taking (a bare row after its Enter, MainForm.Input.cs FlightEnded; null after a draft said as left, which axClaude never empties: the ninth review of 2026-11-29, H1), and whether an interrupt went to Claude since: Claude Code may have put it back on its prompt (FR-2.3a).</summary>
-    private string? _lastMessage;
-    private bool _interruptedSinceSend;
     private bool _readyAnnounced;
     private bool _messageSent;
-    /// <summary>Claude's arguments after --ax-screen-reader, from the command line or the New session notice (FR-8.6); null is the default, --continue (FR-9.1). Restart keeps them.</summary>
+    /// <summary>Claude's arguments from the command line or the New session notice (FR-8.6); null is the default, --continue (FR-9.1). Restart keeps them.</summary>
     private List<string>? _claudeArgs;
-    /// <summary>Claude found no conversation to continue in this folder: the default is no arguments until the folder changes (FR-9.1).</summary>
-    private bool _nothingToContinue;
-    /// <summary>The folder Claude was last started in: a restart there with --continue replays what the window shows (FR-4.8).</summary>
-    private string? _launchedFolder;
 
     public MainForm(StartupOptions options, AppSettings settings, string? settingsError)
         : this(options, settings, settingsError, new StreamModel())
     {
     }
 
-    /// <summary>The model is made first so that the base and this class both hold it: the base as a LineStore, this class as Claude's, and the source's own code as that source's own.</summary>
+    /// <summary>The model is made first so that the base and this class both hold it: the base as a LineStore, this class as Claude's, and the stream source's code as its own.</summary>
     private MainForm(StartupOptions options, AppSettings settings, string? settingsError, ClaudeModel model)
         : base("axClaude", settings, AppSettings.DefaultPath, settingsError, model, AxClaudeKeys.Transcript, "Conversation", "Message to Claude")
     {
@@ -128,12 +98,7 @@ internal sealed partial class MainForm : ConsoleForm
         _claudeArgs = options.ClaudeArgs is { } given ? [.. given] : null;
         _settings = settings;
         _model = model;
-        _screenModel = model as SessionModel;
         _streamModel = model as StreamModel;
-        _model.DetectScreens = settings.QuestionNotices;
-        _model.ShowProgressRows = settings.ShowProgressRows;
-        // The core (docs/axClaude/events-and-grounding.md EG-4): everything that happens reaches it from here on (MainForm.Flow.cs).
-        _flow = new SessionFlow(_health);
         // FR-8.1: a remembered folder that is never a project (Windows' own, from a start before 2026-11-09) is not taken.
         // Bundle AX-9.5a: the remembered folder is looked at only on a drive of this computer.
         string? notOpened = null;
@@ -162,21 +127,11 @@ internal sealed partial class MainForm : ConsoleForm
         _model.Bell += () =>
         {
             // FR-7.2a: a Done may follow this bell, and the reply lines not yet spoken wait for it (DoneAwaited).
+            // Every bell starts the settle, which says "Done" or shows what Claude asks.
             _doneAwaitedSince = Environment.TickCount64;
-            if (!FlowDecides(FlowCharge.Done))
-            {
-                // The old rule (the setting eventCore set to shadow, a core that failed): every bell starts the
-                // settle, which says "Done" or shows what Claude asks.
-                _bellPending = true;
-                _attention.Stop();
-                _attention.Start();
-            }
-
-            // While the core decides Done the bell is only queued for it (EG-6.5): the core tells a turn's end, whose
-            // Done it says itself, from a bell that is none, which it hands back to the settle (MainForm.Flow.cs).
-            // The bell and the marks are raised inside the model's Feed, as a frame's end is: in the stream's order (EG-1.5).
-            // The marks are the screen's own and are wired with the core (WireFlow).
-            EnqueueFlow(new BellSeen());
+            _bellPending = true;
+            _attention.Stop();
+            _attention.Start();
         };
         _attention.Tick += (_, _) =>
         {
@@ -193,18 +148,13 @@ internal sealed partial class MainForm : ConsoleForm
         _speechHold.Tick += (_, _) =>
         {
             // FR-7.2a: while a Done is awaited the held lines stay held, and the timer asks again on its next tick;
-            // Done speaks them right after itself (FlowDone, SayDoneBySettle).
+            // Done speaks them right after itself (SayDoneBySettle).
             if (!DoneAwaited)
             {
                 SpeakHeld();
             }
         };
         WireBackground();
-        // The source's own code, of which one part wires itself and the other does nothing (SM-3.6, SM-9.2): the
-        // machinery beside the screen, or the stream source.
-        WireFlow();
-        // Claude Code's hooks (MainForm.Hooks.cs): its version is asked here already, so that the start does not wait for it.
-        WireHooks();
         WireStream();
         BuildMenus();
         SetStatus("Claude: starting", string.Empty);
@@ -308,24 +258,13 @@ internal sealed partial class MainForm : ConsoleForm
     /// </summary>
     protected override ConsoleQuestion? ClosingQuestion()
     {
-        if (!ClaudeBusy && ClaudeBackground is null && !MessageAtStake)
+        if (!ClaudeBusy && ClaudeBackground is null)
         {
             return null;
         }
 
         var background = ClaudeBackground;
         string state;
-        if (!ClaudeBusy && ClaudeBackground is null)
-        {
-            // Nothing runs, but a message would be lost (L1, the seventh review of 2026-11-27): one is still on its way
-            // to Claude Code, or the field holds one that was given back.
-            return new ConsoleQuestion("Close axClaude?",
-                (_unsent.Count > 0 ? MessageFlight.OnItsWay(_unsent[0])
-                    : DraftAtStake ?? "The message field holds a message that was not sent. If you close now, it is lost.")
-                + "\nWhat is done so far is saved.",
-                "&Keep working");
-        }
-
         if (ClaudeBusy)
         {
             state = _model.PromptPending ? "Claude is waiting for your answer" : "Claude is still working";
@@ -387,7 +326,7 @@ internal sealed partial class MainForm : ConsoleForm
         $"Project folder: {_folder ?? "(none)"}",
         $"Console size: {_model.Columns}x{_model.Rows}",
         $"Claude state: {StateLabel.Text}",
-        // Where the events come from (events-and-grounding.md EG-9.4): numbers and fixed words only.
-        .. FlowDiagnostics(),
+        // The stream's numbers (stream-mode.md SM-9.4): numbers and fixed words only.
+        .. StreamDiagnostics(),
     ];
 }

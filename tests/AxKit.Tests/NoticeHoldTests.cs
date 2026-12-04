@@ -171,14 +171,11 @@ public sealed partial class NoticeHoldTests : IDisposable
         Assert.False(Notice.ReplacesUnanswered(new Notice("Downloading", "40%", [new OverlayChoice("&Cancel", IsDefault: true, IsCancel: true, StaysOpen: true)]), byItself: true));
         Assert.False(Notice.ReplacesUnanswered(null, byItself: true));
         // L4 (the seventh review of 2026-11-27): a notice whose cancel sends a key to the program (axClaude's
-        // information screen) is never cancelled by one that comes by itself; nothing goes outside the window unasked.
+        // information screen, until the screen went on 2026-12-04) is never cancelled by one that comes by itself;
+        // nothing goes outside the window unasked.
         var screen = new Notice("Status", "Version 2.1.332", [new OverlayChoice("&Close", IsDefault: true, IsCancel: true), new OverlayChoice("&Copy", StaysOpen: true)]) { CancelReachesProgram = true };
         Assert.False(Notice.ReplacesUnanswered(screen, byItself: true));
         Assert.True(Notice.ReplacesUnanswered(screen with { CancelReachesProgram = false }, byItself: true));
-        var area = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude", "MainForm.Area.cs")).ReplaceLineEndings("\n");
-        var open = area[area.IndexOf("private void OpenScreenNotice(", StringComparison.Ordinal)..];
-        Assert.True(open.IndexOf("CancelReachesProgram = true,", StringComparison.Ordinal) is var marked and > 0
-            && marked < open.IndexOf("ShowNotice(notice);", StringComparison.Ordinal), "the information screen's notice says that its Close sends a key to Claude Code");
 
         var error = Notice.Plain("Failed", "The disk is full.").ByItself().Replacing(question);
         Assert.Equal("Replaces: Clear the history?\r\nThe disk is full.", error.Text);
@@ -339,7 +336,6 @@ public sealed partial class NoticeHoldTests : IDisposable
         [Path.Combine("src", "AxKit.Forms", "ReportFlow.cs")] = (1, "F4's report form; an AI tool's draft of it holds (M1)"),
         [Path.Combine("src", "AxKit.Forms", "TextEditorForm.Files.cs")] = (6, "Ctrl+S's own questions: the file changed on disk, Save as UTF-8; Save changes? for New, Open and a recent file, and its one ByUser (the window's closing asks it held: Windows or an update can close it)"),
         [Path.Combine("src", "AxKit.Forms", "TextEditorForm.Viewer.cs")] = (1, "Open in its program refused for a program, a script or a shortcut: the command's answer"),
-        [Path.Combine("src", "AxClaude", "MainForm.Mcp.cs")] = (1, "Explain, chosen from the list of an offered command (an AI's request explains through OfferedRequest.ExplainNotice, the base's)"),
         [Path.Combine("src", "AxClaude", "MainForm.Stream.cs")] = (1, "the answer that explains, chosen in the list or typed in the message field for a question of the stream"),
         [Path.Combine("src", "AxClaude", "MainForm.NewSession.cs")] = (1, "New session: its controls"),
         [Path.Combine("src", "AxClaude", "MainForm.Ui.cs")] = (1, "Options, Words that keep a reply line silent: its field"),

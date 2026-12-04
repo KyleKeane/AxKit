@@ -17,12 +17,24 @@ internal sealed partial class MainForm
 {
     // ---- the stream source (docs/axClaude/stream-mode.md SM-4, SM-9) ----
     //
-    // A window made for Claude Code's stream (SM-9.2) runs Claude Code as one process over pipes: no pseudo console,
-    // no screen, no frames. Each line Claude Code writes is read down in Claude Code's one place for the stream
-    // (ClaudeCodeStream) and handed to the stream's model, which the window reads as it reads the screen's: through
-    // _model. This file is the stream source's own, as the machinery beside the screen is the screen's: it alone asks
-    // _streamModel; the window's own code asks Streams and calls what is here. In a window the screen feeds, nothing
-    // here does anything.
+    // The window runs Claude Code as one process over pipes, its one source since 2026-12-04 (SM-9.1): no pseudo
+    // console, no screen, no frames. Each line Claude Code writes is read down in Claude Code's one place for the
+    // stream (ClaudeCodeStream) and handed to the stream's model, which the window reads through _model. This file is
+    // the stream source's own: it alone asks _streamModel; the window's own code calls what is here.
+
+    /// <summary>What is said when a turn begins that the user did not send (SPEC.md FR-7.3b, section 6.4): Claude Code took up work that ended in the background.</summary>
+    private const string SelfStartedWords = "Claude goes on by itself";
+
+    /// <summary>Options, Developer, Say the event sources (SM-9.4): the stream's numbers and fixed words, on demand.</summary>
+    private void SayEventSources() => Announce(StreamSourceSaid(), true);
+
+    /// <summary>
+    /// The projects folders a session file of the Claude Code this window starts may lie in: Claude Code's configuration
+    /// folder as the child's environment names it, else under the user's profile, and in a test run the run's own folder
+    /// too. What looks for the session's file (SM-8.1) and the folder's conversations (SM-8.5) asks here.
+    /// </summary>
+    private IReadOnlyList<string> SessionProjectsFolders() =>
+        ClaudeCodeTranscript.ProjectsFolders(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ClaudeLauncher.BuildEnvironment(), AutomationEnvironment.Home);
 
     /// <summary>An end of the stream's process this soon after its start is a start that failed (SM-9.3): a notice says so.</summary>
     private const int StreamEarlyEndMs = 5000;
@@ -39,12 +51,11 @@ internal sealed partial class MainForm
     /// <summary>The window's own list of a value for Choose the model or Choose the effort (SM-5.5); null when none is asked.</summary>
     private StreamChoice? _choosing;
 
-    /// <summary>The recording of a window the stream feeds holds the stream's lines (SM-6.5): a JSON Lines file, beside its index of times.</summary>
-    protected override (string Title, string Filter, string Extension) RecordingFile => Streams
-        ? ("Record Claude Code's stream", "Stream recording (*.jsonl)|*.jsonl|All files (*.*)|*.*", "jsonl")
-        : base.RecordingFile;
+    /// <summary>The recording holds the stream's lines (SM-6.5): a JSON Lines file, beside its index of times.</summary>
+    protected override (string Title, string Filter, string Extension) RecordingFile =>
+        ("Record Claude Code's stream", "Stream recording (*.jsonl)|*.jsonl|All files (*.*)|*.*", "jsonl");
 
-    /// <summary>The Claude Code that runs over its stream; null when none does, and always in a window the screen feeds.</summary>
+    /// <summary>The Claude Code that runs over its stream; null when none does.</summary>
     private StreamHost? _stream;
 
     /// <summary>When the stream's process was started (Environment.TickCount64).</summary>
@@ -73,19 +84,13 @@ internal sealed partial class MainForm
     /// <summary>The starts of the stream in the life of the window, and its stops: a start that waited for the session's file is over when this has changed meanwhile.</summary>
     private int _streamStarts;
 
-    /// <summary>The session of the run kept for the folder in the settings (SM-8.3); null from each start until the first start line names it. An id: never shown, said or logged.</summary>
-    private string? _streamSessionKept;
-
     /// <summary>The window is closing for good (set around the console window's closing, MainForm.PutAway.cs): a stream's Claude Code is then ended at once.</summary>
     private bool _windowCloses;
 
-    /// <summary>Claude Code's stream feeds this window (SM-9.2): the window was made for it and keeps it.</summary>
-    private bool Streams => _streamModel is not null;
+    /// <summary>Claude runs over its stream (SM-3.5). Everything that asks whether Claude runs asks here.</summary>
+    protected override bool ProcessRunning => _stream is not null;
 
-    /// <summary>Claude runs: in its pseudo console, or over its stream (SM-3.5). Everything that asks whether Claude runs asks here.</summary>
-    protected override bool ProcessRunning => _stream is not null || base.ProcessRunning;
-
-    /// <summary>Called once from the constructor: what the stream's model raises beyond the base class. Nothing in a window the screen feeds.</summary>
+    /// <summary>Called once from the constructor: what the stream's model raises beyond the base class.</summary>
     private void WireStream()
     {
         if (_streamModel is not { } model)
@@ -93,8 +98,7 @@ internal sealed partial class MainForm
             return;
         }
 
-        // FR-7.3b: a turn the user did not send, said as the core says it for the screen: one short line by its
-        // switch, never interrupting, no sound.
+        // FR-7.3b: a turn the user did not send: one short line by its switch, never interrupting, no sound.
         model.TurnSelfStarted += () =>
         {
             Log.Info("Stream: a turn Claude Code began by itself");
@@ -259,7 +263,7 @@ internal sealed partial class MainForm
     /// Starts Claude Code over its stream in the project folder (SM-4.1, SM-4.2): the file that names axKit's relay
     /// for Claude Code's questions (SM-7.3), the line from the stream's one place, the process over its pipes, and the
     /// first request, whose answer names the permission mode and so lets the window say Ready (SM-4.10). Where it
-    /// cannot be started, the reason is a line of the conversation and a notice offers the screen (SM-9.3). The
+    /// cannot be started, the reason is a line of the conversation and a plain notice (SM-9.3). The
     /// folder, the program and the user's consent were checked by <see cref="StartClaude"/>.
     /// </summary>
     private void StartStream(string claude)
@@ -573,7 +577,6 @@ internal sealed partial class MainForm
 
         // The session's id on the line (--resume <id>) is never logged: the line goes in with it masked.
         Log.Info($"Started {Redaction.WithoutIds(line.CommandLine)} (pid {host.ProcessId}) in {folder}, over its stream");
-        _launchedFolder = folder;
         KeepFilesOutOfGit();
         model.WorksIn(folder);
         _stream = host;
@@ -600,7 +603,6 @@ internal sealed partial class MainForm
             }
         });
         ClaudeStarted();
-        _streamSessionKept = null;
         if (olderAsked)
         {
             // In this same turn of the window's thread, before any line of the new run can be handed over, and after
@@ -893,26 +895,6 @@ internal sealed partial class MainForm
             _claudeVersion = model.Version;
             Log.Info($"Claude Code version: {_claudeVersion} (named over its stream)");
         }
-
-        if (model.Session.Length > 0 && model.Session != _streamSessionKept)
-        {
-            _streamSessionKept = model.Session;
-            KeepStreamSession(model.Session);
-        }
-    }
-
-    /// <summary>
-    /// The session the run is in, kept for its folder (SM-8.3), from its first start line on and anew after /clear,
-    /// which begins another (SM-8.4): a window of the screen started there takes it up by its id. Made over the list as
-    /// the settings file has it at the change, since another window may have kept the session of its own folder meanwhile.
-    /// </summary>
-    private void KeepStreamSession(string session)
-    {
-        if (_launchedFolder is { } folder)
-        {
-            ChangeSettings<AppSettings>(settings => settings.KeepStreamSession(folder, session));
-            Log.Info("Stream: the session of the run is kept for its folder");
-        }
     }
 
     /// <summary>
@@ -1168,7 +1150,7 @@ internal sealed partial class MainForm
             StreamChoiceOver();
             _model.Send(command, evenWhilePrompting: false);
             _messageSent = true;
-            QueueWrites(command);
+            StreamMessage(command);
         }
         else if (_resuming is { } resuming && resuming.Choice.SessionFor(given) is { } session)
         {
@@ -1598,4 +1580,65 @@ internal sealed class AskChannel
             return false;
         }
     }
+}
+
+/// <summary>
+/// A pipe as <see cref="HookFrame.Read"/> reads it, every read under a token: a client that connects and sends
+/// nothing, or stops half way, holds the pipe only until the token is cancelled, and the read then ends as a
+/// broken stream does. What the pipe holds is taken in pieces of the buffer's size and handed on from there:
+/// the frame's reader asks for its header a byte at a time, and each read of this pipe is a round trip through
+/// the thread pool, some seventy of them for one event without the buffer. Measured on 2026-11-15 with every
+/// processor busy: 4 to 5 s for one event a byte at a time, 50 to 70 ms through the buffer. For the pipe of Claude
+/// Code's questions (<see cref="AskChannel"/>; the hooks' pipe until 2026-12-04).
+/// </summary>
+internal sealed class TimedPipeRead(PipeStream pipe, CancellationToken token, int bufferBytes) : Stream
+{
+    private readonly byte[] _taken = new byte[bufferBytes];
+    private int _next;
+    private int _end;
+
+    public override bool CanRead => true;
+
+    public override bool CanSeek => false;
+
+    public override bool CanWrite => false;
+
+    public override long Length => throw new NotSupportedException();
+
+    public override long Position
+    {
+        get => throw new NotSupportedException();
+        set => throw new NotSupportedException();
+    }
+
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        if (_next == _end)
+        {
+            try
+            {
+                _end = pipe.ReadAsync(_taken.AsMemory(), token).AsTask().GetAwaiter().GetResult();
+                _next = 0;
+            }
+            catch (OperationCanceledException)
+            {
+                throw new IOException("The frame was not sent in time.");
+            }
+        }
+
+        var given = Math.Min(count, _end - _next);
+        Array.Copy(_taken, _next, buffer, offset, given);
+        _next += given;
+        return given;
+    }
+
+    public override void Flush()
+    {
+    }
+
+    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+    public override void SetLength(long value) => throw new NotSupportedException();
+
+    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 }

@@ -434,8 +434,6 @@ public class BackgroundWorkTests
         Assert.True(settings.SoundOnBackgroundWork);
         Assert.True(settings.BackgroundPulse);
         Assert.False(settings.SayBackgroundWork);
-        // The live progress rows: hidden at first (the user's decision of 2026-11-15).
-        Assert.False(settings.ShowProgressRows);
         Assert.Equal(2, settings.BackgroundChordPauseSeconds);
         Assert.Equal([2, 5, 10, 20], BackgroundChords.PauseSeconds);
         Assert.Equal(5, BackgroundChords.SanitizePauseSeconds(5));
@@ -510,12 +508,6 @@ public class BackgroundWorkTests
             Assert.True(settings.BackgroundPulse);
             Assert.False(settings.SayBackgroundWork);
             Assert.Equal(2, settings.BackgroundChordPauseSeconds);
-            Assert.False(settings.ShowProgressRows);
-
-            // The option turned on is kept in the file under its name.
-            Assert.True(settings.Change(path, changed => ((AppSettings)changed).ShowProgressRows = true));
-            Assert.Contains("\"showProgressRows\": true", File.ReadAllText(path), StringComparison.Ordinal);
-            Assert.True(AppSettings.Load(path, out _).ShowProgressRows);
         }
         finally
         {

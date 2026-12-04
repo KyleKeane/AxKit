@@ -103,9 +103,9 @@ public sealed class PtyHost : IDisposable
             bool created;
             try
             {
-                // Outside call, program, Claude Code, Shells: the one place a program is started in a ConPTY pseudo
-                // console: Claude Code for axClaude, the user's shell for axTerminal; what the program prints is read
-                // from the console and the user's keys are written to it.
+                // Outside call, program, Shells: the one place a program is started in a ConPTY pseudo console: the
+                // user's shell for axTerminal (axClaude's Claude Code until 2026-12-04, which runs over its stream since);
+                // what the program prints is read from the console and the user's keys are written to it.
                 created = Native.CreateProcess(null, options.CommandLine, IntPtr.Zero, IntPtr.Zero, false,
                     Native.EXTENDED_STARTUPINFO_PRESENT | Native.CREATE_UNICODE_ENVIRONMENT,
                     environmentBlock, options.WorkingDirectory, ref startup, out host._process);

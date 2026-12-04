@@ -6,10 +6,10 @@ using AxKit.Core.Transcript;
 namespace AxClaude.Tests;
 
 /// <summary>
-/// Stage 6 of docs/axClaude/stream-mode.md (SM-8.1 to SM-8.3): which conversation a start takes up, the older
-/// conversation a window the stream feeds shows from the session's file, and the session kept for a folder so that
-/// the screen finds a conversation the stream began. The session files are the hand-written ones of
-/// tests/fixtures/records, read through Claude Code's own reader.
+/// Stage 6 of docs/axClaude/stream-mode.md (SM-8.1 to SM-8.3): which conversation a start takes up and the older
+/// conversation the window shows from the session's file. The session files are the hand-written ones of
+/// tests/fixtures/records, read through Claude Code's own reader. The screen's half (the session kept for a folder so
+/// that the screen found a conversation the stream began) went with the screen on 2026-12-04.
 /// </summary>
 public class SessionHandoverTests
 {
@@ -46,23 +46,6 @@ public class SessionHandoverTests
     }
 
     [Fact]
-    public void The_screen_takes_up_the_streams_session_while_it_is_the_newest()
-    {
-        string[] continues = [ClaudeCodeStream.ContinueOption];
-        Assert.Equal([ClaudeCodeStream.ResumeOption, One], SessionHandover.ForScreen(continues, One, One));
-        Assert.Equal([ClaudeCodeStream.ResumeOption, One], SessionHandover.ForScreen(continues, One, One.ToUpperInvariant()));
-        // The user's own --continue among other arguments, as the window scripts start Claude Code.
-        Assert.Equal(["--model", "haiku", ClaudeCodeStream.ResumeOption, One], SessionHandover.ForScreen(["--model", "haiku", ClaudeCodeStream.ContinueOption], One, One));
-        // A later conversation in the folder (the screen's own, the plain program's): --continue, as always.
-        Assert.Equal(continues, SessionHandover.ForScreen(continues, One, Two));
-        Assert.Equal(continues, SessionHandover.ForScreen(continues, null, Two));
-        Assert.Equal(continues, SessionHandover.ForScreen(continues, "x", "x"));
-        // Arguments that do not continue the last conversation are the user's choice and stay.
-        Assert.Equal(["--model", "haiku"], SessionHandover.ForScreen(["--model", "haiku"], One, One));
-        Assert.Equal([ClaudeCodeStream.ResumeOption, Two, ClaudeCodeStream.ContinueOption], SessionHandover.ForScreen([ClaudeCodeStream.ResumeOption, Two, ClaudeCodeStream.ContinueOption], One, One));
-    }
-
-    [Fact]
     public void A_session_is_named_by_resume_or_its_short_form_and_never_by_a_bare_resume()
     {
         Assert.Equal(One, SessionHandover.ResumedIn([ClaudeCodeStream.ResumeOption, One]));
@@ -81,8 +64,6 @@ public class SessionHandoverTests
         Assert.True(SessionHandover.Continues([ClaudeCodeStream.ContinueOption]));
         Assert.False(SessionHandover.Continues(["--model", "haiku"]));
         Assert.Equal(["--model", "haiku", ClaudeCodeStream.ResumeOption, One], SessionHandover.ForStream(["--model", "haiku", "-c"], One));
-        Assert.Equal([ClaudeCodeStream.ResumeOption, One], SessionHandover.ForScreen(["-c"], One, One));
-        Assert.Equal(["-c"], SessionHandover.ForScreen(["-c"], One, Two));
 
         // --resume=<id> names a session: nothing is to be chosen, and --continue beside it names none again.
         Assert.Equal(One, SessionHandover.ResumedIn(["--resume=" + One]));
@@ -264,74 +245,5 @@ public class SessionHandoverTests
         Assert.Equal(0, model.ShowOlder([new RecordEntry(RecordKind.Thinking, "a"), new RecordEntry(RecordKind.Prompt, "b", Origin: PromptOrigin.SelfStarted)]));
         Assert.Empty(model.Lines);
         Assert.Equal(0, changed);
-    }
-
-    [Fact]
-    public void A_folders_stream_session_is_kept_first_and_once()
-    {
-        var settings = new AppSettings();
-        Assert.False(settings.KeepStreamSession(@"C:\work", "1"));
-        Assert.True(settings.KeepStreamSession(@"C:\work", One));
-        Assert.False(settings.KeepStreamSession(@"C:\work", One));
-        Assert.True(settings.KeepStreamSession(@"C:\other", Two));
-        Assert.Equal(One, settings.StreamSessionOf(@"c:\WORK\"));
-        // /clear begins another session (SM-8.4): the folder's entry is replaced and comes first.
-        Assert.True(settings.KeepStreamSession(@"c:\work", Two));
-        Assert.Equal([new KeptSession(@"c:\work", Two), new KeptSession(@"C:\other", Two)], settings.StreamSessions);
-        Assert.Null(settings.StreamSessionOf(@"C:\elsewhere"));
-    }
-
-    /// <summary>
-    /// The second look at 07535342, M1 and L3: window A keeps its session after window B kept one of its own folder,
-    /// chose the screen and turned the working music off; A's change, made on the file as it is, keeps all of B's.
-    /// </summary>
-    [Fact]
-    public void Keeping_a_session_never_undoes_what_another_window_kept_or_chose()
-    {
-        using var temp = new TempFolder("g0b-m1");
-        var path = Path.Combine(temp.Path, "axClaude.json");
-        File.WriteAllText(path, """{"claudeSource":"screen"}""");
-        var mine = AppSettings.Load(path, out _);
-        Assert.Equal(AppSettings.SourceStream, mine.ClaudeSource);
-
-        Assert.True(AppSettings.Load(path, out _).Change(path, settings =>
-        {
-            var theirs = (AppSettings)settings;
-            theirs.KeepStreamSession(@"C:\theirs", Two);
-            (theirs.ClaudeSource, theirs.ClaudeSourceChosen, theirs.WorkingMusic) = (AppSettings.SourceScreen, true, false);
-        }));
-        Assert.True(mine.Change(path, settings => ((AppSettings)settings).KeepStreamSession(@"C:\mine", One)));
-
-        var now = AppSettings.Load(path, out _);
-        Assert.Equal(AppSettings.SourceScreen, now.ClaudeSource);
-        Assert.False(now.WorkingMusic);
-        Assert.Equal([new KeptSession(@"C:\mine", One), new KeptSession(@"C:\theirs", Two)], now.StreamSessions);
-    }
-
-    [Fact]
-    public void As_many_folders_are_kept_as_the_limit_and_a_file_keeps_only_sessions()
-    {
-        var settings = new AppSettings();
-        for (var i = 0; i < AppSettings.KeptStreamSessions + 5; i++)
-        {
-            settings.KeepStreamSession($@"C:\work{i}", One);
-        }
-
-        Assert.Equal(AppSettings.KeptStreamSessions, settings.StreamSessions.Count);
-        Assert.Equal($@"C:\work{AppSettings.KeptStreamSessions + 4}", settings.StreamSessions[0].Folder);
-
-        var path = Path.Combine(Path.GetTempPath(), "axclaude-tests", Guid.NewGuid().ToString("N"), "settings.json");
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, $$"""{"streamSessions":[{"folder":"C:\\a","session":"{{One}}"},{"folder":"C:\\b","session":"--model x"},{"folder":"","session":"{{Two}}"},{"folder":"c:\\A\\","session":"{{Two}}"}]}""");
-            var loaded = AppSettings.Load(path, out _);
-
-            Assert.Equal([new KeptSession(@"C:\a", One)], loaded.StreamSessions);
-        }
-        finally
-        {
-            Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
-        }
     }
 }

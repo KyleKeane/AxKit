@@ -57,8 +57,8 @@ public abstract partial class ConsoleForm
         PtyHost? host = null;
         try
         {
-            // Outside call, program, Claude Code, Shells: starts the window's program in a pseudo console: "claude
-            // --ax-screen-reader" for axClaude, the chosen shell for axTerminal.
+            // Outside call, program, Shells: starts the window's program in a pseudo console: the chosen shell for
+            // axTerminal (axClaude ran Claude Code here until 2026-12-04; it runs it over its stream).
             host = PtyHost.Start(options, OnData, OnExited);
         }
         catch (Exception ex)

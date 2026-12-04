@@ -13,6 +13,17 @@ namespace AxClaude.Core;
 public sealed class AppSettings : ConsoleSettings
 {
     /// <summary>
+    /// The settings of Claude Code's screen, retired on 2026-12-04 when Claude Code's stream became the one source: an
+    /// older file that holds them loads as before, and the next change writes it back without them. The kept sessions
+    /// (<c>streamSessions</c>) go too: a stored session id leaves the file.
+    /// </summary>
+    private static readonly string[] ScreenSettings =
+    [
+        "dismissSurveys", "openFeedbackDrafts", "showProgressRows", "questionNotices", "reviewAnswers", "claudeHooks",
+        "groundInSessionFile", "eventCore", "claudeSource", "claudeSourceChosen", "streamSessions",
+    ];
+
+    /// <summary>
     /// The defaults of a new install follow the maintainer's own options (his word of 2026-11-21: "we must speak
     /// claude results on by default ... use my current options as defaults"): every line of a reply spoken
     /// (<see cref="ReplySpeech"/>), a question waiting after what is read (<see cref="InterruptForQuestions"/> off),
@@ -57,12 +68,6 @@ public sealed class AppSettings : ConsoleSettings
     /// <summary>Speak Claude's own notices, the bracketed rows such as "[accept edits on]", and "Conversation cleared" (FR-7.3a).</summary>
     public bool AnnounceClaudeNotices { get; set; } = true;
 
-    /// <summary>Claude's feedback surveys are dismissed by the app, unheard (D33, 2026-11-12): its Dismiss, or No to the transcript question.</summary>
-    public bool DismissSurveys { get; set; }
-
-    /// <summary>A feedback draft Claude queued opens its review by itself once Claude is idle (D33). Off: it waits for /feedback.</summary>
-    public bool OpenFeedbackDrafts { get; set; } = true;
-
     /// <summary>A short sound when work in the background starts and when it ends (FR-7.10): rising for a start, falling for an end.</summary>
     public bool SoundOnBackgroundWork { get; set; } = true;
 
@@ -84,126 +89,16 @@ public sealed class AppSettings : ConsoleSettings
     public bool SayBackgroundWork { get; set; }
 
     /// <summary>
-    /// Show Claude Code's live progress rows in the conversation (FR-7.10; the user's decision of 2026-11-15, "an
-    /// option, hidden at first"): the rows of running agents and workflows and the waiting row, never spoken either way.
-    /// </summary>
-    public bool ShowProgressRows { get; set; }
-
-    /// <summary>
-    /// Recognise what Claude waits on and show it in the control area in the message field's place, and keep
-    /// messages out of a waiting question (D33, FR-2.10). Off: questions are only announced, as before 1.4.0.
-    /// </summary>
-    public bool QuestionNotices { get; set; } = true;
-
-    /// <summary>
     /// A question Claude asks takes the focus wherever it is and cuts off what NVDA was reading, a reply included
     /// (D33). Off: the focus moves only from the bottom of the window, and the question waits after what is read.
     /// </summary>
     public bool InterruptForQuestions { get; set; }
 
     /// <summary>
-    /// Show Claude's "Review your answers" after the last of its questions (D33). Off: the app submits the review for
-    /// the user, unless it warns that a question has no answer.
-    /// </summary>
-    public bool ReviewAnswers { get; set; }
-
-    /// <summary>
     /// axClaude's recordings and exported conversations (<c>axclaude-…</c>) are listed in the project repository's local
     /// exclude file, so git never offers them for a commit (D34). Off removes the lines.
     /// </summary>
     public bool KeepFilesOutOfGit { get; set; } = true;
-
-    /// <summary>
-    /// Events from Claude Code's hooks (docs/axClaude/events-and-grounding.md EG-9.1; Options, Developer): on, the
-    /// settings file with the hooks is passed at a start of Claude Code and the window serves their pipe. Off: neither,
-    /// from the next start, and the window works from the marks, the session file and the screen. Off at first (EG-D-9 as amended on 2026-11-15): passing hooks changes how the user's Claude Code runs, so it is his to turn on.
-    /// </summary>
-    public bool ClaudeHooks { get; set; } = false;
-
-    /// <summary>
-    /// Ground the conversation in Claude Code's session file (EG-9.2; Options, Developer): on, the window reads the
-    /// file Claude Code keeps for the session, in memory only. Off: no record, and nothing is bound, pinned or moved.
-    /// </summary>
-    public bool GroundInSessionFile { get; set; } = true;
-
-    /// <summary>The word of <see cref="EventCore"/> that puts every family of the core's decisions back in shadow.</summary>
-    public const string EventCoreShadow = "shadow";
-
-    /// <summary>The word of <see cref="EventCore"/> at first: the core is in charge of what the build puts it in charge of.</summary>
-    public const string EventCoreOn = "on";
-
-    /// <summary>
-    /// The way back without a rebuild (EG-9.6, EG-4.11), set in the file alone: <c>on</c>, the core is in charge of
-    /// the families of decisions the build gives it; <c>shadow</c>, the window's own code acts for all of them and the
-    /// core only computes beside it. Any other word is read as <c>on</c>.
-    /// </summary>
-    public string EventCore { get; set; } = EventCoreOn;
-
-    /// <summary>The words of <see cref="ClaudeSource"/>: the stream, which is the source at first, and the screen, the way back.</summary>
-    public const string SourceScreen = "screen";
-    public const string SourceStream = "stream";
-
-    /// <summary>
-    /// What feeds the window (docs/axClaude/stream-mode.md SM-9.1): <c>stream</c>, Claude Code as one process over
-    /// pipes, read line by line, the source at first since the gate G0 (2026-12-01); <c>screen</c>, Claude Code in a
-    /// pseudo console in screen reader mode, read row by row, the way back (SM-9.3). The screen holds only while
-    /// <see cref="ClaudeSourceChosen"/> says the user chose it; any other file is read as the stream. A window is made
-    /// for its source and keeps it (SM-9.2), so a change applies to the next window of axClaude. The command line's
-    /// <c>--source</c> goes before it for one start.
-    /// </summary>
-    public string ClaudeSource { get; set; } = SourceStream;
-
-    /// <summary>
-    /// Whether <see cref="ClaudeSource"/> is the user's own choice, made with Options, Feed axClaude from the screen
-    /// (SM-9.1). A file written before the gate G0 says <c>screen</c> because that was the default, not because anyone
-    /// chose it: without this mark it is read as the stream, so that only a user's own choice keeps the screen.
-    /// </summary>
-    public bool ClaudeSourceChosen { get; set; }
-
-    /// <summary>Whether a word names the stream as the source: that word alone, in any case; everything else is the screen.</summary>
-    public static bool IsStream(string? source) => string.Equals(source?.Trim(), SourceStream, StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>How many folders <see cref="StreamSessions"/> keeps, the last used first.</summary>
-    public const int KeptStreamSessions = 30;
-
-    /// <summary>
-    /// For each folder, the session a window the stream feeds last ran there (docs/axClaude/stream-mode.md SM-8.3),
-    /// the last used first: the interactive program's <c>--continue</c> passes over a session the stream began, so a
-    /// window the screen feeds takes it up by this id (<c>Streaming/SessionHandover.ForScreen</c>). An id: never shown,
-    /// said or logged.
-    /// </summary>
-    public List<KeptSession> StreamSessions { get; set; } = [];
-
-    /// <summary>The session a window the stream feeds last ran in the folder; null when none is kept.</summary>
-    public string? StreamSessionOf(string folder) =>
-        StreamSessions.FirstOrDefault(kept => SameFolder(kept.Folder, folder))?.Session;
-
-    /// <summary>
-    /// Keeps the session a window the stream feeds runs in the folder, first in the list; made in a change of the
-    /// settings, on the window's list and on the file's as it is then, which another window may have changed since this
-    /// one read it. False, and nothing changed, for an id that is no session's and for the session already kept first
-    /// for the folder.
-    /// </summary>
-    public bool KeepStreamSession(string folder, string session)
-    {
-        if (!Streaming.SessionHandover.IsSessionId(session) || string.IsNullOrWhiteSpace(folder))
-        {
-            return false;
-        }
-
-        List<KeptSession> kept = [new KeptSession(folder, session), .. StreamSessions.Where(other => other is not null && !SameFolder(other.Folder, folder))];
-        kept = kept.Take(KeptStreamSessions).ToList();
-        if (kept.SequenceEqual(StreamSessions))
-        {
-            return false;
-        }
-
-        StreamSessions = kept;
-        return true;
-    }
-
-    private static bool SameFolder(string? one, string? other) =>
-        string.Equals(one?.TrimEnd('\\', '/'), other?.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
 
     public static string DefaultPath => AppPaths.SettingsFile("axClaude");
 
@@ -232,19 +127,12 @@ public sealed class AppSettings : ConsoleSettings
         // in the consent file (AxKit.Core/FolderTrust): an older file's list trusts nothing.
         Retire("backgroundPulseSeconds");
         Retire("trustedFolders");
+        foreach (var name in ScreenSettings)
+        {
+            Retire(name);
+        }
+
         BackgroundChordPauseSeconds = BackgroundChords.SanitizePauseSeconds(BackgroundChordPauseSeconds);
         SilentWords = SpeechFilter.Words(SpeechFilter.Text(SilentWords ?? []));
-        EventCore = string.Equals(EventCore?.Trim(), EventCoreShadow, StringComparison.OrdinalIgnoreCase) ? EventCoreShadow : EventCoreOn;
-        // G0 (SM-9.1): the screen only by the user's own choice of it; an old default, a word not known or none is the stream.
-        ClaudeSource = ClaudeSourceChosen && string.Equals(ClaudeSource?.Trim(), SourceScreen, StringComparison.OrdinalIgnoreCase) ? SourceScreen : SourceStream;
-        // A kept session is put on a command line: only a folder and a session's id, each once, as many as are kept.
-        StreamSessions = (StreamSessions ?? [])
-            .Where(kept => kept is not null && !string.IsNullOrWhiteSpace(kept.Folder) && Streaming.SessionHandover.IsSessionId(kept.Session))
-            .DistinctBy(kept => kept.Folder.TrimEnd('\\', '/'), StringComparer.OrdinalIgnoreCase)
-            .Take(KeptStreamSessions)
-            .ToList();
     }
 }
-
-/// <summary>A folder and the session a window the stream feeds last ran there (<see cref="AppSettings.StreamSessions"/>).</summary>
-public sealed record KeptSession(string Folder, string Session);

@@ -556,7 +556,7 @@ public class CommandPayloadTests
         Assert.Contains("NotForAiTools = true,\n            ToolName = toolName,", mcp, StringComparison.Ordinal);
         Assert.Contains("public Notice ExplainNotice() => (Notice.Plain(ExplainTitle, ExplainText) with { NotForAiTools = NotForAiTools }).ByUser();", mcp, StringComparison.Ordinal);
         Assert.DoesNotContain("Notice.Plain(request.ExplainTitle, request.ExplainText)", Source("src/AxClaude/MainForm.Mcp.cs"), StringComparison.Ordinal);
-        Assert.Contains("OfferedRequestShownIn(Area, offer.Request);", Source("src/AxClaude/MainForm.Mcp.cs"), StringComparison.Ordinal);
+        Assert.Contains("OfferedRequestShownIn(Area, request);", Source("src/AxClaude/MainForm.Mcp.cs"), StringComparison.Ordinal);
     }
 
     // ---- one rule of what a tool may read (sources) ----

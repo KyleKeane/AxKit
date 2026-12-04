@@ -54,9 +54,6 @@ public enum EventKind
     /// <summary>Your message, command or answer went out to the program underneath.</summary>
     Sent,
 
-    /// <summary>A message you sent was given back a moment later, by itself: the program began to ask, never showed it, or you interrupted before its Enter.</summary>
-    NotSent,
-
     /// <summary>An earlier command came back into the field from the history.</summary>
     Recalled,
 
@@ -140,9 +137,6 @@ public enum EventKind
 
     /// <summary>The program asks a question or a permission.</summary>
     ProgramAsks,
-
-    /// <summary>Claude shows a screen that only informs.</summary>
-    ProgramScreen,
 
     /// <summary>The program took its question back by itself.</summary>
     QuestionClosed,

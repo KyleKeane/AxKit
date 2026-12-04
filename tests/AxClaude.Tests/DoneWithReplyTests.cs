@@ -55,16 +55,6 @@ public class DoneWithReplyTests
         Assert.Equal("Done. claude: pelican feathers. green apples", said[0]);
     }
 
-    [Fact]
-    public void The_window_holds_a_frames_lines_before_the_core_hears_of_the_frame()
-    {
-        var file = Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude", "MainForm.Model.cs");
-        var code = File.ReadAllText(file);
-        var hold = code.IndexOf("_heldLines.AddRange(arrival.SpokenLines);", StringComparison.Ordinal);
-        var core = code.IndexOf("FlowFrame(arrival);", StringComparison.Ordinal);
-        Assert.True(hold > 0 && core > 0 && hold < core, "OnTranscriptChanged holds the frame's reply lines before FlowFrame, or a Done the core decides on that frame goes without them (FR-7.2a).");
-    }
-
     private static List<string> Replay(bool stopEventFirst, IReadOnlyList<string> silentWords) => Replay(stopEventFirst, silentWords, out _);
 
     private static List<string> Replay(bool stopEventFirst, IReadOnlyList<string> silentWords, out bool doneOnReplyFrame)

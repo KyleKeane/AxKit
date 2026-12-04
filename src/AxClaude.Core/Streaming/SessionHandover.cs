@@ -8,9 +8,9 @@ namespace AxClaude.Core.Streaming;
 /// wrote it, and either source takes the other's up by its id (<c>--resume</c>) and appends to that same file; the
 /// stream writes nothing of the older conversation when it takes one up, where the screen draws it again; the
 /// interactive program's <c>--continue</c> passes over every session the stream began, even after the screen has
-/// taken it up, while the stream's own <c>--continue</c> takes the folder's newest session. So a window the stream
-/// feeds names the session itself (the folder's newest, read before the start), and a window the screen feeds is
-/// handed the id of the session a stream window last ran in the folder, when that is still the folder's newest.
+/// taken it up, while the stream's own <c>--continue</c> takes the folder's newest session. So the window names the
+/// session itself (the folder's newest, read before the start). The screen's half, which took up the session a
+/// stream window last ran in the folder by its id, went with the screen on 2026-12-04.
 /// Pure but for <see cref="Newest"/> and <see cref="Read"/>, which look at files; no id is ever shown, said or logged.
 /// </summary>
 public static class SessionHandover
@@ -225,39 +225,6 @@ public static class SessionHandover
             {
                 result.Add(ClaudeCodeStream.ResumeOption);
                 result.Add(newest!);
-            }
-        }
-
-        return result;
-    }
-
-    /// <summary>
-    /// Claude Code's arguments for a window the screen feeds (SM-8.3): the interactive program's <c>--continue</c>
-    /// passes over a session the stream began, so where the arguments continue the folder's last conversation (the
-    /// window's default, or the user's own <c>--continue</c>) and the session a window the stream feeds last ran in
-    /// the folder (<paramref name="kept"/>) is still the folder's newest, <c>--continue</c> becomes <c>--resume</c>
-    /// with that session. Otherwise the arguments stay as they are, and <c>--continue</c> takes up a later
-    /// conversation of the screen's, as always.
-    /// </summary>
-    public static IReadOnlyList<string> ForScreen(IReadOnlyList<string> arguments, string? kept, string? newest)
-    {
-        if (!Continues(arguments) || ResumedIn(arguments) is not null
-            || !IsSessionId(kept) || !string.Equals(kept, newest, StringComparison.OrdinalIgnoreCase))
-        {
-            return arguments;
-        }
-
-        var result = new List<string>();
-        foreach (var argument in arguments)
-        {
-            if (!IsContinue(argument))
-            {
-                result.Add(argument);
-            }
-            else if (ResumedIn(result) is null)
-            {
-                result.Add(ClaudeCodeStream.ResumeOption);
-                result.Add(kept!);
             }
         }
 

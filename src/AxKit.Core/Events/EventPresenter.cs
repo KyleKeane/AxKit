@@ -80,7 +80,6 @@ public static class EventPresenter
 
         // Something asks you.
         EventKind.ProgramAsks => [EventSound.Notice, EventSound.Question],
-        EventKind.ProgramScreen => [EventSound.Notice],
         EventKind.CommandOffer => [EventSound.Offer],
         EventKind.AiAsksToRun => [EventSound.Offer],
         EventKind.NoticeByItself => [EventSound.Notice],

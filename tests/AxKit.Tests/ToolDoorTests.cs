@@ -126,14 +126,13 @@ public sealed class ToolDoorTests
         Assert.Contains("request.Answer(ClaudeCodeStream.DenyAnswer(AskRelay.NotReadWords));", stream, StringComparison.Ordinal);
         Assert.Contains("if (ToolDoor.QuestionCheck() is not null)\n            {\n                return;\n            }\n\n            UserActedNow();\n            StreamAnswered(asking, StreamAsking.Refusal());", stream, StringComparison.Ordinal);
 
-        // The look at 6da8155d, L6: on either source, what reaches Claude Code while it waits on a question (an answer,
-        // Escape, the interrupt, a key of its own, a typed line) asks the door first.
+        // The look at 6da8155d, L6: what reaches Claude Code while it waits on a question (an answer, Escape, the
+        // interrupt, a typed line) asks the door first.
         foreach (var (file, declaration) in new[]
         {
             ("MainForm.Area.cs", "private void SendEscape()\n    {\n"),
-            ("MainForm.Area.cs", "private void SendAnswer(string key, bool sound = true, bool? keyOnly = null)\n    {\n"),
+            ("MainForm.Area.cs", "private void SendAnswer(string key, bool sound = true)\n    {\n"),
             ("MainForm.Input.cs", "private void Interrupt()\n    {\n"),
-            ("MainForm.Input.cs", "private void SendKey(string key)\n    {\n"),
         })
         {
             var text = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude", file)).ReplaceLineEndings("\n");
@@ -144,14 +143,13 @@ public sealed class ToolDoorTests
         }
 
         // The lock-down, round 2, point 1: a typed line, an empty one included, goes in no run through the tools while
-        // Claude Code waits on a question or one on the screen is not yet put to the user; the gate counts the same
-        // question as the window asking.
+        // Claude Code waits on a question; the gate counts the same question as the window asking.
         var input = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude", "MainForm.Input.cs")).ReplaceLineEndings("\n");
         const string send = "private void SendInput()\n    {\n";
         var sendBody = input[(input.IndexOf(send, StringComparison.Ordinal) + send.Length)..];
         Assert.StartsWith("if (ProgramAsks && ToolDoor.QuestionCheck() is not null)", Regex.Replace(sendBody, @"^(\s*//[^\n]*\n)*\s*", string.Empty), StringComparison.Ordinal);
         var mcp = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude", "MainForm.Mcp.cs"));
-        Assert.Contains("protected override bool ProgramAsks => _model.PromptPending || WaitsUnheard;", mcp, StringComparison.Ordinal);
+        Assert.Contains("protected override bool ProgramAsks => _model.PromptPending;", mcp, StringComparison.Ordinal);
         var gate = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
         Assert.Contains("NoticeOpen = NoticeOpen || OfferedRequestShown || ProgramAsks,", gate, StringComparison.Ordinal);
     }

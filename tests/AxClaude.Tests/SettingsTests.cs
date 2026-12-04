@@ -83,98 +83,42 @@ public class SettingsTests
         }
     }
 
+    /// <summary>
+    /// The screen's settings went with the screen on 2026-12-04 (the source and its mark, the event core and its two
+    /// switches, the surveys, the feedback drafts, the progress rows, the question notices, the review's answers and
+    /// the sessions kept for the screen to take up): a file of an earlier version that holds them loads without an
+    /// error, keeps every other setting, and is written back without them, a stored session id included.
+    /// </summary>
     [Fact]
-    public void The_event_settings_are_on_at_first_and_keep_their_names_in_the_file()
+    public void An_old_file_with_the_screens_settings_loads_and_is_written_back_without_them()
     {
-        // docs/axClaude/events-and-grounding.md EG-9.1, EG-9.2, EG-9.6: the two Developer switches (the session file's on at first, the hooks' off at first),
-        // and the file-only word that puts the core back in shadow.
-        var path = Path.Combine(Path.GetTempPath(), "axclaude-tests", Guid.NewGuid().ToString("N"), "settings.json");
-        try
-        {
-            var missing = AppSettings.Load(path, out var error);
-            Assert.Null(error);
-            Assert.False(missing.ClaudeHooks);
-            Assert.True(missing.GroundInSessionFile);
-            Assert.Equal("on", missing.EventCore);
-
-            // A change of nothing over no file writes the defaults (Open settings file).
-            Assert.True(missing.Change(path, _ => { }));
-            var text = File.ReadAllText(path);
-            Assert.Contains("\"claudeHooks\": false", text);
-            Assert.Contains("\"groundInSessionFile\": true", text);
-            Assert.Contains("\"eventCore\": \"on\"", text);
-
-            File.WriteAllText(path, """{ "claudeHooks": false, "groundInSessionFile": false, "eventCore": "shadow" }""");
-            var chosen = AppSettings.Load(path, out error);
-            Assert.Null(error);
-            Assert.False(chosen.ClaudeHooks);
-            Assert.False(chosen.GroundInSessionFile);
-            Assert.Equal(AppSettings.EventCoreShadow, chosen.EventCore);
-
-            // The word is read whatever its case; any other word, or none, is the first one.
-            File.WriteAllText(path, """{ "eventCore": " Shadow " }""");
-            Assert.Equal("shadow", AppSettings.Load(path, out error).EventCore);
-            File.WriteAllText(path, """{ "eventCore": "off" }""");
-            Assert.Equal(AppSettings.EventCoreOn, AppSettings.Load(path, out error).EventCore);
-            File.WriteAllText(path, """{ "eventCore": null }""");
-            Assert.Equal("on", AppSettings.Load(path, out error).EventCore);
-            Assert.Null(error);
-        }
-        finally
-        {
-            Directory.Delete(Path.GetDirectoryName(path)!, true);
-        }
-    }
-
-    [Fact]
-    public void The_source_is_the_stream_at_first_and_the_screen_only_by_the_users_own_choice()
-    {
-        // docs/axClaude/stream-mode.md SM-9.1, the gate G0 (2026-12-01): the stream is the source unless the user chose
-        // the screen with the switch, which marks the file.
-        var path = Path.Combine(Path.GetTempPath(), "axclaude-tests", Guid.NewGuid().ToString("N"), "settings.json");
-        try
-        {
-            var missing = AppSettings.Load(path, out var error);
-            Assert.Null(error);
-            Assert.Equal(AppSettings.SourceStream, missing.ClaudeSource);
-            Assert.False(missing.ClaudeSourceChosen);
-            Assert.True(missing.Change(path, _ => { }));
-            Assert.Contains("\"claudeSource\": \"stream\"", File.ReadAllText(path));
-
-            // A file written with the old default says the screen and holds no mark: nobody chose it, so it is the stream.
-            File.WriteAllText(path, """{ "claudeSource": "screen" }""");
-            Assert.Equal(AppSettings.SourceStream, AppSettings.Load(path, out error).ClaudeSource);
-            Assert.Null(error);
-
-            // The user's own choice of the screen holds, in any case, and a change of another setting keeps it.
-            File.WriteAllText(path, """{ "claudeSource": " Screen ", "claudeSourceChosen": true }""");
-            var chosen = AppSettings.Load(path, out error);
-            Assert.Equal(AppSettings.SourceScreen, chosen.ClaudeSource);
-            Assert.True(chosen.ClaudeSourceChosen);
-            Assert.True(chosen.Change(path, settings => ((AppSettings)settings).SpeakToolCalls = true));
-            Assert.Equal(AppSettings.SourceScreen, AppSettings.Load(path, out error).ClaudeSource);
-
-            File.WriteAllText(path, """{ "claudeSource": " Stream ", "claudeSourceChosen": true }""");
-            Assert.Equal(AppSettings.SourceStream, AppSettings.Load(path, out error).ClaudeSource);
-
-            // Any other word, or none, is the stream, chosen or not: only the word screen keeps the way back.
-            foreach (var word in new[] { "\"screens\"", "\"pipe\"", "\"\"", "null" })
+        using var temp = new TempFolder("axclaude-screen-settings");
+        var path = temp.File("axClaude.json", """
             {
-                foreach (var mark in new[] { "true", "false" })
-                {
-                    File.WriteAllText(path, "{ \"claudeSource\": " + word + ", \"claudeSourceChosen\": " + mark + " }");
-                    Assert.Equal(AppSettings.SourceStream, AppSettings.Load(path, out error).ClaudeSource);
-                }
+              "claudeSource": "screen", "claudeSourceChosen": true, "eventCore": "shadow", "claudeHooks": true,
+              "groundInSessionFile": false, "dismissSurveys": true, "openFeedbackDrafts": false, "showProgressRows": true,
+              "QuestionNotices": false, "reviewAnswers": true,
+              "streamSessions": [{ "folder": "C:\\work", "session": "11111111-1111-4111-8111-111111111111" }],
+              "speakToolCalls": true, "claudePath": "C:\\tools\\claude.exe"
             }
+            """);
+        var loaded = AppSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.True(loaded.SpeakToolCalls);
+        Assert.Equal(@"C:\tools\claude.exe", loaded.ClaudePath);
 
-            Assert.True(AppSettings.IsStream("stream"));
-            Assert.True(AppSettings.IsStream(" STREAM "));
-            Assert.False(AppSettings.IsStream("screen"));
-            Assert.False(AppSettings.IsStream(null));
-        }
-        finally
+        Assert.True(loaded.Change(path, settings => ((AppSettings)settings).SpeakToolCalls = false));
+        var text = File.ReadAllText(path);
+        foreach (var name in new[]
         {
-            Directory.Delete(Path.GetDirectoryName(path)!, true);
+            "claudeSource", "eventCore", "claudeHooks", "groundInSessionFile", "dismissSurveys", "openFeedbackDrafts",
+            "showProgressRows", "questionNotices", "reviewAnswers", "streamSessions", "11111111-1111-4111-8111-111111111111",
+        })
+        {
+            Assert.DoesNotContain(name, text, StringComparison.OrdinalIgnoreCase);
         }
+
+        Assert.Contains("claude.exe", text, StringComparison.Ordinal);
+        Assert.False(AppSettings.Load(path, out _).SpeakToolCalls);
     }
 }

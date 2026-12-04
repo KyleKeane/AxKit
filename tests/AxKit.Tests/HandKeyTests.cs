@@ -21,7 +21,6 @@ public sealed partial class HandKeyTests
         ["src/AxClaude.Core/StartupOptions.cs"] = 1,
         ["src/AxClaude.Core/Transcript/SessionModel.cs"] = 1,
         ["src/AxClaude/HelpText.cs"] = 23,
-        ["src/AxClaude/MainForm.Model.cs"] = 1,
         ["src/AxClaude/MainForm.NewSession.cs"] = 1,
         ["src/AxClaude/MainForm.PutAway.cs"] = 1,
         // Two of axKit's; Claude Code's own keys that the run's question named (Ctrl+X Ctrl+S, the Send key items) went with the screen on 2026-12-04.
