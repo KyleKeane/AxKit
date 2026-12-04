@@ -44,6 +44,9 @@ public abstract partial class ItemForm
     /// <summary>Whether <see cref="ReadLevel"/> gives the rows in the chosen order itself, as an app with orders of its own does; otherwise the item window orders them.</summary>
     protected virtual bool OrdersRowsItself => false;
 
+    /// <summary>Whether the order <paramref name="choice"/> of <see cref="SortNames"/> means something in the level shown: one that does not is greyed in Sort by as the menu opens (axTask's Due date, in a list whose items have no Due). Every order by default.</summary>
+    protected virtual bool SortOffered(int choice) => true;
+
     /// <summary>Another order was chosen, before the list is filled again: an app that keeps its rows in order puts them in the new one here.</summary>
     protected virtual void SortChanged()
     {
@@ -108,7 +111,10 @@ public abstract partial class ItemForm
         if (names.Count > 1)
         {
             var sort = new ToolStripMenuItem("&Sort by");
-            _sortItems = new ChoiceItems<int>(sort, names.Select((name, index) => (index, "&" + char.ToUpperInvariant(name[0]) + name[1..])), SortChoice, SetSort);
+            var items = new ChoiceItems<int>(sort, names.Select((name, index) => (index, "&" + char.ToUpperInvariant(name[0]) + name[1..])), SortChoice, SetSort);
+            _sortItems = items;
+            // Every reader (the menu, the palette, the AI tools) sees only the orders that mean something where the window stands.
+            CommandPalette.RefreshedOnOpening(sort, () => items.Enable(SortOffered));
             options.DropDownItems.Insert(placed++, sort);
         }
 

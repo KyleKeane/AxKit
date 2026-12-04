@@ -74,6 +74,10 @@ public sealed partial class TaskForm : ItemForm
         actions.DropDownItems.Add(Item("New &list...", NewList, ItemKeys.NewList, CommandMark.Change));
         actions.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("New &smart list...", null, (_, _) => NewSmartList()), CommandMark.Change));
         actions.DropDownItems.Add(new ToolStripSeparator());
+        // TK-4.12: the list's items whose date has come, one question each (TaskForm.Due.cs). Withheld from the AI tools:
+        // each answer is the person's own decision about their priorities, and a run's default button would answer it.
+        CommandPalette.NeverForAiTools(Add(actions, new Command("Re&view due items...", AxTaskKeys.ReviewDue, ReviewDueItems) { When = NotRenaming, Mark = CommandMark.Change }));
+        actions.DropDownItems.Add(new ToolStripSeparator());
         actions.DropDownItems.Add(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Change));
         actions.DropDownItems.Add(new ToolStripSeparator());
         // AX-8.16: the items of the level shown, selected or not; the keys are the item window's.
@@ -234,6 +238,7 @@ public sealed partial class TaskForm : ItemForm
     private void Start(string? path)
     {
         string? select = null;
+        string? notOpened = null;
         if (path is not null && Directory.Exists(path))
         {
             var top = Path.GetFullPath(path);
@@ -261,11 +266,13 @@ public sealed partial class TaskForm : ItemForm
         else
         {
             // Bundle AX-9.5a: the list of the last run is looked at only on a drive of this computer; elsewhere the top level shows.
-            _folder = LocalPaths.AtStart(_settings.LastList is { } last ? Path.Combine(TopFolder, last) : null, Directory.Exists, out var notOpened, "Right on its list") ?? TopFolder;
-            SayAtStart(notOpened);
+            _folder = LocalPaths.AtStart(_settings.LastList is { } last ? Path.Combine(TopFolder, last) : null, Directory.Exists, out notOpened, "Right on its list") ?? TopFolder;
         }
 
         Fill(select);
+        // The window's note at its start (the kind start-note): a list not opened, or the due items of the list that
+        // opened (TK-4.12), as going into a list says them.
+        SayAtStart(notOpened ?? OpenedNote());
         FindProjects();
     }
 
@@ -401,6 +408,9 @@ public sealed partial class TaskForm : ItemForm
                 rows.Add(new ItemRow(false, item.Path, itemName, itemName + TaskRules.Summary(item.Document, today) + ", in " + gathered.Where, item));
             }
 
+            // TK-4.12: Sort by, Due date.
+            OrderByDue(rows);
+
             name = smart.NotUnderstood is { } why ? $"{smart.Name}, a condition not understood: {why}" : $"{smart.Name}, {Count(items.Count, "item")}";
             // TK-4.6: the files the gathering could not read, said in the name and as the last row.
             if (ItemFolder.UnreadableSummary(TopFolder, _unreadable) is { Length: > 0 } notRead)
@@ -431,6 +441,9 @@ public sealed partial class TaskForm : ItemForm
                 var itemName = ItemFolder.NameOf(item);
                 rows.Add(new ItemRow(false, item.Path, itemName, itemName + TaskRules.Summary(item.Document, today), item));
             }
+
+            // TK-4.12: Sort by, Due date; the files that do not read stay last.
+            OrderByDue(rows);
 
             name = ListTitle() + ", " + (rows.Count == 0 && hidden == 0 ? $"empty: {BundleKeys.Text(ItemKeys.New)} adds an item" : Count(rows.Count, "item"));
             if (hidden > 0)

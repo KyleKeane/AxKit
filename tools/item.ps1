@@ -60,6 +60,16 @@
         prints the titles of the open items whose field holds the text, without regard to case, each with its
         Priority in front (for example -Field Release -Value 6.0.0, or -Field App -Value axDown). It changes nothing.
 
+    list -Field <a date field> [-Summary]
+        without -Value, on a field the list's configuration types as a date (or a date and time): the open items that
+        have a date in it, the earliest first, each with its date, the days left ("59 days", "today") or past ("3
+        days past"), its Release and its Priority (each where the list has the field); the target dates of
+        docs/axKit/road-to-6.md section 5, set with set -Field Due -Value 2027-01-31. -Summary prints
+        tools\session-start.ps1's one line instead: "target dates: <title> 2027-01-31 (59 days); ...", the items past
+        their date first (the earliest date first, so they are), each title shortened to 60 characters; it ends
+        with "ok", or, while an item is past its date, with what to decide, and then the exit code is 1. Today's date
+        is not past. No item with a date: "target dates: none set: ok".
+
     archive
         moves every done item into the top folder's Archive, in a list of the same name (Archive\priorities, with a
         copy of list.json), where axTask shows it among the archived and no list or smart list shows it; the sync of
@@ -75,6 +85,7 @@
   .\tools\item.ps1 note -Name 'history says its length' -Text 'The words are decided: "12 entries".'
   .\tools\item.ps1 done -Name 'history says its length'
   .\tools\item.ps1 set -Name 'history says its length' -Field Due -Value 2027-01-31
+  .\tools\item.ps1 list -Field Due
   .\tools\item.ps1 ask -Text 'Copy the proposed settings file over .claude\settings.json.' -Name 'history says its length' -Kind Other
   .\tools\item.ps1 answered -Ask 'proposed settings file' -How 'session-start says guard: installed: ok'
 #>
@@ -185,6 +196,15 @@ function Get-ListRelease {
     return $spelled[0]
 }
 
+# The days from today to a target date, in words: "59 days", "1 day", "today", "3 days past".
+function Get-DaysLeft([int]$days) {
+    if ($days -eq 0) { return 'today' }
+    $count = [Math]::Abs($days)
+    $words = if ($count -eq 1) { '1 day' } else { "$count days" }
+    if ($days -lt 0) { return "$words past" }
+    return $words
+}
+
 if ($Form -eq 'new') {
     foreach ($needed in @(@('Title', $Title), @('App', $App), @('Priority', $Priority), @('Where', $Where), @('Notes', $Notes))) {
         if (-not "$($needed[1])".Trim()) { Refuse "a new item needs -$($needed[0])." }
@@ -220,6 +240,74 @@ if ($Form -eq 'new') {
 
 if ($Form -eq 'list') {
     if (-not "$Field".Trim()) { Refuse 'a list needs -Field (and -Value, the text the field holds).' }
+    # The target dates (docs/axKit/road-to-6.md section 5; the maintainer, 2026-12-02): a date field without -Value is
+    # the open items by their date. Nothing is compared but the date and today's.
+    $dateField = $null
+    if ($null -ne $listConfig) {
+        $dateField = @($listConfig.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq "$Field".Trim() -and @('date', 'datetime') -contains "$($_.type)" } | Select-Object -First 1
+    }
+    if ($Summary -and ($null -eq $dateField -or $PSBoundParameters.ContainsKey('Value'))) {
+        Write-Host "target dates: the list's items have no date field $("$Field".Trim()) (list.json, ""item fields""): add it there, or name the date field"
+        exit 1
+    }
+    if ($null -ne $dateField -and -not $PSBoundParameters.ContainsKey('Value')) {
+        $spelledDate = "$($dateField.title)"
+        $titlesOfList = @(Get-ItemFieldTitles $listConfig)
+        $day0 = (Get-Date).Date
+        $dated = New-Object System.Collections.Generic.List[object]
+        foreach ($one in @(Get-ListItems $Lists | Where-Object { -not (Get-ItemValue $_.Document 'Done') })) {
+            $held = Get-ItemValue $one.Document $spelledDate
+            # PowerShell 7 reads a date and a time as one; Windows PowerShell keeps the text, whose first ten letters are the day.
+            $dayText = if ($held -is [datetime]) { $held.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) } else { "$held".Trim() }
+            if ($dayText.Length -gt 10) { $dayText = $dayText.Substring(0, 10) }
+            $day = [datetime]::MinValue
+            if (-not [datetime]::TryParseExact($dayText, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$day)) { continue }
+            $dated.Add([pscustomobject]@{ Item = $one; Date = $dayText; Days = [int]($day.Date - $day0).TotalDays })
+        }
+
+        # The earliest date first, then the title, in the characters' own order, so that two runs give one order.
+        # The places are sorted, not the objects: an array of PowerShell's objects reaches .NET as a copy, which
+        # Array.Sort would sort in their stead.
+        $ordered = @($dated.ToArray())
+        if ($ordered.Count -gt 1) {
+            $keys = [string[]]@($ordered | ForEach-Object { $_.Date + "`t" + $_.Item.Title })
+            $places = [int[]]@(0..($ordered.Count - 1))
+            [Array]::Sort($keys, $places, [StringComparer]::OrdinalIgnoreCase)
+            $ordered = @($places | ForEach-Object { $ordered[$_] })
+        }
+
+        $pastCount = @($ordered | Where-Object { $_.Days -lt 0 }).Count
+        if ($Summary) {
+            if ($ordered.Count -eq 0) {
+                Write-Host 'target dates: none set: ok'
+                exit 0
+            }
+            $named = @($ordered | ForEach-Object {
+                $one = $_.Item.Title.Trim().TrimEnd('.')
+                if ($one.Length -gt 60) { $one = $one.Substring(0, 57).TrimEnd() + '...' }
+                "$one $($_.Date) ($(Get-DaysLeft $_.Days))"
+            })
+            if ($pastCount -gt 0) {
+                Write-Host "target dates: $($named -join '; '): decide: raise its priority or move its date (tools\item.ps1 set)"
+                exit 1
+            }
+            Write-Host "target dates: $($named -join '; '): ok"
+            exit 0
+        }
+
+        foreach ($one in $ordered) {
+            $parts = @("$($one.Date) ($(Get-DaysLeft $one.Days))")
+            foreach ($shown in @('Release', 'Priority')) {
+                if ($titlesOfList -notcontains $shown) { continue }
+                $holds = "$(Get-ItemValue $one.Item.Document $shown)".Trim()
+                $parts += if ($holds) { "$shown $holds" } else { "no $($shown.ToLowerInvariant())" }
+            }
+            Write-Host "$($parts -join ', '): $($one.Item.Title)"
+        }
+        Write-Host "Priorities list, $($ordered.Count) open item(s) with a $spelledDate date, $pastCount past"
+        exit 0
+    }
+
     $wanted = "$Value".Trim()
     $found = @(Get-ListItems $Lists | Where-Object { -not (Get-ItemValue $_.Document 'Done') } |
         Where-Object { "$(Get-ItemValue $_.Document $Field)".IndexOf($wanted, [StringComparison]::OrdinalIgnoreCase) -ge 0 })

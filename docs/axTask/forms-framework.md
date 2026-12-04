@@ -524,7 +524,8 @@ if that is ever needed. axtask is the center of executive function."
 - **AF-15.1 One function.** `AxKit.Core/ItemChange.Set(item, key, value)`, or `Set(item, map)` for several values at
   once, is the only way a value of an item is changed: by the item window's field commands (Space, Right and Left,
   Enter's notices) and its form (AF-14.1), by a list's set action, its `then` and Set fields (`ActionKeys.ApplySet`
-  calls it), by Ctrl+Enter's Done, by a rename, by the links that follow a move, by the AI tools' new item
+  calls it), by Ctrl+Enter's Done, by the review of due items' Raise its priority and Move its date (SPEC.md TK-4.12),
+  by a rename, by the links that follow a move, by the AI tools' new item
   (`TaskTools.NewItem`), by a new item's title words and its Created date, by axTemplate's rename and axPass's, and,
   in its own words, by `tools\item.ps1 set` (AF-15.5). It is shared code since its first use was already two apps'
   window (`ItemForm`, axTask and axPass). It writes nothing: it returns the changed item and what changed, each key

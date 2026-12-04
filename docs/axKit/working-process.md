@@ -188,7 +188,10 @@ touches, what it waits on, how big it is) and the reason for the proposed Priori
 a finished item is marked Done, never deleted, and the next push archives it. Any other value of an item is set by its
 field's name with `tools/item.ps1 set -Name <words> -Field <key> -Value <value>` ("Priorities list, Priority High:
 <title>"; `release -Release <release>` is its short way), checked as axTask checks a change (a choice one of its
-options, a date 2027-01-31; `docs/axTask/forms-framework.md` AF-15), never by editing the file. The commit does the marking (the user's
+options, a date 2027-01-31; `docs/axTask/forms-framework.md` AF-15), never by editing the file. An item's Due is its
+target date (`docs/axKit/road-to-6.md` section 5): `tools/item.ps1 list -Field Due` reads the dated open items, the
+earliest first, and the session's start says them in one line, which asks for a decision while one is past its date:
+raise its priority or move its date, with `set`. The commit does the marking (the user's
 wish of 2026-11-13, so that it never depends on memory): every commit message names its item on a line of its own,
 `Item: <words of the item's title>` for work on it, `Item done: <words>` for the commit that finishes it, or `Item:
 none, <the reason>` for upkeep that belongs to no item; the commit-msg hook (`tools/hooks/commit-msg`,

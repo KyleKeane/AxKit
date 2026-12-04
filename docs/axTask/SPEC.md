@@ -277,7 +277,7 @@ selected ones (TK-4.4, TK-4.7).
     a list's set action (`TaskForm.SetFields`). The rules are `AxTask.Core/ManyFields`, tested in
     `ManyFieldsTests`; the window's part is `TaskForm.ManyFields.cs`; checked by
     `tests/scripts/axTask/28-set-and-clear-fields.txt`.
-- **TK-4.8 Filter and sort** (2026-11-22; the navigator's, bundle AX-8.17). Options → Filter… shows only the rows of the level whose name contains a text (lists at the top level, items in a list), a heading staying while a row under it passes; Options → Sort by ▸ Name puts the rows in the order of their names, under each heading among themselves, and The list's own order puts them back; Ctrl+Delete in the navigator clears the filter. Neither changes a file: the order of a list on disk and its smart lists are untouched.
+- **TK-4.8 Filter and sort** (2026-11-22; the navigator's, bundle AX-8.17). Options → Filter… shows only the rows of the level whose name contains a text (lists at the top level, items in a list), a heading staying while a row under it passes; Options → Sort by ▸ Name puts the rows in the order of their names, under each heading among themselves, Due date in the order of their Due dates (TK-4.12, offered where items have a Due), and The list's own order puts them back; Ctrl+Delete in the navigator clears the filter. Neither changes a file: the order of a list on disk and its smart lists are untouched.
 - **TK-4.9 A list's own order** (the maintainer's ask, "editable lists like axtask should have the ability to be
   reordered"; built 2026-11-24; the keys of 2026-11-30, the maintainer's rule of the unit and its parent, bundle
   AX-8.18: Alt with an arrow acts on the unit, Alt with Page moves it to the top or the bottom of its parent; Ctrl+Shift
@@ -316,6 +316,43 @@ selected ones (TK-4.4, TK-4.7).
   shown"); and a move's lines name the item by its Title, as every other line does and as the reading finds them,
   not by its file's name, which differs for a Title with a character a file name cannot hold and for an item kept
   as "name - 2.json".
+- **TK-4.12 Target dates: the items whose date has come** (the maintainer, 2026-12-02: "adding a field into axtask next
+  to priority that will help flag up things that are time sensitive and request an update about whether it is meant
+  to increase in importance as a priority or whether the deadline should be shifted back. this should be a fairly
+  simple and lightweight process that we will stabilize as a core feature to help people with executive function";
+  built 2026-12-03, `docs/axKit/road-to-6.md` section 5). An item's target date is its **Due** (TK-4.1: a list made in
+  axTask has it; a date, or a date and time, typed and read as every date is, "31 January 2027, Sunday"). An item is
+  **due** when it is not done (a plain item counts as open) and its Due is today or before; nothing else is compared,
+  no margin and no threshold.
+  - **As a list opens**, by Right or Enter on it, and as the window starts on it (the window's note at its start, the
+    kind start-note: no sound), the level's announcement ends with how many of its items are due, once, in the same
+    announcement: "Home, 5 items, Buy paint, due 31 December 2099. 2 items are due". Nothing is said with none due,
+    nor on a refill, a return from the search, a smart list or the top level.
+  - **Actions, Review due items…** (Ctrl+D, D for due, AX-8.18 rule 2; marked change; withheld from the AI tools, since
+    each answer is the person's decision about their own priorities and a run's default button would make it) goes
+    through the due items of the list shown, the earliest date first, one question each: a notice titled "Due item 1
+    of 2" whose text is the item, its date read out, how far it is and its priority ("Fix the tap: due 2 March 2020,
+    Monday, 3 days ago. Priority Normal."), over a plain list named "Choose what to do" that starts on its first line:
+    **Raise its priority to High** (one option up in the item's Priority choice, its options in their list's order
+    the most important first; an item without a priority goes to the last option; left out where the item has the
+    first option already or no Priority choice, so the list then starts on Move its date), **Move its date** (one
+    field, "Type the new date", the date as it is and selected, typed as every date is, 2027-01-31, tomorrow, +7, a
+    weekday; an empty or wrong date refused in the field), and **Leave it**. Each change goes through the one way an
+    item is changed (TK-4.0b) as one step of Ctrl+Z, its words said ("Fix the tap, Priority: High"; "Oil the hinge,
+    Due: 1 June 2099, Monday"), and the next question follows; an item done, dated later or gone meanwhile is passed
+    over. Escape, in the question or in the date's field, ends the review, nothing more said. After the last, "Review
+    done: 2 due items", which waits behind the last answer's words. Three steps answer an item (G7): the question,
+    the arrow to the answer, Enter. Outside a list: "Open a list first: the review goes through the due items of the
+    list you are in"; with none due, the edge sound and "No item of this list is due".
+  - **Options, Sort by, Due date** (TK-4.8) puts the items in the order of their Due dates, the earliest first, done
+    or not, and those without a date last, each group in the list's own order; "Sorted by due date". It is offered
+    in a list whose items have a Due field and in a smart list, and greyed elsewhere; while it is chosen, the moves of
+    TK-4.9 say "This list is sorted by due date; its order cannot be changed".
+  - **The line of an item** with a date ends with it (TK-4.3): "due 30 October", "due today", and before today, not
+    done, "overdue since 30 October".
+  - The rules are `AxTask.Core/DueItems`, tested in `DueItemsTests`; the window's part is `TaskForm.Due.cs`; checked by
+    `tests/scripts/axTask/30-review-due-items.txt`. The priorities list's tool says the same of our own items
+    (`tools\item.ps1 list -Field Due`, and the target dates line of `tools\session-start.ps1`).
 
 ## 5. All tasks and the smart lists
 
@@ -399,6 +436,7 @@ On top of IA-3:
 | Ctrl+J | anywhere | open the item, the list's `list.json` or the smart list in axJSON |
 | Ctrl+E | anywhere | show the file or folder in axFile |
 | Ctrl+H | navigator | hide or show done tasks in this list (Ctrl+Shift+D until 2026-11-26) |
+| Ctrl+D | anywhere, in a list | review the list's due items, one question each (TK-4.12) |
 | Alt+0 | anywhere | to All tasks (Ctrl+1 until 2026-11-07, when the digits became the action keys, TK-7a.1; Ctrl+0 until 2026-11-26) |
 | Ctrl+1 to Ctrl+9 | anywhere, in a list | the list's action key on the item selected (TK-7a.1) |
 | Ctrl+1, Ctrl+2, Ctrl+3 | navigator, at a top level | the next heading of level 1, 2 or 3 (TK-3a.2, TK-D14, TK-D20) |

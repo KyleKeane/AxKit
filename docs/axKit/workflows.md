@@ -1169,6 +1169,10 @@ Steps and keys: `docs/axKit/workflows/axTask.md` (in Claude's working folder: `w
 27. **Keep a history of a list's changes and read an item's**
     - Turn on the history of a list
     - Read what changed in an item
+28. **Review the items whose date has come**
+    - Hear how many items are due as a list opens
+    - Review the due items one at a time
+    - Put a list's items in the order of their dates
 
 ## axTemplate
 

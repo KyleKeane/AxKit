@@ -25,6 +25,15 @@ public sealed class ChoiceItems<T>
         }
     }
 
+    /// <summary>Each item enabled while <paramref name="offered"/> holds for its value (a choice that means nothing where the window stands is greyed and left out of the palette).</summary>
+    public void Enable(Func<T, bool> offered)
+    {
+        foreach (var (value, item) in _items)
+        {
+            item.Enabled = offered(value);
+        }
+    }
+
     /// <summary>The item of <paramref name="value"/> checked, every other unchecked.</summary>
     public void Check(T value)
     {

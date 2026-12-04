@@ -24,6 +24,9 @@ public static class AxTaskKeys
     /// <summary>The move key. On a list among the sections: its section chosen (TK-3a.3). On an item, or with items selected: the list they move to (TK-4.7).</summary>
     public const Keys MoveToSection = Keys.Control | Keys.M;
 
+    /// <summary>Review due items (TK-4.12): Ctrl with D for due, acting on the list you are in (AX-8.18 rule 2).</summary>
+    public const Keys ReviewDue = Keys.Control | Keys.D;
+
     // An item moved in its list's own order (SPEC.md TK-4.9) is the item window's move since 2026-11-30 (K3,
     // ItemKeys.MoveUp and the rest, in ItemKeys.All): Alt+Up, Alt+Down, Alt+Page Up and Alt+Page Down, axTask's own
     // keys earlier that day, Ctrl+Shift with Up, Down, Home and End from 2026-11-21 until then.
@@ -67,6 +70,7 @@ public static class AxTaskKeys
         ("All tasks", AllTasks),
         ("Move: a list to a section, an item or the selected items to a list", MoveToSection),
         ("Find in every list", FindEverywhere),
+        ("Review due items", ReviewDue),
         // Ctrl+1 to Ctrl+3 are one entry each: the next heading at a top level, the action key in a list (TK-D14, TK-D20).
         ("Action key 1 in a list, the next heading of level 1 at a top level", NextHeading1),
         ("Action key 2 in a list, the next heading of level 2 at a top level", NextHeading2),

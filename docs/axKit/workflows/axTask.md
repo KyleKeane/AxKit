@@ -963,3 +963,28 @@ Starts with: Open axTask with the folder tasks.
     You hear: Undone: Done: Fix the tap.
 3. Choose History in the Context menu.
 4. Press Escape.
+
+## Review the items whose date has come
+
+Starts with: Open axTask with the folder tasks.
+
+### Hear how many items are due as a list opens
+
+1. Press Right.
+    You hear: Home, 5 items, Buy paint, due 31 December 2099. 2 items are due.
+
+### Review the due items one at a time
+
+1. Press Ctrl+D (Review due items; Actions menu).
+2. Press Enter.
+3. Type "2099-06-01".
+4. Press Enter.
+    You hear: Oil the hinge, Due: 1 June 2099, Monday.
+5. Press Enter.
+    You hear: Fix the tap, Priority: High.
+    You hear: Review done: 2 due items.
+
+### Put a list's items in the order of their dates
+
+1. Choose the menu item Due date, Options, Sort by.
+    You hear: Sorted by due date.

@@ -983,6 +983,7 @@ every window" or under a heading that names the windows without it; under an app
 - New list. Menu: Actions. Key: Ctrl+Shift+N. Mark: change.
 - New smart list. Menu: Actions. Key: none. Mark: change.
 - Remove Done from every item. Menu: Actions. Key: none. Mark: act.
+- Review due items. Menu: Actions. Key: Ctrl+D. Mark: change. Never run by AI tools.
 - Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
 - Stop the running action. Menu: Actions. Key: none. Mark: act.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: change.

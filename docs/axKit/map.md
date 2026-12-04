@@ -743,6 +743,7 @@ What can be done here:
 - **Alt+Up**, Move the item up: stays here; says "Items are moved in a list of yours: open one first".
 - **Ctrl+A**, Select all: stays here; says "No items here to select: go into a list, Right".
 - **Ctrl+Comma**: to the command palette over the list.
+- **Ctrl+D**, Review due items: stays here; says "Open a list first: the review goes through the due items of the list you are in".
 - **Ctrl+Enter**: stays here.
 - **Ctrl+F**, Find in the list: to a question over the list.
 - **Ctrl+H**, Hide done tasks: stays here; says "Hide done tasks, checked".
@@ -799,6 +800,7 @@ What can be done here:
 - **Alt+Page Up**, Move the item to the top of its section: stays here; says "The fields are in their list's order; it is changed in the list's configuration, Ctrl+J on the list".
 - **Alt+Up**, Move the item up: stays here; says "The fields are in their list's order; it is changed in the list's configuration, Ctrl+J on the list".
 - **Ctrl+Comma**: to the command palette over the fields of the row.
+- **Ctrl+D**, Review due items: stays here; says "Open a list first: the review goes through the due items of the list you are in".
 - **Ctrl+Enter**: stays here.
 - **Ctrl+F**, Find in the list: to a question over the fields of the row.
 - **Ctrl+H**, Hide done tasks: stays here; says "Hide done tasks, not checked".

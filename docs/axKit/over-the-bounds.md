@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-960 goals counted: 87 over four actions, 92 at four, 781 within three.
+963 goals counted: 87 over four actions, 93 at four, 783 within three.
 The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -276,6 +276,7 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 - **Approve or decline a report from outside with the approval passphrase: A wrong passphrase approves nothing**, 4 actions (`tests/scripts/axTask/15-approve-outside-report.txt`): Approve this report (F1, its name and Enter: 2); Tab; Type "not the passphrase at all" and Enter.
 - **Approve or decline a report from outside with the approval passphrase: Approve an entry with the passphrase**, 4 actions (`tests/scripts/axTask/15-approve-outside-report.txt`): Approve this report (F1, its name and Enter: 2); Tab; Type "a long test passphrase" and Enter.
 - **Convert a list written in axTask's earlier format: Convert every list of the earlier format at once**, 4 actions (`tests/scripts/axTask/16-convert-earlier-format.txt`): Enter; Tab; Tab; Enter.
+- **Review the items whose date has come: Review the due items one at a time**, 4 actions (`tests/scripts/axTask/30-review-due-items.txt`): Review due items (Ctrl+D); Enter; Type "2099-06-01" and Enter; Enter.
 
 ## axTemplate
 

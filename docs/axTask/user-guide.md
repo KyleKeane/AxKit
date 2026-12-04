@@ -62,6 +62,23 @@ Two panes side by side, and a status bar.
 - A row reads its title and, for a task, "done", "due 30 October" or "overdue since 22 October".
 - Ctrl+H hides the done tasks of a list, and shows them again.
 
+## Target dates: the items whose date has come
+
+An item's **Due** is the date it is meant to be done by; a list made in axTask has the field. An item is due when it
+is not done and its Due is today or before: nothing else is compared.
+
+- As you go into a list, and when axTask starts on one, what is said ends with how many of its items are due: "Home,
+  5 items, Buy paint, due 31 December 2099. 2 items are due". With none due nothing more is said.
+- **Actions, Review due items** (Ctrl+D) goes through them, the earliest date first, one question each: "Due item 1
+  of 2", the item, its date, how long ago it was and its priority, over a list of answers that starts on the first.
+  **Raise its priority to High** moves the item's Priority one step up (an item without a priority gets the last
+  one; the answer is not there when the item is at the top already, or its list has no Priority choice). **Move its
+  date** asks for the new date in one field, typed as any date is: 2027-01-31, tomorrow, +7, or a weekday. **Leave
+  it** goes on to the next. Each change is said and is one step for Ctrl+Z; Escape ends the review. After the last
+  item, "Review done".
+- **Options, Sort by, Due date** puts the items with a date first, the earliest first, and those without after them.
+  It is there in a list whose items have a Due, and in a smart list.
+
 ## Selecting several items
 
 The arrow keys choose the item you are on, as always. To act on several items at once, select them first. The keys
@@ -447,7 +464,7 @@ Each menu with its commands and their keys, as the window lists them:
 
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
 - **Session**: Exit (Alt+F4); Refresh (F5); Top folder.
-- **Actions**: Add Done to every item; Deselect all (Ctrl+Shift+A); New item (Ctrl+N); New list (Ctrl+Shift+N); New smart list; Remove Done from every item; Select all (Ctrl+A); Stop the running action; Undo (Ctrl+Z).
+- **Actions**: Add Done to every item; Deselect all (Ctrl+Shift+A); New item (Ctrl+N); New list (Ctrl+Shift+N); New smart list; Remove Done from every item; Review due items (Ctrl+D); Select all (Ctrl+A); Stop the running action; Undo (Ctrl+Z).
 - **Navigation**: All tasks (Alt+0); Find in every list (Ctrl+Shift+F); Next section (Ctrl+Shift+Down); Previous section (Ctrl+Shift+Up).
 - **Context**: A heading: nothing to act on; Approve this report; Archive (Delete); Clear fields; Decline this report; Done or not done (Ctrl+Enter); Edit the list's configuration (Ctrl+J); History; Move down in the list (Alt+Down); Move to a list (Ctrl+M); Move to section (Ctrl+M); Move to the bottom of the list (Alt+Page Down); Move to the top of the list (Alt+Page Up); Move up in the list (Alt+Up); Open in axJSON (Ctrl+J); Open its form (Enter); Read in full (F7); Rename (F2); Select or deselect (Space); Select to here (Shift+Space); Set fields; Show in axFile (Ctrl+E); Actions of this list (Later (Ctrl+2), No actions in this list, Priority high (Ctrl+1), Read the last output).
 - **Options**: Add a project folder; Approval passphrase; Check for updates at start; Edit app keys file; Filter; Hide done tasks (Ctrl+H); Keep a history of changes in this list; Keep a log of events; New items at the top of this list; Open the sounds folder; Developer (Open settings file); Sort by (Name, The list's own order); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say new line, Smaller text (Ctrl+Minus), Sound on headings, Windows text size); Theme (Edit theme file, Reload theme, Theme on).
@@ -477,7 +494,7 @@ F1 lists every key, after a short section, "How the keys go", on the rules of th
 
 ## Filter and sort
 
-Options, Filter (Alt+O, then F) shows only what has a text in its name: type part of a name, Enter, and the list holds only those rows and says so in its name, "Home, 4 items, filter tap, 1 shown". An empty text clears the filter, and so does Ctrl+Delete in the list; going into another list drops it. Options, Sort by puts the list in the order of its names, or back in its own order. Both are the same in every list of axKit's navigators, and neither changes anything that is stored.
+Options, Filter (Alt+O, then F) shows only what has a text in its name: type part of a name, Enter, and the list holds only those rows and says so in its name, "Home, 4 items, filter tap, 1 shown". An empty text clears the filter, and so does Ctrl+Delete in the list; going into another list drops it. Options, Sort by puts the list in the order of its names, in the order of its Due dates (in a list whose items have one, and in a smart list), or back in its own order. Both are the same in every list of axKit's navigators, and neither changes anything that is stored.
 
 ## About
 

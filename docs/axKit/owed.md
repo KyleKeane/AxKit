@@ -8,14 +8,15 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 97 owed in all.
-- Owed a hearing with NVDA: 81.
+- 98 owed in all.
+- Owed a hearing with NVDA: 82.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
 
 ## Owed a hearing with NVDA
 
+- The NVDA test record: axTask's target dates, the due items said and reviewed (2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the lock-down of axKit Tools, its questions and refusals (2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the lock-down's first round of repairs (the second look at c48220bd, 2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the lock-down's second round of repairs (the look at 6da8155d, 2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.

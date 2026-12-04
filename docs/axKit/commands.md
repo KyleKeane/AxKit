@@ -350,7 +350,9 @@ made up for the occasion.
   build of `origin/main` ended; whether GitHub's protection of `main` refuses force pushes and its deletion, admins
   included (read with `gh`, said and passed over without it); whether `.claude/settings.json` runs the guard
   `tools/hooks/claude-guard.ps1`; the asks of the maintainer still open (`tools/item.ps1 asks -Summary`, "asks of the
-  maintainer: 3 open, the oldest 4 days: ..." or "none open: ok"); `tools/sync-repos.ps1 -Status`; `tools/reports-check.ps1`;
+  maintainer: 3 open, the oldest 4 days: ..." or "none open: ok"); the target dates of the open items (`tools/item.ps1
+  list -Field Due -Summary`, "target dates: <title> 2027-01-31 (59 days); ..." or "none set: ok", not ok while an
+  item is past its date); `tools/sync-repos.ps1 -Status`; `tools/reports-check.ps1`;
   `tools/outside-check.ps1`; `tools/upstream.ps1`. One line each, starting with what
   was checked and ending with "ok" or with what to do ("code: main is 2 commits behind origin/main: git pull
   --ff-only"; "reports: 1 open report without an item: read it and write its item"), the owning script's own lines
@@ -383,7 +385,10 @@ made up for the occasion.
   checks and words of axTask's one way of changing an item (`docs/axTask/forms-framework.md` AF-15: a choice one of
   its options, a date 2027-01-31, a check true or false, a number a number; a level below a field after a full stop,
   `Details.Link`) and prints "Priorities list, Priority High: <title>"; `release -Name <words> -Release <release>`
-  is its short way for Release; `archive` moves every done item into the top folder's `Archive\priorities`, out of the list,
+  is its short way for Release; `list -Field <field> -Value <text>` prints the open items whose field holds the text,
+  and `list -Field Due`, without a value, on a date field, the open items that have a date, the earliest first, each
+  with its date, the days left or past, its Release and its Priority ("2027-01-31 (59 days), Release 6.0.0, Priority
+  High: <title>"), with `-Summary` the target dates line of `tools/session-start.ps1`; `archive` moves every done item into the top folder's `Archive\priorities`, out of the list,
   which the sync of every push does by itself (the maintainer's ask of 2026-11-23). The words must name exactly one item, as a commit message's (`tools/items.ps1` is the matching
   both scripts use). One line says what was written, with the title and nothing else of the item. It never commits
   or pushes; without the lists beside the repository it says so, exit code 1. `-Lists <folder>` names another list.

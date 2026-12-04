@@ -836,6 +836,19 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: axTask's target dates, the due items said and reviewed (2026-12-03)
+
+A list says as it opens how many of its items are due, today or before ("2 items are due", after the level and its
+line in the same announcement; at the start, the window's note); Actions, Review due items (Ctrl+D) asks of each, a
+plain list of answers that starts on the first (Raise its priority to High, Move its date, Leave it); Options, Sort
+by, Due date (`docs/axTask/SPEC.md` TK-4.12). Played on the hidden desktop by `tests/scripts/axTask/30-review-due-items.txt`;
+nothing was heard. Still owed:
+
+1. By ear, in axTask, the test plan's section 13 step 1: the level, its line and "2 items are due" heard as one, once.
+2. By ear, step 4: after Move its date, "Oil the hinge, Due: …" is heard whole before NVDA reads the next question's
+   first answer, and after the last answer "Review done" comes after the answer's own words, not over them.
+3. By ear, step 2: the window started on an item's file says "1 item is due" after the title and the line.
+
 ## Owed: the lock-down of axKit Tools, its questions and refusals (2026-12-03)
 
 A program that comes through axKit Tools does without a question only what views the window and what Ctrl+Z undoes

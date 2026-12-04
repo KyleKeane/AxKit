@@ -1,0 +1,81 @@
+# Workflow: Review the items whose date has come
+# axTask, docs/axTask/SPEC.md TK-4.12 (the maintainer, 2026-12-02: "flag up things that are time sensitive and request
+# an update"): a list with items whose Due date is today or before says how many as it opens; Actions, Review due items
+# asks of each, the earliest date first, whether to raise its priority, move its date or leave it, a plain list of
+# answers that starts on the first; Escape ends the review. Options, Sort by, Due date puts the dated items first. The
+# dates are long past or far ahead, so that the script means the same on any day.
+file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Priority","type":"choice","value":"","options":["High","Normal","Low"]},{"title":"Due","type":"date","value":""}],"actions":[]}
+file "tasks\Home\Buy paint.json" {"schema":"list.json","Title":"Buy paint","Done":false,"Priority":"Low","Due":"2099-12-31"}
+file "tasks\Home\Fix the tap.json" {"schema":"list.json","Title":"Fix the tap","Done":false,"Priority":"Normal","Due":"2020-03-02"}
+file "tasks\Home\Oil the hinge.json" {"schema":"list.json","Title":"Oil the hinge","Done":false,"Priority":"High","Due":"2020-01-06"}
+file "tasks\Home\Pay the bill.json" {"schema":"list.json","Title":"Pay the bill","Done":true,"Priority":"Low","Due":"2020-01-01"}
+file "tasks\Home\Sweep.json" {"schema":"list.json","Title":"Sweep","Done":false,"Priority":"Low","Due":""}
+start task {temp}\tasks
+expect focus Your lists, heading level 1
+# Check: Sort by offers Due date only where items have a Due
+# Among the lists there is no date to sort by; inside Home there is.
+expect commands Name, Options, Sort by
+refuse commands Due date, Options, Sort by
+keys down
+expect focus Home, list, 5 items
+
+# Goal: Hear how many items are due as a list opens
+# Two are due: Fix the tap and Oil the hinge. Pay the bill is done, Buy paint is ahead, Sweep has no date.
+keys right
+expect said Home, 5 items, Buy paint, due 31 December 2099. 2 items are due
+
+# Goal: Review the due items one at a time
+# Oil the hinge's date is the earliest, and it is High already: its answers start on Move its date.
+do Review due items
+expect state "notice":"Due item 1 of 2"
+expect focus "name":"Choose what to do"
+expect focus Move its date
+keys enter
+expect state "notice":"Move the date of Oil the hinge"
+expect focus "name":"Type the new date"
+type 2099-06-01
+# A notice an answer opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
+keys enter
+expect said Oil the hinge, Due: 1 June 2099, Monday
+# Fix the tap is Normal: the first answer raises it one step.
+expect state "notice":"Due item 2 of 2"
+expect focus Raise its priority to High
+wait 1100
+keys enter
+expect said Fix the tap, Priority: High
+expect said Review done: 2 due items
+expect state "notice":null
+run findstr /l /c:"\"Priority\": \"High\"" "tasks\Home\Fix the tap.json"
+run findstr /l /c:"\"Due\": \"2099-06-01\"" "tasks\Home\Oil the hinge.json"
+# Check: Undo takes the last answer back
+do Undo
+expect said ! Undone: Fix the tap, Priority: High
+run findstr /l /c:"\"Priority\":\"Normal\"" "tasks\Home\Fix the tap.json"
+
+# Check: Leave it changes nothing, and Escape ends the review
+do Review due items
+expect state "notice":"Due item 1 of 1"
+expect focus Raise its priority to High
+keys down down
+expect focus Leave it
+keys escape
+expect state "notice":null
+refuse said Review done
+run findstr /l /c:"\"Priority\":\"Normal\"" "tasks\Home\Fix the tap.json"
+
+# Goal: Put a list's items in the order of their dates
+# Options, Sort by, Due date: the dated items first, the earliest first, done or not; the item without a date last.
+menu Due date, Options, Sort by
+expect said ! Sorted by due date
+expect list "items":["Pay the bill, done, due 1 January 2020","Fix the tap, overdue since 2 March 2020","Oil the hinge, due 1 June 2099","Buy paint, due 31 December 2099","Sweep"]
+# Check: The list's own order comes back from the same menu
+menu The list's own order, Options, Sort by
+expect said ! Sorted by the list's own order
+
+# Check: A list opened at the start says its due items as the window's note at its start
+# Started on an item's file, its list opens with the item selected; the one item still due is said once the window shows.
+close
+start task "{temp}\tasks\Home\Fix the tap.json"
+expect focus Fix the tap, overdue since 2 March 2020
+expect said 1 item is due

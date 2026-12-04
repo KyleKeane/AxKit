@@ -359,6 +359,7 @@ The keys:
 - Ctrl+D, axFile: Add to or remove from Favorites.
 - Ctrl+D, axJSON: Next value.
 - Ctrl+D, axHelp: Put a picture file into the conversation.
+- Ctrl+D, axTask: Review due items.
 - Ctrl+E, axPreview: Edit in axDown.
 - Ctrl+E, axGIT: Open file in editor.
 - Ctrl+E, axTask: Show in axFile.

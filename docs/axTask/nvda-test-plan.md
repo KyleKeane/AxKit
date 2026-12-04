@@ -319,3 +319,23 @@ up, then the kind going down.
    silence, the form still saying its title and "form". Again: "on".
 7. A notice that opens by itself (an update offer, an error at start) still plays the notice sound and not one of
    these.
+
+## 13. Target dates: the items whose date has come (TK-4.12)
+
+The runner's script is `tests/scripts/axTask/30-review-due-items.txt`, whose files are made again on any day (dates
+long past and far ahead).
+
+1. Right on Home: NVDA reads the level and the line, then "2 items are due", once, in one stretch; nothing more on a
+   second Down and Up, nor on F5.
+2. Start axTask on the file of Fix the tap: the window's title and the line, then "1 item is due" after them, with no
+   sound of its own.
+3. Ctrl+D: the list's sound, then "Choose what to do" and the first answer; F7 reads the question, "Due item 1 of 2" and the
+   item with its date and priority. Listen that the first answer of an item that is High already is "Move its date".
+4. Enter on Move its date: the field's sound, "Type the new date", the date selected. Type a date, Enter: "Oil the
+   hinge, Due: …" is heard whole before the next question's answer is read; if NVDA cuts it, write it down.
+5. Enter on Raise its priority to High: "Fix the tap, Priority: High", then, after it, "Review done: 2 due items".
+   Ctrl+Z: "Undone: Fix the tap, Priority: High".
+6. Ctrl+D, Down twice, Escape: back on the list, nothing said but the line.
+7. Options, Sort by: Due date is there in Home and greyed among the lists. Choose it: "Sorted by due date"; the done
+   item with the earliest date first, Sweep, which has no date, last. Alt+Up: "This list is sorted by due date; its
+   order cannot be changed".

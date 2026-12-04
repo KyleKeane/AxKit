@@ -18,7 +18,9 @@
   The first check gives five lines: the code, the worktrees, GitHub's build, main's protection on GitHub (no force
   push, no deletion, admins included; asked with gh api, read only) and whether Claude Code's settings run the guard
   tools\hooks\claude-guard.ps1 (the hard blocks of 2026-12-03, docs/axKit/working-process.md). A sixth follows them:
-  the asks of the maintainer still open (tools\item.ps1 asks -Summary, docs/axKit/working-process.md section 4).
+  the asks of the maintainer still open (tools\item.ps1 asks -Summary, docs/axKit/working-process.md section 4); and a
+  seventh, the target dates of the priorities list's open items, not ok while one is past its date (tools\item.ps1
+  list -Field Due -Summary).
 
   It commits nothing and pushes nothing, here or beside; what it changes is what a fetch changes, the remote-tracking
   branches of this repository and of the two beside it. Run twice, it says the same twice. Without the network it says
@@ -261,6 +263,23 @@ if ($asksCheck.Code -eq 0 -and $asksLine.Count -eq 1) {
     Write-Host 'asks of the maintainer: the lists are not beside this repository: passed over.'
 } else {
     Write-Asked 'asks of the maintainer: tools\item.ps1 asks did not run to its end: run it by itself' $asksCheck.Lines
+}
+
+# ---- 1f. the target dates ----
+# An item of the priorities list may carry a date it is meant to be done by, its Due (the maintainer, 2026-12-02: "help
+# flag up things that are time sensitive and request an update"). The line is tools\item.ps1's own (list -Field Due
+# -Summary), as it is: every dated open item with its days, and not ok while one is past its date.
+
+$datesCheck = Invoke-Check 'item.ps1' @('list', '-Field', 'Due', '-Summary')
+$datesLine = @($datesCheck.Lines | Where-Object { $_ -match '^target dates: ' } | Select-Object -First 1)
+if ($datesCheck.Code -eq 0 -and $datesLine.Count -eq 1) {
+    Write-Host (Format-Line $datesLine[0])
+} elseif ($datesLine.Count -eq 1) {
+    Write-Asked (Format-Line $datesLine[0]) @()
+} elseif (($datesCheck.Lines -join ' ') -match 'the priorities list is not beside this repository') {
+    Write-Host 'target dates: the lists are not beside this repository: passed over.'
+} else {
+    Write-Asked 'target dates: tools\item.ps1 list -Field Due did not run to its end: run it by itself' $datesCheck.Lines
 }
 
 # ---- 2. the repositories beside this one, as they stand ----

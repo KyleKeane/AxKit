@@ -358,6 +358,65 @@ public sealed class ItemScriptTests
         Assert.False(FieldTypes.IsTrue(FlatItem.Parse(File.ReadAllText(file)).Value("Done")));
     }
 
+    // ---- The target dates: list -Field Due (docs/axKit/road-to-6.md section 5; the maintainer, 2026-12-02) ----
+
+    [Fact]
+    public void A_date_field_lists_the_open_dated_items_earliest_first_and_the_session_line_is_not_ok_while_one_is_past()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        TypedList(lists);
+        string Day(int days) => DateTime.Now.AddDays(days).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        foreach (var (title, priority) in new[] { ("axCalc: later work, in two parts", "High"), ("axCalc: late work", "Low"), ("axCalc: work of today", "Normal"), ("axCalc: work without a date", "Low"), ("axCalc: finished work", "Low") })
+        {
+            Assert.Equal(0, Script("item.ps1", lists, "new", "-Title", title, "-App", "axCalc", "-Priority", priority, "-Where", "x", "-Notes", "y").ExitCode);
+        }
+
+        // Nothing dated yet: the session's line is calm.
+        var none = Script("item.ps1", lists, "list", "-Field", "Due", "-Summary");
+        Assert.Equal(0, none.ExitCode);
+        Assert.Equal(["target dates: none set: ok"], Lines(none));
+
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "later work", "-Field", "Due", "-Value", Day(59)).ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "release", "-Name", "later work", "-Release", "6.0.0").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "work of today", "-Field", "Due", "-Value", Day(0)).ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "finished work", "-Field", "Due", "-Value", Day(-9)).ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "done", "-Name", "finished work").ExitCode);
+
+        // Today's date is not past: the line names each dated open item with its days, and is ok.
+        var calm = Script("item.ps1", lists, "list", "-Field", "Due", "-Summary");
+        Assert.Equal(0, calm.ExitCode);
+        Assert.Equal([$"target dates: axCalc: work of today {Day(0)} (today); axCalc: later work, in two parts {Day(59)} (59 days): ok"], Lines(calm));
+
+        // A date past: first, marked past, and the line asks for a decision.
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "late work", "-Field", "due", "-Value", Day(-3)).ExitCode);
+        var past = Script("item.ps1", lists, "list", "-Field", "Due", "-Summary");
+        Assert.Equal(1, past.ExitCode);
+        Assert.Equal([$"target dates: axCalc: late work {Day(-3)} (3 days past); axCalc: work of today {Day(0)} (today); axCalc: later work, in two parts {Day(59)} (59 days): decide: raise its priority or move its date (tools\\item.ps1 set)"], Lines(past));
+
+        // The list: the open dated items, the earliest first, each with its date, its days, its Release and its Priority; a done item and one without a date are left out.
+        var listed = Script("item.ps1", lists, "list", "-Field", "due");
+        Assert.Equal(0, listed.ExitCode);
+        Assert.Equal(
+        [
+            $"{Day(-3)} (3 days past), no release, Priority Low: axCalc: late work",
+            $"{Day(0)} (today), no release, Priority Normal: axCalc: work of today",
+            $"{Day(59)} (59 days), Release 6.0.0, Priority High: axCalc: later work, in two parts",
+            "Priorities list, 3 open item(s) with a Due date, 1 past",
+        ], Lines(listed));
+
+        // A field that is no date keeps the list by its text; its summary is refused with what to do.
+        Assert.Equal(["High: axCalc: later work, in two parts", "Priorities list, 1 open item(s) with Release holding '6.0'"], Lines(Script("item.ps1", lists, "list", "-Field", "Release", "-Value", "6.0")));
+        var notDate = Script("item.ps1", lists, "list", "-Field", "Release", "-Summary");
+        Assert.Equal(1, notDate.ExitCode);
+        Assert.Equal(["target dates: the list's items have no date field Release (list.json, \"item fields\"): add it there, or name the date field"], Lines(notDate));
+
+        // tools\session-start.ps1 prints that line as the script gives it.
+        var session = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "session-start.ps1"));
+        Assert.Contains("Invoke-Check 'item.ps1' @('list', '-Field', 'Due', '-Summary')", session, StringComparison.Ordinal);
+        Assert.Contains("'^target dates: '", session, StringComparison.Ordinal);
+    }
+
     // ---- The asks of the maintainer: the list "asks" beside the priorities (the maintainer's ask of 2026-12-03) ----
 
     private const string LongAsk = "Run the history check with NVDA listening and say what it read aloud for the long history.";

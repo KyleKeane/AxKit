@@ -457,12 +457,19 @@ manages items:
   automatically, the background apps started on demand) as 6.1, then the localization as 6.2 ("so localization can
   be 6.2 for example"), which still ends before its date.
 
-The tool is built in parts, the item "Target dates". Its first part is in: a date is written on an item with
+The tool is built in parts, the item "Target dates". A date is written on an item with
 `tools\item.ps1 set -Name <words of the title> -Field Due -Value 2027-01-31`, the one way of setting a value of an
-item by its field's name, checked as axTask checks it (`docs/axTask/forms-framework.md` AF-15). Still to come:
-`list -Field Due`, the line of `tools/session-start.ps1`, and axTask's list by date and its question.
+item by its field's name, checked as axTask checks it (`docs/axTask/forms-framework.md` AF-15). `tools\item.ps1 list
+-Field Due` reads the dated open items, the earliest first, each with its date, the days left or past, its Release and
+its Priority; `tools/session-start.ps1` says them in one line, "target dates: <title> 2027-01-31 (59 days); ...", not
+ok while one is past its date ("decide: raise its priority or move its date (tools\item.ps1 set)"). In axTask
+(`docs/axTask/SPEC.md` TK-4.12) a list says as it opens how many of its items are due, today or before; Actions,
+Review due items (Ctrl+D) asks of each whether its priority rises, its date moves or it is left; Sort by, Due date
+puts the list in the order of its dates. Still to come: the time estimates and the timeline, which say which dates
+the work before them will miss.
 
-Dated items (each date is its item's Due, written with the command above; the table follows the items):
+Dated items (each date is its item's Due, written with the set command above; the table follows the items, as
+`tools\item.ps1 list -Field Due` reads them):
 
 | Date | What | Why |
 |---|---|---|

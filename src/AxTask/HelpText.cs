@@ -27,6 +27,7 @@ public static class HelpText
           All tasks lists every task not done.
           Tags: a smart list for each word your tasks not done start with a symbol, @kyle for the person a task is assigned to, #ui, !urgent, $budget or %done, in their titles and text fields.
           Date lists: Overdue, Due today, Due in the next 7 days, No due date.
+          A list with items whose Due date is today or before says so as it opens, "2 items are due". Actions, Review due items goes through them one at a time, each a question with a list of answers: Raise its priority, one step, Move its date, or Leave it. Escape ends the review.
           Find in every list finds words in every list, your own and every project's. "Searching every list" is said, then what was found; another notice opened meanwhile drops the result. In what was found, Right or Enter opens the item where it lives, and Left or Escape goes back.
           The action keys, Ctrl with a digit and Ctrl with Shift and a digit, run the list's own actions on the item you are on. An action sets fields, moves the item to a list, opens something, runs a program with what the item holds as its arguments, or puts a command into axTerminal's command field for you to read and send. They are written in the list's configuration, {BundleKeys.Text(AxTaskKeys.OpenInAxJson)} on the list; Context, Actions of this list names them all, with or without a key.
           An action that runs a program is asked about before its first run, with the program and every argument written out; Enter there is Cancel. "Running" and its name is said as it starts, and "done" or "failed" with its exit code as it ends; Context, Actions of this list, Read the last output shows what it wrote. Actions, Stop the running action ends it.
@@ -52,7 +53,7 @@ public static class HelpText
           {BundleKeys.Text(AxTaskKeys.OpenInAxJson)} on a list edits its configuration in axJSON: its details, the fields of its items and its actions, written first when the list has none. On an item or a smart list, it opens its file there. Back in axTask, one line says what the configuration holds now, or that it does not read and at which line.
           A list written by an earlier version of axTask says "earlier format" and is not opened: Enter on it asks to convert it, and a copy is kept among the Archived lists.
           {BundleKeys.Text(BundleKeys.Save)} has nothing to save here: every change is written at once.
-        """ + BundleHelp.FilterAndSortSection() + BundleHelp.NoticesSection("axTask", "the panes");
+        """ + BundleHelp.FilterAndSortSection("The list's own order, Name, or Due date, the items with a date first, the earliest first, in a list whose items have a Due and in a smart list") + BundleHelp.NoticesSection("axTask", "the panes");
 
     /// <summary>docs/axTask/user-guide.md, embedded by AxTask.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axTask/user-guide.md");

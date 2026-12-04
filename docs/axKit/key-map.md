@@ -3,7 +3,7 @@
 Written by `tools/key-map.ps1` from `docs/axKit/window-commands.json`, `src/AxKit.Forms/BundleKeys.cs` and
 `docs/axKit/key-families.json`; never edit it by hand. Every key of every window and what it does in each app.
 
-The inventory holds 1199 commands with a key in 19 apps, on 156 different keys, counting the
+The inventory holds 1200 commands with a key in 19 apps, on 156 different keys, counting the
 second keys some commands answer. 68 keys have one meaning wherever they are; 88 have several.
 26 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
 are window keys, each in its window's own table.
@@ -335,6 +335,16 @@ Window key, in axGIT, axJSON, axPreview, axProcess and axTask. 5 meanings.
 - axTask: Show in axFile.
 - axProcess: Show program in axFile.
 
+### Ctrl+D
+
+Window key, in axFile, axHelp, axJSON and axTask. 5 meanings.
+
+- axFile: Add or remove this folder.
+- axFile: Add to or remove from Favorites.
+- axJSON: Next value.
+- axHelp: Put a picture file into the conversation.
+- axTask: Review due items.
+
 ### Alt+Page Down
 
 Window key, in axAutomate, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 4 meanings.
@@ -442,15 +452,6 @@ Window key, in axClaude, axJSON, axTask and axTerminal. 4 meanings.
 - axJSON: Add a member.
 - axTask: Move to a list.
 - axTask: Move to section.
-
-### Ctrl+D
-
-Window key, in axFile, axHelp and axJSON. 4 meanings.
-
-- axFile: Add or remove this folder.
-- axFile: Add to or remove from Favorites.
-- axJSON: Next value.
-- axHelp: Put a picture file into the conversation.
 
 ### Ctrl+J
 

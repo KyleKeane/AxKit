@@ -1010,8 +1010,14 @@ public abstract partial class ItemForm : AxKitForm
 
         EnterList(row);
         Fill(select: null);
-        AnnounceLevel();
+        AnnounceLevel(OpenedNote());
     }
+
+    /// <summary>
+    /// A sentence the app has to say of the list just gone into, said after the level in the same announcement (axTask's
+    /// "2 items are due", TK-4.12); null, the default, says nothing more.
+    /// </summary>
+    protected virtual string? OpenedNote() => null;
 
     /// <summary>
     /// Left, Backspace: up a level, the list left selected; at the top, the edge sound. An app whose level above
@@ -1029,11 +1035,12 @@ public abstract partial class ItemForm : AxKitForm
         AnnounceLevel();
     }
 
-    /// <summary>IA-2.4: "Home, 4 items, Fix the tap".</summary>
-    protected void AnnounceLevel()
+    /// <summary>IA-2.4: "Home, 4 items, Fix the tap"; with a <paramref name="note"/>, it after a full stop, in the one announcement.</summary>
+    protected void AnnounceLevel(string? note = null)
     {
         var name = Navigator.AccessibleName ?? string.Empty;
-        Announce(SelectedRow() is { } row ? $"{name}, {row.Label}" : name, true);
+        var level = SelectedRow() is { } row ? $"{name}, {row.Label}" : name;
+        Announce(note is null ? level : $"{level}. {note}", true);
     }
 
     /// <summary>F5: the level read again, the selection kept.</summary>
