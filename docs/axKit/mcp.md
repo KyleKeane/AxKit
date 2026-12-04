@@ -966,6 +966,12 @@ run a command itself (a sign-in that asks questions, a command its own permissio
 for themselves), it used to print the command and ask the user to type it after a `!`, or put it on the clipboard,
 which overwrote what the user had there. Now it offers the command through a tool, and axClaude asks.
 
+Since 2026-12-04, when Claude Code's stream became axClaude's one source, an axClaude window refuses every offer: the
+stream cannot send a `!` line. The answer is an error in the words of `McpOffer.InAxClaude` (tell the user the command,
+which they can run themselves, for example in axTerminal; or that Claude Code is not running there), a command the
+rules below refuse keeping its own refusal; nothing is asked or sent (`McpOfferTests`). The rules below are how an
+offer was asked over the screen, kept until the offer's machinery goes.
+
 - MC-9.1 **The tool** `axkit_offer_command`: `command` (one line), `reason` (optional, one sentence the user hears),
   `details` (optional: what each part of the command does, a part a line, what it changes, and the addresses of the
   program's official documentation; read on Explain), `window` (optional). It runs nothing. It hands the command to

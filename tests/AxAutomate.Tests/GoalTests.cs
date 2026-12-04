@@ -524,9 +524,9 @@ public sealed class GoalTests
     public void The_live_scripts_of_the_repository_are_found_by_their_needs_line()
     {
         var live = RepositoryScripts().Where(path => ScriptReader.IsLive(ScriptReader.NeedsOfFile(path))).Select(Path.GetFileName).ToList();
-        Assert.Contains("31-hooks-live.txt", live);
+        Assert.Contains("89-stream-live-core.txt", live);
         Assert.Contains("48-stream-live.txt", live);
-        Assert.DoesNotContain("29-stand-in-turn.txt", live);
+        Assert.DoesNotContain("37-stream-turn.txt", live);
         Assert.DoesNotContain("01-queue.txt", live);
     }
 

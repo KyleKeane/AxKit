@@ -20,95 +20,28 @@ Starts with: Open axCalc.
 4. Close the window.
 5. Go back to the first window.
 
-## Hear an offered command as NVDA reads it
-
-Starts with: Open axClaude with the folder heard.
-
-You hear: trust.
-1. Press Enter.
-    You hear: Ready.
-2. Choose axKit Tools can read this app in the axKit menu, axKit Tools.
-3. Press Enter.
-    You hear: axClaude, axKit Tools: read.
-    You may hear: Not in a test run.
-4. Ask Claude to list the open windows.
-    The tool answers with app: axClaude.
-5. Ask Claude to offer you the command "echo heard-by-ear".
-    The tool answers with offered: true.
-    You hear the sound Offer.
-    NVDA says: Command offer: it runs on your computer, outside axKit.
-    NVDA says: Explain this command.
-6. Press Down.
-    NVDA says: Yes, run it.
-7. Press Down.
-    NVDA says: No, do not run it.
-8. Press Down.
-    NVDA says: No, copy it to the clipboard instead.
-9. Press Down.
-    NVDA says: No, and report a concern about it.
-10. Press Enter.
-    NVDA says: Type what concerns you about this command.
-11. Press Escape.
-    NVDA says: offers a command for you to run: echo heard-by-ear.
-12. Press Home.
-    NVDA says: Explain this command.
-13. Press Enter.
-    NVDA says: Command offer: about this command.
-14. Press Escape.
-    NVDA says: offers a command for you to run: echo heard-by-ear.
-15. Press Alt+2 (Conversation; Navigation menu).
-16. Press Alt+1 (Message field; Navigation menu).
-    NVDA says: offers a command for you to run: echo heard-by-ear.
-17. Press F7 (Claude's question again; Navigation menu).
-    NVDA says: Its reason: A check by ear.
-18. Press Down.
-    NVDA says: Yes, run it.
-19. Press Enter.
-    You hear: Sent.
-20. Press Alt+2 (Conversation; Navigation menu).
-
-## Hear Other chosen and your own words sent
-
-Starts with: Open axClaude with the folder ow.
-
-You hear: Ready.
-NVDA says: What should happen?
-NVDA says: Propose one per window.
-1. Press Down.
-    NVDA says: Nothing where nothing fits.
-2. Press Down.
-    NVDA says: Other.
-    NVDA says: What should happen now?
-    NVDA says: Other.
-3. Press Enter.
-    You hear: Sent: 3, Other. Your words next.
-    NVDA says: You chose Other. Your answer.
-4. Type "tulips by the old stone wall".
-5. Press Enter.
-    You hear: Sent: tulips by the old stone wall.
-    NVDA says: Done.
-
 ## Read a long reply with Say all while Claude writes
 
 Starts with: Open axClaude with the folder read.
 
-You hear: trust.
-1. Press Enter.
+You hear: Start Claude Code in this folder?
+1. Press Tab.
+2. Press Enter.
     You hear: Ready.
-2. Type "Write a numbered list of 40 lines, each naming a different vegetable with one full sentence about it, numbered 1 to 40, nothing else.".
-3. Press Enter.
+3. Type "Write a numbered list of 40 lines, each naming a different vegetable with one full sentence about it, numbered 1 to 40, nothing else.".
+4. Press Enter.
     You hear: Done.
-4. Type "Now a numbered list of 120 lines, each naming a different fruit with one full sentence about it, numbered 1 to 120, nothing else.".
-5. Press Enter.
-6. Press Alt+2 (Conversation; Navigation menu).
-7. Press Ctrl+Home.
-8. Press NVDA+A.
+5. Type "Now a numbered list of 120 lines, each naming a different fruit with one full sentence about it, numbered 1 to 120, nothing else.".
+6. Press Enter.
+7. Press Alt+2 (Conversation; Navigation menu).
+8. Press Ctrl+Home.
+9. Press NVDA+A.
     NVDA says: Input 1.
-9. Press Ctrl+End.
+10. Press Ctrl+End.
 
 ## Hear the stream's new answers and refusals
 
-Starts with: Open axClaude with the folder st, fed by Claude Code's stream.
+Starts with: Open axClaude with the folder st.
 
 You hear: Start Claude Code in this folder?
 1. Press Tab.

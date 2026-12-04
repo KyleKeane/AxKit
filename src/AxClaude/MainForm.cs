@@ -19,9 +19,6 @@ namespace AxClaude;
 /// </summary>
 internal sealed partial class MainForm : ConsoleForm
 {
-    /// <summary>Spoken for Ctrl+O, which the app does not pass on (D14).</summary>
-    private static string CtrlOGuardText => $"{BundleKeys.Text(AxClaudeKeys.CtrlOGuard)} is off. For tool output, start with --verbose";
-
     /// <summary>Said when a key for Claude meets a Claude Code that is not running, with the key that starts it.</summary>
     private static string ClaudeStopped => $"Claude stopped. {BundleKeys.Text(AxClaudeKeys.RestartClaude)} starts it";
 
@@ -119,16 +116,9 @@ internal sealed partial class MainForm : ConsoleForm
     private string? _launchedFolder;
 
     public MainForm(StartupOptions options, AppSettings settings, string? settingsError)
-        : this(options, settings, settingsError, NewModel(options, settings))
+        : this(options, settings, settingsError, new StreamModel())
     {
     }
-
-    /// <summary>
-    /// The model of the source this start names (SM-9.1): the stream's when the command line or the setting says so,
-    /// else the screen's, sized as the hidden console; the same in the Store's copy (SM-9.6).
-    /// </summary>
-    private static ClaudeModel NewModel(StartupOptions options, AppSettings settings) =>
-        options.Streams(settings) ? new StreamModel() : new SessionModel(options.Columns ?? settings.PtyColumns, options.Rows ?? settings.PtyRows);
 
     /// <summary>The model is made first so that the base and this class both hold it: the base as a LineStore, this class as Claude's, and the source's own code as that source's own.</summary>
     private MainForm(StartupOptions options, AppSettings settings, string? settingsError, ClaudeModel model)
@@ -371,37 +361,6 @@ internal sealed partial class MainForm : ConsoleForm
 
     /// <summary>The work Claude runs in the background, which outlives the turn ("1 shell"); null when none runs or Claude is stopped.</summary>
     private string? ClaudeBackground => ProcessRunning ? _model.Background : null;
-
-    /// <summary>
-    /// The one key of the window's own that is no command: the Ctrl+O guard, a key sent to Claude only in one state of
-    /// its screen. Every other key is a command of the menus (<c>MainForm.Ui.cs</c>, docs/axKit/app-kit.md AK-2), run by
-    /// the base after this; the console window's read to the end runs before it.
-    /// </summary>
-    protected override bool ProcessConsoleKey(Keys keyData)
-    {
-        if (keyData != AxClaudeKeys.CtrlOGuard)
-        {
-            return false;
-        }
-
-        // D14: Claude's detailed view redraws the conversation in screen reader mode, which doubles the transcript and
-        // speaks old replies again. The key is sent only to close the view should it be open.
-        if (_model.TranscriptViewOpen)
-        {
-            Write(ClaudeCodeKeys.CtrlO, still: null);
-        }
-        else if (Streams)
-        {
-            // The stream has no detailed view (stream-mode.md SM-5.7).
-            SayNotWithStream(BundleKeys.Text(AxClaudeKeys.CtrlOGuard));
-        }
-        else
-        {
-            Announce(CtrlOGuardText, true);
-        }
-
-        return true;
-    }
 
     // ---- what the window base and the console window ask for (bundle AX-6.5) ----
 

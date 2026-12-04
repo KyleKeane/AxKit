@@ -72,7 +72,7 @@ expect focus Picture blocks.png:
 # 6.5 Hidden once more, the picture's line still typed and not sent. Quit axHelp asks the conversation to end, and
 # it does not go with words unsent: it comes up and asks, Keep it open the answer Enter gives. Kept, the words are
 # still there, and the window, its keeper gone, now closes on Alt+F4 as any axClaude window does.
-# (A hidden conversation with nothing to lose ends at once: tests\scripts\axClaude\20-hide-on-close.txt, 20.5.)
+# (A hidden conversation with nothing to lose ends at once: tests\scripts\axClaude\90-stream-hidden-window.txt.)
 close
 expect state "visible":false
 use 1

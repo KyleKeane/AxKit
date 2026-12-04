@@ -12,17 +12,15 @@ public static class HelpText
     public static readonly string Shortcuts = BundleHelp.Section(
         "axClaude",
         [
-            "axClaude talks to Claude Code over its stream. Options, Feed axClaude from the screen (the way back) uses Claude Code's screen instead, from the next axClaude window, for what the stream does not have: Claude Code's own screens, such as /config or /permissions. The same item goes back to the stream. Typing /login asks to sign in to Claude Code, which opens your browser.",
+            "axClaude talks to Claude Code over its stream. Typing /login asks to sign in to Claude Code, which opens your browser.",
             "Alt+1 and Alt+2, the message field and the conversation, say where you are, also when you are there already.",
             $"Tab, Shift+Tab or F6 moves between the message field, or Claude's question in its place, and the conversation.",
             $"{BundleKeys.Text(AxClaudeKeys.Interrupt)} interrupts Claude, or closes one of Claude's dialogs.",
-            $"{BundleKeys.Text(AxClaudeKeys.SendNow)} makes Claude take up the waiting message now instead of after its current step.",
             "New session asks for the folder and how Claude starts: continue, resume, plan mode or your own arguments.",
             "Force Claude to restart starts Claude again in the same folder with the same arguments, after a confirmation.",
-            $"{BundleKeys.Text(AxClaudeKeys.CtrlOGuard)} is switched off, and a reminder says why: Claude's detailed view redraws the conversation in screen reader mode.",
             "Ctrl+Alt and a letter of the Conversation section below reads every line of that kind from the caret to the end of the conversation in one go, without moving; Ctrl+Alt+P reads the paragraphs whole. Control stops NVDA.",
             "Background music says whether it is on or off.",
-            $"What runs in the background says how many things run, each agent's type and what it does, each workflow with how far it is, and the shells. Claude Code's rows about it are never spoken, and stay out of the conversation unless you show them (Options, Background work). The status bar ({BundleKeys.Text(BundleKeys.SayStatus)}) says the number. Three quick notes going up say that background work started, the same three going down that it ended, and while it runs a slow soft chord with a long fading tail comes again and again with a short pause between, a different chord each time, fuller with each thing running (Options, Background work).",
+            $"What runs in the background says how many things run, each agent's type and what it does, each workflow with how far it is, and the shells. The status bar ({BundleKeys.Text(BundleKeys.SayStatus)}) says the number. Three quick notes going up say that background work started, the same three going down that it ended, and while it runs a slow soft chord with a long fading tail comes again and again with a short pause between, a different chord each time, fuller with each thing running (Options, Background work).",
             "Claude's question again reads Claude's question or screen while it waits at the bottom, all its lines and the answer the focus is on, without moving.",
         ],
         altF4: "close axClaude (asks first while Claude is working); in axHelp's conversation it hides the window and Claude runs on, and Session, End Claude and close this window ends it",
@@ -45,10 +43,8 @@ public static class HelpText
           t and Shift+T: the next and the previous tool line.
           p and Shift+P: the next and the previous paragraph: the first line after a blank line, or a "claude:" line, never a tool or thinking line.
           e and Shift+E: the next and the previous error or warning.
-          d and Shift+D: the next and the previous "done" line at the end of a reply.
           s and Shift+S: the next and the previous system line.
           q and Shift+Q: the next and the previous question Claude asked, its "Question:" line.
-          b and Shift+B: the next and the previous side question you asked with /btw, its "btw:" line.
           m bookmarks the line, and a "Bookmark 1" line appears above it; m again takes the bookmark away. k and Shift+K read the next and the previous bookmark together with the line it marks.
           Enter copies the line into the message field under a marker line and goes there, so that you can comment on it.
           Backspace goes back to the line you were on before the last jump; again, to the jump before that.
@@ -67,7 +63,7 @@ public static class HelpText
           The message field comes back when Claude has your answer.
 
         ## Claude Code itself
-          Type /help in the message field and press Enter for Claude Code's own commands; over the stream it says that it is not with the stream source, and the screen has it.
+          Type /help in the message field and press Enter for these keyboard shortcuts.
           The Help menu opens the Claude Code documentation in your browser.
         """ + BundleHelp.NoticesSection("axClaude", "the conversation");
 

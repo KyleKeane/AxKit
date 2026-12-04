@@ -278,8 +278,6 @@ public class CommandPayloadTests
     private static readonly (string File, string Label)[] MustCarry =
     [
         ("src/AxClaude/MainForm.Ui.cs", "Send &message"),
-        ("src/AxClaude/MainForm.Ui.cs", "Send &queued messages now"),
-        ("src/AxClaude/MainForm.Ui.cs", "Ctrl+&C"),
         ("src/AxClaude/MainForm.Ui.cs", "&Interrupt"),
         ("src/AxClaude/MainForm.ClaudeCodeSettings.cs", "setting.Target"),
         ("src/AxTerminal/TerminalForm.Ui.cs", "&Interrupt"),
@@ -325,19 +323,13 @@ public class CommandPayloadTests
         ("src/AxCalc/CalcForm.cs", "Clear &history..."), // R, asked again by its own question
         ("src/AxChatLocal/ChatForm.cs", "&Save conversation as text..."), // FW, the Windows picker
         ("src/AxChatLocal/ChatForm.cs", "S&tart the server"), // P, the user's chosen program
-        ("src/AxClaude/MainForm.ClaudeCodeSettings.cs", "var item = CommandPalette.Marked(new ToolStripMenuItem(setting.Name) { CheckOnClick = true }, CommandMark.Act);"), // T, Claude Code's settings file, behind the settings door
-        ("src/AxClaude/MainForm.ClaudeCodeSettings.cs", "var item = CommandPalette.Marked(new ToolStripMenuItem(setting.Choices[i].Text), CommandMark.Act);"), // T, the same
         ("src/AxClaude/MainForm.Ui.cs", "&New session..."), // P, a form the user fills
         ("src/AxClaude/MainForm.Ui.cs", "&Open folder..."), // P, the Windows picker
         ("src/AxClaude/MainForm.Ui.cs", "Open folder in new &window..."), // P, the Windows picker
         ("src/AxClaude/MainForm.Ui.cs", "&Export conversation..."), // FW, the Windows picker
         ("src/AxClaude/MainForm.Ui.cs", "En&d Claude and close this window"), // ends Claude Code
         ("src/AxClaude/MainForm.Ui.cs", "Force Claude to res&tart"), // P, the same command line
-        ("src/AxClaude/MainForm.Ui.cs", "&Review answers before they go to Claude"), // T, Options: withheld whole
-        ("src/AxClaude/MainForm.Ui.cs", "AxKit.exe ask"), // T, Options: withheld whole
         ("src/AxClaude/MainForm.Ui.cs", "&Keep recordings and exported conversations out of git"), // FW, the git exclude, Options: withheld whole
-        ("src/AxClaude/MainForm.Ui.cs", "Events from Claude Code's &hooks"), // T, Options: withheld whole
-        ("src/AxClaude/MainForm.Ui.cs", "&Ground the conversation in Claude Code's session file"), // T, Options: withheld whole
         ("src/AxClip/ClipForm.cs", "&Copy without pasting"), // S, the selected clip onto the clipboard
         ("src/AxFile/FileForm.Browse.cs", "&Eject this drive"), // R, the drive named
         ("src/AxFile/FileForm.Browse.cs", "Drive p&roperties"), // P, Windows' own dialog, which the user answers

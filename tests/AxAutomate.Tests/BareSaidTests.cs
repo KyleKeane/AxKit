@@ -39,9 +39,6 @@ public sealed class BareSaidTests
     /// </remarks>
     private static readonly Dictionary<string, string> Looked = new(StringComparer.Ordinal)
     {
-        ["tests/scripts/axClaude/02-conversation.txt: Done"] = "the announcement Done after a turn; the transcript's done line read before is not taken for it",
-        ["tests/scripts/axClaude/04-headings.txt: Done"] = "the announcement Done after a turn; the transcript's done line read before is not taken for it",
-        ["tests/scripts/axClaude/18-offered-command.txt: Not run"] = "the announcement Not run after the answer; the answer's row \"No, do not run it\" read before is not taken for it",
         ["tests/scripts/axTerminal/13-handed-command.txt: Sent"] = "the announcement Sent after Enter; the field's name \"... not sent ...\" read before is not taken for it",
     };
 

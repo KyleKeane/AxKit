@@ -149,314 +149,95 @@ Steps and keys: `docs/axKit/workflows/axChatLocal.md` (in Claude's working folde
 
 Steps and keys: `docs/axKit/workflows/axClaude.md` (in Claude's working folder: `workflows-axClaude.md`).
 
-1. **Start a conversation with Claude**
-    - Move between the conversation and Claude's question, then answer it
-    - Move between the message field and the conversation
-    - Jump straight to the conversation or the message field
-    - Go to the conversation from the menu
-    - Hear the status
-2. **Send Claude a message and hear the reply**
-    - Read Claude's question as lines in the conversation
-    - Answer a question by typing in the message field
-    - Send a message of two lines
-    - Go to Claude's reply and read it
-    - Go back to the message you sent
-    - Move through a long message by page
-    - Move through a message by paragraph
-    - Read the keyboard shortcuts
-3. **Read the conversation while Claude is writing**
-    - Read the conversation while Claude writes
-    - Go to Claude's latest reply
-    - Quote a line of a reply in your next message
-    - Select lines of a reply and clear the selection
-4. **Move through a reply by headings and quick keys**
-    - Move through the conversation by headings
-    - Move through the markers alone
-    - Move by heading level
-    - Hide the markers in the text
-    - Move through the conversation by paragraph
-    - Jump between replies, messages, tools, errors and system lines
-    - Jump between your messages
-    - Jump to Claude's lines and to the tool lines
-    - Go back to the message field from the conversation
-    - Move through a long reply by page
-    - Skip over a run of lines in a reply
-    - Hear the line number
-    - Find text in the conversation
-    - Find the next match from the message field
-    - Go back to where you were before a jump
-    - Bookmark lines and move between them
-    - Move between the bookmarks
-    - Remove a bookmark
-    - Bookmark a line from the message field
-    - Hear a reply's paragraphs, headings or bookmarks without moving
-    - Quote two lines in a message and send it
-    - Quote a long paragraph whole
-    - Send the quote with your comment
-5. **Change the permission mode and interrupt Claude**
-    - Change the permission mode
-    - Read a permission question in the conversation
-    - Answer a permission question by its number
-    - Interrupt Claude while it works
-    - Interrupt Claude from the menu or the message field
-    - Send Claude a key from the menu
-6. **Send messages while Claude is still working**
-    - Send a message while Claude works
-    - Send a waiting message at once
-7. **Change Claude's project folder**
-    - Continue the last conversation in a folder
-    - Restart Claude
-    - Start a new session with arguments of your own
-    - Type the arguments and start the session
-8. **Restart, stop and close a conversation**
-    - Stop Claude from the message field
-    - Start a stopped Claude again
-    - Restart Claude while it runs
-    - Decide whether to close the window while Claude works
-    - Carry on the conversation after closing
-    - Close the window while Claude is ready
-9. **Choose axClaude's speech, sounds and text**
-    - Change the text size
-    - Turn off the ticks for new lines and tool calls
-    - Turn off the chimes
-    - Play background music while Claude works
-    - Stop recording the raw stream
-    - Have Claude's replies spoken
-    - Have only the first line of each reply spoken
-    - Hear each tool call as it starts
-    - Read the keyboard shortcuts
-    - Find a word in the keyboard shortcuts
-    - Read the user guide
-    - Read the version, the licence and the axKit guide
-    - Read the licence
-    - Read the attribution
-    - Read the axKit guide
-    - Show the time on Input and Output lines
-10. **Install Claude Code when it is missing**
-    - Hear the ways to install Claude Code
-    - Close the notice that Claude Code is missing
-11. **Check for an update from a conversation**
-    - Check for an update
-    - Turn off the update check at start
-12. **Answer Claude's questions and screens**
-    - Answer the trust question from the list
-    - Move between a question and the conversation
-    - Hear the question again
-    - Cancel a question
-    - Answer a question that follows a reply
-    - Have questions come without interrupting speech
-    - Open and close Claude's list of background tasks
-    - Answer a question in your own words
-    - Move through Claude's questions in the conversation
-    - Close a question without answering it
-    - Interrupt Claude from a permission question
-    - Answer a set of two questions
-    - Open and close Claude's permissions screen
-    - Answer a question with several answers
-    - Review answers before they go to Claude
-13. **Use the axKit menu from a conversation**
-    - Close every window at once
-14. **Read a side answer and other information screens**
-    - Ask a side question and hear the answer
-    - Close a side answer
-    - Browse earlier side answers
-    - Look at Claude's goal
-    - Find side answers in the conversation
-15. **Agree to the reminder before Claude Code first starts**
-    - Agree to the reminder before Claude Code starts
-16. **Report a bug or an idea from a conversation**
-    - Open the report form
-    - Type a report of several lines
-    - Add detail that may name your files
-    - Send the report
-    - Cancel a report
-17. **Choose which words axClaude says by itself**
-    - Silence Claude's own notices
-    - Turn the words Sent and Responding back on
-    - Keep reply lines with chosen words silent
-    - Have every reply line spoken again
-18. **Run a command Claude offers you**
-    - Read the explanation of an offered command
-    - Hear the offered command again
-    - Turn down an offered command
-    - Run an offered command
-    - Let an AI tool run a window command
-19. **See an offered command wait its turn**
-    - Turn down waiting offers one after another
-20. **A conversation window that starts hidden and hides on closing**
-    - Bring up the hidden conversation
-    - Hide the conversation again
-    - End Claude and close the window for good
-21. **See what happened while a hidden conversation was away**
-    - Bring up the window and hear what happened while it was away
-22. **Hear and ask what Claude runs in the background**
-    - Ask what runs in the background
-    - Hear background work as it starts and ends
-23. **Find out whether a key arrives and what it does, in axClaude**
-    - Hear what a key does without doing it
-    - End the key test
-    - Hear what the conversation's keys do
-24. **Read back a long message before sending it, and turn the music on with Ctrl+M**
-    - Keep typing in the message field after the mode key
-    - Go back to editing the message
-    - Turn the background music on and off
-25. **Block Claude Code's feedback requests from the Options menu, and turn it off again**
-    - Block Claude Code's feedback requests
-    - Turn the block on feedback requests off again
-    - Choose how Claude-drafted feedback comes
-26. **Follow a workflow Claude runs in the background without hearing its live row**
-    - Hear how far a workflow is
-    - Show Claude Code's live progress rows in the conversation
-    - Hide the live progress rows again
-27. **Hear where axClaude's events come from**
-    - Hear where the window's events come from
-    - Turn the grounding in Claude Code's session file off and on again
-    - Turn Claude Code's events off and on again
-28. **Follow a turn played by the stand-in**
-29. **See Claude Code's events arrive, without Claude Code**
-    - Hear whether Claude Code's events reach the window
-    - Turn Claude Code's events off and on again
-30. **Start Claude Code with axClaude's hooks**
-    - Hear that Claude Code's events arrived after a turn
-31. **See the session file followed, without Claude Code**
-    - Hear whether Claude Code's session file is followed
-    - Turn the grounding in Claude Code's session file off and on again
-32. **Know that Claude works, and send a message while a reply arrives**
-    - Know that Claude works while the screen shows no sign of it
-    - Send a message while a reply's rows are still arriving
-33. **Hear Done before the reply, and not after an interrupt**
-    - Hear Done, then the reply's words
-34. **Hear that Claude goes on by itself after background work**
-    - Stop hearing that Claude goes on by itself
-35. **Follow a turn of Claude Code's stream**
+1. **Follow a turn of Claude Code's stream**
     - Send a message and hear the reply and Done
     - Start a new session and send a message
-36. **Change Claude Code's mode and use the window's commands over the stream**
+2. **Change Claude Code's mode and use the window's commands over the stream**
     - Go to Claude Code's next permission mode
     - Send a message in the new mode
     - Restart Claude Code
-37. **Hear that Claude Code's stream ended, and be offered the screen**
+3. **Hear that Claude Code's stream ended**
     - Learn that Claude Code ended and stay in the window
-38. **Answer what Claude asks to do, over Claude Code's stream**
+4. **Answer what Claude asks to do, over Claude Code's stream**
     - Say yes to Claude Code in this folder
     - Hear what Claude asks to do, with no first
     - Read everything Claude asks to do before answering
     - Allow it once
-39. **Say no to Claude Code in a folder, and to what Claude asks to do**
+5. **Say no to Claude Code in a folder, and to what Claude asks to do**
     - Be asked again and say yes
     - Refuse what Claude asks to do
-40. **Answer Claude's own questions over Claude Code's stream**
+6. **Answer Claude's own questions over Claude Code's stream**
     - Answer the first question in your own words
     - Choose Other and type your own answer
     - Tick several answers of the second question
-41. **Interrupt Claude over Claude Code's stream**
+7. **Interrupt Claude over Claude Code's stream**
     - Refuse a waiting question with the interrupt key
     - Interrupt the turn that runs
     - Go on after the interrupt
-42. **Be asked again when Claude asks the same thing twice, over Claude Code's stream**
+8. **Be asked again when Claude asks the same thing twice, over Claude Code's stream**
     - Allow the first of two calls that read the same
     - Hear the second call asked anew, with no first
-43. **Hear a reply spoken in a new install**
-44. **Let Claude run a command over its stream, with Claude Code itself**
+9. **Let Claude run a command over its stream, with Claude Code itself**
     - Start Claude Code over its stream in a folder
     - Answer Claude Code's own question for a command
-45. **Refuse a command, stop a reply and answer Claude's own question over the stream, with Claude Code itself**
+10. **Refuse a command, stop a reply and answer Claude's own question over the stream, with Claude Code itself**
     - Refuse a command Claude asks to run
     - Stop a reply Claude is writing
     - Answer a question Claude asks you
-46. **Choose the model and the effort over Claude Code's stream**
+11. **Choose the model and the effort over Claude Code's stream**
     - Choose the model from the list Claude Code gave
     - Choose the effort
     - Send a message after the choices
-47. **See the earlier conversation when Claude Code's stream takes it up**
+12. **See the earlier conversation when Claude Code's stream takes it up**
     - Read the earlier conversation in a new window
     - Go on with the conversation
-48. **Hand a conversation from Claude Code's stream to its screen and back, with Claude Code itself**
-    - Take the stream's conversation up with the screen
+13. **Take a conversation of Claude Code's stream up again, with Claude Code itself**
     - Take the conversation up over the stream again and read its earlier part
-49. **Search the rules of Claude Code's permissions screen**
-    - Search the rules of the permissions screen
-    - Leave the search
-50. **Answer Claude's question in your own words**
-    - Choose Other and hear it named
-    - Give your own words
-51. **Refuse what Claude asks to do and tell Claude why, over Claude Code's stream**
+14. **Refuse what Claude asks to do and tell Claude why, over Claude Code's stream**
     - Hear both refusals before any yes
     - Choose to tell Claude why, then go back to the list
     - Refuse with your own words
-52. **Type a slash command or a ! line over Claude Code's stream**
+15. **Type a slash command or a ! line over Claude Code's stream**
     - Send a name that is no command as a message
-53. **Read what a tool printed, over Claude Code's stream**
+16. **Read what a tool printed, over Claude Code's stream**
     - Hear the reply, and not what the tools printed
     - Read the first lines of what each command printed under its call
-54. **Choose an earlier conversation to resume, over Claude Code's stream**
+    - Quote a line of the reply in your next message
+17. **Choose an earlier conversation to resume, over Claude Code's stream**
     - Hear the folder's conversations, newest first
     - Start nothing when no conversation is chosen
     - Choose the conversation and go on with it
-55. **Approve Claude's plan, over Claude Code's stream**
+18. **Approve Claude's plan, over Claude Code's stream**
     - Go to plan mode
     - Hear the plan with its caution, the no that keeps planning first
     - Read the whole plan before answering
     - Approve the plan and approve each edit yourself
-56. **Give Claude axKit's AI tools from the start**
-    - Turn on the AI tools and have Claude know them
-57. **Be asked again when Claude asks the same thing twice, with Claude Code's screen**
-    - Allow the first of two files that are asked alike
-    - Allow the second file once its question was heard
-    - Send a plan back and be asked for your words
-58. **Have an answer go only to the question it was given to, over Claude Code's stream**
+19. **Have an answer go only to the question it was given to, over Claude Code's stream**
     - Refuse a first call
-59. **Have an AI tool's request wait for your answer, and go when Claude stops**
-    - Be asked before an AI tool runs a command that acts
-60. **Interrupt a message right after sending it, and have it not sent again**
-    - Interrupt a message right after sending it
-61. **Have a typed answer wait until Claude's question was said, with Claude Code's screen**
-    - Answer in your own words from the message field
-    - Answer the file's question once it was said
-62. **Be asked while reading the conversation, with the settings of a new install**
-    - Allow the file once its question was heard
-63. **Find a question waiting when a notice closes, with the settings of a new install**
-    - Read the keyboard shortcuts
-    - Allow the file once its question was heard
-64. **Keep a message that Claude's question cut off as it was being typed**
-    - Answer the question and find the message in the field again
-65. **Be asked again when the command changes under the same question**
-    - Hear a command's question and move to No
-    - Refuse the command that was asked last
-66. **Hear that Claude Code keeps a message on its prompt row, and send it from there**
-    - Send the draft Claude Code kept
-67. **Have a command of the menus wait until Claude Code has taken the message before it**
-    - Choose the model once Claude Code has taken the message
-68. **Send two messages while Claude Code's prompt row is not drawn after it took the first**
-    - Send a message, and the next one at once, while Claude Code's prompt row is not drawn
-69. **Answer a question Claude asks while its prompt row still shows the message just sent**
-    - Answer a question Claude asks right after a message, with nothing given back
-70. **Open a screen of Claude Code's with a slash command that draws it in place of the prompt row**
-    - Open the permissions screen, drawn in the prompt row's place, with nothing given back
-71. **Hear what Claude's prompt row last showed when nothing is drawn after your interrupt**
-    - Hear the draft left on the row when nothing is drawn after the interrupt
-72. **Hear the answer a fast run of arrows lands on**
+20. **Hear the answer a fast run of arrows lands on**
     - Run quickly down a question's answers and land on the last
-73. **Come back to a text field where you left it**
+21. **Come back to a text field where you left it**
     - Leave a field with Tab and come back, and type on where the caret was
     - Do the same after the window set the field's text
-74. **Clear or compact the conversation over Claude Code's stream and go on**
+22. **Clear or compact the conversation over Claude Code's stream and go on**
     - Clear the conversation and go on
     - Compact the conversation and go on
-75. **Turn the background music off and on during a reply over Claude Code's stream**
+23. **Turn the background music off and on during a reply over Claude Code's stream**
     - Turn the background music off and on during a reply
-76. **Hear what runs in the background, and flip a switch of the screen's, over Claude Code's stream**
+24. **Hear what runs in the background over Claude Code's stream**
     - Hear what runs in the background
     - Run a command the stream lists that prints its words, and go on
-77. **The core set of axClaude over the stream, with Claude Code itself**
+25. **The core set of axClaude over the stream, with Claude Code itself**
     - Start Claude Code in a folder with a slow start hook and hear Ready
     - Send a message and hear Done
     - Allow a command Claude asks to run, once
     - Interrupt a reply and go on
     - Clear the conversation, Tab out and back, and go on
     - Run a command that only prints, and go on
-78. **Have a short exchange with Claude**
-79. **Answer a set of two questions from Claude**
+26. **A conversation window that starts hidden and hides on closing, over Claude Code's stream**
+    - Bring up the hidden conversation
+    - Hide the conversation again
+    - End Claude and close the window for good
 
 ## axClip
 
@@ -1354,18 +1135,16 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
 
 1. **Use the window's keys from an open menu**
     - Open another app with its key from an open menu
-2. **Hear an offered command as NVDA reads it**
-3. **Hear Other chosen and your own words sent**
-4. **Read a long reply with Say all while Claude writes**
-5. **Hear the stream's new answers and refusals**
-6. **Come back to the right place after a Windows dialog**
-7. **Hear axDown's notices and palette with NVDA**
-8. **Find a name backwards with Shift and a letter**
+2. **Read a long reply with Say all while Claude writes**
+3. **Hear the stream's new answers and refusals**
+4. **Come back to the right place after a Windows dialog**
+5. **Hear axDown's notices and palette with NVDA**
+6. **Find a name backwards with Shift and a letter**
     - Go back to the name before with Shift and its letter
-9. **Put a template into a field of a form**
+7. **Put a template into a field of a form**
     - Choose a template from a form field's menu
-10. **Put a template into another window from axTemplate's launcher, with NVDA**
+8. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
-11. **Hear the caution of a command another program put into the command field**
+9. **Hear the caution of a command another program put into the command field**
     - Hear that another program put the command there, before the command, and again on coming back to the field

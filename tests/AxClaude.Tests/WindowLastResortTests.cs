@@ -64,15 +64,6 @@ public sealed partial class WindowLastResortTests
         Assert.Contains("_offerShown = null;", forget, StringComparison.Ordinal);
     }
 
-    /// <summary>The way back to the screen starts the window again as the window it is (stream-mode.md SM-9.3): by the arguments a restart is made of, for the other source.</summary>
-    [Fact]
-    public void The_way_back_to_the_screen_starts_the_same_window_again()
-    {
-        var reopen = Body("MainForm.Stream.cs", "private void ReopenWithScreen()");
-        Assert.Contains("RestartArguments(folder, messageSent: false)", reopen, StringComparison.Ordinal);
-        Assert.Contains("Source = AppSettings.SourceScreen", reopen, StringComparison.Ordinal);
-    }
-
     /// <summary>The window's source files, each with its name and its text.</summary>
     private static IEnumerable<(string Name, string Text)> WindowFiles() =>
         Directory.GetFiles(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude"), "*.cs").Select(file => (Path.GetFileName(file), File.ReadAllText(file)));
@@ -346,8 +337,7 @@ public sealed partial class WindowLastResortTests
     /// M4 of the tenth review (2026-11-29): Ctrl+C or Escape from the Send key menu during a flight whose Enter went
     /// cuts the flight as the interrupt does, before the key is written, so that a draft is said first. The eleventh
     /// review of 2026-11-30 (M4): no frame is ended there (it cut one in the middle of Claude Code's drawing), Ctrl+C
-    /// cuts as the key that clears the row, and nothing in the window ends a frame of Claude Code's but the quiet rule
-    /// and the progress rows' option.
+    /// cuts as the key that clears the row, and nothing in the window ends a frame of Claude Code's but the quiet rule.
     /// </summary>
     [Fact]
     public void A_key_that_clears_the_row_interrupts_a_flight_first()
@@ -364,7 +354,8 @@ public sealed partial class WindowLastResortTests
             .Where(line => !line.Line.StartsWith("//", StringComparison.Ordinal) && line.Line.Contains("_model.EndFrame()", StringComparison.Ordinal))
             .Select(line => line.Name)
             .ToList();
-        Assert.Equal(["MainForm.Background.cs"], ends);
+        // The progress rows' option, the one place that ended a frame, went with the screen's switches (2026-12-04).
+        Assert.Empty(ends);
     }
 
     /// <summary>
@@ -404,14 +395,11 @@ public sealed partial class WindowLastResortTests
         // The app's own /feedback for a draft, and its answers to the list of drafts: only while Claude is idle, or to the list it reads.
         { "MainForm.Area.cs", "private void OpenFeedbackDrafts()", 1, "if (!ClaudeIdle" },
         { "MainForm.Area.cs", "private bool AnswerDraftsList(Question question)", 2, "question.Title != FeedbackDraftWatch.ListTitle" },
-        { "MainForm.ClaudeCodeSettings.cs", "private void SendClaudeCodeCommand(ClaudeCodeSetting setting)", 1, "if (!ClaudeIdle)" },
         // An offered command's line and a concern's line: their callers send only while Claude is idle (AnswerOffer, AskConcern).
         { "MainForm.Mcp.cs", "private void AskConcern(Offer offer)", 1, "if (!ClaudeIdle)" },
         { "MainForm.Mcp.cs", "private void SendOffered(Offer offer)", 1, "QueueWrites(line, sent: () =>" },
         // Over the stream a chosen value goes as its slash command; nothing is typed there (QueueWrites writes one line).
         { "MainForm.Stream.cs", "private void StreamAnswer(string given)", 1, "StreamChoiceOver();" },
-        // The detailed view's guard: the key goes only to close the view when it is open, which shows no question's rows.
-        { "MainForm.cs", "protected override bool ProcessConsoleKey(Keys keyData)", 1, "if (_model.TranscriptViewOpen)" },
     };
 
     /// <summary>

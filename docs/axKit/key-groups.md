@@ -578,7 +578,6 @@ The keys:
 
 Windows' own keys, as in every program:
 
-- Ctrl+Shift+Enter, axClaude: Send queued messages now.
 - Ctrl+Shift+Enter, axStart: Start as administrator.
 - Alt+Enter, axFile: Properties.
 

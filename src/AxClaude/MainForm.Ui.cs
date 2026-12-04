@@ -56,7 +56,6 @@ internal sealed partial class MainForm
         claude.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Send &message", null, (_, _) => SendInput()) { ShortcutKeyDisplayString = "Enter in the message field" }, CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(Input.Text.Replace("\r\n", "\n").Trim())));
         // Ctrl+Enter, the bundle's main action (AX-8.10 rule 3), sends the message from the field as Enter does: the
         // console window's command, named by SendFieldName.
-        Add(claude, new Command("Send &queued messages now", AxClaudeKeys.SendNow, SendNow) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentKey("Ctrl+X Ctrl+S, which makes Claude take up a message it holds") });
         // The interrupt key (FR-2.3). Ctrl+Escape opens the Start menu and never reaches the app.
         Add(claude, new Command("&Interrupt", AxClaudeKeys.Interrupt, Interrupt) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.RunPayload.Of("the interrupt, which stops what Claude Code is doing") });
         Add(claude, new Command("Next &permission mode", AxClaudeKeys.NextPermissionMode, NextPermissionMode) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentKey("Shift+Tab, which moves Claude Code to its next permission mode") });
@@ -64,20 +63,6 @@ internal sealed partial class MainForm
         AddClaudeCodeCommands(claude);
         // FR-7.10: on demand, the number of things running in the background and each agent by type and description.
         Add(claude, new Command("What runs in the &background", AxClaudeKeys.BackgroundWork, SayBackgroundWork) { Mark = CommandMark.Read });
-        claude.DropDownItems.Add(new ToolStripSeparator());
-        // The keys Claude's own menus take. Up, Down, Shift+Up and Shift+Down are menu items only (FR-2.4): Ctrl+Up and
-        // Ctrl+Down move by line, and Ctrl+Shift with them by paragraph, in every edit control of the bundle (AX-8.19), and Shift with an arrow selects text in the
-        // message field. The sequences are ClaudeCodeKeys' (rule 12).
-        var sendKey = new ToolStripMenuItem("Send &key");
-        // Without a key since 2026-11-26 (Ctrl+Shift+C until then): Interrupt is Ctrl+I, and this stays in the palette.
-        Add(sendKey, new Command("Ctrl+&C", Keys.None, () => SendKey(ClaudeCodeKeys.CtrlC)) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentKey("Ctrl+C") });
-        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Ctrl+&D", null, (_, _) => SendKey(ClaudeCodeKeys.CtrlD)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Ctrl+D")));
-        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("&Tab", null, (_, _) => SendKey(ClaudeCodeKeys.Tab)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Tab")));
-        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("&Up", null, (_, _) => SendKey(ClaudeCodeKeys.Up)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Up")));
-        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Do&wn", null, (_, _) => SendKey(ClaudeCodeKeys.Down)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Down")));
-        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("&Shift+Up", null, (_, _) => SendKey(ClaudeCodeKeys.ShiftUp)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Shift+Up")));
-        sendKey.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("S&hift+Down", null, (_, _) => SendKey(ClaudeCodeKeys.ShiftDown)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentKey("Shift+Down")));
-        claude.DropDownItems.Add(sendKey);
 
         var navigate = new ToolStripMenuItem();
         // The places on Alt+1, 2 and 3, each with its older Ctrl key as a further key of the same command (bundle
@@ -89,8 +74,7 @@ internal sealed partial class MainForm
         navigate.DropDownItems.Add(new ToolStripSeparator());
         AddBookmarkItems(navigate);
 
-        // The settings: a submenu for each kind, and outside one only the way back to the screen (G0). Each check item is
-        // saved as it is toggled.
+        // The settings: a submenu for each kind. Each check item is saved as it is toggled.
         var options = new ToolStripMenuItem();
         // Sounds, the console window's menu under axClaude's words. FR-7.9: the music starts or stops at once when
         // toggled during a turn; Ctrl+M anywhere flips the same item.
@@ -126,50 +110,11 @@ internal sealed partial class MainForm
         // When Claude is done: the console window's menu; the word's switch is axClaude's own setting.
         options.DropDownItems.Add(CreateDoneMenu("When Claude is &done", _settings.AnnounceBell, v => ChangeSettings<AppSettings>(s => s.AnnounceBell = v)));
 
-        // D33: with the list off, what Claude waits on is only announced, as before 1.4.0: no control area, no guard, no waiting screens.
-        // Over the stream every question is in the area and none is reviewed, and the stream has no surveys or drafts:
-        // all but Go to them at once are switches of the screen's alone, and say so there (SayScreenSwitch, SM-3.6).
+        // D33: every question of Claude's is answered from a list in the control area; this says whether the focus goes
+        // to it at once.
         var questions = new ToolStripMenuItem("&Questions");
-        const string answerFromList = "&Answer from a list";
-        questions.DropDownItems.Add(Toggle(answerFromList, _settings.QuestionNotices, v =>
-        {
-            ChangeSettings<AppSettings>(s => s.QuestionNotices = v);
-            _model.DetectScreens = v;
-            if (!v && !Streams)
-            {
-                CloseArea();
-            }
-
-            SayScreenSwitch(answerFromList, v);
-        }));
         questions.DropDownItems.Add(Toggle("&Go to them at once, interrupting speech", _settings.InterruptForQuestions, v => ChangeSettings<AppSettings>(s => s.InterruptForQuestions = v)));
-        // Act for the AI tools: the review is the user's own check of what goes to Claude (docs/axKit/repairs.json R-04).
-        // The label written out on the item's line, where CommandPayloadTests names it.
-        questions.DropDownItems.Add(Toggle("&Review answers before they go to Claude", _settings.ReviewAnswers, v =>
-        {
-            ChangeSettings<AppSettings>(s => s.ReviewAnswers = v);
-            SayScreenSwitch("&Review answers before they go to Claude", v);
-        }, CommandMark.Act));
-        // D33, 2026-11-12: what Claude asks for itself, about itself, can be left unheard.
-        const string dismissSurveys = "&Dismiss Claude's feedback surveys unheard";
-        questions.DropDownItems.Add(Toggle(dismissSurveys, _settings.DismissSurveys, v =>
-        {
-            ChangeSettings<AppSettings>(s => s.DismissSurveys = v);
-            SayScreenSwitch(dismissSurveys, v);
-        }));
-        const string openDrafts = "&Open Claude's feedback drafts by themselves";
-        questions.DropDownItems.Add(Toggle(openDrafts, _settings.OpenFeedbackDrafts, v =>
-        {
-            ChangeSettings<AppSettings>(s => s.OpenFeedbackDrafts = v);
-            SayScreenSwitch(openDrafts, v);
-        }));
         options.DropDownItems.Add(questions);
-        // FR-14: Claude Code's own settings, written into its user settings file at the user's choice; a submenu of
-        // Options, since they are settings, and one level deep (bundle AX-9.1).
-        options.DropDownItems.Add(CreateClaudeCodeSettingsMenu());
-        // SM-9.1, the gate G0 (2026-12-01): the stream feeds axClaude at first, and the screen is the way back, a check
-        // item of Options itself, unchecked, moved out of Developer; the same in the Store's copy (SM-9.6).
-        options.DropDownItems.Add(Toggle(ScreenSwitchText, !AppSettings.IsStream(_settings.ClaudeSource), SetScreenSource, CommandMark.Act)); // Changes how Claude Code is started in the next axClaude window: in a pseudo console, or as one process over pipes, which starts "AxKit.exe ask" for its questions.
 
         options.DropDownItems.Add(CreateTextMenu(TranscriptTextItems()));
         options.DropDownItems.Add(CreateGeneralMenu(Toggle("&Keep recordings and exported conversations out of git", _settings.KeepFilesOutOfGit, v =>
@@ -177,14 +122,11 @@ internal sealed partial class MainForm
             ChangeSettings<AppSettings>(s => s.KeepFilesOutOfGit = v);
             KeepFilesOutOfGit();
         }, CommandMark.Act))); // Writes into the project repository's exclude file: act for the AI tools (R-04).
-        // What only a developer or a bug report needs (FR-12.3, FR-13.3, FR-9.2), in one place. Since 2026-11-15 also
-        // where axClaude's events come from (docs/axClaude/events-and-grounding.md EG-9.1 to EG-9.3): the two sources
-        // that can be switched off, and their numbers on demand.
+        // What only a developer or a bug report needs (FR-12.3, FR-13.3, FR-9.2), in one place, with the numbers of the
+        // stream on demand (SM-9.4).
         options.DropDownItems.Add(CreateDeveloperMenu(
             RecordItem,
             new ToolStripSeparator(),
-            Toggle("Events from Claude Code's &hooks", _settings.ClaudeHooks, SetClaudeHooks, CommandMark.Act), // Changes what Claude Code is started with: on, it starts "AxKit.exe hook" for the session's events.
-            Toggle("&Ground the conversation in Claude Code's session file", _settings.GroundInSessionFile, SetGroundInSessionFile, CommandMark.Act), // Decides whether a file of Claude Code's, the user's conversation, is read.
             CommandPalette.Marked(new ToolStripMenuItem("Say the &event sources", null, (_, _) => SayEventSources()), CommandMark.Read)));
 
         var help = CreateHelpMenu(HelpText.UserGuide, "Claude Code &resources",

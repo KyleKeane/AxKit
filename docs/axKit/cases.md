@@ -418,7 +418,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 - Does: Without Claude Code the window shows a notice that lists the places tried and offers Install Claude Code now first; a restart without it shows the notice again.
 - Says: Claude Code was not found (the notice's title, then the places tried)
-- Proved by: `tests/scripts/axClaude/10-missing.txt: Hear the ways to install Claude Code`.
+- Proved by: `tests/scripts/axClaude/39-stream-ends.txt: Claude Code missing offers to install it, and Close leaves the window stopped`.
 - From: FR-1.9.
 
 **C-48, axGIT.**

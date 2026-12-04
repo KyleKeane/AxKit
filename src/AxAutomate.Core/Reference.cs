@@ -709,10 +709,7 @@ public static class Reference
     /// <summary>
     /// An option a person gives in a start, in words, and whether it takes the word after it: <c>--add</c> "added to
     /// the list", <c>--new</c> "in a new window", <c>--title</c> "titled" and its text, <c>--hide-on-close</c> "hiding
-    /// when it is closed", <c>--hidden</c> "hidden", <c>--source stream</c> "fed by Claude Code's stream"
-    /// (<c>--source screen</c> has no words: the default until the gate G0 of 2026-12-01, it is named since on every
-    /// start of axClaude that runs on the screen, and the goals it runs hold for either source until they are ported);
-    /// null for any other word.
+    /// when it is closed", <c>--hidden</c> "hidden"; null for any other word.
     /// </summary>
     private static (string Words, int Takes)? Way(string word, string value) => word switch
     {
@@ -721,7 +718,6 @@ public static class Reference
         "--title" => ("titled " + value, 1),
         "--hide-on-close" => ("hiding when it is closed", 0),
         "--hidden" => ("hidden", 0),
-        "--source" => (value == "stream" ? "fed by Claude Code's stream" : string.Empty, 1),
         _ => null,
     };
 

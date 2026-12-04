@@ -99,21 +99,11 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxKit.Forms", "AxKitForm.cs"), "OpenReports()), CommandMark.Act", "sends the unsent reports to GitHub"),
         (Path.Combine("src", "AxKit.Forms", "HotkeyForm.cs"), "}, CommandMark.Act); // Writes the user's Run key", "writes the user's Run key"),
         (Path.Combine("src", "AxKit.Forms", "WindowMenu.cs"), "app.RunsAProgram ? CommandMark.Act", "a new window of an access layer starts its program"),
-        (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "SayScreenSwitch(\"&Review answers before they go to Claude\", v);\n        }, CommandMark.Act", "the review is the user's own check of what goes to Claude"),
         (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "}, CommandMark.Act))); // Writes into the project repository", "writes into the user's repository"),
-        // The two sources of the events (docs/axClaude/events-and-grounding.md EG-9, pinned 2026-11-17).
-        (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "_settings.ClaudeHooks, SetClaudeHooks, CommandMark.Act)", "changes what Claude Code is started with"),
-        (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "_settings.GroundInSessionFile, SetGroundInSessionFile, CommandMark.Act)", "decides whether the user's conversation file is read"),
-        // The source of the next window (docs/axClaude/stream-mode.md SM-9.1, pinned 2026-11-17; in Options since G0, 2026-12-01).
-        (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "!AppSettings.IsStream(_settings.ClaudeSource), SetScreenSource, CommandMark.Act)", "changes how Claude Code is started, and what it starts for its questions"),
         // The items given their marks on 2026-11-13 (R-11) whose act must never be lost.
-        // axClaude FR-14: Claude Code's own settings, written into its file or sent as a command.
-        (Path.Combine("src", "AxClaude", "MainForm.ClaudeCodeSettings.cs"), "CommandMark.Act); // Writes Claude Code's user settings file", "writes Claude Code's user settings file"),
+        // axClaude FR-14: Claude Code's own settings, sent as a command.
         (Path.Combine("src", "AxClaude", "MainForm.ClaudeCodeSettings.cs"), "CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(setting.Target))); // Types a command into Claude Code", "types a slash command into Claude Code"),
         (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "(_, _) => SendInput()) { ShortcutKeyDisplayString = \"Enter in the message field\" }, CommandMark.Act)", "sends the message field to Claude Code"),
-        (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "(_, _) => SendKey(ClaudeCodeKeys.CtrlD)), CommandMark.Act)", "types a key into Claude Code"),
-        (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "(_, _) => SendKey(ClaudeCodeKeys.ShiftUp)), CommandMark.Act)", "types a key into Claude Code"),
-        (Path.Combine("src", "AxClaude", "MainForm.Ui.cs"), "(_, _) => SendKey(ClaudeCodeKeys.ShiftDown)), CommandMark.Act)", "types a key into Claude Code"),
         (Path.Combine("src", "AxTerminal", "TerminalForm.Ui.cs"), "(_, _) => SendKey(ShellTexts.EndOfInput, \"Ctrl+D sent\")), CommandMark.Act)", "types a key into the shell"),
         (Path.Combine("src", "AxKit.Forms", "AxKitForm.cs"), "(_, _) => CopyDiagnostics()), CommandMark.Act)", "writes the user's clipboard"),
         (Path.Combine("src", "AxKit.Forms", "AxKitForm.cs"), "(_, _) => StartKeyTest()), CommandMark.Act)", "takes the window's keys until the user ends the key test"),

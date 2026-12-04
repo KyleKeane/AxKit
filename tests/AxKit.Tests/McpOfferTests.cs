@@ -22,6 +22,18 @@ public sealed class McpOfferTests
         Assert.Contains("one line", McpOffer.Refusal(command));
 
     [Fact]
+    public void An_axClaude_window_refuses_every_offer_since_its_stream_cannot_send_one()
+    {
+        // stream-mode.md SM-5.6: a plain command is refused too, with what the tool can do instead.
+        Assert.Equal(McpOffer.NotOverStream, McpOffer.InAxClaude("git status", claudeRuns: true));
+        Assert.Contains("run it themselves", McpOffer.NotOverStream);
+        Assert.Equal(McpOffer.NotRunning, McpOffer.InAxClaude("git status", claudeRuns: false));
+        // A command that is refused anyway is told why first.
+        Assert.Contains("No command", McpOffer.InAxClaude(null, claudeRuns: true));
+        Assert.Contains("one line", McpOffer.InAxClaude("git status\nrm -rf x", claudeRuns: true));
+    }
+
+    [Fact]
     public void A_command_too_long_to_judge_by_ear_is_refused()
     {
         Assert.Null(McpOffer.Refusal(new string('a', McpOffer.MaxLength)));

@@ -55,7 +55,6 @@ public sealed class JsonTextTests
     {
         ["src/AxKit.Core/JsonText.cs"] = "the reader itself",
         ["src/AxKit.Core/ListOptions.cs"] = "parses values written in its own source, never a file",
-        ["src/AxClaude.Core/ClaudeCodeSettings.cs"] = "refuses a member named twice with its own options (AllowDuplicateProperties = false)",
         ["src/AxKit.Core/SettingsFile.cs"] = "not looked at (the settings' batch): names are read without case there, which JsonText does not do",
         ["src/AxKit.Core/Theme.cs"] = "not looked at (the settings' batch)",
         ["src/AxKit.Core/Mcp/McpAudit.cs"] = "not looked at (the AI tools' batch): a program's answer",

@@ -23,7 +23,7 @@
 
 .EXAMPLE
   .\tools\run-scripts.ps1 tests\scripts\axTask\26-the-day-an-item-was-made.txt tests\scripts\axMedia
-  .\tools\run-scripts.ps1 tests\scripts\axClaude\05-modes.txt -Live -Record
+  .\tools\run-scripts.ps1 tests\scripts\axClaude\48-stream-live.txt -Live -Record
 #>
 [CmdletBinding()]
 param(

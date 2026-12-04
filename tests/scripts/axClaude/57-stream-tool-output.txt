@@ -8,7 +8,7 @@ file home\AxKit\axClaude.json {"interruptForQuestions":true,"workingMusic":false
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream tool-output %*
-start claude {temp}\st --claude {temp}\claude.cmd --source stream
+start claude {temp}\st --claude {temp}\claude.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab
@@ -16,6 +16,11 @@ keys enter
 expect said Ready
 # The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
 wait 1100
+
+# Check: The window lists its commands, every key of its own in the F1 text
+# docs/axKit/app-kit.md AK-2.4: none shadowed; the command inventory is written from this listing, a window with no
+# recording running (until 2026-12-04 from scripts 01 and 23, over the screen).
+check commands
 
 # Goal: Hear the reply, and not what the tools printed
 type Run the two commands
@@ -87,5 +92,60 @@ keys ctrl+end
 keys p
 expect said ! No next paragraph
 keys escape
+expect focus Message to Claude
+expect state Claude: ready
+
+# Goal: Quote a line of the reply in your next message
+# SPEC.md FR-2.9: Enter on a line of the conversation copies it into the message field between two marker lines, and
+# the focus goes there for the comment.
+do Conversation
+keys ctrl+home
+keys c
+expect said ! claude: listed
+keys enter
+expect said copied
+expect focus Message to Claude
+expect text _ start of copied line from conversation history _
+expect text claude: listed
+expect text _ start of comment on the copied line _
+
+# Check: The field takes typing again once the quote is taken out
+keys ctrl+a delete
+type x
+expect focus "value":"x"
+keys ctrl+a delete
+expect focus Message to Claude
+expect state Claude: ready
+
+# Check: A message sent from the top of the conversation goes to its end
+# SPEC.md FR-3.3a: a message sent with the conversation's caret left at its top stands at the end, after the last
+# line, and the reply after it, never at the caret. A second window plays two turns
+# (tests/fixtures/streams/two-turns.jsonl).
+close
+wait 2000
+mkdir two
+file two.cmd @"%AXKIT_STANDIN%" standin --stream two-turns %*
+start claude {temp}\two --claude {temp}\two.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+type Reply with exactly: one
+keys enter
+expect said Done
+do Conversation
+keys ctrl+home
+do Message field
+type Reply with exactly: two
+keys enter
+expect said Done
+do Conversation
+expect text "claude: one","# Input 2","Reply with exactly: two","","# Output 2 Reply from Claude","","claude: two"]
+do Message field
+type x
+expect focus "value":"x"
+keys ctrl+a delete
 expect focus Message to Claude
 expect state Claude: ready

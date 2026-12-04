@@ -67,33 +67,9 @@ internal sealed partial class MainForm
             return null;
         }
 
-        var command = McpProtocol.Text(arguments["command"]);
-        if (McpOffer.Refusal(command) is { } refusal)
-        {
-            return new { error = refusal };
-        }
-
-        if (!ProcessRunning)
-        {
-            return new { error = "Claude Code is not running in this axClaude window: nothing to send the command to." };
-        }
-
-        if (Streams)
-        {
-            // stream-mode.md SM-5.6 (measured 2026-11-25): over the stream a ! line runs nothing and goes to the model as
-            // a message, so nothing is offered that could not be sent; the tool is told, and can tell the user what to
-            // run and where.
-            return new { error = "This axClaude window runs Claude Code over its stream, where a command cannot be sent for the user to run. Tell the user the command and that they can run it themselves, for example in axTerminal." };
-        }
-
-        if (_offers.Count + (_offerShown is null ? 0 : 1) >= McpOffer.MaxWaiting)
-        {
-            return new { error = $"{McpOffer.MaxWaiting} offered commands already wait for the user: end your turn so that they can be answered." };
-        }
-
-        _offers.Add(new Offer(client, command!.Trim(), McpProtocol.Text(arguments["reason"]), McpProtocol.Text(arguments["details"])));
-        ShowOfferWhenIdle();
-        return new { offered = true, next = McpOffer.Waiting };
+        // stream-mode.md SM-5.6: over the stream a ! line runs nothing, so nothing is offered that could not be sent; the
+        // tool is told, and can tell the user what to run and where.
+        return new { error = McpOffer.InAxClaude(McpProtocol.Text(arguments["command"]), ProcessRunning) };
     }
 
     /// <summary>

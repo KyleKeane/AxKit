@@ -24,7 +24,7 @@ internal sealed partial class MainForm
     // _streamModel; the window's own code asks Streams and calls what is here. In a window the screen feeds, nothing
     // here does anything.
 
-    /// <summary>An end of the stream's process this soon after its start is a start that failed (SM-9.3): the notice offers the screen.</summary>
+    /// <summary>An end of the stream's process this soon after its start is a start that failed (SM-9.3): a notice says so.</summary>
     private const int StreamEarlyEndMs = 5000;
 
     /// <summary>How long a Claude Code whose input was closed gets to end by itself before it is ended, as the pseudo console's two seconds.</summary>
@@ -43,9 +43,6 @@ internal sealed partial class MainForm
     protected override (string Title, string Filter, string Extension) RecordingFile => Streams
         ? ("Record Claude Code's stream", "Stream recording (*.jsonl)|*.jsonl|All files (*.*)|*.*", "jsonl")
         : base.RecordingFile;
-
-    /// <summary>The way back (SM-9.3), said under what went wrong.</summary>
-    private const string ScreenOfferWords = "You can open this folder with the screen instead, as axClaude has always worked: axClaude starts again on the same folder, and this window closes.";
 
     /// <summary>The Claude Code that runs over its stream; null when none does, and always in a window the screen feeds.</summary>
     private StreamHost? _stream;
@@ -139,7 +136,7 @@ internal sealed partial class MainForm
     /// Claude Code's error named its sign-in (<paramref name="named"/>), or it ended (<paramref name="endCode"/>, its
     /// exit code; null while it runs), <paramref name="early"/> right after its start: whether it is signed in is asked,
     /// once for a run. Not signed in, or not known after words that name the sign-in, the question to sign in follows,
-    /// and a sign-in after an end starts Claude Code again. Otherwise an end right after the start offers the way back
+    /// and a sign-in after an end starts Claude Code again. Otherwise an end right after the start is said in a notice
     /// (SM-9.3).
     /// </summary>
     private void CheckSignIn(bool named, int? endCode, bool early = false)
@@ -167,7 +164,7 @@ internal sealed partial class MainForm
                 }
                 else if (early && endCode is { } code)
                 {
-                    OfferScreen("Claude Code ended right after its start", $"Claude Code ended right after it was started over its stream (exit code {code}). The conversation shows what it wrote.");
+                    SayStreamFailed("Claude Code ended right after its start", $"Claude Code ended right after it was started (exit code {code}). The conversation shows what it wrote.");
                 }
             });
         });
@@ -703,19 +700,6 @@ internal sealed partial class MainForm
     /// its own for it (SM-5.7, SM-5.8): one sentence, the same for all, "/hooks is not yet supported in axKit".
     /// </summary>
     private void SayNotWithStream(string item) => Announce(EventKind.NotWithSource, $"{item} is not yet supported in axKit", true);
-
-    /// <summary>
-    /// A switch of the screen's alone, flipped in a window the stream feeds (SM-3.6): "Answer from a list off, for
-    /// windows the screen feeds; not used with the stream". The setting is kept; with the screen nothing is said, as
-    /// for every other switch.
-    /// </summary>
-    private void SayScreenSwitch(string item, bool on)
-    {
-        if (Streams)
-        {
-            Announce($"{MenuText.Plain(item)} {(on ? "on" : "off")}{ScreenSettingWords}", true);
-        }
-    }
 
     /// <summary>
     /// A slash command of Claude Code's screen alone, typed over the stream (SM-5.8, SPEC.md FR-16.7): typed bare, one
@@ -1312,8 +1296,8 @@ internal sealed partial class MainForm
 
     /// <summary>
     /// Claude Code ended by itself, every line it wrote before that taken: the process is stopped as any other, what
-    /// it wrote as errors on its way out is shown, the window says that Claude stopped as it does for the screen, and
-    /// an end right after the start offers the way back (SM-9.3).
+    /// it wrote as errors on its way out is shown, the window says that Claude stopped, and an end right after the
+    /// start is said in a notice (SM-9.3).
     /// </summary>
     private void StreamEnded(StreamHost host, int code)
     {
@@ -1334,7 +1318,7 @@ internal sealed partial class MainForm
 
         OnProcessExited(code);
         // What it wrote on its way out names the sign-in, or it ended right after its start: whether it is signed in
-        // is asked first (SM-6.2), and the way back is offered only when it is (SM-9.3).
+        // is asked first (SM-6.2), and the early end is said only when it is (SM-9.3).
         var named = said.Any(ClaudeCodeStream.AsksToSignIn);
         if (named || early)
         {
@@ -1345,7 +1329,7 @@ internal sealed partial class MainForm
     /// <summary>
     /// The questions' pipe gave up (SM-7.3; the 2026-11-21 audit found it silent): from then on the relay would answer
     /// every question no and the user would hear nothing of it, and the pipe's name would be free. Claude Code is
-    /// stopped, at once, and the window says why and offers the way back.
+    /// stopped, at once, and the window says why.
     /// </summary>
     private void StreamQuestionsLost(AskChannel channel)
     {
@@ -1360,66 +1344,21 @@ internal sealed partial class MainForm
         Log.Error("Stream: Claude Code stopped, since the questions' pipe was lost");
         _model.AddSystemLine(message);
         UpdateStatus();
-        OfferScreen("Claude Code was stopped", message);
+        SayStreamFailed("Claude Code was stopped", message);
     }
 
-    /// <summary>The stream was not started: the reason in the log and as a line of the conversation, and the notice that offers the way back (SM-9.3).</summary>
+    /// <summary>The stream was not started: the reason in the log, as a line of the conversation and in a notice (SM-9.3).</summary>
     private void StreamNotStarted(string message)
     {
         Log.Error(message);
         _model.AddSystemLine(message);
         UpdateStatus();
-        OfferScreen("Claude Code's stream did not start", message);
+        SayStreamFailed("Claude Code did not start", message);
     }
 
-    /// <summary>The way back is the switch (SM-9.3): a notice that says what went wrong and offers the same folder with the screen. Enter opens it, Escape stays.</summary>
-    private void OfferScreen(string title, string message) =>
-        ShowNotice(Notice.Ask(title, message + "\n" + ScreenOfferWords, "&Open with the screen", ReopenWithScreen, "&Stay in this window").ByItself());
-
-    /// <summary>
-    /// axClaude started again on this folder for the screen, as the window it is (its title, its model, hiding on
-    /// close: <see cref="StartupOptions.RestartArguments"/>, since 2026-11-27; until then with the folder alone, so
-    /// that axHelp's conversation came back as a plain window with another model), with the user's own arguments for
-    /// Claude Code, and this window closed, for good also when it hides on closing: two windows of one title would
-    /// both be the conversation its keeper looks for.
-    /// </summary>
-    private void ReopenWithScreen()
-    {
-        if (_folder is not { } folder)
-        {
-            return;
-        }
-
-        var restart = (_options with { Source = AppSettings.SourceScreen }).RestartArguments(folder, messageSent: false);
-        List<string> arguments = [.. restart.Skip(1)];
-        if (_claudeArgs is { } own)
-        {
-            arguments.Add("--");
-            arguments.AddRange(own);
-        }
-
-        WindowMenu.StartWith(restart[0], arguments);
-        EndForGood();
-    }
-
-    /// <summary>The words of the switch of the source (SM-9.1, G0).</summary>
-    private const string ScreenSwitchText = "&Feed axClaude from the screen (the way back)";
-
-    /// <summary>
-    /// Options, Feed axClaude from the screen (the way back) (SM-9.1, the gate G0): the setting, for the next axClaude
-    /// window, marked as the user's own choice, so that it holds (<see cref="AppSettings.ClaudeSourceChosen"/>). This
-    /// window keeps the source it was made for (SM-9.2), and the sentence says both, since the menu closes on the
-    /// choice and nothing else shows it.
-    /// </summary>
-    private void SetScreenSource(bool screen)
-    {
-        ChangeSettings<AppSettings>(s =>
-        {
-            s.ClaudeSource = screen ? AppSettings.SourceScreen : AppSettings.SourceStream;
-            s.ClaudeSourceChosen = true;
-        });
-        Announce($"Claude Code's {(screen ? "screen" : "stream")}, from the next axClaude window. This window keeps {(Streams ? "the stream" : "the screen")}", true);
-    }
+    /// <summary>What went wrong with Claude Code's start or its questions (SM-9.3): a plain notice that came by itself, Enter or Escape closes it.</summary>
+    private void SayStreamFailed(string title, string message) =>
+        ShowNotice(Notice.Plain(title, message).ByItself());
 
     /// <summary>Say the event sources in a window the stream feeds (SM-9.4): the source first, then its numbers.</summary>
     private string StreamSourceSaid() =>

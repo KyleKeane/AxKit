@@ -42,28 +42,28 @@ public sealed class StandInStartTests
 
     [Theory]
     // The line of axGIT's script 02 before the second look at 07535342: the real Claude Code.
-    [InlineData("start claude {temp}\\repo --source screen -- --model haiku --effort low", false)]
-    [InlineData("start claude {temp}\\repo --claude {temp}\\claude.cmd --source screen -- --model haiku", true)]
-    [InlineData("iffound  launch claude {temp}\\a --source stream", false)]
+    [InlineData("start claude {temp}\\repo -- --model haiku --effort low", false)]
+    [InlineData("start claude {temp}\\repo --claude {temp}\\claude.cmd -- --model haiku", true)]
+    [InlineData("iffound  launch claude {temp}\\a", false)]
     // A --claude after the bare -- is Claude Code's argument, not the window's.
-    [InlineData("start claude {temp}\\a --source screen -- --claude x.cmd", false)]
+    [InlineData("start claude {temp}\\a -- --claude x.cmd", false)]
     // The second look at 1efae85d, L4: the line as Run.Step reads it. Escapes filled in as ScriptLines.Filled fills them.
-    [InlineData("start claude {temp}\\a --source stream --claude\\u0020{temp}\\claude.cmd", true)]
-    [InlineData("start\\u0020claude {temp}\\a --source stream", false)]
+    [InlineData("start claude {temp}\\a --claude\\u0020{temp}\\claude.cmd", true)]
+    [InlineData("start\\u0020claude {temp}\\a", false)]
     // Every iffound in front taken away.
-    [InlineData("iffound iffound start claude {temp}\\a --source stream", false)]
-    [InlineData("iffound iffound start claude {temp}\\a --claude {temp}\\claude.cmd --source stream", true)]
+    [InlineData("iffound iffound start claude {temp}\\a", false)]
+    [InlineData("iffound iffound start claude {temp}\\a --claude {temp}\\claude.cmd", true)]
     // No verb: a folder, an option such as --project, or the bare -- is axClaude, as Dispatch decides.
-    [InlineData("start {temp}\\a --source stream", false)]
-    [InlineData("start {temp}\\a --claude {temp}\\claude.cmd --source stream", true)]
-    [InlineData("start --project {temp}\\a --source stream", false)]
+    [InlineData("start {temp}\\a", false)]
+    [InlineData("start {temp}\\a --claude {temp}\\claude.cmd", true)]
+    [InlineData("start --project {temp}\\a", false)]
     [InlineData("launch -- --model haiku", false)]
-    [InlineData("start CLAUDE {temp}\\a --source stream", false)]
+    [InlineData("start CLAUDE {temp}\\a", false)]
     // Quotes taken away, and a --claude with nothing in it is no stand-in.
-    [InlineData("start claude \"{temp}\\a b\" --claude \"{temp}\\claude.cmd\" --source stream", true)]
-    [InlineData("start claude {temp}\\a --claude \"\" --source stream", false)]
-    [InlineData("start claude {temp}\\a --claude \"  \" --source stream", false)]
-    [InlineData("start claude {temp}\\a --source stream --claude", false)]
+    [InlineData("start claude \"{temp}\\a b\" --claude \"{temp}\\claude.cmd\"", true)]
+    [InlineData("start claude {temp}\\a --claude \"\"", false)]
+    [InlineData("start claude {temp}\\a --claude \"  \"", false)]
+    [InlineData("start claude {temp}\\a --claude", false)]
     public void A_start_has_the_stand_in_only_by_the_windows_own_option(string line, bool standIn)
     {
         var start = ScriptStarts.Read(line)!;

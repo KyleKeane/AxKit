@@ -58,42 +58,16 @@ public class StartupOptionsTests
         Assert.Contains("--ai-tools", StartupOptions.Usage);
     }
 
-    /// <summary>docs/axClaude/stream-mode.md SM-9.1: the source of one start's window, by its option before the setting; the stream at first (the gate G0, 2026-12-01).</summary>
-    [Fact]
-    public void The_source_is_the_options_word_and_else_the_settings()
-    {
-        var screen = new AppSettings { ClaudeSource = AppSettings.SourceScreen, ClaudeSourceChosen = true };
-        var stream = new AppSettings { ClaudeSource = AppSettings.SourceStream };
-
-        Assert.Null(StartupOptions.Parse([Folder]).Source);
-        Assert.True(StartupOptions.Parse([Folder]).Streams(new AppSettings()));
-        Assert.False(StartupOptions.Parse([Folder]).Streams(screen));
-        Assert.True(StartupOptions.Parse([Folder]).Streams(stream));
-        Assert.True(StartupOptions.Parse([Folder, "--source", "stream"]).Streams(screen));
-        Assert.False(StartupOptions.Parse([Folder, "--source", "screen"]).Streams(stream));
-
-        // A word that is neither is refused, and so is the option without its word: a mistyped word starts nothing else.
-        Assert.Throws<ArgumentException>(() => StartupOptions.Parse([Folder, "--source", "Stream"]));
-        Assert.Throws<ArgumentException>(() => StartupOptions.Parse([Folder, "--source", "pipes"]));
-        Assert.Throws<ArgumentException>(() => StartupOptions.Parse([Folder, "--source"]));
-        Assert.Contains("--source", StartupOptions.Usage);
-    }
-
     /// <summary>
-    /// SM-9.1, SM-9.6: the setting chooses the stream unless the user chose the screen, in every copy, the Store's
-    /// included; a --source named for one start is followed over the setting.
+    /// Claude Code's stream is the one source: <c>--source</c> with its word, from an older restart line or shortcut,
+    /// is accepted and changes nothing, since an unknown option stops the start.
     /// </summary>
     [Fact]
-    public void The_setting_and_the_command_line_choose_the_source_in_every_copy()
+    public void The_source_option_is_accepted_with_its_word_and_changes_nothing()
     {
-        var stream = new AppSettings { ClaudeSource = AppSettings.SourceStream };
-        var screen = new AppSettings { ClaudeSource = AppSettings.SourceScreen, ClaudeSourceChosen = true };
-
-        Assert.True(StartupOptions.Parse([Folder]).Streams(stream));
-        Assert.True(StartupOptions.Parse([Folder]).Streams(new AppSettings()));
-        Assert.False(StartupOptions.Parse([Folder]).Streams(screen));
-        Assert.True(StartupOptions.Parse([Folder, "--source", "stream"]).Streams(screen));
-        Assert.False(StartupOptions.Parse([Folder, "--source", "screen"]).Streams(stream));
+        Assert.Equal(StartupOptions.Parse([Folder, "--title", "axHelp"]), StartupOptions.Parse([Folder, "--source", "screen", "--title", "axHelp"]));
+        Assert.Equal(StartupOptions.Parse([Folder]), StartupOptions.Parse([Folder, "--source", "stream"]));
+        Assert.DoesNotContain("--source", StartupOptions.Usage);
     }
 
     [Fact]
@@ -146,18 +120,13 @@ public class StartupOptionsTests
     [Fact]
     public void A_restart_starts_the_window_another_program_keeps_as_that_window()
     {
-        // axHelp's conversation names no source: the restart names none either, and the window takes axClaude's own.
         var kept = StartupOptions.Parse([Folder, "--title", "axHelp", "--model", "haiku", "--hide-on-close", "--hidden", "--ai-tools", "--message", "a picture"]);
         var restart = kept.RestartArguments(kept.Folder, messageSent: true);
         Assert.Equal(["claude", kept.Folder!, "--title", "axHelp", "--model", "haiku", "--hide-on-close", "--", "--continue"], restart);
 
         // Read again as a command line, it is the same window, on view and with an empty field.
         var again = StartupOptions.Parse([.. restart.Skip(1)]);
-        Assert.Equal((kept.Folder, "axHelp", "haiku", true, (string?)null), (again.Folder, again.Title, again.Model, again.HideOnClose, again.Source));
-
-        // A source the command line named comes back with the window.
-        var screen = StartupOptions.Parse([Folder, "--source", "screen"]);
-        Assert.Equal(["claude", screen.Folder!, "--source", "screen"], screen.RestartArguments(screen.Folder, messageSent: false));
+        Assert.Equal((kept.Folder, "axHelp", "haiku", true), (again.Folder, again.Title, again.Model, again.HideOnClose));
         Assert.False(again.Hidden);
         Assert.Null(again.Message);
         Assert.Equal(["--continue"], again.ClaudeArgs!);
@@ -169,19 +138,5 @@ public class StartupOptionsTests
         var plain = StartupOptions.Parse([Folder]);
         Assert.Equal(["claude", plain.Folder!], plain.RestartArguments(plain.Folder, messageSent: false));
         Assert.Equal(["claude"], plain.RestartArguments(null, messageSent: true));
-    }
-
-    /// <summary>
-    /// The way back from Claude Code's stream to its screen (stream-mode.md SM-9.3) starts the window again as the
-    /// window it is, for the other source: its title, its model and hiding on close come along (until 2026-11-27 the
-    /// folder alone did, and axHelp's conversation came back as a plain window with another model). The window's own
-    /// arguments for Claude Code follow it, which is the caller's to add.
-    /// </summary>
-    [Fact]
-    public void The_same_window_for_the_other_source_keeps_what_makes_it_that_window()
-    {
-        var stream = StartupOptions.Parse([Folder, "--title", "axHelp", "--model", "haiku", "--hide-on-close", "--source", "stream"]);
-        var screen = (stream with { Source = AppSettings.SourceScreen }).RestartArguments(stream.Folder, messageSent: false);
-        Assert.Equal(["claude", stream.Folder!, "--title", "axHelp", "--model", "haiku", "--hide-on-close", "--source", "screen"], screen);
     }
 }

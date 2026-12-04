@@ -789,7 +789,7 @@ internal sealed partial class MainForm
     }
 
     /// <summary>
-    /// Claude → Send queued messages now (<see cref="AxClaudeKeys.SendNow"/>): Claude's Ctrl+X Ctrl+S, which makes it take up a
+    /// Claude → Send queued messages now: Claude's Ctrl+X Ctrl+S, which makes it take up a
     /// message it holds without finishing the current step first (FR-2.8). The chord goes as two writes.
     /// </summary>
     private void SendNow()

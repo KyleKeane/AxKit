@@ -20,12 +20,12 @@ public sealed partial class HandKeyTests
         ["src/AxCalc/HelpText.cs"] = 3,
         ["src/AxClaude.Core/StartupOptions.cs"] = 1,
         ["src/AxClaude.Core/Transcript/SessionModel.cs"] = 1,
-        ["src/AxClaude/HelpText.cs"] = 25,
+        ["src/AxClaude/HelpText.cs"] = 23,
         ["src/AxClaude/MainForm.Model.cs"] = 1,
         ["src/AxClaude/MainForm.NewSession.cs"] = 1,
         ["src/AxClaude/MainForm.PutAway.cs"] = 1,
-        // Two of axKit's, and seven of Claude Code's own keys that the run's question names as what goes (MC-7.3a): Shift+Tab, Ctrl+X Ctrl+S, the Send key items. Not keys of axKit's tables.
-        ["src/AxClaude/MainForm.Ui.cs"] = 9,
+        // Two of axKit's; Claude Code's own keys that the run's question named (Ctrl+X Ctrl+S, the Send key items) went with the screen on 2026-12-04.
+        ["src/AxClaude/MainForm.Ui.cs"] = 2,
         ["src/AxClip/HelpText.cs"] = 1,
         ["src/AxDown/HelpText.cs"] = 5,
         ["src/AxGit/HelpText.cs"] = 7,

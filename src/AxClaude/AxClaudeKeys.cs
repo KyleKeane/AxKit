@@ -5,7 +5,7 @@ namespace AxClaude;
 
 /// <summary>
 /// axClaude's window-specific keys (SPEC.md §6.3; bundle AX-8). A key is changed here and nowhere else: the window's
-/// commands with their menu items, the Ctrl+O guard and the conversation's quick keys read this table, and the F1 text in <c>HelpText</c>
+/// commands with their menu items and the conversation's quick keys read this table, and the F1 text in <c>HelpText</c>
 /// names the same keys. The bundle-wide keys (F1, the controls, find, save, text size, the page and paragraph keys) are
 /// <c>AxKit.Forms.BundleKeys</c>; the collision test in <c>tests/AxKit.Tests</c> fails when a key here equals one of those
 /// or when a key appears twice.
@@ -20,8 +20,6 @@ public static class AxClaudeKeys
     public const Keys LatestResponse = ConsoleKeys.Latest;
     /// <summary>Interrupt Claude: I for interrupt, the same key as axTerminal's (AX-8.18 rule 2; Shift+Escape until 2026-11-26).</summary>
     public const Keys Interrupt = Keys.Control | Keys.I;
-    /// <summary>Send the queued messages now: another form of Ctrl+Enter, which sends (AX-8.18 rule 2; Ctrl+Shift+S until 2026-11-26).</summary>
-    public const Keys SendNow = Keys.Control | Keys.Shift | Keys.Return;
     /// <summary>Claude's next permission mode: P for permission (AX-8.18 rule 2; Ctrl+Shift+M until 2026-11-26, Ctrl+M being the music).</summary>
     public const Keys NextPermissionMode = Keys.Control | Keys.P;
     /// <summary>Ctrl+Alt with a quick key letter, from anywhere: every line of that kind from the caret's line to the end, spoken once (FR-5, D36).</summary>
@@ -47,9 +45,6 @@ public static class AxClaudeKeys
     /// <summary>What runs in the background, said on demand: the number, each agent's type and description (FR-7.10); F8, read with details (AX-8.18 rule 5; Ctrl+B until 2026-11-26).</summary>
     public const Keys BackgroundWork = Keys.F8;
 
-    /// <summary>D14: never sent to Claude; the key only says why.</summary>
-    public const Keys CtrlOGuard = Keys.Control | Keys.O;
-
     // The message field, and the conversation: Enter sends a message in the field and quotes the line in the
     // conversation; Escape is the guard in the field (D20) and clears the selection or returns to the field in the
     // conversation. Ctrl+Up and Ctrl+Down are the bundle's line keys in both, Ctrl+Shift with them its paragraph keys (FR-2.1, bundle AX-8.19); Send Up and Send Down
@@ -69,11 +64,8 @@ public static class AxClaudeKeys
     public const Keys ToolLine = Keys.T;
     public const Keys Paragraph = Keys.P;
     public const Keys Error = Keys.E;
-    public const Keys TurnSummary = Keys.D;
     public const Keys SystemLine = Keys.S;
     public const Keys Question = Keys.Q;
-    /// <summary>b and Shift+B: the records of the side questions asked with /btw, "btw: …" (FR-5; the user's ask of 2026-11-14).</summary>
-    public const Keys SideQuestion = Keys.B;
     public const Keys Bookmark = Keys.K;
     public const Keys BookmarkToggle = Keys.M;
     public const Keys LineNumber = Keys.L;
@@ -91,14 +83,12 @@ public static class AxClaudeKeys
         ("Go to the message field", GoToField),
         ("Go to the conversation", GoToConversation),
         ("Interrupt Claude", Interrupt),
-        ("Send queued messages now", SendNow),
         ("Next permission mode", NextPermissionMode),
         ("Latest response", LatestResponse),
         ("Read to the end: Ctrl+Alt with a quick key letter", ReadToEnd),
         ("Bookmark this line", BookmarkLine),
         ("New session", NewSession),
         ("Force Claude to restart", RestartClaude),
-        ("Ctrl+O guard", CtrlOGuard),
         ("Enter: send, or quote the line", Enter),
         ("Escape: the guard, clear the selection or go to the field", Escape),
         ("Copy the selection", CopySelection),
@@ -110,10 +100,8 @@ public static class AxClaudeKeys
         ("Tool line", ToolLine),
         ("Paragraph", Paragraph),
         ("Error", Error),
-        ("Turn summary", TurnSummary),
         ("System line", SystemLine),
         ("Question", Question),
-        ("btw", SideQuestion),
         ("Bookmark", Bookmark),
         ("Bookmark this line (m)", BookmarkToggle),
         ("Line number", LineNumber),
@@ -153,12 +141,9 @@ public static class AxClaudeKeys
             // Tool, tool output and thinking rows are never paragraphs, blank line in front or not: p is for the prose, t finds the tools.
             new(Paragraph, "paragraph", l => l.Text.Length > 0 && l.Kind is not (LineKind.Tool or LineKind.ToolError or LineKind.Thinking), Previous: (l, p) => p.Text.Length == 0 || l.Kind == LineKind.ClaudeReply, ReadsWhole: true),
             new(Error, "error", l => l.Kind is LineKind.Error or LineKind.Warning or LineKind.ToolError),
-            new(TurnSummary, "turn summary", l => l.Kind == LineKind.TurnSummary),
             new(SystemLine, "system line", l => l.Kind == LineKind.System),
-            // The app's record of each question Claude asked (D33): Claude redraws an answered question as its result.
+            // The app's record of each question Claude asked (D33).
             new(Question, "question", l => l.Kind == LineKind.Question),
-            // The app's record of each side question asked with /btw: a btw entry, not one of Claude's questions.
-            new(SideQuestion, "btw", l => l.Kind == LineKind.SideQuestion),
             BookmarkKey,
             new(HeadingLevel1, "heading level 1", l => l.HeadingLevel == 1),
             new(HeadingLevel2, "heading level 2", l => l.HeadingLevel == 2),

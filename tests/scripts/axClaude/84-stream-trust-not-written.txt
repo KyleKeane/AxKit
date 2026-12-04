@@ -10,7 +10,7 @@ mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
 allow error Settings could not be saved
 run attrib +r home\AxKit\consent.json
-start claude {temp}\st --claude {temp}\claude.cmd --source stream
+start claude {temp}\st --claude {temp}\claude.cmd
 
 # Check: A yes the consent file does not take starts Claude Code that once
 expect said Start Claude Code in this folder?
@@ -37,7 +37,7 @@ wait 2000
 
 # Check: A forget the consent file does not take is not said as done
 run attrib -r home\AxKit\consent.json
-start claude {temp}\st --claude {temp}\claude.cmd --source stream
+start claude {temp}\st --claude {temp}\claude.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab

@@ -450,40 +450,34 @@ mode each is simply absent, and the window says so where the user would look for
   window asks with its list all the same, and the word goes with the option when a conversation is chosen
   (2026-11-27; until then it stayed, a stray argument after the chosen id).
 
-## 9. The switch and the way back
+## 9. The one source
 
-- SM-9.1 **One setting**, `claudeSource`: `stream` (the default since the gate G0, 2026-12-01) or `screen`, and one
-  option of the command line (`--source screen|stream`) that names the source for one start, for the window scripts
-  and for the way back. As built since G0: the check item Options, Feed axClaude from the screen (the way back), in
-  Options itself, unchecked while the stream feeds axClaude, which says "Claude Code's screen, from the next axClaude
-  window. This window keeps the stream" (or "Claude Code's stream, ..."), and marks the choice as the user's own
-  (`claudeSourceChosen`): the screen holds only by that mark, so that a settings file written with the old default
-  `screen` is read as the stream. Until G0 the default was the screen and the switch was the check item Options,
-  Developer, Feed the next window from Claude Code's stream, beside the event sources; it moved to Options when the
-  stream became the default (`docs/axChatLocal/claude-code-source.md` section 4, G0). Every window script of axClaude names
-  its source on its start line, so that no script changes source with a default (`ScriptSourceTests`).
+- SM-9.1 **One source** since 2026-12-04: every axClaude window runs Claude Code over its stream. The setting
+  `claudeSource` is no longer read, and the option `--source` of the command line is accepted with its word and changes
+  nothing (`StartupOptionsTests`), so that an older restart line or shortcut still starts the window. From the gate G0
+  (2026-12-01) until then the stream was the default and the screen the way back, the check item Options, Feed
+  axClaude from the screen (the way back), with `claudeSourceChosen`; before G0 the screen was the default and the
+  switch was in Options, Developer (`docs/axChatLocal/claude-code-source.md` section 4, G0). The window scripts named
+  their source on their start lines until the screen's scripts were deleted.
 - SM-9.2 **One window, one source.** A window is made for its source and keeps it for as long as it is open: the
   model is made once, with the window, and nothing of an open window is rebuilt under the user (found while the
-  seam was built: the window base is handed its model as it is made). A change of the setting applies to the next
-  window of axClaude, and the window says so. The conversation is found again there by the session's id (SM-8.2,
-  SM-8.3).
-- SM-9.3 **The way back is the switch.** A stream source that fails to start, or whose process ends in the first
-  seconds, says so in a notice that offers to open the folder again with the screen source: axClaude started again
-  on the same folder for the screen, and this window closed. The new window is the window this one is, for the other
-  source: its title, its model and hiding on close come along (`StartupOptions.RestartArguments`, 2026-11-27; until
-  then the folder alone did, and axHelp's conversation came back as a plain window with another model), and this
-  window closes for good also when it hides on closing, so that one window of its title is left.
+  seam was built: the window base is handed its model as it is made). Since 2026-12-04 that model is always the
+  stream's. The conversation is found again in the next window by the session's id (SM-8.2, SM-8.3).
+- SM-9.3 **A failed start is said plainly** (since 2026-12-04). A stream source that fails to start, whose process
+  ends in the first seconds, or whose questions' pipe is lost, says so in a plain notice that came by itself, Enter or
+  Escape closes it: "Claude Code did not start", "Claude Code ended right after its start" (the code, and that the
+  conversation shows what it wrote) or "Claude Code was stopped", each with the line the conversation keeps
+  (`SayStreamFailed`; script 39). Until then the notice offered to open the folder again with the screen source.
 - SM-9.4 **Say the event sources** names the source in force. As built: in a window the stream feeds it says
   "Source: the stream. Claude Code runs. Lines read: 12. Of a kind not known: 1. Questions asked: 2." (or "is
   stopped"); in a window the screen feeds it says what it always said, which names the screen's own sources, so
   that no sentence of the screen source changed. Copy diagnostics names the source on a line of its own in both:
   "Source: the screen" or "Source: the stream", the latter with the stream's numbers under it.
-- SM-9.5 **axHelp's conversation** names no source: it is fed as every axClaude window is, by the setting (the stream
-  unless the user chose the screen, the Store's copy included, SM-9.6). axHelp trusts its own working folder
+- SM-9.5 **axHelp's conversation** names no source: it is fed by the stream as every axClaude window is, the Store's
+  copy included (SM-9.6). axHelp trusts its own working folder
   before it starts the conversation (SM-7.1, docs/axHelp/SPEC.md HE-2.1), so that a hidden window never waits on the
   folder's question.
-- SM-9.6 **The copy from the Microsoft Store** runs Claude Code over its stream as every other copy does, with the same
-  setting, switch and way back: the relay's file and the AI tools' file are written in the temporary folder
+- SM-9.6 **The copy from the Microsoft Store** runs Claude Code over its stream as every other copy does: the relay's file and the AI tools' file are written in the temporary folder
   (`AppPaths.ClaudeCodeFilesFolder`), which the package and Claude Code, a program outside it, see alike, and they name
   the package's console command (`PackageIdentity.ProgramPath`), which starts the relay and the AI tools' server inside
   the package, where they reach the window's pipes. What was measured is `docs/axKit/store-distribution.md` 3.4.

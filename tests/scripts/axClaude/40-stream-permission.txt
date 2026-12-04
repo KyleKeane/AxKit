@@ -10,7 +10,7 @@ file home\AxKit\axClaude.json {"interruptForQuestions":true,"workingMusic":false
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream tool %*
-start claude {temp}\st --claude {temp}\claude.cmd --source stream
+start claude {temp}\st --claude {temp}\claude.cmd
 
 # Goal: Say yes to Claude Code in this folder
 expect said Start Claude Code in this folder?

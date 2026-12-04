@@ -1,7 +1,7 @@
 # Workflow: Follow a turn of Claude Code's stream
 # Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
-# axClaude, docs/axClaude/stream-mode.md SM-4, SM-9 and SM-10.2 (2026-11-17): a window started with --source stream runs
-# Claude Code as one process of lines, with no screen. The stand-in's stream mode (tools/AxAutomate/StreamStandIn.cs)
+# axClaude, docs/axClaude/stream-mode.md SM-4, SM-9 and SM-10.2 (2026-11-17): the window runs Claude Code as one process
+# of lines, with no screen. The stand-in's stream mode (tools/AxAutomate/StreamStandIn.cs)
 # plays the recording of a real turn of Claude Code 2.1.327 (tests/fixtures/streams/turn.jsonl) and is moved on by what
 # the window writes. The window's first request is answered with the permission mode, which is what Ready waits for;
 # the message comes back, the reply follows, and the turn's end is Done, said by the window's own rule for a bell.
@@ -10,7 +10,7 @@ file home\AxKit\axClaude.json {"interruptForQuestions":true,"workingMusic":false
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
-start claude {temp}\st --claude {temp}\claude.cmd --source stream --record {temp}\stream.jsonl
+start claude {temp}\st --claude {temp}\claude.cmd --record {temp}\stream.jsonl
 # The folder's question comes first (stream-mode.md SM-7.1): Enter is no, so the yes is its own button.
 expect said Start Claude Code in this folder?
 wait 1500
@@ -46,14 +46,6 @@ run findstr /c:elapsedMs stream.jsonl.chunks.txt
 menu Say the event sources
 expect said Source: the stream. Claude Code runs.
 
-# Check: The way back to the screen is a switch of the Options menu
-# The setting is the stream in this run (the default since the gate G0), and this window was started for the stream:
-# the window keeps its source whatever the switch says of the next one.
-menu Feed axClaude from the screen (the way back)
-expect said Claude Code's screen, from the next axClaude window. This window keeps the stream
-menu Feed axClaude from the screen (the way back)
-expect said Claude Code's stream, from the next axClaude window. This window keeps the stream
-
 # Goal: Start a new session and send a message
 # Session, New session: the notice starts on the way this window was started, a new conversation; Enter starts it,
 # the stand-in plays the turn again, and a message goes and is answered.
@@ -81,7 +73,7 @@ close
 wait 2000
 mkdir two
 file two.cmd @"%AXKIT_STANDIN%" standin --stream two-turns %*
-start claude {temp}\two --claude {temp}\two.cmd --source stream
+start claude {temp}\two --claude {temp}\two.cmd
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab

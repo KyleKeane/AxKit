@@ -9,7 +9,7 @@ file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code",
 mkdir st
 mkdir st\.claude
 file st\.claude\settings.json {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"ping -n 4 127.0.0.1"}]}]}}
-start claude {temp}\st --source stream -- --model haiku --effort low --permission-mode default
+start claude {temp}\st -- --model haiku --effort low --permission-mode default
 
 # Goal: Start Claude Code in a folder with a slow start hook and hear Ready
 expect said Start Claude Code in this folder?

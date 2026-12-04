@@ -19,17 +19,8 @@ public sealed record StartupOptions(
     string? Title = null,
     string? Model = null,
     bool HideOnClose = false,
-    bool Hidden = false,
-    string? Source = null)
+    bool Hidden = false)
 {
-    /// <summary>
-    /// Whether this start's window is fed by Claude Code's stream (docs/axClaude/stream-mode.md SM-9.1): by
-    /// <c>--source</c> when it was given, else by the setting, which is the stream unless the user chose the screen
-    /// (the gate G0, 2026-12-01); the same in the copy of axKit from the Microsoft Store (SM-9.6).
-    /// </summary>
-    public bool Streams(AppSettings settings) =>
-        Source is not null ? AppSettings.IsStream(Source) : AppSettings.IsStream(settings.ClaudeSource);
-
     /// <summary>The window starts hidden (FR-9.6): only together with <see cref="HideOnClose"/> and a folder, since a hidden window that asks for a folder, or that nothing can bring back, serves nobody.</summary>
     public bool StartsHidden => Hidden && HideOnClose && Folder is not null;
 
@@ -37,9 +28,8 @@ public sealed record StartupOptions(
     /// The command line that starts this window again after Update and restart (FR-9.1): the verb alone without a
     /// folder; on <paramref name="folder"/> otherwise, with everything of this start that makes the window what
     /// it is, so that a window another program keeps (axHelp's conversation, FR-9.2, FR-9.6) comes back as that
-    /// window: its title, its model, hiding on close (the AI tools need nothing since 2026-11-26: every window gives
-    /// them while they are on, FR-9.7) and a source the command line named
-    /// (SM-9.1); and on the folder's conversation when a message was sent in this window. Never
+    /// window: its title, its model and hiding on close (the AI tools need nothing since 2026-11-26: every window gives
+    /// them while they are on, FR-9.7); and on the folder's conversation when a message was sent in this window. Never
     /// <c>--hidden</c> or <c>--message</c>: the window comes back on view, with nothing put into its field.
     /// </summary>
     public IReadOnlyList<string> RestartArguments(string? folder, bool messageSent)
@@ -68,12 +58,6 @@ public sealed record StartupOptions(
             arguments.Add("--hide-on-close");
         }
 
-        if (Source is not null)
-        {
-            arguments.Add("--source");
-            arguments.Add(Source);
-        }
-
         if (messageSent)
         {
             arguments.Add("--");
@@ -84,7 +68,7 @@ public sealed record StartupOptions(
     }
 
     public const string Usage = """
-        Usage: axKit claude [<folder>] [--project <folder>] [--claude <path>] [--cols N] [--rows N] [--no-ax] [--record <file.vt>] [--message <text>] [--title <text>] [--model <name>] [--hide-on-close [--hidden]] [--ai-tools] [--source screen|stream] [-- claude arguments]
+        Usage: axKit claude [<folder>] [--project <folder>] [--claude <path>] [--cols N] [--rows N] [--no-ax] [--record <file.vt>] [--message <text>] [--title <text>] [--model <name>] [--hide-on-close [--hidden]] [--ai-tools] [-- claude arguments]
                axclaude ...  the same, as the installed console command
 
           <folder>            the project folder (default: the current folder, or the last one used)
@@ -100,8 +84,6 @@ public sealed record StartupOptions(
           --ai-tools          accepted and changes nothing: every window gives Claude axKit's AI tools while
                               the user has them on (until 2026-11-26, only a window started with it)
           --no-ax             start Claude without --ax-screen-reader (testing only)
-          --source <name>     what feeds this window, stream or screen, in place of the setting (stream, the default,
-                              is Claude Code as one process read line by line; screen is the way back)
           -- ...              everything after -- goes to claude, for example -- --resume <id> or -- --permission-mode plan
                               (default: --continue, the last conversation in the folder; a bare -- starts a new one)
           --help, --version   this text, or the version
@@ -118,7 +100,6 @@ public sealed record StartupOptions(
         var noAx = false;
         var hideOnClose = false;
         var hidden = false;
-        string? source = null;
         int? columns = null;
         int? rows = null;
         List<string>? claudeArgs = null;
@@ -169,12 +150,9 @@ public sealed record StartupOptions(
                     // Accepted and changes nothing since 2026-11-26 (FR-9.7): every window gives the AI tools.
                     break;
                 case "--source":
-                    source = Next(args, ref i);
-                    if (source is not (AppSettings.SourceScreen or AppSettings.SourceStream))
-                    {
-                        throw new ArgumentException($"--source must be {AppSettings.SourceScreen} or {AppSettings.SourceStream}.");
-                    }
-
+                    // Accepted with its value and changes nothing: Claude Code's stream is the one source, and an older
+                    // restart line or shortcut that names one still starts the window.
+                    Next(args, ref i);
                     break;
                 default:
                     if (arg.StartsWith("--", StringComparison.Ordinal))
@@ -212,7 +190,7 @@ public sealed record StartupOptions(
             }
         }
 
-        return new StartupOptions(folder, claude, noAx, columns, rows, record, claudeArgs, message, title, model, hideOnClose, hidden, source);
+        return new StartupOptions(folder, claude, noAx, columns, rows, record, claudeArgs, message, title, model, hideOnClose, hidden);
     }
 
     private static string Next(string[] args, ref int i)

@@ -199,6 +199,21 @@ public static class McpOffer
     /// <summary>What the AI tool is told once the offer waits for the user: to end its turn, since the question shows only then.</summary>
     public const string Waiting = "The user will be asked in axClaude's window once your turn has ended, and hears the command whole, with your reason and details on request. Say in a few words what the command is for, then end your turn: on Yes it is sent as a ! line and what it prints joins the conversation; on No nothing is sent.";
 
+    /// <summary>
+    /// What an axClaude window answers an offer (stream-mode.md SM-5.6, measured 2026-11-25): the window runs Claude
+    /// Code over its stream, where a <c>!</c> line runs nothing and goes to the model as a message, so nothing is offered
+    /// that could not be sent. A command <see cref="Refusal"/> refuses is told why first, and a stopped Claude Code that
+    /// nothing runs; otherwise the tool is told to name the command to the user.
+    /// </summary>
+    public static string InAxClaude(string? command, bool claudeRuns) =>
+        Refusal(command) ?? (claudeRuns ? NotOverStream : NotRunning);
+
+    /// <summary>What the AI tool is told while Claude Code runs over its stream in the window.</summary>
+    public const string NotOverStream = "This axClaude window runs Claude Code over its stream, where a command cannot be sent for the user to run. Tell the user the command and that they can run it themselves, for example in axTerminal.";
+
+    /// <summary>What the AI tool is told while Claude Code does not run in the window.</summary>
+    public const string NotRunning = "Claude Code is not running in this axClaude window: nothing to send the command to.";
+
     /// <summary>What the AI tool is told when it runs outside axClaude: there is no window to ask in.</summary>
     public const string NoWindow = "This works only for a Claude Code that runs inside an axClaude window, and no axClaude window holds this session: ask the user to type the command themselves as a ! line.";
 }

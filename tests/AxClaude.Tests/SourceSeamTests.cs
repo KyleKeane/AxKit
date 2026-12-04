@@ -38,8 +38,9 @@ public sealed class SourceSeamTests
         var elsewhere = uses.Where(use => use.File != Maker).Select(use => use.ToString()).ToList();
         Assert.True(elsewhere.Count == 0, "The window knows ClaudeModel alone; the screen's SessionModel is named where the window makes it, in MainForm.cs (stream-mode.md SM-3.7): " + string.Join("; ", elsewhere));
 
-        // Three lines of MainForm.cs: the field of the machinery, the model made, and the field set.
-        Assert.Equal(3, uses.Count);
+        // Two lines of MainForm.cs: the field of the machinery and the field set. No screen's model is made since the
+        // stream became the one source; the field goes with the machinery beside the screen.
+        Assert.Equal(2, uses.Count);
     }
 
     [Fact]
@@ -83,15 +84,16 @@ public sealed class SourceSeamTests
     }
 
     [Fact]
-    public void One_model_is_made_by_the_source_the_start_names()
+    public void One_model_is_made_and_it_is_the_streams()
     {
-        // One window, one source (SM-9.2): the one line that makes a model makes the stream's or the screen's, by
-        // what the command line and the setting say, and nothing else in the window makes one.
+        // One window, one source (SM-9.2): Claude Code's stream is the one source, the one line that makes a model
+        // makes the stream's, and nothing else in the window makes one, the screen's least of all.
         var makes = CodeLines().Where(line => line.Code.Contains("new SessionModel(", StringComparison.Ordinal) || line.Code.Contains("new StreamModel(", StringComparison.Ordinal)).ToList();
         var made = Assert.Single(makes);
         Assert.Equal(Maker, made.File);
         // The Store's copy is made the same way (SM-9.6): no second rule for it.
-        Assert.Contains("options.Streams(settings) ? new StreamModel() : new SessionModel(", made.Code);
+        Assert.Contains("new StreamModel()", made.Code);
+        Assert.DoesNotContain("new SessionModel(", made.Code);
     }
 
     [Fact]

@@ -181,8 +181,7 @@ internal sealed partial class MainForm
     private string BackgroundWorkWords => BackgroundWork.Said(BackgroundNow, ProcessRunning ? _model.BackgroundAgents : [], ProcessRunning ? _model.BackgroundWorkflows : []);
 
     /// <summary>
-    /// Options, Background work (FR-7.10): the two sounds, the words, Claude Code's live progress rows in the
-    /// conversation, and the pause between the recurring chords.
+    /// Options, Background work (FR-7.10): the two sounds, the words, and the pause between the recurring chords.
     /// </summary>
     private ToolStripMenuItem CreateBackgroundMenu()
     {
@@ -194,17 +193,6 @@ internal sealed partial class MainForm
             FollowBackgroundChords();
         }));
         menu.DropDownItems.Add(Toggle("Sa&y background work as it starts and ends", _settings.SayBackgroundWork, v => ChangeSettings<AppSettings>(s => s.SayBackgroundWork = v)));
-        // The user's decision of 2026-11-15, "an option, hidden at first": the rows shown, never spoken. Applied to the
-        // screen as it stands at once (a frame end now, as the quiet timer gives one), not at Claude Code's next redraw.
-        // The stream draws no progress rows: there the switch says that it is the screen's (SayScreenSwitch, SM-3.6).
-        const string progressRows = "Show Claude Code's live &progress rows in the conversation";
-        menu.DropDownItems.Add(Toggle(progressRows, _settings.ShowProgressRows, v =>
-        {
-            ChangeSettings<AppSettings>(s => s.ShowProgressRows = v);
-            _model.ShowProgressRows = v;
-            _model.EndFrame();
-            SayScreenSwitch(progressRows, v);
-        }));
         menu.DropDownItems.Add(new ToolStripSeparator());
         _pauseItems = new ChoiceItems<int>(menu, BackgroundChords.PauseSeconds.Select(seconds => (seconds, PauseChoice(seconds))), _settings.BackgroundChordPauseSeconds, SetPauseSeconds);
         return menu;

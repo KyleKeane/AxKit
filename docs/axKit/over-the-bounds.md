@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-991 goals counted: 87 over four actions, 96 at four, 808 within three.
+821 goals counted: 69 over four actions, 81 at four, 671 within three.
 The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -43,49 +43,13 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 
 ## axClaude
 
-### Over four actions
-
-- **Use the axKit menu from a conversation: Close every window at once**, 12 actions (`tests/scripts/axClaude/13-axkit-menu.txt`): Ctrl+End; Type "more"; Alt+1 (Message field); Type "Use your Bash tool to run: pin..." and Enter; Close all windows (F1, its name and Enter: 2); Close the window (Alt+F4); Tab; Tab; Enter; Close the window (Alt+F4); Enter.
-- **Move through a reply by headings and quick keys: Quote two lines in a message and send it**, 11 actions (`tests/scripts/axClaude/04-headings.txt`): Alt+1 (Message field); Type "Reply with the single word ok."; Alt+2 (Conversation); Ctrl+Home; I; Enter; Alt+2 (Conversation); Ctrl+Home; C; Enter; Ctrl+Home, Down, Down (one move), Enter.
-- **Send Claude a message and hear the reply: Move through a message by paragraph**, 10 actions (`tests/scripts/axClaude/02-conversation.txt`): Type "one"; Shift+Enter; Shift+Enter; Type "two"; Shift+Enter; Type "three"; Shift+Enter; Shift+Enter; Type "four"; Ctrl+Home, Ctrl+Shift+Down, Ctrl+Shift+Down (one move).
-- **Answer Claude's questions and screens: Answer a question with several answers**, 8 actions (`tests/scripts/axClaude/12-questions.txt`): Alt+1 (Message field); Type "Use the AskUserQuestion tool o..." and Enter; Home, Down (one move), Enter; Home; Space; Down, Down (one move); Space; Enter.
-- **Answer Claude's questions and screens: Review answers before they go to Claude**, 8 actions (`tests/scripts/axClaude/12-questions.txt`): Review answers before they go to Claude (F1, its name and Enter: 2); Type "Use the AskUserQuestion tool o..." and Enter; Home, Down (one move), Enter; Home; Space; Enter; Home, Enter.
-- **Move through a reply by headings and quick keys: Go back to where you were before a jump**, 7 actions (`tests/scripts/axClaude/04-headings.txt`): Ctrl+Home; H; H; H; P; P; Backspace.
-- **Report a bug or an idea from a conversation: Send the report**, 7 actions (`tests/scripts/axClaude/16-report.txt`): Shift+Tab; Shift+Tab; Shift+Tab; Shift+Tab; Shift+Tab; Ctrl+Enter (Send the message); Escape.
-- **Answer Claude's questions and screens: Have questions come without interrupting speech**, 6 actions (`tests/scripts/axClaude/12-questions.txt`): Go to them at once, interrupting speech (F1, its name and Enter: 2); Alt+1 (Message field); Type "Write two sentences about gard..." and Enter; Alt+2 (Conversation); Home, Enter.
-- **Read the conversation while Claude is writing: Select lines of a reply and clear the selection**, 5 actions (`tests/scripts/axClaude/03-reading.txt`): Alt+2 (Conversation); Ctrl+Home; O; Down, Down, Shift+Down, Shift+Down (one move); Escape.
-- **Move through a reply by headings and quick keys: Find the next match from the message field**, 5 actions (`tests/scripts/axClaude/04-headings.txt`): Alt+1 (Message field); Ctrl+F (Find); Type "single word" and Enter; Alt+1 (Message field); F3 (Find next).
-- **Change Claude's project folder: Start a new session with arguments of your own**, 5 actions (`tests/scripts/axClaude/07-folder.txt`): Ctrl+N (New session); Down, Down (one move); Tab; Tab; Tab.
-- **Choose axClaude's speech, sounds and text: Hear each tool call as it starts**, 5 actions (`tests/scripts/axClaude/09-options.txt`): Speak replies: none (F1, its name and Enter: 2); Speak each tool call (F1, its name and Enter: 2); Type "Use the Bash tool to run: echo..." and Enter.
-- **Install Claude Code when it is missing: Hear the ways to install Claude Code**, 5 actions (`tests/scripts/axClaude/10-missing.txt`): Tab; Tab; Tab; Tab; Tab.
-- **Read a side answer and other information screens: Browse earlier side answers**, 5 actions (`tests/scripts/axClaude/14-side-answer.txt`): Type "/btw what is three plus three?..." and Enter; Tab; Tab; Enter; Escape.
-- **Choose which words axClaude says by itself: Turn the words Sent and Responding back on**, 5 actions (`tests/scripts/axClaude/17-what-is-spoken.txt`): "Sent" and "Queued" after a message (F1, its name and Enter: 2); "Responding" when a reply starts (F1, its name and Enter: 2); Type "Reply with the single word two..." and Enter.
-- **Choose which words axClaude says by itself: Keep reply lines with chosen words silent**, 5 actions (`tests/scripts/axClaude/17-what-is-spoken.txt`): Speak replies: all lines (F1, its name and Enter: 2); Words that keep a reply line silent (F1, its name and Enter: 2); Type "pelican; walrus" and Enter.
-- **Choose which words axClaude says by itself: Have every reply line spoken again**, 5 actions (`tests/scripts/axClaude/17-what-is-spoken.txt`): Words that keep a reply line silent (F1, its name and Enter: 2); Ctrl+A; Delete; Enter.
-- **Give Claude axKit's AI tools from the start: Turn on the AI tools and have Claude know them**, 5 actions (`tests/scripts/axClaude/60-ai-tools-at-start.txt`): axKit Tools can read this app (F1, its name and Enter: 2); Enter; Ctrl+Shift+R (Force Claude to restart); Enter.
-
 ### At four actions, over the ideal three
 
-- **Read the conversation while Claude is writing: Quote a line of a reply in your next message**, 4 actions (`tests/scripts/axClaude/03-reading.txt`): Alt+1 (Message field); Type "Write one paragraph of 120 wor..." and Enter; Alt+3 (Latest response); C.
-- **Move through a reply by headings and quick keys: Move through the conversation by headings**, 4 actions (`tests/scripts/axClaude/04-headings.txt`): Alt+2 (Conversation); Ctrl+Home; Backspace; H.
-- **Move through a reply by headings and quick keys: Hide the markers in the text**, 4 actions (`tests/scripts/axClaude/04-headings.txt`): Markers in the text (F1, its name and Enter: 2); Ctrl+Home; H.
-- **Move through a reply by headings and quick keys: Jump between replies, messages, tools, errors and system lines**, 4 actions (`tests/scripts/axClaude/04-headings.txt`): Ctrl+Home; O; R; Shift+R.
-- **Change the permission mode and interrupt Claude: Interrupt Claude from the menu or the message field**, 4 actions (`tests/scripts/axClaude/05-modes.txt`): Alt+1 (Message field); Type "Write a story of 1500 words ab..." and Enter; Ctrl+C (F1, its name and Enter: 2).
-- **Send messages while Claude is still working: Send a waiting message at once**, 4 actions (`tests/scripts/axClaude/06-queue.txt`): Alt+1 (Message field); Type "Use your Bash tool to run: pin..." and Enter; Type "Reply with the single word fou..." and Enter; Ctrl+Shift+Enter (Send queued messages now).
-- **Restart, stop and close a conversation: Restart Claude while it runs**, 4 actions (`tests/scripts/axClaude/08-lifecycle.txt`): Ctrl+Shift+R (Force Claude to restart); Escape; Ctrl+Shift+R (Force Claude to restart); Enter.
-- **Restart, stop and close a conversation: Decide whether to close the window while Claude works**, 4 actions (`tests/scripts/axClaude/08-lifecycle.txt`): Alt+F4; Tab; Tab; Escape. Not counted, the example: Type "Use your Bash tool to run: pin..."; Enter.
-- **Choose axClaude's speech, sounds and text: Have Claude's replies spoken**, 4 actions (`tests/scripts/axClaude/09-options.txt`): Speak replies: all lines (F1, its name and Enter: 2); Alt+1 (Message field); Type "Markdown only: ## Alpha, a fiv..." and Enter.
-- **Choose axClaude's speech, sounds and text: Show the time on Input and Output lines**, 4 actions (`tests/scripts/axClaude/09-options.txt`): Time stamps on Input and Output lines (F1, its name and Enter: 2); Alt+1 (Message field); Type "Reply with the single word sta..." and Enter.
-- **Answer Claude's questions and screens: Answer a question that follows a reply**, 4 actions (`tests/scripts/axClaude/12-questions.txt`): Alt+2 (Conversation); Ctrl+Tab (Switch between the view and the field); Ctrl+Tab (Switch between the view and the field); Home, Enter. Not counted, the example: Type "Write two sentences about gard..."; Enter.
-- **Agree to the reminder before Claude Code first starts: Agree to the reminder before Claude Code starts**, 4 actions (`tests/scripts/axClaude/15-consent.txt`): Tab; Enter; Space; Enter.
-- **Choose which words axClaude says by itself: Silence Claude's own notices**, 4 actions (`tests/scripts/axClaude/17-what-is-spoken.txt`): Ctrl+P (Next permission mode); Claude's own notices, such as "accept edits on" (F1, its name and Enter: 2); Ctrl+P (Next permission mode).
-- **Run a command Claude offers you: Read the explanation of an offered command**, 4 actions (`tests/scripts/axClaude/18-offered-command.txt`): Alt+2 (Conversation); Alt+1 (Message field); Enter; Enter.
-- **See Claude Code's events arrive, without Claude Code: Turn Claude Code's events off and on again**, 4 actions (`tests/scripts/axClaude/30-hooks-stand-in.txt`): Events from Claude Code's hooks (F1, its name and Enter: 2); Force Claude to restart (Ctrl+Shift+R); Enter.
 - **Follow a turn of Claude Code's stream: Start a new session and send a message**, 4 actions (`tests/scripts/axClaude/37-stream-turn.txt`): Message field (Alt+1); New session (Ctrl+N); Enter; Type "Say ok" and Enter.
 - **Answer Claude's own questions over Claude Code's stream: Choose Other and type your own answer**, 4 actions (`tests/scripts/axClaude/42-stream-questions.txt`): End, Enter; Escape; End, Enter; Type "teal" and Enter.
 - **Answer Claude's own questions over Claude Code's stream: Tick several answers of the second question**, 4 actions (`tests/scripts/axClaude/42-stream-questions.txt`): Space; Down, Down (one move); Space; Enter.
 - **Choose the model and the effort over Claude Code's stream: Choose the effort**, 4 actions (`tests/scripts/axClaude/50-stream-choices.txt`): Message field (Alt+1); Choose the effort (F1, its name and Enter: 2); Enter.
-- **Search the rules of Claude Code's permissions screen: Search the rules of the permissions screen**, 4 actions (`tests/scripts/axClaude/53-permissions-search.txt`): Type "/permissions" and Enter; End, Up (one move), Enter; Type "git" and Enter; Down.
+- **Read what a tool printed, over Claude Code's stream: Quote a line of the reply in your next message**, 4 actions (`tests/scripts/axClaude/57-stream-tool-output.txt`): Conversation (Alt+2); Ctrl+Home; C; Enter.
 
 ## axDown
 
