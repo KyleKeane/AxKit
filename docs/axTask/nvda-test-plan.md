@@ -339,3 +339,25 @@ long past and far ahead).
 7. Options, Sort by: Due date is there in Home and greyed among the lists. Choose it: "Sorted by due date"; the done
    item with the earliest date first, Sweep, which has no date, last. Alt+Up: "This list is sorted by due date; its
    order cannot be changed".
+
+## 14. Time estimates: what stands before a date (TK-4.13)
+
+The runner's script is `tests/scripts/axTask/31-timeline.txt`: Home's items have an Estimate, its hours a day are 4,
+and Write the novel, High, takes a million hours, so that Oil the hinge, due in 2099, is late on any day.
+
+1. Right on Home: the level and the line, then "1 item is due, 1 more is late on the timeline", once, in one stretch.
+2. Down to Oil the hinge: its line ends "late on the timeline". F8: "Oil the hinge, due 1 June 2099: estimate 2
+   hours, 1000000 hours of work before it. Due 1 June 2099, expected …: … days late." Listen that the long number
+   and the dates are read whole and the sentence is not cut. F8 on Buy paint, done: "Done: not on the timeline".
+3. Options, Sort by, Order of work: "Sorted by order of work"; Write the novel first, each line ending with its
+   expected day, Buy paint last. Alt+Up: "This list is sorted by order of work; its order cannot be changed". Back
+   to the list's own order.
+4. Ctrl+D: "Due item 1 of 2"; F7 reads the question, which starts "Late on the timeline: due 2 March 2020, expected
+   …". Down twice to Leave it, Enter: "Late item 2 of 2", Raise its priority to High first. Enter: "Oil the hinge,
+   Priority: High", then "Review done: 2 items". F8 on Oil the hinge now: "no work before it", days to spare.
+5. Left, Tab to the list's details, Down twice: "Hours of work a day, for the timeline, number, 4". Enter, type 30,
+   Enter: the refusal sound and "Hours of work a day, for the timeline: 30 is not a number of hours above 0 and at
+   most 24 …"; the file unchanged. Down: "Days worked", every day of the week. Enter, type `sunday, monday`, Enter:
+   "Days worked: …", and the file holds "Monday, Sunday".
+6. In Plain, whose items have no Estimate, Sort by has Order of work greyed, and F8 on Read says "No timeline: the
+   items of this list have no Estimate field".

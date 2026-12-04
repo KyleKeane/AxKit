@@ -2007,6 +2007,7 @@
         {"label": "Open in axJSON", "menu": "Context", "key": "ctrl+j", "also": [], "keyText": "Ctrl+J", "mark": "open", "keyOnly": false, "ai": true},
         {"label": "Open its form", "menu": "Context", "key": "enter", "also": [], "keyText": "Enter", "mark": "open", "keyOnly": false, "ai": true},
         {"label": "Read in full", "menu": "Context", "key": "f7", "also": [], "keyText": "F7", "mark": "read", "keyOnly": false, "ai": true},
+        {"label": "Read with details", "menu": "Context", "key": "f8", "also": [], "keyText": "F8", "mark": "read", "keyOnly": false, "ai": true},
         {"label": "Rename", "menu": "Context", "key": "f2", "also": [], "keyText": "F2", "mark": "change", "keyOnly": false, "ai": true},
         {"label": "Select or deselect", "menu": "Context", "key": "space", "also": [], "keyText": "Space", "mark": "change", "keyOnly": false, "ai": true},
         {"label": "Select to here", "menu": "Context", "key": "shift+space", "also": [], "keyText": "Shift+Space", "mark": "change", "keyOnly": false, "ai": true},

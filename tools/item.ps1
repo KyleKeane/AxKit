@@ -68,7 +68,22 @@
         tools\session-start.ps1's one line instead: "target dates: <title> 2027-01-31 (59 days); ...", the items past
         their date first (the earliest date first, so they are), each title shortened to 60 characters; it ends
         with "ok", or, while an item is past its date, with what to decide, and then the exit code is 1. Today's date
-        is not past. No item with a date: "target dates: none set: ok".
+        is not past. No item with a date: "target dates: none set: ok". Where the list has a timeline (below) with its
+        hours a day set, each dated item says its expected day too ("expected 2027-01-14, 17 days to spare", or "9 days
+        late"), and the -Summary line marks every item late on the timeline ("late on the timeline by 9 days") and is
+        then not ok, with what to decide: raise its priority, move its date, or cut what stands before it.
+
+    timeline
+        the open items in the order of work (axTask's timeline, docs/axTask/SPEC.md TK-4.13; AxTask.Core Timeline, in
+        this script's words, held to it by ItemScriptTests): by Priority, the list's first option first, those without one last, each
+        group in the list's own order (its configuration's "order" and "new items", the others by title as axTask
+        sorts them). They are laid end to end from today: each takes its Estimate in hours (an item without one takes
+        none, and is counted), each day holds the list's "hours a day" when it is one of its "days worked", nothing
+        otherwise (the list's details in list.json, written by a person: empty and every day at first). Each line: the
+        place, the title, the Priority, the estimate, and the day expected, "due 2027-01-31, expected 2027-01-14: 17
+        days to spare" or "9 days late" for a dated item; without the hours a day, the hours of work before it. The
+        last line is the sum, the count of items without an estimate and the two settings as they stand. No other
+        number takes part. It changes nothing. The list needs an Estimate field, a number.
 
     archive
         moves every done item into the top folder's Archive, in a list of the same name (Archive\priorities, with a
@@ -86,12 +101,13 @@
   .\tools\item.ps1 done -Name 'history says its length'
   .\tools\item.ps1 set -Name 'history says its length' -Field Due -Value 2027-01-31
   .\tools\item.ps1 list -Field Due
+  .\tools\item.ps1 timeline
   .\tools\item.ps1 ask -Text 'Copy the proposed settings file over .claude\settings.json.' -Name 'history says its length' -Kind Other
   .\tools\item.ps1 answered -Ask 'proposed settings file' -How 'session-start says guard: installed: ok'
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'set', 'release', 'list', 'archive', 'ask', 'asks', 'answered')][string]$Form,
+    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'set', 'release', 'list', 'timeline', 'archive', 'ask', 'asks', 'answered')][string]$Form,
     [string]$Title,
     [string]$App,
     [string]$Priority,
@@ -205,6 +221,249 @@ function Get-DaysLeft([int]$days) {
     return $words
 }
 
+# ---- The timeline (docs/axTask/SPEC.md TK-4.13; the maintainer, 2026-12-03: "start adding time estimates to the items
+# in the queue so we can have a sense of when things might push any deadlines past due") ----
+# AxTask.Core Timeline, in this script's words: ItemScriptTests lays one list by both and holds them to one result.
+# Nothing is compared but the estimates, the two settings of the list and the dates: no margin, no weight, no threshold.
+
+$invariantCulture = [Globalization.CultureInfo]::InvariantCulture
+$weekDays = @('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')
+
+# A value as a text: a text itself, a number as written (AxKit.Core FieldTypes.PlainText, in this script's words).
+function Get-PlainValue($held) {
+    if ($null -eq $held) { return '' }
+    if ($held -is [string]) { return $held }
+    if ($held -is [bool]) { return "$held".ToLowerInvariant() }
+    if ($held -is [System.IConvertible]) { return ([System.IConvertible]$held).ToString($invariantCulture) }
+    return "$held"
+}
+
+# A number of hours as a value holds it, a number or a text; $null for anything else.
+function Get-HoursValue($held) {
+    $hours = [decimal]0
+    if ($held -isnot [bool] -and [decimal]::TryParse((Get-PlainValue $held).Trim(), [Globalization.NumberStyles]::Float, $invariantCulture, [ref]$hours)) { return $hours }
+    return $null
+}
+
+# "3 hours", "1 hour", "2.5 hours".
+function Get-HoursText([decimal]$hours) {
+    if ($hours -eq 1) { return '1 hour' }
+    return $hours.ToString('0.############################', $invariantCulture) + ' hours'
+}
+
+# "17 days to spare", "1 day to spare", "no day to spare", "1 day late", "9 days late".
+function Get-SpareText([int]$days) {
+    if ($days -eq 0) { return 'no day to spare' }
+    if ($days -eq 1) { return '1 day to spare' }
+    if ($days -eq -1) { return '1 day late' }
+    if ($days -gt 0) { return "$days days to spare" }
+    return "$(-$days) days late"
+}
+
+# A detail of the list by its name, case aside (list.json, "details"); $null when it has none.
+function Get-ListDetail([string]$named) {
+    if ($null -eq $listConfig -or $null -eq $listConfig.details) { return $null }
+    $member = @($listConfig.details.PSObject.Properties | Where-Object { $_.Name -ieq $named }) | Select-Object -First 1
+    if ($null -eq $member) { return $null }
+    return $member.Value
+}
+
+# Whether the list's items have an Estimate, a number field: such a list has a timeline.
+function Test-ListTimeline {
+    if ($null -eq $listConfig) { return $false }
+    return @(@($listConfig.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq 'Estimate' -and "$($_.type)" -eq 'number' }).Count -gt 0
+}
+
+# The list's two settings: Hours (null while none is written), Days (the names, every day while none is written) and
+# Problem, what of them does not read, the first refusal; with a problem there are no days.
+function Get-TimelineSettings {
+    $problem = $null
+    $hours = $null
+    $hoursHeld = Get-ListDetail 'hours a day'
+    $hoursText = (Get-PlainValue $hoursHeld).Trim()
+    if ($hoursText) {
+        $read = Get-HoursValue $hoursHeld
+        if ($null -ne $read -and $read -gt 0 -and $read -le 24) { $hours = $read }
+        else { $problem = "Hours of work a day, for the timeline: $hoursText is not a number of hours above 0 and at most 24. Type the hours, such as 6 or 2.5, or empty for none" }
+    }
+
+    $days = $weekDays
+    $daysText = Get-PlainValue (Get-ListDetail 'days worked')
+    if ($daysText.Trim()) {
+        $named = @()
+        foreach ($part in $daysText.Split(',')) {
+            $word = $part.Trim()
+            $day = @($weekDays | Where-Object { $_ -ieq $word }) | Select-Object -First 1
+            if (-not $day) {
+                if (-not $problem) {
+                    $what = if ($word) { $word } else { 'an empty name' }
+                    $problem = "Days worked: $what is not a day of the week. Write the days with commas between them, such as Monday, Tuesday, Wednesday, or empty for every day"
+                }
+                $named = $weekDays
+                break
+            }
+            $named += $day
+        }
+        $days = @($weekDays | Where-Object { $named -contains $_ })
+    }
+
+    return [pscustomobject]@{ Hours = $hours; Days = $days; Problem = $problem }
+}
+
+# The two settings as they stand, for a last line.
+function Get-SettingsText($settings) {
+    if ($settings.Problem) { return "the timeline's settings do not read: $($settings.Problem)" }
+    $daysSaid = if ($settings.Days.Count -eq 7) { 'every day' } else { $settings.Days -join ', ' }
+    $hoursSaid = if ($null -eq $settings.Hours) { 'none set, so no day is expected' } else { $settings.Hours.ToString('0.############################', $invariantCulture) }
+    return "hours a day: $hoursSaid; days worked: $daysSaid (list.json, ""details"")"
+}
+
+# The comparer of axTask's order of names (AxKit.Core NaturalOrder: Windows' own StrCmpLogicalW).
+function Get-NaturalComparer {
+    if (-not ('AxKitItemScript.NaturalOrder' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System.Collections;
+using System.Runtime.InteropServices;
+namespace AxKitItemScript
+{
+    public sealed class NaturalOrder : IComparer
+    {
+        [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
+        private static extern int StrCmpLogicalW(string first, string second);
+
+        public int Compare(object x, object y) { return StrCmpLogicalW(x as string ?? string.Empty, y as string ?? string.Empty); }
+    }
+}
+'@
+    }
+    return New-Object AxKitItemScript.NaturalOrder
+}
+
+# The open items in the order of work: the list's own order (by name as axTask sorts names, then the configuration's
+# "order" and "new items", AxTask.Core ListOrder), then by Priority, the first option first, those without one last.
+# The places are sorted, never the objects (an array of PowerShell's objects may reach .NET as a copy).
+function Get-OrderOfWork($open) {
+    $items = [object[]]@($open)
+    if ($items.Count -lt 2) { return $items }
+    $names = [string[]]@($items | ForEach-Object { $one = $_.Title.Trim(); if ($one) { $one } else { [IO.Path]::GetFileNameWithoutExtension($_.File) } })
+    $places = [int[]]@(0..($items.Count - 1))
+    [Array]::Sort($names, $places, (Get-NaturalComparer))
+    $byName = @($places | ForEach-Object { $items[$_] })
+
+    $orderNames = @(@($listConfig.order) | Where-Object { $_ -is [string] })
+    if ($orderNames.Count -gt 0) {
+        $at = @{}
+        foreach ($one in $orderNames) { if (-not $at.ContainsKey($one)) { $at[$one] = $at.Count } }
+        $named = @($byName | Where-Object { $at.ContainsKey([IO.Path]::GetFileNameWithoutExtension($_.File)) })
+        $others = @($byName | Where-Object { -not $at.ContainsKey([IO.Path]::GetFileNameWithoutExtension($_.File)) })
+        if ($named.Count -gt 1) {
+            $keys = [int[]]@($named | ForEach-Object { $at[[IO.Path]::GetFileNameWithoutExtension($_.File)] })
+            $namedPlaces = [int[]]@(0..($named.Count - 1))
+            [Array]::Sort($keys, $namedPlaces)
+            $named = @($namedPlaces | ForEach-Object { $named[$_] })
+        }
+        $byName = if ("$($listConfig.'new items')" -ieq 'top') { @($others) + @($named) } else { @($named) + @($others) }
+    }
+
+    $priorityField = @($listConfig.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq 'Priority' -and "$($_.type)" -eq 'choice' } | Select-Object -First 1
+    $options = @(if ($null -ne $priorityField) { @($priorityField.options) | ForEach-Object { "$_" } })
+    $rankKeys = New-Object System.Collections.Generic.List[string]
+    for ($i = 0; $i -lt $byName.Count; $i++) {
+        $held = "$(Get-ItemValue $byName[$i].Document 'Priority')"
+        $rank = [int]::MaxValue
+        for ($o = 0; $o -lt $options.Count; $o++) { if ($options[$o] -ieq $held) { $rank = $o; break } }
+        $rankKeys.Add($rank.ToString('D10') + "`t" + $i.ToString('D10'))
+    }
+    $keys = $rankKeys.ToArray()
+    $workPlaces = [int[]]@(0..($byName.Count - 1))
+    [Array]::Sort($keys, $workPlaces, [StringComparer]::Ordinal)
+    return [object[]]@($workPlaces | ForEach-Object { $byName[$_] })
+}
+
+# The open items laid end to end from today in the order of work, each with its estimate, the hours before it and
+# through it, the items before it without an estimate, the day expected (with the hours a day set and the settings
+# reading) and its Due; Spare is the days from the day expected to the date, below 0 late.
+function Get-Timeline($settings) {
+    $open = @(Get-ListItems $Lists | Where-Object { -not (Get-ItemValue $_.Document 'Done') })
+    $ordered = Get-OrderOfWork $open
+    $withDays = ($null -ne $settings.Hours) -and -not $settings.Problem
+    $day0 = (Get-Date).Date
+    $total = [decimal]0
+    $without = 0
+    $worked = [decimal]0
+    $day = $day0.AddDays(-1)
+    $started = $false
+    $ended = $false
+    $lastDay = [datetime]::MaxValue.Date
+    $laid = New-Object System.Collections.Generic.List[object]
+    foreach ($one in $ordered) {
+        $before = $total
+        $withoutBefore = $without
+        $estimate = Get-HoursValue (Get-ItemValue $one.Document 'Estimate')
+        if ($null -ne $estimate -and $estimate -ge 0) { $total += $estimate } else { $estimate = $null; $without++ }
+        $expected = $null
+        if ($withDays) {
+            # The calendar's last day ends the days: more hours than fit before it have no day.
+            while (-not $ended -and (-not $started -or $worked -lt $total)) {
+                if ($day -ge $lastDay) { $ended = $true; break }
+                $day = $day.AddDays(1)
+                if ($settings.Days -contains $day.DayOfWeek.ToString()) { $worked += $settings.Hours }
+                $started = $true
+            }
+            if ($started -and $worked -ge $total) { $expected = $day }
+        }
+
+        $held = Get-ItemValue $one.Document 'Due'
+        $dueText = if ($held -is [datetime]) { $held.ToString('yyyy-MM-dd', $invariantCulture) } else { "$held".Trim() }
+        if ($dueText.Length -gt 10) { $dueText = $dueText.Substring(0, 10) }
+        $due = [datetime]::MinValue
+        $hasDue = [datetime]::TryParseExact($dueText, 'yyyy-MM-dd', $invariantCulture, [Globalization.DateTimeStyles]::None, [ref]$due)
+        $spare = $null
+        if ($hasDue -and $null -ne $expected) { $spare = [int]($due.Date - $expected).TotalDays }
+        $laid.Add([pscustomobject]@{ Item = $one; Estimate = $estimate; Before = $before; Through = $total; WithoutBefore = $withoutBefore; Expected = $expected; Due = $(if ($hasDue) { $due.Date } else { $null }); Spare = $spare })
+    }
+    return , $laid.ToArray()
+}
+
+# The words of a dated item's place: "expected 2027-01-14, 17 days to spare"; empty without a day expected.
+function Get-ExpectedText($place) {
+    if ($null -eq $place -or $null -eq $place.Expected) { return '' }
+    $text = "expected $($place.Expected.ToString('yyyy-MM-dd', $invariantCulture))"
+    if ($null -ne $place.Spare) { $text += ", $(Get-SpareText $place.Spare)" }
+    return $text
+}
+
+if ($Form -eq 'timeline') {
+    if ($null -eq $listConfig) { Refuse 'the list has no configuration that reads (list.json, format axkit-list 2), so the fields of its items are not known.' }
+    if (-not (Test-ListTimeline)) { Refuse "the list's items have no Estimate field, a number (list.json, ""item fields""): add it there, and the timeline lays the items by it." }
+    $settings = Get-TimelineSettings
+    $laid = Get-Timeline $settings
+    $hasPriority = @(Get-ItemFieldTitles $listConfig) -contains 'Priority'
+    $place = 0
+    foreach ($one in $laid) {
+        $place++
+        $parts = @()
+        if ($hasPriority) {
+            $priorityHeld = "$(Get-ItemValue $one.Item.Document 'Priority')".Trim()
+            $parts += if ($priorityHeld) { $priorityHeld } else { 'no priority' }
+        }
+        $parts += if ($null -ne $one.Estimate) { Get-HoursText $one.Estimate } else { 'no estimate' }
+        if ($null -eq $one.Expected) {
+            $parts += if ($one.Before -eq 0) { 'no work before it' } else { "$(Get-HoursText $one.Before) of work before it" }
+        } elseif ($null -ne $one.Due) {
+            $parts += "due $($one.Due.ToString('yyyy-MM-dd', $invariantCulture)), expected $($one.Expected.ToString('yyyy-MM-dd', $invariantCulture)): $(Get-SpareText $one.Spare)"
+        } else {
+            $parts += "expected $($one.Expected.ToString('yyyy-MM-dd', $invariantCulture))"
+        }
+        Write-Host "$place. $($one.Item.Title): $($parts -join ', ')"
+    }
+    $sum = if ($laid.Count -gt 0) { $laid[$laid.Count - 1].Through } else { [decimal]0 }
+    $unestimated = @($laid | Where-Object { $null -eq $_.Estimate }).Count
+    $late = @($laid | Where-Object { $null -ne $_.Spare -and $_.Spare -lt 0 }).Count
+    Write-Host "Priorities list, $($laid.Count) open item(s) in the order of work, $(Get-HoursText $sum) of work, $unestimated without an estimate, $late late on the timeline; $(Get-SettingsText $settings)"
+    exit 0
+}
+
 if ($Form -eq 'new') {
     foreach ($needed in @(@('Title', $Title), @('App', $App), @('Priority', $Priority), @('Where', $Where), @('Notes', $Notes))) {
         if (-not "$($needed[1])".Trim()) { Refuse "a new item needs -$($needed[0])." }
@@ -276,6 +535,16 @@ if ($Form -eq 'list') {
             $ordered = @($places | ForEach-Object { $ordered[$_] })
         }
 
+        # The timeline (TK-4.13): where the list has one and the date is its Due, each item's place on it, by its file.
+        $placeOf = @{}
+        $withDays = $false
+        if ($spelledDate -ieq 'Due' -and (Test-ListTimeline)) {
+            $timelineSettings = Get-TimelineSettings
+            $withDays = ($null -ne $timelineSettings.Hours) -and -not $timelineSettings.Problem
+            foreach ($laidOne in (Get-Timeline $timelineSettings)) { $placeOf[$laidOne.Item.File] = $laidOne }
+        }
+        $lateCount = @($ordered | Where-Object { $null -ne $placeOf[$_.Item.File] -and $null -ne $placeOf[$_.Item.File].Spare -and $placeOf[$_.Item.File].Spare -lt 0 }).Count
+
         $pastCount = @($ordered | Where-Object { $_.Days -lt 0 }).Count
         if ($Summary) {
             if ($ordered.Count -eq 0) {
@@ -285,8 +554,17 @@ if ($Form -eq 'list') {
             $named = @($ordered | ForEach-Object {
                 $one = $_.Item.Title.Trim().TrimEnd('.')
                 if ($one.Length -gt 60) { $one = $one.Substring(0, 57).TrimEnd() + '...' }
-                "$one $($_.Date) ($(Get-DaysLeft $_.Days))"
+                $lateBy = $placeOf[$_.Item.File]
+                $lateWords = ''
+                if ($null -ne $lateBy -and $null -ne $lateBy.Spare -and $lateBy.Spare -lt 0) {
+                    $lateWords = if ($lateBy.Spare -eq -1) { '; late on the timeline by 1 day' } else { "; late on the timeline by $(-$lateBy.Spare) days" }
+                }
+                "$one $($_.Date) ($(Get-DaysLeft $_.Days)$lateWords)"
             })
+            if ($lateCount -gt 0) {
+                Write-Host "target dates: $($named -join '; '): decide: raise its priority, move its date, or cut what stands before it (tools\item.ps1 timeline)"
+                exit 1
+            }
             if ($pastCount -gt 0) {
                 Write-Host "target dates: $($named -join '; '): decide: raise its priority or move its date (tools\item.ps1 set)"
                 exit 1
@@ -302,9 +580,12 @@ if ($Form -eq 'list') {
                 $holds = "$(Get-ItemValue $one.Item.Document $shown)".Trim()
                 $parts += if ($holds) { "$shown $holds" } else { "no $($shown.ToLowerInvariant())" }
             }
+            $expectedWords = Get-ExpectedText $placeOf[$one.Item.File]
+            if ($expectedWords) { $parts += $expectedWords }
             Write-Host "$($parts -join ', '): $($one.Item.Title)"
         }
-        Write-Host "Priorities list, $($ordered.Count) open item(s) with a $spelledDate date, $pastCount past"
+        $lateSaid = if ($withDays) { ", $lateCount late on the timeline" } else { '' }
+        Write-Host "Priorities list, $($ordered.Count) open item(s) with a $spelledDate date, $pastCount past$lateSaid"
         exit 0
     }
 

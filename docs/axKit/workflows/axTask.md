@@ -988,3 +988,50 @@ Starts with: Open axTask with the folder tasks.
 
 1. Choose the menu item Due date, Options, Sort by.
     You hear: Sorted by due date.
+
+## See what stands before a date on the timeline
+
+Starts with: Open axTask with the folder tasks.
+
+### Hear which items are late on the timeline as a list opens
+
+1. Press Right.
+    You hear: Home, 5 items, Buy paint, done. 1 item is due, 1 more is late on the timeline.
+2. Press Down twice.
+
+### Hear where an item stands with F8
+
+1. Press F8 (Read with details; Context menu).
+    You hear: Oil the hinge, due 1 June 2099: estimate 2 hours, 1000000 hours of work before it. Due 1 June 2099, expected.
+
+### Put a list's items in the order of work
+
+1. Choose the menu item Order of work, Options, Sort by.
+    You hear: Sorted by order of work.
+
+### Review the due items and those late on the timeline
+
+1. Press Ctrl+D (Review due items; Actions menu).
+2. Press F7 (Read in full; Context menu).
+    You hear: Late on the timeline: due 2 March 2020, expected.
+3. Press Down twice.
+4. Press Enter twice.
+    You hear: Oil the hinge, Priority: High.
+    You hear: Review done: 2 items.
+
+### Set the hours of work a day in the list's details
+
+1. Press Enter.
+2. Press Ctrl+A (Select all; Actions menu).
+3. Type "6".
+4. Press Enter.
+    You hear: Hours of work a day, for the timeline.
+
+### Set the days worked in the list's details
+
+1. Press Down.
+2. Press Enter.
+3. Press Ctrl+A (Select all; Actions menu).
+4. Type "sunday, monday".
+5. Press Enter.
+    You hear: Days worked.

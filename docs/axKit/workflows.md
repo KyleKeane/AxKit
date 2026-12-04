@@ -1173,6 +1173,13 @@ Steps and keys: `docs/axKit/workflows/axTask.md` (in Claude's working folder: `w
     - Hear how many items are due as a list opens
     - Review the due items one at a time
     - Put a list's items in the order of their dates
+29. **See what stands before a date on the timeline**
+    - Hear which items are late on the timeline as a list opens
+    - Hear where an item stands with F8
+    - Put a list's items in the order of work
+    - Review the due items and those late on the timeline
+    - Set the hours of work a day in the list's details
+    - Set the days worked in the list's details
 
 ## axTemplate
 

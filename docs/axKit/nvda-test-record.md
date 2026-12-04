@@ -877,6 +877,20 @@ and `15-axclip-door-history.txt` play them on the hidden desktop; nothing was he
 7. By ear, axClaude: Quote this line in the message, run by a tool, is asked first and its question says "nothing yet;
    it puts this line into the field, which your next Enter sends: ...".
 
+## Owed: axTask's time estimates, the timeline and what is late on it (2026-12-03)
+
+In a list whose items have an Estimate, the open items are laid end to end in the order of work; an item expected
+after its date is late on the timeline: its line ends so, the list counts it as it opens, F8 (Read with details) says
+where an item stands, Sort by, Order of work, and Review due items asks about it too; the list's details show "Hours
+of work a day, for the timeline" and "Days worked" (`docs/axTask/SPEC.md` TK-4.13). Played on the hidden desktop by
+`tests/scripts/axTask/31-timeline.txt`; nothing was heard. Still owed:
+
+1. By ear, in axTask, the test plan's section 14 step 2: F8's sentence heard whole, the long number of hours and the
+   two dates not cut, and NVDA's own reading of the line not over it.
+2. By ear, step 4: the question of a late item, F7 reading "Late on the timeline: …" before the item, and the title
+   "Late item 2 of 2".
+3. By ear, step 5: the refusal of 30 hours heard with its sound, and the focus still on the field after it.
+
 ## Owed: the lock-down of axKit Tools, its questions and refusals (2026-12-03)
 
 A program that comes through axKit Tools does without a question only what views the window and what Ctrl+Z undoes

@@ -3,7 +3,7 @@
 Written by `tools/key-map.ps1` from `docs/axKit/window-commands.json`, `src/AxKit.Forms/BundleKeys.cs` and
 `docs/axKit/key-families.json`; never edit it by hand. Every key of every window and what it does in each app.
 
-The inventory holds 1200 commands with a key in 19 apps, on 156 different keys, counting the
+The inventory holds 1201 commands with a key in 19 apps, on 156 different keys, counting the
 second keys some commands answer. 68 keys have one meaning wherever they are; 88 have several.
 26 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
 are window keys, each in its window's own table.
@@ -167,6 +167,19 @@ Window key, in axAutomate, axDown, axFile, axGIT, axHelp, axJSON, axMedia, axPas
 - axGIT: Open repository.
 - axHelp: Open the last screenshot in axPreview.
 
+### F8
+
+Window key, in axAutomate, axCalc, axChatLocal, axClaude, axFile, axStart, axTask and axTerminal. 8 meanings.
+
+- axFile and axStart: Information.
+- axCalc: Answer in other bases.
+- axTask: Read with details.
+- axTerminal: Say current folder.
+- axChatLocal: Say the details.
+- axFile: The favorite's folder.
+- axAutomate: The last run's report.
+- axClaude: What runs in the background.
+
 ### F6
 
 Bundle key, in axAutomate, axCalc, axChatLocal, axClaude, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal. 7 meanings.
@@ -226,18 +239,6 @@ Bundle key, in axAutomate, axCalc, axChatLocal, axClaude, axClip, axMCP, axMedia
 - axProcess: Summary.
 - axMedia: What is playing.
 - axTerminal: What is running.
-
-### F8
-
-Window key, in axAutomate, axCalc, axChatLocal, axClaude, axFile, axStart and axTerminal. 7 meanings.
-
-- axFile and axStart: Information.
-- axCalc: Answer in other bases.
-- axTerminal: Say current folder.
-- axChatLocal: Say the details.
-- axFile: The favorite's folder.
-- axAutomate: The last run's report.
-- axClaude: What runs in the background.
 
 ### Tab
 

@@ -1,0 +1,125 @@
+# Workflow: See what stands before a date on the timeline
+# axTask, docs/axTask/SPEC.md TK-4.13 (the maintainer, 2026-12-03: "start adding time estimates to the items in the
+# queue so we can have a sense of when things might push any deadlines past due"): in a list whose items have an
+# Estimate, the open items are laid end to end in the order of work, by priority; one expected after its date is late
+# on the timeline, which its line says, the list says as it opens, F8 says with the day expected, and the review asks
+# about. The dates are long past or far ahead and the novel takes a million hours, so that the script means the same on
+# any day; the days it names are checked by the words around them.
+file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":"","hours a day":4},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Priority","type":"choice","value":"","options":["High","Normal","Low"]},{"title":"Due","type":"date","value":""},{"title":"Estimate","type":"number","value":""}],"actions":[]}
+file "tasks\Home\Buy paint.json" {"schema":"list.json","Title":"Buy paint","Done":true,"Priority":"High","Due":"","Estimate":3}
+file "tasks\Home\Fix the tap.json" {"schema":"list.json","Title":"Fix the tap","Done":false,"Priority":"Low","Due":"2020-03-02","Estimate":1}
+file "tasks\Home\Oil the hinge.json" {"schema":"list.json","Title":"Oil the hinge","Done":false,"Priority":"Normal","Due":"2099-06-01","Estimate":2}
+file "tasks\Home\Sweep.json" {"schema":"list.json","Title":"Sweep","Done":false,"Priority":"","Due":"","Estimate":""}
+file "tasks\Home\Write the novel.json" {"schema":"list.json","Title":"Write the novel","Done":false,"Priority":"High","Due":"","Estimate":1000000}
+file tasks\Plain\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Due","type":"date","value":""}],"actions":[]}
+file "tasks\Plain\Read.json" {"schema":"list.json","Title":"Read","Done":false,"Due":""}
+start task {temp}\tasks
+expect focus Your lists, heading level 1
+keys down
+expect focus Home, list, 5 items
+
+# Goal: Hear which items are late on the timeline as a list opens
+# Write the novel, High, comes first in the order of work and takes a million hours: Oil the hinge, due in 2099, is
+# late on the timeline though not due; Fix the tap is due, its date long past.
+keys right
+expect said Home, 5 items, Buy paint, done. 1 item is due, 1 more is late on the timeline
+keys down down
+expect focus Oil the hinge, due 1 June 2099, late on the timeline
+
+# Goal: Hear where an item stands with F8
+do Read with details
+expect said ! Oil the hinge, due 1 June 2099: estimate 2 hours, 1000000 hours of work before it. Due 1 June 2099, expected
+# Check: F8 on a done task says it is not on the timeline
+keys up up
+expect focus Buy paint, done
+do Read with details
+expect said ! Buy paint, done. Done: not on the timeline
+
+# Goal: Put a list's items in the order of work
+# Options, Sort by, Order of work: High first, then Normal, Low and none, each line ending with its expected day; the
+# done task last.
+menu Order of work, Options, Sort by
+expect said ! Sorted by order of work
+expect list "items":["Write the novel, expected
+expect list late on the timeline","Fix the tap, overdue since 2 March 2020, expected
+expect list late on the timeline","Sweep, expected
+expect list "Buy paint, done"]
+# Check: The order of work cannot be changed by a move
+keys alt+up
+expect said This list is sorted by order of work; its order cannot be changed
+menu The list's own order, Options, Sort by
+expect said ! Sorted by the list's own order
+
+# Goal: Review the due items and those late on the timeline
+# Fix the tap is due and late; Oil the hinge is late alone. Each question says first how late the item is.
+do Review due items
+expect state "notice":"Due item 1 of 2"
+expect focus Raise its priority to Normal
+keys f7
+expect said Late on the timeline: due 2 March 2020, expected
+keys down down
+expect focus Leave it
+keys enter
+expect state "notice":"Late item 2 of 2"
+expect focus Raise its priority to High
+# A notice an answer opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
+keys enter
+expect said Oil the hinge, Priority: High
+expect said Review done: 2 items
+expect state "notice":null
+run findstr /l /c:"\"Priority\": \"High\"" "tasks\Home\Oil the hinge.json"
+# Check: Raised to High, the item comes before the novel and is in time
+type o
+expect focus Oil the hinge, due 1 June 2099
+refuse focus late on the timeline
+do Read with details
+expect said ! Oil the hinge, due 1 June 2099: estimate 2 hours, no work before it. Due 1 June 2099, expected
+
+# Check: The list's details hold the two settings of the timeline under their names
+keys left
+expect focus Home, list, 5 items
+keys tab
+expect focus Section, text, empty
+keys down down
+expect focus Hours of work a day, for the timeline
+
+# Goal: Set the hours of work a day in the list's details
+keys enter
+keys ctrl+a
+type 6
+# A field that Enter opens holds its Enter for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
+keys enter
+expect said ! Hours of work a day, for the timeline
+run findstr /l /c:"\"hours a day\": 6" "tasks\Home\list.json"
+# Check: More hours than a day has are refused, and the hours stay as they were
+keys enter
+keys ctrl+a
+type 30
+wait 1100
+keys enter
+expect said Hours of work a day, for the timeline: 30 is not a number of hours above 0 and at most 24
+run findstr /l /c:"\"hours a day\": 6" "tasks\Home\list.json"
+
+# Goal: Set the days worked in the list's details
+keys down
+expect focus Days worked
+keys enter
+keys ctrl+a
+type sunday, monday
+wait 1100
+keys enter
+expect said ! Days worked
+run findstr /l /c:"\"days worked\": \"Monday, Sunday\"" "tasks\Home\list.json"
+# Check: Escape leaves the details
+keys escape
+
+# Check: A list whose items have no Estimate has no timeline
+keys down
+expect focus Plain, list, 1 item
+keys right
+expect focus Read
+refuse commands Order of work, Options, Sort by
+do Read with details
+expect said ! Read. No timeline: the items of this list have no Estimate field

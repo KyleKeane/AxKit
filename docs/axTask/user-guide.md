@@ -79,6 +79,28 @@ is not done and its Due is today or before: nothing else is compared.
 - **Options, Sort by, Due date** puts the items with a date first, the earliest first, and those without after them.
   It is there in a list whose items have a Due, and in a smart list.
 
+## Time estimates: what stands before a date
+
+An item's **Estimate** is the hours of work you think it takes; a list made in axTask has the field next to Due. axTask
+never guesses one: an item without an estimate takes no time, and you are told how many such items stand before one.
+
+- **The timeline.** The items not done are put in the **order of work**: by Priority, the first choice first and those
+  without a priority last, each group in the list's own order. They are laid end to end from today, each taking its
+  estimate, each day holding your hours of work. An item with a Due is **late on the timeline** when the day it is
+  expected to be finished is after its date. Nothing else is compared.
+- **Your hours.** The timeline has days once you say how many hours of work a day holds. On the list, in the detail
+  pane: **Hours of work a day, for the timeline**, a number such as 6 or 2.5, empty at first; and **Days worked**,
+  the days that count, with commas between them, every day at first: "Monday, Tuesday, Wednesday, Thursday, Friday".
+  Without the hours you get the sums of hours, and nothing is called late.
+- **F8** on an item reads it with its details: its estimate, the work before it, and the day it is expected, with
+  its date: "Due 31 January 2027, expected 14 January 2027: 17 days to spare", or "9 days late".
+- **Options, Sort by, Order of work** puts the items in that order, each line ending with its expected day,
+  "expected 14 January". In any order, an item late on the timeline ends with "late on the timeline".
+- As a list opens, the items late on the timeline are counted after the due ones: "2 items are due, 1 more is late on
+  the timeline". **Review due items** (Ctrl+D) asks about them too, with the same answers, saying first how late it
+  is: "Late on the timeline: due 31 January 2027, expected 9 February 2027: 9 days late." Raising an item's
+  priority puts it earlier in the order of work, so the review works the timeline out again before each question.
+
 ## Selecting several items
 
 The arrow keys choose the item you are on, as always. To act on several items at once, select them first. The keys
@@ -141,7 +163,7 @@ Ctrl+E, the detail pane, and an action that opens something or runs a program.
 In the navigator:
 
 - Ctrl+N adds an item to the list shown: a row "New item" opens where it will stand, with a box to type its title
-  in, as F2 renames; Enter adds it, Escape drops it. It gets the fields of its list: Done, Start and Due in a list made by
+  in, as F2 renames; Enter adds it, Escape drops it. It gets the fields of its list: Done, Start, Due and Estimate in a list made by
   axTask, or the ones you wrote into the list's configuration ("The fields of a list", below).
 - At the end of a new item's title, a date fills its Due field and a word after an exclamation mark its Priority:
   "Buy milk tomorrow !high" adds "Buy milk", due tomorrow, priority High. A date can be 2026-12-01, today,
@@ -466,7 +488,7 @@ Each menu with its commands and their keys, as the window lists them:
 - **Session**: Exit (Alt+F4); Refresh (F5); Top folder.
 - **Actions**: Add Done to every item; Deselect all (Ctrl+Shift+A); New item (Ctrl+N); New list (Ctrl+Shift+N); New smart list; Remove Done from every item; Review due items (Ctrl+D); Select all (Ctrl+A); Stop the running action; Undo (Ctrl+Z).
 - **Navigation**: All tasks (Alt+0); Find in every list (Ctrl+Shift+F); Next section (Ctrl+Shift+Down); Previous section (Ctrl+Shift+Up).
-- **Context**: A heading: nothing to act on; Approve this report; Archive (Delete); Clear fields; Decline this report; Done or not done (Ctrl+Enter); Edit the list's configuration (Ctrl+J); History; Move down in the list (Alt+Down); Move to a list (Ctrl+M); Move to section (Ctrl+M); Move to the bottom of the list (Alt+Page Down); Move to the top of the list (Alt+Page Up); Move up in the list (Alt+Up); Open in axJSON (Ctrl+J); Open its form (Enter); Read in full (F7); Rename (F2); Select or deselect (Space); Select to here (Shift+Space); Set fields; Show in axFile (Ctrl+E); Actions of this list (Later (Ctrl+2), No actions in this list, Priority high (Ctrl+1), Read the last output).
+- **Context**: A heading: nothing to act on; Approve this report; Archive (Delete); Clear fields; Decline this report; Done or not done (Ctrl+Enter); Edit the list's configuration (Ctrl+J); History; Move down in the list (Alt+Down); Move to a list (Ctrl+M); Move to section (Ctrl+M); Move to the bottom of the list (Alt+Page Down); Move to the top of the list (Alt+Page Up); Move up in the list (Alt+Up); Open in axJSON (Ctrl+J); Open its form (Enter); Read in full (F7); Read with details (F8); Rename (F2); Select or deselect (Space); Select to here (Shift+Space); Set fields; Show in axFile (Ctrl+E); Actions of this list (Later (Ctrl+2), No actions in this list, Priority high (Ctrl+1), Read the last output).
 - **Options**: Add a project folder; Approval passphrase; Check for updates at start; Edit app keys file; Filter; Hide done tasks (Ctrl+H); Keep a history of changes in this list; Keep a log of events; New items at the top of this list; Open the sounds folder; Developer (Open settings file); Sort by (Name, The list's own order); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say new line, Smaller text (Ctrl+Minus), Sound on headings, Windows text size); Theme (Edit theme file, Reload theme, Theme on).
 - Keys without a menu item: Ctrl+1 (Action key 1); Ctrl+2 (Action key 2); Ctrl+3 (Action key 3); Ctrl+4 (Action key 4); Ctrl+5 (Action key 5); Ctrl+6 (Action key 6); Ctrl+7 (Action key 7); Ctrl+8 (Action key 8); Ctrl+9 (Action key 9); Ctrl+Shift+1 (Action key Shift+1); Ctrl+Shift+2 (Action key Shift+2); Ctrl+Shift+3 (Action key Shift+3); Ctrl+Shift+4 (Action key Shift+4); Ctrl+Shift+5 (Action key Shift+5); Ctrl+Shift+6 (Action key Shift+6); Ctrl+Shift+7 (Action key Shift+7); Ctrl+Shift+8 (Action key Shift+8); Ctrl+Shift+9 (Action key Shift+9); Escape (Back from the search); Enter (Change the field); Space (Check the field); Ctrl+Delete (Clear the filter); Delete (Delete); Ctrl+F (Find in the list); F3 (Find next); Shift+F3 (Find previous); Ctrl+Page Up (First item of the section); Right (Into the list); Ctrl+Page Down (Last item of the section); Alt+Down (Move the item down); Alt+Page Down (Move the item to the bottom of its section); Alt+Page Up (Move the item to the top of its section); Alt+Up (Move the item up); Shift+Alt+Down (Move the section down); Shift+Alt+Page Up (Move the section first); Shift+Alt+Page Down (Move the section last); Shift+Alt+Up (Move the section up); Ctrl+1 (Next heading level 1); Ctrl+2 (Next heading level 2); Ctrl+3 (Next heading level 3); Enter (Open); Right (Open it where it lives); Enter (Open the file in axJSON); Ctrl+Shift+1 (Previous heading level 1); Ctrl+Shift+2 (Previous heading level 2); Ctrl+Shift+3 (Previous heading level 3); F7 (Read in full); F2 (Rename); Space (Select or deselect); Shift+Space (Select to here); Shift+Home (Select to the first item); Shift+End (Select to the last item); Shift+Down (Select to the next item); Shift+Up (Select to the previous item); Ctrl+Tab (Switch between the navigator and the detail pane); Shift+F10 (The Context menu); Shift+F10 (The field's menu); Right (The next value of the field); Left (The previous value of the field); Tab (To the detail pane); Tab (To the navigator); Left (Up a level).
 - **Window**, **axKit** and **Help**: the menus of the bundle, the same in every axKit window; the axKit guide describes them, and F1, the command palette, lists every key and command. Options ends with the settings of all of axKit.
@@ -494,7 +516,7 @@ F1 lists every key, after a short section, "How the keys go", on the rules of th
 
 ## Filter and sort
 
-Options, Filter (Alt+O, then F) shows only what has a text in its name: type part of a name, Enter, and the list holds only those rows and says so in its name, "Home, 4 items, filter tap, 1 shown". An empty text clears the filter, and so does Ctrl+Delete in the list; going into another list drops it. Options, Sort by puts the list in the order of its names, in the order of its Due dates (in a list whose items have one, and in a smart list), or back in its own order. Both are the same in every list of axKit's navigators, and neither changes anything that is stored.
+Options, Filter (Alt+O, then F) shows only what has a text in its name: type part of a name, Enter, and the list holds only those rows and says so in its name, "Home, 4 items, filter tap, 1 shown". An empty text clears the filter, and so does Ctrl+Delete in the list; going into another list drops it. Options, Sort by puts the list in the order of its names, in the order of its Due dates (in a list whose items have one, and in a smart list), in the order of work (in a list whose items have an Estimate), or back in its own order. Both are the same in every list of axKit's navigators, and neither changes anything that is stored.
 
 ## About
 

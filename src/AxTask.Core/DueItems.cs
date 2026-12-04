@@ -21,8 +21,24 @@ public static class DueItems
     public static bool IsDue(ItemDocument item, DateOnly today) =>
         !TaskRules.IsDone(item) && TaskRules.Due(item) is { } due && due <= today;
 
-    /// <summary>What a list says as it opens with due items: "1 item is due", "3 items are due".</summary>
-    public static string Said(int count) => count == 1 ? "1 item is due" : $"{count} items are due";
+    /// <summary>
+    /// What a list says as it opens with due items, and with items late on the timeline that are not due yet (TK-4.13):
+    /// "1 item is due", "3 items are due", "1 item is late on the timeline", "2 items are due, 1 more is late on the
+    /// timeline".
+    /// </summary>
+    public static string Said(int count, int late = 0)
+    {
+        var due = count == 1 ? "1 item is due" : $"{count} items are due";
+        if (late == 0)
+        {
+            return due;
+        }
+
+        var verb = late == 1 ? "is" : "are";
+        return count == 0
+            ? $"{(late == 1 ? "1 item" : $"{late} items")} {verb} late on the timeline"
+            : $"{due}, {late} more {verb} late on the timeline";
+    }
 
     /// <summary>
     /// The places of items in the order of their dates (Sort by, Due date): those with a date first, the earliest

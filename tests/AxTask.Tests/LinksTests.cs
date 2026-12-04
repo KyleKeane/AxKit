@@ -55,8 +55,8 @@ public sealed class LinksTests : IDisposable
     public void ACheckComesAndGoes()
     {
         Assert.Empty(TaskRules.TemplateOf(ListConfig.New([])));
-        Assert.Equal(3, TaskRules.TemplateOf(null).Count);
-        Assert.Equal(["Done", "Due"], TaskRules.TemplateWithDone(TaskRules.TemplateWithDone(TaskRules.DefaultTemplate, false).Where(f => f.Title != "Start").ToList(), true).Select(f => f.Title));
+        Assert.Equal(4, TaskRules.TemplateOf(null).Count);
+        Assert.Equal(["Done", "Due", "Estimate"], TaskRules.TemplateWithDone(TaskRules.TemplateWithDone(TaskRules.DefaultTemplate, false).Where(f => f.Title != "Start").ToList(), true).Select(f => f.Title));
 
         // The switch is the configuration's alone (AF-13.3): the item's file is the same before and after, its Done
         // kept while the list is plain and shown again when the list is a checklist again.

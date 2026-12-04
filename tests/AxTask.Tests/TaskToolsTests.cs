@@ -102,7 +102,7 @@ public sealed class TaskToolsTests : IDisposable
         // A value the list's configuration does not name would be kept in the file and shown to no one (AF-11.3).
         var (item, refused) = TaskTools.NewItem("Call the dentist", TaskRules.DefaultTemplate, [new("Notes", "Ask about Tuesday")], Today);
         Assert.Null(item);
-        Assert.Equal("Notes is not a field of this list. Its fields: Done, Start, Due.", refused);
+        Assert.Equal("Notes is not a field of this list. Its fields: Done, Start, Due, Estimate.", refused);
         Assert.Equal("Notes is not a field of this list: its items have only a title.", TaskTools.NewItem("Milk", [], [new("Notes", "x")], Today).Refused);
         Assert.StartsWith("schema is not a field of this list", TaskTools.NewItem("Milk", [], [new("schema", "other.json")], Today).Refused);
     }
@@ -158,7 +158,7 @@ public sealed class TaskToolsTests : IDisposable
         var item = TaskTools.ItemOf(new ItemFile(@"D:\Tasks\Home\Fix the tap.json", flat, config, flat.ToText()));
         Assert.Equal("Fix the tap", item["title"]!.GetValue<string>());
         Assert.False(item["done"]!.GetValue<bool>());
-        Assert.Equal("protected", item["fields"]![4]!["value"]!.GetValue<string>());
+        Assert.Equal("protected", item["fields"]![5]!["value"]!.GetValue<string>());
         Assert.DoesNotContain("hunter2", item.ToJsonString(), StringComparison.Ordinal);
         // A value the list does not name is kept in the file and is no field given.
         Assert.DoesNotContain("Sprint", item.ToJsonString(), StringComparison.Ordinal);

@@ -1004,6 +1004,7 @@ every window" or under a heading that names the windows without it; under an app
 - Open in axJSON. Menu: Context. Key: Ctrl+J. Mark: open.
 - Open its form. Menu: Context. Key: Enter. Mark: open.
 - Read in full. Menu: Context. Key: F7. Mark: read.
+- Read with details. Menu: Context. Key: F8. Mark: read.
 - Rename. Menu: Context. Key: F2. Mark: change.
 - Select or deselect. Menu: Context. Key: Space. Mark: change.
 - Select to here. Menu: Context. Key: Shift+Space. Mark: change.

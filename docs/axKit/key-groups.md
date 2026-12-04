@@ -135,6 +135,7 @@ The keys:
 - F7, axTerminal: What is running.
 - F8, axFile and axStart: Information.
 - F8, axCalc: Answer in other bases.
+- F8, axTask: Read with details.
 - F8, axTerminal: Say current folder.
 - F8, axChatLocal: Say the details.
 - F8, axFile: The favorite's folder.

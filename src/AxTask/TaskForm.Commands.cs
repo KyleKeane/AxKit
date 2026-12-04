@@ -994,14 +994,31 @@ public sealed partial class TaskForm
         }
         else if (source.List is { } list)
         {
-            // A list's details: each one that changed, into its configuration; the rest of the file as it was.
+            // A list's details: each one that changed, into its configuration; the rest of the file as it was. The two
+            // settings of the timeline (TK-4.13) are shown under names that say what to type and written under their
+            // own, checked first: a refusal writes nothing.
             foreach (var field in changed.Fields)
             {
                 var before = shown.IndexOf(field.Title);
-                if (before < 0 || !JsonNode.DeepEquals(shown.Fields[before].Value, field.Value))
+                if (before >= 0 && JsonNode.DeepEquals(shown.Fields[before].Value, field.Value))
                 {
-                    list = list.WithDetail(field.Title, field.Value);
+                    continue;
                 }
+
+                if (Timeline.DetailOfTitle(field.Title) is { } setting)
+                {
+                    var (value, refused) = Timeline.SettingValue(setting, field.Value);
+                    if (refused is not null)
+                    {
+                        Refuse(refused);
+                        return;
+                    }
+
+                    list = list.WithDetail(setting, value);
+                    continue;
+                }
+
+                list = list.WithDetail(field.Title, field.Value);
             }
 
             text = list.ToText();

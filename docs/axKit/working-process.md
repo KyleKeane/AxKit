@@ -191,7 +191,11 @@ field's name with `tools/item.ps1 set -Name <words> -Field <key> -Value <value>`
 options, a date 2027-01-31; `docs/axTask/forms-framework.md` AF-15), never by editing the file. An item's Due is its
 target date (`docs/axKit/road-to-6.md` section 5): `tools/item.ps1 list -Field Due` reads the dated open items, the
 earliest first, and the session's start says them in one line, which asks for a decision while one is past its date:
-raise its priority or move its date, with `set`. The commit does the marking (the user's
+raise its priority or move its date, with `set`. An item's Estimate is its hours of work, written by the coordinator
+at a person's word (`set -Field Estimate -Value 3`; a builder's round with its look counts as three hours), never
+guessed by a tool: `tools/item.ps1 timeline` lays the open items end to end in the order of work by the list's hours a
+day and days worked (axTask's timeline, `docs/axTask/SPEC.md` TK-4.13), and the session's line names every item late
+on it and asks for a decision: raise its priority, move its date, or cut what stands before it. The commit does the marking (the user's
 wish of 2026-11-13, so that it never depends on memory): every commit message names its item on a line of its own,
 `Item: <words of the item's title>` for work on it, `Item done: <words>` for the commit that finishes it, or `Item:
 none, <the reason>` for upkeep that belongs to no item; the commit-msg hook (`tools/hooks/commit-msg`,

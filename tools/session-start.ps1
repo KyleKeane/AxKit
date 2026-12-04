@@ -19,8 +19,8 @@
   push, no deletion, admins included; asked with gh api, read only) and whether Claude Code's settings run the guard
   tools\hooks\claude-guard.ps1 (the hard blocks of 2026-12-03, docs/axKit/working-process.md). A sixth follows them:
   the asks of the maintainer still open (tools\item.ps1 asks -Summary, docs/axKit/working-process.md section 4); and a
-  seventh, the target dates of the priorities list's open items, not ok while one is past its date (tools\item.ps1
-  list -Field Due -Summary).
+  seventh, the target dates of the priorities list's open items, not ok while one is past its date or late on the
+  timeline, expected after it by the estimates of the work before it (tools\item.ps1 list -Field Due -Summary).
 
   It commits nothing and pushes nothing, here or beside; what it changes is what a fetch changes, the remote-tracking
   branches of this repository and of the two beside it. Run twice, it says the same twice. Without the network it says
@@ -268,7 +268,8 @@ if ($asksCheck.Code -eq 0 -and $asksLine.Count -eq 1) {
 # ---- 1f. the target dates ----
 # An item of the priorities list may carry a date it is meant to be done by, its Due (the maintainer, 2026-12-02: "help
 # flag up things that are time sensitive and request an update"). The line is tools\item.ps1's own (list -Field Due
-# -Summary), as it is: every dated open item with its days, and not ok while one is past its date.
+# -Summary), as it is: every dated open item with its days, and not ok while one is past its date or late on the
+# timeline (docs/axTask/SPEC.md TK-4.13: the open items laid end to end by their estimates; tools\item.ps1 timeline).
 
 $datesCheck = Invoke-Check 'item.ps1' @('list', '-Field', 'Due', '-Summary')
 $datesLine = @($datesCheck.Lines | Where-Object { $_ -match '^target dates: ' } | Select-Object -First 1)

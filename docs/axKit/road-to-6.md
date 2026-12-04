@@ -465,8 +465,16 @@ its Priority; `tools/session-start.ps1` says them in one line, "target dates: <t
 ok while one is past its date ("decide: raise its priority or move its date (tools\item.ps1 set)"). In axTask
 (`docs/axTask/SPEC.md` TK-4.12) a list says as it opens how many of its items are due, today or before; Actions,
 Review due items (Ctrl+D) asks of each whether its priority rises, its date moves or it is left; Sort by, Due date
-puts the list in the order of its dates. Still to come: the time estimates and the timeline, which say which dates
-the work before them will miss.
+puts the list in the order of its dates. The time estimates and the timeline (the maintainer, 2026-12-03: "start
+adding time estimates to the items in the queue so we can have a sense of when things might push any deadlines past
+due"; `docs/axTask/SPEC.md` TK-4.13): an item's Estimate is its hours of work, written by a person, never guessed;
+the list's details hold its hours of work a day and its days worked. The open items are laid end to end from today in
+the order of work (Priority, then the list's order), and an item expected after its date is late on the timeline.
+`tools\item.ps1 timeline` prints the order of work with each item's expected day ("due 2027-01-31, expected
+2027-01-14: 17 days to spare"), `list -Field Due` adds the expected day to each dated item, and the session's line
+names every item late on the timeline, not ok then: "decide: raise its priority, move its date, or cut what stands
+before it (tools\item.ps1 timeline)". In axTask, F8 on an item says where it stands, Sort by, Order of work puts the
+list in that order, a late item's line says so, and the review asks about it.
 
 Dated items (each date is its item's Due, written with the set command above; the table follows the items, as
 `tools\item.ps1 list -Field Due` reads them):

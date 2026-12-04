@@ -50,7 +50,7 @@ public sealed class FolderTests : IDisposable
         Assert.False(home.Earlier);
         Assert.Null(home.ConfigProblem);
         // An item is read through its list's configuration: its Title, then the list's fields in the list's order.
-        Assert.Equal(["Title", "Done", "Start", "Due"], home.Items[0].Document.Fields.Select(field => field.Title));
+        Assert.Equal(["Title", "Done", "Start", "Due", "Estimate"], home.Items[0].Document.Fields.Select(field => field.Title));
         Assert.Equal(FieldTypes.Date, home.Items[0].Document.Fields[3].Type);
         Assert.Null(home.Items[0].ConfigProblem);
         Assert.Empty(home.Items[0].Kept);
@@ -384,7 +384,7 @@ public sealed class FolderTests : IDisposable
         // A value the list's configuration does not name is kept, and named in one line (AF-11.3, AF-11.4).
         File.WriteAllText(tap, """{ "schema": "list.json", "Title": "Fix the tap", "Done": false, "Sprint": "November" }""");
         var item = ItemFolder.ReadItem(tap)!;
-        Assert.Equal(["Title", "Done", "Start", "Due"], item.Document.Fields.Select(field => field.Title));
+        Assert.Equal(["Title", "Done", "Start", "Due", "Estimate"], item.Document.Fields.Select(field => field.Title));
         Assert.Equal("1 more field kept: Sprint", item.KeptLine);
 
         // A change writes what changed and leaves what is kept alone.
@@ -446,7 +446,7 @@ public sealed class FolderTests : IDisposable
         var folder = Path.Combine(_top.Path, "Made elsewhere");
         Directory.CreateDirectory(folder);
         // No items yet: the fields of a new list.
-        Assert.Equal(["Done", "Start", "Due"], ItemFolder.StarterConfig(folder).ItemFields.Select(field => field.Title));
+        Assert.Equal(["Done", "Start", "Due", "Estimate"], ItemFolder.StarterConfig(folder).ItemFields.Select(field => field.Title));
 
         File.WriteAllText(Path.Combine(folder, "A.json"), """{ "schema": "list.json", "Title": "A", "Done": true, "Size": 3 }""");
         File.WriteAllText(Path.Combine(folder, "B.json"), """{ "schema": "list.json", "Title": "B", "Notes": "one\ntwo", "done": false }""");

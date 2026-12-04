@@ -122,8 +122,9 @@ selected ones (TK-4.4, TK-4.7).
   through the form (Enter, three steps: open, change, Enter) or the detail pane, so no command is added for it; the
   priorities list's tool has the same rules (`tools\item.ps1 set`, AF-15.5).
 - **TK-4.1 The default fields.** A list made in axTask (Ctrl+Shift+N) gets the fields of the list selected or shown,
-  or Done (`check`), Start (`date`) and Due (`date`), empty. A folder with no `list.json` and no item gets these same
-  fields, its configuration written in the same step as its first item.
+  or Done (`check`), Start (`date`), Due (`date`) and Estimate (`number`, hours of work, TK-4.13; since 2026-12-03),
+  empty. A folder with no `list.json` and no item gets these same fields, its configuration written in the same step
+  as its first item.
 - **TK-4.1a The day an item was made** (the maintainer's wish of the old feature list, item 25: "we should have a
   creation date for each item"; built 2026-11-23). A list whose configuration names a field titled Created (any case),
   of type `date` or `datetime`, gets today's date in it, or the moment, for every item added, by Ctrl+N or by an AI
@@ -353,6 +354,60 @@ selected ones (TK-4.4, TK-4.7).
   - The rules are `AxTask.Core/DueItems`, tested in `DueItemsTests`; the window's part is `TaskForm.Due.cs`; checked by
     `tests/scripts/axTask/30-review-due-items.txt`. The priorities list's tool says the same of our own items
     (`tools\item.ps1 list -Field Due`, and the target dates line of `tools\session-start.ps1`).
+- **TK-4.13 Time estimates, and what stands before a date** (the maintainer, 2026-12-03: "we should also probably start
+  adding time estimates to the items in the queue so we can have a sense of when things might push any deadlines past
+  due so we can flag them and adjust priorities to get them done by their deadline", and "mapping this onto a
+  timeline should make it very easy computationally to know if there are any deadlines that are likely to be
+  missed"; built the same day). Nothing is estimated by axTask: an estimate is typed by a person.
+  - **The field.** An item's **Estimate** is a number of hours of work (a `number` field; a list may name another unit
+    in its own words, the arithmetic does not care), empty when not estimated. A list made in axTask has it next to
+    Due (TK-4.1). A list whose items have an Estimate of type `number` has a timeline; any other has none.
+  - **The two settings**, the list's own, in its details in `list.json`, written by the person and guessed by nobody:
+    `hours a day`, a number above 0 and at most 24, empty at first, and `days worked`, the days of the week that count,
+    their English names with commas between them, every day at first (empty or missing means every day). In the
+    list's details (the detail pane of a list, TK-3a.3) they show under names that say what to type, **Hours of work
+    a day, for the timeline** and **Days worked**, there whether the file holds them or not, and are changed as every
+    detail is; a value that does not read is refused with its sentence ("Days worked: Mon is not a day of the week.
+    Write the days with commas between them, such as Monday, Tuesday, Wednesday, or empty for every day"; "Hours of
+    work a day, for the timeline: 30 is not a number of hours above 0 and at most 24. Type the hours, such as 6 or
+    2.5, or empty for none") and writes nothing; the days are written in the week's order.
+  - **The timeline.** The open items (a done task is not on it; a plain item is open), in the **order of work**: their
+    Priority, the first option of the choice first, those without one last, each group in the list's own order
+    (TK-4.9). They are laid end to end from today: each takes its estimate; an item without one takes no time, and is
+    counted for every item after it, which says so; each day holds the hours a day when it is a day worked, nothing
+    otherwise; today counts as a whole day. An item is expected on the first day by whose end the hours through it are
+    worked (today, for work of no hours). An item with a Due is **late on the timeline** when that day is after its
+    date, by so many days; one expected on its date has no day to spare. Without the hours a day there are the sums of
+    hours and no days, and nothing is called late; settings that do not read give no days either, and say why. No
+    other number takes part: no margin, no weight, no threshold. The function takes the hours of work of each day as a
+    plain sequence, which the two settings make; a calendar's free time of each day may stand in their place later
+    without a change to it (`AxTask.Core/Timeline.Lay`, `Timeline.HoursOfDays`).
+  - **Where it is said.** **F8, read with details** (bundle AX-8.18 rule 5; the Item menu's Read with details; marked
+    read), on an item: its line's words, then its estimate, the work before it, the items before it without an
+    estimate, and the day it is expected: "Fix the tap, due 31 January 2027: estimate 3 hours, 12 hours of work before
+    it. Due 31 January 2027, expected 14 January 2027: 17 days to spare." or "...: 9 days late."; "Expected 14
+    January" for an item without a date; without the hours a day, "Set the hours of work a day in the list's details
+    to see the expected day", or the sentence of the setting that does not read. On a done task, "Done: not on the
+    timeline"; in a list without an Estimate, "No timeline: the items of this list have no Estimate field"; on a row
+    that is no item, the refusal sound and "Read with details reads an item: go to one first". **Options, Sort by,
+    Order of work** (offered in a list whose items have an Estimate, greyed elsewhere) puts the open items in the order
+    of work and the done ones after them in the list's order, each open item's line ending with its expected day,
+    ", expected 14 January"; "Sorted by order of work"; the moves of TK-4.9 then say "This list is sorted by order of
+    work; its order cannot be changed". In any order, the line of an item late on the timeline ends with ", late on
+    the timeline". **As a list opens** (TK-4.12) the count of the items late on the timeline that are not due yet
+    follows the due ones: "2 items are due, 1 more is late on the timeline", or "1 item is late on the timeline".
+    **Review due items** goes through those items too, in the same order by date, with the same answers; the question
+    of an item late on the timeline is said so first, "Late on the timeline: due 31 January 2027, expected 9 February
+    2027: 9 days late. Fix the tap: due 31 January 2027, Sunday, in 59 days. Priority Normal.", under the title "Late
+    item 2 of 3" for one that is not due; each question works the timeline out again, so that an item a raise of
+    priority put in time is passed over; with any such item the review ends "Review done: 3 items"; with nothing to
+    review in a list whose timeline has days, "No item of this list is due or late on the timeline".
+  - The rules are `AxTask.Core/Timeline`, tested in `TimelineTests`; the window's part is `TaskForm.Due.cs`; checked
+    by `tests/scripts/axTask/31-timeline.txt`. The priorities list's tool lays our own items by the same rules
+    (`tools\item.ps1 timeline`; `list -Field Due` with each dated item's expected day; the target dates line of
+    `tools\session-start.ps1` names every item late on the timeline and is then not ok: "decide: raise its priority,
+    move its date, or cut what stands before it (tools\item.ps1 timeline)"); `ItemScriptTests` holds the script and
+    `Timeline` to one result.
 
 ## 5. All tasks and the smart lists
 
@@ -436,7 +491,8 @@ On top of IA-3:
 | Ctrl+J | anywhere | open the item, the list's `list.json` or the smart list in axJSON |
 | Ctrl+E | anywhere | show the file or folder in axFile |
 | Ctrl+H | navigator | hide or show done tasks in this list (Ctrl+Shift+D until 2026-11-26) |
-| Ctrl+D | anywhere, in a list | review the list's due items, one question each (TK-4.12) |
+| Ctrl+D | anywhere, in a list | review the list's due items, one question each (TK-4.12), and those late on the timeline (TK-4.13) |
+| F8 | anywhere, on an item | read with details: the item and where it stands on its list's timeline (TK-4.13) |
 | Alt+0 | anywhere | to All tasks (Ctrl+1 until 2026-11-07, when the digits became the action keys, TK-7a.1; Ctrl+0 until 2026-11-26) |
 | Ctrl+1 to Ctrl+9 | anywhere, in a list | the list's action key on the item selected (TK-7a.1) |
 | Ctrl+1, Ctrl+2, Ctrl+3 | navigator, at a top level | the next heading of level 1, 2 or 3 (TK-3a.2, TK-D14, TK-D20) |

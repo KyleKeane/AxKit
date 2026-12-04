@@ -315,11 +315,18 @@ There is no form of axTask's own for making an action: the configuration is the 
   now in one line ("The list's configuration changed: 5 fields, 2 actions", with what its reader passed over; or
   that it does not read, AF-11.7). *As built on 2026-11-21: "its fields as they are" are the fields the list's items
   hold, each once, typed by JSON's own kind of the first value (true or false a check, a number a number, a text of
-  several lines a long text), or Done, Start and Due for a folder without an item; the same file is written, in the
-  same step, by the first item added to such a folder (`ItemFolder.StarterConfig`).*
+  several lines a long text), or Done, Start, Due and Estimate (a number, since 2026-12-03, SPEC.md TK-4.13) for a
+  folder without an item; the same file is written, in the same step, by the first item added to such a folder
+  (`ItemFolder.StarterConfig`).*
 - **AF-11.2 The members**, all there are:
   - `"format"`: `axkit-list 2` (section 13: the shape before it is converted, never read beside this one).
-  - `"details"`: the list's own values, by name: `"Notes"`, `"Section"`.
+  - `"details"`: the list's own values, by name: `"Notes"`, `"Section"`, and, for a list whose items have an
+    `Estimate` of type `number`, the two settings of its timeline (SPEC.md TK-4.13, 2026-12-03): `"hours a day"`, a
+    number above 0 and at most 24, empty or missing for none, and `"days worked"`, the days of the week with commas
+    between them, empty or missing for every day. Written by the person, never guessed: the list's details show them
+    under names that are instructions, "Hours of work a day, for the timeline" and "Days worked", whether the file
+    holds them or not, a value that does not read is refused with its sentence, and the days are written in the
+    week's order (`AxTask.Core/Timeline.SettingValue`).
   - `"item fields"`: **the fields of the list's items**, in the order they are shown; each a `title`, a `type` and
     the `value` a new item starts with, a choice with its `options` (`"new item"` until the conversion).
   - `"actions"`: section 3 (the `"keys"` of the action keys become actions in the conversion, AF-13.6).

@@ -107,6 +107,8 @@ public sealed partial class TaskForm : ItemForm
         // tasks when items are selected; Space, which did until then, selects (bundle AX-8.16).
         Add(_itemMenu, new Command("&Done or not done", BundleKeys.MainAction, ToggleDone) { When = NotRenaming, Mark = CommandMark.Change });
         _itemMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
+        // TK-4.13: F8, the item and where it stands on its list's timeline (TaskForm.Due.cs).
+        Add(_itemMenu, new Command("Read with de&tails", AxTaskKeys.ReadWithDetails, ReadWithDetails) { When = NotRenaming, Mark = CommandMark.Read });
         _itemMenu.DropDownItems.Add(Item("Rena&me", RenameSelected, ItemKeys.Rename, CommandMark.Change));
         _itemMenu.DropDownItems.Add(Item("Ar&chive", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act));
         // TK-4.7: Ctrl+M, the move key, on an item or with items selected: to a list chosen in a form, or a new one.
@@ -430,6 +432,10 @@ public sealed partial class TaskForm : ItemForm
         {
             // A list's level: its items only (TK-D4).
             var hidden = 0;
+            // TK-4.13: the list's timeline, where its items have an Estimate: a line ends with the day expected in the
+            // order of work, and with "late on the timeline" in any order.
+            var work = WorkOf(level.Items, level.List is { Config: { } own } ? own : level.List is { Text: null } ? ItemFolder.StarterConfig(_folder) : null, today);
+            var places = (work ?? []).ToDictionary(entry => entry.Item.Path, entry => entry.Place, StringComparer.OrdinalIgnoreCase);
             foreach (var item in level.Items)
             {
                 if (_settings.HideDone && TaskRules.IsDone(item.Document))
@@ -439,11 +445,13 @@ public sealed partial class TaskForm : ItemForm
                 }
 
                 var itemName = ItemFolder.NameOf(item);
-                rows.Add(new ItemRow(false, item.Path, itemName, itemName + TaskRules.Summary(item.Document, today), item));
+                var lineEnd = Timeline.LineEnd(places.GetValueOrDefault(item.Path), SortChoice == WorkOrder, today);
+                rows.Add(new ItemRow(false, item.Path, itemName, itemName + TaskRules.Summary(item.Document, today) + lineEnd, item));
             }
 
-            // TK-4.12: Sort by, Due date; the files that do not read stay last.
+            // TK-4.12: Sort by, Due date; TK-4.13: Order of work; the files that do not read stay last.
             OrderByDue(rows);
+            OrderByWork(rows, work);
 
             name = ListTitle() + ", " + (rows.Count == 0 && hidden == 0 ? $"empty: {BundleKeys.Text(ItemKeys.New)} adds an item" : Count(rows.Count, "item"));
             if (hidden > 0)
@@ -815,17 +823,28 @@ public sealed partial class TaskForm : ItemForm
     /// <summary>
     /// A list's details as the detail pane's fields: Section first, empty when the list has none (TK-3a.3), then the
     /// others in the file's order; Notes a text of several lines, the rest by JSON's own kind (AF-11.2: a detail is a
-    /// name and a value).
+    /// name and a value). A list whose items have an Estimate ends with the two settings of its timeline (TK-4.13), each
+    /// under a name that says what to type, there whether the file holds them or not: the hours of work a day, a number,
+    /// empty at first, and the days worked, every day of the week at first.
     /// </summary>
     private static ItemDocument DetailsDocument(ListConfig config)
     {
+        var timeline = Timeline.HasEstimate(config.ItemFields);
         var fields = new List<ItemField> { new(ItemFolder.SectionField, FieldTypes.Text, System.Text.Json.Nodes.JsonValue.Create(config.Detail(ItemFolder.SectionField)), []) };
         foreach (var (name, value) in config.Details)
         {
-            if (!name.Equals(ItemFolder.SectionField, StringComparison.OrdinalIgnoreCase))
+            if (!name.Equals(ItemFolder.SectionField, StringComparison.OrdinalIgnoreCase) && !(timeline && Timeline.IsSetting(name)))
             {
                 fields.Add(new ItemField(name, name.Equals(ItemFolder.NotesField, StringComparison.OrdinalIgnoreCase) ? FieldTypes.LongText : FieldTypes.OfKind(value), value, []));
             }
+        }
+
+        if (timeline)
+        {
+            var hours = config.Details.FirstOrDefault(pair => pair.Key.Equals(Timeline.HoursADayDetail, StringComparison.OrdinalIgnoreCase)).Value;
+            var days = config.Detail(Timeline.DaysWorkedDetail);
+            fields.Add(new ItemField(Timeline.HoursADayTitle, FieldTypes.Number, hours?.DeepClone() ?? System.Text.Json.Nodes.JsonValue.Create(string.Empty), []));
+            fields.Add(new ItemField(Timeline.DaysWorkedTitle, FieldTypes.Text, System.Text.Json.Nodes.JsonValue.Create(days.Trim().Length == 0 ? Timeline.DaysText(Timeline.Week) : days), []));
         }
 
         return ItemDocument.Of(fields);

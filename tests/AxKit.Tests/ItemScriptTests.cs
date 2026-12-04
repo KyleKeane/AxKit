@@ -417,6 +417,94 @@ public sealed class ItemScriptTests
         Assert.Contains("'^target dates: '", session, StringComparison.Ordinal);
     }
 
+    // ---- The timeline: item.ps1 timeline (docs/axTask/SPEC.md TK-4.13; the maintainer, 2026-12-03) ----
+
+    /// <summary>
+    /// What item.ps1 timeline prints for a list, worked out by axTask's own rules (AxTask.Core Timeline, over the items
+    /// as axTask reads them): the script lays the list in its own words, and the two must give one result.
+    /// </summary>
+    private static string[] TimelineByAxTask(string lists, DateOnly today)
+    {
+        var level = AxTask.Core.ItemFolder.Read(lists);
+        var config = ListConfig.Parse(File.ReadAllText(Path.Combine(lists, ListConfig.FileName)));
+        var settings = AxTask.Core.Timeline.SettingsOf(config);
+        var entries = AxTask.Core.Timeline.Of([.. level.Items.Select(item => item.Document)], settings, today);
+        var lines = new List<string>();
+        foreach (var (entry, at) in entries.Select((entry, at) => (entry, at)))
+        {
+            var document = level.Items[entry.Item].Document;
+            var place = entry.Place;
+            var priority = FieldTypes.TextOf(document.Fields[document.IndexOf("Priority")].Value);
+            var estimate = AxTask.Core.Timeline.EstimateOf(document);
+            var timing = place.Expected is not { } expected
+                ? place.Before == 0 ? "no work before it" : $"{AxTask.Core.Timeline.HoursSaid(place.Before)} of work before it"
+                : place.Due is { } due ? AxTask.Core.Timeline.DueSentence(due, expected, FieldTypes.DateText) : "expected " + FieldTypes.DateText(expected);
+            lines.Add($"{at + 1}. {document.Title}: {(priority.Length > 0 ? priority : "no priority")}, {(estimate is { } hours ? AxTask.Core.Timeline.HoursSaid(hours) : "no estimate")}, {timing}");
+        }
+
+        var days = settings.DaysWorked.Count == 7 ? "every day" : AxTask.Core.Timeline.DaysText(settings.DaysWorked);
+        var hoursADay = settings.HoursADay is { } set ? set.ToString(System.Globalization.CultureInfo.InvariantCulture) : "none set, so no day is expected";
+        var sum = entries.Count > 0 ? entries[^1].Place.Through : 0;
+        lines.Add($"Priorities list, {entries.Count} open item(s) in the order of work, {AxTask.Core.Timeline.HoursSaid(sum)} of work, {entries.Count(entry => AxTask.Core.Timeline.EstimateOf(level.Items[entry.Item].Document) is null)} without an estimate, {entries.Count(entry => entry.Place.Late)} late on the timeline; hours a day: {hoursADay}; days worked: {days} (list.json, \"details\")");
+        return [.. lines];
+    }
+
+    [Fact]
+    public void The_timeline_lays_the_open_items_in_the_order_of_work_as_axTask_does_and_the_session_line_names_one_late()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        TypedList(lists);
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        string Day(int days) => FieldTypes.DateText(today.AddDays(days));
+        void Write(string title, string priority, string estimate, string due, bool done = false) =>
+            File.WriteAllText(Path.Combine(lists, title + ".json"), $$"""{"schema":"list.json","Title":"{{title}}","Done":{{(done ? "true" : "false")}},"Priority":"{{priority}}","Due":"{{due}}","Estimate":{{estimate}}}""");
+
+        // Names in axTask's order of names (Item 9 before Item 10), a priority of each kind and none, an estimate as a
+        // number, as a text, of a fraction and none, dates ahead, today and past, and a done item, which is not on it.
+        Write("Item 10", "Normal", "8", Day(1));
+        Write("Item 9", "Normal", "2.5", string.Empty);
+        Write("Big work", "High", "\"12\"", Day(60));
+        Write("No estimate", string.Empty, "\"\"", Day(-400));
+        Write("Small", "Low", "1", Day(0));
+        Write("Finished", "High", "3", string.Empty, done: true);
+
+        // Without the hours a day: the sums, and nothing is late.
+        Assert.Equal(TimelineByAxTask(lists, today), Lines(Script("item.ps1", lists, "timeline")));
+
+        // The list's own order first among the items of one priority, and the hours of the weekdays alone.
+        var file = Path.Combine(lists, ListConfig.FileName);
+        var config = ListConfig.Parse(File.ReadAllText(file))
+            .WithDetail("hours a day", System.Text.Json.Nodes.JsonValue.Create(6.5m))
+            .WithDetail("days worked", System.Text.Json.Nodes.JsonValue.Create("Friday, monday, Tuesday, Wednesday, Thursday"))
+            .WithExtra("order", new System.Text.Json.Nodes.JsonArray("Item 10"));
+        File.WriteAllText(file, config.ToText());
+        var laid = Script("item.ps1", lists, "timeline");
+        Assert.Equal(0, laid.ExitCode);
+        var expected = TimelineByAxTask(lists, today);
+        Assert.Equal(expected, Lines(laid));
+        Assert.StartsWith("1. Big work: High, 12 hours, due ", expected[0], StringComparison.Ordinal);
+        Assert.StartsWith("2. Item 10: Normal, 8 hours", expected[1], StringComparison.Ordinal);
+        Assert.Contains("days late", expected[4], StringComparison.Ordinal);
+
+        // The session's line names each item late on the timeline, and is not ok.
+        var summary = Script("item.ps1", lists, "list", "-Field", "Due", "-Summary");
+        Assert.Equal(1, summary.ExitCode);
+        var line = Assert.Single(Lines(summary));
+        Assert.Contains($"No estimate {Day(-400)} (400 days past; late on the timeline by ", line, StringComparison.Ordinal);
+        Assert.EndsWith(": decide: raise its priority, move its date, or cut what stands before it (tools\\item.ps1 timeline)", line, StringComparison.Ordinal);
+
+        // A setting that does not read is said, and gives no days.
+        File.WriteAllText(file, config.WithDetail("days worked", System.Text.Json.Nodes.JsonValue.Create("Monday, Funday")).ToText());
+        Assert.EndsWith("; the timeline's settings do not read: Days worked: Funday is not a day of the week. Write the days with commas between them, such as Monday, Tuesday, Wednesday, or empty for every day", Lines(Script("item.ps1", lists, "timeline"))[^1], StringComparison.Ordinal);
+
+        // A list whose items have no Estimate has no timeline.
+        File.WriteAllText(file, ListConfig.New([new("Done", FieldTypes.Check, System.Text.Json.Nodes.JsonValue.Create(false), [])]).ToText());
+        var none = Script("item.ps1", lists, "timeline");
+        Assert.Equal(1, none.ExitCode);
+        Assert.Contains("no Estimate field", none.Output, StringComparison.Ordinal);
+    }
+
     // ---- The asks of the maintainer: the list "asks" beside the priorities (the maintainer's ask of 2026-12-03) ----
 
     private const string LongAsk = "Run the history check with NVDA listening and say what it read aloud for the long history.";

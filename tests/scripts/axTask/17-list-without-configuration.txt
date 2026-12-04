@@ -75,6 +75,9 @@ run findstr /l /c:"\"schema\": \"list.json\"" "tasks\Empty\First thing.json"
 # Check: The new list's fields are the item's, and Undo takes the item and the configuration back
 keys tab
 keys end
+# The last of a new list's fields is the Estimate, next to Due (TK-4.13).
+expect focus Estimate, number, empty
+keys up
 expect focus Due, date, empty
 keys shift+tab
 do Undo

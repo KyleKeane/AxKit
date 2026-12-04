@@ -11,22 +11,33 @@ namespace AxTask;
 /// flag up things that are time sensitive and request an update about whether it is meant to increase in importance
 /// as a priority or whether the deadline should be shifted back"). A list says as it opens how many of its items are
 /// due, today or before; Actions, Review due items asks of each, one at a time, whether to raise its priority, move
-/// its date or leave it; Sort by, Due date puts the dated items first. The rules are <see cref="DueItems"/>; every
-/// change goes through <see cref="Commit"/>, one step of Ctrl+Z each.
+/// its date or leave it; Sort by, Due date puts the dated items first. The timeline (TK-4.13; the maintainer, 2026-12-03:
+/// "time estimates ... so we can have a sense of when things might push any deadlines past due"): in a list whose items
+/// have an Estimate, the open items laid end to end in the order of work; one expected after its date is late on the
+/// timeline, said in its line, as the list opens and in the review; Sort by, Order of work; F8 reads where an item
+/// stands. The rules are <see cref="DueItems"/> and <see cref="Timeline"/>; every change goes through
+/// <see cref="Commit"/>, one step of Ctrl+Z each.
 /// </summary>
 public sealed partial class TaskForm
 {
     /// <summary>The place of Due date among <see cref="SortNames"/>.</summary>
     private const int DueDateOrder = 2;
 
-    protected override IReadOnlyList<string> SortNames => ["the list's own order", "name", "due date"];
+    /// <summary>The place of Order of work among <see cref="SortNames"/> (TK-4.13).</summary>
+    private const int WorkOrder = 3;
 
-    /// <summary>The order by date is axTask's own: <see cref="ReadLevel"/> gives the rows in it (<see cref="OrderByDue"/>).</summary>
-    protected override bool OrdersRowsItself => SortChoice == DueDateOrder;
+    protected override IReadOnlyList<string> SortNames => ["the list's own order", "name", "due date", "order of work"];
 
-    /// <summary>Due date is offered in a smart list and in a list whose items have a Due; elsewhere it is greyed.</summary>
-    protected override bool SortOffered(int choice) =>
-        choice != DueDateOrder || (_search is null && _smart is not null) || (InAList() && ListHasDue(_folder));
+    /// <summary>The orders by date and of work are axTask's own: <see cref="ReadLevel"/> gives the rows in them (<see cref="OrderByDue"/>, <see cref="OrderByWork"/>).</summary>
+    protected override bool OrdersRowsItself => SortChoice is DueDateOrder or WorkOrder;
+
+    /// <summary>Due date is offered in a smart list and in a list whose items have a Due, Order of work in a list whose items have an Estimate; elsewhere each is greyed.</summary>
+    protected override bool SortOffered(int choice) => choice switch
+    {
+        DueDateOrder => (_search is null && _smart is not null) || (InAList() && ListHasDue(_folder)),
+        WorkOrder => InAList() && Timeline.HasEstimate(ConfigOfList(_folder)?.ItemFields ?? []),
+        _ => true,
+    };
 
     /// <summary>A list of the user's is shown: not the top, a smart list, the search or the Archive.</summary>
     private bool InAList() => !AtTop && _smart is null && !Gathered && !IsArchiveFolder(_folder);
@@ -49,20 +60,70 @@ public sealed partial class TaskForm
         rows.AddRange(sorted);
     }
 
-    /// <summary>The list's items that are due, today or before, the earliest date first.</summary>
-    private static List<ItemFile> DueIn(string folder, DateOnly today)
+    /// <summary>The configuration a list's items are read through: its own, the one a list without a file gets, or null when its file does not read.</summary>
+    private static ListConfig? ConfigOfList(string folder) => ItemFolder.ReadConfig(folder) switch
     {
-        var due = ItemFolder.Read(folder).Items.Where(item => DueItems.IsDue(item.Document, today)).ToList();
-        return [.. DueItems.ByDue([.. due.Select(item => TaskRules.Due(item.Document))]).Select(place => due[place])];
-    }
-
-    /// <summary>What a list says as it is gone into, and as it opens at the start: "2 items are due"; null in any other level, or with none due.</summary>
-    protected override string? OpenedNote() =>
-        InAList() && !ItemFolder.IsEarlier(_folder) && DueIn(_folder, Today).Count is > 0 and var count ? DueItems.Said(count) : null;
+        { Config: { } config } => config,
+        { Text: null } => ItemFolder.StarterConfig(folder),
+        _ => null,
+    };
 
     /// <summary>
-    /// Actions, Review due items (TK-4.12): the list's due items, one question each, in the order of their dates. The
-    /// edge sound and the words where there is no list or nothing is due.
+    /// The timeline of a list (TK-4.13): its open items in the order of work, each with where it stands; null for a list
+    /// whose items have no Estimate. The items are given in the list's own order, as <see cref="ItemFolder.Read"/> gives them.
+    /// </summary>
+    private static List<(ItemFile Item, TimelinePlace Place)>? WorkOf(IReadOnlyList<ItemFile> items, ListConfig? config, DateOnly today) =>
+        config is not null && Timeline.HasEstimate(config.ItemFields)
+            ? [.. Timeline.Of([.. items.Select(item => item.Document)], Timeline.SettingsOf(config), today).Select(entry => (items[entry.Item], entry.Place))]
+            : null;
+
+    /// <summary>The item rows put in the order of work while Sort by is Order of work: the open items in it, then the done ones in the list's order.</summary>
+    private void OrderByWork(List<ItemRow> rows, List<(ItemFile Item, TimelinePlace Place)>? work)
+    {
+        if (SortChoice != WorkOrder || work is null)
+        {
+            return;
+        }
+
+        var place = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (item, _) in work)
+        {
+            place.TryAdd(item.Path, place.Count);
+        }
+
+        var sorted = rows.OrderBy(row => place.TryGetValue(row.Key, out var at) ? at : int.MaxValue).ToList();
+        rows.Clear();
+        rows.AddRange(sorted);
+    }
+
+    /// <summary>
+    /// The list's items to review, the earliest date first: those due, today or before, and those late on the timeline
+    /// (TK-4.13); with how many of them are late and not due.
+    /// </summary>
+    private static (List<ItemFile> Items, int LateOnly) ToReview(string folder, DateOnly today)
+    {
+        var items = ItemFolder.Read(folder).Items;
+        var late = (WorkOf(items, ConfigOfList(folder), today) ?? []).Where(entry => entry.Place.Late).Select(entry => entry.Item.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var picked = items.Where(item => DueItems.IsDue(item.Document, today) || late.Contains(item.Path)).ToList();
+        var lateOnly = picked.Count(item => !DueItems.IsDue(item.Document, today));
+        return ([.. DueItems.ByDue([.. picked.Select(item => TaskRules.Due(item.Document))]).Select(place => picked[place])], lateOnly);
+    }
+
+    /// <summary>What a list says as it is gone into, and as it opens at the start: "2 items are due", "1 item is late on the timeline"; null in any other level, or with none.</summary>
+    protected override string? OpenedNote()
+    {
+        if (!InAList() || ItemFolder.IsEarlier(_folder))
+        {
+            return null;
+        }
+
+        var (items, lateOnly) = ToReview(_folder, Today);
+        return items.Count > 0 ? DueItems.Said(items.Count - lateOnly, lateOnly) : null;
+    }
+
+    /// <summary>
+    /// Actions, Review due items (TK-4.12, TK-4.13): the list's due items and those late on the timeline, one question
+    /// each, in the order of their dates. The edge sound and the words where there is no list or nothing to review.
     /// </summary>
     private void ReviewDueItems()
     {
@@ -72,29 +133,41 @@ public sealed partial class TaskForm
             return;
         }
 
-        var due = DueIn(_folder, Today);
-        if (due.Count == 0)
+        var (items, lateOnly) = ToReview(_folder, Today);
+        if (items.Count == 0)
         {
             EventDoor.Raise(EventKind.NothingFound, EventSound.Edge);
-            Announce("No item of this list is due", true);
+            var config = ConfigOfList(_folder);
+            var withDays = config is not null && Timeline.HasEstimate(config.ItemFields) && Timeline.HoursOfDays(Timeline.SettingsOf(config), Today) is not null;
+            Announce(withDays ? "No item of this list is due or late on the timeline" : "No item of this list is due", true);
             return;
         }
 
-        AskDue([.. due.Select(item => item.Path)], 0);
+        AskDue([.. items.Select(item => item.Path)], 0, lateOnly == 0 ? "due item" : "item");
     }
 
     /// <summary>
-    /// The question for the item at <paramref name="at"/>, read again from its file: one done, dated later or gone
-    /// meanwhile is passed over. A plain list of answers that starts on the first: Raise its priority (where there is a
-    /// step up), Move its date, Leave it; Escape ends the review. After the last, "Review done" and the count.
+    /// The question for the item at <paramref name="at"/>, read again from its list: one done, dated later, no longer
+    /// late on the timeline or gone meanwhile is passed over. An item late on the timeline is said so first. A plain
+    /// list of answers that starts on the first: Raise its priority (where there is a step up), Move its date, Leave
+    /// it; Escape ends the review. After the last, "Review done" and the count, in <paramref name="noun"/>.
     /// </summary>
-    private void AskDue(IReadOnlyList<string> paths, int at)
+    private void AskDue(IReadOnlyList<string> paths, int at, string noun)
     {
         var today = Today;
         ItemFile? found = null;
+        TimelinePlace? place = null;
         for (; at < paths.Count; at++)
         {
-            if (ItemFolder.ReadItem(paths[at]) is { ConfigProblem: null } read && DueItems.IsDue(read.Document, today))
+            var folder = Path.GetDirectoryName(paths[at]) ?? string.Empty;
+            var items = ItemFolder.Read(folder).Items;
+            if (items.FirstOrDefault(item => item.Path.Equals(paths[at], StringComparison.OrdinalIgnoreCase)) is not { ConfigProblem: null } read)
+            {
+                continue;
+            }
+
+            place = (WorkOf(items, ConfigOfList(folder), today) ?? []).Where(entry => entry.Item.Path.Equals(read.Path, StringComparison.OrdinalIgnoreCase)).Select(entry => entry.Place).FirstOrDefault();
+            if (DueItems.IsDue(read.Document, today) || place is { Late: true })
             {
                 found = read;
                 break;
@@ -104,14 +177,16 @@ public sealed partial class TaskForm
         if (found is null)
         {
             // After the last answer's own words, which it does not cut off.
-            Announce($"Review done: {Count(paths.Count, "due item")}", false);
+            Announce($"Review done: {Count(paths.Count, noun)}", false);
             return;
         }
 
         var name = ItemFolder.NameOf(found);
         var answers = DueItems.Answers(found.Document);
-        void Next() => AskDue(paths, at + 1);
-        ChooseFromList($"Due item {at + 1} of {paths.Count}", DueItems.Question(name, found.Document, today), "Choose what to do", answers, 0, chosen =>
+        var question = (place is { Late: true } ? Timeline.LateSaid(place, today) + " " : string.Empty) + DueItems.Question(name, found.Document, today);
+        var title = $"{(DueItems.IsDue(found.Document, today) ? "Due item" : "Late item")} {at + 1} of {paths.Count}";
+        void Next() => AskDue(paths, at + 1, noun);
+        ChooseFromList(title, question, "Choose what to do", answers, 0, chosen =>
         {
             var answer = answers[chosen];
             if (answer == DueItems.MoveAnswer)
@@ -165,5 +240,40 @@ public sealed partial class TaskForm
         }
 
         return Commit(new Step([FileChange.Write(item.Path, item.Text, item.TextWith(changed.Item))], said), item.Path);
+    }
+
+    /// <summary>
+    /// F8, read with details (TK-4.13, bundle AX-8.18 rule 5): the item you are on, its line's words, then where it stands
+    /// on its list's timeline: its estimate, the work before it, the day it is expected and, with a date, the days to
+    /// spare or late. A done task is not on the timeline; a list whose items have no Estimate has none.
+    /// </summary>
+    private void ReadWithDetails()
+    {
+        if (SelectedRow() is not { Tag: ItemFile item })
+        {
+            Refuse("Read with details reads an item: go to one first");
+            return;
+        }
+
+        var today = Today;
+        var name = ItemFolder.NameOf(item) + TaskRules.Summary(item.Document, today);
+        var folder = Path.GetDirectoryName(item.Path) ?? string.Empty;
+        var config = ConfigOfList(folder);
+        if (config is null || !Timeline.HasEstimate(config.ItemFields))
+        {
+            Announce(name + ". No timeline: the items of this list have no Estimate field", true);
+            return;
+        }
+
+        var items = ItemFolder.Read(folder).Items;
+        var settings = Timeline.SettingsOf(config);
+        var at = items.ToList().FindIndex(one => one.Path.Equals(item.Path, StringComparison.OrdinalIgnoreCase));
+        if (Timeline.Of([.. items.Select(one => one.Document)], settings, today).FirstOrDefault(entry => entry.Item == at) is not { } entry)
+        {
+            Announce(name + ". Done: not on the timeline", true);
+            return;
+        }
+
+        Announce(Timeline.Detail(name, Timeline.EstimateOf(items[at].Document), entry.Place, today, settings.Problem ?? Timeline.SetTheHours), true);
     }
 }

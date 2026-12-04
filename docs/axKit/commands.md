@@ -352,7 +352,7 @@ made up for the occasion.
   `tools/hooks/claude-guard.ps1`; the asks of the maintainer still open (`tools/item.ps1 asks -Summary`, "asks of the
   maintainer: 3 open, the oldest 4 days: ..." or "none open: ok"); the target dates of the open items (`tools/item.ps1
   list -Field Due -Summary`, "target dates: <title> 2027-01-31 (59 days); ..." or "none set: ok", not ok while an
-  item is past its date); `tools/sync-repos.ps1 -Status`; `tools/reports-check.ps1`;
+  item is past its date or late on the timeline, "(59 days; late on the timeline by 9 days)"); `tools/sync-repos.ps1 -Status`; `tools/reports-check.ps1`;
   `tools/outside-check.ps1`; `tools/upstream.ps1`. One line each, starting with what
   was checked and ending with "ok" or with what to do ("code: main is 2 commits behind origin/main: git pull
   --ff-only"; "reports: 1 open report without an item: read it and write its item"), the owning script's own lines
@@ -388,7 +388,13 @@ made up for the occasion.
   is its short way for Release; `list -Field <field> -Value <text>` prints the open items whose field holds the text,
   and `list -Field Due`, without a value, on a date field, the open items that have a date, the earliest first, each
   with its date, the days left or past, its Release and its Priority ("2027-01-31 (59 days), Release 6.0.0, Priority
-  High: <title>"), with `-Summary` the target dates line of `tools/session-start.ps1`; `archive` moves every done item into the top folder's `Archive\priorities`, out of the list,
+  High: <title>"), and where the list's timeline has its hours a day, the day each is expected ("expected 2027-01-14,
+  17 days to spare"), with `-Summary` the target dates line of `tools/session-start.ps1`, not ok while an item is past
+  its date or late on the timeline; `timeline` prints the open items in the order of work (Priority, then the list's
+  own order), laid end to end from today by their Estimate in hours and the list's `hours a day` and `days worked`
+  (its details in list.json; `docs/axTask/SPEC.md` TK-4.13), each with its estimate and its expected day, "due
+  2027-01-31, expected 2027-01-14: 17 days to spare" or "9 days late", and a last line with the sum, the count
+  without an estimate and the two settings as they stand; `archive` moves every done item into the top folder's `Archive\priorities`, out of the list,
   which the sync of every push does by itself (the maintainer's ask of 2026-11-23). The words must name exactly one item, as a commit message's (`tools/items.ps1` is the matching
   both scripts use). One line says what was written, with the title and nothing else of the item. It never commits
   or pushes; without the lists beside the repository it says so, exit code 1. `-Lists <folder>` names another list.
