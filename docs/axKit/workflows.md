@@ -442,8 +442,10 @@ Steps and keys: `docs/axKit/workflows/axClaude.md` (in Claude's working folder: 
 74. **Clear or compact the conversation over Claude Code's stream and go on**
     - Clear the conversation and go on
     - Compact the conversation and go on
-75. **Have a short exchange with Claude**
-76. **Answer a set of two questions from Claude**
+75. **Turn the background music off and on during a reply over Claude Code's stream**
+    - Turn the background music off and on during a reply
+76. **Have a short exchange with Claude**
+77. **Answer a set of two questions from Claude**
 
 ## axClip
 

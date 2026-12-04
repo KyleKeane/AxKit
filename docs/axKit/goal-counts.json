@@ -325,6 +325,7 @@
     {"workflow": "Come back to a text field where you left it", "goal": "Do the same after the window set the field's text", "script": "tests/scripts/axClaude/83-field-caret-returns.txt", "actions": 3},
     {"workflow": "Clear or compact the conversation over Claude Code's stream and go on", "goal": "Clear the conversation and go on", "script": "tests/scripts/axClaude/86-stream-clear-and-go-on.txt", "actions": 1},
     {"workflow": "Clear or compact the conversation over Claude Code's stream and go on", "goal": "Compact the conversation and go on", "script": "tests/scripts/axClaude/86-stream-clear-and-go-on.txt", "actions": 3},
+    {"workflow": "Turn the background music off and on during a reply over Claude Code's stream", "goal": "Turn the background music off and on during a reply", "script": "tests/scripts/axClaude/87-stream-music-key.txt", "actions": 3},
     {"workflow": "Have a short exchange with Claude", "goal": "Have a short exchange with Claude", "script": "tests/scripts/axClaude/message.txt", "actions": 2},
     {"workflow": "Answer a set of two questions from Claude", "goal": "Answer a set of two questions from Claude", "script": "tests/scripts/axClaude/two-questions.txt", "actions": 3},
     {"workflow": "Find and paste something you copied earlier", "goal": "Move through the copied items", "script": "tests/scripts/axClip/01-basics.txt", "actions": 2},

@@ -1,5 +1,6 @@
 using AxClaude.Core.Streaming;
 using AxClaude.Core.Transcript;
+using AxKit.Core.Audio;
 using AxKit.Core.Transcript;
 
 namespace AxClaude.Tests;
@@ -214,6 +215,36 @@ public sealed class StreamModelTests
         Assert.Contains("    the response started", log);
         Assert.Single(log, entry => entry == "    the bell");
         Assert.False(model.Working);
+    }
+
+    [Fact]
+    public void The_music_option_stops_and_starts_the_music_during_a_reply_over_the_stream()
+    {
+        // The window's music over the stream (SPEC.md FR-7.9): the switch asked as the window asks it, with the
+        // stream's model for Working and its question for PromptPending.
+        var model = new StreamModel();
+        var music = new MusicSwitch();
+        var option = true;
+        bool Follow() => music.Follow(option, running: true, model.Working && !model.PromptPending);
+
+        Assert.True(model.Send("hello"));
+        Assert.True(Follow());
+        Assert.True(music.On);
+        model.Take(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","permissionMode":"default","session_id":"s"}"""));
+        model.Take(ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"message":{"content":"hello"}}"""));
+        model.Take(ClaudeCodeStream.Read("""{"type":"assistant","message":{"content":[{"type":"text","text":"Once upon a time"}]}}"""));
+        Assert.False(Follow());
+
+        option = false;
+        Assert.True(Follow());
+        Assert.False(music.On);
+        option = true;
+        Assert.True(Follow());
+        Assert.True(music.On);
+
+        model.Take(ClaudeCodeStream.Read("""{"type":"result","subtype":"success","is_error":false,"num_turns":1}"""));
+        Assert.True(Follow());
+        Assert.False(music.On);
     }
 
     [Fact]

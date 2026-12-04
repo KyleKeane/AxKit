@@ -1997,6 +1997,27 @@ Starts with: Open axClaude with the folder cl, fed by Claude Code's stream.
     You hear: Sent.
     You hear: Done. claude: mango.
 
+## Turn the background music off and on during a reply over Claude Code's stream
+
+Starts with: Open axClaude with the folder st, fed by Claude Code's stream.
+
+### Turn the background music off and on during a reply
+
+1. Type "Write a long story".
+2. Press Enter.
+    You hear the sound StartMusic.
+3. Press Ctrl+M (Background music on or off).
+    You hear the sound StopMusic.
+    You hear: Background music off.
+4. Press Ctrl+M (Background music on or off).
+    You hear the sound StartMusic.
+    You hear: Background music on.
+5. Type "Second".
+6. Press Enter.
+    You hear: Queued.
+    You hear the sound StopMusic.
+    You hear: claude: second.
+
 ## Have a short exchange with Claude
 
 Starts with: Open axClaude with the folder a.
