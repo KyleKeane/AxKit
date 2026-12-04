@@ -40,10 +40,21 @@
         seen: a session-start line that says ok, a file that is there, the maintainer's own word in the conversation;
         a step no longer needed is answered with -How 'not needed: <why>').
 
+    set -Name <words of the title> -Field <key> -Value <value>
+        sets one value of the item by its field's name, by the rules of axTask's one way of changing an item
+        (AxKit.Core ItemChange, docs/axTask/forms-framework.md AF-15), in this script's words: the field is found by
+        its title without regard to case; a level below a field is written after a full stop (Details.Link), and a
+        full stop in a title is written twice. The value is checked against the field's type in list.json: a choice
+        takes one of its options or empty, a date 2027-01-31 or empty, a date and time 2027-01-31T14:00 or empty, a
+        check true or false, a number a number or empty, a text one line, a long text and a link any text; a level
+        below a field takes any text. A field the list's items do not have is refused, with the fields they have. The
+        Title is changed in axTask, which renames the item's file with it. Done set to true is refused while an ask is
+        open for the item, as done is. Prints one line: "Priorities list, Priority High: <title>".
+
     release -Name <words of the title> -Release <release>
-        sets the item's Release, one of the list's own (6.0.0, 6.1, 6.2, 7.0, Later; the maintainer's decision of
-        2026-12-02: each item says which release it belongs to, and axTask shows a smart list per release). `new` takes
-        -Release too.
+        the short way of set -Field Release -Value <release>: the item's Release, one of the list's own (6.0.0, 6.1,
+        6.2, 7.0, Later; the maintainer's decision of 2026-12-02: each item says which release it belongs to, and
+        axTask shows a smart list per release). `new` takes -Release too.
 
     list -Field <field> -Value <text>
         prints the titles of the open items whose field holds the text, without regard to case, each with its
@@ -63,12 +74,13 @@
   .\tools\item.ps1 new -Title 'axCalc: the history says its length' -App axCalc -Priority Low -Where 'docs/axCalc/SPEC.md AC-5' -Notes 'Small. Proposed Low: nothing waits on it.'
   .\tools\item.ps1 note -Name 'history says its length' -Text 'The words are decided: "12 entries".'
   .\tools\item.ps1 done -Name 'history says its length'
+  .\tools\item.ps1 set -Name 'history says its length' -Field Due -Value 2027-01-31
   .\tools\item.ps1 ask -Text 'Copy the proposed settings file over .claude\settings.json.' -Name 'history says its length' -Kind Other
   .\tools\item.ps1 answered -Ask 'proposed settings file' -How 'session-start says guard: installed: ok'
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'release', 'list', 'archive', 'ask', 'asks', 'answered')][string]$Form,
+    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'set', 'release', 'list', 'archive', 'ask', 'asks', 'answered')][string]$Form,
     [string]$Title,
     [string]$App,
     [string]$Priority,
@@ -376,11 +388,137 @@ if ($Form -eq 'note') {
     exit 0
 }
 
-if ($Form -eq 'release') {
-    Assert-ItemField 'Release'
-    $spelledRelease = Get-ListRelease
-    Save-ListItem $item.File (Set-ItemValue $item.Document 'Release' $spelledRelease $listConfig)
-    Write-Host "Priorities list, release ${spelledRelease}: $($item.Title)"
+# The levels a key names, the field's title first: Details.Link gives Details and Link, v1..2 gives v1.2; $null for
+# a key with an empty level (AxKit.Core ItemChange.Levels, in this script's words).
+function Get-KeyLevels([string]$key) {
+    $levels = New-Object System.Collections.Generic.List[string]
+    $level = New-Object System.Text.StringBuilder
+    for ($i = 0; $i -lt $key.Length; $i++) {
+        if ($key[$i] -ne '.') { [void]$level.Append($key[$i]); continue }
+        if ($i + 1 -lt $key.Length -and $key[$i + 1] -eq '.') { [void]$level.Append('.'); $i++; continue }
+        $levels.Add($level.ToString())
+        [void]$level.Clear()
+    }
+    $levels.Add($level.ToString())
+    if ($levels.Count -gt 1 -and @($levels | Where-Object { $_.Length -eq 0 }).Count -gt 0) { return $null }
+    return , $levels.ToArray()
+}
+
+# The given text as the field's type holds it (AxKit.Core ItemChange, in this script's words and with its words of
+# refusal); it refuses and ends the script when the type does not hold it.
+function Get-TypedValue($fieldOfList, [string]$given) {
+    $spelled = "$($fieldOfList.title)"
+    $trimmed = $given.Trim()
+    $invariant = [Globalization.CultureInfo]::InvariantCulture
+    switch ("$($fieldOfList.type)") {
+        'check' {
+            if ($trimmed -ieq 'true') { return $true }
+            if ($trimmed -ieq 'false') { return $false }
+            Refuse "${spelled}: Not true or false: $trimmed."
+        }
+        'number' {
+            if (-not $trimmed) { return '' }
+            $number = 0.0
+            if ([double]::TryParse($trimmed, [Globalization.NumberStyles]::Float, $invariant, [ref]$number) -and -not [double]::IsNaN($number) -and -not [double]::IsInfinity($number)) {
+                if ($number -eq [Math]::Floor($number) -and [Math]::Abs($number) -lt 1e15) { return [long]$number }
+                return $number
+            }
+            Refuse "${spelled}: Not a number: $trimmed."
+        }
+        'date' {
+            $day = [datetime]::MinValue
+            if (-not $trimmed -or [datetime]::TryParseExact($trimmed, 'yyyy-MM-dd', $invariant, [Globalization.DateTimeStyles]::None, [ref]$day)) { return $trimmed }
+            Refuse "${spelled}: Not a date: $trimmed. A date is written 2027-01-31, or empty for none."
+        }
+        'datetime' {
+            $moment = [datetime]::MinValue
+            if (-not $trimmed -or [datetime]::TryParseExact($trimmed, [string[]]@("yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd'T'HH:mm:ss"), $invariant, [Globalization.DateTimeStyles]::None, [ref]$moment)) { return $trimmed }
+            Refuse "${spelled}: Not a date and time: $trimmed. A date and time is written 2027-01-31T14:00, or empty for none."
+        }
+        'choice' {
+            if (-not $trimmed) { return '' }
+            $offered = @($fieldOfList.options | Where-Object { $null -ne $_ } | ForEach-Object { "$_" })
+            $chosen = @($offered | Where-Object { $_ -ieq $trimmed })
+            if ($chosen.Count -ge 1) { return $chosen[0] }
+            if ($offered.Count -eq 0) { Refuse "${spelled}: This choice has no options: add them in axJSON." }
+            Refuse "${spelled}: $trimmed is not one of its options: $($offered -join ', ')."
+        }
+        { $_ -in @('text', 'username', 'password', '') } {
+            if ($given.Contains("`n") -or $given.Contains("`r")) { Refuse "${spelled}: A text field holds one line." }
+            return $given
+        }
+        default { return $given }
+    }
+}
+
+# The item's document with one value set by its key (the set form), and the words of the line it prints.
+function Set-ItemByKey($document, [string]$key, [string]$given) {
+    $levels = Get-KeyLevels $key
+    if ($null -eq $levels) { Refuse "${key}: A key is a field's title, with a full stop before each level below it; a full stop in a title is written twice." }
+    if ($levels[0] -ieq 'Title') { Refuse 'the Title is changed in axTask, which renames the item''s file with it.' }
+    $fieldOfList = @($listConfig.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq $levels[0] } | Select-Object -First 1
+    if ($null -eq $fieldOfList) {
+        $known = @('Title') + @(Get-ItemFieldTitles $listConfig)
+        $missing = if ($levels[0]) { $levels[0] } else { 'A field without a title' }
+        $hint = if ($levels.Count -gt 1) { ". A full stop in a field's title is written twice" } else { '' }
+        Refuse "$missing is not a field of this item. Its fields: $($known -join ', ')$hint."
+    }
+
+    $spelledTitle = "$($fieldOfList.title)"
+    $spelledKey = $spelledTitle.Replace('.', '..')
+    for ($i = 1; $i -lt $levels.Count; $i++) { $spelledKey += '.' + $levels[$i].Replace('.', '..') }
+
+    if ($levels.Count -eq 1) {
+        $typed = Get-TypedValue $fieldOfList $given
+        $said = if ($typed -is [bool]) { "$typed".ToLowerInvariant() } elseif ("$typed" -eq '') { 'empty' } else { "$typed" }
+        return [pscustomobject]@{ Document = (Set-ItemValue $document $spelledTitle $typed $listConfig); Key = $spelledKey; Said = $said; Typed = $typed }
+    }
+
+    # A level below a field: the field's value is an object of its own, or empty and made one; a missing level is made.
+    $held = Get-ItemValue $document $spelledTitle
+    if ($null -eq $held -or "$held" -eq '') { $held = [pscustomobject]@{} }
+    elseif ($held -isnot [System.Management.Automation.PSCustomObject]) { Refuse "${spelledKey}: $spelledTitle holds a value, not fields of its own." }
+    $at = $held
+    for ($i = 1; $i -lt $levels.Count; $i++) {
+        $member = @($at.PSObject.Properties | Where-Object { $_.Name -ieq $levels[$i] }) | Select-Object -First 1
+        if ($i -eq $levels.Count - 1) {
+            if ($null -ne $member) { $member.Value = $given } else { $at | Add-Member -NotePropertyName $levels[$i] -NotePropertyValue $given }
+            break
+        }
+        if ($null -eq $member -or $null -eq $member.Value) {
+            $inner = [pscustomobject]@{}
+            if ($null -ne $member) { $member.Value = $inner } else { $at | Add-Member -NotePropertyName $levels[$i] -NotePropertyValue $inner }
+            $at = $inner
+        } elseif ($member.Value -is [System.Management.Automation.PSCustomObject]) {
+            $at = $member.Value
+        } else {
+            Refuse "${spelledKey}: $($levels[$i]) holds a value, not fields of its own."
+        }
+    }
+    $said = if ($given -eq '') { 'empty' } else { $given }
+    return [pscustomobject]@{ Document = (Set-ItemValue $document $spelledTitle $held $listConfig); Key = $spelledKey; Said = $said; Typed = $given }
+}
+
+if ($Form -eq 'set' -or $Form -eq 'release') {
+    if ($Form -eq 'release') { $setKey = 'Release'; $setTo = "$Release" } else { $setKey = "$Field"; $setTo = "$Value" }
+    if ($null -eq $listConfig) { Refuse 'the list has no configuration that reads (list.json, format axkit-list 2), so the fields of the item are not known.' }
+    if ($Form -eq 'release' -and -not $setTo.Trim()) { Refuse 'say which release with -Release <release>.' }
+    if ($Form -eq 'set' -and -not $PSBoundParameters.ContainsKey('Field')) { Refuse 'say which field with -Field <its title> and the value with -Value <value>.' }
+    if ($Form -eq 'set' -and -not $PSBoundParameters.ContainsKey('Value')) { Refuse 'say the value with -Value <value>; -Value '''' empties the field.' }
+    Assert-ApprovedFromOutside $item.Title @($setTo)
+    # Read before the change: Set-ItemValue changes the document it is given.
+    $wasDone = [bool](Get-ItemValue $item.Document 'Done')
+    $result = Set-ItemByKey $item.Document $setKey $setTo
+    # No item is done while a step of the maintainer's is open for it: the same refusal as done's.
+    if ($result.Key -ieq 'Done' -and $result.Typed -eq $true -and -not $wasDone) {
+        $openSteps = Get-OpenStepsRefusal $Lists $item.Title
+        if ($openSteps) {
+            Write-Host $openSteps
+            exit 1
+        }
+    }
+    Save-ListItem $item.File $result.Document
+    Write-Host "Priorities list, $($result.Key) $($result.Said): $($item.Title)"
     exit 0
 }
 

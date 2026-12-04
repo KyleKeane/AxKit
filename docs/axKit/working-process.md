@@ -185,7 +185,10 @@ report read, an NVDA pass owed, a decision left to the user, a leftover seen in 
 updates its item there in the same turn, written with `tools/item.ps1` (`new`, `note`, `done`): the title names the
 app and the thing, Where it is written points at the report or the document section, Notes hold the scope (what it
 touches, what it waits on, how big it is) and the reason for the proposed Priority, which the user changes in axTask;
-a finished item is marked Done, never deleted, and the next push archives it. The commit does the marking (the user's
+a finished item is marked Done, never deleted, and the next push archives it. Any other value of an item is set by its
+field's name with `tools/item.ps1 set -Name <words> -Field <key> -Value <value>` ("Priorities list, Priority High:
+<title>"; `release -Release <release>` is its short way), checked as axTask checks a change (a choice one of its
+options, a date 2027-01-31; `docs/axTask/forms-framework.md` AF-15), never by editing the file. The commit does the marking (the user's
 wish of 2026-11-13, so that it never depends on memory): every commit message names its item on a line of its own,
 `Item: <words of the item's title>` for work on it, `Item done: <words>` for the commit that finishes it, or `Item:
 none, <the reason>` for upkeep that belongs to no item; the commit-msg hook (`tools/hooks/commit-msg`,

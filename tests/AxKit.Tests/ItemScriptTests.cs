@@ -249,6 +249,115 @@ public sealed class ItemScriptTests
         Assert.Contains("tools/item.ps1", File.ReadAllText(Path.Combine(root, "CLAUDE.md")), StringComparison.Ordinal);
     }
 
+    // ---- set: one value by its field's name (AxKit.Core ItemChange, forms-framework.md AF-15; the maintainer's ask of 2026-12-03) ----
+
+    /// <summary>A list with every type set checks: the priorities list's fields, with Release, a number, a date and time and a link.</summary>
+    private static void TypedList(string lists)
+    {
+        Directory.CreateDirectory(lists);
+        static System.Text.Json.Nodes.JsonNode Text(string text) => System.Text.Json.Nodes.JsonValue.Create(text);
+        File.WriteAllText(Path.Combine(lists, ListConfig.FileName), ListConfig.New(
+        [
+            new("Done", FieldTypes.Check, System.Text.Json.Nodes.JsonValue.Create(false), []),
+            new("Started", FieldTypes.Date, Text(string.Empty), []),
+            new("Priority", FieldTypes.Choice, Text(string.Empty), ["High", "Normal", "Low"]),
+            new("Release", FieldTypes.Choice, Text(string.Empty), ["6.0.0", "6.1", "Later"]),
+            new("App", FieldTypes.Text, Text(string.Empty), []),
+            new("Due", FieldTypes.Date, Text(string.Empty), []),
+            new("Estimate", FieldTypes.Number, Text(string.Empty), []),
+            new("Reviewed", FieldTypes.DateTime, Text(string.Empty), []),
+            new("Where it is written", FieldTypes.Text, Text(string.Empty), []),
+            new("Notes", FieldTypes.LongText, Text(string.Empty), []),
+            new("Details", FieldTypes.Link, Text(string.Empty), []),
+        ]).ToText());
+    }
+
+    /// <summary>What the one way of changing an item says of the same change to the item's file as it is now.</summary>
+    private static string? ItemChangeRefusal(string lists, string file, string key, string value)
+    {
+        var config = ListConfig.Parse(File.ReadAllText(Path.Combine(lists, ListConfig.FileName)));
+        var document = ItemView.Document(ItemView.Of(FlatItem.Parse(File.ReadAllText(file)), config));
+        return ItemChange.Set(document, key, System.Text.Json.Nodes.JsonValue.Create(value)).Refused;
+    }
+
+    [Fact]
+    public void Set_changes_one_value_by_its_fields_name_with_the_checks_and_words_of_the_one_way_of_changing_an_item()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        TypedList(lists);
+        Assert.Equal(0, Script("item.ps1", lists, "new", "-Title", Title, "-App", "axCalc", "-Priority", "Low", "-Where", "docs/axCalc/SPEC.md AC-5", "-Notes", "Small.").ExitCode);
+        var file = Path.Combine(lists, ItemFiles.FileStem(Title) + ".json");
+
+        // Each type takes its own form, the field found without regard to case, the option in its own spelling.
+        string[][] taken =
+        [
+            ["priority", "high", "Priorities list, Priority High: " + Title],
+            ["Due", "2027-01-31", "Priorities list, Due 2027-01-31: " + Title],
+            ["estimate", "3", "Priorities list, Estimate 3: " + Title],
+            ["Reviewed", "2026-12-03T14:00", "Priorities list, Reviewed 2026-12-03T14:00: " + Title],
+            ["Done", "FALSE", "Priorities list, Done false: " + Title],
+            ["Details.Link", "Other item.json", "Priorities list, Details.Link Other item.json: " + Title],
+            ["Started", string.Empty, "Priorities list, Started empty: " + Title],
+        ];
+        foreach (var one in taken)
+        {
+            var result = Script("item.ps1", lists, "set", "-Name", "says its length", "-Field", one[0], "-Value", one[1]);
+            Assert.Equal(0, result.ExitCode);
+            Assert.Equal([one[2]], Lines(result));
+        }
+
+        var item = FlatItem.Parse(File.ReadAllText(file));
+        Assert.Equal("High", item.Text("Priority"));
+        Assert.Equal("2027-01-31", item.Text("Due"));
+        Assert.Equal("3", item.Value("Estimate")!.ToJsonString());
+        Assert.Equal("2026-12-03T14:00", item.Text("Reviewed"));
+        Assert.False(FieldTypes.IsTrue(item.Value("Done")));
+        Assert.Equal("""{"Link":"Other item.json"}""", item.Value("Details")!.ToJsonString());
+        // Written to the letter as axTask writes it, a level below a field included.
+        Assert.Equal(item.ToText(), File.ReadAllText(file));
+
+        // Refused in ItemChange's own words, and nothing written.
+        var before = File.ReadAllBytes(file);
+        string[][] refused =
+        [
+            ["Priority", "Urgent"],
+            ["due", "tomorrow"],
+            ["Due", "2027-02-30"],
+            ["Reviewed", "2026-12-03"],
+            ["Done", "yes"],
+            ["Estimate", "three"],
+            ["Urgency", "High"],
+            ["Ver.2", "x"],
+            ["Details.", "x"],
+            ["Notes.Kind", "x"],
+            ["Details.Link.Kind", "x"],
+        ];
+        foreach (var one in refused)
+        {
+            var result = Script("item.ps1", lists, "set", "-Name", "says its length", "-Field", one[0], "-Value", one[1]);
+            Assert.Equal(1, result.ExitCode);
+            var words = ItemChangeRefusal(lists, file, one[0], one[1]);
+            Assert.NotNull(words);
+            Assert.Equal(["Not written: " + words + "."], Lines(result));
+        }
+
+        Assert.Equal(["Not written: the Title is changed in axTask, which renames the item's file with it."], Lines(Script("item.ps1", lists, "set", "-Name", "says its length", "-Field", "title", "-Value", "x")));
+        Assert.Equal(1, Script("item.ps1", lists, "set", "-Name", "says its length", "-Field", "Due").ExitCode);
+        Assert.Equal(before, File.ReadAllBytes(file));
+
+        // release is the short way of set -Field Release.
+        Assert.Equal(["Priorities list, Release 6.1: " + Title], Lines(Script("item.ps1", lists, "release", "-Name", "says its length", "-Release", "6.1")));
+        Assert.Equal("6.1", FlatItem.Parse(File.ReadAllText(file)).Text("Release"));
+        Assert.Equal(["Not written: Release: 7.0 is not one of its options: 6.0.0, 6.1, Later."], Lines(Script("item.ps1", lists, "release", "-Name", "says its length", "-Release", "7.0")));
+
+        // Done set to true waits for the maintainer's open asks, as done does.
+        AsksList(lists);
+        Assert.Equal(0, Script("item.ps1", lists, "ask", "-Text", EdgeAsk, "-Name", "says its length", "-Kind", "Decision").ExitCode);
+        Assert.Equal([OpenStepsRefusal(1, EdgeAsk.TrimEnd('.'))], Lines(Script("item.ps1", lists, "set", "-Name", "says its length", "-Field", "done", "-Value", "true")));
+        Assert.False(FieldTypes.IsTrue(FlatItem.Parse(File.ReadAllText(file)).Value("Done")));
+    }
+
     // ---- The asks of the maintainer: the list "asks" beside the priorities (the maintainer's ask of 2026-12-03) ----
 
     private const string LongAsk = "Run the history check with NVDA listening and say what it read aloud for the long history.";

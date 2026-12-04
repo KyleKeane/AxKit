@@ -166,7 +166,13 @@ public static class TaskTools
                 return (null, $"{shown.Title}: {refused}");
             }
 
-            item = item.WithValue(index, value);
+            var changed = ItemChange.Set(item, ItemChange.Key(shown.Title), value);
+            if (changed.Item is null)
+            {
+                return (null, changed.Refused + ".");
+            }
+
+            item = changed.Item;
         }
 
         return (item, null);

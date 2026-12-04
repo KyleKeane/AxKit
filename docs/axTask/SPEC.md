@@ -114,6 +114,13 @@ selected ones (TK-4.4, TK-4.7).
   opens the found item where it lives (TK-7b.4), and not on an item whose configuration is not there, which Enter
   shows in its fields as before. The rules are `AxTask.Core/ItemFormRules`; the window's side is
   `TaskForm.ItemForm.cs`.
+- **TK-4.0b One way to change an item by name** (since 2026-12-03; `forms-framework.md` section 15, AF-15). Every
+  value of an item changes through `AxKit.Core/ItemChange`: the form and the detail pane's one-key changes, Ctrl+Enter's
+  Done, a rename, a list's actions and Set fields, the links that follow a move, a new item's title words and Created,
+  and the AI tools' new item. A key is a field's title, case aside, a level below it after a full stop; the value is
+  checked against the field's type, and a refusal names what the type takes. Every field is changed in the window
+  through the form (Enter, three steps: open, change, Enter) or the detail pane, so no command is added for it; the
+  priorities list's tool has the same rules (`tools\item.ps1 set`, AF-15.5).
 - **TK-4.1 The default fields.** A list made in axTask (Ctrl+Shift+N) gets the fields of the list selected or shown,
   or Done (`check`), Start (`date`) and Due (`date`), empty. A folder with no `list.json` and no item gets these same
   fields, its configuration written in the same step as its first item.
@@ -416,6 +423,10 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   (`json`, `file`; `claude` and `terminal` only in a folder on a drive of this computer, RP-8.1). A key without an action: the edge earcon and "No action
   on Ctrl+3 in this list; its actions are written in its configuration, Ctrl+J on the list"; outside a list, "Action
   keys act in a list: open one first". All tasks moved to Ctrl+0 for them (RP-8.4), and to Alt+0 on 2026-11-26.
+  A `set` value is checked against its field's type like every change (TK-4.0b): one its field does not take refuses
+  the whole action, on every item, and nothing is written ("Priority high: nothing was set. Priority: Urgent is not
+  one of its options: High, Normal, Low"); a `then` after a program refused so says "<name>: done. Nothing was set:"
+  and the reason.
 - **TK-7a.1a The actions of a list** (since 2026-11-21; `forms-framework.md` sections 2 to 7 are the specification,
   AF-n.m, and this is what is built of it). A list's actions are the entries of its configuration's `"actions"`, and
   nothing else: the form Actions, Action keys went, and an action is written in the file, in axJSON (Ctrl+J on the

@@ -266,7 +266,14 @@ public sealed class BrowserForm : ItemForm
             return;
         }
 
-        var parts = new List<FileChange> { FileChange.Write(file.Path, text, item.With(ItemDocument.TitleField, JsonValue.Create(name), _config).ToText()) };
+        var (renamed, change) = ItemChange.SetFile(item, _config, ItemChange.Titled([new(ItemDocument.TitleField, JsonValue.Create(name))]));
+        if (renamed is null)
+        {
+            Refuse(change.Refused!);
+            return;
+        }
+
+        var parts = new List<FileChange> { FileChange.Write(file.Path, text, renamed.ToText()) };
         var to = ItemFiles.FreePath(_folder, ItemFiles.FileStem(name), ".json", own: file.Path);
         // A change of capitals alone keeps the file: Windows holds both names for the same one.
         if (!string.Equals(to, file.Path, StringComparison.OrdinalIgnoreCase))

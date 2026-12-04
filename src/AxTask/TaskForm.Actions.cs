@@ -365,7 +365,20 @@ public sealed partial class TaskForm
             return;
         }
 
-        var parts = sets.Select(one => FileChange.Write(one.Item.Path, one.Item.Text, one.Item.TextWith(ActionKeys.ApplySet(one.Item.Document, one.Set)))).ToList();
+        // Each value checked against its field's type (ItemChange, forms-framework.md AF-15): one refusal stops them all.
+        var parts = new List<FileChange>();
+        foreach (var (item, set) in sets)
+        {
+            var changed = ActionKeys.ApplySet(item.Document, set);
+            if (changed.Item is null)
+            {
+                Refuse($"{name}: nothing was set. {changed.Refused}");
+                return;
+            }
+
+            parts.Add(FileChange.Write(item.Path, item.Text, item.TextWith(changed.Item)));
+        }
+
         var said = sets.Count == 1 ? $"{name}: {ActionKeys.SpokenSet(sets[0].Set)}" : $"{name}: {ManyItems.Items(sets.Count)}";
         Commit(new Step(parts, said), SelectedKey());
     }
@@ -718,7 +731,13 @@ public sealed partial class TaskForm
             }
 
             var changed = ActionKeys.ApplySet(now.Document, run.Then);
-            Commit(new Step([FileChange.Write(now.Path, now.Text, now.TextWith(changed))], $"{name}: done. {ActionKeys.SpokenSet(run.Then)}"), SelectedKey());
+            if (changed.Item is null)
+            {
+                Announce($"{name}: done. Nothing was set: {changed.Refused}", true);
+                return;
+            }
+
+            Commit(new Step([FileChange.Write(now.Path, now.Text, now.TextWith(changed.Item))], $"{name}: done. {ActionKeys.SpokenSet(run.Then)}"), SelectedKey());
             return;
         }
 

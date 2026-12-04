@@ -514,3 +514,53 @@ task to keep right, and it is: the same fact written in a thousand files cannot 
   of our own. What made the files hard to read was not JSON but their shape: three members for every field. The
   flat item of section 13 reads as a list of names and values, nearly what YAML would give, without its risks; and
   axJSON is the tool that moves through it by structure.
+
+## 15. One way to change an item by name
+
+The maintainer, 2026-12-03: "please ensure axtask has a clean api for changing an item and its properties by name.
+this should be simple like updateItem(key->newValue) or give the nested key to make it able to target deeper levels
+if that is ever needed. axtask is the center of executive function."
+
+- **AF-15.1 One function.** `AxKit.Core/ItemChange.Set(item, key, value)`, or `Set(item, map)` for several values at
+  once, is the only way a value of an item is changed: by the item window's field commands (Space, Right and Left,
+  Enter's notices) and its form (AF-14.1), by a list's set action, its `then` and Set fields (`ActionKeys.ApplySet`
+  calls it), by Ctrl+Enter's Done, by a rename, by the links that follow a move, by the AI tools' new item
+  (`TaskTools.NewItem`), by a new item's title words and its Created date, by axTemplate's rename and axPass's, and,
+  in its own words, by `tools\item.ps1 set` (AF-15.5). It is shared code since its first use was already two apps'
+  window (`ItemForm`, axTask and axPass). It writes nothing: it returns the changed item and what changed, each key
+  with its old and new value, or the refusal's sentence and no item; the one writer of an item's file stays
+  `ItemView.Changed` (axTask's `ItemFile.TextWith`), and an item's file is changed by name through `SetFile`, which
+  reads the item through its list's configuration, changes it, and writes only what changed. Several values are one
+  call, one write and one step of Ctrl+Z. Undo writes a file back as it was and sets no value.
+- **AF-15.2 The key.** A field's title as the list's configuration has it, found without regard to case
+  (`priority` is Priority). A level below a field is written after a full stop, `Details.Link`; a full stop that is
+  part of a title is written twice, `v1..2` for the field v1.2 (`ItemChange.Key` makes a key of a title, `Levels`
+  reads one back; a key with an empty level, `Details.`, is refused with the rule). A level below a field has no
+  type in the configuration, so its value is kept as it is given; an empty field becomes an object of members, and
+  a field that holds a value of its own has no levels: "App.Kind: App holds a value, not fields of its own".
+- **AF-15.3 The value is checked against the field's type** as the list's configuration gives it, and the refusal
+  names what the type takes: a choice takes one of its options, in the options' own spelling, or empty ("Priority:
+  Urgent is not one of its options: High, Normal, Low"); a date takes 2027-01-31 or empty ("Due: Not a date:
+  tomorrow. A date is written 2027-01-31, or empty for none"; the words a person types in the window, today, +3, a
+  weekday, are the form's and the notice's, which turn them into this form first); a date and time 2027-01-31T14:00
+  or empty; a check true or false ("Done: Not true or false: yes"); a number a number or empty ("Estimate: Not a
+  number: three"); a text one line; a long text and a link any text; a field of a type this version does not know
+  the value as it is given; the Title one line that is never empty. Null is the field's empty value.
+- **AF-15.4 A field the item lacks** is refused by name with the fields it has ("Urgency is not a field of this
+  item. Its fields: Title, Done, Priority"), unless the caller may add one: a list's set action may (RP-8.1, as it
+  always could), and the field is added at the end, typed by the value's own kind. A set action whose value its
+  field's type does not hold is refused whole, nothing written ("Priority high: nothing was set. Priority: Urgent is
+  not one of its options: High, Normal, Low"); until 2026-12-03 such a value was written, and the item showed it as
+  kept as text (AF-11.6).
+- **AF-15.5 The tool.** `tools\item.ps1 set -Name <words of the title> -Field <key> -Value <value>` sets one value
+  of an item of the priorities list with the same rules and the same words of refusal, after "Not written: ", and
+  prints one line: "Priorities list, Priority High: <title>". `release` is its short way for the field Release. The
+  Title is not set by it (axTask renames the item's file with its Title), and Done set to true waits for the
+  maintainer's open asks as `done` does. `ItemScriptTests` runs it on a temporary list and holds its refusals to
+  `ItemChange`'s, word for word.
+- **AF-15.6 Held.** `ItemChangeTests` holds the rules; its source check fails on any file of `src` that sets a value
+  into an item's document but `ItemChange`, or writes a value into an item's file outside the places it names, each
+  with its reason: the writer itself (`ItemView.Changed`, `ItemFolder.NewItemFile`), the converter of the earlier
+  format, the report sender, which sets its own report's Status without reading the list's configuration so that a
+  report is sent while the user's list.json does not read (RP-6), and an approval, which writes the entry's own
+  values, never through a configuration's view (OR-5).

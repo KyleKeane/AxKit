@@ -17,7 +17,7 @@ public abstract partial class ItemForm
         {
             var field = _shown.Document.Fields[index];
             var value = !FieldTypes.IsTrue(field.Value);
-            ChangeShown(document => (document.WithValue(index, JsonValue.Create(value)), $"{field.Title}: {(value ? "done" : "not done")}"), index);
+            ChangeShown(document => Changed(document, field, JsonValue.Create(value), $"{field.Title}: {(value ? "done" : "not done")}"), index);
         }
         else
         {
@@ -104,7 +104,23 @@ public abstract partial class ItemForm
     protected void SetValue(int index, ItemField field, JsonNode? value)
     {
         var shown = field with { Value = value };
-        ChangeShown(document => (document.WithValue(index, value), $"{field.Title}: {SpokenValue(SelectedRow(), shown)}"), index);
+        ChangeShown(document => Changed(document, field, value, $"{field.Title}: {SpokenValue(SelectedRow(), shown)}"), index);
+    }
+
+    /// <summary>
+    /// The document with the field's new value, through the one way an item is changed (<see cref="ItemChange"/>, by
+    /// the field's title), and the words to say; null, refused aloud, when the field's type does not hold it.
+    /// </summary>
+    private (ItemDocument Document, string Said)? Changed(ItemDocument document, ItemField field, JsonNode? value, string said)
+    {
+        var changed = ItemChange.Set(document, ItemChange.Key(field.Title), value);
+        if (changed.Item is null)
+        {
+            Refuse(changed.Refused!);
+            return null;
+        }
+
+        return (changed.Item, said);
     }
 
     /// <summary>A choice (IA-4.2): a list of the options, the current one selected.</summary>

@@ -325,6 +325,9 @@ does one thing:
 - An action with `fields` opens a small form first, with a box for each field; the field's title is what NVDA reads
   as the box's name, so write it as an instruction ("Type your answer").
 - An action axTask does not understand is in the menu as "Name, not understood:" and why, and never runs.
+- A `set` action writes only what its fields take, as the item's form does: a choice one of its options, a date
+  written 2027-01-31, a check true or false, a number a number. When a value does not fit, nothing is set, and you
+  hear why: "Priority high: nothing was set. Priority: Urgent is not one of its options: High, Normal, Low".
 
 A program an action runs:
 

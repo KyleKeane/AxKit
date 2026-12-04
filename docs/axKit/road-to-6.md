@@ -457,10 +457,12 @@ manages items:
   automatically, the background apps started on demand) as 6.1, then the localization as 6.2 ("so localization can
   be 6.2 for example"), which still ends before its date.
 
-The tool for this is not built yet: the item "Target dates" (`tools/item.ps1` gains a form for the date,
-`tools/session-start.ps1` its line, axTask its list and its question).
+The tool is built in parts, the item "Target dates". Its first part is in: a date is written on an item with
+`tools\item.ps1 set -Name <words of the title> -Field Due -Value 2027-01-31`, the one way of setting a value of an
+item by its field's name, checked as axTask checks it (`docs/axTask/forms-framework.md` AF-15). Still to come:
+`list -Field Due`, the line of `tools/session-start.ps1`, and axTask's list by date and its question.
 
-Dated items:
+Dated items (each date is its item's Due, written with the command above; the table follows the items):
 
 | Date | What | Why |
 |---|---|---|

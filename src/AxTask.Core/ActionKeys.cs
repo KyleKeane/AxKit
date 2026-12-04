@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using AxKit.Core;
 
@@ -10,34 +9,18 @@ namespace AxTask.Core;
 /// </summary>
 public static class ActionKeys
 {
-    /// <summary>The item with the fields set (RP-8.1): a field the item lacks is added at the end, with the value's type.</summary>
-    public static ItemDocument ApplySet(ItemDocument item, IReadOnlyDictionary<string, JsonNode?> set)
-    {
-        foreach (var (title, value) in set)
-        {
-            var index = item.IndexOf(title);
-            if (index < 0)
-            {
-                item = item.WithField(-1, title, TypeFor(value), []);
-                index = item.IndexOf(title);
-            }
-
-            item = item.WithValue(index, value);
-        }
-
-        return item;
-    }
+    /// <summary>
+    /// The item with the fields set (RP-8.1), through the one way an item is changed (<see cref="ItemChange"/>): each
+    /// value checked against its field's type, a field the item lacks added at the end with the value's type; or the
+    /// refusal's sentence ("Priority: Urgent is not one of its options: High, Normal, Low"), and nothing set. The set's
+    /// names are fields' titles, a full stop in one being part of the title.
+    /// </summary>
+    public static ItemChanged ApplySet(ItemDocument item, IReadOnlyDictionary<string, JsonNode?> set) =>
+        ItemChange.Set(item, ItemChange.Titled(set), mayAdd: true);
 
     /// <summary>"Kind: Bug", "Done: done", several joined with commas.</summary>
     public static string SpokenSet(IReadOnlyDictionary<string, JsonNode?> set) =>
         string.Join(", ", set.Select(pair => $"{pair.Key}: {SpokenValue(pair.Value)}"));
-
-    private static string TypeFor(JsonNode? value) => value switch
-    {
-        JsonValue v when v.TryGetValue<bool>(out _) => FieldTypes.Check,
-        JsonValue v when v.GetValueKind() == JsonValueKind.Number => FieldTypes.Number,
-        _ => FieldTypes.Text,
-    };
 
     private static string SpokenValue(JsonNode? value) => value switch
     {

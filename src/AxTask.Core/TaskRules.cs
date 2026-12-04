@@ -35,8 +35,14 @@ public static class TaskRules
             FieldTypes.DateTime => FieldTypes.DateTimeText(now),
             _ => null,
         };
-        return value is null ? item : item.With(field.Title, JsonValue.Create(value), config);
+        return value is null ? item : ItemChange.SetFile(item, config, ItemChange.Titled([new(field.Title, JsonValue.Create(value))])).File ?? item;
     }
+
+    /// <summary>The task with its Done check set (TK-4.2), through the one way an item is changed (<see cref="ItemChange"/>); a plain item, without a Done check, as it is.</summary>
+    public static ItemDocument WithDone(ItemDocument item, bool done) =>
+        DoneIndex(item) is var index and >= 0
+            ? ItemChange.Set(item, ItemChange.Key(item.Fields[index].Title), JsonValue.Create(done)).Item ?? item
+            : item;
 
     /// <summary>TK-4.1: what a list without a template gives a new item.</summary>
     public static readonly IReadOnlyList<ItemField> DefaultTemplate =

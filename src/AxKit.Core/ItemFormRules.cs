@@ -100,74 +100,80 @@ public static class ItemFormRules
             var control = controls[i];
             var value = values[i];
             var field = item.Fields[control.Field];
+            JsonNode? next;
             switch (control.Kind)
             {
-                case CheckKind:
-                    if (value.Checked != control.Checked)
+                case CheckKind when value.Checked != control.Checked:
+                    next = JsonValue.Create(value.Checked);
+                    break;
+                case ListKind when value.Selected != control.Selected && value.Selected >= 0 && value.Selected < control.Options.Count && control.Options[value.Selected] != NotChosen:
+                    next = JsonValue.Create(control.Options[value.Selected]);
+                    break;
+                case CheckKind or ListKind:
+                    continue;
+                default:
+                    // A text box gives Windows line ends back for the line ends it was given: compared without them.
+                    var typed = value.Text.ReplaceLineEndings("\n");
+                    if (typed == control.Text.ReplaceLineEndings("\n"))
                     {
-                        changed = changed.WithValue(control.Field, JsonValue.Create(value.Checked));
+                        continue;
                     }
 
-                    continue;
-                case ListKind:
-                    if (value.Selected != control.Selected && value.Selected >= 0 && value.Selected < control.Options.Count && control.Options[value.Selected] != NotChosen)
+                    var (taken, refused) = Typed(field, typed, today, link);
+                    if (refused is not null)
                     {
-                        changed = changed.WithValue(control.Field, JsonValue.Create(control.Options[value.Selected]));
+                        return (null, i, refused);
                     }
 
-                    continue;
+                    next = taken;
+                    break;
             }
 
-            // A text box gives Windows line ends back for the line ends it was given: compared without them.
-            var typed = value.Text.ReplaceLineEndings("\n");
-            if (typed == control.Text.ReplaceLineEndings("\n"))
+            // Every value goes in through the one way an item is changed (ItemChange, forms-framework.md AF-15).
+            var put = ItemChange.Set(changed, ItemChange.Key(field.Title), next);
+            if (put.Item is null)
             {
-                continue;
+                return (null, i, put.Refused);
             }
 
-            if (field.Title.Equals(ItemDocument.TitleField, StringComparison.OrdinalIgnoreCase))
-            {
-                var title = typed.Trim();
-                if (title.Length == 0 || title.Contains('\n') || title.Contains('\r'))
-                {
-                    return (null, i, title.Length == 0 ? "Type the item's title" : "A title is one line");
-                }
-
-                changed = changed.WithTitle(title);
-                continue;
-            }
-
-            if (field.Type == FieldTypes.Link && FieldTypes.Holds(field.Type, field.Value))
-            {
-                var title = typed.Trim();
-                if (title.Length == 0)
-                {
-                    changed = changed.WithValue(control.Field, JsonValue.Create(string.Empty));
-                    continue;
-                }
-
-                var (path, refused) = link(title);
-                if (refused is not null || path is null)
-                {
-                    return (null, i, $"{field.Title}: {refused ?? "no item of that title"}");
-                }
-
-                changed = changed.WithValue(control.Field, JsonValue.Create(path));
-                continue;
-            }
-
-            // A field of a type this version does not know takes its text as it is typed.
-            var type = FieldTypes.Known(field.Type) ? field.Type : FieldTypes.Text;
-            var parsed = FieldTypes.Parse(type, typed, field.Options, today);
-            if (parsed.Refused is not null)
-            {
-                return (null, i, $"{field.Title}: {parsed.Refused}");
-            }
-
-            changed = changed.WithValue(control.Field, parsed.Value);
+            changed = put.Item;
         }
 
         return (changed, -1, null);
+    }
+
+    /// <summary>
+    /// A text box's typed text as its field's value: the Title trimmed, a link's typed title as the path
+    /// <paramref name="link"/> gives, anything else through <see cref="FieldTypes.Parse"/>; or the words of the refusal.
+    /// </summary>
+    private static (JsonNode? Value, string? Refused) Typed(ItemField field, string typed, DateOnly today, Func<string, (string? Path, string? Refused)> link)
+    {
+        if (field.Title.Equals(ItemDocument.TitleField, StringComparison.OrdinalIgnoreCase))
+        {
+            var title = typed.Trim();
+            return title.Length == 0 || title.Contains('\n') || title.Contains('\r')
+                ? (null, title.Length == 0 ? "Type the item's title" : "A title is one line")
+                : (JsonValue.Create(title), null);
+        }
+
+        if (field.Type == FieldTypes.Link && FieldTypes.Holds(field.Type, field.Value))
+        {
+            var title = typed.Trim();
+            if (title.Length == 0)
+            {
+                return (JsonValue.Create(string.Empty), null);
+            }
+
+            var (path, refused) = link(title);
+            return refused is not null || path is null
+                ? (null, $"{field.Title}: {refused ?? "no item of that title"}")
+                : (JsonValue.Create(path), null);
+        }
+
+        // A field of a type this version does not know takes its text as it is typed.
+        var type = FieldTypes.Known(field.Type) ? field.Type : FieldTypes.Text;
+        var parsed = FieldTypes.Parse(type, typed, field.Options, today);
+        return parsed.Refused is not null ? (null, $"{field.Title}: {parsed.Refused}") : (parsed.Value, null);
     }
 
     /// <summary>

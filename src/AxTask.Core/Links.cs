@@ -44,7 +44,7 @@ public static class Links
                 var newLink = ItemFolder.LinkTo(newPath, Remap(target, from, to));
                 if (newLink != link)
                 {
-                    document = document.WithValue(i, JsonValue.Create(newLink));
+                    document = ItemChange.Set(document, ItemChange.Key(fields[i].Title), JsonValue.Create(newLink)).Item ?? document;
                 }
             }
 

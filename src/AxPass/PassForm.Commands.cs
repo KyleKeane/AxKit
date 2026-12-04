@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using AxKit.Core;
 using AxKit.Forms;
 using AxPass.Core;
@@ -101,7 +102,7 @@ public sealed partial class PassForm
 
             if (_entries.Remove(entry.Path, out var fields))
             {
-                _entries[to] = fields.WithTitle(title);
+                _entries[to] = ItemChange.Set(fields, ItemDocument.TitleField, JsonValue.Create(title), mayAdd: true).Item ?? fields;
             }
 
             Remember(new Step("Renamed " + title, [new Call(KeePassCliTexts.Edit, [KeePassCliTexts.TitleOption, entry.Name], [to])], entry.Path));

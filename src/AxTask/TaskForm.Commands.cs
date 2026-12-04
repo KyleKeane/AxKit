@@ -87,7 +87,7 @@ public sealed partial class TaskForm
         var select = LeavesWhenDone(now) ? NeighbourKey() : item.Path;
         if (Changeable(item) && CheckFresh(item.Path, item.Text))
         {
-            Commit(new Step([FileChange.Write(item.Path, item.Text, item.TextWith(item.Document.WithValue(done, JsonValue.Create(now))))], (now ? "Done: " : "Not done: ") + ItemFolder.NameOf(item)), select);
+            Commit(new Step([FileChange.Write(item.Path, item.Text, item.TextWith(TaskRules.WithDone(item.Document, now)))], (now ? "Done: " : "Not done: ") + ItemFolder.NameOf(item)), select);
         }
     }
 
@@ -111,7 +111,7 @@ public sealed partial class TaskForm
             return;
         }
 
-        var parts = change.Select(task => FileChange.Write(task.Path, task.Text, task.TextWith(task.Document.WithValue(TaskRules.DoneIndex(task.Document), JsonValue.Create(now))))).ToList();
+        var parts = change.Select(task => FileChange.Write(task.Path, task.Text, task.TextWith(TaskRules.WithDone(task.Document, now)))).ToList();
         var select = LeavesWhenDone(now) ? KeyAfter([.. change.Select(task => task.Path)]) : SelectedKey();
         Commit(new Step(parts, ManyItems.DoneSaid(now, change.Count, tasks.Count - change.Count, items.Count - tasks.Count)), select);
     }
@@ -231,10 +231,7 @@ public sealed partial class TaskForm
         var words = TitleWords.Read(title, list.Config.ItemFields, DateOnly.FromDateTime(DateTime.Now));
         title = words.Title;
         var item = TaskRules.WithCreated(FlatItem.New(title, list.Config), list.Config, DateTime.Now);
-        foreach (var (field, value) in words.Values)
-        {
-            item = item.With(field, value, list.Config);
-        }
+        item = ItemChange.SetFile(item, list.Config, ItemChange.Titled(words.Values)).File ?? item;
 
         var path = ItemFiles.FreePath(folder, ItemFiles.FileStem(title), ".json");
         var said = (inList ? "Added " + title : $"Added {title} to {listName}") + words.Said;
@@ -443,7 +440,14 @@ public sealed partial class TaskForm
             return;
         }
 
-        var (parts, to) = ItemChangeParts(item, item.Document.WithTitle(title));
+        var renamed = ItemChange.Set(item.Document, ItemDocument.TitleField, JsonValue.Create(title));
+        if (renamed.Item is null)
+        {
+            Refuse(renamed.Refused!);
+            return;
+        }
+
+        var (parts, to) = ItemChangeParts(item, renamed.Item);
         if (CheckFresh(item.Path, item.Text))
         {
             Commit(new Step(parts, "Renamed " + title), to);

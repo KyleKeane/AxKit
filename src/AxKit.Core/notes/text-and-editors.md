@@ -140,6 +140,17 @@
   `KeptLine`), as plain text when its configuration is not there (`Plain`), as the window's `Document`, and
   `Changed`, the file after a change in the window, which writes only what changed. Used by axTask and by the
   reports list.
+- `ItemChange` with `ItemChanged` and `ValueChange` (docs/axTask/forms-framework.md section 15, axTask's TK-4.0b;
+  the maintainer's ask of 2026-12-03): the one way a value of an item is changed by name. `Set` (one key, or a map as
+  one change) checks each value against its field's type and returns the item with what changed, old and new per
+  key, or the refusal's sentence; `mayAdd` lets a caller (a list's set action) add a field the item lacks. A key is
+  a title, case aside; `Levels` reads a key's levels (`Details.Link`; a full stop in a title written twice), `Key`
+  makes a key of a title, `Titled` a map of titles into keys. `SetFile` does the same to an item's file through its
+  list's configuration and `ItemView.Changed`. It writes nothing. `ItemDocument.WithValue`, `WithField` and
+  `WithTitle` are called by it alone, and `FlatItem.With` only by the writer and the places
+  `ItemChangeTests.Every_value_set_into_an_item_goes_through_ItemChange` names with their reasons;
+  `tools/item.ps1 set` keeps the same rules and words in PowerShell, held by `ItemScriptTests`. Tested in
+  `ItemChangeTests`.
 - `Conversion/` (AF-13.6, a namespace apart): `EarlierFormat`, the only place that reads the shape before
   (`axkit-list 1`, `axkit-item 1`: `IsEarlierList`, `IsEarlierItem`, `Convert`, texts in and texts out, nothing
   dropped, what it has to say in `Notes`), and `ListConversion`, the folder's side (`IsEarlier`, `Plan`, `KeepCopy`,
@@ -151,8 +162,8 @@
   `Controls` (one control per field of the item's document: its kind, text, check, lines or list, its name as an
   instruction, what it starts with; a choice that holds none of its options starts on `NotChosen`; a value its type
   does not hold is a text box), `Apply` (what the controls' values make of the item: only a control that was changed
-  gives its field a value, taken as `FieldTypes.Parse` takes it, a link's title through the caller; the first value
-  refused, with its control), `Said` ("Saved", or "Nothing changed"; the list reads the item and its changes after, 2026-11-24). Tested in
+  gives its field a value, taken as `FieldTypes.Parse` takes it, a link's title through the caller, and set through
+  `ItemChange`; the first value refused, with its control), `Said` ("Saved", or "Nothing changed"; the list reads the item and its changes after, 2026-11-24). Tested in
   `ItemFormRulesTests`.
 - `TemplateStore` (docs/axTemplate/SPEC.md TP-2; from AxTemplate.Core on its second use, the editors' Insert template, 2026-11-23, moved unchanged): the templates' folder, `AppPaths.TemplatesRoot`, as a list of the item format. `Fields` and `AppsWithField` are a template's fields (its Text, then a check for every axKit app and one per app with a field); `ConfigurationToWrite` makes the folder's `list.json` or adds the fields a newer version brings, never taking one away; `Open` makes the folder ready and reads it; `Files` gives every item file for axTemplate's browser, `Read` the templates for its launcher and the editors; `Parse` one file; `After` the files after a change of the browser's own or its undo, without the disk (a move out of the folder leaves the list); `ArchiveFolder`, where Delete moves a template (TP-D9), and `MovesAcrossFolders`, a step whose undo reads the folder again; `NameRefused`, `NoTextYet`, `LeftKeys`. `Template.ShowsInApp` says whether a template shows in an app's palette. Disk reads: call them off the UI thread. Tested in `tests/AxTemplate.Tests`.
 - `ItemFiles` (IA-4.5; from AxTask.Core's `ItemFolder` on its second use, the reports list, 2026-11-07): `FileStem`,

@@ -17,13 +17,33 @@ public sealed class ActionKeysTests
         var item = ItemDocument.NewItem("Fix the tap", [new ItemField("Done", FieldTypes.Check, JsonValue.Create(false), [])]);
         var set = new Dictionary<string, JsonNode?> { ["Done"] = JsonValue.Create(true), ["Kind"] = JsonValue.Create("Bug"), ["Size"] = JsonValue.Create(3) };
 
-        var changed = ActionKeys.ApplySet(item, set);
+        var changed = ActionKeys.ApplySet(item, set).Item!;
 
         Assert.True(FieldTypes.IsTrue(changed.Fields[changed.IndexOf("Done")].Value));
         Assert.Equal("Bug", FieldTypes.TextOf(changed.Fields[changed.IndexOf("Kind")].Value));
         Assert.Equal(FieldTypes.Text, changed.Fields[changed.IndexOf("Kind")].Type);
         Assert.Equal(FieldTypes.Number, changed.Fields[changed.IndexOf("Size")].Type);
         Assert.Equal("Done: done, Kind: Bug, Size: 3", ActionKeys.SpokenSet(set));
+    }
+
+    /// <summary>A set goes through the one way an item is changed (ItemChange, AF-15): a value its field's type does not hold refuses the whole set, and a title's full stop is the title's.</summary>
+    [Fact]
+    public void A_set_whose_value_the_field_does_not_hold_is_refused_whole_and_a_titles_full_stop_is_kept()
+    {
+        var item = ItemDocument.NewItem("Fix the tap",
+        [
+            new ItemField("Priority", FieldTypes.Choice, JsonValue.Create(string.Empty), ["High", "Normal", "Low"]),
+            new ItemField("No.", FieldTypes.Text, JsonValue.Create(string.Empty), []),
+        ]);
+
+        var refused = ActionKeys.ApplySet(item, new Dictionary<string, JsonNode?> { ["No."] = JsonValue.Create("7"), ["Priority"] = JsonValue.Create("Urgent") });
+        Assert.Null(refused.Item);
+        Assert.Equal("Priority: Urgent is not one of its options: High, Normal, Low", refused.Refused);
+
+        var set = ActionKeys.ApplySet(item, new Dictionary<string, JsonNode?> { ["No."] = JsonValue.Create("7"), ["priority"] = JsonValue.Create("high") }).Item!;
+        Assert.Equal("7", FieldTypes.TextOf(set.Fields[set.IndexOf("No.")].Value));
+        Assert.Equal("High", FieldTypes.TextOf(set.Fields[set.IndexOf("Priority")].Value));
+        Assert.Equal(3, set.Fields.Count);
     }
 
     [Fact]

@@ -74,7 +74,7 @@ The window is `src/AxTask`, with its own `CLAUDE.md`.
   `ManyFieldsTests`.
 - `TitleWords` (TK-4.3c, 2026-11-25): a date and a !priority at the end of a new item's title, read from the end, each kind once, taken only when the list has Due (a date or date and time) or Priority (a choice) and the word names a value, never emptying the title; `Read` gives the title left, the values by field and `Said` (", due 26 November, priority High"). `TaskForm.AddItem` uses it. Tested in `TitleWordsTests`.
 - `TaskRules` (TK-4): Done, Start and Due, `DefaultTemplate`, `TemplateOf` (the fields of a list's configuration),
-  `IsTask`, `IsDone`, `Due`, `Summary`, `TemplateWithDone` (a checklist or a plain list is the configuration's
+  `IsTask`, `IsDone`, `WithDone` (Done set through `ItemChange`), `WithCreated`, `Due`, `Summary`, `TemplateWithDone` (a checklist or a plain list is the configuration's
   alone, AF-13.3: no item's file is touched), `DoneIndex`.
 - `SmartList` (TK-5): All tasks and the `.filter.json` files: `InFolder`, `Read` (a file not understood is a smart
   list that shows nothing, with `NotUnderstood`), `Items` (of one top folder, or of `GatheredItem`s from several, each
@@ -90,8 +90,9 @@ The window is `src/AxTask`, with its own `CLAUDE.md`.
 - `Projects` with `TaskProject` (its `Root`, the project folder it was found under, TK-7b.3), `GatheredItem` (an item with its top and its place's name; `Where`, "Home" or "alpha / Home", TK-5.6) and `SearchHit` (TK-7b, 2026-11-11): `Find` (the folders of lists under the project folders, four folders down, hidden folders and `.git`, `node_modules`, `bin`, `obj` skipped, the top folder left out, names told apart by the folder above), `Gather` (every item of each place, the Archive left out), `GatherOne` (one file read again as a project's item, or null), `Inside`, `Words`, `Matches` (every word in the Title or a text field, case not minded) and `Search` (over places, or over items already gathered). Read-only; the window calls them off the UI thread. Tested in `ProjectsTests`.
 - `TaskTools` with `ReachableList` (TK-8, docs/axKit/mcp.md MC-8, 2026-11-11): the AI tools' pure half: `Lists` (the top folder's lists by name, then each project's as "project / list"), `Find` (a list by its name, its own name when unique, or its full path when reached; a path elsewhere refused), `ItemOf` (an item as JSON: the fields its list's configuration names, a password or user name field "protected"), `NewItem` (`ItemDocument.NewItem` with the list's fields, then each typed value through `FieldTypes.Parse`; a field the list does not have is refused with the fields it has, since its value would be kept and shown to no one, AF-11.3; link, password, user name refused). Tested in `TaskToolsTests`.
 - `ActionKeys` (docs/axKit/reports.md RP-8, TK-7a; 2026-11-07, cut down on 2026-11-21 when a list's
-  actions became `ListActions`): what the actions share with the action keys they grew from: `ApplySet` (fields set,
-  a missing one added with the value's type) and `SpokenSet` ("Kind: Bug, Done: done"); `OpenRefusal`, which keeps an
+  actions became `ListActions`): what the actions share with the action keys they grew from: `ApplySet` (fields set
+  through `AxKit.Core/ItemChange`, a missing one added with the value's type, a value its field does not take
+  refusing the whole set; forms-framework.md AF-15) and `SpokenSet` ("Kind: Bug, Done: done"); `OpenRefusal`, which keeps an
   `open` of axClaude or axTerminal off a folder that is not on a drive of this computer (S-5's rule, 2026-11-09). The mark of a Ctrl+digit key accepted before 2026-11-21 went with the settings' seal on
   2026-12-02: such a key asks once more. The acceptances
   of a whole action are agreements in the consent file (`ListActions.Accepted`, `ListActions.Accept`, AF-7.2,
