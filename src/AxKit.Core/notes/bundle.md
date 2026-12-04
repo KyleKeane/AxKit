@@ -52,7 +52,7 @@
   window keeps the agreement for its session; it answers whether it was written, false also when the save passed
   the file over, since 2026-11-27), `Withdraw` (whether it was written, since 2026-12-02), `Line` for About, Licence;
   since 2026-12-02 (AX-11.5a, road-to-6.md section 4, decision 2) every yes an app keeps is an agreement here, asked
-  of the file at the moment it decides: axClaude's folders (`Streaming/FolderTrust`), axGIT's repositories
+  of the file at the moment it decides: the folders Claude Code works in over its stream (`FolderTrust`, below), axGIT's repositories
   (`GitTrust.Trusts`, `Keep`), axTask's actions of a list (`ListActions.Accepted`, `Accept`) and the files of Claude's
   working folder (`Ai/AiFolderCheck`, one agreement for the folder, `Mark` one hash over all its obeyed files, since
   the second look at 2032522e, M1). `ConsentRecord.Mark` is the one member the record gained for them: what exactly
@@ -69,6 +69,11 @@
   the command line, so that one line's agreement is not another's. `ConsentTarget.Name`
   (R-61) is what the notice's sentences call the program: `Program` itself unless the target is longer than a name
   (axMCP's `ServerConsent`, whose target holds the whole of what would run).
+- `FolderTrust` (docs/axClaude/stream-mode.md SM-7.1, CC-D5; from `AxClaude.Core/Streaming` on its second use, axHelp):
+  the trust of a folder Claude Code works in over its stream, one agreement in the consent file under axClaude's name
+  (`App`, `Target`): `IsTrusted`, `Trust` and `Forget`, each on the file as it is now. axClaude's window asks before
+  the stream starts in a folder not trusted; axHelp trusts its own working folder before it starts its conversation
+  there (docs/axHelp/SPEC.md HE-2.1). Tested in `FolderTrustTests`.
 - `Theme` with `ThemeColor` (docs/axKit/theme.md, 2026-11-09): the theme file `%APPDATA%\AxKit\theme.json`, one for the
   bundle, a colour (`#RRGGBB`) or `system` for every class of object the windows draw (`Classes`, `Keys`); `Load` and
   `Read` give the theme or null with the reason, `Template` the whole file with `system` everywhere, `SetEnabled` writes

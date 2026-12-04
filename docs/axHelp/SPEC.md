@@ -87,10 +87,13 @@ agreement (AX-11.4) asked the first time.
   coming to the front (the user: "as snappy and responsive as possible, the window loading with content filling
   should not be involved"). Coming back to the window another way, Alt+Tab or the taskbar, changes nothing: the focus
   and the caret are where they were ("alt+tab back to it holds his position"). When no such window exists, a new
-  axClaude window is started, `AxKit.exe claude <working folder> --title axHelp --model <model> --hide-on-close
-  --source screen` (`HelpSettings.ConversationArguments`; the AI tools need no option, HE-2.8; `--source screen` keeps
-  the conversation on Claude Code's screen whatever axClaude's own setting says, docs/axClaude/stream-mode.md
-  SM-9.5), which continues the folder's last conversation (axClaude FR-9.1); axHelp
+  axClaude window is started, `AxKit.exe claude <working folder> --title axHelp --model <model> --hide-on-close`
+  (`HelpSettings.ConversationArguments`; the AI tools need no option, HE-2.8; no source, so the conversation is fed as
+  every axClaude window is, Claude Code's stream unless the user chose the screen, docs/axClaude/stream-mode.md
+  SM-9.5), which continues the folder's last conversation (axClaude FR-9.1). Just before the start axHelp trusts the
+  working folder for Claude Code (`FolderTrust`, an agreement of axClaude's in the consent file, stream-mode.md SM-7.1),
+  so that the stream's question about the folder never waits in a hidden window; the folder is axHelp's own, and its
+  files that Claude Code would obey are checked first (HE-2.9). axHelp
   keeps the process it started, and a press while that process runs and its window is not there yet waits for the
   window, however long the start takes, and never starts a second (`Conversation.Next`: hand over to the window,
   wait for a started process, start only when there is neither; one conversation at a time in every order of start,

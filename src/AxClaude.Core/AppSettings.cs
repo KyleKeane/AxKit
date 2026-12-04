@@ -229,7 +229,7 @@ public sealed class AppSettings : ConsoleSettings
         SanitizeConsole();
         // A setting this app itself retired is not one a newer version wrote: it goes with the next change and is not
         // kept with the members this version does not know (bundle AX-5.8). The trusted folders of CC-D5 are agreements
-        // in the consent file since 2026-12-02 (Streaming/FolderTrust): an older file's list trusts nothing.
+        // in the consent file (AxKit.Core/FolderTrust): an older file's list trusts nothing.
         Retire("backgroundPulseSeconds");
         Retire("trustedFolders");
         BackgroundChordPauseSeconds = BackgroundChords.SanitizePauseSeconds(BackgroundChordPauseSeconds);

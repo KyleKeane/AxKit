@@ -145,13 +145,18 @@ public class StartupOptionsTests
     [Fact]
     public void A_restart_starts_the_window_another_program_keeps_as_that_window()
     {
-        var kept = StartupOptions.Parse([Folder, "--title", "axHelp", "--model", "haiku", "--hide-on-close", "--hidden", "--ai-tools", "--source", "screen", "--message", "a picture"]);
+        // axHelp's conversation names no source: the restart names none either, and the window takes axClaude's own.
+        var kept = StartupOptions.Parse([Folder, "--title", "axHelp", "--model", "haiku", "--hide-on-close", "--hidden", "--ai-tools", "--message", "a picture"]);
         var restart = kept.RestartArguments(kept.Folder, messageSent: true);
-        Assert.Equal(["claude", kept.Folder!, "--title", "axHelp", "--model", "haiku", "--hide-on-close", "--source", "screen", "--", "--continue"], restart);
+        Assert.Equal(["claude", kept.Folder!, "--title", "axHelp", "--model", "haiku", "--hide-on-close", "--", "--continue"], restart);
 
         // Read again as a command line, it is the same window, on view and with an empty field.
         var again = StartupOptions.Parse([.. restart.Skip(1)]);
-        Assert.Equal((kept.Folder, "axHelp", "haiku", true, "screen"), (again.Folder, again.Title, again.Model, again.HideOnClose, again.Source));
+        Assert.Equal((kept.Folder, "axHelp", "haiku", true, (string?)null), (again.Folder, again.Title, again.Model, again.HideOnClose, again.Source));
+
+        // A source the command line named comes back with the window.
+        var screen = StartupOptions.Parse([Folder, "--source", "screen"]);
+        Assert.Equal(["claude", screen.Folder!, "--source", "screen"], screen.RestartArguments(screen.Folder, messageSent: false));
         Assert.False(again.Hidden);
         Assert.Null(again.Message);
         Assert.Equal(["--continue"], again.ClaudeArgs!);

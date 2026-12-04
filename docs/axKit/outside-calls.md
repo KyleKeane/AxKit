@@ -6,7 +6,7 @@ Everything axKit reaches outside its own process: the network requests its own c
 
 The three kinds: **network**, a request over the network from axKit's own code; **program**, another program started on this computer, Windows' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axClaude, axGIT, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.
 
-Today: 12 network requests, 37 program starts and 12 pipes, in 44 files, under the 18 headings below.
+Today: 12 network requests, 38 program starts and 12 pipes, in 44 files, under the 18 headings below.
 
 ## What axKit reaches
 
@@ -70,15 +70,17 @@ Calls (7):
 #### Claude Code
 
 - **What**: Claude Code, Anthropic's command-line program, which the user installs: `claude.exe` of its native installer (`%USERPROFILE%\.local\bin`) or npm's `claude.cmd`, found on the PATH or in those folders, or where the user pointed axClaude.
-- **How**: for a session, `claude --ax-screen-reader` in a ConPTY pseudo console (PtyHost): what it prints is read from the console and the user's keys are written to it. For its version and for `claude mcp add` and `claude mcp remove`, a process without a window whose output is read. For AI help (`docs/axKit/ai-help.md`), `claude -p --output-format json --allowedTools Read,Glob,Grep --strict-mcp-config --settings <a file of axKit's that turns the hooks off>` once per question, the prompt on its standard input, the folders the user allowed as `--add-dir`, a follow-up with `--resume`; read-only tools, so it changes no file and runs no command, and it loads no server and runs no hook of its working folder.
+- **How**: for a session, `claude -p --input-format stream-json --output-format stream-json --verbose` over pipes (StreamHost), axClaude's default, or `claude --ax-screen-reader` in a ConPTY pseudo console (PtyHost): what it prints is read and the user's messages or keys are written to it. For its version and for `claude mcp add` and `claude mcp remove`, a process without a window whose output is read. For its sign-in (docs/axClaude/stream-mode.md SM-6.2), `claude auth status` before a start of the stream and after an error that names `/login` or an early end, and `claude auth login`, which opens the browser, when the user chooses Sign in: a process without a window whose exit code alone is used; nothing it prints (it names the account) is shown, logged or kept. For AI help (`docs/axKit/ai-help.md`), `claude -p --output-format json --allowedTools Read,Glob,Grep --strict-mcp-config --settings <a file of axKit's that turns the hooks off>` once per question, the prompt on its standard input, the folders the user allowed as `--add-dir`, a follow-up with `--resume`; read-only tools, so it changes no file and runs no command, and it loads no server and runs no hook of its working folder.
 - **What it reaches**: Anthropic's service with the user's account, and whatever else Claude Code does from a terminal, its own update check included, under Anthropic's terms; axKit neither sees nor changes that traffic.
 - **Documentation**: https://code.claude.com/docs/en/cli-reference and https://code.claude.com/docs/en/setup; Anthropic's privacy policy, https://www.anthropic.com/legal/privacy.
 - **Apps**: axClaude, access layer for Claude Code; Add axKit to Claude Code (axKit menu, AI tools) in every window; AI help in every window (Shift+F1, the axKit menu, Claude); axHelp, access layer for Claude Code, through axClaude: at the user's key, and, only when the user turned on Keep the conversation ready in the background (off at first) and has agreed to Claude Code, hidden as axHelp starts in the background at sign-in (docs/axHelp/SPEC.md HE-2.7).
 
-Calls (7):
+Calls (8):
 
 - **axClaude**, `src/AxClaude.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.VersionAsync`, by `ProcessRun.RunAsync`: runs the user's Claude Code once with --version, without a window, so that axClaude knows which Claude Code it found and that it runs.
   Code: `var result = await ProcessRun.RunAsync(start, [], timeout).ConfigureAwait(false);`
+- **axClaude**, `src/AxClaude.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.AuthAsync`, by `ProcessRun.RunAsync`: runs the user's Claude Code with auth status, to know whether it is signed in, or with auth login, the sign-in the user chose, which opens the browser; only the exit code is used.
+  Code: `var result = await ProcessRun.RunAsync(start, [], timeout, stop, process => job?.Add(process)).ConfigureAwait(false);`
 - **axClaude**, `src/AxClaude.Core/Streaming/StreamHost.cs`, in `StreamHost.Start`, by `Process.Start`: starts the user's Claude Code without a window as one process that takes messages on its standard input and writes what happens on its standard output, line by line (its non-interactive stream); Claude Code talks to Anthropic under the user's account. Only a window made for the stream starts it (the setting claudeSource, which is the stream at first, the screen the way back).
   Code: `var process = Process.Start(start) ?? throw new InvalidOperationException("The program was not started.");`
 - **shared by every app**, `src/AxKit.Core/Ai/AiRequest.cs`, in `AiRequest.AskAsync`, by `ProcessRun.RunAsync`: claude -p in its working folder with the folders the user allowed, with read-only tools, without the folder's servers and hooks, the prompt on its standard input (docs/axKit/ai-help.md AH-2.1); Claude Code talks to Anthropic under the user's account.
@@ -468,9 +470,10 @@ Used in 1 place:
 
 Defined in this repository, `src/AxKit.Core/ProcessRun.cs` (`public static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, TimeSpan timeout, CancellationToken cancellation = default, Action<Process>? started = null)`).
 
-Used in 5 places:
+Used in 6 places:
 
 - `src/AxClaude.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.VersionAsync`, for Claude Code.
+- `src/AxClaude.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.AuthAsync`, for Claude Code.
 - `src/AxGit.Core/GitRunner.cs`, in `GitRunner.RunAsync`, for Git.
 - `src/AxKit.Core/Ai/AiRequest.cs`, in `AiRequest.AskAsync`, for Claude Code.
 - `src/AxPreview.Core/PictureText.cs`, in `PictureText.RecognizeAsync`, for Windows.

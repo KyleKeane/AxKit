@@ -103,10 +103,12 @@ the must-build list, `stream-mode.md` section 13, steps 14 to 16 the second):
 11. A typed ! line (script 56, SM-5.9): type `!dir`, Enter: "Not sent: over the stream a ! line is no shell command.
    It would go to Claude as a message. Enter again sends it so", with the refused sound; Enter again: "Sent", and
    Claude may ask to run it with its own tool, a question like step 3.
-12. A lapsed sign-in (SM-6.2; no script, and not to be caused on purpose: it needs Claude Code signed out): if
-   Claude Code's error says to run `/login`, the error line is read and a notice "Claude Code asks you to sign in"
-   offers "Open with the screen" once; Enter opens the folder with the screen, where `/login` is typed and the
-   sign-in reminder is said there, never in the stream's window.
+12. Signing in (SM-6.2; script 56 plays it with the stand-in, and a typed `/login`): type `/login`, Enter:
+   the notice "Sign in to Claude Code" says "You are signing in to Anthropic through Claude Code; the account and its
+   terms are between you and Anthropic" first, then what the sign-in does, on "Sign in to Claude Code"; Escape (Not
+   now) closes it and the field is empty. Signed out (not to be caused on purpose), a start says "Claude Code is not
+   signed in" with the same words; Enter opens the browser and "Signing in to Claude Code" waits, Escape stops waiting
+   and "Not signed in" is heard; signed in in the browser, "Signed in", then "Ready".
 13. The copy from the Microsoft Store (SM-9.6; only on a computer with the Store's copy installed): Options,
    "Feed axClaude from the screen (the way back)" is a plain item; Enter says "The copy of axKit from the
    Microsoft Store cannot start Claude Code over its stream yet, so every axClaude window is fed from the screen",

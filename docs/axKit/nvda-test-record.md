@@ -836,6 +836,22 @@ What it found:
   (R-54), the AI tools submenu after a change from outside (R-56), the count of waiting reports (R-57) and the
   command line in axMCP's notice before a server starts (R-61), as on 2026-11-16.
 
+## Owed: signing in to Claude Code over its stream, and axHelp's conversation on the stream
+
+axClaude asks Claude Code's `claude auth status` before every start of the stream and offers its `claude auth login`
+(`docs/axClaude/stream-mode.md` SM-6.2); axHelp's conversation names no source and so runs on the stream, its working
+folder trusted by axHelp (SM-9.5). Played on the hidden desktop with the stand-in by
+`tests/scripts/axClaude/56-stream-typed-commands.txt`; nothing was heard, and the real
+`claude auth` was never run. Still owed:
+
+1. By ear, axClaude's test plan, the stream mode's step 12: the notice "Sign in to Claude Code" for a typed `/login`,
+   the reminder heard first, Escape back to an empty field.
+2. Live, with Claude Code signed out (by the maintainer's choice only): "Claude Code is not signed in" at a start,
+   Enter opens the browser, "Signing in to Claude Code" waits, Escape stops waiting and says "Not signed in"; signed
+   in in the browser, "Signed in" and then "Ready".
+3. By ear, axHelp's test plan sections 1 to 3 and 6 on the stream: the conversation opens with no question about the
+   folder, hidden or on view, and reads as before.
+
 ## Owed: axTask's target dates, the due items said and reviewed (2026-12-03)
 
 A list says as it opens how many of its items are due, today or before ("2 items are due", after the level and its

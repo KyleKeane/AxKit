@@ -65,6 +65,85 @@ public static class ClaudeLauncher
     }
 
     /// <summary>
+    /// Claude Code's question whether it is signed in, <c>auth status</c>: it ends with 0 when Claude Code is signed in
+    /// and 1 when it is not (code.claude.com/docs/en/cli-reference; the subcommands checked against the <c>--help</c>
+    /// of 2.1.334).
+    /// </summary>
+    public static readonly IReadOnlyList<string> AuthStatusArguments = ["auth", "status"];
+
+    /// <summary>Claude Code's sign-in through the browser, <c>auth login</c> (<see cref="AuthStatusArguments"/>).</summary>
+    public static readonly IReadOnlyList<string> AuthLoginArguments = ["auth", "login"];
+
+    /// <summary>
+    /// The folder the sign-in runs in (SM-6.2): the user's home, or a test run's own home. Never a project's folder,
+    /// whose own settings Claude Code reads at its start and which can name programs it runs; the sign-in is the
+    /// account's, not a project's.
+    /// </summary>
+    public static string AuthFolder => AutomationEnvironment.Home ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+    /// <summary>
+    /// Whether Claude Code is signed in (docs/axClaude/stream-mode.md SM-6.2): true for <c>claude auth status</c>'s exit
+    /// code 0, false for 1, null when it could not be asked (not started, refused, ended at <paramref name="timeout"/>,
+    /// another code). Run in <see cref="AuthFolder"/>, never a project's folder, with the stream's environment. What it
+    /// prints names the account: it is never shown, logged or kept, only the exit code is read.
+    /// </summary>
+    public static async Task<bool?> SignedInAsync(string claudePath, TimeSpan timeout) =>
+        await AuthAsync(claudePath, AuthStatusArguments, timeout, CancellationToken.None).ConfigureAwait(false) switch
+        {
+            0 => true,
+            1 => false,
+            _ => null,
+        };
+
+    /// <summary>
+    /// Claude Code's sign-in, <c>claude auth login</c>, which opens the browser (SM-6.2): true when it ended by itself
+    /// within <paramref name="timeout"/>, whatever its exit code; false when it was stopped (<paramref name="stop"/>),
+    /// ran out of time or could not run. The caller asks <see cref="SignedInAsync"/> after it. Run in
+    /// <see cref="AuthFolder"/>, never a project's folder. Nothing it prints is shown, logged or kept.
+    /// </summary>
+    public static async Task<bool> SignInAsync(string claudePath, TimeSpan timeout, CancellationToken stop) =>
+        await AuthAsync(claudePath, AuthLoginArguments, timeout, stop).ConfigureAwait(false) is not null;
+
+    /// <summary>
+    /// One <c>claude auth</c> subcommand run to its end without a window, in <see cref="AuthFolder"/> and in a job that
+    /// ends it with this process: its exit code, or null when it was not started, was stopped or ran out of time. Its
+    /// output is read only so that a full pipe cannot hold it, and dropped.
+    /// </summary>
+    private static async Task<int?> AuthAsync(string claudePath, IReadOnlyList<string> arguments, TimeSpan timeout, CancellationToken stop)
+    {
+        // Under a test run's guard a program outside the run's folder is refused here (ClaudeCodeProgram.LineFor).
+        var line = BuildCommandLine(claudePath, arguments);
+        if (line.Refusal is not null)
+        {
+            return null;
+        }
+
+        var start = new ProcessStartInfo { FileName = line.FileName, Arguments = line.Arguments, WorkingDirectory = AuthFolder };
+        start.Environment.Clear();
+        foreach (var (name, value) in BuildEnvironment())
+        {
+            start.Environment[name] = value;
+        }
+
+        using var job = ChildJob.TryCreate();
+        try
+        {
+            // Outside call, program, Claude Code: runs the user's Claude Code with auth status, to know whether it is
+            // signed in, or with auth login, the sign-in the user chose, which opens the browser; only the exit code is used.
+            var result = await ProcessRun.RunAsync(start, [], timeout, stop, process => job?.Add(process)).ConfigureAwait(false);
+            return result.Stopped ? null : result.ExitCode;
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        catch (Exception ex) when (ex is Win32Exception or IOException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
     /// The current environment without any CLAUDE* variable (so a nested session is not detected), plus the
     /// variables that make screen reader mode immediate. The hooks' pipe (docs/axClaude/events-and-grounding.md EG-2.8):
     /// a value of <see cref="HookFrame.Variable"/> this process inherited is always taken out, so that a window started

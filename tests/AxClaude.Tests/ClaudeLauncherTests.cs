@@ -117,6 +117,69 @@ public class ClaudeLauncherTests
         Assert.Null(await ClaudeLauncher.VersionAsync(nowhere, TimeSpan.FromSeconds(5)));
     }
 
+    /// <summary>SM-6.2: auth status's exit code alone says whether Claude Code is signed in; any other end is not known.</summary>
+    [Theory]
+    [InlineData("exit /b 0", true)]
+    [InlineData("exit /b 1", false)]
+    [InlineData("exit /b 2", null)]
+    public async Task Auth_status_says_signed_in_by_its_exit_code_alone(string end, bool? signedIn)
+    {
+        // The account's words on standard output, as Claude Code prints them: read and dropped.
+        using var claude = new FakeClaude("if not \"%~1 %~2\"==\"auth status\" exit /b 9\r\necho {\"loggedIn\":true,\"email\":\"someone\"}\r\n" + end);
+        Assert.Equal(signedIn, await ClaudeLauncher.SignedInAsync(claude.Command,TimeSpan.FromSeconds(30)));
+    }
+
+    [Fact]
+    public async Task Auth_status_that_does_not_answer_in_time_is_not_known()
+    {
+        using var claude = new FakeClaude("ping -n 30 127.0.0.1 >nul\r\nexit /b 0");
+        var watch = Stopwatch.StartNew();
+        Assert.Null(await ClaudeLauncher.SignedInAsync(claude.Command,TimeSpan.FromSeconds(1)));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"took {watch.Elapsed}");
+    }
+
+    /// <summary>SM-6.2: auth login is run with its own words, and its end is all that counts, whatever its exit code.</summary>
+    [Fact]
+    public async Task Auth_login_that_ends_by_itself_has_ended()
+    {
+        using var claude = new FakeClaude("if not \"%~1 %~2\"==\"auth login\" exit /b 9\r\nexit /b 1");
+        Assert.True(await ClaudeLauncher.SignInAsync(claude.Command,TimeSpan.FromSeconds(30), CancellationToken.None));
+    }
+
+    /// <summary>SM-6.2: the browser may never come back: the sign-in ends at its time limit, or at once when the user stops waiting.</summary>
+    [Fact]
+    public async Task Auth_login_ends_at_its_time_limit_and_when_stopped()
+    {
+        using var claude = new FakeClaude("ping -n 30 127.0.0.1 >nul\r\nexit /b 0");
+        var watch = Stopwatch.StartNew();
+        Assert.False(await ClaudeLauncher.SignInAsync(claude.Command, TimeSpan.FromSeconds(1), CancellationToken.None));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"took {watch.Elapsed}");
+
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+        watch.Restart();
+        Assert.False(await ClaudeLauncher.SignInAsync(claude.Command, TimeSpan.FromMinutes(5), stop.Token));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"took {watch.Elapsed}");
+    }
+
+    [Fact]
+    public async Task Auth_of_a_claude_that_cannot_start_is_not_known()
+    {
+        var nowhere = Path.Combine(Path.GetTempPath(), "axclaude-nowhere-" + TempFolder.Run + Guid.NewGuid().ToString("N"), "claude.exe");
+        Assert.Null(await ClaudeLauncher.SignedInAsync(nowhere, TimeSpan.FromSeconds(5)));
+        Assert.False(await ClaudeLauncher.SignInAsync(nowhere, TimeSpan.FromSeconds(5), CancellationToken.None));
+    }
+
+    /// <summary>SM-6.2: the sign-in is the account's: both auth calls run in the home folder, never a project's, whose settings can name programs.</summary>
+    [Fact]
+    public async Task Auth_runs_in_the_home_folder()
+    {
+        Assert.Equal(AxKit.Core.AutomationEnvironment.Home ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ClaudeLauncher.AuthFolder);
+        // The folder it runs in, compared by the fake itself: it ends at once there and never ends anywhere else.
+        using var claude = new FakeClaude("if /i \"%CD%\"==\"" + ClaudeLauncher.AuthFolder.TrimEnd('\\') + "\" exit /b 0\r\nping -n 30 127.0.0.1 >nul");
+        Assert.True(await ClaudeLauncher.SignedInAsync(claude.Command, TimeSpan.FromSeconds(10)));
+        Assert.True(await ClaudeLauncher.SignInAsync(claude.Command, TimeSpan.FromSeconds(10), CancellationToken.None));
+    }
+
     [Fact]
     public void Split_at_whitespace_including_new_lines()
     {

@@ -75,11 +75,23 @@ public sealed class HelpForm : HotkeyForm
         }
     }
 
-    /// <summary>The conversation's window started, its process kept in place of the one before.</summary>
-    private void StartConversation(IReadOnlyList<string> arguments)
+    /// <summary>
+    /// The conversation's window started on Claude's working folder (HE-2.1), its process kept in place of the one
+    /// before. The folder is trusted for Claude Code first (axClaude's stream asks before it works in a folder not
+    /// trusted, docs/axClaude/stream-mode.md SM-7.1, which a hidden window would wait on unseen): it is axHelp's own,
+    /// and its files that Claude Code would obey were checked just before (HE-2.9).
+    /// </summary>
+    private void StartConversation(string folder, string? message, bool hidden = false)
     {
+        if (!FolderTrust.IsTrusted(AppPaths.ConsentFile, folder))
+        {
+            Log.Info(FolderTrust.Trust(AppPaths.ConsentFile, folder, BundleInfo.Version, DateTime.Now)
+                ? "Claude's working folder trusted for Claude Code"
+                : "Claude's working folder could not be trusted for Claude Code: the consent file did not take it, and the conversation asks");
+        }
+
         _conversation?.Dispose();
-        _conversation = WindowMenu.StartKept(Dispatch.AxClaude, arguments);
+        _conversation = WindowMenu.StartKept(Dispatch.AxClaude, HelpSettings.ConversationArguments(folder, _settings.Model, message, hidden));
     }
 
     /// <param name="picture">A picture file the start named (HE-3.3): put into the conversation once the window is made.</param>
@@ -276,7 +288,7 @@ public sealed class HelpForm : HotkeyForm
         // A moment at which Claude Code runs and may contact Anthropic without the user's key: axHelp's own start in
         // the background (sign-in), only with the setting the user turned on (HE-2.7, HE-D9; PRIVACY.md names it).
         // The start itself is WindowMenu.StartKept's outside call; Claude Code's is the console window's.
-        StartConversation(HelpSettings.ConversationArguments(folder, _settings.Model, null, hidden: true));
+        StartConversation(folder, null, hidden: true);
     }
 
     /// <summary>The conversation's hotkey (HE-2.1): the conversation, never this window.</summary>
@@ -371,7 +383,7 @@ public sealed class HelpForm : HotkeyForm
         }
 
         Log.Info("The conversation started");
-        StartConversation(HelpSettings.ConversationArguments(folder, _settings.Model, message));
+        StartConversation(folder, message);
         Do(GiveForegroundBackLaterAsync);
     }
 

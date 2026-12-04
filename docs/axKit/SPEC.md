@@ -1985,7 +1985,8 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   tools' two switches in `mcp.json`.
 - AX-11.6 **Reminders at sign-in.** One line says whose account it is, without a check box: axClaude, on sending
   `/login`: "You are signing in to Anthropic through Claude Code; the account and its terms are between you and
-  Anthropic", spoken after "Sent" and kept as a system line. axGIT, the first time a window reaches each server
+  Anthropic", spoken after "Sent" and kept as a system line; over Claude Code's stream the same words begin the
+  question to sign in, before anything is run (docs/axClaude/stream-mode.md SM-6.2). axGIT, the first time a window reaches each server
   after its consent (git's credential helper may then ask for a sign-in in its own window, which axKit cannot see
   coming): "Connecting to github.com; if Git asks you to sign in, the account is between you and github.com". Still
   to come: Claude Code's own login screen at its first start, recognised once it is recorded

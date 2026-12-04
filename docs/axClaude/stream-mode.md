@@ -214,7 +214,7 @@ the method writes keystrokes for the screen source and a line for the stream sou
   environment.", with no turn of the model's; a name it does not know goes to Claude as a message. So:
   - a command of the screen alone is **never sent**. Typed bare, one the window has a command of its own for runs that
     command at once, the field emptied (`StreamWay` in `SlashCommands`; the list is SPEC.md FR-16.7), and a typed
-    `/login` opens the notice that offers the folder with the screen to sign in there (SM-6.2); every other says
+    `/login` asks to sign in to Claude Code (SM-6.2); every other says
     "/hooks is not yet supported in axKit", by the door as `not-with-source`, and the text stays in the field;
   - a name the run does not know is **held**, as a message is held during a question (SPEC.md FR-2.10): "Not sent:
     Claude Code takes no command /name. It would go to Claude as a message. Enter again sends it so"; sent again, it
@@ -236,13 +236,33 @@ mode each is simply absent, and the window says so where the user would look for
   conversation is resumed by the window (SM-8), and `/context` prints as text. `/status` was written here as printing
   too; the run's list of commands does not name it (measured 2026-11-26 with 2.1.332, never sent: it prints the
   account), so the window says it is not with the stream source (SM-5.8). `/usage` is listed and is sent.
-- SM-6.2 **`/login`** and the other commands of the terminal alone: signing in is done with the screen source. Since
-  2026-11-26: a typed `/login` is a command of the screen alone (SM-5.8); an error of Claude Code's that names
-  `/login` (an error text of the service's or a failed turn's end, `ClaudeCodeStream.AsksToSignIn`; or the lines it
-  wrote as errors as it ended) opens the notice that offers the folder with the screen (SM-9.3), titled "Claude Code
-  asks you to sign in", once for a run; and the window's sign-in reminder (bundle AX-11.6) is not said over the
-  stream, where nothing signs in. The error's words over the stream are not recorded (it would take signing out); they
-  are taken to be the screen's, which name `/login`.
+- SM-6.2 **Signing in.** The stream cannot take `/login`; Claude Code's own subcommands sign in without its screen
+  (code.claude.com/docs/en/cli-reference; checked against the `--help` of 2.1.334): `claude auth status`, which ends
+  with 0 when Claude Code is signed in and 1 when it is not, and `claude auth login`, which opens the browser. Both run
+  through Claude Code's launcher (`ClaudeLauncher.SignedInAsync`, `SignInAsync`) with the stream's environment, without
+  a window, in the user's home folder (a test run's own home), never the project's folder: the sign-in is the account's,
+  and a folder's own settings, which Claude Code reads at its start, can name programs it runs. They run in a job that
+  ends them with axKit; only the exit code is read, and nothing either prints (it names the account) is shown, logged
+  or kept. A test run's guard (`AXKIT_NO_REAL_CLAUDE`) holds for
+  them as for every start of Claude Code: only the run's stand-in answers.
+  - Before every start of the stream, once the folder is trusted (SM-7.1), `auth status` is asked. Not signed in, a
+    notice "Claude Code is not signed in" says the reminder of bundle AX-11.6 first, then what the sign-in does, with
+    Sign in to Claude Code (the default) and Not now; Not now starts nothing and says so in the conversation ("Claude
+    Code was not started: it is not signed in. Press Ctrl+Shift+R to be asked again."). Not known (no answer within 15
+    seconds, a refusal, another exit code), the start goes on and Claude Code's own error says what is wrong.
+  - After an error of Claude Code's that names `/login` (`ClaudeCodeStream.AsksToSignIn`, the second sign: the error
+    text of the service or a failed turn's end, or the lines it wrote as errors as it ended), and after an end within
+    five seconds of the start, `auth status` is asked once for a run: not signed in, or not known after words that name
+    `/login`, the same notice; signed in, an early end offers the way back (SM-9.3) as before.
+  - A typed `/login` is a command of the screen alone (SM-5.8) that runs the window's own: the field is emptied and the
+    same question shows, titled "Sign in to Claude Code".
+  - Sign in runs `auth login` under a limit of five minutes (the browser may never come back) with a notice "Signing in
+    to Claude Code" whose one button, Stop waiting, is Enter and Escape; then `auth status` again, and the window says
+    "Signed in" or "Not signed in", nothing more. Signed in before a start, or after an end, Claude Code is started;
+    not signed in before a start, the conversation says what Not now says. When the last notice closes while the
+    sign-in runs (its waiting notice was replaced by another, which then closed), the sign-in stops.
+  - Not built: a login code pasted into the window. The notice says to sign in from a terminal with `claude auth
+    login` if the browser shows a code to paste.
 - SM-6.3 **The mode line's own words, the spinner's words, the session's name**: the status bar says working,
   ready or waiting, the mode, and the count of background work; no spinner text, no session name.
 - SM-6.4 **The count of waiting messages while a turn runs**: the window counts the messages it wrote and that have
@@ -267,8 +287,7 @@ mode each is simply absent, and the window says so where the user would look for
   screen first, and the terminal's own commands are not available in print mode. What was measured is narrow (the
   smallest model, new folders, short runs). The guard is `tools\upstream.ps1 -Verify claude`, which plays the probe's
   cases and writes `stream-shape.json` again, so that a new version's change shows as a diff; the screen source stays
-  the way back (SM-9.3), and with axHelp's conversation on it (SM-9.5) the screen and its parser stay maintained,
-  whatever the default.
+  the way back (SM-9.3), and the screen and its parser stay maintained while it is.
 
 ## 7. Safety: the folder's trust and the questions
 
@@ -276,11 +295,11 @@ mode each is simply absent, and the window says so where the user would look for
   stream does not ask (measured: twenty cases in new folders, no question). A project's own settings can name
   programs for Claude Code to run. So before the first start of the stream source in a folder, the window asks,
   in a notice, with No as the default, and remembers a yes for that folder, as axGIT
-  remembers a trusted repository: built 2026-12-01 at the maintainer's decision CC-D5; since 2026-12-02 the yes is an
-  agreement of axClaude in the bundle's consent file, "Claude Code in the folder <full path>" (bundle AX-11.5a; the rule
-  `AxClaude.Core/Streaming/FolderTrust`, which M1 of docs/axChatLocal/claude-code-source.md
-  moves into `AxKit.ClaudeCode` unchanged), and an older settings file's `trustedFolders` trusts nothing and is never
-  written again. The question is asked only for a folder not yet trusted; Session, Forget
+  remembers a trusted repository (the maintainer's decision CC-D5). The yes is an agreement of axClaude in the
+  bundle's consent file, "Claude Code in the folder <full path>" (bundle AX-11.5a; the rule `AxKit.Core/FolderTrust`),
+  and an older settings file's `trustedFolders` trusts nothing and is never written again. axHelp trusts its own
+  working folder before it starts its conversation there (docs/axHelp/SPEC.md HE-2.1), where its own check of the files
+  Claude Code would obey asks first (HE-2.9). The question is asked only for a folder not yet trusted; Session, Forget
   this folder's trust, takes a yes back for the window's folder (`Consent.Withdraw`). Each change is one change of the
   consent file, under its lock, so another window never writes a forgotten folder back; every start reads the file
   fresh off the window's thread, the start after the choice of a conversation to resume (SM-8.5) as much as the first,
@@ -459,8 +478,10 @@ mode each is simply absent, and the window says so where the user would look for
   stopped"); in a window the screen feeds it says what it always said, which names the screen's own sources, so
   that no sentence of the screen source changed. Copy diagnostics names the source on a line of its own in both:
   "Source: the screen" or "Source: the stream", the latter with the stream's numbers under it.
-- SM-9.5 **axHelp's conversation** stays on the screen source (`--source screen`) until it moves to axChat (M3 of
-  `docs/axChatLocal/claude-code-source.md`), whatever the default.
+- SM-9.5 **axHelp's conversation** names no source: it is fed as every axClaude window is, by the setting (the stream
+  unless the user chose the screen; the screen in the Store's copy, SM-9.6). axHelp trusts its own working folder
+  before it starts the conversation (SM-7.1, docs/axHelp/SPEC.md HE-2.1), so that a hidden window never waits on the
+  folder's question.
 - SM-9.6 **The copy from the Microsoft Store** (2026-11-26): the stream does not start there, since it is not known
   that Claude Code can read the relay's file under the package's folders, and without the relay nothing could be
   asked (SM-7.2). So there the setting does not choose the stream and the default stays the screen
@@ -723,13 +744,16 @@ was: its stand-in scripts pass unchanged, and nothing of its code runs different
   could not be sent (SM-5.6).
 - The two switches of the screen's event sources stay in the menu and say, in a window the stream feeds, that the
   setting is for windows the screen feeds (SM-9.4 has what Say the event sources says).
-- axHelp's conversation names `--source screen` (SM-9.5).
+- axHelp's conversation names no source and trusts its working folder first (SM-9.5).
+- Signing in by Claude Code's `auth status` and `auth login`, before every start, after an error that names `/login`
+  or an early end, and from a typed `/login` (SM-6.2).
 - The stand-in of the stream (SM-10.2): `AxAutomate standin --stream <case>` plays a recorded fixture of
   `tests/fixtures/streams` line by line and is moved on by what the window writes: it waits where the recording
   has a message or a request of the host's, puts the window's own text and request names where the recording has
   the probe's, and answers a request the recording does not have as Claude Code does. Where the recording's Claude
   Code asked its permission tool, the stand-in starts the relay from the file the window named and asks it, as
-  Claude Code does. Seven window scripts use it (`tests/scripts/axClaude/37` to `43`).
+  Claude Code does. It answers `auth status` signed in, and with `--signed-out` not signed in until its `auth login`
+  has run in the folder it runs in, the run's home (script 56). The stream's window scripts use it.
 - Left open by this stage, each on the priorities list: `--ai-tools` gives Claude Code nothing over the stream yet;
   how long Claude Code waits for its permission tool is not measured; a version of Claude Code that does not answer
   the first request is ready only after its first turn. The first and the last are built since 2026-11-25 (the last
@@ -1012,7 +1036,7 @@ As built:
   `claudeSourceChosen` that the switch writes: a file written before G0 says `screen` because that was the default,
   and is read as the stream; any word that is not `screen`, or `screen` without the mark, is the stream
   (`SettingsTests`). `StartupOptions.Streams` is unchanged: `--source` first, then the setting, and the Store's copy
-  the screen (SM-9.6, `StartupOptionsTests`). axHelp's conversation names `--source screen` as before (SM-9.5,
+  the screen (SM-9.6, `StartupOptionsTests`). axHelp's conversation names no source (SM-9.5,
   `HelpTests`).
 - The switch moved out of Developer into Options itself, as the way back: "Feed axClaude from the screen (the way
   back)", unchecked while the stream feeds axClaude, act for the AI tools as before (`CommandMarkTests`). Developer

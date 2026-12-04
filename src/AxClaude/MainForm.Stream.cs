@@ -107,39 +107,156 @@ internal sealed partial class MainForm
             }
         };
 
-        // SM-6.2: Claude Code's error asks for its sign-in, which only its screen can do.
-        model.SignInAsked += OfferScreenForSignIn;
+        // SM-6.2: Claude Code's error names its sign-in: whether it is signed in is asked.
+        model.SignInAsked += () => CheckSignIn(named: true, endCode: null);
     }
 
-    /// <summary>The notice that offers the screen for the sign-in has been shown for this run of Claude Code: once is enough.</summary>
+    // ---- signing in to Claude Code (SM-6.2) ----
+    //
+    // Claude Code's own subcommands, run by its launcher (ClaudeLauncher): "claude auth status", whose exit code alone
+    // says whether it is signed in, and "claude auth login", which opens the browser. Nothing either prints is shown,
+    // logged or kept: it names the account.
+
+    /// <summary>How long <c>claude auth status</c> may take.</summary>
+    private static readonly TimeSpan SignInStatusLimit = TimeSpan.FromSeconds(15);
+
+    /// <summary>How long the window waits for <c>claude auth login</c>: the browser may never come back.</summary>
+    private static readonly TimeSpan SignInLimit = TimeSpan.FromMinutes(5);
+
+    /// <summary>What the question to sign in says after the reminder of bundle AX-11.6.</summary>
+    private const string SignInWords = "Sign in to Claude Code runs Claude Code's own sign-in, which opens your browser. axClaude waits until it ends, at most five minutes; Escape stops waiting. If the browser shows a code to paste, sign in from a terminal instead, with the command claude auth login.";
+
+    /// <summary>Whether Claude Code's sign-in has been checked after an error or an end in this run: once is enough.</summary>
     private bool _streamSignInOffered;
 
+    /// <summary>The stop of the sign-in that runs; null when none does.</summary>
+    private CancellationTokenSource? _signingIn;
+
+    /// <summary>Claude Code's program as a start finds it (<see cref="StartClaude"/>); null when it is not installed.</summary>
+    private string? ClaudeProgram => ClaudeCodeProgram.Find(_options.ClaudePath ?? _settings.ClaudePath);
+
     /// <summary>
-    /// Claude Code's error names its sign-in command (SM-6.2): the sign-in has lapsed or never was. Signing in is done
-    /// with the screen, so the notice that offers the folder with the screen (SM-9.3) says so; once for a run.
+    /// Claude Code's error named its sign-in (<paramref name="named"/>), or it ended (<paramref name="endCode"/>, its
+    /// exit code; null while it runs), <paramref name="early"/> right after its start: whether it is signed in is asked,
+    /// once for a run. Not signed in, or not known after words that name the sign-in, the question to sign in follows,
+    /// and a sign-in after an end starts Claude Code again. Otherwise an end right after the start offers the way back
+    /// (SM-9.3).
     /// </summary>
-    private void OfferScreenForSignIn() => OfferScreenForSignIn(typed: false);
-
-    /// <summary>The sign-in notice that offers the screen: once for a run when Claude Code's error asks for it; each time the user types /login over the stream (the second look at 07535342, L1).</summary>
-    private void OfferScreenForSignIn(bool typed)
+    private void CheckSignIn(bool named, int? endCode, bool early = false)
     {
-        if (typed)
-        {
-            OfferScreen("Sign in with Claude Code's screen",
-                "/login is not sent over the stream: signing in is done with Claude Code's screen. Open the folder with the screen and type /login there.");
-            return;
-        }
-
-        if (_streamSignInOffered)
+        if (_streamSignInOffered || ClaudeProgram is not { } claude)
         {
             return;
         }
 
         _streamSignInOffered = true;
-        Log.Info("Stream: Claude Code's error asks for its sign-in; the screen is offered");
-        OfferScreen("Claude Code asks you to sign in",
-            "Claude Code's error says to sign in with /login. Signing in is done with Claude Code's screen: over the stream it cannot be done. Open the folder with the screen and type /login there.");
+        Task.Run(async () =>
+        {
+            var signedIn = await ClaudeLauncher.SignedInAsync(claude, SignInStatusLimit);
+            Post(() =>
+            {
+                if (_windowCloses)
+                {
+                    return;
+                }
+
+                Log.Info($"Stream: after {(named ? "an error that names the sign-in" : "an end right after the start")}, Claude Code signed in: {(signedIn is { } known ? known ? "yes" : "no" : "not known")}");
+                if (signedIn == false || (signedIn is null && named))
+                {
+                    AskSignIn(typed: false, endCode is null ? null : StartClaudeAgain, null);
+                }
+                else if (early && endCode is { } code)
+                {
+                    OfferScreen("Claude Code ended right after its start", $"Claude Code ended right after it was started over its stream (exit code {code}). The conversation shows what it wrote.");
+                }
+            });
+        });
     }
+
+    /// <summary>After a sign-in, Claude Code started again when nothing runs.</summary>
+    private void StartClaudeAgain()
+    {
+        if (!ProcessRunning)
+        {
+            StartClaude();
+        }
+    }
+
+    /// <summary>
+    /// The question to sign in to Claude Code (SM-6.2, bundle AX-11.6's reminder first): Sign in, the default, runs
+    /// <see cref="SignIn"/>, and <paramref name="then"/> once Claude Code is signed in; Not now runs
+    /// <paramref name="notNow"/>, and so does a sign-in that ends not signed in. <paramref name="typed"/>: the user's
+    /// own /login, else Claude Code is not signed in.
+    /// </summary>
+    private void AskSignIn(bool typed, Action? then, Action? notNow)
+    {
+        var notice = Notice.Ask(typed ? "Sign in to Claude Code" : "Claude Code is not signed in", SignInReminder + ".\n" + SignInWords,
+            "&Sign in to Claude Code", () => SignIn(then, notNow), "&Not now", notNow);
+        ShowNotice(typed ? notice : notice.ByItself());
+    }
+
+    /// <summary>
+    /// Claude Code's sign-in (SM-6.2): <c>claude auth login</c> under its time limit, with a notice whose one button,
+    /// Escape, stops waiting; then <c>claude auth status</c>, and "Signed in" or "Not signed in" alone. Signed in,
+    /// <paramref name="then"/> runs; not signed in, <paramref name="notSignedIn"/>. One sign-in at a time.
+    /// </summary>
+    private void SignIn(Action? then, Action? notSignedIn)
+    {
+        if (_signingIn is not null)
+        {
+            Refuse("Claude Code's sign-in runs already");
+            return;
+        }
+
+        if (ClaudeProgram is not { } claude)
+        {
+            Refuse("Claude Code was not found");
+            return;
+        }
+
+        var stop = new CancellationTokenSource();
+        _signingIn = stop;
+        var waiting = new Notice("Signing in to Claude Code",
+            "Finish signing in in your browser. axClaude waits until Claude Code's sign-in ends, at most five minutes. Escape stops waiting.",
+            [new OverlayChoice("&Stop waiting", stop.Cancel, IsDefault: true, IsCancel: true)]);
+        ShowNotice(waiting);
+        Log.Info("Stream: Claude Code's sign-in started");
+        Task.Run(async () =>
+        {
+            var ended = await ClaudeLauncher.SignInAsync(claude, SignInLimit, stop.Token);
+            var signedIn = await ClaudeLauncher.SignedInAsync(claude, SignInStatusLimit) == true;
+            Post(() =>
+            {
+                _signingIn = null;
+                if (ReferenceEquals(Overlay.Shown, waiting))
+                {
+                    CloseNotice(null);
+                }
+
+                Log.Info($"Stream: Claude Code's sign-in {(ended ? "ended" : "was stopped or ran out of time")}; signed in: {(signedIn ? "yes" : "no")}");
+                Announce(signedIn ? "Signed in" : "Not signed in", true);
+                if (_windowCloses)
+                {
+                    return;
+                }
+
+                if (signedIn)
+                {
+                    then?.Invoke();
+                }
+                else
+                {
+                    notSignedIn?.Invoke();
+                }
+            });
+        });
+    }
+
+    /// <summary>
+    /// The last notice has closed (<see cref="OnNoticeClosed"/>) while a sign-in runs: its waiting notice, or one that
+    /// replaced it, is gone, so the sign-in stops rather than run on unseen.
+    /// </summary>
+    private void StopSignInUnseen() => _signingIn?.Cancel();
 
     /// <summary>
     /// Starts Claude Code over its stream in the project folder (SM-4.1, SM-4.2): the file that names axKit's relay
@@ -235,6 +352,49 @@ internal sealed partial class MainForm
             return;
         }
 
+        // SM-6.2: whether Claude Code is signed in, asked before the start. Not signed in, the question to sign in
+        // comes first, and the start goes on once it is; not known (an older Claude Code, a refusal, no answer in
+        // time), the start goes on, and Claude Code's own error says what is wrong.
+        var asking = ++_streamStarts;
+        Task.Run(async () =>
+        {
+            var signedIn = await ClaudeLauncher.SignedInAsync(claude, SignInStatusLimit);
+            Post(() =>
+            {
+                // A stop, a restart or a close while Claude Code was asked: this start is over.
+                if (asking != _streamStarts || ProcessRunning || _windowCloses)
+                {
+                    return;
+                }
+
+                if (signedIn == false)
+                {
+                    Log.Info("Stream: Claude Code is not signed in; the start waits for the sign-in");
+                    AskSignIn(typed: false, () => GoOnSignedIn(asking, claude, model, folder, program), () =>
+                    {
+                        _model.AddSystemLine($"Claude Code was not started: it is not signed in. Press {BundleKeys.Text(AxClaudeKeys.RestartClaude)} to be asked again.");
+                        UpdateStatus();
+                    });
+                    return;
+                }
+
+                StartStreamSignedIn(claude, model, folder, program);
+            });
+        });
+    }
+
+    /// <summary>The start that waited for the sign-in goes on, unless a stop, a restart or a close came meanwhile.</summary>
+    private void GoOnSignedIn(int asking, string claude, StreamModel model, string folder, string program)
+    {
+        if (asking == _streamStarts && !ProcessRunning && !_windowCloses)
+        {
+            StartStreamSignedIn(claude, model, folder, program);
+        }
+    }
+
+    /// <summary>The start of a Claude Code that is signed in, or not known not to be: the session named, its older part read, and the process.</summary>
+    private void StartStreamSignedIn(string claude, StreamModel model, string folder, string program)
+    {
         // SM-8.1, SM-8.2: the session is named before the start (the folder's newest in place of --continue), so that
         // the window knows which conversation Claude Code takes up; the stream writes nothing of it, so its older part
         // is read from the session's file, off this thread, and shown before the run's first line. Only into a view
@@ -567,15 +727,16 @@ internal sealed partial class MainForm
     /// <summary>
     /// A slash command of Claude Code's screen alone, typed over the stream (SM-5.8, SPEC.md FR-16.7): typed bare, one
     /// the window has a command of its own for runs that command, the field emptied, as from its key; a typed /login
-    /// opens the sign-in notice that offers the screen; every other is not sent, says that it is not yet supported in
-    /// axKit, and stays in the field.
+    /// asks to sign in to Claude Code (SM-6.2); every other is not sent, says that it is not yet supported in axKit,
+    /// and stays in the field.
     /// </summary>
     private void RunScreenCommand(string text)
     {
         var command = StreamModel.CommandWord(text);
         if (StreamModel.IsSignIn(command))
         {
-            OfferScreenForSignIn(typed: true);
+            Input.Clear();
+            AskSignIn(typed: true, null, null);
             return;
         }
 
@@ -1179,14 +1340,12 @@ internal sealed partial class MainForm
         }
 
         OnProcessExited(code);
-        if (said.Any(ClaudeCodeStream.AsksToSignIn))
+        // What it wrote on its way out names the sign-in, or it ended right after its start: whether it is signed in
+        // is asked first (SM-6.2), and the way back is offered only when it is (SM-9.3).
+        var named = said.Any(ClaudeCodeStream.AsksToSignIn);
+        if (named || early)
         {
-            // What it wrote on its way out asks for the sign-in: that notice says more than the early end's (SM-6.2).
-            OfferScreenForSignIn();
-        }
-        else if (early && !_streamSignInOffered)
-        {
-            OfferScreen("Claude Code ended right after its start", $"Claude Code ended right after it was started over its stream (exit code {code}). The conversation shows what it wrote.");
+            CheckSignIn(named, code, early);
         }
     }
 

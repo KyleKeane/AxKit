@@ -495,7 +495,9 @@ when the hook says `async`. It needs no Claude Code, no network and no model, an
   `tests/fixtures/records/<record>.jsonl` as its conversation's session file where Claude Code keeps it, under a
   `CLAUDE_CONFIG_DIR` inside the run's folder that the `claude.cmd` sets, so that a window started there after it takes
   that conversation up (2026-11-25, script 51); `--session a,b` writes several, each a session of its own, the last
-  named the newest (2026-11-26, script 58). It writes no scenario: `<case>` names a recording of the real stream under
+  named the newest (2026-11-26, script 58). It answers Claude Code's sign-in, `auth status` signed in and `auth login`
+  at once; with `--signed-out` after them, `auth status` says not signed in until `auth login` has run in the folder
+  it runs in, the run's home (script 56). It writes no scenario: `<case>` names a recording of the real stream under
   `tests/fixtures/streams` of the run's repository (a path to a `.jsonl` file is taken as it is), so a
   script follows what Claude Code 2.1.327 really wrote. The repository is the runner's own (`--repository`, or the
   folder above it that holds `AxKit.sln`), which the runner hands on in `AXKIT_STANDIN_REPOSITORY` as it hands its

@@ -13,7 +13,10 @@
 // folder (kinds and numbers, never a text) and, with --session, a session file inside the run's folder.
 //
 // Usage:
-//   AxAutomate standin --stream <case | file.jsonl> [--session <record>] <Claude Code's arguments>
+//   AxAutomate standin --stream <case | file.jsonl> [--session <record>] [--signed-out] <Claude Code's arguments>
+//       auth status and auth login as Claude Code's arguments are its sign-in (docs/axClaude/stream-mode.md SM-6.2):
+//       status ends with 0, signed in; with --signed-out it ends with 1 until auth login has run in the working
+//       folder, which leaves the file stand-in-signed-in there. Nothing is played and nothing printed.
 //       --session writes tests/fixtures/records/<record>.jsonl as the session file of the stand-in's conversation,
 //       where Claude Code keeps it, before the play: under CLAUDE_CONFIG_DIR, which must lie in the run's folder
 //       (the script's claude.cmd sets it), so that a window started there after it takes that conversation up
@@ -85,6 +88,12 @@ internal static class StreamStandIn
     /// <summary>The stand-in's own option, right after the case: a file of tests/fixtures/records written as the session file of the stand-in's conversation (<see cref="WriteSession"/>).</summary>
     private const string SessionOption = "--session";
 
+    /// <summary>The stand-in's own option, after the case and its --session: Claude Code is not signed in until its <c>auth login</c> has run (<see cref="Auth"/>).</summary>
+    private const string SignedOutOption = "--signed-out";
+
+    /// <summary>The file in the working folder (the run's home, where the window runs the sign-in) that <c>auth login</c> leaves, by which <c>auth status</c> knows it ran.</summary>
+    private const string SignedInMark = "stand-in-signed-in";
+
     /// <summary>The id of the session the stand-in writes: a session's id in Claude Code's form, which no real session has.</summary>
     private const string StandInSession = "70000000-0000-4000-8000-000000000001";
 
@@ -120,6 +129,17 @@ internal static class StreamStandIn
             {
                 session = claude[1];
                 claude = claude[2..];
+            }
+
+            var signedOut = claude.Length >= 1 && claude[0] == SignedOutOption;
+            if (signedOut)
+            {
+                claude = claude[1..];
+            }
+
+            if (claude.Length >= 2 && claude[0] == "auth")
+            {
+                return Auth(claude[1], signedOut);
             }
 
             var version = records.Select(record => StringOf(record, "claudeCode")).FirstOrDefault(text => text is not null) ?? "0.0.0";
@@ -185,6 +205,28 @@ internal static class StreamStandIn
             var file = Path.Combine(folder, (i == 0 ? StandInSession : StandInSession[..^1] + (i + 1).ToString(CultureInfo.InvariantCulture)) + ".jsonl");
             File.Copy(FixturePath(records[i], "records"), file, overwrite: true);
             File.SetLastWriteTimeUtc(file, now.AddMinutes(i - records.Length));
+        }
+    }
+
+    /// <summary>
+    /// Claude Code's sign-in, as its subcommands answer (docs/axClaude/stream-mode.md SM-6.2): <c>auth status</c> ends
+    /// with 0, signed in, unless the script's claude.cmd named <see cref="SignedOutOption"/> and no <c>auth login</c>
+    /// has run in this working folder, then with 1; <c>auth login</c> marks the folder signed in after a moment and ends
+    /// with 0. Nothing is printed: the window reads the exit code alone.
+    /// </summary>
+    private static int Auth(string command, bool signedOut)
+    {
+        var mark = Path.Combine(Environment.CurrentDirectory, SignedInMark);
+        switch (command)
+        {
+            case "status":
+                return !signedOut || File.Exists(mark) ? 0 : 1;
+            case "login":
+                Thread.Sleep(500);
+                File.WriteAllText(mark, string.Empty);
+                return 0;
+            default:
+                return Refuse("auth " + command + " is no subcommand the stand-in answers");
         }
     }
 

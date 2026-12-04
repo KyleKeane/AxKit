@@ -221,8 +221,8 @@ internal sealed partial class MainForm
         _model.Send(text, evenWhilePrompting: true);
         _messageSent = true;
 
-        // Bundle AX-11.6: signing in goes to Anthropic through Claude Code, said once in the window's own words. Not over
-        // the stream, which cannot sign in (stream-mode.md SM-6.2): there it would not be true.
+        // Bundle AX-11.6: signing in goes to Anthropic through Claude Code, said once in the window's own words. Over the
+        // stream /login is never sent: the question to sign in says it (stream-mode.md SM-6.2, MainForm.Stream.cs).
         var signIn = !Streams && !answer && _lastCommand?.Name == ClaudeCodeTexts.LoginCommandName ? SignInReminder : null;
         if (signIn is not null)
         {

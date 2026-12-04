@@ -120,10 +120,11 @@ internal sealed partial class MainForm
         });
     }
 
-    /// <summary>An offer that waited behind a notice gets its turn when the notice closes.</summary>
+    /// <summary>An offer that waited behind a notice gets its turn when the notice closes; a sign-in whose notice is gone stops (MainForm.Stream.cs).</summary>
     protected override void OnNoticeClosed()
     {
         base.OnNoticeClosed();
+        StopSignInUnseen();
         ShowOfferWhenIdle();
     }
 
