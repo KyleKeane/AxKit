@@ -297,7 +297,7 @@ Steps and keys: `docs/axKit/workflows/axClaude.md` (in Claude's working folder: 
     - End the key test
     - Hear what the conversation's keys do
 24. **Read back a long message before sending it, and turn the music on with Ctrl+M**
-    - Move through a message by its headings, links and lists
+    - Keep typing in the message field after the mode key
     - Go back to editing the message
     - Turn the background music on and off
 25. **Block Claude Code's feedback requests from the Options menu, and turn it off again**
@@ -330,6 +330,7 @@ Steps and keys: `docs/axKit/workflows/axClaude.md` (in Claude's working folder: 
     - Stop hearing that Claude goes on by itself
 35. **Follow a turn of Claude Code's stream**
     - Send a message and hear the reply and Done
+    - Start a new session and send a message
 36. **Change Claude Code's mode and use the window's commands over the stream**
     - Go to Claude Code's next permission mode
     - Send a message in the new mode
@@ -447,8 +448,15 @@ Steps and keys: `docs/axKit/workflows/axClaude.md` (in Claude's working folder: 
 76. **Hear what runs in the background, and flip a switch of the screen's, over Claude Code's stream**
     - Hear what runs in the background
     - Run a command the stream lists that prints its words, and go on
-77. **Have a short exchange with Claude**
-78. **Answer a set of two questions from Claude**
+77. **The core set of axClaude over the stream, with Claude Code itself**
+    - Start Claude Code in a folder with a slow start hook and hear Ready
+    - Send a message and hear Done
+    - Allow a command Claude asks to run, once
+    - Interrupt a reply and go on
+    - Clear the conversation, Tab out and back, and go on
+    - Run a command that only prints, and go on
+78. **Have a short exchange with Claude**
+79. **Answer a set of two questions from Claude**
 
 ## axClip
 

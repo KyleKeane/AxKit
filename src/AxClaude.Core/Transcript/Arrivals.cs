@@ -204,11 +204,13 @@ public sealed class Arrivals
         return new Arrival(newLine, toolCall, Speech(lines, lastVisible, working), _spokenNow, _proposedNow);
     }
 
-    /// <summary>A line's text as spoken: a tool row loses its expand hint.</summary>
+    /// <summary>A line's text as spoken: a tool row loses its expand hint, and the first row of a command's print its Markdown backticks (shown as printed).</summary>
     public static string SpokenText(Line line)
     {
         var text = line.Text;
-        return line.Kind == LineKind.Tool && text.EndsWith(ExpandHint, StringComparison.Ordinal) ? text[..^ExpandHint.Length].TrimEnd() : text;
+        return line.Kind == LineKind.Tool && text.EndsWith(ExpandHint, StringComparison.Ordinal) ? text[..^ExpandHint.Length].TrimEnd()
+            : line.Kind == LineKind.CommandOutput ? text.Replace("`", string.Empty, StringComparison.Ordinal)
+            : text;
     }
 
     /// <summary>The lines remembered as spoken or seen; for the test that keeps the memory bounded.</summary>

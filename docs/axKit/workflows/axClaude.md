@@ -1082,20 +1082,16 @@ Starts with: Open axClaude with the folder kt.
 
 Starts with: Open axClaude with the folder em.
 
-### Move through a message by its headings, links and lists
+### Keep typing in the message field after the mode key
 
 1. Press Ctrl+Space.
-    You hear: Navigation mode.
-2. Press K.
-    You hear: https://example.com, link.
-3. Press I.
-    You hear: one.
+    You hear the sound Edge.
+2. Press End, H.
 
 ### Go back to editing the message
 
 1. Press Alt+1 (Message field; Navigation menu).
-2. Press Ctrl+Space.
-    You hear: Edit mode.
+2. Type "!".
 
 ### Turn the background music on and off
 
@@ -1273,6 +1269,18 @@ You hear: Ready.
     You hear: Sent.
     You hear: Done. claude: ok.
 3. Press Alt+2 (Conversation; Navigation menu).
+
+### Start a new session and send a message
+
+1. Press Alt+1 (Message field; Navigation menu).
+2. Press Ctrl+N (New session; Session menu).
+3. Press Enter.
+    You hear: New session in st.
+    You hear: Ready.
+4. Type "Say ok".
+5. Press Enter.
+    You hear: Sent.
+    You hear: Done. claude: ok.
 
 ## Change Claude Code's mode and use the window's commands over the stream
 
@@ -2041,6 +2049,72 @@ Starts with: Open axClaude with the folder st, fed by Claude Code's stream.
 5. Type "Third".
 6. Press Enter.
     You hear: claude: third.
+
+## The core set of axClaude over the stream, with Claude Code itself
+
+Starts with: Open axClaude with the folder st, fed by Claude Code's stream.
+
+### Start Claude Code in a folder with a slow start hook and hear Ready
+
+You hear: Start Claude Code in this folder?
+1. Press Tab.
+2. Press Enter.
+    You hear: Ready.
+
+### Send a message and hear Done
+
+1. Type "Reply with exactly the single word ok.".
+2. Press Enter.
+    You hear: Sent.
+    You hear: Done.
+
+### Allow a command Claude asks to run, once
+
+1. Type "Use your shell tool to run exactly this command, then reply with the single word pinged: ping -n 2 127.0.0.1".
+2. Press Enter.
+    You hear: Sent.
+    You hear: Claude asks to use.
+3. Press Down twice.
+4. Press Enter.
+    You hear: Sent: 3, Yes, once.
+    You hear: Done.
+
+### Interrupt a reply and go on
+
+1. Type "Write a numbered list of eighty different kinds of fruit, one on each line, with a short sentence about each.".
+2. Press Enter.
+    You hear: Sent.
+3. Press Ctrl+I (Interrupt; Actions menu).
+    You hear: Interrupted.
+4. Type "Reply with exactly the single word back.".
+5. Press Enter.
+    You hear: Sent.
+    You hear: Done.
+
+### Clear the conversation, Tab out and back, and go on
+
+1. Type "/clear".
+2. Press Enter.
+    You hear: Conversation cleared.
+3. Press Tab twice.
+4. Press H, N.
+5. Press Ctrl+A, Delete.
+6. Type "Reply with exactly the single word after.".
+7. Press Enter.
+    You hear: Sent.
+    You hear: Done.
+
+### Run a command that only prints, and go on
+
+1. Type "/goal".
+2. Press Enter.
+    You hear: Sent.
+    You hear: Done.
+3. Type "Reply with exactly the single word third.".
+4. Press Enter.
+    You hear: Sent.
+    You hear: Done.
+5. Press Alt+2 (Conversation; Navigation menu).
 
 ## Have a short exchange with Claude
 

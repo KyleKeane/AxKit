@@ -1143,17 +1143,19 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   one line, `BundleKeys.ToggleMode`). The words and the rule of the keys are `AxKit.Core/TextModes` (tested in
   `TextModesTests`); the control is `AxKitTextBox` and the key is handled by the window base (`AxKitForm.Modes.cs`).
   - **Which texts have the two modes: every editable text of several lines, that is every `AxKitTextBox` that is
-    multi-line and not read-only** (`AxKitTextBox.HasModes`), wherever it is, a notice included. That covers: the
-    editors' text (axDown, axJSON); axClaude's message field and axTerminal's command field ("in case the user is
-    constructing some long reply"); and the fields of several lines of a notice or a form (the report's words, F4;
-    a long text field of the item window, IA-4.2; axTask's Action keys value, TK-7a.1; the custom arguments of the
-    console windows' New session). A field of one line has no modes, nor does a text that cannot be edited; a new
-    field of several lines anywhere has them by being made.
+    multi-line and not read-only** (`AxKitTextBox.HasModes`), wherever it is, a notice included, **but a message
+    field**. That covers: the editors' text (axDown, axJSON); axTerminal's command field; and the fields of several
+    lines of a notice or a form (the report's words, F4; a long text field of the item window, IA-4.2; axTask's Action
+    keys value, TK-7a.1; the custom arguments of the console windows' New session). A field of one line has no modes,
+    nor does a text that cannot be edited; a new field of several lines anywhere has them by being made. **A message
+    field has no navigation mode and always types** (`AxKitTextBox.IsMessageField`, set by the conversation window for
+    its field: axClaude, axChatLocal and axCalc; axTerminal's command field keeps the modes): the mode key there plays
+    the edge sound, as anywhere without modes.
   - **The key, in an editable text of several lines**, toggles between **edit mode**, as every text has always been
     (keys type; axDown's and axJSON's Ctrl+letter jumps move), and **navigation mode**, and says the new mode as one
     interrupting announcement: "Navigation mode", "Edit mode". Where the window has a status bar it shows the mode:
-    the editors add ", navigation mode" to the file's part ("notes.md, unsaved changes, navigation mode"), the console
-    windows ", field in navigation mode" to the state, so that F9 says it too. **Every text starts in edit mode**, at
+    the editors add ", navigation mode" to the file's part ("notes.md, unsaved changes, navigation mode"), axTerminal
+    ", field in navigation mode" to the state, so that F9 says it too. **Every text starts in edit mode**, at
     every start of a window and in every new notice; the mode is not remembered between runs (the plainest answer to
     the question the item left open: nothing is lost by it, and the user never finds a window that will not type).
     The mode belongs to the text: a field hidden by the control area or a notice keeps its mode until it is shown

@@ -78,8 +78,13 @@ public class AxKitTextBox : TextBox
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public bool NavigationMode { get; private set; }
 
-    /// <summary>The rule of AX-8.13: an editable text of several lines has the two modes; a one-line field and a read-only text have none.</summary>
-    public bool HasModes => Multiline && !ReadOnly;
+    /// <summary>The rule of AX-8.13: an editable text of several lines has the two modes; a one-line field, a read-only text and a message field (<see cref="IsMessageField"/>) have none.</summary>
+    public bool HasModes => Multiline && !ReadOnly && !IsMessageField;
+
+    /// <summary>A field the user writes a message in and sends (the conversation window's, AX-8.13): it always types, and the mode key plays the sound of a place without modes.</summary>
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public bool IsMessageField { get; set; }
 
     /// <summary>The letters of navigation mode: Markdown's (h, 1 to 6, k, l, i, q, t), unless the window gives its own (an editor its outline's, <see cref="TextJump.Letters"/>).</summary>
     [System.ComponentModel.Browsable(false)]

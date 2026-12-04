@@ -42,6 +42,8 @@ type Say ok
 keys enter
 expect said Sent
 expect said Done
+expect state Claude: ready
+expect focus Message to Claude
 # The new exchange counts from 1, after the earlier ones, as with the screen.
 do Conversation
 expect text # Output 1 Reply from Claude

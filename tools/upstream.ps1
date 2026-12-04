@@ -16,7 +16,8 @@ Quick, no build: run it at the start of a session. Exit code 0 when none changed
 check once, on the last commit (a clean copy of it in the temporary folder when the working tree has changes not
 committed, so that another session's work in progress is never taken for the program's change): the test projects through test.ps1, the scripts through tools\AxAutomate on its own desktop, with
 --inventory off --traces off: the question is the outside program, not the windows' menus or the kept traces, so the
-runner's exit codes stay 0, 1 and 2 (docs/axKit/user-workflows.md WF-2.10, WF-5.8, WF-11.5). Where all of
+runner's exit codes stay 0, 1 and 2 (docs/axKit/user-workflows.md WF-2.10, WF-5.8, WF-11.5). A folder of scripts
+named for an app that has a core set (docs\axKit\core-set.json) is checked by the core set's scripts alone. Where all of
 a program's checks pass, its new version and today's date are written into the file. Where one fails, the file keeps
 that program as it was, the failing script and step are printed, and the exit code is 1. Where the checks cannot run
 (the program is not installed, Claude Code is not signed in, the network is off, the build failed), the output says
@@ -271,6 +272,26 @@ function Invoke-Check([string]$kind, [string]$target) {
     return $results[$key]
 }
 
+# The core set (docs\axKit\core-set.json, docs/axKit/automation.md): the scripts, under tests\scripts, of the goals of
+# the app whose folder of scripts is named, each once and in the file's order; $null for a name that is no app with a
+# core set (another app's folder, or one script). An app's core set stands for its whole folder in -Verify.
+function Get-CoreScripts([string]$folderName) {
+    $setPath = Join-Path $checkRoot 'docs\axKit\core-set.json'
+    if (-not (Test-Path -LiteralPath $setPath)) { return $null }
+    $set = Get-Content -LiteralPath $setPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach ($app in @($set.apps)) {
+        if ($app.app -ceq $folderName) {
+            $named = New-Object System.Collections.Generic.List[string]
+            foreach ($goal in @($app.goals)) {
+                $relative = $goal.script -replace '^tests/scripts/', ''
+                if (-not $named.Contains($relative)) { $named.Add($relative) }
+            }
+            return , $named.ToArray()
+        }
+    }
+    return $null
+}
+
 # Why an entry's checks cannot run now, or $null: the program is gone, Claude Code is signed out, its host does not
 # answer. Told apart from a failure, which would be read as a broken parser.
 function Get-Obstacle($entry) {
@@ -381,8 +402,13 @@ foreach ($entry in $chosen) {
         if ($result.State -ne 'passed') { if ($state -ne 'failed') { $state = $result.State }; $detail.AddRange($result.Detail) }
     }
     foreach ($scriptName in @($entry.scripts)) {
-        $result = Invoke-Check 'scripts' $scriptName
-        if ($result.State -ne 'passed') { if ($state -ne 'failed') { $state = $result.State }; $detail.AddRange($result.Detail) }
+        # The folder of an app with a core set is checked by the core set's scripts alone (Get-CoreScripts).
+        $coreScripts = Get-CoreScripts $scriptName
+        $targets = if ($null -ne $coreScripts) { $coreScripts } else { @($scriptName) }
+        foreach ($target in $targets) {
+            $result = Invoke-Check 'scripts' $target
+            if ($result.State -ne 'passed') { if ($state -ne 'failed') { $state = $result.State }; $detail.AddRange($result.Detail) }
+        }
     }
     if ($entry.PSObject.Properties['probes']) {
         foreach ($probe in @($entry.probes)) {

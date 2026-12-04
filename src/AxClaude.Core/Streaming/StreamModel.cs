@@ -78,8 +78,8 @@ public sealed class StreamModel : ClaudeModel
     /// </summary>
     private bool _commandTurn;
 
-    /// <summary>A slash command awaited printed words of its own in the turn that runs (/goal, /context): its end says Done.</summary>
-    private bool _printed;
+    /// <summary>The command that runs said words of its own ("Conversation cleared", "Conversation compacted"): its end says no Done after them.</summary>
+    private bool _ownWords;
 
     /// <summary>
     /// The folder Claude works in, for shortening the files its calls name; null when not known. Said with every
@@ -660,7 +660,7 @@ public sealed class StreamModel : ClaudeModel
         _taken = false;
         _responded = false;
         _commandTurn = false;
-        _printed = false;
+        _ownWords = false;
         _commands = 0;
         Working = false;
         QueuedMessages = 0;
@@ -752,7 +752,6 @@ public sealed class StreamModel : ClaudeModel
                 _lines.Add(Final(i == 0 ? LineKind.CommandOutput : LineKind.Plain, lines[i].TrimEnd()));
             }
 
-            _printed = true;
             return;
         }
 
@@ -857,6 +856,7 @@ public sealed class StreamModel : ClaudeModel
             case ClaudeCodeStream.CompactedNote:
                 _lines.Add(Final(LineKind.System, "System: " + CompactedWords));
                 Announcement?.Invoke(CompactedWords);
+                _ownWords = true;
                 return true;
 
             case ClaudeCodeStream.ClearedNote:
@@ -871,6 +871,7 @@ public sealed class StreamModel : ClaudeModel
                 QueuedMessages = 0;
                 _lines.Add(Final(LineKind.System, "System: " + ClearedLine));
                 Announcement?.Invoke(ClearedWords);
+                _ownWords = true;
                 return true;
 
             default:
@@ -900,12 +901,12 @@ public sealed class StreamModel : ClaudeModel
             _commands--;
         }
 
-        var printed = _printed;
+        var ownWords = _ownWords;
         _turn = false;
         _taken = false;
         _responded = false;
         _commandTurn = false;
-        _printed = false;
+        _ownWords = false;
         _calls.Clear();
         _questions.Clear();
         // Another turn follows while a message of the window's has not come back, or a command's end is still due.
@@ -918,12 +919,12 @@ public sealed class StreamModel : ClaudeModel
             _lines.Add(Final(LineKind.System, "System: " + InterruptedWords));
             Announcement?.Invoke(InterruptedWords);
         }
-        else if (!(command && line.Turns == 0) || printed)
+        else if (!(command && line.Turns == 0 && ownWords))
         {
             // A turn of the model's ended: the window's rule for a bell says Done (SM-4.6). Also after a turn that
             // failed, whose error line stands in the conversation, as with the screen: a turn that said nothing at
-            // its end left the user without a word. A command Claude Code ran by itself, which counts no turn,
-            // rings only when it printed words of its own (FR-16.7), which Done then speaks.
+            // its end left the user without a word. So does a command Claude Code ran without a turn, with what it
+            // printed or alone (FR-16.7), but for one that said words of its own (/clear, /compact).
             RaiseBell();
         }
     }

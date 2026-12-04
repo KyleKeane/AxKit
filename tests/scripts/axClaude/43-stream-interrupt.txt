@@ -31,6 +31,7 @@ expect state Claude: working
 do Interrupt
 expect said Interrupted
 expect state Claude: ready
+expect focus Message to Claude
 refuse said Done
 
 # Goal: Go on after the interrupt
@@ -39,6 +40,8 @@ type Still there?
 keys enter
 expect said Sent
 expect said Done. claude: still here
+expect state Claude: ready
+expect focus Message to Claude
 do Conversation
 expect text System: Interrupted
 expect text # Input 2

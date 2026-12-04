@@ -563,6 +563,17 @@ ends it with code 3, a server that ended by itself. A script with the header lin
 it plays, an `HF_TOKEN` and a `LLAMA_ARG_HOST` of no worth in the runner's environment, which the windows inherit and
 the launcher must leave out (`tools/AxAutomate/LlamaStandInRun.cs`).
 
+### The core set
+
+An app's core set is the few goals that must work every day, each held by a `# Goal:` of a window script that ends at
+rest: the program ready, the focus in the field where the user types, and a message that goes and is answered. The
+file is `docs/axKit/core-set.json`: for each app that has a set, each goal's words, its script, the title of the goal
+that holds it, and whether the script is live (needs the real program). Only apps that have a set are named; axClaude
+has one, over the stream: its goals over the stand-in, and the same goals against Claude Code itself in one live
+script. `CoreSetTests` fails when a goal or a script the file names is missing, or a script's `# Needs:` line says
+otherwise than its `live`. `tools\upstream.ps1 -Verify` runs an app's core set, after the program's unit tests, in
+place of the app's whole folder of scripts (section 4).
+
 ## 3. NVDA in the loop
 
 For what only NVDA can show: what it reads on a focus change, whether a notification cut it off, the order of
@@ -785,8 +796,8 @@ in daily work. The upstream watch lets the assistant notice first. It has no sid
   `docs/axClaude/stream-shape.json`, are written into this checkout, never into the copy, where the shape file went
   with the copy until then.
 - **Claude Code's hooks** (2026-11-15, `docs/axClaude/events-and-grounding.md` EG-2.4, EG-11.5):
-  `tests/scripts/axClaude/31-hooks-live.txt` is the check of the hooks' start for a new Claude Code, run by `-Verify`
-  with the other scripts of that folder. It starts the installed Claude Code with axKit's own settings file and one
+  `tests/scripts/axClaude/31-hooks-live.txt` is the check of the hooks' start for a new Claude Code; it is not in
+  axClaude's core set, which `-Verify` runs in place of that folder, so it runs by hand. It starts the installed Claude Code with axKit's own settings file and one
   turn, and fails when Claude Code asks its "Settings Warning" question (an event name it no longer knows), when the
   file was not passed, or when no event has arrived after the turn. The place to adjust then is
   `src/AxClaude.Core/Hooks/ClaudeCodeHooks.cs`: the events' table with the version each event was verified with.

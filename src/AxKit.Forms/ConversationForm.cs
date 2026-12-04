@@ -59,7 +59,9 @@ public abstract class ConversationForm : AxKitForm
         // A frame, a colour of its own and the name line over it, so that the active field is told from the read-only
         // view on screen (both are the white Window colour otherwise); none of this is anything to NVDA.
         Input.BorderStyle = BorderStyle.FixedSingle;
-        // AX-8.13: the field's mode is in the status bar, after the program's state.
+        // AX-8.13: a message field has no navigation mode; it always types. A window whose field is a command line keeps
+        // the modes (axTerminal), and the field's mode is then in the status bar, after the program's state.
+        Input.IsMessageField = true;
         Input.ModeChanged += (_, _) => UpdateStatus();
         _inputName.Text = inputName;
         _inputName.AutoEllipsis = true;
@@ -471,7 +473,7 @@ public abstract class ConversationForm : AxKitForm
     {
         if (Input.NavigationMode)
         {
-            // AX-8.13: the field in navigation mode, said with the state wherever the status is read (F9 too).
+            // AX-8.13: a command field in navigation mode, said with the state wherever the status is read (F9 too).
             state += ", field in " + TextModes.StatusPart;
         }
 

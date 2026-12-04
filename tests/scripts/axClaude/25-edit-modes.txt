@@ -1,7 +1,7 @@
 # Workflow: Read back a long message before sending it, and turn the music on with Ctrl+M
 # axClaude: the bundle's mode key, Ctrl+Space (docs/axKit/SPEC.md AX-8.13; docs/axClaude/SPEC.md §6.3; nvda-test-plan
-# section 6). In the message field it toggles navigation mode, where the letters move by the message's headings, links
-# and lists and nothing changes the message, Enter included; in the conversation, which cannot be edited, it says so.
+# section 6). The message field has no navigation mode: the key plays the edge sound there and typing goes on; in the
+# conversation, which cannot be edited, it says so.
 # The music key is Ctrl+M since 2026-11-15 (FR-7.9). Needs no Claude Code, no network and no model: a stand-in batch
 # file draws one screen and waits, as in 23-key-test.
 file home\AxKit\axClaude.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
@@ -24,54 +24,32 @@ type - two
 keys ctrl+home
 refuse state navigation mode
 
-# Goal: Move through a message by its headings, links and lists
-# On: said, and the status bar says the field is in navigation mode.
+# Goal: Keep typing in the message field after the mode key
+# Ctrl+Space in the message field: the edge sound, no mode, and the letters pressed after it type.
 keys ctrl+space
-expect said ! Navigation mode
-expect state field in navigation mode
-# The letters move by the message's structure.
-keys k
-expect said ! https://example.com, link
-keys i
-expect said ! one
-# Check: The letters go on to the next list item and back to the heading
-keys i
-expect said ! two
-keys shift+h
-expect said ! Plan, heading level 1
-# Check: Enter and letters that are no jump change nothing in navigation mode
-# Enter does not send, the edge sound; a letter that is no jump types nothing, the bonk; the message as it was.
-keys enter
 expect said ♪ Edge
-keys z
-expect said ♪ Unassigned
-refuse said Sent
-expect focus {"name":"Message to Claude","role":"Text","value":"# Plan"}
+refuse said Navigation mode
+refuse state navigation mode
+keys end h
+expect focus {"name":"Message to Claude","role":"Text","value":"# Planh"}
 
 # Check: The conversation says it has no edit mode
-# The conversation cannot be edited: the key says so and the mode of the field stays.
+# The conversation cannot be edited: the key says so.
 do Conversation
 expect focus Conversation
 keys ctrl+space
 expect said ! Read only: there is no edit mode here
-expect state field in navigation mode
-
 # Goal: Go back to editing the message
-# Back in the field, Ctrl+Space again: edit mode, and typing types.
+# Back in the field, the caret where it was, typing types.
 do Message field
-keys ctrl+space
-expect said ! Edit mode
-refuse state navigation mode
-# Check: Typing types again
-keys end
 type !
-expect focus {"name":"Message to Claude","role":"Text","value":"# Plan!"}
+expect focus {"name":"Message to Claude","role":"Text","value":"# Planh!"}
 
 # Goal: Turn the background music on and off
 # The music moved to Ctrl+M: from the field it is taken before the field (no line break), and from the conversation.
 do Background music on or off
 expect said ! Background music on, nothing is running
-expect focus {"name":"Message to Claude","role":"Text","value":"# Plan!"}
+expect focus {"name":"Message to Claude","role":"Text","value":"# Planh!"}
 do Conversation
 do Background music on or off
 expect said ! Background music off

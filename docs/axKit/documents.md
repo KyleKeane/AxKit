@@ -145,6 +145,9 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   section a script marks `# Stable` every input and what the windows said under it; `tools/AxAutomate --traces write`
   writes a script's file, and every window run on the hidden desktop fails a stable section whose trace differs
   (`automation.md`, "The traces"; `user-workflows.md` WF-5). No section is marked yet, so the folder does not exist.
+- `core-set.json`: each app's core set, the few goals that must work every day, each with the script and the goal
+  that hold it; written by hand, held by `CoreSetTests`, run by `tools/upstream.ps1 -Verify` (`automation.md`, "The
+  core set").
 - `upstream.json`: the outside programs (Claude Code, Git, KeePassXC's tool, the shells), each with the version the
   checks last passed with; read and written by `tools/upstream.ps1` (`automation.md`, "When an outside program
   changes").

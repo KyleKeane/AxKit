@@ -155,15 +155,22 @@ public sealed class StreamModelTests
     }
 
     [Fact]
-    public void A_command_that_prints_nothing_rings_no_bell()
+    public void A_command_that_prints_nothing_says_Done_but_one_with_words_of_its_own()
     {
-        // /clear prints nothing and keeps its own words; no Done is added to it.
+        // A command that prints nothing ends with Done (the bell), never in silence.
         var model = new StreamModel();
         var bells = 0;
         model.Bell += () => bells++;
-        Assert.False(model.Send("/clear"));
+        Assert.False(model.Send("/config"));
         model.Take(ClaudeCodeStream.Read("""{"type":"result","subtype":"success","is_error":false,"num_turns":0}"""));
-        Assert.Equal(0, bells);
+        Assert.Equal(1, bells);
+        Assert.False(model.Working);
+
+        // /clear keeps its own words, "Conversation cleared": no Done is added to it.
+        Assert.False(model.Send("/clear"));
+        model.Take(ClaudeCodeStream.Read("""{"type":"conversation_reset","trigger":"clear","session_id":"s","new_conversation_id":"t"}"""));
+        model.Take(ClaudeCodeStream.Read("""{"type":"result","subtype":"success","is_error":false,"num_turns":0}"""));
+        Assert.Equal(1, bells);
         Assert.False(model.Working);
     }
 
@@ -182,6 +189,19 @@ public sealed class StreamModelTests
         var first = new Arrivals().Update(model.Lines, working: false, ReplySpeechMode.FirstLines, toolCalls: false);
         Assert.Equal(["No goal set."], first.SpokenLines.Select(line => line.Text));
         Assert.Empty(new Arrivals().Update(model.Lines, working: false, ReplySpeechMode.None, toolCalls: false).SpokenLines);
+    }
+
+    [Fact]
+    public void A_commands_print_is_spoken_without_its_backticks_and_shown_with_them()
+    {
+        var model = new StreamModel();
+        Assert.False(model.Send("/goal"));
+        model.Take(ClaudeCodeStream.Read("""{"type":"assistant","message":{"content":[{"type":"text","text":"No goal set. Usage: `/goal <condition>`"}]}}"""));
+        model.Take(ClaudeCodeStream.Read("""{"type":"result","subtype":"success","is_error":false,"num_turns":0}"""));
+
+        var line = Assert.Single(model.Lines, line => line.Kind == LineKind.CommandOutput);
+        Assert.Equal("No goal set. Usage: `/goal <condition>`", line.Text);
+        Assert.Equal("No goal set. Usage: /goal <condition>", Arrivals.SpokenText(line));
     }
 
     [Fact]

@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-984 goals counted: 87 over four actions, 95 at four, 802 within three.
+991 goals counted: 87 over four actions, 96 at four, 808 within three.
 The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -81,6 +81,7 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 - **Choose which words axClaude says by itself: Silence Claude's own notices**, 4 actions (`tests/scripts/axClaude/17-what-is-spoken.txt`): Ctrl+P (Next permission mode); Claude's own notices, such as "accept edits on" (F1, its name and Enter: 2); Ctrl+P (Next permission mode).
 - **Run a command Claude offers you: Read the explanation of an offered command**, 4 actions (`tests/scripts/axClaude/18-offered-command.txt`): Alt+2 (Conversation); Alt+1 (Message field); Enter; Enter.
 - **See Claude Code's events arrive, without Claude Code: Turn Claude Code's events off and on again**, 4 actions (`tests/scripts/axClaude/30-hooks-stand-in.txt`): Events from Claude Code's hooks (F1, its name and Enter: 2); Force Claude to restart (Ctrl+Shift+R); Enter.
+- **Follow a turn of Claude Code's stream: Start a new session and send a message**, 4 actions (`tests/scripts/axClaude/37-stream-turn.txt`): Message field (Alt+1); New session (Ctrl+N); Enter; Type "Say ok" and Enter.
 - **Answer Claude's own questions over Claude Code's stream: Choose Other and type your own answer**, 4 actions (`tests/scripts/axClaude/42-stream-questions.txt`): End, Enter; Escape; End, Enter; Type "teal" and Enter.
 - **Answer Claude's own questions over Claude Code's stream: Tick several answers of the second question**, 4 actions (`tests/scripts/axClaude/42-stream-questions.txt`): Space; Down, Down (one move); Space; Enter.
 - **Choose the model and the effort over Claude Code's stream: Choose the effort**, 4 actions (`tests/scripts/axClaude/50-stream-choices.txt`): Message field (Alt+1); Choose the effort (F1, its name and Enter: 2); Enter.

@@ -179,6 +179,8 @@ internal sealed partial class TerminalForm : ConsoleForm
     {
         _settings = settings;
         _model = model;
+        // A command line, not a message (bundle AX-8.13): the field keeps the two modes, navigation mode reading it by line.
+        Input.IsMessageField = false;
         // Bundle AX-9.5a: the remembered folder is looked at only on a drive of this computer.
         string? notOpened = null;
         _folder = folder ?? LocalPaths.AtStart(settings.LastFolder, Directory.Exists, out notOpened) ?? Environment.CurrentDirectory;

@@ -1,0 +1,104 @@
+# Workflow: The core set of axClaude over the stream, with Claude Code itself
+# Needs: Claude Code signed in, the network and a live model (Haiku): a step that waits for Claude's words can fail when the model words it differently.
+# axClaude, docs/axKit/core-set.json: the everyday goals the stand-in scripts hold, played in one window against the
+# real Claude Code over its stream. The folder has a start hook of its own that takes a few seconds and prints some
+# lines, as the maintainer's project has (Claude Code runs it at the start and again after /clear). Each goal ends at
+# rest: Claude ready, the focus in the message field. tools\upstream.ps1 -Verify claude runs it.
+file home\AxKit\axClaude.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+mkdir st\.claude
+file st\.claude\settings.json {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"ping -n 4 127.0.0.1"}]}]}}
+start claude {temp}\st --source stream -- --model haiku --effort low --permission-mode default
+
+# Goal: Start Claude Code in a folder with a slow start hook and hear Ready
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+expect focus Start Claude Code
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+expect state Claude: ready
+expect focus Message to Claude
+
+# Goal: Send a message and hear Done
+type Reply with exactly the single word ok.
+keys enter
+expect said Sent
+expect said Done
+expect state Claude: ready
+expect focus Message to Claude
+
+# Goal: Allow a command Claude asks to run, once
+# The question starts on No (SM-7.4); the third answer allows the call once.
+type Use your shell tool to run exactly this command, then reply with the single word pinged: ping -n 2 127.0.0.1
+keys enter
+expect said Sent
+expect said Claude asks to use
+expect focus 1. No
+wait 1500
+keys down down
+expect focus 3. Yes, once
+keys enter
+expect said Sent: 3, Yes, once
+expect said Done
+expect state Claude: ready
+expect focus Message to Claude
+
+# Goal: Interrupt a reply and go on
+# Ctrl+I interrupts the turn: Interrupted is said and no Done follows (SM-4.6); the next message is answered.
+type Write a numbered list of eighty different kinds of fruit, one on each line, with a short sentence about each.
+keys enter
+expect said Sent
+expect state Claude: working
+wait 2000
+keys ctrl+i
+expect said Interrupted
+expect state Claude: ready
+type Reply with exactly the single word back.
+keys enter
+expect said Sent
+expect said Done
+expect state Claude: ready
+expect focus Message to Claude
+
+# Goal: Clear the conversation, Tab out and back, and go on
+# /clear runs the start hook again; the field keeps the focus, takes the letters typed after Tab and Tab back, and the
+# next message is answered.
+type /clear
+keys enter
+expect said Conversation cleared
+expect state Claude: ready
+expect focus Message to Claude
+keys tab
+expect focus Conversation
+keys tab
+expect focus Message to Claude
+keys h n
+expect focus {"name":"Message to Claude","role":"Text","value":"hn"}
+keys ctrl+a delete
+type Reply with exactly the single word after.
+keys enter
+expect said Sent
+expect said Done
+expect state Claude: ready
+expect focus Message to Claude
+
+# Goal: Run a command that only prints, and go on
+# /goal bare prints its words and takes no turn; its end says Done, and a message goes after it.
+type /goal
+keys enter
+expect said Sent
+expect said Done
+expect state Claude: ready
+expect focus Message to Claude
+type Reply with exactly the single word third.
+keys enter
+expect said Sent
+expect said Done
+expect state Claude: ready
+expect focus Message to Claude
+do Conversation
+expect text No goal set
