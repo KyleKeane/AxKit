@@ -26,7 +26,8 @@
   between; the app's name alone for nothing), `AppOf`, the app read back off a title (the first part after the first
   that is an app's name), Open windows without the current window, each app's windows with it, and the item labels
   with the number as the mnemonic and a full stop as a pause ("&1. notes.md, axDown, C:\notes\notes.md"; the apps'
-  recent lists use the same `Label`).
+  recent lists use the same `Label`); past the 35th, the number without a mnemonic ("36. notes.md"), so that the
+  recent actions write every entry by its number, never by its name.
 - `MenuText` (AX-6.4, AX-10.2): `Plain`, a menu item's or a button's text as spoken or searched, the mnemonic marker
   and the trailing dots gone; the palette's names, the notices' key line and the Speech menu choices read it.
   `CheckSaid` (2026-11-16): what a check item says after it was chosen where no menu shows it, "Word wrap, checked",

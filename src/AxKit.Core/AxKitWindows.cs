@@ -76,13 +76,15 @@ public static class AxKitWindows
     /// <summary>
     /// "&amp;1. notes.md, axDown, C:\work\notes.md": the item's number as its mnemonic, 1 to 9 and then a to z, a full stop, which the
     /// synthesizer takes as a pause before the name (AX-8.5), and the title; an ampersand in a title is doubled, as a
-    /// menu needs. The same shape serves the apps' own recent lists (FR-8.5, AD-4.1).
+    /// menu needs. The same shape serves the apps' own recent lists (FR-8.5, AD-4.1). Past the 35th, the item's
+    /// number without a mnemonic, "36. notes.md", so that the recent actions write every entry by its number and never
+    /// by its title (<see cref="RecentActions.CommandText"/>; the second look at axChatLocal's connections, M2).
     /// </summary>
     public static string Label(int index, string title)
     {
         var text = title.Replace("&", "&&");
         var mnemonic = index < 9 ? (char)('1' + index) : index < 35 ? (char)('a' + index - 9) : '\0';
-        return mnemonic == '\0' ? text : $"&{mnemonic}. {text}";
+        return mnemonic == '\0' ? $"{index + 1}. {text}" : $"&{mnemonic}. {text}";
     }
 
     /// <summary>"ax&amp;Claude, access layer for Claude Code": the app's title (AX-11.2) with the letter after ax as the mnemonic.</summary>

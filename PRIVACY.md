@@ -11,8 +11,8 @@ purpose.
 
 axKit's own code makes network requests in three places: the updater (`src/AxKit.Core/Updates`) and the report sender
 (`src/AxKit.Core/Reports`), over HTTPS, to GitHub only; and axChatLocal (`src/AxChatLocal.Core/ChatRun.cs`), to the chat server
-whose address you typed, or that axChatLocal started on your computer, and nowhere else, only when you press Go, open a
-kept connection, use a command of its Session menu that asks the server, or send a message. No
+whose address you typed, or that axChatLocal started on your computer, and nowhere else, only when you press Connect on
+a connection's page, open a saved connection, use a command of its Session menu that asks the server, or send a message. No
 other code in axKit makes a network request or listens for one; the other addresses in the code are the Help menus'
 links and the installers' addresses below. The updater's two requests, the first a setting; the report sender's only
 when you send a report; axChatLocal's last below:
@@ -69,11 +69,11 @@ when you send a report; axChatLocal's last below:
   where this copy cannot send at all, the notice offers to copy the report, not encrypted, to your own
   clipboard. GitHub's privacy statement applies to what is posted: <https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement>.
 - **axChatLocal, your conversation with a language model** (`docs/axChatLocal/SPEC.md` CH-7). axChatLocal talks to the chat server
-  you name in its connection form, on your computer or your local network alone: llama.cpp's server on your computer
+  you name on a connection's page, on your computer or your local network alone: llama.cpp's server on your computer
   (`http://127.0.0.1:9931` at first) or any server of the OpenAI-compatible API at a local address, and to no other
-  address. Nothing is sent before you press Go or open a kept
-  connection (at the start, the one you used last), and nothing while the window is idle but the once-a-second look
-  at a model you asked the server to load or unload. Go sends one `GET <your address>/v1/models`, the server's list of models; each message you send
+  address. Nothing is sent before you press Connect or open a saved
+  connection (at the start, the one you used last, or from Session, Saved connections), and nothing while the window is
+  idle but the once-a-second look at a model you asked the server to load or unload. Connecting sends one `GET <your address>/v1/models`, the server's list of models; each message you send
   is one `POST <your address>/v1/chat/completions` that carries the whole conversation of that window so far (the
   servers remember nothing between requests), and the reply is read as the server writes it. The requests carry
   `User-Agent: AxKit/<version>` and, when you typed one, your key as `Authorization: Bearer <key>`. **axChatLocal

@@ -43,7 +43,7 @@
     },
     {
       "id": "settings",
-      "name": "The kept connections and the settings (axChatLocal.json)",
+      "name": "The saved connections and the settings (axChatLocal.json)",
       "reads": ["axChatLocal's window, at its start"],
       "writes": ["the settings"],
       "reaches": [],
@@ -52,7 +52,7 @@
     {
       "id": "keys",
       "name": "The keys of your connections (DPAPI key files)",
-      "reads": ["AxChatLocal.Core, at Go and at the opening of a kept connection"],
+      "reads": ["AxChatLocal.Core, at a page's Connect and at the opening of a saved connection"],
       "writes": ["the connections' keys"],
       "reaches": [],
       "never": ["holds the key of the server axChatLocal starts, which is new at each start and kept in memory alone", "opens for another Windows account or on another computer"]
@@ -163,7 +163,7 @@
     },
     {
       "data": "A connection's system prompt",
-      "path": ["the connection's form (Session, Connections)", "the settings, encrypted for your Windows account", "the start of every request on that connection, to its server alone", "never a kept conversation's file, the log, a report, AI help or the AI tools"]
+      "path": ["the connection's page (Session, A new connection or Change a saved connection)", "the settings, encrypted for your Windows account", "the start of every request on that connection, to its server alone", "never a kept conversation's file, the log, a report, AI help or the AI tools"]
     },
     {
       "data": "The key of a connection you typed",

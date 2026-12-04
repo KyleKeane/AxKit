@@ -539,8 +539,8 @@ when he works himself: every door below passes his own work unchanged, and the t
     changed by the user, never through axKit Tools." The Options menu is withheld whole in every window, in the one
     place that withholds the axKit and Window menus (`AxKitForm.PlaceMenuBar`), and so is every toggle (`Toggle`),
     the hotkey's item and Start with Windows, and the commands outside Options that only change a kept setting
-    (axFile's Add or remove this folder and Remove from Favorites, axChatLocal's Choose the server program and Choose
-    the model folder). A window's settings change inside the change itself (`ChangeSettings`, `SettingsChanged`), so
+    (axFile's Add or remove this folder and Remove from Favorites); axChatLocal's connection pages save through the
+    settings door, which refuses in such a run. A window's settings change inside the change itself (`ChangeSettings`, `SettingsChanged`), so
     that a refused change leaves the window as it was and says nothing of its own beside the refusal
     (`SettingsChangeTests`; the second look at c48220bd, M3). A file opened or saved in such a run, a folder shown, a
     repository or a database opened joins no recent list and is no window's last one, without a word (`KeepRecent`,

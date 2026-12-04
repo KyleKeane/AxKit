@@ -193,8 +193,8 @@ public sealed class LauncherTests
     {
         using var temp = new TempFolder("axChatLocal");
 
-        Assert.Equal("The server program is not there any more: Session, Choose the server program", LlamaServer.ProgramProblem(Path.Combine(temp.Path, "llama-server.exe")));
-        Assert.NotNull(LlamaServer.FolderProblem(Path.Combine(temp.Path, "nothing")));
+        Assert.Equal("No program is at the server program's path", LlamaServer.ProgramProblem(Path.Combine(temp.Path, "llama-server.exe")));
+        Assert.Equal("No folder is at the model folder's path", LlamaServer.FolderProblem(Path.Combine(temp.Path, "nothing")));
         Assert.Null(LlamaServer.FolderProblem(temp.Path));
     }
 

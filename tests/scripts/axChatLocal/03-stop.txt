@@ -3,12 +3,10 @@
 # (docs/axChatLocal/SPEC.md CH-4.5; its nvda-test-plan.md section 3). The stand-in plays a reply of eight seconds.
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39933
-file home\AxKit\axChatLocal.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "http://127.0.0.1:39933/models/reply-lines"}
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Lines", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39933/models/reply-lines"}, {"name": "Late", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39933/late-models/reply-short"}], "lastConnection": "Lines"}
 
 start chatlocal
-expect state "notice":"Connect"
-wait 1100
-keys enter
+expect said Opening Lines
 expect said Connected to llama.cpp server
 
 # Check: Nothing to stop before a message
@@ -53,22 +51,10 @@ expect said ! Stopped
 # Check: A connection that answers while a reply is coming is not taken
 # A Go answers off the window's thread; while a reply is coming its connection is
 # refused, and nothing is asked. The stand-in answers late-models five seconds late, the message sent meanwhile.
-do Connect to...
-expect focus Connect to
-keys end
-expect focus A new connection: the form
-wait 1100
-keys enter
-expect state "notice":"Connect"
-keys tab
-keys ctrl+a
-type http://127.0.0.1:39933/late-models/reply-short
-wait 1100
-keys enter
+menu 2. Late
 expect said Connecting
 expect focus "name":"Message"
 type And a last fact?
-wait 1100
 keys enter
 expect said ♪ Responding
 expect said A reply is still coming: Ctrl+I stops it first; still connected as before

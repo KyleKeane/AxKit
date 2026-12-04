@@ -74,6 +74,13 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     public string? HeadLine { get; init; }
 
     /// <summary>
+    /// What the window's recent actions keep of the notice, in fixed words, when its <see cref="Title"/> holds a name of
+    /// the user's own (axChatLocal's connection pages: a connection's title), which a report's fuller form would carry;
+    /// null keeps the title. What is shown and said stays the title.
+    /// </summary>
+    public string? Recorded { get; init; }
+
+    /// <summary>
     /// Opened by something other than the user's own command a moment ago, and said so by its maker: an update offer,
     /// an error, a screen a program shows, the result of a job or a timer. It plays the notice chime unless it is
     /// <see cref="Silent"/>. Set by <see cref="ByItself"/> alone. The chime alone since the fourth review of

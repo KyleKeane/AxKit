@@ -530,8 +530,8 @@ axChatLocal's scripts (`tests/scripts/axChatLocal`) talk to a chat server over H
 (docs/axChatLocal/SPEC.md CH-9.2). A script with the header line `# Chat stand-in: <port>` gets, for as long as it plays,
 a listener of the runner's own on `127.0.0.1:<port>` (`tools/AxAutomate/ChatStandIn.cs`), which answers each request
 with a recording of `tests/fixtures/chat/openai-chat` (their README), byte for byte as llama.cpp's server sent it and
-in its recorded timing, then closes the connection. The script chooses the recordings by the address it types into
-the connection form, `http://127.0.0.1:<port>/<models recording>/<reply recording>`: the model list is answered with
+in its recorded timing, then closes the connection. The script chooses the recordings by the address it types on
+a connection's page or writes into a saved connection, `http://127.0.0.1:<port>/<models recording>/<reply recording>`: the model list is answered with
 the first, a message with the second (`models/reply-lines` for a reply of eight seconds to stop, `models-no-key/...`
 for a key refused at Go, `models/bad-request` for a refused message). A reply of several recordings joined by `+`
 answers the address's messages in turn, the last for every one after it (`models/reply-short+too-long+reply-short`,

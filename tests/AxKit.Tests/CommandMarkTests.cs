@@ -113,7 +113,10 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "_editor.Copy();\n            }\n        }) { ShortcutKeyDisplayString = \"Ctrl+C\" }, CommandMark.Act)", "writes the user's clipboard"),
         (Path.Combine("src", "AxTask", "TaskForm.Actions.cs"), "(_, _) => RunActionNamed(named)), CommandMark.Act)", "an action of a list may open the browser, start an app or run a program"),
         // axChatLocal's server (docs/axChatLocal/SPEC.md CH-10, 2026-11-30): the user's llama-server started as a program.
-        (Path.Combine("src", "AxChatLocal", "ChatForm.cs"), "(_, _) => StartServer(null)), CommandMark.Act)", "starts the user's llama-server, a program"),
+        (Path.Combine("src", "AxChatLocal", "ChatForm.cs"), "(_, _) => StartTheServer()), CommandMark.Act)", "starts the user's llama-server, a program"),
+        // Session, Saved connections (CH-2.1): an item starts the user's llama-server or reaches a server; an AI tool's
+        // word to choose one asks the user first, which this mark alone gives.
+        (Path.Combine("src", "AxChatLocal", "ChatForm.Connections.cs"), "\"&No saved connections\", CommandMark.Act, OpenSaved)", "a saved connection starts the user's llama-server or reaches a server"),
         (Path.Combine("src", "AxTask", "TaskForm.Actions.cs"), "() => RunActionKey(k)) { When = NotRenaming, Mark = CommandMark.Act }", "an action key may open the browser, start an app or run a program"),
         (Path.Combine("src", "AxFile", "FileForm.cs"), "Item(\"De&lete\", () => OnMarks(Delete), AxFileKeys.Delete, CommandMark.Act)", "deletes the marked entries"),
         (Path.Combine("src", "AxFile", "FileForm.Programs.cs"), "(_, _) => RunProgram(program)), CommandMark.Act)", "starts a program"),

@@ -220,7 +220,7 @@ public sealed class ContextShorteningTests
     {
         Assert.Contains("after the connection's system prompt, which is always sent", ContextShortening.Offer(1, 2, new ContextOverflow(3000, 2048), systemPrompt: true));
         Assert.DoesNotContain("system prompt", ContextShortening.Offer(1, 2, new ContextOverflow(3000, 2048), systemPrompt: false));
-        Assert.Equal("The system prompt and the message are longer than the model takes: even without every earlier exchange. The system prompt is always sent: Session, Connections changes it", ContextShortening.NothingFits("Answer briefly.", exchangesSent: true));
+        Assert.Equal("The system prompt and the message are longer than the model takes: even without every earlier exchange. The system prompt is always sent: Session, Change a saved connection changes it", ContextShortening.NothingFits("Answer briefly.", exchangesSent: true));
         Assert.Equal("The message alone is longer than the model takes: nothing earlier is left to leave out", ContextShortening.NothingFits(string.Empty, exchangesSent: false));
     }
 

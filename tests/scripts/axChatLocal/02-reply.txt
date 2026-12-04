@@ -4,14 +4,11 @@
 # recorded replies of llama.cpp's server in their recorded timing.
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39932
-file home\AxKit\axChatLocal.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "http://127.0.0.1:39932/models/reply-short"}
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Short", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39932/models/reply-short"}, {"name": "Lines", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39932/models/reply-lines"}], "lastConnection": "Short"}
 
 start chatlocal
-expect state "notice":"Connect"
-keys tab
-expect focus "value":"http://127.0.0.1:39932/models/reply-short"
-wait 1100
-keys enter
+# CH-1.3: the connection used last opens with no page.
+expect said Opening Short
 expect said Connected to llama.cpp server
 
 # Goal: Send a message and hear the reply
@@ -85,18 +82,9 @@ expect said AI help is not offered in axChatLocal: what this window holds stays 
 expect state "notice":null
 
 # Check: Another address asks first, and No keeps the connection and the conversation
-# CH-2.4a: the conversation never goes to another server unasked. The form is the last row of Session, Connect to.
-do Connect to...
-expect focus Connect to
-keys end
-wait 1100
-keys enter
-expect state "notice":"Connect"
-keys tab
-keys ctrl+a
-type http://127.0.0.1:39932/models/reply-lines
-wait 1100
-keys enter
+# CH-2.4a: the conversation never goes to another server unasked. Session, Saved connections, Lines.
+menu 2. Lines
+expect said Opening Lines
 expect state "notice":"Start a new conversation?"
 wait 1100
 keys escape
@@ -127,17 +115,7 @@ keys alt+1
 type Name one colour.
 keys enter
 expect said Done
-do Connect to...
-expect focus Connect to
-keys end
-wait 1100
-keys enter
-expect state "notice":"Connect"
-keys tab
-keys ctrl+a
-type http://127.0.0.1:39932/models/reply-lines
-wait 1100
-keys enter
+menu 2. Lines
 expect state "notice":"Start a new conversation?"
 wait 1100
 keys enter

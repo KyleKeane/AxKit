@@ -9,7 +9,7 @@ namespace AxChatLocal;
 
 /// <summary>
 /// The llama.cpp server axChatLocal starts itself, and its models (SPEC.md CH-10): Session, Start the server and Stop the
-/// server, the server program and the model folder chosen with the Windows pickers, Session, Models with Load, Unload
+/// server, the page of a llama.cpp connection with its two Windows pickers, Session, Models with Load, Unload
 /// and Use it in this conversation, Session, Safety and Block the server's traffic. The launcher's rules are
 /// <see cref="LlamaServer"/>'s, the process <see cref="ServerProcess"/>'s and the router's words
 /// <see cref="RouterModels"/>'; the window starts, says and shows. What the user hears is raised at the door (root
@@ -31,16 +31,45 @@ public sealed partial class ChatForm
     /// <summary>A start is on its way: a second one is refused until it is done.</summary>
     private bool _serverStarting;
 
+    /// <summary>The title of the saved connection the running server was started for; null while none runs.</summary>
+    private string? _serverConnection;
+
     /// <summary>
-    /// Session, Start the server (CH-10.1, CH-10.2): the program and the model folder from the settings, chosen with the
-    /// pickers when there are none; then, off the window's thread, the build's <c>--help</c> read and the start refused
-    /// when it lacks an option axChatLocal passes, the preset written, the server started with a new key in its
-    /// environment; once its health answers, its port checked to listen on this computer alone and a request without
-    /// the key checked to be refused, else it is stopped with words; then the connection made to it with
-    /// <paramref name="keptModel"/> (a kept connection's model) taken when it lists it. A running server is connected
-    /// to again.
+    /// The program and the model folder the running server was started with, null while none runs: what Session, Safety
+    /// and Block the server's traffic name, whatever has become of its connection since (changed, replaced or deleted;
+    /// the second look at the connections, M1).
     /// </summary>
-    private void StartServer(string? keptModel)
+    private (string Program, string Folder)? _serverStartedWith;
+
+    /// <summary>
+    /// Session, Start the server (CH-10.1): the saved connection used last when it is llama.cpp's, else the first
+    /// llama.cpp one, started; with none, the page of a new llama.cpp connection, which Escape leaves, since no list of
+    /// kinds came before it (the locked flow).
+    /// </summary>
+    private void StartTheServer()
+    {
+        var kept = _settings.Connections;
+        if ((Connections.Find(kept, _settings.LastConnection) is { Started: true } last ? last : kept.FirstOrDefault(connection => connection.Started)) is { } llama)
+        {
+            StartServer(llama.Name);
+            return;
+        }
+
+        _newPageFromKinds = false;
+        OpenPage(Connections.Blank(kept, ConnectionKinds.LlamaCpp), PageMode.New);
+    }
+
+    /// <summary>
+    /// The start of the server of the saved connection titled <paramref name="saved"/> (CH-10.1, CH-10.2): its program
+    /// and its model folder; off the window's thread, the build's <c>--help</c> read and the start refused when it lacks
+    /// an option axChatLocal passes, the preset written, the server started with a new key in its environment; once its
+    /// health answers, its port checked to listen on this computer alone and a request without the key checked to be
+    /// refused, else it is stopped with words; then the connection made to it with the saved model taken when it lists
+    /// it. The server running for that connection is connected to again; one running for another is said.
+    /// <paramref name="fromPage"/>: started by the page of llama.cpp (<see cref="ShowLlamaPage"/>), which a start that
+    /// comes to nothing brings back with the reason, as a failed Go brings its page back.
+    /// </summary>
+    private void StartServer(string saved, bool fromPage = false)
     {
         if (Replying)
         {
@@ -54,36 +83,55 @@ public sealed partial class ChatForm
             return;
         }
 
+        if (Connections.Find(_settings.Connections, saved) is not { Started: true } kept)
+        {
+            Refuse($"No llama.cpp connection is titled {saved}");
+            return;
+        }
+
         if (_server is { HasExited: false } running)
         {
-            if (_connection is { Started: true })
+            if (!string.Equals(_serverConnection, kept.Name, StringComparison.OrdinalIgnoreCase))
+            {
+                // One server at a time; the page that asked comes back with the reason, as a start that failed brings it.
+                var why = $"{ServerName} runs for the connection {_serverConnection}: Session, Stop the server first";
+                if (fromPage)
+                {
+                    ShowSavedPage(kept.Name, why);
+                }
+                else
+                {
+                    Refuse(why);
+                }
+
+                return;
+            }
+
+            if (fromPage && _serverStartedWith is { } startedWith && Connections.StartedDifferently(kept, startedWith.Program, startedWith.Folder))
+            {
+                // A page saved another program or model folder under the running server's title: the server is not the one
+                // the page asked for, and connecting to it would say nothing of that.
+                ShowSavedPage(kept.Name, $"{ServerName} runs as it was started: Session, Stop the server first");
+                return;
+            }
+
+            if (!fromPage && _connection is { Started: true })
             {
                 Announce(EventKind.Said, "The server axChatLocal started is running: Session, Models or Choose the model", true);
                 return;
             }
 
-            ConnectToServer(running, keptModel);
+            ConnectToServer(running, kept.Model);
             return;
         }
 
-        if (_settings.ServerProgram.Length == 0 && !ChooseServerProgram())
-        {
-            Announce(EventKind.Cancelled, "Not started: no server program is chosen", true);
-            return;
-        }
-
-        if (_settings.ModelsFolder.Length == 0 && !ChooseModelFolder())
-        {
-            Announce(EventKind.Cancelled, "Not started: no model folder is chosen", true);
-            return;
-        }
-
-        var program = _settings.ServerProgram;
-        var folder = _settings.ModelsFolder;
-        var chatModel = keptModel is { Length: > 0 } ? keptModel : _settings.ChatModel;
+        var program = kept.ServerProgram;
+        var folder = kept.ModelsFolder;
+        var chatModel = kept.Model;
         var modelsMax = _settings.ModelsMax;
+        var title = kept.Name;
         _serverStarting = true;
-        Announce(EventKind.Busy, "Starting " + ServerName, false);
+        Announce(EventKind.Busy, $"Starting {ServerName} for {title}", false);
         Do(async () =>
         {
             try
@@ -99,12 +147,14 @@ public sealed partial class ChatForm
                 {
                     // Fixed words and option names only (CH-7.4): never a path.
                     Log.Info("axChatLocal: the server was not started");
-                    ShowError("Not started", problem);
+                    ShowSavedPage(title, problem);
                     return;
                 }
 
                 var server = started.Server!;
                 _server = server;
+                _serverConnection = title;
+                _serverStartedWith = (program, folder);
                 WatchServer(server);
                 var clock = Stopwatch.StartNew();
                 var address = LlamaServer.Address(server.Port);
@@ -118,7 +168,7 @@ public sealed partial class ChatForm
                 {
                     if (!server.HasExited)
                     {
-                        StopAtStart(server, $"{ServerName} did not answer within {ServerAnswerTime.TotalSeconds:0} seconds, and is stopped", "it did not answer in time");
+                        StopAtStart(server, $"{ServerName} did not answer within {ServerAnswerTime.TotalSeconds:0} seconds, and is stopped", "it did not answer in time", title);
                     }
 
                     return;
@@ -134,13 +184,13 @@ public sealed partial class ChatForm
 
                 if (hereAlone is null)
                 {
-                    StopAtStart(server, ServerProcess.HereAloneNotKnownWords, "Windows' table of listeners was not read");
+                    StopAtStart(server, ServerProcess.HereAloneNotKnownWords, "Windows' table of listeners was not read", title);
                     return;
                 }
 
                 if (hereAlone is false)
                 {
-                    StopAtStart(server, ServerProcess.NotHereAloneWords, "its port does not listen on this computer alone");
+                    StopAtStart(server, ServerProcess.NotHereAloneWords, "its port does not listen on this computer alone", title);
                     return;
                 }
 
@@ -153,7 +203,7 @@ public sealed partial class ChatForm
 
                 if (!ChatKeys.Refused(open.Status))
                 {
-                    StopAtStart(server, $"{ServerName} was stopped before its key was sent: it did not refuse a request without the key", "it did not refuse a request without the key");
+                    StopAtStart(server, $"{ServerName} was stopped before its key was sent: it did not refuse a request without the key", "it did not refuse a request without the key", title);
                     return;
                 }
 
@@ -167,14 +217,98 @@ public sealed partial class ChatForm
     }
 
     /// <summary>A server that failed a check of its start stopped, and that said, written into the conversation and logged in fixed words (CH-7.4).</summary>
-    private void StopAtStart(ServerProcess server, string words, string logWords)
+    private void StopAtStart(ServerProcess server, string words, string logWords, string saved)
     {
         _server = null;
+        _serverConnection = null;
+        _serverStartedWith = null;
         server.Stop();
         Log.Info("axChatLocal: the server was stopped at its start: " + logWords);
         _transcript.AddSystemLine(words);
         UpdateStatus();
-        Announce(EventKind.Failed, words, true);
+        ShowSavedPage(saved, words);
+    }
+
+    /// <summary>Words of a server that ended by itself, with the way on when no connection is left (CH-10.1).</summary>
+    private string WayOn(string words) => _connection is null ? $"{words}. {NotConnectedWords}" : words;
+
+    /// <summary>
+    /// The page of llama.cpp (CH-2.1, CH-10.1), a connection of the kind <see cref="ConnectionKinds.LlamaCpp"/>, in its
+    /// three modes (<see cref="PageMode"/>): the title (a new connection's alone), the server program and the model
+    /// folder, each a field with a button after it that opens the Windows picker and puts the choice into the field (the
+    /// user's own press, said), the system prompt, then the mode's buttons. The button Start the server and connect saves
+    /// the connection (<see cref="PageAct"/>) and runs <see cref="StartServer"/>, the one start of Session, Start the
+    /// server; a saved connection's Save saves alone. What can be judged without the disk is said at its field
+    /// (<see cref="LlamaServer.ProgramTypedProblem"/>, <see cref="LlamaServer.FolderTypedProblem"/>); the rest comes from
+    /// the start, which brings the page back with <paramref name="failure"/>, the connection as saved. The chat model is
+    /// chosen after the start, from the models the server lists (reading them needs the disk, never on the window's
+    /// thread), and kept with the saved connection.
+    /// </summary>
+    private void ShowLlamaPage(KeptConnection values, PageMode mode, string? failure)
+    {
+        if (Replying)
+        {
+            Refuse(ReplyComingWords);
+            return;
+        }
+
+        var controls = new FormControls();
+        var title = AddTitle(controls, values, mode);
+        var program = controls.AddText("Type the path of llama-server.exe, or press Choose the server program", values.ServerProgram);
+        controls.AddButton("Choose the server &program", () =>
+        {
+            if (PickServerProgram(LlamaServer.TypedPath(program.Text)) is { } chosen)
+            {
+                program.Text = chosen;
+                Announce(EventKind.Done, "Chosen: " + Path.GetFileName(chosen), true);
+            }
+        });
+        var folder = controls.AddText("Type the path of your model folder, or press Choose the model folder", values.ModelsFolder);
+        controls.AddButton("Choose the model &folder", () =>
+        {
+            if (PickModelFolder(LlamaServer.TypedPath(folder.Text)) is { } chosen)
+            {
+                folder.Text = chosen;
+                Announce(EventKind.Done, "Chosen: " + Path.GetFileName(chosen.TrimEnd('\\')), true);
+            }
+        });
+        var prompt = AddPrompt(controls, values);
+        KeptConnection Typed()
+        {
+            var changed = values.Duplicate();
+            changed.Name = title?.Text.Trim() ?? values.Name;
+            changed.ServerProgram = LlamaServer.SavedPath(program.Text);
+            changed.ModelsFolder = LlamaServer.SavedPath(folder.Text);
+            changed.SystemPrompt = prompt.Text.ReplaceLineEndings("\n").Trim();
+            return changed;
+        }
+
+        AddPageButtons(controls, values, mode, () => (Typed(), string.Empty), restored =>
+        {
+            program.Text = restored.ServerProgram;
+            folder.Text = restored.ModelsFolder;
+            prompt.Text = restored.SystemPrompt.ReplaceLineEndings("\r\n");
+        });
+
+        const string about = "A connection to llama.cpp's server, which axChatLocal starts on this computer alone with the models of your model folder.";
+        var text = PageText(mode, values,
+            mode == PageMode.New
+                ? $"{about} Type or choose the program, llama-server.exe, and the folder. Start the server and connect saves the connection, then starts the server; the model is chosen once it answers."
+                : about,
+            "Not started", "Start the server and connect", failure);
+        if (failure is not null)
+        {
+            EventDoor.Raise(EventKind.Failed);
+        }
+
+        ShowForm(PageHeading(mode, values, "Start llama.cpp's server", "Not started"), text, controls, mode == PageMode.Change ? "&Save" : "&Start the server and connect",
+            () => PageAct(mode, Typed(), string.Empty, changed => StartServer(changed.Name, fromPage: true)),
+            missing: () => PageProblem(title, prompt)
+                ?? (LlamaServer.ProgramTypedProblem(program.Text) is { } noProgram ? (program, noProgram)
+                : LlamaServer.FolderTypedProblem(folder.Text) is { } noFolder ? (folder, noFolder) : null),
+            cancelled: () => LeavePage(mode, values.Name),
+            sayText: failure is not null,
+            recorded: PageRecorded(mode, "Start llama.cpp's server", "Not started"));
     }
 
     /// <summary>What a start came to: the server with its key, or why it was not started.</summary>
@@ -304,6 +438,8 @@ public sealed partial class ChatForm
             }
 
             _server = null;
+            _serverConnection = null;
+            _serverStartedWith = null;
             if (_connection is { Started: true })
             {
                 _connection = null;
@@ -318,7 +454,7 @@ public sealed partial class ChatForm
 
             // CH-7.4: numbers and fixed words only.
             Log.Info($"axChatLocal: the server axChatLocal started ended by itself, code {code}");
-            Announce(EventKind.ProgramEnded, $"{ServerName} ended by itself, {ServerProcess.EndWords(code)}. Session, Start the server starts it again", true);
+            Announce(EventKind.ProgramEnded, WayOn($"{ServerName} ended by itself, {ServerProcess.EndWords(code)}. Session, Start the server starts it again"), true);
         });
 
     /// <summary>
@@ -331,7 +467,7 @@ public sealed partial class ChatForm
     private void SaySafety()
     {
         var server = _server is { HasExited: false } running ? running : null;
-        var program = _settings.ServerProgram;
+        var program = ServerProgramNow;
         Do(async () =>
         {
             var (hereAlone, blocked) = await Task.Run(() =>
@@ -350,19 +486,28 @@ public sealed partial class ChatForm
     }
 
     /// <summary>
-    /// Session, Block the server's traffic (CH-10.6): the Windows Firewall rule offered for the server program chosen,
-    /// in a notice with the exact command and Copy the command; axChatLocal runs nothing of it.
+    /// The server program Session, Safety and Block the server's traffic name (CH-10.6): the program the running server
+    /// was started with, whatever has become of its connection since; with none running, the program of the one used
+    /// last when it is llama.cpp's, else of the first llama.cpp one; empty for none (<see cref="Connections.ProgramNamed"/>).
+    /// </summary>
+    private string ServerProgramNow =>
+        Connections.ProgramNamed(_server is { HasExited: false } ? _serverStartedWith?.Program : null, _settings.Connections, _settings.LastConnection);
+
+    /// <summary>
+    /// Session, Block the server's traffic (CH-10.6): the Windows Firewall rule offered for the server program of
+    /// <see cref="ServerProgramNow"/>, in a notice with the exact command and Copy the command; axChatLocal runs nothing of it.
     /// </summary>
     private void ShowFirewallRule()
     {
-        if (_settings.ServerProgram.Length == 0)
+        var program = ServerProgramNow;
+        if (program.Length == 0)
         {
             Refuse(FirewallRule.NoProgramWords);
             return;
         }
 
-        var command = FirewallRule.Command(_settings.ServerProgram);
-        ShowNotice(new Notice(FirewallRule.Title, FirewallRule.Words(_settings.ServerProgram),
+        var command = FirewallRule.Command(program);
+        ShowNotice(new Notice(FirewallRule.Title, FirewallRule.Words(program),
         [
             new OverlayChoice("&Copy the command", () => CopyText(command, "Copied: run it in PowerShell opened as administrator"), IsDefault: true, StaysOpen: true),
             new OverlayChoice("C&lose", () => Announce(EventKind.Cancelled, "Closed", false), IsCancel: true),
@@ -371,9 +516,9 @@ public sealed partial class ChatForm
 
     /// <summary>
     /// The connection to the server axChatLocal started (CH-10.1): its models asked with its key, the kept or the preset's
-    /// chat model taken when it lists it, else offered as Go offers them; the connection is kept as "llama.cpp server,
-    /// started by axChatLocal". Without <paramref name="key"/>, a server started before is connected to again with the key
-    /// of its start.
+    /// chat model taken when it lists it, else offered as Go offers them; the connection is its saved connection's.
+    /// Without <paramref name="key"/>, a server started before is connected to again with the key of its start. A
+    /// failure brings the saved connection's page back with it.
     /// </summary>
     private void ConnectToServer(ServerProcess server, string? preferred, string? key = null)
     {
@@ -395,14 +540,15 @@ public sealed partial class ChatForm
             }
 
             Log.Info($"axChatLocal: the model list of the server axChatLocal started answered {answer.Status}, {answer.Models?.Count ?? 0} models");
+            var saved = _serverConnection ?? string.Empty;
             if (answer.Failure is { } failure)
             {
-                Announce(EventKind.Failed, "Failed: " + failure, true);
+                ShowSavedPage(saved, failure);
                 return;
             }
 
             var model = preferred is { Length: > 0 } ? preferred : string.Empty;
-            Offer(new Connection(Dialects.LlamaCpp, address, key, string.Empty, Started: true), answer.Models ?? [], model, takeKept: model.Length > 0);
+            Offer(new Connection(Dialects.LlamaCpp, address, key, string.Empty, saved, Started: true), answer.Models ?? [], model, takeKept: model.Length > 0);
         });
     }
 
@@ -422,6 +568,8 @@ public sealed partial class ChatForm
         // Stopped at once; its watch disposes it once it has ended (WatchServer).
         server.Stop();
         _server = null;
+        _serverConnection = null;
+        _serverStartedWith = null;
         if (_connection is { Started: true })
         {
             _connection = null;
@@ -433,13 +581,16 @@ public sealed partial class ChatForm
         Announce(EventKind.Done, ServerName + " is stopped", true);
     }
 
-    /// <summary>Session, Choose the server program (CH-10.1): the Windows file picker; the file chosen is kept in the settings and said. True when one was chosen.</summary>
-    private bool ChooseServerProgram()
+    /// <summary>
+    /// The Windows file picker of the server program (the page of llama.cpp's button Choose the server program),
+    /// opened beside <paramref name="current"/>: the program chosen, or null when none was or it is no program (said).
+    /// </summary>
+    private string? PickServerProgram(string current)
     {
-        var start = _settings.ServerProgram.Length > 0 ? Path.GetDirectoryName(_settings.ServerProgram) : null;
+        var start = current.Length > 0 && Path.IsPathFullyQualified(current) ? Path.GetDirectoryName(current) : null;
         if (ChooseFile("Choose llama.cpp's server, llama-server.exe", "llama.cpp's server (llama-server.exe)|llama-server.exe|Programs (*.exe)|*.exe", start) is not { } chosen)
         {
-            return false;
+            return null;
         }
 
         // The picker found the file; only its kind is checked here, with no read of the disk on the window's thread
@@ -447,36 +598,15 @@ public sealed partial class ChatForm
         if (!LlamaServer.IsProgramFile(chosen))
         {
             Refuse(LlamaServer.NotAProgram);
-            return false;
+            return null;
         }
 
-        // The user's own pick, Outside, is kept; in a run through axKit Tools (Start the server asked for one) the settings
-        // door refuses and has said why, and nothing is said as kept (the second look at c48220bd, L6).
-        if (!SettingsChanged<ChatSettings>(settings => settings.ServerProgram = chosen))
-        {
-            return false;
-        }
-
-        Announce(EventKind.Done, "The server program is " + Path.GetFileName(chosen), true);
-        return true;
+        return chosen;
     }
 
-    /// <summary>Session, Choose the model folder (CH-10.1): the Windows folder picker; true when one was chosen.</summary>
-    private bool ChooseModelFolder()
-    {
-        if (ChooseFolder("Choose the folder of your model files (.gguf)", _settings.ModelsFolder.Length > 0 ? _settings.ModelsFolder : null) is not { } chosen)
-        {
-            return false;
-        }
-
-        if (!SettingsChanged<ChatSettings>(settings => settings.ModelsFolder = chosen))
-        {
-            return false;
-        }
-
-        Announce(EventKind.Done, "The model folder is " + Path.GetFileName(chosen.TrimEnd('\\')), true);
-        return true;
-    }
+    /// <summary>The Windows folder picker of the model folder (the page of llama.cpp's button Choose the model folder), opened on <paramref name="current"/>: the folder chosen, or null.</summary>
+    private string? PickModelFolder(string current) =>
+        ChooseFolder("Choose the folder of your model files (.gguf)", current.Length > 0 && Path.IsPathFullyQualified(current) ? current : null);
 
     /// <summary>
     /// Session, Models (CH-10.3): the router's models with their states in the field's place, asked off the window's

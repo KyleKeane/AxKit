@@ -17,7 +17,7 @@ public sealed record Turn(Role Role, string Text, int Exchange = 0, bool LeftOut
 
 /// <summary>
 /// The conversation as the server is sent it (SPEC.md CH-5.1): the APIs remember nothing between requests, so every
-/// message goes with the whole conversation before it, after the connection's system prompt (Session, Connections).
+/// message goes with the whole conversation before it, after the saved connection's system prompt (its page, Session, Change a saved connection).
 /// The turns alternate: a message, then the reply that came, whole or as far as it came before the user stopped it
 /// (CH-4.5); a message whose request failed with no reply is taken back, so that two messages never stand in a row (a
 /// model's template may refuse that). Exchanges left out at the user's word (CH-5.2) stay here and are not sent. Kept

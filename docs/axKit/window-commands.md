@@ -184,12 +184,10 @@ every window" or under a heading that names the windows without it; under an app
 - Keep conversations for. Menu: Options. Key: none. Mark: change. Never run by AI tools.
 - Show the model's thinking. Menu: Options. Key: none. Mark: change. Never run by AI tools.
 - Speak replies. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- A new connection. Menu: Session. Key: none. Mark: open.
 - Block the server's traffic. Menu: Session. Key: none. Mark: open.
+- Change a saved connection. Menu: Session. Key: none. Mark: open.
 - Choose the model. Menu: Session. Key: none. Mark: open.
-- Choose the model folder. Menu: Session. Key: none. Mark: change. Never run by AI tools.
-- Choose the server program. Menu: Session. Key: none. Mark: change. Never run by AI tools.
-- Connect to. Menu: Session. Key: none. Mark: open.
-- Connections. Menu: Session. Key: none. Mark: open.
 - Forget the kept key. Menu: Session. Key: none. Mark: change. Never run by AI tools.
 - Models. Menu: Session. Key: none. Mark: open.
 - New conversation. Menu: Session. Key: Ctrl+N. Mark: change.

@@ -5,14 +5,10 @@
 # (docs/axChatLocal/SPEC.md CH-5.3; its nvda-test-plan.md section 11).
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39940
-file home\AxKit\axChatLocal.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "http://127.0.0.1:39940/models/reply-short"}
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Short", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39940/models/reply-short"}, {"name": "Lines", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39940/models/reply-lines"}], "lastConnection": "Short"}
 
 start chatlocal
-expect state "notice":"Connect"
-keys tab
-expect focus "value":"http://127.0.0.1:39940/models/reply-short"
-wait 1100
-keys enter
+expect said Opening Short
 expect said Connected to llama.cpp server
 
 # Check: Nothing is kept while keeping is off
@@ -71,20 +67,12 @@ keys enter
 expect said Done
 
 # Check: A new conversation on another server, the kept one aside
-# The setting for the goal below: Ctrl+N, then the connection form to another address of the stand-in.
+# The setting for the goal below: Ctrl+N, then Session, Saved connections, the connection of another address of the
+# stand-in.
 keys ctrl+n
 expect said New conversation; the one before is kept
-do Connect to...
-expect focus Connect to
-keys end
-wait 1100
-keys enter
-expect state "notice":"Connect"
-keys tab
-keys ctrl+a
-type http://127.0.0.1:39940/models/reply-lines
-wait 1100
-keys enter
+menu 2. Lines
+expect said Opening Lines
 expect said Connected to llama.cpp server
 
 # Goal: Open a kept conversation on another connection
@@ -99,7 +87,7 @@ expect state "notice":null
 
 # Check: The opened conversation says which connection it was held on and where it goes on
 keys alt+2
-expect text held on llama.cpp server, 127.0.0.1, model qwen2.5-0.5b-instruct-q4_k_m
+expect text held on Short, model qwen2.5-0.5b-instruct-q4_k_m
 expect text System: It goes on with llama.cpp server at 127.0.0.1:39940, model qwen2.5-0.5b-instruct-q4_k_m
 keys alt+1
 

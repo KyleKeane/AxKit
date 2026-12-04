@@ -97,7 +97,7 @@ Steps and keys: `docs/axKit/workflows/axCalc.md` (in Claude's working folder: `w
 Steps and keys: `docs/axKit/workflows/axChatLocal.md` (in Claude's working folder: `workflows-axChatLocal.md`).
 
 1. **Connect to a model on a local server**
-    - Connect to llama.cpp's server
+    - Connect to a server that is already running
     - Hear the model and the tokens
     - Connect again from the menu
 2. **Ask the model and hear its reply**
@@ -123,12 +123,15 @@ Steps and keys: `docs/axKit/workflows/axChatLocal.md` (in Claude's working folde
 6. **List the server's models and load one**
     - List the models and load one
     - Unload a model
-7. **Open a kept connection by its name**
-    - Open a kept connection by its name
-    - Connect to another kept connection from the menu
-    - Rename a kept connection
+7. **Open a saved connection by its title**
+    - Open a saved connection by its title
+    - Connect to another saved connection from the menu
+    - Connect to a saved connection from the command palette
+    - Save a system prompt on a saved connection
+    - Fill a new connection from a saved one
+    - Replace a saved connection by a new one of its title
     - Open the connection used last at the next start
-    - Remove a kept connection
+    - Delete a saved connection
 8. **Choose the model of the conversation**
     - Choose another model
     - Ask the model chosen
@@ -144,6 +147,8 @@ Steps and keys: `docs/axKit/workflows/axChatLocal.md` (in Claude's working folde
 10. **Send a conversation too long for the model without its oldest exchanges**
     - Send it again without the oldest exchange
     - Decline, and the message is back in the field
+11. **Start llama.cpp's server from a new connection**
+    - Start llama.cpp's server from a new connection
 
 ## axClaude
 

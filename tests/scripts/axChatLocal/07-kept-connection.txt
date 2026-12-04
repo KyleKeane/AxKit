@@ -1,28 +1,26 @@
-# Workflow: Open a kept connection by its name
-# axChatLocal: a connection is kept by its name once it answered; AxKit.exe chatlocal <name> opens it with no form, a start
-# without a name opens the one used last, Session, Connect to lists them, and Session, Connections renames and removes
-# them and holds each one's system prompt (docs/axChatLocal/SPEC.md CH-1.3, CH-2.4, CH-5.1; its nvda-test-plan.md section 8).
+# Workflow: Open a saved connection by its title
+# axChatLocal: a connection is saved by its title, which never changes, with what its page shows; AxKit.exe chatlocal
+# <title> opens it with no page, a start without a title opens the one used last, Session, Saved connections and the
+# command palette connect to one at once; Session, Change a saved connection opens one's page, filled from it, its
+# title shown and not a field, which puts the saved values back, saves the system prompt with Save without connecting,
+# and deletes it; a new connection's page fills from a saved one and asks before it replaces one of its title
+# (docs/axChatLocal/SPEC.md CH-1.3, CH-2.1, CH-2.4, CH-5.1; its nvda-test-plan.md section 8).
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39937
 file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Work model", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39937/models/reply-short", "model": ""}, {"name": "Second server", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39937/models/reply-lines", "model": ""}]}
 
-# Goal: Open a kept connection by its name
-# CH-1.3: no form; the kept connection is asked for its models with its kept key, if any.
+# Goal: Open a saved connection by its title
+# CH-1.3: no page; the connection is asked for its models with its kept key, if any.
 start chatlocal "Work model"
 expect said Opening Work model
 expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
 expect focus "name":"Message"
-refuse state "notice":"Connect"
+refuse state "notice":"Connect to a running server"
 
-# Goal: Connect to another kept connection from the menu
-# CH-2.4: Session, Connect to lists the kept connections, the one used last selected, and the form last.
-do Connect to...
-expect focus Connect to
-expect focus Work model
-expect list A new connection: the form
-keys down
-wait 1100
-keys enter
+# Goal: Connect to another saved connection from the menu
+# CH-2.1, CH-2.4: Session, Saved connections, one item per connection by its title; choosing one connects at once.
+expect commands "1. Work model, Session, Saved connections"
+menu 2. Second server
 expect said Opening Second server
 expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
 
@@ -31,101 +29,171 @@ keys alt+2
 expect text System: Connected to llama.cpp server at 127.0.0.1:39937, model qwen2.5-0.5b-instruct-q4_k_m
 keys alt+1
 
-# Goal: Rename a kept connection
-# Session, Connections: the list, Enter on one, its name typed over, Enter saves.
-do Connections...
-expect focus Connections
-expect focus Work model, model qwen2.5-0.5b-instruct-q4_k_m
-wait 1100
+# Goal: Connect to a saved connection from the command palette
+# CH-2.1: each saved connection is an entry of the palette, found by its title.
+keys f1
+expect state "notice":"Command palette"
+type Work model
 keys enter
-expect state "notice":"Connection"
-expect focus Type the connection's name
-# With NVDA listening, letters typed in the form's first fraction of a second did not reach the field (the passes of
-# 2026-12-02, cause not found; owed a hearing by hand): the typing waits until the form stands.
-wait 1100
-type Lab model
-wait 1100
-keys enter
-expect said Renamed Lab model
+expect said Opening Work model
+expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
 
-# Check: A connection's form takes its system prompt, which Save keeps
-# CH-5.1: a field of the connection's form, empty at first, kept with it; Ctrl+Enter saves (a field of several lines).
-# A check, not a goal: the path is six actions (Session, Connections, Enter, Tab, the text, Ctrl+Enter), over the four
-# of SPEC.md G7; a shorter one (a Session command of its own) is the maintainer's to decide.
-do Connections...
-expect focus Lab model
+# Check: A saved connection's page is filled from it, its title in the heading
+# CH-2.1: the list starts on the connection used last; the page has no title field and no key field: the kind of
+# server, the address, the system prompt empty.
+do Change a saved connection...
+expect focus Change a saved connection
+expect focus Work model
 wait 1100
 keys enter
-expect state "notice":"Connection"
+expect state "notice":"The connection Work model"
+refuse focus Type a title for this connection
+expect focus llama.cpp server
+keys tab
+expect focus "value":"http://127.0.0.1:39937/models/reply-short"
 keys tab
 expect focus "name":"Type the system prompt, sent first with every message on this connection; empty sends none","role":"Text","value":""
+
+# Check: Restore the saved values puts back an edit
+# CH-2.1: only the user's own press changes a field; it says so in one short message.
+keys shift+tab
+keys ctrl+a
+type http://127.0.0.1:39937/models/reply-lines
+wait 1100
+keys alt+r
+expect said The saved values are back
+expect focus "value":"http://127.0.0.1:39937/models/reply-short"
+
+# Goal: Save a system prompt on a saved connection
+# CH-2.1, CH-5.1: Save keeps the change and closes the page, connecting to nothing; Ctrl+Enter presses it from the
+# field of several lines; for the connection in use the prompt goes from the next message.
+keys tab
 type Answer in one sentence.
 wait 1100
 keys ctrl+enter
-# Lab model is not the connection in use (Second server is): the prompt goes with its next conversation.
-expect said System prompt saved
+expect said Saved Work model; its system prompt goes from the next message
+expect state "notice":null
+refuse said Opening
 
 # Check: The settings file holds the system prompt encrypted, never in plain text
 # CH-5.1: the file holds it as a DPAPI blob of its own purpose.
 run findstr /m /c:"sealedSystemPrompt" home\AxKit\axChatLocal.json
 run findstr /m /i /c:"one sentence" home\AxKit\axChatLocal.json && exit 1 || exit 0
 
-# Check: The system prompt is kept with the connection
-do Connections...
-expect focus Lab model
+# Check: The system prompt is kept with the connection, and Escape goes back a step at a time
+# CH-2.1, the locked flow: the page to the list of saved connections, the list out; nothing changed.
+do Change a saved connection...
+expect focus Work model
 wait 1100
 keys enter
-expect state "notice":"Connection"
-keys tab
+expect state "notice":"The connection Work model"
+keys tab tab
 expect focus "value":"Answer in one sentence."
 wait 1100
 keys escape
-expect said Cancelled
+expect focus Change a saved connection
+wait 1100
+keys escape
+expect said Still connected as before
 
-# Check: A name another connection has is refused
-do Connections...
+# Check: Escape from a saved connection's page brings the list back on the one left
+# The locked flow: back exactly one step, to where the user was, not to the connection used last.
+do Change a saved connection...
+expect focus Work model
 keys down
 expect focus Second server
 wait 1100
 keys enter
-expect state "notice":"Connection"
-keys ctrl+a
-type lab model
+expect state "notice":"The connection Second server"
+wait 1100
+keys escape
+expect focus Change a saved connection
+expect focus Second server
+wait 1100
+keys escape
+expect said Still connected as before
+
+# Check: A new running server's page, its title typed
+do A new connection...
+expect focus Choose the kind of connection
+keys down
 wait 1100
 keys enter
-expect said Another connection is named lab model
+expect state "notice":"Connect to a running server"
+expect focus "value":"A running server"
+type Lab model
+
+# Goal: Fill a new connection from a saved one
+# CH-2.1: Fill from a saved connection, the saved ones of the page's kind; Enter fills every field but the title.
+keys alt+l
+expect focus Fill from a saved connection
+expect focus Work model
+keys down
+expect focus Second server
+wait 1100
+keys enter
+expect state "notice":"Connect to a running server"
+expect said Filled from Second server
+expect focus "value":"Lab model"
+keys tab tab
+expect focus "value":"http://127.0.0.1:39937/models/reply-lines"
+
+# Check: A title saved already is asked about, and Continue editing goes back with everything typed
+# CH-2.1: the question on its confirming answer; Continue editing and Escape open the page again as it was typed.
+keys shift+tab shift+tab
+keys ctrl+a
+type second server
+wait 1100
+keys enter
+expect state "notice":"A connection named Second server is saved already. Replace it?"
+wait 1100
 keys escape
-expect said Cancelled
+expect state "notice":"Connect to a running server"
+expect focus "value":"second server"
+
+# Goal: Replace a saved connection by a new one of its title
+# Replace it saves the page in its place and connects.
+wait 1100
+keys enter
+expect state "notice":"A connection named Second server is saved already. Replace it?"
+wait 1100
+keys enter
+expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
+expect commands "2. second server, Session, Saved connections"
 
 # Goal: Open the connection used last at the next start
 close
 start chatlocal
-expect said Opening Second server
+expect said Opening second server
 expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
 
-# Check: A name no connection has brings the form, saying so
+# Check: A title no connection has brings a new connection's kinds, saying so
 close
 start chatlocal "Nothing like it"
-expect state "notice":"Not connected"
-expect said No connection is kept by the name Nothing like it
+expect focus No connection is titled Nothing like it
+expect focus Choose the kind of connection
 wait 1100
 keys escape
+expect said Not connected
 
-# Goal: Remove a kept connection
-# The form's button removes it at once, by its letter from the name field.
-do Connections...
-expect focus Lab model
+# Goal: Delete a saved connection
+# CH-2.1: its page's button removes it at once, by its letter.
+do Change a saved connection...
+expect focus second server
 wait 1100
 keys enter
-expect state "notice":"Connection"
+expect state "notice":"The connection second server"
 wait 1100
-keys alt+r
-expect said Removed Lab model
+keys alt+d
+expect said Removed second server
 
-# Check: The list no longer holds it
-do Connections...
-expect focus Second server
-refuse list Lab model
+# Check: The saved connections no longer hold it
+# The connection used last was the one removed: the list starts on the first.
+expect commands "1. Work model, Session, Saved connections"
+refuse commands second server
+do Change a saved connection...
+expect focus Work model
+refuse list second server
 wait 1100
 keys escape
-expect said Cancelled
+expect said Not connected

@@ -8,10 +8,11 @@
 # here as the user opens it, with the menu and a key; the runner is the MCP client.
 file home\AxKit\axChatLocal.json {"checkForUpdates": false}
 start chatlocal
-expect state "notice":"Connect"
-# The connection form opened by itself and holds its keys for a moment (bundle AX-6.4).
+expect focus Choose the kind of connection
+# The kinds of connection came by themselves and hold their keys for a moment (bundle AX-6.4).
 wait 1100
 keys escape
+expect said Not connected
 expect state "notice":null
 
 # Check: A sensitive window is closed to axKit Tools until the user opens it
@@ -108,7 +109,7 @@ expect mcp "app": "axChatLocal"
 mcp call axkit_window_state {"window":"{window}"}
 expect mcp axChatLocal
 wait 3500
-mcp call axkit_window_run {"window":"{window}","command":"Connect to"}
+mcp call axkit_window_run {"window":"{window}","command":"A new connection"}
 expect mcp error: axKit Tools cannot control axChatLocal, a sensitive app: only the user opens it for control, in its window: Session, Close this window to axKit Tools, then Session, Open this window to axKit Tools, Read and control.
 wait 3500
 mcp call axkit_draft_report {"text":"A draft that must not open here."}
@@ -150,7 +151,7 @@ expect mcp error: No such window
 
 # Check: Opened for control, a command is run for the tool, and closed again it is refused
 # L6: Read and control answers a run, said in the window; closed with the Session menu, the next call finds no window.
-# Connect to is marked open, so since the lock-down of 2026-12-03 (mcp.md MC-7.0) it is asked first; Yes runs it.
+# A new connection is marked open, so since the lock-down of 2026-12-03 (mcp.md MC-7.0) it is asked first; Yes runs it.
 menu Open this window to axKit Tools
 expect focus Open this window to axKit Tools?
 wait 1100
@@ -161,21 +162,21 @@ expect said axChatLocal, axKit Tools: read and control
 mcp call axkit_windows
 expect mcp "app": "axChatLocal"
 wait 3500
-mcp call axkit_window_run {"window":"{window}","command":"Connect to"}
-expect mcp The window asks the user whether to run Connect to
+mcp call axkit_window_run {"window":"{window}","command":"A new connection"}
+expect mcp The window asks the user whether to run A new connection
 wait 1500
 keys down
 expect focus 2. Yes, run it
 wait 1100
 keys enter
-expect said ran Connect to
-expect state "notice":"Connect"
+expect said ran A new connection
+expect focus Choose the kind of connection
 wait 1100
 keys escape
 expect state "notice":null
 menu Close this window to axKit Tools
 expect said axChatLocal, axKit Tools: none
-mcp call axkit_window_run {"window":"{window}","command":"Connect to"}
+mcp call axkit_window_run {"window":"{window}","command":"A new connection"}
 expect mcp error: No such window
 
 # Check: The door opened again closes with the window
@@ -190,7 +191,7 @@ expect mcp "app": "axChatLocal"
 close
 expect closed
 start chatlocal
-expect state "notice":"Connect"
+expect focus Choose the kind of connection
 mcp call axkit_windows
 refuse mcp axChatLocal
 

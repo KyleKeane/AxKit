@@ -4,12 +4,15 @@ using AxKit.Core;
 namespace AxChatLocal.Core;
 
 /// <summary>
-/// A connection kept by its name (SPEC.md CH-2.4), in the settings: the dialect's name, the address, the model and the
-/// system prompt (CH-5.1), the prompt encrypted, never a key (CH-7.3: <see cref="ChatKeys"/>) and never a message. <see cref="Started"/> marks the connection to
-/// the llama.cpp server axChatLocal itself starts (CH-10), whose address is a new port at every start and so is not kept.
+/// A saved connection (SPEC.md CH-2.4), kept by its title in the settings: everything its page shows (CH-2.1), the
+/// dialect's name, the address, the system prompt (CH-5.1), encrypted, and for the llama.cpp server axChatLocal starts
+/// itself (<see cref="Started"/>, CH-10) the server program and the model folder; the model last used on it; never a
+/// key (CH-7.3: <see cref="ChatKeys"/>) and never a message. The address of a started server is a new port at every
+/// start and so is not kept.
 /// </summary>
 public sealed class KeptConnection
 {
+    /// <summary>The title, which Session, Saved connections shows and a start names (CH-1.3).</summary>
     public string Name { get; set; } = string.Empty;
 
     public string Dialect { get; set; } = string.Empty;
@@ -17,14 +20,20 @@ public sealed class KeptConnection
     /// <summary>The address as <see cref="AddressRule"/> made it plain; empty for the server axChatLocal starts.</summary>
     public string Address { get; set; } = string.Empty;
 
-    /// <summary>The model, its id as the server gave it; empty for none.</summary>
+    /// <summary>The model, its id as the server gave it; empty for none. For the server axChatLocal starts, the chat model of its preset (CH-10.4).</summary>
     public string Model { get; set; } = string.Empty;
 
     /// <summary>The connection to the llama.cpp server axChatLocal starts itself.</summary>
     public bool Started { get; set; }
 
+    /// <summary>The user's llama-server.exe, for the server axChatLocal starts (CH-10.1); empty otherwise.</summary>
+    public string ServerProgram { get; set; } = string.Empty;
+
+    /// <summary>The user's model folder, which the server axChatLocal starts serves (CH-10.1); empty otherwise.</summary>
+    public string ModelsFolder { get; set; } = string.Empty;
+
     /// <summary>
-    /// The system prompt sent before every conversation on this connection (CH-5.1; Session, Connections), empty at
+    /// The system prompt sent before every conversation on this connection (CH-5.1; its page), empty at
     /// first. In memory alone: the settings file holds it only encrypted, as <see cref="SealedSystemPrompt"/>.
     /// </summary>
     [JsonIgnore]
@@ -54,13 +63,15 @@ public sealed class KeptConnection
     /// whole only once the settings take it, so that a refused change leaves the window's connections as they were (the
     /// second look at c48220bd, M3).
     /// </summary>
-    public KeptConnection Copy() => new()
+    public KeptConnection Duplicate() => new()
     {
         Name = Name,
         Dialect = Dialect,
         Address = Address,
         Model = Model,
         Started = Started,
+        ServerProgram = ServerProgram,
+        ModelsFolder = ModelsFolder,
         SealedSystemPrompt = SealedSystemPrompt,
         _systemPrompt = _systemPrompt,
         _sealedText = _sealedText,
@@ -108,17 +119,14 @@ public sealed class KeptConnection
 }
 
 /// <summary>
-/// The kept connections (SPEC.md CH-2.4, CH-2.5, CH-1.3), pure: the name a connection gets at first (the dialect's and
-/// the address's host, "llama.cpp server, 127.0.0.1"; "llama.cpp server, started by axChatLocal" for the server axChatLocal
-/// starts), a connection kept or brought up to date after it answered, renamed, removed and found by its name, and a
-/// list read from a settings file made sound. The list is the settings' own (<see cref="ChatSettings.Connections"/>).
+/// The saved connections (SPEC.md CH-2.1, CH-2.4, CH-2.5, CH-1.3), pure: a new connection of a kind
+/// (<see cref="ConnectionKinds"/>) under a title no other has, filled from a saved one, a connection saved from its page
+/// (a new one added, one of the same title replaced), the values Restore puts back, the model last used kept, a
+/// connection removed and found by its title, and a list read from a settings file made sound. The list is the settings' own (<see cref="ChatSettings.Connections"/>).
 /// </summary>
 public static class Connections
 {
-    /// <summary>The name of the connection to the server axChatLocal starts.</summary>
-    public const string StartedName = "llama.cpp server, started by axChatLocal";
-
-    /// <summary>The longest name kept.</summary>
+    /// <summary>The longest title kept.</summary>
     public const int MaxNameLength = 200;
 
     /// <summary>The longest system prompt kept; a longer one from a settings file is dropped.</summary>
@@ -128,79 +136,184 @@ public static class Connections
     public static string? SystemPromptProblem(string prompt) =>
         prompt.Length > MaxSystemPromptLength ? $"The system prompt is too long: {MaxSystemPromptLength} characters at most" : null;
 
-    /// <summary>The name a connection gets at first: the dialect's and the address's host.</summary>
-    public static string FirstName(string dialect, Uri address) => $"{dialect}, {address.Host}";
-
     /// <summary>The kept connection of that name (any case), or null.</summary>
     public static KeptConnection? Find(IReadOnlyList<KeptConnection> kept, string name) =>
         kept.FirstOrDefault(connection => string.Equals(connection.Name, name.Trim(), StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>
-    /// A connection that answered, kept (CH-2.4): one to the same dialect and address (to the server axChatLocal starts, when
-    /// <paramref name="started"/>) is brought up to date with the model and keeps its name; another is added under its
-    /// first name, a number after it when the name is taken. Returns the kept connection's name.
-    /// </summary>
-    public static string Keep(List<KeptConnection> kept, string dialect, string address, string model, bool started)
+    /// <summary><paramref name="first"/>, or with the first number after it that no saved connection has: "llama.cpp on this computer 2".</summary>
+    public static string FreeName(IReadOnlyList<KeptConnection> kept, string first)
     {
-        var same = started
-            ? kept.FirstOrDefault(connection => connection.Started)
-            : kept.FirstOrDefault(connection => !connection.Started && string.Equals(connection.Dialect, dialect, StringComparison.OrdinalIgnoreCase)
-                && AddressRule.Check(connection.Address).Address is { } one && AddressRule.Check(address).Address is { } other && AddressRule.Same(one, other));
-        if (same is not null)
-        {
-            same.Model = model;
-            same.Dialect = dialect;
-            return same.Name;
-        }
-
-        var first = started ? StartedName : AddressRule.Check(address).Address is { } checkedAddress ? FirstName(dialect, checkedAddress) : dialect;
         var name = first;
         for (var number = 2; Find(kept, name) is not null; number++)
         {
             name = $"{first} {number}";
         }
 
-        kept.Add(new KeptConnection { Name = name, Dialect = dialect, Address = started ? string.Empty : address, Model = model, Started = started });
         return name;
     }
 
-    /// <summary>Renames a kept connection (Session, Connections): null when done, else why not (an empty name, one too long, one another connection has).</summary>
-    public static string? Rename(List<KeptConnection> kept, string name, string newName)
+    /// <summary>A new connection of <paramref name="kind"/> (CH-2.1): the kind's defaults, under its title or the first free one after it. Not added to the list.</summary>
+    public static KeptConnection Blank(IReadOnlyList<KeptConnection> kept, ConnectionKind kind) => new()
     {
-        if (RenameProblem(kept, name, newName) is { } problem)
+        Name = FreeName(kept, kind.Title),
+        Dialect = kind.Dialect,
+        Address = kind.Address,
+        Started = kind.Started,
+    };
+
+    /// <summary>
+    /// The values the page's Restore the saved values puts back (CH-2.1): a copy of the saved connection titled
+    /// <paramref name="name"/>, or, for one no longer kept, the kind's defaults.
+    /// </summary>
+    public static KeptConnection Restored(IReadOnlyList<KeptConnection> kept, string name, ConnectionKind kind) =>
+        Find(kept, name) is { } saved ? saved.Duplicate() : Blank(kept, kind);
+
+    /// <summary>
+    /// A new connection's page filled from a saved one (CH-2.1, Fill from a saved connection): every value of
+    /// <paramref name="saved"/>, its model with them, under the title <paramref name="title"/> the page has.
+    /// </summary>
+    public static KeptConnection FilledFrom(KeptConnection saved, string title)
+    {
+        var filled = saved.Duplicate();
+        filled.Name = title;
+        return filled;
+    }
+
+    /// <summary>
+    /// A connection saved from its page (CH-2.1), on its button's press, before the start or the Go: the saved one of the
+    /// same title (any case) is replaced by <paramref name="values"/>, in its place in the list; else they are added. A
+    /// title is a connection's identity and never changes: a page either makes a new one, or replaces one after the
+    /// user's word, or saves the one it shows. A started one keeps no address, another no server program or model
+    /// folder. Null when done, else why not, and nothing is changed.
+    /// </summary>
+    public static string? Save(List<KeptConnection> kept, KeptConnection values)
+    {
+        if (SaveProblem(values) is { } problem)
         {
             return problem;
         }
 
-        Find(kept, name)!.Name = newName.Trim();
+        var saved = values.Duplicate();
+        saved.Name = values.Name.Trim();
+        if (saved.Started)
+        {
+            saved.Address = string.Empty;
+        }
+        else
+        {
+            saved.ServerProgram = string.Empty;
+            saved.ModelsFolder = string.Empty;
+        }
+
+        var at = Find(kept, saved.Name) is { } same ? kept.IndexOf(same) : -1;
+        if (at >= 0)
+        {
+            kept[at] = saved;
+        }
+        else
+        {
+            kept.Add(saved);
+        }
+
         return null;
     }
 
-    /// <summary>Why a kept connection cannot take the new name, or null; nothing is changed.</summary>
-    public static string? RenameProblem(IReadOnlyList<KeptConnection> kept, string name, string newName)
+    /// <summary>Why <see cref="Save"/> would refuse <paramref name="values"/>, or null: asked before a change of the settings, so that the change itself cannot fail.</summary>
+    public static string? SaveProblem(KeptConnection values) => TitleProblem(values.Name) ?? SystemPromptProblem(values.SystemPrompt);
+
+    /// <summary>
+    /// A connection saved into one side of a change of the settings (the window's own or the file's as it is now): by
+    /// its title, into that side's own list, so that a connection another window saved meanwhile stays (the second look
+    /// at the connections, M4: a list set whole from one window's copies dropped it). <see cref="SaveProblem"/> is asked
+    /// first.
+    /// </summary>
+    public static void SaveTo(ChatSettings settings, KeptConnection values) => Save(settings.Connections, values);
+
+    /// <summary>A connection removed from one side of a change of the settings, by its title, and the one used last with it when it was that one.</summary>
+    public static void RemoveFrom(ChatSettings settings, string name)
     {
-        newName = newName.Trim();
-        if (Find(kept, name) is not { } connection)
+        Remove(settings.Connections, name);
+        if (string.Equals(settings.LastConnection, name.Trim(), StringComparison.OrdinalIgnoreCase))
         {
-            return $"No connection is kept by the name {name}";
+            settings.LastConnection = string.Empty;
+        }
+    }
+
+    /// <summary>The connection that answered kept on one side of a change of the settings: its model, and it is the one used last; nothing on a side that no longer has it.</summary>
+    public static void UsedIn(ChatSettings settings, string name, string model)
+    {
+        if (Used(settings.Connections, name, model))
+        {
+            settings.LastConnection = Find(settings.Connections, name)!.Name;
+        }
+    }
+
+    /// <summary>
+    /// The address whose kept key nothing reaches any more once <paramref name="before"/> is deleted or replaced
+    /// (CH-7.3): its address, when it was a running server's and no connection of <paramref name="after"/> has that
+    /// address; null otherwise.
+    /// </summary>
+    public static Uri? KeyLeftBehind(KeptConnection? before, IReadOnlyList<KeptConnection> after)
+    {
+        if (before is null || before.Started || AddressRule.Check(before.Address).Address is not { } address)
+        {
+            return null;
         }
 
-        if (newName.Length == 0)
+        return after.Any(connection => !connection.Started && AddressRule.Check(connection.Address).Address == address) ? null : address;
+    }
+
+    /// <summary>
+    /// The server program Session, Safety and Block the server's traffic name (CH-10.6): <paramref name="running"/>, the
+    /// program of the server running, whatever has become of its connection since; with none running, the program of
+    /// the connection used last when it is llama.cpp's, else of the first llama.cpp one; empty for none.
+    /// </summary>
+    public static string ProgramNamed(string? running, IReadOnlyList<KeptConnection> kept, string last) =>
+        running ?? ((Find(kept, last) is { Started: true } used ? used : kept.FirstOrDefault(connection => connection.Started))?.ServerProgram ?? string.Empty);
+
+    /// <summary>Whether the saved connection <paramref name="kept"/> would start its server with another program or model folder than the server running was started with (CH-10.1).</summary>
+    public static bool StartedDifferently(KeptConnection kept, string program, string folder) =>
+        !string.Equals(kept.ServerProgram, program, StringComparison.OrdinalIgnoreCase)
+        || !string.Equals(kept.ModelsFolder, folder, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Why a new connection cannot take <paramref name="title"/>, or null: an empty title, one too long, or one with a character a title cannot have. A title a saved connection has is asked about, not refused (CH-2.1).</summary>
+    public static string? TitleProblem(string title)
+    {
+        title = title.Trim();
+        if (title.Length == 0)
         {
-            return "Type a name for the connection";
+            return "Type a title for this connection";
         }
 
-        if (newName.Length > MaxNameLength || newName.Any(char.IsControl))
+        if (title.Length > MaxNameLength || title.Any(char.IsControl))
         {
-            return "The name is too long or holds a character a name cannot have";
-        }
-
-        if (Find(kept, newName) is { } other && !ReferenceEquals(other, connection))
-        {
-            return $"Another connection is named {newName}";
+            return "The title is too long or holds a character a title cannot have";
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Whether a saved connection's change reaches what a connection made with it, or a server started for it, was
+    /// made with (CH-2.1, Save): the kind of server, the address, the server program or the model folder. The system
+    /// prompt is not among them: it goes from the next message.
+    /// </summary>
+    public static bool ReachesDifferently(KeptConnection before, KeptConnection after) =>
+        !string.Equals(before.Dialect, after.Dialect, StringComparison.Ordinal)
+        || !string.Equals(before.Address, after.Address, StringComparison.Ordinal)
+        || !string.Equals(before.ServerProgram, after.ServerProgram, StringComparison.Ordinal)
+        || !string.Equals(before.ModelsFolder, after.ModelsFolder, StringComparison.Ordinal);
+
+    /// <summary>The model last used on a saved connection kept with it (CH-2.4, CH-10.4): the next opening takes it when the server lists it. False when none has that title.</summary>
+    public static bool Used(List<KeptConnection> kept, string name, string model)
+    {
+        if (Find(kept, name) is not { } saved)
+        {
+            return false;
+        }
+
+        saved.Model = model;
+        return true;
     }
 
     /// <summary>Removes a kept connection; true when one had that name.</summary>
@@ -208,8 +321,9 @@ public static class Connections
         Find(kept, name) is { } connection && kept.Remove(connection);
 
     /// <summary>
-    /// The list of a settings file made sound: an entry without a name, with a name taken before it, a name too long, an
-    /// address the form would refuse, or a second connection to the server axChatLocal starts, is left out.
+    /// The list of a settings file made sound: an entry without a title, with a title taken before it, a title too long,
+    /// or an address the page would refuse, is left out; a started one keeps no address, another no server program or
+    /// model folder, and a path too long is none.
     /// </summary>
     public static List<KeptConnection> Sound(IEnumerable<KeptConnection?>? kept)
     {
@@ -225,6 +339,8 @@ public static class Connections
             connection.Dialect ??= string.Empty;
             connection.Address ??= string.Empty;
             connection.Model ??= string.Empty;
+            connection.ServerProgram = connection.Started && connection.ServerProgram is { Length: <= ChatSettings.MaxAddressLength } program ? program : string.Empty;
+            connection.ModelsFolder = connection.Started && connection.ModelsFolder is { Length: <= ChatSettings.MaxAddressLength } folder ? folder : string.Empty;
             if (connection.SealedSystemPrompt is not null || connection.SystemPrompt.Length == 0)
             {
                 // A file's connection: its prompt decrypted.
@@ -238,7 +354,7 @@ public static class Connections
             var bad = connection.Name.Length == 0 || connection.Name.Length > MaxNameLength || connection.Name.Any(char.IsControl)
                 || Find(sound, connection.Name) is not null
                 || connection.Model.Length > ChatSettings.MaxAddressLength
-                || (connection.Started ? sound.Any(other => other.Started) : AddressRule.Check(connection.Address).Address is null || connection.Address.Length > ChatSettings.MaxAddressLength);
+                || (!connection.Started && (AddressRule.Check(connection.Address).Address is null || connection.Address.Length > ChatSettings.MaxAddressLength));
             if (!bad)
             {
                 if (connection.Started)

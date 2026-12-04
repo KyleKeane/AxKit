@@ -11,14 +11,14 @@
 mkdir models
 mkdir home\AxKit
 file models\qwen2.5-0.5b-instruct-q4_k_m.gguf not a model
-run echo {"checkForUpdates": false, "serverProgram": "%AXKIT_LLAMA_STANDIN:\=\\%", "modelsFolder": "%CD:\=\\%\\models"}> home\AxKit\axChatLocal.json
+run echo {"checkForUpdates": false, "connections": [{"name": "Local llama", "started": true, "serverProgram": "%AXKIT_LLAMA_STANDIN:\=\\%", "modelsFolder": "%CD:\=\\%\\models"}]}> home\AxKit\axChatLocal.json
 file first-start.txt arguments:\n--host\n127.0.0.1\n--port\n<port>\n--cors-origins\nlocalhost\n--no-ui\n--offline\n--models-dir\n<models folder>\n--models-preset\n<preset>\n--models-max\n1\nenvironment: no HF_, LLAMA_ or GGML_ name and no proxy but the key\nkey: in LLAMA_API_KEY, 64 letters\nworking folder: the program's own\npreset:\n; Written by axChatLocal from your choices (Session, Models); every start writes it again.\nversion = 1\n
 file second-start.txt arguments:\n--host\n127.0.0.1\n--port\n<port>\n--cors-origins\nlocalhost\n--no-ui\n--offline\n--models-dir\n<models folder>\n--models-preset\n<preset>\n--models-max\n1\nenvironment: no HF_, LLAMA_ or GGML_ name and no proxy but the key\nkey: in LLAMA_API_KEY, 64 letters\nworking folder: the program's own\npreset:\n; Written by axChatLocal from your choices (Session, Models); every start writes it again.\nversion = 1\n\n[qwen2.5-0.5b-instruct-q4_k_m]\nmodel = <models folder>\qwen2.5-0.5b-instruct-q4_k_m.gguf\nload-on-startup = true\n
 
 
 start chatlocal
-# No connection is kept yet: the form.
-expect state "notice":"Connect"
+# A llama.cpp connection is saved, none used last yet: a new connection's kinds.
+expect focus Choose the kind of connection
 wait 1100
 keys escape
 expect said Not connected
@@ -30,8 +30,8 @@ expect said No server started by axChatLocal is running
 expect said outgoing traffic of LlamaStandIn.exe
 
 # Goal: Start llama.cpp's server from the menu
-# CH-10.1: the program and the model folder from the settings; nothing is asked about the program's files; the server
-# answers, its models are offered.
+# CH-10.1: the program and the model folder of the llama.cpp connection; nothing is asked about the program's files; the
+# server answers, its models are offered.
 do Start the server
 expect said Starting llama.cpp's server
 expect focus Choose the model
@@ -58,13 +58,14 @@ keys f7
 expect said llama.cpp's server is running and listens on this computer alone, 127.0.0.1
 expect said outgoing traffic of LlamaStandIn.exe
 
-# Check: The kept connection is the server axChatLocal starts
-do Connections...
-expect focus Connections
-expect list llama.cpp server, started by axChatLocal, model qwen2.5-0.5b-instruct-q4_k_m
+# Check: The connection used last is the llama.cpp connection
+# CH-2.1: Session, Saved connections names it; Change a saved connection starts on it; Escape leaves, nothing changed.
+expect commands "1. Local llama, Session, Saved connections"
+do Change a saved connection...
+expect focus Local llama
 wait 1100
 keys escape
-expect said Cancelled
+expect said Still connected as before
 
 # Goal: Stop the server
 do Stop the server
@@ -95,9 +96,9 @@ start chatlocal
 expect state "notice":"Start llama.cpp's server?"
 wait 1100
 keys enter
-expect said Opening llama.cpp server, started by axChatLocal
+expect said Opening Local llama
 expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
-refuse state "notice":"Connect"
+refuse state "notice":"Not started"
 
 # Check: A server that ends before it answered is said
 do Stop the server

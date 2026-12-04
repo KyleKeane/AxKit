@@ -1,26 +1,24 @@
 # Workflow: Hear why the server did not answer
 # axChatLocal: a failure says what happened in the server's own words (docs/axChatLocal/SPEC.md CH-2.3, CH-4.6, CH-7.2; its
-# nvda-test-plan.md section 4): a key refused at Go, an address outside the local network and plain http to the network refused, a refused request, a model
-# still loading. The stand-in plays the recorded errors of llama.cpp's server.
+# nvda-test-plan.md section 4): a key refused at Connect, an address outside the local network and plain http to the network
+# refused, a refused request, a model still loading. The stand-in plays the recorded errors of llama.cpp's server.
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39934
-file home\AxKit\axChatLocal.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "http://127.0.0.1:39934/models-no-key/reply-short"}
-
-start chatlocal
-expect state "notice":"Connect"
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "No key", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39934/models-no-key/reply-short"}, {"name": "Needs a key", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39934/models-no-key/reply-short"}], "lastConnection": "No key"}
 
 # Goal: Hear that the key was not accepted
-# CH-2.3: one notice, the form again with what was typed, the server's words in it. The form starts with the address
-# of the last connection (the settings above), so Go is the first action.
-wait 1100
-keys enter
+# CH-1.3, CH-2.3: the connection used last opens at the start with no page; one notice, the connection's page with the
+# server's words in it.
+start chatlocal
+expect said Opening No key
 expect said ♪ Notice
 expect said The key was not accepted. The server said: Invalid API Key
 expect state "notice":"Not connected"
 
 # Check: An address outside this computer and the local network is refused before anything is sent
 # CH-7.2: this computer and the local network alone; the words say so and name the host; the focus stays in the
-# address. The address is written in numbers, so that not even a name is looked up.
+# address. The address is written in numbers, so that not even a name is looked up. The page after a failure starts in
+# the kind of server: its title is no field.
 keys tab
 keys ctrl+a
 type https://93.184.216.34:9931
@@ -53,19 +51,21 @@ keys alt+2
 expect text Failed: Expected 'messages' to be an array
 
 # Check: Connect again while the server loads its model
-# Session, Connect to, to the stand-in's address that answers every message with the recording loading.http.
+# Session, Change a saved connection, its page, the stand-in's address that answers every message with the recording
+# loading.http; Save, which connects to nothing; then Session, Saved connections.
 keys alt+1
-do Connect to...
-expect focus Connect to
-keys end
+do Change a saved connection...
+expect focus No key
 wait 1100
 keys enter
-expect state "notice":"Connect"
+expect state "notice":"The connection No key"
 keys tab
 keys ctrl+a
 type http://127.0.0.1:39934/models/loading
 wait 1100
 keys enter
+expect said Saved No key; the connection in use stays as it was until you connect again
+menu 1. No key
 expect said Connected to llama.cpp server
 
 # Goal: Hear that the model is still loading
@@ -75,15 +75,16 @@ keys enter
 expect said Failed: Loading model (the server's answer, code 503)
 
 # Check: A key refused at a reply is forgotten
-# CH-2.3: a key typed at Go is kept once the model list took it; when a reply's request
-# is refused with 401, the kept key is forgotten as at Go, so that the form no longer offers it.
-do Connect to...
-expect focus Connect to
-keys end
+# CH-2.3: a key typed on a new connection's page is kept once the model list took it; when a reply's request is refused
+# with 401, the kept key is forgotten as at Connect, so that the page no longer offers it.
+do A new connection...
+expect focus Choose the kind of connection
+keys down
 wait 1100
 keys enter
-expect state "notice":"Connect"
-keys tab
+expect state "notice":"Connect to a running server"
+type Wrong key
+keys tab tab
 keys ctrl+a
 type http://127.0.0.1:39934/models/wrong-key
 keys tab
@@ -97,3 +98,25 @@ expect said Failed: The key was not accepted. The server said: Invalid API Key
 wait 500
 do Forget the kept key
 expect said No key is kept for this server
+
+# Check: A saved connection whose server refuses, chosen from the menu, comes back with the key field, and the key typed there connects and is kept
+# CH-2.3, CH-7.3: the kept key, if any, is sent without a question; the server's own refusal tells that a key is needed,
+# and the saved connection's page comes back with the reason and the key field, two Tabs from the kind of server. The
+# stand-in chooses its answer by the address, not the key: the address is changed to one whose model list answers, so
+# that the key typed is the one sent and then kept for that address, which Forget the kept key then finds.
+menu 2. Needs a key
+expect said Opening Needs a key
+expect said The key was not accepted. The server said: Invalid API Key
+expect state "notice":"Not connected"
+keys tab tab
+expect focus "name":"Type the server's key, or leave it empty for a key kept for this address or a server without one"
+type fixture-key-not-secret
+keys shift+tab
+keys ctrl+a
+type http://127.0.0.1:39934/models/reply-short
+wait 1100
+keys enter
+expect said Connected to llama.cpp server
+wait 500
+do Forget the kept key
+expect said The key is forgotten

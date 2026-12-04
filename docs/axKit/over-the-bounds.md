@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-821 goals counted: 69 over four actions, 81 at four, 671 within three.
+825 goals counted: 69 over four actions, 82 at four, 674 within three.
 The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -36,10 +36,11 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 - **Hear why the server did not answer: Hear a request the server refused**, 4 actions (`tests/scripts/axChatLocal/04-errors.txt`): Ctrl+A; Type "http://127.0.0.1:39934/models/..." and Enter; Type "Hello there." and Enter; Alt+2 (Conversation).
 - **List the server's models and load one: List the models and load one**, 4 actions (`tests/scripts/axChatLocal/06-models.txt`): Models... (F1, its name and Enter: 2); Enter; Enter.
 - **List the server's models and load one: Unload a model**, 4 actions (`tests/scripts/axChatLocal/06-models.txt`): Models... (F1, its name and Enter: 2); Enter; Enter.
-- **Open a kept connection by its name: Rename a kept connection**, 4 actions (`tests/scripts/axChatLocal/07-kept-connection.txt`): Connections... (F1, its name and Enter: 2); Enter; Type "Lab model" and Enter.
-- **Open a kept connection by its name: Remove a kept connection**, 4 actions (`tests/scripts/axChatLocal/07-kept-connection.txt`): Connections... (F1, its name and Enter: 2); Enter; Alt+R.
+- **Open a saved connection by its title: Fill a new connection from a saved one**, 4 actions (`tests/scripts/axChatLocal/07-kept-connection.txt`): Alt+L; Down, Enter; Tab; Tab.
+- **Open a saved connection by its title: Delete a saved connection**, 4 actions (`tests/scripts/axChatLocal/07-kept-connection.txt`): Change a saved connection... (F1, its name and Enter: 2); Enter; Alt+D.
 - **Choose the model of the conversation: Choose another model**, 4 actions (`tests/scripts/axChatLocal/08-choose-model.txt`): Choose the model... (F1, its name and Enter: 2); Up, Enter; F8 (Say the details).
 - **Keep a conversation and open it again: Remove a kept conversation**, 4 actions (`tests/scripts/axChatLocal/10-kept-conversations.txt`): Open a conversation... (F1, its name and Enter: 2); Delete; Alt+R.
+- **Start llama.cpp's server from a new connection: Start llama.cpp's server from a new connection**, 4 actions (`tests/scripts/axChatLocal/12-llama-connection.txt`): Enter; Alt+L; Enter; Enter.
 
 ## axClaude
 

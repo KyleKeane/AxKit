@@ -2043,8 +2043,9 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   in three places (AX-12; also three from 2026-11-07 to 2026-11-14, while axTask had GitHub lists, docs/axKit/reports.md
   RP-7). The third since 2026-11-30 is axChatLocal (docs/axChatLocal/SPEC.md CH-7), an access layer over language model servers
   whose one program is llama.cpp's server, started at the user's command (CH-10): to the chat server whose address
-  the user typed in its connection form, on this computer or the local network alone, and to no other,
-  nothing before the user's Go and nothing while the window is idle: on Go one `GET <address>/v1/models`, and for each
+  the user typed on a connection's page, on this computer or the local network alone, and to no other,
+  nothing before the user's Connect or the opening of a saved connection and nothing while the window is idle: on
+  connecting one `GET <address>/v1/models`, and for each
   message the user sends one `POST <address>/v1/chat/completions` with the conversation of that window, the reply
   read as it comes; since 2026-12-02 only to an address of this computer or the local network (the ranges of CH-7.2,
   a name only while every address it resolves to is in them, asked again as each connection is made; every other

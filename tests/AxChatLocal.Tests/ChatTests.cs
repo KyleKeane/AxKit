@@ -128,25 +128,24 @@ public sealed class ChatTests : IDisposable
     }
 
     [Fact]
-    public void The_kept_keys_are_read_once_by_their_names()
+    public void A_kept_key_is_read_back_by_its_address_and_a_blob_of_another_purpose_is_none()
     {
         var folder = Path.Combine(Folder, "keys");
         var address = AddressRule.Check("http://127.0.0.1:9931").Address!;
-        Assert.Empty(ChatKeys.KeptNames(folder));
+        var other = AddressRule.Check("http://127.0.0.1:9932").Address!;
+        Assert.Null(ChatKeys.Read(folder, address));
 
         Assert.True(ChatKeys.Keep(folder, address, "fixture-key-not-secret"));
-        File.WriteAllText(Path.Combine(folder, "0123456789abcdef0123456789abcdef.key"), "not this account's");
         // A blob of this account's protected for no purpose, or for another, is no key.
-        File.WriteAllText(Path.Combine(folder, "1123456789abcdef0123456789abcdef.key"), UserSecret.Protect("fixture-key-not-secret"));
-        var kept = ChatKeys.KeptNames(folder);
+        File.WriteAllText(ChatKeys.FileFor(folder, other), UserSecret.Protect("fixture-key-not-secret"));
 
-        // Only the key this account can read is named; the name is the file's, found without the disk.
-        Assert.Equal([ChatKeys.NameFor(address)], kept);
+        Assert.Equal("fixture-key-not-secret", ChatKeys.Read(folder, address));
+        Assert.Null(ChatKeys.Read(folder, other));
         Assert.Equal(ChatKeys.FileFor(folder, address), Path.Combine(folder, ChatKeys.NameFor(address)));
     }
 
     [Fact]
-    public void The_settings_keep_the_connection_without_a_key_and_drop_an_address_the_form_would_refuse()
+    public void The_settings_keep_the_connection_without_a_key_and_drop_one_whose_address_the_page_would_refuse()
     {
         var path = Path.Combine(Folder, "axChatLocal.json");
         var settings = ChatSettings.Load(path, out var error);
@@ -155,21 +154,16 @@ public sealed class ChatTests : IDisposable
         Assert.False(settings.ShowThinking);
 
         Assert.True(settings.Change(path, changed =>
-        {
-            var chat = (ChatSettings)changed;
-            chat.Dialect = "llama.cpp server";
-            chat.Address = "http://127.0.0.1:9931";
-            chat.Model = "qwen";
-        }));
+            ((ChatSettings)changed).Connections = [new KeptConnection { Name = "Work", Dialect = "llama.cpp server", Address = "http://127.0.0.1:9931", Model = "qwen" }]));
         var text = File.ReadAllText(path);
         Assert.DoesNotContain("key", text, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal("http://127.0.0.1:9931", ChatSettings.Load(path, out _).Address);
+        Assert.Equal("http://127.0.0.1:9931", Assert.Single(ChatSettings.Load(path, out _).Connections).Address);
 
         File.WriteAllText(path, text.Replace("http://127.0.0.1:9931", "ftp://127.0.0.1", StringComparison.Ordinal));
-        Assert.Equal("", ChatSettings.Load(path, out _).Address);
+        Assert.Empty(ChatSettings.Load(path, out _).Connections);
         // An address outside this computer and the local network is not offered again either.
         File.WriteAllText(path, text.Replace("http://127.0.0.1:9931", "https://93.184.216.34", StringComparison.Ordinal));
-        Assert.Equal("", ChatSettings.Load(path, out _).Address);
+        Assert.Empty(ChatSettings.Load(path, out _).Connections);
     }
 
     [Fact]

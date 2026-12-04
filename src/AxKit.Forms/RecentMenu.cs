@@ -14,15 +14,25 @@ public static class RecentMenu
     /// <param name="name">The short name shown before the path.</param>
     /// <param name="mark">What choosing an item does, for the AI tools: open for a file or folder shown; act where it starts a program (a console's folder, which starts Claude Code or a shell again, MC-3.1).</param>
     /// <param name="noneLabel">The one item when nothing is left, with its mnemonic ("&amp;No recent files").</param>
-    public static void Fill(ToolStripMenuItem menu, IEnumerable<string> paths, Func<string, bool> exists, Func<string, string> name, string noneLabel, CommandMark mark, Action<string> open)
+    public static void Fill(ToolStripMenuItem menu, IEnumerable<string> paths, Func<string, bool> exists, Func<string, string> name, string noneLabel, CommandMark mark, Action<string> open) =>
+        FillItems(menu, [.. paths.Where(path => LocalPaths.ExistsQuickly(path, exists))], target => $"{name(target)} ({target})", noneLabel, mark, open);
+
+    /// <summary>
+    /// <see cref="Fill"/> for names that are no paths (axChatLocal's saved connections, CH-2.1): each as "1. name", in
+    /// the order given, nothing left out, or the one item that says there are none.
+    /// </summary>
+    public static void FillNames(ToolStripMenuItem menu, IReadOnlyList<string> names, string noneLabel, CommandMark mark, Action<string> open) =>
+        FillItems(menu, names, name => name, noneLabel, mark, open);
+
+    /// <summary>The submenu's items, "1. label" with the number as the mnemonic and an ampersand of the label doubled (<see cref="AxKitWindows.Label"/>), each choosing its target.</summary>
+    private static void FillItems(ToolStripMenuItem menu, IReadOnlyList<string> targets, Func<string, string> label, string noneLabel, CommandMark mark, Action<string> open)
     {
         menu.DropDownItems.Clear();
-        var targets = paths.Where(path => LocalPaths.ExistsQuickly(path, exists)).ToList();
         for (var i = 0; i < targets.Count; i++)
         {
             var target = targets[i];
             // What choosing one does is the caller's to say (docs/axKit/app-kit.md AK-2.5): open for a file or folder shown,
-            menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem(AxKitWindows.Label(i, $"{name(target)} ({target})"), null, (_, _) => open(target)), mark));
+            menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem(AxKitWindows.Label(i, label(target)), null, (_, _) => open(target)), mark));
         }
 
         NoneWhenEmpty(menu, noneLabel);

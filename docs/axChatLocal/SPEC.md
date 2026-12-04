@@ -10,8 +10,8 @@ are cited by number and not repeated. In axChatLocal's code and documents, "SPEC
 
 ## 1. Summary
 
-The user picks a kind of chat API by name, gives its address and, when it needs one, a key, and presses Go: one step,
-since the user has already signed in to the service to get the address and the key. Then it is a conversation: the
+The user picks a kind of connection, gives its address and, when it needs one, a key, and presses Connect; the
+connection is saved by its title, and from then on the Session menu connects to it at once. Then it is a conversation: the
 user's message in a field, the model's reply arriving into the conversation as it is written and spoken a sentence at
 a time, Escape-like keys to stop it, the conversation kept on the user's computer. Every kind of API is a named
 dialect: axKit knows a few protocols (the OpenAI-compatible chat API, which llama.cpp's server, LM Studio, vLLM,
@@ -25,7 +25,8 @@ Goals:
 
 - G1 A conversation with any language model that a chat API serves, a local one first (llama.cpp's server on this
   computer or the local network), with the same reading, keys and sounds as axClaude's conversation.
-- G2 One step to connect: a dialect by name, an address, a key when needed, Go (CH-2).
+- G2 Few steps to connect: a saved connection from the Session menu at once; a new one by its kind and its page, an
+  address, a key when needed, Connect (CH-2).
 - G3 The reply heard as it is written: streamed, a sentence at a time, stoppable at once (CH-4).
 - G4 Dialects as data over a few protocols in code (CH-3), so that a new server of a known kind is a preset, never a
   code change, and a new kind of API is one class of axKit's own (root rule 12).
@@ -45,16 +46,21 @@ Non-goals:
 ## 3. Scenarios
 
 1. llama.cpp's server runs on this computer. The user opens axChatLocal (Start menu, `axKit axChatLocal`, or the Window
-   menu's Apps). The connection form: Dialect "llama.cpp server" is selected, its Address field already holds
-   `http://127.0.0.1:9931` (the default port of llama-server b12810, the build tested), the Key field is empty. Go: "Connected to llama.cpp server, model Qwen3 8B". The
-   message field has the focus. The user types a question, Enter; the reply's sound, then its first sentence is
-   spoken while the rest arrives; Done when it ends.
-2. A server on the local network that speaks the OpenAI-compatible API: Dialect "OpenAI-compatible server", its
-   `https://` address, the key pasted into the hidden Key field, Go; the models the server lists are offered, the
-   first selected, Enter. The connection is kept by its name for next time.
-3. A reply runs long: Ctrl+I stops it; what came is kept, marked "stopped".
-4. The user makes a preset of their own: Session, Connections, New, a name, a protocol, an address and a model, Save;
-   it is in the Dialect list from then on.
+   menu's Apps). Nothing is saved yet: a new connection's two steps, the kinds of connection; "A server that is already
+   running", Enter; its page: the title "A running server", the kind of server "llama.cpp server", the address
+   `http://127.0.0.1:9931` (the default port of llama-server b12810, the build tested), the key empty. Enter presses
+   Connect: the connection is saved, then "Connected to llama.cpp server, model Qwen3 8B". The message field has the
+   focus. The user types a question, Enter; the reply's sound, then its first sentence is spoken while the rest
+   arrives; Done when it ends.
+2. axChatLocal starts llama.cpp's server itself: Session, A new connection, the kind "llama.cpp on this computer,
+   started by axChatLocal", its page: the path of llama-server.exe and the model folder, typed or chosen with their
+   buttons; Enter presses Start the server and connect: the connection is saved, the server started, its models
+   offered.
+3. A server on the local network that speaks the OpenAI-compatible API: a new connection of a running server, the
+   kind of server "OpenAI-compatible server", its `https://` address, the key pasted into the hidden key field,
+   Connect; the models the server lists are offered, the first selected, Enter. The next start opens the connection
+   used last with no page; Session, Saved connections connects to any other at once.
+4. A reply runs long: Ctrl+I stops it; what came is kept, marked "stopped".
 
 ## 4. Functional requirements
 
@@ -65,52 +71,126 @@ Non-goals:
 - CH-1.2 The window is the bundle's conversation window, `ConversationForm` (docs/axKit/components.md): the
   conversation above (`TranscriptView`, with its reading keys, find and quick keys) and the message field under it,
   with the control area in the field's place for what the window waits on (a choice of model, a question). No second
-  window (AX-7.2): the connection form, errors and questions are the window's own notices and forms.
-- CH-1.3 `AxKit.exe chatlocal <connection name>` opens straight on a saved connection; with none, the last connection
-  used; with no saved connection, the connection form (CH-2). Built (2026-11-30, batch C2): one argument at most, the
-  name in any case (in quotes when it has spaces); a name no connection has brings the form, titled "Not connected",
-  saying "No connection is kept by the name ..."; a kept connection opens with "Opening <name>" and no form, and a
-  failure brings the form with its address; the connection to the server axChatLocal starts (CH-10) opens by starting it.
-  Since batch C3 (2026-11-30; the second look at C2, M2): starting a program is an act, so a plain start (no name)
-  whose connection used last is the server axChatLocal starts asks first, "Start llama.cpp's server?", on its confirming
-  answer ("Start it"; No brings the connection form); a start by name starts it as before, and an AI tool's open of
-  axChatLocal is asked first (axChatLocal is an access layer, which runs a program: `Dispatch`'s `RunsAProgram`, docs/axKit/mcp.md MC-6.5a).
+  window (AX-7.2): the lists and pages where a connection is chosen (CH-2.1), errors and questions are the window's
+  own control area, notices and forms.
+- CH-1.3 `AxKit.exe chatlocal <connection title>` opens straight on a saved connection (CH-2.4); with none, the
+  connection used last; with none used last, a new connection's kinds (CH-2.1), whose page can be filled from a saved
+  one. One argument at most, the title in any case (in quotes when it has spaces); a title no
+  connection has brings a new connection's kinds, the list named "No connection is titled <title>. Choose the kind of
+  connection"; a saved connection opens with "Opening <title>" and no page, and a failure brings its page with the
+  reason (CH-2.3); a connection of llama.cpp (CH-10) opens by starting the server. Starting a program is an act, so a
+  plain start (no title) whose connection used last is llama.cpp's asks first, "Start llama.cpp's server?", on its
+  confirming answer ("Start it"; No brings a new connection's kinds); a start by title starts it,
+  and an AI tool's open of axChatLocal is asked first (axChatLocal is an access layer, which runs a program:
+  `Dispatch`'s `RunsAProgram`, docs/axKit/mcp.md MC-6.5a).
 
-### CH-2 Connecting, in one step
+### CH-2 Connecting: saved connections and a new one
 
-- CH-2.1 The connection form (`FormControls`, AX-8.10): Dialect (a list of the presets and the user's own, CH-3),
-  Address (filled with the dialect's default address when it has one, and kept when the user changes the dialect
-  after typing), Key (a hidden field; empty allowed, since a local server needs none), and the button Go, which Enter
-  presses. Nothing else is asked; a model and a name come after.
-- CH-2.2 Go asks the server for its models (the dialect's model list) within ten seconds. On an answer: one model is
-  taken as it is, several are offered as a list in the control area with the dialect's default or the first
-  selected; on a server without a model list (some llama.cpp builds serve one model and list none) the model is
-  the dialect's default or none. Then "Connected to <dialect>, model <model>" and the focus in the message field.
-  One Go at a time: a Go while the model list of the one before is on its way is refused, "Already connecting"
-  (2026-11-30, the second look at C1, L8).
+- CH-2.1 **Three commands of the Session menu**, and a page of each kind of connection:
+  - **Saved connections**, a submenu filled each time it opens (`RecentMenu.FillNames` under
+    `CommandPalette.RefreshedOnOpening`, the bundle's way for such submenus, so that each saved connection is an entry
+    of the command palette too), one item per saved connection by its title, numbered ("1. Home model"); choosing one
+    connects at once, with no page, as at the start (CH-1.3, CH-2.4). With none saved its one item says "No saved
+    connections". Connecting a saved connection is this submenu's alone.
+  - **A new connection...**, two steps, always the same: (1) the kinds of connection in the field's place, from one
+    table (`AxChatLocal.Core/ConnectionKinds`): "llama.cpp on this computer, started by axChatLocal" and "A server
+    that is already running", on the first, the list named "Choose the kind of connection"; (2) the kind's page, a
+    form (`FormControls`, AX-8.10), blank but for the kind's defaults. The same two steps open at a start with no
+    connection used last, on No to "Start llama.cpp's server?" and for a title no connection has (CH-1.3).
+  - **Change a saved connection...**, the saved connections by their titles in the field's place, the one used last
+    selected, the list named "Change a saved connection"; Enter opens its page, filled from it. With none saved it
+    says "No connection is saved yet: Session, A new connection makes one" and opens nothing.
+  - **The flow is locked**: Enter goes forward (on a page it presses the page's own button, from any field with
+    Ctrl+Enter in the system prompt); Escape goes back exactly one step and saves nothing: a new connection's page to
+    the kinds (out, when Session, Start the server opened it with no llama.cpp connection saved, since no list came
+    before it), a saved connection's page to the list of saved connections on the one left, the page a failure brought
+    out, each list out with "Not connected: Session, Saved connections or A new connection connects" or "Still connected as before".
+    Nothing on a page changes under the user: no field, name, row or button changes because of another, and whether a
+    button is enabled is decided once as the page opens; only the user's own press of a button changes a field, said
+    in one short message.
+  - **A title is a connection's identity**: given when the connection is made, never changed after (a renamed one is a
+    new connection filled from the old one, and the old one deleted).
+  - **A new connection's page** starts with the title ("Type a title for this connection", selected, the kind's,
+    "llama.cpp on this computer" or "A running server", with a number after it when taken), then the kind's fields and
+    the system prompt (CH-5.1), then "Fill from a saved connection" (Alt+L): the saved connections of the page's kind
+    by their titles in the field's place, the list named "Fill from a saved connection"; Enter fills every field of
+    the page but the title from one ("Filled from <title>") and opens the page again; Escape opens it again as it was.
+    The button is disabled when no connection of the kind is saved, decided as the page opens. Then the page's own
+    button and Cancel. The own button checks the fields, then the title: a title a saved connection has is asked
+    about, "A connection named <title> is saved already. Replace it?", on its confirming answer "Replace it", which
+    saves the page in its place and connects; "Continue editing", and Escape, open the page again with everything
+    typed, the key with it. Then it saves the connection, whether or not the server then answers, and connects or
+    starts.
+  - **A saved connection's page** (Change a saved connection) shows its title in its heading, "The connection
+    <title>", and its text, never as a field; then the kind's fields (a running server's without the key: this page
+    connects to nothing) and the system prompt, then "Restore the saved values" (Alt+R; what it holds back, "The saved
+    values are back"), "Delete this connection" (Alt+D; removed at once, the page closed, "Removed <title>"), the
+    page's own button "Save" (Alt+S) and Cancel. Save checks the fields, saves, says "Saved <title>" and closes the
+    page; it does not connect. For the connection in use the system prompt goes from the next message ("...; its
+    system prompt goes from the next message"); what a connection or a server started for it was made with stays
+    until the next one, and that is said when the kind of server, the address, the program or the folder changed
+    ("...; the server runs as it was started until its next start", "...; the connection in use stays as it was until
+    you connect again"). A key kept for an address the connection no longer has, and no other saved connection has,
+    is forgotten ("...; the key of its old address is forgotten", CH-7.3); Delete this connection forgets it the same
+    way ("Removed <title>, its key forgotten").
+  - **The page a failure brings** (CH-2.3, CH-10.1) is the saved connection's, titled "Not connected" or "Not
+    started", its text the reason, its title not a field, the key empty; its own button saves and connects or starts
+    again. A replace, by a new page or by this page at another address, forgets the key of the address left as Save
+    does, said after the connection's words ("The key of the replaced connection's address is forgotten"). In the
+    window's recent actions, which a report's fuller form carries, a saved connection's page and the question before a
+    replace are written in fixed words ("A saved connection's page", "Replace a saved connection?"), never by the
+    title, and an item of Session, Saved connections by its number ("entry 36" past the 35th too).
+  - The kind's fields of a running server, page "Connect to a running server": the kind of server ("Choose which server
+    it is", the presets of CH-3.2; it names the server in the words and the status, and changes no other field), the
+    address ("Type the server's address", the kind's default for a new connection), the key (a hidden field of one
+    fixed name, "Type the server's key, or leave it empty for a key kept for this address or a server without one";
+    never saved with the connection, CH-7.3). Its button, "Connect" (Alt+O), saves the connection, then connects
+    (CH-2.2).
+  - The kind's fields of llama.cpp, page "Start llama.cpp's server": the server program ("Type the path of
+    llama-server.exe, or press Choose the server program") with the button "Choose the server program" (Alt+P, the
+    Windows file picker), the model folder ("Type the path of your model folder, or press Choose the model folder")
+    with the button "Choose the model folder" (Alt+F, the folder picker); a choice puts its path into the field,
+    "Chosen: <name>". Its button, "Start the server and connect" (Alt+S), saves the connection, then starts the server
+    (CH-10.1). The chat model is chosen once the server answers, from the models it lists (CH-2.2; reading the model
+    folder before a start would be a disk read on the window's thread), and kept with the connection; how many models
+    stay loaded is the settings' `modelsMax`, which no command sets.
+  - Before a page's button acts, what can be judged without the disk is said at its field and the page stays: a new
+    connection's title empty, too long or of a character a title cannot have; a system prompt too long; an address the
+    rule refuses (CH-7.2); a program or folder not typed, not a whole path with its drive, not on a drive of this
+    computer (a shared folder of the network, `\\host\share`, or a device path: "Type a path on a drive of this
+    computer, such as C:\llama: a shared folder of the network is not taken"; root rule 8: axChatLocal's own code
+    reaches no host but the server the user names, and the start's own check refuses such a path from the settings file
+    too, before the disk is asked), or a program that is no `.exe`. A path is saved whole in one spelling
+    (`LlamaServer.SavedPath`, `Path.GetFullPath`, no disk read): forward slashes and ".." are made plain.
+- CH-2.2 Connecting ("Go" in the code) asks the server for its models (the dialect's model list) within ten seconds. On
+  an answer: one model is taken as it is, several are offered as a list in the control area with the connection's
+  model, else the dialect's
+  default or the first selected; on a server without a model list (some llama.cpp builds serve one model and list
+  none) the model is the dialect's default or none. Then "Connected to <dialect>, model <model>" and the focus in the
+  message field. One Go at a time: a Go while the model list of the one before is on its way is refused, "Already
+  connecting".
 - CH-2.3 A failure says what happened in the server's own words where it gave some, in one notice: the address
   unreachable, the key refused (401 or 403: "The key was not accepted"), not a chat API at that address (404), a
-  timeout. The form comes back with what was typed, the key emptied. Built (2026-11-30): the form itself is the
-  notice, titled "Not connected", its text the failure, said with it; a kept key the server refused is forgotten, at
-  Go and, since the second look at C1 (L3), at a reply refused with 401 or 403 as well (`ChatKeys.Refused`). The
-  model list's own failures: no answer in ten seconds, the server unreachable, its answer broken off ("The server
+  timeout. The connection's page comes back as saved, the key emptied: titled "Not connected" (or "Not started" for
+  llama.cpp, CH-10.1), its text the failure, said with it, then "Change what is needed and press Connect again". A
+  kept key the server refused is forgotten, at Go and at a reply refused with 401 or 403 as well (`ChatKeys.Refused`).
+  So a saved connection opened with no page (Session, Saved connections, or the start) sends its kept key, if any,
+  without a question; when the server refuses it, or none is kept and the server needs one, its page comes back with
+  the reason and the key field, and the key typed there is sent with the page's button and kept once the server takes
+  it: the server's own refusal is what tells that a key is needed.
+  The model list's own failures: no answer in ten seconds, the server unreachable, its answer broken off ("The server
   closed its answer before its end"), and the window closing before the answer ("Cancelled before the server
-  answered"); none throws out of the request (L5).
-- CH-2.4 The connection is kept by a name, the dialect's and the address's host at first ("llama.cpp server,
-  localhost"), changeable in Session, Connections. A kept connection opens with no form. Session, Connect to... lists
-  them; Session, Connections edits and removes them. Built (2026-11-30, batch C2, `AxChatLocal.Core/Connections`): every
-  connection that answered is kept in the settings by its name with its dialect, address and model, never its key;
-  the same dialect and address again keeps its name and takes the new model, another of the same host gets a number
-  after the name ("llama.cpp server, 127.0.0.1 2"); the one used last is the settings' `lastConnection`. A connection
-  made in a run through axKit Tools is used and not kept, without a word, as a recent list leaves out what such a run
-  opens (`KeepRecent`; docs/axKit/mcp.md MC-7.0; the look at 6da8155d, L4: until then the settings' refusal was said
-  after the user's yes). Session,
-  Connect to lists the kept connections in the field's place, the one used last selected, and "A new connection: the
-  form" last; with none kept it is the form. Session, Connections lists them with their models; Enter on one opens
-  its form, the name to change ("Type the connection's name", selected so that what is typed replaces it; an empty name or one another connection has is
-  refused with why) with Save, and the button "Remove this connection" (its letter, Alt+R, from anywhere in the form), which removes it at once and closes the form. The address is changed by a new
-  connection, not here. The connection to the server axChatLocal starts is one of them, "llama.cpp server, started by
-  axChatLocal", kept without an address, since its port is new at every start (CH-10).
+  answered"); none throws out of the request.
+- CH-2.4 **A saved connection** (`AxChatLocal.Core/Connections`, `KeptConnection`) is kept in the settings by its
+  title with what its page shows: its kind (`started`), the kind of server, the address (a running server's), the
+  server program and the model folder (llama.cpp's), the system prompt (sealed, CH-5.1) and the model used last;
+  never its key. It is saved by its page's button alone, before the button connects or starts, whether or not the
+  server then answers (a new one added, or one of the same title replaced after the user's word, in its place; a
+  saved one's Save); there is no second store. A saved connection opened with no page (CH-1.3, Session, Saved
+  connections) is asked for its models with its kept key, and its kept model is taken at once when the server lists
+  it. The one used last is the settings' `lastConnection`, emptied when it is deleted. A connection that answered keeps its model with its saved connection and makes it the one used last; in a run through axKit Tools that is left out without a word,
+  as a recent list leaves out what such a run opens (`KeepRecent`; docs/axKit/mcp.md MC-7.0), and a page's button
+  there is refused by the settings door.
 - CH-2.4a **Another server never receives the conversation silently**:
   a connection to a server other than the one the conversation's messages went to from this window (`AddressRule.Same`:
   scheme, host, port and path, a last slash aside; the server axChatLocal starts is one server whatever its port), while
@@ -130,7 +210,7 @@ Non-goals:
   thread, and offered in the field's place with the model in use selected; Escape says "The model stays <model>".
   The choice is said and written into the conversation, "The model is now <model>, from the next message", with the
   caution for that model when the conversation has none for it (CH-6.1); the title, the status bar and F8 follow;
-  the kept connection takes the model, so that the next opening uses it when the server lists it. Session, Models
+  the saved connection takes the model, so that the next opening uses it when the server lists it. Session, Models
   offers the same as "Use it in this conversation" (CH-10.3).
 
 ### CH-3 Dialects: protocols in code, presets as data
@@ -153,7 +233,8 @@ Non-goals:
   it is for, where its key is found). The presets ship in the program: "llama.cpp server" (openai-chat,
   `http://127.0.0.1:9931`), "OpenAI-compatible" (openai-chat, no address), "Ollama" (ollama-chat,
   `http://localhost:11434`), "Anthropic" (anthropic-messages, `https://api.anthropic.com`). The user's own are files
-  in `Documents\axKit\axChatLocal\dialects` (AX-5.11), made and changed in Session, Connections, New dialect, or in axJSON.
+  in `Documents\axKit\axChatLocal\dialects` (AX-5.11), made and changed in axJSON; the page of a running server lists
+  them with the presets (CH-2.1).
 - CH-3.3 A dialect that does not read, or names a protocol axChatLocal does not have, is listed with why and cannot be
   chosen; nothing in a dialect is ever run, and a dialect names no program.
 - CH-3.1a The stream's lines as the standard ends them (2026-11-30, the second look at C1, L2): a CRLF, a line feed
@@ -211,14 +292,14 @@ Non-goals:
 ### CH-5 The history and the context
 
 - CH-5.1 The APIs remember nothing between requests: every message is sent with the whole conversation before it,
-  as the protocol shapes it, after the connection's system prompt (Session, Connections; empty at first). Built
-  (2026-11-30, batch C4): the system prompt is a field of a kept connection's form ("Type the system prompt, sent
-  first with every message on this connection; empty sends none", several lines, Ctrl+Enter saves), kept with the
-  connection in the settings (`KeptConnection.SystemPrompt`, 32768 characters at most), encrypted for the Windows
-  account (decided under the maintainer's strictest-policy words): the file holds it only as
-  `sealedSystemPrompt`, a DPAPI blob for its own purpose (`UserSecret` with a purpose), never in plain text, so
-  never in a `.bad` copy either; one this account cannot read is none. It goes first in every request from the next
-  message, of the connection in use too ("System prompt saved, sent from the next message").
+  as the protocol shapes it, after the connection's system prompt (empty at first). The system prompt is a field of
+  every connection's page (CH-2.1: "Type the system prompt, sent first with every message on this connection; empty
+  sends none", several lines, where Enter makes a new line and Ctrl+Enter presses the page's button), saved with the
+  connection by
+  that button (`KeptConnection.SystemPrompt`, 32768 characters at most), encrypted for the Windows account: the file
+  holds it only as `sealedSystemPrompt`, a DPAPI blob for its own purpose (`UserSecret` with a purpose), never in
+  plain text, so never in a `.bad` copy either; one this account cannot read is none. It goes first in every request
+  on the connection from the connection the button makes.
 - CH-5.2 When the server says the conversation is longer than the model takes, axChatLocal says so in one notice and
   offers to send it again without the oldest exchanges, saying how many would be left out; it never shortens a
   conversation without the user's word. Built (2026-11-30, batch C4): the protocol reads the server's words
@@ -242,7 +323,8 @@ Non-goals:
   connection's system prompt, which is always sent"). With nothing to leave out, or nothing that can fit, the
   failure says "The message alone is longer than the model takes: nothing earlier is left to leave out" (or "...:
   even without every earlier exchange"), with a system prompt "The system prompt and the message are longer than the
-  model takes: ... The system prompt is always sent: Session, Connections changes it" (`ContextShortening.NothingFits`).
+  model takes: ... The system prompt is always sent: Session, Change a saved connection changes it"
+  (`ContextShortening.NothingFits`).
   The server's words are taken only in the forms named (L7): a type or a code that says so, or a message that begins
   as llama.cpp's or the services' do, ASCII digits, a number past an int none. Accepted,
   the exchanges are marked (`Turn.LeftOut`), never sent again, stay in the conversation with " (not sent)" at the end
@@ -281,7 +363,7 @@ Non-goals:
   name>, model ..."), the caution for the model that wrote its replies (CH-6.1), its exchanges; then, connected, the
   line "It goes on with <dialect> at <host>, model ..." with that connection's caution and "Opened the conversation
   of ..., N exchanges; it goes on with <host>, model ...", with no question (CH-2.4a); not connected, "...; Session,
-  Connect to connects". A connection is never opened by itself (a conversation opened goes on in the same file). *A
+  Saved connections connects". A connection is never opened by itself (a conversation opened goes on in the same file). *A
   reply and an opening never overlap*: Open a conversation, Enter on one, and the opening's last step are each
   refused while a reply is coming ("A reply is still coming: Ctrl+I stops it first"); while an opening is read a
   message is refused ("A kept conversation is being opened: the message stays in the field"), and so are a second
@@ -322,8 +404,8 @@ Non-goals:
 
 - CH-7.1 axChatLocal is the third place where axKit's own code makes network requests (after the updater and the report
   sender): to the address of the connection the user chose, and nowhere else; no request is made before Go, and none
-  while the window is idle. Since batch C2 (2026-11-30) "Go" includes the opening of a kept connection (at the start,
-  the one used last, CH-1.3) and the Session commands that ask the server (Choose the model, Models, a load or an
+  while the window is idle. Since batch C2 (2026-11-30) "Go" includes the opening of a saved connection (at the
+  start, the one used last, CH-1.3, or from Session, Saved connections) and the Session commands that ask the server (Choose the model, Models, a load or an
   unload, whose end is watched once a second until it comes); the server axChatLocal starts is asked for its health every
   half second until it answers, then once for its models without the key, which it must refuse (CH-10.1, CH-10.6). Every request is the one HTTP client's (`AxKit.Core/AxKitHttp`) and carries its
   `Outside call` comment (B-17). `PRIVACY.md`, `README.md`, `docs/axKit/README.md`, `SECURITY.md`, AX-11.11 and
@@ -349,7 +431,7 @@ Non-goals:
   the certificate names: a missing issuer's certificate is not downloaded and revocation is not asked
   (`AxKitHttp.ForChat`; `AxKitHttpTests`), since those addresses are the server's to choose and not the rule's;
   a root certificate this computer does not have yet is not fetched either. *When*: an address written in numbers is judged as it is
-  typed (the form says the refusal, the focus in the address); a name is asked of Windows' resolver as each
+  typed (the page says the refusal, the focus in the address); a name is asked of Windows' resolver as each
   connection is made, and there alone, and a name the rule refuses comes back from the connection in the rule's own
   words (`AddressRule.AddressesFor`, which the window's client asks in its connect step with
   the request's scheme, so that no request connects to an address the rule did not take for that scheme at that
@@ -362,11 +444,15 @@ Non-goals:
   no redirect is followed, so that no request goes to an address the user did not give, and no cookie a server sets
   is kept or sent back (`AxKitHttp.ForChat`, one client a window).
 - CH-7.3 The key is kept for the Windows account alone (`AxKit.Core/UserSecret`, DPAPI), in a file of its own per
-  connection, never in a settings file, never written to the log, never shown again (the form shows "a key is kept;
-  type a new one to change it"), and never in a report (F4) or Copy diagnostics. The kept keys are read once, as the
-  form opens, off the window's thread (`ChatKeys.KeptNames`, the files this account can read), and the Key field's
-  name follows the address typed from them without a read at each key press; Go reads the key, keeps a new one and
-  forgets a refused one off the window's thread, as Forget the kept key does (root rule 3; the second look at C1, L4).
+  address, never in a settings file or a saved connection, never written to the log, never shown again, and never in a report
+  (F4) or Copy diagnostics. The key field of a running server's page has one fixed name, whatever the address ("Type
+  the server's key, or leave it empty for a key kept for this address or a server without one"), so that nothing on
+  the page changes under the user (CH-2.1); an empty field uses the key kept for the address, if any. Go reads the
+  key, keeps a new one once the server took it and forgets a refused one off the window's thread, as Forget the kept
+  key does (root rule 3). A key is forgotten with its connection: when a saved connection is deleted, replaced or
+  saved at another address, and no saved connection has its old address any more, that address's key is forgotten,
+  off the window's thread, and the words say so (CH-2.1; `Connections.KeyLeftBehind`), so that no key stays on disk
+  with no command that reaches it.
 - CH-7.4 The log holds numbers and fixed words only (a status code, a duration, a count of tokens), never a message,
   a reply, an address's path or query, or a key.
 - CH-7.5 **Nothing of the conversation leaves the window by axKit's own means** (`local-system.md` D1, D2; 2026-11-30,
@@ -387,16 +473,23 @@ Non-goals:
 
 ### CH-8 Menus, keys, texts, settings
 
-- CH-8.1 The bundle's menus (AX-9.1): Session (New conversation, Open a conversation, Connect to..., Connections,
-  Choose the model, Save conversation as text, Close), Context, Options (Speak replies, Show the model's thinking,
-  Keep conversations, the sounds), Window, axKit, Help. Built (2026-11-30, batch C2), Session: Connect to,
-  Connections, Choose the model, New conversation, Save conversation as text, Forget the kept key; then the server
-  axChatLocal starts (CH-10): Start the server, Stop the server, Models, Choose the server program, Choose the model
-  folder, Safety, on F7, the bundle's read in full, and Block the server's traffic (both CH-10.6); then Exit. Batch C4 (CH-5.3): Open a conversation after New conversation, and in Options, Keep conversations (a check item) and Keep conversations for after Show the model's thinking; Delete in Open a conversation's list is `AxChatLocalKeys.RemoveKept`.
+- CH-8.1 The bundle's menus (AX-9.1): Session, Context, Options, Window, axKit, Help. Session: Saved connections (a
+  submenu that connects to one at once), A new connection, Change a saved connection (CH-2.1: where every connection is
+  made, changed and deleted), Choose the model, New conversation, Open a
+  conversation, Save conversation as text, Forget the kept key; then the server axChatLocal starts (CH-10): Start the
+  server, Stop the server, Models, Safety, on F7, the bundle's read in full, and Block the server's traffic (both
+  CH-10.6); then Exit. Options: Speak replies, Show the model's thinking, Keep conversations (a check item) and Keep
+  conversations for (CH-5.3), the sounds. Delete in Open a conversation's list is `AxChatLocalKeys.RemoveKept`. The
+  server program and the model folder are fields of a llama.cpp connection's page, with their pickers there, and no
+  command of their own.
 - CH-8.2 Every key in `AxChatLocalKeys`, one table (AX-8); the conversation's keys are the conversation window's own and
   the same as axClaude's wherever they do the same thing.
-- CH-8.3 Settings in `%APPDATA%\AxKit\axChatLocal.json` (the connections by name, dialect, address, model and system prompt; the
-  options, Keep conversations and Keep conversations for among them); the keys and the conversations elsewhere, as above.
+- CH-8.3 Settings in `%APPDATA%\AxKit\axChatLocal.json`: the saved connections (`connections`, CH-2.4: by title, with
+  the kind, the kind of server, the address, the server program and the model folder, the model and the sealed system
+  prompt), the connection used last (`lastConnection`), how many models the router keeps loaded (`modelsMax`, CH-10),
+  and the options, Keep conversations and Keep conversations for among them; the keys and the conversations
+  elsewhere, as above. Nothing else of a connection is a setting of its own: a connection's page is the one place it
+  is changed.
 
 ### CH-9 Tests
 
@@ -430,19 +523,36 @@ Non-goals:
   recordings joined by `+` in the address (`/models/reply-short+too-long+reply-short`) answers the address's chat
   requests in turn, the last for every one after it; scripts 10 (Keep conversations turned on, a reply kept in a file
   that holds no word of it, Open a conversation lists it and goes on, Delete with its question) and 11 (the
-  shortening offered from the recording `too-long`, accepted, declined, and with nothing to leave out); script 07
-  gives a connection its system prompt. The kept files of a script are in its own home's `Documents\axKit`.
+  shortening offered from the recording `too-long`, accepted, declined, and with nothing to leave out). The kept files
+  of a script are in its own home's `Documents\axKit`. The commands of CH-2.1: script 01 takes a new
+  connection's two steps at a first start to a running server, Fill from a saved connection disabled, connects again
+  from Session, Saved connections, and goes back with Escape one step at a time; 07 opens a saved connection by its
+  title, from the menu and from the command palette, opens one's page filled from it with its title in the heading,
+  restores an edit, saves a system prompt with Save without connecting, fills a new connection from a saved one, asks
+  before it replaces one of its title (Continue editing, then Replace it), and deletes one; 12 fills a new llama.cpp
+  connection from a saved one, starts the server with its button and ends connected, the message field taking typing,
+  then hears a start refused from the menu and a page come back with the reason. A script gives its saved connections
+  in the settings it writes, a llama.cpp one with the stand-in's path.
 
 ### CH-10 The llama.cpp server axChatLocal starts (batch C2, 2026-11-30; `local-system.md` section 4)
 
 - CH-10.1 **The launcher.** llama.cpp is an outside program the user installs; its program (`llama-server.exe`) and
-  the folder of model files are the user's choices, Session, Choose the server program (the Windows file picker; a
-  program that is not an `.exe` is refused, since a script's arguments would be read again by a command interpreter)
-  and Session, Choose the model folder (the folder picker), asked for by Session, Start the server when none is
-  chosen. Both are settings, so neither is ever run for axKit Tools (docs/axKit/mcp.md MC-7.0; the second look at
-  c48220bd, L6); the user's own pick is kept and said, and a pick inside a start the user allowed for a tool is
-  refused by the settings door, said once, and the start goes no further ("Not started: no server program is
-  chosen"). Stop the server ends a program and its model processes; since round 2 of the lock-down (2026-12-03) it
+  the folder of model files are fields of a llama.cpp connection's page (CH-2.1), typed or chosen with its buttons
+  Choose the server program (the Windows file picker) and Choose the model folder (the folder picker). A program that
+  is not an `.exe` is refused, since a script's arguments would be read again by a command interpreter. The page's
+  button Start the server and connect saves the connection through the settings door, so that nothing of it is ever
+  saved for axKit Tools (docs/axKit/mcp.md MC-7.0), then starts the server of that connection. Session, Start the
+  server starts the connection used last when it is llama.cpp's, else the first llama.cpp connection, else opens a new
+  llama.cpp connection's page. One server runs at a time: a start for another connection while one runs is refused,
+  "llama.cpp's server runs for the connection <title>: Session, Stop the server first", on the page that asked (from
+  the menu, a refusal alone); a page that saved another program or model folder under the running server's title
+  (a replace) brings its page back too, "llama.cpp's server runs as it was started: Session, Stop the server first",
+  since the server running is not the one it asked for. A start that comes to nothing (the program or the folder not there, "No program is at
+  the server program's path", "No folder is at the model folder's path"; a refusal of the program's options; a server
+  stopped at a check; its model list failed) brings the connection's page back, titled "Not started", its text the
+  reason. A server that ends by itself is said, "llama.cpp's server ended by itself, <code>. Session, Start the server
+  starts it again", with "Not connected: Session, Saved connections or A new connection connects" after it when no
+  connection is left. Stop the server ends a program and its model processes; since round 2 of the lock-down (2026-12-03) it
   is never run by an AI tool at all (MC-4.6), and neither is Forget the kept key: only the user stops the server or
   forgets a key. A tool's run of Send asks first and names the message it would send (MC-7.3a), and Quote this line
   into the message is asked as an act, since it puts text in the field that the next Enter sends.
@@ -484,14 +594,14 @@ Non-goals:
   let axChatLocal read whether its port listens on this computer alone"), and a
   request without the key is refused ("llama.cpp's server was stopped before its key was sent: it did not refuse a
   request without the key"). Then axChatLocal connects to it as Go connects, with its key, over plain http on 127.0.0.1,
-  and keeps the connection "llama.cpp server, started by axChatLocal" (CH-2.4). The start is an `Outside call, program,
+  and keeps the chat model with the saved connection it started for (CH-2.4). The start is an `Outside call, program,
   llama-server` (`outside-calls.md`).
 - CH-10.2 **The option check.** Before each start the program's `--help` is read once (15 seconds at most) and the
   start refused, with the reason in a notice "Not started", when an option axChatLocal passes is not in it: "This
   llama-server does not know the option --x, which axChatLocal starts it with to keep it on this computer. axChatLocal was
   tested with build b12810; a build of that age or newer is needed" (`LlamaServer.Missing`, tested against the help
-  of b12810). The other refusals say what to choose again: no program, a program or a folder no longer there, a key
-  that cannot be kept, no free port, the ports in use not read from Windows.
+  of b12810). The other refusals, each on the connection's page "Not started": no program, a program or a folder not at
+  its path, no free port, the ports in use not read from Windows.
 - CH-10.3 **Model management** (Session, Models), at any connection to llama.cpp's router: the models of
   `GET /models` in the field's place, each with its state ("not loaded", "loading", "loaded", "idle" (the router's `sleeping`), "failed to
   load"), the model of the conversation selected; Enter on one offers "Load it" (or "Unload it" for one loaded,
@@ -507,11 +617,12 @@ Non-goals:
 - CH-10.4 **The preset** (`--models-preset`) is written by axChatLocal at each start from the user's choices, never by
   hand (`ModelPreset`, `%APPDATA%\AxKit\axChatLocal-models.ini`): `version = 1` and a section for the chat model, named as
   the router names its file so that the router lists it once, with `model = <its file>` and `load-on-startup = true`.
-  The chat model is the model last chosen on the server axChatLocal started (at its connection or Choose the model). No
+  The chat model is the model last chosen on the connection's server (at its connection or Choose the model), kept
+  with the saved connection. No
   other key is ever written, and a name or a file with a line end, a bracket, an equals sign or a semicolon is
   refused.
 - CH-10.5 **What is heard**, through the window's announcements with the bundle's kinds of event (root rule 13; no new
-  kind, no new sound): "Starting llama.cpp's server" (Busy), then the connection as Go's (Ready); "llama.cpp's server is
+  kind, no new sound): "Starting llama.cpp's server for <title>" (Busy), then the connection as Go's (Ready); "llama.cpp's server is
   stopped" (Done); "... ended by itself" (ProgramEnded); "Loading <model>" (Busy), "<model> is loaded" and "is
   unloaded" (Done); a refusal or a failure (Failed, the notice's sound where a notice shows); a server stopped at a
   check of its start, "llama.cpp's server was stopped ..." (Failed), and Session, Safety (Said).
@@ -521,7 +632,10 @@ Non-goals:
   (CH-10.1), and what keeps the server's program itself from the network is Windows Firewall. There is no approval
   of the program's files by hash, no start from held files, and no watchdog (each was built in the days before and
   taken out; git has them). *Session, Block the server's traffic* shows, in a notice, the exact command of an
-  outbound Windows Firewall block for the server program chosen, which covers its model processes too (the same
+  outbound Windows Firewall block for the server program (the program the running server was started with, kept in
+  the window's memory, whatever has become of its connection since, changed, replaced or deleted; with none running,
+  the program of the connection used last when it is llama.cpp's, else of the first llama.cpp connection;
+  `Connections.ProgramNamed`; Session, Safety names the same program), which covers its model processes too (the same
   file): `New-NetFirewallRule -DisplayName "axKit: axChatLocal's server" -Direction Outbound -Action Block -Program '<the
   program's path>' -RemoteAddress 0.0.0.0-127.0.0.0,127.0.0.2-255.255.255.255,::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`
   (the path in single quotes, every quote PowerShell ends such a string at doubled: the apostrophe and the
@@ -530,8 +644,8 @@ Non-goals:
   nothing of it; the notice says that Windows Firewall must be on, that Session, Safety says whether a rule is there,
   and that a program at another path needs the rule again. The rule leaves 127.0.0.1 and ::1 out of the block, so
   that the router reaches its model processes and answers axChatLocal whether or not Windows applies an outbound rule to
-  loopback traffic. With no program chosen it says "No server program is chosen yet: Session, Choose the server
-  program first". *Session, Safety* (F7, the bundle's read in full, a key of `AxChatLocalKeys`) says on demand, each fact
+  loopback traffic. With no program given it says "No server program is chosen yet: Session, A new connection
+  makes a llama.cpp connection with it, then the rule is shown for it". *Session, Safety* (F7, the bundle's read in full, a key of `AxChatLocalKeys`) says on demand, each fact
   read as it is asked, off the window's thread, and true when said: (1) "llama.cpp's server is running and listens on
   this computer alone, 127.0.0.1" (Windows' table of listening ports, as at the start), or "No server started by
   axChatLocal is running" (or, should the table say otherwise, that its port does not listen on this computer alone and
@@ -872,8 +986,10 @@ hands its `ChatEvent`s to a model of the shared kind, and the window reads the m
   CH-3.2, CH-3.3), the protocols (`OpenAiChat`, `AnthropicMessages`, `OllamaChat`: a request from a `Conversation`,
   a stream line read into `ChatEvent`s, a model list, an error), `StreamLines` (Server-Sent Events and one object a
   line, read from bytes as they come), `ChatEvent` (CH-3.4), `Conversation` (the turns, the shortening of CH-5.2,
-  the file of CH-5.3), `Connections` (the settings' side), `AddressRule` (CH-7.2).
-- `src/AxChatLocal` (the window): `ChatForm` on `ConversationForm`, the connection form, the request run off the UI
+  the file of CH-5.3), `Connections` (the saved connections, the settings' side), `ConnectionKinds` (the kinds of
+  connection of CH-2.1, one table), `AddressRule` (CH-7.2).
+- `src/AxChatLocal` (the window): `ChatForm` on `ConversationForm`, the Session commands of the saved connections and
+  the connections' pages, the request run off the UI
   thread through `AxKitHttp` with its cancellation, the events posted to the window and batched as axClaude's
   frames are (AX-7, rule 3).
 - Shared pieces that move on this second use, one per commit (root rule 4): the Markdown made plain
@@ -893,7 +1009,7 @@ the presets are `Dialects`, records in the code, the user's dialect files waitin
 the shared `Utterance`. Batch C2 (2026-11-30) added the one place of llama.cpp's server (root rule 12): `LlamaServer`
 (the arguments, the option check, the clean environment, the port and the key), `ServerProcess` (the child in its
 job, its help, its key file), `ModelPreset` (the preset), `RouterModels` and `RouterRun` (the router's words and its
-four requests), and `Connections` (the kept connections); the window's parts are `ChatForm.Server.cs` and
+four requests), and `Connections` (the saved connections, with `ConnectionKinds`); the window's parts are `ChatForm.Server.cs` and
 `ChatForm.Connections.cs`.
 
 ## 6. Design decisions
@@ -948,7 +1064,13 @@ listens on this computer alone, and F7 saying that and the state of the Windows 
 this computer and the local network alone, plain http to this computer alone and https by Windows' own verdict to
 the network, with no certificate, question or pin of axChatLocal's own (CH-7.2); kept conversations as one encrypted file each, opened on the connection in use, with no
 keyed mark, no hold between windows and no migration (CH-2.4a, CH-5.3); scripts 09 and 12 gone with what they
-played. CH-11, the Claude Code connection, is written (2026-12-01, S-0 of `claude-code-source.md`
+played. **Saved connections**: Session, Saved connections connects to one at once, A new connection takes the kind
+and then its page (filled from a saved one at the user's press, a title saved already asked about), Change a saved
+connection opens one's page, whose Save connects to nothing, and a title never changes (CH-2.1, CH-2.4), in place of
+the connection form,
+Session, Connect to, Session, Connections and the Session commands Choose the server program and Choose the model
+folder; a llama.cpp connection starts the server from its page, and the settings hold no connection outside the
+saved ones; script 12 is the llama.cpp connection's. CH-11, the Claude Code connection, is written (2026-12-01, S-0 of `claude-code-source.md`
 section 4) and not built; its open points CH-11.O1 to CH-11.O9 wait for the maintainer. Left: Ctrl+Up and Ctrl+Down for the messages sent
 (CH-4.1), the user's own dialects (CH-3.2), the entry of llama.cpp in `tools/upstream.ps1`. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`. The local system around it (model management, collections of records, the intake check, the custody record), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`; the order of the work is `docs/axKit/road-to-6.md`. The build, in stages, each with its tests and checks: (1) `AxChatLocal.Core` with the
 openai-chat protocol and its recordings from a real llama.cpp server; (2) the window with one connection made in the

@@ -1,0 +1,120 @@
+# Workflow: Start llama.cpp's server from a new connection
+# axChatLocal: a new connection's two steps, the kind llama.cpp on this computer and its page, filled from a saved
+# connection; the page's button Start the server and connect saves the new connection, starts the server and connects,
+# and the window ends at rest, the message field taking typing. A server running for another connection is refused
+# from the menu and brings a page back with the reason; a start that comes to nothing brings its page back with the
+# reason (docs/axChatLocal/SPEC.md CH-2.1, CH-10.1; its nvda-test-plan.md section 6). The program is the runner's
+# stand-in of llama-server, written into the saved connection, so no picker opens; another new connection is given a
+# path where nothing is.
+# Needs: tools/AxAutomate's stand-in of llama-server (tools/LlamaStandIn), which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Llama stand-in
+mkdir models
+mkdir home\AxKit
+file models\qwen2.5-0.5b-instruct-q4_k_m.gguf not a model
+run echo {"checkForUpdates": false, "connections": [{"name": "Stand-in llama", "started": true, "serverProgram": "%AXKIT_LLAMA_STANDIN:\=\\%", "modelsFolder": "%CD:\=\\%\\models"}]}> home\AxKit\axChatLocal.json
+
+start chatlocal
+# CH-1.3: a connection saved, none used last: a new connection's kinds, on the first.
+expect focus Choose the kind of connection
+expect focus llama.cpp on this computer, started by axChatLocal
+
+# Goal: Start llama.cpp's server from a new connection
+# The kind, Fill from a saved connection, the page's button; a list or a page that came by itself holds its Enter for
+# a moment (bundle AX-6.4).
+wait 1100
+keys enter
+expect state "notice":"Start llama.cpp's server"
+expect focus "name":"Type a title for this connection","role":"Text","value":"llama.cpp on this computer"
+keys alt+l
+expect focus Fill from a saved connection
+expect focus Stand-in llama
+wait 1100
+keys enter
+expect said Filled from Stand-in llama
+expect focus "value":"llama.cpp on this computer"
+wait 1100
+keys enter
+expect said Starting llama.cpp's server
+expect state "notice":null
+expect focus Choose the model
+
+# Check: The model chosen, the window rests in the message field
+expect list qwen2.5-0.5b-instruct-q4_k_m
+keys end
+wait 1100
+keys enter
+expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
+expect focus "name":"Message"
+expect state Ready
+type hello
+expect focus "value":"hello"
+keys ctrl+a
+keys delete
+
+# Check: The new connection was saved by the press
+expect commands "2. llama.cpp on this computer, Session, Saved connections"
+
+# Check: A server running for another connection is refused from the menu
+# CH-10.1: one server runs at a time.
+menu 1. Stand-in llama
+expect said llama.cpp's server runs for the connection llama.cpp on this computer: Session, Stop the server first
+
+# Check: A page that replaces the running server's connection with another program is told the server runs as it was started
+# CH-10.1: the server running is not the one the page asked for; connecting to it would say nothing of that.
+do A new connection...
+expect focus Choose the kind of connection
+wait 1100
+keys enter
+expect state "notice":"Start llama.cpp's server"
+type llama.cpp on this computer
+keys tab
+type C:\axkit-nothing-here\llama-server.exe
+keys tab tab
+keys ctrl+a
+type C:\axkit-nothing-here
+wait 1100
+keys enter
+expect state "notice":"A connection named llama.cpp on this computer is saved already. Replace it?"
+wait 1100
+keys enter
+expect said llama.cpp's server runs as it was started: Session, Stop the server first
+expect state "notice":"Not started"
+wait 1100
+keys escape
+expect said Still connected as before
+
+# Check: A new connection whose server cannot start while another runs brings its page back with the reason
+# CH-2.1, CH-10.1: its button saves it first; the page comes back saying which connection's server runs; Escape leaves.
+do A new connection...
+expect focus Choose the kind of connection
+wait 1100
+keys enter
+expect state "notice":"Start llama.cpp's server"
+expect focus "name":"Type a title for this connection","role":"Text","value":"llama.cpp on this computer 2"
+keys tab
+expect focus "name":"Type the path of llama-server.exe, or press Choose the server program","role":"Text","value":""
+type C:\axkit-nothing-here\llama-server.exe
+keys tab
+expect focus Choose the server program
+keys tab
+expect focus "name":"Type the path of your model folder, or press Choose the model folder"
+type C:\axkit-nothing-here
+wait 1100
+keys enter
+expect said llama.cpp's server runs for the connection llama.cpp on this computer: Session, Stop the server first
+expect state "notice":"Not started"
+wait 1100
+keys escape
+expect said Still connected as before
+
+# Check: A start that comes to nothing brings the page back with the reason
+# CH-10.1: the program is looked for off the window's thread at the start; the page returns, its connection as saved.
+do Stop the server
+expect said llama.cpp's server is stopped
+menu 3. llama.cpp on this computer 2
+expect said No program is at the server program's path
+expect state "notice":"Not started"
+expect focus axkit-nothing-here
+wait 1100
+keys escape
+expect said Not connected

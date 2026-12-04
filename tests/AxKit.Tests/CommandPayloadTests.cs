@@ -321,6 +321,7 @@ public class CommandPayloadTests
         ("src/AxCalc/CalcForm.cs", "&Binary"), // S, the same
         ("src/AxCalc/CalcForm.cs", "&Octal"), // S, the same
         ("src/AxCalc/CalcForm.cs", "Clear &history..."), // R, asked again by its own question
+        ("src/AxChatLocal/ChatForm.Connections.cs", "&No saved connections"), // P, a saved connection by its title, which connects or starts the user's chosen program
         ("src/AxChatLocal/ChatForm.cs", "&Save conversation as text..."), // FW, the Windows picker
         ("src/AxChatLocal/ChatForm.cs", "S&tart the server"), // P, the user's chosen program
         ("src/AxClaude/MainForm.Ui.cs", "&New session..."), // P, a form the user fills

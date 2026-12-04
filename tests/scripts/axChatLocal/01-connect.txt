@@ -1,23 +1,39 @@
 # Workflow: Connect to a model on a local server
-# axChatLocal: the connection form at the start, Go, the model the server lists taken (docs/axChatLocal/SPEC.md CH-2; its
-# nvda-test-plan.md section 1).
+# axChatLocal: at a first start, with nothing saved, a new connection's two steps, the kind and its page; Connect saves
+# the connection and the model the server lists is taken; Session, Saved connections connects to it again at once
+# (docs/axChatLocal/SPEC.md CH-2; its nvda-test-plan.md section 1).
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39931
 file home\AxKit\axChatLocal.json {"checkForUpdates": false}
 
 start chatlocal
 
-# Goal: Connect to llama.cpp's server
-# CH-2.1: the form opens by itself, on the Dialect list, llama.cpp's server chosen and its address filled in.
-expect state "notice":"Connect"
-expect state Connect to a chat server on this computer or your local network
-expect focus Choose the kind of server
-keys tab
+# Check: At a first start, the kinds and then a running server's page
+# CH-2.1: with nothing saved, the kinds of connection in the field's place, on the first; a list that came by itself
+# holds its Enter for a moment (bundle AX-6.4). The page: the title of a new connection selected, the address the
+# kind's default.
+expect focus Choose the kind of connection
+expect focus llama.cpp on this computer, started by axChatLocal
+keys down
+expect focus A server that is already running
+wait 1100
+keys enter
+expect state "notice":"Connect to a running server"
+expect focus "name":"Type a title for this connection","role":"Text","value":"A running server"
+keys tab tab
 expect focus "value":"http://127.0.0.1:9931"
 # The stand-in's address names the recordings it answers with: the model list, then the short reply.
 keys ctrl+a
 type http://127.0.0.1:39931/models/reply-short
-# A form that opened by itself holds its Enter for a moment (bundle AX-6.4).
+
+# Check: Fill from a saved connection is disabled while none of the kind is saved
+# CH-2.1: decided as the page opens; Tab passes it, from the system prompt to the page's own button.
+keys tab tab tab
+refuse focus ll from a saved connection
+expect focus "role":"PushButton","value":"C&onnect"
+
+# Goal: Connect to a server that is already running
+# The page's button saves the connection, then connects.
 wait 1100
 keys enter
 # CH-2.2: one model listed is taken; the words, the focus in the message field, the model in the title.
@@ -43,27 +59,48 @@ keys f8
 expect said llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
 
 # Goal: Connect again from the menu
-# Session, Connect to (CH-2.4): the connection that answered is kept by its name and listed, selected; Enter opens it.
-do Connect to...
-expect focus Connect to
-expect focus llama.cpp server, 127.0.0.1
-wait 1100
-keys enter
-expect said Opening llama.cpp server, 127.0.0.1
+# Session, Saved connections (CH-2.1): the connection Connect saved, by its title; choosing it connects at once.
+expect commands "1. A running server, Session, Saved connections"
+menu 1. A running server
+expect said Opening A running server
 expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
 
-# Check: The form of a new connection starts with the last connection's address
-# The last row of Session, Connect to is the form.
-do Connect to...
-expect focus Connect to
-keys end
-expect focus A new connection: the form
+# Check: Escape goes back one step at a time
+# CH-2.1, the locked flow: a new connection's page to the kinds, the kinds out; a saved connection's page to the list
+# of saved ones, the list out; nothing saved.
+do A new connection...
+expect focus Choose the kind of connection
+keys down
 wait 1100
 keys enter
-expect state "notice":"Connect"
-keys tab
-expect focus "value":"http://127.0.0.1:39931/models/reply-short"
+expect state "notice":"Connect to a running server"
+type Changed and not saved
+wait 1100
+keys escape
+expect state "notice":null
+expect focus Choose the kind of connection
 wait 1100
 keys escape
 expect said Still connected as before
-expect state "notice":null
+do Change a saved connection...
+expect focus Change a saved connection
+expect focus A running server
+wait 1100
+keys enter
+expect state "notice":"The connection A running server"
+wait 1100
+keys escape
+expect focus Change a saved connection
+wait 1100
+keys escape
+expect said Still connected as before
+refuse commands Changed and not saved
+
+# Check: The page Session, Start the server opens with no llama.cpp connection saved is left by Escape
+# CH-2.1, the locked flow: no list of kinds came before it, so Escape leaves, saving nothing.
+do Start the server
+expect state "notice":"Start llama.cpp's server"
+wait 1100
+keys escape
+expect said Still connected as before
+refuse focus Choose the kind of connection

@@ -109,7 +109,7 @@ public static class ContextShortening
     {
         var what = systemPrompt.Trim().Length > 0 ? "The system prompt and the message are" : "The message alone is";
         var why = exchangesSent ? "even without every earlier exchange" : "nothing earlier is left to leave out";
-        var shorten = systemPrompt.Trim().Length > 0 ? ". The system prompt is always sent: Session, Connections changes it" : string.Empty;
+        var shorten = systemPrompt.Trim().Length > 0 ? ". The system prompt is always sent: Session, Change a saved connection changes it" : string.Empty;
         return $"{what} longer than the model takes: {why}{shorten}";
     }
 

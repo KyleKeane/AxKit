@@ -65,7 +65,7 @@ public abstract partial class AxKitForm
             _noticeWhilePutAway = true;
         }
 
-        Recent.Add(RecentActionKind.Notice, notice.Title, DateTime.UtcNow);
+        Recent.Add(RecentActionKind.Notice, notice.Recorded ?? notice.Title, DateTime.UtcNow);
         if (notice.Unprompted && !notice.Silent && NoticeChime)
         {
             // The notice says which kind of event it is (Notice.Kind); each of the two has the notice sound today,
@@ -353,8 +353,10 @@ public abstract partial class AxKitForm
     /// what to say: the focus goes there with the edge sound, and the form stays open. Like every notice it holds its
     /// Enter, Escape and Ctrl+Enter for a moment (what is typed goes in), unless <paramref name="byUser"/>: a form the
     /// user's own command opened at once (<see cref="Notice.ByUser"/>; <c>NoticeHoldTests</c> lists the callers).
+    /// <paramref name="recorded"/>: the form's name in the recent actions when the title holds a name of the user's own
+    /// (<see cref="Notice.Recorded"/>).
     /// </summary>
-    protected internal void ShowForm(string title, string text, FormControls controls, string button, Action act, Func<(Control Field, string Said)?>? missing = null, Action? cancelled = null, bool sayText = false, bool byUser = false)
+    protected internal void ShowForm(string title, string text, FormControls controls, string button, Action act, Func<(Control Field, string Said)?>? missing = null, Action? cancelled = null, bool sayText = false, bool byUser = false, string? recorded = null)
     {
         // TP-5.5: the templates on Shift+F10 in its text fields, in an app whose templates have a check; off until
         // NVDA is heard reading the menu (three passes of 2026-11-24 heard nothing open), so that a form's field keeps
@@ -371,6 +373,7 @@ public abstract partial class AxKitForm
         ])
         {
             Custom = controls,
+            Recorded = recorded,
             KeyLine = !controls.EnterMakesNewLine,
             Accepts = missing is null ? null : () =>
             {

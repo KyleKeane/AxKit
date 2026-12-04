@@ -24,31 +24,11 @@ public static class ChatKeys
     /// <summary>The file of an address's key.</summary>
     public static string FileFor(string folder, Uri address) => Path.Combine(folder, NameFor(address));
 
-    /// <summary>The name of an address's key file, without its folder: pure, so that the form names its Key field as the address is typed without reading the disk.</summary>
+    /// <summary>The name of an address's key file, without its folder: a hash of the address, so that the name says nothing of it.</summary>
     public static string NameFor(Uri address)
     {
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(address.AbsoluteUri.TrimEnd('/').ToLowerInvariant()));
         return Convert.ToHexString(hash, 0, 16).ToLowerInvariant() + ".key";
-    }
-
-    /// <summary>
-    /// The names of the key files kept (<see cref="NameFor"/>) that this Windows account can read, read once as the
-    /// connection form opens, off the window's thread (root rule 3), so that the form says whether a key is kept for
-    /// the address typed without a read at each key press; empty when the folder is not there or cannot be read.
-    /// </summary>
-    public static IReadOnlySet<string> KeptNames(string folder)
-    {
-        try
-        {
-            return Directory.Exists(folder)
-                ? Directory.GetFiles(folder, "*.key").Where(file => UserSecret.Unprotect(File.ReadAllText(file).Trim(), Purpose) is not null)
-                    .Select(file => Path.GetFileName(file).ToLowerInvariant()).ToHashSet(StringComparer.Ordinal)
-                : new HashSet<string>();
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return new HashSet<string>();
-        }
     }
 
     /// <summary>The key kept for the address; null when none is, or the file is not this account's.</summary>

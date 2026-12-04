@@ -168,12 +168,16 @@ public static class LlamaServer
     public static bool IsAllowed(string name) =>
         AllowedNames.Contains(name, StringComparer.OrdinalIgnoreCase) || name.StartsWith(ProcessorPrefix, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Why the program the user chose cannot be started, or null: it must be there and be a program (<c>.exe</c>), never a script, whose arguments a command interpreter would read again.</summary>
+    /// <summary>
+    /// Why the program of a llama.cpp connection cannot be started, or null: it must be there and be a program
+    /// (<c>.exe</c>), never a script, whose arguments a command interpreter would read again. Said on the connection's
+    /// page, which the start brings back with it.
+    /// </summary>
     public static string? ProgramProblem(string program)
     {
         if (program.Trim().Length == 0)
         {
-            return "No llama-server program is chosen: Session, Choose the server program";
+            return "No server program is given";
         }
 
         if (!IsProgramFile(program))
@@ -181,7 +185,13 @@ public static class LlamaServer
             return NotAProgram;
         }
 
-        return File.Exists(program) ? null : "The server program is not there any more: Session, Choose the server program";
+        // A settings file written by hand is held to the page's rule before the disk is asked: no host is reached.
+        if (!OnADrive(program))
+        {
+            return NotOnADrive;
+        }
+
+        return File.Exists(program) ? null : "No program is at the server program's path";
     }
 
     /// <summary>The refusal of a program that is no <c>.exe</c>.</summary>
@@ -191,11 +201,74 @@ public static class LlamaServer
     public static bool IsProgramFile(string program) =>
         string.Equals(Path.GetExtension(program), ".exe", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Why the model folder cannot be used, or null.</summary>
+    /// <summary>Why the model folder of a llama.cpp connection cannot be used, or null; said on the connection's page.</summary>
     public static string? FolderProblem(string folder) =>
-        folder.Trim().Length == 0 ? "No model folder is chosen: Session, Choose the model folder"
+        folder.Trim().Length == 0 ? "No model folder is given"
+        : !OnADrive(folder) ? NotOnADrive
         : Directory.Exists(folder) ? null
-        : "The model folder is not there any more: Session, Choose the model folder";
+        : "No folder is at the model folder's path";
+
+    /// <summary>A path as typed on the page of llama.cpp (CH-2.1): the spaces round it and the quotes of Explorer's Copy as path taken off.</summary>
+    public static string TypedPath(string text) => text.Trim().Trim('"').Trim();
+
+    /// <summary>
+    /// A path as the page saves it (CH-2.1): <see cref="TypedPath"/> made whole by <see cref="Path.GetFullPath(string)"/>,
+    /// which reads no disk, so that forward slashes and ".." become the one spelling the start and Session, Safety
+    /// look for; a path that is not whole, or that Windows cannot read as a path, is kept as typed for its field's check.
+    /// </summary>
+    public static string SavedPath(string text)
+    {
+        var typed = TypedPath(text);
+        if (typed.Length == 0 || !Path.IsPathFullyQualified(typed))
+        {
+            return typed;
+        }
+
+        try
+        {
+            return Path.GetFullPath(typed);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return typed;
+        }
+    }
+
+    /// <summary>
+    /// Whether a path is on a drive of this computer by its spelling, "C:\...", and so never a shared folder of the
+    /// network (<c>\\host\share</c>) or a device path (<c>\\?\</c>, <c>\\.\</c>): the start and its checks read the
+    /// program and the folder, and axChatLocal's own code reaches no host but the server the user names (root rule 8).
+    /// </summary>
+    public static bool OnADrive(string path) =>
+        path.Length >= 3 && char.IsAsciiLetter(path[0]) && path[1] == ':' && path[2] == '\\';
+
+    /// <summary>The refusal of a path that is not on a drive of this computer.</summary>
+    public const string NotOnADrive = "Type a path on a drive of this computer, such as C:\\llama: a shared folder of the network is not taken";
+
+    /// <summary>
+    /// Why the program typed on the page of llama.cpp cannot be taken, judged without reading the disk (root rule 3),
+    /// or null: something is typed, a whole path on a drive of this computer, a program (<c>.exe</c>). Whether it is
+    /// there is the start's check (<see cref="ProgramProblem"/>), off the window's thread.
+    /// </summary>
+    public static string? ProgramTypedProblem(string text)
+    {
+        var program = TypedPath(text);
+        return program.Length == 0 ? "Type the path of llama-server.exe, or press Choose the server program"
+            : !IsProgramFile(program) ? NotAProgram
+            : !Path.IsPathFullyQualified(program) ? "Type the whole path of llama-server.exe, with its drive, such as C:\\llama\\llama-server.exe"
+            : !OnADrive(SavedPath(program)) ? NotOnADrive
+            : null;
+    }
+
+    /// <summary>Why the model folder typed on the page of llama.cpp cannot be taken, judged without reading the disk, or null: something is typed, a whole path on a drive of this computer.</summary>
+    public static string? FolderTypedProblem(string text)
+    {
+        var folder = TypedPath(text);
+        return folder.Length == 0 ? "Type the path of your model folder, or press Choose the model folder"
+            : !Path.IsPathFullyQualified(folder) ? "Type the whole path of your model folder, with its drive, such as C:\\models"
+            : !OnADrive(SavedPath(folder)) ? NotOnADrive
+            : null;
+    }
 
     /// <summary>A port of <see cref="FirstPort"/> to <see cref="LastPort"/> that <paramref name="used"/> does not hold, from <paramref name="random"/>; 0 when every one is taken.</summary>
     public static int FreePort(IReadOnlySet<int> used, Random random)

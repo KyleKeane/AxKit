@@ -102,5 +102,5 @@ public static class FirewallRule
         + "The command: " + Command(program);
 
     /// <summary>The words when no server program is chosen yet.</summary>
-    public const string NoProgramWords = "No server program is chosen yet: Session, Choose the server program first, then the rule is shown for it";
+    public const string NoProgramWords = "No server program is chosen yet: Session, A new connection makes a llama.cpp connection with it, then the rule is shown for it";
 }

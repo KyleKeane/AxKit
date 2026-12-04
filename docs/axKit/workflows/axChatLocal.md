@@ -11,12 +11,9 @@ command's in this version of axKit.
 
 Starts with: Open axChatLocal.
 
-### Connect to llama.cpp's server
+### Connect to a server that is already running
 
-1. Press Tab.
-2. Press Ctrl+A.
-3. Type "http://127.0.0.1:39931/models/reply-short".
-4. Press Enter.
+1. Press Enter.
     You hear the sound Ready.
     You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
 
@@ -27,9 +24,8 @@ Starts with: Open axChatLocal.
 
 ### Connect again from the menu
 
-1. Choose Connect to in the Session menu.
-2. Press Enter.
-    You hear: Opening llama.cpp server, 127.0.0.1.
+1. Choose the menu item 1. A running server.
+    You hear: Opening A running server.
     You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
 
 ## Ask the model and hear its reply
@@ -91,11 +87,10 @@ Starts with: Open axChatLocal.
 
 ## Hear why the server did not answer
 
-Starts with: Open axChatLocal.
-
 ### Hear that the key was not accepted
 
-1. Press Enter.
+1. Open axChatLocal.
+    You hear: Opening No key.
     You hear the sound Notice.
     You hear: The key was not accepted. The server said: Invalid API Key.
 
@@ -151,7 +146,7 @@ Starts with: Open axChatLocal.
 1. Close the window.
 2. Open axChatLocal.
 3. Press Enter.
-    You hear: Opening llama.cpp server, started by axChatLocal.
+    You hear: Opening Local llama.
     You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
 
 ## List the server's models and load one
@@ -171,43 +166,61 @@ Starts with: Open axChatLocal.
 2. Press Enter twice.
     You hear: qwen2.5-0.5b-instruct-q4_k_m is unloaded.
 
-## Open a kept connection by its name
+## Open a saved connection by its title
 
-### Open a kept connection by its name
+### Open a saved connection by its title
 
 1. Open axChatLocal with "Work model".
     You hear: Opening Work model.
     You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
 
-### Connect to another kept connection from the menu
+### Connect to another saved connection from the menu
 
-1. Choose Connect to in the Session menu.
-2. Press Down.
-3. Press Enter.
+1. Choose the menu item 2. Second server.
     You hear: Opening Second server.
     You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
 
-### Rename a kept connection
+### Connect to a saved connection from the command palette
 
-1. Choose Connections in the Session menu.
-2. Press Enter.
-3. Type "Lab model".
-4. Press Enter.
-    You hear: Renamed Lab model.
+1. Press F1 (Command palette; Help menu).
+2. Type "Work model".
+3. Press Enter.
+    You hear: Opening Work model.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+
+### Save a system prompt on a saved connection
+
+1. Press Tab.
+2. Type "Answer in one sentence.".
+3. Press Ctrl+Enter (Send the message; Actions menu).
+    You hear: Saved Work model; its system prompt goes from the next message.
+
+### Fill a new connection from a saved one
+
+1. Press Alt+L.
+2. Press Down.
+3. Press Enter.
+    You hear: Filled from Second server.
+4. Press Tab twice.
+
+### Replace a saved connection by a new one of its title
+
+1. Press Enter twice.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
 
 ### Open the connection used last at the next start
 
 1. Close the window.
 2. Open axChatLocal.
-    You hear: Opening Second server.
+    You hear: Opening second server.
     You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
 
-### Remove a kept connection
+### Delete a saved connection
 
-1. Choose Connections in the Session menu.
+1. Choose Change a saved connection in the Session menu.
 2. Press Enter.
-3. Press Alt+R.
-    You hear: Removed Lab model.
+3. Press Alt+D.
+    You hear: Removed second server.
 
 ## Choose the model of the conversation
 
@@ -299,3 +312,16 @@ Starts with: Open axChatLocal.
 2. Press Enter.
 3. Press Escape.
     You hear: Not sent. The message is back in the field.
+
+## Start llama.cpp's server from a new connection
+
+Starts with: Open axChatLocal.
+
+### Start llama.cpp's server from a new connection
+
+1. Press Enter.
+2. Press Alt+L.
+3. Press Enter.
+    You hear: Filled from Stand-in llama.
+4. Press Enter.
+    You hear: Starting llama.cpp's server.

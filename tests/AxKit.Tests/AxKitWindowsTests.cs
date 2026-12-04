@@ -70,6 +70,10 @@ public sealed class AxKitWindowsTests
         Assert.Equal("&1. notes.md, axDown", AxKitWindows.Label(0, "notes.md, axDown"));
         Assert.Equal("&9. a", AxKitWindows.Label(8, "a"));
         Assert.Equal("&a. a", AxKitWindows.Label(9, "a"));
+        Assert.Equal("&z. a", AxKitWindows.Label(34, "a"));
+        // Past the letters, the number alone, so that a pick is written by its number, never by the title.
+        Assert.Equal("36. Q && A", AxKitWindows.Label(35, "Q & A"));
+        Assert.Equal("Session, Saved connections, entry 36", RecentActions.CommandText(AxKitWindows.Label(35, "Work model"), ["&Session", "Saved &connections"], null));
         Assert.Equal("&2. Q && A, axDown", AxKitWindows.Label(1, "Q & A, axDown"));
         Assert.Equal("ax&Claude, access layer for Claude Code", AxKitWindows.AppLabel(Dispatch.Of(Dispatch.AxClaude)));
         Assert.Equal("ax&Down", AxKitWindows.AppLabel(Dispatch.Of(Dispatch.AxDown)));

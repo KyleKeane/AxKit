@@ -467,7 +467,7 @@ public sealed partial class ChatForm
     /// <summary>
     /// A kept conversation in the window, where it ended (CH-5.3): the line that says which and on which connection it
     /// was held, the caution for the model that wrote its replies (CH-6.1), its exchanges with those left out marked;
-    /// then that it goes on with the connection in use, or, not connected, that Session, Connect to connects. A
+    /// then that it goes on with the connection in use, or, not connected, that Session, Saved connections connects. A
     /// connection is never opened by itself.
     /// </summary>
     private void ShowKeptConversation(KeptEntry entry, KeptConversation kept)
@@ -499,7 +499,7 @@ public sealed partial class ChatForm
         Input.Focus();
         if (_connection is not { } connection)
         {
-            Announce(EventKind.Done, $"{opened}; Session, Connect to connects{keeping}", true);
+            Announce(EventKind.Done, $"{opened}; Session, Saved connections connects{keeping}", true);
             return;
         }
 

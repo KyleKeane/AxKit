@@ -6,14 +6,10 @@
 # section 12). The stand-in answers the address's chat requests in turn: a reply, too long, a reply, then too long.
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39941
-file home\AxKit\axChatLocal.json {"checkForUpdates": false, "dialect": "llama.cpp server", "address": "http://127.0.0.1:39941/models/reply-short+too-long+reply-short+too-long"}
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Turns", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39941/models/reply-short+too-long+reply-short+too-long"}], "lastConnection": "Turns"}
 
 start chatlocal
-expect state "notice":"Connect"
-keys tab
-expect focus "value":"http://127.0.0.1:39941/models/reply-short+too-long+reply-short+too-long"
-wait 1100
-keys enter
+expect said Opening Turns
 expect said Connected to llama.cpp server
 wait 1100
 type Name three colours of the rainbow in one short sentence.

@@ -10,9 +10,9 @@ namespace AxChatLocal;
 /// <summary>
 /// axChatLocal's window (SPEC.md CH-1.2, CH-2, CH-4): the bundle's conversation window (<see cref="ConversationForm"/>), the
 /// conversation above and the message field under it, the control area in the field's place for the choice of a
-/// model. The connection form (CH-2.1) opens at the start and from Session, Connect: the dialect, the address, the
-/// key, Go. Go asks the server for its models within ten seconds (CH-2.2); a failure says the server's words in the
-/// form again (CH-2.3). A message goes with the whole conversation (<see cref="Conversation"/>) through
+/// model. A connection is saved by its page (CH-2.1, ChatForm.Connections.cs): the page of a running server has the
+/// kind of server, the address and the key, and its button saves the connection, then Go. Go asks the server for its
+/// models within ten seconds (CH-2.2); a failure says the server's words on the connection's page again (CH-2.3). A message goes with the whole conversation (<see cref="Conversation"/>) through
 /// <see cref="ChatRun"/>, off the window's thread, through the one HTTP client (<see cref="AxKitHttp"/>) with the stop
 /// key's cancellation; its events come back to a queue and are taken on the window's thread in batches of
 /// <see cref="BatchMs"/> (root rule 3, as axClaude's frames), into the model (<see cref="ChatTranscript"/>), whose
@@ -24,12 +24,12 @@ public sealed partial class ChatForm : ConversationForm
     /// <summary>How long the events of a reply gather before the window takes them, in milliseconds.</summary>
     private const int BatchMs = 100;
 
-    private const string NotConnectedWords = "Not connected: Session, Connect to opens the form";
+    private const string NotConnectedWords = "Not connected: Session, Saved connections or A new connection connects";
 
     private const string StillConnectedWords = "Still connected as before";
 
-    /// <summary>A server the window talks to, after Go: its dialect, its address as checked, the key (null for none), the model (empty for none), and whether it is the server axChatLocal started (CH-10).</summary>
-    private sealed record Connection(ChatDialect Dialect, Uri Address, string? Key, string Model, bool Started = false);
+    /// <summary>A server the window talks to, after Go: its dialect, its address as checked, the key (null for none), the model (empty for none), the title of its saved connection (CH-2.4), and whether it is the server axChatLocal started (CH-10).</summary>
+    private sealed record Connection(ChatDialect Dialect, Uri Address, string? Key, string Model, string Saved, bool Started = false);
 
     private readonly ChatSettings _settings;
     private readonly ChatTranscript _transcript;
@@ -38,6 +38,9 @@ public sealed partial class ChatForm : ConversationForm
     private readonly ConcurrentQueue<ChatEvent> _arrived = new();
     private readonly CancellationTokenSource _closing = new();
     private readonly ToolStripMenuItem _speakItem;
+
+    /// <summary>Session, Saved connections (CH-2.1), refilled each time it opens.</summary>
+    private readonly ToolStripMenuItem _savedItem = new("Saved &connections");
     private Connection? _connection;
 
     /// <summary>This window's HTTP client (CH-7.1), made at its first use.</summary>
@@ -96,8 +99,13 @@ public sealed partial class ChatForm : ConversationForm
 
         // ---- menus and keys (CH-8.1): one command list (docs/axKit/app-kit.md AK-2), each key from the tables ----
         var session = new ToolStripMenuItem();
-        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Connect to...", null, (_, _) => ConnectTo()), CommandMark.Open));
-        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("C&onnections...", null, (_, _) => EditConnections()), CommandMark.Open));
+        // CH-2.1: the saved connections, a submenu filled as it opens, each connecting at once (an act: it reaches a
+        // server or starts one); a new connection's two steps; the list of saved ones to change.
+        CommandPalette.RefreshedOnOpening(_savedItem, FillSaved);
+        FillSaved();
+        session.DropDownItems.Add(_savedItem);
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("A new connect&ion...", null, (_, _) => AskKind()), CommandMark.Open));
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("C&hange a saved connection...", null, (_, _) => AskChange()), CommandMark.Open));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Choose the &model...", null, (_, _) => ChooseModel()), CommandMark.Open));
         Add(session, new Command("&New conversation...", AxChatLocalKeys.NewConversation, NewConversation) { Mark = CommandMark.Change });
         // CH-5.3: the kept conversations, decrypted for the list alone, off the window's thread.
@@ -107,14 +115,11 @@ public sealed partial class ChatForm : ConversationForm
         session.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Forget the kept key", null, (_, _) => ForgetKey()), CommandMark.Change)));
         session.DropDownItems.Add(new ToolStripSeparator());
         // The llama.cpp server axChatLocal starts itself (CH-10): starting it runs a program of the user's, an act.
-        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("S&tart the server", null, (_, _) => StartServer(null)), CommandMark.Act));
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("S&tart the server", null, (_, _) => StartTheServer()), CommandMark.Act));
         // Ends a program and every model process it started: act (the second look at c48220bd, L6), and never for axKit
         // Tools, whatever the door (the lock-down, round 2, point 3).
         session.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Sto&p the server", null, (_, _) => StopServer()), CommandMark.Act)));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Mo&dels...", null, (_, _) => ShowModels()), CommandMark.Open));
-        // A setting through a picker of Windows: the user's alone, never in a run through axKit Tools (L6; the settings door refused it there).
-        session.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Choose the server p&rogram...", null, (_, _) => ChooseServerProgram()), CommandMark.Change)));
-        session.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Choose the model fo&lder...", null, (_, _) => ChooseModelFolder()), CommandMark.Change)));
         // CH-10.6: where the server listens and whether a firewall rule holds it, on demand, on the bundle's read in full key.
         Add(session, new Command("S&afety", AxChatLocalKeys.Safety, SaySafety) { Mark = CommandMark.Read });
         // CH-10.6: the firewall rule offered, never run by axChatLocal: a notice with the command and Copy.
@@ -204,13 +209,13 @@ public sealed partial class ChatForm : ConversationForm
 
     /// <summary>Numbers and fixed words only (CH-7.4): never an address, a key, a message or a reply.</summary>
     protected override IEnumerable<string> DiagnosticsLines =>
-        [$"Connection: {(_connection is null ? "none" : _connection.Started ? "the server axChatLocal started" : "this computer or the local network")}, exchanges {_transcript.ExchangeCount}, {(Replying ? "replying" : "idle")}, the server axChatLocal starts {(_server is null ? "not running" : "running")}, {_settings.Connections.Count} connections kept"];
+        [$"Connection: {(_connection is null ? "none" : _connection.Started ? "the server axChatLocal started" : "this computer or the local network")}, exchanges {_transcript.ExchangeCount}, {(Replying ? "replying" : "idle")}, the server axChatLocal starts {(_server is null ? "not running" : "running")}, {_settings.Connections.Count} connections saved"];
 
     protected override void SaveCommand() => SaveConversation();
 
     /// <summary>
-    /// The start (CH-1.3): the kept connection the command line names, else the one used last, opened with no form;
-    /// with none kept, the connection form. The focus is in the field first, then what opens comes over it.
+    /// The start (CH-1.3): the saved connection the command line names, else the one used last, opened with no page;
+    /// with none, the saved ones or a new connection's kinds. The focus is in the field first, then what opens comes over it.
     /// </summary>
     protected override void OnShown(EventArgs e)
     {
@@ -247,12 +252,16 @@ public sealed partial class ChatForm : ConversationForm
     // ---- connecting (CH-2) ----
 
     /// <summary>
-    /// The connection form (CH-2.1): Dialect, Address, Key and Go. The address starts with the last connection's, or
-    /// the dialect's default, and follows the dialect while it still holds the default of the one before (kept once
-    /// typed). The key is hidden and empty; a kept key is said in the field's name. With <paramref name="failure"/>
-    /// (CH-2.3) the form comes back after a failed Go with what was typed, the key emptied, and its text the failure.
+    /// The page of a server that is already running (CH-2.1, CH-2.2), a connection of the kind
+    /// <see cref="ConnectionKinds.Running"/>, in its three modes (<see cref="PageMode"/>): the title (a new connection's
+    /// alone), the kind of server, the address, the key (a new one's and after a failure: a saved connection's page saves
+    /// and never connects, so it asks no key), the system prompt, then the mode's buttons. Nothing on the page changes
+    /// another field (the locked flow): the kind of server names the server and changes no address. The key is hidden,
+    /// never in the saved connection, its field one fixed name; <paramref name="typedKey"/> is a key typed before the page
+    /// opened again. Connect saves the connection, then Go; Save saves alone. With <paramref name="failure"/> (CH-2.3) the
+    /// page comes back after a failed Go with the connection as saved, the key emptied, and its text the failure.
     /// </summary>
-    private void ShowConnectForm(string? failure, ChatDialect? dialectTyped = null, string? addressTyped = null)
+    private void ShowRunningPage(KeptConnection values, PageMode mode, string? failure, string typedKey)
     {
         if (Replying)
         {
@@ -260,69 +269,76 @@ public sealed partial class ChatForm : ConversationForm
             return;
         }
 
-        var start = dialectTyped ?? Dialects.Find(_settings.Dialect);
+        var start = Dialects.Find(values.Dialect);
         var controls = new FormControls();
-        var dialects = controls.AddList("Choose the kind of server", [.. Dialects.Presets.Select(dialect => dialect.Name)], Dialects.Presets.ToList().IndexOf(start));
-        var address = controls.AddText("Type the server's address", addressTyped ?? (_settings.Address.Length > 0 && dialectTyped is null && Dialects.Find(_settings.Dialect) == start ? _settings.Address : start.DefaultAddress));
-        var key = controls.AddText(KeyFieldName(address.Text, null));
-        key.UseSystemPasswordChar = true;
-        // CH-7.3, root rule 3: the kept keys read once, off the window's thread, as the form opens; the field's name
-        // then follows the address typed without a read at each key press.
-        IReadOnlySet<string>? kept = null;
-        Do(async () =>
+        var title = AddTitle(controls, values, mode);
+        var dialects = controls.AddList("Choose which server it is", [.. Dialects.Presets.Select(dialect => dialect.Name)], Dialects.Presets.ToList().IndexOf(start));
+        var address = controls.AddText("Type the server's address", values.Address.Length > 0 ? values.Address : start.DefaultAddress);
+        AxKitTextBox? key = null;
+        if (mode != PageMode.Change)
         {
-            kept = await Task.Run(() => ChatKeys.KeptNames(AppPaths.ChatKeysFolder));
-            if (!key.IsDisposed)
-            {
-                key.AccessibleName = KeyFieldName(address.Text, kept);
-            }
+            // CH-2.1, the locked flow: one fixed name, whatever the address; nothing on the page changes another field.
+            key = controls.AddText(KeyFieldName, typedKey);
+            key.UseSystemPasswordChar = true;
+        }
+
+        var prompt = AddPrompt(controls, values);
+        KeptConnection Typed()
+        {
+            var changed = values.Duplicate();
+            changed.Name = title?.Text.Trim() ?? values.Name;
+            changed.Dialect = Dialects.Presets[Math.Max(0, dialects.SelectedIndex)].Name;
+            changed.Address = AddressRule.Check(address.Text).Address?.AbsoluteUri.TrimEnd('/') ?? address.Text.Trim();
+            changed.SystemPrompt = prompt.Text.ReplaceLineEndings("\n").Trim();
+            return changed;
+        }
+
+        AddPageButtons(controls, values, mode, () => (Typed(), key?.Text ?? string.Empty), restored =>
+        {
+            var dialect = Dialects.Find(restored.Dialect);
+            dialects.SelectedIndex = Math.Max(0, Dialects.Presets.ToList().IndexOf(dialect));
+            address.Text = restored.Address.Length > 0 ? restored.Address : dialect.DefaultAddress;
+            prompt.Text = restored.SystemPrompt.ReplaceLineEndings("\r\n");
         });
-        var shownDialect = start;
-        dialects.SelectedIndexChanged += (_, _) =>
-        {
-            var chosen = Dialects.Presets[Math.Max(0, dialects.SelectedIndex)];
-            // CH-2.1: the address follows the dialect while it holds the last dialect's default or nothing.
-            if (address.Text.Trim().Length == 0 || address.Text.Trim() == shownDialect.DefaultAddress)
-            {
-                address.Text = chosen.DefaultAddress;
-            }
 
-            shownDialect = chosen;
-        };
-        address.TextChanged += (_, _) => key.AccessibleName = KeyFieldName(address.Text, kept);
-
-        var text = failure is null
-            ? "Connect to a chat server on this computer or your local network. Choose the kind of server, check its address, type its key if it needs one, and press Go: axChatLocal asks the server for its models. Nothing is sent before Go."
-            : $"Not connected. {failure}. Change what is needed and press Go again.";
+        const string about = "A connection to a chat server that is already running on this computer or your local network.";
+        var text = PageText(mode, values,
+            mode == PageMode.New
+                ? $"{about} Check its address, and type its key if it needs one. Connect saves the connection, then asks the server for its models; nothing is sent before. The key is never saved with the connection: once the server takes it, it is kept for your Windows account."
+                : about,
+            "Not connected", "Connect", failure);
         if (failure is not null)
         {
             EventDoor.Raise(EventKind.Failed);
         }
 
-        ShowForm(failure is null ? "Connect" : "Not connected", text, controls, "&Go",
-            () => Go(Dialects.Presets[Math.Max(0, dialects.SelectedIndex)], address.Text, key.Text),
-            missing: () => AddressRule.Check(address.Text) is { Refusal: { } why } ? (address, why) : null,
-            cancelled: () => Announce(_connection is null ? NotConnectedWords : StillConnectedWords, false),
-            sayText: failure is not null);
+        ShowForm(PageHeading(mode, values, "Connect to a running server", "Not connected"), text, controls, mode == PageMode.Change ? "&Save" : "C&onnect",
+            () =>
+            {
+                var keyNow = key?.Text ?? string.Empty;
+                PageAct(mode, Typed(), keyNow, changed => Go(Dialects.Find(changed.Dialect), changed.Address, keyNow, changed.Name, opening: false));
+            },
+            missing: () => PageProblem(title, prompt)
+                ?? (AddressRule.Check(address.Text) is { Refusal: { } why } ? (address, why) : null),
+            cancelled: () => LeavePage(mode, values.Name),
+            sayText: failure is not null,
+            recorded: PageRecorded(mode, "Connect to a running server", "Not connected"));
     }
-
-    /// <summary>The Key field's name, an instruction that says whether a key is kept for the address typed (CH-7.3): <paramref name="kept"/> the names of the kept keys, null until they are read.</summary>
-    private static string KeyFieldName(string addressText, IReadOnlySet<string>? kept) =>
-        kept is not null && AddressRule.Check(addressText).Address is { } address && kept.Contains(ChatKeys.NameFor(address))
-            ? "A key is kept for this address: type a new one to change it, or leave it empty to use it"
-            : "Type the server's key, or leave it empty for a server without one";
 
     /// <summary>
     /// Go (CH-2.2): the models asked for within ten seconds, off the window's thread. One is taken; several are offered
-    /// in the control area; none listed, the dialect's default or none. A failure brings the form back (CH-2.3). The
+    /// in the control area with the saved connection's model, else the dialect's default, selected; none listed, the
+    /// dialect's default or none; <paramref name="opening"/> (a saved connection opened with no page, CH-2.4) takes its
+    /// model at once when the server lists it. A failure brings the page of <paramref name="saved"/> back (CH-2.3). The
     /// first request axChatLocal makes, and only on this press (CH-7.1).
     /// </summary>
-    private void Go(ChatDialect dialect, string addressText, string typedKey, string? keptModel = null)
+    private void Go(ChatDialect dialect, string addressText, string typedKey, string saved, bool opening)
     {
+        var keptModel = Connections.Find(_settings.Connections, saved)?.Model ?? string.Empty;
         var (checkedAddress, refusal) = AddressRule.Check(addressText);
         if (checkedAddress is not { } address)
         {
-            ShowConnectForm(refusal, dialect, addressText);
+            ShowSavedPage(saved, refusal);
             return;
         }
 
@@ -369,7 +385,7 @@ public sealed partial class ChatForm : ConversationForm
                     await Task.Run(() => ChatKeys.Forget(AppPaths.ChatKeysFolder, address));
                 }
 
-                ShowConnectForm(failure, dialect, addressText);
+                ShowSavedPage(saved, failure);
                 return;
             }
 
@@ -380,10 +396,8 @@ public sealed partial class ChatForm : ConversationForm
                 await Task.Run(() => ChatKeys.Keep(AppPaths.ChatKeysFolder, address, typedKey));
             }
 
-            var preferred = keptModel is { Length: > 0 } ? keptModel
-                : address.AbsoluteUri == AddressRule.Check(_settings.Address).Address?.AbsoluteUri && _settings.Model.Length > 0 ? _settings.Model
-                : dialect.DefaultModel;
-            Offer(new Connection(dialect, address, used, string.Empty), answer.Models ?? [], preferred, keptModel is { Length: > 0 });
+            var preferred = keptModel.Length > 0 ? keptModel : dialect.DefaultModel;
+            Offer(new Connection(dialect, address, used, string.Empty, saved), answer.Models ?? [], preferred, opening && keptModel.Length > 0);
         });
     }
 
@@ -482,7 +496,7 @@ public sealed partial class ChatForm : ConversationForm
         _conversation.Model = connection.Model;
         KeepConnection(connection);
         // CH-5.1: the kept connection's system prompt goes first in every request from now on.
-        _conversation.SystemPrompt = Connections.Find(_settings.Connections, _settings.LastConnection)?.SystemPrompt ?? string.Empty;
+        _conversation.SystemPrompt = Connections.Find(_settings.Connections, connection.Saved)?.SystemPrompt ?? string.Empty;
         var model = ModelChoice.Shown(connection.Model);
         _transcript.AddSystemLine($"Connected to {connection.Dialect.Name} at {connection.Address.Authority}, model {model}");
         // CH-6.1, root rule 11: the words are AiCaution's, never written afresh.
@@ -538,7 +552,7 @@ public sealed partial class ChatForm : ConversationForm
     {
         // CH-2.4a: the conversation is held with the server it is sent to, and kept under that connection's name.
         _heldWith = connection;
-        _keptAs = (_settings.LastConnection, connection.Dialect.Name, connection.Model);
+        _keptAs = (connection.Saved, connection.Dialect.Name, connection.Model);
         _transcript.Send(text, "the model");
         if (again)
         {
@@ -922,7 +936,7 @@ public sealed partial class ChatForm : ConversationForm
     /// <summary>Session, Forget the kept key (CH-7.3): the key of the last connection's address forgotten.</summary>
     private void ForgetKey()
     {
-        var address = _connection?.Address ?? AddressRule.Check(_settings.Address).Address;
+        var address = _connection?.Address ?? AddressRule.Check(Connections.Find(_settings.Connections, _settings.LastConnection)?.Address ?? string.Empty).Address;
         if (address is null)
         {
             Announce(EventKind.NothingFound, "No key is kept for this server", true);
