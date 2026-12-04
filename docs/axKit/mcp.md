@@ -445,10 +445,11 @@ when he works himself: every door below passes his own work unchanged, and the t
   - *The gate*: a command marked read or change runs at once; one marked open asks first, as act does
     (`CommandGate.AsksTool`). The question of an open names the command, the text it is run with and the app: "Claude
     asks to open with this window's command Go to folder with the text C:\work (Navigation), in axFile." A command
-    whose text reads as a path (rooted, drive-relative, with a separator, an environment variable, a leading `~`, or
-    `.` or `..`; `ToolPaths.LooksLikePath`) asks whatever its mark, and its question names, and the command is run
-    with, the path as the command resolves it (`ToolPaths.Resolve`: variables expanded, made full against the window's
-    own folder, axFile's folder shown), never the text as typed.
+    that takes a path (`Command.TakesPath`: axFile's Go to folder and both Move to folder commands, the only ones
+    today) judges its text as a path at the question, and its question names, and the command is run with, the path
+    as the command resolves it (`ToolPaths.Resolve`: variables expanded, made full against the window's own folder,
+    axFile's folder shown), never the text as typed. Every other command runs the tool's text exactly as typed and
+    asks by its mark alone (the look at 6da8155d, L5: a search for `~` or a heading `../notes` is no path).
   - *The run*: `AxKit.Core/ToolScope`, three states, Outside, Unasked and Allowed, over the flow of the code
     (`AsyncLocal`): set in one place, `AxKitForm.InToolRun`, Unasked for every request of the AI tools' pipe
     (`McpChannel`, through `AsToolCall`) and Allowed for the user's yes to a question it asked, and cleared when the
@@ -462,18 +463,22 @@ when he works himself: every door below passes his own work unchanged, and the t
     `tools/outside-calls.ps1 -Check` holds; the network: every request of axKit's clients (`AxKitHttp`); the
     clipboard: `AxKit.Forms/AxClipboard`, the one piece (`ToolDoorTests`); text to a program: `KeySender`, the writes
     of `PtyHost` and `StreamHost` and an MCP server's requests (`McpClient`). A write that only keeps a read going (a
-    list's configuration, the reports' list) is left out quietly, and made the next time the user opens it. A writer
-    names every path it changes, sources and destinations alike (`ToolDoor.WriteFile`, `ToolDoor.WriteCheck`; a
-    move, a rename, a delete, the shell's copy): any of them in axKit's settings folder or its local folder, in any
-    spelling, is refused in every run through the tools, allowed or not, with the settings sentence below (the second
-    look at c48220bd, M2: a rename or a delete of axFile's could change a settings file in a run the user allowed). A
-    file axKit writes for itself at a place it chose there (axChatLocal's models' preset, axMCP's last result, the
-    viewer's picture) asks the file door alone (`ToolDoor.WriteOwnFile`, a closed list in `ToolDoorTests`).
+    list's configuration, the reports' list) is left out quietly, and made the next time the user opens it, the paths
+    it would write named (`ToolDoor.Skips`). A writer names every path it changes, sources and destinations alike
+    (`ToolDoor.WriteFile`, `ToolDoor.WriteCheck`; a move, a rename, a delete, the shell's copy): each is judged as a
+    path a tool gives is (below), all the rules, in every run through the tools, allowed or not, and the first refused
+    is refused with its rule's words (the second look at c48220bd, M2; the look at 6da8155d, M1: a write through a
+    junction into the settings folder, or of CLAUDE.md, `.mcp.json` or `.git\config` in a folder Claude Code works
+    in). A file axKit writes for itself at a place it chose there (axChatLocal's models' preset, axMCP's last result,
+    the viewer's picture, axPreview's reading script, the recordings' folder) asks the file door alone
+    (`ToolDoor.WriteOwnFile`, `ToolDoor.SkipsOwnFile`, a closed list in `ToolDoorTests`). `ToolDoorTests` holds each
+    write to a door that names what the write writes, or what its path is made of in its member.
   - *A program's question is the user's*: an answer to what a program under an access layer asks the user (Claude
     Code's permission request, a plan, a question of Claude's own, and the no of an interrupt on one) is refused in
     every run through the tools, allowed or not: "Not done: what a program asks the user is answered by the user,
     never through axKit Tools." (`ToolDoor.QuestionCheck`, at the head of axClaude's `StreamAnswer` and
-    `StreamAnswered`; the second look at c48220bd, L1.)
+    `StreamAnswered`; the second look at c48220bd, L1; and, while Claude Code waits on a question, on either source, at
+    the head of `SendAnswer`, `SendEscape`, `Interrupt`, `SendKey` and `SendInput`; the look at 6da8155d, L6.)
   - *What passes every door*, each with its reason, and nothing else (`ToolDoor.Exceptions`): an item's edit in an item
     window, which Ctrl+Z undoes, and `axkit_task_add`; the log; the log of events; the AI tools' own log; a window's
     place and size.
@@ -493,19 +498,33 @@ when he works himself: every door below passes his own work unchanged, and the t
     C:\work\notes.md in axDown." before the caution, No first and the default, MC-6.5a), and a command whose text is a
     path. Some are never reached, with no question (`AxKit.Core/ToolPaths`, a closed list tested over a table):
     axKit's own folders (its settings with mcp.json and consent.json, its logs), anything inside a `.claude` or a
-    `.git` folder at any depth, a file named `.mcp.json`, `.claude.json`, `.gitconfig` or `.gitmodules`, and the rule
+    `.git` folder at any depth, anything inside a `.config\git` folder (Git's second place of user settings, which can
+    name programs Git runs), a file named `.mcp.json`, `.claude.json`, `.gitconfig` or `.gitmodules`, and the rule
     files (CLAUDE.md, CLAUDE.local.md) of every folder Claude Code works in and of every folder above one: AI help's
     working folder and every folder axClaude ran Claude Code in (its last folder and its recent folders;
-    `ToolPaths.ClaudeFolders`). A path is judged as Windows opens it, whatever its spelling (the second look at
-    c48220bd, M1): an alternate data stream (`notes.md::$DATA`, `.git::$INDEX_ALLOCATION`) is refused; the `\\?\`
-    and `\\.\` prefixes are judged by what follows them, and a device that is not a drive is refused; a share of this
-    computer (`\\localhost\C$`, `\\127.0.0.1\C$`, its own name) is judged as the drive it stands for, and any other
-    share of it, and a drive's administrative share of any computer, refused; a relative or drive-relative path is
-    judged where the command resolves it. Every place a tool's text becomes a path asks the one function
-    (`ToolPaths.Resolve`, then `ToolPaths.Refusal`): the gate, `axkit_open`, axFile's Go to folder and Move to folder,
-    which also ask again where they open (`ToolDoor.PathCheck`), so that a plain name ("`.git`") is judged in the
-    folder shown. The refusal is asked again at the user's Yes and at the moment an app opens (L5). A link on this
-    computer's drives is followed to where it leads, and refuses as that place does.
+    `ToolPaths.ClaudeFolders`, read again only when one of the two files changes). The list leaves out on purpose the
+    PowerShell profile and the other scripts a shell runs as it starts (axTerminal's shell runs the profile): like
+    every script of the user's they run only when he starts that shell himself, and the list is kept to the files that
+    set what Claude Code and Git run on their own; a write to one is a write like any other, refused in a run the user
+    was not asked about.
+  - *The judgement of a place* (`ToolPaths.Judge`, the one function every check calls; the look at 6da8155d, H1, M4,
+    L2): a path is made full and must then have one of two shapes, a drive's (`C:\...`) or a share's
+    (`\\host\share\...`); every other shape (a device, `\??\`, a volume's name, a prefix not known) is refused, and an
+    alternate data stream (`notes.md::$DATA`) too. A share, and a mapped drive of the network, is refused in every
+    run through the tools: "a network path, which axKit Tools never open; open it yourself"; the user's own work
+    opens it as before. The rules then judge the path as given, the path its links lead to, and the place Windows
+    names for the opened handle (`GetFinalPathNameByHandleW`, which a short 8.3 name, a junction through a junction
+    or a hard link's other name cannot hide); a place not made yet is judged by its nearest existing parent's place
+    with the rest added. It is asked by every open of a run through the tools, allowed or not (`ToolDoor.PathCheck`,
+    at the shared places: an app started on a path, `WindowMenu.StartKept` through `ToolDoor.AppStart`, which covers
+    axFile's Preview, Open with axKit apps, Play folder and a new window; a folder shown or read in axFile, which
+    covers Enter, Right, Go to folder, Open recent folder, the Favorites and Up; Enter on a file and Open with,
+    Properties and the Windows menu; a navigator entering a list on the disk; an editor's or the viewer's file read;
+    a folder shown in File Explorer; an address that is not a web page), by every write (above), and by the gate,
+    `axkit_open` and the commands that take a path, at the question, at the user's Yes and where the app opens.
+    `ToolDoorTests` holds every program started with a path to the judgement in its member, or to a list of starts
+    that take no path a tool could name; it cannot see a start through `ProcessRun` or `PtyHost` (the access
+    layers' own programs and the user's settings) or a path handed to a program through a pipe.
   - *What writes the window's document is act*: Save, Save as and Ctrl+Enter's Save in the editors, Save history,
     Save conversation as text, Export conversation, Export transcript and Save repository hooks as text, asked first
     with the file's full path in an editor (`TextEditorForm.McpTarget`); `CommandMarkTests` pins them.

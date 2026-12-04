@@ -210,14 +210,15 @@ public static class TemplateStore
     /// </summary>
     public static TemplateList Open(string folder)
     {
-        // Not in a run through axKit Tools the user was not asked about (ToolDoor; the lock-down of 2026-12-03): the
-        // folder is read as it is, and made and given its configuration the next time the user opens it himself.
-        if (!ToolDoor.Skips(Door.WriteFile))
+        // Not in a run through axKit Tools the user was not asked about, nor at a place no tool reaches (ToolDoor; the
+        // lock-down of 2026-12-03, the look at 6da8155d, L1): the folder is read as it is, and made and given its
+        // configuration the next time the user opens it himself.
+        var path = ConfigurationPath(folder);
+        if (!ToolDoor.Skips(folder, path))
         {
             Directory.CreateDirectory(folder);
         }
 
-        var path = ConfigurationPath(folder);
         string? existing;
         try
         {
@@ -230,7 +231,7 @@ public static class TemplateStore
             return new TemplateList(Configuration(null), Files(folder));
         }
 
-        if (ConfigurationToWrite(existing, AppsWithField) is { } text && !ToolDoor.Skips(Door.WriteFile))
+        if (ConfigurationToWrite(existing, AppsWithField) is { } text && !ToolDoor.Skips(folder, path))
         {
             Changes.Apply([FileChange.Write(path, existing, text)]);
             existing = text;

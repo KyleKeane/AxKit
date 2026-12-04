@@ -144,8 +144,12 @@ folder of the file or project in hand, and sends back. It works entirely offline
   selected), and a name or a relative path (`notes.md`, `..\Music`) in the folder shown (the process's current folder,
   axKit's own, until the second look at c48220bd, M1: the text is resolved as axKit Tools judge it,
   `ToolPaths.Resolve`); "Not found: <path>" when there is no such place. In a run through axKit Tools, a place no tool
-  reaches (docs/axKit/mcp.md MC-7.0: a `.git` or `.claude` folder, axKit's own folders, a stream) is refused where it
-  opens, with its words, whatever the text looked like. In the field, **Down Arrow** and **Up Arrow** complete the
+  reaches (docs/axKit/mcp.md MC-7.0: a `.git` or `.claude` folder, axKit's own folders, a stream, a network path) is
+  refused where it opens, with its words, whatever the text looked like; Go to folder and Move to folder are the
+  commands that take a path (`Command.TakesPath`), whose text a tool's question names as the full path it opens. So
+  is every other open of a run through the tools: Enter, Right, Open recent folder and the Favorites (the folder
+  shown), Enter on a file, Open with, Properties, the Windows menu, Drive properties, Preview, Open with axKit apps
+  and Play folder (the look at 6da8155d, M2). In the field, **Down Arrow** and **Up Arrow** complete the
   path (asked 2026-10-22, AF-D12): the text up to its last backslash is a folder (with environment variables; a
   name without one is in the folder shown; an empty field is the drives), the rest the start of a name; the entries
   of that folder whose names start with it, folders first in natural order and hidden or period-named ones as the

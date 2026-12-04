@@ -51,10 +51,22 @@ public static class ToolDoor
 
     /// <summary>
     /// Whether the door is closed for a write that only keeps a read going (a list's configuration made or brought up
-    /// to date as the list is opened): such a write is left out quietly in a run the user was not asked about, the read
-    /// goes on, and the write is made the next time the user opens the list himself. Nothing is said or logged.
+    /// to date as the list is opened), every path it would write named: such a write is left out quietly where
+    /// <see cref="WriteCheck"/> would refuse it (in a run the user was not asked about, or at a place
+    /// <see cref="ToolPaths.Judge"/> refuses in any run through the tools), the read goes on, and the write is made the
+    /// next time the user opens the list himself. Nothing is said or logged.
     /// </summary>
-    public static bool Skips(Door door) => ToolScope.State == ToolRunState.Unasked;
+    public static bool Skips(string path, params IEnumerable<string> more) =>
+        ToolScope.State == ToolRunState.Unasked
+        || (ToolScope.State != ToolRunState.Outside && more.Prepend(path).Any(each => ToolPaths.Judge(each) is not null));
+
+    /// <summary>
+    /// <see cref="Skips"/> for a file axKit writes for itself at a place it chose in its own local folder, with content
+    /// of its own (axPreview's reading script, the recordings' folder; <see cref="WriteOwnFile"/>): left out quietly in
+    /// a run the user was not asked about, made in one he allowed. A path outside axKit's folders is any write's.
+    /// </summary>
+    public static bool SkipsOwnFile(string path) =>
+        ToolScope.State != ToolRunState.Outside && (IsAxKitPlace(path) ? ToolScope.State == ToolRunState.Unasked : Skips(path));
 
     /// <summary>Whether the settings door is closed now: in every run through axKit Tools, allowed or not. A change of settings is refused (<see cref="SettingsCheck"/>), and a remembered path (a recent list) is left out without a word.</summary>
     public static bool SettingsClosed => ToolScope.State != ToolRunState.Outside;
@@ -65,16 +77,22 @@ public static class ToolDoor
 
     /// <summary>
     /// The door of a write of files, every path it changes named, sources and destinations alike (a move, a rename, a
-    /// delete, a copy; the second look at c48220bd, M2): in a run through the tools any path in axKit's settings folder
-    /// or its local folder (a settings file, mcp.json, consent.json, the app keys, the theme, the logs, the keys) is
-    /// refused as settings are, allowed or not; any other path in a run the user was not asked about by
-    /// <see cref="Door.WriteFile"/>. The refusal, or null when the write may go on.
+    /// delete, a copy; the second look at c48220bd, M2): in every run through the tools, allowed or not, each path is
+    /// judged as a read is (<see cref="ToolPaths.Judge"/>, all its rules, links and the place Windows names followed;
+    /// the look at 6da8155d, M1, M4), and the first refused is refused with its words; any other path in a run the user
+    /// was not asked about by <see cref="Door.WriteFile"/>. The refusal, or null when the write may go on.
     /// </summary>
     public static string? WriteCheck(string path, params IEnumerable<string> more)
     {
-        if (SettingsClosed && more.Prepend(path).Any(IsAxKitPlace))
+        if (ToolScope.State != ToolRunState.Outside)
         {
-            return SettingsCheck();
+            foreach (var each in more.Prepend(path))
+            {
+                if (ToolPaths.Judge(each) is { } refused)
+                {
+                    return Refused(refused);
+                }
+            }
         }
 
         return Check(Door.WriteFile);
@@ -96,6 +114,11 @@ public static class ToolDoor
     /// </summary>
     public static void WriteOwnFile(string path)
     {
+        if (ToolScope.State == ToolRunState.Outside)
+        {
+            return;
+        }
+
         if (!IsAxKitPlace(path))
         {
             WriteFile(path);
@@ -109,12 +132,12 @@ public static class ToolDoor
     }
 
     /// <summary>
-    /// The door of a path a command opens in a run through axKit Tools (the second look at c48220bd, M1 and L5): the
-    /// refusal of <see cref="ToolPaths.Refusal"/> for the path as the command resolved it, asked again where it opens,
-    /// said once in the window and logged; null outside a run, and for a path no rule refuses.
+    /// The door of a path opened, listed or read in a run through axKit Tools (the look at 6da8155d, M2): the refusal of
+    /// <see cref="ToolPaths.Judge"/> for the path, asked where it opens (an app started on it, a folder shown, a file
+    /// read or handed to Windows), said once in the window and logged; null outside a run, and for a path no rule refuses.
     /// </summary>
     public static string? PathCheck(string path) =>
-        ToolScope.State != ToolRunState.Outside && ToolPaths.Refusal(path) is { } refused ? Refused(refused) : null;
+        ToolScope.State != ToolRunState.Outside && ToolPaths.Judge(path) is { } refused ? Refused(refused) : null;
 
     /// <summary>The door of a program's start: <see cref="Door.StartProgram"/>, thrown as the <see cref="Win32Exception"/> of a start Windows refused (access denied), which every start already expects.</summary>
     public static void StartProgram()
@@ -140,10 +163,21 @@ public static class ToolDoor
     /// <c>axkit_open</c> starts one without a question: an app whose door of axKit Tools is open (never a sensitive
     /// one, <see cref="Mcp.McpRun.Closed"/>), that runs no program and is given no path or other argument
     /// (<see cref="Mcp.McpTools.AsksFirst"/>, which is a <see cref="Door.StartProgram"/> refusal here). The refusal, or
-    /// null when the app may start.
+    /// null when the app may start. In every run through the tools, allowed or not, each path the app is started on is
+    /// judged first (<see cref="PathCheck"/>; the look at 6da8155d, M2): the arguments before the first option, which
+    /// is where every start of the bundle puts its paths (a folder, a file, axMedia's files before <c>--add</c>,
+    /// axTerminal's folder before <c>--command</c>).
     /// </summary>
     public static string? AppStart(string verb, IReadOnlyList<string> arguments)
     {
+        foreach (var argument in arguments.TakeWhile(argument => !argument.StartsWith('-')))
+        {
+            if (PathCheck(argument) is { } refused)
+            {
+                return refused;
+            }
+        }
+
         if (ToolScope.State != ToolRunState.Unasked)
         {
             return null;
@@ -179,12 +213,11 @@ public static class ToolDoor
     }
 
     /// <summary>
-    /// Whether the path is in axKit's settings folder or its local folder (<see cref="ToolPaths.AxKitFolders"/>), at
-    /// any depth, judged as Windows opens it (<see cref="ToolPaths.RuleIn"/>'s first rule); a spelling that hides
-    /// where it leads (a stream, a device, a share, rules 8 to 10) counts as one, since no write of axKit's needs it.
+    /// Whether the judgement of the path (<see cref="ToolPaths.Judgement"/>) finds it in axKit's settings folder or its
+    /// local folder, at any depth, however it is spelt or linked: the one place <see cref="WriteOwnFile"/> lets an
+    /// allowed run write.
     /// </summary>
-    public static bool IsAxKitPlace(string path) =>
-        ToolPaths.RuleIn(path, ToolPaths.AxKitFolders, []) is 0 or 8 or 9 or 10;
+    public static bool IsAxKitPlace(string path) => ToolPaths.Judgement(path) is { Rule: 0 };
 
     private static string Never(Door door) => door switch
     {

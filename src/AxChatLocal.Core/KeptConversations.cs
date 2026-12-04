@@ -215,7 +215,7 @@ public static class KeptConversations
         try
         {
             var bytes = Encoding.UTF8.GetBytes(Encrypted(conversation));
-            ToolDoor.WriteFile(path, temporary);
+            ToolDoor.WriteFile(folder, path, temporary);
             // Data written, the kept conversations: their folder, made if it is not there yet.
             Directory.CreateDirectory(folder);
             WriteTemporary(temporary, bytes);

@@ -885,6 +885,26 @@ recent list a tool's run leaves alone. The question of a command whose text is a
    and the folder stays as it was.
 3. By ear, in axTerminal or axMCP: a shell or a server added by the user is said as before ("Added <name>").
 
+## Owed: the lock-down's second round of repairs (the look at 6da8155d, 2026-12-03)
+
+New and changed sentences: "Not done: axKit Tools never reach <path>: it is a network path, which axKit Tools never
+open; open it yourself." for every share and mapped network drive in a run through the tools; "... it is inside a
+.config\git folder, Git's second place of user settings, which can name programs Git runs."; "... <path>, which leads
+to <place>: it is <rule>." for a link or a short name; a write of axFile's in axKit's own folders now says the place's
+words in place of the settings sentence; "Not done: what a program asks the user is answered by the user, never
+through axKit Tools." now also for a typed message, the interrupt and a key of Claude Code's own while it waits on a
+question. Every open of a run through the tools asks the judgement (axFile's Enter, Right, Preview, Open with, Play
+folder, the Favorites, Open recent folder; an editor's open; a navigator's list); no settings refusal is said any more
+after the user's yes for axTask's top folder (withheld) or axChatLocal's connection (kept silently or not at all). A
+command that takes no path runs its text as typed. Held by `ToolPathsTests`, `ToolDoorTests` and axFile's
+`ToolRunTests`; nothing was heard. Still owed:
+
+1. By ear, in axFile: the user's own Go to folder on a share (`\\server\share`) and on a mapped drive opens as before.
+2. By ear, in axFile: an AI tool's run of Go to folder with a share, after the user's yes: the network sentence is said
+   once, and the folder stays as it was.
+3. By ear, in axFile: in a `.git` folder the user opened himself, an AI tool's run of Preview on the selected file,
+   after the user's yes: the refusal is said once and axPreview does not start.
+
 ## Owed: a sensitive window's door in its Session menu, closed as axClip hides (the second look at 15d63a62, 2026-12-03)
 
 The door of axKit Tools in axClip, axPass and axChatLocal moved from the axKit menu's axKit Tools to the window's

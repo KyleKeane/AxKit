@@ -48,8 +48,11 @@ public sealed partial class TaskForm : ItemForm
         // The first menu holds what every pane has; List and Item act on the navigator's selection, Field on the
         // detail pane's: Context holds the one for where the focus is and what is selected (AX-9.11, B-19).
         var file = new ToolStripMenuItem("&Session");
-        file.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Top &folder...", null, (_, _) => ChooseTopFolder()), CommandMark.Act));
+        // Withheld from the AI tools, both (the look at 6da8155d, L4): the top folder is a setting, which no run through
+        // axKit Tools changes, so asking the user and then refusing helps nobody (docs/axKit/mcp.md MC-7.0).
+        file.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Top &folder...", null, (_, _) => ChooseTopFolder()), CommandMark.Act)));
         // TK-4.5a: act, as Top folder is, since either changes the folder axTask works in (MC-D12).
+        CommandPalette.NeverForAiTools(_recentFoldersItem);
         CommandPalette.RefreshedOnOpening(_recentFoldersItem, FillRecentFolders);
         FillRecentFolders();
         file.DropDownItems.Add(_recentFoldersItem);

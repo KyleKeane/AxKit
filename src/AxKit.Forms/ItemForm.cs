@@ -987,6 +987,14 @@ public abstract partial class ItemForm : AxKitForm
 
     private void OpenList(ItemRow row)
     {
+        // A navigator entering a list whose key is a place on the disk (a folder of axFile's, of axTask's lists) asks the
+        // judgement first in a run through axKit Tools: a place no tool reaches is refused, the door says why, and the
+        // level stays (docs/axKit/mcp.md MC-7.0; the look at 6da8155d, M2).
+        if (Path.IsPathFullyQualified(row.Key) && ToolDoor.PathCheck(row.Key) is not null)
+        {
+            return;
+        }
+
         if (EntryRefused(row) is { } why)
         {
             // A list that cannot be gone into (axMCP's remote server, MP-1.4): the reason said, the level as it was.

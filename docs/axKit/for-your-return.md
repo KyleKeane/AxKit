@@ -81,7 +81,11 @@ does not change what he hears or presses, his privacy or his security is in its 
    could write a settings file; a refused setting stayed in the window's memory and your next change saved it. What a
    tool lost with the repair: any write into axKit's settings, also in a run you allowed; changing axTask's folders,
    axMCP's servers, axChatLocal's connections and axTerminal's shells; axFile's Favorites and axChatLocal's two Choose
-   items; answering a question Claude Code waits on. One change for you: axFile's Go to folder and Move to folder read
+   items; answering a question Claude Code waits on. The closing look then found one serious fault, mended before any
+   release: a path written with the prefix `\??\` passed the check, so that one Yes could rename a settings file. Now
+   every place a tool opens or writes is judged where Windows really puts it, and any path that is not a plain drive
+   path is refused. What a tool lost with it, which you could ask back: every network path, even with your Yes; axTask's
+   Top folder commands. One change for you: axFile's Go to folder and Move to folder read
    a relative path in the folder shown. Owed your ear: the points in `nvda-test-record.md`. Round 2 (a question shows exactly
    what will be sent, a run is said where you are, axClip's door asks about the history) is not built yet.
    **The second look found that a tool with control could run any menu item through the command palette** (in the

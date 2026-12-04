@@ -69,7 +69,7 @@ public sealed partial class FileForm : ItemForm
         CommandPalette.NoEntry(_drivesMenu).DropDownOpening += (_, _) => FillDrives();
         FillDrives();
         navigation.DropDownItems.Add(_drivesMenu);
-        Add(navigation, new Command("&Go to folder...", AxFileKeys.GoToFolder, GoToFolder) { Mark = CommandMark.Open });
+        Add(navigation, new Command("&Go to folder...", AxFileKeys.GoToFolder, GoToFolder) { Mark = CommandMark.Open, TakesPath = true });
         Add(navigation, new Command("&Up one level", AxFileKeys.Up, GoUp) { When = InNavigator, Mark = CommandMark.Open });
         navigation.DropDownItems.Add(new ToolStripSeparator());
         Add(navigation, new Command("The Favorites &list", Keys.None, ShowFavorites) { Mark = CommandMark.Open });
@@ -125,7 +125,7 @@ public sealed partial class FileForm : ItemForm
         select.DropDownItems.Add(Item("&Copy", () => OnMarks(() => CopyOrCut(cut: false)), AxFileKeys.Copy, CommandMark.Act));
         select.DropDownItems.Add(Item("De&lete", () => OnMarks(Delete), AxFileKeys.Delete, CommandMark.Act));
         select.DropDownItems.Add(new ToolStripSeparator());
-        Add(select, new Command("Mo&ve to folder...", Keys.None, () => OnMarks(MoveIntoNewFolder)) { Mark = CommandMark.Act });
+        Add(select, new Command("Mo&ve to folder...", Keys.None, () => OnMarks(MoveIntoNewFolder)) { Mark = CommandMark.Act, TakesPath = true });
         Add(select, new Command("Compress to &zip", Keys.None, () => OnMarks(Compress)) { Mark = CommandMark.Act });
         select.DropDownItems.Add(Item("Add to axMedia's &queue", () => OnMarks(AddToQueue), AxFileKeys.AddToQueue, CommandMark.Act));
         select.DropDownItems.Add(Item("Copy &paths", () => OnMarks(CopyPath), AxFileKeys.CopyPath, CommandMark.Act));
@@ -298,7 +298,7 @@ public sealed partial class FileForm : ItemForm
         Add(menu, new Command("Rena&me", AxFileKeys.Rename, () => BeginInvoke(() => Rename())) { When = InNavigator, Mark = CommandMark.Act });
         Add(menu, new Command("&Delete", AxFileKeys.Delete, Delete) { When = InNavigator, Mark = CommandMark.Act });
         menu.DropDownItems.Add(new ToolStripSeparator());
-        Add(menu, new Command("Mo&ve to folder...", Keys.None, MoveIntoNewFolder) { Mark = CommandMark.Act });
+        Add(menu, new Command("Mo&ve to folder...", Keys.None, MoveIntoNewFolder) { Mark = CommandMark.Act, TakesPath = true });
         Add(menu, new Command("Compress to &zip", Keys.None, Compress) { Mark = CommandMark.Act });
         Add(menu, new Command("E&xtract here", Keys.None, Extract) { Mark = CommandMark.Act });
         menu.DropDownItems.Add(new ToolStripSeparator());

@@ -41,6 +41,13 @@ public sealed partial class TextEditorForm
             return (TextDocument.Empty(), null, null, null);
         }
 
+        // In a run through axKit Tools a file no tool reaches is not read (Open recent, a file handed over, a reload):
+        // the window keeps what it has, and the door says why (docs/axKit/mcp.md MC-7.0; the look at 6da8155d, M2).
+        if (ToolDoor.PathCheck(path) is not null)
+        {
+            return null;
+        }
+
         if (!File.Exists(path))
         {
             if (!_app.ReadOnly)

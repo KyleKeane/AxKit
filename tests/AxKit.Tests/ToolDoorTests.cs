@@ -125,6 +125,24 @@ public sealed class ToolDoorTests
         Assert.Equal(2, answers);
         Assert.Contains("request.Answer(ClaudeCodeStream.DenyAnswer(AskRelay.NotReadWords));", stream, StringComparison.Ordinal);
         Assert.Contains("if (ToolDoor.QuestionCheck() is not null)\n            {\n                return;\n            }\n\n            UserActedNow();\n            StreamAnswered(asking, StreamAsking.Refusal());", stream, StringComparison.Ordinal);
+
+        // The look at 6da8155d, L6: on either source, what reaches Claude Code while it waits on a question (an answer,
+        // Escape, the interrupt, a key of its own, a typed line) asks the door first.
+        foreach (var (file, declaration) in new[]
+        {
+            ("MainForm.Area.cs", "private void SendEscape()\n    {\n"),
+            ("MainForm.Area.cs", "private void SendAnswer(string key, bool sound = true, bool? keyOnly = null)\n    {\n"),
+            ("MainForm.Input.cs", "private void SendInput()\n    {\n"),
+            ("MainForm.Input.cs", "private void Interrupt()\n    {\n"),
+            ("MainForm.Input.cs", "private void SendKey(string key)\n    {\n"),
+        })
+        {
+            var text = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude", file)).ReplaceLineEndings("\n");
+            var start = text.IndexOf(declaration, StringComparison.Ordinal);
+            Assert.True(start >= 0, declaration);
+            var body = text[(start + declaration.Length)..];
+            Assert.StartsWith("if (_model.PromptPending && ToolDoor.QuestionCheck() is not null)", Regex.Replace(body, @"^(\s*//[^\n]*\n)*\s*", string.Empty), StringComparison.Ordinal);
+        }
     }
 
     [Fact]
@@ -140,13 +158,15 @@ public sealed class ToolDoorTests
         Assert.Null(ToolDoor.WriteCheck(other, settings, log));
         foreach (var state in new[] { ToolRunState.Allowed, ToolRunState.Unasked })
         {
-            Assert.Equal(ToolDoor.SettingsRefusal, InRun(state, () => ToolDoor.WriteCheck(settings)));
-            Assert.Equal(ToolDoor.SettingsRefusal, InRun(state, () => ToolDoor.WriteCheck(log)));
+            Assert.Equal(ToolPaths.Words(settings, 0), InRun(state, () => ToolDoor.WriteCheck(settings)));
+            Assert.Equal(ToolPaths.Words(log, 0), InRun(state, () => ToolDoor.WriteCheck(log)));
             // A move or a copy with axKit's folders on either side, and every spelling of them.
-            Assert.Equal(ToolDoor.SettingsRefusal, InRun(state, () => ToolDoor.WriteCheck(other, other, settings)));
-            Assert.Equal(ToolDoor.SettingsRefusal, InRun(state, () => ToolDoor.WriteCheck(settings + "::$DATA")));
-            Assert.Equal(ToolDoor.SettingsRefusal, InRun(state, () => ToolDoor.WriteCheck(@"\\?\" + settings)));
-            Assert.Equal(ToolDoor.SettingsRefusal, InRun(state, () => ToolDoor.WriteCheck(Path.Combine(ToolPaths.Folders.SettingsFolder, "sub", "..", "consent.json"))));
+            Assert.Equal(ToolPaths.Words(settings, 0), InRun(state, () => ToolDoor.WriteCheck(other, other, settings)));
+            Assert.Equal(ToolPaths.Words(settings + "::$DATA", 8), InRun(state, () => ToolDoor.WriteCheck(settings + "::$DATA")));
+            Assert.Equal(ToolPaths.Words(@"\\?\" + settings, 0), InRun(state, () => ToolDoor.WriteCheck(@"\\?\" + settings)));
+            Assert.Equal(ToolPaths.Words(@"\??\" + settings, 9), InRun(state, () => ToolDoor.WriteCheck(@"\??\" + settings)));
+            var dotted = Path.Combine(ToolPaths.Folders.SettingsFolder, "sub", "..", "consent.json");
+            Assert.Equal(ToolPaths.Words(dotted, 0), InRun(state, () => ToolDoor.WriteCheck(dotted)));
         }
 
         Assert.Null(InRun(ToolRunState.Allowed, () => ToolDoor.WriteCheck(other)));
@@ -155,8 +175,70 @@ public sealed class ToolDoorTests
         // A file axKit writes for itself at a place it chose passes a run the user allowed, never an unasked one.
         InRun(ToolRunState.Allowed, () => ToolDoor.WriteOwnFile(log));
         Assert.Equal(ToolDoor.Refusal(Door.WriteFile), Assert.Throws<UnauthorizedAccessException>(() => InRun(ToolRunState.Unasked, () => ToolDoor.WriteOwnFile(log))).Message);
-        Assert.Equal(ToolDoor.SettingsRefusal, Assert.Throws<UnauthorizedAccessException>(() => InRun(ToolRunState.Allowed, () => SafeFile.WriteAllText(settings, "x"))).Message);
+        Assert.False(InRun(ToolRunState.Allowed, () => ToolDoor.SkipsOwnFile(log)));
+        Assert.True(InRun(ToolRunState.Unasked, () => ToolDoor.SkipsOwnFile(log)));
+        Assert.False(ToolDoor.SkipsOwnFile(log));
+        Assert.Equal(ToolPaths.Words(settings, 0), Assert.Throws<UnauthorizedAccessException>(() => InRun(ToolRunState.Allowed, () => SafeFile.WriteAllText(settings, "x"))).Message);
         Assert.False(File.Exists(settings));
+
+        // A write that only keeps a read going names its paths too (the look at 6da8155d, L1): left out quietly where
+        // the door would refuse, made in the user's own work and an allowed run elsewhere.
+        Assert.True(InRun(ToolRunState.Allowed, () => ToolDoor.Skips(other, settings)));
+        Assert.True(InRun(ToolRunState.Unasked, () => ToolDoor.Skips(other)));
+        Assert.False(InRun(ToolRunState.Allowed, () => ToolDoor.Skips(other)));
+        Assert.False(ToolDoor.Skips(settings));
+    }
+
+    [Fact]
+    public void A_write_through_a_junction_into_axKits_folders_is_refused_in_an_allowed_run()
+    {
+        // The look at 6da8155d, M4: the junction made under the test's own folder, to the test settings folder, and
+        // removed at the end (never what it leads to).
+        Directory.CreateDirectory(ToolPaths.Folders.SettingsFolder);
+        using var temp = new TempFolder("tooldoor-junction");
+        var link = Path.Combine(temp.Path, "toSettings");
+        if (!McpTests.MakeJunction(link, ToolPaths.Folders.SettingsFolder))
+        {
+            return;
+        }
+
+        try
+        {
+            var through = Path.Combine(link, "written.json");
+            var refused = InRun(ToolRunState.Allowed, () => ToolDoor.WriteCheck(through));
+            Assert.NotNull(refused);
+            Assert.StartsWith($"Not done: axKit Tools never reach {through}, which leads to ", refused, StringComparison.Ordinal);
+            Assert.Throws<UnauthorizedAccessException>(() => InRun(ToolRunState.Allowed, () => SafeFile.WriteAllText(through, "x")));
+            Assert.False(File.Exists(Path.Combine(ToolPaths.Folders.SettingsFolder, "written.json")));
+            // The user's own write through the same link goes on.
+            Assert.Null(ToolDoor.WriteCheck(through));
+        }
+        finally
+        {
+            Directory.Delete(link);
+        }
+    }
+
+    [Fact]
+    public void A_write_of_a_file_Claude_Code_obeys_is_refused_by_name_in_an_allowed_run()
+    {
+        // The look at 6da8155d, M1: CLAUDE.md, .mcp.json and .git\config in a folder Claude Code works in (the test's
+        // default working folder of AI help), by every writer; the user's own write passes.
+        var claude = ToolPaths.Folders.DefaultClaudeFolder();
+        foreach (var (path, rule) in new[] { (Path.Combine(claude, "CLAUDE.md"), 4), (Path.Combine(claude, ".mcp.json"), 3), (Path.Combine(claude, ".git", "config"), 2), (Path.Combine(claude, ".claude", "settings.json"), 1) })
+        {
+            Assert.Equal(ToolPaths.Words(path, rule), InRun(ToolRunState.Allowed, () => ToolDoor.WriteCheck(path)));
+            Assert.Equal(ToolPaths.Words(path, rule), InRun(ToolRunState.Unasked, () => ToolDoor.WriteCheck(path)));
+            Assert.Null(ToolDoor.WriteCheck(path));
+        }
+
+        // A rename that would make one: the target is named to the door.
+        using var temp = new TempFolder("tooldoor-claude-names");
+        var mine = Path.Combine(temp.Path, "notes.md");
+        File.WriteAllText(mine, "x");
+        Assert.Equal(ToolPaths.Words(Path.Combine(temp.Path, ".mcp.json"), 3),
+            Assert.Throws<UnauthorizedAccessException>(() => InRun(ToolRunState.Allowed, () => AxFile.Core.FileOperations.Rename(mine, ".mcp.json"))).Message);
+        Assert.True(File.Exists(mine));
     }
 
     [Fact]
@@ -216,13 +298,21 @@ public sealed class ToolDoorTests
         Assert.Equal(ToolRunState.Outside, outside);
     }
 
-    /// <summary>The members that call the door of a file axKit writes for itself (<see cref="ToolDoor.WriteOwnFile"/>, <see cref="SafeFile.WriteOwnText"/>), each at a place axKit chose, never a tool's path.</summary>
+    /// <summary>
+    /// The members that call the door of a file axKit writes for itself (<see cref="ToolDoor.WriteOwnFile"/>,
+    /// <see cref="SafeFile.WriteOwnText"/>, <see cref="ToolDoor.SkipsOwnFile"/>), each at a place axKit chose, never a
+    /// tool's path, with axKit's own content: the viewer's picture of the clipboard, axChatLocal's models' preset,
+    /// axMCP's last result, axPreview's reading script (written as a picture is read) and the recordings' folder (the
+    /// look at 6da8155d, L1).
+    /// </summary>
     private static readonly (string File, string Member)[] OwnFileWriters =
     [
         ("src/AxKit.Core/SafeFile.cs", "WriteOwnText"),
         ("src/AxKit.Forms/TextEditorForm.Viewer.cs", "ReadClipboardPicture"),
         ("src/AxChatLocal/ChatForm.Server.cs", "Launch"),
         ("src/AxMCP/MCPForm.cs", "OpenLastResult"),
+        ("src/AxPreview.Core/PictureText.cs", "EnsureScript"),
+        ("src/AxKit.Forms/ConsoleForm.Files.cs", "RecordingsFolder"),
     ];
 
     [Fact]
@@ -238,7 +328,7 @@ public sealed class ToolDoorTests
 
             for (var i = 0; i < lines.Length; i++)
             {
-                if (lines[i].Contains("ToolDoor.WriteOwnFile(", StringComparison.Ordinal) || lines[i].Contains("SafeFile.WriteOwnText(", StringComparison.Ordinal))
+                if (lines[i].Contains("ToolDoor.WriteOwnFile(", StringComparison.Ordinal) || lines[i].Contains("SafeFile.WriteOwnText(", StringComparison.Ordinal) || lines[i].Contains("ToolDoor.SkipsOwnFile(", StringComparison.Ordinal))
                 {
                     found.Add((file, MemberAt(lines, i).Member));
                 }
@@ -328,9 +418,61 @@ public sealed class ToolDoorTests
         + @"|\b(SHFileOperation\w*|MoveFile\w*|CopyFile\w*|DeleteFile\w*|ReplaceFile\w*|CreateHardLink\w*|CreateSymbolicLink\w*|SetFileAttributes\w*|RemoveDirectory\w*|CreateDirectoryW)\(|\bIFileOperation\b",
         RegexOptions.CultureInvariant);
 
-    /// <summary>The calls of a write's door: the door of a write of files, with its paths (M2), the settings door of a writer of settings, and the quiet skip of a write that only keeps a read going.</summary>
+    /// <summary>
+    /// The calls of a write's door, each naming the paths it judges: the door of a write of files (M2), axKit's own file,
+    /// and the quiet skip of a write that only keeps a read going (the look at 6da8155d, L1: the pathless skip and
+    /// check went). The settings door of a writer of settings names none: what it holds is every run through the tools.
+    /// </summary>
     private static readonly string[] WriteDoors =
-        ["ToolDoor.WriteFile(", "ToolDoor.WriteCheck(", "ToolDoor.WriteOwnFile(", "ToolDoor.SettingsRefused(", "ToolDoor.Skips(Door.WriteFile)", "ToolDoor.Check(Door.WriteFile)"];
+        ["ToolDoor.WriteFile(", "ToolDoor.WriteCheck(", "ToolDoor.WriteOwnFile(", "ToolDoor.Skips(", "ToolDoor.SkipsOwnFile("];
+
+    /// <summary>The settings door, which names no path: a writer of settings refused in every run through the tools.</summary>
+    private const string SettingsDoor = "ToolDoor.SettingsRefused(";
+
+    /// <summary>
+    /// The names in a piece of code that may hold a path: a variable, a field, a parameter or a property, alone or with a
+    /// member read off it (<c>info</c> of <c>info.FullName</c>); never a method called, a type (<c>Path</c> of
+    /// <c>Path.Combine</c>), a member read off something, or a keyword.
+    /// </summary>
+    private static HashSet<string> PathWords(string code) =>
+        [.. Regex.Matches(code, @"(?<![.\w])(?<word>[A-Za-z_]\w*)(?<next>\s*[(.]?)")
+            .Where(match => !match.Groups["next"].Value.Contains('(') && !(match.Groups["next"].Value.Contains('.') && char.IsUpper(match.Groups["word"].Value[0])))
+            .Select(match => match.Groups["word"].Value)
+            .Where(word => word is not ("true" or "false" or "null" or "new" or "ref" or "out" or "string" or "var" or "default" or "await" or "using" or "is" or "not"))];
+
+    /// <summary>
+    /// The names a write line's path is made of in its member: its own names, and, followed back through each local the
+    /// member assigns (<c>var target = Path.Combine(folder, name);</c>, a deconstruction, a <c>foreach</c>'s variable,
+    /// a pattern's <c>is { } made</c>), the names that local is made of, so that a door naming the folder holds a file
+    /// written inside it. What it cannot see: a path made in another member, or a field set elsewhere.
+    /// </summary>
+    private static HashSet<string> MadeOf(string writeLine, string body)
+    {
+        var words = PathWords(writeLine);
+        var queue = new Queue<string>(words);
+        while (queue.TryDequeue(out var word))
+        {
+            var w = Regex.Escape(word);
+            var assigned = Regex.Matches(body,
+                @"(?<![.\w])" + w + @"\s*=(?![=>])(?<value>[^;]*)"
+                + @"|(?<![.\w])" + w + @"\s+in\b(?<value>[^;{)]*)"
+                + @"|(?<value>[\w.]+)\s+is\s+(?:\{\s*\}|\w+)\s+" + w + @"\b"
+                + @"|\([^()=;]*(?<![.\w])" + w + @"\s*(?:,[^()=;]*)?\)\s*=(?![=>])(?<value>[^;]*)");
+            foreach (var value in assigned.Select(match => match.Groups["value"].Value))
+            {
+                foreach (var made in PathWords(value).Where(words.Add))
+                {
+                    queue.Enqueue(made);
+                }
+            }
+        }
+
+        return words;
+    }
+
+    /// <summary>The names the door calls of a member's text judge: the arguments of each, up to its statement's end.</summary>
+    private static HashSet<string> DoorWords(string body) =>
+        [.. WriteDoors.SelectMany(door => Regex.Matches(body, Regex.Escape(door) + @"(?<arguments>[^;]*)")).SelectMany(match => PathWords(match.Groups["arguments"].Value))];
 
     /// <summary>A member's declaration line, at a class's or a nested class's indentation.</summary>
     private static readonly Regex Declaration = new(
@@ -399,7 +541,7 @@ public sealed class ToolDoorTests
         {
             for (var i = 0; i < lines.Length; i++)
             {
-                if (!Write.IsMatch(lines[i]))
+                if (Write.Match(lines[i]) is not { Success: true } write)
                 {
                     continue;
                 }
@@ -407,19 +549,26 @@ public sealed class ToolDoorTests
                 var (member, start) = MemberAt(lines, i);
                 var body = string.Join("\n", lines[start..(i + 1)]);
                 seen.Add((file, member));
-                // The door of a write, never any text of ToolDoor's (a settings check or a path check is no write's door).
-                if (WriteDoors.Any(door => body.Contains(door, StringComparison.Ordinal)) || Judged.Any(entry => entry.File == file && entry.Member == member))
+                if (Judged.Any(entry => entry.File == file && entry.Member == member) || body.Contains(SettingsDoor, StringComparison.Ordinal))
                 {
                     continue;
                 }
 
-                unjudged.Add($"{file}:{i + 1} {member}");
+                // The door of a write, never any text of ToolDoor's (a path check is no write's door), and it names what
+                // the write line writes (the look at 6da8155d, L1): one name of the write call, its path or what the
+                // path is made of, followed back through the member's locals, among the door's arguments.
+                if (MadeOf(lines[i][write.Index..], body).Overlaps(DoorWords(body)))
+                {
+                    continue;
+                }
+
+                unjudged.Add($"{file}:{i + 1} {member}" + (WriteDoors.Any(door => body.Contains(door, StringComparison.Ordinal)) ? " (its door names another path)" : string.Empty));
             }
         }
 
         var gone = Judged.Where(entry => !seen.Contains((entry.File, entry.Member))).Select(entry => $"{entry.File} {entry.Member} (judged, no write there now)");
         Assert.True(unjudged.Count == 0 && !gone.Any(),
-            "A write of a file asks its door in its member, before the write (ToolDoor.WriteFile or WriteCheck with every path it changes), or is judged here with its reason (docs/axKit/mcp.md MC-7): "
+            "A write of a file asks its door in its member, before the write, naming the path the write writes (ToolDoor.WriteFile or WriteCheck with every path it changes, Skips or SkipsOwnFile with them for a write that only keeps a read going), or is judged here with its reason (docs/axKit/mcp.md MC-7): "
             + string.Join("; ", unjudged.Distinct().Concat(gone)));
     }
 
@@ -486,6 +635,133 @@ public sealed class ToolDoorTests
         // Options is withheld whole, in the one place that withholds the axKit and Window menus, and every toggle too.
         Assert.Contains("CommandPalette.NeverForAiTools(options), CommandPalette.NeverForAiTools(window), CommandPalette.NeverForAiTools(CreateAxKitMenu())", Member("AxKitForm.cs", "protected void PlaceMenuBar("), StringComparison.Ordinal);
         Assert.Contains("CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem(text) { CheckOnClick = true", Member("AxKitForm.cs", "protected ToolStripMenuItem Toggle("), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The program starts that take no path a run through axKit Tools could name, each with why (the look at 6da8155d,
+    /// M2). Every other start in src judges its path in its member (<see cref="OpenDoors"/>).
+    /// </summary>
+    private static readonly (string File, string Member, string Why)[] StartsNoToolPath =
+    [
+        ("src/AxAutomate.Core/Broker.cs", "Start", "AxKit.exe mcp for a workflow run, with the run's own folder"),
+        ("src/AxAutomate.Core/Run.cs", "RunCommand", "a workflow's own command line, in the run's own folder, after the act command Run"),
+        ("src/AxChatLocal.Core/ServerProcess.cs", "Start", "the server program the user chose in his own picker, with axKit's own options"),
+        ("src/AxClaude.Core/Streaming/StreamHost.cs", "Start", "Claude Code, the user's program, in the window's project folder"),
+        ("src/AxFile/FileForm.Operations.cs", "ShowFolderInExplorer", "File Explorer on This PC, no path"),
+        ("src/AxFile/Shell.cs", "Properties", "the shell's Properties sheet; its two callers, ShowProperties and ShowDriveProperties, ask ToolDoor.PathCheck with the path first"),
+        ("src/AxKit.Core/SignInStart.cs", "OpenWindowsStartupSettings", "Windows' Settings page by its ms-settings: address, no path"),
+        ("src/AxKit.Core/Updates/Updater.cs", "InstallInPlaceAsync", "the downloaded update's own install script, after the user's Update"),
+        ("src/AxKit.Core/Updates/Updater.cs", "StartInstalled", "AxKit.exe again after an update, with the window's own arguments"),
+        ("src/AxKit.Forms/AiToolsSetup.cs", "RunClaude", "claude mcp add or remove, from the axKit menu, which is withheld from the AI tools"),
+        ("src/AxKit.Forms/ProgramInstaller.cs", "RunInstallerAsync", "the maker's installer of a missing program, after the user's Install it now"),
+        ("src/AxKit.Forms/UpdateFlow.cs", "OpenStorePage", "the Store's page by its ms-windows-store: address, no path"),
+        ("src/AxKit/Program.cs", "StartedAsOpenWithLink", "the process's start, before any window or tool"),
+        ("src/AxKit/Program.cs", "StartHidden", "the process's start, before any window or tool"),
+        ("src/AxStart/AppsFolder.cs", "Start", "a program of the Start menu's own list, by its id in the shell's Applications folder, never a tool's text"),
+    ];
+
+    /// <summary>The calls that judge a path where it opens: the door of a path, an app's start (which judges its paths), and the judgement itself.</summary>
+    private static readonly string[] OpenDoors = ["ToolDoor.PathCheck(", "ToolDoor.AppStart(", "ToolPaths.Judge"];
+
+    [Fact]
+    public void Every_open_of_a_path_in_a_tool_run_asks_the_judgement()
+    {
+        // The look at 6da8155d, M2: every program started with a path (Process.Start, the shell's ShellExecuteEx) asks
+        // the judgement in its member, or is listed as taking no path a tool could name. What this cannot see: a start
+        // through ProcessRun, PtyHost or CreateProcess (the access layers' programs, Git, a shell, KeePassXC, whose
+        // arguments are axKit's own and the user's settings), and a path handed to another program by a pipe.
+        var unjudged = new List<string>();
+        var seen = new HashSet<(string, string)>();
+        foreach (var (file, lines) in Sources())
+        {
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (!Regex.IsMatch(lines[i], @"\bProcess\.Start\(|\bShellExecuteExW\(ref\b") || lines[i].Contains(" extern ", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var (member, start) = MemberAt(lines, i);
+                seen.Add((file, member));
+                var body = string.Join("\n", lines[start..(i + 1)]);
+                if (!OpenDoors.Any(door => body.Contains(door, StringComparison.Ordinal)) && !StartsNoToolPath.Any(entry => entry.File == file && entry.Member == member))
+                {
+                    unjudged.Add($"{file}:{i + 1} {member}");
+                }
+            }
+        }
+
+        var gone = StartsNoToolPath.Where(entry => !seen.Contains((entry.File, entry.Member))).Select(entry => $"{entry.File} {entry.Member} (listed, no start there now)");
+        Assert.True(unjudged.Count == 0 && !gone.Any(),
+            "A program started with a path asks ToolDoor.PathCheck (or ToolDoor.AppStart) in its member, before the start, or is listed here as taking no path a tool could name (docs/axKit/mcp.md MC-7.0): "
+            + string.Join("; ", unjudged.Concat(gone)));
+
+        // The shared places every other open goes through ask it before anything opens: an app started on a path (the
+        // Window menu's starts, axFile's Open in preview, Open with axKit apps, Play folder, a new window), a folder
+        // shown in axFile (Enter, Right, Go to folder, Open recent folder, the Favorites, Up) and read there, a
+        // navigator entering a list on the disk, an editor's or the viewer's file read.
+        var root = SourceTexts.RepositoryRoot();
+        string Member(string file, string declaration)
+        {
+            var text = File.ReadAllText(Path.Combine(root, file)).ReplaceLineEndings("\n");
+            var at = text.IndexOf(declaration, StringComparison.Ordinal);
+            Assert.True(at >= 0, $"{file}: {declaration}");
+            return text[at..text.IndexOf("\n    }\n", at, StringComparison.Ordinal)];
+        }
+
+        foreach (var (file, declaration, door, before) in new[]
+        {
+            ("src/AxKit.Forms/WindowMenu.cs", "public static Process? StartKept(", "ToolDoor.AppStart(verb, arguments)", "Process.Start(info)"),
+            ("src/AxKit.Core/ToolDoor.cs", "public static string? AppStart(", "PathCheck(argument)", "McpAccess.Of(verb)"),
+            ("src/AxFile/FileForm.Browse.cs", "private async Task<bool> ShowFolderAsync(", "ToolDoor.PathCheck(folder)", "FolderListing.Read("),
+            ("src/AxFile.Core/FolderListing.cs", "public static Listing Read(", "ToolDoor.PathCheck(folder)", "EnumerateFileSystemInfos()"),
+            ("src/AxKit.Forms/ItemForm.cs", "private void OpenList(", "ToolDoor.PathCheck(row.Key)", "EnterList(row)"),
+            ("src/AxKit.Forms/TextEditorForm.Files.cs", "ReadDocument(string? path, bool reloading)", "ToolDoor.PathCheck(path)", "TextDocument.Read(path)"),
+            ("src/AxFile/FileForm.Operations.cs", "private void OpenWithWindows(", "ToolDoor.PathCheck(entry.Path)", "Process.Start("),
+            ("src/AxFile/FileForm.Programs.cs", "private void ShowProperties(", "ToolDoor.PathCheck(entry.Path)", "Shell.Properties("),
+            ("src/AxFile/FileForm.Browse.cs", "private void ShowDriveProperties(", "ToolDoor.PathCheck(drive.Path)", "Shell.Properties("),
+            ("src/AxFile/FileForm.Programs.cs", "private void ShowWindowsMenu(", "ToolDoor.PathCheck(entry.Path)", "Shell.ShowMenu("),
+        })
+        {
+            var body = Member(file, declaration);
+            Assert.InRange(body.IndexOf(door, StringComparison.Ordinal), 0, body.IndexOf(before, StringComparison.Ordinal) - 1);
+        }
+    }
+
+    [Fact]
+    public void The_commands_that_take_a_path_are_a_closed_list()
+    {
+        // The look at 6da8155d, L5: only these judge a tool's text as a path and run with the path resolved; every other
+        // command runs the text as typed. A new one is added here with its reason (docs/axKit/mcp.md MC-7.0).
+        var found = Sources()
+            .SelectMany(source => source.Lines.Select((line, at) => (source.File, Line: line, At: at)))
+            .Where(each => each.Line.Contains("TakesPath = true", StringComparison.Ordinal))
+            .Select(each => $"{each.File} {Regex.Match(each.Line, "new Command\\(\"(?<label>[^\"]+)\"").Groups["label"].Value}")
+            .ToList();
+        Assert.Equal(
+            [
+                "src/AxFile/FileForm.cs &Go to folder...",       // a folder typed, opened in the window
+                "src/AxFile/FileForm.cs Mo&ve to folder...",     // the marks' Move to folder: a folder typed, written into
+                "src/AxFile/FileForm.cs Mo&ve to folder...",     // the entry's Move to folder, the same
+            ],
+            found);
+    }
+
+    [Fact]
+    public void An_app_started_on_a_place_no_tool_reaches_is_refused_in_every_run_through_the_tools()
+    {
+        // The look at 6da8155d, M2: axPreview on a settings file, axFile on a .git folder, in a run the user allowed too;
+        // the paths before the first option alone, and outside a run nothing is asked.
+        var settings = Path.Combine(ToolPaths.Folders.SettingsFolder, "consent.json");
+        foreach (var state in new[] { ToolRunState.Allowed, ToolRunState.Unasked })
+        {
+            Assert.Equal(ToolPaths.Words(settings, 0), InRun(state, () => ToolDoor.AppStart(Dispatch.AxPreview, [settings])));
+            Assert.Equal(ToolPaths.Words(@"C:\work\.git", 2), InRun(state, () => ToolDoor.AppStart(Dispatch.AxFile, [@"C:\work\.git"])));
+            Assert.Equal(ToolPaths.Words(@"\\server\share", 10), InRun(state, () => ToolDoor.AppStart(Dispatch.AxFile, [@"\\server\share"])));
+        }
+
+        Assert.Null(InRun(ToolRunState.Allowed, () => ToolDoor.AppStart(Dispatch.AxTerminal, [@"C:\work", "--command", @"C:\work\.git\config"])));
+        Assert.Null(ToolDoor.AppStart(Dispatch.AxPreview, [settings]));
     }
 
     [Fact]

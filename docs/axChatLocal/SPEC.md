@@ -101,7 +101,10 @@ Non-goals:
   them; Session, Connections edits and removes them. Built (2026-11-30, batch C2, `AxChatLocal.Core/Connections`): every
   connection that answered is kept in the settings by its name with its dialect, address and model, never its key;
   the same dialect and address again keeps its name and takes the new model, another of the same host gets a number
-  after the name ("llama.cpp server, 127.0.0.1 2"); the one used last is the settings' `lastConnection`. Session,
+  after the name ("llama.cpp server, 127.0.0.1 2"); the one used last is the settings' `lastConnection`. A connection
+  made in a run through axKit Tools is used and not kept, without a word, as a recent list leaves out what such a run
+  opens (`KeepRecent`; docs/axKit/mcp.md MC-7.0; the look at 6da8155d, L4: until then the settings' refusal was said
+  after the user's yes). Session,
   Connect to lists the kept connections in the field's place, the one used last selected, and "A new connection: the
   form" last; with none kept it is the form. Session, Connections lists them with their models; Enter on one opens
   its form, the name to change ("Type the connection's name", selected so that what is typed replaces it; an empty name or one another connection has is

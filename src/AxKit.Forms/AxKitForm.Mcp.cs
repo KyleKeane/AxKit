@@ -144,23 +144,23 @@ public abstract partial class AxKitForm
             return (McpRefusal(verdict.Why), label, false, 0);
         }
 
-        // MC-7.0 (the lock-down of 2026-12-03): a text that reads as a path, full, relative or drive-relative, with a
-        // variable, a \\?\ or a share, is judged where the window resolves it (ToolPaths.Resolve against McpTextFolder)
-        // and refused before anything is asked or run when it is a path axKit Tools never reach, in the words of the
-        // rule it breaks (the second look at c48220bd, M1). A plain word is judged by the command that makes a path of
-        // it, where it opens (ToolDoor.PathCheck).
+        // MC-7.0: the text of a command that takes a path (Command.TakesPath; the look at 6da8155d, L5) is the path the
+        // window resolves it to (ToolPaths.Resolve against McpTextFolder), judged before anything is asked or run
+        // (ToolPaths.Judge) and refused, in the words of the rule it breaks, when it is a place axKit Tools never reach;
+        // else asked every time, whatever the command's mark (point 5), and run as the full path the question shows:
+        // what the user allows is what runs, wherever the window is by then. Every other command's text runs exactly as
+        // typed ("6/3", "and/or", "%PATH%"); what it opens is judged where it opens (ToolDoor.PathCheck).
         var folder = McpTextFolder;
-        if (text is not null && ToolPaths.RefusalOfText(text, folder) is { } refusedPath)
+        var takesPath = text is not null && _commandItems.TryGetValue(found.Item, out var command) && command.TakesPath;
+        if (takesPath && ToolPaths.RefusalOfText(text!, folder) is { } refusedPath)
         {
             return (refusedPath, label, false, 0);
         }
 
-        // A text that is a path is asked about every time, whatever the command's mark (point 5), and run as the full
-        // path the question shows: what the user allows is what runs, wherever the window is by then.
-        var pathText = text is not null && ToolPaths.LooksLikePath(text) ? ToolPaths.Resolve(text, folder) : null;
+        var pathText = takesPath ? ToolPaths.Resolve(text!, folder) : null;
         if (verdict.Answer == CommandAnswer.AsksFirst || pathText is not null)
         {
-            AskToRunMcp(client, label, menus, McpTarget(), pathText ?? text, mark == CommandMark.Open);
+            AskToRunMcp(client, label, menus, McpTarget(), pathText ?? text, mark == CommandMark.Open, takesPath);
             return (null, label, true, 0);
         }
 
@@ -601,7 +601,7 @@ public abstract partial class AxKitForm
     /// (found again then, <see cref="ToolItem"/>) and the window's selection still the one the question named
     /// (<paramref name="target"/>, <see cref="McpTarget"/>).
     /// </summary>
-    private void AskToRunMcp(string client, string label, string menu, RunTarget target, string? text, bool opens)
+    private void AskToRunMcp(string client, string label, string menu, RunTarget target, string? text, bool opens, bool takesPath)
     {
         // The control that has the focus now is the one the target was read from, and the one a Yes reads it from again.
         var asked = FocusedControl();
@@ -616,7 +616,7 @@ public abstract partial class AxKitForm
 
             // The path judged again at the user's Yes (the second look at c48220bd, L5): a folder made a link to a place
             // no tool reaches while the question waited is refused now, by the same rules.
-            if (text is not null && ToolPaths.RefusalOfText(text, McpTextFolder) is { } refusedNow)
+            if (takesPath && text is not null && ToolPaths.RefusalOfText(text, McpTextFolder) is { } refusedNow)
             {
                 Announce(refusedNow, true);
                 return;
@@ -923,7 +923,7 @@ public abstract partial class AxKitForm
             return new { error = McpRefusal(held) };
         }
 
-        var (checkedArguments, refusal) = McpTools.OpenArguments(arguments.Count > 0 ? arguments[0] : null, arguments.Count > 1 ? arguments[1] : null, Directory.Exists, File.Exists, McpTools.PassesLink, ToolPaths.Refusal);
+        var (checkedArguments, refusal) = McpTools.OpenArguments(arguments.Count > 0 ? arguments[0] : null, arguments.Count > 1 ? arguments[1] : null, Directory.Exists, File.Exists, McpTools.PassesLink, ToolPaths.Judge);
         if (checkedArguments is null)
         {
             return new { error = refusal };
@@ -945,7 +945,7 @@ public abstract partial class AxKitForm
             {
                 // Judged again at the user's Open (the second look at c48220bd, L5): a link made while the question
                 // waited, or a place no tool reaches now, is refused by the same check, and nothing opens.
-                var (again, refusedNow) = McpTools.OpenArguments(arguments.Count > 0 ? arguments[0] : null, arguments.Count > 1 ? arguments[1] : null, Directory.Exists, File.Exists, McpTools.PassesLink, ToolPaths.Refusal);
+                var (again, refusedNow) = McpTools.OpenArguments(arguments.Count > 0 ? arguments[0] : null, arguments.Count > 1 ? arguments[1] : null, Directory.Exists, File.Exists, McpTools.PassesLink, ToolPaths.Judge);
                 if (again is null)
                 {
                     Announce(refusedNow ?? $"{app.Name} not opened", true);
@@ -976,7 +976,7 @@ public abstract partial class AxKitForm
             return new { error = refused };
         }
 
-        var (checkedArguments, refusal) = McpTools.OpenArguments(arguments.Count > 0 ? arguments[0] : null, arguments.Count > 1 ? arguments[1] : null, Directory.Exists, File.Exists, McpTools.PassesLink, ToolPaths.Refusal);
+        var (checkedArguments, refusal) = McpTools.OpenArguments(arguments.Count > 0 ? arguments[0] : null, arguments.Count > 1 ? arguments[1] : null, Directory.Exists, File.Exists, McpTools.PassesLink, ToolPaths.Judge);
         if (checkedArguments is null)
         {
             return new { error = refusal };

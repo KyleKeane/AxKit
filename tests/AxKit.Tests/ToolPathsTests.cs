@@ -62,17 +62,33 @@ public sealed class ToolPathsTests
     [InlineData(@"\\.\pipe\axkit", 9)]
     [InlineData(@"\\?\Volume{0b1c2d3e-0000-0000-0000-100000000000}\work\.git\config", 9)]
     [InlineData(@"\\?\GLOBALROOT\Device\HarddiskVolume1\work", 9)]
-    // A share of this computer as the drive it stands for; another share of it, and any computer's C$, refused.
-    [InlineData(@"\\localhost\C$\work\.git\config", 2)]
-    [InlineData(@"\\127.0.0.1\D$\Profile\AppData\Roaming\AxKit\mcp.json", 0)]
-    [InlineData(@"\\[::1]\C$\work\.claude\settings.json", 1)]
-    [InlineData(@"\\?\UNC\localhost\C$\work\.git\config", 2)]
-    [InlineData(@"\\.\UNC\127.0.0.1\c$\work\.mcp.json", 3)]
-    [InlineData(@"\\localhost\C$\work\notes.md", -1)]
+    // The NT prefix and every shape that is neither a drive's path nor a share's, fail closed (the look at 6da8155d,
+    // H1): a device path, without being named.
+    [InlineData(@"\??\C:\work\notes.md", 9)]
+    [InlineData(@"\??\D:\Profile\AppData\Roaming\AxKit\mcp.json", 9)]
+    [InlineData(@"\??\GLOBALROOT\Device\HarddiskVolume3\Profile\AppData\Roaming\AxKit\mcp.json", 9)]
+    [InlineData(@"\??\Volume{0b1c2d3e-0000-0000-0000-100000000000}\Profile\AppData\Roaming\AxKit\mcp.json", 9)]
+    [InlineData(@"\??\UNC\localhost\C$\Profile\AppData\Roaming\AxKit\mcp.json", 9)]
+    [InlineData(@"\??\Anything\that\comes\next", 9)]
+    [InlineData("C:\\work\\a\0b", 9)]
+    // Every share is the network in a run through the tools, this computer's too (the look at 6da8155d, L2).
+    [InlineData(@"\\localhost\C$\work\.git\config", 10)]
+    [InlineData(@"\\127.0.0.1\D$\Profile\AppData\Roaming\AxKit\mcp.json", 10)]
+    [InlineData(@"\\[::1]\C$\work\.claude\settings.json", 10)]
+    [InlineData(@"\\?\UNC\localhost\C$\work\.git\config", 10)]
+    [InlineData(@"\\.\UNC\127.0.0.1\c$\work\.mcp.json", 10)]
+    [InlineData(@"\\localhost\C$\work\notes.md", 10)]
     [InlineData(@"\\localhost\Users\notes.md", 10)]
+    [InlineData(@"\\192.168.1.20\Users\Profile\AppData\Roaming\AxKit", 10)]
     [InlineData(@"\\server\C$\work\notes.md", 10)]
-    [InlineData(@"\\server\share\notes.md", -1)]
-    [InlineData(@"\\server\share\.git\config", 2)]
+    [InlineData(@"\\server\share\notes.md", 10)]
+    [InlineData("//server/share/notes.md", 10)]
+    // Git's second user configuration (the look at 6da8155d, L3).
+    [InlineData(@"D:\Profile\.config\git\config", 11)]
+    [InlineData(@"D:\Profile\.config\git", 11)]
+    [InlineData(@"D:\Profile\.CONFIG\Git\ignore", 11)]
+    [InlineData(@"D:\Profile\.config\gitx\config", -1)]
+    [InlineData(@"D:\Profile\.config\other\config", -1)]
     // Drive-relative and relative: judged where they lead.
     [InlineData(@"\work\.git\config", 2)]
     [InlineData(@"work\.claude\settings.json", 1)]
@@ -92,48 +108,27 @@ public sealed class ToolPathsTests
     }
 
     [Fact]
-    public void This_computers_own_name_is_this_computer()
+    public void A_share_of_this_computer_is_the_network_too()
     {
+        // No guess at which host is this computer (the look at 6da8155d, L2): every share is refused alike.
         var name = Environment.MachineName;
-        Assert.Equal(2, ToolPaths.RuleIn($@"\\{name}\C$\work\.git\config", AxKitFolders, ClaudeFolders));
-        Assert.Equal(2, ToolPaths.RuleIn($@"\\{name.ToLowerInvariant()}.example.local\C$\work\.git", AxKitFolders, ClaudeFolders));
-        Assert.Equal(-1, ToolPaths.RuleIn($@"\\{name}\C$\work\notes.md", AxKitFolders, ClaudeFolders));
+        Assert.Equal(10, ToolPaths.RuleIn($@"\\{name}\C$\work\.git\config", AxKitFolders, ClaudeFolders));
+        Assert.Equal(10, ToolPaths.RuleIn($@"\\{name}\C$\work\notes.md", AxKitFolders, ClaudeFolders));
         Assert.Equal(10, ToolPaths.RuleIn($@"\\{name}\Users\notes.md", AxKitFolders, ClaudeFolders));
+        Assert.Equal(@"Not done: axKit Tools never reach \\server\share\notes.md: it is a network path, which axKit Tools never open; open it yourself.",
+            ToolPaths.JudgeIn(@"\\server\share\notes.md", AxKitFolders, ClaudeFolders));
     }
 
     [Fact]
     public void The_rules_are_a_closed_list_said_in_full()
     {
-        Assert.Equal(11, ToolPaths.Rules.Count);
+        Assert.Equal(12, ToolPaths.Rules.Count);
+        Assert.Equal(@"Not done: axKit Tools never reach D:\Profile\.config\git\config: it is inside a .config\git folder, Git's second place of user settings, which can name programs Git runs.", ToolPaths.Words(@"D:\Profile\.config\git\config", 11));
         Assert.Equal(@"Not done: axKit Tools never reach C:\work\.git: it is inside a .git folder, where Git keeps a repository's history and settings.", ToolPaths.Words(@"C:\work\.git", 2));
         Assert.Equal(@"Not done: axKit Tools never reach C:\work\notes.md::$DATA: it is a file's alternate data stream, a second content hidden behind the file's name.", ToolPaths.Words(@"C:\work\notes.md::$DATA", 8));
         // Without a working folder of Claude's, a CLAUDE.md is a file like any other.
         Assert.Null(ToolPaths.RefusalIn(@"D:\Profile\Documents\axKit\claude\CLAUDE.md", AxKitFolders, []));
     }
-
-    [Theory]
-    [InlineData(@"C:\work\notes.md", true)]
-    [InlineData("  \"C:\\work\\notes.md\"  ", true)]
-    [InlineData("~\\notes.md", true)]
-    [InlineData("~", true)]
-    [InlineData("%SystemRoot%\\notes.md", true)]
-    [InlineData("%SystemRoot%", true)]
-    [InlineData(@"\Users\notes.md", true)]
-    [InlineData("C:notes.md", true)]
-    [InlineData(@"sub\notes.md", true)]
-    [InlineData(".", true)]
-    [InlineData("..", true)]
-    [InlineData(@"\\localhost\C$", true)]
-    // A plain word is no path at the gate: the command that makes a path of it judges it where it opens (the next test).
-    [InlineData("notes.md", false)]
-    [InlineData(".git", false)]
-    [InlineData("notes.md:hidden", false)]
-    [InlineData("Note: x", false)]
-    [InlineData("40", false)]
-    [InlineData("", false)]
-    [InlineData("a word to find", false)]
-    public void A_commands_text_reads_as_a_path_by_its_form(string text, bool isPath) =>
-        Assert.Equal(isPath, ToolPaths.LooksLikePath(text));
 
     [Fact]
     public void A_text_resolves_where_the_command_opens_it()
@@ -155,11 +150,13 @@ public sealed class ToolPathsTests
         // A plain name is judged where it resolves: .git in C:\work is C:\work\.git, refused there.
         Assert.Equal(2, ToolPaths.RuleIn(ToolPaths.Resolve(".git", @"C:\work")!, AxKitFolders, ClaudeFolders));
         Assert.Equal(8, ToolPaths.RuleIn(ToolPaths.Resolve("notes.md:hidden", @"C:\work")!, AxKitFolders, ClaudeFolders));
-        // A text that reads as a path is judged at the gate, as it resolves.
+        // The text of a command that takes a path is judged at the gate as it resolves, a plain name in the folder shown
+        // too (Command.TakesPath; the look at 6da8155d, L5).
         Assert.Equal(ToolPaths.Words(@"C:\work\.git\config", 2), ToolPaths.RefusalOfText(@".\.git\config", @"C:\work"));
         var root = Environment.GetEnvironmentVariable("SystemRoot")!;
         Assert.Equal(ToolPaths.Words(Path.Combine(root, ".git"), 2), ToolPaths.RefusalOfText(@"%SystemRoot%\.git", @"C:\work"));
-        Assert.Null(ToolPaths.RefusalOfText(".git", @"C:\work"));
+        Assert.Equal(ToolPaths.Words(@"C:\work\.git", 2), ToolPaths.RefusalOfText(".git", @"C:\work"));
+        Assert.Equal(ToolPaths.Words(@"\\server\share", 10), ToolPaths.RefusalOfText(@"\\server\share", @"C:\work"));
         Assert.Null(ToolPaths.RefusalOfText(@"sub\notes.md", @"C:\work"));
     }
 
@@ -186,15 +183,24 @@ public sealed class ToolPathsTests
             Assert.Contains(@"D:\Seam\project", folders);
             Assert.Contains(@"D:\Seam\older", folders);
             Assert.DoesNotContain("relative\\folder", folders);
-            Assert.Equal(ToolPaths.Words(@"D:\Seam\project\CLAUDE.md", 4), ToolPaths.Refusal(@"D:\Seam\project\CLAUDE.md"));
-            Assert.Equal(ToolPaths.Words(@"D:\Seam\CLAUDE.md", 4), ToolPaths.Refusal(@"D:\Seam\CLAUDE.md"));
-            Assert.Equal(ToolPaths.Words(Path.Combine(settings, "x.json"), 0), ToolPaths.Refusal(Path.Combine(settings, "x.json")));
+            Assert.Equal(ToolPaths.Words(@"D:\Seam\project\CLAUDE.md", 4), ToolPaths.Judge(@"D:\Seam\project\CLAUDE.md"));
+            Assert.Equal(ToolPaths.Words(@"D:\Seam\CLAUDE.md", 4), ToolPaths.Judge(@"D:\Seam\CLAUDE.md"));
+            Assert.Equal(ToolPaths.Words(Path.Combine(settings, "x.json"), 0), ToolPaths.Judge(Path.Combine(settings, "x.json")));
+
+            // Kept until the file's write time changes (the look at 6da8155d): the same list while it stands, a new
+            // one with what the file says after a write.
+            Assert.Same(folders, ToolPaths.ClaudeFolders());
+            File.WriteAllText(file, """{ "lastProjectFolder": "D:\\Seam\\other" }""");
+            File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddMinutes(1));
+            Assert.Contains(@"D:\Seam\other", ToolPaths.ClaudeFolders());
+            Assert.DoesNotContain(@"D:\Seam\project", ToolPaths.ClaudeFolders());
         }
         finally
         {
             File.Delete(file);
         }
 
+        Assert.DoesNotContain(@"D:\Seam\other", ToolPaths.ClaudeFolders());
         Assert.Empty(ToolPaths.AxClaudeFolders(Path.Combine(settings, "none.json")));
     }
 
@@ -217,14 +223,17 @@ public sealed class ToolPathsTests
         {
             var through = Path.Combine(link, "config");
             Assert.Null(ToolPaths.RefusalIn(through, AxKitFolders, []));
-            var refusal = ToolPaths.RefusalFollowing(through, AxKitFolders, []);
+            var refusal = ToolPaths.JudgeIn(through, AxKitFolders, []);
             Assert.NotNull(refusal);
             Assert.Contains(through + ", which leads to ", refusal, StringComparison.Ordinal);
             Assert.EndsWith(ToolPaths.Rules[2] + ".", refusal, StringComparison.Ordinal);
             // Through the \\?\ prefix too: the link is followed on the path as Windows opens it.
-            Assert.NotNull(ToolPaths.RefusalFollowing(@"\\?\" + through, AxKitFolders, []));
+            Assert.NotNull(ToolPaths.JudgeIn(@"\\?\" + through, AxKitFolders, []));
+            // A file that does not exist yet behind the link: its nearest existing parent's place (the look at 6da8155d, M4).
+            Assert.NotNull(ToolPaths.JudgeIn(Path.Combine(link, "new", "file.txt"), AxKitFolders, []));
             // A path with no link and no rule is no refusal.
-            Assert.Null(ToolPaths.RefusalFollowing(Path.Combine(temp.Path, "repository"), AxKitFolders, []));
+            Assert.Null(ToolPaths.JudgeIn(Path.Combine(temp.Path, "repository"), AxKitFolders, []));
+            Assert.Null(ToolPaths.JudgeIn(Path.Combine(temp.Path, "repository", "new.txt"), AxKitFolders, []));
         }
         finally
         {
@@ -232,6 +241,81 @@ public sealed class ToolPathsTests
             Directory.Delete(link);
         }
     }
+
+    [Fact]
+    public void A_junction_through_a_junction_is_judged_as_the_place_it_reaches()
+    {
+        // The look at 6da8155d, M4: a folder of axKit's own (the table's, here a test folder) reached through two links,
+        // for a file that exists and one a write would make.
+        using var temp = new TempFolder("toolpaths-two-links");
+        var settings = Path.Combine(temp.Path, "Roaming", "AxKit");
+        Directory.CreateDirectory(settings);
+        File.WriteAllText(Path.Combine(settings, "mcp.json"), "{}");
+        var outer = Path.Combine(temp.Path, "outer");
+        var inner = Path.Combine(temp.Path, "inner");
+        if (!McpTests.MakeJunction(inner, Path.Combine(temp.Path, "Roaming")))
+        {
+            return;
+        }
+
+        try
+        {
+            if (!McpTests.MakeJunction(outer, inner))
+            {
+                return;
+            }
+
+            try
+            {
+                string[] folders = [settings];
+                foreach (var path in new[] { Path.Combine(outer, "AxKit", "mcp.json"), Path.Combine(outer, "AxKit", "written.json"), Path.Combine(outer, "AxKit") })
+                {
+                    Assert.Equal(0, ToolPaths.JudgementIn(path, folders, [])?.Rule);
+                }
+
+                Assert.Null(ToolPaths.JudgementIn(Path.Combine(outer, "other.json"), folders, []));
+            }
+            finally
+            {
+                Directory.Delete(outer);
+            }
+        }
+        finally
+        {
+            Directory.Delete(inner);
+        }
+    }
+
+    [Fact]
+    public void The_place_Windows_names_is_judged_for_a_name_that_hides_it()
+    {
+        // An 8.3 name of a folder of axKit's own, when this volume makes them (the look at 6da8155d, H1): the place
+        // Windows opens is judged, not the spelling.
+        using var temp = new TempFolder("toolpaths-short");
+        var settings = Path.Combine(temp.Path, "A long folder name");
+        Directory.CreateDirectory(settings);
+        if (ShortName(settings) is not { } shortName || string.Equals(shortName, settings, StringComparison.OrdinalIgnoreCase))
+        {
+            // No 8.3 names on this volume: the junction tests hold the same judgement.
+            return;
+        }
+
+        // .NET's GetFullPath already gives the long name of a place that exists; the handle's final path is the second
+        // hold, for a file not made yet inside it as well.
+        Assert.Equal(0, ToolPaths.JudgementIn(Path.Combine(shortName, "mcp.json"), [settings], [])?.Rule);
+        Assert.Equal(0, ToolPaths.JudgementIn(Path.Combine(shortName, "not yet", "mcp.json"), [settings], [])?.Rule);
+    }
+
+    /// <summary>The 8.3 spelling Windows gives a path, or null.</summary>
+    private static string? ShortName(string path)
+    {
+        var buffer = new System.Text.StringBuilder(1024);
+        var length = GetShortPathNameW(path, buffer, buffer.Capacity);
+        return length > 0 && length < buffer.Capacity ? buffer.ToString() : null;
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    private static extern int GetShortPathNameW(string path, System.Text.StringBuilder shortPath, int length);
 
     [Fact]
     public void Open_refuses_a_path_no_tool_reaches_before_anything_else_is_asked()

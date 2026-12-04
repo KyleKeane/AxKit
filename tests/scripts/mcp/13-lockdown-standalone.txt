@@ -33,13 +33,15 @@ mcp call axkit_window_run {"window":"{window}","command":"Edit app keys file"}
 expect mcp error: The window has no command Edit app keys file
 refuse said ran Edit app keys file
 
-# Check: A .claude or .git folder is never reached, by a path to open or by a command's text
-# Chain C2: refused with no question, in the words of the rule (ToolPaths).
+# Check: A .claude or .git folder is never reached by a path to open, and a search's text is no path
+# Chain C2: refused with no question, in the words of the rule (ToolPaths); Find takes no path, so its text runs as
+# typed (the look at 6da8155d, L5), and the place is opened by nothing.
 mcp call axkit_open {"app":"json","path":"C:\\Windows\\.claude\\settings.json"}
 expect mcp error: Not done: axKit Tools never reach C:\Windows\.claude\settings.json: it is inside a .claude folder
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Find","text":"C:\\Windows\\.git\\config"}
-expect mcp error: Not done: axKit Tools never reach C:\Windows\.git\config: it is inside a .git folder
+expect mcp "ran": "Find"
+expect said ran Find with the text C:\Windows\.git\config. Not found
 refuse state "notice":"Find
 
 # Goal: Decline an AI tool's request to save the file
@@ -77,8 +79,9 @@ expect said File Explorer not run
 close
 expect closed
 
-# Check: axTask is opened on a folder only after the user's yes
-# Chain C5: Open with axKit apps, axTask on a folder is marked open, so it is asked first; Escape is No.
+# Check: A command that takes a path never reaches a .git folder or a network path
+# The look at 6da8155d, L5, L2: Go to folder takes a path, so its text is judged as the path it opens, before any
+# question: a .git folder and a share (typed in numbers, never looked up) are refused in the words of the rule.
 start file {temp}\lists
 expect focus Tasks
 menu axKit Tools can read this app
@@ -91,6 +94,18 @@ menu axKit Tools can control this app
 expect said axFile, axKit Tools: read and control
 mcp call axkit_windows
 expect mcp "app": "axFile"
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Go to folder","text":"C:\\Windows\\.git"}
+expect mcp error: Not done: axKit Tools never reach C:\Windows\.git: it is inside a .git folder
+refuse state "notice":"Go to folder
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Go to folder","text":"\\\\192.0.2.1\\share"}
+expect mcp error: Not done: axKit Tools never reach \\192.0.2.1\share: it is a network path, which axKit Tools never open; open it yourself
+refuse state "notice":"Go to folder
+expect focus Tasks
+
+# Check: axTask is opened on a folder only after the user's yes
+# Chain C5: Open with axKit apps, axTask on a folder is marked open, so it is asked first; Escape is No.
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"axTask","menu":"Context, Open with axKit apps"}
 expect mcp The window asks the user whether to run axTask

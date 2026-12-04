@@ -107,7 +107,8 @@ public abstract partial class ConsoleForm
     private static string RecordingsFolder()
     {
         var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AxKit", "recordings");
-        if (!ToolDoor.Skips(Door.WriteFile))
+        // axKit's own folder in its local folder (ToolDoor.SkipsOwnFile; the look at 6da8155d, L1).
+        if (!ToolDoor.SkipsOwnFile(folder))
         {
             Directory.CreateDirectory(folder);
         }

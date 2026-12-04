@@ -122,6 +122,13 @@ internal sealed partial class MainForm
 
     private void SendInput()
     {
+        // What Claude Code asks is answered by the user alone, on either source (ToolDoor.QuestionCheck; the look at
+        // 6da8155d, L6): in a run through axKit Tools nothing typed goes while Claude Code waits on a question.
+        if (_model.PromptPending && ToolDoor.QuestionCheck() is not null)
+        {
+            return;
+        }
+
         // The text stays in the field: nothing was sent, and it is wanted again after a restart, or in a moment.
         if (StoppedSaid())
         {
@@ -822,6 +829,13 @@ internal sealed partial class MainForm
     /// </summary>
     private void Interrupt()
     {
+        // The interrupt's Escape is the no of a question Claude Code waits on: the user's alone, on either source
+        // (ToolDoor.QuestionCheck; the look at 6da8155d, L6).
+        if (_model.PromptPending && ToolDoor.QuestionCheck() is not null)
+        {
+            return;
+        }
+
         if (Streams)
         {
             StreamInterrupt();
@@ -919,6 +933,13 @@ internal sealed partial class MainForm
     /// </summary>
     private void SendKey(string key)
     {
+        // A key of Claude Code's own can answer the question its screen shows: the user's alone (ToolDoor.QuestionCheck;
+        // the look at 6da8155d, L6).
+        if (_model.PromptPending && ToolDoor.QuestionCheck() is not null)
+        {
+            return;
+        }
+
         if (Streams)
         {
             SayNotWithStream();

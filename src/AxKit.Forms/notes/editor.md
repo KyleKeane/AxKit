@@ -18,7 +18,7 @@ Part of the notes of `src/AxKit.Forms` (the index is `src/AxKit.Forms/CLAUDE.md`
     - Undo and Redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z, `EditorKeys`) apply the step through `Select` and `SelectedText` with the `_replaying` flag set and put the caret after the text put back;
     - a reload is recorded as a step, Open and New clear the history.
   - The whole text is read on every change (`_editor.Text`), accepted for the files the editors hold.
-  - `LoadDocument` is the read (`ReadDocument`: what the window keeps on a refusal, a missing file in the viewer, a failed read) and the showing (`ShowDocument`).
+  - `LoadDocument` is the read (`ReadDocument`: what the window keeps on a refusal, a missing file in the viewer, a failed read; in a run through axKit Tools a path no tool reaches is refused first, `ToolDoor.PathCheck`, docs/axKit/mcp.md MC-7.0, and so is the viewer's Open in Windows program) and the showing (`ShowDocument`).
   - The text's context menu is the bar's Context (Cut, Copy, Paste, Select all; `ContextFromControl`, AX-9.11, 2026-11-11) and the control's undo buffer is emptied after each change (AD-D1); Actions holds Undo, Redo and the app's commands, Navigation the finds, Go to line and the jumps.
   - Find (AD-6.3): Ctrl+F is `ShowFindInEditor`, the base's Find notice whose Find next is `FindInEditor`, the same
     function as F3, so the status bar is scheduled after every match. Never hand the editor to the base's

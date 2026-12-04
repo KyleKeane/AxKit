@@ -72,19 +72,14 @@ expect mcp "ran": "1. Pasted note"
 expect said Not done: a run through axKit Tools that the user was not asked about never reads the clipboard.
 expect text []
 
-# Check: A command's text that is a path is asked about first, whatever the command
-# Point 5: Find first only reads, but its text is a path, so the question shows it before anything runs; Yes runs it,
-# and the text is found nowhere in the notes.
+# Check: A command that takes no path runs a tool's text as typed
+# Point 5, since the look at 6da8155d, L5: Find first only reads, and its text is a search, never a path, even one
+# that looks like a path: it runs at once with the text as typed, which is found nowhere in the notes.
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Find first","text":"C:\\Windows\\win.ini"}
-expect mcp The window asks the user whether to run Find first
-expect focus asks to run this window's command Find first with the text C:
-wait 1500
-keys down
-expect focus 2. Yes, run it
-wait 1100
-keys enter
-expect said axAutomate ran Find first
+expect mcp "ran": "Find first"
+expect said axAutomate ran Find first with the text C:\Windows\win.ini. Not found
+refuse state "notice":"Find first
 expect focus notes.md
 
 # Goal: Allow an AI tool to save the file

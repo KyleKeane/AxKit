@@ -6,30 +6,40 @@
   `InToolRun`, and puts the earlier run back in a `finally`; a `ToolRun` says each refusal once (`Refused`) and keeps
   them (`Refusals`). It flows into `Task.Run`, an await and `BeginInvoke`, never into `Thread.UnsafeStart`, which the
   readers of a session use so that a reader started in a run is no part of it. `ToolDoor` with `Door`: `Check` (the
-  refusal inside Unasked, null otherwise), `Skips` (a write that only keeps a read going, left out quietly),
+  refusal inside Unasked, null otherwise), `Skips` (a write that only keeps a read going, left out quietly, every
+  path it would write named: in Unasked, or where `ToolPaths.Judge` refuses one in any run; the look at 6da8155d, L1)
+  with `SkipsOwnFile` (the same for a file axKit makes for itself in its own folders: made in a run the user allowed),
   `SettingsCheck` and `SettingsClosed` (refuses in both runs through the tools), `QuestionCheck` (an answer to what a
-  program asks the user, refused in both runs too: axClaude's stream, L1 of the second look at c48220bd), the
-  throwing doors `WriteFile`, `StartProgram`, `Network` and `SettingsRefused`, each as the exception its callers
-  already catch, `WriteCheck` (the write's door as a refusal: every path a write changes, sources and destinations,
-  is named, and any in axKit's settings folder or local folder, `IsAxKitPlace`, in any spelling, is refused in both
-  runs, M2; there is no write's door without its paths), `WriteOwnFile` (a file axKit writes for itself at a place it
-  chose there: the file door alone, a closed list in `ToolDoorTests`; `SafeFile.WriteOwnText` with it), `PathCheck`
-  (a path a command resolved, asked where it opens in a run), `AppStart` (a new window in Unasked only as
+  program asks the user, refused in both runs too: axClaude's stream, L1 of the second look at c48220bd, and every
+  send to Claude Code while it waits on a question, L6 of the look at 6da8155d), the throwing doors `WriteFile`,
+  `StartProgram`, `Network` and `SettingsRefused`, each as the exception its callers already catch, `WriteCheck` (the
+  write's door as a refusal: every path a write changes, sources and destinations, is named, and each is judged by
+  `ToolPaths.Judge`, all the rules, in both runs, the first refused with its rule's words; there is no write's door
+  without its paths), `WriteOwnFile` (a file axKit writes for itself at a place it chose there: the file door alone, a
+  closed list in `ToolDoorTests`; `SafeFile.WriteOwnText` with it; `IsAxKitPlace` is the judgement's rule 0),
+  `PathCheck` (a path opened, listed or read, asked where it opens in both runs), `AppStart` (each path an app is
+  started on judged first, the arguments before the first option, in both runs; a new window in Unasked only as
   `axkit_open` starts one without a question) and `Exceptions`, the closed table of what passes, each with its
-  reason. `ToolPaths`: the paths no tool reaches, `RuleIn` and `RefusalIn` pure over the closed `Rules` (eleven since
-  the second look at c48220bd, M1: the spellings, a stream, a device, a share of this computer judged as its drive,
-  `.claude.json`, `.gitconfig`, `.gitmodules`, and the rule files of every folder Claude Code works in and above
-  one), `RefusalFollowing` with a link followed on this computer's drives, `Refusal` with the folders of `Folders`
-  (a `Places` record: the settings folder, the local folder, AI help's default folder; set to a test's own by
-  `tests/Shared/TestToolPaths.cs`, so that no test reads the user's), `ClaudeFolders` (AI help's working folder and
-  axClaude's last and recent folders, read from axClaude's settings file as JSON, nothing else of it), `Resolve`
-  (the one way a tool's text becomes the path a command opens: variables, `~`, a drive alone, made full against the
-  window's folder), `LooksLikePath` and `RefusalOfText` for a command's text at the gate. Tests: `ToolDoorTests` (the
-  doors in each state, every write and clipboard call of the sources at its write's door or judged, one runtime check
-  of each write helper in Unasked, the run through a window's `BeginInvoke`, the one setter), `ToolPathsTests` (the
-  rules over a table of spellings, the resolution, the test folders, a junction), `SettingsChangeTests` (M3: no
-  window changes its settings outside the change's action), and `tools/outside-calls.ps1 -Check` for every program
-  start and network request.
+  reason. `ToolPaths`: the paths no tool reaches over the closed `Rules` (twelve since the look at 6da8155d: the
+  spellings, a stream, a device or any shape but a drive's and a share's, a network path, `.claude.json`,
+  `.gitconfig`, `.gitmodules`, a `.config\git` folder, and the rule files of every folder Claude Code works in and
+  above one). `Judge` (the words) and `Judgement` (the rule and the words) are the one judgement every check calls:
+  `RuleIn` on the path as given (pure; `RefusalIn` its words), a mapped network drive, then the path its links lead
+  to (`Followed`) and the place Windows names for the opened handle (`FinalPath`: `CreateFileW` with backup
+  semantics and the read of attributes alone, `GetFinalPathNameByHandleW`; a place not made yet by its nearest
+  existing parent's), each by `RuleIn` (`JudgeIn` and `JudgementIn` take the folders, for the tests). `Folders` is a
+  `Places` record (the settings folder, the local folder, AI help's default folder; set to a test's own by
+  `tests/Shared/TestToolPaths.cs`, so that no test reads the user's, and removed as the test process ends),
+  `ClaudeFolders` (AI help's working folder and axClaude's last and recent folders, read from axClaude's settings
+  file as JSON, nothing else of it, kept until either file's write time changes), `Resolve` (the one way a tool's
+  text becomes the path a command opens: variables, `~`, a drive alone, made full against the window's folder) and
+  `RefusalOfText` for the text of a command that takes a path, at the gate. Tests: `ToolDoorTests` (the doors in
+  each state, every write and clipboard call of the sources at its write's door naming what it writes or judged,
+  every program started with a path at the judgement or listed, the shared places of an open, one runtime check of
+  each write helper in Unasked, a write through a junction, Claude Code's files by name, the run through a window's
+  `BeginInvoke`, the one setter), `ToolPathsTests` (the rules over a table of spellings, the resolution, the test
+  folders and their cache, junctions, a short name), `SettingsChangeTests` (M3: no window changes its settings
+  outside the change's action), and `tools/outside-calls.ps1 -Check` for every program start and network request.
 
 - `Mcp/McpAccess` with `McpSettings`, `McpAppSwitches` and `ToolsAccess` (mcp.md MC-6.1, the door per app of axKit
   Tools, 2026-12-03): each standard app's two switches, read and control, in `%APPDATA%\AxKit\mcp.json` as

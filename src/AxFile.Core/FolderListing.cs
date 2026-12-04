@@ -98,10 +98,17 @@ public static class FolderListing
     /// <summary>
     /// The entries of <paramref name="folder"/>, sorted, and how many were left out: the hidden and system ones unless
     /// <paramref name="showHidden"/>, those whose name starts with a period unless <paramref name="showDotFiles"/>
-    /// (AF-2.2). Throws what the file system throws (a folder gone, access denied).
+    /// (AF-2.2). Throws what the file system throws (a folder gone, access denied), and, in a run through axKit Tools, a
+    /// folder no tool reaches as access denied with the door's words (docs/axKit/mcp.md MC-7.0; the window asks the door
+    /// first, and this holds every other reader).
     /// </summary>
     public static Listing Read(string folder, bool showHidden, bool showDotFiles)
     {
+        if (AxKit.Core.ToolDoor.PathCheck(folder) is { } refused)
+        {
+            throw new UnauthorizedAccessException(refused);
+        }
+
         var entries = new List<Entry>();
         var hidden = 0;
         var dot = 0;

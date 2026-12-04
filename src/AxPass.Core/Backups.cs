@@ -30,6 +30,8 @@ public static class Backups
         File.Copy(database, path);
         foreach (var old in List(database).Skip(Keep))
         {
+            // Each copy deleted is judged by its own path (the look at 6da8155d, L1): a link among them is followed.
+            ToolDoor.WriteFile(old);
             File.Delete(old);
         }
 

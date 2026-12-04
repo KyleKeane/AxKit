@@ -132,6 +132,14 @@ public sealed partial class FileForm
     /// </summary>
     private async Task<bool> ShowFolderAsync(string folder, string? select, bool remember, bool announce = true)
     {
+        // Every folder shown, however it was reached (Enter, Right, Go to folder, Open recent folder, the Favorites, Up),
+        // is judged first in a run through axKit Tools: a place no tool reaches is refused, the door says why, and the
+        // folder shown stays (docs/axKit/mcp.md MC-7.0; the look at 6da8155d, M2).
+        if (!FolderListing.IsThisPC(folder) && ToolDoor.PathCheck(folder) is not null)
+        {
+            return false;
+        }
+
         // A rename box left open over the list that is about to change renames the wrong entry (AF-4.2).
         EndRename();
         var read = BeginRead();
@@ -404,6 +412,12 @@ public sealed partial class FileForm
         if (CurrentDrive() is not { } drive)
         {
             Announce(_folder is null ? "No folder" : "Choose a drive first", true);
+            return;
+        }
+
+        // The judgement of a place (docs/axKit/mcp.md MC-7.0): a network drive's sheet is never opened for a tool.
+        if (ToolDoor.PathCheck(drive.Path) is not null)
+        {
             return;
         }
 

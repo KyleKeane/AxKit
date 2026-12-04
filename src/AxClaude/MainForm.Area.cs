@@ -1,6 +1,7 @@
 using System.Text;
 using AxClaude.Core.Flow;
 using AxClaude.Core.Transcript;
+using AxKit.Core;
 using AxKit.Core.Events;
 using AxKit.Core.Pty;
 using AxKit.Forms;
@@ -1169,6 +1170,13 @@ internal sealed partial class MainForm
     /// </summary>
     private void SendEscape()
     {
+        // What Claude Code asks is answered by the user alone, on either source (ToolDoor.QuestionCheck; the look at
+        // 6da8155d, L6): in a run through axKit Tools nothing here reaches a question Claude Code waits on.
+        if (_model.PromptPending && ToolDoor.QuestionCheck() is not null)
+        {
+            return;
+        }
+
         UserActedNow();
         Area.Hold(UserActionMs);
         if (Streams)
@@ -1196,6 +1204,13 @@ internal sealed partial class MainForm
     /// </summary>
     private void SendAnswer(string key, bool sound = true, bool? keyOnly = null)
     {
+        // What Claude Code asks is answered by the user alone, on either source (ToolDoor.QuestionCheck; the look at
+        // 6da8155d, L6).
+        if (_model.PromptPending && ToolDoor.QuestionCheck() is not null)
+        {
+            return;
+        }
+
         // Over the stream the window's own list of conversations is answered before Claude Code runs (stream-mode.md SM-8.5).
         if (!ProcessRunning && !(Streams && StreamChoosesConversation))
         {

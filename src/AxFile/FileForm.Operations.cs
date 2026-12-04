@@ -800,8 +800,9 @@ public sealed partial class FileForm
     /// <summary>Enter on any other file (AF-3.2), and Open with Windows: the program Windows has for it; when there is none, the Windows dialog that picks one, as File Explorer does.</summary>
     private void OpenWithWindows(Entry entry)
     {
-        // A run through axKit Tools the user was not asked about starts no program; the door says why (ToolDoor).
-        if (ToolDoor.Check(Door.StartProgram) is not null)
+        // A run through axKit Tools the user was not asked about starts no program, and no run through the tools opens a
+        // place no tool reaches; the door says why (ToolDoor; the look at 6da8155d, M2).
+        if (ToolDoor.PathCheck(entry.Path) is not null || ToolDoor.Check(Door.StartProgram) is not null)
         {
             return;
         }

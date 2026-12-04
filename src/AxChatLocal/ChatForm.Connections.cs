@@ -76,9 +76,11 @@ public sealed partial class ChatForm
     {
         var address = connection.Address.AbsoluteUri.TrimEnd('/');
         // Kept on copies beside the window's own list, set whole inside the action (M3: a refused change leaves the window as it was).
+        // A remembered connection, as a recent list is: in a run through axKit Tools left out without a word, never the
+        // settings refusal after a connection that worked (KeepRecent; the look at 6da8155d, L4).
         var connections = KeptCopies();
         var last = Connections.Keep(connections, connection.Dialect.Name, address, connection.Model, connection.Started);
-        ChangeSettings<ChatSettings>(settings =>
+        KeepRecent<ChatSettings>(settings =>
         {
             settings.Connections = [.. connections];
             settings.LastConnection = last;

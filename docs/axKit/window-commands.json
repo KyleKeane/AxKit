@@ -2059,7 +2059,7 @@
         {"label": "Theme on", "menu": "Options, Theme", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false},
         {"label": "Exit", "menu": "Session", "key": "", "also": [], "keyText": "Alt+F4", "mark": "act", "keyOnly": false, "ai": true},
         {"label": "Refresh", "menu": "Session", "key": "f5", "also": [], "keyText": "F5", "mark": "read", "keyOnly": false, "ai": true},
-        {"label": "Top folder", "menu": "Session", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": true},
+        {"label": "Top folder", "menu": "Session", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": false},
         {"label": "Close all windows", "menu": "Window", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": false},
         {"label": "Say the status", "menu": "Window", "key": "f9", "also": [], "keyText": "F9", "mark": "read", "keyOnly": false, "ai": false},
         {"label": "Action key 1", "menu": "", "key": "ctrl+1", "also": [], "keyText": "Ctrl+1", "mark": "act", "keyOnly": true, "ai": false},

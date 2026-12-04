@@ -1026,7 +1026,7 @@ every window" or under a heading that names the windows without it; under an app
 - Name. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
 - The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run by AI tools.
 - Refresh. Menu: Session. Key: F5. Mark: read.
-- Top folder. Menu: Session. Key: none. Mark: act.
+- Top folder. Menu: Session. Key: none. Mark: act. Never run by AI tools.
 - Action key 1. Menu: none, a key alone. Key: Ctrl+1. Mark: act. Never run by AI tools.
 - Action key 2. Menu: none, a key alone. Key: Ctrl+2. Mark: act. Never run by AI tools.
 - Action key 3. Menu: none, a key alone. Key: Ctrl+3. Mark: act. Never run by AI tools.

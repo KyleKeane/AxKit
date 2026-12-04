@@ -8,8 +8,8 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 96 owed in all.
-- Owed a hearing with NVDA: 80.
+- 97 owed in all.
+- Owed a hearing with NVDA: 81.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
@@ -18,6 +18,7 @@ dated pass; then the script writes this page again.
 
 - The NVDA test record: the lock-down of axKit Tools, its questions and refusals (2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the lock-down's first round of repairs (the second look at c48220bd, 2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
+- The NVDA test record: the lock-down's second round of repairs (the look at 6da8155d, 2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: a sensitive window's door in its Session menu, closed as axClip hides (the second look at 15d63a62, 2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axClip stays up while its door to axKit Tools is open (the closing look at 54fc94be, 2026-12-03). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: letters typed the moment a form opens (the NVDA pass of 2026-12-02). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.

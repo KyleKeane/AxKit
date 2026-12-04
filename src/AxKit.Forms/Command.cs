@@ -16,4 +16,12 @@ public sealed record Command(string Label, Keys Key, Action Run)
 
     /// <summary>What the command does beyond reading, for MCP; a change by default, but every command made in <c>src</c> states it (<c>CommandMarkTests</c>, docs/axKit/mcp.md MC-D7), since only act is asked of the user before an AI tool runs it.</summary>
     public CommandMark Mark { get; init; } = CommandMark.Change;
+
+    /// <summary>
+    /// Whether the text an AI tool runs the command with is a path the command opens (axFile's Go to folder and Move to
+    /// folder; docs/axKit/mcp.md MC-7.0, the look at 6da8155d, L5): only such a command's text is judged as a path at
+    /// the question and run as the full path the question named. Every other command runs the tool's text exactly as
+    /// typed, and what it opens is judged where it opens.
+    /// </summary>
+    public bool TakesPath { get; init; }
 }

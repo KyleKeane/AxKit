@@ -1655,7 +1655,15 @@ public abstract partial class AxKitForm : Form
     /// <summary>A page in the default browser; a failure is a notice. Help, About, axKit on GitHub calls it for the repository page.</summary>
     protected internal void OpenUrl(string url)
     {
-        // A run through axKit Tools the user was not asked about starts no program; the door says why (ToolDoor).
+        // A run through axKit Tools the user was not asked about starts no program; the door says why (ToolDoor). The
+        // shell opens a file's path or a file: address as well as a page: in any run through the tools such a one is
+        // judged as every path a tool's run opens (the look at 6da8155d, M2).
+        if (!(Uri.TryCreate(url, UriKind.Absolute, out var page) && page.Scheme is "http" or "https")
+            && ToolDoor.PathCheck(page is { IsFile: true } ? page.LocalPath : url) is not null)
+        {
+            return;
+        }
+
         if (ToolDoor.Check(Door.StartProgram) is not null)
         {
             return;
@@ -1681,8 +1689,9 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     protected void OpenInExplorer(string path, bool select = false, string missing = FolderMissing)
     {
-        // A run through axKit Tools the user was not asked about starts no program; the door says why (ToolDoor).
-        if (SaidMissing(path, missing) || ToolDoor.Check(Door.StartProgram) is not null)
+        // A run through axKit Tools the user was not asked about starts no program, and no run through the tools opens a
+        // place no tool reaches; the door says why (ToolDoor; the look at 6da8155d, M2).
+        if (ToolDoor.PathCheck(path) is not null || SaidMissing(path, missing) || ToolDoor.Check(Door.StartProgram) is not null)
         {
             return;
         }

@@ -245,6 +245,8 @@ public sealed class McpTests
             start.ArgumentList.Add("/J");
             start.ArgumentList.Add(link);
             start.ArgumentList.Add(target);
+            // Outside call, program, Windows: cmd.exe's mklink /J, a junction under the test's own temporary folder,
+            // removed by the test that made it (a test's program, never in src).
             using var process = System.Diagnostics.Process.Start(start);
             if (process is null || !process.WaitForExit(10_000))
             {

@@ -204,7 +204,7 @@ public sealed partial class TextEditorForm
             var folder = Path.Combine(Path.GetDirectoryName(AppPaths.LogsFolder)!, "axPreview");
             path = Path.Combine(folder, $"clipboard-{DateTime.Now:yyyyMMdd-HHmmss}.png");
             ToolDoor.WriteOwnFile(path);
-            Directory.CreateDirectory(folder);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             using (image)
             {
                 image.Save(path, System.Drawing.Imaging.ImageFormat.Png);
@@ -260,8 +260,9 @@ public sealed partial class TextEditorForm
     /// <summary>The program Windows has for the file, as axFile's Enter (AF-3.2); Windows' Open with dialog when it has none.</summary>
     private void OpenInWindowsProgram(string path)
     {
-        // A run through axKit Tools the user was not asked about starts no program; the door says why (ToolDoor).
-        if (ToolDoor.Check(Door.StartProgram) is not null)
+        // A run through axKit Tools the user was not asked about starts no program, and no run through the tools opens a
+        // place no tool reaches; the door says why (ToolDoor; the look at 6da8155d, M2).
+        if (ToolDoor.PathCheck(path) is not null || ToolDoor.Check(Door.StartProgram) is not null)
         {
             return;
         }

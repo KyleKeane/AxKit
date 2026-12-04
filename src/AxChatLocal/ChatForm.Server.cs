@@ -235,7 +235,7 @@ public sealed partial class ChatForm
             // the settings door would not (the second look at c48220bd, M2; ToolDoor.WriteOwnFile).
             ToolDoor.WriteOwnFile(presetFile);
             // Data written, the models' preset: the folder of axKit's settings, made if it is not there yet.
-            Directory.CreateDirectory(AppPaths.SettingsFolder);
+            Directory.CreateDirectory(Path.GetDirectoryName(presetFile)!);
             // Data written, the models' preset: which model file is the chat model, written again at each start (CH-10.4).
             SafeFile.WriteOwnText(presetFile, preset);
         }

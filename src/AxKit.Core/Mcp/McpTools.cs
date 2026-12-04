@@ -266,7 +266,7 @@ public static class McpTools
     /// share, which asking whether the path exists would reach). <paramref name="isFolder"/>,
     /// <paramref name="isFile"/> and <paramref name="passesLink"/> ask the file system, so that the test gives its own
     /// answers; the link is asked first, since the other two follow links. <paramref name="neverReached"/> is the
-    /// refusal of a path axKit Tools never reach (<see cref="ToolPaths.Refusal"/>, the lock-down of 2026-12-03, point 5),
+    /// refusal of a path axKit Tools never reach (<see cref="ToolPaths.Judge"/>, the lock-down of 2026-12-03, point 5),
     /// asked of the path and of the place the app opens, a table in the tests.
     /// </summary>
     public static (string[]? Arguments, string? Refusal) OpenArguments(string? verb, string? path, Func<string, bool> isFolder, Func<string, bool> isFile, Func<string, bool> passesLink, Func<string, string?> neverReached)

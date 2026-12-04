@@ -81,6 +81,12 @@ public sealed partial class FileForm
         }
 
         var paths = targets.Select(target => target.Path).ToList();
+        // No run through axKit Tools hands a program a place no tool reaches (the look at 6da8155d, M2).
+        if (paths.Any(path => ToolDoor.PathCheck(path) is not null))
+        {
+            return;
+        }
+
         if (UserPrograms.RefusedTarget(program, paths) is { } refused)
         {
             // S-3: cmd.exe would read the name's & or | as a command; the name is the danger, not the program.
@@ -168,7 +174,8 @@ public sealed partial class FileForm
     /// <summary>Item → Properties (Alt+Enter): the Windows Properties sheet of the entry, a file or a folder.</summary>
     private void ShowProperties()
     {
-        if (!TryEntry(out var entry))
+        // The shell's sheet reads the entry: no run through axKit Tools shows one of a place no tool reaches (M2).
+        if (!TryEntry(out var entry) || ToolDoor.PathCheck(entry.Path) is not null)
         {
             return;
         }
@@ -185,7 +192,8 @@ public sealed partial class FileForm
     /// <summary>Context → Windows menu…: the shell's own menu for the entry, under it in the list, once Context has closed.</summary>
     private void ShowWindowsMenu()
     {
-        if (!TryEntry(out var entry))
+        // The shell's menu acts on the entry: no run through axKit Tools shows one of a place no tool reaches (M2).
+        if (!TryEntry(out var entry) || ToolDoor.PathCheck(entry.Path) is not null)
         {
             return;
         }

@@ -402,7 +402,7 @@ public static class McpBroker
     /// </summary>
     private static McpResult Open(string? verb, string? path, string client)
     {
-        var (arguments, refusal) = McpTools.OpenArguments(verb, path, Directory.Exists, File.Exists, McpTools.PassesLink, ToolPaths.Refusal);
+        var (arguments, refusal) = McpTools.OpenArguments(verb, path, Directory.Exists, File.Exists, McpTools.PassesLink, ToolPaths.Judge);
         if (arguments is null)
         {
             return new McpResult(refusal!, true);

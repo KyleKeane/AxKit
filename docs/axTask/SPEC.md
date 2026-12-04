@@ -167,7 +167,9 @@ selected ones (TK-4.4, TK-4.7).
   folder of lists with Windows' folder picker; Session → Recent top folders ▸ lists the top folders used before, the
   newest first, "1. Tasks (D:\Lists\Tasks)" as every recent list of the bundle (AX-9.5), without the one in use
   and without one that is gone; "No recent top folders" when there is none. Choosing one opens it as Top folder…
-  does: the top level, its undo emptied, "Folder <name>. <the list>". The list is kept in the settings file
+  does: the top level, its undo emptied, "Folder <name>. <the list>". Neither is ever run for axKit Tools: the top
+  folder is the window's setting, and a tool's run would have it refused after the user's yes (docs/axKit/mcp.md
+  MC-7.0; the look at 6da8155d, L4). The list is kept in the settings file
   (`recentFolders`, at most ten, `RecentPaths`); a folder joins it when axTask leaves it for another and when it
   is opened, by either command or from the command line. Both commands are marked act for the AI tools, since they
   change the folder axTask works in (MC-D12).

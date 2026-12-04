@@ -59,9 +59,10 @@ public static class PictureText
     /// <summary>The script on disk at <paramref name="path"/>, written when missing or different (a new version of axKit brings a new script).</summary>
     public static void EnsureScript(string path)
     {
-        // Left out in a run through axKit Tools the user was not asked about: the program that runs the script is refused
-        // there anyway, with its own words (ToolDoor).
-        if (ToolDoor.Skips(Door.WriteFile) || (File.Exists(path) && string.Equals(File.ReadAllText(path), Script, StringComparison.Ordinal)))
+        // axKit's own file with its own content in its local folder: left out in a run through axKit Tools the user was
+        // not asked about, where the program that runs the script is refused anyway, with its own words; written in one
+        // he allowed (ToolDoor.SkipsOwnFile; the look at 6da8155d, L1).
+        if (ToolDoor.SkipsOwnFile(path) || (File.Exists(path) && string.Equals(File.ReadAllText(path), Script, StringComparison.Ordinal)))
         {
             return;
         }
