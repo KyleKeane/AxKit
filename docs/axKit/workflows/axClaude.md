@@ -1964,6 +1964,39 @@ Starts with: Open axClaude with the folder st, fed by Claude Code's stream.
 2. Press Shift+Tab.
 3. Type "X".
 
+## Clear or compact the conversation over Claude Code's stream and go on
+
+Starts with: Open axClaude with the folder cl, fed by Claude Code's stream.
+
+### Clear the conversation and go on
+
+1. Type "Say before".
+2. Press Enter.
+    You hear: Sent.
+    You hear: Done. claude: before.
+3. Type "/clear".
+4. Press Enter.
+    You hear: Conversation cleared.
+5. Type "Say after".
+6. Press Enter.
+    You hear: Sent.
+    You hear: Done. claude: after.
+7. Press Alt+2 (Conversation; Navigation menu).
+
+### Compact the conversation and go on
+
+1. Type "Remember mango".
+2. Press Enter.
+    You hear: Sent.
+    You hear: Done. claude: noted.
+3. Type "/compact".
+4. Press Enter.
+    You hear: Conversation compacted.
+5. Type "Which word".
+6. Press Enter.
+    You hear: Sent.
+    You hear: Done. claude: mango.
+
 ## Have a short exchange with Claude
 
 Starts with: Open axClaude with the folder a.

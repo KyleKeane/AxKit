@@ -298,6 +298,11 @@ through `ClaudeCodeStream.Read`, and what a case expects is held to the lines.
   `screen-commands` writes those the lists did not name, one after another, and says how each came back, Claude Code's
   own words through the redaction when no turn of the model's ran. Never `/status`, `/usage`, `/cost`, `/login` or
   `/logout`, and not a command that could reach an editor, a browser or the clipboard if the stream ran it.
+- Four cases measure `/clear` in a folder whose own settings run a SessionStart hook that prints twenty lines after two
+  seconds (2026-12-04, the maintainer's report that after `/clear` the message field took no typing): `clear-hook`,
+  `clear-hook-model` (a bare `/model` written while the hook runs), `clear-hook-during` (a bare `/model` and a message
+  written while it runs) and `model-bare` (a bare `/model` on its own). Each prints the end lines' turns. `clear-hook`
+  is a recording too, for a fixture of the version measured.
 - Four cases are of axKit's own relay (`relay`, `relay-refused`, `relay-refused-why`, `relay-gone`; `AskRelay`, the verb
   `AxKit.exe ask`); `relay-refused-why` refuses with the user's words (`ClaudeCodeStream.RefusedWithWords`) and checks
   that Claude follows them.

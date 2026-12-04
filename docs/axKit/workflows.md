@@ -439,8 +439,11 @@ Steps and keys: `docs/axKit/workflows/axClaude.md` (in Claude's working folder: 
 73. **Come back to a text field where you left it**
     - Leave a field with Tab and come back, and type on where the caret was
     - Do the same after the window set the field's text
-74. **Have a short exchange with Claude**
-75. **Answer a set of two questions from Claude**
+74. **Clear or compact the conversation over Claude Code's stream and go on**
+    - Clear the conversation and go on
+    - Compact the conversation and go on
+75. **Have a short exchange with Claude**
+76. **Answer a set of two questions from Claude**
 
 ## axClip
 

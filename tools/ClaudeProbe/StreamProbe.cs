@@ -205,8 +205,76 @@ internal static class StreamProbe
         }
     }
 
+    /// <summary>
+    /// /clear in a folder whose own settings run a SessionStart hook that prints lines, as a project's may (the
+    /// maintainer's report of 2026-12-04: after /clear the message field took no typing). The hook is the folder's,
+    /// written by the probe and deleted with it; nothing of the user's settings is touched. Recorded as a fixture, and
+    /// played among the measuring cases with the window's replay of each message.
+    /// </summary>
+    private static readonly Case ClearHook = new("clear-hook", "the conversation emptied by its slash command, with a SessionStart hook that prints lines", [], "allow",
+        [
+            Say("Reply with exactly: before"),
+            Say("/clear", Ended, 200, "the slash command /clear"),
+            Say("Reply with exactly: after", Ended, 300, "a message after it"),
+            Close(Ended),
+        ],
+        o => EndedAtLeast(o, 3), LimitSeconds: 150,
+        Files:
+        [
+            (Path.Combine(".claude", "session-start.ps1"), "Start-Sleep -Seconds 2\n1..20 | ForEach-Object { \"session start line $_\" }\n"),
+            (Path.Combine(".claude", "settings.json"), "{\"hooks\":{\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/session-start.ps1 || true\",\"timeout\":60,\"statusMessage\":\"Checking the probe's folder\"}]}]}}\n"),
+        ]);
+
     private static readonly Case[] Cases =
     [
+        ClearHook with { Options = [ClaudeCodeStream.ReplayOption] },
+
+        // The maintainer's steps of 2026-12-04: /clear, and /model typed bare right after it while the folder's hook
+        // still runs; then a message.
+        ClearHook with
+        {
+            Name = "clear-hook-model",
+            What = "/clear with the folder's SessionStart hook, a bare /model at once, then a message",
+            Options = [ClaudeCodeStream.ReplayOption],
+            Steps =
+            [
+                new(null, 0, ClaudeCodeStream.InitializeLine("host-0"), "the first request"),
+                Say("Reply with exactly: before", line => line.Has(StreamKind.Control), 300),
+                Say("/clear", Ended, 200, "the slash command /clear"),
+                Say("/model", line => line.Has(StreamKind.Note), 100, "the bare slash command /model"),
+                Say("Reply with exactly: after", Ended, 5000, "a message after them"),
+                Close(Ended, 15000),
+            ],
+            Problems = o => EndedAtLeast(o, 3),
+        },
+
+        // The same, with a message written as well while the hook still runs.
+        ClearHook with
+        {
+            Name = "clear-hook-during",
+            What = "/clear with the folder's SessionStart hook, then a bare /model and a message while the hook runs",
+            Options = [ClaudeCodeStream.ReplayOption],
+            Steps =
+            [
+                new(null, 0, ClaudeCodeStream.InitializeLine("host-0"), "the first request"),
+                Say("Reply with exactly: before", line => line.Has(StreamKind.Control), 300),
+                Say("/clear", Ended, 200, "the slash command /clear"),
+                Say("/model", line => line.Has(StreamKind.Note), 100, "the bare slash command /model"),
+                Say("Reply with exactly: after", line => line.Has(StreamKind.Note), 300, "a message while the hook runs"),
+                Close(Ended, 15000),
+            ],
+            Problems = o => EndedAtLeast(o, 3),
+        },
+
+        new("model-bare", "a bare /model with no value, then a message", [ClaudeCodeStream.ReplayOption], "allow",
+            [
+                new(null, 0, ClaudeCodeStream.InitializeLine("host-0"), "the first request"),
+                Say("/model", line => line.Has(StreamKind.Control), 300, "the bare slash command /model"),
+                Say("Reply with exactly: ok", Ended, 300, "a message after it"),
+                Close(Ended),
+            ],
+            o => EndedAtLeast(o, 2), LimitSeconds: 60),
+
         new("turn", "one message, one reply, the turn's end", [], string.Empty,
             [Say("Reply with exactly: ok"), Close(Ended)],
             o => Unless(o.Count(StreamKind.Started) >= 1, "no line said the process was up")
@@ -604,6 +672,8 @@ internal static class StreamProbe
                 Close(Ended),
             ],
             o => EndedAtLeast(o, 3), LimitSeconds: 120),
+
+        ClearHook,
 
         new("model", "a slash command that answers with one line", [], "allow",
             [Say("/model haiku", what: "the slash command /model with a name"), Say("Reply with exactly: ok", Ended, 200), Close(Ended)],
@@ -1180,7 +1250,7 @@ internal static class StreamProbe
             StreamKind.Note => "Note " + part.Text,
             StreamKind.Unknown => "Unknown " + part.Text,
             StreamKind.Control => part.Error ? "Control, refused" : "Control, done",
-            StreamKind.Ended => $"Ended, {(line.Failed ? "failed" : "well")}, Claude Code's word: {line.Terminal}, denials {line.Denials}, waiting {line.Queued}",
+            StreamKind.Ended => $"Ended, {(line.Failed ? "failed" : "well")}, Claude Code's word: {line.Terminal}, turns {line.Turns}, denials {line.Denials}, waiting {line.Queued}",
             StreamKind.Started => $"Started, Claude Code {line.Version}, mode {line.Mode}",
             StreamKind.Text => $"Text, {part.Text.Length} characters",
             _ => part.Kind.ToString(),

@@ -1,0 +1,68 @@
+# Workflow: Clear or compact the conversation over Claude Code's stream and go on
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axClaude, docs/axClaude/stream-mode.md SM-5 (2026-12-04): after /clear, and after /compact, the message field holds
+# the focus, takes typing and sends the next message, which Claude answers. Found by the maintainer on 2026-12-04 with
+# Claude Code 2.1.334: after /clear the message field took no typing. The stand-in plays the recordings of a turn,
+# the command and a message after it (tests/fixtures/streams/clear.jsonl and compact.jsonl).
+file home\AxKit\axClaude.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir cl
+file clear.cmd @"%AXKIT_STANDIN%" standin --stream clear %*
+start claude {temp}\cl --claude {temp}\clear.cmd --source stream
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+
+# Goal: Clear the conversation and go on
+type Say before
+keys enter
+expect said Sent
+expect said Done. claude: before
+type /clear
+keys enter
+expect said Conversation cleared
+expect state Claude: ready
+expect focus Message to Claude
+type Say after
+expect focus Say after
+keys enter
+expect said Sent
+expect said Done. claude: after
+do Conversation
+expect text Conversation cleared by /clear
+expect text claude: after
+refuse text claude: before
+
+# Check: A second window plays the compaction's recording
+close
+wait 2000
+
+mkdir co
+file compact.cmd @"%AXKIT_STANDIN%" standin --stream compact %*
+start claude {temp}\co --claude {temp}\compact.cmd --source stream
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+
+# Goal: Compact the conversation and go on
+type Remember mango
+keys enter
+expect said Sent
+expect said Done. claude: noted
+type /compact
+keys enter
+expect said Conversation compacted
+expect state Claude: ready
+expect focus Message to Claude
+type Which word
+expect focus Which word
+keys enter
+expect said Sent
+expect said Done. claude: mango
