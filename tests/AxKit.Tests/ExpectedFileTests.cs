@@ -1,4 +1,4 @@
-namespace AxChatCloud.Tests;
+namespace AxKit.Tests;
 
 /// <summary>
 /// The writer of expected files in a test's update mode (tests/Shared/Fixtures.cs, AXCHATCLOUD_UPDATE_EXPECTED=1 and

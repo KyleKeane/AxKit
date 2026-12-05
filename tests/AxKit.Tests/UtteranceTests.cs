@@ -1,7 +1,7 @@
 using System.Text;
 using AxKit.Core.Transcript;
 
-namespace AxChatCloud.Tests;
+namespace AxKit.Tests;
 
 /// <summary>The joining rule behind every multi-line notification (D32): the spoken replies and the keys that read a kind of line to the end.</summary>
 public class UtteranceTests

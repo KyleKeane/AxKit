@@ -1,6 +1,6 @@
 using AxKit.Core.Pty;
 
-namespace AxChatCloud.Tests;
+namespace AxKit.Tests;
 
 /// <summary>The recorder writes the <c>.vt</c> file and the chunk index in the format the fixtures under tests/fixtures use.</summary>
 public class StreamRecorderTests
