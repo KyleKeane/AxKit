@@ -58,6 +58,21 @@ public sealed class ActionKeysTests
     }
 
     /// <summary>
+    /// Bundle AX-1.1a: a list's open action written with the verb an app had before ("open": "claude") starts the app it
+    /// now is, through Dispatch.OfVerb, and is held to the same refusal under the present verb.
+    /// </summary>
+    [Fact]
+    public void An_open_action_by_the_verb_before_starts_the_app_it_now_is()
+    {
+        var app = Dispatch.OfVerb("claude")!;
+        Assert.Equal(Dispatch.AxChatCloud, app.Verb);
+        Assert.StartsWith("Not started: ", ActionKeys.OpenRefusal(app.Verb, @"\\server\share\code"));
+        var window = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxTask", "TaskForm.Actions.cs"));
+        Assert.Contains("if (Dispatch.OfVerb(open) is { } app)", window, StringComparison.Ordinal);
+        Assert.Contains("ActionKeys.OpenRefusal(app.Verb, item.Path)", window, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// The action keys of the earlier format come through the conversion as the same keys and the same actions.
     /// A list made as a GitHub list before 2026-11-14 (TK-7a.2) keeps its <c>github</c> member, which means nothing.
     /// </summary>

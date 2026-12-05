@@ -161,8 +161,15 @@ public sealed class CasesTests
         var classes = SettingsClasses(Sources(Path.Combine(root, "src")));
         Assert.NotEmpty(classes);
         var apps = Dispatch.Apps.Select(app => app.Name).ToHashSet(StringComparer.Ordinal);
-        foreach (var (name, app) in classes)
+        // A settings file is named after its app (AX-5.1). In the rename of axClaude to axChatCloud (2026-12-05) the file
+        // took the app's code name, axChatCloud, in step 2, before the shown name did in step 3: a file named after an
+        // app's project is that app's.
+        string? AppOfFile(string? file) =>
+            file is null || apps.Contains(file) ? file : Dispatch.Apps.FirstOrDefault(known => string.Equals(known.Project, file, StringComparison.OrdinalIgnoreCase))?.Name ?? file;
+
+        foreach (var (name, fileName) in classes)
         {
+            var app = AppOfFile(fileName);
             if (app is not null && !apps.Contains(app))
             {
                 problems.Add($"{name}: its settings file is named after {app}, which is no app of Dispatch.Apps");

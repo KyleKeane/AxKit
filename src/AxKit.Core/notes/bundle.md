@@ -2,7 +2,7 @@
 
 - `Dispatch` (AX-1): which app a command line starts; `Apps`, each app's name, verb, project, `AppGroup`, what it
   `Opens` and whether Show in offers it, in the order every list of apps shows (AX-9.2), the one source of the axKit
-  menu's Apps and Access layers, axFile's Open with axKit apps and access layers, the Show in submenus and the inventory test; `Holds` (docs/axKit/mcp.md MC-4.6, 2026-12-03: what a sensitive app's window holds, said in its notice; `Sensitive` is computed from it, and `NoAiHelp` and `Report` are a sensitive app's words beside it; axClip, axPass and axChatLocal, `PrivateWindowsTests`), `SensitiveNames` (their names for a sentence); `Of` (an app by its verb), `OfVerb` (by a verb in any case, null for none), `PathFor` (the path an
+  menu's Apps and Access layers, axFile's Open with axKit apps and access layers, the Show in submenus and the inventory test; `Holds` (docs/axKit/mcp.md MC-4.6, 2026-12-03: what a sensitive app's window holds, said in its notice; `Sensitive` is computed from it, and `NoAiHelp` and `Report` are a sensitive app's words beside it; axClip, axPass and axChatLocal, `PrivateWindowsTests`), `SensitiveNames` (their names for a sentence); `Of` (an app by its verb), `OfVerb` (by a verb in any case, null for none), `ByName` (by a name in any case); `Former` (AX-1.1a, 2026-12-05), the one table of the verbs and names apps had before (`describe` and axDescribe are axHelp, `claude` and axClaude the window of Claude Code), which `OfVerb` and `ByName` read after the apps, so every finding of an app by a word takes them, `FormerNamesOf` gives the listing's `formerNames` (the Start entries the installer removes) and `FormerCommandsOf` its `formerCommands`, the rows marked `KeepsCommand` (axClaude's, not axDescribe's: the installer's commands and the package's aliases); `ConsentName` and `ConsentApp`, the key an app's agreements are kept under when it is not the name (axChatCloud's `Consent.ChatCloudApp`, "axClaude"); `PathFor` (the path an
   app is started on from a file or folder in hand), `EditorOf`; `AtSignIn` marks the apps that run from sign-in
   (axStart, axClip) for the installer and the package; `WithApplicationVerb` (docs/axKit/store-distribution.md 3.2,
   2026-11-08) puts the verb of the package entry a process was started from first ("AxDown" is down, "AxStartSignIn"
@@ -73,8 +73,8 @@
   (R-61) is what the notice's sentences call the program: `Program` itself unless the target is longer than a name
   (axMCP's `ServerConsent`, whose target holds the whole of what would run).
 - `FolderTrust` (docs/axClaude/stream-mode.md SM-7.1, CC-D5; from `AxChatCloud.Core/Streaming` on its second use, axHelp):
-  the trust of a folder Claude Code works in over its stream, one agreement in the consent file under axClaude's name
-  (`App`, `Target`): `IsTrusted`, `Trust` and `Forget`, each on the file as it is now. axClaude's window asks before
+  the trust of a folder Claude Code works in over its stream, one agreement in the consent file under the app's
+  consent key, "axClaude" byte for byte after the rename (`App`, from `Dispatch.App.ConsentApp`; `Target`): `IsTrusted`, `Trust` and `Forget`, each on the file as it is now. axClaude's window asks before
   the stream starts in a folder not trusted; axHelp trusts its own working folder before it starts its conversation
   there (docs/axHelp/SPEC.md HE-2.1). Tested in `FolderTrustTests`.
 - `Theme` with `ThemeColor` (docs/axKit/theme.md, 2026-11-09): the theme file `%APPDATA%\AxKit\theme.json`, one for the
@@ -103,7 +103,10 @@
   fresh `Load`). `Change` is the one write (AX-5.7, 2026-12-02): under the file's mutex (`MutexName`, waited for
   `MutexWaitMilliseconds`) the file read fresh, the change made on it and the file written whole (`SafeFile`); false,
   with the reason logged, when the mutex was not had, when the file could not be opened or read as an object (so it
-  is never replaced), or when the write failed. No other member writes a settings file (`SettingsFileTests`,
+  is never replaced), or when the write failed. `TakeOver` (AX-5.2a, 2026-12-05) copies a file of an app's name before
+  to its present name once, under the new file's mutex and through `SafeFile`, only when the new file is absent and
+  the old one there, the old file never changed; it answers the error of a copy that failed, so the window starts as
+  one that could not read its file. No other member writes a settings file (`SettingsFileTests`,
   `Change_is_the_one_member_that_writes_a_settings_file`, which names the write calls the file may hold and where:
   Change's `SafeFile` write, `KeepBadCopy`'s copy to `.bad`, `ReadObject`'s `FileCase.Match`). `HoldsNoObject`
   (internal) only answers whether a file is there, was opened and holds no object, read under the mutex, writing

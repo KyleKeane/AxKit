@@ -22,7 +22,10 @@
     - a console command for every app of that list, by the app's name (axClaude, axDown, axFile and so on; the list
       is the program's, never written here by hand), and axKit, each in the app's own case since 5.6.0, so that a
       screen reader says the name as it is (axKit alone takes a folder or a file and picks the app: a folder
-      opens axClaude, a file axDown, a .json file axJSON, a sound or video file axMedia): one-line shims in
+      opens axClaude, a file axDown, a .json file axJSON, a sound or video file axMedia), and one for each name an
+      app had before whose command the release before still installed (the list's formerCommands, Dispatch.Former,
+      AX-1.1a: axClaude's, once the window of Claude Code is called axChatCloud); the Start menu entry under every name an app had before is removed (the
+      list's formerNames, axDescribe's too): one-line shims in
       %USERPROFILE%\.local\bin, put on the user's PATH when it is not there yet (Claude Code's installer uses the same
       folder; a removal leaves the PATH, since the folder may hold other programs' commands).
   It also lists axKit in Settings, Apps (Add or remove programs), whose Uninstall runs install.cmd -Uninstall.
@@ -185,6 +188,11 @@ foreach ($entry in ($listingJson | ConvertFrom-Json)) {
         Icon = if (Test-Path -LiteralPath (Join-Path $source $iconFile)) { Join-Path $target $iconFile } else { $exe } }
     if (@($entry.types).Count -gt 0) { $app.Types = @($entry.types) }
     if (@($entry.openWith).Count -gt 0) { $app.OpenWith = @($entry.openWith); $app.TypeName = $entry.typeName }
+    # The names the app had before (Dispatch.Former, docs/axKit/SPEC.md AX-1.1a: axClaude, now axChatCloud; axDescribe,
+    # now axHelp), and of those the ones that keep a console command (axClaude alone); none in an apps.json an earlier
+    # version wrote.
+    $app.FormerNames = @($entry.formerNames | Where-Object { $_ })
+    $app.FormerCommands = @($entry.formerCommands | Where-Object { $_ })
     $apps += $app
 }
 # The places that follow from the name.
@@ -192,6 +200,12 @@ foreach ($app in $apps) {
     $app.Start = Join-Path $programs "axKit $($app.Title).lnk"
     # In the app's own case (axDown.cmd): what the user hears in a folder listing; Windows finds it typed any way.
     $app.Shim = Join-Path $bin ($app.Name + '.cmd')
+    # A former name whose row says so keeps its console command (axClaude.cmd), which starts the app by its present
+    # verb; every former name loses its Start menu entry, by the name alone or with the access layer's words as the
+    # title had them.
+    $app.FormerShims = @($app.FormerCommands | ForEach-Object { Join-Path $bin ($_ + '.cmd') })
+    $titleWords = $app.Title.Substring($app.Name.Length)
+    $app.FormerStarts = @($app.FormerNames | ForEach-Object { "axKit $_.lnk"; "axKit $_$titleWords.lnk" } | Select-Object -Unique | ForEach-Object { Join-Path $programs $_ })
     $app.ProgId = "AxKit.$($app.Name)"
     # Windows' Open with lists one program per program file, so an app with file types has a hard link of AxKit.exe
     # under its own name for its ProgID; started so, the program hands its arguments to AxKit.exe (src/AxKit/Program.cs).
@@ -256,6 +270,7 @@ function Remove-OldOpenWith {
 $places = @($target, $appsKey) + @($menus | ForEach-Object { $_.Key }) +
     @($apps | Where-Object { $_.OpenWith } | ForEach-Object { "$classes\$($_.ProgId)" }) +
     @($apps | ForEach-Object { $_.Start }) + @(Join-Path $bin 'axKit.cmd') + @($apps | ForEach-Object { $_.Shim }) +
+    @($apps | ForEach-Object { $_.FormerShims }) + @($apps | ForEach-Object { $_.FormerStarts }) +
     @($earlier | ForEach-Object { $_.Target }) + $earlierPlaces
 
 function Get-Version([string]$path) {
@@ -452,7 +467,9 @@ try { Get-ChildItem $target -File | Unblock-File -ErrorAction Stop } catch { }
 New-Item -ItemType Directory -Force $bin | Out-Null
 Set-Content -Path (Join-Path $bin 'axKit.cmd') -Value @('@echo off', "`"$exe`" %*") -Encoding ascii
 foreach ($app in $apps) {
-    Set-Content -Path $app.Shim -Value @('@echo off', "`"$exe`" $($app.Verb) %*") -Encoding ascii
+    foreach ($shim in @($app.Shim) + $app.FormerShims) {
+        Set-Content -Path $shim -Value @('@echo off', "`"$exe`" $($app.Verb) %*") -Encoding ascii
+    }
 }
 
 # The commands work in a console only when their folder is on the PATH. Claude Code's installer puts it there; without
@@ -477,6 +494,8 @@ if ($onPath -notcontains $bin.TrimEnd('\')) {
 if (-not $NoStartMenu) {
     $shell = New-Object -ComObject WScript.Shell
     foreach ($app in $apps) {
+        # The entries of the names the app had before go (AX-1.1a): the Start menu lists the app once, by its present name.
+        foreach ($former in $app.FormerStarts) { Remove-Item -LiteralPath $former -ErrorAction SilentlyContinue }
         # Removed first: a file written over one of the same name keeps the old one's capitals, and the shortcut's
         # name is what the Start menu shows and NVDA reads ("axKit axClaude", once "axKit AxClaude").
         Remove-Item -LiteralPath $app.Start -ErrorAction SilentlyContinue
@@ -588,9 +607,11 @@ if (-not (($env:Path -split ';') -contains $bin)) {
 Start-Background
 
 if ($Start) {
-    $arguments = @('claude', "`"$Start`"")
+    # axChatCloud's present verb, from the listing (its project's name is the lasting one; the verb changed in the rename).
+    $chatCloud = $apps | Where-Object { $_.Project -eq 'AxChatCloud' } | Select-Object -First 1
+    $arguments = @($chatCloud.Verb, "`"$Start`"")
     if ($ContinueConversation) { $arguments += @('--', '--continue') }
-    Say "Starting axClaude on $Start"
+    Say "Starting $($chatCloud.Name) on $Start"
     Start-Process -FilePath $exe -ArgumentList $arguments -WorkingDirectory $target
 }
 

@@ -35,7 +35,7 @@
 param(
     # The app to start: the verb AxKit.exe takes (docs/axKit/SPEC.md AX-1), one of Dispatch.Apps' (src/AxKit.Core/Dispatch.cs,
     # read by tools/apps.ps1, so that a new app needs no line here). axClaude unless said otherwise.
-    [string]$App = 'claude',
+    [string]$App = 'chatcloud',
 
     # axClaude's project folder (default: the current folder), axDown's or axJSON's file (default: an empty document),
     # a folder or file inside axGIT's repository (default: the last one opened), axTerminal's folder, axFile's folder
@@ -193,7 +193,8 @@ if (-not $NoBuild -and $built -ne 0) {
     exit $built
 }
 
-if ($App -ne 'claude') {
+$chatCloud = ($apps | Where-Object { $_.Constant -eq 'AxChatCloud' } | Select-Object -First 1).Verb
+if ($App -ne $chatCloud) {
     $name = $chosen.Name
     # An app that opens nothing (Opens.Nothing in Dispatch.Apps) is started without the path.
     if ($Path -and $chosen.Opens -ne 'Nothing') {
@@ -211,9 +212,9 @@ $Path = (Resolve-Path $Path).Path
 Write-Host "Starting axClaude on $Path"
 if ($New) {
     # A bare -- never reaches the app: PowerShell takes it as the end of the script's own parameters.
-    & $exe claude $Path '--'
+    & $exe $chatCloud $Path '--'
 } elseif ($ClaudeArgs -and $ClaudeArgs.Count -gt 0) {
-    & $exe claude $Path '--' @ClaudeArgs
+    & $exe $chatCloud $Path '--' @ClaudeArgs
 } else {
-    & $exe claude $Path
+    & $exe $chatCloud $Path
 }

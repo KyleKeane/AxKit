@@ -232,6 +232,104 @@ public static class SettingsFile
     }
 
     /// <summary>
+    /// The settings file an app kept under its name before a rename, taken over once (docs/axKit/SPEC.md AX-5.2a):
+    /// when <paramref name="path"/> is missing and <paramref name="oldPath"/> is there, the old file's bytes are written
+    /// to <paramref name="path"/> whole, under the new file's mutex (<see cref="MutexName"/>, the one
+    /// <see cref="Change{T}"/> takes, so that no change of the new file runs beside it) and through
+    /// <see cref="SafeFile"/> (the tool door and the atomic write; never File.Copy, which passes the door), after the
+    /// settings door (<see cref="ToolDoor.SettingsRefused"/>), as every write of settings is. A copy: the old file is
+    /// never deleted, moved or changed, so an older axKit started again still finds its own. Nothing is done when the
+    /// new file is there, so it happens once, nor when the old one is not; the new file is looked for before the mutex
+    /// is taken and again under it, so that a start after the take-over takes no lock and cannot fail here (the second
+    /// look at the rename, M1). Null when nothing is owed: the copy made, or nothing to copy. The reason, logged, when
+    /// the old file was there and could not be copied (the mutex not had in time, the old file held by another program,
+    /// the write refused): the caller then loads as from a file not read (<see cref="NotRead"/>), so that this run
+    /// writes nothing over the new file and the next start tries again; without that, the first change would write a
+    /// file of defaults and the old values would never be taken. A write that fails after it made the new file (a full
+    /// disk in SafeFile's write in place) has what it made deleted, under the lock, since the file was absent there: a
+    /// cut file left would be found by every later start and the old values never taken (the same look, L2).
+    /// </summary>
+    public static string? TakeOver(string oldPath, string path)
+    {
+        if (File.Exists(path))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var mutex = new Mutex(false, MutexName(path));
+            if (!FileMutex.Held(mutex, MutexWaitMilliseconds))
+            {
+                const string held = "another window was writing the settings file";
+                return TakeOverFailed(oldPath, path, held, held);
+            }
+
+            var writing = false;
+            try
+            {
+                if (File.Exists(path) || !File.Exists(oldPath))
+                {
+                    return null;
+                }
+
+                // Settings are the user's (docs/axKit/mcp.md MC-7): in a run through axKit Tools nothing is taken over,
+                // and the refusal is a copy that failed, tried again at the next start.
+                ToolDoor.SettingsRefused();
+                var bytes = File.ReadAllBytes(oldPath);
+                if (Path.GetDirectoryName(path) is { Length: > 0 } directory)
+                {
+                    Directory.CreateDirectory(directory);
+                }
+
+                // From here a failure may have left a file at path, which was absent under this lock: only this call made it.
+                writing = true;
+                SafeFile.WriteAllBytes(path, bytes);
+                Log.Info($"Settings taken over: {Path.GetFileName(oldPath)} copied to {Path.GetFileName(path)}; the old file is kept as it was");
+                return null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (writing)
+                {
+                    // Not tested: a write that fails after it made its file (a full disk) cannot be brought about in a
+                    // test without a stand-in for the file system, which the plain code has none of (B-10).
+                    try
+                    {
+                        File.Delete(path);
+                    }
+                    catch (Exception deleting) when (deleting is IOException or UnauthorizedAccessException)
+                    {
+                        Log.Error($"Settings not taken over, and what was written of {Path.GetFileName(path)} could not be deleted ({deleting.GetType().Name}); delete it, and the next start takes {Path.GetFileName(oldPath)} over");
+                    }
+                }
+
+                return TakeOverFailed(oldPath, path, ex.Message, ex.GetType().Name);
+            }
+            finally
+            {
+                mutex.ReleaseMutex();
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WaitHandleCannotBeOpenedException)
+        {
+            return TakeOverFailed(oldPath, path, ex.Message, ex.GetType().Name);
+        }
+    }
+
+    /// <summary>
+    /// The error of a take-over that could not be made (<see cref="TakeOver"/>), logged; a text <see cref="NotRead"/>
+    /// takes for a file not read. The window's notice is the error with both paths and <paramref name="reason"/>; the log
+    /// line names the two files without their folders and gives <paramref name="logged"/>, which names no folder either
+    /// (an exception's type, whose message may hold the path).
+    /// </summary>
+    private static string TakeOverFailed(string oldPath, string path, string reason, string logged)
+    {
+        Log.Error($"Settings not taken over, using defaults until the next start: {Path.GetFileName(oldPath)} could not be copied to {Path.GetFileName(path)} ({logged}).");
+        return $"{path}: the settings of {oldPath} could not be taken over ({reason}).";
+    }
+
+    /// <summary>
     /// Whether two texts of the same settings differ in the window's place alone (<c>window</c>, <see cref="WindowSettings.Window"/>),
     /// or not at all: the one change a run through axKit Tools may write (<see cref="ToolDoor.Exceptions"/>). Pure.
     /// </summary>

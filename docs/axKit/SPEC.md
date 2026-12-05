@@ -52,8 +52,9 @@ allow it, see B-9).
 
 The apps are named ax and a word, the ax in lower case and the word as it is written: axClaude, axDown, axJSON, axGIT, axTerminal, axFile, axMedia, axPreview, axStart, axProcess, axTask, axPass, axCalc, axClip (2026-10-23, the user's rule; until then AxClaude and the like). A screen reader then says the name as ax and a word it knows, and an acronym keeps its capitals. Nothing depends on the case: the Start menu, the command palette, axStart and the console commands (xclaude) find a name typed in any case, and the code that tells the apps apart by name (a window's title, the Recently closed list, the hand-over) ignores case, so an entry saved under the old spelling still opens. The code keeps the C# spelling of its projects, folders and classes (`src/AxClaude`, `AxClaudeApp`), which no screen reader speaks; `Dispatch.App` holds both, `Name` and `Project`.
 
-- **axClaude** (built): `AxKit.exe claude [<folder>] [options]`, Start entry `axKit axClaude`, Open with axKit on
-  folders, command `axClaude`. Specification `docs/axClaude/SPEC.md`.
+- **axClaude** (built): `AxKit.exe chatcloud [<folder>] [options]` (`AxKit.exe claude`, the verb before, still
+  works, AX-1.1a), Start entry `axKit axClaude`, Open with axKit on folders, command `axClaude`. Specification
+  `docs/axClaude/SPEC.md`.
 - **axDown**: `AxKit.exe down [<file>]`, Start entry `axKit axDown`,
   Open with axKit on files and Open with for `.md`, `.markdown`, `.txt`, command `axDown`. Specification
   `docs/axDown/SPEC.md`, guide `docs/axDown/user-guide.md`, test plan `docs/axDown/nvda-test-plan.md`.
@@ -123,8 +124,22 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 
 ### AX-1 Launch and dispatch
 
-- AX-1.1 The first argument may be a verb naming an app: `claude`, `down`, `json`, `git`, `terminal`, `file`, `media`, `preview`, `start`, `process`, `task`, `pass`, `calc`, `clip`, `mcpclient`, `help`, `automate`, `template`, `chatlocal` (`describe` starts axHelp since 5.7.0; the one list is `Dispatch.Apps`). The rest of the arguments go to that app
-  unchanged, so `AxKit.exe claude C:\src --record x.vt` is what `AxClaude.exe C:\src --record x.vt` was.
+- AX-1.1 The first argument may be a verb naming an app: `chatcloud`, `down`, `json`, `git`, `terminal`, `file`, `media`, `preview`, `start`, `process`, `task`, `pass`, `calc`, `clip`, `mcpclient`, `help`, `automate`, `template`, `chatlocal` (the one list is `Dispatch.Apps`), or a verb an app had before (AX-1.1a): `claude` starts the window of Claude Code as `chatcloud` does, `describe` starts axHelp since 5.7.0. The rest of the arguments go to that app
+  unchanged, so `AxKit.exe chatcloud C:\src --record x.vt` and `AxKit.exe claude C:\src --record x.vt` are what `AxClaude.exe C:\src --record x.vt` was.
+- AX-1.1a **The names an app had before** (2026-12-05, the rename of axClaude to axChatCloud). One table,
+  `Dispatch.Former`, holds each verb and name an app had before and the app it now is: `describe` and axDescribe are
+  axHelp, `claude` and axClaude are the window of Claude Code. Everything in the program that finds an app by a word
+  goes through `Dispatch.OfVerb` and `Dispatch.ByName`, which read the table after the apps: a start (`Decide`, an
+  open action of axTask, the window scripts' `start`), a key the user gave an app (`app-keys.json`), the recently
+  closed list, a template's apps. So a start, a shortcut or a file written under the name before keeps working; the
+  developer's `run.ps1 -App` takes the present verbs alone. A former name keeps its console command only where its
+  row says so (`FormerApp.KeepsCommand`): axClaude's does, since the release before installed it; axDescribe's does
+  not, given up in 5.7.0. `AxKit.exe apps` gives each app's former names that keep a command (`formerCommands`), from
+  which `install.ps1` writes a command file for each beside the app's own (`axClaude.cmd`) and the Store's package
+  keeps an alias for each (`axClaude.exe`), and all its former names (`formerNames`), whose Start entries
+  `install.ps1` removes (`axKit axDescribe` too). While the window of Claude Code is still called axClaude, its former
+  name is its present one and gives neither (`Dispatch.FormerNamesOf`). A restart writes the present verb. Tested in
+  `DispatchTests` and `InstallScriptTests`.
 - AX-1.2 Without a verb, a first argument that is an existing folder goes to axClaude and an existing file to axDown,
   or to axJSON when its extension is `.json`, to axPass when it is `.kdbx`, or to axMedia when it is a sound or video
   file (`MediaFiles.IsMedia`),
@@ -405,7 +420,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 
 ### AX-5 Settings, logs and paths
 
-- AX-5.1 Each app has its own settings file, `%APPDATA%\AxKit\<app>.json` (`axClaude.json`, `axDown.json`), and its own
+- AX-5.1 Each app has its own settings file, `%APPDATA%\AxKit\<app>.json` (`axDown.json`; the window of Claude Code's is `axChatCloud.json`, AX-5.2a), and its own
   log, `%LOCALAPPDATA%\AxKit\logs\<app>.log`, each line with the time, the level and the process id in brackets, so
   that two windows of one app writing one log can be told apart (2026-10-23). The updater's log is `%LOCALAPPDATA%\AxKit\logs\update.log`. The bundle
   has one file of its own, `%APPDATA%\AxKit\recently-closed.json`, the Recently closed list of the Window menu (AX-9.4).
@@ -424,6 +439,19 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   settings (docs/axKit/ai-help.md AH-2.6); each is written before a start when it is missing or holds another text.
 - AX-5.2 (Withdrawn on 2026-11-26.) Until then axClaude copied axClaude 1.x's `%APPDATA%\AxClaude\settings.json` to
   `axClaude.json` on its first start under axKit; no install of 1.x is left to take over.
+- AX-5.2a **The settings of axClaude become axChatCloud's** (2026-12-05, the rename of AX-1.1a). The window of Claude
+  Code keeps its settings in `axChatCloud.json`. At its start, when that file is absent and `axClaude.json` is there,
+  the old file is copied to the new name once (`SettingsFile.TakeOver`, called by `AppSettings.LoadTakingOver`): under
+  the new file's mutex, the one a change takes (AX-5.7), after the settings door, as for every write of settings
+  (docs/axKit/mcp.md MC-7), and through `SafeFile`, so the file is written whole or not at all; where SafeFile falls
+  back to a write in place and that write fails after making the file, the take-over deletes what it made, since the
+  file was absent under the lock. The new file is looked for before the mutex is taken and again under it, so a start
+  after the copy takes no lock. It is a copy: `axClaude.json` is never deleted or changed, so an earlier
+  version started again still finds its settings. When both files are there the new one is read and the old one is
+  left alone. When the copy fails (the old file held by another program, the lock not given), the window starts on
+  the defaults as a window whose load could not read its file (AX-5.3): nothing is written that run, and the next
+  start tries the copy again; the log names the two files without their folders. Tested in `SettingsFileTests` and
+  axChatCloud's `SettingsTests`.
 - AX-5.3 The reading and writing of a settings file (JSON, a missing or unreadable file falls back to the defaults
   and the error is reported once) is one piece of shared code, `AxKit.Core/SettingsFile`; each app's settings class is
   its own plain record of properties. A file that is not valid JSON (a typo after Options → Developer → Open settings file) is
@@ -503,7 +531,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     the change's included. A member the file holds that this version does not know is kept (AX-5.8).
   - A file that could not be opened, or holds no JSON object, is never replaced: the change writes nothing and the
     window says so (AX-5.9). `Change` is the one member of `SettingsFile` that writes a settings file
-    (`SettingsFileTests`, `Change_is_the_one_member_that_writes_a_settings_file`). The one exception, in the
+    (`SettingsFileTests`, `Change_is_the_one_member_that_writes_a_settings_file`), apart from `TakeOver`, which
+    writes a file only where none is, under the same mutex, and deletes only what a failed write of its own made
+    (AX-5.2a). The one exception, in the
     snapshot's own words (the closing look at a8331d23, M1): AI help's snapshot of what the last yes covered in
     Claude's working folder (`ai-folder-files.json`, AX-11.5a) decides nothing, so when a yes's change of it is
     refused and the file was opened and holds no JSON object, `AiFolderCheck.Remember` moves it aside whole to
@@ -1904,7 +1934,11 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
 - AX-11.5 **When it is asked.** Once per access layer and program, the first time it connects, kept with its date and
   axKit's version in `%APPDATA%\AxKit\consent.json` (`AxKit.Core/Consent`, unit tested); never again for the same pair,
   updates included (AX-11.7 covers those). The pairs:
-  - axClaude, Claude Code: before it first starts Claude Code.
+  - axClaude, Claude Code: before it first starts Claude Code. The agreement is kept under the app key "axClaude"
+    byte for byte whatever the window is called (`Consent.ChatCloudApp`, given by `Dispatch.App.ConsentApp`; since
+    the rename of AX-1.1a), so that an agreement given before is still the agreement; the window's consent, the trust
+    of a folder (AX-11.5a) and axHelp, which starts the window's conversation, read it under that key. AI help keeps
+    its own agreement, under "AI help".
   - axTerminal, each shell on its own: before it first starts PowerShell, Command Prompt, Git Bash or PowerShell 7,
     those that come with Windows included. A command line of the user's own (Custom, one of the user's shells) is
     agreed to as that command line (`ConsentTarget.CommandLineShell`, docs/axTerminal/SPEC.md AT-1.6b, since

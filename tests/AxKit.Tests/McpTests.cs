@@ -111,13 +111,16 @@ public sealed class McpTests
         Assert.Equal(["task"], Arguments("task", null));
         // MC-6.5a: axTask on a folder, axClaude and axTerminal are checked the same way, and asked of the user first.
         Assert.Equal(["task", folder], Arguments("task", folder));
-        Assert.Equal(["claude", folder], Arguments("claude", folder));
+        Assert.Equal([Dispatch.AxChatCloud, folder], Arguments(Dispatch.AxChatCloud, folder));
+        // AX-1.1a: the verb axChatCloud had before still opens it, under its present verb.
+        Assert.Equal([Dispatch.AxChatCloud, folder], Arguments("claude", folder));
         Assert.Equal(["terminal"], Arguments("terminal", null));
     }
 
     [Fact]
     public void An_app_that_runs_a_program_and_any_app_on_a_path_are_asked_first()
     {
+        Assert.True(McpTools.AsksFirst(Dispatch.AxChatCloud, null));
         Assert.True(McpTools.AsksFirst("claude", null));
         Assert.True(McpTools.AsksFirst("terminal", @"C:\work"));
         // axChatLocal starts llama.cpp's server on its kept connection (the second look at axChatLocal's C2, M2).
@@ -917,6 +920,35 @@ public sealed class McpTests
         Assert.Equal(["calc", "down"], keys);
         McpAccess.Change(file, all => McpAccess.WithAll(all, ToolsAccess.None));
         Assert.All(McpAccess.Load(file).Apps.Keys, key => Assert.NotNull(Dispatch.OfVerb(key)));
+    }
+
+    /// <summary>
+    /// The rename of axClaude to axChatCloud (2026-12-05), on purpose: a door opened under the verb before, <c>claude</c>,
+    /// is not carried over. The app's door reads closed, by its present verb and by the old one alike, until the user
+    /// opens it again; the old entry stays in the file until the next write, which drops it as any entry that is no
+    /// standard app's present verb; and nothing in McpAccess names the old verb.
+    /// </summary>
+    [Fact]
+    public void A_door_kept_under_the_verb_before_a_rename_reads_closed_and_goes_at_the_next_write()
+    {
+        using var temp = new TempFolder("axkit-tests");
+        var file = temp.File("mcp.json", """{"apps": {"claude": {"read": true, "control": true}, "down": {"read": true, "control": false}}}""");
+        var read = McpAccess.Load(file);
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(read, Dispatch.AxChatCloud));
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(read, "claude"));
+        Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(read, Dispatch.AxDown));
+        Assert.Contains("\"claude\"", File.ReadAllText(file), StringComparison.Ordinal);
+
+        McpAccess.Change(file, all => McpAccess.With(all, Dispatch.AxCalc, ToolsAccess.Read));
+        Assert.Equal(["calc", "down"], McpAccess.Load(file).Apps.Keys.Order());
+
+        // Opened again by the user, it is kept under the present verb alone.
+        McpAccess.Change(file, all => McpAccess.With(all, "claude", ToolsAccess.Read));
+        Assert.Equal(["calc", Dispatch.AxChatCloud, "down"], McpAccess.Load(file).Apps.Keys.Order());
+        Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxChatCloud));
+
+        var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Core", "Mcp", "McpAccess.cs"));
+        Assert.DoesNotContain("\"claude\"", source, StringComparison.Ordinal);
     }
 
     [Theory]

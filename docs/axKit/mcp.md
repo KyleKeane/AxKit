@@ -196,7 +196,9 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   `{"apps": {"calc": {"read": true, "control": false}}}`, by the app's verb, every door closed without an entry and
   control without read counting for nothing. The old file's `enabled` and `runCommands` are passed over and never
   written again: no migration, every door closed after the update. A sensitive app's door is not in the file
-  (MC-4.6): an entry for one is passed over and taken out at every write. The switches are in the bundle's menu,
+  (MC-4.6): an entry for one is passed over and taken out at every write. An entry under a verb an app had before
+  (`claude`, docs/axKit/SPEC.md AX-1.1a) is passed over and taken out the same way, on purpose: the door of the
+  renamed app is closed after the update until the user opens it again (2026-12-05). The switches are in the bundle's menu,
   never an app's Options (the user's rule of 2026-10-24): axKit → axKit Tools ▸ (T) in every window. In a standard
   app: **axKit Tools can read this app** (R) and **axKit Tools can control this app** (C), checked from the file as
   the submenu opens; in a sensitive app, in their place, the one item **This app is sensitive: its door to axKit

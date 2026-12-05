@@ -152,7 +152,7 @@ public static class ListActions
         Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(markText))).ToLowerInvariant();
 
     /// <summary>The app the acceptances are kept under.</summary>
-    public static string ConsentApp => Dispatch.Of(Dispatch.AxTask).Name;
+    public static string ConsentApp => Dispatch.Of(Dispatch.AxTask).ConsentApp;
 
     /// <summary>
     /// What an acceptance is for, in the words About, Licence lists it with: "an action of a list, " and the first

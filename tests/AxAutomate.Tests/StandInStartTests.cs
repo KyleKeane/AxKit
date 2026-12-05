@@ -77,7 +77,36 @@ public sealed class StandInStartTests
     {
         string[] lines = ["file notes.md # Notes", "start {temp}\\notes.md", "start {temp}\\folder"];
         var starts = ScriptStarts.Of("x.txt", lines).ToList();
-        Assert.Equal(["editor", "claude"], starts.Select(start => start.App));
+        Assert.Equal(["editor", AxKit.Core.Dispatch.AxChatCloud], starts.Select(start => start.App));
+    }
+
+    /// <summary>
+    /// The rename of axClaude to axChatCloud, step 2: the verb before (<c>claude</c>) and the present one
+    /// (<c>chatcloud</c>) both start the window over Claude Code, so a start by either, in any case, is held to the
+    /// stand-in; a script that says <c>start chatcloud</c> without one is caught as <c>start claude</c> was.
+    /// </summary>
+    [Theory]
+    [InlineData("start claude {temp}\\a")]
+    [InlineData("start chatcloud {temp}\\a")]
+    [InlineData("start ChatCloud {temp}\\a")]
+    [InlineData("iffound launch CLAUDE {temp}\\a -- --model haiku")]
+    [InlineData("start chatcloud {temp}\\a -- --claude {temp}\\claude.cmd")]
+    public void A_start_by_either_verb_is_a_start_of_Claude_Codes_window(string line)
+    {
+        var start = ScriptStarts.Read(line)!;
+        Assert.True(StartsClaude(start));
+        Assert.False(HasStandIn(start));
+        Assert.True(HasStandIn(ScriptStarts.Read(line.Split(" -- ")[0] + " --claude {temp}\\claude.cmd")!));
+    }
+
+    /// <summary>Both verbs are read off Dispatch, the one table, so that the check moves with the verb: the former verb names the app whose verb is the present one.</summary>
+    [Fact]
+    public void The_former_verb_is_read_off_the_one_table()
+    {
+        Assert.Contains(AxKit.Core.Dispatch.Former, former => former.Verb == "claude" && former.Now == AxKit.Core.Dispatch.AxChatCloud);
+        Assert.Equal(AxKit.Core.Dispatch.AxChatCloud, ScriptStarts.Read("start claude {temp}\\a")!.App);
+        Assert.Equal(AxKit.Core.Dispatch.AxChatCloud, ScriptStarts.Read("start " + AxKit.Core.Dispatch.AxChatCloud + " {temp}\\a")!.App);
+        Assert.Equal(AxKit.Core.Dispatch.AxHelp, ScriptStarts.Read("start describe")!.App);
     }
 
     /// <summary>The second look at 1efae85d, L4: a <c>run</c> step of a script that is not live never starts Claude Code or axKit itself.</summary>
@@ -193,7 +222,8 @@ public sealed class StandInStartTests
         Assert.False(new PlayOptions().Live);
     }
 
-    private static bool StartsClaude(ScriptStarts.Start start) => start.App == "claude";
+    /// <summary>A start of axChatCloud's window, by its present verb or the one it had before (<see cref="ScriptStarts.Read"/> gives both as the present verb).</summary>
+    private static bool StartsClaude(ScriptStarts.Start start) => start.App == AxKit.Core.Dispatch.AxChatCloud;
 
     private static bool HasStandIn(ScriptStarts.Start start) => ScriptStarts.Option(start, "--claude") is { } program && !string.IsNullOrWhiteSpace(program);
 }

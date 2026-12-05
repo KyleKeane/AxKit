@@ -33,7 +33,7 @@ public static partial class GitTrust
     // ---- The answer kept ----
 
     /// <summary>The app the answers are kept under in the bundle's consent file (bundle AX-11.5a, 2026-12-02; in <c>trusted</c> of axGIT.json until then).</summary>
-    public static string ConsentApp => AxKit.Core.Dispatch.Of(AxKit.Core.Dispatch.AxGit).Name;
+    public static string ConsentApp => AxKit.Core.Dispatch.Of(AxKit.Core.Dispatch.AxGit).ConsentApp;
 
     /// <summary>What the answer is for, in the words About, Licence lists it with: the repository by its root.</summary>
     public static string ConsentTargetOf(string root) => "Git in the repository " + root.TrimEnd('\\', '/');

@@ -206,6 +206,14 @@ public static class Consent
     public const string UpdateApp = "Update";
 
     /// <summary>
+    /// The App axChatCloud's agreements are kept under (AX-11.5, AX-11.5a): its first connection to Claude Code, the
+    /// folders it trusts (<see cref="FolderTrust"/>) and axHelp's look at that connection. The name the app was released
+    /// under, "axClaude", byte for byte and for ever (the rename of 2026-12-05), so that no yes given before is asked
+    /// again; the name the window says is Dispatch's and changes apart from it (<see cref="App.ConsentName"/>).
+    /// </summary>
+    public const string ChatCloudApp = "axClaude";
+
+    /// <summary>
     /// The agreements the file holds. The file is plain data (AX-5.6): what it says counts, whoever wrote it, a hand
     /// edit and a restored backup included.
     /// </summary>

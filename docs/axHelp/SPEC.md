@@ -71,7 +71,7 @@ agreement (AX-11.4) asked the first time.
   own end closes both. The cost, said in the guide:
   Claude Code stays in memory while the conversation is hidden.
 - HE-1.4 `AxKit.exe describe`, axDescribe's verb until 5.7.0, starts axHelp with the same arguments (`Dispatch.
-  FormerDescribe`), so that an older sign-in start or script still works; axHelp removes axDescribe's Run value at its
+  Former`, bundle AX-1.1a), so that an older sign-in start or script still works; axHelp removes axDescribe's Run value at its
   start.
 
 ### HE-2 The conversation
@@ -87,7 +87,7 @@ agreement (AX-11.4) asked the first time.
   coming to the front (the user: "as snappy and responsive as possible, the window loading with content filling
   should not be involved"). Coming back to the window another way, Alt+Tab or the taskbar, changes nothing: the focus
   and the caret are where they were ("alt+tab back to it holds his position"). When no such window exists, a new
-  axClaude window is started, `AxKit.exe claude <working folder> --title axHelp --model <model> --hide-on-close`
+  axClaude window is started, `AxKit.exe chatcloud <working folder> --title axHelp --model <model> --hide-on-close`
   (`HelpSettings.ConversationArguments`; the AI tools need no option, HE-2.8; no source, so the conversation is fed as
   every axClaude window is, by Claude Code's stream, docs/axClaude/stream-mode.md SM-9.5), which continues the folder's last conversation (axClaude FR-9.1). Just before the start axHelp trusts the
   working folder for Claude Code (`FolderTrust`, an agreement of axClaude's in the consent file, stream-mode.md SM-7.1),

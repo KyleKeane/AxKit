@@ -142,7 +142,7 @@ Actions, "Choose the model" and "Choose the effort" show a list in place of the 
 
 ### Where axClaude keeps its settings
 
-Everything else you change in the Options menu is saved in `%APPDATA%\AxKit\axClaude.json` (the first start of axKit copies your settings from axClaude 1.x there). Options, Developer, "Open settings file" opens it in axJSON. `claudePath` names the Claude Code program when it is not on PATH. Set it with "Locate claude.exe" in the notice "Claude Code was not found", or in the file by hand; to start another program once, start axClaude with `--claude <path>`. Some settings have no menu item: `joinWrappedLines` set to false keeps long paragraphs on separate lines, and `maxTranscriptLines` caps the conversation (20000 lines).
+Everything else you change in the Options menu is saved in `%APPDATA%\AxKit\axChatCloud.json`. An earlier version kept them in `axClaude.json`: the first start of this version copies that file to the new name and leaves it as it was. Options, Developer, "Open settings file" opens it in axJSON. `claudePath` names the Claude Code program when it is not on PATH. Set it with "Locate claude.exe" in the notice "Claude Code was not found", or in the file by hand; to start another program once, start axClaude with `--claude <path>`. Some settings have no menu item: `joinWrappedLines` set to false keeps long paragraphs on separate lines, and `maxTranscriptLines` caps the conversation (20000 lines).
 
 ### Where axClaude's events come from
 

@@ -14,8 +14,9 @@ public static class ScriptApps
     /// <summary>
     /// For each line of a script, numbered from 1 at index 0: the name of the app whose window a step on that line
     /// reaches (a window step's own line: the window it makes current), or null when it cannot be read.
-    /// <c>start &lt;verb&gt; ...</c> names the app of <see cref="Dispatch.Apps"/> with that verb (without regard to case,
-    /// as <see cref="Dispatch.Decide"/> reads it); a start whose first word is no verb (a file alone) and <c>adopt</c>
+    /// <c>start &lt;verb&gt; ...</c> names the app of <see cref="Dispatch.Apps"/> with that verb, its present one or one it
+    /// had before (<see cref="Dispatch.OfVerb"/>, without regard to case, as <see cref="Dispatch.Decide"/> reads it:
+    /// <c>start claude</c> is axChatCloud's window); a start whose first word is no verb (a file alone) and <c>adopt</c>
     /// make an unknown one; <c>use &lt;n&gt;</c> the n-th of them, unknown when there is none; an <c>iffound</c> before
     /// a step is passed over. The lines before the first start reach none.
     /// </summary>
@@ -39,7 +40,7 @@ public static class ScriptApps
             {
                 case "start":
                     var first = rest.Split(' ', 2)[0];
-                    current = Dispatch.Apps.FirstOrDefault(app => string.Equals(app.Verb, first, StringComparison.OrdinalIgnoreCase))?.Name;
+                    current = Dispatch.OfVerb(first)?.Name;
                     windows.Add(current);
                     break;
                 case "adopt":

@@ -7,10 +7,10 @@
 .DESCRIPTION
   The Store allows eight <Application> entries per package and no hidden one (its validation of 2026-11-09: "more than
   the limit of 8", and AppListEntry="none" needs a waiver), so the entries are the apps marked storeEntry in the
-  listing (Dispatch.Apps), eight at most. The axClaude entry comes first, has the id AxKit and no parameters, so that
-  it starts axClaude as AxKit.exe does with nothing (AX-1.3) and carries what the whole bundle needs: every app's
-  console command (axKit.exe, axClaude.exe, axDown.exe ...; the program tells the app by the command's own name,
-  Dispatch.VerbOfProgramName) and the file types of the apps that have no entry (the program tells the app by the
+  listing (Dispatch.Apps), eight at most. The axClaude entry (project AxChatCloud) comes first, has the id AxKit and no
+  parameters, so that it starts axClaude as AxKit.exe does with nothing (AX-1.3) and carries what the whole bundle
+  needs: every app's console command (axKit.exe, axClaude.exe, axDown.exe ..., and each former name's that keeps one, formerCommands;
+  the program tells the app by the command's own name, Dispatch.VerbOfProgramName) and the file types of the apps that have no entry (the program tells the app by the
   file's kind, AX-1.2). Every other entry runs AxKit.exe with its verb as parameters (uap10:Parameters, which Windows
   passes), with its own name, images and file types; an app that starts at sign-in carries its startup task with
   "<verb> --hidden" as the task's parameters. Windows lists the entries in the Start menu as "axKit <title>" and the
@@ -47,8 +47,10 @@ if ($listing.Count -eq 0) { throw "$Apps lists no apps." }
 $entries = @($listing | Where-Object { $_.storeEntry })
 if ($entries.Count -eq 0) { throw 'No app is marked storeEntry; the package needs at least one entry.' }
 if ($entries.Count -gt 8) { throw "The Store allows eight entries per package; $($entries.Count) apps are marked storeEntry." }
-$firstEntry = $entries | Where-Object { $_.verb -eq 'claude' } | Select-Object -First 1
-if (-not $firstEntry) { $firstEntry = $entries[0] }
+# The first entry is axChatCloud's, found by its project, the lasting name (its verb changed in the rename of 2026-12-05):
+# the entry with the id AxKit, which a pinned tile and the package's start without a verb keep.
+$firstEntry = $entries | Where-Object { $_.project -eq 'AxChatCloud' } | Select-Object -First 1
+if (-not $firstEntry) { throw "No app of project AxChatCloud is marked storeEntry; the package's first entry is its." }
 $otherEntries = @($entries | Where-Object { $_.verb -ne $firstEntry.verb })
 # A startup task hangs on an entry (SPEC AX-13.2): an app that starts at sign-in without one, the eight being taken,
 # has no sign-in start in the Store's copy and is started from another window there (axHelp, 2026-11-09).
@@ -162,7 +164,10 @@ foreach ($app in $otherEntries) {
 }
 $firstExtensions = @()
 # The aliases in the apps' own case (axDown.exe), the names a screen reader says as they are; Windows finds them typed any way.
-$firstExtensions += Alias-Extension (@('axKit.exe') + @($listing | ForEach-Object { "$($_.name).exe" }))
+# A name an app had before keeps its alias where its row says so (formerCommands, docs/axKit/SPEC.md AX-1.1a:
+# axClaude.exe, never axDescribe.exe), which the program tells apart as it tells the others (Dispatch.VerbOfProgramName).
+$aliases = @('axKit.exe') + @($listing | ForEach-Object { "$($_.name).exe" }) + @($listing | ForEach-Object { @($_.formerCommands | Where-Object { $_ }) } | ForEach-Object { "$_.exe" })
+$firstExtensions += Alias-Extension $aliases
 $firstExtensions += FileTypes-Of $firstEntry
 foreach ($app in $listing | Where-Object { -not $_.storeEntry }) { $firstExtensions += FileTypes-Of $app }
 if ($firstEntry.atSignIn) { $firstExtensions += StartupTask-Extension $firstEntry.project "axKit $($firstEntry.name)" "$($firstEntry.verb) --hidden" }

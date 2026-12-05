@@ -3,16 +3,19 @@ using System.Text.RegularExpressions;
 namespace AxKit.TestShared;
 
 /// <summary>
-/// The window starts of the window scripts under tests/scripts and tests/nvda-scripts, for the checks that hold what a
-/// start of an app must say: <c>ScriptSourceTests</c> (axClaude's source named) and <c>StandInStartTests</c> (no script
-/// that is not live starts the real Claude Code). A line is read as the runner's <c>Run.Step</c> reads it
-/// (src/AxAutomate.Core/Run.cs; the second look at 07535342, L4, and at 1efae85d, L4): its <c>\uXXXX</c> escapes filled
-/// in as <c>ScriptLines.Filled</c> fills them, every "iffound" in front taken away, then a step "start" or "launch", its
-/// words split as Windows splits a command line (white space outside quotes, the quotes taken away). The app is
-/// resolved as <c>Dispatch.Decide</c> resolves it: a first word that is an app's verb is that app; one that starts with
-/// "--" (an option such as --project, or the bare --) or names a folder is axClaude ("claude"); one the script made with
-/// a <c>file</c> step is a file's editor ("editor"). A path is taken for a folder unless the script made it a file, so that
-/// the check fails closed. Compiled into every test project through tests/Directory.Build.props.
+/// The window starts of the window scripts under tests/scripts and tests/nvda-scripts, for the check that holds what a
+/// start of an app must say: <c>StandInStartTests</c> (no script that is not live starts the real Claude Code). A line
+/// is read as the runner's <c>Run.Step</c> reads it (src/AxAutomate.Core/Run.cs; the second look at 07535342, L4, and
+/// at 1efae85d, L4): its <c>\uXXXX</c> escapes filled in as <c>ScriptLines.Filled</c> fills them, every "iffound" in
+/// front taken away, then a step "start" or "launch", its words split as Windows splits a command line (white space
+/// outside quotes, the quotes taken away). The app is resolved as <c>Dispatch.Decide</c> resolves it: a first word that
+/// is an app's verb, its present one or one it had before (<see cref="AxKit.Core.Dispatch.OfVerb"/>, which reads
+/// <see cref="AxKit.Core.Dispatch.Former"/>: <c>claude</c> and <c>chatcloud</c> alike), is that app, given by its present
+/// verb; one that starts with "--" (an option such as --project, or the bare --) or names a folder is axChatCloud
+/// (<see cref="AxKit.Core.Dispatch.AxChatCloud"/>); one the script made with a <c>file</c> step is a file's editor
+/// ("editor"). A path is taken for a folder unless the script made it a file, so that the check fails closed (the
+/// rename of axClaude, step 2: a start by either verb is Claude Code's window). Compiled into every test project
+/// through tests/Directory.Build.props.
 /// </summary>
 internal static class ScriptStarts
 {
@@ -70,18 +73,25 @@ internal static class ScriptStarts
         var words = space < 0 ? [] : Words(step[(space + 1)..]);
         if (words.Count == 0)
         {
-            // A bare start or launch: AxKit.exe with no arguments is axClaude over the real program (the second look at
-            // 3f36a19a, H3).
-            return new Start(string.Empty, 0, "claude", []);
+            // A bare start or launch: AxKit.exe with no arguments is axChatCloud over the real program (the second look
+            // at 3f36a19a, H3).
+            return new Start(string.Empty, 0, AxKit.Core.Dispatch.AxChatCloud, []);
         }
 
         var first = words[0];
-        var app = first.StartsWith("--", StringComparison.Ordinal) ? (first is "--help" or "--version" ? "bundle" : "claude")
-            : IsPath(first) ? (files is not null && files.Contains(first) ? "editor" : "claude")
-            : first.ToLowerInvariant();
-        var own = app == "claude" && (IsPath(first) || first.StartsWith("--", StringComparison.Ordinal)) ? words : words.Skip(1);
+        var app = first.StartsWith("--", StringComparison.Ordinal) ? (first is "--help" or "--version" ? "bundle" : AxKit.Core.Dispatch.AxChatCloud)
+            : IsPath(first) ? (files is not null && files.Contains(first) ? "editor" : AxKit.Core.Dispatch.AxChatCloud)
+            : AppOfVerb(first);
+        var own = app == AxKit.Core.Dispatch.AxChatCloud && (IsPath(first) || first.StartsWith("--", StringComparison.Ordinal)) ? words : words.Skip(1);
         return new Start(string.Empty, 0, app, [.. own.TakeWhile(word => word != "--")]);
     }
+
+    /// <summary>
+    /// The app a start's first word names, by its present verb: an app's present verb or a verb it had before
+    /// (<see cref="AxKit.Core.Dispatch.OfVerb"/>), in any case, as <c>Dispatch.Decide</c> takes it; any other word in
+    /// lower case, as it stands.
+    /// </summary>
+    private static string AppOfVerb(string word) => AxKit.Core.Dispatch.OfVerb(word)?.Verb ?? word.ToLowerInvariant();
 
     /// <summary>
     /// Whether a line is a <c>run</c> step that starts Claude Code or axKit itself (the second looks at 1efae85d, L4, and

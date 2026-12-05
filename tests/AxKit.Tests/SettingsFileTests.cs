@@ -307,7 +307,9 @@ public sealed class SettingsFileTests
     public void Change_is_the_one_member_that_writes_a_settings_file()
     {
         string[] writes = ["SafeFile.", "File.Write", "File.Append", "File.Copy", "File.Move", "File.Replace", "File.Delete", "File.Create", "File.Open", "File.SetAttributes", "new FileStream", "new StreamWriter", "FileCase.Match"];
-        (string Member, string Call)[] allowed = [("Change", "SafeFile."), ("KeepBadCopy", "File.Copy"), ("ReadObject", "FileCase.Match")];
+        // TakeOver (AX-5.2a) writes the new file once, when it is missing, from the old file's bytes: no change of settings.
+        // Its delete removes only what its own failed write made, the file having been absent under the lock (L2).
+        (string Member, string Call)[] allowed = [("Change", "SafeFile."), ("TakeOver", "SafeFile."), ("TakeOver", "File.Delete"), ("KeepBadCopy", "File.Copy"), ("ReadObject", "FileCase.Match")];
         var source = File.ReadAllLines(Path.Combine(AxKit.TestShared.SourceTexts.RepositoryRoot(), "src", "AxKit.Core", "SettingsFile.cs"));
         var member = new System.Text.RegularExpressions.Regex(@"^    (?:public|private|internal) [^=]*?\b(\w+)(?:<\w+>)?\(");
         var current = string.Empty;
@@ -339,6 +341,171 @@ public sealed class SettingsFileTests
         // The table is not stale: each allowed write is still where it says.
         Assert.Contains(source, line => line.Contains("SafeFile.WriteAllText(path", StringComparison.Ordinal));
         Assert.Contains(source, line => line.Contains("File.Copy(path, bad", StringComparison.Ordinal));
+        Assert.Contains(source, line => line.Contains("SafeFile.WriteAllBytes(path, bytes)", StringComparison.Ordinal));
+        Assert.Contains(source, line => line.Contains("File.Delete(path)", StringComparison.Ordinal));
+    }
+
+    /// <summary>AX-5.2a: the new file missing and the old one there: the old file's bytes become the new file, once, and the old file is left exactly as it was.</summary>
+    [Fact]
+    public void Take_over_copies_the_old_file_once_and_leaves_it_as_it_was()
+    {
+        using var temp = new TempFolder("axkit-takeover");
+        var old = temp.File("axClaude.json", """{ "name": "mine", "size": 9, "kept": [1, 2] }""");
+        var bytes = File.ReadAllBytes(old);
+        var written = File.GetLastWriteTimeUtc(old);
+        var path = Path.Combine(temp.Path, "axChatCloud.json");
+
+        Assert.Null(SettingsFile.TakeOver(old, path));
+        Assert.Equal(bytes, File.ReadAllBytes(path));
+        Assert.Equal(bytes, File.ReadAllBytes(old));
+        Assert.Equal(written, File.GetLastWriteTimeUtc(old));
+        var loaded = SettingsFile.Load<SampleSettings>(path, out var error);
+        Assert.Null(error);
+        Assert.Equal("mine", loaded.Name);
+        Assert.Equal(9, loaded.Size);
+
+        // Once: a change of the new file is not undone by the next start's take-over, and the old file is never read again.
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Size = 10));
+        Assert.Null(SettingsFile.TakeOver(old, path));
+        Assert.Equal(10, SettingsFile.Load<SampleSettings>(path, out _).Size);
+        Assert.Equal(bytes, File.ReadAllBytes(old));
+        Assert.Empty(Directory.GetFiles(temp.Path, "*.tmp"));
+    }
+
+    /// <summary>AX-5.2a: both files there: the new one wins and neither is touched; neither there: nothing is made.</summary>
+    [Fact]
+    public void Take_over_leaves_both_files_when_the_new_one_is_there_and_makes_none_from_nothing()
+    {
+        using var temp = new TempFolder("axkit-takeover");
+        var old = temp.File("axClaude.json", """{ "name": "old" }""");
+        var path = temp.File("axChatCloud.json", """{ "name": "new" }""");
+        Assert.Null(SettingsFile.TakeOver(old, path));
+        Assert.Equal("""{ "name": "new" }""", File.ReadAllText(path));
+        Assert.Equal("""{ "name": "old" }""", File.ReadAllText(old));
+        Assert.Equal("new", SettingsFile.Load<SampleSettings>(path, out _).Name);
+
+        var nowhere = Path.Combine(temp.Path, "sub", "axChatCloud.json");
+        Assert.Null(SettingsFile.TakeOver(Path.Combine(temp.Path, "sub", "axClaude.json"), nowhere));
+        Assert.False(File.Exists(nowhere));
+        Assert.False(Directory.Exists(Path.Combine(temp.Path, "sub")));
+    }
+
+    /// <summary>
+    /// AX-5.2a: an old file that could not be copied (another program holds it) gives an error a window takes for a file
+    /// not read, so that it writes nothing this run; nothing is made, the old file stays, and the next start takes it over.
+    /// </summary>
+    [Fact]
+    public void Take_over_that_fails_is_a_file_not_read_and_the_next_start_tries_again()
+    {
+        using var temp = new TempFolder("axkit-takeover");
+        var old = temp.File("axClaude.json", """{ "name": "mine" }""");
+        var path = Path.Combine(temp.Path, "axChatCloud.json");
+        string? error;
+        using (new FileStream(old, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            error = SettingsFile.TakeOver(old, path);
+        }
+
+        Assert.NotNull(error);
+        Assert.True(SettingsFile.NotRead(error));
+        Assert.Equal(SettingsFile.NotReadHeading, SettingsFile.Heading(error!));
+        Assert.Contains(old, error, StringComparison.Ordinal);
+        Assert.False(File.Exists(path));
+        Assert.Equal("""{ "name": "mine" }""", File.ReadAllText(old));
+
+        Assert.Null(SettingsFile.TakeOver(old, path));
+        Assert.Equal("mine", SettingsFile.Load<SampleSettings>(path, out _).Name);
+    }
+
+    /// <summary>AX-5.2a: the take-over runs under the new file's lock, the one Change takes: while another window holds it, nothing is copied and the error is a file not read.</summary>
+    [Fact]
+    public void Take_over_waits_for_the_new_files_lock_and_gives_up_without_writing()
+    {
+        using var temp = new TempFolder("axkit-takeover");
+        var old = temp.File("axClaude.json", """{ "name": "mine" }""");
+        var path = Path.Combine(temp.Path, "axChatCloud.json");
+        using var taken = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var holder = new Thread(() =>
+        {
+            using var mutex = new Mutex(false, SettingsFile.MutexName(path));
+            mutex.WaitOne();
+            taken.Set();
+            release.Wait();
+            mutex.ReleaseMutex();
+        });
+        holder.Start();
+        taken.Wait();
+        string? error;
+        try
+        {
+            error = SettingsFile.TakeOver(old, path);
+        }
+        finally
+        {
+            release.Set();
+            holder.Join();
+        }
+
+        Assert.True(SettingsFile.NotRead(error));
+        Assert.False(File.Exists(path));
+        Assert.Null(SettingsFile.TakeOver(old, path));
+        Assert.True(File.Exists(path));
+    }
+
+    /// <summary>
+    /// AX-5.2a (the second look at the rename, M1): once the new file is there, a start takes no lock, so another window
+    /// holding the new file's lock costs it nothing: no wait and no error, the file read as it is.
+    /// </summary>
+    [Fact]
+    public void Take_over_with_the_new_file_there_takes_no_lock()
+    {
+        using var temp = new TempFolder("axkit-takeover");
+        var old = temp.File("axClaude.json", """{ "name": "old" }""");
+        var path = temp.File("axChatCloud.json", """{ "name": "new" }""");
+        using var taken = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var holder = new Thread(() =>
+        {
+            using var mutex = new Mutex(false, SettingsFile.MutexName(path));
+            mutex.WaitOne();
+            taken.Set();
+            release.Wait();
+            mutex.ReleaseMutex();
+        });
+        holder.Start();
+        taken.Wait();
+        string? error;
+        try
+        {
+            // With the lock taken first, this would wait for it and give the not-read error.
+            error = SettingsFile.TakeOver(old, path);
+        }
+        finally
+        {
+            release.Set();
+            holder.Join();
+        }
+
+        Assert.Null(error);
+        Assert.Equal("""{ "name": "new" }""", File.ReadAllText(path));
+        Assert.Equal("""{ "name": "old" }""", File.ReadAllText(old));
+    }
+
+    /// <summary>AX-5.2a, the tool door and the settings door (docs/axKit/mcp.md MC-7), asked as for every write of settings: a take-over called inside a run through axKit Tools, asked about or not, writes nothing and is tried again at the next call outside one. (A window axkit_open starts is a process of its own, outside any run, and takes the file over.)</summary>
+    [Theory]
+    [InlineData(ToolRunState.Unasked)]
+    [InlineData(ToolRunState.Allowed)]
+    public void Take_over_goes_through_the_tool_door(ToolRunState state)
+    {
+        using var temp = new TempFolder("axkit-takeover");
+        var old = temp.File("axClaude.json", """{ "name": "mine" }""");
+        var path = Path.Combine(temp.Path, "axChatCloud.json");
+        var error = ToolScope.Run(new ToolRun(state, "Claude", null), () => SettingsFile.TakeOver(old, path));
+        Assert.True(SettingsFile.NotRead(error));
+        Assert.False(File.Exists(path));
+        Assert.Null(SettingsFile.TakeOver(old, path));
+        Assert.True(File.Exists(path));
     }
 
     [Fact]

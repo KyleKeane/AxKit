@@ -150,6 +150,23 @@ public sealed class AppLaunchKeysTests
         Assert.Equal("axFile Ctrl+F9, axTask Ctrl+F2, axCalc no key, axGIT Ctrl+Shift+F12", AppLaunchKeys.Changes(resolved.Keys));
     }
 
+    /// <summary>
+    /// AX-1.1a: an entry under a name the app had before (axDescribe, axClaude) is the app's entry, so that a key the
+    /// user chose is kept through a rename; the app named twice, once by each name, keeps the first entry.
+    /// </summary>
+    [Fact]
+    public void An_entry_under_a_name_the_app_had_before_is_the_apps()
+    {
+        var resolved = AppLaunchKeys.Resolve("""{ "axDescribe": "Ctrl+Shift+F12", "axClaude": "Ctrl+Shift+F8" }""", Bundle);
+        Assert.Empty(resolved.Refused);
+        Assert.Equal("Ctrl+Shift+F12", KeyOf(resolved, "axHelp"));
+        Assert.Equal("Ctrl+Shift+F8", KeyOf(resolved, Dispatch.Of(Dispatch.AxChatCloud).Name));
+
+        var twice = AppLaunchKeys.Resolve("""{ "axDescribe": "Ctrl+Shift+F12", "AXHELP": "Ctrl+Shift+F11" }""", Bundle);
+        Assert.Equal("Ctrl+Shift+F12", KeyOf(twice, "axHelp"));
+        Assert.Single(twice.Refused);
+    }
+
     [Fact]
     public void Two_apps_may_swap_their_keys_in_one_file()
     {

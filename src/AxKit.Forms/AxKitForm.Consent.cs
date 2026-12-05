@@ -27,16 +27,24 @@ public abstract partial class AxKitForm
     protected internal bool HasConsent(ConsentTarget target, Action connect, Action notNow) =>
         HasConsent(target, $"Before {AppName} connects to {target.Program}", "&Connect", connect, notNow);
 
-    /// <param name="app">The app the agreement is recorded under: this window's unless the caller is a service every window shares (AI help, docs/axKit/ai-help.md AH-1.2).</param>
+    /// <summary>
+    /// The App this window's agreements are kept under in the consent file (AX-11.5): its app's
+    /// <see cref="App.ConsentApp"/>, which is the app's name except where the app was renamed after the user agreed
+    /// (axChatCloud keeps <see cref="Consent.ChatCloudApp"/>, "axClaude"); the window's name for a window of no app.
+    /// Only the key: the reminder's words say <see cref="AppName"/>.
+    /// </summary>
+    protected internal string ConsentApp => Dispatch.ByName(AppName)?.ConsentApp ?? AppName;
+
+    /// <param name="app">The app the agreement is recorded under: this window's (<see cref="ConsentApp"/>) unless the caller is a service every window shares (AI help, docs/axKit/ai-help.md AH-1.2).</param>
     protected internal bool HasConsent(ConsentTarget target, string title, string button, Action connect, Action notNow, string? app = null)
     {
-        var who = app ?? AppName;
-        if (_agreed.Contains(who + "/" + target.Program) || Consent.Given(AppPaths.ConsentFile, who, target.Program))
+        var key = app ?? ConsentApp;
+        if (_agreed.Contains(key + "/" + target.Program) || Consent.Given(AppPaths.ConsentFile, key, target.Program))
         {
             return true;
         }
 
-        ShowNotice(ConsentNotice(target, title, button, connect, notNow, who));
+        ShowNotice(ConsentNotice(target, title, button, connect, notNow, app));
         return false;
     }
 
@@ -47,11 +55,14 @@ public abstract partial class AxKitForm
     /// <summary>
     /// The notice of AX-11.4, a plain reminder: what the access layer does, whose program does the work and under whose
     /// terms, with their address when one is known, the check box, and two buttons. <paramref name="action"/> names the
-    /// default button (Connect, Install), which records the agreement before it runs <paramref name="go"/>.
+    /// default button (Connect, Install), which records the agreement before it runs <paramref name="go"/>, under
+    /// <paramref name="app"/> or this window's <see cref="ConsentApp"/>; the words name <paramref name="app"/> or
+    /// <see cref="AppName"/>.
     /// </summary>
     private Notice ConsentNotice(ConsentTarget target, string title, string action, Action go, Action notNow, string? app = null)
     {
         var who = app ?? AppName;
+        var key = app ?? ConsentApp;
         var text =
             $"A reminder: {who} is only an access layer. It shows what {target.Name} does and passes your commands to it; {target.Name} is not part of axKit.\n" +
             $"{target.Work}\n" +
@@ -61,14 +72,14 @@ public abstract partial class AxKitForm
         [
             new OverlayChoice(action, () =>
             {
-                _agreed.Add(who + "/" + target.Program);
-                Consent.Record(AppPaths.ConsentFile, who, target.Program, BundleInfo.Version, DateTime.Now);
+                _agreed.Add(key + "/" + target.Program);
+                Consent.Record(AppPaths.ConsentFile, key, target.Program, BundleInfo.Version, DateTime.Now);
                 go();
             }, IsDefault: true),
             new OverlayChoice("&Not now", notNow, IsCancel: true),
         ])
         {
-            Consent = ConsentBox(app ?? AppTitle, target.Name),
+            Consent = ConsentBox(who, target.Name),
         };
     }
 }

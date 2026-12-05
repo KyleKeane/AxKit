@@ -8,9 +8,15 @@ namespace AxKit.Core;
 /// </summary>
 public sealed record Template(string Title, string Text, IReadOnlyList<string> ShowsIn, string Path)
 {
-    /// <summary>Whether the template shows in the command palette of the app of this name: checked for it, or for every axKit app (TP-5.1).</summary>
+    /// <summary>
+    /// Whether the template shows in the command palette of the app of this name: checked for it, for a name the app
+    /// had before (<see cref="Dispatch.FormerNamesOf"/>, AX-1.1a: a template checked for axClaude shows in axChatCloud,
+    /// since the folder's configuration keeps the old check beside the new one and takes no field away), or for every
+    /// axKit app (TP-5.1).
+    /// </summary>
     public bool ShowsInApp(string app) =>
-        ShowsIn.Contains(TemplateStore.EveryAppField, StringComparer.OrdinalIgnoreCase) || ShowsIn.Contains(app, StringComparer.OrdinalIgnoreCase);
+        ShowsIn.Contains(TemplateStore.EveryAppField, StringComparer.OrdinalIgnoreCase) || ShowsIn.Contains(app, StringComparer.OrdinalIgnoreCase)
+        || (Dispatch.ByName(app) is { } known && Dispatch.FormerNamesOf(known).Any(former => ShowsIn.Contains(former, StringComparer.OrdinalIgnoreCase)));
 }
 
 /// <summary>

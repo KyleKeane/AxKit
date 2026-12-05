@@ -102,4 +102,43 @@ public class GitExcludeTests
             Assert.Contains(GitExclude.Patterns, pattern => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, name, ignoreCase: false));
         }
     }
+
+    /// <summary>
+    /// The rename to axChatCloud (2026-12-05): the two marker lines keep their bytes, since users' repositories hold
+    /// them and the block is found by them; the five patterns of before are kept, so that what a project saved under
+    /// the old name stays out; the app's new name is matched too, a recording in its own case.
+    /// </summary>
+    [Fact]
+    public void The_markers_keep_their_bytes_and_the_old_and_new_names_are_matched()
+    {
+        Assert.Equal("# axClaude: its recordings and saved conversations stay out of git (Options menu)", GitExclude.BlockStart);
+        Assert.Equal("# end axClaude", GitExclude.BlockEnd);
+        Assert.Equal(["axClaude-*.vt", "axClaude-*.vt.chunks.txt", "axClaude-*.txt", "axclaude-*.jsonl", "axclaude-*.jsonl.chunks.txt"], GitExclude.Patterns.Take(5));
+        // In the case the window writes the name, so that it holds where git tells capitals apart (the second look, L13).
+        Assert.Contains("axchatcloud-*.txt", GitExclude.Patterns);
+        Assert.DoesNotContain("axChatCloud-*.txt", GitExclude.Patterns);
+
+        var recording = AxKit.Core.Pty.StreamRecorder.OfferedName("axChatCloud", AxChatCloud.Core.Streaming.ClaudeCodeStream.RecordingExtension, new DateTime(2026, 12, 5, 9, 0, 0));
+        Assert.Equal("axchatcloud-20261205-0900.jsonl", recording);
+        foreach (var name in new[] { recording, recording + AxKit.Core.Pty.StreamRecorder.IndexEnd })
+        {
+            Assert.Contains(GitExclude.Patterns, pattern => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, name, ignoreCase: false));
+        }
+
+        Assert.Contains(GitExclude.Patterns, pattern => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, "axchatcloud-myproject-20261205-0900.txt", ignoreCase: false));
+    }
+
+    /// <summary>A block an earlier version wrote, with the five patterns of before, is found by its markers and written again whole, once; Off still removes it.</summary>
+    [Fact]
+    public void A_block_of_before_is_written_again_with_every_pattern()
+    {
+        var before = GitDefault + string.Join("\n", new[] { GitExclude.BlockStart }.Concat(GitExclude.Patterns.Take(5)).Append(GitExclude.BlockEnd)) + "\n";
+        var now = GitExclude.Apply(before, on: true);
+        Assert.NotEqual(before, now);
+        Assert.StartsWith(GitDefault, now);
+        Assert.Single(now.Split('\n'), line => line == GitExclude.BlockStart);
+        Assert.Contains("axchatcloud-*.jsonl\n", now);
+        Assert.Same(now, GitExclude.Apply(now, on: true));
+        Assert.Equal(GitDefault, GitExclude.Apply(before, on: false));
+    }
 }

@@ -68,7 +68,7 @@ Everything listed is built. A requirement marked retired went with Claude Code's
 - FR-1.10: **Updates.** Releases are GitHub releases of `KyleKeane/AxKit`, each with the zip that `publish.ps1` builds (§9, D25). At startup, when the bundle's update check is on (the default; Options → Check for updates at start, the axKit menu's until 2026-11-26, one switch for every app, bundle AX-3.1), the app asks the GitHub API once for the latest release, off the UI thread with a 30 s limit; a failure only goes to the log. A version above the running one (major, minor, build) is written as a system line and the update notice opens at once, unless another notice is open, in which case it is announced ("Update 1.0.1 in the Help menu").
   - axKit → **Check for updates (axKit 1.0.0)…** names the version in use and is always there, so a user who chose Later can look again: it asks GitHub again every time and reports in a notice: the newest version is in use, or GitHub could not be reached (with **Open releases page**). While a newer release is known, **Update to axKit 1.0.1…** stands below it; a later check replaces it with what is newest then, or removes it. Every text of the flow names axKit, the bundle whose version it is (bundle AX-3.1). axKit → About ▸ Version names the version in use and the latest release GitHub named (before a result *not checked yet*, *checking…*, *none published yet* or *unknown, GitHub could not be reached*) with the releases page; the other About sections are the bundle's (bundle AX-9.9).
   - The update notice shows the release notes (the CHANGELOG section) with **I accept all terms, install and restart**, **I accept all terms, install and close**, **Open release page** and **Later**.
-  - Either update runs behind one notice, "Updating to axKit n", with one progress bar, which NVDA reports by its own progress bar settings: the zip is downloaded into `%LOCALAPPDATA%\AxKit\updates\<version>` (the bar to 80 percent; Cancel keeps the installed version), then that version's own `install.ps1 -InPlace -LogFile %LOCALAPPDATA%\AxKit\logs\update.log` runs without a window while axClaude keeps running ("Downloaded. Installing"; the installer's lines take the bar to 100; it renames the running program file and writes the new one over, bundle AX-2.8), then the window closes ("Installed. Restarting" or "Installed. Closing"); the close question of FR-1.7 applies, and Keep working keeps this window on the old program file, the installed update starting with the next axClaude. After I accept all terms, install and restart the app starts the installed `AxKit.exe claude <folder>` itself as it closes, with `-- --continue` when a message was sent in the session; after I accept all terms, install and close it only closes. Nothing is downloaded or installed without the user choosing it.
+  - Either update runs behind one notice, "Updating to axKit n", with one progress bar, which NVDA reports by its own progress bar settings: the zip is downloaded into `%LOCALAPPDATA%\AxKit\updates\<version>` (the bar to 80 percent; Cancel keeps the installed version), then that version's own `install.ps1 -InPlace -LogFile %LOCALAPPDATA%\AxKit\logs\update.log` runs without a window while axClaude keeps running ("Downloaded. Installing"; the installer's lines take the bar to 100; it renames the running program file and writes the new one over, bundle AX-2.8), then the window closes ("Installed. Restarting" or "Installed. Closing"); the close question of FR-1.7 applies, and Keep working keeps this window on the old program file, the installed update starting with the next axClaude. After I accept all terms, install and restart the app starts the installed `AxKit.exe chatcloud <folder>` itself as it closes, with `-- --continue` when a message was sent in the session; after I accept all terms, install and close it only closes. Nothing is downloaded or installed without the user choosing it.
 
 ### FR-2 Message field
 
@@ -210,16 +210,19 @@ about the conversation's line kinds and do nothing in a notice. Ctrl+F, F3 and S
 ### FR-9 Command line
 
 ```
-AxKit.exe claude [<folder>] [--project <folder>] [--claude <path>]
-                [--record <file.jsonl>] [--message <text>] [--title <text>] [--model <name>]
-                [--hide-on-close [--hidden]] [--ai-tools] [--] [claude arguments…]
+AxKit.exe chatcloud [<folder>] [--project <folder>] [--claude <path>]
+                   [--record <file.jsonl>] [--message <text>] [--title <text>] [--model <name>]
+                   [--hide-on-close [--hidden]] [--ai-tools] [--] [claude arguments…]
 ```
+
+`AxKit.exe claude`, the verb before the rename (bundle AX-1.1a), still works and starts the same window with the same
+arguments.
 
 `--ai-tools` is accepted and changes nothing, and the usage says so. The options of Claude Code's screen,
 `--source`, `--cols` and `--rows` with the word after each and `--no-ax`, are accepted and change nothing, whatever the
 word, and are not in the usage (`StartupOptions`). An older restart line or shortcut so still starts the window.
 
-axClaude is one app of the axKit bundle (`docs/axKit/SPEC.md` AX-1): `AxKit.exe` reads the verb `claude`, or a folder alone, or an option alone, and hands the arguments to `AxClaudeApp.Run`; the installed console command `axClaude` stands for `AxKit claude`. Everything below is what the app does with those arguments.
+axClaude is one app of the axKit bundle (`docs/axKit/SPEC.md` AX-1): `AxKit.exe` reads the verb `chatcloud` (or `claude`, the verb before), or a folder alone, or an option alone, and hands the arguments to `AxChatCloudApp.Run`; the installed console command `axClaude` stands for `AxKit chatcloud`. Everything below is what the app does with those arguments.
 
 - FR-9.1: Everything after `--` goes to `claude` verbatim (`--resume <id>`, `--model opus`, `--permission-mode plan`). Without `--`, Claude gets `--continue`: the last conversation in the folder carries on, and a folder without one starts a new conversation with nothing said; the window names the session itself (stream-mode.md SM-8.1). New session's preset Continue the last conversation is this default. A bare `--` gives no arguments: a new conversation.
 - FR-9.2: `--record` writes Claude Code's stream to a file as Claude Code wrote it, one line a line (`.jsonl`), with an index of times (stream-mode.md SM-6.5); Options → Developer → Record raw stream for a bug report… does the same at run time. `--claude` overrides the settings file. `--message <text>` (2026-11-07) puts the text into the message field as the window opens, with the caret at its start, unsent: axHelp's screenshot starts axClaude this way (axTask's Open in axClaude on an issue did until 2026-11-14, when axTask's GitHub lists were removed, docs/axTask/SPEC.md TK-7a.2). For axHelp's conversation (5.7.0, docs/axHelp/SPEC.md HE-2): `--title <text>` titles the window with the text alone in place of the folder's name (the status bar keeps the folder); `--model <name>` adds `--model` to every start of Claude in the window, the default `--continue` and its retry as a new conversation included; and a start may hand an open window a "message" (`AppMessage.Message`, one line), which goes into the message field on a line of its own, not sent, the caret at its end and the window in front; the window says "Text added to your message from another window, not sent", since any program of the user's can send one and text that arrived without a word could be sent unread (`docs/axKit/repairs.json` R-07). `--message` too leaves the caret at the end of its text.
@@ -260,7 +263,7 @@ No key is sent to Claude Code: over its stream the Actions menu sends requests (
 
 ### FR-12 Settings
 
-- FR-12.1: `%APPDATA%\AxKit\axClaude.json` (Appendix C), written atomically on change through the bundle's `SettingsFile`. A missing or invalid file falls back to the defaults with a system line saying so.
+- FR-12.1: `%APPDATA%\AxKit\axChatCloud.json` (Appendix C; taken over once from `axClaude.json`, which is left as it was, bundle AX-5.2a), written atomically on change through the bundle's `SettingsFile`. A missing or invalid file falls back to the defaults with a system line saying so.
 - FR-12.2: Persisted: last folder, recent folders, window placement, option toggles, font.
 - FR-12.3: Options → Developer → Open settings file writes the settings and opens the file in a new axJSON window (the window base's `OpenSettingsFile`, the same in every window). Options → Developer also holds **Say the event sources**, which says on demand, in numbers and fixed words, what the stream gave in this run (stream-mode.md SM-9.4).
 
@@ -480,7 +483,7 @@ The view applies the edits with `Select` + `SelectedText` (EM_SETSEL / EM_REPLAC
 
 ### 7.9 Settings and command line
 
-`AppSettings` loads `axClaude.json` through the bundle's `SettingsFile` with `System.Text.Json` (reflection based; the app is not trimmed), sanitises ranges, writes via temp-file rename. `StartupOptions` is a hand-written parser: unknown options before `--` are errors; everything after `--` is opaque.
+`AppSettings` loads `axChatCloud.json` (taken over once from `axClaude.json`, `AppSettings.LoadTakingOver`) through the bundle's `SettingsFile` with `System.Text.Json` (reflection based; the app is not trimmed), sanitises ranges, writes via temp-file rename. `StartupOptions` is a hand-written parser: unknown options before `--` are errors; everything after `--` is opaque.
 
 ## 8. Design decisions
 

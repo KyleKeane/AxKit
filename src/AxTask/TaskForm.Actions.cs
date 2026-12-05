@@ -438,10 +438,10 @@ public sealed partial class TaskForm
         CommitMoves(moves, $"{saidStart}{what} moved to {Path.GetFileName(target)}", select);
     }
 
-    /// <summary>An open action (RP-8.1): an app on the item's file, or a field's web address in the browser.</summary>
+    /// <summary>An open action (RP-8.1): an app on the item's file, by its present verb or one it had before (<see cref="Dispatch.OfVerb"/>, bundle AX-1.1a: a list's "open": "claude" still starts axChatCloud), or a field's web address in the browser.</summary>
     private void OpenTarget(ItemFile item, string open)
     {
-        if (Dispatch.Apps.FirstOrDefault(known => known.Verb.Equals(open, StringComparison.OrdinalIgnoreCase)) is { } app)
+        if (Dispatch.OfVerb(open) is { } app)
         {
             // A shell or Claude Code never on a folder off this computer (RP-8.1, S-5's rule; 2026-11-09).
             if (ActionKeys.OpenRefusal(app.Verb, item.Path) is { } refused)

@@ -71,6 +71,10 @@ public static class RecentlyClosed
     public static string Title(ClosedItem item) =>
         AxKitWindows.Title(Dispatch.ByName(item.App)?.Name ?? item.App, item.Path.Length == 0 ? null : Opened.At(item.Path));
 
+    /// <summary>Whether two entries are one: the same app, a name it had before counting as its present one (<see cref="Dispatch.ByName"/>, AX-1.1a), and the same path.</summary>
     private static bool Same(ClosedItem a, ClosedItem b) =>
-        string.Equals(a.App, b.App, StringComparison.OrdinalIgnoreCase) && string.Equals(a.Path, b.Path, StringComparison.OrdinalIgnoreCase);
+        string.Equals(PresentName(a.App), PresentName(b.App), StringComparison.OrdinalIgnoreCase) && string.Equals(a.Path, b.Path, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The present name of the app an entry names (an entry written under "axClaude" is axChatCloud's), or the word as it stands for no app.</summary>
+    private static string PresentName(string app) => Dispatch.ByName(app)?.Name ?? app;
 }

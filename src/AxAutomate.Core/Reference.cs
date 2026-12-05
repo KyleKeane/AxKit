@@ -628,7 +628,7 @@ public static class Reference
     private static string StartSentence(WorkflowStep step, bool again)
     {
         var words = Words(step.Value("arguments"));
-        var named = words.Count > 0 ? Dispatch.Apps.FirstOrDefault(app => Same(app.Verb, words[0])) : null;
+        var named = words.Count > 0 ? Dispatch.OfVerb(words[0]) : null;
         var (given, ways, launcher) = Given(named is null ? words : [.. words.Skip(1)], named?.Name);
         var what = string.Join(" ", given);
         var opening = named is null ? (what.Length == 0 ? "Open axKit" : $"Open {what}")
@@ -834,8 +834,8 @@ public static class Reference
         _ => value.GetRawText(),
     };
 
-    /// <summary>An app by the verb a tool is given ("down" is axDown), or the word as it is.</summary>
-    private static string AppName(string verb) => Dispatch.Apps.FirstOrDefault(app => Same(app.Verb, verb))?.Name ?? verb;
+    /// <summary>An app by the verb a tool is given ("down" is axDown; a verb an app had before is the app it now is, <see cref="Dispatch.OfVerb"/>), or the word as it is.</summary>
+    private static string AppName(string verb) => Dispatch.OfVerb(verb)?.Name ?? verb;
 
     /// <summary>A row's menus from the bar down, the word "menu" after the first: "Navigation menu", "Navigation menu, Next"; empty for a row without menus.</summary>
     private static string Menus(string menu)

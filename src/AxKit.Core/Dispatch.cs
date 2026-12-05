@@ -100,11 +100,37 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     public string? Report { get; init; }
 
     /// <summary>
+    /// The App the app's agreements are kept under in the consent file when it is not <see cref="Name"/>: the name it
+    /// had when the user agreed, kept byte for byte so that no yes is asked again after a rename (AX-11.5; axChatCloud
+    /// keeps <see cref="Consent.ChatCloudApp"/>, "axClaude"). Null for every other app.
+    /// </summary>
+    public string? ConsentName { get; init; }
+
+    /// <summary>The App the app's agreements are kept under (AX-11.5, AX-11.5a): <see cref="ConsentName"/>, else <see cref="Name"/>. What is said in the reminder is the name, never this.</summary>
+    public string ConsentApp => ConsentName ?? Name;
+
+    /// <summary>
     /// The app's name wherever the user meets it (AX-11.2): the name alone for a standalone app, "axClaude, access layer
     /// for Claude Code" for an access layer. Window titles, menus, About and the installer's entries use this, never
     /// <see cref="Name"/> alone.
     /// </summary>
     public string Title => IsAccessLayer ? $"{Name}, {Dispatch.AccessLayer} for {AccessLayerFor}" : Name;
+}
+
+/// <summary>
+/// A verb and a name an app had before it took its present ones (docs/axKit/SPEC.md AX-1.1a): <paramref name="Verb"/>
+/// still starts the app, <paramref name="Name"/> is still read as the app's, and <paramref name="Now"/> is the present
+/// verb of the app it now is. One line of <see cref="Dispatch.Former"/> each.
+/// </summary>
+public sealed record FormerApp(string Verb, string Name, string Now)
+{
+    /// <summary>
+    /// Whether the name keeps its console command beside the app's own (<c>axClaude.cmd</c>, the Store's alias
+    /// <c>axClaude.exe</c>; AX-1.1a): true where the release before still installed it, so that a command the user
+    /// typed keeps working; false for a name whose command was given up already (axDescribe's, since 5.7.0), so that
+    /// none comes back.
+    /// </summary>
+    public bool KeepsCommand { get; init; }
 }
 
 /// <summary>An app's icon: two letters in white on a rounded square of the colour.</summary>
@@ -154,7 +180,7 @@ public enum Opens
 /// </summary>
 public static class Dispatch
 {
-    public const string AxChatCloud = "claude";
+    public const string AxChatCloud = "chatcloud";
     public const string AxDown = "down";
     public const string AxJSON = "json";
     public const string AxGit = "git";
@@ -173,8 +199,24 @@ public static class Dispatch
     public const string AxAutomate = "automate";
     public const string AxTemplate = "template";
     public const string AxChatLocal = "chatlocal";
-    /// <summary>axDescribe's verb until it merged into axHelp (5.7.0): still starts axHelp, so that a sign-in start or a script written for it works.</summary>
-    public const string FormerDescribe = "describe";
+
+    /// <summary>
+    /// The verbs and names apps were released under before they took their present ones (AX-1.1a), each with the
+    /// present verb of the app it now is: axDescribe, merged into axHelp in 5.7.0, and axClaude, renamed axChatCloud
+    /// (2026-12-05). Not apps: no list of the windows, no page and no key table reads this. A former verb starts the
+    /// app (<see cref="Decide"/>, <see cref="OfVerb"/>), so that a sign-in start, a shortcut, a script, an older
+    /// window's Update and restart or a habit that says it keeps working; a former name is the app's wherever a name is
+    /// read back from the user's files (<see cref="ByName"/>: the app keys, the recently closed list, a template's
+    /// check) and from a console command's name in the Store's copy (<see cref="VerbOfProgramName"/>). The installer
+    /// and the package keep the console command of a former name whose row says so (<see cref="FormerApp.KeepsCommand"/>:
+    /// axClaude's, not axDescribe's), and the installer removes the Start menu entry of every former name
+    /// (<see cref="ListingJson"/>, <c>formerCommands</c> and <c>formerNames</c>).
+    /// </summary>
+    public static readonly IReadOnlyList<FormerApp> Former =
+    [
+        new("describe", "axDescribe", AxHelp),
+        new("claude", "axClaude", AxChatCloud) { KeepsCommand = true },
+    ];
 
     /// <summary>Not an app: the executable answers <c>--help</c> and <c>--version</c>, or reports <see cref="Launch.Error"/>.</summary>
     public const string Bundle = "axkit";
@@ -280,6 +322,7 @@ public static class Dispatch
         new("axClaude", AxChatCloud, "AxChatCloud", AppGroup.Ai, Opens.Folders, ShowIn: true)
         {
             AccessLayerFor = "Claude Code", Description = "axClaude, access layer for Claude Code: its conversation as plain text", Icon = new("Ax", 31, 78, 121), StoreEntry = true,
+            ConsentName = Consent.ChatCloudApp,
         },
         new("axChatLocal", AxChatLocal, "AxChatLocal", AppGroup.Ai, Opens.Nothing)
         {
@@ -302,6 +345,10 @@ public static class Dispatch
     /// What <c>AxKit.exe apps</c> prints (AX-1.4): one JSON object per app of <see cref="Apps"/>, in its order, with the
     /// installer's words for File Explorer's submenu ("folders", "files"). install.ps1 builds its Start menu entries,
     /// commands, submenu entries and Open with registrations from it, so the installer keeps no list of its own.
+    /// <c>formerCommands</c> are the app's former names that keep a console command (<see cref="FormerCommandsOf"/>,
+    /// AX-1.1a): install.ps1 writes a command under each, tools/make-manifest.ps1 keeps each as an alias of the package.
+    /// <c>formerNames</c> are all its former names (<see cref="FormerNamesOf"/>): install.ps1 removes the Start menu
+    /// entry each had.
     /// </summary>
     public static string ListingJson() => JsonSerializer.Serialize(
         Apps.Select(app => new
@@ -324,14 +371,38 @@ public static class Dispatch
             typeName = app.TypeName,
             atSignIn = app.AtSignIn,
             storeEntry = app.StoreEntry,
+            formerCommands = FormerCommandsOf(app),
+            formerNames = FormerNamesOf(app),
         }),
         new JsonSerializerOptions { WriteIndented = true });
 
-    /// <summary>The app of a verb.</summary>
+    /// <summary>The app of a present verb, exactly as the constants spell it (a former verb is no app's here).</summary>
     public static App Of(string verb) => Apps.First(app => app.Verb == verb);
 
-    /// <summary>The app of a verb in any case, null for a word no app has.</summary>
-    public static App? OfVerb(string? verb) => Apps.FirstOrDefault(app => string.Equals(app.Verb, verb, StringComparison.OrdinalIgnoreCase));
+    /// <summary>
+    /// The app of a verb in any case, null for a word no app has: an app's present verb, or a verb it had before
+    /// (<see cref="Former"/>, AX-1.1a), which gives the app it now is. Whoever needs the present verb takes
+    /// <see cref="App.Verb"/> of the answer, never the word it asked with.
+    /// </summary>
+    public static App? OfVerb(string? verb) =>
+        Apps.FirstOrDefault(app => string.Equals(app.Verb, verb, StringComparison.OrdinalIgnoreCase))
+        ?? Former.Where(former => string.Equals(former.Verb, verb, StringComparison.OrdinalIgnoreCase)).Select(former => Of(former.Now)).FirstOrDefault();
+
+    /// <summary>
+    /// The names an app had before its present one (<see cref="Former"/>, AX-1.1a), in the table's order, without one
+    /// that is its present name in any case: the Start menu entries the installer removes, a template's check.
+    /// </summary>
+    public static IReadOnlyList<string> FormerNamesOf(App app) => [.. FormersOf(app).Select(former => former.Name)];
+
+    /// <summary>
+    /// The former names of <see cref="FormerNamesOf"/> whose row keeps a console command (<see cref="FormerApp.KeepsCommand"/>,
+    /// AX-1.1a): the commands the installer writes and the aliases the package keeps beside the app's own.
+    /// </summary>
+    public static IReadOnlyList<string> FormerCommandsOf(App app) => [.. FormersOf(app).Where(former => former.KeepsCommand).Select(former => former.Name)];
+
+    /// <summary>The rows of <see cref="Former"/> of the app, in the table's order, without one under its present name in any case.</summary>
+    private static IEnumerable<FormerApp> FormersOf(App app) =>
+        Former.Where(former => former.Now == app.Verb && !string.Equals(former.Name, app.Name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The names of the sensitive apps (<see cref="App.Sensitive"/>) for a sentence: "axPass, axClip and axChatLocal" with <paramref name="last"/> "and", in the list's order.</summary>
     public static string SensitiveNames(string last)
@@ -340,8 +411,15 @@ public static class Dispatch
         return names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + $" {last} " + names[^1];
     }
 
-    /// <summary>The app of a name as shown and spoken ("axDown", any case), null for a name no app has; the one place a name is matched (review, 2026-11-02).</summary>
-    public static App? ByName(string name) => Apps.FirstOrDefault(app => string.Equals(app.Name, name, StringComparison.OrdinalIgnoreCase));
+    /// <summary>
+    /// The app of a name as shown and spoken ("axDown", any case), null for a name no app has; the one place a name is
+    /// matched (review, 2026-11-02). A name an app had before (<see cref="Former"/>, AX-1.1a: "axClaude", "axDescribe")
+    /// gives the app it now is, so that what the user's files hold under it (app-keys.json, recently-closed.json) and an
+    /// older window's title still name it.
+    /// </summary>
+    public static App? ByName(string name) =>
+        Apps.FirstOrDefault(app => string.Equals(app.Name, name, StringComparison.OrdinalIgnoreCase))
+        ?? Former.Where(former => string.Equals(former.Name, name, StringComparison.OrdinalIgnoreCase)).Select(former => Of(former.Now)).FirstOrDefault();
 
     /// <summary>
     /// The path an app is started on from a file or a folder in hand (AX-9.10, axFile AF-4.9): the path itself when the
@@ -356,9 +434,10 @@ public static class Dispatch
     };
 
     public const string Usage = """
-        Usage: AxKit [claude|down|json|git|terminal|file|media|preview|start|process|task|pass|calc|clip|mcpclient|help|automate|template|chatlocal] [arguments]
+        Usage: AxKit [chatcloud|down|json|git|terminal|file|media|preview|start|process|task|pass|calc|clip|mcpclient|help|automate|template|chatlocal] [arguments]
 
-          AxKit claude [<folder>] ...  axClaude, the front end for Claude Code (AxKit claude --help lists its options)
+          AxKit chatcloud [<folder>] ...  axClaude, the front end for Claude Code (AxKit chatcloud --help lists its options)
+          AxKit claude [<folder>] ...  the same: the verb before, which still works
           AxKit down [<file>]          axDown, the text editor
           AxKit json [<file>]          axJSON, the JSON editor
           AxKit git [<folder or file>] axGIT, the git manager, on the repository that holds the path
@@ -377,14 +456,14 @@ public static class Dispatch
           axKit automate [<folder>]   axAutomate, workflows that drive the windows of axKit
           axKit template              axTemplate, your templates, put in anywhere
           axKit chatlocal             axChatLocal, a conversation with a language model on this computer or your local network, heard as it is written
-          AxKit <folder>               the same as AxKit claude <folder>
+          AxKit <folder>               the same as AxKit chatcloud <folder>
           AxKit <file>                 the same as AxKit down <file>, AxKit json <file> for a .json file, AxKit pass <file> for a .kdbx file, or AxKit media <file> for a sound or video file
           AxKit                        axClaude on the current folder
           AxKit mcp                    the AI tools' server, for an MCP client to start (axKit menu, AI tools)
           AxKit apps                   the apps as JSON on standard output, for the installer and other scripts
           --help, --version           this text, or the version
 
-        The installed console commands axkit, axclaude, axdown, axjson, axgit, axterminal, axfile, axmedia, axpreview, axstart, axprocess, axtask, axpass, axcalc, axclip, axmcp, axhelp, axAutomate, axTemplate and axChatLocal stand for AxKit, AxKit claude, AxKit down, AxKit json, AxKit git, AxKit terminal, AxKit file, AxKit media, AxKit preview, AxKit start, AxKit process, AxKit task, AxKit pass, AxKit calc, AxKit clip, AxKit mcpclient, AxKit help, AxKit automate, AxKit template and AxKit chatlocal.
+        The installed console commands axkit, axclaude, axdown, axjson, axgit, axterminal, axfile, axmedia, axpreview, axstart, axprocess, axtask, axpass, axcalc, axclip, axmcp, axhelp, axAutomate, axTemplate and axChatLocal stand for AxKit, AxKit chatcloud, AxKit down, AxKit json, AxKit git, AxKit terminal, AxKit file, AxKit media, AxKit preview, AxKit start, AxKit process, AxKit task, AxKit pass, AxKit calc, AxKit clip, AxKit mcpclient, AxKit help, AxKit automate, AxKit template and AxKit chatlocal.
         """;
 
     /// <summary>Whether an argument asks for the usage text: the forms Windows and Unix programs take (the apps' hosts read it too).</summary>
@@ -403,7 +482,8 @@ public static class Dispatch
     /// <summary>
     /// The verb of a console command's name (AX-13.2): the Store's package starts every app's command (<c>axDown.exe</c>)
     /// through one entry, and Windows gives the process the command's own path as the first word of its command line,
-    /// so the name says which app was meant. Null for <c>axkit</c>, <c>AxKit</c> and any other name.
+    /// so the name says which app was meant. A former name's command (<c>axClaude.exe</c>, AX-1.1a) gives the present
+    /// verb of the app it now is (<see cref="ByName"/>). Null for <c>axkit</c>, <c>AxKit</c> and any other name.
     /// </summary>
     public static string? VerbOfProgramName(string? programPath)
     {
@@ -412,8 +492,7 @@ public static class Dispatch
             return null;
         }
 
-        var name = Path.GetFileNameWithoutExtension(programPath);
-        return Apps.FirstOrDefault(app => string.Equals(app.Name, name, StringComparison.OrdinalIgnoreCase))?.Verb;
+        return ByName(Path.GetFileNameWithoutExtension(programPath))?.Verb;
     }
 
     /// <summary>
@@ -423,15 +502,15 @@ public static class Dispatch
     /// <see cref="PackageIdentity.ApplicationId"/>: the entry "AxDown" means down; tools/make-manifest.ps1 names the
     /// entries after the projects). Nothing changes for the entry "AxKit", the first entry, which carries every
     /// command and the file types of the apps without an entry and lets <see cref="Decide"/> read the arguments as
-    /// outside the package; nor when the arguments already begin with a verb or a word of the bundle's, since Windows
-    /// may pass the entry's own parameters as well.
+    /// outside the package; nor when the arguments already begin with a verb, a present or a former one
+    /// (<see cref="OfVerb"/>), or a word of the bundle's, since Windows may pass the entry's own parameters as well.
     /// </summary>
     public static string[] WithApplicationVerb(string[] args, string? applicationId, string? programPath = null)
     {
         if (args.Length > 0)
         {
             var first = args[0];
-            if (Apps.Any(app => string.Equals(first, app.Verb, StringComparison.OrdinalIgnoreCase))
+            if (OfVerb(first) is not null
                 || IsHelpFlag(first) || first == "--version"
                 || string.Equals(first, Mcp, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(first, Listing, StringComparison.OrdinalIgnoreCase))
@@ -445,6 +524,11 @@ public static class Dispatch
         return verb is null ? args : [verb, .. args];
     }
 
+    /// <summary>
+    /// The app a command line starts and the arguments it gets (AX-1.1 to AX-1.3). A first word that is an app's verb,
+    /// its present one or one it had before (<see cref="OfVerb"/>, AX-1.1a: <c>claude</c> starts axChatCloud,
+    /// <c>describe</c> axHelp), in any case, starts that app under its present verb with the rest of the arguments.
+    /// </summary>
     public static Launch Decide(string[] args)
     {
         if (args.Length == 0)
@@ -453,14 +537,9 @@ public static class Dispatch
         }
 
         var first = args[0];
-        if (Apps.FirstOrDefault(app => string.Equals(first, app.Verb, StringComparison.OrdinalIgnoreCase)) is { } named)
+        if (OfVerb(first) is { } named)
         {
             return new Launch(named.Verb, args[1..]);
-        }
-
-        if (string.Equals(first, FormerDescribe, StringComparison.OrdinalIgnoreCase))
-        {
-            return new Launch(AxHelp, args[1..]);
         }
 
         if (IsHelpFlag(first) || first == "--version")

@@ -21,6 +21,28 @@ public sealed class RecentlyClosedTests
         Assert.Equal(3, items.Count);
     }
 
+    /// <summary>
+    /// AX-1.1a: an entry written under a name the app had before (axDescribe, now axHelp; axClaude, now axChatCloud) is
+    /// the app's entry: its title says the present name, the menu opens the app, and the same path closed again under
+    /// the present name is the same item, not a second one.
+    /// </summary>
+    [Fact]
+    public void An_entry_under_a_name_the_app_had_before_is_the_apps()
+    {
+        IReadOnlyList<ClosedItem> items = [];
+        items = RecentlyClosed.Add(items, new("axDescribe", string.Empty));
+        items = RecentlyClosed.Add(items, new("axDown", @"C:\work\a.md"));
+        Assert.Equal("axHelp", RecentlyClosed.Title(items[1]));
+        Assert.Same(Dispatch.Of(Dispatch.AxHelp), Dispatch.ByName(items[1].App));
+        items = RecentlyClosed.Add(items, new("axHelp", string.Empty));
+        Assert.Equal(["axHelp", "axDown"], items.Select(i => i.App));
+
+        items = RecentlyClosed.Add(items, new("axClaude", @"C:\work"));
+        items = RecentlyClosed.Add(items, new(Dispatch.Of(Dispatch.AxChatCloud).Name, @"C:\WORK"));
+        Assert.Equal(3, items.Count);
+        Assert.Same(Dispatch.Of(Dispatch.AxChatCloud), Dispatch.ByName(items[0].App));
+    }
+
     [Fact]
     public void Ten_are_kept()
     {

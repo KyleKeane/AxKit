@@ -80,6 +80,20 @@ public sealed class TemplateTests : IDisposable
         Assert.True(T("x", "", TemplateStore.EveryAppField).ShowsInApp("axJSON"));
     }
 
+    /// <summary>
+    /// Bundle AX-1.1a (the inventory's question 4): a template checked for a name the app had before shows in the app,
+    /// since the folder's configuration keeps the old check beside the new one; it shows in no other app.
+    /// </summary>
+    [Fact]
+    public void A_template_checked_for_a_name_the_app_had_before_shows_in_the_app()
+    {
+        Assert.True(T("x", "", "axDescribe").ShowsInApp("axHelp"));
+        Assert.False(T("x", "", "axDescribe").ShowsInApp("axDown"));
+        Assert.True(T("x", "", "axClaude").ShowsInApp(Dispatch.Of(Dispatch.AxChatCloud).Name));
+        Assert.False(T("x", "", "axClaude").ShowsInApp("axTerminal"));
+        Assert.False(T("x", "", "axDown").ShowsInApp(Dispatch.Of(Dispatch.AxChatCloud).Name));
+    }
+
     [Fact]
     public void The_folder_is_read_in_the_order_of_the_names_and_says_what_is_no_template()
     {

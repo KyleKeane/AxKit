@@ -425,6 +425,14 @@ public sealed class GoalTests
             ScriptApps.ByLine(lines));
     }
 
+    /// <summary>Bundle AX-1.1a: a start by the verb an app had before names the app it now is, as Dispatch.Decide starts it.</summary>
+    [Fact]
+    public void A_start_by_the_verb_before_names_the_app_it_now_is()
+    {
+        var chatCloud = AxKit.Core.Dispatch.Of(AxKit.Core.Dispatch.AxChatCloud).Name;
+        Assert.Equal([chatCloud, chatCloud, "axHelp"], ScriptApps.ByLine(["start claude {temp}", "start chatcloud {temp}", "start describe"]));
+    }
+
     [Fact]
     public void No_script_of_the_repository_has_two_sections_of_one_title()
     {

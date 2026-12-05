@@ -37,8 +37,13 @@ axClaude-*.txt
 # A recording of Claude Code's stream and its index, in the case axClaude names them (docs/axClaude/SPEC.md D34).
 axclaude-*.jsonl
 axclaude-*.jsonl.chunks.txt
+# The same under the app's name since the rename to axChatCloud (2026-12-05); the old patterns stay for what was saved before.
+axchatcloud-*.txt
+axchatcloud-*.jsonl
+axchatcloud-*.jsonl.chunks.txt
 # The NVDA-only scripts of axClaude are named after the app too (tests/nvda-scripts/<app>-<what>.txt, docs/axKit/automation.md).
 !tests/nvda-scripts/axClaude-*.txt
+!tests/nvda-scripts/axChatCloud-*.txt
 *.log
 
 ## The reporter account's token, written by publish.ps1 for a release build only (docs/axKit/reports.md RP-6.2)

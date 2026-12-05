@@ -204,8 +204,11 @@ public sealed class HelpForm : HotkeyForm
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        // axDescribe's sign-in start, from before the merge (5.7.0), removed; its verb still starts axHelp (Dispatch).
-        SignInStart.Apply("axDescribe", Dispatch.FormerDescribe, false);
+        // axDescribe's sign-in start, from before the merge (5.7.0), removed; its verb still starts axHelp (Dispatch.Former).
+        foreach (var former in Dispatch.Former.Where(former => former.Now == Dispatch.AxHelp))
+        {
+            SignInStart.Apply(former.Name, former.Verb, false);
+        }
         if (_picture is not null)
         {
             BeginInvoke(() => PutPicture(_picture));
@@ -261,7 +264,7 @@ public sealed class HelpForm : HotkeyForm
     /// </summary>
     private void StartConversationHidden()
     {
-        var agreed = Consent.Given(AppPaths.ConsentFile, Dispatch.Of(Dispatch.AxChatCloud).Name, ConsentTarget.ClaudeCode.Program);
+        var agreed = Consent.Given(AppPaths.ConsentFile, Dispatch.Of(Dispatch.AxChatCloud).ConsentApp, ConsentTarget.ClaudeCode.Program);
         var installed = ClaudeCodeProgram.Find(null) is not null;
         if (!HelpSettings.StartsConversationHidden(_startedHidden, _settings.KeepConversationReady, agreed, installed)
             || Conversation.Next(FindConversation() != 0, ConversationProcessRuns, _yesBeingWritten) != ConversationStep.Start)

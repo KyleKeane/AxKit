@@ -92,10 +92,10 @@ what the foreground and NVDA do on the real desktop is by ear.
    claude` and Claude Code are gone). Ctrl+Shift+Slash starts it afresh, the conversation continued.
 7. With the conversation hidden, axHelp's window, Session, Quit axHelp: both processes end.
 8. Ready before the first press (real, after `run.ps1` or a sign-in, axClaude's agreement given). As installed, the
-   setting is off: after a start in the background Task Manager shows no `AxKit.exe claude` until the hotkey is
+   setting is off: after a start in the background Task Manager shows no `AxKit.exe chatcloud` until the hotkey is
    pressed. Options, Keep the conversation ready in the background: checked, "On: from axHelp's next start in the
    background ...". Quit axHelp and start it hidden again: without pressing anything, Task Manager shows `AxKit.exe
-   claude ... --hide-on-close --hidden`; nothing was said and the program in front kept the keyboard.
+   chatcloud ... --hide-on-close --hidden`; nothing was said and the program in front kept the keyboard.
    Ctrl+Shift+Slash: the conversation at once, "Ready" not said again. Turn the setting off again.
 9. With the setting on, in a folder Claude Code has not been trusted for (`workingFolder` in `ai-help.json` set to a
    new folder), start axHelp hidden: nothing is said. Ctrl+Shift+Slash: the trust question is asked now, with its chime and its list.

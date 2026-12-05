@@ -1,9 +1,9 @@
 namespace AxChatCloud.Core;
 
 /// <summary>
-/// Command line: <c>axKit claude [&lt;folder&gt;] [--project &lt;folder&gt;] [--claude &lt;path&gt;]
-/// [--record &lt;file.jsonl&gt;] [--message, --title, --model, --hide-on-close, --hidden, --ai-tools] [-- claude arguments]</c> (the console command <c>axclaude</c> stands for <c>axKit claude</c>;
-/// a folder alone also reaches here, docs/axKit/SPEC.md AX-1). Values not given fall back to the settings file.
+/// Command line: <c>axKit chatcloud [&lt;folder&gt;] [--project &lt;folder&gt;] [--claude &lt;path&gt;]
+/// [--record &lt;file.jsonl&gt;] [--message, --title, --model, --hide-on-close, --hidden, --ai-tools] [-- claude arguments]</c> (the console command <c>axclaude</c> stands for <c>axKit chatcloud</c>;
+/// the verb before, <c>claude</c>, and a folder alone also reach here, docs/axKit/SPEC.md AX-1, AX-1.1a). Values not given fall back to the settings file.
 /// <see cref="ClaudeArgs"/> is null when no <c>--</c> was given (the window then uses <c>--continue</c>, FR-9.1) and
 /// empty after a bare <c>--</c>. The options of Claude Code's screen, <c>--source</c>, <c>--cols</c> and
 /// <c>--rows</c> with their word and <c>--no-ax</c>, are accepted and change nothing since 2026-12-04, so that an
@@ -29,11 +29,13 @@ public sealed record StartupOptions(
     /// it is, so that a window another program keeps (axHelp's conversation, FR-9.2, FR-9.6) comes back as that
     /// window: its title, its model and hiding on close (the AI tools need nothing since 2026-11-26: every window gives
     /// them while they are on, FR-9.7); and on the folder's conversation when a message was sent in this window. Never
-    /// <c>--hidden</c> or <c>--message</c>: the window comes back on view, with nothing put into its field.
+    /// <c>--hidden</c> or <c>--message</c>: the window comes back on view, with nothing put into its field. The verb
+    /// is the present one (<see cref="AxKit.Core.Dispatch.AxChatCloud"/>); an older window's restart line says
+    /// <c>claude</c>, which still starts this app (AX-1.1a).
     /// </summary>
     public IReadOnlyList<string> RestartArguments(string? folder, bool messageSent)
     {
-        var arguments = new List<string> { "claude" };
+        var arguments = new List<string> { AxKit.Core.Dispatch.AxChatCloud };
         if (folder is null)
         {
             return arguments;
@@ -67,7 +69,8 @@ public sealed record StartupOptions(
     }
 
     public const string Usage = """
-        Usage: axKit claude [<folder>] [--project <folder>] [--claude <path>] [--record <file.jsonl>] [--message <text>] [--title <text>] [--model <name>] [--hide-on-close [--hidden]] [--ai-tools] [-- claude arguments]
+        Usage: axKit chatcloud [<folder>] [--project <folder>] [--claude <path>] [--record <file.jsonl>] [--message <text>] [--title <text>] [--model <name>] [--hide-on-close [--hidden]] [--ai-tools] [-- claude arguments]
+               axKit claude ...  the same: the verb before, which still works
                axclaude ...  the same, as the installed console command
 
           <folder>            the project folder (default: the current folder, or the last one used)

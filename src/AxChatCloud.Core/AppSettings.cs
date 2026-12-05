@@ -4,7 +4,8 @@ using AxKit.Core;
 namespace AxChatCloud.Core;
 
 /// <summary>
-/// Everything the app remembers between runs. Stored as JSON in <c>%APPDATA%\AxKit\axClaude.json</c> (see SPEC.md
+/// Everything the app remembers between runs. Stored as JSON in <c>%APPDATA%\AxKit\axChatCloud.json</c>, axClaude.json's
+/// taken over once (bundle AX-5.2a; see SPEC.md
 /// Appendix C) through the bundle's <see cref="SettingsFile"/>. A missing or unreadable file falls
 /// back to the defaults. The console fields (the size, the recent folders, the sounds, the signals, the transcript
 /// options) are <see cref="ConsoleSettings"/>', shared with axTerminal; the font, the update check and the window's
@@ -100,7 +101,11 @@ public sealed class AppSettings : ConsoleSettings
     /// </summary>
     public bool KeepFilesOutOfGit { get; set; } = true;
 
-    public static string DefaultPath => AppPaths.SettingsFile("axClaude");
+    /// <summary>The settings file, <c>%APPDATA%\AxKit\axChatCloud.json</c>, named after the app since the rename (bundle AX-5.1, AX-5.2a).</summary>
+    public static string DefaultPath => AppPaths.SettingsFile("axChatCloud");
+
+    /// <summary>The file the app kept its settings in under its former name, axClaude, read once and never written or deleted (bundle AX-5.2a; <see cref="LoadTakingOver"/>).</summary>
+    public static string FormerPath => AppPaths.SettingsFile("axClaude");
 
     /// <summary>Loads the file, or returns defaults. <paramref name="error"/> describes an unreadable file.</summary>
     public static AppSettings Load(string path, out string? error)
@@ -108,6 +113,26 @@ public sealed class AppSettings : ConsoleSettings
         var settings = SettingsFile.Load<AppSettings>(path, out error);
         settings.Sanitize();
         return settings;
+    }
+
+    /// <summary>
+    /// The settings at the window's start (bundle AX-5.2a): <paramref name="oldPath"/>, the file of the app's former
+    /// name, taken over into <paramref name="path"/> once when <paramref name="path"/> is missing
+    /// (<see cref="SettingsFile.TakeOver"/>), then <paramref name="path"/> loaded as <see cref="Load"/> loads it. When the
+    /// take-over failed: the defaults, with its error, which reads as a file not read (<see cref="SettingsFile.NotRead"/>,
+    /// bundle AX-5.3), so that the window writes nothing this run and the next start tries again.
+    /// </summary>
+    public static AppSettings LoadTakingOver(string oldPath, string path, out string? error)
+    {
+        if (SettingsFile.TakeOver(oldPath, path) is { } failed)
+        {
+            error = failed;
+            var defaults = new AppSettings();
+            defaults.Sanitize();
+            return defaults;
+        }
+
+        return Load(path, out error);
     }
 
     public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<AppSettings>(path, settings => { settings.Sanitize(); change(settings); });

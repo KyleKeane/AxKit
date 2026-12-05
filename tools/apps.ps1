@@ -5,7 +5,7 @@
 
 .DESCRIPTION
   Dot-source it, then call Get-AxKitApps with the repository's root. Each app is an object with Name (as shown,
-  "axGIT"), Verb ("git"), Project ("AxGit"), Group, Opens (Nothing, Folders, Files, FilesAndFolders), Description,
+  "axGIT"), Verb ("git"), Constant (its constant's name, "AxGit"), Project ("AxGit"), Group, Opens (Nothing, Folders, Files, FilesAndFolders), Description,
   AccessLayerFor (the program an access layer works through, empty for a standalone app), Holds (what a sensitive app's
   window holds, empty for a standard app), AtSignIn, StoreEntry and
   Icon (Letters, Rgb), in the order of Dispatch.Apps. tools\apps-page.ps1 writes docs\axKit\apps.md from it. It reads the lines as Dispatch.cs writes them: each entry starts

@@ -130,7 +130,7 @@ public class StartupOptionsTests
     {
         var kept = StartupOptions.Parse([Folder, "--title", "axHelp", "--model", "haiku", "--hide-on-close", "--hidden", "--ai-tools", "--message", "a picture"]);
         var restart = kept.RestartArguments(kept.Folder, messageSent: true);
-        Assert.Equal(["claude", kept.Folder!, "--title", "axHelp", "--model", "haiku", "--hide-on-close", "--", "--continue"], restart);
+        Assert.Equal([AxKit.Core.Dispatch.AxChatCloud, kept.Folder!, "--title", "axHelp", "--model", "haiku", "--hide-on-close", "--", "--continue"], restart);
 
         // Read again as a command line, it is the same window, on view and with an empty field.
         var again = StartupOptions.Parse([.. restart.Skip(1)]);
@@ -144,7 +144,24 @@ public class StartupOptionsTests
     public void A_restart_of_a_plain_window_names_its_folder_and_nothing_else()
     {
         var plain = StartupOptions.Parse([Folder]);
-        Assert.Equal(["claude", plain.Folder!], plain.RestartArguments(plain.Folder, messageSent: false));
-        Assert.Equal(["claude"], plain.RestartArguments(null, messageSent: true));
+        Assert.Equal([AxKit.Core.Dispatch.AxChatCloud, plain.Folder!], plain.RestartArguments(plain.Folder, messageSent: false));
+        Assert.Equal([AxKit.Core.Dispatch.AxChatCloud], plain.RestartArguments(null, messageSent: true));
+    }
+
+    /// <summary>
+    /// Bundle AX-1.1a: the restart line names the present verb, chatcloud; a restart line an older window wrote,
+    /// <c>claude</c>, starts the same app with the same arguments, and the usage names both.
+    /// </summary>
+    [Fact]
+    public void A_restart_names_the_present_verb_and_the_verb_before_still_starts_the_window()
+    {
+        var plain = StartupOptions.Parse([Folder]);
+        Assert.Equal("chatcloud", plain.RestartArguments(plain.Folder, messageSent: false)[0]);
+        var older = AxKit.Core.Dispatch.Decide(["claude", plain.Folder!, "--", "--continue"]);
+        var present = AxKit.Core.Dispatch.Decide([.. plain.RestartArguments(plain.Folder, messageSent: true)]);
+        Assert.Equal(present.App, older.App);
+        Assert.Equal(present.Arguments, older.Arguments);
+        Assert.Contains("Usage: axKit chatcloud [<folder>]", StartupOptions.Usage, StringComparison.Ordinal);
+        Assert.Contains("axKit claude ...  the same: the verb before, which still works", StartupOptions.Usage, StringComparison.Ordinal);
     }
 }
