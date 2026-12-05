@@ -37,7 +37,7 @@ expect text tool: Bash (true)
 expect text (Bash completed with no output)
 
 # Check: The quick keys jump to the message, the reply, the tool lines and Claude's line
-# SPEC.md 6.4: i the next message, o the next reply, t the next tool line, c the next line of Claude's; Shift with
+# SPEC.md 6.4: i the next message, o the next reply, t the next tool line, c or a the next line of Claude's; Shift with
 # each goes back, and a kind with nothing before the caret says so.
 keys ctrl+home
 keys o
@@ -53,6 +53,9 @@ expect said Bash (seq 1 12)
 keys t
 expect said Bash (true)
 keys c
+expect said ! claude: listed
+keys ctrl+home
+keys a
 expect said ! claude: listed
 keys escape
 expect focus Message to Claude

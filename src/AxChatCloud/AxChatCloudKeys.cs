@@ -61,6 +61,7 @@ public static class AxChatCloudKeys
     public const Keys Response = Keys.O;
     public const Keys ResponseAlso = Keys.R;
     public const Keys ClaudeReply = Keys.C;
+    public const Keys ClaudeReplyAlso = Keys.A;
     public const Keys ToolLine = Keys.T;
     public const Keys Paragraph = Keys.P;
     public const Keys Error = Keys.E;
@@ -97,6 +98,7 @@ public static class AxChatCloudKeys
         ("Response", Response),
         ("Response (r)", ResponseAlso),
         ("Claude reply", ClaudeReply),
+        ("Claude reply (a)", ClaudeReplyAlso),
         ("Tool line", ToolLine),
         ("Paragraph", Paragraph),
         ("Error", Error),
@@ -122,6 +124,9 @@ public static class AxChatCloudKeys
     /// <summary>o and Shift+O: the output markers; <see cref="LatestResponse"/> (Alt+3) goes to the newest one (FR-5).</summary>
     private static readonly QuickKey ResponseKey = new(Response, "response", l => l.Kind == LineKind.OutputMarker);
 
+    /// <summary>c and Shift+C, or a and Shift+A: the first line of each of Claude's replies, "claude: …" (FR-5).</summary>
+    private static readonly QuickKey ClaudeReplyKey = new(ClaudeReply, "Claude reply", l => l.Kind == LineKind.ClaudeReply);
+
     /// <summary>
     /// The conversation's keys for the bundle's transcript view (FR-5; the view is <c>AxKit.Forms/TranscriptView</c>
     /// since axTerminal, its letters each window's own): the quick keys as data, a letter, the kind's spoken name and
@@ -135,7 +140,8 @@ public static class AxChatCloudKeys
             new(Input, "input", l => l.Kind is LineKind.InputMarker or LineKind.UserEcho, Previous: (_, p) => p.Kind != LineKind.InputMarker),
             ResponseKey,
             ResponseKey with { Key = ResponseAlso },
-            new(ClaudeReply, "Claude reply", l => l.Kind == LineKind.ClaudeReply),
+            ClaudeReplyKey,
+            ClaudeReplyKey with { Key = ClaudeReplyAlso },
             new(ToolLine, "tool line", l => l.Kind is LineKind.Tool or LineKind.ToolError),
             // Claude prints the short messages between its tool calls with no blank line in front of them, so every claude: line is a paragraph too.
             // Tool, tool output and thinking rows are never paragraphs, blank line in front or not: p is for the prose, t finds the tools.

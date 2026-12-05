@@ -26,7 +26,7 @@ public static class HelpText
           In the message field, Enter sends the message and {BundleKeys.Text(Keys.Shift | AxChatLocalKeys.Enter)} makes a new line. The reply arrives into the conversation as it is written, under ai:, and is spoken a sentence at a time; Done is said when it ends. {BundleKeys.Text(AxChatLocalKeys.Stop)} stops it: what came stays, with the line stopped. Escape in the field only says this.
           {BundleKeys.Text(AxChatLocalKeys.Details)} says the model, the tokens of the last reply and of the conversation, and how long the reply took.
           In the conversation
-            Up and Down read one line at a time. i and o go to the next message and reply, c to the next reply's first line, h to the next heading, p to the next paragraph, e to the next error, d to the next line that ends a reply that the model did not end, s to the next line of axChatLocal's own; Shift with the letter goes back. l says the line number.
+            Up and Down read one line at a time. i and o go to the next message and reply, c or a to the next reply's first line, h to the next heading, p to the next paragraph, e to the next error, d to the next line that ends a reply that the model did not end, s to the next line of axChatLocal's own; Shift with the letter goes back. l says the line number.
             Enter quotes the line into the message field; Escape goes back to the field.
             m bookmarks the line; {BundleKeys.Text(AxChatLocalKeys.BookmarkLine)} does the same from the field too. Backspace goes back to the line before a jump.
             Ctrl and Alt with one of the letters, from anywhere, read every line of that kind from the line you are on to the end.

@@ -39,7 +39,7 @@ public static class HelpText
           i and Shift+I: the next and the previous "# Input" line, a message you sent.
           o and Shift+O, or r and Shift+R: the next and the previous "# Output" line, a reply from Claude.
           h and Shift+H: the next and the previous heading. 1 to 6: a heading of that level. Input and Output lines are level 1, Claude's headings level 2 and deeper. Both work in the user guide and the other help texts too, by their Markdown headings.
-          c and Shift+C: the next and the previous "claude:" line.
+          c and Shift+C, or a and {BundleKeys.Text(Keys.Shift | AxChatCloudKeys.ClaudeReplyAlso)}: the next and the previous "claude:" line.
           t and Shift+T: the next and the previous tool line.
           p and Shift+P: the next and the previous paragraph: the first line after a blank line, or a "claude:" line, never a tool or thinking line.
           e and Shift+E: the next and the previous error, or a tool call that failed.

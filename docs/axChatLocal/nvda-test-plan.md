@@ -15,7 +15,7 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 
 1. Type "Name three colours of the rainbow." and Enter: the sent sound, the working music, then the reply's sound as the music stops, the sentence spoken, then "Done". The caret stays in the field.
 2. A long reply (ask for a list of ten facts): each sentence spoken as it ends, none cut by the next, nothing spoken twice, Done after the last.
-3. Alt+2: the conversation; Up reads "ai: ..." for the reply's first line; c and Shift+C go between replies; h to a heading of a reply.
+3. Alt+2: the conversation; Up reads "ai: ..." for the reply's first line; c and Shift+C go between replies, a and Shift+A the same; h to a heading of a reply.
 4. While a long reply arrives, read the conversation with the arrows: the caret stays where you read, and new lines do not interrupt the line you are on beyond the reply's own speech.
 5. F8: the model, the time and the tokens.
 

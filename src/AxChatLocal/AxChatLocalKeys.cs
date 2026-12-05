@@ -57,6 +57,9 @@ public static class AxChatLocalKeys
 
     /// <summary>c and Shift+C: the first line of each reply, "ai: …" (axChatCloud's c for Claude's replies).</summary>
     public const Keys Reply = Keys.C;
+
+    /// <summary>a and Shift+A: the same lines as c, a for the AI's reply (axChatCloud's a).</summary>
+    public const Keys ReplyAlso = Keys.A;
     public const Keys ToolLine = Keys.T;
     public const Keys Paragraph = Keys.P;
     public const Keys Error = Keys.E;
@@ -95,6 +98,7 @@ public static class AxChatLocalKeys
         ("Response", Response),
         ("Response (r)", ResponseAlso),
         ("Reply", Reply),
+        ("Reply (a)", ReplyAlso),
         ("Tool line", ToolLine),
         ("Paragraph", Paragraph),
         ("Error", Error),
@@ -116,6 +120,8 @@ public static class AxChatLocalKeys
 
     private static readonly QuickKey ResponseKey = new(Response, "response", l => l.Kind == LineKind.OutputMarker);
 
+    private static readonly QuickKey ReplyKey = new(Reply, "reply", l => l.Kind == LineKind.ClaudeReply);
+
     /// <summary>The conversation's keys for the bundle's transcript view: the kinds of axChatLocal's lines, as data.</summary>
     public static readonly TranscriptKeys Transcript = new(
         QuickKeys:
@@ -124,7 +130,8 @@ public static class AxChatLocalKeys
             new(Input, "input", l => l.Kind == LineKind.InputMarker),
             ResponseKey,
             ResponseKey with { Key = ResponseAlso },
-            new(Reply, "reply", l => l.Kind == LineKind.ClaudeReply),
+            ReplyKey,
+            ReplyKey with { Key = ReplyAlso },
             new(ToolLine, "tool line", l => l.Kind == LineKind.Tool),
             new(Paragraph, "paragraph", l => l.Text.Length > 0 && l.Kind is not (LineKind.Tool or LineKind.Thinking), Previous: (l, p) => p.Text.Length == 0 || l.Kind == LineKind.ClaudeReply, ReadsWhole: true),
             new(Error, "error", l => l.Kind == LineKind.Error),

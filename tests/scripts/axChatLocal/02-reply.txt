@@ -31,6 +31,10 @@ expect text # Input 1
 expect text you: Name three colours of the rainbow in one short sentence.
 expect text # Output 1 Reply from the model
 expect text ai: Red, orange, and yellow are the primary colours of the rainbow.
+# a goes to the reply's first line, as c does.
+keys ctrl+home
+keys a
+expect said ai: Red, orange
 
 # Goal: Go to the reply with its letter
 # c goes to the next reply's first line, as in axChatCloud.

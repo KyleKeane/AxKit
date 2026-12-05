@@ -128,7 +128,7 @@ Single keys act only when the view has focus and no modifier other than Shift is
 | `o` / Shift+O, `r` / Shift+R | output marker (`# Output n Reply from Claude`); `r` is an alias (r for reply) |
 | `h` / Shift+H | heading: the markers (level 1) and Claude's headings (level 2 and deeper, taken from the reply's Markdown, stream-mode.md SM-4.5) |
 | `1`…`6` / Shift | heading of that level |
-| `c` / Shift+C | `claude:` reply line |
+| `c` / Shift+C, `a` / Shift+A | `claude:` reply line; `a` is an alias (a for the AI's reply) |
 | `t` / Shift+T | tool line: `tool:` or `tool error:` |
 | `p` / Shift+P | paragraph: the first line, a line with text directly after a blank line, or a `claude:` line (Claude writes its short messages between tool calls with no blank line in front, so the blank-line rule alone would pass over them; the bundle's paragraph keys Ctrl+Shift+Up / Ctrl+Shift+Down, below, use it alone, bundle AX-8.19). A tool line is never a paragraph, blank line in front or not, and the lines of what a tool printed follow their call with no blank line, so `p` passes them over (SM-4.11); `t` finds the tools |
 | `e` / Shift+E | `error:` or `tool error:` |

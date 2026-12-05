@@ -326,6 +326,8 @@ public sealed class KeyTests
             // axChatLocal's conversation (2026-11-30): c goes to a reply's first line as axChatCloud's goes to Claude's. D left
             // the list on 2026-12-04, when axChatCloud's d, a turn's summary on Claude Code's screen, went with the screen.
             "C",
+            // a beside c in both chat apps, the reply's first line under each app's name for it; axCalc's Answer.
+            "A",
             // axDown's moves (batch K2, 2026-11-30, AX-8.18's Alt rule): Alt with Page Up and Down moves the line to its
             // section's edge as a list's moves an item to its section's (K3); axJSON's Alt+Right and Alt+Left, a value's
             // choices, went to Ctrl+P and Ctrl+M with K3, so axDown's list item deeper and shallower are the only ones.
