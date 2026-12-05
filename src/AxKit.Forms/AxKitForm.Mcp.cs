@@ -876,7 +876,7 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// What an AI asks the user to let happen, as a window shows it (MC-7.3, MC-9.4): the list's name, read with every
+    /// What an AI asks the user to let happen, as a window shows it (MC-7.3): the list's name, read with every
     /// arrival; the text the read in full key (<see cref="BundleKeys.ReadInFull"/>) reads where a window reads it; the explanation the first answer opens; the answers,
     /// with which one explains and which one is No (Escape); and what a chosen answer other than Explain does, called
     /// once, after the list has gone.

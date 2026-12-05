@@ -156,7 +156,7 @@
         },
         {
           "id": "not-with-source",
-          "when": "The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in a window Claude Code's stream feeds, a slash command of Claude Code's screen alone typed as a message, or a menu item of the screen's keys.",
+          "when": "The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in axClaude, a slash command Claude Code has only in its interactive mode, typed as a message over the stream.",
           "starts": ["typing", "key", "menu", "palette", "ai-tool", "script"],
           "sounds": [],
           "words": "The command, the item or the key and 'is not yet supported in axKit': '/hooks is not yet supported in axKit'.",
@@ -460,7 +460,7 @@
           "sounds": ["Offer"],
           "words": "'Command offer. Claude asks to run this window's command Delete on a.txt', with the caution; No is the default.",
           "apps": "Every window but axPass, axClip and axChatLocal.",
-          "note": "The sound the offered command had until it was retired on 2026-12-04; docs/axKit/earcons.md proposes a variant of its own."
+          "note": "Five falling swoops, the one class that glides; docs/axKit/earcons.md proposes a variant of its own."
         },
         {
           "id": "notice-by-itself",

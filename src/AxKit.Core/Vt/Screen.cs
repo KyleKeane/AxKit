@@ -233,9 +233,10 @@ public sealed class Screen
     public Line? LineAt(int row) => _main[row].Line;
 
     /// <summary>
-    /// What a main screen's row without a line shows, when it kept cells written before its line was let go (axClaude's
-    /// prompt row after /clear, <see cref="DetachRows"/>'s kept row), made from its cells; null for any other row, a
-    /// row with a line (<see cref="LineAt"/> reads it) or a blank one, so that nothing is made for them.
+    /// What a main screen's row without a line shows, when it kept cells written before its line was let go
+    /// (<see cref="DetachRows"/>'s kept row), made from its cells; null for any other row, a row with a line
+    /// (<see cref="LineAt"/> reads it) or a blank one, so that nothing is made for them. Made for axClaude's prompt row
+    /// after /clear, which went with the screen on 2026-12-04; nothing calls it now.
     /// </summary>
     public string? UnlinedText(int row) => _main[row] is { Line: null, Dirty: true } kept ? kept.Text() : null;
 
@@ -895,10 +896,8 @@ public sealed class Screen
     /// next gets lines of its own. The rows start blank: a row the program does not rewrite would otherwise come
     /// back as a new line with the old text, and a shorter rewrite would read the old tail after the new text
     /// (2026-10-23). The row <paramref name="keepCells"/> keeps what it shows, its line let go all the same, so that
-    /// what the program prints on it next is read with it: axClaude's prompt row after /clear, where Claude Code
-    /// draws a draft after its dollar sign and never draws the dollar sign again (the clear recording, 2.1.319: until
-    /// the seventh review of 2026-11-27 the row read without it, and the first message after /clear was never on the
-    /// row for the window).
+    /// what the program prints on it next is read with it. It was made for axClaude's prompt row after /clear, which
+    /// went with the screen on 2026-12-04; no caller passes it now.
     /// </summary>
     public void DetachRows(int keepCells = -1)
     {

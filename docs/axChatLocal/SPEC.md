@@ -757,8 +757,8 @@ batches and gates.
 *The connection and the program.*
 
 - CH-11.4 **The connection kind.** Claude Code is a kind of connection beside the dialects, with its program, model
-  and effort, and no address or key (M2). In the connection form, Claude Code is a choice of the Dialect list; chosen,
-  the form says where Claude Code was found, and Go starts it (G2). The form says that Claude Code keeps its sessions
+  and effort, and no address or key (M2). Claude Code is a kind of the list "Choose the kind of connection"
+  (`ConnectionKinds`, CH-2.1); its page says where Claude Code was found, and its button starts it (G2). The page says that Claude Code keeps its sessions
   in its own files (CC-2.5, CH-11.51). It is kept as a connection by the name "Claude Code", and CH-1.3 opens it as any
   kept connection (CH-2.4).
 - CH-11.5 The model and the effort are chosen in Session, Choose the model, and Choose the effort, in SM-5.5's way.
@@ -968,8 +968,9 @@ batches and gates.
 - CH-11.O7 For the sitting with Fable, not restated here: CC-3.4 (the AI tools for every connection) and CC-3.6 (a
   Claude Code connection while the local server runs, whose key it can read; a `permissions.deny` on axChatLocal's places);
   and CC-3.5 (no pinning of Claude Code's version, the reviewer's recommendation).
-- CH-11.O8 "Claude goes on by itself" (FR-7.3b) needs the screen's event core and is not said over the stream. Whether
-  the stream's task notification should say it is a later item, not part of 6.0.0.
+- CH-11.O8 "Claude goes on by itself" (FR-7.3b) is said over the stream: a turn that begins with no message of the
+  window's waiting and no command running is one Claude Code began (`StreamModel.TurnSelfStarted`, stream-mode.md
+  SM-4.6), said once by its switch.
 - CH-11.O9 When S-B removes axClaude's documents, the FR and SM requirements this section takes by number lose their
   text. Proposed: S-B's first commit writes them into this file in their own words, and the sweep checks that no
   `FR-` or `SM-` number is left without its text.

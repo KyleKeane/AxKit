@@ -8,8 +8,8 @@ dated pass; then the script writes this page again.
 
 ## Where it stands
 
-- 104 owed in all.
-- Owed a hearing with NVDA: 88.
+- 94 owed in all.
+- Owed a hearing with NVDA: 78.
 - Owed a live check with a real outside program or situation: 7.
 - Owed a window check on the hidden desktop: 8.
 - Owed a test in code: 1.
@@ -40,9 +40,8 @@ dated pass; then the script writes this page again.
 - The NVDA test record: the seals removed, and axChatLocal's address always typed with its scheme (batch Q2a, 2026-12-02). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axChatLocal fetches nothing for a certificate, counts only a whole firewall rule, and says what Windows did not let it read (batch P1c, 2026-12-02). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: a settings save passed over said once, the real Claude Code refused in a run that is not live, and axDown's and axChatLocal's new words (T1b, 2026-12-02). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: axClaude's trust remembered per folder, the way back named, and another window's choice kept (G0b, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
+- The NVDA test record: axClaude's trust remembered per folder (G0b, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axDown's heading commands on list items and the ordinary outdent; axChatLocal's plain-http server said so (K3h and C5c, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: axClaude's stream as the default, and the way back to the screen in Options (the gate G0, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axDown's moves refused where they would change the meaning, and the heading commands on underlined headings (batch K3f, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axDown's moves read once, blank lines after indented code, and the heading commands read again (batch K3g, 2026-12-01). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axChatLocal pruned: the plain start, the local network alone, Safety's two facts, a kept conversation opened with no question (batch P1, 2026-12-02). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
@@ -63,20 +62,12 @@ dated pass; then the script writes this page again.
 - The NVDA test record: axChatLocal starts llama.cpp's server, manages its models and keeps its connections (batch C2, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axChatLocal's conversation stays in its window, and every reply ends (batch C1b, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axChatLocal, a reply from a local model heard and stopped (batch C1, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: Enter's advice says what Enter sends when messages come back (the fourteenth review of 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axGIT opens a repository only when it knows every setting of its own (the one look at the prune, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axGIT fetches only from a server and opens no repository on another computer (the one look at the allow-list, 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: the words of a message given back count it, and Ctrl+C's words say only what the row showed (the thirteenth review of 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axGIT asks git, runs no hook or program of the repository's, and shows them (the prune of 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: every word about the row says what axClaude saw and when (the twelfth review of 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: "taken" and "after" are read only from output (the eleventh review of 2026-11-30). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: the words about a message's flight are true, and all of them are Core's (the tenth review of 2026-11-29). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: every end of a message's flight says a draft left on the row (the ninth review of 2026-11-29). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: a message whose Enter went is never given back, a draft left on the row is said (the eighth review of 2026-11-28). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: a message given back only on positive evidence, every check one frame (the seventh review of 2026-11-27). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: a message in flight until Claude Code takes it, nothing given back lost, a dialog ends the user's key (the sixth review of 2026-11-27). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: one message in flight, a notice the user's own key opened, no mark on a sign (the fifth review of 2026-11-27). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: every notice holds, nothing hidden in a command, a message's Enter on a positive check (the fourth review of 2026-11-27). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
+- The NVDA test record: a dialog ends the user's key (the sixth review of 2026-11-27). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
+- The NVDA test record: a notice the user's own key opened, no mark on a sign (the fifth review of 2026-11-27). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
+- The NVDA test record: every notice holds, nothing hidden in a command (the fourth review of 2026-11-27). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the access layers after the review's third pass of 2026-11-27 (axGIT, axPass, axMCP, axTerminal). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the hold from when the focus arrives, and what the third review of 2026-11-27 found in axClaude and the question area. The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the hold on a question's keys, and what the second review of 2026-11-27 found in axClaude. The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
@@ -84,14 +75,13 @@ dated pass; then the script writes this page again.
 - The NVDA test record: the access layers after the review of 2026-11-27 (axGIT, axPass, axProcess, axMCP, axTerminal). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the apps' data paths after the review of 2026-11-27 (axFile, the editors, axTask, axTemplate). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axClaude after the review of 2026-11-27, a question never answered unheard. The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
+- The NVDA test record: Claude goes on by itself, and Done, over the stream. The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axClaude over the stream, what a tool printed, choosing a conversation, plan approval (2026-11-26). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: Other in Claude's question, the answer you are on kept, your own words (2026-11-26). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axClaude's questions said once, typing in a question's list, a permission question's core (2026-11-26). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: axTerminal's screen view of a full-screen program, by ear (built 2026-11-25). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: what the closed items of 2026-11-25 left for the ear (the backlog cleared at the maintainer's word). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the maintainer's choices of 2026-11-24, by ear. The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the Store's copy after its install and after its update (2026-11-24, bundle AX-13.4a, AX-13.4c and AX-3.1; `KyleKeane/AxKit-reports issues 11, 13 and 15`). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
-- The NVDA test record: the state from the event core, 2026-11-17 (`docs/axClaude/events-and-grounding.md` EG-6.1 to EG-6.4, WP-A16). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the keys and sounds of 2026-11-16 (Alt+1 to 3, Ctrl+Period, Ctrl+Slash, navigation mode's three sounds; `docs/axKit/SPEC.md` AX-8.13 to AX-8.15). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: a menu's refusal in navigation mode and the last full stop of joined words (2026-11-16, `docs/axKit/SPEC.md` AX-8.13 and AX-7.3). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.
 - The NVDA test record: the AI tools run a window's command (the branch `push2/mcp-run`, 2026-11-11, `docs/axKit/mcp.md` MC-7). The steps are in `docs/axKit/nvda-test-record.md`, under the heading "Owed:" with these words.

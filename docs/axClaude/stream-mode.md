@@ -1,105 +1,52 @@
-# axClaude: the stream as a second source, behind a switch
+# axClaude: Claude Code over its stream
 
-A specification, written 2026-11-17 for the maintainer's decision of that day (the stream as a second mode behind a
-switch, the screen the default and the fallback; `docs/axKit/events.md`,
-section 7, step 3): Claude Code's non-interactive stream becomes a second way for axClaude's window to learn what
-Claude does, off at first, with the screen as the default and the way back. Requirements are numbered SM-n.m. Stages
-1 to 5 of section 11 are built (section 13 says what each came to): the seam, which changes no behaviour; the
-stream's reader, model and host, from recordings of the real stream; the relay of Claude's questions; the window
-fed by the stream, with its second ways to send; and the folder's trust and the questions in the control area. A
-window made for the stream can hold a conversation and answer what Claude asks. Since 2026-11-25 a reply's text is
-made plain (stage 7, SM-4.5), and the sessions are built (stage 6, section 13, the last part): the older conversation
-shown when a session is taken up, and the hand-over between the two sources. Since 2026-11-26 the NVDA plan has its
-section for the mode (stage 8; its pass by ear is owed), and the nine things to build before the stream could be the
-default are built (section 13, the last parts, the two rounds of the must-build list): what a tool printed, the choice
-of an earlier conversation and plan approval among them. Not done yet: the maintainer's own use (stage 8; the live scripts 48, 49
-and 52 are there). The open ends stages 4 and 5 left are
-built since the same day (section 13, the last part), but for the folder's yes, which is remembered for no folder
-until the maintainer says so. The points of section 12 are taken as proposed until the maintainer has heard the mode.
-Since the gate G0 (2026-12-01, `docs/axChatLocal/claude-code-source.md` section 4) the stream is the default and the screen
-the way back (SM-9.1, section 13, the last part); where this document says the screen is the default, it speaks of the
-time before.
+How axClaude's window runs Claude Code: as one process over pipes, in Claude Code's non-interactive stream, read line
+by line. It is the one way the window runs Claude Code. Requirements are numbered SM-n.m; code and tests cite them.
+Section 11 is the path it was built by, section 12 what the maintainer decides, section 13 what each stage came to
+and what was measured on the way, section 14 the session file the window reads.
 
-It rests on three things made the same day: the measurements (`tools/ClaudeProbe stream`, twenty cases, all
-passing; its README, section 9), the door
-(`events.md`, section 10), and an inventory of the window, member by member, kept beside the lists until the
-window's second ways to send are built (5,900 lines in 19 files; every member sorted into window logic, bound to the
-screen, or mixed).
+It rests on the measurements of `tools/ClaudeProbe stream` (its README, section 9) and the door (`events.md`,
+section 10).
 
 ## 1. Summary
 
-- **One window, one model, two sources.** The window reads its source through one object, the screen model, in 41
-  named facts and about 150 places. That object gets a plain base class that lists those facts. The screen model
-  fits it as it stands. A second model, fed by the stream's lines, stands in its place when the switch is on. The
-  window's reading places do not change.
-- **What the window sends** goes through a handful of places today (a message, an answer, Escape, a few keys). Each
-  gets its second way: a line of the stream in place of keystrokes.
-- **The machinery beside the screen** (the turn marks, the session file's reader, the hooks, the event core: some
-  1,900 lines) is the screen's own. It is not wired when the stream feeds the window, which needs none of it: a
-  turn's end is one line.
+- **One window, one model.** The window reads Claude Code through one object, the stream's model (`StreamModel`), in
+  named facts: the conversation's lines and what Claude does and waits on.
+- **What the window sends** goes as lines of the stream: a message, an answer, an interrupt.
 - **What the stream cannot give** is said plainly where the user meets it: Claude Code's own screens, the keys sent
   to it, the count of waiting messages while a turn runs.
 - **Three things the window does itself**, because the stream does not: it asks whether a folder is trusted, it
-  shows the older conversation from the session's file, and it hands a conversation between the two sources by the
-  session's id.
-- **The screen stays the default**, untouched in behaviour, proven after stage 1 by the whole live set and an NVDA
-  pass before anything of the stream is added. (Until the gate G0, 2026-12-01: since then the stream is the default
-  and the screen, untouched, the way back.)
+  shows the older conversation from the session's file (section 14), and it takes a session up by its id.
 
 ## 2. Words
 
-- **Source**: what feeds the window. The **screen source**: Claude Code in a pseudo console in screen reader mode,
-  read row by row, with the marks, the session file, the hooks and the event core beside it. The **stream source**:
-  Claude Code as one process over pipes, read line by line (`ClaudeCodeStream`).
-- **The model**: the object that holds the conversation's lines and the facts the window asks (`SessionModel` today).
+- **The stream**: Claude Code as one process over pipes, read line by line (`ClaudeCodeStream`).
+- **The model**: the object that holds the conversation's lines and the facts the window asks (`StreamModel`).
 - **The relay**: a small program Claude Code starts and asks before a tool call that needs the user's word, and for
   Claude's own questions; it passes the question to the window and the answer back.
 
-## 3. The seam: one model, two sources
+## 3. The model and the window
 
-- SM-3.1 **`ClaudeModel`**, an abstract class on the bundle's `LineStore`, in `AxClaude.Core`: the facts and events
-  the window reads of its source, by the names it reads them by today. The window's field `_model` is of this
-  type. Nothing else about the window's reads changes: not a name, not a line. The class keeps nothing itself: it
-  only names.
-- SM-3.2 **`SessionModel` derives from it** and is otherwise as it is: each of its members that the base names is
-  the base's member filled in, with the code it had.
-- SM-3.3 **The facts every source has**, which a model must fill in:
-  - whether Claude waits for an answer and on what: `PromptPending`, `PendingQuestion`;
+- SM-3.1 **`StreamModel`**, on the bundle's `LineStore`, in `AxClaude.Core`: the facts and events the window reads of
+  Claude Code. The window's field `_model` is of this type; a fact the window needs is added there.
+- SM-3.2 Retired: the screen's model, which once filled the same facts.
+- SM-3.3 **The facts**:
+  - whether Claude waits for an answer and on what: `PromptPending`, `PendingQuestion`, `TextPrompt`, `AwaitsText`;
   - the turn: `Working`, `QueuedMessages`, `Mode`;
-  - work in the background: `Background`, `BackgroundAgents`, `BackgroundWorkflows`;
-  - the conversation itself: `Send` (the block of a sent message), `MarkQuestion`, `Clear`, `ResetScreen` (a new
-    run in the same window), and from the bundle's `LineStore` the lines, `AddSystemLine` and the end of a frame;
-  - what happens: `ResponseStarted`, `Announcement`, and from `LineStore` the change of the lines and the bell.
-- SM-3.4 **What only a drawn screen has**, which a model without a screen answers with nothing (null, false, zero,
-  no effect), and what the window sets of it is not kept: `PendingScreen`,
-  `PromptHolds`, `FeedbackDrafts`, `DraftTitle`, `DetectScreens`, `Spinner`, `SessionName`, `StartName`,
-  `TranscriptViewOpen`, `BackgroundAgentsAwaited`, `BackgroundWorkflowsAwaited`, `BackgroundUnknown`,
-  `ShowProgressRows`, `HideReplay` with `ShowHiddenLines` and `MarkReplayedExchanges`, and
-  `SaidNoConversationToContinue`. So the window's code for those things is never entered while the stream feeds
-  it, and is not copied, branched or removed. `TextPrompt` and `AwaitsText` were on this list as planned; since
-  stage 5 the stream's model fills both, for the user's own words after Other and after "No, and tell Claude why"
-  (SM-7.4, SM-7.5), so that the window's own field asks for them. The other way round, what only the stream's model
-  has and the screen's answers with nothing: `Asked` and `StillAsks`, the number of what waits now, by which a
-  control of the window answers what it was shown for and nothing else (SM-7.4; a screen is typed its answer, and
-  every control shown for it may answer).
-- SM-3.5 **The console window base** (`ConsoleForm`, shared with axTerminal) keeps its pseudo console as it is. Two
-  members stop assuming it: `ProcessRunning` is virtual, and the music asks `ProcessRunning` instead of the
-  pseudo console's host. axTerminal fills in nothing new and behaves as it did.
-- SM-3.6 **The machinery beside the screen is the screen source's**: `MainForm.Flow.cs`, `MainForm.Record.cs`,
-  `MainForm.Hooks.cs`. They alone ask the screen's own model, through a field of its own (`_screenModel`), for the
-  four things that are not on the base class: the turn marks (`Marked`), the screen's work and the run's number
-  handed to the core with a frame (`Work`, `Epoch`), and the turn the core hands back (`TurnOpen`). The machinery
-  is wired only for the screen source. With the stream, whether Claude works is the model's `Working`, and a
-  turn's end is the model's own (SM-4.6); the window's existing rule for a source without the core (the setting
-  `eventCore` set to `shadow` runs it today) is the one in force. A switch of the screen's alone (the machinery's
-  two, Options, Claude Code settings, Questions' Answer from a list, Review answers and the surveys and drafts, the
-  live progress rows) changes its setting in a window the stream feeds and says after its choice ", for windows the
-  screen feeds; not used with the stream" (`ScreenSettingWords`, `SayScreenSwitch`; SPEC.md FR-16.7).
-- SM-3.7 **A test holds the seam** (`SourceSeamTests`), read off the window's sources: the window names
-  `SessionModel` only where it makes the model, in `MainForm.cs`; `_screenModel` is asked only in the machinery's
-  three files; `_model` is held as `ClaudeModel`; and the machinery's four members are not on the base class.
+  - work in the background: `Background`, `BackgroundAgents`;
+  - the conversation itself: `Send` (the block of a sent message), `MarkQuestion`, `Clear`, and from the bundle's
+    `LineStore` the lines, `AddSystemLine` and the end of a frame;
+  - what happens: `ResponseStarted`, `Announcement`, and from `LineStore` the change of the lines and the bell;
+  - `Asked` and `StillAsks`, the number of what waits now, by which a control of the window answers what it was shown
+    for and nothing else (SM-7.4).
+- SM-3.4 Retired: what only a drawn screen had.
+- SM-3.5 **The console window base** (`ConsoleForm`, shared with axTerminal) keeps its pseudo console for axTerminal.
+  `ProcessRunning` is virtual, and the music asks `ProcessRunning` instead of the pseudo console's host: axClaude
+  answers it from its stream.
+- SM-3.6 Retired: the machinery beside the screen.
+- SM-3.7 Retired: the test of the seam between two models.
 
-## 4. The stream source
+## 4. The stream
 
 - SM-4.1 **The process**: `StreamHost`, in `AxClaude.Core`, beside `ClaudeCodeStream`: Claude Code started with the
   stream's options over three pipes, no console window, its output read line by line on a thread of its own and
@@ -108,15 +55,14 @@ screen, or mixed).
 - SM-4.2 **The line**: `ClaudeCodeStream.Options`, the option that sends each message back when it is taken
   (`ReplayOption`), the relay's two options (SM-7.3), the model and the session options (SM-8), and the user's own
   arguments. Never an option that keeps the session out of the store: this is the user's conversation.
-- SM-4.3 **`StreamModel`**, on `ClaudeModel`, in `AxClaude.Core`: given each `StreamLine`, it keeps the
+- SM-4.3 **`StreamModel`**, on `LineStore`, in `AxClaude.Core`: given each `StreamLine`, it keeps the
   conversation's lines and the facts. Pure and tested from lines, as `ClaudeCodeStreamTests` is.
-- SM-4.4 **The conversation's lines look as they do today**: `you:` for a message, `claude:` for a reply, `tool:` for
-  a tool call, the Input and Output markers around an exchange, headings as headings, so that every quick key lands
-  where it lands today. A message's block is placed when the stream sends the message back, which is when Claude
-  takes it up: a message sent while Claude works stays out of the conversation until then, as today (SPEC.md D16).
-- SM-4.5 **A reply's text.** The stream gives a reply as Markdown source, where the screen gives rows that Claude
-  Code has already made plain. One function makes the source read as the screen's rows do; it is tested against
-  pairs taken from the timeline fixtures, which hold the screen and the source of the same replies. Headings are
+- SM-4.4 **The conversation's lines**: `you:` for a message, `claude:` for a reply, `tool:` for a tool call, the Input
+  and Output markers around an exchange, headings as headings, so that every quick key lands where SPEC.md says. A
+  message's block is placed when the stream sends the message back, which is when Claude takes it up: a message sent
+  while Claude works stays out of the conversation until then (SPEC.md D16).
+- SM-4.5 **A reply's text.** The stream gives a reply as Markdown source, where Claude Code's own screen shows rows it
+  has already made plain. One function makes the source read as those rows do. Headings are
   taken from the source, where they are certain. Built 2026-11-25: `Streaming/ClaudeCodeMarkdown`, its rules read off
   the fixture `long-reply` (bold, italics and code spans lose their marks; a fence goes and its code stays as written;
   a table row is "Column: cell." for each cell; a link whose text is its address is the address, another is "text
@@ -128,56 +74,52 @@ screen, or mixed).
   long line of marks that never close).
 - SM-4.6 **The turn**: working from the message taken to the turn's end line; the end is raised as the model's
   `Bell`, so that the window says Done by its existing rule, after the reply's lines, which are in the model before
-  the end line arrives. An interrupted turn says no Done: it says Interrupted. A turn that failed says Done as any turn does, after its error line, as with the screen (amended 2026-11-17: said nothing, it left the user without a word). Two things that left Claude working for good until 2026-11-27: an end line whose count of turns or of waiting messages is no number (a null) was passed over whole, where it is now an end with a count of 0; and a message Claude Code gives back with another text than the window wrote (it takes characters that are not seen out of a prompt) was found by its text alone, where it is now the oldest message still awaited.
+  the end line arrives. An interrupted turn says no Done: it says Interrupted. A turn that failed says Done as any turn does, after its error line. An end line whose count of turns or of waiting messages is no number (a null) is an end with a count of 0; a message Claude Code gives back with another text than the window wrote (it takes characters that are not seen out of a prompt) is the oldest message still awaited.
 - SM-4.7 **What Claude waits on**: a question from the relay (SM-7) is the model's `PendingQuestion`, a `Question`
-  as the control area shows one today: its title, its text, its options, whether several may be chosen. The area
+  as the control area shows one: its title, its text, its options, whether several may be chosen. The area
   shows it by its existing code.
 - SM-4.8 **Work in the background**: from the stream's task notes and its list of background tasks: the count, each
   task's kind and description. The window's sounds and words for it are the existing ones.
 - SM-4.9 **Claude Code's own notes** become the model's `Announcement`: compacting and its end, the conversation
   emptied, the permission mode after a change. The words are chosen with the maintainer (section 12).
 - SM-4.10 **Ready** is the process being up and answering (the start line comes only with the first turn): the
-  stream source writes one request at its start that changes nothing, and the answer is the sign, some 0.65 s
+  window writes one request at its start that changes nothing, and the answer is the sign, some 0.65 s
   after the start. Measured 2026-11-17 (the probe's case initialize, the fixture `start`): the request is the one
   the Agent SDK sends first, `ClaudeCodeStream.InitializeLine`, and its answer names the permission mode in force
   and Claude Code's version before any message. So the model knows the mode when the answer is in, and "Ready" is
-  said by the window's existing rule, which waits for a mode, as with the screen. The answer also lists the
+  said by the window's rule, which waits for a mode. The answer also lists the
   commands the run takes, with their descriptions, and the models with their effort levels, which the window's
   own lists for a command, the model and the effort can be made from (SM-5.5); and it names the account, which is
   never read. A Claude Code that does not answer the request is taken to be up once the request has waited five
-  seconds while the process runs (`StreamModel.FirstRequestUnanswered`, `ClaudeModel.Up`), and Ready is said then
+  seconds while the process runs (`StreamModel.FirstRequestUnanswered`, `StreamModel.Up`), and Ready is said then
   by the same rule, not only after the first turn (built 2026-11-25).
-- SM-4.11 **What a tool printed** (2026-11-26). The screen shows a call's preview rows under
+- SM-4.11 **What a tool printed** (2026-11-26). Claude Code's own screen shows a call's preview rows under
   its tool row: measured with Claude Code 2.1.332 (section 13), the first three lines of a command's output and then
   "… +9 lines (ctrl+o to expand)", or "(No output)". The stream gives every result whole (the fixture `tool-output`). So
   under each call that went well the conversation shows the first three lines of what came back and, when there are
-  more, a line "… +9 lines" (the hint goes: the window does not send Ctrl+O), as plain lines, the kind the screen's
-  preview rows have, so that the keys treat them alike: a reply ends at a tool's line, so they are never spoken, and
+  more, a line "… +9 lines" (the hint goes: the window does not send Ctrl+O), as plain lines, so that a reply ends at
+  a tool's line, they are never spoken, and
   p does not stop on them. What a command that printed nothing gave back is shown as Claude Code gave it ("(Bash
   completed with no output)"). Each output goes under its own call, also when calls made together are answered in
-  another order. A call that failed keeps its first line under its `tool error:` line, as before (stage 2). The words
+  another order. A call that failed keeps its first line under its `tool error:` line. The words
   of a refusal or an interrupt meant for the model alone are not shown, and only on a result that failed, which each
-  of them is: a call that went well and printed a text beginning with the same words is shown as any other
-  (2026-11-27; until then the first words alone decided). The whole output is not kept (2026-11-27): the lines shown
-  and the count of the rest are all the conversation has of it (`Streaming/ToolOutput`, made for a result and let go).
-  Until that day every call's whole output was kept, by its call's line and by each line shown, for a key that reads
-  all of it, which was never built since the screen has none; such a key would need the model to keep each call's
-  text by its line again, under the conversation's cap. A result whose call's line the cap has let go adds nothing
-  (until 2026-11-27 its rows went in at the top of the conversation). The older conversation of a session taken up
-  shows no output (the session file's reader never reads a result's text, EG-3.4).
+  of them is: a call that went well and printed a text beginning with the same words is shown as any other. The whole
+  output is not kept: the lines shown and the count of the rest are all the conversation has of it
+  (`Streaming/ToolOutput`, made for a result and let go); a key that read all of it would need the model to keep each
+  call's text by its line, under the conversation's cap. A result whose call's line the cap has let go adds nothing.
+  The older conversation of a session taken up shows no output (the session file's reader never reads a result's
+  text, SM-14.4).
 
 ## 5. What the window sends
 
-Each place that writes to the pseudo console today, with its second way. The window calls one method for each;
-the method writes keystrokes for the screen source and a line for the stream source.
+Each thing the window sends goes through one method, which writes a line of the stream.
 
-- SM-5.1 **A message** (`QueueWrites`, the one door of every message, typed today as paced writes): one line,
-  `ClaudeCodeStream.UserLine`. "Sent" is said when it is written; "Queued" while a turn runs, as today.
-- SM-5.2 **An answer** (`SendAnswer`, typed today one keystroke a time): the relay's answer for the question that
-  waits (SM-7.4).
+- SM-5.1 **A message** (`QueueWrites`, the one door of every message): one line, `ClaudeCodeStream.UserLine`. "Sent"
+  is said when it is written; "Queued" while a turn runs.
+- SM-5.2 **An answer** (`SendAnswer`): the relay's answer for the question that waits (SM-7.4).
 - SM-5.3 **Escape and Interrupt** (`SendEscape`, `Interrupt`): on a waiting question, the relay's No; in a running
   turn, `ClaudeCodeStream.InterruptLine`; with nothing running, nothing is sent (measured: harmless either way).
-- SM-5.4 **The next permission mode** (Shift+Tab today): `ClaudeCodeStream.ModeLine` with the next of Claude Code's
+- SM-5.4 **The next permission mode** (Shift+Tab): `ClaudeCodeStream.ModeLine` with the next of Claude Code's
   modes in the interactive program's order; never the mode that asks nothing, unless the user started Claude Code
   with it (SPEC.md FR-14.4).
 - SM-5.5 **Slash commands** (`/model`, `/effort`, `/compact`, `/clear`, the user's own): a message, which the stream
@@ -198,14 +140,12 @@ the method writes keystrokes for the screen source and a line for the stream sou
   command's echo, as a print that comes as a text does (2026-11-27; read and dropped until then).
 - SM-5.6 **A command Claude offers** (the `!` line of an offered command): measured 2026-11-25 with Claude Code
   2.1.332: a `!` line sent over the stream is no shell command; the model gets it as a message, and may call its own
-  shell tool for it. So an offer in stream mode said that it could not be sent this way and how to run it (section
-  12), until the maintainer retired the offered command, `axkit_offer_command`, on 2026-12-04 (docs/axKit/mcp.md
-  section 10).
-- SM-5.7 **Not sent at all in stream mode**, each said in a few words when asked for: Send queued messages now, the
-  Send key submenu (Ctrl+C, Ctrl+D, Tab, the arrows), Ctrl+O's guard. Their menu items stay, so that the menus are
-  the same in both modes, and say that they are not yet supported in axKit ("Send key is not yet supported in
-  axKit"), raised at the door as
-  the kind `not-with-source` (since 2026-11-26; `said` before), which has no sound until the maintainer has chosen one.
+  shell tool for it. The AI tools offer no command for the user to run (docs/axKit/mcp.md section 10).
+- SM-5.7 **Not sent at all**: a bare Enter, which says "Nothing to send". Send queued messages now, the Send key
+  submenu (Ctrl+C, Ctrl+D, Tab, the arrows) and Ctrl+O's guard went with Claude Code's screen on 2026-12-04: the
+  window has no item or key for them. What is said to be not yet supported in axKit is a typed slash command of the
+  screen alone (SM-5.8), raised at the door as the kind `not-with-source`, which has no sound until the maintainer
+  has chosen one.
 - SM-5.8 **A typed slash command** (2026-11-26). The answer to the first request lists the
   commands the run takes, the same as each start line (measured: 69 with 2.1.332, the user's own among them; the
   model keeps them, `StreamModel.Commands`, and they are never logged as a list). A typed text is read against that
@@ -222,22 +162,22 @@ the method writes keystrokes for the screen source and a line for the stream sou
     Claude Code takes no command /name. It would go to Claude as a message. Enter again sends it so"; sent again, it
     goes as a message and gets a message's block;
   - before the run has listed its commands (a Claude Code that does not answer the first request), every command is
-    sent, as before.
-- SM-5.9 **A typed `!` line** (2026-11-26) is held the same way: the screen runs it in Claude Code's shell, the
+    sent.
+- SM-5.9 **A typed `!` line** (2026-11-26) is held the same way: Claude Code's own screen runs it in its shell, the
   stream gives it to Claude as a message (SM-5.6). "Not sent: over the stream a ! line is no shell command. It would go
   to Claude as a message. Enter again sends it so."
 
 ## 6. What the stream does not have
 
-The inventory found eighteen things of today's window that exist only because Claude Code draws a screen. In stream
-mode each is simply absent, and the window says so where the user would look for it.
+Some things of Claude Code exist only because it draws a screen. Over the stream each is simply absent, and the
+window says so where the user would look for it.
 
 - SM-6.1 **Claude Code's own screens**: `/config`, `/status`, `/tasks`, `/help`, `/permissions`, the review of
   answers, the resume picker, `/btw`'s side answer, the feedback survey, drafts and their review. Not shown. What
   the user needs of them has other ways: the settings are axClaude's own menu already (SPEC.md FR-14), a
   conversation is resumed by the window (SM-8), and `/context` prints as text. `/status` was written here as printing
   too; the run's list of commands does not name it (measured 2026-11-26 with 2.1.332, never sent: it prints the
-  account), so the window says it is not with the stream source (SM-5.8). `/usage` is listed and is sent.
+  account), so the window says it is not yet supported (SM-5.8). `/usage` is listed and is sent.
 - SM-6.2 **Signing in.** The stream cannot take `/login`; Claude Code's own subcommands sign in without its screen
   (code.claude.com/docs/en/cli-reference; checked against the `--help` of 2.1.334): `claude auth status`, which ends
   with 0 when Claude Code is signed in and 1 when it is not, and `claude auth login`, which opens the browser. Both run
@@ -255,8 +195,8 @@ mode each is simply absent, and the window says so where the user would look for
   - After an error of Claude Code's that names `/login` (`ClaudeCodeStream.AsksToSignIn`, the second sign: the error
     text of the service or a failed turn's end, or the lines it wrote as errors as it ended), and after an end within
     five seconds of the start, `auth status` is asked once for a run: not signed in, or not known after words that name
-    `/login`, the same notice; signed in, an early end offers the way back (SM-9.3) as before.
-  - A typed `/login` is a command of the screen alone (SM-5.8) that runs the window's own: the field is emptied and the
+    `/login`, the same notice; signed in, an early end is said as SM-9.3 says.
+  - A typed `/login` is a command of Claude Code's screen alone (SM-5.8) that runs the window's own: the field is emptied and the
     same question shows, titled "Sign in to Claude Code".
   - Sign in runs `auth login` under a limit of five minutes (the browser may never come back) with a notice "Signing in
     to Claude Code" whose one button, Stop waiting, is Enter and Escape; then `auth status` again, and the window says
@@ -269,18 +209,18 @@ mode each is simply absent, and the window says so where the user would look for
   ready or waiting, the mode, and the count of background work; no spinner text, no session name.
 - SM-6.4 **The count of waiting messages while a turn runs**: the window counts the messages it wrote and that have
   not come back.
-- SM-6.5 **The raw recording** of the console's bytes: with the stream source, Developer, Record raw stream records
-  the stream's lines instead, to a file that holds the conversation and is never committed. Built 2026-11-25: every
-  line Claude Code wrote, as it came, one a line, in a `.jsonl` file the save dialog proposes in
-  `%LOCALAPPDATA%\AxKit\recordings` (outside the project and the synced Documents folder, as the console's), with the
-  same index of each line's time beside it; `--record` does the same from the start. It is the raw stream, as the
-  console's recording is: it holds the user's words, Claude's, the folder's paths and the account the first
-  request's answer names, and is read only through a redacting tool, never committed. What the window wrote is not
-  in it, as the console's recording holds no keystroke. A recording that cannot be written (a full disk, a locked
-  file) stops and says so, "Recording stopped, the file could not be written", and the stream goes on being read
-  (2026-11-27: until then the failed write ended the reading of Claude Code's output without a word, while Claude
-  Code ran on; `ConsoleForm.Record`, and `StreamHost` no longer takes a failure of what handles a line for the pipe's).
-- SM-6.6 **The console's size, screen reader mode, the detailed view**: no meaning without a screen.
+- SM-6.5 **The raw recording**: Developer, Record raw stream records the stream's lines, to a file that holds the
+  conversation and is never committed: every line Claude Code wrote, as it came, one a line, in a `.jsonl` file the
+  save dialog proposes in `%LOCALAPPDATA%\AxKit\recordings` (outside the project and the synced Documents folder),
+  with an index of each line's time beside it; `--record` does the same from the start. It holds the user's words,
+  Claude's, the folder's paths and the account the first request's answer names. No tool of axKit's reads such a
+  file with redaction yet (PtyCapture's redacting `--dump` reads a shell's `.vt` recording only), so a user's raw
+  recording is not read in a development session until there is one; the fixtures are made through ClaudeProbe's
+  whitelist instead and read through before they are committed (SM-10.1). The git exclude patterns of SPEC.md D34
+  do not match its name: saved into a repository, it is not kept out of git. What the window wrote is not in it. A recording that cannot be written (a full disk, a locked file)
+  stops and says so, "Recording stopped, the file could not be written", and the stream goes on being read
+  (`ConsoleForm.Record`; `StreamHost` never takes a failure of what handles a line for the pipe's).
+- SM-6.6 **The console's size, Claude Code's screen reader mode, the detailed view**: no meaning without a screen.
 - SM-6.7 **What is not promised** (Claude Code's documentation, read 2026-11-17 and 2026-11-26). No page promises the
   lines' shape; the start line's `capabilities` are there "to feature-detect instead of comparing version strings",
   and unknown values are to be ignored, so additions are expected. The requests the window writes (the first request,
@@ -288,14 +228,13 @@ mode each is simply absent, and the window says so where the user would look for
   not as lines. The documentation calls `-p` the "alternative for scripting": new features reach the interactive
   screen first, and the terminal's own commands are not available in print mode. What was measured is narrow (the
   smallest model, new folders, short runs). The guard is `tools\upstream.ps1 -Verify claude`, which plays the probe's
-  cases and writes `stream-shape.json` again, so that a new version's change shows as a diff; the screen source stays
-  the way back (SM-9.3), and the screen and its parser stay maintained while it is.
+  cases and writes `stream-shape.json` again, so that a new version's change shows as a diff.
 
 ## 7. Safety: the folder's trust and the questions
 
 - SM-7.1 **The folder's trust.** The interactive program asks before it works in a folder it has not seen; the
   stream does not ask (measured: twenty cases in new folders, no question). A project's own settings can name
-  programs for Claude Code to run. So before the first start of the stream source in a folder, the window asks,
+  programs for Claude Code to run. So before the first start of Claude Code in a folder, the window asks,
   in a notice, with No as the default, and remembers a yes for that folder, as axGIT
   remembers a trusted repository (the maintainer's decision CC-D5). The yes is an agreement of axClaude in the
   bundle's consent file, "Claude Code in the folder <full path>" (bundle AX-11.5a; the rule `AxKit.Core/FolderTrust`),
@@ -321,14 +260,14 @@ mode each is simply absent, and the window says so where the user would look for
   done, "Trust of <folder> not forgotten: the consent file could not be written", and the folder stays trusted (M1).
   Folders are compared without regard to case: a case-sensitive folder (one of WSL, or one git made so) is rare,
   and two folders of it that differ in case alone count as one (L5). The words are section 12's.
-- SM-7.2 **Nothing runs without the user's word that would have asked with the screen source.** The stream source
-  is started with the permission mode the user's own Claude Code settings and arguments give, as the screen source
-  is, and axClaude adds no option that asks less. Every question Claude Code then asks goes to the window through
+- SM-7.2 **Nothing runs without the user's word that Claude Code's own screen would have asked for.** Claude Code
+  is started with the permission mode the user's own Claude Code settings and arguments give, and axClaude adds no
+  option that asks less. Every question Claude Code then asks goes to the window through
   the relay. A question the window cannot show is answered No.
 - SM-7.3 **The relay** is `AxKit.exe` with a verb of its own, started by Claude Code as the one server of a
-  configuration file axClaude writes for the start (as it writes the hooks' file today). It speaks to this window
+  configuration file axClaude writes for the start. It speaks to this window
   alone, over a named pipe of the start, named in the environment the window gives Claude Code, the pipe open to
-  the user alone (as the hooks' pipe is). It
+  the user alone. It
   holds no logic: a question in, an answer out. When the window is gone or does not answer, its answer is No.
   **Other Windows accounts are kept out, and nothing is proved between axKit's own processes** (the maintainer's
   decision of 2026-12-02, bundle AX-11.13): the pipe's access list lets in this account alone, and the relay
@@ -385,7 +324,7 @@ mode each is simply absent, and the window says so where the user would look for
   goes back is the key's, as before. The question is said once, by the list the focus moves to, and a character
   typed there that starts no answer reads it again (SPEC.md D33, FR-7.4b; one code with the screen's).
 - SM-7.5 **Claude's own questions** (several questions, each with options, some with several answers, each with
-  Other for the user's own words) are asked one after another in the control area as today, and go back in one
+  Other for the user's own words) are asked one after another in the control area, and go back in one
   answer when the last is answered. Escape answers No to the whole. The answer is written into the conversation as
   the screen's record of it (since 2026-11-25): "User answered Claude's questions:" and a row for each question with
   its answer, `LineKind.AnswerRecord`, the words `ClaudeCodeTexts`'s (`StreamAsking.AnswerRecord`).
@@ -411,30 +350,23 @@ mode each is simply absent, and the window says so where the user would look for
 ## 8. Sessions
 
 - SM-8.1 **Continue**: the default start takes up the folder's last conversation. With the stream, `--continue` in
-  a folder without one starts a new conversation and says nothing (measured), so the window's retry for the screen
-  is not needed. As built, the stream's window names the session itself: every `--continue` of its arguments
-  becomes `--resume` with the folder's newest session file, which is what the stream's own `--continue` takes up
-  (measured), so that the window knows before the start which conversation it is. Its short form `-c` is read as
-  `--continue`, and a session named as one argument, `--resume=<id>`, as a session named (2026-11-27;
-  `SessionHandover.Continues`, `ResumedIn`).
+  a folder without one starts a new conversation and says nothing (measured). The window names the session itself:
+  every `--continue` of its arguments becomes `--resume` with the folder's newest session file, which is what the
+  stream's own `--continue` takes up (measured), so that the window knows before the start which conversation it is.
+  Its short form `-c` is read as `--continue`, and a session named as one argument, `--resume=<id>`, as a session
+  named (`SessionHandover.Continues`, `ResumedIn`).
 - SM-8.2 **The older conversation**: a session taken up again writes nothing of what was said before (measured).
   The window fills its view from the session's file, read by the reader it has (`ClaudeCodeTranscript`), as markers
   and lines of the same kinds, before the first new line. A file it cannot read leaves the view empty with one
-  system line that says so. As built, the lines are those the screen's model makes of a replayed conversation:
+  system line that says so. The lines are:
   `# Input n from previous session`, the `you:` line, `# Output n from previous session Reply from Claude` before the
   first reply line, the replies and the tool lines (the tool's name alone: the reader never reads a call's input),
   numbered apart from the live exchanges, and nothing of them spoken. Only into a view that holds no conversation
   yet, so that a restart in the window never shows it twice.
-- SM-8.3 **Handing a conversation between the sources**: Claude Code leaves a stream's sessions out of the
-  interactive program's own list and of its `--continue` (its documentation; measured: also after the screen has
-  taken such a session up). So the window keeps the id of the session it last ran in each folder, and a switch of
-  the source in the same folder takes that session up by its id. Measured 2026-11-25 (section 13): either source
-  takes the other's session up by its id and writes on in the same file. As built, a window the stream feeds keeps
-  its session for the folder (the setting `streamSessions`), and a window the screen feeds turns `--continue` into
-  `--resume` with it while it is still the folder's newest session; the other way needs no id, since the stream's
-  window takes the folder's newest session, which is the screen's after the screen has used it.
+- SM-8.3 Retired: the hand-over of a conversation between two sources, and the session kept for a folder in the
+  settings. A conversation is taken up as SM-8.1 and SM-8.5 say, by the folder's newest session or the one chosen.
 - SM-8.4 **`/clear`** begins a new session and says so with a line of its own (measured): the window empties the
-  conversation as it does today and keeps the new id.
+  conversation and keeps the new id.
 - SM-8.5 **Choosing an earlier conversation** (2026-11-26). A `--resume` with no id (New
   session's preset "Choose a conversation to resume", or the user's own) opens Claude Code's own list of conversations,
   a screen the stream does not have. So before the start the window asks with a list of its own
@@ -449,32 +381,23 @@ mode each is simply absent, and the window says so where the user would look for
   starts nothing: the conversation says so and names Ctrl+Shift+R, which asks again. A folder with no earlier
   conversation begins a new one and says so. While the list waits, the status bar says "starting". A `--resume`
   followed by a word that is neither a session's id nor an option is Claude Code's search for its own list: the
-  window asks with its list all the same, and the word goes with the option when a conversation is chosen
-  (2026-11-27; until then it stayed, a stray argument after the chosen id).
+  window asks with its list all the same, and the word goes with the option when a conversation is chosen.
 
 ## 9. The one source
 
-- SM-9.1 **One source** since 2026-12-04: every axClaude window runs Claude Code over its stream. The setting
-  `claudeSource` is no longer read, and the option `--source` of the command line is accepted with its word and changes
-  nothing (`StartupOptionsTests`), so that an older restart line or shortcut still starts the window. From the gate G0
-  (2026-12-01) until then the stream was the default and the screen the way back, the check item Options, Feed
-  axClaude from the screen (the way back), with `claudeSourceChosen`; before G0 the screen was the default and the
-  switch was in Options, Developer (`docs/axChatLocal/claude-code-source.md` section 4, G0). The window scripts named
-  their source on their start lines until the screen's scripts were deleted.
-- SM-9.2 **One window, one source.** A window is made for its source and keeps it for as long as it is open: the
-  model is made once, with the window, and nothing of an open window is rebuilt under the user (found while the
-  seam was built: the window base is handed its model as it is made). Since 2026-12-04 that model is always the
-  stream's. The conversation is found again in the next window by the session's id (SM-8.2, SM-8.3).
-- SM-9.3 **A failed start is said plainly** (since 2026-12-04). A stream source that fails to start, whose process
-  ends in the first seconds, or whose questions' pipe is lost, says so in a plain notice that came by itself, Enter or
-  Escape closes it: "Claude Code did not start", "Claude Code ended right after its start" (the code, and that the
-  conversation shows what it wrote) or "Claude Code was stopped", each with the line the conversation keeps
-  (`SayStreamFailed`; script 39). Until then the notice offered to open the folder again with the screen source.
-- SM-9.4 **Say the event sources** names the source in force. As built: in a window the stream feeds it says
-  "Source: the stream. Claude Code runs. Lines read: 12. Of a kind not known: 1. Questions asked: 2." (or "is
-  stopped"); in a window the screen feeds it says what it always said, which names the screen's own sources, so
-  that no sentence of the screen source changed. Copy diagnostics names the source on a line of its own in both:
-  "Source: the screen" or "Source: the stream", the latter with the stream's numbers under it.
+- SM-9.1 **One source**: every axClaude window runs Claude Code over its stream. The option `--source` of the command
+  line is accepted with its word and changes nothing (`StartupOptionsTests`), so that an older restart line or
+  shortcut still starts the window; an older settings file's words of a source are dropped as it is read (`AppSettings`).
+- SM-9.2 **One window, one model.** The model is made once, with the window, and nothing of an open window is rebuilt
+  under the user (the window base is handed its model as it is made). The conversation is found again in the next
+  window by the session's id (SM-8.1, SM-8.2).
+- SM-9.3 **A failed start is said plainly.** A start that fails, a process that ends in the first seconds, or a
+  questions' pipe that is lost says so in a plain notice that came by itself, Enter or Escape closes it: "Claude Code
+  did not start", "Claude Code ended right after its start" (the code, and that the conversation shows what it wrote)
+  or "Claude Code was stopped", each with the line the conversation keeps (`SayStreamFailed`; script 39).
+- SM-9.4 **Say the event sources** (Options, Developer) says "Source: the stream. Claude Code runs. Lines read: 12. Of a
+  kind not known: 1. Questions asked: 2." (or "is stopped"). Copy diagnostics names the source on a line of its own,
+  "Source: the stream", with the stream's numbers under it.
 - SM-9.5 **axHelp's conversation** names no source: it is fed by the stream as every axClaude window is, the Store's
   copy included (SM-9.6). axHelp trusts its own working folder
   before it starts the conversation (SM-7.1, docs/axHelp/SPEC.md HE-2.1), so that a hidden window never waits on the
@@ -488,62 +411,53 @@ mode each is simply absent, and the window says so where the user would look for
 
 - SM-10.1 **The stream's model from recordings** (root `CLAUDE.md`, rule 12): the probe records each of its cases
   as a stream fixture: every line Claude Code wrote, reduced to the fields the reader takes, and what the host
-  wrote between them, on one clock. The recorder is the whitelist that makes a fixture safe to commit, as the
-  timeline fixtures' maker is: a field not named is not kept, every kept string is masked, the session's id and
+  wrote between them, on one clock. The recorder is the whitelist that makes a fixture safe to commit: a field not
+  named is not kept, every kept string is masked, the session's id and
   the other ids become numbers, and a file that still holds a name, an account path or an address is refused and
   deleted. The model is replayed over each fixture in the tests, and what it shows, its facts after each line and
   what it raised stand in a file beside the fixture, read through when it changes. The cases: a turn, a tool
   call, a question, a permission each way, an interrupt, a message sent mid-turn, a message that waits behind a
   turn, compaction, `/clear`, a slash command's print, a subagent with its hand-back, a failure. What the model
   does with a kind of line is settled from these, never from the documentation alone.
-- SM-10.2 **A stand-in of the stream** for the window scripts, as the screen has one (`AxAutomate standin`): it plays
-  a scenario of lines and answers what the window writes. The window scripts of stream mode run with it, without
-  Claude Code.
-- SM-10.3 **The seam's proof** (stage 1): the whole test set, every stand-in script and the whole live set pass
-  unchanged, and the timeline replays give the same files.
-- SM-10.4 **Live**: the probe's cases already hold Claude Code's side. Live window scripts for stream mode join
+- SM-10.2 **A stand-in of the stream** for the window scripts (`AxAutomate standin --stream`): it plays a scenario of
+  lines and answers what the window writes. axClaude's window scripts run with it, without Claude Code.
+- SM-10.3 Retired: the proof of the seam between two models.
+- SM-10.4 **Live**: the probe's cases hold Claude Code's side. Live window scripts join
   `tools\upstream.ps1 -Verify claude`: a turn, a permission answered each way, a question of Claude's, an
   interrupt, a resume.
-- SM-10.5 **By ear**: a section of the NVDA plan for stream mode, and two hours of the maintainer's own use with the
-  switch on before it leaves the Developer menu. (Since the gate G0, 2026-12-01, the stream is the default and the
-  switch is in Options, so that this use happens in his daily work; what is missing is found there.) The maintainer's direction of 2026-11-25: those two hours come first;
-  if the stream holds, it becomes the default and the screen's grounding in the session file
-  (`events-and-grounding.md` stage 3) is parked in `plan.md`; until then no work goes into that stage. What the two
-  hours should try (2026-11-26):
+- SM-10.5 **By ear**: the NVDA plan's sections, and the maintainer's own daily use, where what is missing is found.
+  What that use should try (2026-11-26):
   - A long reply: is the wait before speech heard? The window does not ask for a reply's pieces, so each reply line
-    comes whole; a reply of about 300 words is whole some 3.5 seconds after its first piece (measured), where the
-    screen speaks its rows as they settle. The pieces (`--include-partial-messages`) are built only if the wait is heard.
+    comes whole; a reply of about 300 words is whole some 3.5 seconds after its first piece (measured), where
+    Claude Code's own screen shows its rows as they settle. The pieces (`--include-partial-messages`) are built only if the wait is heard.
   - A task with many tool calls: is the output under each call enough (SM-4.11)?
   - Plan mode with Ctrl+P, until Claude asks to start: what is heard (SM-7.7)?
   - Refuse a tool call with No, and tell Claude why: does Claude do as told (SM-7.4)?
-  - The slash commands he uses with the screen, such as `/config`, `/status`, `/resume`, `/rewind`, `/tasks`: what is
+  - The slash commands he used with Claude Code's screen, such as `/config`, `/status`, `/resume`, `/rewind`, `/tasks`: what is
     heard for each (SM-5.8)?
   - A `!` line, to hear the difference (SM-5.9).
   - A message sent while Claude works: Queued, then its block.
   - An interrupt during a tool call, then a new message.
   - An agent and a shell in the background: the sounds and F8.
-  - Close the window and open the folder again: the older part shown. Then the screen, and back (SM-8.2, SM-8.3).
+  - Close the window and open the folder again: the older part shown (SM-8.2).
   - The trust question: asked once for a folder, its yes remembered since 2026-12-01 (SM-7.1; section 12, point 2).
   - Are Claude's thinking lines or the turn's summary line ("for 5s, done 2:48 PM", the d key) missed? The stream
     shows neither: the thinking only starts Responding, and the end line holds the turn's duration.
   - "Done" right after the reply, never early: the gain the stream was built for.
   - The window in the background at a turn's end: the louder alert.
 
-  Worth building soon after the default, not before (proposed 2026-11-26): the turn's summary line, made from the end
+  Worth building (proposed 2026-11-26): the turn's summary line, made from the end
   line's duration and the clock under FR-14's switch, so that the d key works; a list of the commands the first
-  answer names with their descriptions, Enter putting one into the message field, as Choose the model is made; a
-  command Claude offers, asked still, with Copy and Open axTerminal in the folder in place of Yes, run it (SM-5.6;
-  not built: the offered command was retired on 2026-12-04).
-  Proposed to stay the screen's: `/config` beyond FR-14's rows (a row added when one is missed), `/usage` and `/cost`,
+  answer names with their descriptions, Enter putting one into the message field, as Choose the model is made.
+  Not built, Claude Code's screen alone has them: `/config` beyond FR-14's rows (a row added when one is missed), `/usage` and `/cost`,
   `/permissions`, stopping one background task, `/rewind`, the other screens of section 6; let go: `/btw` and `/goal`,
   the feedback surveys, Send queued messages now, the Send key submenu, the console's own settings, a tool call's
-  input in the older conversation (EG-3.4), the spinner's word. Dynamic workflows over the stream wait on a recording
+  input in the older conversation (SM-14.4), the spinner's word. Dynamic workflows over the stream wait on a recording
   of how Claude Code's list of background tasks gives them.
 
 ## 11. The path in stages
 
-Each stage is small, leaves every app working, and is committed by itself. The screen source is the default
-through all of them.
+The stages the stream was built in, each small and committed by itself, from 2026-11-17 to 2026-12-04, when it became the one source; until the gate G0 (2026-12-01) Claude Code's screen, read in a pseudo console, was the default. What each stage came to is section 13.
 
 1. **The seam, nothing else.** `ClaudeModel`; `SessionModel` derives from it; `_model` takes the type;
    `ProcessRunning` virtual. No behaviour changes. Proven by SM-10.3 and an NVDA pass. Built 2026-11-17 (section 13).
@@ -601,12 +515,10 @@ the mode. Section 13 says what each came to.
 
 ## 12. For the maintainer to decide
 
-Point 1 is decided. Points 2 to 7 are taken as proposed here for the building, on the assistant's own judgement
-(2026-11-17), since each is a default that can be changed in one place and the mode stays behind a switch that is
-off: they are the maintainer's to change by ear once the mode can be used, and each is asked then, one at a time.
+Points 2 to 7 are taken as proposed here, on the assistant's own judgement (2026-11-17), since each is a default
+that can be changed in one place: they are the maintainer's to change by ear, each asked one at a time.
 
-1. Whether this is the seam: one model with two sources, the screen's machinery left where it is. Decided
-   2026-11-17: yes, and the first stage built at once.
+1. Retired with the screen: the seam between two sources.
 2. The trust question's words, and whether a yes is remembered for a folder or asked at every first start. Decided
    2026-12-01 (CC-D5): remembered for each folder, with a command to forget it (SM-7.1); the words
    stay the maintainer's to hear.
@@ -617,11 +529,13 @@ off: they are the maintainer's to change by ear once the mode can be used, and e
    the window's own, SM-5.5. Whether that list should say that a model chosen holds for this session only, as
    Claude Code's own line after it says, is the maintainer's to hear.)
 5. The words for Claude Code's own notes: compacting, the conversation emptied, the mode after a change.
-6. A reply's text: made plain as the screen shows it today (proposed), or shown as the Markdown it was written in.
-7. A command Claude offers, in stream mode: said to be unavailable until measured (proposed), or measured first.
-   Settled: measured (SM-5.6), refused, then retired on 2026-12-04.
+6. A reply's text: made plain as Claude Code's own screen shows it (proposed), or shown as the Markdown it was written in.
+7. Retired: a command Claude offers (measured, SM-5.6; the offered command went on 2026-12-04).
 
 ## 13. As built
+
+What each stage came to, and what was measured on the way, as it was written at the time. Claude Code's screen, the
+seam, the switch and the settings named here went on 2026-12-04, when the stream became the one source (section 9).
 
 **Stage 1, the seam (2026-11-17).** No behaviour changed.
 
@@ -644,7 +558,7 @@ off: they are the maintainer's to change by ear once the mode can be used, and e
   their own in `src/AxClaude/notes`.
 - The live set found, the same day, that Claude Code had updated itself to 2.1.327 two minutes into the run and
   no longer showed its permissions screen in the window: a new key on that screen's row of keys, repaired in
-  Claude Code's own table (`claude-screens.md`, Panels). The pure code as built before the seam read the recording
+  Claude Code's own table (the screens' document of the time, Panels). The pure code as built before the seam read the recording
   the same way, which is how the two were told apart.
 
 **Stage 2, begun: the recordings (2026-11-17).** The probe records each of eighteen cases as a stream fixture
@@ -941,7 +855,7 @@ Built on that:
 Left, each for a reason:
 
 - A tool call of the older conversation is shown by its tool's name alone, where the screen's redrawn conversation
-  names what it was about: the session file's reader never reads a call's input (EG-3.4), and that rule stays.
+  names what it was about: the session file's reader never reads a call's input (SM-14.4), and that rule stays.
 - What a window the screen feeds kept itself is not kept: its session is the folder's newest once it has written to
   it, which is what the stream's window takes up, and its own `--continue` finds it.
 - A session the stream began is taken up by the screen only while it is the folder's newest: once a later session
@@ -1045,3 +959,100 @@ As built:
 - The words: the F1 text, the guide, the SPEC (the summary, FR-1.0, FR-10, FR-16, the status, Appendix C), the NVDA
   plan (its section 26 first, with a step 18 for the way back) and this section. The hearing of section 26 stays owed
   (the gate G1).
+
+## 14. The session file
+
+Claude Code writes each session to a file of its own, one JSON object a line, under its `projects` folder; it calls
+it the transcript, this document says the session file ("the transcript" is the conversation in axClaude's code). The
+window reads it for the older conversation of a session taken up (SM-8.2) and for the list of earlier conversations
+(SM-8.5), never while Claude Code writes to it.
+
+What was measured with the version of `ClaudeCodeTranscript.CheckedWith`: one entry for each content block of a
+message (a text, a tool call and a thinking block of one message are three lines with one `message.id`); UTF-8
+without a byte-order mark, LF line ends; about half the lines are no conversation; lines up to 533 KB; timestamps
+that go backwards, so order is file order. The hand-back of a background task or an agent opens a turn Claude Code
+started itself (`promptSource` `system`), and after that turn has ended Claude Code may write a note of the same
+hand-back for the record alone, with no turn behind it (`queueTranscriptOnly`).
+
+- SM-14.1 **Where session files are.** A projects folder is `<configuration folder>\projects`, the configuration
+  folder being `CLAUDE_CONFIG_DIR` of the child's environment when it is a full path, else `%USERPROFILE%\.claude`
+  (`ClaudeCodeSettings.UserSettingsFile` resolves the same folder). In a test run `<the run's folder>\.claude\projects`
+  counts as one too, so that a stand-in's files never land in the user's. A session's file is
+  `<projects folder>\<project>\<session id>.jsonl`, `<project>` being the working folder's full path with every
+  character that is not an ASCII letter or digit replaced by `-` (`ClaudeCodeTranscript.ProjectFolderName`). Only files
+  directly in the project folder are sessions; `subagents`, `tool-results` and `memory` under it are never opened.
+- SM-14.2 **Which file.** The session the window takes up, by its id: the folder's newest (SM-8.1) or the one chosen
+  (SM-8.5).
+- SM-14.3 **Reading.** The file is opened shared for reading, writing and deleting, read in bytes from its start,
+  split at LF, each line decoded as UTF-8; bytes after the last LF are not a line. A line longer than 4 MB is passed
+  over to its LF and counted. Entries come in file order, an entry whose `uuid` was already read dropped. The reading
+  runs off the window's thread (`SessionHandover.Read`, `RecordTail`).
+- SM-14.4 **What is read.** Each line's top-level `type` is found first, skipping every other value untouched. Only
+  these types are read further; every other type is skipped unread and counted, never copied, logged or shown:
+
+  | `type` | Read as | From these fields only |
+  | :-- | :-- | :-- |
+  | `user`, content a string, not `isMeta`, not `isCompactSummary`, not starting with `<` | Prompt | `uuid`, `promptId`, `message.content`, `promptSource` (`typed`, `queued`, `system`), `queueTranscriptOnly`, `timestamp`, `isSidechain` |
+  | `user` with `isCompactSummary` | CompactSummary | `uuid` |
+  | `user` with `isMeta`, or content starting with `<command-name>`, `<local-command-`, `<bash-`, `<task-notification>`, `<agent-message` | Note (a command, a shell line, a notification; `promptSource` `system` makes it a Prompt Claude Code started itself, unless `queueTranscriptOnly` marks it as written for the record alone) | `uuid`, `promptId`, `promptSource`, `queueTranscriptOnly` |
+  | `user`, content an array with a `tool_result` block | ToolResult | `uuid`, `promptId`, the block's `tool_use_id`, `is_error` |
+  | `user`, content an array with a `text` block starting `[Request interrupted` | Interrupt | `uuid`, `promptId` |
+  | `assistant`, content block `text` | ReplyText | `uuid`, `message.id`, the block's `text`, `isAbortedMidStream`, `timestamp` |
+  | `assistant`, content block `tool_use` | ToolCall | `uuid`, `message.id`, the block's `id` and `name` |
+  | `assistant`, content block `thinking` | Thinking | `uuid` |
+  | `system`, `subtype` `turn_duration` | TurnEnd | `uuid`, `durationMs` |
+  | `system`, `subtype` `compact_boundary` | CompactBoundary | `uuid` |
+  | `system`, any other subtype | Other | `uuid` |
+  | `queue-operation` | Enqueued, Dequeued, Removed by `operation` | `content` of an enqueue |
+
+  A tool's input, a tool's result text, `cwd`, `gitBranch`, usage and every field not named here are never read.
+  Entries with `isSidechain` true are counted and passed on as Other. What the file holds that is never read out or
+  copied: `session-owner` entries and the `credential_org` attachment (account and organisation identifiers), the
+  `session_context` attachment (the user's e-mail address), `api-request-blob`, `api-request-shape`, `api-request` and
+  the `prompt_snapshot` attachment (the system prompt, every tool's definition and copies of what was sent to the
+  model), tool results and `cwd` fields (paths that name the Windows account).
+- SM-14.5 **Tolerance.** A missing field is its default (false, null, empty); a missing `uuid` gives the entry a local
+  id from its offset; an unknown block type or subtype is Other; a line that is no JSON object is counted and skipped;
+  property order does not matter; a `type` named in the table with an unknown shape is Other. Order is file order,
+  never the timestamps.
+- SM-14.6 **Stopping.** The file is read whole in one look (`SessionHandover.Read`). The reader stops when three lines
+  in a row are no JSON, or when, of the last 50 entries of the types it reads, more than 10 lacked what the table
+  needs (no `message`, no content, no `uuid`); it returns what it read up to there, and the older conversation is
+  shown up to there, with nothing said of the rest. A file that is not there, cannot be opened, or holds bytes of
+  which no line was read leaves the view as SM-8.2 says, with one line in the conversation. The log has the number of
+  entries read and of lines shown, or that the file could not be read; never its text.
+- SM-14.7 **Claude Code's own place, and privacy.** The parsing is Claude Code's own place (`ClaudeCodeTranscript`,
+  root `CLAUDE.md` rule 12); what it returns is a neutral record (SM-14.8). The session file holds the user's
+  conversation: it is read into memory only, and nothing of its text enters a log, a report (F4), the diagnostics, the
+  AI tools' answers beyond what the conversation already shows, or a file, but for Export conversation, which the
+  user asks for (FR-3.8): the older conversation read from the file is part of the conversation it writes. No file
+  of a session of the user's is ever copied, quoted or opened by a tool of the repository: the fixtures of
+  `tests/fixtures/records` are written by hand, and the one recorded there comes from a session `tools/ClaudeProbe`
+  made itself, through its whitelist.
+- SM-14.8 **The entry record.**
+
+  ```csharp
+  public enum RecordKind { Prompt, Note, CompactSummary, ToolResult, Interrupt, ReplyText, ToolCall, Thinking, TurnEnd, CompactBoundary, Enqueued, Dequeued, Removed, Other }
+
+  public enum PromptOrigin { None, Typed, Queued, SelfStarted }
+
+  /// One entry of the session file, reduced to what axClaude uses (SM-14.4). Text is held in memory only.
+  public sealed record RecordEntry(
+      RecordKind Kind, string Id,
+      string? TurnKey = null,          // promptId
+      string? MessageId = null,        // message.id of an assistant entry
+      string? Text = null,             // a Prompt's text, a ReplyText's source, an Enqueued's content
+      string? ToolName = null, string? ToolUseId = null, bool IsError = false,
+      bool Cut = false,                // isAbortedMidStream
+      PromptOrigin Origin = PromptOrigin.None,
+      DateTime? Time = null, long DurationMs = 0, bool Sidechain = false);
+  ```
+
+  A line `{"message":{"id":"msg_01Czpdnv","role":"assistant","content":[{"type":"text","text":"# Result\n\nok"}],"stop_reason":"end_turn"},"type":"assistant","uuid":"b8142ecf-...","timestamp":"2026-11-16T00:13:04.933Z"}`
+  (shortened) is read as `new RecordEntry(RecordKind.ReplyText, "b8142ecf-...", MessageId: "msg_01Czpdnv", Text: "# Result\n\nok", Time: 2026-11-16T00:13:04.933Z)`.
+  `{"type":"session-owner","accountUuid":"...","organizationUuid":"...","sessionId":"..."}` is skipped at its `type`:
+  `Parse` returns null and counts one skipped line.
+- SM-14.9 **The places test.** `ClaudeCodePlacesTests` fails when a word of Claude Code's session file or stream
+  stands in a string of a file of axClaude's other than `ClaudeCodeTranscript.cs` and `ClaudeCodeStream.cs`. The
+  reader's tests are `ClaudeCodeTranscriptTests` over the lines written by hand in `tests/fixtures/records`, and
+  `RecordTailTests`.

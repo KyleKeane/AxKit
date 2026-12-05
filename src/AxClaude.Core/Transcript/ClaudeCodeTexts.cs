@@ -15,7 +15,7 @@ namespace AxClaude.Core.Transcript;
 /// </summary>
 public static partial class ClaudeCodeTexts
 {
-    // ---- Line labels: what a line of the conversation starts with (SPEC.md §4.4) ----
+    // ---- Line labels: what a line of the conversation starts with (SPEC.md FR-5, stream-mode.md SM-4.4) ----
 
     /// <summary>The user's message, and a slash command (<c>you: /model</c>).</summary>
     public const string YouLabel = "you:";

@@ -112,8 +112,7 @@ public sealed class Line
     public bool Hidden => ChromeHidden || EchoHidden || ReplayHidden || RepaintHidden || ClearedHidden;
     /// <summary>
     /// A line of the app's own (a marker, a printed message line or blank line, a system line, a bookmark, the record
-    /// of a question), plus Claude's one <c>[Screen Reader Mode: …]</c> row, which is classified System as well: not
-    /// classified again by text, no stop for the tick, no row to join.
+    /// of a question): not classified again by text, no stop for the tick, no row to join.
     /// </summary>
     public bool IsMarker => Kind is LineKind.InputMarker or LineKind.OutputMarker or LineKind.System or LineKind.UserMessage or LineKind.Bookmark or LineKind.Question or LineKind.SideQuestion;
 

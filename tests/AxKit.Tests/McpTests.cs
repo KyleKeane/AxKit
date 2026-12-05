@@ -84,7 +84,10 @@ public sealed class McpTests
         Assert.False(McpTools.AppTools.ContainsKey(retired));
         Assert.False(McpTools.WindowRequests.ContainsKey(retired));
 
-        // The broker routes by the names of McpTools alone, and what none of them is falls to its last answer.
+        // The broker routes by the names of McpTools alone, and what none of them is falls to its last answer; the
+        // table of the tools holds the name nowhere, not in a description or the instructions either.
+        var tools = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Core", "Mcp", "McpTools.cs"));
+        Assert.DoesNotContain(retired, tools, StringComparison.Ordinal);
         var broker = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "McpBroker.cs"));
         Assert.DoesNotContain(retired, broker, StringComparison.Ordinal);
         Assert.Contains("_ => new McpResult($\"No tool {tool}.\", true),", broker, StringComparison.Ordinal);

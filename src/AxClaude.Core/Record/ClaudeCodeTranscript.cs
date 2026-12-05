@@ -6,15 +6,15 @@ using System.Text.Json;
 namespace AxClaude.Core.Record;
 
 /// <summary>
-/// The one place of Claude Code's session file in axClaude (root CLAUDE.md rule 12; docs/axClaude/events-and-grounding.md,
-/// "EG" below, EG-3 and 7.3): where Claude Code keeps the files (EG-3.1), what a line of one is read as (EG-3.4,
-/// EG-3.5); read when a stream's run starts with a conversation the view does not hold (stream-mode.md SM-8). Every name of a type and of a
-/// field of the file is a constant of this file and stands in no other file of axClaude's (EG-11.7); what it returns
+/// The one place of Claude Code's session file in axClaude (root CLAUDE.md rule 12; docs/axClaude/stream-mode.md
+/// section 14): where Claude Code keeps the files (SM-14.1), what a line of one is read as (SM-14.4,
+/// SM-14.5); read when a stream's run starts with a conversation the view does not hold (stream-mode.md SM-8). Every name of a type and of a
+/// field of the file is a constant of this file and stands in no other file of axClaude's (SM-14.9); what it returns
 /// is the neutral <see cref="RecordEntry"/>. Claude Code's documentation calls the format internal ("changes between
 /// versions"), so when a release moves a field this file is adjusted and nothing that reads the entries. Measured with
-/// the version of <see cref="CheckedWith"/> (EG section 4): one entry for each content block, UTF-8 without a mark,
+/// the version of <see cref="CheckedWith"/> (stream-mode.md section 14): one entry for each content block, UTF-8 without a mark,
 /// LF, about half the lines no conversation, lines up to 533 KB, timestamps that go backwards (order is file order).
-/// A line is never read whole into a document, and no string is made of a field the table of EG-3.4 does not name:
+/// A line is never read whole into a document, and no string is made of a field the table of SM-14.4 does not name:
 /// the first look finds the top-level <c>type</c> with every other value skipped; only the four types read get a
 /// second look, which notes where each string it may need starts and compares the few enum-like values in place;
 /// the strings are taken from their offsets once the entry's kind is known. A tool's input, a result's text,
@@ -31,7 +31,7 @@ public static partial class ClaudeCodeTranscript
     /// <summary>The folder of the configuration folder that holds a folder for each project.</summary>
     public const string ProjectsFolderName = "projects";
 
-    // ---- The types read (EG-3.4). Every other type is skipped at its type: mode, session-owner, attachment, the
+    // ---- The types read (SM-14.4). Every other type is skipped at its type: mode, session-owner, attachment, the
     // api-request copies, last-prompt, ai-title, file-history-snapshot, cost-state and those to come. ----
 
     private const string UserType = "user";
@@ -52,8 +52,8 @@ public static partial class ClaudeCodeTranscript
 
     /// <summary>
     /// A user entry written for the conversation's record alone, with no turn behind it: the note Claude Code keeps
-    /// of a background task's or agent's hand-back after that hand-back's own turn has ended (EG 4.1, "A hand-back
-    /// note with no turn"; measured 159 after the note's end mark, with the source <c>system</c>).
+    /// of a background task's or agent's hand-back after that hand-back's own turn has ended (stream-mode.md
+    /// section 14, its opening; measured 159 after the note's end mark, with the source <c>system</c>).
     /// </summary>
     private const string QueueOnlyField = "queueTranscriptOnly";
     private const string TimestampField = "timestamp";
@@ -84,7 +84,7 @@ public static partial class ClaudeCodeTranscript
     private const string TypedSource = "typed";
     private const string QueuedSource = "queued";
 
-    /// <summary>A prompt Claude Code wrote itself: the hand-back of a background task or agent (EG 4.1).</summary>
+    /// <summary>A prompt Claude Code wrote itself: the hand-back of a background task or agent (stream-mode.md section 14).</summary>
     private const string SystemSource = "system";
 
     private const string TurnDurationSubtype = "turn_duration";
@@ -172,7 +172,7 @@ public static partial class ClaudeCodeTranscript
 
     /// <summary>
     /// Whether the path names a session's file: a <c>.jsonl</c> file directly in a project folder of one of the
-    /// projects folders (EG-3.1), compared without regard to case. Refused: a relative path, a path with <c>..</c>
+    /// projects folders (SM-14.1), compared without regard to case. Refused: a relative path, a path with <c>..</c>
     /// in it, another extension, a file in a folder under the project folder (<c>subagents</c>, <c>tool-results</c>,
     /// <c>memory</c>), a file directly in the projects folder, another root, and a name with a dot before
     /// <c>.jsonl</c>, which is a copy Claude Code set aside (<c>&lt;session&gt;.orphaned-….jsonl</c>, documentation,
@@ -213,13 +213,13 @@ public static partial class ClaudeCodeTranscript
     private static string ProjectsIn(string home, IReadOnlyDictionary<string, string> environment) =>
         Path.GetFullPath(Path.Combine(Path.GetDirectoryName(ClaudeCodeSettings.UserSettingsFile(home, environment))!, ProjectsFolderName));
 
-    // ---- What a line is read as (EG-3.4, EG-3.5) ----
+    // ---- What a line is read as (SM-14.4, SM-14.5) ----
 
     /// <summary>
-    /// One line of a session file, without its line end, read as an entry (EG-3.4), or null for a line of a type not
-    /// read and for one that is no JSON object; <paramref name="what"/> says which, for the reader's counters (EG-3.6).
+    /// One line of a session file, without its line end, read as an entry (SM-14.4), or null for a line of a type not
+    /// read and for one that is no JSON object; <paramref name="what"/> says which, for the reader's counters (SM-14.6).
     /// <paramref name="offset"/> is the line's place in the file, from which an entry without a uuid gets its local id.
-    /// Tolerant (EG-3.5): property order does not matter, a missing field is its default, an unknown block, subtype or
+    /// Tolerant (SM-14.5): property order does not matter, a missing field is its default, an unknown block, subtype or
     /// operation is Other, an entry of an agent of the session (<c>isSidechain</c>) is Other. Never throws.
     /// </summary>
     public static RecordEntry? Parse(ReadOnlySpan<byte> line, long offset, out RecordLine what)
@@ -574,7 +574,7 @@ public static partial class ClaudeCodeTranscript
     }
 
     /// <summary>
-    /// A user entry (EG-3.4): an agent's entry is Other; then a compaction's summary; an entry Claude Code marks as
+    /// A user entry (SM-14.4): an agent's entry is Other; then a compaction's summary; an entry Claude Code marks as
     /// its own (<c>isMeta</c>) is a Note; an array of blocks is a tool's result, an interrupt or Other; a text is a
     /// Note when it starts with one of Claude Code's tags, an interrupt, Other when it starts with another tag, and
     /// otherwise the user's prompt with its text. A Note whose source is <c>system</c> opened a turn Claude Code
@@ -650,7 +650,7 @@ public static partial class ClaudeCodeTranscript
             : new(RecordKind.Note, id, turn, Origin: origin);
 
     /// <summary>
-    /// An assistant entry: one content block (EG 4.3), read by its first block: a text with its source, the message's
+    /// An assistant entry: one content block (stream-mode.md section 14), read by its first block: a text with its source, the message's
     /// id, whether it was cut (<c>isAbortedMidStream</c>) and its time; a tool call with its id and the tool's name; a
     /// thinking block with nothing; any other block as Other. The stop reason is not kept: the cut is the flag's.
     /// </summary>
@@ -718,7 +718,7 @@ public static partial class ClaudeCodeTranscript
         }
     }
 
-    /// <summary>The entry's uuid, or its local id when it has none, which the reader counts (EG-3.5, EG-3.6).</summary>
+    /// <summary>The entry's uuid, or its local id when it has none, which the reader counts (SM-14.5, SM-14.6).</summary>
     private static string IdOf(ReadOnlySpan<byte> line, long offset, Found found, out RecordLine what)
     {
         if (found.Uuid == Absent)

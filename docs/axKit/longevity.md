@@ -56,7 +56,7 @@ code like the specs; it came out of the review of 2026-10-23, which is in the gi
   instead of CA1416 being silenced.
 - **The Windows APIs are a list** in `docs/axKit/SPEC.md` 5.4, one entry each with its file and its fallback.
 - **Claude Code's version is logged** at the first start of a session and named by Copy diagnostics; a fixture is
-  recorded when a Claude Code release touches screen reader mode (the `record-fixture` skill says so).
+  recorded when a Claude Code release touches its non-interactive stream (the `record-fixture` skill says so).
 - **`release.ps1` checks the notes** (every bullet names its app or is for developers, the section is not empty),
   pushes `main`, watches its build with `gh`, then pushes the tag.
 - **The test projects have lock files** (`packages.lock.json`, committed), so that a restore years from now gives
@@ -106,10 +106,11 @@ In the order of what they do for the decades goal. What needed no account and no
    1809 or later; on Windows 11 the Open with axKit submenu is in the full menu (Shift+F10), since the modern menu
    needs a packaged app. Cost: two sentences. Done 2026-10-23.
 10. **Claude Code's version in the log and in Copy diagnostics** (`claude --version` once at session start), and a
-    fixture recorded whenever a Claude Code release note touches screen reader mode (the `record-fixture` skill),
+    fixture recorded whenever a Claude Code release note touches its non-interactive stream (the `record-fixture` skill),
     since axClaude is the one app coupled to a service that changes. Cost: one process call; a fixture an hour. Done
     2026-10-23: `ClaudeLauncher.VersionAsync`, the log line `Claude Code version:` and the diagnostics line; the rule
-    for the fixture is in the `record-fixture` skill.
+    for the fixture is in the `record-fixture` skill. Since 2026-12-04 the version is the one Claude Code's stream
+    names (axClaude SPEC FR-13.2), and `claude --version` is not run.
 11. **The cheap text rules enforced in `release.ps1`**: every bullet of the version's changelog section starts with an
     allowed prefix, the section is not empty (`tools/release-notes.ps1` run before the tag), and `main` is pushed
     before the tag so that a CI failure leaves no dangling tag. Cost: twenty lines. Done 2026-10-23 (`release.ps1`:
@@ -139,7 +140,7 @@ the flags stay in `publish.ps1`, the one way to build a release).
 | The repository moves or its owner's account ends | years | The organization with a second owner (3.2); the redirect; the settings key. |
 | Windows removes an API | years; MFPlay is the one with a notice | The API table with its fallbacks (3.6); every API is behind one file. |
 | NVDA changes how it reads a control | each NVDA release | The yearly pass (3.14) with the environment recorded; the gotchas in `src/AxClaude/CLAUDE.md` say what is relied on. |
-| Claude Code changes its screen reader mode | any release of Claude Code | The fixtures and the recorded version (3.10); axClaude is a thin layer and the parser's patterns are one class. |
+| Claude Code changes its non-interactive stream | any release of Claude Code | The stream recordings, the probe and the recorded version (3.10); axClaude is a thin layer and the stream's words are one class (`ClaudeCodeStream`). |
 | Windows PowerShell 5.1, which the local scripts are written for, is retired | not announced; it is a Windows component | The scripts run under pwsh 7 in CI already; a pwsh-only Windows is a known edit to `Updater` (`powershell.exe`) and `prepare.ps1` (`System.Speech`). |
 | The one maintainer is away | any time | Everything a stranger needs is written down: `README.md` (build, test, release), `CONTRIBUTING.md`, the specs, the notes, this page; the NVDA pass is the one thing a stranger cannot do alone, and the record says what "passed" meant. |
 | The documents rot | every week of fast work | The tests that read the files (`InventoryTests`, `KeyTests`, `MenuTests`, `PrivacyTests`); the status in two places only; the review of 2026-10-23 as the baseline. |

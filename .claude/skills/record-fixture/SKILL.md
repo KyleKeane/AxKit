@@ -5,7 +5,7 @@ description: Record a new fixture and review it for personal data: a stream fixt
 
 # Record a fixture
 
-Two kinds of fixture are recorded: Claude Code's non-interactive stream, which axClaude reads, and a shell in a pseudo console, which axTerminal reads. (Claude Code's screen in `--ax-screen-reader` mode and the timelines of hooks and the session file were recorded until 2026-12-04, when axClaude's screen went.)
+Two kinds of fixture are recorded: Claude Code's non-interactive stream, which axClaude reads, and a shell in a pseudo console, which axTerminal reads.
 
 ## A stream fixture of Claude Code
 

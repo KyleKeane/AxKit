@@ -46,7 +46,7 @@ internal sealed partial class MainForm
             session.DropDownItems.Add(CreateExitItem());
         }
 
-        // What goes to Claude itself (FR-11); the raw sequences are fixed here and listed in Appendix B.
+        // What goes to Claude itself (FR-11): each a line of Claude Code's stream (stream-mode.md section 5).
         // "Claude Code" since 5.7.0: the bundle's axKit menu holds a Claude submenu (AI help, AX-9.1); this menu is the program.
         var claude = new ToolStripMenuItem();
         // The process first (FR-1.8), then the turn.

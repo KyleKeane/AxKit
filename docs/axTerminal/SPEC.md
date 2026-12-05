@@ -38,7 +38,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   from axClaude into the shared projects on this, their second use (bundle AX-6.3, B-3); axTerminal adds the shell's
   own model and nothing twice.
 - **Non-goals.** Colours, mouse reporting, tabs and panes; the shell's own line editing, history recall and Tab
-  completion inside the field (AT-D5, §7); running Claude Code (axClaude's job, with its screen reader mode);
+  completion inside the field (AT-D5, §7); running Claude Code (axClaude's job, over Claude Code's stream);
   elevation (start an elevated terminal from Windows). A program that redraws the whole screen (edit, vim, nano,
   less, htop, a TUI over ssh) is shown as its page by the screen view (AT-9, built 2026-11-25), which reads it and
   sends it keys; it is not a terminal emulator with colours, a mouse or a scroll back of the program's screen.
@@ -312,7 +312,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
 ### AT-4 The transcript
 
 - AT-4.1 Every row the shell prints is a line, trimmed on the right, committed once it scrolls off the screen and
-  rewritable until then (axClaude FR-3.2, §7.5); the classification is the shell's own (AT-4.2) and nothing of
+  rewritable until then; the classification is the shell's own (AT-4.2) and nothing of
   Claude's: no labels, no headings but the markers, no chrome patterns. A row that fills all 240 columns and is
   followed by a row with text is a hard wrap and is joined to it in the view (`joinWrappedLines`, axClaude FR-3.2a).
   Every row with text is transcript, the rows below the cursor included (PSReadLine, which draws its completion

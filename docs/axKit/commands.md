@@ -443,5 +443,4 @@ made up for the occasion.
   an id; exit code 1 when a case fails. `tools/upstream.ps1 -Verify claude` runs it as Claude Code's probe
   (`"probes": ["stream"]` in `upstream.json`) and writes `docs/axClaude/stream-shape.json` again. `stream --record
   tests\fixtures\streams [--only <case>]` records the stream fixtures through its whitelist; its `README.md` has the
-  rules, the `record-fixture` skill the steps. It is never shipped and never started by axKit; its measurement of the
-  screen, the hooks and the session file went with the screen on 2026-12-04.
+  rules, the `record-fixture` skill the steps. It is never shipped and never started by axKit.

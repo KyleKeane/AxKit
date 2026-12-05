@@ -134,9 +134,9 @@ merges. 6.0.0 is released only after that merge, with the Store copy running Cla
 axClaude's window scripts keep running until S-B, and S-B deletes one only when its goal has an axChat script recorded
 as passing (section 4.1).
 
-- G0 A gate before the build: the stream becomes axClaude's default (`claudeSource`, SM-9.1), with the screen still
-  there as the way back; the maintainer's use of SM-10.5 happens then. An item of the priorities list. Built on
-  2026-12-01 (`stream-mode.md` SM-9.1 and section 13, the last part); the maintainer's use is what is left of it.
+- G0 A gate before the build: the stream becomes axClaude's default, with the screen still there as the way back; the
+  maintainer's use of SM-10.5 happens then. An item of the priorities list. Built on 2026-12-01; the screen went on
+  2026-12-04 (S-B, below), and the maintainer's use is what is left of it.
 - S-A0 The Store measurement (CC-D4), first, with no code: on a sideloaded package, whether the native `claude.exe`
   takes inline JSON for `--settings` and `--mcp-config`, and whether the redirected path under the package's LocalCache
   is found from outside the package. Its result chooses S-A2's fix. Measured 2026-12-01 outside a package (one live run, Haiku, an empty temporary folder,
@@ -219,6 +219,12 @@ only after `tools/window-passes.ps1 -Run` and axHelp's live scripts pass, with G
   In the same commits: `upstream.json` re-pointed to axChat's tests and scripts (`UpstreamTests`), components.json, the
   bundle's SPEC (AX-11.6, AX-13.5), `mcp.md`, `automation.md`, `longevity.md`, `access-layers.md`, `events.md`, the root
   notes and every regenerated page. `test.ps1` passes on the S-B commit itself.
+  Done on 2026-12-04, ahead of axChat and with axClaude kept on the stream alone: the screen's code, tests, fixtures
+  and timelines, every script that ran on the screen's stand-in (sections (a) and (c) below), `QaRun`, ClaudeProbe's screen modes, the screen
+  stand-in, the skill's screen part, `claude-screens.md`, `events-and-grounding.md` (its section on the session file
+  is `docs/axClaude/stream-mode.md` section 14), the settings only the screen used and the offered command;
+  `ClaudeModel` became `StreamModel` on the shared `LineStore`. What is left of S-B is axClaude's window project and
+  its documents, once axChat holds them.
 - The sweep: a short last pass for words that still name axClaude or the screen in documents and comments.
 
 ### 4.1 S-A4: the window scripts, sorted

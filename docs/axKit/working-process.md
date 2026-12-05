@@ -143,8 +143,7 @@ baselines, pages and inventories are rewritten as part of the rename.
 when he returns). A step only he can take, a command to run, a decision, a hearing by ear, is first written in the
 asks list beside the priorities (`..\axkit-management\asks`, which he reads in axTask, the smart list "For me to do")
 with `tools\item.ps1 ask`, naming the priorities item it belongs to; then it is put to him through the question form
-(a decision, or a command he runs himself; a command went through `axkit_offer_command` in an axClaude window until
-that tool was retired on 2026-12-04), never in the words of a reply alone. Once it
+(a decision, or a command he runs himself), never in the words of a reply alone. Once it
 is seen done (a session-start line that says ok, a file that is there, his own word in the conversation), it is
 confirmed with `tools\item.ps1 answered -How <what was seen>` before its item is marked done. Held by: an item is not
 marked done while one of its asks is open (`tools\item.ps1 done` and the commit hook's `Item done:` refuse it, in one

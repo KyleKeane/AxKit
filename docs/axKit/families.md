@@ -144,7 +144,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Said: None for a key in navigation mode, and none for a key a question or a notice held back, so that NVDA's reading of the question is not cut off. From a menu, the palette or an AI tool the reason: 'Navigation mode: press Ctrl+Space to edit'. 'Not a task', 'Select an item first', 'Type the field's title'.
   - In: Every window.
   - Note: Some refusals have words and no sound: 'Read only: there is no edit mode here', axPass's 'Locked: Enter unlocks', axAutomate's 'This version views and runs the workflows'. A held key sounds at each press; the repeats of a key held down sound nothing and answer nothing. Whether the sound of a held key stays is the maintainer's to hear (2026-11-27).
-- `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in a window Claude Code's stream feeds, a slash command of Claude Code's screen alone typed as a message, or a menu item of the screen's keys.
+- `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in axClaude, a slash command Claude Code has only in its interactive mode, typed as a message over the stream.
   - Started by: `typing`, `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
   - Said: The command, the item or the key and 'is not yet supported in axKit': '/hooks is not yet supported in axKit'.
@@ -343,7 +343,7 @@ Something wants an answer or your attention, and you did not start it at that mo
   - Heard: sound `Offer`.
   - Said: 'Command offer. Claude asks to run this window's command Delete on a.txt', with the caution; No is the default.
   - In: Every window but axPass, axClip and axChatLocal.
-  - Note: The sound the offered command had until it was retired on 2026-12-04; docs/axKit/earcons.md proposes a variant of its own.
+  - Note: Five falling swoops, the one class that glides; docs/axKit/earcons.md proposes a variant of its own.
 - `notice-by-itself`: A notice opened that no command of yours asked for: an update was found at start, the settings could not be read or saved, a hotkey is taken, a program is missing, the folder is gone, a repository wants to be trusted, the window met an unexpected error.
   - Started by: `job`, `timer`, `system`, `program`, `other-window`.
   - Heard: sound `Notice`.
@@ -716,7 +716,7 @@ Every kind of event that has words or a change on the screen and no sound of its
 - What came of your own command:
   - `typed`: You typed a character into a field.
   - `landed`: The key or command moved you, and there is something there.
-  - `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in a window Claude Code's stream feeds, a slash command of Claude Code's screen alone typed as a message, or a menu item of the screen's keys.
+  - `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in axClaude, a slash command Claude Code has only in its interactive mode, typed as a message over the stream.
   - `said`: A command that only tells you something said it: the status, the line number, the current folder.
   - `question-read-again`: The question the program asks was read again: you typed a character in its list of answers (any but Space, which ticks an answer), or pressed the key that reads it again.
   - `changed`: A setting or a state of the window changed.

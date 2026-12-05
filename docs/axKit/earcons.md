@@ -62,7 +62,7 @@ is the variant.
 | A navigation letter that found nothing of its kind | a low buzz, 150 Hz with its third and fifth harmonics, 110 ms, in place of the tick | exists (`Sounds.Nothing`), chosen by ear 2026-11-16 |
 | A plain key in navigation mode with no command | a wooden bonk, 70 ms, falling from 420 towards 260 Hz with a wood block's overtone | exists (`Sounds.Unassigned`), chosen by ear 2026-11-16 |
 | A value changed by Right or Left in a list of fields | proposed: a rise of one step for the next value, a fall of one step for the previous | proposed, with the forms paradigm |
-| A command the window's source cannot take: a slash command of Claude Code's screen alone typed over the stream, a key of the screen's (the kind `not-with-source`, 2026-11-26) | to be chosen by the maintainer's ear | open: the kind exists and is raised with its words ("/hooks is not yet supported in axKit"), with no sound yet |
+| A command the window's source cannot take: a slash command Claude Code has only in its interactive mode, typed as a message over the stream (the kind `not-with-source`) | to be chosen by the maintainer's ear | open: the kind exists and is raised with its words ("/hooks is not yet supported in axKit"), with no sound yet |
 
 ### 2a. Openings: a way of working starts (built 2026-11-22)
 
@@ -141,12 +141,14 @@ only class that glides, so nothing else can be taken for it.
 
 | Variant | Sound | State |
 |---|---|---|
-| A command offered to run on your computer, outside axKit | five swoops falling from 2400 to 900 Hz | exists (`Sounds.Offer`) |
+| A command offered to run on your computer, outside axKit (retired 2026-12-04) | five swoops falling from 2400 to 900 Hz | exists (`Sounds.Offer`), chosen by ear 2026-11-13 for this offer; the kind `ai-asks-to-run` of the next row plays it |
 | An AI tool asks to run a window's command that acts outside that window | proposed: the same five swoops rising, in a lower band (700 up to 1500 Hz) | proposed; today it shares the falling one |
 | A command of yours that starts a program or reaches the network, where axKit asks first | proposed: joins this class only if it is ever asked for; no sound today | open |
 
 Why falling for the first and rising for the second: falling and high is the more alarming, and it marks the wider
-reach, your whole computer; rising and lower marks the narrower reach, one window of axKit.
+reach, your whole computer; rising and lower marks the narrower reach, one window of axKit. The first is retired
+(`docs/axKit/mcp.md` section 10), so the falling swoops are the request's alone today; whether it keeps them or takes
+the rising ones is the maintainer's to decide.
 
 ### 6. The call from another window
 

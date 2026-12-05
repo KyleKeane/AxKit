@@ -135,8 +135,8 @@ public sealed class HelpSettings : HotkeySettings
     /// The arguments of <c>AxKit.exe claude</c> for the conversation (HE-2.1): the working folder, the title "axHelp",
     /// the model on every start of Claude Code, and the message for its field when there is one; Claude Code continues the folder's last conversation, or starts one, as axClaude does by default (FR-9.1).
     /// Always with <c>--hide-on-close</c> (HE-1.3: closing the conversation hides it, axClaude FR-9.6). No source: the
-    /// conversation is fed as every axClaude window is, by axClaude's own setting (Claude Code's stream unless the
-    /// user chose the screen; docs/axClaude/stream-mode.md SM-9.5). No option for the AI tools (HE-2.8): every axClaude
+    /// conversation is fed as every axClaude window is, by Claude Code's stream (docs/axClaude/stream-mode.md SM-9.5).
+    /// No option for the AI tools (HE-2.8): every axClaude
     /// window gives Claude Code axKit's AI tools at each of its starts while the user has them on; axHelp itself reads
     /// no setting for it. <paramref name="hidden"/> adds <c>--hidden</c>, the start in the background (HE-2.7).
     /// </summary>

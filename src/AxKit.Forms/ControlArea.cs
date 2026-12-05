@@ -121,7 +121,7 @@ public sealed class ControlArea : Panel
     {
         // What a program asks is shown with every character that is neither seen nor heard written out as its code
         // (DisplayText, the one table): the name and the answers are what the user decides on. Here, so that it
-        // holds for every window's question (axClaude's screen source put its rows in as they came until 2026-11-27).
+        // holds for every window's question.
         name = AxKit.Core.DisplayText.VisibleLine(name);
         items = [.. items.Select(AxKit.Core.DisplayText.VisibleLine)];
         // A plain list box, a checked one for several answers: NVDA reads either as a list, the answer and its place.

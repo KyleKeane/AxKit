@@ -10,8 +10,6 @@ What the tests read as recorded or written input. Each folder below has its own 
 | `git` | git's own lists that axGIT's tables are checked against (`GitTrustTests`: `help-config.txt`, `githooks.txt`, with the command that renews it). |
 | `pictures` | The test pictures of axHelp's screenshots, drawn by `tools/make-test-pictures.ps1`. |
 
-Claude Code's screen recorded in screen reader mode (`*-claude*.vt`, their scripts and expected transcripts) and the timelines of `timelines/` were axClaude's fixtures until 2026-12-04, when Claude Code's stream became axClaude's one source; git keeps them.
-
 ## Console recordings
 
 Each `*.vt` file is the raw byte stream that ConPTY emitted while running a shell as axTerminal starts it (`shell-*.vt`, `PtyCapture --shell`) or a full-screen program, recorded with `tools/PtyCapture`. The files are binary (control bytes, UTF-8 text) and are marked as such in `.gitattributes`. Never edit them by hand: cursor positions inside the stream depend on the exact text lengths.

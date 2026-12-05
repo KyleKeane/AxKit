@@ -1,8 +1,8 @@
 namespace AxClaude.Core.Record;
 
 /// <summary>
-/// What an entry of an agent program's record is, reduced to what axClaude uses (docs/axClaude/events-and-grounding.md,
-/// "EG" below, section 6.3). Neutral: a program's own reader (for Claude Code, <c>ClaudeCodeTranscript</c>) maps its
+/// What an entry of an agent program's record is, reduced to what axClaude uses (docs/axClaude/stream-mode.md
+/// SM-14.8). Neutral: a program's own reader (for Claude Code, <c>ClaudeCodeTranscript</c>) maps its
 /// file to these kinds, and everything after it reads only them.
 /// </summary>
 public enum RecordKind
@@ -67,10 +67,10 @@ public enum PromptOrigin
 }
 
 /// <summary>
-/// What a program's reader made of one line of its record, for the counters of the reader (EG-3.4 to EG-3.6): an
+/// What a program's reader made of one line of its record, for the counters of the reader (SM-14.4 to SM-14.6): an
 /// entry read, a line of a kind not read, a line that is no JSON object, or an entry of a kind read that lacked what
 /// the table needs (no uuid, no message, no content, no operation), which is still returned, as Other or with a local
-/// id, and counted against the reader (EG-3.6).
+/// id, and counted against the reader (SM-14.6).
 /// </summary>
 public enum RecordLine
 {
@@ -83,14 +83,15 @@ public enum RecordLine
     /// <summary>Not one JSON object: nothing returned.</summary>
     NotJson,
 
-    /// <summary>An entry of a kind read that lacked what the table needs: returned, and counted (EG-3.6).</summary>
+    /// <summary>An entry of a kind read that lacked what the table needs: returned, and counted (SM-14.6).</summary>
     Unknown,
 }
 
 /// <summary>
-/// One entry of the session file, reduced to what axClaude uses (EG-3.4, EG-6.3). Text is held in memory only: it is
-/// never written to a log, a report, the diagnostics or a file but the export the user asks for (EG-10.3).
-/// <see cref="Id"/> is the entry's uuid, or a local id made from the line's offset when it has none (EG-3.5).
+/// One entry of the session file, reduced to what axClaude uses (SM-14.4, SM-14.8). Text is held in memory only: it is
+/// never written to a log, a report, the diagnostics or a file, but for Export conversation, which the user asks for
+/// (FR-3.8, SM-14.7).
+/// <see cref="Id"/> is the entry's uuid, or a local id made from the line's offset when it has none (SM-14.5).
 /// </summary>
 public sealed record RecordEntry(
     RecordKind Kind, string Id,

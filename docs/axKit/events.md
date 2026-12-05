@@ -60,25 +60,23 @@ It is not a framework. An event is a record, the door is a method call on the UI
 ## 4. Adapters
 
 - EV-4.1 **One adapter per outside program, and it alone knows the program's words.** For Claude Code that is
-  already so for the texts (`ClaudeCodeTexts`, `ClaudeCodeKeys`, `ClaudeCodeHooks`, `ClaudeCodeTranscript`,
-  `ClaudeCodeStream`), held by `ClaudeCodeTextsTests` and `ClaudeCodePlacesTests`. The same shape for the shell
+  already so for the texts (`ClaudeCodeTexts`, `ClaudeCodeTranscript`, `ClaudeCodeStream`), held by `ClaudeCodeTextsTests` and `ClaudeCodePlacesTests`. The same shape for the shell
   (`ShellTexts`), Git, KeePassXC's tool and MCP.
 - EV-4.2 **An adapter's output is a model and nothing else.** It never plays a sound, never calls the window's
-  `Announce`, never touches a control. As built (2026-11-17, stream-mode.md SM-3; said here on 2026-11-27, where this
-  line read "events and nothing else"): the adapter fills a model the window reads, the conversation's lines and a
-  few facts (working or not, what is asked, what waits, the work in the background), `ClaudeModel` for both of Claude
-  Code's sources; the window reads the model alone and raises what happens as kinds of event at the door. The kinds
+  `Announce`, never touches a control. The adapter fills a model the window reads, the conversation's lines and a
+  few facts (working or not, what is asked, what waits, the work in the background): for Claude Code `StreamModel`
+  on the shared `LineStore` (stream-mode.md SM-3); the window reads the model alone and raises what happens as kinds of event at the door. The kinds
   are what reaches the user; the model is what a source gives a window; a program's own words stay in its adapter.
   A third program of the kind (axChatLocal's HTTP protocols, `docs/axChatLocal/SPEC.md` CH-3.4) fills the same model
   (`docs/axChatLocal/spin-out.md` section 8).
-- EV-4.3 **Two adapters for one program are allowed, and are the point.** Claude Code read off its screen and Claude
-  Code read off its non-interactive stream (`docs/axClaude/stream-mode.md`) raise the same kinds. The window does not
-  know which one feeds it; a setting chooses, and one can stand in when the other breaks.
-- EV-4.4 **What an adapter must work out stays inside it.** The event core of axClaude (`SessionFlow`: when a turn
-  is open, when Done is due, which reply lines are confirmed) is the screen adapter's own logic. The stream adapter
-  needs almost none of it: a turn's end is one line.
+- EV-4.3 **Two adapters for one program are allowed.** Two ways of reading one program raise the same kinds, and the
+  window does not know which one feeds it. Claude Code has one: its non-interactive stream
+  (`docs/axClaude/stream-mode.md`).
+- EV-4.4 **What an adapter must work out stays inside it.** When a turn is open, when Done is due and which reply
+  lines stand are the adapter's own logic; over Claude Code's stream a turn's end is one line.
 - EV-4.5 **An adapter is tested from recordings of its program**, with no window: a recording in, the events out,
-  compared with a kept list. The timeline fixtures and their replayer are this already for the core.
+  compared with a kept list. The stream recordings and their replay (`StreamModelTests`) are this already for Claude
+  Code.
 
 ## 5. The door
 
@@ -118,9 +116,8 @@ Each line is a test over the sources, of the kind the repository has (`LayoutTes
    already. Here the ten inconsistencies noted on the earcon item are met one by one and settled by ear, and the
    kinds with no sound stay silent until one is chosen. Checked by every window's scripts and an NVDA pass. No
    outside program is touched.
-3. **axClaude's two adapters.** The screen adapter is what exists (the model, the event core), with its output
-   named as events; the stream adapter is new, over `ClaudeCodeStream`. A setting chooses, off at first. This is the
-   second mode behind a switch, `docs/axClaude/stream-mode.md`, built on the schema.
+3. **axClaude's adapter** (built): Claude Code's stream, over `ClaudeCodeStream`, filling `StreamModel`
+   (`docs/axClaude/stream-mode.md`); it is the window's only source.
 4. **The other access layers**, one at a time, when each is next worked on: the shell (axTerminal), Git, MCP
    servers, KeePassXC's tool.
 
@@ -140,8 +137,7 @@ Steps 2 and 3 do not depend on each other and are the next work on sounds and on
 
 1. Whether this is the direction. If so, steps 2 and 3 are planned from here. **Decided on 2026-11-17: yes**, by
    the maintainer through the question tool, in the order of section 7: the sounds through the door first, then
-   axClaude's two adapters. For step 3 he chose the stream as a second mode behind a switch, off at first, the
-   screen the default and the fallback (`docs/axClaude/stream-mode.md`).
+   axClaude's adapter over Claude Code's stream (`docs/axClaude/stream-mode.md`).
 2. The kinds' names, heard: `families.md` reads them in one sitting. A name he would not say is changed before it is
    code.
 3. The ten sound choices on the earcon item, met in step 2: for each, one sound, two kinds, or as it is.
@@ -162,7 +158,7 @@ Steps 2 and 3 do not depend on each other and are the next work on sounds and on
    that starts by itself says why". Decided by him on 2026-11-17 and built the same day: one short line, "Claude
    goes on by itself", never interrupting, no sound, with a switch under Options, Announcements (axClaude's SPEC.md
    FR-7.3b; the kind is `turn-self-started` in `families.json`). The words and their moment are owed his ear
-   (`nvda-test-record.md`, the Owed section of the state from the event core).
+   (`nvda-test-record.md`, the Owed section "Claude goes on by itself, and Done, over the stream").
 
 ## 10. As built
 

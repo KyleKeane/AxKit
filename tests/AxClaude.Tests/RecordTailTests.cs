@@ -5,7 +5,7 @@ namespace AxClaude.Tests;
 
 /// <summary>
 /// The reader of a session file as Claude Code appends to it, <see cref="RecordTail"/>
-/// (docs/axClaude/events-and-grounding.md EG-3.3, EG-3.6), over files a test writes line by line with invented texts
+/// (docs/axClaude/stream-mode.md SM-14.3, SM-14.6), over files a test writes line by line with invented texts
 /// in the shapes of tests/fixtures/records, read through Claude Code's own line reader.
 /// </summary>
 public sealed class RecordTailTests

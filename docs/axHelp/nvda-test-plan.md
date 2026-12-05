@@ -75,7 +75,7 @@ need a real reply and a real screen and are the user's by ear.
 
 ## 6. The conversation hides and comes back (HE-1.3, HE-2.1, HE-2.7, 2026-11-15)
 
-The automated part is `tests/scripts/axHelp/02-hide-and-show.txt` and `tests/scripts/axClaude/20-hide-on-close.txt`;
+The automated part is `tests/scripts/axHelp/02-hide-and-show.txt` and `tests/scripts/axClaude/90-stream-hidden-window.txt`;
 what the foreground and NVDA do on the real desktop is by ear.
 
 1. With the conversation open and a few words typed in its message field, Alt+F4: no question, nothing said, the

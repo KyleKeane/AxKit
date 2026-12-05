@@ -6,6 +6,40 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-04, night: the full pass after Claude Code's screen went, axClaude on the stream alone; by the assistant with NVDA listening (`main` bf4f988e, the replay on fa9a0829)
+
+`.\nvda-pass.ps1` in two halves (`-Skip`, the second with `-NoBuild`), every app's scripts and the NVDA-only scripts,
+the maintainer away at his word ("i will go to bed you have eight hours to work autonomously", told before that the
+deletion would be heard through NVDA), behind the spoken countdown, the same NVDA, voice and Windows as below, the
+capture add-on 0.2.0, the live scripts against the Claude Code installed that day. 21:21 to 22:09 and 22:10 to 22:52,
+235 scripts with the NVDA-only ones in both halves: 227 passed; 1,748 goals passed, 8 failed, 14 not run, each of
+those behind a failure. Heard in it for the first time: axClaude with the stream as its only source (the screen's
+parser, model, hooks relay and event core deleted, steps 1 to 7 of the deletion), every one of its 28 scripts passed,
+the live ones (48, 49, 52, 89) among them; axHelp's three; axChatLocal's connections as a list of kinds and a page for
+each; Tab selecting a form field's value; the console window and the write queue without what only the screen used.
+
+What it found, by cause:
+
+1. **Nothing in axClaude, and nothing that is an app's fault.**
+2. **Scripts that pass on the runner's own desktop and not with NVDA**, each repaired (fa9a0829) and passed in the
+   replay: axChatLocal 12 typed a title the moment a page opened, and the letters did not reach the field (the same
+   as axChatLocal 07 on 2026-12-02; owed by hand below, "Owed: letters typed the moment a form opens"); the AI tools'
+   01 asked to open an app within three seconds of the runner's own Enter, which the guard against working under the
+   user's hands (`docs/axKit/mcp.md` MC-7.8) rightly refused; the AI tools' 14 expected the name of the focused field
+   of a window behind, which has a focus only on the runner's desktop.
+3. **The runner**: axStart 01 and axTask 22, the `burst` that is separate presses on this tier, as on 2026-12-02. New:
+   axDown 03, "Close a window without saving its changes", twice: with two windows of the run open, `use 2` did not
+   bring the second window in front, and the runner, which asks only whether any window of the run is in front, typed
+   into the other one (the window's own timeline shows "More." in the untitled window); the first window then closed
+   without a question, rightly, having no change. The item: "the runner on the NVDA tier types into another window of
+   the run when `use` could not bring its window in front".
+4. **The known flake, now three times of three**: the NVDA-only `axDown-notices`, its last step: after Escape from the
+   command palette NVDA says only "cancel", not the document it lands in. No longer chance: the item "after Escape
+   from the command palette NVDA does not say where the focus lands" has it, to be heard by hand.
+
+The replay (`-Only`, no new build, 22:55): five scripts, three passed (cause 2); axDown 03 and `axDown-notices` failed
+as before (causes 3 and 4). axStart 01 and axTask 22 were not played again.
+
 ## 2026-12-02: the full pass, the first since 2026-11-26, and its failures played again; by the assistant with NVDA listening (`main` 23c507ae, then fdb14797)
 
 `.\nvda-pass.ps1`, every app's scripts and the NVDA-only scripts, the maintainer away for eight hours and asked first
@@ -829,7 +863,7 @@ What it found:
   check in axGIT, axMCP, axFile and axClaude (R-53), the settings that cannot be saved in an item window and in a
   console window (R-63), the remembered path on the network (R-64) and a server's error lines in axMCP (R-74). And
   of the Owed sections below, their parts for a pass: the state, Done and a turn Claude Code begins by itself, from
-  the event core (`axClaude/34`, `35` and `36`, the plan's section 25, steps 4 to 6); the sentences that name Alt+1
+  the event core (`axClaude/34`, `35` and `36`, the plan's section 26, step 19); the sentences that name Alt+1
   to 3, Ctrl+Period and Ctrl+Slash (`axGIT/01`, `axClaude/23`, `axTask/09`); a menu's refusal in navigation mode
   (`axDown/16`). What those sections still hold is for the user's ear.
 - Still owed a hearing, since no script reaches them: the notice about a changed file in Claude's working folder
@@ -1268,21 +1302,19 @@ axClaude's scripts that are not live, axDown's, axChatLocal's, axHelp's and axAu
 3. With a server whose handshake gives no certificate (none is at hand): axChatLocal's "the server gave no certificate"
    heard whole.
 
-## Owed: axClaude's trust remembered per folder, the way back named, and another window's choice kept (G0b, 2026-12-01)
+## Owed: axClaude's trust remembered per folder (G0b, 2026-12-01)
 
 What the second look at 07535342 found, with the maintainer's decision CC-D5 (`docs/axClaude/stream-mode.md` SM-7.1,
 SM-5.8): the stream's yes to a folder is remembered in the sealed settings, Session, "Forget this folder's trust",
-takes it back; a typed command of the screen alone names the way back, a typed `/login` offers the screen; a window
-keeping its session no longer writes its old source over another window's choice. Held by `FolderTrustTests` (new),
-`SessionHandoverTests` (M1 and L3, each seen failing on the old code), `StreamModelTests` and `ScriptSourceTests`;
+takes it back; a typed `/login` shows the sign-in notice. Held by `FolderTrustTests` (new),
+`SessionHandoverTests` (M1 and L3, each seen failing on the old code) and `StreamModelTests`;
 played on the hidden desktop, without NVDA: axClaude's stand-in scripts (56, a check more) and axHelp's. Still owed:
 
-1. With NVDA listening: `.\nvda-pass.ps1 axClaude` (56): "Not with the stream source: /help. Options, Feed axClaude
-   from the screen, has it" heard whole, and the sign-in notice after a typed `/login`.
+1. With NVDA listening: `.\nvda-pass.ps1 axClaude` (56): the sign-in notice after a typed `/login`.
 2. A run of a real Claude Code over its stream: a stream window on a folder trusted once, closed and opened again,
    starts without the question; Session, "Forget this folder's trust", and the next start asks.
 3. A live recording, by the coordinator: the words of Claude Code's stream error when it is not signed in (L2), which
-   `ClaudeCodeStream.AsksToSignIn` reads by the screen's words alone ("Please run /login"); recorded, the rule is
+   `ClaudeCodeStream.AsksToSignIn` reads by its words alone ("Please run /login"); recorded, the rule is
    checked against them.
 
 ## Owed: axDown's heading commands on list items and the ordinary outdent; axChatLocal's plain-http server said so (K3h and C5c, 2026-12-01)
@@ -1299,21 +1331,6 @@ axChatLocal. Still owed:
    read "- # two".
 2. By ear, `docs/axDown/nvda-test-plan.md` section 10a: an Alt+Left of a numbered item from under a dash, its siblings
    heard under it at its words.
-
-## Owed: axClaude's stream as the default, and the way back to the screen in Options (the gate G0, 2026-12-01)
-
-The gate G0 of `docs/axChatLocal/claude-code-source.md` (`docs/axClaude/stream-mode.md` SM-9.1 and section 13, the last
-part): a new axClaude window is fed by Claude Code's stream; the switch moved from Options, Developer to Options, "Feed
-axClaude from the screen (the way back)", unchecked; every window script of axClaude names its source. Held by
-`SettingsTests`, `StartupOptionsTests`, `ScriptSourceTests` (new, seen failing before the scripts named their source)
-and `CommandMarkTests`; played on the hidden desktop, without NVDA: the stand-in scripts of axClaude (54, script 37's
-check of the switch rewritten) and axHelp. Still owed:
-
-1. With NVDA listening: `.\nvda-pass.ps1 axClaude` (37): "Claude Code's screen, from the next axClaude window. This
-   window keeps the stream" heard whole after the check item.
-2. By ear, `docs/axClaude/nvda-test-plan.md` section 26, step 18: the item found at once in Options, read as a check
-   item, not checked, and a new window on the screen after it; then the whole of section 26 (the gate G1).
-3. The maintainer's own use of the stream in his daily work (SM-10.5): what is missing is written as items.
 
 ## Owed: axDown's moves refused where they would change the meaning, and the heading commands on underlined headings (batch K3f, 2026-12-01)
 
@@ -1681,22 +1698,6 @@ stand-in of a chat server. No NVDA pass has heard axChatLocal yet. Still owed:
    the first connection is the right length (section 7 of the spec, questions 1 and 5); the sounds of a reply
    arriving and of Done, axClaude's for now (question 6).
 
-## Owed: Enter's advice says what Enter sends when messages come back (the fourteenth review of 2026-11-30)
-
-The fourteenth review of axClaude's message path, repaired on 2026-11-30 (`docs/axClaude/SPEC.md` D33): when several
-of the user's messages come back the words count them and say that Enter sends the field as one message ("Not sent
-yet: your 2 messages are back in the message field, one after another; Enter sends the field as one message, or edit
-it first"); a message behind a line an AI offered is named once ("your message after the line was not typed and is
-back in the message field"); a row that held other text, or was not drawn, is said with when axClaude looked ("Not
-sent: Claude's prompt row held other text when axClaude looked; …"); with the field holding other text, the user's
-own texts are "here" and an AI's line only "Not put into the field". Held by `MessageFlightTests`; played on the
-hidden desktop, without NVDA, on 2026-11-30: the changed `tests/scripts/axClaude/71`, `73`, `75` and `80`, with every
-other script of axClaude. Still owed:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): scripts 71, 73, 75 and 80; whether the longer words ("held
-   other text when axClaude looked", "one after another; Enter sends the field as one message, or edit it first") are
-   heard whole, and whether they read well enough or want shortening.
-
 ## Owed: axGIT opens a repository only when it knows every setting of its own (the one look at the prune, 2026-11-30)
 
 The one look at the prune (`docs/axGIT/SPEC.md` AG-1.6b, AG-1.6d): the prune's table of program keys turned around
@@ -1742,25 +1743,6 @@ owed:
    hook of the settings, is not opened now; move the name to the global settings (`git config --global`), or say
    whether the list should take them back.
 
-## Owed: the words of a message given back count it, and Ctrl+C's words say only what the row showed (the thirteenth review of 2026-11-30)
-
-The thirteenth review of axClaude's message path, repaired on 2026-11-30 (`docs/axClaude/SPEC.md` D33 and FR-2.3a):
-the words of messages given back count what came back ("the 2 after it were not typed either", "your messages are
-back in the message field", an offered line never counted in the field); Ctrl+C from the Send key menu says "Claude's
-prompt row last showed your message before your Ctrl+C." with nothing of what the key did; the advice after a draft is
-"the Send key menu can empty the row"; the line after an interrupt names the Enter first; a message sent into a
-question is taken at the interrupt; closing says "may be lost" while an interrupted end waits over a draft. Held by
-`MessageFlightTests`; played on the hidden desktop, without NVDA, on 2026-11-30: the changed
-`tests/scripts/axClaude/73`, `78`, `80` and `81`, with every other script of axClaude. Still owed:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): scripts 73, 78, 80 and 81; whether "the Send key menu can empty
-   the row" reads as well as the words it replaced, and whether "Claude's prompt row last showed your message before
-   your Ctrl+C." is heard whole before the Send key menu's own closing.
-2. With Claude Code itself (the coordinating session's live runs): Ctrl+C from the Send key menu while Claude works,
-   right after a message's Enter: whether Claude Code puts the message back on its row, and that the next message
-   then comes back with "Claude's prompt row held other text when axClaude looked" ("holds other text" until the
-   fourteenth review; FR-2.3a, the trade-off kept, L3).
-
 ## Owed: axGIT asks git, runs no hook or program of the repository's, and shows them (the prune of 2026-11-30)
 
 The maintainer's decision of 2026-11-30 (`docs/axGIT/SPEC.md` AG-1.6 to AG-1.6e): axGIT no longer reads git's files
@@ -1789,210 +1771,53 @@ owed hearings of the trust notices of the review's fourth to eleventh passes wen
    sent." and "Pull not started", each read at once on Ctrl+P and Ctrl+L; and a live push to a remote on a server
    (section 4.4), which no script reaches.
 
-## Owed: every word about the row says what axClaude saw and when (the twelfth review of 2026-11-30)
+## Owed: a dialog ends the user's key (the sixth review of 2026-11-27)
 
-The twelfth review of axClaude's message path, repaired on 2026-11-30 (`docs/axClaude/SPEC.md` D33, point 4, "Every
-word about the row says what axClaude saw and when it looked"): the words about a draft on Claude Code's row say what
-the row last showed and when axClaude looked ("Claude's prompt row last showed your message when axClaude looked
-after your Enter: …", "… before your Ctrl+C, which clears the row."); Ctrl+C from the Send key menu decides at the
-key; an interrupt with nothing drawn after it is decided from the last frame three seconds later; an Enter of the
-empty field pressed before an interrupted draft was said is dropped and said; the Enter goes again only after a frame
-drawn after the Enter. Played on the hidden desktop, without NVDA, on 2026-11-30: the changed
-`tests/scripts/axClaude/73` to `76`, `78`, `80` and the new `81`, with every other script of axClaude and of the AI
-tools. Still owed:
+The sixth review of that day, repaired on 2026-11-28 (`docs/axKit/SPEC.md` AX-6.4; `docs/axKit/mcp.md` MC-7.9): a
+Windows dialog inside a key's command ends "opened by the user". Still owed:
 
-1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): scripts 73, 78, 80 and 81; whether the longer words ("Claude's
-   prompt row last showed your message when axClaude looked after your Enter: Enter in the empty field sends it, the
-   Send key menu can clear it") read well, and whether "… before your Ctrl+C, which clears the row." is heard whole
-   before the Send key menu's own closing.
-2. With Claude Code itself (the coordinating session's live runs): Escape at an idle prompt holding a draft (does
-   Claude Code draw anything, and does it clear the draft), and whether 2.1.331 or later draws the interrupt and the
-   restored message in one frame; what it draws after an Enter it drops, which the Enter sent again now waits for.
-
-## Owed: "taken" and "after" are read only from output (the eleventh review of 2026-11-30)
-
-The eleventh review of axClaude's message path, repaired on 2026-11-30 (`docs/axClaude/SPEC.md` D33, point 4,
-""Taken" and "after" are read only from output"): a frame counts as after the Enter or the interrupt only when it
-holds output written after it; /exit flies as any message until Claude Code has ended; only a command's own screen
-means it was taken; Ctrl+C from the Send key menu ends no frame and says "Claude's prompt row shows your message.
-Your Ctrl+C clears it."; a draft of other text is said as a draft; the empty field's Enter waits while an interrupted
-message's end is undecided. Played on the hidden desktop, without NVDA, on 2026-11-30: the changed
-`tests/scripts/axClaude/64` and `80` (the stand-in's new `answerKeys`), with every other script of axClaude and of the
-AI tools. Still owed:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): scripts 64 and 80; whether "Claude's prompt row shows your
-   message. Your Ctrl+C clears it." is heard whole before the Send key menu's own closing.
-2. With Claude Code itself (the coordinating session's live runs): what Claude Code draws after an Escape and after
-   Ctrl+C on a row that holds a draft, and after an Enter it drops (the stand-in's `answerKeys` stands for it): with
-   nothing drawn, an interrupted message's end stays undecided, the empty field's Enter waits three seconds and is said
-   as not sent, and the row is not emptied of it before the next message; the screen of /model and /permissions in a
-   newer version against `ClaudeCodeTexts.CommandScreens`.
-
-## Owed: the words about a message's flight are true, and all of them are Core's (the tenth review of 2026-11-29)
-
-The tenth review of axClaude's message path, repaired on 2026-11-29 (`docs/axClaude/SPEC.md` D33, point 4, "The
-words are true, and every word about a flight comes from Core"; FR-2.3a): an interrupt decides only from a whole frame
-drawn after the Enter, else from the first whole frame after the interrupt, and a draft found then is said as
-"Claude's prompt row shows your message after the interrupt: …", never as one Claude Code had not taken; Ctrl+C from
-the Send key menu during a flight is such an interrupt; /exit, /permissions and /tasks end taken, and Claude Code ending
-by itself decides from its final frame; a line written out on a stop survives later stops until something is sent;
-the words say whose Enter it was; an Enter of the empty field behind a draft then said is dropped and said. Played on
-the hidden desktop, without NVDA, on 2026-11-29: the changed `tests/scripts/axClaude/64` (the interrupt at once) and
-`80` (the interrupt's words, Ctrl+C from the Send key menu), with 05, 08, 70, 71 and 73 to 79. Still owed:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): scripts 64 and 80; whether "Claude's prompt row shows your
-   message after the interrupt: Enter in the empty field sends it, the Send key menu can clear it", said a tenth of a
-   second after the interrupt, is heard whole after the interrupt's own speech; whether the same words said before
-   Ctrl+C from the Send key menu goes are heard before the menu's own closing; whether "Your Enter in the empty field
-   was not sent: it was pressed before axClaude said the draft. Enter again sends it" reads clearly after the draft's
-   words.
-2. With Claude Code itself (the coordinating session's live runs, not recorded here): an interrupt while Claude Code
-   holds messages it queued while working; whether Claude Code draws anything after an Escape on an idle row with a
-   draft (axClaude now ends a frame itself a tenth of a second after the interrupt).
-
-## Owed: every end of a message's flight says a draft left on the row (the ninth review of 2026-11-29)
-
-The ninth review of axClaude's message path, repaired on 2026-11-29 (`docs/axClaude/SPEC.md` D33, point 4, "Every
-way a flight after its Enter can end says a draft left on the row"; FR-2.3a; the table of what is said;
-`docs/axKit/mcp.md` MC-9.3): an interrupt or a failed check after a message's Enter decides at once from the last frame,
-and a draft there is said and never emptied by the next message; a stop, a restart, New session, a folder change or
-Claude Code ending by itself writes the message out in the conversation; a question after the Enter is followed by
-a look at the first frame that asks nothing; a draft of a line an AI offered is said as that line, the caution first;
-the conversation's line names the message by its first words; a message with a tab is held by the row; an Enter of
-the empty field dropped with a message is said; closing asks while a draft Claude Code had not taken is on its row.
-Played on the hidden desktop, without NVDA, on 2026-11-29: the new `tests/scripts/axClaude/80`, the changed `64`,
-`73` and `78`, and the recorded scripts of axClaude. Still owed:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): scripts 78 and 80; whether "Claude's prompt row still shows a
-   draft after your Enter: …", said at the interrupt, is heard whole and not cut by the interrupt's own speech;
-   whether "Not sent: Claude's prompt row holds other text; the message is back in the message field. Your Enter in
-   the empty field was not sent" reads as one sentence; whether the conversation's lines with the message's first
-   words in quotation marks, and the stop's line with the message written out, read well; whether a draft of an
-   offered line, said with the whole caution first, is still heard to its advice.
-2. With Claude Code itself (the coordinating session's live runs): whether Claude Code 2.1.33x puts a message back on
-   its row after an interrupt that came before the row was seen bare (then axClaude says it as left and leaves it);
-   whether Escape on an idle row with a draft clears it; a tab typed into the prompt as Claude Code draws it.
-
-## Owed: a message whose Enter went is never given back, a draft left on the row is said (the eighth review of 2026-11-28)
-
-The eighth review of axClaude's message path, repaired on 2026-11-28 (`docs/axClaude/SPEC.md` D33, point 4, "Once its
-Enter went, a message is Claude Code's"; FR-2.1; `docs/axKit/mcp.md` MC-9.3; `docs/axKit/SPEC.md` AX-11.12): once a
-message's Enter went it is never given back or sent again; a draft still on Claude Code's prompt row three seconds
-after the Enter is said once, with Claude Code's own line about it, and the conversation says Claude Code had not taken
-it yet; a question after the Enter is simply shown; a message of two lines gets the second Enter again; the user's own
-message is compared without its hidden characters; a row not drawn has its own words; the line of an offered command
-written out unsent carries rule 11's caution whole. Played on the hidden desktop, without NVDA, on 2026-11-28: the new
-`tests/scripts/axClaude/79`, the changed `73`, `75` and `78`, and the recorded scripts of axClaude and the AI tools.
-Still owed:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): scripts 73, 75, 78 and 79; whether "Claude's prompt row still
-   shows a draft after your Enter: Enter in the empty field sends it, the Send key menu can clear it" is heard whole
-   and, said without cutting in, is not lost under other speech; whether the conversation's line "Claude Code had not
-   taken this yet when axClaude last looked." reads well under the message's block; whether the longer caution in
-   front of an offered line written out is read whole.
-2. With Claude Code itself (the coordinating session's live runs): whether a permission dialog over a dropped-Enter
-   draft hides the draft; whether Enter accepts an @ or / completion on the row; whether ConPTY and Claude Code keep
-   ZWJ, FE0F and ZWSP on the row; the shell mode's `!` row; the 2.1.33x model picker and `/model` on the row; and
-   that `/permissions` and `/tasks` open with nothing given back.
-
-## Owed: a message given back only on positive evidence, every check one frame (the seventh review of 2026-11-27)
-
-The seventh review of that day, repaired on 2026-11-28 (`docs/axClaude/SPEC.md` D33, point 4, "Given back only on
-positive evidence"; FR-1.7, FR-2.1; `docs/axKit/mcp.md` MC-9.3; `docs/axKit/SPEC.md` AX-11.12): at the three seconds'
-limit a message is given back only while Claude Code's prompt row still shows it, a row not drawn or holding other
-text counting as taken; a question drawn while the row still showed the message gives it back; every check reads one
-frame, and after /clear the prompt row keeps its dollar sign; a text with a hidden character gets no Enter it was not
-seen with, and an offered command that holds one is refused; an offered line written out in the conversation stands
-under the AI caution's words; closing asks while a message is on its way or back in the field. Played on the hidden
-desktop, without NVDA, on 2026-11-28: the new `tests/scripts/axClaude/77` and `78`, the changed `73` and `75`, and
-the recorded scripts app by app. Still owed:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): script 77. Script 78 and the words of a question over a held
-   message, and the caution's line, changed with the eighth review (the section above).
-2. With Claude Code itself (the coordinating session's live runs, on Haiku in a temporary folder): its prompt row
-   during and after /clear and /compact with axKit's hooks (drawn again bare, and a first message after /clear on the
-   row that kept its dollar sign); its row during a `!` command; whether a `!` line loses a hidden character; whether
-   a draft Claude Code holds stays on its row under a permission question and comes back after it.
-
-## Owed: a message in flight until Claude Code takes it, nothing given back lost, a dialog ends the user's key (the sixth review of 2026-11-27)
-
-The sixth review of that day, repaired on 2026-11-28 (`docs/axClaude/SPEC.md` D33, point 4, "A message is in flight
-until Claude Code has taken it"; `docs/axKit/SPEC.md` AX-6.4; `docs/axKit/mcp.md` MC-7.9): a message is typed only
-onto a bare prompt row and stays in flight until the row is bare again, the Enter sent once more meanwhile, and comes
-back with everything behind it three seconds after its Enter; the row is emptied only of exactly the text given back;
-a text given back that does not go into the field is written out in the conversation, a stop included; a Windows
-dialog inside a key's command ends "opened by the user"; the prompt row is compared without blanks and hidden
-characters, a paste's mark included. Played on the hidden desktop, without NVDA, on 2026-11-28: the new
-`tests/scripts/axClaude/73`, `74`, `75` and `76`, the changed `64` and `71`, and the recorded scripts app by app.
-Still owed:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): scripts 73 to 76; whether "Not sent: Claude's prompt row still
-   showed the message; it is back in the message field; the one after it was not typed either" (the words since the
-   seventh review) is heard whole, and whether the
-   conversation's line naming an offered command's line is read whole.
-2. With Claude Code itself (no live script was run; the coordinating session records these before the release): the
-   shell mode's `!` draft row and a collapsed paste with a count of lines, neither in a recording; a message typed
-   while Claude works, which Claude Code queues: that its row is bare again after the Enter, so that the message is
-   taken and not given back three seconds later; a message long enough for Claude Code to take it for a paste, which
-   the wrapped-answers recording shows as "[Pasted text #1]".
-3. By the maintainer's hands: Save as in axDown on a file whose code page cannot hold a character, Enter in the Save
+1. By the maintainer's hands: Save as in axDown on a file whose code page cannot hold a character, Enter in the Save
    dialog pressed twice: "Save as UTF-8?" holds its second; axFile's Add a program the same with the name field.
 
-## Owed: one message in flight, a notice the user's own key opened, no mark on a sign (the fifth review of 2026-11-27)
+## Owed: a notice the user's own key opened, no mark on a sign (the fifth review of 2026-11-27)
 
 The fifth review of that day (`docs/axKit/SPEC.md` AX-6.4, point 3 and "Nothing unseen in what is asked";
-`docs/axClaude/SPEC.md` D33, point 4; `docs/axKit/mcp.md` MC-7.9, MC-9.3). A notice takes its keys at once only
-when a key of the user's that can answer no notice opened it (Ctrl or Alt, a function key), so a confirmation
-reached through a menu holds its second; a list left inside its hold holds again on the way back; a message's Enter
-waits first in the queue with everything behind it, "Sent" from its check alone, and a message the row never shows
-comes back into the field; a combining mark on anything but a letter is written out. Played on the hidden desktop,
-without NVDA, on 2026-11-27: the new `tests/scripts/axClaude/70`, `71`, `72` and `axCalc/06`, and the whole of
-`tests/scripts` with `-Record`. Still owed:
+`docs/axKit/mcp.md` MC-7.9). A notice takes its keys at once only when a key of the user's that can answer no notice
+opened it (Ctrl or Alt, a function key), so a confirmation reached through a menu holds its second; a list left
+inside its hold holds again on the way back; a combining mark on anything but a letter is written out. Played on the
+hidden desktop, without NVDA, on 2026-11-27: the new `tests/scripts/axCalc/06`, and the whole of `tests/scripts`
+with `-Record`. Still owed:
 
-1. With NVDA listening (`.\nvda-pass.ps1 axClaude axCalc mcp`): those scripts; above all the short sound of an Enter
-   held back at Clear the history? chosen from the menu, and that the question is read to its end first.
-2. With Claude Code itself (no live script was run): a message of several lines and one long enough to wrap are
-   found on the prompt row in Claude Code's draft form (no recording draws either; if one is not, "Not sent yet"
-   comes three seconds after Enter and the message is back in the field); a second message sent at once goes after
-   the first with its own "Sent"; an offered command's `!` line on the shell mode's row.
-3. By the maintainer's ear and hands:
+1. With NVDA listening (`.\nvda-pass.ps1 axCalc mcp`): those scripts; above all the short sound of an Enter held back
+   at Clear the history? chosen from the menu, and that the question is read to its end first.
+2. By the maintainer's ear and hands:
    - a confirmation he opens from a menu (Clear history, Delete, End process) waits its second before Enter takes,
      and the same reached by its own Ctrl or function key takes at once: whether the menu's second is felt too often;
    - an Explain or a help text opened with Enter waits its second before Escape closes it;
-   - "Not sent yet" and "Not sent: the message is back in the message field" are heard without a sound: whether the
-     kind NotSent wants one;
    - a notice that came by itself over a question he had not answered begins "Replaces:" and the question's title.
 
-## Owed: every notice holds, nothing hidden in a command, a message's Enter on a positive check (the fourth review of 2026-11-27)
+## Owed: every notice holds, nothing hidden in a command (the fourth review of 2026-11-27)
 
 The fourth review of that day (`docs/axKit/SPEC.md` AX-6.4, points 3 and 4 and "Nothing unseen in what is asked";
-`docs/axClaude/SPEC.md` D33, point 4; `docs/axKit/mcp.md` MC-7.9). Every notice holds its answering keys unless the
-user's own command opened it at once (`Notice.ByUser`, the callers in `NoticeHoldTests`), and one an AI tool's run
-opened holds whatever its code says; a list the user left for an explanation of their own takes its answer at once
-when they come back; the message field holds its Enter after a notice that held; a command shows every joiner and
-selector as its code; a message's Enter goes only when Claude Code's prompt row shows the message, and "Sent" comes
-then. Played on the hidden desktop, without NVDA, on 2026-11-27: the new `tests/scripts/mcp/08-run-opens-a-question`
-(axCalc's Clear history run by an AI tool), the changed `mcp/03`, `mcp/05`, `axClaude/40`, `59`, `68` and the
+`docs/axKit/mcp.md` MC-7.9). Every notice holds its answering keys unless the user's own command opened it at once
+(`Notice.ByUser`, the callers in `NoticeHoldTests`), and one an AI tool's run opened holds whatever its code says; a
+list the user left for an explanation of their own takes its answer at once when they come back; the message field
+holds its Enter after a notice that held; a command shows every joiner and selector as its code. Played on the hidden
+desktop, without NVDA, on 2026-11-27: the new `tests/scripts/mcp/08-run-opens-a-question`
+(axCalc's Clear history run by an AI tool), the changed `mcp/03`, `mcp/05`, `axClaude/40`, `59` and the
 stream scripts' second after the folder's question, and the scripts of the apps named in the batch. Still owed:
 
 1. With NVDA listening (`.\nvda-pass.ps1 mcp axClaude axCalc`): those scripts; above all the short sound of an Enter
    held back at a confirmation an AI tool's run opened, and that the question is read to its end first.
-2. With Claude Code itself (no live script was run): that a typed message's "Sent" comes within a moment of Enter,
-   that a long message of several screen rows and an offered command's `!` line are found on the prompt row (the
-   shell mode's row is not yet in a recording; if it reads otherwise, "Not sent yet" is said three seconds after
-   Enter, and Enter in the empty field sends it); that a message Claude Code's question cut off leaves no block in
-   the conversation; a permission question about a file whose path wraps over the screen's width ("Edit file
-   Button.cs, and more"); the titles "Edit file", "Read file", "Write file", as Claude Code writes them, which no
-   recording holds yet.
-3. By the maintainer's ear and hands:
+2. By the maintainer's ear and hands:
    - a notice he opens himself (a help text, a confirmation of his own Delete) takes Enter at once, and one a job or a
      timer opened (an update, an error, AI help's answer, the installer's result) holds its second;
    - Escape at a form or a field he opened takes at once; at the report form an AI tool drafted, Ctrl+Enter waits;
-   - after the explanation of an AI's request or an offered command, Enter on the list takes at once;
+   - after the explanation of an AI's request, Enter on the list takes at once;
    - after a notice that held closes into the message field, Enter waits its second: whether that is felt too often
      (the folder's question of the stream, an error, the closing question);
-   - an emoji in a command offered by an AI shows its parts as codes, and an emoji in an answer of Claude's stays an
-     emoji; a word of Persian with its non-joiner reads as a word.
+   - an emoji in a command an AI tool asks to run shows its parts as codes, and an emoji in an answer of Claude's
+     stays an emoji; a word of Persian with its non-joiner reads as a word.
 
 ## Owed: the access layers after the review's third pass of 2026-11-27 (axGIT, axPass, axMCP, axTerminal)
 
@@ -2030,37 +1855,19 @@ trusted from that notice, an address in no form axGIT reads, a push into a folde
 
 The third review of that day (`docs/axKit/SPEC.md` AX-6.4, rules 4 and 5, "The hold counts again from when the focus
 arrives" and "The hold is asked where an answer is taken"; `docs/axClaude/SPEC.md` D33, "What the third review of
-2026-11-27 closed"). Played on the hidden desktop, without NVDA, on 2026-11-27: the new
-`66-question-while-reading`, `67-question-under-a-notice`, `68-message-kept-when-claude-asks` and
-`69-command-changed-under-a-question` and the changed
-`61-screen-same-question` and `65-typed-answer-waits-for-the-question`, whose new checks fail on a build of the
-commit before, and the scripts of axClaude, the AI tools, axMCP, axTerminal, axDown, axTask, axFile and axGIT that
-need no live program. Still owed:
+2026-11-27 closed"). Played on the hidden desktop, without NVDA, on 2026-11-27: the scripts of axClaude, the AI
+tools, axMCP, axTerminal, axDown, axTask, axFile and axGIT that need no live program. Still owed:
 
 1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): those scripts, and what is heard when Enter is pressed as NVDA
    starts on a question that was reached from the conversation: the short sound of the key that was held back, the
    question read to its end, and "Sent" only for the next press.
-2. With Claude Code itself, none of it run after this change (the builder runs no live script):
-   - every live script that presses Enter on a question it reached from the conversation or after a notice closed, or
-     in the message field right after a question closed: each waits a second more now;
-   - that the Enter of a typed message or slash command is never dropped: each queued write now asks whether Claude
-     Code has begun to ask something since the message was queued, read off the screen; if typing a command ever
-     draws something the window reads as a question or a screen before its Enter goes, the command is not sent and
-     "Not sent: Claude asks something, and its question opens in a moment" is said. The recordings show none;
-   - that a question standing in a real session never changes the rows between its title and its answers by itself:
-     it is told from the one that replaced it by those rows now, and would be asked again (`StandingQuestionTests`
-     holds it over every recording);
-   - a long answer in the user's own words typed to Claude Code's row for them: that no frame while it is typed
-     reads as another question or as none for 400 ms, which would stop the typing with "Not sent".
-3. By the maintainer's ear and hands:
+2. By the maintainer's ear and hands:
    - whether the second after arriving on a question by his own Ctrl+Tab or F6 is felt (accepted by the coordinating
      session: the arrows move at once, the answering keys wait and are heard);
    - the message field's second after a question has closed: whether an Enter typed quickly after an answer is held
      back too often, and whether the sound says enough;
    - axTerminal and axCalc: holding Enter down in the field sends once (a prompt that wants several Enters takes a
      press for each);
-   - Ctrl+P at a question: "Answer Claude first; the permission mode stays as it is while it asks"; the same start
-     for Actions, Send key and Send queued messages now;
    - ", and more" no longer stands after a command the label shows whole, and a file in a folder with a space in
      its name is named whole;
    - an emoji in an answer stays an emoji, and a no-break space in a command's label reads as its code;
@@ -2076,20 +1883,12 @@ The second review of axClaude's repair of that day (`docs/axKit/SPEC.md` AX-6.4,
 holds its answering keys"; `docs/axClaude/SPEC.md` D33, "Every control the area shows holds its answering keys for a
 moment" and "nothing typed answers a question not yet put to the user"). Played on the hidden desktop, without NVDA,
 on 2026-11-27: every axClaude script that runs on the stand-in of Claude Code, among them the changed
-`61-screen-same-question`, `62-stream-answer-bound` and `64-interrupted-message-stays` and the new
-`65-typed-answer-waits-for-the-question`, whose new checks fail on the code before. Still owed:
+`62-stream-answer-bound`, whose new checks fail on the code before. Still owed:
 
 1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): those scripts, and what is heard when Enter is pressed twice at
    the first of two questions: "Sent: 1, Yes" once, then "Question", the short sound of the Enter that was held
    back, and the second question, and nothing sent for it until Enter is pressed again a moment later.
-2. With Claude Code itself, none of it run after this change (the builder runs no live script): `12-questions`
-   (Escape from the words for Other and back), `18-offered-command` (the concern's field and back) and
-   `53-permissions-search` (each step of the search), which got a wait of a second by reading alone where a script
-   pressed Enter or Escape at once on a list or a field that had just come after its own key; and every other live
-   script, which the hold may meet in the same way, or where it answers a notice it opened within a second of a
-   notice that came by itself (a notice still takes over what is left of the hold before it;
-   `tests/scripts/axMCP/02-your-servers-errors-prompts.txt` met that and got a wait).
-3. By the maintainer's ear and hands:
+2. By the maintainer's ear and hands:
    - **the sound of a held key**: a fresh Enter, Escape, Space or typed answer that a question's list or field, or a
      notice that came by itself, holds back now makes the sound of a refusal (`EventKind.Refused`, the edge sound,
      no words), at each press; the kind and its sound are the ones there were, but this moment was given them
@@ -2098,13 +1897,9 @@ on 2026-11-27: every axClaude script that runs on the stand-in of Claude Code, a
      long it stays down, and makes no sound; by hand, since no script can hold a key (the rule is tested on the
      control, `ControlAreaHoldTests`; a notice's part of it, `OverlayPanel.ProcessCmdKey`, is read off the source
      alone and was never played);
-   - whether a second after a list appears is felt in Claude Code's own screens (`/config`, `/permissions`), where
-     until this change the next list took Enter at once; the arrows move at once;
-   - whether ", and more" on nearly every command's question of the screen (any row beside the command's and the
-     closing question's sets it, and Claude Code prints its description there) still tells anything;
    - whether "Not sent: Claude asks something, and its question opens in a moment" is clear when it comes from the
      message field, and whether it is cut off by the question's own "Question" 400 ms later.
-4. With a second window and an AI tool: `axkit_open` of an app while the window that is asked is busy for more than
+3. With a second window and an AI tool: `axkit_open` of an app while the window that is asked is busy for more than
    ten seconds (a long read): the app opens once, or the tool is told that it is not known; no script reaches a busy
    window.
 
@@ -2224,19 +2019,31 @@ no text). Still owed:
 
 ## Owed: axClaude after the review of 2026-11-27, a question never answered unheard
 
-The review of axClaude's two sources before the release (`docs/axClaude/SPEC.md` D33, "A question answered, and the
-next that reads the same"; `docs/axClaude/stream-mode.md` SM-7.3, SM-7.4). Played on the hidden desktop, without
-NVDA, on 2026-11-27: the stand-in scripts `61-screen-same-question`, `62-stream-answer-bound`, `63-ai-request-waits`
-and `64-interrupted-message-stays`, each of which fails on the code before the repair. Still owed:
+The review of axClaude before the release (`docs/axClaude/SPEC.md` D33, "A question answered, and the next that
+reads the same"; `docs/axClaude/stream-mode.md` SM-7.3, SM-7.4). Played on the hidden desktop, without NVDA, on
+2026-11-27: the stand-in script `62-stream-answer-bound`, which fails on the code before the repair. Still owed:
 
-1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): those four scripts, and that the second of two questions that
-   read the same is heard as "Question" and then the question with the second file, nothing of the first left.
-2. With Claude Code itself: two files written in one reply in `--permission-mode default`, to see that Claude Code
-   draws the second question as the stand-in does (a frame between the two, or the second file's lines in place of
-   the first's); the live scripts were not run after the repair, among them `53-permissions-search` (a search typed
-   out is no longer shown again half typed), `12-questions`, `05-modes`, `08-lifecycle`, `18` and `19` (offers), `52`.
-3. By the maintainer's ear: whether ", and more" after a command's first words is the right length on every answer,
+1. With NVDA listening (`.\nvda-pass.ps1 axClaude`): that script, and that the second of two questions that read the
+   same is heard as "Question" and then the question with the second file, nothing of the first left.
+2. By the maintainer's ear: whether ", and more" after a command's first words is the right length on every answer,
    and whether "Not sent: Claude asks something, and its question opens in a moment" is clear when it comes from a list.
+
+## Owed: Claude goes on by itself, and Done, over the stream
+
+A turn Claude Code begins by itself says "Claude goes on by itself" (`docs/axClaude/SPEC.md` FR-7.3b, the
+maintainer's decision of 2026-11-17), and "Done" comes after the reply (FR-7.2). Heard with NVDA on 2026-11-18 over
+Claude Code's screen; over the stream they are held by `StreamModelTests` (the fixtures `background` and `worker`)
+and no window script plays them. Still owed, by the maintainer's ear, in a day of ordinary use
+(`docs/axClaude/nvda-test-plan.md` section 26, step 19):
+
+1. The line "Claude goes on by itself" when work in the background wakes Claude (a shell or an agent ends and Claude
+   Code starts a turn nobody sent): whether the words are right, whether it comes at the right moment (after the
+   music starts, before the reply) and never in a turn he sent himself, and whether its switch under Options,
+   Announcements is where he would look for it.
+2. "Done" and its chime after the last words of a reply, never before them or in the middle of a reply.
+3. After an interrupt (Ctrl+I) there is no "Done".
+4. axClaude's or axHelp's conversation put away and brought back after a turn ended meanwhile: one "Done" on the way
+   back.
 
 ## Owed: axClaude over the stream, what a tool printed, choosing a conversation, plan approval (2026-11-26)
 
@@ -2248,19 +2055,6 @@ passed with every expected announcement spoken, among the 19 stream scripts (56 
 2. With Claude Code itself: a plan approved with auto mode in a real conversation (the stand-in plays the manual
    approval only), and the list of conversations in a folder with many long sessions.
 
-## Owed: Other in Claude's question, the answer you are on kept, your own words (2026-11-26)
-
-The maintainer's report of 2026-11-26: he chose Other in a question of two answers and heard the first answer named,
-and Claude received it. Repaired the same day (`docs/axClaude/SPEC.md` D33, Answers): a question the window shows
-anew while the user has not answered keeps the answer he is on, and an answer typed out a keystroke at a time counts
-as his doing until its last key has gone (no "Question closed" after his own words). Passing the stand-in window
-script `tests/scripts/axClaude/54-own-words.txt` on the runner's desktop, which failed on the morning's build at the
-list put back on the first answer. Heard with NVDA on 2026-11-26 (c0b2f2c2): `tests/nvda-scripts/axClaude-own-words.txt`
-passed, "Other" spoken at the arrows and after the redraw, "Sent: 3, Other. Your words next", the field by its name,
-the words as sent, the first answer never named; the live script 12 passed on a fresh build. Still owed: whether
-Claude Code 2.1.332 really draws a question anew while it waits (the redraw the stand-in plays is the one window path
-found from Other to the first answer, not yet seen in a recording).
-
 ## Owed: axClaude's questions said once, typing in a question's list, a permission question's core (2026-11-26)
 
 Built on the maintainer's asks of 2026-11-26 (`docs/axClaude/SPEC.md` FR-7.4b and D33, Answers) and passing the unit
@@ -2268,8 +2062,7 @@ tests and the stand-in window scripts 35, 40 to 44 and 50 on the runner's deskto
 the full pass (27581744) and the stream pass (94e87522): the scripts of section 12 and of the stream passed with NVDA
 speaking "Question" and the focus's reading; the live scripts 12, 48 and 49 passed on a fresh build, the key alone
 sent. Still owed, by the maintainer's ear: whether the core makes a permission question's answers too long to move
-through, whether the screen's kind ("Create file", "Bash command") reads well beside the stream's tool name, and
-whether a reply still being read is cut off by "Question" as before. The live script `two-questions` passed the same
+through, and whether a reply still being read is cut off by "Question" as before. The live script `two-questions` passed the same
 day on the hidden desktop.
 
 ## Owed: axTerminal's screen view of a full-screen program, by ear (built 2026-11-25)
@@ -2307,9 +2100,7 @@ and what it still waits on is here, by ear with NVDA:
    2026-11-25; item "of two announcements some tens of milliseconds apart").
 2. axHelp asked what a sound means, how to do a task in two apps, and what an app can do: the answer comes from the
    pages it carries (items "every document that says what axKit does" and "workflows as one source").
-3. axClaude in daily use: a long streaming reply read with NVDA+A from the top; a feedback survey of Claude Code's as
-   a question; in an offered command the copy answer, the concern to its end and the breakdown section; a real
-   /login, its last screen as a list; whether the reading place ever jumps (the time and the line count); speech
+3. axClaude in daily use: a long streaming reply read with NVDA+A from the top; whether the reading place ever jumps (the time and the line count); speech
    order at a turn's end and on the way back from being put away (items "the things only the user's ear can check"
    and "speech order breaks").
 4. The forms (the item "the new forms by ear"): the field first, then the explanation, as a form opens; whether the
@@ -2350,45 +2141,6 @@ where axKit was never installed, after installing it from the Store, by ear with
 3. After the Store installs the next release: Check for updates says the version and does not say GitHub could not
    be reached; axStart's hotkey works without opening another app first.
 
-## Owed: the state from the event core, 2026-11-17 (`docs/axClaude/events-and-grounding.md` EG-6.1 to EG-6.4, WP-A16)
-
-Built and passing: every test, the stand-in script 34, and all 36 scripts of axClaude against Claude Code 2.1.326 on
-the runner's desktop. Whether Claude works now comes from the marks Claude Code writes at a turn's start and end,
-no longer from the spinner on the screen. None of it is heard in the user's own use yet.
-
-By the user's ear, in axClaude over a day of ordinary use:
-
-1. F8, or the status bar, while Claude works through several tool calls: it says working for the whole turn, and no
-   longer goes ready and back in the middle (the old state did so 167 times in 59 turns of 2026-11-16).
-2. The working music, when it is on: it plays for the whole turn without stopping between tool calls.
-3. A message sent while Claude works: "Queued", as before. A message sent in the first moment after an interrupt
-   (Shift+Escape), within about half a second: also "Queued" now, and it goes after the interrupted reply's last rows.
-   Whether that word is right there, or "Sent" would serve better.
-4. Options, Developer, Say the event sources: "Core: in charge of state and Done".
-
-Done from the event core, the same day (EG-5.6, EG-6.5, WP-A17), built and passing the same checks, script 35 and
-the 37 scripts of axClaude against Claude Code 2.1.326. By the user's ear, in the same day of use:
-
-5. "Done" and its chime come after the last words of the reply, never before them or in the middle of a reply
-   (the old rule said Done early in 23 of 59 turns of 2026-11-16).
-6. After an interrupt (Shift+Escape) there is no "Done".
-7. A question of Claude's at a bell is heard as the question, and "Done" comes when the answer has ended the turn.
-8. A feedback survey at a turn's end: "Done" used to come before it by rule; now it comes at the core's moment,
-   usually before. Whether the order is still right when one shows.
-9. axHelp's conversation put away and brought back after a turn ended meanwhile: one "Done" on the way back.
-
-A turn Claude Code begins by itself, the same day (`docs/axClaude/SPEC.md` FR-7.3b, EG-4.6), built and passing every
-test and, on the runner's desktop, the stand-in script 36 with scripts 34 and 35 beside it, each alone; axClaude's
-whole folder of scripts was not run for it. By the user's ear, in the same use:
-
-10. The line "Claude goes on by itself" when work in the background wakes Claude (a shell or an agent ends and
-    Claude Code starts a turn nobody sent): whether the words are right, whether it comes at the right moment (after
-    the music starts, before the reply) and never in a turn he sent himself, and whether its switch under Options,
-    Announcements is where he would look for it.
-
-With NVDA, in a pass: `nvda-test-plan.md` section 25, steps 4, 5 and 6. Heard in the pass of 2026-11-18
-(`axClaude/34`, `35` and `36`, `main` 4830f1f0); what is left above is for the user's ear.
-
 ## Owed: the keys and sounds of 2026-11-16 (Alt+1 to 3, Ctrl+Period, Ctrl+Slash, navigation mode's three sounds; `docs/axKit/SPEC.md` AX-8.13 to AX-8.15)
 
 Built and passing on the runner's desktop, which posts a key's message and plays no sound, so none of this is heard
@@ -2412,7 +2164,8 @@ By the user's ear, in axDown's navigation mode:
 6. A plain key with no command (a letter that is no jump, Space, a digit): the wooden bonk. Chosen by ear the same
    day; owed in the app. Enter, Backspace and Delete keep the edge sound.
 7. In axClaude, with Options, When Claude is done, Louder alert when the window is in the background switched on:
-   go to another program and have Claude offer a command (ask it to offer one through axKit). The alarm of five
+   go to another program and have Claude ask to run a window's command that acts outside that window (ask it to
+   run one through axKit, with AI tools allowed to run commands). The alarm of five
    falling swoops plays and the taskbar button flashes; before 2026-11-16 nothing was heard. The rule is tested in
    code (`AreaChimeTests`); a window behind another cannot be made on the runner's desktop.
 With NVDA, in a pass:
@@ -2492,9 +2245,7 @@ Open GitHub's form, and the GitHub actions of axTask with the user's own token (
 Section 2 step 9 of `docs/axClaude/nvda-test-plan.md`, new with the change: "Sent" then "Conversation cleared" spoken, the
 one System line left, the session name gone from the status bar, the next block "# Input 1" with no blank line above
 it. Built against the `clear` fixture (Claude Code 2.1.319); to be run through `nvda-pass.ps1 axclaude` once a script
-for it exists, and heard by the user in a real session. The same day, section 12 step 4b: one question under
-2.1.319's `Question: Colour` header, named by the question alone and not by the reply's last line (the `one-question`
-fixture); the user heard the fault in a real session, the fix is to be heard the same way.
+for it exists, and heard by the user in a real session.
 
 ## Owed: access layers and consent (the branch `licence`, 2026-10-29, `docs/axKit/SPEC.md` AX-11)
 

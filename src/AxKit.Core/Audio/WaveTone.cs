@@ -54,7 +54,7 @@ public static class WaveTone
     /// <summary>
     /// Swoops, like a small siren: each glides from one pitch to the other in a straight line over
     /// <paramref name="millisecondsEach"/>, faded in and out over three milliseconds, the next following at once.
-    /// Falling swoops sound like an alarm (the command offer's sound, axClaude FR-2.12). The phase is summed sample by
+    /// Falling swoops sound like an alarm (the sound of an AI tool asking to run a command, EventKind.AiAsksToRun). The phase is summed sample by
     /// sample, so that the glide has no step in it.
     /// </summary>
     public static byte[] Swoops(double amplitude, double fromHertz, double toHertz, int millisecondsEach, int count)

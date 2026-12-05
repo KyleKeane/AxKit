@@ -65,7 +65,7 @@ public sealed class AppSettings : ConsoleSettings
     /// <summary>Say "Question closed" when Claude closes what it asked by itself (FR-7.3a).</summary>
     public bool AnnounceQuestionClosed { get; set; } = true;
 
-    /// <summary>Speak Claude's own notices, the bracketed rows such as "[accept edits on]", and "Conversation cleared" (FR-7.3a).</summary>
+    /// <summary>Speak Claude Code's own notes, such as "accept edits on" and "Conversation cleared" (FR-7.3a).</summary>
     public bool AnnounceClaudeNotices { get; set; } = true;
 
     /// <summary>A short sound when work in the background starts and when it ends (FR-7.10): rising for a start, falling for an end.</summary>

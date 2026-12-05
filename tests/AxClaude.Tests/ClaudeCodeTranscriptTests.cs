@@ -6,7 +6,7 @@ namespace AxClaude.Tests;
 
 /// <summary>
 /// Claude Code's session file read through its one place, <see cref="ClaudeCodeTranscript"/>
-/// (docs/axClaude/events-and-grounding.md EG-3.1, EG-3.4, EG-3.5), over the lines written by hand in
+/// (docs/axClaude/stream-mode.md SM-14.1, SM-14.4, SM-14.5), over the lines written by hand in
 /// tests/fixtures/records, whose README says what each file shows. Every text in them is invented; the words
 /// MUST-NOT-BE-READ stand in every line of a kind that is skipped and in every field a kind read must not read.
 /// </summary>
@@ -186,7 +186,7 @@ public sealed class ClaudeCodeTranscriptTests
             line.Entry);
         Assert.True(line.Offset > 0);
 
-        // It is read, and counted as an entry that lacked what the table needs (EG-3.6).
+        // It is read, and counted as an entry that lacked what the table needs (SM-14.6).
         Assert.Equal(RecordLine.Unknown, line.What);
 
         // A queue operation never has a uuid: its local id is no fault.

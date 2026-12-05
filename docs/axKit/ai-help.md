@@ -408,8 +408,8 @@ file of the working folder.
      hand-written line holds at most 112 characters). A screenshot's message: the picture read first;
   3. **every tool** of `McpTools.All`, in its order, each with its own description as the tool gives it, then
      three lines written by hand (`AiToolsRule.Tools`): when to use it, when not, what to say;
-  4. the caution of an offered command and its tool, `axkit_offer_command`, were here until the tool was retired on
-     2026-12-04 (mcp.md section 10); the number is kept so that the items below keep theirs;
+  4. retired (no tool offers the user a command, mcp.md section 10); the number is kept so that the items below keep
+     theirs;
   5. the limits: axClip, axPass and axChatLocal sensitive apps that no tool opens (`Dispatch.SensitiveNames`), read
      only while the user has opened that window to axKit Tools, nothing answers a question a window asks
      the user, a command that acts outside its window asks first, a refused call is not retried another way, no

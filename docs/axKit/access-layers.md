@@ -22,60 +22,39 @@ What every layer shares:
 
 ## axClaude: Claude Code
 
-- The program: Claude Code, the `claude` command, run on a pseudo console in its screen reader mode.
-- Its one place: `src/AxClaude.Core/Transcript/ClaudeCodeTexts.cs` holds every label, row, hint, mark and pattern
-  of Claude Code's screen, with the version or fixture that shows each. `SlashCommands.All` is the table of the slash
-  command names. `src/AxClaude.Core/ClaudeCodeSettings.cs` is the table of Claude Code's settings the menus offer
-  (docs/axClaude/SPEC.md FR-14), with the Claude Code version it was checked against, and the one change of Claude
-  Code's user settings file. `src/AxClaude.Core/Pty/ClaudeLauncher.cs` builds the command line and the environment, and
-  `src/AxKit.Core/ClaudeCodeProgram.cs` finds the program.
-- What is read and how: screen text. The byte stream goes through the bundle's parser and screen into lines, and
-  `SessionModel`, `LineClassifier`, `QuestionReader`, `ScreenReader`, `ScreenActions` and `SurveyReader` recognise
-  rows by the texts of the table.
-- What guards it: the recordings under `tests/fixtures` with their expected transcripts, replayed whole and chunk by
-  chunk; `ClaudeCodeTextsTests`, which fails on a watched text outside the table; the check scripts in
-  `tests/scripts/axClaude`. `docs/axClaude/claude-screens.md` is the catalogue of the screens in prose.
-- Still outside the table: the key sequences sent to Claude Code (`ScreenReader` for a hint row's keys, the window's
-  menus), and the session presets of the window, which name command line options. They are few and sit next to the
-  commands that send them. The F1 text names Claude's labels for the user and is allowed by name in the test.
-- Two more places since 2026-11-15, for what the screen cannot say (`docs/axClaude/events-and-grounding.md`):
-  `src/AxClaude.Core/Hooks/ClaudeCodeHooks.cs`, the events of Claude Code's hooks, and
-  `src/AxClaude.Core/Record/ClaudeCodeTranscript.cs`, the session file Claude Code keeps for a conversation.
-- What is read from the hooks and how, while the user has Options, Developer, Events from Claude Code's hooks turned on (off at first): eight kinds of events, the table `ClaudeCodeHooks.Events` with the Claude Code
-  version each was verified with. The window passes axKit's own settings file with each start (`--settings`,
-  `ClaudeCodeHooks.SettingsText`), only to a Claude Code at least as new as the table (`Supports`), since an event
-  name Claude Code does not know stops its start with a question. Claude Code starts `AxKit.exe hook` for an event
-  and writes the event as JSON to its standard input; the verb (`HookRelay`) passes the bytes unread through the
-  window's pipe (`HookFrame`; the window's end is `HookChannel` in `src/AxClaude/MainForm.Hooks.cs`), and
-  `ClaudeCodeHooks.Parse` reads the event's name and the few fields of that kind, nothing else, down to the neutral
-  `HookEvent`. Claude Code does not wait for these hooks, but for the one of the session's end, so an event reaches
-  the window a few hundred milliseconds after the moment it reports, after the turn's marks in the console stream.
-- A further place since 2026-11-17, used by no window yet (`docs/axClaude/stream-mode.md`):
-  `src/AxClaude.Core/Streaming/ClaudeCodeStream.cs`, Claude Code's non-interactive stream: the options that start
-  it, the lines a host writes, each line of its output read down, and what its permission tool is called with. Beside
-  it, neutral towards Claude Code's words: `StreamModel` (the conversation and the facts from those lines, built
-  from the recordings in `tests/fixtures/streams`), `StreamHost` (the process over its pipes) and `AskRelay`, the
-  verb `AxKit.exe ask`, which Claude Code starts as its permission tool and which passes each question to the
-  window's pipe and the answer back (`HookFrame` carries both). The check for a new Claude Code is the probe
-  (`tools/ClaudeProbe stream`, run by `tools\upstream.ps1 -Verify claude`), and a behaviour the model must follow is
-  recorded first (`--record`).
-- What is read from the session file and how: its lines, one JSON object each, in file order, in memory only.
-  `ClaudeCodeTranscript` knows where the file lies (`ProjectsFolders`, `IsSessionFile`), reads a line down to the
-  neutral `RecordEntry` by its type, before any text of a kind it does not need becomes a string (`Parse`), and makes
-  a reply's key as the screen would show it (`ScreenKey`).
-- What guards the two: the timeline fixtures under `tests/fixtures/timelines` (the console stream, the events and the
-  session file's entries of scratch sessions on one clock, made through the whitelist of `tools/ClaudeProbe`) with
-  the replayer that feeds them through the window's own code, and the entries under `tests/fixtures/records`;
-  `ClaudeCodeHooksTests` and `ClaudeCodeTranscriptTests`; `ClaudeCodePlacesTests`, which fails when an event name or
-  a field name of the session file stands in a string outside the two places; and the script
-  `tests/scripts/axClaude/31-hooks-live.txt`, which starts the installed Claude Code with the hooks' file and fails on
-  a "Settings Warning" or when no event arrives (`tools/upstream.ps1 -Verify` runs it; `30-hooks-stand-in.txt` checks
-  the window's side without Claude Code).
-- Neutral, with no word of Claude Code's: `HookFrame`, `HookRelay`, `HookEvent`, `HookChannel`, `RecordEntry`,
-  `RecordTail`, `RecordFinder`, and the core that takes both as plain records (`SessionFlow`, `FlowFeed`,
-  `SourceHealth`). A second agent program supplies a place of its own for its events and one for its record, mapped
-  to the same records, or nothing where it has none; the neutral pieces move to a shared project on that second use,
-  unchanged, one for each commit (rule 4).
+- The program: Claude Code, the `claude` command, run over its non-interactive stream: its standard input and output
+  on pipes, one JSON object a line (`docs/axClaude/stream-mode.md`).
+- Its places: `src/AxClaude.Core/Streaming/ClaudeCodeStream.cs`, the stream: the options that start it, the lines a
+  host writes, each line of its output read down, and what its permission tool is called with.
+  `src/AxClaude.Core/Transcript/ClaudeCodeTexts.cs` holds Claude Code's own words that the conversation writes or
+  compares: the labels of its lines, the words of a question's answers, the row that asks for the user's own words.
+  `SlashCommands.All` is the table of the slash command names. `src/AxClaude.Core/ClaudeCodeSettings.cs` is the table
+  of Claude Code's settings the menus offer (docs/axClaude/SPEC.md FR-14), with the Claude Code version it was checked
+  against. `src/AxClaude.Core/Pty/ClaudeLauncher.cs` builds the command line and the environment, and
+  `src/AxKit.Core/ClaudeCodeProgram.cs` finds the program. `src/AxClaude.Core/Record/ClaudeCodeTranscript.cs` is the
+  session file Claude Code keeps for a conversation (`stream-mode.md` section 14).
+- What is read and how: the stream's lines, each read down by `ClaudeCodeStream` to records of axKit's own, from
+  which `StreamModel` builds the conversation and the facts (working or not, what is asked, what waits, the work in
+  the background); `StreamHost` runs the process over its pipes. A question Claude Code asks goes through its
+  permission tool, `AxKit.exe ask` (`AskRelay`), which passes the question to the window's pipe and the answer back
+  (`HookFrame` carries both). The session file is read only for a conversation taken up again: its lines, one JSON
+  object each, in file order, in memory only. `ClaudeCodeTranscript` knows where the file lies (`ProjectsFolders`,
+  `IsSessionFile`) and reads a line down to the neutral `RecordEntry` by its type, before any text of a kind it does
+  not need becomes a string (`Parse`).
+- What guards it: the recordings under `tests/fixtures/streams`, replayed through the model (`StreamModelTests`), and
+  the entries under `tests/fixtures/records`; `ClaudeCodeStreamTests`, `ClaudeCodeTranscriptTests`,
+  `ClaudeCodeTextsTests`, which fails on a watched text outside its table, and `ClaudeCodePlacesTests`, which fails
+  when a field name of the stream or the session file stands in a string outside its place; the check scripts in
+  `tests/scripts/axClaude` on the stand-in (`AxAutomate standin --stream`). The check for a new Claude Code is the
+  probe (`tools/ClaudeProbe stream`, run by `tools\upstream.ps1 -Verify claude`), and a behaviour the model must
+  follow is recorded first (`--record`).
+- Still outside the tables: the session presets of the window, which name command line options. They are few and sit
+  next to the commands that send them. The F1 text names Claude's labels for the user and is allowed by name in the
+  test.
+- Neutral, with no word of Claude Code's: `StreamModel`, `StreamHost`, `AskRelay`, `HookFrame`, `RecordEntry` and
+  `RecordTail`. A second agent program supplies places of its own for its stream and its record, mapped to the same
+  records, or nothing where it has none; the neutral pieces move to a shared project on that second use, unchanged,
+  one for each commit (rule 4).
 
 ## axGIT: Git
 

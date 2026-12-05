@@ -1,10 +1,9 @@
 # Workflow: Take a conversation of Claude Code's stream up again, with Claude Code itself
 # Needs: Claude Code signed in, the network and a live model (Haiku): a step that waits for Claude's words can fail when the model words it differently.
-# axClaude, docs/axClaude/stream-mode.md SM-8.1 to SM-8.3 (stage 6, 2026-11-25). Measured with Claude Code 2.1.332: the
-# stream writes nothing of a conversation it takes up. So a window the stream feeds keeps its session for the folder,
-# names the folder's newest session and shows its earlier part from the session's file. Each window passes --continue
-# after "--", as a start without arguments does. Until 2026-12-04 a window the screen fed took the conversation up in
-# between.
+# axClaude, docs/axClaude/stream-mode.md SM-8.1 and SM-8.2 (stage 6, 2026-11-25). Measured with Claude Code 2.1.332:
+# the stream writes nothing of a conversation it takes up. So a window names the folder's newest session and shows
+# its earlier part from the session's file. Each window passes --continue after "--", as a start without arguments
+# does.
 file home\AxKit\axClaude.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir hand

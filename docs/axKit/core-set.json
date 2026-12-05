@@ -12,7 +12,7 @@
         { "words": "Go on after the interrupt", "script": "tests/scripts/axClaude/43-stream-interrupt.txt", "goal": "Go on after the interrupt", "live": false },
         { "words": "Clear the conversation and send a message (the script's check after it: Tab out and back, and type)", "script": "tests/scripts/axClaude/86-stream-clear-and-go-on.txt", "goal": "Clear the conversation and go on", "live": false },
         { "words": "Compact the conversation and send a message", "script": "tests/scripts/axClaude/86-stream-clear-and-go-on.txt", "goal": "Compact the conversation and go on", "live": false },
-        { "words": "Run a command that only prints, then send a message", "script": "tests/scripts/axClaude/88-stream-screen-switches.txt", "goal": "Run a command the stream lists that prints its words, and go on", "live": false },
+        { "words": "Run a command that only prints, then send a message", "script": "tests/scripts/axClaude/88-stream-background-and-commands.txt", "goal": "Run a command the stream lists that prints its words, and go on", "live": false },
         { "words": "Start a new session", "script": "tests/scripts/axClaude/37-stream-turn.txt", "goal": "Start a new session and send a message", "live": false },
         { "words": "Close the window and take the conversation up again", "script": "tests/scripts/axClaude/51-stream-older.txt", "goal": "Go on with the conversation", "live": false },
         { "words": "Start Claude Code itself in a folder with a slow start hook", "script": "tests/scripts/axClaude/89-stream-live-core.txt", "goal": "Start Claude Code in a folder with a slow start hook and hear Ready", "live": true },

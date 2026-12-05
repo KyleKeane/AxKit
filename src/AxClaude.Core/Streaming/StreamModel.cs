@@ -767,7 +767,7 @@ public sealed class StreamModel : LineStore
         var lines = part.Text.Replace("\r\n", "\n").Split('\n');
         if (part.Error)
         {
-            // An error is the turn's answer: the response has started with it, as the screen's error row starts one.
+            // An error is the turn's answer: the response has started with it.
             Respond();
             Add(LineKind.Error, ClaudeCodeTexts.ErrorLabel, lines);
             AskSignInWhenNamed(part.Text);

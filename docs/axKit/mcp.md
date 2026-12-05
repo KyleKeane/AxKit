@@ -434,7 +434,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   was found.
 - MC-6.9 **Given to every conversation by itself** (2026-11-15 for axHelp's conversation, `docs/axHelp/SPEC.md`
   HE-2.8, HE-D10, then by the option `--ai-tools`; every axClaude window since 2026-11-26, the option accepted and
-  changing nothing). Every axClaude window, screen and stream alike (axClaude FR-9.7), gives its Claude Code this very
+  changing nothing). Every axClaude window (axClaude FR-9.7) gives its Claude Code this very
   `AxKit.exe` as the server `axkit` at every start, **only while any standard app's read of axKit Tools is on**
   (`McpAccess.AnyRead`; until 2026-12-03 while Let AI tools read and open axKit was on), and not
   when the user's own Claude Code configuration names `axkit` already (MC-6.8: that entry gives the same tools, and
@@ -518,17 +518,15 @@ when he works himself: every door below passes his own work unchanged, and the t
     Code's permission request, a plan, a question of Claude's own, and the no of an interrupt on one) is refused in
     every run through the tools, allowed or not: "Not done: what a program asks the user is answered by the user,
     never through axKit Tools." (`ToolDoor.QuestionCheck`, at the head of axClaude's `StreamAnswer` and
-    `StreamAnswered`; the second look at c48220bd, L1; and, while Claude Code waits on a question, on either source, at
-    the head of `SendAnswer`, `SendEscape`, `Interrupt`, `SendKey` and `SendInput`; the look at 6da8155d, L6.) Since
+    `StreamAnswered`; the second look at c48220bd, L1; and, while Claude Code waits on a question, at the head of
+    `SendAnswer`, `SendEscape`, `Interrupt` and `SendInput`; the look at 6da8155d, L6.) Since
     round 2 the program's question counts for the gate as the window asking (`AxKitForm.ProgramAsks`, axClaude's:
-    a question the model read, or one on the screen not yet put to the user; axTerminal's: while a command runs, its
+    a question the model read; axTerminal's: while a command runs, its
     cursor row ends like a question, by the heuristic of AT-5.4's "Asks:", a colon, a question mark, a closing bracket
     or parenthesis, whatever the setting that says it and without its two quiet seconds; a heuristic: a prompt that
     ends otherwise is not seen, a row that only looks like one holds the tools back while it stands, and a shell
     without marks never says that a command runs; the closing look at d24044ba, L3), so no tool's run goes on under it, and
-    `SendInput` asks the door in that case too: until then an empty Send while Claude Code's question stood on the
-    screen and had not yet reached the control area sent a bare Enter, which Claude Code takes as the answer it
-    starts on. The tool reads: "The program in this window waits on the user's answer to a question of its own:
+    `SendInput` asks the door in that case too. The tool reads: "The program in this window waits on the user's answer to a question of its own:
     commands run once the user has answered it, and AI tools never answer it."
   - *What passes every door*, each with its reason, and nothing else (`ToolDoor.Exceptions`): an item's edit in an item
     window, which Ctrl+Z undoes, and `axkit_task_add`; the log; the log of events; the AI tools' own log; a window's
@@ -653,10 +651,9 @@ when he works himself: every door below passes his own work unchanged, and the t
   notice, <title>: commands run once the user has answered it, and AI tools never answer it"), and so while the list of an act command's question (below) waits for the user's answer, over the window or in its place at the bottom, which the gate takes for a notice (`AxKitForm.McpGateState`, 2026-11-27: until then further runs went on in the window under the question; "The window asks the user about a command an AI tool asked to run: commands run once the user has answered it, and AI tools never answer it", `McpRun.RequestWaits`; axClaude's own line of offers, which shows such a request in its control area by its own code, reports its list the same way, `AxKitForm.OfferedRequestShownIn`, since the review of that day), and while the window's key test runs (bundle AX-8.12, 2026-11-15: the user is trying keys and nothing is carried out, "The window is in its key test: ... Commands run once the user has ended it"; Test a key itself is act, so it is asked of the user); a command that asks
   (delete, discard, close with changes, New folder's name) shows its question as for the user and the answer says the
   window asks it. A command marked **act** (app-kit's mark, MC-3.1: it deletes, moves, sends, starts or ends
-  something outside the window) is asked of the user first, in the window, **through the interface the offered
-  command had** (MC-9.4, retired on 2026-12-04, section 10; the user's decision of 2026-11-13, after answering two such
-  questions as notices: the two kinds of request were alike and were answered alike). It is a list answered with the arrows, so that Tab keeps its one meaning,
-  the move between a window's sections: the offer's chime (`Sounds.Offer`), a name that starts with "Command offer"
+  something outside the window) is asked of the user first, in the window (the user's decision of 2026-11-13). It is a
+  list answered with the arrows, so that Tab keeps its one meaning,
+  the move between a window's sections: the chime of the kind `ai-asks-to-run` (`Sounds.Offer`), a name that starts with "Command offer"
   and names who asks, the command with its menus, what it would act on and that an AI asks ("Command offer. Claude
   asks to run this window's command Open (Operations) on report.pdf in files. Asked by Claude, an AI: read the
   explanation before you allow it"), and three answers: **Explain this command**, where the list starts, which opens
@@ -959,17 +956,13 @@ to reverse:
 - MC-D16 **The newest axTask window answers**, as a drafted report opens in the newest window; no window id argument in this
   version, since every axTask window reaches the same lists unless their settings differ.
 
-## 10. A command offered to the user (2026-11-13; retired 2026-12-04), and a drafted report
+## 10. No command offered to the user, and a drafted report
 
-From 2026-11-13 an AI tool could offer the user a shell command to run themselves, `axkit_offer_command`: axClaude
-asked in its control area, "Command offer: it runs on your computer, outside axKit", and sent the command to Claude
-Code's screen as a `!` line on Yes (MC-9.1 to MC-9.10). Over Claude Code's stream, axClaude's one source since
-2026-12-04, no `!` line can be sent, so every call was refused; the maintainer retired the tool the same day. No client
-is told of it any more, in the tools list or the server's instructions, and a call of its name is answered as a call of
-any tool that does not exist (the broker's "No tool ...", `McpTests`). Its question, its explanation, its caution and
-its event kind went with it; git keeps MC-9.1 to MC-9.10. An AI tool's request to run a command of a window (MC-7.3)
-stays, with the interface it shared with the offer: the list in the control area that starts on Explain, the chime,
-the "Command offer" label (`McpRun.Label`), the caution and the gate.
+No AI tool offers the user a command to run on the computer outside axKit. The name of the retired tool,
+`axkit_offer_command`, is in no tools list and no instructions of the server, and a call of it is answered as a call
+of any tool that does not exist (the broker's "No tool ...", `McpTests`). MC-9.1 to MC-9.10 are retired; git keeps
+them. An AI tool's request to run a command of a window is MC-7.3: the list in the control area that starts on
+Explain, the chime, the "Command offer" label (`McpRun.Label`), the caution and the gate.
 
 - MC-9.11 **A report drafted by an AI tool** (`axkit_draft_report`, 2026-11-24; the maintainer's request through axHelp:
   an AI tool may draft a Send a report submission and show it for review before anything is sent, the review every
@@ -991,18 +984,18 @@ the "Command offer" label (`McpRun.Label`), the caution and the gate.
 
 Decisions:
 
-- MC-D17 to MC-D21 were the offered command's (a tool call and never a marker in Claude's text; the control area and
-  not a notice; the `!` line and not a process of axKit's; the first answer explains; a concern through Claude Code's
-  own feedback) and were retired with it on 2026-12-04. The control area and the first answer that explains hold for
-  an AI tool's request to run a window command (MC-7.3).
+- MC-D17 to MC-D21 are retired with the offered command. The control area and the first answer that explains hold
+  for an AI tool's request to run a window command (MC-7.3).
 - MC-D22 **One point of control, and the reach said first** (the user's decision of 2026-11-13: "a single point of
   control", to "help the user know when something will break out of the sandbox of a window"). What an AI tool can
-  cause in axKit has two reaches, and each has one treatment. **Inside the window** (a command marked read, open or
-  change, `axkit_window_run`): it runs without a question and the window says it, "Claude ran Word wrap". **Outside
-  the window** (a command marked act, `axkit_window_run`): asked first (MC-7.3), its name starting with the label and
+  cause in axKit has two reaches, and each has one treatment. **Inside the window** (a command marked read or change,
+  `axkit_window_run`): it runs without a question and the window says it, "Claude ran Word wrap"; a command marked
+  open asks first, naming the command, its text and the app (MC-7.0, the gate). **Outside the window** (a command
+  marked act, `axkit_window_run`): asked first (MC-7.3), its name starting with the label and
   the reach from one place in the code (`McpRun.Start`, `ReachWindow`): "Command offer: it acts outside this window".
-  The explanation has a section "How far it reaches" right after "Read this first". A third reach, on the computer
-  outside axKit, was the offered command's, retired on 2026-12-04. There is no other way for an AI tool to make
+  The explanation has a section "How far it reaches" right after "Read this first". No AI tool gives the user a shell
+  command to run, and none runs one itself: the widest reach is a window's own command marked act, asked first
+  (MC-7.3). There is no other way for an AI tool to make
   something happen: the tools that only read never ask, and the typed data tools (MC-8) change one list's item inside
   its window and say so. A new tool that acts states its reach here and uses the same interface.
 

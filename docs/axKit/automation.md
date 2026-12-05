@@ -12,9 +12,7 @@ Three tiers, each usable alone.
 Claude Code's non-interactive stream, which axClaude reads, is measured without windows by `tools/ClaudeProbe stream`
 (`commands.md`; its `README.md`): a set of cases played against the installed Claude Code, each a process of its own.
 The model is chosen on Claude's command line (`--model haiku`), never with `/model`, which saves the choice as the
-user's default for every session. Until 2026-12-04 `tools/QaRun` (built 2026-10-23) ran several sessions of Claude
-Code's screen at once through the app's console pieces; it found on its first day that Claude dropped an early Enter
-(axClaude FR-2.1), and it went with the screen.
+user's default for every session.
 
 ## 2. The windows driven from inside: the automation channel
 
@@ -132,7 +130,7 @@ including while the user works, because nothing takes the foreground.
   windows), and Windows removes it when the process ends. It fails safe: in a run, a window without the mark is never
   listed, messaged or closed, and a hand-over from a process without it is refused by the window it reaches. Outside a
   run nothing is asked and nothing changes. On the run's own desktop the windows were the run's anyway; the rule is
-  for the NVDA tier, on the user's desktop, where `axClaude/13-axkit-menu`'s Close all windows posted the close
+  for the NVDA tier, on the user's desktop, where an axKit menu script's Close all windows (axClaude's, since deleted) posted the close
   command to the user's own axClaude window (it only asked "Close axClaude?" because Claude was working; an idle
   window would have closed). `WindowReachTests` fails when another file of `src` finds windows or processes by name
   itself. Not covered, by choice: axProcess lists every process of the computer, as it is for (its scripts end only
@@ -430,13 +428,11 @@ command's last line, two undo steps for Format, axPreview's size in whole megaby
 a clear and Go to time closing on a wrong time, and in axClaude the banner shown twice and the refused Enter of
 Claude's first seconds. They also found plan steps the apps had outgrown, corrected in the plans.
 
-### The stand-in of Claude Code (2026-11-15; the stream's alone since 2026-12-04)
+### The stand-in of Claude Code
 
 For axClaude's scripts: a mode of the runner itself, `tools/AxAutomate/StreamStandIn.cs`, whose header is its manual,
 which plays a recording of Claude Code's stream to the window (below, "The stand-in of the stream"). It needs no
-Claude Code, no network and no model. Its first mode, `StandIn.cs` (`docs/axClaude/events-and-grounding.md` EG-11.3),
-which played a scenario of Claude Code's screen in the window's pseudo console (frames, the turn's marks, bells,
-session file entries and hooks), went with the screen on 2026-12-04; git keeps it.
+Claude Code, no network and no model.
 
 - **`AXKIT_STANDIN`.** The runner puts its own program's path into this variable as it starts (`Program.Main`), so
   every window of the run, and the cmd.exe and the stand-in under them, inherit it. A script's `claude.cmd` is one
@@ -459,10 +455,9 @@ session file entries and hooks), went with the screen on 2026-12-04; git keeps i
   `--claude`, and a `run` step that names Claude Code or axKit as a program (the words split as cmd.exe runs them,
   quoted commands, carets, a path's file name without its extension, npm's package, and the text of a file the
   script wrote), fail the build before a run.
-- **The stand-in of the stream** (2026-11-17, `docs/axClaude/stream-mode.md` SM-10.2; `tools/AxAutomate/StreamStandIn.cs`,
-  whose header is its manual): for a window the stream feeds, the stand-in is a process of lines, as Claude Code is
-  with its stream options. A script's `claude.cmd` is `@"%AXKIT_STANDIN%" standin --stream <case> %*`, and the window
-  is started with `--source stream`. With `--session <record>` after the case, the stand-in first writes
+- **The stand-in of the stream** (`docs/axClaude/stream-mode.md` SM-10.2; `tools/AxAutomate/StreamStandIn.cs`,
+  whose header is its manual): the stand-in is a process of lines, as Claude Code is with its stream options. A
+  script's `claude.cmd` is `@"%AXKIT_STANDIN%" standin --stream <case> %*`. With `--session <record>` after the case, the stand-in first writes
   `tests/fixtures/records/<record>.jsonl` as its conversation's session file where Claude Code keeps it, under a
   `CLAUDE_CONFIG_DIR` inside the run's folder that the `claude.cmd` sets, so that a window started there after it takes
   that conversation up (2026-11-25, script 51); `--session a,b` writes several, each a session of its own, the last
@@ -768,13 +763,6 @@ in daily work. The upstream watch lets the assistant notice first. It has no sid
   copy of the last commit, removed afterwards; the record and the probe's shape file,
   `docs/axClaude/stream-shape.json`, are written into this checkout, never into the copy, where the shape file went
   with the copy until then.
-- **Claude Code's hooks** (2026-11-15, `docs/axClaude/events-and-grounding.md` EG-2.4, EG-11.5):
-  `tests/scripts/axClaude/31-hooks-live.txt` is the check of the hooks' start for a new Claude Code; it is not in
-  axClaude's core set, which `-Verify` runs in place of that folder, so it runs by hand. It starts the installed Claude Code with axKit's own settings file and one
-  turn, and fails when Claude Code asks its "Settings Warning" question (an event name it no longer knows), when the
-  file was not passed, or when no event has arrived after the turn. The place to adjust then is
-  `src/AxClaude.Core/Hooks/ClaudeCodeHooks.cs`: the events' table with the version each event was verified with.
-  `30-hooks-stand-in.txt` checks the window's side without Claude Code, with the stand-in of section 2.
 
 Windows' own programs change with Windows' monthly updates, so Command Prompt and Windows PowerShell are "changed"
 about once a month; their check is axTerminal's, run once for all the shells.

@@ -89,8 +89,7 @@ agreement (AX-11.4) asked the first time.
   and the caret are where they were ("alt+tab back to it holds his position"). When no such window exists, a new
   axClaude window is started, `AxKit.exe claude <working folder> --title axHelp --model <model> --hide-on-close`
   (`HelpSettings.ConversationArguments`; the AI tools need no option, HE-2.8; no source, so the conversation is fed as
-  every axClaude window is, Claude Code's stream unless the user chose the screen, docs/axClaude/stream-mode.md
-  SM-9.5), which continues the folder's last conversation (axClaude FR-9.1). Just before the start axHelp trusts the
+  every axClaude window is, by Claude Code's stream, docs/axClaude/stream-mode.md SM-9.5), which continues the folder's last conversation (axClaude FR-9.1). Just before the start axHelp trusts the
   working folder for Claude Code (`FolderTrust`, an agreement of axClaude's in the consent file, stream-mode.md SM-7.1),
   so that the stream's question about the folder never waits in a hidden window; the folder is axHelp's own, and its
   files that Claude Code would obey are checked first (HE-2.9). axHelp
@@ -204,8 +203,7 @@ agreement (AX-11.4) asked the first time.
     (`ai-help.md` AH-8, `AxKit.Core/Ai/AiToolsRule`), written and kept current with the guides (HE-2.6: the same
     marker, the same list of files, never a file of the user's). It says what the tools are for and that the user
     hears every action; the language rules, what the user is likely to say and which tool or guide answers it; each
-    tool with its own description from `McpTools`, when to use it, when not, and what to say before and after (the
-    caution of an offered command in `AiCaution`'s words was there until that tool was retired on 2026-12-04); the limits (axPass, axClip and axChatLocal never readable, no answer to
+    tool with its own description from `McpTools`, when to use it, when not, and what to say before and after; the limits (axPass, axClip and axChatLocal never readable, no answer to
     a window's question, a refused call never retried another way); and what to say when the tools are not there.
     It is written whether the tools are on or off, so that Claude can say where they are turned on. A new folder's
     CLAUDE.md points at the rules (`WorkingFolderFiles.Instructions`); an existing one is never edited.
@@ -353,9 +351,10 @@ names them all (`HelpText.Shortcuts`).
   (c) Nothing new, relying on Add axKit to Claude Code (MC-6.8, `claude mcp add --scope user`), which does make the
   tools available in every folder, the working folder included (checked 2026-11-15: a session in another folder had
   them). It stays as it is for the user's other Claude Code sessions, but it is not enough for axHelp: a user who
-  chose Turn on only has no entry; the entry names the program file of the day it was made, and a broker reads only
-  the windows of its own program file (MC-6.3), so an entry of another copy (a development build beside the Store's)
-  sees no window and cannot offer a command (MC-9.2). The server on the command line has the same name, `axkit`, as
+  chose Turn on only has no entry; the entry names the program file of the day it was made, whose broker is started.
+  A broker reads the windows of every AxKit.exe of this account that is not a test run's (MC-6.3), so an entry of
+  another copy (a development build beside the Store's) reaches this window too, and fails only when its program file
+  is gone. The server on the command line has the same name, `axkit`, as
   that entry, so that the tools' names are the same either way and Claude Code can hold one axKit server: its
   documentation says of the scopes that "Claude Code matches duplicates ... by name" and "connects to it once"; it
   does not say so of a server given on the command line beside a user-scope entry of the same name, which is owed a
@@ -384,6 +383,6 @@ tools are off);
 `tests/scripts/axHelp` (`01-start.txt` opens axHelp to axKit Tools and checks the rule file and the config file; the window, the conversation brought up from it and from a picture start, against the real
 axClaude with Haiku; `02-hide-and-show.txt`: closing hides, the same window comes back with the focus in the message
 field, coming back otherwise keeps the focus, Quit axHelp ends a hidden conversation); the hidden start itself is
-`tests/scripts/axClaude/20-hide-on-close.txt`, and its conditions `HelpTests`: no script starts axHelp hidden, since
+`tests/scripts/axClaude/90-stream-hidden-window.txt`, and its conditions `HelpTests`: no script starts axHelp hidden, since
 a hidden hotkey window has no automation channel; the NVDA test plan `docs/axHelp/nvda-test-plan.md`, whose real conversation and screenshots are
 the user's by ear, with the test pictures of `tests/fixtures/pictures`.

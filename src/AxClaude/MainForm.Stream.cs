@@ -524,9 +524,9 @@ internal sealed partial class MainForm
             return;
         }
 
-        // FR-9.7 (docs/axKit/mcp.md MC-6.9): axKit's AI tools, as with the screen, by their file beside the relay's,
+        // FR-9.7 (docs/axKit/mcp.md MC-6.9): axKit's AI tools, by their file beside the relay's,
         // in every window while the user has them on, unless the user's own Claude Code configuration names the
-        // server already (AiToolsArguments decides, as for the screen). A line cmd.exe would refuse because
+        // server already (AiToolsArguments decides). A line cmd.exe would refuse because
         // of the file's path starts without the tools rather than not at all.
         var toolsFile = AiToolsArguments().Count > 0 ? AppPaths.McpClaudeConfigFile : null;
         var line = ClaudeLauncher.BuildCommandLine(claude, ClaudeCodeStream.StartArguments(AppPaths.ClaudeAskFile, AskRelay.ToolName, _options.Model, arguments, toolsFile));
@@ -693,7 +693,7 @@ internal sealed partial class MainForm
     // ---- what the window sends over the stream (SM-5): one method for each of the window's ways to write ----
 
     /// <summary>
-    /// What a command, key or typed command of Claude Code's screen alone says over the stream when axKit has no way of
+    /// What a slash command Claude Code has only in its interactive mode says over the stream when axKit has no way of
     /// its own for it (SM-5.7, SM-5.8): one sentence, the same for all, "/hooks is not yet supported in axKit".
     /// </summary>
     private void SayNotWithStream(string item) => Announce(EventKind.NotWithSource, $"{item} is not yet supported in axKit", true);

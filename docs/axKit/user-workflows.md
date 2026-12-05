@@ -474,8 +474,7 @@ where a step is a command the tools may run (WF-9), and the existing scripts mov
     run's folder is named by what it is, "the folder notes" or "the file find.md" (a name with an extension is a
     file), and the run's folder itself is "the test folder". The options a person gives are in words, each after a
     comma: `--add` "added to the list", `--new` "in a new window", `--title <text>` "titled <text>",
-    `--hide-on-close` "hiding when it is closed", `--hidden` "hidden", `--source stream` "fed by Claude Code's
-    stream" (`--source screen`, the default, has none), `--continue` after the `--` "taking up the last
+    `--hide-on-close` "hiding when it is closed", `--hidden` "hidden", `--continue` after the `--` "taking up the last
     conversation", `--command` and what follows it "handed the command <it>"; `--launcher` is said in the opening,
     "Open axTemplate's launcher." So: "Open axMedia with the folder ch, added to the list.", "Open axPreview with
     the file README.md, in a new window." Any other argument stands as the script has it. `StepText.Sentence`

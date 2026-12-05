@@ -1,10 +1,10 @@
 # Workflow: Hear what runs in the background over Claude Code's stream
 # Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
-# axClaude, docs/axClaude/stream-mode.md SM-3.6 and SPEC.md's list of the stream's commands: F8 says the number of
-# things the stream names running in the background (a shell's description is not said over the stream). Each check
-# starts and ends at rest. The settings name no reply speech, so a reply is spoken as on a new install (until
-# 2026-12-04 script 47 held that over the screen). The recording is written by hand: a turn that leaves one shell
-# running until the next message, which goes and is answered.
+# axClaude, docs/axClaude/stream-mode.md SM-4.8 and SPEC.md's list of the stream's commands: F8 says the number of
+# things the stream names running in the background (a shell's description is not said over the stream), and a
+# command the stream lists that only prints its words is answered in the conversation. Each check starts and ends at
+# rest. The settings name no reply speech, so a reply is spoken as on a new install. The recording is written by
+# hand: a turn that leaves one shell running until the next message, which goes and is answered.
 file home\AxKit\axClaude.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"soundOnBackgroundWork":false,"backgroundPulse":false}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st

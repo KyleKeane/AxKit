@@ -10,7 +10,7 @@ From AxClaude.Core on their second use, axTerminal (2026-10-18; docs/axTerminal/
   2026-11-27, L7); `AxKit.Forms/ConsoleForm` only does what it says.
 - `Vt/VtParser`: byte stream to print, control, CSI and OSC, written into the `Screen` it is given. `Vt/Wcwidth`.
 - `Vt/Screen`: cells, cursor, scroll region; rows carry their transcript `Line`, found again by identity with `RowOf`
-  and made ahead of text with `EnsureLine`; `PullRowText` at a frame's end; `DetachRows` (since 2026-11-28 with one row that may keep its cells, axClaude's prompt row after /clear, which `UnlinedText` reads until a line is made for it) commits every row's line and
+  and made ahead of text with `EnsureLine`; `PullRowText` at a frame's end; `DetachRows` (with one row that may keep its cells, which `UnlinedText` reads until a line is made for it; made for axClaude's prompt row after /clear, which went with the screen, and passed by no caller now) commits every row's line and
   blanks the rows; events for the frame end, the bell, the title, the cursor homed, the screen erased or reset.
   Since 2026-11-25 (docs/axTerminal/SPEC.md AT-9.8) the alternate screen (`?1049`, `?1047`, `?47`) is a second set
   of rows with no lines: `Alternate`, `AlternateChangedSinceFrameEnd` (only with `KeepsAlternateApart`, which axTerminal's model turns on for its screen view, AT-9.9, and off by default, so that a full-screen program is never hidden where nothing shows the page); while it is in use nothing reaches the

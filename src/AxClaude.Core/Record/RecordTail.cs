@@ -4,7 +4,7 @@ namespace AxClaude.Core.Record;
 /// A program's reader of one line of its record, without its line end (for Claude Code,
 /// <c>ClaudeCodeTranscript.Parse</c>, passed as a method group): the entry, or null for a line of a kind not read and
 /// for one that is no JSON object, and in <paramref name="what"/> which of those the line was, for the counters and
-/// the stop rules of <see cref="RecordTail"/> (docs/axClaude/events-and-grounding.md EG-3.6). <paramref name="offset"/>
+/// the stop rules of <see cref="RecordTail"/> (docs/axClaude/stream-mode.md SM-14.6). <paramref name="offset"/>
 /// is the line's place in the file, from which an entry without an id of its own gets one.
 /// </summary>
 public delegate RecordEntry? RecordLineParser(ReadOnlySpan<byte> line, long offset, out RecordLine what);
@@ -22,7 +22,7 @@ public enum RecordTailState
     Stopped,
 }
 
-/// <summary>Why <see cref="RecordTail"/> stopped (EG-3.6), for the one word of the diagnostics.</summary>
+/// <summary>Why <see cref="RecordTail"/> stopped (SM-14.6), for the one word of the diagnostics.</summary>
 public enum RecordTailStop
 {
     None,
@@ -38,10 +38,9 @@ public enum RecordTailStop
 }
 
 /// <summary>
-/// The reader of one session file as the program appends to it (docs/axClaude/events-and-grounding.md, "EG" below,
-/// EG-3.3 and EG-3.6). Neutral: the program's own line reader is handed in, and this class knows only bytes, lines and
+/// The reader of one session file as the program appends to it (docs/axClaude/stream-mode.md SM-14.3 and SM-14.6). Neutral: the program's own line reader is handed in, and this class knows only bytes, lines and
 /// <see cref="RecordEntry"/>. It has no thread and no timer: the window's reader thread calls <see cref="Poll"/> with
-/// its clock as often as EG-3.3 says, and one tail is used from one thread at a time. Each look opens the file anew,
+/// its clock as often as SM-14.3 says, and one tail is used from one thread at a time. Each look opens the file anew,
 /// shared for reading, writing and deleting so that the program's own handle is never in the way, reads the bytes it
 /// gained, splits them at LF and hands each line to the reader; the bytes after the last LF wait for their LF, so that
 /// a line is never read in two pieces (none was seen half written, but nothing promises it). A file shorter than what
@@ -50,22 +49,22 @@ public enum RecordTailStop
 /// </summary>
 public sealed class RecordTail
 {
-    /// <summary>The start for a file found without a note of its length: its end at the first look (EG-3.3); a file that is not there at the first look is new and is read from its start.</summary>
+    /// <summary>The start for a file found without a note of its length: its end at the first look (SM-14.3); a file that is not there at the first look is new and is read from its start.</summary>
     public const long FromEnd = -1;
 
-    /// <summary>The longest line read (EG-3.3); a longer one is passed over to its line end and counted. Claude Code's lines were measured up to 533 KB.</summary>
+    /// <summary>The longest line read (SM-14.3); a longer one is passed over to its line end and counted. Claude Code's lines were measured up to 533 KB.</summary>
     public const int MaxLineBytes = 4 * 1024 * 1024;
 
-    /// <summary>This many lines in a row that are no JSON object stop the reader (EG-3.6).</summary>
+    /// <summary>This many lines in a row that are no JSON object stop the reader (SM-14.6).</summary>
     public const int NotJsonInARow = 3;
 
-    /// <summary>The last this many entries of the kinds read are watched for entries that lacked their fields (EG-3.6).</summary>
+    /// <summary>The last this many entries of the kinds read are watched for entries that lacked their fields (SM-14.6).</summary>
     public const int FieldsWindow = 50;
 
-    /// <summary>More than this many entries without their fields among the last <see cref="FieldsWindow"/> stop the reader (EG-3.6).</summary>
+    /// <summary>More than this many entries without their fields among the last <see cref="FieldsWindow"/> stop the reader (SM-14.6).</summary>
     public const int FieldsFaults = 10;
 
-    /// <summary>A file that cannot be opened or read for this long stops the reader (EG-3.6).</summary>
+    /// <summary>A file that cannot be opened or read for this long stops the reader (SM-14.6).</summary>
     public const long UnreadableMs = 2000;
 
     private const byte LineEnd = (byte)'\n';
@@ -121,7 +120,7 @@ public sealed class RecordTail
     /// <summary>
     /// A tail of the file at <paramref name="path"/> that reads from <paramref name="start"/>, in bytes: the length the
     /// file had when the program was started, 0 for a file that did not exist then, or <see cref="FromEnd"/> for a
-    /// file found without that note (EG-3.3). A start that falls inside a line passes over the rest of that line.
+    /// file found without that note (SM-14.3). A start that falls inside a line passes over the rest of that line.
     /// </summary>
     public RecordTail(string path, long start, RecordLineParser parse)
         : this(path, start, parse, long.MaxValue)
@@ -150,7 +149,7 @@ public sealed class RecordTail
     /// <summary>Lines read as an entry in a shape known. A line read again after the file shrank is counted again.</summary>
     public int Read { get; private set; }
 
-    /// <summary>Lines of a kind not read, passed over at their type (EG-3.4).</summary>
+    /// <summary>Lines of a kind not read, passed over at their type (SM-14.4).</summary>
     public int Skipped { get; private set; }
 
     /// <summary>Lines that were no JSON object.</summary>
@@ -159,7 +158,7 @@ public sealed class RecordTail
     /// <summary>Lines over <see cref="MaxLineBytes"/>, passed over unread.</summary>
     public int TooLong { get; private set; }
 
-    /// <summary>Entries of a kind read that lacked what their kind needs; returned all the same (EG-3.5, EG-3.6).</summary>
+    /// <summary>Entries of a kind read that lacked what their kind needs; returned all the same (SM-14.5, SM-14.6).</summary>
     public int Unknown { get; private set; }
 
     /// <summary>Entries dropped because an entry of the same id was returned before.</summary>

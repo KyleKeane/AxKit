@@ -674,9 +674,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        itself therefore starts its second when it is shown and again each time the focus comes to it, whoever moved
        the focus: the window's own timer (axClaude puts the focus on a question a second after showing it when the
        user was in the conversation, which was the very moment the hold ended: an Enter typed in the conversation
-       then approved a file unheard, found by the third review of 2026-11-27 and played by
-       `tests/scripts/axClaude/66-question-while-reading.txt`), a notice that closes and hands the focus to the
-       question under it (script 67), the window becoming the active one again, a menu that closes, and the user's
+       then approved a file unheard, found by the third review of 2026-11-27), a notice that closes and hands the focus to the
+       question under it, the window becoming the active one again, a menu that closes, and the user's
        own focus key. The last is accepted: after F6 or Tab into a question that arrived by itself, its answering
        keys wait the second once more; the arrows move at once. One arrival starts nothing (N4 of the fourth review
        of 2026-11-27): when the user went from a list into notices of their own (`ByUser` and opened by a key that
@@ -686,7 +685,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        alone, `AxKitForm.FocusBackAfterNotice`); after a notice of the chain that held, to another control, or to a
        list the user left while its own hold still ran (the fifth review of 2026-11-27, M2: a palette opened inside the
        hold and closed at once gave the list back with its second run out; noted when the first notice opens), it
-       starts as always (`tests/scripts/axClaude/72-question-left-inside-its-hold.txt`). A notice does the same when the focus comes back into it or its window becomes the active
+       starts as always. A notice does the same when the focus comes back into it or its window becomes the active
        one. A control the user opened themselves (`hold: false`) starts no hold when the focus arrives either. And
        the field of a conversation window holds its Enter for the same second when the window itself puts the focus
        back into it because a question that arrived by itself has closed (`ConversationForm.CloseArea`, an AI's
@@ -865,8 +864,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   on Up and Down, the maintainer's report). Both are built into one control, `AxKit.Forms/AxKitList`, the list of every app (`AxKit.Core/TypeAhead` the
   search, tested): a window makes an `AxKitList` and has them, and gives it the names to search only when its items
   are not all names (`Names`). `ListTests` fails on a plain `ListBox` in an app; its one named exception is a
-  question's answers, whose letters are the screen's keys (axClaude D33), and where, on a question of Claude's,
-  every character typed but Space reads the question again and none jumps to an answer (2026-11-26). The lists under a field that keeps the
+  question's answers (axClaude D33), where, on a question of Claude's, every character typed but Space reads the question again and none jumps to an answer (2026-11-26). The lists under a field that keeps the
   caret (axStart's and axClip's matches and the palette's, never focused) are the same control in its mode for
   that since 2026-11-22 (`AxKitList.Field`, docs/axKit/framework.md FW-4.12): the field's keys move the selection,
   with the edge earcon at an end, and nothing typed reaches the list.
@@ -1993,9 +1991,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   Anthropic", spoken after "Sent" and kept as a system line; over Claude Code's stream the same words begin the
   question to sign in, before anything is run (docs/axClaude/stream-mode.md SM-6.2). axGIT, the first time a window reaches each server
   after its consent (git's credential helper may then ask for a sign-in in its own window, which axKit cannot see
-  coming): "Connecting to github.com; if Git asks you to sign in, the account is between you and github.com". Still
-  to come: Claude Code's own login screen at its first start, recognised once it is recorded
-  (`docs/axClaude/claude-screens.md`).
+  coming): "Connecting to github.com; if Git asks you to sign in, the account is between you and github.com".
 - AX-11.7 **Updates.** The update notice (AX-3.1) says first: "A reminder: installing means you accept axKit
   <version>'s licence and NOTICE.md, linked in the notes below". Its first
   two buttons read **I accept all terms, install and restart** (Enter) and **I accept all terms, install and close**;
@@ -2125,10 +2121,8 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   conversation starts, and the F1 text, give `AiCaution.Replies` (CH-6.1; every connection and new conversation since
   the second look of 2026-11-30, so that a saved conversation always carries it): who writes the replies,
   that they can be wrong, that axKit checked none of them, that axChatLocal runs nothing a reply holds, and that acting on
-  one is the user's own choice; a tool call a model asks for is shown as a line and never carried out (CH-D6). A
-  command an AI tool offered the user to run in axClaude (`docs/axKit/mcp.md` MC-9) said all of this, its line
-  written out unsent included, until the offered command was retired on 2026-12-04. With the screen, Claude Code draws
-  that question itself, and the window shows it as Claude Code wrote it. axClaude's conversation itself is Claude
+  one is the user's own choice; a tool call a model asks for is shown as a line and never carried out (CH-D6). No AI tool offers the user a command to run
+  (`docs/axKit/mcp.md` MC-9). axClaude's conversation itself is Claude
   Code's own output, shown as it comes, under the access layer's consent (AX-11.4). These are reminders in plain
   words, as the consent notices are (AX-11.10), not legal advice. A new feature of this kind brings its caution in
   the same commit, in these terms, and a line here.
@@ -2298,9 +2292,7 @@ The design is `docs/axKit/reports.md` (RP-n, 2026-11-07); this section fixes wha
   The files that name this program for Claude Code (AX-5.1) are written in the temporary folder, not under AppData,
   where a new file is private to the package and Claude Code, running outside it, would not find it at the path it is
   given (measured, docs/axKit/store-distribution.md 3.4). So the Store's copy starts Claude Code over its stream as
-  every copy does, with the relay and the AI tools (docs/axClaude/stream-mode.md SM-9.6). A window the screen feeds
-  passes no hooks to Claude Code in the Store's copy (docs/axClaude/events-and-grounding.md EG-2.11) and works there
-  from the screen, the marks and the session file.
+  every copy does, with the relay and the AI tools (docs/axClaude/stream-mode.md SM-9.6).
 - AX-13.6 **The listing and the release.** The listing (name axKit, category Developer tools, free, every market,
   discoverable; its texts in `docs/axKit/store-listing.md`) begins with the programs the access layers need (Store
   policy 10.2.4), discloses that axClaude shows the output of a live generative AI (11.16; the F4 report is the means
@@ -2552,7 +2544,7 @@ src/AxKit.Core/       class library (net10.0), no WinForms, unit tested
 src/AxKit.Forms/      class library (net10.0-windows), WinForms pieces the apps use, among them the text editor shell
                      (TextEditorForm, EditorApp, EditorKeys, EditorHost)
 src/AxClaude/        class library (net10.0-windows): AxClaudeApp, MainForm, ... (axClaude's window)
-src/AxClaude.Core/   class library (net10.0): Transcript (SessionModel and the readers), Pty/ClaudeLauncher, Privacy/GitExclude, AppSettings, StartupOptions (axClaude's pure code)
+src/AxClaude.Core/   class library (net10.0): Streaming (StreamModel, StreamHost, AskRelay), Transcript (the texts and the questions), Record (the session file's reader), Pty/ClaudeLauncher, Privacy/GitExclude, AppSettings, StartupOptions (axClaude's pure code)
 src/AxDown/          class library (net10.0-windows): AxDownApp (its EditorApp), AxDownKeys, HelpText; the window is
                      the shell's, and its pure code (TextDocument, EditorSettings, MarkdownOutline) is AxKit.Core's
 src/AxJSON/          class library (net10.0-windows): AxJSONApp (its EditorApp), AxJSONKeys, HelpText (axJSON's app side)
@@ -2606,7 +2598,7 @@ docs/axKit/              SPEC.md (this), README.md (the zip's guide: install, th
                         and longevity.md (the practices for the years ahead); a finished review, inventory or
                         report is deleted and stays in the git history
 docs/<app>/             SPEC.md, user-guide.md (embedded by the app's project), nvda-test-plan.md, for each app of section 3;
-                        docs/axClaude also claude-screens.md, docs/axDown also tutorial.md
+                        docs/axClaude also stream-mode.md, docs/axDown also tutorial.md
 ```
 
 ### 5.3 Modularity rules

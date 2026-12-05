@@ -45,7 +45,8 @@ public static class DisplayText
     /// <summary>
     /// The text with every character <see cref="Hidden"/> names taken out: for comparing a text with what a program
     /// drew of it, since a program that shows a text may drop such characters (Claude Code: "Removed 1 invisible
-    /// character from your prompt"; axClaude's prompt row check, the sixth review of 2026-11-27, F4).
+    /// character from your prompt"). Made for axClaude's prompt row check, which went with the screen on 2026-12-04;
+    /// nothing outside the tests calls it now.
     /// </summary>
     public static string WithoutHidden(string text)
     {
@@ -67,8 +68,8 @@ public static class DisplayText
     /// <summary>
     /// Whether <paramref name="text"/> holds a character <see cref="WithoutHidden"/> takes out, a line end and a tab
     /// aside: the one test of "holds a hidden character" for comparing a text with what a program drew of it
-    /// (axClaude's prompt row check and its second Enter, the eighth review of 2026-11-28, M1: until then every
-    /// message of two lines counted as one that holds a hidden character).
+    /// (made for axClaude's prompt row check, which went with the screen on 2026-12-04; nothing outside the tests
+    /// calls it now).
     /// </summary>
     public static bool HoldsHidden(string text)
     {
