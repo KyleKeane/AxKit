@@ -564,7 +564,7 @@ Starts with: Open axChatCloud with the folder st.
 6. Press Enter.
     You hear: claude: third.
 
-## The core set of axClaude over the stream, with Claude Code itself
+## The core set of axChatCloud over the stream, with Claude Code itself
 
 Starts with: Open axChatCloud with the folder st.
 

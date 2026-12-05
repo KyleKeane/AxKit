@@ -1,4 +1,4 @@
-# Workflow: The core set of axClaude over the stream, with Claude Code itself
+# Workflow: The core set of axChatCloud over the stream, with Claude Code itself
 # Needs: Claude Code signed in, the network and a live model (Haiku): a step that waits for Claude's words can fail when the model words it differently.
 # axChatCloud, docs/axKit/core-set.json: the everyday goals the stand-in scripts hold, played in one window against the
 # real Claude Code over its stream. The folder has a start hook of its own that takes a few seconds and prints some

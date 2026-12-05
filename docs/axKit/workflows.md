@@ -174,7 +174,7 @@ Steps and keys: `docs/axKit/workflows/axChatCloud.md` (in Claude's working folde
 24. **Hear what runs in the background over Claude Code's stream**
     - Hear what runs in the background
     - Run a command the stream lists that prints its words, and go on
-25. **The core set of axClaude over the stream, with Claude Code itself**
+25. **The core set of axChatCloud over the stream, with Claude Code itself**
     - Start Claude Code in a folder with a slow start hook and hear Ready
     - Send a message and hear Done
     - Allow a command Claude asks to run, once
