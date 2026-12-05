@@ -5,16 +5,19 @@ namespace AxKit.Core;
 
 /// <summary>
 /// A program an app runs and Windows does not have (docs/axKit/SPEC.md AX-2.9, the user's ask of 2026-10-24): Git for
-/// axGIT, KeePassXC for axPass, Claude Code for axChatCloud. Its name, how it installs (winget's package id, or its own
-/// installer's PowerShell command), and its download page for when neither can run. The install is only ever started
-/// by the user, from the notice that says the program is missing (bundle B-15: no network call of a window's own).
+/// axGIT, KeePassXC for axPass, Claude Code for axChatCloud, llama.cpp for axChatLocal. Its name, how it installs
+/// (winget's package id, or its own installer's PowerShell command), and its download page for when neither can run.
+/// The install is only ever started by the user, from the notice or the page that says the program is missing (bundle
+/// B-15: no network call of a window's own).
 /// <paramref name="InstallerArguments"/> are options of the maker's installer that winget passes on beside its own
 /// silent ones (<c>--custom</c>). <paramref name="ProgramFile"/> is the file name of the program's own window, by
 /// which a sign-in entry its installer added is known, and <paramref name="SignInOff"/> where the program turns that
 /// off; a program without a <paramref name="ProgramFile"/> is not looked for among the sign-in entries.
+/// <paramref name="AdministratorNote"/> is what the progress notice says of Windows' question where it is neither a
+/// sure yes nor a sure no (<see cref="AdministratorWords"/>).
 /// </summary>
 public sealed record ProgramInstall(string Name, string? WingetId, string? PowerShellCommand, string Page, bool AsksForAdministrator,
-    string? InstallerArguments = null, string? ProgramFile = null, string? SignInOff = null)
+    string? InstallerArguments = null, string? ProgramFile = null, string? SignInOff = null, string? AdministratorNote = null)
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
@@ -38,6 +41,27 @@ public sealed record ProgramInstall(string Name, string? WingetId, string? Power
 
     /// <summary>Claude Code's own installer, for this user only, as its setup page gives it.</summary>
     public static readonly ProgramInstall ClaudeCode = new("Claude Code", null, "irm https://claude.ai/install.ps1 | iex", "https://code.claude.com/docs/en/setup", AsksForAdministrator: false);
+
+    /// <summary>
+    /// llama.cpp, whose server axChatLocal starts (docs/axChatLocal/SPEC.md CH-10.1): winget's package of the maker's own
+    /// release, a portable package of the user's scope, which needs no administrator. It depends on Microsoft's Visual
+    /// C++ runtime (<c>Microsoft.VCRedist.2015+.x64</c>), which winget installs with it when it is missing, and Windows
+    /// then asks for an administrator's yes: so <see cref="AsksForAdministrator"/> (the failure's words name a No) and
+    /// its own sentence for the progress notice. The files sit together in winget's folder of packages, where
+    /// AxChatLocal.Core's <c>LlamaInstall</c> finds the server.
+    /// </summary>
+    public static readonly ProgramInstall LlamaCpp = new("llama.cpp", "ggml.llamacpp", null, "https://github.com/ggml-org/llama.cpp/releases", AsksForAdministrator: true,
+        ProgramFile: "llama-server.exe",
+        AdministratorNote: "It installs for your account only. Windows asks for an administrator's yes only when Microsoft's Visual C++ runtime, which llama.cpp needs, is not yet on this computer: then choose Yes. ");
+
+    /// <summary>
+    /// What the progress notice says first of Windows' question: the program's own note where it has one; else that
+    /// Windows will ask and to choose Yes, or that it installs for this account and Windows asks nothing.
+    /// </summary>
+    public string AdministratorWords => AdministratorNote
+        ?? (AsksForAdministrator
+            ? "Windows will ask whether the installer may make changes to this computer: choose Yes. "
+            : "It installs for your account only; Windows asks nothing. ");
 
     /// <summary>
     /// winget, Windows' package manager (the App Installer), where Windows puts it for the user; null on a Windows

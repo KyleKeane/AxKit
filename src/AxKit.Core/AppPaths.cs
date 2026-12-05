@@ -14,6 +14,12 @@ public static class AppPaths
     public static string SettingsFolder { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit");
 
+    /// <summary>
+    /// The user's local application data folder itself (<c>%LOCALAPPDATA%</c>), or a test run's own home: where winget
+    /// keeps a portable package's files, which axChatLocal's Install llama.cpp now looks in, reading only.
+    /// </summary>
+    public static string LocalAppData => Home(Environment.SpecialFolder.LocalApplicationData);
+
     /// <summary>The folder of what axKit keeps for itself on this computer alone (the logs, the AI tools' log, axChatLocal's keys, the updates), which axKit Tools never reach (<see cref="ToolPaths"/>).</summary>
     public static string LocalFolder { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit");

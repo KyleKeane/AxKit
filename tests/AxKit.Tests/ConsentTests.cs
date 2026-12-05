@@ -170,7 +170,7 @@ public sealed class ConsentTests
     [Fact]
     public void Every_program_install_has_its_consent_target()
     {
-        foreach (var program in new[] { ProgramInstall.Git, ProgramInstall.KeePassXC, ProgramInstall.PowerShell7, ProgramInstall.ClaudeCode })
+        foreach (var program in new[] { ProgramInstall.Git, ProgramInstall.KeePassXC, ProgramInstall.PowerShell7, ProgramInstall.ClaudeCode, ProgramInstall.LlamaCpp })
         {
             var target = ConsentTarget.For(program.Name);
             Assert.Equal(program.Name, target.Program);

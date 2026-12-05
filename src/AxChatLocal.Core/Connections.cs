@@ -33,6 +33,12 @@ public sealed class KeptConnection
     public string ModelsFolder { get; set; } = string.Empty;
 
     /// <summary>
+    /// The context size in tokens the server axChatLocal starts gives its chat model (CH-10.4, the preset's
+    /// <c>ctx-size</c>), from 1024 to 262144; 8192 for a connection saved before it was kept and for every other kind.
+    /// </summary>
+    public int ContextSize { get; set; } = ModelPreset.DefaultContextSize;
+
+    /// <summary>
     /// The system prompt sent before every conversation on this connection (CH-5.1; its page), empty at
     /// first. In memory alone: the settings file holds it only encrypted, as <see cref="SealedSystemPrompt"/>.
     /// </summary>
@@ -72,6 +78,7 @@ public sealed class KeptConnection
         Started = Started,
         ServerProgram = ServerProgram,
         ModelsFolder = ModelsFolder,
+        ContextSize = ContextSize,
         SealedSystemPrompt = SealedSystemPrompt,
         _systemPrompt = _systemPrompt,
         _sealedText = _sealedText,
@@ -203,6 +210,7 @@ public static class Connections
         {
             saved.ServerProgram = string.Empty;
             saved.ModelsFolder = string.Empty;
+            saved.ContextSize = ModelPreset.DefaultContextSize;
         }
 
         var at = Find(kept, saved.Name) is { } same ? kept.IndexOf(same) : -1;
@@ -271,10 +279,11 @@ public static class Connections
     public static string ProgramNamed(string? running, IReadOnlyList<KeptConnection> kept, string last) =>
         running ?? ((Find(kept, last) is { Started: true } used ? used : kept.FirstOrDefault(connection => connection.Started))?.ServerProgram ?? string.Empty);
 
-    /// <summary>Whether the saved connection <paramref name="kept"/> would start its server with another program or model folder than the server running was started with (CH-10.1).</summary>
-    public static bool StartedDifferently(KeptConnection kept, string program, string folder) =>
+    /// <summary>Whether the saved connection <paramref name="kept"/> would start its server with another program, model folder or context size than the server running was started with (CH-10.1).</summary>
+    public static bool StartedDifferently(KeptConnection kept, string program, string folder, int contextSize) =>
         !string.Equals(kept.ServerProgram, program, StringComparison.OrdinalIgnoreCase)
-        || !string.Equals(kept.ModelsFolder, folder, StringComparison.OrdinalIgnoreCase);
+        || !string.Equals(kept.ModelsFolder, folder, StringComparison.OrdinalIgnoreCase)
+        || kept.ContextSize != contextSize;
 
     /// <summary>Why a new connection cannot take <paramref name="title"/>, or null: an empty title, one too long, or one with a character a title cannot have. A title a saved connection has is asked about, not refused (CH-2.1).</summary>
     public static string? TitleProblem(string title)
@@ -295,14 +304,15 @@ public static class Connections
 
     /// <summary>
     /// Whether a saved connection's change reaches what a connection made with it, or a server started for it, was
-    /// made with (CH-2.1, Save): the kind of server, the address, the server program or the model folder. The system
-    /// prompt is not among them: it goes from the next message.
+    /// made with (CH-2.1, Save): the kind of server, the address, the server program, the model folder or the context
+    /// size. The system prompt is not among them: it goes from the next message.
     /// </summary>
     public static bool ReachesDifferently(KeptConnection before, KeptConnection after) =>
         !string.Equals(before.Dialect, after.Dialect, StringComparison.Ordinal)
         || !string.Equals(before.Address, after.Address, StringComparison.Ordinal)
         || !string.Equals(before.ServerProgram, after.ServerProgram, StringComparison.Ordinal)
-        || !string.Equals(before.ModelsFolder, after.ModelsFolder, StringComparison.Ordinal);
+        || !string.Equals(before.ModelsFolder, after.ModelsFolder, StringComparison.Ordinal)
+        || before.ContextSize != after.ContextSize;
 
     /// <summary>The model last used on a saved connection kept with it (CH-2.4, CH-10.4): the next opening takes it when the server lists it. False when none has that title.</summary>
     public static bool Used(List<KeptConnection> kept, string name, string model)
@@ -323,7 +333,8 @@ public static class Connections
     /// <summary>
     /// The list of a settings file made sound: an entry without a title, with a title taken before it, a title too long,
     /// or an address the page would refuse, is left out; a started one keeps no address, another no server program or
-    /// model folder, and a path too long is none.
+    /// model folder, and a path too long is none; a context size the page would refuse, or one of another kind, is
+    /// 8192, as for a connection saved before it was kept.
     /// </summary>
     public static List<KeptConnection> Sound(IEnumerable<KeptConnection?>? kept)
     {
@@ -341,6 +352,7 @@ public static class Connections
             connection.Model ??= string.Empty;
             connection.ServerProgram = connection.Started && connection.ServerProgram is { Length: <= ChatSettings.MaxAddressLength } program ? program : string.Empty;
             connection.ModelsFolder = connection.Started && connection.ModelsFolder is { Length: <= ChatSettings.MaxAddressLength } folder ? folder : string.Empty;
+            connection.ContextSize = connection.Started && ModelPreset.ContextSizeTaken(connection.ContextSize) ? connection.ContextSize : ModelPreset.DefaultContextSize;
             if (connection.SealedSystemPrompt is not null || connection.SystemPrompt.Length == 0)
             {
                 // A file's connection: its prompt decrypted.

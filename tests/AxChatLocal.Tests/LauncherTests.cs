@@ -193,7 +193,9 @@ public sealed class LauncherTests
     {
         using var temp = new TempFolder("axChatLocal");
 
-        Assert.Equal("No program is at the server program's path", LlamaServer.ProgramProblem(Path.Combine(temp.Path, "llama-server.exe")));
+        // The page that comes back with the reason has the button that installs it (CH-10.1).
+        Assert.Equal("No program is at the server program's path. Install llama.cpp now, on this page, installs it", LlamaServer.ProgramProblem(Path.Combine(temp.Path, "llama-server.exe")));
+        Assert.Equal("No server program is given. Install llama.cpp now, on this page, installs it", LlamaServer.ProgramProblem(" "));
         Assert.Equal("No folder is at the model folder's path", LlamaServer.FolderProblem(Path.Combine(temp.Path, "nothing")));
         Assert.Null(LlamaServer.FolderProblem(temp.Path));
     }

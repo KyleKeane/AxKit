@@ -19,6 +19,7 @@ public class ProgramInstallTests
         Assert.Null(ProgramInstall.Git.InstallerArguments);
         Assert.Null(ProgramInstall.PowerShell7.InstallerArguments);
         Assert.Null(ProgramInstall.ClaudeCode.InstallerArguments);
+        Assert.Null(ProgramInstall.LlamaCpp.InstallerArguments);
     }
 
     [Fact]
@@ -55,9 +56,24 @@ public class ProgramInstallTests
         Assert.Equal("Git.Git", ProgramInstall.Git.WingetId);
         Assert.Equal("KeePassXCTeam.KeePassXC", ProgramInstall.KeePassXC.WingetId);
         Assert.Equal("Microsoft.PowerShell", ProgramInstall.PowerShell7.WingetId);
+        Assert.Equal("ggml.llamacpp", ProgramInstall.LlamaCpp.WingetId);
+        Assert.Equal("https://github.com/ggml-org/llama.cpp/releases", ProgramInstall.LlamaCpp.Page);
+        Assert.Equal("llama-server.exe", ProgramInstall.LlamaCpp.ProgramFile);
         Assert.Null(ProgramInstall.ClaudeCode.WingetId);
         Assert.StartsWith("https://", ProgramInstall.ClaudeCode.Page);
         Assert.False(ProgramInstall.ClaudeCode.AsksForAdministrator);
+    }
+
+    [Fact]
+    public void TheProgressNoticeSaysWhetherWindowsAsksForAnAdministrator()
+    {
+        // llama.cpp's package needs none, but winget installs Microsoft's Visual C++ runtime with it when that is
+        // missing, and Windows then asks: its own sentence says exactly that.
+        Assert.Equal("Windows will ask whether the installer may make changes to this computer: choose Yes. ", ProgramInstall.Git.AdministratorWords);
+        Assert.Equal("It installs for your account only; Windows asks nothing. ", ProgramInstall.ClaudeCode.AdministratorWords);
+        Assert.Equal("It installs for your account only. Windows asks for an administrator's yes only when Microsoft's Visual C++ runtime, which llama.cpp needs, is not yet on this computer: then choose Yes. ",
+            ProgramInstall.LlamaCpp.AdministratorWords);
+        Assert.True(ProgramInstall.LlamaCpp.AsksForAdministrator);
     }
 
     [Fact]

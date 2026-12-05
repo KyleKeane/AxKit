@@ -14,7 +14,7 @@
       "name": "axChatLocal's window (src/AxChatLocal)",
       "reads": ["your keys and commands", "the settings", "the replies as axChatLocal's own events (ChatEvent)", "Windows' table of listening ports and its firewall rules in the registry, for Session, Safety", "the kept conversations, decrypted for Session, Open a conversation's list and for the one you open"],
       "writes": ["the settings", "the models' preset", "a saved conversation", "the kept conversations", "the log", "the log of events"],
-      "reaches": ["Chat servers", "llama-server"],
+      "reaches": ["Chat servers", "llama-server", "the bundle's installer of llama.cpp (winget's ggml.llamacpp, Installers in docs/axKit/outside-calls.md), run by the shared window code only at your Install llama.cpp now, after reading winget's own folder of packages on this computer"],
       "never": ["records an announcement for a report, serves a pipe to axKit Tools but while you have opened its window to them, in it, until it closes, or answers AI help (a sensitive app, Dispatch.App.Holds, CH-7.5)", "writes a message, a reply, an address or a key into the log or the diagnostics (CH-7.4)", "writes a word of what it says into the log of events, which the bundle's shared code keeps for every window only when you turn it on (Options, Keep a log of events), with the time and the kind of each event alone", "changes a firewall rule or runs the command it shows for one"]
     },
     {
@@ -86,7 +86,7 @@
     {
       "key": "the settings",
       "where": "%APPDATA%\\AxKit\\axChatLocal.json",
-      "holds": "the window's settings, the kept connections (name, kind of server, address, model, and the system prompt you write for each, encrypted), whether conversations are kept and for how long, the server program, the model folder, the chat model",
+      "holds": "the window's settings, the kept connections (name, kind of server, address, model, and the system prompt you write for each, encrypted), whether conversations are kept and for how long, the server program, the model folder, the context size, the chat model",
       "protection": "the system prompts: DPAPI, for your Windows account alone, never plain text in the file; the rest none: no key, message or reply",
       "kept": "until you change it",
       "by": "axChatLocal"
@@ -94,7 +94,7 @@
     {
       "key": "the models' preset",
       "where": "%APPDATA%\\AxKit\\axChatLocal-models.ini",
-      "holds": "which file of your model folder is the chat model, for the router",
+      "holds": "which file of your model folder is the chat model, for the router, with the connection's context size and one slot",
       "protection": "none: it holds no secret",
       "kept": "written again at each start",
       "by": "axChatLocal"

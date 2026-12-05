@@ -35,11 +35,11 @@ public sealed partial class ChatForm
     private string? _serverConnection;
 
     /// <summary>
-    /// The program and the model folder the running server was started with, null while none runs: what Session, Safety
-    /// and Block the server's traffic name, whatever has become of its connection since (changed, replaced or deleted;
-    /// the second look at the connections, M1).
+    /// The program, the model folder and the context size the running server was started with, null while none runs:
+    /// what Session, Safety and Block the server's traffic name, whatever has become of its connection since (changed,
+    /// replaced or deleted; the second look at the connections, M1).
     /// </summary>
-    private (string Program, string Folder)? _serverStartedWith;
+    private (string Program, string Folder, int ContextSize)? _serverStartedWith;
 
     /// <summary>
     /// Session, Start the server (CH-10.1): the saved connection used last when it is llama.cpp's, else the first
@@ -107,9 +107,9 @@ public sealed partial class ChatForm
                 return;
             }
 
-            if (fromPage && _serverStartedWith is { } startedWith && Connections.StartedDifferently(kept, startedWith.Program, startedWith.Folder))
+            if (fromPage && _serverStartedWith is { } startedWith && Connections.StartedDifferently(kept, startedWith.Program, startedWith.Folder, startedWith.ContextSize))
             {
-                // A page saved another program or model folder under the running server's title: the server is not the one
+                // A page saved another program, model folder or context size under the running server's title: the server is not the one
                 // the page asked for, and connecting to it would say nothing of that.
                 ShowSavedPage(kept.Name, $"{ServerName} runs as it was started: Session, Stop the server first");
                 return;
@@ -128,6 +128,7 @@ public sealed partial class ChatForm
         var program = kept.ServerProgram;
         var folder = kept.ModelsFolder;
         var chatModel = kept.Model;
+        var contextSize = kept.ContextSize;
         var modelsMax = _settings.ModelsMax;
         var title = kept.Name;
         _serverStarting = true;
@@ -136,7 +137,7 @@ public sealed partial class ChatForm
         {
             try
             {
-                var started = await Task.Run(() => Launch(program, folder, chatModel, modelsMax));
+                var started = await Task.Run(() => Launch(program, folder, chatModel, contextSize, modelsMax));
                 if (IsDisposed)
                 {
                     started.Server?.Dispose();
@@ -154,7 +155,7 @@ public sealed partial class ChatForm
                 var server = started.Server!;
                 _server = server;
                 _serverConnection = title;
-                _serverStartedWith = (program, folder);
+                _serverStartedWith = (program, folder, contextSize);
                 WatchServer(server);
                 var clock = Stopwatch.StartNew();
                 var address = LlamaServer.Address(server.Port);
@@ -234,17 +235,21 @@ public sealed partial class ChatForm
 
     /// <summary>
     /// The page of llama.cpp (CH-2.1, CH-10.1), a connection of the kind <see cref="ConnectionKinds.LlamaCpp"/>, in its
-    /// three modes (<see cref="PageMode"/>): the title (a new connection's alone), the server program and the model
-    /// folder, each a field with a button after it that opens the Windows picker and puts the choice into the field (the
-    /// user's own press, said), the system prompt, then the mode's buttons. The button Start the server and connect saves
-    /// the connection (<see cref="PageAct"/>) and runs <see cref="StartServer"/>, the one start of Session, Start the
-    /// server; a saved connection's Save saves alone. What can be judged without the disk is said at its field
-    /// (<see cref="LlamaServer.ProgramTypedProblem"/>, <see cref="LlamaServer.FolderTypedProblem"/>); the rest comes from
-    /// the start, which brings the page back with <paramref name="failure"/>, the connection as saved. The chat model is
-    /// chosen after the start, from the models the server lists (reading them needs the disk, never on the window's
-    /// thread), and kept with the saved connection.
+    /// three modes (<see cref="PageMode"/>): the title (a new connection's alone), the server program with a button
+    /// after it that opens the Windows picker and puts the choice into the field (the user's own press, said) and Install
+    /// llama.cpp now (<see cref="InstallLlama"/>, always enabled, never the page's own button), the model folder with
+    /// its picker's button, the context size, the system prompt, then the mode's buttons. The button Start the server
+    /// and connect saves the connection (<see cref="PageAct"/>) and runs <see cref="StartServer"/>, the one start of
+    /// Session, Start the server; a saved connection's Save saves alone. What can be judged without the disk is said at
+    /// its field (<see cref="LlamaServer.ProgramTypedProblem"/>, <see cref="LlamaServer.FolderTypedProblem"/>,
+    /// <see cref="ModelPreset.ContextSizeProblem"/>); the rest comes from the start, which brings the page back with
+    /// <paramref name="failure"/>, the connection as saved. The chat model is chosen after the start, from the models
+    /// the server lists (reading them needs the disk, never on the window's thread), and kept with the saved connection.
+    /// <paramref name="backFromInstall"/>: the page brought back after Install llama.cpp now (the install done, or left
+    /// with nothing installed), as it was typed, on that button, where a picker's button leaves the focus; its failure, if
+    /// any, is in its text but not said again or sounded.
     /// </summary>
-    private void ShowLlamaPage(KeptConnection values, PageMode mode, string? failure)
+    private void ShowLlamaPage(KeptConnection values, PageMode mode, string? failure, bool backFromInstall = false)
     {
         if (Replying)
         {
@@ -263,6 +268,9 @@ public sealed partial class ChatForm
                 Announce(EventKind.Done, "Chosen: " + Path.GetFileName(chosen), true);
             }
         });
+        // Its action is set once the page's fields are made, which it reads (Typed).
+        Action? installPressed = null;
+        var install = controls.AddButton("&Install llama.cpp now", () => installPressed?.Invoke());
         var folder = controls.AddText("Type the path of your model folder, or press Choose the model folder", values.ModelsFolder);
         controls.AddButton("Choose the model &folder", () =>
         {
@@ -272,6 +280,8 @@ public sealed partial class ChatForm
                 Announce(EventKind.Done, "Chosen: " + Path.GetFileName(chosen.TrimEnd('\\')), true);
             }
         });
+        var context = controls.AddText("Type the context size in tokens, the most text the model keeps in mind at once; 8192 when empty",
+            values.ContextSize.ToString(System.Globalization.CultureInfo.InvariantCulture));
         var prompt = AddPrompt(controls, values);
         KeptConnection Typed()
         {
@@ -279,16 +289,23 @@ public sealed partial class ChatForm
             changed.Name = title?.Text.Trim() ?? values.Name;
             changed.ServerProgram = LlamaServer.SavedPath(program.Text);
             changed.ModelsFolder = LlamaServer.SavedPath(folder.Text);
+            changed.ContextSize = ModelPreset.ContextSizeOf(context.Text);
             changed.SystemPrompt = prompt.Text.ReplaceLineEndings("\n").Trim();
             return changed;
         }
 
+        installPressed = () => InstallLlama(controls, program, Typed, mode, failure);
         AddPageButtons(controls, values, mode, () => (Typed(), string.Empty), restored =>
         {
             program.Text = restored.ServerProgram;
             folder.Text = restored.ModelsFolder;
+            context.Text = restored.ContextSize.ToString(System.Globalization.CultureInfo.InvariantCulture);
             prompt.Text = restored.SystemPrompt.ReplaceLineEndings("\r\n");
         });
+        if (backFromInstall)
+        {
+            controls.StartIn(install);
+        }
 
         const string about = "A connection to llama.cpp's server, which axChatLocal starts on this computer alone with the models of your model folder.";
         var text = PageText(mode, values,
@@ -296,7 +313,7 @@ public sealed partial class ChatForm
                 ? $"{about} Type or choose the program, llama-server.exe, and the folder. Start the server and connect saves the connection, then starts the server; the model is chosen once it answers."
                 : about,
             "Not started", "Start the server and connect", failure);
-        if (failure is not null)
+        if (failure is not null && !backFromInstall)
         {
             EventDoor.Raise(EventKind.Failed);
         }
@@ -305,10 +322,87 @@ public sealed partial class ChatForm
             () => PageAct(mode, Typed(), string.Empty, changed => StartServer(changed.Name, fromPage: true)),
             missing: () => PageProblem(title, prompt)
                 ?? (LlamaServer.ProgramTypedProblem(program.Text) is { } noProgram ? (program, noProgram)
-                : LlamaServer.FolderTypedProblem(folder.Text) is { } noFolder ? (folder, noFolder) : null),
+                : LlamaServer.FolderTypedProblem(folder.Text) is { } noFolder ? (folder, noFolder)
+                : ModelPreset.ContextSizeProblem(context.Text) is { } badSize ? (context, badSize) : null),
             cancelled: () => LeavePage(mode, values.Name),
-            sayText: failure is not null,
+            sayText: failure is not null && !backFromInstall,
             recorded: PageRecorded(mode, "Start llama.cpp's server", "Not started"));
+    }
+
+    /// <summary>
+    /// The page's Install llama.cpp now (CH-10.1; bundle AX-2.9), pressed by the user alone, never at the window's start
+    /// or the page's opening. First winget's folder is looked in, off the window's thread (<see cref="LlamaInstall"/>):
+    /// found, nothing is installed, the server program's field takes the path and that is said. Otherwise the page closes
+    /// for the bundle's install (its consent, its progress notice, its failure notice), with what was typed kept; when the
+    /// install ends well the page comes back with the path in the field, or, when winget's folder holds no server
+    /// axChatLocal can take, with the field as it was and the words that say so; when it ends with nothing installed the
+    /// page comes back as it was. Each time on this button (<see cref="ShowLlamaPage"/>'s backFromInstall).
+    /// </summary>
+    private void InstallLlama(FormControls controls, AxKitTextBox program, Func<KeptConnection> typed, PageMode mode, string? failure)
+    {
+        var local = AppPaths.LocalAppData;
+        Do(async () =>
+        {
+            var found = await Task.Run(() => LlamaInstall.ServerIn(local));
+            // The page left meanwhile: nothing is filled under another view.
+            if (IsDisposed || !NoticeOpen || !ReferenceEquals(Overlay.Shown?.Custom, controls))
+            {
+                return;
+            }
+
+            if (found is not null)
+            {
+                program.Text = found;
+                Log.Info("axChatLocal: llama.cpp was found in winget's folder; nothing installed");
+                Announce(EventKind.Done, LlamaInstall.FoundWords, true);
+                return;
+            }
+
+            var values = typed();
+            string? installed = null;
+            CloseNotice(() => InstallProgram(ProgramInstall.LlamaCpp,
+                () =>
+                {
+                    installed = LlamaInstall.ServerIn(local);
+                    return installed is not null || LlamaInstall.PackageIn(local);
+                },
+                () => BackFromLlamaInstall(values, mode, failure, installed),
+                left: () => ShowLlamaPage(values, mode, failure, backFromInstall: true)));
+        });
+    }
+
+    /// <summary>
+    /// The page again after an install that ended well (CH-10.1): the server program's field filled with the path found,
+    /// said after the page's opening; or, when winget's folder holds no server axChatLocal can take, the field as it was
+    /// and the words that send the user to Choose the server program, logged in fixed words. While another notice
+    /// shows (the user went on while the install ran), the page is not put over it: the words are said alone.
+    /// </summary>
+    private void BackFromLlamaInstall(KeptConnection values, PageMode mode, string? failure, string? found)
+    {
+        if (found is null)
+        {
+            Log.Info("axChatLocal: llama.cpp's install ended well, but its server was not found in winget's folder");
+        }
+
+        var words = found is null ? LlamaInstall.NotFoundWords : LlamaInstall.InstalledWords;
+        if (NoticeOpen)
+        {
+            Announce(EventKind.Said, found is null ? words : "Install llama.cpp now, on the page of llama.cpp, fills the server program's field", true);
+            return;
+        }
+
+        var shown = values.Duplicate();
+        if (found is not null)
+        {
+            shown.ServerProgram = found;
+        }
+
+        ShowLlamaPage(shown, mode, failure, backFromInstall: true);
+        // After the form's own words ("Start llama.cpp's server, form"), never over them.
+        BeginInvoke(() =>
+        {
+            Announce(found is null ? EventKind.Said : EventKind.Done, words, false);
+        });
     }
 
     /// <summary>What a start came to: the server with its key, or why it was not started.</summary>
@@ -319,7 +413,7 @@ public sealed partial class ChatForm
     /// read, without the key; a new key for this start, in the server's environment and in this window's memory alone;
     /// a free port, the preset, the options checked against the help, then the server started; every refusal in words.
     /// </summary>
-    private static Launched Launch(string program, string folder, string chatModel, int modelsMax)
+    private static Launched Launch(string program, string folder, string chatModel, int contextSize, int modelsMax)
     {
         if ((LlamaServer.ProgramProblem(program) ?? LlamaServer.FolderProblem(folder)) is { } problem)
         {
@@ -357,7 +451,7 @@ public sealed partial class ChatForm
         }
 
         var presetFile = Path.Combine(AppPaths.SettingsFolder, ModelPreset.FileName);
-        var (preset, presetProblem) = ModelPreset.Text(ModelPreset.FromChoices(ModelPreset.FilesIn(folder), chatModel));
+        var (preset, presetProblem) = ModelPreset.Text(ModelPreset.FromChoices(ModelPreset.FilesIn(folder), chatModel), contextSize);
         if (preset is null)
         {
             return new Launched(null, null, presetProblem);

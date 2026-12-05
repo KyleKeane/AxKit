@@ -60,6 +60,13 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
         "KeePassXC's licence",
         "https://keepassxc.org/");
 
+    /// <summary>llama.cpp, installed from axChatLocal's page of llama.cpp (AX-2.9; docs/axChatLocal/SPEC.md CH-10.1): its server runs the models of the user's folder on this computer.</summary>
+    public static readonly ConsentTarget LlamaCpp = new(
+        "llama.cpp",
+        "llama.cpp's server, a program you install, runs the models of your model folder on this computer; what you type on a llama.cpp connection goes to it.",
+        "llama.cpp's licence (MIT)",
+        "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE");
+
     /// <summary>
     /// The reports (docs/axKit/reports.md RP-6.6): GitHub, where a report is stored encrypted in a private repository;
     /// recorded under the app name "axKit", since every window sends the same way. The target's name changed on
@@ -88,6 +95,7 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
         "Claude Code" => ClaudeCode,
         "Git" => Git,
         "KeePassXC" => KeePassXC,
+        "llama.cpp" => LlamaCpp,
         "PowerShell 7" => Shell("PowerShell 7"),
         _ => throw new ArgumentException($"No consent target for the program {program}", nameof(program)),
     };

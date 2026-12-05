@@ -257,10 +257,13 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   names and a hash, on this computer alone. Until you have accepted them as they are, and again after any of them
   changes, goes or comes, a notice names them and Claude Code starts only when you choose Start anyway and remember
   these files; nothing of this is sent anywhere.
-- **Install it now.** When an app needs a program that is missing (Git, KeePassXC, Claude Code, PowerShell 7), its
-  notice offers to install it, and does so only when you choose to. Git (`Git.Git`), KeePassXC
-  (`KeePassXCTeam.KeePassXC`) and PowerShell 7 (`Microsoft.PowerShell`) come through Windows' own package manager,
-  winget, from its community repository alone (`--source winget`), which downloads each maker's installer. Claude Code
+- **Install it now.** When an app needs a program that is missing (Git, KeePassXC, Claude Code, PowerShell 7,
+  llama.cpp), its notice offers to install it (axChatLocal: the button Install llama.cpp now on its page of
+  llama.cpp), and does so only when you choose to. Git (`Git.Git`), KeePassXC
+  (`KeePassXCTeam.KeePassXC`), PowerShell 7 (`Microsoft.PowerShell`) and llama.cpp (`ggml.llamacpp`) come through
+  Windows' own package manager, winget, from its community repository alone (`--source winget`), which downloads each
+  maker's installer or release. Before it installs llama.cpp, axChatLocal only looks in winget's own folder of
+  packages on this computer for it. Claude Code
   comes from Anthropic's own installer (`irm https://claude.ai/install.ps1 | iex`). Each program then has its maker's
   terms.
 - **Links you open**: a link in axTask's fields, in a Markdown file or in a notice opens in your browser when you press
@@ -343,7 +346,7 @@ stays refused in axChatLocal, and a password field is never read.
 ## Programs axKit runs
 
 axKit starts only Windows' own programs by their full paths (PowerShell for the installer, File Explorer, cmd for
-batch files), the programs you installed and chose (Claude Code, git, your shells, KeePassXC's tool, the MCP servers you start in
+batch files), the programs you installed and chose (Claude Code, git, your shells, KeePassXC's tool, llama.cpp's server, the MCP servers you start in
 axMCP, the programs of Open with and of axStart, the programs that the actions of your axTask lists name, each asked
 about before its first run, and the installers of Install it now), and itself. It never runs anything with administrator rights; an installer you choose in Install it now
 may ask Windows for them, and Windows asks you.

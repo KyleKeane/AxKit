@@ -270,16 +270,24 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   when it starts. The shortcuts, menus, shims and the Apps entry are written again, so the version shown in Settings,
   Apps is the new one. The app, not the installer, starts the new version afterwards (AX-3.2).
 - AX-2.9 **The programs an app needs and Windows lacks** (the user's ask, 2026-10-24): Git (axGIT, and Git Bash in
-  axTerminal), KeePassXC (axPass), Claude Code (axChatCloud) and PowerShell 7 (axTerminal). axKit's installer installs
+  axTerminal), KeePassXC (axPass), Claude Code (axChatCloud), PowerShell 7 (axTerminal) and llama.cpp (axChatLocal,
+  2026-12-05). axKit's installer installs
   none of them, so that it stays a per-user install without an administrator prompt and installs nothing nobody asked
   for. Each app checks for its program and, when it is missing, its notice says so and offers **Install it now**
-  (`AxKit.Core.ProgramInstall`, `AxKitForm.InstallProgram`): the maker's own package through winget by its exact id
-  (`Git.Git`, `KeePassXCTeam.KeePassXC`, `Microsoft.PowerShell`), or the maker's own installer (Claude Code's, for the
+  (`AxKit.Core.ProgramInstall`, `AxKitForm.InstallProgram`); axChatLocal offers it as the button "Install llama.cpp
+  now" on its page of llama.cpp, whose program the user chooses there (docs/axChatLocal/SPEC.md CH-10.1a): the maker's
+  own package through winget by its exact id
+  (`Git.Git`, `KeePassXCTeam.KeePassXC`, `Microsoft.PowerShell`, `ggml.llamacpp`), or the maker's own installer (Claude Code's, for the
   user only), never a copy of axKit's; every question answered, silent, no window. The notice says beforehand whether
-  Windows will ask for an administrator's yes. When it ends the PATH is read again from Windows and the app checks
+  Windows will ask for an administrator's yes (`ProgramInstall.AdministratorWords`): llama.cpp's package needs none,
+  but winget installs Microsoft's Visual C++ runtime with it when that is missing, and then Windows asks, which its
+  own sentence says (`AdministratorNote`). When it ends the PATH is read again from Windows and the app checks
   for the program itself: found, "Git is installed" and the app goes on (axGIT opens the repository, axPass asks for
-  the master password, axChatCloud starts Claude, axTerminal switches to the shell); not found, a notice with the
-  installer's exit code and last line, Try again and the download page. Without winget (an older Windows 10) the
+  the master password, axChatCloud starts Claude, axTerminal switches to the shell, axChatLocal's page comes back with
+  the program's path); not found, a notice with the
+  installer's exit code and last line, Try again and the download page. A caller whose button sat on a page of its
+  own (axChatLocal's) gets that page back when the user is left with nothing installed: after Not now, after the
+  download page opened, and as the failure's notice closes (`InstallProgram`'s `left`). Without winget (an older Windows 10) the
   download page opens instead. Only on the user's command, never on a timer or at start (B-15); each install is
   logged. Removing such a program is Settings, Apps, as for any program. A shell that is not installed is not offered
   in axTerminal (AT-1.2a). winget is the one Windows puts in the user's WindowsApps folder, never one on the PATH,

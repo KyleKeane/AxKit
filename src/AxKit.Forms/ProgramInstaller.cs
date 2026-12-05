@@ -34,9 +34,12 @@ internal sealed class ProgramInstaller
     /// <paramref name="installed"/> asked; true runs <paramref name="then"/> after "Git is installed", false says what
     /// happened with the program's page to open. Without a way to install it here (no winget), the page opens at once.
     /// <paramref name="target"/> is what the consent is recorded for, the program's own unless the caller connects to it
-    /// under another name (axTerminal installs Git for Windows as its shell "Git Bash").
+    /// under another name (axTerminal installs Git for Windows as its shell "Git Bash"). <paramref name="left"/>, when
+    /// given, runs where the install leaves the user with nothing installed and no notice of its own: after Not now,
+    /// after the download page opened for want of winget, and as the failure's notice closes; so that a caller whose
+    /// button sat on a page of its own (axChatLocal's page of llama.cpp) brings that page back, one step back.
     /// </summary>
-    public void InstallProgram(ProgramInstall program, Func<bool> installed, Action then, ConsentTarget? target = null)
+    public void InstallProgram(ProgramInstall program, Func<bool> installed, Action then, ConsentTarget? target = null, Action? left = null)
     {
         if (_installing is { Exited.IsCompleted: false } running)
         {
@@ -48,7 +51,11 @@ internal sealed class ProgramInstaller
         // first connection to the program too, so the user is asked once.
         target ??= ConsentTarget.For(program.Name);
         if (!_form.HasConsent(target, $"Before {_form.AppName} installs {program.Name}", "&Install",
-                () => InstallProgram(program, installed, then, target), () => _form.Announce($"{program.Name} not installed", true)))
+                () => InstallProgram(program, installed, then, target, left), () =>
+                {
+                    _form.Announce($"{program.Name} not installed", true);
+                    left?.Invoke();
+                }))
         {
             return;
         }
@@ -57,6 +64,7 @@ internal sealed class ProgramInstaller
         {
             _form.OpenUrl(program.Page);
             _form.Announce($"{program.Name} cannot be installed from here: its download page is opening in the browser", true);
+            left?.Invoke();
             return;
         }
 
@@ -64,9 +72,7 @@ internal sealed class ProgramInstaller
         {
             // Its own notice, kept, so that the end closes this one and never one the user opened after hiding it.
             var progress = new Notice("Installing " + program.Name,
-                (program.AsksForAdministrator
-                    ? "Windows will ask whether the installer may make changes to this computer: choose Yes. "
-                    : "It installs for your account only; Windows asks nothing. ")
+                program.AdministratorWords
                 + "This takes a minute or a few; the notice closes by itself and says when it is done. Escape hides this notice; the install goes on.",
                 [OverlayChoice.Close])
             {
@@ -134,9 +140,9 @@ internal sealed class ProgramInstaller
 
             _form.ShowNotice(new Notice(program.Name + " was not installed", why + " Its download page installs it by hand.",
             [
-                new OverlayChoice("&Try again", () => InstallProgram(program, installed, then, target)),
+                new OverlayChoice("&Try again", () => InstallProgram(program, installed, then, target, left)),
                 new OverlayChoice("&Open the download page", () => _form.OpenUrl(program.Page), StaysOpen: true),
-                OverlayChoice.Close,
+                left is null ? OverlayChoice.Close : OverlayChoice.Close with { Action = left },
             ]));
         });
     }
@@ -155,7 +161,7 @@ internal sealed class ProgramInstaller
             // A run through axKit Tools the user was not asked about starts no program (ToolDoor); caught as a refused start.
             ToolDoor.StartProgram();
             // Outside call, program, Installers: runs the installer of a missing program the user chose in Install it
-            // now (AX-2.9): Windows' own winget from its own source for Git, KeePassXC and PowerShell 7, or Anthropic's
+            // now (AX-2.9): Windows' own winget from its own source for Git, KeePassXC, PowerShell 7 and llama.cpp, or Anthropic's
             // installer script for Claude Code in Windows PowerShell; each downloads the maker's installer.
             process = Process.Start(info);
         }

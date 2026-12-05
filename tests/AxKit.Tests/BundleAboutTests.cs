@@ -91,9 +91,13 @@ public sealed class BundleAboutTests
         Assert.Contains(UpdateCheck.LatestReleaseApi, privacy);
         Assert.Contains(ProgramInstall.ClaudeCode.PowerShellCommand!, privacy);
         Assert.Contains("--source winget", privacy);
-        foreach (var program in new[] { ProgramInstall.Git, ProgramInstall.KeePassXC, ProgramInstall.PowerShell7, ProgramInstall.ClaudeCode })
+        foreach (var program in new[] { ProgramInstall.Git, ProgramInstall.KeePassXC, ProgramInstall.PowerShell7, ProgramInstall.ClaudeCode, ProgramInstall.LlamaCpp })
         {
             Assert.Contains(program.Name, privacy);
+            if (program.WingetId is { } id)
+            {
+                Assert.Contains($"`{id}`", privacy);
+            }
         }
     }
 }

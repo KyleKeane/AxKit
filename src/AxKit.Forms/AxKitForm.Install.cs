@@ -16,8 +16,10 @@ public abstract partial class AxKitForm
     /// <paramref name="installed"/> asked; true runs <paramref name="then"/> after "Git is installed", false says what
     /// happened with the program's page to open. Without a way to install it here (no winget), the page opens at once.
     /// <paramref name="target"/> is what the consent is recorded for, the program's own unless the caller connects to it
-    /// under another name (axTerminal installs Git for Windows as its shell "Git Bash").
+    /// under another name (axTerminal installs Git for Windows as its shell "Git Bash"). <paramref name="left"/>, when
+    /// given, runs where the user is left with nothing installed and no notice: after Not now, after the download page
+    /// opened, and as the failure's notice closes (a caller's own page brought back).
     /// </summary>
-    protected internal void InstallProgram(ProgramInstall program, Func<bool> installed, Action then, ConsentTarget? target = null) =>
-        _installer.InstallProgram(program, installed, then, target);
+    protected internal void InstallProgram(ProgramInstall program, Func<bool> installed, Action then, ConsentTarget? target = null, Action? left = null) =>
+        _installer.InstallProgram(program, installed, then, target, left);
 }

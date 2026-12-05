@@ -5,7 +5,8 @@
 # from the menu and brings a page back with the reason; a start that comes to nothing brings its page back with the
 # reason (docs/axChatLocal/SPEC.md CH-2.1, CH-10.1; its nvda-test-plan.md section 6). The program is the runner's
 # stand-in of llama-server, written into the saved connection, so no picker opens; another new connection is given a
-# path where nothing is.
+# path where nothing is. Install llama.cpp now takes the program from a made-up folder of winget's packages in the
+# run's own home and installs nothing; the context size refuses what the page does not take (CH-10.1a, CH-10.4).
 # Needs: tools/AxAutomate's stand-in of llama-server (tools/LlamaStandIn), which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Llama stand-in
 mkdir models
@@ -73,7 +74,7 @@ wait 1100
 type llama.cpp on this computer
 keys tab
 type C:\axkit-nothing-here\llama-server.exe
-keys tab tab
+keys tab tab tab
 keys ctrl+a
 type C:\axkit-nothing-here
 wait 1100
@@ -101,6 +102,8 @@ type C:\axkit-nothing-here\llama-server.exe
 keys tab
 expect focus Choose the server program
 keys tab
+expect focus Install llama.cpp now
+keys tab
 expect focus "name":"Type the path of your model folder, or press Choose the model folder"
 type C:\axkit-nothing-here
 wait 1100
@@ -116,9 +119,49 @@ expect said Still connected as before
 do Stop the server
 expect said llama.cpp's server is stopped
 menu 3. llama.cpp on this computer 2
-expect said No program is at the server program's path
+expect said No program is at the server program's path. Install llama.cpp now, on this page, installs it
 expect state "notice":"Not started"
 expect focus axkit-nothing-here
+wait 1100
+keys escape
+expect said Not connected
+
+# Check: Install llama.cpp now fills the server program's field from winget's folder and installs nothing
+# CH-10.1a: llama.cpp found in winget's folder of packages (a made-up one in the run's own home, which the window
+# takes for the local application data folder) is not installed again: the field takes its path, said; Alt+I presses
+# the button without moving the focus from the title. A script never runs the install itself.
+mkdir home\Microsoft\WinGet\Packages\ggml.llamacpp_Microsoft.Winget.Source_8wekyb3d8bbwe
+file home\Microsoft\WinGet\Packages\ggml.llamacpp_Microsoft.Winget.Source_8wekyb3d8bbwe\llama-server.exe not a program
+do A new connection...
+expect focus Choose the kind of connection
+wait 1100
+keys enter
+expect state "notice":"Start llama.cpp's server"
+wait 1100
+keys alt+i
+expect said llama.cpp is already on this computer. The server program's field holds its path.
+expect state "notice":"Start llama.cpp's server"
+expect focus "name":"Type a title for this connection"
+keys tab
+expect focus ggml.llamacpp_Microsoft.Winget.Source_8wekyb3d8bbwe
+
+# Check: The context size takes digits from 1024 to 262144 alone
+# CH-2.1, CH-10.4: the field after the model folder's button, 8192 at first; anything else is refused at the field,
+# with words that name the bounds, and the page stays.
+keys tab tab tab
+type C:\axkit-nothing-here
+keys tab tab
+expect focus "name":"Type the context size in tokens, the most text the model keeps in mind at once; 8192 when empty","role":"Text","value":"8192"
+keys ctrl+a
+type 8k
+wait 1100
+keys enter
+expect said Type the context size as a number from 1024 to 262144, or leave it empty for 8192
+expect state "notice":"Start llama.cpp's server"
+expect focus "value":"8k"
+wait 1100
+keys escape
+expect focus Choose the kind of connection
 wait 1100
 keys escape
 expect said Not connected

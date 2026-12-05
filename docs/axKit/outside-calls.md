@@ -135,7 +135,7 @@ Calls (2):
 
 #### llama-server
 
-- **What**: llama.cpp's server, `llama-server.exe`, from the user's own installation of a build of llama.cpp (the ggml-org project, MIT); its path and the folder of model files are the user's choices on the page of a llama.cpp connection in axChatLocal (Session, A new connection or Change a saved connection). Tested with build b12810.
+- **What**: llama.cpp's server, `llama-server.exe`, from the user's own installation of a build of llama.cpp (the ggml-org project, MIT), by hand or with Install llama.cpp now (Installers, below); its path and the folder of model files are the user's choices on the page of a llama.cpp connection in axChatLocal (Session, A new connection or Change a saved connection). Tested with build b12810.
 - **How**: first `llama-server.exe --help` without a window, its output read under 15 seconds to check that the build knows every option axChatLocal passes and takes its key from `LLAMA_API_KEY`; then the server as a child process without a window, its working folder the program's own, in a Windows job that ends it and its model processes with axChatLocal (no job, no start), with exactly `--host 127.0.0.1 --port <a free port> --cors-origins localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChatLocal's preset> --models-max <1 to 16>`, the arguments handed over one by one, never a download, tunnel, tool, agent or MCP option and never the key on its command line, and an environment of a fixed list of Windows' names alone (`SystemRoot`, `PATH`, `TEMP` and their kin) and the key: a new random one for each start, in `LLAMA_API_KEY`, which the router hands to its model processes, kept in axChatLocal's memory alone (docs/axChatLocal/SPEC.md CH-10, docs/axChatLocal/local-system.md section 4). Its output is not read. Once its health answers, axChatLocal checks by Windows' table of listening ports that its port listens on this computer alone, and stops it if not (CH-10.1).
 - **What it reaches**: nothing on the network by these options: it and its model processes listen on 127.0.0.1 alone, each with the key, and `--offline` keeps them from downloading; axKit never asks its router for `POST /models` or `DELETE /models`, which download or remove. What holds the program itself to that is Windows Firewall: axChatLocal shows the command of an outbound block rule for it and says whether one is there (Session, Block the server's traffic and Safety, CH-10.6). axChatLocal's requests to it are those of Chat servers, above.
 - **Documentation**: https://github.com/ggml-org/llama.cpp/tree/master/tools/server; docs/axChatLocal/local-system.md and its sources file.
@@ -163,15 +163,15 @@ Calls (1):
 
 #### Installers
 
-- **What**: the installers of Install it now (AX-2.9), run only when the user chooses to install a program an app needs and Windows lacks: Windows' own winget (`%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe`, never one on the PATH) for Git (`Git.Git`), KeePassXC (`KeePassXCTeam.KeePassXC`) and PowerShell 7 (`Microsoft.PowerShell`); Windows PowerShell running Anthropic's installer script for Claude Code.
+- **What**: the installers of Install it now (AX-2.9), run only when the user chooses to install a program an app needs and Windows lacks: Windows' own winget (`%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe`, never one on the PATH) for Git (`Git.Git`), KeePassXC (`KeePassXCTeam.KeePassXC`), PowerShell 7 (`Microsoft.PowerShell`) and llama.cpp (`ggml.llamacpp`, from axChatLocal's page of llama.cpp, Install llama.cpp now); Windows PowerShell running Anthropic's installer script for Claude Code.
 - **How**: `winget install --id <id> --exact --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity`, without a window, its output read; `powershell.exe` running `irm https://claude.ai/install.ps1 | iex`.
-- **What it reaches**: winget's own source and the maker's download server for the installer; `claude.ai` for Claude Code's installer. The installer then runs under its maker's terms; one that needs administrator rights asks Windows, and Windows asks the user.
+- **What it reaches**: winget's own source and the maker's download server for the installer (for llama.cpp, the maker's release on GitHub, and Microsoft's Visual C++ runtime when it is missing); `claude.ai` for Claude Code's installer. The installer then runs under its maker's terms; one that needs administrator rights asks Windows, and Windows asks the user.
 - **Documentation**: https://learn.microsoft.com/windows/package-manager/winget/install; https://code.claude.com/docs/en/setup.
-- **Apps**: the access layer whose program is missing; axTerminal for PowerShell 7 and Git Bash.
+- **Apps**: the access layer whose program is missing; axTerminal for PowerShell 7 and Git Bash; axChatLocal for llama.cpp.
 
 Calls (1):
 
-- **shared by every app**, `src/AxKit.Forms/ProgramInstaller.cs`, in `ProgramInstaller.RunInstallerAsync`, by `Process.Start`: runs the installer of a missing program the user chose in Install it now (AX-2.9): Windows' own winget from its own source for Git, KeePassXC and PowerShell 7, or Anthropic's installer script for Claude Code in Windows PowerShell; each downloads the maker's installer.
+- **shared by every app**, `src/AxKit.Forms/ProgramInstaller.cs`, in `ProgramInstaller.RunInstallerAsync`, by `Process.Start`: runs the installer of a missing program the user chose in Install it now (AX-2.9): Windows' own winget from its own source for Git, KeePassXC, PowerShell 7 and llama.cpp, or Anthropic's installer script for Claude Code in Windows PowerShell; each downloads the maker's installer.
   Code: `process = Process.Start(info);`
 
 #### Windows

@@ -359,9 +359,64 @@ public sealed class ConnectionsTests : IDisposable
     {
         var home = new KeptConnection { Name = "Home", Started = true, ServerProgram = @"C:\llama\llama-server.exe", ModelsFolder = @"C:\models" };
 
-        Assert.False(Connections.StartedDifferently(home, @"c:\llama\LLAMA-SERVER.exe", @"C:\models"));
-        Assert.True(Connections.StartedDifferently(home, @"C:\old\llama-server.exe", @"C:\models"));
-        Assert.True(Connections.StartedDifferently(home, @"C:\llama\llama-server.exe", @"C:\other"));
+        Assert.False(Connections.StartedDifferently(home, @"c:\llama\LLAMA-SERVER.exe", @"C:\models", 8192));
+        Assert.True(Connections.StartedDifferently(home, @"C:\old\llama-server.exe", @"C:\models", 8192));
+        Assert.True(Connections.StartedDifferently(home, @"C:\llama\llama-server.exe", @"C:\other", 8192));
+        Assert.True(Connections.StartedDifferently(home, @"C:\llama\llama-server.exe", @"C:\models", 4096));
+    }
+
+    [Fact]
+    public void A_connection_saved_before_the_context_size_was_kept_reads_as_8192()
+    {
+        var path = Path.Combine(_temp.Path, "axChatLocal.json");
+        File.WriteAllText(path, "{\"connections\": [{\"name\": \"Home\", \"started\": true, \"serverProgram\": \"C:\\\\llama\\\\llama-server.exe\", \"modelsFolder\": \"C:\\\\models\"}], \"lastConnection\": \"Home\"}");
+
+        var loaded = ChatSettings.Load(path, out var error);
+
+        Assert.Null(error);
+        Assert.Equal(8192, Assert.Single(loaded.Connections).ContextSize);
+    }
+
+    [Fact]
+    public void The_context_size_is_kept_with_its_llama_connection_and_carried_by_fill_and_restore()
+    {
+        var path = Path.Combine(_temp.Path, "axChatLocal.json");
+        var settings = ChatSettings.Load(path, out _);
+        var home = new KeptConnection { Name = "Home", Dialect = "llama.cpp server", Started = true, ServerProgram = @"C:\llama\llama-server.exe", ModelsFolder = @"C:\models", ContextSize = 16384 };
+        Assert.True(settings.Change(path, changed => Connections.SaveTo((ChatSettings)changed, home)));
+
+        var loaded = ChatSettings.Load(path, out _);
+        var kept = Assert.Single(loaded.Connections);
+
+        Assert.Equal(16384, kept.ContextSize);
+        Assert.Equal(16384, Connections.FilledFrom(kept, "Home 2").ContextSize);
+        Assert.Equal(16384, Connections.Restored(loaded.Connections, "Home", ConnectionKinds.LlamaCpp).ContextSize);
+        Assert.Equal(8192, Connections.Blank(loaded.Connections, ConnectionKinds.LlamaCpp).ContextSize);
+    }
+
+    [Fact]
+    public void A_context_size_the_page_would_refuse_or_one_of_a_running_server_is_8192()
+    {
+        var sound = Connections.Sound(
+        [
+            new KeptConnection { Name = "small", Started = true, ContextSize = 512 },
+            new KeptConnection { Name = "large", Started = true, ContextSize = 1_000_000 },
+            new KeptConnection { Name = "fine", Started = true, ContextSize = 32768 },
+            new KeptConnection { Name = "running", Address = "http://127.0.0.1:9931", ContextSize = 32768 },
+        ]);
+
+        Assert.Equal([8192, 8192, 32768, 8192], sound.Select(connection => connection.ContextSize));
+    }
+
+    [Fact]
+    public void A_changed_context_size_counts_from_the_next_start()
+    {
+        var before = new KeptConnection { Name = "Home", Started = true, ContextSize = 8192 };
+        var after = before.Duplicate();
+        after.ContextSize = 4096;
+
+        Assert.True(Connections.ReachesDifferently(before, after));
+        Assert.False(Connections.ReachesDifferently(before, before.Duplicate()));
     }
 
     [Fact]

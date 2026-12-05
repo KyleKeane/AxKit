@@ -148,12 +148,15 @@ Non-goals:
     (CH-2.2).
   - The kind's fields of llama.cpp, page "Start llama.cpp's server": the server program ("Type the path of
     llama-server.exe, or press Choose the server program") with the button "Choose the server program" (Alt+P, the
-    Windows file picker), the model folder ("Type the path of your model folder, or press Choose the model folder")
-    with the button "Choose the model folder" (Alt+F, the folder picker); a choice puts its path into the field,
-    "Chosen: <name>". Its button, "Start the server and connect" (Alt+S), saves the connection, then starts the server
-    (CH-10.1). The chat model is chosen once the server answers, from the models it lists (CH-2.2; reading the model
-    folder before a start would be a disk read on the window's thread), and kept with the connection; how many models
-    stay loaded is the settings' `modelsMax`, which no command sets.
+    Windows file picker) and the button "Install llama.cpp now" (Alt+I, CH-10.1a), the model folder ("Type the path of
+    your model folder, or press Choose the model folder") with the button "Choose the model folder" (Alt+F, the folder
+    picker); a choice puts its path into the field, "Chosen: <name>"; then the context size ("Type the context size in
+    tokens, the most text the model keeps in mind at once; 8192 when empty", digits alone, 1024 to 262144, the
+    connection's own, CH-10.4; anything else is refused at the field, "Type the context size as a number from 1024 to
+    262144, or leave it empty for 8192"). Its button, "Start the server and connect" (Alt+S), saves the connection,
+    then starts the server (CH-10.1). The chat model is chosen once the server answers, from the models it lists
+    (CH-2.2; reading the model folder before a start would be a disk read on the window's thread), and kept with the
+    connection; how many models stay loaded is the settings' `modelsMax`, which no command sets.
   - Before a page's button acts, what can be judged without the disk is said at its field and the page stays: a new
     connection's title empty, too long or of a character a title cannot have; a system prompt too long; an address the
     rule refuses (CH-7.2); a program or folder not typed, not a whole path with its drive, not on a drive of this
@@ -183,7 +186,7 @@ Non-goals:
   answered"); none throws out of the request.
 - CH-2.4 **A saved connection** (`AxChatLocal.Core/Connections`, `KeptConnection`) is kept in the settings by its
   title with what its page shows: its kind (`started`), the kind of server, the address (a running server's), the
-  server program and the model folder (llama.cpp's), the system prompt (sealed, CH-5.1) and the model used last;
+  server program, the model folder and the context size (llama.cpp's), the system prompt (sealed, CH-5.1) and the model used last;
   never its key. It is saved by its page's button alone, before the button connects or starts, whether or not the
   server then answers (a new one added, or one of the same title replaced after the user's word, in its place; a
   saved one's Save); there is no second store. A saved connection opened with no page (CH-1.3, Session, Saved
@@ -480,12 +483,13 @@ Non-goals:
   server, Stop the server, Models, Safety, on F7, the bundle's read in full, and Block the server's traffic (both
   CH-10.6); then Exit. Options: Speak replies, Show the model's thinking, Keep conversations (a check item) and Keep
   conversations for (CH-5.3), the sounds. Delete in Open a conversation's list is `AxChatLocalKeys.RemoveKept`. The
-  server program and the model folder are fields of a llama.cpp connection's page, with their pickers there, and no
-  command of their own.
+  server program, the model folder and the context size are fields of a llama.cpp connection's page, with their
+  pickers and Install llama.cpp now there, and no command of their own.
 - CH-8.2 Every key in `AxChatLocalKeys`, one table (AX-8); the conversation's keys are the conversation window's own and
   the same as axChatCloud's wherever they do the same thing.
 - CH-8.3 Settings in `%APPDATA%\AxKit\axChatLocal.json`: the saved connections (`connections`, CH-2.4: by title, with
-  the kind, the kind of server, the address, the server program and the model folder, the model and the sealed system
+  the kind, the kind of server, the address, the server program, the model folder and the context size
+  (`contextSize`), the model and the sealed system
   prompt), the connection used last (`lastConnection`), how many models the router keeps loaded (`modelsMax`, CH-10),
   and the options, Keep conversations and Keep conversations for among them; the keys and the conversations
   elsewhere, as above. Nothing else of a connection is a setting of its own: a connection's page is the one place it
@@ -536,7 +540,8 @@ Non-goals:
 
 ### CH-10 The llama.cpp server axChatLocal starts (batch C2, 2026-11-30; `local-system.md` section 4)
 
-- CH-10.1 **The launcher.** llama.cpp is an outside program the user installs; its program (`llama-server.exe`) and
+- CH-10.1 **The launcher.** llama.cpp is an outside program the user installs, by hand or with the page's Install
+  llama.cpp now (CH-10.1a); its program (`llama-server.exe`) and
   the folder of model files are fields of a llama.cpp connection's page (CH-2.1), typed or chosen with its buttons
   Choose the server program (the Windows file picker) and Choose the model folder (the folder picker). A program that
   is not an `.exe` is refused, since a script's arguments would be read again by a command interpreter. The page's
@@ -547,8 +552,9 @@ Non-goals:
   "llama.cpp's server runs for the connection <title>: Session, Stop the server first", on the page that asked (from
   the menu, a refusal alone); a page that saved another program or model folder under the running server's title
   (a replace) brings its page back too, "llama.cpp's server runs as it was started: Session, Stop the server first",
-  since the server running is not the one it asked for. A start that comes to nothing (the program or the folder not there, "No program is at
-  the server program's path", "No folder is at the model folder's path"; a refusal of the program's options; a server
+  since the server running is not the one it asked for (another program, model folder or context size). A start that comes to nothing (the program or the folder not there, "No program is at
+  the server program's path. Install llama.cpp now, on this page, installs it", the same sentence after "No server
+  program is given", "No folder is at the model folder's path"; a refusal of the program's options; a server
   stopped at a check; its model list failed) brings the connection's page back, titled "Not started", its text the
   reason. A server that ends by itself is said, "llama.cpp's server ended by itself, <code>. Session, Start the server
   starts it again", with "Not connected: Session, Saved connections or A new connection connects" after it when no
@@ -596,6 +602,32 @@ Non-goals:
   request without the key"). Then axChatLocal connects to it as Go connects, with its key, over plain http on 127.0.0.1,
   and keeps the chat model with the saved connection it started for (CH-2.4). The start is an `Outside call, program,
   llama-server` (`outside-calls.md`).
+- CH-10.1a **Install llama.cpp now** (the maintainer's ask of 2026-12-04: "when a user starts axchatlocal without
+  llamacpp installed they should be prompted with the installation"; the bundle's one way for a missing program,
+  AX-2.9). The page of llama.cpp has the button "Install llama.cpp now" (Alt+I) after Choose the server program, in
+  every mode (New, Change, and the page "Not started", whose reason, when the program is missing, ends "Install
+  llama.cpp now, on this page, installs it"). It is always enabled, never the page's own button, and acts only when
+  pressed: nothing is looked for or installed at the window's start or as the page opens. Pressed, winget's folder of
+  portable packages is read, off the window's thread (`LlamaInstall.ServerIn`): `llama-server.exe` directly inside
+  the one folder of `%LOCALAPPDATA%\Microsoft\WinGet\Packages` whose name starts `ggml.llamacpp_` (winget's id and the
+  underscore that ends it, so `ggml.llamacpp2_...` is another package) and holds it; no search of the PATH or of another
+  folder, no folder below, a package folder or a program that is a link (reparse point) passed over, and two such
+  folders that both hold the program are none, since none is better than a guess. Found: nothing is installed, the
+  server program's field takes the path, "llama.cpp is already on this computer. The server program's field holds its
+  path." Not found: the page closes for the bundle's install of `ggml.llamacpp` (`ProgramInstall.LlamaCpp`, its
+  consent "Before axChatLocal installs llama.cpp", its progress notice, which says "It installs for your account only.
+  Windows asks for an administrator's yes only when Microsoft's Visual C++ runtime, which llama.cpp needs, is not yet
+  on this computer: then choose Yes.", its failure notice), with what was typed kept. When the install ends well the
+  page comes back on the button, where a picker's button leaves the focus, with the path in the field, "The server
+  program's field holds the path of llama.cpp's server."; when winget left its package folder but no server
+  axChatLocal can take there (the layout is winget's documented one, not yet seen on a real install), with the field
+  as it was, "axChatLocal did not find llama-server.exe where winget put llama.cpp: press Choose the server program to
+  choose it.", and the log a line in fixed words. Not now, the download page opened for want of winget, and the
+  failure notice's Close bring the page back as it was typed, on the button. While the user is in another notice
+  when the install ends, the page is not put over it: the words are said alone. winget gives its newest build, which
+  the option check of CH-10.2 still holds to the options axChatLocal passes. A tool of axKit Tools never presses the
+  button: a page is a form in a notice, where no tool's command runs (MC-D3) and a tool only moves the focus to a field
+  (MC-7.10), and axChatLocal is a sensitive app (MC-4.6).
 - CH-10.2 **The option check.** Before each start the program's `--help` is read once (15 seconds at most) and the
   start refused, with the reason in a notice "Not started", when an option axChatLocal passes is not in it: "This
   llama-server does not know the option --x, which axChatLocal starts it with to keep it on this computer. axChatLocal was
@@ -616,11 +648,16 @@ Non-goals:
   `RouterModels` and `OpenAiChat`, and holds every request of `RouterRun` to the four it may make.
 - CH-10.4 **The preset** (`--models-preset`) is written by axChatLocal at each start from the user's choices, never by
   hand (`ModelPreset`, `%APPDATA%\AxKit\axChatLocal-models.ini`): `version = 1` and a section for the chat model, named as
-  the router names its file so that the router lists it once, with `model = <its file>` and `load-on-startup = true`.
+  the router names its file so that the router lists it once, with `model = <its file>`, `load-on-startup = true`,
+  `ctx-size = <the connection's context size>` and `parallel = 1` (one user, one conversation). With no context size
+  named, llama-server fitted one to the memory with four slots and the model process took 6.4 GB of a computer of
+  7 GB; with 8192 and one slot, 2.5 GB (measured 2026-12-05). The context size is the connection's own (CH-2.1,
+  `KeptConnection.ContextSize`, 1024 to 262144; a connection saved before it was kept, and a value of the file out of
+  those bounds, is 8192); a changed one counts from the server's next start, as a changed program or folder does.
   The chat model is the model last chosen on the connection's server (at its connection or Choose the model), kept
   with the saved connection. No
-  other key is ever written, and a name or a file with a line end, a bracket, an equals sign or a semicolon is
-  refused.
+  other key is ever written, the two numbers are written by the code as numbers alone, and a name or a file with a
+  line end, a bracket, an equals sign or a semicolon is refused.
 - CH-10.5 **What is heard**, through the window's announcements with the bundle's kinds of event (root rule 13; no new
   kind, no new sound): "Starting llama.cpp's server for <title>" (Busy), then the connection as Go's (Ready); "llama.cpp's server is
   stopped" (Done); "... ended by itself" (ProgramEnded); "Loading <model>" (Busy), "<model> is loaded" and "is

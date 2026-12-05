@@ -177,7 +177,7 @@ public static class LlamaServer
     {
         if (program.Trim().Length == 0)
         {
-            return "No server program is given";
+            return "No server program is given. " + InstallItWords;
         }
 
         if (!IsProgramFile(program))
@@ -191,8 +191,11 @@ public static class LlamaServer
             return NotOnADrive;
         }
 
-        return File.Exists(program) ? null : "No program is at the server program's path";
+        return File.Exists(program) ? null : "No program is at the server program's path. " + InstallItWords;
     }
+
+    /// <summary>The sentence after a missing program's reason, on the page that comes back with it ("Not started"), which has the button (CH-10.1).</summary>
+    public const string InstallItWords = "Install llama.cpp now, on this page, installs it";
 
     /// <summary>The refusal of a program that is no <c>.exe</c>.</summary>
     public const string NotAProgram = "The server program must be llama.cpp's llama-server.exe";
