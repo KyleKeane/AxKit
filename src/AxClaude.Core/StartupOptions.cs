@@ -1,19 +1,17 @@
 namespace AxClaude.Core;
 
 /// <summary>
-/// Command line: <c>axKit claude [&lt;folder&gt;] [--project &lt;folder&gt;] [--claude &lt;path&gt;] [--cols N] [--rows N] [--no-ax]
+/// Command line: <c>axKit claude [&lt;folder&gt;] [--project &lt;folder&gt;] [--claude &lt;path&gt;]
 /// [--record &lt;file.jsonl&gt;] [--message, --title, --model, --hide-on-close, --hidden, --ai-tools] [-- claude arguments]</c> (the console command <c>axclaude</c> stands for <c>axKit claude</c>;
 /// a folder alone also reaches here, docs/axKit/SPEC.md AX-1). Values not given fall back to the settings file.
 /// <see cref="ClaudeArgs"/> is null when no <c>--</c> was given (the window then uses <c>--continue</c>, FR-9.1) and
-/// empty after a bare <c>--</c>. <see cref="NoAx"/>, <see cref="Columns"/> and <see cref="Rows"/> are the screen's,
-/// parsed and read by nothing since 2026-12-04: their options stay accepted, as <c>--source</c> is.
+/// empty after a bare <c>--</c>. The options of Claude Code's screen, <c>--source</c>, <c>--cols</c> and
+/// <c>--rows</c> with their word and <c>--no-ax</c>, are accepted and change nothing since 2026-12-04, so that an
+/// older shortcut or restart line still starts the window (FR-9); the usage does not list them.
 /// </summary>
 public sealed record StartupOptions(
     string? Folder,
     string? ClaudePath,
-    bool NoAx,
-    int? Columns,
-    int? Rows,
     string? RecordPath,
     IReadOnlyList<string>? ClaudeArgs,
     string? Message = null,
@@ -69,12 +67,11 @@ public sealed record StartupOptions(
     }
 
     public const string Usage = """
-        Usage: axKit claude [<folder>] [--project <folder>] [--claude <path>] [--cols N] [--rows N] [--no-ax] [--record <file.jsonl>] [--message <text>] [--title <text>] [--model <name>] [--hide-on-close [--hidden]] [--ai-tools] [-- claude arguments]
+        Usage: axKit claude [<folder>] [--project <folder>] [--claude <path>] [--record <file.jsonl>] [--message <text>] [--title <text>] [--model <name>] [--hide-on-close [--hidden]] [--ai-tools] [-- claude arguments]
                axclaude ...  the same, as the installed console command
 
           <folder>            the project folder (default: the current folder, or the last one used)
           --claude <path>     claude.exe or claude.cmd to run (default: found on PATH or in the usual install folders)
-          --cols N, --rows N  accepted and changes nothing: Claude Code runs over its stream, with no console
           --record <file.jsonl>  record Claude Code's stream for a bug report: its lines as it wrote them, in that file
           --message <text>    put the text into the message field, not sent (axHelp's screenshot)
           --title <text>      the window's title in place of the folder's (axHelp's conversation, titled axHelp)
@@ -84,7 +81,6 @@ public sealed record StartupOptions(
           --hidden            with --hide-on-close and a folder: start hidden, Claude loaded, until it is brought up
           --ai-tools          accepted and changes nothing: every window gives Claude axKit's AI tools while
                               the user has them on (until 2026-11-26, only a window started with it)
-          --no-ax             accepted and changes nothing: Claude Code runs over its stream, never in screen reader mode
           -- ...              everything after -- goes to claude, for example -- --resume <id> or -- --permission-mode plan
                               (default: --continue, the last conversation in the folder; a bare -- starts a new one)
           --help, --version   this text, or the version
@@ -98,11 +94,8 @@ public sealed record StartupOptions(
         string? message = null;
         string? title = null;
         string? model = null;
-        var noAx = false;
         var hideOnClose = false;
         var hidden = false;
-        int? columns = null;
-        int? rows = null;
         List<string>? claudeArgs = null;
 
         for (var i = 0; i < args.Length; i++)
@@ -120,12 +113,6 @@ public sealed record StartupOptions(
                 case "--project":
                     folder = Next(args, ref i);
                     break;
-                case "--cols":
-                    columns = ParseNumber(Next(args, ref i), 20, 1000, "--cols");
-                    break;
-                case "--rows":
-                    rows = ParseNumber(Next(args, ref i), 5, 500, "--rows");
-                    break;
                 case "--record":
                     record = Path.GetFullPath(Next(args, ref i));
                     break;
@@ -138,9 +125,6 @@ public sealed record StartupOptions(
                 case "--model":
                     model = Next(args, ref i);
                     break;
-                case "--no-ax":
-                    noAx = true;
-                    break;
                 case "--hide-on-close":
                     hideOnClose = true;
                     break;
@@ -151,9 +135,14 @@ public sealed record StartupOptions(
                     // Accepted and changes nothing since 2026-11-26 (FR-9.7): every window gives the AI tools.
                     break;
                 case "--source":
-                    // Accepted with its value and changes nothing: Claude Code's stream is the one source, and an older
-                    // restart line or shortcut that names one still starts the window.
+                case "--cols":
+                case "--rows":
+                    // Accepted with its value and changes nothing: Claude Code's stream is the one source, with no
+                    // console, and an older restart line or shortcut that names one of these still starts the window.
                     Next(args, ref i);
+                    break;
+                case "--no-ax":
+                    // Accepted and changes nothing, for the same reason: no Claude Code runs in screen reader mode.
                     break;
                 default:
                     if (arg.StartsWith("--", StringComparison.Ordinal))
@@ -191,7 +180,7 @@ public sealed record StartupOptions(
             }
         }
 
-        return new StartupOptions(folder, claude, noAx, columns, rows, record, claudeArgs, message, title, model, hideOnClose, hidden);
+        return new StartupOptions(folder, claude, record, claudeArgs, message, title, model, hideOnClose, hidden);
     }
 
     private static string Next(string[] args, ref int i)
@@ -202,16 +191,6 @@ public sealed record StartupOptions(
         }
 
         return args[++i];
-    }
-
-    private static int ParseNumber(string text, int min, int max, string option)
-    {
-        if (!int.TryParse(text, out var value) || value < min || value > max)
-        {
-            throw new ArgumentException($"{option} must be a number between {min} and {max}.");
-        }
-
-        return value;
     }
 
     private static string TrimSeparator(string path) => path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);

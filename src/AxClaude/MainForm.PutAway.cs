@@ -14,7 +14,7 @@ internal sealed partial class MainForm
     // running on, everything in it as it was. A start of the same program hands it "show" or a "message"
     // (TakeHandOver), which shows that same window at once, the focus in the message field; "end" asks it to close,
     // and Session, End Claude and close this window closes it. While it is put away the window says nothing, plays
-    // nothing and takes nothing up: what Claude waits on, a command offered, a notice raised and a Claude that stopped
+    // nothing and takes nothing up: what Claude waits on, an AI tool's request to run a command, a notice raised and a Claude that stopped
     // are all acted on or said when the window is brought up, as if they had just happened.
 
     private const int WM_ACTIVATE = 0x0006;
@@ -165,7 +165,7 @@ internal sealed partial class MainForm
     /// place while Claude waits on an answer, wherever it was before. A notice on view keeps the focus. What happened
     /// while the window was put away is said and asked now, in this order: a notice raised meanwhile is shown again as
     /// on its arrival; "Claude stopped" when Claude stopped; then, after the settle, what Claude waits on as a question
-    /// that has just arrived, or "Done" when a turn ended; then a command an AI tool offered, with its caution.
+    /// that has just arrived, or "Done" when a turn ended; then a command an AI tool asked to run, with its caution.
     /// </summary>
     private void BringUp()
     {
@@ -204,7 +204,7 @@ internal sealed partial class MainForm
                 _attention.Start();
             }
 
-            // An offered command that waited (MainForm.Mcp.cs): asked now, heard with its caution (bundle AX-11.12).
+            // An AI tool's request to run a command that waited (MainForm.Mcp.cs): asked now, heard with its caution (bundle AX-11.12).
             ShowOfferWhenIdle();
         }
 
@@ -241,9 +241,9 @@ internal sealed partial class MainForm
 
     /// <summary>
     /// The "end" hand-over (axHelp quits): a request to close, never a forced close. A window with nothing to lose
-    /// (Claude idle, no work in the background, nothing typed, no offered command waiting, no notice) closes at once.
+    /// (Claude idle, no work in the background, nothing typed, no AI tool's request waiting, no notice) closes at once.
     /// Any other is brought up and asks: FR-1.7's question while Claude works, waits for an answer or runs something
-    /// in the background; a question of its own for a message typed and not sent or an offered command not answered.
+    /// in the background; a question of its own for a message typed and not sent or a command an AI tool asked to run, not answered.
     /// Kept, the window stays on view and closes from then on as any axClaude window does.
     /// </summary>
     private void EndRequested()
@@ -274,9 +274,9 @@ internal sealed partial class MainForm
             return;
         }
 
-        var lost = draft && offer ? "The message you typed is not sent, and a command offered to you is not answered; both would be lost."
+        var lost = draft && offer ? "The message you typed is not sent, and a command an AI tool asked to run is not answered; both would be lost."
             : draft ? "The message you typed is not sent and would be lost."
-            : "A command offered to you is not answered and would be lost.";
+            : "A command an AI tool asked to run is not answered and would be lost.";
         ShowNotice(Notice.Ask("Close this conversation?",
             $"The program that keeps this window has quit and asked it to close. {lost}\n" +
             "Kept open, it stays a window of its own, and Alt+F4 closes it.",

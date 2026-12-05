@@ -141,7 +141,7 @@ public class TranscriptMirrorTests
         var text = Apply(new StringBuilder(), mirror.Update(lines));
         var caret = mirror.StartAt(1) + 2;
 
-        lines[1].EchoHidden = true;
+        lines[1].ChromeHidden = true;
         var update = mirror.Update(lines);
         Apply(text, update);
         Assert.Equal("first\r\nthird", text.ToString());
@@ -160,7 +160,7 @@ public class TranscriptMirrorTests
         var text = Apply(new StringBuilder(), mirror.Update(lines));
         var caret = mirror.StartAt(4) + 2;
 
-        lines[4].EchoHidden = true;
+        lines[4].ChromeHidden = true;
         var hidden = mirror.Update(lines[1..]);
         Apply(text, hidden);
         Assert.Equal("two\r\nthree\r\nfour", text.ToString());

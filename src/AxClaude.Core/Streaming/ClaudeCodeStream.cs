@@ -208,6 +208,9 @@ public static class ClaudeCodeStream
     /// <summary>The options of a process that takes messages on standard input and writes the stream; <c>--verbose</c> is required with it (the run ends at once without).</summary>
     public static readonly IReadOnlyList<string> Options = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"];
 
+    /// <summary>The extension of a recording of the stream (the window's Record raw stream, stream-mode.md SM-6.5): its lines as they came, one JSON object a line.</summary>
+    public const string RecordingExtension = "jsonl";
+
     /// <summary>With it, a message is also written piece by piece (<see cref="StreamKind.Delta"/>) before its whole line. The window does not start Claude Code with it: <c>tools/ClaudeProbe</c> alone does, to measure the pieces.</summary>
     public const string PartialOption = "--include-partial-messages";
 
@@ -948,9 +951,9 @@ public static class ClaudeCodeStream
     }
 
     /// <summary>
-    /// The permission mode in the words Claude Code's own mode line has for it on the screen ("manual mode on",
-    /// "accept edits on"), so that a window says the same whichever source feeds it; a mode not known here by its
-    /// own name, and nothing for no name.
+    /// The permission mode in the words Claude Code's interactive mode line has for it ("manual mode on",
+    /// "accept edits on"), which the window has always said; a mode not known here by its own name, and nothing for
+    /// no name.
     /// </summary>
     public static string? ModeWords(string mode) => mode switch
     {

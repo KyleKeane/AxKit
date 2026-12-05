@@ -742,7 +742,9 @@ when he works himself: every door below passes his own work unchanged, and the t
   line's own "; line " written with its semicolon spelled out, so that it never reads as the break before the next
   line; "an empty line" when the field is empty (the closing look at d24044ba, L1). It is: the field's exact text for
   axClaude's Send message, axTerminal's Send without recording and axChatLocal's Send the message; the key for
-  Interrupt, Send Escape, Send queued messages now, Next permission mode and the Send key items; the slash command of
+  axTerminal's Interrupt, Send Escape and Send key items; for axClaude's Interrupt and Next permission mode the
+  request that goes over Claude Code's stream, the next mode named in Claude Code's words ("a request that moves
+  Claude Code to its next permission mode, accept edits on"); the slash command of
   Choose the model and Choose the effort; the tool and every argument, as the JSON that goes, for axMCP's Call; for
   axClip's Paste the window that takes it and the clip whole, "the key Ctrl+V into the window work - PowerShell, of
   pwsh, after the clip is put on the clipboard; the clip, 2 lines, ..." (the window first, named by its title and

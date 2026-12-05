@@ -10,7 +10,7 @@ From AxClaude.Core on their second use, axTerminal (2026-10-18; docs/axTerminal/
   2026-11-27, L7); `AxKit.Forms/ConsoleForm` only does what it says.
 - `Vt/VtParser`: byte stream to print, control, CSI and OSC, written into the `Screen` it is given. `Vt/Wcwidth`.
 - `Vt/Screen`: cells, cursor, scroll region; rows carry their transcript `Line`, found again by identity with `RowOf`
-  and made ahead of text with `EnsureLine`; `PullRowText` at a frame's end; `DetachRows` (with one row that may keep its cells, which `UnlinedText` reads until a line is made for it; made for axClaude's prompt row after /clear, which went with the screen, and passed by no caller now) commits every row's line and
+  and made ahead of text with `EnsureLine`; `PullRowText` at a frame's end; `DetachRows` commits every row's line and
   blanks the rows; events for the frame end, the bell, the title, the cursor homed, the screen erased or reset.
   Since 2026-11-25 (docs/axTerminal/SPEC.md AT-9.8) the alternate screen (`?1049`, `?1047`, `?47`) is a second set
   of rows with no lines: `Alternate`, `AlternateChangedSinceFrameEnd` (only with `KeepsAlternateApart`, which axTerminal's model turns on for its screen view, AT-9.9, and off by default, so that a full-screen program is never hidden where nothing shows the page); while it is in use nothing reaches the
@@ -32,8 +32,10 @@ From AxClaude.Core on their second use, axTerminal (2026-10-18; docs/axTerminal/
   one: the rows' texts (trailing spaces out, every character as drawn, box-drawing and blocks included since the maintainer's decision of 2026-11-25), the cursor, the marked runs (cells of one
   background between cells of one other that is not the page's own, or reverse video between cells that are not;
   never at a row's end). It allocates; it is read only while a full-screen program runs.
-- `Transcript/Line` and `LineKind`: one logical line with its kind, heading level, join flag and hidden flags; the
-  Claude-specific kinds and the echo, replay and repaint flags stay here because the class moved whole.
+- `Transcript/Line` and `LineKind`: one logical line with its kind, heading level, join flag and its one hidden flag
+  (`ChromeHidden`, set by axTerminal's and axChatLocal's models); the Claude-specific kinds stay here because the
+  class moved whole. The echo, replay, repaint and clear flags and the side question's kind went with Claude Code's
+  screen (2026-12-04).
 - `Transcript/LineStore`: the transcript of a console: the lines and what a screen does to them, create, commit,
   remove, the text of a rewritten row; since 2026-10-23 also the UTF-8 decoder with `Feed`, the parser and the screen
   made by `NewScreen`, to which each model attaches its own handlers, `EndFrame` over the abstract `CompleteFrame`,

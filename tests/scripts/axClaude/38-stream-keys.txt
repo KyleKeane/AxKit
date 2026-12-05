@@ -85,7 +85,7 @@ keys enter
 expect said Restarting
 expect said Ready
 do Conversation
-expect text A command an AI tool offered was not answered when Claude stopped, and is dropped. Nothing of it ran.
+expect text A command an AI tool asked to run was not answered when Claude stopped, and is dropped. Nothing of it ran.
 do Message field
 expect focus "name":"Message to Claude"
 wait 3500

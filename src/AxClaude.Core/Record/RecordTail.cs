@@ -9,49 +9,30 @@ namespace AxClaude.Core.Record;
 /// </summary>
 public delegate RecordEntry? RecordLineParser(ReadOnlySpan<byte> line, long offset, out RecordLine what);
 
-/// <summary>What <see cref="RecordTail"/> found at its last look.</summary>
-public enum RecordTailState
+/// <summary>What one read of a record found: its entries in file order, and its lines counted by what each was.</summary>
+/// <param name="Read">Lines read as an entry in a shape known.</param>
+/// <param name="Skipped">Lines of a kind not read, passed over at their type (SM-14.4).</param>
+/// <param name="NotJson">Lines that were no JSON object.</param>
+/// <param name="TooLong">Lines over <see cref="RecordTail.MaxLineBytes"/>, passed over unread.</param>
+/// <param name="Unknown">Entries of a kind read that lacked what their kind needs; returned all the same (SM-14.5, SM-14.6).</param>
+/// <param name="Repeated">Entries dropped because an entry of the same id was returned before.</param>
+public sealed record RecordRead(IReadOnlyList<RecordEntry> Entries, int Read, int Skipped, int NotJson, int TooLong, int Unknown, int Repeated)
 {
-    /// <summary>The file was opened and read, or it has not been looked at yet.</summary>
-    Following,
-
-    /// <summary>The file was not there: a session's file exists only from its first entry, and is followed once it does.</summary>
-    Missing,
-
-    /// <summary>Stopped for good (<see cref="RecordTail.StopReason"/>): nothing more is read from this file.</summary>
-    Stopped,
-}
-
-/// <summary>Why <see cref="RecordTail"/> stopped (SM-14.6), for the one word of the diagnostics.</summary>
-public enum RecordTailStop
-{
-    None,
-
-    /// <summary>Three lines in a row were no JSON object.</summary>
-    NotJson,
-
-    /// <summary>More than ten of the last fifty entries of the kinds read lacked what their kind needs.</summary>
-    Fields,
-
-    /// <summary>The file could not be opened or read for two seconds.</summary>
-    Unreadable,
+    /// <summary>Every line looked at, whatever it was; 0 for a file that could not be opened.</summary>
+    public int Lines => Read + Skipped + NotJson + TooLong + Unknown;
 }
 
 /// <summary>
-/// The reader of one session file as the program appends to it (docs/axClaude/stream-mode.md SM-14.3 and SM-14.6). Neutral: the program's own line reader is handed in, and this class knows only bytes, lines and
-/// <see cref="RecordEntry"/>. It has no thread and no timer: the window's reader thread calls <see cref="Poll"/> with
-/// its clock as often as SM-14.3 says, and one tail is used from one thread at a time. Each look opens the file anew,
-/// shared for reading, writing and deleting so that the program's own handle is never in the way, reads the bytes it
-/// gained, splits them at LF and hands each line to the reader; the bytes after the last LF wait for their LF, so that
-/// a line is never read in two pieces (none was seen half written, but nothing promises it). A file shorter than what
-/// was read (the program set it aside or wrote it anew) is read again from its start, and an entry whose id was
-/// already returned is dropped. The entries come back in file order, never sorted by their times.
+/// The reader of one session file, whole, in one look (docs/axClaude/stream-mode.md SM-14.3 and SM-14.6), off the
+/// window's thread. Neutral: the program's own line reader is handed in, and this class knows only bytes, lines and
+/// <see cref="RecordEntry"/>. The file is opened shared for reading, writing and deleting, so that the program's own
+/// handle is never in the way, read in bytes from its start, split at LF, and each line handed to the reader; the
+/// bytes after the last LF are not a line. An entry whose id was already returned is dropped. The entries come back
+/// in file order, never sorted by their times. (Until 2026-12-04 it also followed a file as the program appended to
+/// it, for the screen of Claude Code, which is gone; the name stayed.)
 /// </summary>
 public sealed class RecordTail
 {
-    /// <summary>The start for a file found without a note of its length: its end at the first look (SM-14.3); a file that is not there at the first look is new and is read from its start.</summary>
-    public const long FromEnd = -1;
-
     /// <summary>The longest line read (SM-14.3); a longer one is passed over to its line end and counted. Claude Code's lines were measured up to 533 KB.</summary>
     public const int MaxLineBytes = 4 * 1024 * 1024;
 
@@ -64,24 +45,16 @@ public sealed class RecordTail
     /// <summary>More than this many entries without their fields among the last <see cref="FieldsWindow"/> stop the reader (SM-14.6).</summary>
     public const int FieldsFaults = 10;
 
-    /// <summary>A file that cannot be opened or read for this long stops the reader (SM-14.6).</summary>
-    public const long UnreadableMs = 2000;
-
     private const byte LineEnd = (byte)'\n';
     private const byte CarriageReturn = (byte)'\r';
 
     /// <summary>The bytes read from the file at once.</summary>
     private const int ChunkBytes = 64 * 1024;
 
-    /// <summary>A buffer for a waiting line larger than this is given back once its line is read: such lines are rare.</summary>
-    private const int KeptPendingBytes = 1024 * 1024;
-
     private readonly RecordLineParser _parse;
+    private readonly List<RecordEntry> _entries = [];
 
-    /// <summary>Where reading stops: the end of the file, or the end <see cref="ReadAll"/> was given.</summary>
-    private readonly long _end;
-
-    /// <summary>The ids of the entries returned, so that a file read again from its start returns none of them twice.</summary>
+    /// <summary>The ids of the entries returned, so that none is returned twice.</summary>
     private readonly HashSet<string> _seen = new(StringComparer.Ordinal);
 
     /// <summary>The last <see cref="FieldsWindow"/> entries, true for one that lacked its fields, as a ring.</summary>
@@ -91,220 +64,87 @@ public sealed class RecordTail
     private int _fieldsNext;
     private int _fieldsFaults;
     private int _notJsonRun;
+    private bool _stopped;
 
-    /// <summary>The bytes of the file taken so far, those of the waiting line too: the next look reads from here.</summary>
-    private long _read;
-
-    /// <summary>The start is the file's end at the first look (<see cref="FromEnd"/>).</summary>
-    private bool _fromEnd;
-
-    /// <summary>The first look that opens the file checks that the start is a line's start.</summary>
-    private bool _checkStart;
-
-    private bool _firstLook = true;
-
-    /// <summary>The rest of a line is passed over to its line end: a line too long, or a start inside a line.</summary>
+    /// <summary>The rest of a line is passed over to its line end: a line too long.</summary>
     private bool _skipLine;
 
-    /// <summary>The bytes of the line whose line end has not come yet, and where in the file that line starts.</summary>
+    /// <summary>The bytes of a line that runs past the end of one read of the file, and where in the file it starts.</summary>
     private byte[] _pending = [];
 
     private int _pendingLength;
     private long _pendingStart;
 
-    /// <summary>When the file first could not be opened or read in a row of failed looks, or -1.</summary>
-    private long _unreadableSince = -1;
+    private int _read;
+    private int _skipped;
+    private int _notJson;
+    private int _tooLong;
+    private int _unknown;
+    private int _repeated;
 
-    private byte[]? _chunk;
-
-    /// <summary>
-    /// A tail of the file at <paramref name="path"/> that reads from <paramref name="start"/>, in bytes: the length the
-    /// file had when the program was started, 0 for a file that did not exist then, or <see cref="FromEnd"/> for a
-    /// file found without that note (SM-14.3). A start that falls inside a line passes over the rest of that line.
-    /// </summary>
-    public RecordTail(string path, long start, RecordLineParser parse)
-        : this(path, start, parse, long.MaxValue)
-    {
-    }
-
-    private RecordTail(string path, long start, RecordLineParser parse, long end)
-    {
-        FilePath = path;
-        _parse = parse;
-        _end = end;
-        _fromEnd = start < 0;
-        _read = Math.Max(start, 0);
-        _checkStart = start != 0;
-    }
-
-    /// <summary>The file followed.</summary>
-    public string FilePath { get; }
-
-    /// <summary>What the last look found (<see cref="RecordTailState"/>).</summary>
-    public RecordTailState State { get; private set; } = RecordTailState.Following;
-
-    /// <summary>Why the tail stopped, <see cref="RecordTailStop.None"/> while it follows the file.</summary>
-    public RecordTailStop StopReason { get; private set; }
-
-    /// <summary>Lines read as an entry in a shape known. A line read again after the file shrank is counted again.</summary>
-    public int Read { get; private set; }
-
-    /// <summary>Lines of a kind not read, passed over at their type (SM-14.4).</summary>
-    public int Skipped { get; private set; }
-
-    /// <summary>Lines that were no JSON object.</summary>
-    public int NotJson { get; private set; }
-
-    /// <summary>Lines over <see cref="MaxLineBytes"/>, passed over unread.</summary>
-    public int TooLong { get; private set; }
-
-    /// <summary>Entries of a kind read that lacked what their kind needs; returned all the same (SM-14.5, SM-14.6).</summary>
-    public int Unknown { get; private set; }
-
-    /// <summary>Entries dropped because an entry of the same id was returned before.</summary>
-    public int Repeated { get; private set; }
+    private RecordTail(RecordLineParser parse) => _parse = parse;
 
     /// <summary>
     /// The entries of the whole file at <paramref name="path"/>, in file order, up to <paramref name="end"/> bytes (the
-    /// length noted at a start, so that history and what a tail reads from there never overlap): one look by the same
-    /// rules as <see cref="Poll"/>, off the UI thread. A line that has no line end before the end is not read; a file
-    /// that is missing or cannot be opened gives no entries; the stop rules end the reading where they apply.
+    /// list of conversations reads a file's start alone). A line that has no line end before the end is not read; a
+    /// file that is missing or cannot be opened gives no entries and no lines; the stop rules end the reading where
+    /// they apply, and what was read up to there is returned; so it is when the reading fails on the way. Any other
+    /// failure of the reading goes up to the caller, which takes the file as not read.
     /// </summary>
-    public static IReadOnlyList<RecordEntry> ReadAll(string path, RecordLineParser parse, long end = long.MaxValue) =>
-        new RecordTail(path, 0, parse, end).Poll(0);
-
-    /// <summary>
-    /// One look at the file: the entries of the lines it gained since the last look, in file order, none twice. The
-    /// time is the caller's clock in milliseconds (the window's <c>Environment.TickCount64</c>, a test's own numbers),
-    /// used only to stop the reader when the file could not be opened for <see cref="UnreadableMs"/>. Never throws.
-    /// After a stop it returns nothing.
-    /// </summary>
-    public IReadOnlyList<RecordEntry> Poll(long nowMs)
+    public static RecordRead ReadAll(string path, RecordLineParser parse, long end = long.MaxValue)
     {
-        var entries = new List<RecordEntry>();
-        if (State == RecordTailState.Stopped)
-        {
-            return entries;
-        }
-
+        var reader = new RecordTail(parse);
         FileStream file;
         try
         {
-            file = new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, bufferSize: 0);
-        }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
-        {
-            Missing();
-            return entries;
+            file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, bufferSize: 0);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            // Held by another program without sharing, a delete under way, no right to it: tried again at the next look.
-            Unreadable(nowMs);
-            return entries;
+            // Not there, held by another program without sharing, a delete under way, no right to it: nothing read.
+            return reader.Result();
         }
 
         using (file)
         {
             try
             {
-                ReadNew(file, entries);
-                _unreadableSince = -1;
-                if (State != RecordTailState.Stopped)
-                {
-                    State = RecordTailState.Following;
-                }
+                reader.ReadFrom(file, end);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // What was read before the failure stands; the next look goes on from there.
-                Unreadable(nowMs);
+                // What was read before the failure stands.
             }
         }
 
-        return entries;
+        return reader.Result();
     }
 
-    private void Missing()
+    private RecordRead Result() => new(_entries, _read, _skipped, _notJson, _tooLong, _unknown, _repeated);
+
+    private void ReadFrom(FileStream file, long end)
     {
-        if (_firstLook && _fromEnd)
+        var limit = Math.Min(file.Length, end);
+        var chunk = new byte[ChunkBytes];
+        long done = 0;
+        while (done < limit && !_stopped)
         {
-            // Not there at the first look: a new file, all of which is the session's from its first line.
-            _fromEnd = false;
-            _checkStart = false;
-            _read = 0;
-        }
-
-        _firstLook = false;
-        _unreadableSince = -1;
-        State = RecordTailState.Missing;
-    }
-
-    private void Unreadable(long nowMs)
-    {
-        if (_unreadableSince < 0)
-        {
-            _unreadableSince = nowMs;
-        }
-        else if (nowMs - _unreadableSince >= UnreadableMs)
-        {
-            StopFor(RecordTailStop.Unreadable);
-        }
-    }
-
-    private void ReadNew(FileStream file, List<RecordEntry> entries)
-    {
-        _firstLook = false;
-        var length = file.Length;
-        if (_fromEnd)
-        {
-            _fromEnd = false;
-            _read = length;
-        }
-
-        if (length < _read)
-        {
-            // Shorter than what was read: replaced or set aside. Read again from the start; what was returned is
-            // dropped by its id.
-            _read = 0;
-            _pendingLength = 0;
-            _skipLine = false;
-            _checkStart = false;
-        }
-        else if (_checkStart && _read > 0)
-        {
-            // A start inside a line (the program was writing it when the length was taken) passes over its rest.
-            file.Position = _read - 1;
-            _skipLine = file.ReadByte() != LineEnd;
-        }
-
-        _checkStart = false;
-        var limit = Math.Min(length, _end);
-        if (limit <= _read)
-        {
-            return;
-        }
-
-        file.Position = _read;
-        _chunk ??= new byte[ChunkBytes];
-        while (_read < limit && State != RecordTailState.Stopped)
-        {
-            var count = file.Read(_chunk, 0, (int)Math.Min(_chunk.Length, limit - _read));
+            var count = file.Read(chunk, 0, (int)Math.Min(chunk.Length, limit - done));
             if (count == 0)
             {
                 break;
             }
 
-            Take(_chunk.AsSpan(0, count), _read, entries);
-            _read += count;
+            Take(chunk.AsSpan(0, count), done);
+            done += count;
         }
     }
 
     /// <summary>The bytes of one read, which start at <paramref name="chunkStart"/> in the file, split into lines.</summary>
-    private void Take(ReadOnlySpan<byte> chunk, long chunkStart, List<RecordEntry> entries)
+    private void Take(ReadOnlySpan<byte> chunk, long chunkStart)
     {
         var at = 0;
-        while (at < chunk.Length && State != RecordTailState.Stopped)
+        while (at < chunk.Length && !_stopped)
         {
             var rest = chunk[at..];
             var end = rest.IndexOf(LineEnd);
@@ -321,7 +161,7 @@ public sealed class RecordTail
             }
             else if (_pendingLength == 0)
             {
-                Line(piece, chunkStart + at, entries);
+                Line(piece, chunkStart + at);
             }
             else if ((long)_pendingLength + piece.Length > MaxLineBytes)
             {
@@ -331,12 +171,8 @@ public sealed class RecordTail
             else
             {
                 Append(piece);
-                Line(_pending.AsSpan(0, _pendingLength), _pendingStart, entries);
+                Line(_pending.AsSpan(0, _pendingLength), _pendingStart);
                 _pendingLength = 0;
-                if (_pending.Length > KeptPendingBytes)
-                {
-                    _pending = [];
-                }
             }
 
             at += end + 1;
@@ -385,12 +221,12 @@ public sealed class RecordTail
     /// <summary>A line too long to read: counted once, and it ends a run of lines that are no JSON.</summary>
     private void PassedOver()
     {
-        TooLong++;
+        _tooLong++;
         _notJsonRun = 0;
     }
 
     /// <summary>One whole line without its LF, which starts at <paramref name="offset"/> in the file.</summary>
-    private void Line(ReadOnlySpan<byte> line, long offset, List<RecordEntry> entries)
+    private void Line(ReadOnlySpan<byte> line, long offset)
     {
         if (line.Length > MaxLineBytes)
         {
@@ -408,23 +244,23 @@ public sealed class RecordTail
         switch (what)
         {
             case RecordLine.Read:
-                Read++;
+                _read++;
                 break;
             case RecordLine.Skipped:
-                Skipped++;
+                _skipped++;
                 break;
             case RecordLine.NotJson:
-                NotJson++;
+                _notJson++;
                 break;
             default:
-                Unknown++;
+                _unknown++;
                 break;
         }
 
         _notJsonRun = what == RecordLine.NotJson ? _notJsonRun + 1 : 0;
         if (_notJsonRun >= NotJsonInARow)
         {
-            StopFor(RecordTailStop.NotJson);
+            _stopped = true;
             return;
         }
 
@@ -436,16 +272,16 @@ public sealed class RecordTail
         CountFields(what == RecordLine.Unknown);
         if (_seen.Add(entry.Id))
         {
-            entries.Add(entry);
+            _entries.Add(entry);
         }
         else
         {
-            Repeated++;
+            _repeated++;
         }
 
         if (_fieldsFaults > FieldsFaults)
         {
-            StopFor(RecordTailStop.Fields);
+            _stopped = true;
         }
     }
 
@@ -471,14 +307,5 @@ public sealed class RecordTail
         }
 
         _fieldsNext = (_fieldsNext + 1) % FieldsWindow;
-    }
-
-    private void StopFor(RecordTailStop reason)
-    {
-        State = RecordTailState.Stopped;
-        StopReason = reason;
-        _pending = [];
-        _pendingLength = 0;
-        _seen.Clear();
     }
 }

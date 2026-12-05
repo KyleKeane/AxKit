@@ -61,7 +61,7 @@ public abstract partial class ConsoleForm
         {
             Title = title,
             Filter = filter,
-            FileName = $"{AppName.ToLowerInvariant()}-{DateTime.Now:yyyyMMdd-HHmm}.{extension}",
+            FileName = StreamRecorder.OfferedName(AppName, extension, DateTime.Now),
             AddExtension = true,
             DefaultExt = extension,
             // A recording holds everything on screen, account details and paths included: outside the project (axClaude

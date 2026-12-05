@@ -59,7 +59,7 @@ public sealed class ConversationChoice
         {
             try
             {
-                if (FirstWordsOf(RecordTail.ReadAll(file, ClaudeCodeTranscript.Parse, ReadBytes)) is { } words)
+                if (FirstWordsOf(RecordTail.ReadAll(file, ClaudeCodeTranscript.Parse, ReadBytes).Entries) is { } words)
                 {
                     found.Add(new EarlierConversation(id, written, words));
                 }

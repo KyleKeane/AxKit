@@ -43,12 +43,12 @@ internal sealed partial class TerminalForm
         {
             if (ProcessRunning)
             {
-                Write(sequence, still: null);
+                Write(sequence);
             }
         };
         _screen.ModeKey += ToggleScreenMode;
         // AT-9.10: a full-screen program's colour questions, answered by the model, go to the shell's input as they are.
-        _model.Answer += answer => Write(answer, still: null);
+        _model.Answer += answer => Write(answer);
         Controls.Add(_screen);
     }
 

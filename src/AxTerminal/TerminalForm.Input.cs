@@ -81,7 +81,7 @@ internal sealed partial class TerminalForm
         Input.Clear();
         if (text.Trim().Length == 0)
         {
-            Write(ShellTexts.Enter, still: null);
+            Write(ShellTexts.Enter);
             return;
         }
 
@@ -132,7 +132,7 @@ internal sealed partial class TerminalForm
         }
 
         ClearWrites();
-        Write(ShellTexts.Interrupt, still: null);
+        Write(ShellTexts.Interrupt);
         Announce("Interrupt sent", true);
     }
 
@@ -148,7 +148,7 @@ internal sealed partial class TerminalForm
             return;
         }
 
-        Write(sequence, still: null);
+        Write(sequence);
         Announce(said, true);
     }
 

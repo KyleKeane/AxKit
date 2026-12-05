@@ -16,29 +16,29 @@ public class BackgroundWorkTests
 
     [Theory]
     // Nothing anywhere.
-    [InlineData(null, 0, 0, 0, 0, 0)]
+    [InlineData(null, 0, 0, 0, 0)]
     // Shells are counted by the words alone.
-    [InlineData("1 shell", 0, 1, 0, 0, 0)]
-    [InlineData("3 shells", 0, 3, 0, 0, 0)]
-    // Agents named, the words only saying that there is something to manage.
-    [InlineData("see /tasks", 2, 0, 2, 0, 0)]
-    [InlineData(null, 2, 0, 2, 0, 0)]
+    [InlineData("1 shell", 0, 1, 0, 0)]
+    [InlineData("3 shells", 0, 3, 0, 0)]
+    // Agents named, the words counting nothing.
+    [InlineData("work to manage", 2, 0, 2, 0)]
+    [InlineData(null, 2, 0, 2, 0)]
     // A shell and agents: added.
-    [InlineData("1 shell", 2, 1, 2, 0, 0)]
+    [InlineData("1 shell", 2, 1, 2, 0)]
     // The words count the agents themselves: the same agents as those named, never added to them.
-    [InlineData("1 shell, 2 agents", 2, 1, 2, 0, 0)]
-    [InlineData("1 shell, 2 agents", 0, 1, 2, 0, 0)]
-    [InlineData("1 shell, 2 agents", 3, 1, 3, 0, 0)]
-    [InlineData("2 local agents", 1, 0, 2, 0, 0)]
+    [InlineData("1 shell, 2 agents", 2, 1, 2, 0)]
+    [InlineData("1 shell, 2 agents", 0, 1, 2, 0)]
+    [InlineData("1 shell, 2 agents", 3, 1, 3, 0)]
+    [InlineData("2 local agents", 1, 0, 2, 0)]
     // A kind under another word is its own.
-    [InlineData("1 shell, 1 monitor", 1, 1, 1, 1, 0)]
-    // Background work shown and nothing counted: one thing, uncounted.
-    [InlineData("see /tasks", 0, 0, 0, 0, 1)]
-    public void The_one_number_adds_shells_to_agents_and_never_counts_an_agent_twice(string? counts, int shown, int shells, int agents, int other, int uncounted)
+    [InlineData("1 shell, 1 monitor", 1, 1, 1, 1)]
+    // Words without a number count nothing.
+    [InlineData("work to manage", 0, 0, 0, 0)]
+    public void The_one_number_adds_shells_to_agents_and_never_counts_an_agent_twice(string? counts, int shown, int shells, int agents, int other)
     {
         var count = BackgroundWork.Count(counts, shown);
-        Assert.Equal(new BackgroundCount(shells, agents, other, uncounted), count);
-        Assert.Equal(shells + agents + other + uncounted, count.Total);
+        Assert.Equal(new BackgroundCount(shells, agents, other), count);
+        Assert.Equal(shells + agents + other, count.Total);
     }
 
     [Fact]
@@ -57,9 +57,6 @@ public class BackgroundWorkTests
         Assert.Equal("2 in the background: 1 shell, 1 agent", BackgroundWork.Status(new BackgroundCount(1, 1)));
         Assert.Equal("4 in the background: 1 shell, 2 agents, 1 other task", BackgroundWork.Status(new BackgroundCount(1, 2, 1)));
         Assert.Equal("2 other tasks in the background", BackgroundWork.Status(new BackgroundCount(0, 0, 2)));
-        // Only when nothing can be counted.
-        Assert.Equal("see /tasks in the background", BackgroundWork.Status(new BackgroundCount(0, 0, 0, 1)));
-
         Assert.Equal("1 other task in the background", BackgroundWork.Status(new BackgroundCount(0, 0, 1)));
     }
 
@@ -99,8 +96,6 @@ public class BackgroundWorkTests
         Assert.Equal(["general-purpose started: Checking callers", "1 agent started"],
             BackgroundWork.ChangeLines(BackgroundCount.None, new BackgroundCount(0, 2), new BackgroundAgentChanges([Callers], [])));
         Assert.Equal(["1 other task started"], BackgroundWork.ChangeLines(BackgroundCount.None, new BackgroundCount(0, 0, 1), BackgroundAgentChanges.None));
-        Assert.Equal(["Background work started"], BackgroundWork.ChangeLines(BackgroundCount.None, new BackgroundCount(0, 0, 0, 1), BackgroundAgentChanges.None));
-        Assert.Equal(["Background work finished"], BackgroundWork.ChangeLines(new BackgroundCount(0, 0, 0, 1), BackgroundCount.None, BackgroundAgentChanges.None));
     }
 
     [Fact]
@@ -113,7 +108,6 @@ public class BackgroundWorkTests
         Assert.Equal("1 agent in the background. Plan", BackgroundWork.Said(new BackgroundCount(0, 1), [Bare]));
         Assert.Equal("2 agents in the background. general-purpose: Checking callers. 1 more agent, not named", BackgroundWork.Said(new BackgroundCount(0, 2), [Callers]));
         Assert.Equal("2 agents in the background", BackgroundWork.Said(new BackgroundCount(0, 2), []));
-        Assert.Equal("Claude Code shows work in the background and does not count it. The command /tasks lists it", BackgroundWork.Said(new BackgroundCount(0, 0, 0, 1), []));
     }
 
     /// <summary>Random numbers from a list, in turn, as the schedule asks for them; the bound each was asked under is kept.</summary>

@@ -98,7 +98,7 @@ public sealed class StreamModel : LineStore
     /// <summary>The question Claude waits on, with its answers; null while it waits on none, or on the user's own words.</summary>
     public Question? PendingQuestion { get; private set; }
 
-    /// <summary>The row that asks for the user's own words, as Claude Code's screen writes it (<see cref="ClaudeCodeTexts.TextPromptFor"/>); null while none are awaited.</summary>
+    /// <summary>The row that asks for the user's own words, in Claude Code's wording (<see cref="ClaudeCodeTexts.TextPromptFor"/>); null while none are awaited.</summary>
     public string? TextPrompt { get; private set; }
 
     /// <summary>
@@ -112,7 +112,7 @@ public sealed class StreamModel : LineStore
     /// <summary>The messages written while Claude worked whose block is not yet in the conversation.</summary>
     public int QueuedMessages { get; private set; }
 
-    /// <summary>The permission mode in force, in the words Claude Code's screen has for it; null until a line has named one.</summary>
+    /// <summary>The permission mode in force, in Claude Code's words for it (<see cref="ClaudeCodeStream.ModeWords"/>); null until a line has named one.</summary>
     public string? Mode { get; private set; }
 
     /// <summary>The background work in words, "1 shell" or "1 shell, 2 agents"; null when none runs.</summary>
@@ -121,7 +121,7 @@ public sealed class StreamModel : LineStore
     /// <summary>The agents that run in the background, each with its type and description; empty when none runs.</summary>
     public IReadOnlyList<BackgroundAgent> BackgroundAgents { get; private set; } = [];
 
-    /// <summary>The permission mode in force by Claude Code's own name (<see cref="Mode"/> has the screen's words for it); empty while not known. What the window's mode key counts on from (<see cref="ClaudeCodeStream.NextMode"/>).</summary>
+    /// <summary>The permission mode in force by Claude Code's own name (<see cref="Mode"/> has its words for it); empty while not known. What the window's mode key counts on from (<see cref="ClaudeCodeStream.NextMode"/>).</summary>
     public string ModeName { get; private set; } = string.Empty;
 
     /// <summary>Every permission mode this run has been in, by Claude Code's own names, in the order it was.</summary>
@@ -945,21 +945,21 @@ public sealed class StreamModel : LineStore
         if (ClaudeCodeStream.Interrupted(line))
         {
             // The user's interrupt ended the turn: said in a word, and on record where the turn broke off, since no
-            // Done follows and the screen's own row for it does not exist here.
+            // Done follows and the stream writes no line of its own for it.
             _lines.Add(Final(LineKind.System, "System: " + InterruptedWords));
             Announcement?.Invoke(InterruptedWords);
         }
         else if (!(command && line.Turns == 0 && ownWords))
         {
             // A turn of the model's ended: the window's rule for a bell says Done (SM-4.6). Also after a turn that
-            // failed, whose error line stands in the conversation, as with the screen: a turn that said nothing at
-            // its end left the user without a word. So does a command Claude Code ran without a turn, with what it
+            // failed, whose error line stands in the conversation: a turn that said nothing at its end would leave
+            // the user without a word. So does a command Claude Code ran without a turn, with what it
             // printed or alone (FR-16.7), but for one that said words of its own (/clear, /compact).
             RaiseBell();
         }
     }
 
-    /// <summary>Everything that runs in the background, whole: the words the screen's mode line has for it, and the agents with their types.</summary>
+    /// <summary>Everything that runs in the background, whole: each kind counted in words ("1 shell, 2 agents"), and the agents with their types.</summary>
     private bool TakeTasks(IReadOnlyList<StreamTask> tasks)
     {
         var shells = tasks.Count(task => task.Kind == StreamTask.Shell);
@@ -988,7 +988,7 @@ public sealed class StreamModel : LineStore
         }
     }
 
-    /// <summary>The permission mode a line names, in the screen's words; a change after the first is said, as the screen says Claude Code's own row for it.</summary>
+    /// <summary>The permission mode a line names, in Claude Code's words for it (<see cref="ClaudeCodeStream.ModeWords"/>); a change after the first is said.</summary>
     private bool SetMode(string mode, bool announce)
     {
         if (ClaudeCodeStream.ModeWords(mode) is not { } words || words == Mode)

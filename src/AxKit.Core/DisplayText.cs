@@ -9,8 +9,8 @@ namespace AxKit.Core;
 /// that can show "invoice‮txt.exe" as "invoiceexe.txt", zero-width characters, control characters) are written as
 /// "‹U+202E›", so that the eye and braille see what NVDA reads; anything else is left as it is. Pure, tested.
 /// The one place that says which characters these are (<see cref="Hidden"/>): what a program puts in front of the
-/// user to decide on (a question's text, a command offered) goes through here before it is shown, so that nothing
-/// stands in it unseen and unheard.
+/// user to decide on (a question's text, a command it asks to run) goes through here before it is shown, so that
+/// nothing stands in it unseen and unheard.
 /// </summary>
 public static class DisplayText
 {
@@ -29,7 +29,7 @@ public static class DisplayText
         line.Contains('\t', StringComparison.Ordinal) ? string.Join('\t', line.Split('\t').Select(Visible)) : Visible(line);
 
     /// <summary>
-    /// A command offered to run, or the label of a permission question, as it is shown: a command is run, not read,
+    /// A command to run, or the label of a permission question, as it is shown: a command is run, not read,
     /// so nothing in it is left unseen, an emoji's joiner and picture selector included (the fourth review of
     /// 2026-11-27: "echo added &gt;&gt; target.txt" with a joiner between its two signs showed as an append, and bash
     /// ran it as a truncation). Every character <see cref="Hidden"/> names, every U+200D, U+200C and variation
@@ -41,51 +41,6 @@ public static class DisplayText
 
     /// <summary>Whether <paramref name="text"/> holds a character that <see cref="Visible"/> writes out.</summary>
     public static bool Hides(string text) => FirstWritten(text, command: false) >= 0;
-
-    /// <summary>
-    /// The text with every character <see cref="Hidden"/> names taken out: for comparing a text with what a program
-    /// drew of it, since a program that shows a text may drop such characters (Claude Code: "Removed 1 invisible
-    /// character from your prompt"). Made for axClaude's prompt row check, which went with the screen on 2026-12-04;
-    /// nothing outside the tests calls it now.
-    /// </summary>
-    public static string WithoutHidden(string text)
-    {
-        var builder = new StringBuilder(text.Length);
-        for (var i = 0; i < text.Length; i++)
-        {
-            var code = CodeAt(text, i, out var length);
-            if (!Hidden(code))
-            {
-                builder.Append(text, i, length);
-            }
-
-            i += length - 1;
-        }
-
-        return builder.ToString();
-    }
-
-    /// <summary>
-    /// Whether <paramref name="text"/> holds a character <see cref="WithoutHidden"/> takes out, a line end and a tab
-    /// aside: the one test of "holds a hidden character" for comparing a text with what a program drew of it
-    /// (made for axClaude's prompt row check, which went with the screen on 2026-12-04; nothing outside the tests
-    /// calls it now).
-    /// </summary>
-    public static bool HoldsHidden(string text)
-    {
-        for (var i = 0; i < text.Length; i++)
-        {
-            var code = CodeAt(text, i, out var length);
-            if (Hidden(code) && code is not ('\r' or '\n' or '\t'))
-            {
-                return true;
-            }
-
-            i += length - 1;
-        }
-
-        return false;
-    }
 
     private static string Written(string text, bool command)
     {

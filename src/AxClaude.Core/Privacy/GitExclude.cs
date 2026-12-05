@@ -13,8 +13,14 @@ public static class GitExclude
     public const string BlockStart = "# axClaude: its recordings and saved conversations stay out of git (Options menu)";
     public const string BlockEnd = "# end axClaude";
 
-    /// <summary>The patterns: every file axClaude offers to save starts with <c>axclaude-</c>.</summary>
-    public static readonly IReadOnlyList<string> Patterns = ["axClaude-*.vt", "axClaude-*.vt.chunks.txt", "axClaude-*.txt"];
+    /// <summary>
+    /// The patterns: every file axClaude offers to save starts with <c>axclaude-</c>. A recording of the stream
+    /// (<c>axclaude-20261204-1300.jsonl</c> and its index) is matched in the case the window writes its name in, so that
+    /// git keeps it out also where it tells capitals apart (<c>core.ignorecase</c> off); the older patterns, for the
+    /// console recordings a project may still hold and for an exported conversation, match those lower-case names only
+    /// where git ignores case, which is Windows' default.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Patterns = ["axClaude-*.vt", "axClaude-*.vt.chunks.txt", "axClaude-*.txt", "axclaude-*.jsonl", "axclaude-*.jsonl.chunks.txt"];
 
     /// <summary>
     /// The exclude file's text with the block present (<paramref name="on"/>) or gone, everything else kept, with the

@@ -63,8 +63,8 @@ agreement (AX-11.4) asked the first time.
   with it**, hidden or on view (the "end" hand-over), as does axHelp's close for an update: with axHelp gone nothing
   would bring a hidden conversation back. It is a request, and nothing is lost without a word (axClaude FR-9.6): a
   conversation with nothing to lose ends at once, unheard; one where Claude is at work or waits for an answer comes
-  to the front with axClaude's "Close axClaude?" (FR-1.7), and one with a message typed and not sent, or an offered
-  command not answered, with "Close this conversation?", whose Enter keeps it open. axHelp itself ends either way,
+  to the front with axClaude's "Close axClaude?" (FR-1.7), and one with a message typed and not sent, or a command
+  an AI tool asked to run and not answered, with "Close this conversation?", whose Enter keeps it open. axHelp itself ends either way,
   since its own process holds nothing; a conversation the user kept stays on view as a window of its own and from
   then on closes on Alt+F4 as any axClaude window. A conversation axHelp started a moment ago whose window does not
   exist yet has its process ended with axHelp (`Conversation.AtQuit`), so that none is left running unseen. Windows'

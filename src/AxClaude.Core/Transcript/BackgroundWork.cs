@@ -1,15 +1,12 @@
 namespace AxClaude.Core.Transcript;
 
-/// <summary>
-/// How many things run in the background now (SPEC.md FR-7.10): the shells, the agents, the other kinds, and
-/// <see cref="Uncounted"/>, one, when background work is shown and none of it is counted.
-/// </summary>
-public sealed record BackgroundCount(int Shells, int Agents, int Other = 0, int Uncounted = 0)
+/// <summary>How many things run in the background now (SPEC.md FR-7.10): the shells, the agents and the other kinds.</summary>
+public sealed record BackgroundCount(int Shells, int Agents, int Other = 0)
 {
     public static readonly BackgroundCount None = new(0, 0);
 
     /// <summary>The one number: what the status bar says, what the sounds follow, how many tones the recurring chords add.</summary>
-    public int Total => Shells + Agents + Other + Uncounted;
+    public int Total => Shells + Agents + Other;
 }
 
 /// <summary>Which sound a change of the background work gets: one for a change, however many things changed.</summary>
@@ -40,9 +37,9 @@ public static class BackgroundWork
     /// <item>shells: what the words count as shells;</item>
     /// <item>agents: the larger of the agents named and the words' own count of agents, never their sum, since both
     /// count the same agents;</item>
-    /// <item>other: what the words count under any other word, each added;</item>
-    /// <item>when all of that is zero and the words still name background work without a number, one thing, uncounted.</item>
+    /// <item>other: what the words count under any other word, each added.</item>
     /// </list>
+    /// A part of the words without a number counts nothing: the stream's model writes every kind with its number.
     /// </summary>
     /// <param name="counts"><see cref="Streaming.StreamModel.Background"/>: "1 shell", "1 shell, 2 agents" or null.</param>
     /// <param name="agentsShown">The agents of <see cref="Streaming.StreamModel.BackgroundAgents"/>.</param>
@@ -52,7 +49,6 @@ public static class BackgroundWork
         var lineAgents = 0;
         var other = 0;
         var text = counts.AsSpan();
-        var counted = false;
         // "1 shell, 2 agents": a number, then the kind's words up to the comma. No allocation: this runs for the status bar.
         while (text.Length > 0)
         {
@@ -70,7 +66,6 @@ public static class BackgroundWork
                 continue;
             }
 
-            counted = true;
             var kind = part[digits..];
             if (kind.Contains(ClaudeCodeTexts.CountedShell, StringComparison.Ordinal))
             {
@@ -87,26 +82,20 @@ public static class BackgroundWork
         }
 
         var agents = Math.Max(agentsShown, lineAgents);
-        var uncounted = counts is not null && !counted && shells + agents + other == 0 ? 1 : 0;
-        return shells == 0 && agents == 0 && other == 0 && uncounted == 0
+        return shells == 0 && agents == 0 && other == 0
             ? BackgroundCount.None
-            : new BackgroundCount(shells, agents, other, uncounted);
+            : new BackgroundCount(shells, agents, other);
     }
 
     /// <summary>
     /// The status bar's part (FR-10.2): "1 shell in the background" for one kind, "3 in the background: 1 shell,
-    /// 2 agents" for several, "see /tasks in the background" when work is shown and not counted, null for none.
+    /// 2 agents" for several, null for none.
     /// </summary>
     public static string? Status(BackgroundCount count)
     {
         if (count.Total == 0)
         {
             return null;
-        }
-
-        if (count.Uncounted > 0)
-        {
-            return "see /tasks in the background";
         }
 
         var kinds = Kinds(count);
@@ -175,11 +164,6 @@ public static class BackgroundWork
         AddChange(lines, after.Agents - before.Agents - (changes.Started.Count - changes.Finished.Count), Agents);
         AddChange(lines, after.Shells - before.Shells, Shells);
         AddChange(lines, after.Other - before.Other, Others);
-        if (after.Uncounted != before.Uncounted && lines.Count == 0)
-        {
-            lines.Add(after.Uncounted > 0 ? "Background work started" : "Background work finished");
-        }
-
         return lines;
     }
 
@@ -207,11 +191,6 @@ public static class BackgroundWork
         if (count.Total == 0)
         {
             return Nothing;
-        }
-
-        if (count.Uncounted > 0)
-        {
-            return "Claude Code shows work in the background and does not count it. The command /tasks lists it";
         }
 
         var parts = new List<string> { Status(count)! };

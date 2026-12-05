@@ -52,7 +52,7 @@ internal sealed partial class MainForm
 
     /// <summary>The recording holds the stream's lines (SM-6.5): a JSON Lines file, beside its index of times.</summary>
     protected override (string Title, string Filter, string Extension) RecordingFile =>
-        ("Record Claude Code's stream", "Stream recording (*.jsonl)|*.jsonl|All files (*.*)|*.*", "jsonl");
+        ("Record Claude Code's stream", $"Stream recording (*.{ClaudeCodeStream.RecordingExtension})|*.{ClaudeCodeStream.RecordingExtension}|All files (*.*)|*.*", ClaudeCodeStream.RecordingExtension);
 
     /// <summary>The Claude Code that runs over its stream; null when none does.</summary>
     private StreamHost? _stream;
@@ -844,9 +844,19 @@ internal sealed partial class MainForm
     /// <summary>
     /// The next permission mode (SM-5.4): the request that sets the mode after the one in force, in Claude Code's own
     /// round (<see cref="ClaudeCodeStream.NextMode"/>). Claude Code answers with the new mode, which the model
-    /// announces in the screen's words, as the screen's own row is announced.
+    /// announces in Claude Code's words for it (<see cref="ClaudeCodeStream.ModeWords"/>).
     /// </summary>
     private void StreamNextMode() => StreamSetMode(null);
+
+    /// <summary>
+    /// What Next permission mode sends, as the question for an AI tool's run says it (docs/axKit/mcp.md MC-7.3a): the
+    /// request that sets the mode after the one in force, named in Claude Code's words; nothing while Claude Code is
+    /// stopped or has named no mode, as <see cref="StreamSetMode"/> then sends nothing.
+    /// </summary>
+    private AxKit.Core.Mcp.RunPayload NextModePayload() =>
+        AxKit.Core.Mcp.RunPayload.Of(_stream is null || _model.ModeName.Length == 0
+            ? "nothing: Claude Code is stopped or has not named its permission mode yet"
+            : "a request that moves Claude Code to its next permission mode, " + ClaudeCodeStream.ModeWords(ClaudeCodeStream.NextMode(_model.ModeName, _model.ModesSeen)));
 
     /// <summary>The request that sets <paramref name="mode"/>, or the next mode when null (a typed /plan names plan, FR-16.7); the mode in force already is said again.</summary>
     private void StreamSetMode(string? mode)

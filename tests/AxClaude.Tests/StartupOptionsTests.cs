@@ -70,6 +70,19 @@ public class StartupOptionsTests
         Assert.DoesNotContain("--source", StartupOptions.Usage);
     }
 
+    /// <summary>FR-9: the console size and <c>--no-ax</c> of Claude Code's screen are accepted as <c>--source</c> is, any word after the size options included, and the usage does not list them.</summary>
+    [Fact]
+    public void The_screens_console_options_are_accepted_and_change_nothing()
+    {
+        var plain = StartupOptions.Parse([Folder, "--claude", "claude.cmd"]);
+        Assert.Equal(plain, StartupOptions.Parse([Folder, "--cols", "120", "--rows", "40", "--no-ax", "--claude", "claude.cmd"]));
+        Assert.Equal(plain, StartupOptions.Parse([Folder, "--cols", "5", "--rows", "wide", "--claude", "claude.cmd"]));
+        Assert.Equal("claude.cmd", plain.ClaudePath);
+        Assert.DoesNotContain("--cols", StartupOptions.Usage);
+        Assert.DoesNotContain("--rows", StartupOptions.Usage);
+        Assert.DoesNotContain("--no-ax", StartupOptions.Usage);
+    }
+
     [Fact]
     public void Windows_own_folders_and_the_apps_own_are_never_a_project()
     {
@@ -92,14 +105,9 @@ public class StartupOptionsTests
     }
 
     [Fact]
-    public void The_console_size_has_bounds_and_options_need_their_values()
+    public void Options_need_their_values_and_an_unknown_one_is_refused()
     {
-        var options = StartupOptions.Parse([Folder, "--cols", "120", "--rows", "40", "--no-ax", "--claude", "claude.cmd"]);
-        Assert.Equal(120, options.Columns);
-        Assert.Equal(40, options.Rows);
-        Assert.True(options.NoAx);
-        Assert.Equal("claude.cmd", options.ClaudePath);
-        Assert.Contains("--cols must be a number between 20 and 1000", Assert.Throws<ArgumentException>(() => StartupOptions.Parse([Folder, "--cols", "5"])).Message);
+        Assert.Contains("--claude needs a value", Assert.Throws<ArgumentException>(() => StartupOptions.Parse([Folder, "--claude"])).Message);
         Assert.Contains("--rows needs a value", Assert.Throws<ArgumentException>(() => StartupOptions.Parse([Folder, "--rows"])).Message);
         Assert.Contains("Unknown option --colour", Assert.Throws<ArgumentException>(() => StartupOptions.Parse([Folder, "--colour"])).Message);
     }

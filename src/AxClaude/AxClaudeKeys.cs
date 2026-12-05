@@ -37,7 +37,7 @@ public static class AxClaudeKeys
     public const Keys ToggleMusic = Keys.Control | Keys.M;
 
     /// <summary>
-    /// Read Claude's question or screen again while the control area shows it, from anywhere, the focus staying (D33):
+    /// Read Claude's question again while the control area shows it, from anywhere, the focus staying (D33):
     /// the bundle's read in full, F7 (AX-8.18 rule 5; Ctrl+Q until 2026-11-26), so no row of <see cref="All"/>.
     /// </summary>
     public const Keys ReadQuestion = BundleKeys.ReadInFull;
@@ -140,7 +140,7 @@ public static class AxClaudeKeys
             // Claude prints the short messages between its tool calls with no blank line in front of them, so every claude: line is a paragraph too.
             // Tool, tool output and thinking rows are never paragraphs, blank line in front or not: p is for the prose, t finds the tools.
             new(Paragraph, "paragraph", l => l.Text.Length > 0 && l.Kind is not (LineKind.Tool or LineKind.ToolError or LineKind.Thinking), Previous: (l, p) => p.Text.Length == 0 || l.Kind == LineKind.ClaudeReply, ReadsWhole: true),
-            new(Error, "error", l => l.Kind is LineKind.Error or LineKind.Warning or LineKind.ToolError),
+            new(Error, "error", l => l.Kind is LineKind.Error or LineKind.ToolError),
             new(SystemLine, "system line", l => l.Kind == LineKind.System),
             // The app's record of each question Claude asked (D33).
             new(Question, "question", l => l.Kind == LineKind.Question),

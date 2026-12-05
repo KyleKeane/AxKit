@@ -34,6 +34,9 @@ captures/
 
 ## AxClaude's own saved files and logs
 axClaude-*.txt
+# A recording of Claude Code's stream and its index, in the case axClaude names them (docs/axClaude/SPEC.md D34).
+axclaude-*.jsonl
+axclaude-*.jsonl.chunks.txt
 # The NVDA-only scripts of axClaude are named after the app too (tests/nvda-scripts/<app>-<what>.txt, docs/axKit/automation.md).
 !tests/nvda-scripts/axClaude-*.txt
 *.log

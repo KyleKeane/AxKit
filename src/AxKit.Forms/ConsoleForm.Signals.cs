@@ -46,8 +46,8 @@ public abstract partial class ConsoleForm
     /// The working music plays exactly while <see cref="Working"/> says so: it starts with the first busy frame and
     /// stops with the frame in which the program is done, asks, or was stopped, and at once when the option is
     /// turned off. The one place the music starts and stops (<see cref="MusicSwitch"/>), for every source of the
-    /// window: axClaude's screen and its stream alike, since <see cref="ProcessRunning"/> and <see cref="Working"/>
-    /// are the window's own answers for its source.
+    /// window: a pseudo console or axClaude's stream alike, since <see cref="ProcessRunning"/> and
+    /// <see cref="Working"/> are the window's own answers for its source.
     /// </summary>
     protected void UpdateMusic()
     {

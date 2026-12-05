@@ -245,10 +245,8 @@ public static class SessionHandover
                 return null;
             }
 
-            var tail = new RecordTail(path, 0, ClaudeCodeTranscript.Parse);
-            var entries = tail.Poll(0);
-            var lines = tail.Read + tail.Skipped + tail.Unknown + tail.TooLong + tail.NotJson;
-            return lines == 0 && new FileInfo(path).Length > 0 ? null : entries;
+            var read = RecordTail.ReadAll(path, ClaudeCodeTranscript.Parse);
+            return read.Lines == 0 && new FileInfo(path).Length > 0 ? null : read.Entries;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {

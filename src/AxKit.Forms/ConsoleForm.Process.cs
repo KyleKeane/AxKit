@@ -208,19 +208,8 @@ public abstract partial class ConsoleForm
 
     // ---- the writes (axClaude §7.3, axTerminal AT-3.1): one paced queue, one pump ----
 
-    /// <summary>
-    /// Text straight to the program, now, when <paramref name="still"/> says so: the check the write asks right
-    /// before it goes, or null, written out, for a write that needs none (the stop key). Required, so that the
-    /// compiler has every caller state its check (the fourth review of 2026-11-27, L3: a table of the callers in a
-    /// test, read off the sources by a pattern, could be passed by).
-    /// </summary>
-    protected void Write(string text, Func<bool>? still)
-    {
-        if (still is null || still())
-        {
-            _host?.Write(text);
-        }
-    }
+    /// <summary>Text straight to the program, now, past the queue (the stop key, a reply the program asked for).</summary>
+    protected void Write(string text) => _host?.Write(text);
 
     /// <summary>
     /// A write for the queue, with the pause that follows it before the next; <see cref="StartWrites"/> sends them in

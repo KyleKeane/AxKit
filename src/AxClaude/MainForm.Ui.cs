@@ -58,7 +58,7 @@ internal sealed partial class MainForm
         // console window's command, named by SendFieldName.
         // The interrupt key (FR-2.3). Ctrl+Escape opens the Start menu and never reaches the app.
         Add(claude, new Command("&Interrupt", AxClaudeKeys.Interrupt, Interrupt) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.RunPayload.Of("the interrupt, which stops what Claude Code is doing") });
-        Add(claude, new Command("Next &permission mode", AxClaudeKeys.NextPermissionMode, NextPermissionMode) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentKey("Shift+Tab, which moves Claude Code to its next permission mode") });
+        Add(claude, new Command("Next &permission mode", AxClaudeKeys.NextPermissionMode, NextPermissionMode) { Mark = CommandMark.Act, Payload = NextModePayload });
         // FR-14.3: Choose the model, Choose the effort: Claude Code's own pickers, from ClaudeCodeSettings.
         AddClaudeCodeCommands(claude);
         // FR-7.10: on demand, the number of things running in the background and each agent by type and description.

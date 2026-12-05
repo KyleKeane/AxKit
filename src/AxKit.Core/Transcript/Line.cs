@@ -12,9 +12,6 @@ public enum LineKind
     Tool,
     ToolError,
     Error,
-    Warning,
-    Prompt,
-    PromptOption,
     TurnSummary,
 
     /// <summary>A line of the user's message as the app printed it between the markers, or one of the block's blank lines (FR-4.1).</summary>
@@ -24,32 +21,17 @@ public enum LineKind
     Bookmark,
 
     /// <summary>
-    /// The app's record of a question or screen Claude waited on, <c>Question: Select model</c>, in front of its first row
-    /// and found again with q (D33). Claude redraws an answered question as a one-line result, so this is what stays.
+    /// The app's record of a question Claude waited on, <c>Question: Select model</c>, in the conversation where it
+    /// was asked and found again with q (D33).
     /// </summary>
     Question,
 
     /// <summary>
-    /// The app's record of a side question asked with Claude Code's <c>/btw</c>, <c>btw: what is two plus two?</c>, in
-    /// front of the side answer's first row and found again with b (axClaude FR-5, D33; the user's ask of 2026-11-14):
-    /// a btw entry of its own, not among Claude's questions.
-    /// </summary>
-    SideQuestion,
-
-    /// <summary>
-    /// A row of the record Claude Code prints in an answered question's place (<c>●  User answered Claude's
-    /// questions:</c>, then <c>· Which colour? → Green</c> for each question): Claude Code's words, not Claude's reply,
-    /// so shown and never spoken as one (axClaude FR-7.4b). A row of the screen, classified by its text like any other.
+    /// A row of the record of an answered question (<c>●  User answered Claude's questions:</c>, then
+    /// <c>· Which colour? → Green</c> for each question), written by the stream's model after the answer in Claude
+    /// Code's words: not Claude's reply, so shown and never spoken as one (axClaude FR-7.4b).
     /// </summary>
     AnswerRecord,
-
-    /// <summary>
-    /// A live progress row of work in the background at the bottom of Claude Code's screen (a running agent's row, a
-    /// dynamic workflow's row, <c>Waiting for 1 dynamic workflow to finish</c>; axClaude FR-7.10): an interface row,
-    /// hidden with the rows around it, and shown in the conversation only when the user asks for it in Options, so
-    /// never spoken, no tick, never part of a reply. Given by the model to the rows of the live block, not by text.
-    /// </summary>
-    Progress,
 
     /// <summary>
     /// The first row of what a slash command printed over Claude Code's stream (<c>/goal</c>, <c>/context</c>; axClaude
@@ -109,33 +91,15 @@ public sealed class Line
     public bool JoinedToPrevious { get; set; }
 
     public bool Committed { get; set; }
-    public bool Hidden => ChromeHidden || EchoHidden || ReplayHidden || RepaintHidden || ClearedHidden;
+    public bool Hidden => ChromeHidden;
     /// <summary>
     /// A line of the app's own (a marker, a printed message line or blank line, a system line, a bookmark, the record
     /// of a question): not classified again by text, no stop for the tick, no row to join.
     /// </summary>
-    public bool IsMarker => Kind is LineKind.InputMarker or LineKind.OutputMarker or LineKind.System or LineKind.UserMessage or LineKind.Bookmark or LineKind.Question or LineKind.SideQuestion;
+    public bool IsMarker => Kind is LineKind.InputMarker or LineKind.OutputMarker or LineKind.System or LineKind.UserMessage or LineKind.Bookmark or LineKind.Question;
 
+    /// <summary>Kept out of the view by the model that owns the line: axTerminal's prompt rows, echoed commands and rows a clear hid, axChatLocal's thinking while it is not shown.</summary>
     public bool ChromeHidden { get; set; }
-    public string? StickyChromeText { get; set; }
-    public bool EchoHidden { get; set; }
-    public bool EchoHandled { get; set; }
-    /// <summary>Printed while a restart replayed a conversation the window already shows (FR-4.8).</summary>
-    public bool ReplayHidden { get; set; }
-
-    /// <summary>
-    /// Printed while Claude repainted the whole conversation from the top of the screen: a copy of what the window
-    /// already shows, often worded differently. Shown once a later frame writes something else on its row.
-    /// </summary>
-    public bool RepaintHidden { get; set; }
-
-    /// <summary>
-    /// Made for a row above Claude's cursor when the conversation was emptied on <c>/clear</c> (axClaude FR-8.8):
-    /// Claude goes on drawing below those rows and, in screen reader mode, never rewrites them, so the lines the
-    /// screen would make for them with the next frame would read as blank lines at the top of the emptied window.
-    /// Shown once a later frame writes something on the row.
-    /// </summary>
-    public bool ClearedHidden { get; set; }
 
     /// <summary>The line is a row of the screen still, so it may be rewritten; false once its row scrolled off or was let go.</summary>
     public bool OnScreen => Row is not null;

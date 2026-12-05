@@ -73,13 +73,33 @@ public class GitExcludeTests
         Assert.Contains("axClaude-*.txt", File.ReadAllText(path!));
     }
 
+    /// <summary>
+    /// The default name of Export conversation (MainForm.Export.cs) and of an older console recording, matched as git
+    /// matches them where it ignores case (<c>core.ignorecase</c>, Windows' default): the patterns are written
+    /// <c>axClaude-</c> and the names <c>axclaude-</c>.
+    /// </summary>
     [Fact]
     public void A_file_the_app_offers_to_save_matches_a_pattern()
     {
-        // The default names of Export conversation and Record raw stream (MainForm).
         foreach (var name in new[] { "axclaude-myproject-20260925-1300.txt", "axclaude-20260925-1300.vt", "axclaude-20260925-1300.vt.chunks.txt" })
         {
-            Assert.Contains(GitExclude.Patterns, pattern => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, name));
+            Assert.Contains(GitExclude.Patterns, pattern => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, name, ignoreCase: true));
+        }
+    }
+
+    /// <summary>
+    /// D34: a recording of Claude Code's stream under the name the window offers (ConsoleForm's Record raw stream with
+    /// axClaude's name and extension, MainForm.Stream.cs) and its index match a pattern also where git tells capitals
+    /// apart.
+    /// </summary>
+    [Fact]
+    public void A_recording_of_the_stream_and_its_index_match_a_pattern_in_their_own_case()
+    {
+        var recording = AxKit.Core.Pty.StreamRecorder.OfferedName("axClaude", AxClaude.Core.Streaming.ClaudeCodeStream.RecordingExtension, new DateTime(2026, 12, 4, 13, 0, 0));
+        Assert.Equal("axclaude-20261204-1300.jsonl", recording);
+        foreach (var name in new[] { recording, recording + AxKit.Core.Pty.StreamRecorder.IndexEnd })
+        {
+            Assert.Contains(GitExclude.Patterns, pattern => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, name, ignoreCase: false));
         }
     }
 }

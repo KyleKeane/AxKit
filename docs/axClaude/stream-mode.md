@@ -216,8 +216,9 @@ window says so where the user would look for it.
   Claude's, the folder's paths and the account the first request's answer names. No tool of axKit's reads such a
   file with redaction yet (PtyCapture's redacting `--dump` reads a shell's `.vt` recording only), so a user's raw
   recording is not read in a development session until there is one; the fixtures are made through ClaudeProbe's
-  whitelist instead and read through before they are committed (SM-10.1). The git exclude patterns of SPEC.md D34
-  do not match its name: saved into a repository, it is not kept out of git. What the window wrote is not in it. A recording that cannot be written (a full disk, a locked file)
+  whitelist instead and read through before they are committed (SM-10.1). Under the name the save dialog proposes,
+  `axclaude-<date>.jsonl`, it and its index are kept out of git by the exclude patterns of SPEC.md D34 wherever in a
+  repository they are saved; under another name, they are not. What the window wrote is not in it. A recording that cannot be written (a full disk, a locked file)
   stops and says so, "Recording stopped, the file could not be written", and the stream goes on being read
   (`ConsoleForm.Record`; `StreamHost` never takes a failure of what handles a line for the pipe's).
 - SM-6.6 **The console's size, Claude Code's screen reader mode, the detailed view**: no meaning without a screen.

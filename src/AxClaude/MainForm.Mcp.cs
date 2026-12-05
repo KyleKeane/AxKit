@@ -48,7 +48,7 @@ internal sealed partial class MainForm
     private const int OfferSettleMs = 1500;
 
     /// <summary>The signature of a request's question in the control area's record (<see cref="_wait"/>), which no question of Claude's has.</summary>
-    private const string OfferSignature = "axkit: an offered command";
+    private const string RequestSignature = "axkit: an AI tool's request to run a command";
 
     /// <summary>
     /// Starts the settle for the oldest request when the window shows nothing else; called when a request arrives,
@@ -97,7 +97,7 @@ internal sealed partial class MainForm
         Action chime = () => EventDoor.Raise(EventKind.AiAsksToRun);
         // Held for a moment, as every control the area shows is, and bound to this request (AreaList): an answer goes
         // to the request the list was shown for, while it is shown.
-        ShowInArea(OfferSignature, request.Text, unprompted, focus =>
+        ShowInArea(RequestSignature, request.Text, unprompted, focus =>
             AreaList(request.Name, request.Answers, start, null, focus, () => OfferStillShown(request), (chosen, _) => AnswerOffer(request, chosen),
                 () => AnswerOffer(request, request.No)), chime);
         // The gate takes the list for a notice, as it takes every window's list of an AI's request (docs/axKit/mcp.md
@@ -143,7 +143,7 @@ internal sealed partial class MainForm
         _offerShown = null;
         UserActedNow();
         CloseArea();
-        if (_wait is { } wait && wait.Signature.StartsWith(OfferSignature, StringComparison.Ordinal))
+        if (_wait is { } wait && wait.Signature.StartsWith(RequestSignature, StringComparison.Ordinal))
         {
             _wait = null;
         }
@@ -163,10 +163,10 @@ internal sealed partial class MainForm
         _offerSettle++;
         if (dropped > 0)
         {
-            Log.Info($"{dropped} offered commands or requests of an AI tool were dropped unanswered: the run of Claude Code ended");
+            Log.Info($"{dropped} requests of an AI tool to run a command were dropped unanswered: the run of Claude Code ended");
             _model.AddSystemLine(dropped == 1
-                ? "A command an AI tool offered was not answered when Claude stopped, and is dropped. Nothing of it ran."
-                : $"{dropped} commands an AI tool offered were not answered when Claude stopped, and are dropped. Nothing of them ran.");
+                ? "A command an AI tool asked to run was not answered when Claude stopped, and is dropped. Nothing of it ran."
+                : $"{dropped} commands an AI tool asked to run were not answered when Claude stopped, and are dropped. Nothing of them ran.");
         }
     }
 

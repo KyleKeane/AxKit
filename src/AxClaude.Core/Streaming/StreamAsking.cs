@@ -115,8 +115,8 @@ public sealed class StreamAsking
     public Question Current { get; private set; }
 
     /// <summary>
-    /// While the user's own words are awaited (Other was chosen): the row Claude Code's screen shows for them, so
-    /// that the window names the answer as it does with the screen; null otherwise.
+    /// While the user's own words are awaited (Other was chosen): the row that asks for them, in Claude Code's
+    /// wording, by which the window names its field for the words; null otherwise.
     /// </summary>
     public string? WordsPrompt { get; private set; }
 
@@ -328,7 +328,7 @@ public sealed class StreamAsking
     /// <summary>
     /// Once Claude's own questions are answered as a whole: the record Claude Code's screen prints in their place,
     /// its label, then a row for each question with the answer given ("· Which colour? → Red"), so that the
-    /// conversation keeps what was answered as it does with the screen (<see cref="LineKind.AnswerRecord"/>). Empty
+    /// conversation keeps what was answered (<see cref="LineKind.AnswerRecord"/>). Empty
     /// for a tool call's question, before the last answer, and after a refusal, which answers nothing.
     /// </summary>
     public IReadOnlyList<string> AnswerRecord

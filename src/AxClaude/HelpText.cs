@@ -15,18 +15,18 @@ public static class HelpText
             "axClaude talks to Claude Code over its stream. Typing /login asks to sign in to Claude Code, which opens your browser.",
             "Alt+1 and Alt+2, the message field and the conversation, say where you are, also when you are there already.",
             $"Tab, Shift+Tab or F6 moves between the message field, or Claude's question in its place, and the conversation.",
-            $"{BundleKeys.Text(AxClaudeKeys.Interrupt)} interrupts Claude, or closes one of Claude's dialogs.",
+            $"{BundleKeys.Text(AxClaudeKeys.Interrupt)} interrupts the turn. While a question waits, it answers no to the question.",
             "New session asks for the folder and how Claude starts: continue, resume, plan mode or your own arguments.",
             "Force Claude to restart starts Claude again in the same folder with the same arguments, after a confirmation.",
             "Ctrl+Alt and a letter of the Conversation section below reads every line of that kind from the caret to the end of the conversation in one go, without moving; Ctrl+Alt+P reads the paragraphs whole. Control stops NVDA.",
             "Background music says whether it is on or off.",
-            $"What runs in the background says how many things run, each agent's type and what it does, each workflow with how far it is, and the shells. The status bar ({BundleKeys.Text(BundleKeys.SayStatus)}) says the number. Three quick notes going up say that background work started, the same three going down that it ended, and while it runs a slow soft chord with a long fading tail comes again and again with a short pause between, a different chord each time, fuller with each thing running (Options, Background work).",
-            "Claude's question again reads Claude's question or screen while it waits at the bottom, all its lines and the answer the focus is on, without moving.",
+            $"What runs in the background says how many things run and of which kinds, and each agent's type and what it does. The status bar ({BundleKeys.Text(BundleKeys.SayStatus)}) says the number. Three quick notes going up say that background work started, the same three going down that it ended, and while it runs a slow soft chord with a long fading tail comes again and again with a short pause between, a different chord each time, fuller with each thing running (Options, Background work).",
+            "Claude's question again reads the question at any time, all its lines and the answer you are on, without moving you.",
         ],
         altF4: "close axClaude (asks first while Claude is working); in axHelp's conversation it hides the window and Claude runs on, and Session, End Claude and close this window ends it",
         heading: "Anywhere") + $"""
         ## Message field
-          Enter sends the message; in an empty field it sends a plain Enter to Claude.
+          Enter sends the message; in an empty field it sends nothing and says "Nothing to send".
           Shift+Enter makes a new line.
           Page Up and Page Down move one screen of the field, or to the first or the last line of the message.
           Escape does nothing; a reminder says that {BundleKeys.Text(AxClaudeKeys.Interrupt)} interrupts Claude.
@@ -42,7 +42,7 @@ public static class HelpText
           c and Shift+C: the next and the previous "claude:" line.
           t and Shift+T: the next and the previous tool line.
           p and Shift+P: the next and the previous paragraph: the first line after a blank line, or a "claude:" line, never a tool or thinking line.
-          e and Shift+E: the next and the previous error or warning.
+          e and Shift+E: the next and the previous error, or a tool call that failed.
           s and Shift+S: the next and the previous system line.
           q and Shift+Q: the next and the previous question Claude asked, its "Question:" line.
           m bookmarks the line, and a "Bookmark 1" line appears above it; m again takes the bookmark away. k and Shift+K read the next and the previous bookmark together with the line it marks.
