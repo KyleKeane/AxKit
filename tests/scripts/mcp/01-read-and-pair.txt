@@ -144,6 +144,9 @@ refuse mcp axPass
 # Check: Opening a program's app is asked of the user first, and No opens nothing
 # MC-6.5a: axClaude starts a program, so the axKit window asks "Open axClaude?" with the AI caution, No the default;
 # the client hears that the user is asked. Escape is No: nothing starts.
+# A request that acts is refused while the user works in the window in front (a key within the last 3 seconds, MC-7.8):
+# with NVDA listening the runner's own Enter above is such a key.
+wait 3500
 mcp call axkit_open {"app":"claude"}
 expect mcp The user is asked in this axDown window whether to open axClaude
 expect state "notice":"Open axClaude?"

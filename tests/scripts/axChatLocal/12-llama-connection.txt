@@ -66,6 +66,10 @@ expect focus Choose the kind of connection
 wait 1100
 keys enter
 expect state "notice":"Start llama.cpp's server"
+# With NVDA listening, letters typed in the first fraction of a second after a page opens did not reach its field
+# (the pass of 2026-12-04, as axChatLocal 07 on 2026-12-02; nvda-test-record.md, "Owed: letters typed the moment a
+# form opens").
+wait 1100
 type llama.cpp on this computer
 keys tab
 type C:\axkit-nothing-here\llama-server.exe
