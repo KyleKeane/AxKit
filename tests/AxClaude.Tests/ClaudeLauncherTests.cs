@@ -57,6 +57,14 @@ public class ClaudeLauncherTests
             var env = ClaudeLauncher.BuildEnvironment(askPipe: mine);
             Assert.Equal(mine, env[variable]);
             Assert.Single(env.Keys, key => key.Equals(variable, StringComparison.OrdinalIgnoreCase));
+
+            // SPEC.md FR-1.3 (the second look at step 5, F4): no variable of axClaude's own but the pipe. The names are
+            // this process's, less the CLAUDE ones but the config folder and less an inherited pipe, plus the pipe given.
+            var expected = Environment.GetEnvironmentVariables().Keys.Cast<string>()
+                .Where(key => !(key.StartsWith("CLAUDE", StringComparison.OrdinalIgnoreCase) && !key.Equals(AxClaude.Core.ClaudeCodeSettings.ConfigDirVariable, StringComparison.OrdinalIgnoreCase)))
+                .Where(key => !key.Equals(variable, StringComparison.OrdinalIgnoreCase))
+                .Append(variable);
+            Assert.Equal(expected.Order(StringComparer.OrdinalIgnoreCase), env.Keys.Order(StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
         }
         finally
         {

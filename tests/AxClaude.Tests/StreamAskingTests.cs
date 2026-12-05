@@ -418,6 +418,10 @@ public sealed class StreamAskingTests
         Assert.Equal(
             [ClaudeCodeTexts.AnsweredLabelText, "· What is your favourite colour? → Green", "· Which fruits do you like? → Apple, Cherry"],
             asking.AnswerRecord);
+        // The label as Claude Code's screen printed it: the bullet, a no-break space (U+00A0), then a plain space. A
+        // rewrite of the table once made it a plain space unseen (the second look at step 5, F1).
+        Assert.Equal(new string([(char)0x25CF, (char)0xA0, ' ']), ClaudeCodeTexts.AnsweredLabelText[..3]);
+
         // The rows start with the table's words.
         Assert.All(asking.AnswerRecord.Skip(1), row => Assert.StartsWith(ClaudeCodeTexts.AnsweredRowStart, row));
 
