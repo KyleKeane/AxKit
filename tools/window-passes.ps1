@@ -12,7 +12,8 @@ The record is docs\axKit\workflow-record.json, which a run of the scripts writes
 pass. For each app of Dispatch.Apps the script takes the newest commit at which a goal of the app's scripts
 (tests\scripts\<app>) passed on the desktop tier or with NVDA listening (the nvda tier), and asks git whether the app's window code has a commit after it:
 the app's own folders (src\<App>, src\<App>.Core) and the two every window stands on (src\AxKit.Forms,
-src\AxKit.Core). An app is named when
+src\AxKit.Core). A notes file there (a .md under src) is built into nothing and counts as no change. An app is named
+when
 
   - its window code has a commit after its last recorded pass,
   - it has no recorded pass on either tier at all,
@@ -106,8 +107,11 @@ function Get-ChangedWindows {
             continue
         }
 
-        $folders = @("src/$($app.Project)", "src/$($app.Project).Core", 'src/AxKit.Forms', 'src/AxKit.Core') |
-            Where-Object { Test-Path -LiteralPath (Join-Path $root $_) }
+        # A notes file (a .md under src: CLAUDE.md, notes\) is built into nothing, so a commit that changes only such
+        # files in these folders is no change of the window (the maintainer's decision of 2026-12-04). The user
+        # guides and the pages the program embeds are under docs and at the root, never under src.
+        $folders = @(@("src/$($app.Project)", "src/$($app.Project).Core", 'src/AxKit.Forms', 'src/AxKit.Core') |
+            Where-Object { Test-Path -LiteralPath (Join-Path $root $_) }) + ':(exclude,glob)src/**/*.md'
         $changes = @(git -C $root log --format=%h "$($newest.TrimEnd('+'))..HEAD" -- $folders)
         if ($changes.Count -gt 0) {
             $over = if ($newest.EndsWith('+')) { ', which was recorded over work not yet committed' } else { '' }
