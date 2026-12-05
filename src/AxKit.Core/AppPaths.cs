@@ -3,7 +3,7 @@ namespace AxKit.Core;
 /// <summary>
 /// Where the bundle keeps its files (docs/axKit/SPEC.md AX-5.1): one folder for the bundle, one file per app. Settings
 /// in <c>%APPDATA%\AxKit\&lt;app&gt;.json</c>, logs in <c>%LOCALAPPDATA%\AxKit\logs</c>, downloaded updates in
-/// <c>%LOCALAPPDATA%\AxKit\updates</c>. The files are named after the apps in lower case: <c>axClaude.json</c>, <c>axDown.log</c>.
+/// <c>%LOCALAPPDATA%\AxKit\updates</c>. The files are named after the apps: <c>axChatCloud.json</c>, <c>axDown.log</c>.
 /// </summary>
 public static class AppPaths
 {
@@ -231,8 +231,8 @@ public static class AppPaths
         Path.Combine(ClaudeCodeFilesFolder, "claude-mcp.json");
 
     /// <summary>
-    /// This program file as the one MCP server Claude Code asks its questions of when axClaude runs it over its
-    /// stream (docs/axClaude/stream-mode.md SM-7.3): the program file with the verb <c>ask</c>, for Claude Code's
+    /// This program file as the one MCP server Claude Code asks its questions of when axChatCloud runs it over its
+    /// stream (docs/axChatCloud/stream-mode.md SM-7.3): the program file with the verb <c>ask</c>, for Claude Code's
     /// <c>--mcp-config</c>; in <see cref="ClaudeCodeFilesFolder"/>. It holds nothing of a window's pipe, whose name
     /// travels in the environment alone.
     /// </summary>

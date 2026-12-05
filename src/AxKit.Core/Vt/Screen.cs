@@ -145,7 +145,7 @@ public sealed class Screen
 
     /// <summary>
     /// Whether the alternate screen is kept apart at all (AT-9.1): on where a window shows the page (axTerminal's model
-    /// turns it on for its screen view, AT-9.9), off by default (axClaude), so that a full-screen program writes on the
+    /// turns it on for its screen view, AT-9.9), off by default (axChatCloud), so that a full-screen program writes on the
     /// main rows as it always did and stays in the conversation, garbled but there, rather than vanishing where nothing
     /// shows the page.
     /// </summary>
@@ -154,7 +154,7 @@ public sealed class Screen
     /// <summary>
     /// Whether a program's colour questions are answered (AT-9.10, <see cref="QueryAnswers"/>) while it holds the
     /// alternate screen: on in axTerminal's model, so that Windows' edit takes keys at once instead of waiting about
-    /// four seconds; off by default (axClaude), so that what Claude Code is told stays as it was. On the main screen a
+    /// four seconds; off by default (axChatCloud), so that what Claude Code is told stays as it was. On the main screen a
     /// question is never answered, since a shell's own line editor would take the answer as typed text.
     /// </summary>
     public bool AnswersQueries { get; set; }

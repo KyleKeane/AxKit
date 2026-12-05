@@ -67,7 +67,7 @@ public static class RecentlyClosed
 
     private static IReadOnlyList<ClosedItem> Kept(RecentlyClosedList list) => [.. (list.Items ?? []).Where(Keeps)];
 
-    /// <summary>"notes.md, axDown, C:\notes\notes.md", "myproject, axClaude, C:\src\myproject": as the window's own title was (AX-9.5, AX-9.6); an app that holds no file (axProcess) by its name alone.</summary>
+    /// <summary>"notes.md, axDown, C:\notes\notes.md", "myproject, axChatCloud, C:\src\myproject": as the window's own title was (AX-9.5, AX-9.6); an app that holds no file (axProcess) by its name alone.</summary>
     public static string Title(ClosedItem item) =>
         AxKitWindows.Title(Dispatch.ByName(item.App)?.Name ?? item.App, item.Path.Length == 0 ? null : Opened.At(item.Path));
 

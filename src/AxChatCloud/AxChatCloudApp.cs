@@ -4,14 +4,14 @@ using AxKit.Forms;
 namespace AxChatCloud;
 
 /// <summary>
-/// axClaude's entry point inside axKit (docs/axKit/SPEC.md AX-1.7): <c>AxKit.exe chatcloud [arguments]</c> (or the verb before, <c>claude</c>, AX-1.1a) calls
-/// <see cref="Run"/>, one call into the bundle's <see cref="AppHost"/> with axClaude's own command line
+/// axChatCloud's entry point inside axKit (docs/axKit/SPEC.md AX-1.7): <c>AxKit.exe chatcloud [arguments]</c> (or the verb before, <c>claude</c>, AX-1.1a) calls
+/// <see cref="Run"/>, one call into the bundle's <see cref="AppHost"/> with axChatCloud's own command line
 /// (<see cref="StartupOptions"/>), the settings and <see cref="MainForm"/>.
 /// </summary>
 public static class AxChatCloudApp
 {
     public static void Run(string[] args) =>
-        AppHost.Run("axClaude", "axClaude", StartupOptions.Usage, args, arguments =>
+        AppHost.Run("axChatCloud", "axChatCloud", StartupOptions.Usage, args, arguments =>
         {
             StartupOptions options;
             try
@@ -20,7 +20,7 @@ public static class AxChatCloudApp
             }
             catch (ArgumentException ex)
             {
-                AppHost.BadCommandLine("axClaude", ex.Message, usage: null);
+                AppHost.BadCommandLine("axChatCloud", ex.Message, usage: null);
                 return null;
             }
 

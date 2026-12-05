@@ -13,7 +13,7 @@ public enum NavigationKey
 /// <summary>
 /// The two modes of an editable text (docs/axKit/SPEC.md AX-8.13, the user's decision of 2026-11-15): edit mode, where
 /// keys type as in any text, and navigation mode, where the plain letters jump by the text's structure as the
-/// conversation's quick keys do in axClaude and nothing changes the text. The bundle's mode key toggles them, and in a
+/// conversation's quick keys do in axChatCloud and nothing changes the text. The bundle's mode key toggles them, and in a
 /// text that cannot be edited it says <see cref="ReadOnly"/>. The words and the rule of which keys are refused are
 /// here, pure and tested (<c>TextModesTests</c>); the jump letters are each window's (<c>AxKit.Forms/TextJump.Letters</c>),
 /// the control and the window base apply the rule (<c>AxKit.Forms/AxKitTextBox</c>, <c>AxKitForm.ProcessCmdKey</c>).
@@ -26,7 +26,7 @@ public static class TextModes
     /// <summary>Said when the mode key turns navigation mode on.</summary>
     public const string NavigationMode = "Navigation mode";
 
-    /// <summary>Said when the mode key is pressed in a text that cannot be edited at all (axClaude's conversation, axTerminal's terminal, axPreview's text, a notice's text); nothing changes.</summary>
+    /// <summary>Said when the mode key is pressed in a text that cannot be edited at all (axChatCloud's conversation, axTerminal's terminal, axPreview's text, a notice's text); nothing changes.</summary>
     public const string ReadOnly = "Read only: there is no edit mode here";
 
     /// <summary>What the status bar adds while the focused text is in navigation mode, where the window has a status bar.</summary>

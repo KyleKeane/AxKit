@@ -82,7 +82,7 @@
       "class": "ConversationForm",
       "file": "src/AxKit.Forms/ConversationForm.cs",
       "with a program": "ConsoleForm",
-      "what": "For something you talk to in turns: what was said above, and under it the field, or the choice that stands in its place. Over a program in a console (axClaude, axTerminal) the window is the console window, which adds the program to this shape.",
+      "what": "For something you talk to in turns: what was said above, and under it the field, or the choice that stands in its place. Over a program in a console (axChatCloud, axTerminal) the window is the console window, which adds the program to this shape.",
       "panes": ["text", "field", "choice"],
       "moving": "Tab and the other pane keys switch between the text and the field. Escape in the text goes to the field. Enter on a line of the text takes it into the field."
     },
@@ -130,7 +130,7 @@
     { "app": "axTerminal", "window": "TerminalForm", "type": "conversation", "to be": "conversation", "note": "" },
     { "app": "axGIT", "window": "GitForm", "type": "navigator", "to be": "navigator", "note": "Three lists of the repository, read through git off the UI thread, with a text as second pane; it starts inside Changes." },
     { "app": "axPass", "window": "PassForm", "type": "navigator", "to be": "navigator", "note": "" },
-    { "app": "axClaude", "window": "MainForm", "type": "conversation", "to be": "conversation", "note": "" },
+    { "app": "axChatCloud", "window": "MainForm", "type": "conversation", "to be": "conversation", "note": "" },
     { "app": "axMCP", "window": "MCPForm", "type": "navigator", "to be": "navigator", "note": "" },
     { "app": "axHelp", "window": "HelpForm", "type": "hotkey", "to be": "hotkey", "note": "A text and no list." },
     { "app": "axChatLocal", "window": "ChatForm", "type": "conversation", "to be": "conversation", "note": "" }

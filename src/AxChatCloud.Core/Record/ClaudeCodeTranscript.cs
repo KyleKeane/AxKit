@@ -6,10 +6,10 @@ using System.Text.Json;
 namespace AxChatCloud.Core.Record;
 
 /// <summary>
-/// The one place of Claude Code's session file in axClaude (root CLAUDE.md rule 12; docs/axClaude/stream-mode.md
+/// The one place of Claude Code's session file in axChatCloud (root CLAUDE.md rule 12; docs/axChatCloud/stream-mode.md
 /// section 14): where Claude Code keeps the files (SM-14.1), what a line of one is read as (SM-14.4,
 /// SM-14.5); read when a stream's run starts with a conversation the view does not hold (stream-mode.md SM-8). Every name of a type and of a
-/// field of the file is a constant of this file and stands in no other file of axClaude's (SM-14.9); what it returns
+/// field of the file is a constant of this file and stands in no other file of axChatCloud's (SM-14.9); what it returns
 /// is the neutral <see cref="RecordEntry"/>. Claude Code's documentation calls the format internal ("changes between
 /// versions"), so when a release moves a field this file is adjusted and nothing that reads the entries. Measured with
 /// the version of <see cref="CheckedWith"/> (stream-mode.md section 14): one entry for each content block, UTF-8 without a mark,

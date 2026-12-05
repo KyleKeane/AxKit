@@ -16,7 +16,7 @@ public sealed record UserShell(string Name, string CommandLine);
 /// Everything axTerminal remembers between runs (SPEC.md AT-8.1), in <c>%APPDATA%\AxKit\axTerminal.json</c> through
 /// the bundle's <see cref="SettingsFile"/>: the shell, the user's own shells, the last folder and the speech options here; the console size,
 /// the recent folders, the sounds, the signals and the transcript options from <see cref="ConsoleSettings"/>, shared
-/// with axClaude; the font, the update check and the window's place from <see cref="WindowSettings"/>. A missing or
+/// with axChatCloud; the font, the update check and the window's place from <see cref="WindowSettings"/>. A missing or
 /// unreadable file falls back to the defaults; out-of-range values do too.
 /// </summary>
 public sealed class TerminalSettings : ConsoleSettings

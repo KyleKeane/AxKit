@@ -40,7 +40,7 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
 
     /// <summary>
     /// AI help (docs/axKit/ai-help.md AH-1.2): Claude Code in its print mode with read-only tools, recorded under the
-    /// app "AI help", one agreement for every window (axHelp's conversation is axClaude's, under axClaude's own agreement).
+    /// app "AI help", one agreement for every window (axHelp's conversation is axChatCloud's, under axChatCloud's own agreement).
     /// </summary>
     public static readonly ConsentTarget AiHelp = new(
         "Claude Code",
@@ -195,7 +195,7 @@ internal sealed class EachAgreementAlone : System.Text.Json.Serialization.JsonCo
 /// What the user has agreed to (docs/axKit/SPEC.md AX-11.4 to AX-11.8), in one file for the bundle
 /// (<see cref="AppPaths.ConsentFile"/>). An access layer asks <see cref="Given(string, string, string, string?)"/> before
 /// it connects to a program and calls <see cref="Record"/> when the user checks the box and connects; since 2026-12-02
-/// every other yes an app keeps is here too (AX-11.5a: axClaude's folders, axGIT's repositories, axTask's actions of a
+/// every other yes an app keeps is here too (AX-11.5a: axChatCloud's folders, axGIT's repositories, axTask's actions of a
 /// list, the files of Claude's working folder), asked at the moment it decides. About, Licence lists <see cref="Read"/>,
 /// and <see cref="Withdraw"/> takes one back, so that the app asks again. A missing or damaged file means nothing was
 /// agreed, so the user is asked again rather than taken to have agreed. Tested in <c>tests/AxKit.Tests</c>.
@@ -298,11 +298,16 @@ public static class Consent
         return true;
     }
 
-    /// <summary>"axClaude, Claude Code, 29 October 2026, axKit 4.0.0"; "Update to axKit 4.0.0, 29 October 2026".</summary>
+    /// <summary>
+    /// "axChatCloud, Claude Code, 29 October 2026, axKit 4.0.0"; "Update to axKit 4.0.0, 29 October 2026". An agreement
+    /// kept under an app's <see cref="App.ConsentName"/> is said under the app's present name (axChatCloud's, kept
+    /// under <see cref="ChatCloudApp"/>): the key stays as stored, the words follow the name (AX-11.5).
+    /// </summary>
     public static string Line(ConsentRecord item)
     {
         var date = item.When.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
-        return item.App == UpdateApp ? $"Update to {item.Target}, {date}" : $"{item.App}, {item.Target}, {date}, axKit {item.Version}";
+        var app = Dispatch.Apps.FirstOrDefault(each => each.ConsentName == item.App)?.Name ?? item.App;
+        return item.App == UpdateApp ? $"Update to {item.Target}, {date}" : $"{app}, {item.Target}, {date}, axKit {item.Version}";
     }
 
     /// <summary>

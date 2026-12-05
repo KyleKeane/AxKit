@@ -211,7 +211,7 @@ function Invoke-Check([string]$kind, [string]$target) {
         & (Join-Path $checkRoot 'test.ps1') $target | ForEach-Object { Write-Host $_ }
         if ($LASTEXITCODE -ne 0) { $state = 'failed'; $detail.Add("the test project tests/$target.Tests failed (its failing tests are named above)") }
     } elseif ($kind -eq 'probes') {
-        # Claude Code's non-interactive stream, measured (tools\ClaudeProbe stream, docs/axClaude/stream-mode.md): its cases
+        # Claude Code's non-interactive stream, measured (tools\ClaudeProbe stream, docs/axChatCloud/stream-mode.md): its cases
         # played against the installed program, and the shape of every kind of line written into the repository, so
         # that a new version shows what changed as a diff of that file.
         Write-Host "Running the probe $target against the installed program..."
@@ -225,7 +225,7 @@ function Invoke-Check([string]$kind, [string]$target) {
                 # The shape is written into this checkout, never into the clean copy the checks may run in ($checkRoot):
                 # the copy is removed at the end, and until 2026-11-27 the file written there went with it whenever the
                 # working tree had changes, so that a new version's shape was measured and then lost.
-                & (Join-Path $probeFolder 'ClaudeProbe.exe') $target --shape (Join-Path $root 'docs\axClaude\stream-shape.json') | ForEach-Object {
+                & (Join-Path $probeFolder 'ClaudeProbe.exe') $target --shape (Join-Path $root 'docs\axChatCloud\stream-shape.json') | ForEach-Object {
                     Write-Host $_
                     if ($_ -match '^== ([^:]+):') { $current = $Matches[1] }
                     elseif ($_ -match '^\s+FAILED: (.+)$') { $failedCases.Add("${current}: $($Matches[1])") }

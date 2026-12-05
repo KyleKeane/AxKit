@@ -24,7 +24,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
 - G2. Optional and local first (bundle G6): nothing of any app depends on it; with it off, or offline, every window is
   what it is today.
 - G3. The user's account and consent, through the program they already run: Claude Code, under Anthropic's terms,
-  the consent of AX-11.4 asked once for the service as for axClaude.
+  the consent of AX-11.4 asked once for the service as for axChatCloud.
 - G4. The service never changes a file. It answers; a window may offer the answer as a change to its own document,
   which the window applies and the window's undo takes back.
 - Non-goal: Anthropic's API called by axKit (a key to keep, a second account path, network code of axKit's own to
@@ -32,7 +32,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
 - Non-goal: an index or database of the user's files (AH-D2). Claude Code's own tools read and search the folders
   allowed; a database waits for a use that needs one.
 - Non-goal: a conversation window. One question, one answer as a notice; a follow-up typed under the answer continues
-  the same Claude session (AH-6.3), but nothing is shown as a transcript (axClaude is the conversation).
+  the same Claude session (AH-6.3), but nothing is shown as a transcript (axChatCloud is the conversation).
 
 ## 3. Scenarios
 
@@ -85,7 +85,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   switch is "Claude off" (`AxKitForm.TurnOnAi`, `ToggleAiHelp`, `AiReady`). axHelp's and axDescribe's status bars say
   "Claude is off; asking turns it on" while it is off. Until 5.6.0 every item said "AI help is off: axKit menu, AI help,
   Let Claude help in the apps" and did nothing, which sent the user to a menu to find a switch to find a notice.
-- AH-1.4 Claude Code missing: the item says so and offers Install it now, as axClaude does (AX-2.9).
+- AH-1.4 Claude Code missing: the item says so and offers Install it now, as axChatCloud does (AX-2.9).
 - AH-1.5 **Not offered in axChatLocal** (2026-11-30, the second look at axChatLocal's first batch; `docs/axChatLocal/local-system.md`
   D1, D2): an app whose row of `Dispatch.Apps` carries a refusal of AI help (`App.NoAiHelp`, beside `Holds`; until
   2026-12-03 a row of `McpTools.NeverReadApps`) refuses every ask in its windows
@@ -95,7 +95,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
 
 ### AH-2 How the service reaches Claude
 
-- AH-2.1 Claude Code in print mode, one process per question (`ClaudeCodeProgram` finds it as axClaude does, after
+- AH-2.1 Claude Code in print mode, one process per question (`ClaudeCodeProgram` finds it as axChatCloud does, after
   the file's `claudePath`): `claude -p --output-format json --allowedTools Read,Glob,Grep --strict-mcp-config --settings <file> [--add-dir <folder>]…
   [--model <model>] [--resume <session>]`, started without a window in **Claude's working folder** (AH-D6, 5.6.0:
   `Documents\axKit\Claude` unless the file's `workingFolder` names another, made when first needed,
@@ -104,7 +104,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   and sessions for the service live there; until 5.6.0 Claude Code started in the first allowed folder, or the user's
   profile, so nothing of its own had a home; since 2026-11-15 axKit's guides are there too, AH-7), every allowed folder as `--add-dir`, its standard output read to the
   end under a time limit (`ProcessRun`); the prompt goes on standard input, never on the command line (it may be long and may hold
-  anything). `// Outside call, program, Claude Code` (B-17), the kind axClaude's calls already have.
+  anything). `// Outside call, program, Claude Code` (B-17), the kind axChatCloud's calls already have.
 - AH-2.2 The tools allowed are the three that read (`Read`, `Glob`, `Grep`); print mode cannot ask for permissions, so
   anything else is refused by Claude Code itself: the service cannot write a file, run a command or reach the web.
 - AH-2.3 **Folders Claude may read**: the list of AH-1.1, chosen with the folder picker, each a line in a notice with
@@ -113,7 +113,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   added for that call alone when the user asked about it (axDown's document, AxSee's screenshot file), so that the
   answer can read what the user pointed at without the folder being allowed for good.
 - AH-2.1a When Claude Code is npm's `claude.cmd`, a batch file Windows runs through cmd.exe, the command line is
-  axClaude FR-1.2's (`ClaudeCodeProgram.LineFor`, `repairs.json` R-24): every argument in quotes, so that an allowed
+  axChatCloud FR-1.2's (`ClaudeCodeProgram.LineFor`, `repairs.json` R-24): every argument in quotes, so that an allowed
   folder named `R&D` arrives whole; an allowed folder or a model holding a percent sign, an exclamation mark or a
   double quote, which cmd.exe acts on inside quotes too, is refused before anything runs, as the notice "Claude could
   not answer": "Claude Code was not run. claude.cmd is a batch program, which Windows runs through cmd.exe, and
@@ -157,7 +157,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   (AxAsk's use), through the bundle's dispatch, in the app for that kind of file; a folder on a network share is
   refused as elsewhere (security audit S-5).
 - AH-3.4 While a question runs the window shows a notice "Asking Claude…" with Cancel, the keys of the window
-  blocked as under any notice; the window's own work (axClaude's conversation, axTerminal's shell) goes on behind it.
+  blocked as under any notice; the window's own work (axChatCloud's conversation, axTerminal's shell) goes on behind it.
 - AH-3.5 Every AI item lives in one menu named AI, after Edit (or the window's second menu), the same words in every
   window that has it; a window without a use for it has no AI menu. F1 names its items.
 
@@ -369,12 +369,12 @@ simple and manageable." Both uses of the working folder get it: Shift+F1 (AH-6) 
   (HE-2.7) is not started while the check returns anything: the start waits for the user's next ask, which shows
   the notice. The notice is axKit's own text, not an AI's, so AX-11.12 asks nothing of it. Shift+F1's questions
   need no notice: they obey neither hooks nor servers (AH-2.6), and print mode allows the three reading tools
-  alone. Limits, stated: an axClaude window the user starts in the folder themselves is Claude Code's own trust
+  alone. Limits, stated: an axChatCloud window the user starts in the folder themselves is Claude Code's own trust
   question's; a conversation that is already running is not checked again when it is brought up; settings members
   other than `hooks` that name a command (`statusLine`, `apiKeyHelper`) are not on the list.
   `AiFolderCheckTests`, `HelpTests`; the notice in the window is owed a window check and a hearing.
 - AH-7.6 The cautions are unchanged (bundle AX-11.12): an answer of Shift+F1 still ends with `AiCaution.Written`,
-  and the conversation is axClaude's with its own.
+  and the conversation is axChatCloud's with its own.
 
 ### AH-8 The rule file of axKit's AI tools (2026-11-15)
 
@@ -400,7 +400,7 @@ file of the working folder.
      axKit's tools are there, the answer is yes;
   2. **the language rules**: what the user is likely to say and what answers it. "What is on my screen", "what is
      open": `axkit_windows`, then `axkit_window_state`, then `axkit_window_text` or `axkit_window_list`. "What did
-     it just say": `axkit_window_said`. "Open ...": `axkit_apps`, `axkit_open`; axClaude, axTerminal, axChatLocal and axTask on a folder are asked of the user first (mcp.md MC-6.5a).
+     it just say": `axkit_window_said`. "Open ...": `axkit_apps`, `axkit_open`; axChatCloud, axTerminal, axChatLocal and axTask on a folder are asked of the user first (mcp.md MC-6.5a).
      "Press, run, turn on, do X in that window": `axkit_window_commands` for the label, the command said first,
      then `axkit_window_run`, only while the user allows commands to run. "Add a task", "remind me":
      `axkit_task_lists`, `axkit_task_add`. "What are my tasks": `axkit_task_lists`, `axkit_task_items`. "How do
@@ -454,7 +454,7 @@ file of the working folder.
   (`plan.md`) is where it would live.
 - **AH-D3 Read-only tools.** The service never changes anything: the window does, as one undo step, from what the
   user read first. This keeps every answer safe to ask and every change the user's.
-- **AH-D4 One question, one answer, and follow-ups in the same session; no transcript.** A conversation is axClaude;
+- **AH-D4 One question, one answer, and follow-ups in the same session; no transcript.** A conversation is axChatCloud;
   the service is a question from inside a window, answered as one notice. The user asked on 2026-11-09 whether it
   would be "a chat like interface": the answer is a field under every answer that continues the same Claude Code
   session (`--resume`), which costs nothing to keep (Claude Code keeps the session) and reads as a chat to the user,
@@ -481,7 +481,7 @@ file of the working folder.
   until the conversation is compacted (code.claude.com/docs/en/cli-reference, "System prompt flags in resumed
   conversations"), so it would not reach axHelp's conversation, which goes on; it would also put a long sentence on
   the command line of npm's `claude.cmd`, where cmd.exe refuses several characters (AH-2.1a), and need a new option
-  of axClaude's. A file of axKit's own in `.claude\rules` is loaded at every start in both modes, needs no option and
+  of axChatCloud's. A file of axKit's own in `.claude\rules` is loaded at every start in both modes, needs no option and
   no change to a launcher, is plain text the user can read, and is kept current by the same code that writes the
   guides. That is the one mechanism. If Claude Code stops reading `.claude\rules`, this one file's place changes
   (root rule 12). The retrieval stays Claude Code's own reading (AH-D2): the guides are small and few, and a search

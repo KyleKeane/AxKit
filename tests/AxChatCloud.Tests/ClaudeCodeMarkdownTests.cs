@@ -4,7 +4,7 @@ using AxChatCloud.Core.Streaming;
 namespace AxChatCloud.Tests;
 
 /// <summary>
-/// A reply's Markdown made to read as Claude Code's screen shows it (docs/axClaude/stream-mode.md SM-4.5): the source
+/// A reply's Markdown made to read as Claude Code's screen shows it (docs/axChatCloud/stream-mode.md SM-4.5): the source
 /// of a recorded reply (tests/fixtures/records/long-reply-entries.jsonl, the session file's entries of the timeline
 /// fixture long-reply, kept when the timelines went on 2026-12-04) against the rows the screen showed for the same
 /// reply (read with PtyCapture's dump of that fixture's recording, written out below), headings compared by their

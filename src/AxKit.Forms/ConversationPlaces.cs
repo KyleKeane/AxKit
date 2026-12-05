@@ -2,7 +2,7 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The places of the conversation window (<see cref="ConversationForm"/>, and the console window over it;
-/// docs/axKit/workflow-graph.md WG-1.1), named once for every app on it: axClaude, axTerminal, axCalc. The choice that
+/// docs/axKit/workflow-graph.md WG-1.1), named once for every app on it: axChatCloud, axTerminal, axCalc. The choice that
 /// stands in the field's place (<see cref="ControlArea"/>) is no place of its own: it is what is over the field
 /// ("choice", <see cref="AxKitForm.OverId"/>). A place is changed here and nowhere else.
 /// </summary>

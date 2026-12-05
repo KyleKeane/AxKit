@@ -27,7 +27,7 @@ deliberately absent: those are other apps of the bundle or not wanted.
 - **G4 Information on demand.** Nothing is spoken on a plain key press; position, state and results are given when
   asked for or when a command finishes (AX-7.3).
 - **G5 Shared behaviour.** Notices, the question area, paging, text size and the update check are the bundle's
-  (AX-6), so a user of axClaude already knows them.
+  (AX-6), so a user of axChatCloud already knows them.
 
 Non-goals (version one): several files or tabs in one window (open a second window instead, AD-D3); syntax
 colouring or any formatting; a Markdown preview; auto-save; spelling; printing; a replace command; encodings beyond
@@ -53,7 +53,7 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
 ### AD-1 Launch
 
 - AD-1.1 `AxKit.exe down [<file>]`; the console command `axDown` stands for `AxKit down`, and a file alone given to
-  `AxKit.exe` or `axkit` reaches here (AX-1). `--help` and `--version` answer as in axClaude (FR-9.5 there).
+  `AxKit.exe` or `axkit` reaches here (AX-1). `--help` and `--version` answer as in axChatCloud (FR-9.5 there).
 - AD-1.2 With an existing file, it is opened (AD-3). With a path that does not exist, the document is empty and has
   that name; the file is created on the first save. Without a file, the document is empty and called Untitled.
 - AD-1.3 One window, one document (AD-D3). A second file opens a second window, as File Explorer does.
@@ -70,7 +70,7 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   file's name (`notes.md`), or Untitled, so that NVDA says the name when the focus arrives (AX-7.1).
 - AD-2.2 The text is the file's, with line endings normalised to `\r\n` for the control; the original line ending
   is remembered and written back (AD-3.4).
-- AD-2.3 Page Up and Page Down move one screen and reach the ends through the bundle's `EditKeys.Page` (as axClaude's
+- AD-2.3 Page Up and Page Down move one screen and reach the ends through the bundle's `EditKeys.Page` (as axChatCloud's
   FR-2.1): the control's own keys do nothing while the text fits. The bundle's line, paragraph and new line keys of
   every text field (AX-8.19, 2026-11-30, `EditKeys.Move` and `EditKeys.NewLine`): Ctrl+Up and Ctrl+Down the start of
   the previous and next logical line, the whole line however word wrap shows it (Ctrl+Up from inside one goes to its
@@ -212,7 +212,7 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
 
 ### AD-4 Commands and menus
 
-- AD-4.1 File, shaped as axClaude's Session menu: New (Ctrl+N), New window (an empty document in a new
+- AD-4.1 File, shaped as axChatCloud's Session menu: New (Ctrl+N), New window (an empty document in a new
   window of the app, this window left as it is, the viewer's Session menu's shape, AP-3.2; asked 2026-11-05 as the reports
   repository's issue 2, built 2026-11-09; no key since 2026-11-26, when Ctrl+N became the key that makes a new one of
   what the window holds, bundle AX-8.18, and Ctrl+Shift+N gave way), Open… (Ctrl+O), Open recent file ▸ (the last ten
@@ -220,25 +220,25 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   full stop, the file's name and its full path, "1. notes.md (C:\notes\notes.md)", the Window menu's shape, AX-9.5; choosing one opens it
   in this window after the unsaved-changes question; "No recent files", an item that does nothing, when there are
   none, AX-9.5); then Save (Ctrl+S), Save as… (Ctrl+Shift+S), where every Windows program has them (the standard
-  order of a File menu, shared with axClaude's Session menu, whose Save slot is empty, 2.11.0); then Show current file in ▸
+  order of a File menu, shared with axChatCloud's Session menu, whose Save slot is empty, 2.11.0); then Show current file in ▸
   File Explorer (no key; Ctrl+W until 2026-11-26; the file selected in File Explorer, one of the system's own windows; "No file yet" on
-  Untitled, "File missing" when the file is gone, bundle AX-9.10), axClaude (Claude in the file's folder), axTerminal (a shell in the file's folder,
+  Untitled, "File missing" when the file is gone, bundle AX-9.10), axChatCloud (Claude in the file's folder), axTerminal (a shell in the file's folder,
   docs/axTerminal/SPEC.md AT-1.5), axGIT (a new axGIT window on the repository that holds the file, docs/axGIT/SPEC.md
   AG-1.4) and axFile (the file's folder listed with the file selected, docs/axFile/SPEC.md AF-1.3), the bundle's one
   submenu (AX-9.10); then Exit (Alt+F4).
 - AD-4.2 Edit: Undo (Ctrl+Z) and Redo (Ctrl+Y) over the window's own history (AD-2.5), then Cut, Copy, Paste,
   Select all (the control's own, listed for discoverability), Format ▸, the format commands of AD-12, and Insert template ▸, the templates of AD-13.
-  Navigate (as axClaude's): Find… (Ctrl+F), Find next (F3), Find previous (Shift+F3), Go to line… (F12), then the
+  Navigate (as axChatCloud's): Find… (Ctrl+F), Find next (F3), Find previous (Shift+F3), Go to line… (F12), then the
   submenus Next and Previous with one item per kind of section 9, made from the key pairs of the table: the kind's
   name with NVDA's letter as the mnemonic ("Heading", "Heading level 1" to "6", "Link", "List", "List item", "Block
   quote", "Table") and the key, Ctrl+letter under Next and Ctrl+Shift+letter under Previous (AD-5, §9).
-- AD-4.3 Options, as axClaude's: every setting lives in the submenu for what it is about, none outside one. Text ▸:
+- AD-4.3 Options, as axChatCloud's: every setting lives in the submenu for what it is about, none outside one. Text ▸:
   Word wrap (checked; F11), Font…, Larger text (Ctrl+Plus), Smaller text (Ctrl+Minus), Windows text size.
   The update check at start is the bundle's, at the end of Options with the other settings of all of axKit (bundle
   AX-3.1, AX-9.1; the axKit menu's until 2026-11-26). Developer ▸: Open settings file (axDown.json, written first, in a new axJSON window; the window base's
   `OpenSettingsFile`, the same in every window since 2.12.0, a new axDown window before). Copy diagnostics (AD-11) is Help, Diagnostics since 2026-11-15, the bundle's (AX-9.1).
 - AD-4.4 Help: Command palette (F1), Keyboard shortcuts (no key; F1 until 2026-11-26), User guide, Markdown resources ▸ (Markdown basics, `https://commonmark.org/help/`;
-  GitHub Flavored Markdown, `https://github.github.com/gfm/`; in the browser), as axClaude's Help has Claude Code
+  GitHub Flavored Markdown, `https://github.github.com/gfm/`; in the browser), as axChatCloud's Help has Claude Code
   resources; the app's own items only.
 - AD-4.5 axKit: the bundle's menu (AX-9), between Options and Help, 
 
@@ -246,7 +246,7 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   window closes or opens another); Open windows (the other open axKit windows, most recently used first), Close all
   windows (every axKit window closes as on Alt+F4, asking about unsaved changes where there are any); Claude (the
   bundle's AI help in one submenu, bundle AX-9.1); Check for updates (axKit n) and, while a newer release
-  is known, Update to axKit n, as axClaude has them (FR-1.10 there, the bundle's `Updater`, AX-3: I accept all terms, install and restart,
+  is known, Update to axKit n, as axChatCloud has them (FR-1.10 there, the bundle's `Updater`, AX-3: I accept all terms, install and restart,
   I accept all terms, install and close, Open release page, Later; one progress bar for the download and the in-place install, Cancel
   during the download; after I accept all terms, install and restart axDown starts the new version itself, on the file or empty), and
   About, the bundle's sections (AX-9.9: Version, Licence, Attribution, axKit guide, axKit on GitHub). Enter on a window
@@ -314,7 +314,7 @@ never a separate window.
   next axDown" (AX-3.2); until then a later Exit started the new version as if the restart had just been chosen.
 - AD-6.2 Changed on disk (AD-3.6); file errors (AD-3.7); the update notice (AX-3); Keyboard shortcuts; User guide;
   About. In the text of any of them, the navigation keys of section 9 work as in the editor (bundle AX-7.2).
-- AD-6.3 Find: the notice with the field "Text to find" (as axClaude's); Enter finds the next match from the caret,
+- AD-6.3 Find: the notice with the field "Text to find" (as axChatCloud's); Enter finds the next match from the caret,
   wrapping once at the end, selects it and returns the focus to the editor, where NVDA reads the selection's line.
   "Not found" is spoken when there is none. F3 and Shift+F3 repeat without the notice. The status bar's line and
   column follow every match, whatever opened the notice and whatever answered it (a key, the menu, the command
@@ -331,7 +331,7 @@ never a separate window.
 ### AD-7 Announcements
 
 On opening, NVDA speaks the window ("README.md, axDown, <full path> window"), then the field ("README.md edit multi line"): the
-window has the accessible role Window, as axClaude's has, so that NVDA names it; nothing of axDown's own is spoken
+window has the accessible role Window, as axChatCloud's has, so that NVDA names it; nothing of axDown's own is spoken
 then. Afterwards, spoken through one UI Automation notification on the editor (AX-7.3), and only these: "Saved" (after a save and
 after Save as); "Reloaded, <name> changed on disk" and "<name> changed on disk; Save will ask" on coming back to the window, "Reloaded" after Reload and lose mine (AD-3.6); "Not found" (find); "Line n of m" after Go to line, or "Not a line number"; "Word wrap, checked" / "Word wrap, not checked"; "Undone", "Redone", "Nothing to undo", "Nothing to redo" (AD-2.5); "Text size n"; "No file yet" (Show current file in on Untitled);
 "Install, heading level 2" after a heading jump, "No next heading" / "No previous heading" when there is none;
@@ -351,7 +351,7 @@ Word wrap is not here since 5.5.0: it is the bundle's, `display.wordWrap` in the
 
 ### AD-9 Status bar
 
-Two labels through the bundle's `StatusLayout` (no `Spring`, fixed widths when the texts do not fit, as axClaude's
+Two labels through the bundle's `StatusLayout` (no `Spring`, fixed widths when the texts do not fit, as axChatCloud's
 §6.2): the left one the document's state ("notes.md", "notes.md, unsaved changes", and ", navigation mode" at the end while the text is in navigation mode, AD-5.3), the right one "Line 12,
 Column 4 · UTF-8 · CRLF", updated on caret moves (the file's lines counted by scanning the text 300 ms after the last key, `Position`, since `EM_LINEFROMCHAR` counts wrapped rows while word wrap is on). NVDA
 reads it with NVDA+End; nothing is spoken automatically.
@@ -366,7 +366,7 @@ untitled text is `Untitled, axDown`, `*Untitled, axDown` once changed. From 2026
 
 ### AD-11 Errors and diagnostics
 
-As axClaude's FR-13: an exception in a handler is logged to `%LOCALAPPDATA%\AxKit\logs\axDown.log` and shown as a
+As axChatCloud's FR-13: an exception in a handler is logged to `%LOCALAPPDATA%\AxKit\logs\axDown.log` and shown as a
 notice; Help, Diagnostics, Copy diagnostics puts the version, the paths and the log's tail on the clipboard.
 
 ### AD-12 Format
@@ -623,7 +623,7 @@ are read and written on the UI thread (a 32 MB file is the ceiling, AD-3.7).
 
 ## 7. Design decisions
 
-- **AD-D1 The EDIT control, not RichTextBox.** It is the control axClaude already proved with NVDA; RichEdit reads
+- **AD-D1 The EDIT control, not RichTextBox.** It is the control axChatCloud already proved with NVDA; RichEdit reads
   differently, wraps differently and would invite formatting. The known costs (re-wrap near the top of a large text,
   one-level undo) are accepted for a document editor; the undo has been the window's own history since AD-2.5 (2026-10-21), and the control's own undo is out of
   reach since 2026-10-23: its buffer is emptied after each change, Alt+Backspace is the window's Undo, and the text's
@@ -658,7 +658,7 @@ Unit tests (xunit, `tests/AxKit.Tests`, where axDown's shared pure code is teste
 UTF-16 LE and BE with marks, Windows-1252, `\r\n`, `\n`, `\r` and no line ending, round trips that reproduce the
 bytes, a new document's defaults; `EditorSettingsTests` (AD-8) and `EditHistoryTests` (AD-2.5); `TextJumpsTests`
 and `MarkdownOutlineTests` for the navigation keys (§9). The window has no automated tests; `docs/axDown/nvda-test-plan.md` covers it, and
-the off-screen probe approach of axClaude checks layout and keys without disturbing the user.
+the off-screen probe approach of axChatCloud checks layout and keys without disturbing the user.
 
 ## 9. Markdown navigation (headings since 2.1.0, the rest since 2.9.0)
 

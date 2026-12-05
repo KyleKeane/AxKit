@@ -40,8 +40,8 @@ From AxChatCloud.Core on their second use, axTerminal (2026-10-18; docs/axTermin
   remove, the text of a rewritten row; since 2026-10-23 also the UTF-8 decoder with `Feed`, the parser and the screen
   made by `NewScreen`, to which each model attaches its own handlers, `EndFrame` over the abstract `CompleteFrame`,
   `ToggleBookmark`, `VisibleBefore`, `Trim`, `ExchangeCount`, the `Changed` and `Bell` events with `RaiseChanged`
-  and, for a model with no screen to ring it, `RaiseBell` (2026-11-17; axClaude's model of Claude Code's stream);
-  each app's model derives from it: axTerminal's `TerminalModel`, and axClaude's `StreamModel`, which draws no
+  and, for a model with no screen to ring it, `RaiseBell` (2026-11-17; axChatCloud's model of Claude Code's stream);
+  each app's model derives from it: axTerminal's `TerminalModel`, and axChatCloud's `StreamModel`, which draws no
   screen (the count of chunks fed, kept for the screen's model, went with that model on 2026-12-04).
 - `Transcript/TranscriptMirror`: visible lines to edit-control edits, the caret's place afterwards, display line
   numbers, the find search, the reading breaks; `ShowMarkers` off shows heading lines as `Line.BareText`, without the

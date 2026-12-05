@@ -8,9 +8,9 @@ answers and works under your own Anthropic account and Anthropic's terms, which 
 ## The conversation
 
 axHelp runs in the background from sign-in (Options, General, Start with Windows). From any program, press
-Ctrl+Shift+Slash, the key with the question mark: an axClaude window titled axHelp comes up with the focus in its message field. Type and press Enter;
-the reply comes as in axClaude, and every key of axClaude reads it: h for headings, the reply keys, Ctrl+Home. Whether
-replies are spoken as they arrive is axClaude's setting, Options, Speech, Speak replies.
+Ctrl+Shift+Slash, the key with the question mark: an axChatCloud window titled axHelp comes up with the focus in its message field. Type and press Enter;
+the reply comes as in axChatCloud, and every key of axChatCloud reads it: h for headings, the reply keys, Ctrl+Home. Whether
+replies are spoken as they arrive is axChatCloud's setting, Options, Speech, Speak replies.
 
 It is one conversation that goes on: press Ctrl+Shift+Slash tomorrow and it is there, the earlier answers with it. To
 start afresh, Session, New session in that window. Claude Code's own `/resume` lists the earlier conversations of
@@ -30,17 +30,17 @@ Claude Code starts at your first press of the key, never before you act; that fi
 every press after it is at once. If you want the first press at once too, turn on Options, Keep the conversation
 ready in the background, in axHelp's window; it is off unless you turn it on. axHelp then starts the conversation
 hidden when axHelp itself starts in the background, as at sign-in, so that Claude Code is loaded before you press
-anything. It does so only after you have agreed to Claude Code in axClaude's reminder, and only when Claude Code is
+anything. It does so only after you have agreed to Claude Code in axChatCloud's reminder, and only when Claude Code is
 installed. What it costs: Claude Code starts at every sign-in and may contact Anthropic then, to check your sign-in
 and for its own updates (your words and files go only with a message you send), and it stays in memory from
 sign-in on.
 
-The first time, axClaude's reminder says what goes to Anthropic, and Claude Code asks whether to trust its folder:
+The first time, axChatCloud's reminder says what goes to Anthropic, and Claude Code asks whether to trust its folder:
 answer yes. Claude Code must be installed and logged in.
 
 ## Doing things on your computer
 
-Claude Code in the conversation can read files, change them and run commands, as in axClaude. It asks before each
+Claude Code in the conversation can read files, change them and run commands, as in axChatCloud. It asks before each
 change: answer from the list that comes up. For work of several steps it hands over to its agent, which runs on a
 stronger model, and tells you so.
 
@@ -121,7 +121,7 @@ again with each version, like the guides.
 The conversation runs on the fast model by default. Options, Conversation model chooses Fast, Balanced or Strongest; it
 counts from the conversation's next start, so end the conversation (its Session, End Claude and close this window) and press Ctrl+Shift+Slash. Choose the
 model here rather than with `/model` in the conversation: Claude Code saves `/model` as its default for every new
-session, axClaude's too.
+session, axChatCloud's too.
 
 ## axHelp's window
 
@@ -152,7 +152,7 @@ Each menu with its commands and their keys, as the window lists them:
 
 "The screenshot could not be taken": the window in front gave no picture; try again with it restored. "x is not a
 picture axHelp can pass to Claude": only .png, .jpg, .jpeg, .gif and .webp files are read. Claude Code not found, or
-not logged in: the conversation says so, as axClaude does, with Install Claude Code now. Options, Developer, Copy
+not logged in: the conversation says so, as axChatCloud does, with Install Claude Code now. Options, Developer, Copy
 diagnostics copies what helps a bug report; F4 sends one.
 
 If the hotkeys do nothing, start axHelp again from the Start menu. When the running axHelp has stopped answering, the

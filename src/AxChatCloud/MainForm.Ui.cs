@@ -22,7 +22,7 @@ internal sealed partial class MainForm
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Open folder in new &window...", null, (_, _) => OpenFolderInNewWindow()), CommandMark.Act));
         session.DropDownItems.Add(RecentFoldersItem);
         session.DropDownItems.Add(RecentFoldersInNewWindowItem);
-        // The standard order of a File menu (bundle AX-6): the editors have Save and Save as here; axClaude has none.
+        // The standard order of a File menu (bundle AX-6): the editors have Save and Save as here; axChatCloud has none.
         session.DropDownItems.Add(new ToolStripSeparator());
         // FR-8.2: Show current folder in ▸ File Explorer and the other apps' windows on the project folder.
         var explorer = new Command("File &Explorer", Keys.None, ShowInExplorer) { Mark = CommandMark.Open };
@@ -66,7 +66,7 @@ internal sealed partial class MainForm
 
         var navigate = new ToolStripMenuItem();
         // The places on Alt+1, 2 and 3, each with its older Ctrl key as a further key of the same command (bundle
-        // AX-8.14): the console window's, under axClaude's names for them.
+        // AX-8.14): the console window's, under axChatCloud's names for them.
         AddPlaceItems(navigate, "&Message field", "&Conversation", "&Latest response");
         Add(navigate, new Command("Claude's &question again", AxChatCloudKeys.ReadQuestion, ReadQuestionAgain) { Mark = CommandMark.Read });
         navigate.DropDownItems.Add(new ToolStripSeparator());
@@ -76,7 +76,7 @@ internal sealed partial class MainForm
 
         // The settings: a submenu for each kind. Each check item is saved as it is toggled.
         var options = new ToolStripMenuItem();
-        // Sounds, the console window's menu under axClaude's words. FR-7.9: the music starts or stops at once when
+        // Sounds, the console window's menu under axChatCloud's words. FR-7.9: the music starts or stops at once when
         // toggled during a turn; Ctrl+M anywhere flips the same item.
         options.DropDownItems.Add(CreateSoundsMenu("&Chimes: ready, sent, replying, done, question", "&Ticks for new lines and tool calls", "&Background music while Claude works", AxChatCloudKeys.ToggleMusic));
         // FR-7.10: the sounds and the words of work in the background, and the pause between the recurring chords.
@@ -107,7 +107,7 @@ internal sealed partial class MainForm
         announcements.DropDownItems.Add(Toggle("Claude's own &notices, such as \"accept edits on\"", _settings.AnnounceClaudeNotices, v => ChangeSettings<AppSettings>(s => s.AnnounceClaudeNotices = v)));
         options.DropDownItems.Add(announcements);
 
-        // When Claude is done: the console window's menu; the word's switch is axClaude's own setting.
+        // When Claude is done: the console window's menu; the word's switch is axChatCloud's own setting.
         options.DropDownItems.Add(CreateDoneMenu("When Claude is &done", _settings.AnnounceBell, v => ChangeSettings<AppSettings>(s => s.AnnounceBell = v)));
 
         // D33: every question of Claude's is answered from a list in the control area; this says whether the focus goes

@@ -32,7 +32,7 @@ In this order: plain keys, F-keys, Ctrl, Ctrl+Shift, Alt, others.
 - F4. Bundle key, in every app: Send a report.
 - Ctrl+F4. Window key, in every app: axTemplate.
 - Ctrl+F5. Window key, in every app: axDown.
-- Ctrl+Shift+F5. Window key, in every app: axClaude, access layer for Claude Code.
+- Ctrl+Shift+F5. Window key, in every app: axChatCloud, access layer for Claude Code.
 - Ctrl+F6. Window key, in every app: axJSON.
 - Ctrl+Shift+F6. Window key, in every app: axChatLocal, access layer for language model servers.
 - Ctrl+F7. Window key, in every app: axPreview.
@@ -112,10 +112,10 @@ Window key, in axAutomate, axCalc, axChatLocal, axClip, axFile, axGIT, axHelp, a
 
 ### Ctrl+Enter
 
-Bundle key, in axAutomate, axChatLocal, axClaude, axDown, axFile, axGIT, axHelp, axJSON, axMedia, axPass, axProcess, axTask, axTemplate and axTerminal. 12 meanings.
+Bundle key, in axAutomate, axChatCloud, axChatLocal, axDown, axFile, axGIT, axHelp, axJSON, axMedia, axPass, axProcess, axTask, axTemplate and axTerminal. 12 meanings.
 
 - axDown and axJSON: Save.
-- axChatLocal and axClaude: Send the message.
+- axChatCloud and axChatLocal: Send the message.
 - axGIT: Commit.
 - axPass: Copy password.
 - axTask: Done or not done.
@@ -129,12 +129,12 @@ Bundle key, in axAutomate, axChatLocal, axClaude, axDown, axFile, axGIT, axHelp,
 
 ### Ctrl+N
 
-Window key, in axAutomate, axChatLocal, axClaude, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axTask, axTemplate and axTerminal. 9 meanings.
+Window key, in axAutomate, axChatCloud, axChatLocal, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axTask, axTemplate and axTerminal. 9 meanings.
 
 - axAutomate, axMCP, axPass, axTask and axTemplate: New item.
 - axFile, axMedia and axPreview: New window.
 - axDown and axJSON: New.
-- axClaude and axTerminal: New session.
+- axChatCloud and axTerminal: New session.
 - axMCP: Add server.
 - axGIT: New branch.
 - axChatLocal: New conversation.
@@ -169,7 +169,7 @@ Window key, in axAutomate, axDown, axFile, axGIT, axHelp, axJSON, axMedia, axPas
 
 ### F8
 
-Window key, in axAutomate, axCalc, axChatLocal, axClaude, axFile, axStart, axTask and axTerminal. 8 meanings.
+Window key, in axAutomate, axCalc, axChatCloud, axChatLocal, axFile, axStart, axTask and axTerminal. 8 meanings.
 
 - axFile and axStart: Information.
 - axCalc: Answer in other bases.
@@ -178,14 +178,14 @@ Window key, in axAutomate, axCalc, axChatLocal, axClaude, axFile, axStart, axTas
 - axChatLocal: Say the details.
 - axFile: The favorite's folder.
 - axAutomate: The last run's report.
-- axClaude: What runs in the background.
+- axChatCloud: What runs in the background.
 
 ### F6
 
-Bundle key, in axAutomate, axCalc, axChatLocal, axClaude, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal. 7 meanings.
+Bundle key, in axAutomate, axCalc, axChatCloud, axChatLocal, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal. 7 meanings.
 
 - axAutomate, axMCP, axPass, axTask and axTemplate: Switch between the navigator and the detail pane.
-- axCalc, axChatLocal, axClaude and axTerminal: Switch between the view and the field.
+- axCalc, axChatCloud, axChatLocal and axTerminal: Switch between the view and the field.
 - axMedia and axProcess: Back to the list.
 - axDown and axJSON: Between the text and the field under it.
 - axPreview: Between the text and the details.
@@ -194,10 +194,10 @@ Bundle key, in axAutomate, axCalc, axChatLocal, axClaude, axDown, axFile, axGIT,
 
 ### Ctrl+Tab
 
-Bundle key, in axAutomate, axCalc, axChatLocal, axClaude, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal. 7 meanings.
+Bundle key, in axAutomate, axCalc, axChatCloud, axChatLocal, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal. 7 meanings.
 
 - axAutomate, axMCP, axPass, axTask and axTemplate: Switch between the navigator and the detail pane.
-- axCalc, axChatLocal, axClaude and axTerminal: Switch between the view and the field.
+- axCalc, axChatCloud, axChatLocal and axTerminal: Switch between the view and the field.
 - axMedia and axProcess: Back to the list.
 - axDown and axJSON: Between the text and the field under it.
 - axPreview: Between the text and the details.
@@ -206,10 +206,10 @@ Bundle key, in axAutomate, axCalc, axChatLocal, axClaude, axDown, axFile, axGIT,
 
 ### Ctrl+Shift+Tab
 
-Bundle key, in axAutomate, axCalc, axChatLocal, axClaude, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal. 7 meanings.
+Bundle key, in axAutomate, axCalc, axChatCloud, axChatLocal, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal. 7 meanings.
 
 - axAutomate, axMCP, axPass, axTask and axTemplate: Switch between the navigator and the detail pane.
-- axCalc, axChatLocal, axClaude and axTerminal: Switch between the view and the field.
+- axCalc, axChatCloud, axChatLocal and axTerminal: Switch between the view and the field.
 - axMedia and axProcess: Back to the list.
 - axDown and axJSON: Between the text and the field under it.
 - axPreview: Between the text and the details.
@@ -230,10 +230,10 @@ Window key, in axAutomate, axCalc, axChatLocal, axClip, axFile, axGIT, axHelp, a
 
 ### F7
 
-Bundle key, in axAutomate, axCalc, axChatLocal, axClaude, axClip, axMCP, axMedia, axPass, axProcess, axTask, axTemplate and axTerminal. 7 meanings.
+Bundle key, in axAutomate, axCalc, axChatCloud, axChatLocal, axClip, axMCP, axMedia, axPass, axProcess, axTask, axTemplate and axTerminal. 7 meanings.
 
 - axAutomate, axClip, axMCP, axPass, axTask and axTemplate: Read in full.
-- axClaude: Claude's question again.
+- axChatCloud: Claude's question again.
 - axChatLocal: Safety.
 - axCalc: Say the last answer.
 - axProcess: Summary.
@@ -242,22 +242,22 @@ Bundle key, in axAutomate, axCalc, axChatLocal, axClaude, axClip, axMCP, axMedia
 
 ### Tab
 
-Window key, in axAutomate, axCalc, axChatLocal, axClaude, axFile, axGIT, axMCP, axPass, axTask, axTemplate and axTerminal. 6 meanings.
+Window key, in axAutomate, axCalc, axChatCloud, axChatLocal, axFile, axGIT, axMCP, axPass, axTask, axTemplate and axTerminal. 6 meanings.
 
 - axAutomate, axMCP, axPass, axTask and axTemplate: To the detail pane.
 - axAutomate, axMCP, axPass, axTask and axTemplate: To the navigator.
-- axCalc, axChatLocal, axClaude and axTerminal: Switch between the view and the field.
+- axCalc, axChatCloud, axChatLocal and axTerminal: Switch between the view and the field.
 - axFile and axGIT: To the list.
 - axFile: To the Favorites list.
 - axGIT: To the text.
 
 ### Shift+Tab
 
-Window key, in axAutomate, axCalc, axChatLocal, axClaude, axFile, axGIT, axMCP, axPass, axTask, axTemplate and axTerminal. 6 meanings.
+Window key, in axAutomate, axCalc, axChatCloud, axChatLocal, axFile, axGIT, axMCP, axPass, axTask, axTemplate and axTerminal. 6 meanings.
 
 - axAutomate, axMCP, axPass, axTask and axTemplate: To the detail pane.
 - axAutomate, axMCP, axPass, axTask and axTemplate: To the navigator.
-- axCalc, axChatLocal, axClaude and axTerminal: Switch between the view and the field.
+- axCalc, axChatCloud, axChatLocal and axTerminal: Switch between the view and the field.
 - axFile and axGIT: To the list.
 - axFile: To the Favorites list.
 - axGIT: To the text.
@@ -318,11 +318,11 @@ Window key, in axAutomate, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass
 
 ### Ctrl+P
 
-Window key, in axClaude, axClip, axDown, axGIT, axJSON and axPreview. 5 meanings.
+Window key, in axChatCloud, axClip, axDown, axGIT, axJSON and axPreview. 5 meanings.
 
 - axDown and axPreview: Paragraph.
 - axJSON: Choose a value.
-- axClaude: Next permission mode.
+- axChatCloud: Next permission mode.
 - axClip: Pause recording.
 - axGIT: Push.
 
@@ -393,18 +393,18 @@ Window key, in axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axT
 
 ### Ctrl+K
 
-Window key, in axCalc, axChatLocal, axClaude, axDown, axGIT, axJSON, axPreview and axTerminal. 4 meanings.
+Window key, in axCalc, axChatCloud, axChatLocal, axDown, axGIT, axJSON, axPreview and axTerminal. 4 meanings.
 
-- axCalc, axChatLocal, axClaude and axTerminal: Bookmark this line.
+- axCalc, axChatCloud, axChatLocal and axTerminal: Bookmark this line.
 - axDown and axPreview: Link.
 - axJSON: Key.
 - axGIT: Repository hooks.
 
 ### Ctrl+I
 
-Window key, in axChatLocal, axClaude, axDown, axJSON, axPreview and axTerminal. 4 meanings.
+Window key, in axChatCloud, axChatLocal, axDown, axJSON, axPreview and axTerminal. 4 meanings.
 
-- axClaude and axTerminal: Interrupt.
+- axChatCloud and axTerminal: Interrupt.
 - axDown and axPreview: List item.
 - axJSON: Item.
 - axChatLocal: Stop the reply.
@@ -420,36 +420,36 @@ Window key, in axDown, axGIT, axJSON, axPass and axPreview. 4 meanings.
 
 ### Alt+1
 
-Window key, in axChatLocal, axClaude, axGIT, axProcess and axTerminal. 4 meanings.
+Window key, in axChatCloud, axChatLocal, axGIT, axProcess and axTerminal. 4 meanings.
 
-- axChatLocal and axClaude: Message field.
+- axChatCloud and axChatLocal: Message field.
 - axGIT: Changes.
 - axTerminal: Command field.
 - axProcess: Processes.
 
 ### Alt+2
 
-Window key, in axChatLocal, axClaude, axGIT, axProcess and axTerminal. 4 meanings.
+Window key, in axChatCloud, axChatLocal, axGIT, axProcess and axTerminal. 4 meanings.
 
-- axChatLocal and axClaude: Conversation.
+- axChatCloud and axChatLocal: Conversation.
 - axGIT: Log.
 - axProcess: Services.
 - axTerminal: Terminal.
 
 ### Alt+3
 
-Window key, in axChatLocal, axClaude, axGIT, axProcess and axTerminal. 4 meanings.
+Window key, in axChatCloud, axChatLocal, axGIT, axProcess and axTerminal. 4 meanings.
 
-- axChatLocal and axClaude: Latest response.
+- axChatCloud and axChatLocal: Latest response.
 - axGIT: Branches.
 - axTerminal: Latest output.
 - axProcess: Startup.
 
 ### Ctrl+M
 
-Window key, in axClaude, axJSON, axTask and axTerminal. 4 meanings.
+Window key, in axChatCloud, axJSON, axTask and axTerminal. 4 meanings.
 
-- axClaude and axTerminal: Background music on or off.
+- axChatCloud and axTerminal: Background music on or off.
 - axJSON: Add a member.
 - axTask: Move to a list.
 - axTask: Move to section.
@@ -465,9 +465,9 @@ Window key, in axAutomate, axJSON and axTask. 4 meanings.
 
 ### Ctrl+F
 
-Bundle key, in axAutomate, axCalc, axChatLocal, axClaude, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal. 3 meanings.
+Bundle key, in axAutomate, axCalc, axChatCloud, axChatLocal, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal. 3 meanings.
 
-- axCalc, axChatLocal, axClaude, axDown, axFile, axJSON, axPreview and axTerminal: Find.
+- axCalc, axChatCloud, axChatLocal, axDown, axFile, axJSON, axPreview and axTerminal: Find.
 - axAutomate, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Find in the list.
 - axGIT: Find in the text.
 
@@ -697,16 +697,16 @@ Window key, in axCalc and axFile. 3 meanings.
 
 ### F3
 
-Bundle key, in axAutomate, axCalc, axChatLocal, axClaude, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal. 2 meanings.
+Bundle key, in axAutomate, axCalc, axChatCloud, axChatLocal, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal. 2 meanings.
 
-- axAutomate, axCalc, axChatLocal, axClaude, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal: Find next.
+- axAutomate, axCalc, axChatCloud, axChatLocal, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal: Find next.
 - axGIT: Find next in the text.
 
 ### Shift+F3
 
-Bundle key, in axAutomate, axCalc, axChatLocal, axClaude, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal. 2 meanings.
+Bundle key, in axAutomate, axCalc, axChatCloud, axChatLocal, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal. 2 meanings.
 
-- axAutomate, axCalc, axChatLocal, axClaude, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal: Find previous.
+- axAutomate, axCalc, axChatCloud, axChatLocal, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal: Find previous.
 - axGIT: Find previous in the text.
 
 ### Ctrl+Delete
@@ -830,9 +830,9 @@ Window key, in axDown and axTemplate. 2 meanings.
 
 ### Ctrl+Shift+R
 
-Window key, in axClaude and axTerminal. 2 meanings.
+Window key, in axChatCloud and axTerminal. 2 meanings.
 
-- axClaude: Force Claude to restart.
+- axChatCloud: Force Claude to restart.
 - axTerminal: Restart shell.
 
 ### Ctrl+Shift+U
@@ -911,7 +911,7 @@ Windows' own keys, not counted: Ctrl+A, Ctrl+C, Ctrl+F, Ctrl+N, Ctrl+O, Ctrl+S, 
 - Ctrl+K, axJSON: Key. Its kind: go to a place; rule 2's line for a text: a jump key that works while you type.
 - Ctrl+L, axDown and axPreview: List. Its kind: go to a place; rule 2's line for a text: NVDA's browse-mode letter, a jump while you type.
 - Ctrl+L, axJSON: Array. Its kind: go to a place; rule 2's line for a text: a jump key that works while you type.
-- Ctrl+M, axClaude and axTerminal: Background music on or off. Its kind: toggle or play; a switch of the window, taken as an act on it, M for music.
+- Ctrl+M, axChatCloud and axTerminal: Background music on or off. Its kind: toggle or play; a switch of the window, taken as an act on it, M for music.
 - Ctrl+P, axClip: Pause recording. Its kind: toggle or play; a switch of the window, taken as an act on it, P for pause.
 - Ctrl+P, axDown and axPreview: Paragraph. Its kind: go to a place; rule 2's line for a text: NVDA's browse-mode letter, a jump while you type.
 - Ctrl+Q, axDown and axPreview: Block quote. Its kind: go to a place; rule 2's line for a text: NVDA's browse-mode letter, a jump while you type.
@@ -935,7 +935,7 @@ Windows' own keys, not counted: Ctrl+A, Ctrl+C, Ctrl+F, Ctrl+N, Ctrl+O, Ctrl+S, 
 
 - Ctrl+Shift+N, axFile: New folder. Its kind: makes a new thing; File Explorer's own key for it, and Ctrl+N there is New window.
 - Ctrl+Shift+R, axTerminal: Restart shell. Its kind: acts on the program; as in a web browser, Ctrl+Shift+R is the heavier reload.
-- Ctrl+Shift+R, axClaude: Force Claude to restart. Its kind: acts on the program; as in a web browser, Ctrl+Shift+R is the heavier reload, the same key as axTerminal's.
+- Ctrl+Shift+R, axChatCloud: Force Claude to restart. Its kind: acts on the program; as in a web browser, Ctrl+Shift+R is the heavier reload, the same key as axTerminal's.
 
 ### Ctrl+F-key: open a standalone app
 
@@ -950,7 +950,7 @@ Windows' own keys, not counted: Ctrl+A, Ctrl+C, Ctrl+F, Ctrl+N, Ctrl+O, Ctrl+S, 
 11 keys of the inventory. 14 misfits.
 
 - F2, axAutomate, axFile, axMCP, axPass, axTask and axTemplate: Rename. Its kind: act on what is selected; Windows' own key for it.
-- F3, axAutomate, axCalc, axClaude, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal: Find next. Its kind: go to a place; a bundle key, Windows' own key for find next, as in Notepad.
+- F3, axAutomate, axCalc, axChatCloud, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axTask, axTemplate and axTerminal: Find next. Its kind: go to a place; a bundle key, Windows' own key for find next, as in Notepad.
 - F3, axGIT: Find next in the text. Its kind: go to a place; the same key, in the text pane.
 - F4, every app: Send a report. Its kind: open or confirm; a bundle key, which shows the report's form.
 - F5, axAutomate, axFile, axGIT, axMCP, axPass, axProcess, axTask and axTemplate: Refresh. Its kind: reads again; Windows' own key for it.
@@ -959,7 +959,7 @@ Windows' own keys, not counted: Ctrl+A, Ctrl+C, Ctrl+F, Ctrl+N, Ctrl+O, Ctrl+S, 
 - F6, axAutomate, axMCP, axPass, axTask and axTemplate: Switch between the navigator and the detail pane. Its kind: move between panes; a bundle key, Windows' own key for the next pane.
 - F6, axPreview: Between the text and the details. Its kind: move between panes; Windows' own key for the next pane.
 - F6, axDown and axJSON: Between the text and the field under it. Its kind: move between panes; Windows' own key for the next pane.
-- F6, axCalc, axClaude and axTerminal: Switch between the view and the field. Its kind: move between panes; Windows' own key for the next pane.
+- F6, axCalc, axChatCloud and axTerminal: Switch between the view and the field. Its kind: move between panes; Windows' own key for the next pane.
 - F6, axGIT: Switch between the list and the text. Its kind: move between panes; Windows' own key for the next pane.
 - F6, axMedia and axProcess: Back to the list. Its kind: move between panes; Windows' own key for the next pane.
 - F6, axFile: Switch between the list and the Favorites list. Its kind: move between panes; Windows' own key for the next pane.

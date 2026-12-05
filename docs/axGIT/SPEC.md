@@ -11,7 +11,7 @@ AX-9 (the Window, axKit and Help menus), are cited by number and not repeated. I
 
 An **access layer** for Git (bundle AX-11, 2026-10-29): titled "axGIT, access layer for Git"; before Git first runs, the consent notice (AX-11.4); before the first fetch, pull or push to each server (the host of every address git would use for that command, AG-5.4a, `AxGit.Core/GitRemote`), the consent for that server, and the first time a window reaches a server after it, the sign-in line (AX-11.6).
 
-A developer who works in axClaude and axDown wants to know the state of the repository under them and to act on it
+A developer who works in axChatCloud and axDown wants to know the state of the repository under them and to act on it
 without a terminal: which files changed, what changed in one of them, stage some, commit with a message, look at the
 log, switch a branch, pull and push. axGIT opens one repository in one window, named after it. The window is one list
 that shows one of the repository's three lists (Changes, Log, Branches), one read-only text for details (a diff, a
@@ -20,9 +20,9 @@ a navigator, as axTask's and axProcess's (AG-2.2): the three lists are rows of t
 starts inside Changes, Space selects files, and staging, unstaging and discarding act on the selected files. Everything is the
 `git` program the user already has: axGIT runs it and reads its output, and reimplements nothing (AG-D2).
 
-The window is reached from the other windows: axClaude's Session → Show current folder in ▸ axGIT and the editors'
+The window is reached from the other windows: axChatCloud's Session → Show current folder in ▸ axGIT and the editors'
 File → Show current file in ▸ axGIT open axGIT on the repository that holds the folder or file, and axGIT's Repository
-→ Show current repository in ▸ sends the user back to axClaude on the repository, to axTerminal, to axFile or to File
+→ Show current repository in ▸ sends the user back to axChatCloud on the repository, to axTerminal, to axFile or to File
 Explorer; a changed file
 opens in the editor for its type (AG-1.4, AG-D1).
 
@@ -33,7 +33,7 @@ opens in the editor for its type (AG-1.4, AG-D1).
   Claude (AG-D4).
 - **G2 Native controls only.** A list box, a read-only edit control, a status bar, the bundle's notices (AX-7.1). No
   tree, no grid, no colours that carry meaning.
-- **G3 Nothing spoken unprompted** (AX-7.3; axClaude D26): arrows explore, a key acts, and the result is one
+- **G3 Nothing spoken unprompted** (AX-7.3; axChatCloud D26): arrows explore, a key acts, and the result is one
   announcement. The focus moves by itself only to the details text after Enter on a file or a commit, which is the
   user's own command to read it.
 - **G4 git as it is.** Every action is one git command with its own messages; axGIT adds no state of its own beyond
@@ -44,9 +44,9 @@ opens in the editor for its type (AG-1.4, AG-D1).
 
 ## 3. Scenarios
 
-1. In axClaude on a project, Alt+S, I, G: axGIT opens on the repository, the Changes list focused: "Changes, 3 files.
+1. In axChatCloud on a project, Alt+S, I, G: axGIT opens on the repository, the Changes list focused: "Changes, 3 files.
    Modified src/Foo.cs, unstaged, 1 of 3". Ctrl+Shift+S: "Staged src/Foo.cs". Ctrl+Enter, type the message, Enter:
-   "Committed 3a1f2c0". Alt+W, O, 1 back to axClaude.
+   "Committed 3a1f2c0". Alt+W, O, 1 back to axChatCloud.
 2. Enter on a changed file: the diff in the details text, the focus on its first line; Down Arrow reads it line by
    line; Ctrl+Tab back to the list.
 3. Alt+2: "Log, 200 commits. 3a1f2c0 2026-10-18 Kyle: Release 2.11.0, 1 of 200". Enter: the commit's files and
@@ -61,7 +61,7 @@ opens in the editor for its type (AG-1.4, AG-D1).
 ### AG-1 Launch
 
 - AG-1.1 `AxKit.exe git [<folder or file>]`; the console command `axGIT`; the Start menu entry "axKit axGIT"; axGIT under
-  "Open with axKit" on folders in File Explorer (AX-2.3). A folder or file given alone to `AxKit.exe` still means axClaude or an editor
+  "Open with axKit" on folders in File Explorer (AX-2.3). A folder or file given alone to `AxKit.exe` still means axChatCloud or an editor
   (AX-1.2); axGIT is always named by its verb.
 - AG-1.2 The repository is the one that holds the path, found by axKit's own code going up from the folder (or the
   file's folder): the first folder that holds a `.git` (AG-1.6a; `git rev-parse --show-toplevel` until the review's fourth pass). Without a path, the last repository opened, or none: the window opens with "No repository" and Open
@@ -73,11 +73,11 @@ opens in the editor for its type (AG-1.4, AG-D1).
   opens it." A path given, and one chosen from Open recent repository, is looked at off the window's thread.
 - AG-1.3 `AxGitApp.Run(args)` is the entry point (AX-1.7): `Log.UseApp("axGIT")`, the crash handling, `--help` and
   `--version`, the settings (`axGIT.json`), then `GitForm`.
-- AG-1.4 **To and from the other windows.** axClaude's Session → Show current folder in ▸ **axGIT** starts axGIT on
-  the project folder (axClaude FR-8.2); axDown's and axJSON's File → Show current file in ▸ **axGIT** on the file
+- AG-1.4 **To and from the other windows.** axChatCloud's Session → Show current folder in ▸ **axGIT** starts axGIT on
+  the project folder (axChatCloud FR-8.2); axDown's and axJSON's File → Show current file in ▸ **axGIT** on the file
   (axDown AD-4.1). Each is a new window, a new process (`WindowMenu.Start`), found again in the Window menu's Open windows
-  (AX-9.3). From axGIT, Repository → Show current repository in ▸ **File Explorer** (no key; Ctrl+W until 2026-11-26; "Folder missing" when the repository's folder is gone, bundle AX-9.10), ▸ **axClaude**
-  (a new axClaude on the repository's folder), ▸ **axTerminal** (a shell there, docs/axTerminal/SPEC.md AT-1.5) and
+  (AX-9.3). From axGIT, Repository → Show current repository in ▸ **File Explorer** (no key; Ctrl+W until 2026-11-26; "Folder missing" when the repository's folder is gone, bundle AX-9.10), ▸ **axChatCloud**
+  (a new axChatCloud on the repository's folder), ▸ **axTerminal** (a shell there, docs/axTerminal/SPEC.md AT-1.5) and
   ▸ **axFile** (the folder listed, docs/axFile/SPEC.md AF-1.3), and Changes → **Open file in editor** (Ctrl+E) opens
   the selected file in axJSON for `.json` and axDown otherwise.
 - AG-1.5b **Git 2.44 or later** (the one look at the allow-list, 2026-11-30, H3; `GitRunner.Oldest`,
@@ -312,7 +312,7 @@ opens in the editor for its type (AG-1.4, AG-D1).
   a list play the edge sound. The window starts inside Changes. Alt+1 Changes, Alt+2 Log and Alt+3 Branches go
   straight into a list from anywhere (Navigation; Ctrl+1, Ctrl+2 and Ctrl+3, the keys until 2026-11-16, stayed as
   further keys until 2026-11-26, bundle AX-8.14). The key
-  says the list's name and the row you are on, also when that list already shows (axClaude D26); while a command
+  says the list's name and the row you are on, also when that list already shows (axChatCloud D26); while a command
   runs it says "Working…" and the list stays (2026-10-23: the switch went through with an empty list under the new
   name; since 2026-11-22 the level changes only once the list's read is in). Each list keeps the row it was left on
   while the window is open, by its key (the file's path, the commit's hash, the branch's name); F5 reads the status
@@ -324,7 +324,7 @@ opens in the editor for its type (AG-1.4, AG-D1).
 - AG-2.3 The title is `<repository folder name>, axGIT, <the repository's full path>` (the maintainer's word of 2026-11-26, bundle AX-9.6; `axGIT, access layer for Git folder <full path>` from 2026-11-23, `<repository folder name> - axGIT` before), and `axGIT` alone without one. The status bar's left
   label: the branch, then the upstream state when there is an upstream ("main · 2 ahead" / "main · 1 behind" / "main
   · up to date" / "main · no upstream"), then the counts ("3 changed, 1 staged"); "Working: pull…" while a command
-  runs. The right label: the repository's full path. No AccessibleName, no Spring (axClaude §6.2).
+  runs. The right label: the repository's full path. No AccessibleName, no Spring (axChatCloud §6.2).
 - AG-2.4 The details text: the bundle's edit keys (Page Up and Page Down, Ctrl+Up and Ctrl+Down by line, Ctrl+Shift with them by paragraph, AX-8.19),
   Ctrl+A and Ctrl+C, find with Ctrl+F, F3 and Shift+F3 (the match selected, "Not found" when none); with the focus in the
   list, Ctrl+F, F3 and Shift+F3 find in the list's lines instead ("Name contains", the bundle's list find, as every list
@@ -522,7 +522,7 @@ opens in the editor for its type (AG-1.4, AG-D1).
 - AG-6.1 Menus (AX-9.1, the bundle's eight since 2026-11-11): **Session (S):** Open repository… Ctrl+O | Open recent
   repository ▸ (ten, "1. name (path)", AX-9.5; "No recent repositories" when none) | ─ | Refresh F5 | ─ | Repository
   hooks Ctrl+K | Save repository hooks as text | Open in axTerminal… Ctrl+T (AG-1.6d) | ─ | Show current
-  repository in ▸ (File Explorer | axClaude | axTerminal | axFile) | ─ | Exit Alt+F4. **Actions (A):** Stage
+  repository in ▸ (File Explorer | axChatCloud | axTerminal | axFile) | ─ | Exit Alt+F4. **Actions (A):** Stage
   Ctrl+Shift+S | Unstage Ctrl+Shift+U | Stage all | Unstage all | Commit… Ctrl+Enter | ─ | New branch… Ctrl+N |
   Fetch Ctrl+R | Pull Ctrl+L | Push Ctrl+P | ─ | Select all files Ctrl+A | Deselect all
   Ctrl+Shift+A. **Navigation (N):** Changes Alt+1 | Log Alt+2 | Branches Alt+3 | ─ | Up to the repository Left (the
@@ -613,8 +613,8 @@ have been the third copy of them.
   repository gets a window named after it, and the Window menu finds it again. The worry was a window detached from
   the file or folder under work; the answer is the way in and out: the "Show current … in ▸" submenus the other
   windows already keep for an axKit app beside File Explorer open axGIT on the repository of the folder or file the
-  user is in, and axGIT's own submenu sends back. Inside axClaude or the editors it would have been a Git menu three
-  times over with a second set of lists in windows built around one thing; and in axClaude much of it can be asked of
+  user is in, and axGIT's own submenu sends back. Inside axChatCloud or the editors it would have been a Git menu three
+  times over with a second set of lists in windows built around one thing; and in axChatCloud much of it can be asked of
   Claude, so axGIT's worth is the quick, deterministic read of a repository without spending a turn.
 - **AG-D2 git.exe, nothing reimplemented.** A library would be a dependency (B-10) and a second git; the program the
   user has is the one source of truth, its messages are the ones the user knows, and reading its porcelain output is

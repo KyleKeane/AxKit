@@ -104,7 +104,7 @@ public sealed class PtyHost : IDisposable
             try
             {
                 // Outside call, program, Shells: the one place a program is started in a ConPTY pseudo console: the
-                // user's shell for axTerminal (axClaude's Claude Code until 2026-12-04, which runs over its stream since);
+                // user's shell for axTerminal (axChatCloud's Claude Code until 2026-12-04, which runs over its stream since);
                 // what the program prints is read from the console and the user's keys are written to it.
                 created = Native.CreateProcess(null, options.CommandLine, IntPtr.Zero, IntPtr.Zero, false,
                     Native.EXTENDED_STARTUPINFO_PRESENT | Native.CREATE_UNICODE_ENVIRONMENT,
@@ -188,7 +188,7 @@ public sealed class PtyHost : IDisposable
 
     /// <summary>
     /// Ends the client at once, without the two seconds its console's closing gives it: for a restart or a close the
-    /// user confirmed while a command runs (axClaude FR-1.7, axTerminal AT-1.6), when a program that ignores the
+    /// user confirmed while a command runs (axChatCloud FR-1.7, axTerminal AT-1.6), when a program that ignores the
     /// console closing (ping -t) would otherwise hold the window for the whole wait. <see cref="Dispose"/> follows.
     /// </summary>
     public void Kill()

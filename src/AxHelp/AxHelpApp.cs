@@ -17,7 +17,7 @@ public static class AxHelpApp
 
     /// <summary>
     /// The title of axHelp's own window, by which a second start finds it (HE-1.2): not "axHelp", which is the
-    /// conversation's (<see cref="HelpForm.ConversationTitle"/>), so that a start never hands its message to axClaude.
+    /// conversation's (<see cref="HelpForm.ConversationTitle"/>), so that a start never hands its message to axChatCloud.
     /// </summary>
     public const string WindowTitle = "axHelp hotkeys";
 

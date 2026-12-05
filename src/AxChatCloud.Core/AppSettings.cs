@@ -96,7 +96,7 @@ public sealed class AppSettings : ConsoleSettings
     public bool InterruptForQuestions { get; set; }
 
     /// <summary>
-    /// axClaude's recordings and exported conversations (<c>axclaude-…</c>) are listed in the project repository's local
+    /// axChatCloud's recordings and exported conversations (<c>axchatcloud-…</c>, <c>axclaude-…</c> before the rename) are listed in the project repository's local
     /// exclude file, so git never offers them for a commit (D34). Off removes the lines.
     /// </summary>
     public bool KeepFilesOutOfGit { get; set; } = true;

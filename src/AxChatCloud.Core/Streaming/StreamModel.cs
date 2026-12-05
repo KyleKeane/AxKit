@@ -4,7 +4,7 @@ using AxKit.Core.Transcript;
 
 namespace AxChatCloud.Core.Streaming;
 
-/// <summary>What a typed text is to the run, by the slash commands the run named (<see cref="StreamModel.TypedTextOf"/>, docs/axClaude/stream-mode.md SM-5.8, SM-5.9).</summary>
+/// <summary>What a typed text is to the run, by the slash commands the run named (<see cref="StreamModel.TypedTextOf"/>, docs/axChatCloud/stream-mode.md SM-5.8, SM-5.9).</summary>
 public enum TypedText
 {
     /// <summary>A message: a text that starts with no slash and no shell mark, or a path such as /tmp/notes.</summary>
@@ -25,7 +25,7 @@ public enum TypedText
 
 /// <summary>
 /// The conversation and the facts of a session as Claude Code's non-interactive stream gives them
-/// (docs/axClaude/stream-mode.md SM-3, SM-4): what axClaude's window reads of Claude Code, its lines on the bundle's
+/// (docs/axChatCloud/stream-mode.md SM-3, SM-4): what axChatCloud's window reads of Claude Code, its lines on the bundle's
 /// <see cref="LineStore"/> and the facts and events below. It is handed each line of the stream read down
 /// (<see cref="Take"/>), each message the window sends (<see cref="Send"/>) and each question the relay passes on
 /// (<see cref="Ask"/>), and keeps the lines a window shows, labelled as Claude Code's screen labels them
@@ -254,7 +254,7 @@ public sealed class StreamModel : LineStore
     }
 
     /// <summary>
-    /// The older conversation of a session taken up again (docs/axClaude/stream-mode.md SM-8.2): the stream writes
+    /// The older conversation of a session taken up again (docs/axChatCloud/stream-mode.md SM-8.2): the stream writes
     /// nothing of it (measured), so the window reads the session's file and hands its entries here before the new
     /// run's first line, and they become these lines: each message the user wrote as its <c>you:</c> line under
     /// <c># Input n from previous session</c>, and before the first reply line after it a blank line,

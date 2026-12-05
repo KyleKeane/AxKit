@@ -107,7 +107,7 @@
           "sounds": ["Heading"],
           "words": "The heading itself, read after the sound.",
           "apps": "Texts with Markdown headings (axDown, axPreview), the text of every notice, and the section rows of the item windows (axTask, axPass, axMCP, axAutomate).",
-          "note": "Not in the conversations of axClaude and axTerminal, and not in axJSON."
+          "note": "Not in the conversations of axChatCloud and axTerminal, and not in axJSON."
         },
         {
           "id": "taken",
@@ -156,12 +156,12 @@
         },
         {
           "id": "not-with-source",
-          "when": "The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in axClaude, a slash command Claude Code has only in its interactive mode, typed as a message over the stream.",
+          "when": "The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in axChatCloud, a slash command Claude Code has only in its interactive mode, typed as a message over the stream.",
           "starts": ["typing", "key", "menu", "palette", "ai-tool", "script"],
           "sounds": [],
           "words": "The command, the item or the key and 'is not yet supported in axKit': '/hooks is not yet supported in axKit'.",
-          "apps": "axClaude.",
-          "note": "2026-11-26 (docs/axClaude/stream-mode.md SM-5.7, SM-5.8). Raised as 'said' until then. It has no sound until the maintainer has chosen one by ear (docs/axKit/earcons.md, class 2)."
+          "apps": "axChatCloud.",
+          "note": "2026-11-26 (docs/axChatCloud/stream-mode.md SM-5.7, SM-5.8). Raised as 'said' until then. It has no sound until the maintainer has chosen one by ear (docs/axKit/earcons.md, class 2)."
         },
         {
           "id": "said",
@@ -178,7 +178,7 @@
           "starts": ["typing", "key", "menu", "palette", "ai-tool", "script"],
           "sounds": [],
           "words": "The whole question and the answer you are on. Typing never jumps to an answer in that list, not even its number, y or n.",
-          "apps": "axClaude.",
+          "apps": "axChatCloud.",
           "note": "The maintainer's word, 2026-11-26: 'every key reads the question and it should also emit a distinct earcon'. The kind exists for that earcon; it has no sound until he has chosen one by ear (docs/axKit/earcons.md, class 4)."
         },
         {
@@ -203,9 +203,9 @@
           "when": "Your message, command or answer went out to the program underneath.",
           "starts": ["key", "menu"],
           "sounds": ["Sent"],
-          "words": "'Sent', 'Queued', 'Sent, not recorded', 'Sent: 1, Green'. In axClaude the word is a setting; in axTerminal it is always said.",
-          "apps": "axClaude and axTerminal.",
-          "note": "In axClaude the sound plays a second time, with no words, when axClaude itself confirms the review after your last answer."
+          "words": "'Sent', 'Queued', 'Sent, not recorded', 'Sent: 1, Green'. In axChatCloud the word is a setting; in axTerminal it is always said.",
+          "apps": "axChatCloud and axTerminal.",
+          "note": "In axChatCloud the sound plays a second time, with no words, when axChatCloud itself confirms the review after your last answer."
         },
         {
           "id": "recalled",
@@ -238,7 +238,7 @@
           "starts": ["key", "menu", "palette", "ai-tool", "script"],
           "sounds": ["FormOpen"],
           "words": "After NVDA has read the first control: the title and the one word, 'Move 2 items, form'. The explanation is not said: F7 reads it. Two forms say their text after the word, since it is what will happen and not how a form is used: the report, and an action of an axTask list.",
-          "apps": "Every window with a form: the report (F4), axTask's item form, Move to section, Move to a list and an action's form, axMCP's Add server, axTerminal's Add a shell, the item windows' New field, axClaude's New session."
+          "apps": "Every window with a form: the report (F4), axTask's item form, Move to section, Move to a list and an action's form, axMCP's Add server, axTerminal's Add a shell, the item windows' New field, axChatCloud's New session."
         },
         {
           "id": "list-entered",
@@ -272,7 +272,7 @@
           "sounds": [],
           "words": "'Unlocking x', 'Calling x', 'Searching every list', then after a second 'x, please wait'. Pressed again: 'Working'.",
           "apps": "axFile, axGIT, axPass, axMCP, axTask, axAutomate, AI help, the updater.",
-          "note": "No sound for a start or an end outside axClaude; the end is the event job-finished."
+          "note": "No sound for a start or an end outside axChatCloud; the end is the event job-finished."
         },
         {
           "id": "failed",
@@ -304,7 +304,7 @@
           "starts": ["program"],
           "sounds": ["Click"],
           "words": "None with the sound; the line may be spoken after it (reply-spoken).",
-          "apps": "axClaude and axTerminal."
+          "apps": "axChatCloud and axTerminal."
         },
         {
           "id": "tool-call",
@@ -312,7 +312,7 @@
           "starts": ["program"],
           "sounds": ["Tool"],
           "words": "The tool call's row, when Speak tool calls is on.",
-          "apps": "axClaude."
+          "apps": "axChatCloud."
         },
         {
           "id": "reply-spoken",
@@ -320,7 +320,7 @@
           "starts": ["program"],
           "sounds": [],
           "words": "The lines, joined into one announcement that does not interrupt.",
-          "apps": "axClaude (Speak replies) and axTerminal (Speak output)."
+          "apps": "axChatCloud (Speak replies) and axTerminal (Speak output)."
         },
         {
           "id": "program-said",
@@ -328,7 +328,7 @@
           "starts": ["program"],
           "sounds": [],
           "words": "The row, or 'Conversation cleared', 'Claude's detailed view is on'; in axTerminal's screen view the marked entry, 'New File, Ctrl+N'.",
-          "apps": "axClaude, axTerminal."
+          "apps": "axChatCloud, axTerminal."
         },
         {
           "id": "status-changed",
@@ -360,7 +360,7 @@
           "starts": ["other-window"],
           "sounds": [],
           "words": "'Playing song.mp3', 'Text added to your message from another window, not sent', or NVDA reads the file that opened.",
-          "apps": "axPreview, axMedia, axClaude, the hotkey apps."
+          "apps": "axPreview, axMedia, axChatCloud, the hotkey apps."
         }
       ]
     },
@@ -375,7 +375,7 @@
           "starts": ["program"],
           "sounds": ["Ready"],
           "words": "'Ready'.",
-          "apps": "axClaude and axTerminal."
+          "apps": "axChatCloud and axTerminal."
         },
         {
           "id": "responding",
@@ -383,7 +383,7 @@
           "starts": ["program"],
           "sounds": ["Responding"],
           "words": "'Responding'.",
-          "apps": "axClaude.",
+          "apps": "axChatCloud.",
           "note": "axTerminal has no such moment."
         },
         {
@@ -392,7 +392,7 @@
           "starts": ["program"],
           "sounds": ["Music"],
           "words": "None; the status bar says working.",
-          "apps": "axClaude and axTerminal."
+          "apps": "axChatCloud and axTerminal."
         },
         {
           "id": "turn-self-started",
@@ -400,7 +400,7 @@
           "starts": ["program"],
           "sounds": [],
           "words": "'Claude goes on by itself'.",
-          "apps": "axClaude.",
+          "apps": "axChatCloud.",
           "note": "Words only, by a switch of Options, Announcements; the working music has started just before them."
         },
         {
@@ -409,8 +409,8 @@
           "starts": ["program"],
           "sounds": ["Done"],
           "words": "'Done'; in axTerminal also 'Failed' or 'Failed, exit code 2'; in axMedia 'End of queue'; in axTask the action's name and 'done'.",
-          "apps": "axClaude, axTerminal, axMedia, axTask.",
-          "note": "A shell command that failed plays the same sound as one that worked. axMedia's sound has no switch. The call in MainForm.PutAway.cs, for a turn ending while axClaude is put away, is switched off in code."
+          "apps": "axChatCloud, axTerminal, axMedia, axTask.",
+          "note": "A shell command that failed plays the same sound as one that worked. axMedia's sound has no switch. The call in MainForm.PutAway.cs, for a turn ending while axChatCloud is put away, is switched off in code."
         },
         {
           "id": "next-track",
@@ -426,7 +426,7 @@
           "starts": ["program"],
           "sounds": [],
           "words": "'Claude stopped', 'The shell ended', 'server stopped (exit code 1)'.",
-          "apps": "axClaude, axTerminal, axMCP.",
+          "apps": "axChatCloud, axTerminal, axMCP.",
           "note": "No sound today, although it ends everything the turn sounds announce."
         }
       ]
@@ -442,8 +442,8 @@
           "starts": ["program"],
           "sounds": ["Notice", "Question"],
           "words": "The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'.",
-          "apps": "axClaude and axTerminal.",
-          "note": "Two sounds for one thing. Notice (the trill) when axClaude shows the question as a list in the window. Question (two notes) when it cannot be shown as a list, and for axTerminal's guess that a program asks."
+          "apps": "axChatCloud and axTerminal.",
+          "note": "Two sounds for one thing. Notice (the trill) when axChatCloud shows the question as a list in the window. Question (two notes) when it cannot be shown as a list, and for axTerminal's guess that a program asks."
         },
         {
           "id": "question-closed",
@@ -451,7 +451,7 @@
           "starts": ["program"],
           "sounds": [],
           "words": "'Question closed'.",
-          "apps": "axClaude."
+          "apps": "axChatCloud."
         },
         {
           "id": "ai-asks-to-run",
@@ -469,7 +469,7 @@
           "sounds": ["Notice"],
           "words": "The notice's own text. Enter, Escape and the other keys that answer it are held for a second after it shows, and again for a second after you come back to it, so that a key already on its way answers nothing.",
           "apps": "Every window.",
-          "note": "The sound can be switched off only in axClaude and axTerminal (with their chimes). In those two windows the settings notes are a line of the conversation and make no sound."
+          "note": "The sound can be switched off only in axChatCloud and axTerminal (with their chimes). In those two windows the settings notes are a line of the conversation and make no sound."
         },
         {
           "id": "late-notice",
@@ -486,7 +486,7 @@
           "starts": ["program"],
           "sounds": ["Alert"],
           "words": "Those of the event behind it; the taskbar button flashes.",
-          "apps": "axClaude and axTerminal.",
+          "apps": "axChatCloud and axTerminal.",
           "note": "Off at first. When on, it takes the place of the done and question sounds, and plays even with the chimes off."
         }
       ]
@@ -502,7 +502,7 @@
           "starts": ["program"],
           "sounds": ["BackgroundStart"],
           "words": "'Agent started: the description', when Say background work is on.",
-          "apps": "axClaude."
+          "apps": "axChatCloud."
         },
         {
           "id": "background-running",
@@ -510,7 +510,7 @@
           "starts": ["timer"],
           "sounds": ["BackgroundChord"],
           "words": "None; the status bar counts what runs.",
-          "apps": "axClaude."
+          "apps": "axChatCloud."
         },
         {
           "id": "background-finished",
@@ -518,7 +518,7 @@
           "starts": ["program"],
           "sounds": ["BackgroundFinish"],
           "words": "'The description finished', when Say background work is on.",
-          "apps": "axClaude."
+          "apps": "axChatCloud."
         },
         {
           "id": "job-finished",
@@ -527,7 +527,7 @@
           "sounds": [],
           "words": "The result: 'Pasted 3 items', 'Pushed', 'Git is installed', 'Sent, report 12', 'Text read: 40'. A failure is 'Failed: the reason' or an error notice.",
           "apps": "axFile, axGIT, axPass, axMCP, axAutomate, axPreview, the updater, the report sender.",
-          "note": "No sound for the end of any work outside axClaude."
+          "note": "No sound for the end of any work outside axChatCloud."
         },
         {
           "id": "ai-ran",
@@ -572,11 +572,11 @@
         },
         {
           "id": "brought-up",
-          "when": "A hotkey brought axClaude's window back while the message field still held unsent text.",
+          "when": "A hotkey brought axChatCloud's window back while the message field still held unsent text.",
           "starts": ["hotkey", "other-window"],
           "sounds": ["Recall"],
           "words": "'Unsent message in the field'.",
-          "apps": "axClaude.",
+          "apps": "axChatCloud.",
           "note": "The recall sound has a second meaning here; its first is a command come back from the history."
         },
         {
@@ -584,7 +584,7 @@
           "when": "The window had something to tell at its start: a remembered folder on the network was not opened, no project folder is chosen.",
           "starts": ["job"],
           "sounds": [],
-          "words": "The note, said when the window comes to the front, or a line of the conversation in axClaude and axTerminal.",
+          "words": "The note, said when the window comes to the front, or a line of the conversation in axChatCloud and axTerminal.",
           "apps": "Every window."
         }
       ]
@@ -596,8 +596,8 @@
       "title": "Ticks: something arrived, nothing to do",
       "learn": "Tiny and struck, over within a few hundredths of a second, never a held note. Ticks never wait behind each other.",
       "members": [
-        { "id": "Click", "heard": "A typewriter strike: a burst of noise over a 1500 Hz tone, 10 ms.", "chosen": "The sound of 1.3.0, which the maintainer likes; softer ones tried in 2.4.0 went unheard under speech.", "switch": "Options, Sounds, Ticks for new lines, in axClaude and axTerminal." },
-        { "id": "Tool", "heard": "A tiny mouth pop, 30 ms, a round tone falling from 700 towards 300 Hz.", "chosen": "By ear, 2026-11-15, the first of three pops.", "switch": "Options, Sounds, Ticks for new lines and tool calls, in axClaude." }
+        { "id": "Click", "heard": "A typewriter strike: a burst of noise over a 1500 Hz tone, 10 ms.", "chosen": "The sound of 1.3.0, which the maintainer likes; softer ones tried in 2.4.0 went unheard under speech.", "switch": "Options, Sounds, Ticks for new lines, in axChatCloud and axTerminal." },
+        { "id": "Tool", "heard": "A tiny mouth pop, 30 ms, a round tone falling from 700 towards 300 Hz.", "chosen": "By ear, 2026-11-15, the first of three pops.", "switch": "Options, Sounds, Ticks for new lines and tool calls, in axChatCloud." }
       ]
     },
     {
@@ -629,10 +629,10 @@
       "title": "Turns: where the conversation stands",
       "learn": "One to three smooth notes at an even pace. Rising opens, falling closes.",
       "members": [
-        { "id": "Ready", "heard": "One high note, C6.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axClaude and axTerminal." },
-        { "id": "Sent", "heard": "One low note, A4.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axClaude and axTerminal." },
-        { "id": "Responding", "heard": "C5, E5, up to a held G5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axClaude." },
-        { "id": "Done", "methods": ["Done", "DoneWhileMuted"], "heard": "G5, E5, down to a held C5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axClaude and axTerminal. No switch in axMedia." }
+        { "id": "Ready", "heard": "One high note, C6.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal." },
+        { "id": "Sent", "heard": "One low note, A4.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal." },
+        { "id": "Responding", "heard": "C5, E5, up to a held G5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud." },
+        { "id": "Done", "methods": ["Done", "DoneWhileMuted"], "heard": "G5, E5, down to a held C5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in axMedia." }
       ]
     },
     {
@@ -640,8 +640,8 @@
       "title": "Asks: something wants an answer",
       "learn": "Short figures on one or two notes. docs/axKit/earcons.md proposes to make these one scale of knocks, where the number of knocks says how much is asked.",
       "members": [
-        { "id": "Question", "heard": "The same note twice, E5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axClaude and axTerminal." },
-        { "id": "Notice", "heard": "A quick trill, C6 and E6 twice.", "chosen": "Not chosen from candidates. The earcons proposal retires it for the knocks.", "switch": "Options, Sounds, Chimes, in axClaude and axTerminal. No switch in the other windows." }
+        { "id": "Question", "heard": "The same note twice, E5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal." },
+        { "id": "Notice", "heard": "A quick trill, C6 and E6 twice.", "chosen": "Not chosen from candidates. The earcons proposal retires it for the knocks.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows." }
       ]
     },
     {
@@ -649,7 +649,7 @@
       "title": "Code: something asks to run or to act beyond the window",
       "learn": "An alarm and not a chime, the loudest class, and the only one that glides. Decide with care.",
       "members": [
-        { "id": "Offer", "heard": "Five swoops falling from 2400 to 900 Hz, 400 ms in all.", "chosen": "By ear, 2026-11-13, played one by one.", "switch": "Options, Sounds, Chimes, in axClaude and axTerminal. No switch in the other windows; the words are said either way." }
+        { "id": "Offer", "heard": "Five swoops falling from 2400 to 900 Hz, 400 ms in all.", "chosen": "By ear, 2026-11-13, played one by one.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows; the words are said either way." }
       ]
     },
     {
@@ -665,10 +665,10 @@
       "title": "Lasting sounds: work that goes on",
       "learn": "Not a signal of a moment: sound that tells you something is still going on, soft enough to speak over.",
       "members": [
-        { "id": "Music", "methods": ["StartMusic", "StopMusic"], "heard": "Four slow soft chords with a faint ping in each, 14 seconds, looping without a seam.", "chosen": "Made to the maintainer's description, 2026-11-15: gentler, like the lift of a building of the future.", "switch": "Options, Sounds, Background music, or Ctrl+M, in axClaude and axTerminal. Off at first." },
-        { "id": "BackgroundStart", "heard": "Three quick bell notes rising, with a sparkle.", "chosen": "By ear, 2026-11-15: what arrives rises.", "switch": "Options, Background work, Play a sound when background work starts and ends, in axClaude." },
-        { "id": "BackgroundFinish", "heard": "Three quick bell notes falling, with a sparkle.", "chosen": "By ear, 2026-11-15: what leaves falls.", "switch": "Options, Background work, Play a sound when background work starts and ends, in axClaude." },
-        { "id": "BackgroundChord", "heard": "A slow soft chord with a long tail, one of four at random, with a tone more for each thing running.", "chosen": "By ear, 2026-11-15.", "switch": "Options, Background work, Play a sound while background work runs, in axClaude; the pause between chords is chosen there too." }
+        { "id": "Music", "methods": ["StartMusic", "StopMusic"], "heard": "Four slow soft chords with a faint ping in each, 14 seconds, looping without a seam.", "chosen": "Made to the maintainer's description, 2026-11-15: gentler, like the lift of a building of the future.", "switch": "Options, Sounds, Background music, or Ctrl+M, in axChatCloud and axTerminal. Off at first." },
+        { "id": "BackgroundStart", "heard": "Three quick bell notes rising, with a sparkle.", "chosen": "By ear, 2026-11-15: what arrives rises.", "switch": "Options, Background work, Play a sound when background work starts and ends, in axChatCloud." },
+        { "id": "BackgroundFinish", "heard": "Three quick bell notes falling, with a sparkle.", "chosen": "By ear, 2026-11-15: what leaves falls.", "switch": "Options, Background work, Play a sound when background work starts and ends, in axChatCloud." },
+        { "id": "BackgroundChord", "heard": "A slow soft chord with a long tail, one of four at random, with a tone more for each thing running.", "chosen": "By ear, 2026-11-15.", "switch": "Options, Background work, Play a sound while background work runs, in axChatCloud; the pause between chords is chosen there too." }
       ]
     }
   ],
@@ -687,7 +687,7 @@
     { "family": "ctrl-shift-f-keys", "events": ["opened"], "note": "As Ctrl with a function key, for an access layer." },
     { "family": "enter", "events": ["opened", "landed", "sent", "asked", "edge", "refused"] },
     { "family": "enter-forms", "events": ["sent", "done", "opened", "no-command", "refused"], "note": "Ctrl+Enter where the window has no main action plays the edge." },
-    { "family": "escape", "events": ["cancelled", "landed", "said", "done"], "note": "Escape in axClaude's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program." },
+    { "family": "escape", "events": ["cancelled", "landed", "said", "done"], "note": "Escape in axChatCloud's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program." },
     { "family": "delete", "events": ["asked", "done", "refused"] },
     { "family": "ctrl-tab", "events": ["landed"] },
     { "family": "moves", "events": ["landed", "landed-on-heading", "edge"] },

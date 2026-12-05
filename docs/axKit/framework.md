@@ -92,7 +92,7 @@ shared shape and says what goes (section 9), and section 8 is the work in small 
   recording, the signals and the music, the folders, the question before closing). The split moved code without
   changing it: axClaude's and axTerminal's windows, their scripts and their command lists are as they were. A
   window without a console program derives from `ConversationForm` (axCalc, the second part of the step).
-- Apps today: axClaude and axTerminal, whose difference is the program, its keys and how messages pass; and axCalc
+- Apps today: axChatCloud and axTerminal, whose difference is the program, its keys and how messages pass; and axCalc
   (step 9, 2026-11-22), which has no program: its text is the answers given, one line an answer, in a line store of
   its own, and Enter on a line takes the line's expression into the field.
 - FW-4.2 **To lift into the type**, since both apps do it in their own files in the same way (built, step 11; the inventory of section 10.5 is in the git history):
@@ -222,7 +222,7 @@ shared shape and says what goes (section 9), and section 8 is the work in small 
   the arrow keys move through from the field. Enter does the app's thing with the row; Escape hides.
 - Apps today: axStart, axClip, axTemplate's launcher (the app's second window, beside its browser on the
   navigator), and axHelp, whose own window is one text to read and no list: its conversation
-  is an axClaude window titled "axHelp", which the hotkey brings up (docs/axHelp/SPEC.md HE-2).
+  is an axChatCloud window titled "axHelp", which the hotkey brings up (docs/axHelp/SPEC.md HE-2).
 - FW-4.12 Its list never takes the focus, and is the canonical list in this one mode (`AxKitList.Field`, built
   2026-11-22, step 12; until then a plain list box): no tab stop, a focus it is given goes back to the field,
   no entry sound, and the field's keys move it (`MoveFromField`: the edge sound at an end, the sound of nothing
@@ -239,7 +239,7 @@ shared shape and says what goes (section 9), and section 8 is the work in small 
 
 | App | Today | Proposed | What stays the app's own |
 |---|---|---|---|
-| axClaude | conversation | conversation | Claude Code's adapters, its questions, background work, put away |
+| axChatCloud | conversation | conversation | Claude Code's adapters, its questions, background work, put away |
 | axTerminal | conversation | conversation | the shell's adapter, shells of one's own, the command history |
 | axDown | editor | editor | Markdown's jumps and keys |
 | axJSON | editor | editor | JSON's outline, Format, its options of a place |
@@ -255,7 +255,7 @@ shared shape and says what goes (section 9), and section 8 is the work in small 
 | axCalc | conversation | conversation | the evaluator, variables, bases |
 | axStart | hotkey | hotkey | finding programs, starting them |
 | axClip | hotkey | hotkey | the clipboard's history |
-| axHelp | hotkey, a text; its conversation an axClaude window | the same: the conversation is the conversation window already | the conversation with Claude about axKit, the screenshot |
+| axHelp | hotkey, a text; its conversation an axChatCloud window | the same: the conversation is the conversation window already | the conversation with Claude about axKit, the screenshot |
 | axTemplate | navigator for its browser, hotkey for its launcher: two windows, each a start of its own (2026-11-23, docs/axTemplate/SPEC.md TP-D8) | the same | the templates' folder as a list of the item format, the finding, the paste into the program in front |
 
 ## 6. What an app may hold
@@ -315,7 +315,7 @@ Each removes something that exists today. Each can be turned back while its piec
    "Space selects".
 8. **axHelp** stays a hotkey window, since being called from anywhere is its point, with the conversation
    window's text and field inside it. Looked at when step 12 was built, 2026-11-22: this was written from the
-   axHelp of before 5.7.0, which had a text and a field of its own. Since 5.7.0 its conversation is an axClaude
+   axHelp of before 5.7.0, which had a text and a field of its own. Since 5.7.0 its conversation is an axChatCloud
    window titled "axHelp" (his ask of 2026-11-10, "just like axClaude ... a seamless conversation"), so the
    conversation is the conversation window whole, and axHelp's own window is one text to read, a component
    already (FW-3.2). Nothing was there to move; said to him in the step's item.

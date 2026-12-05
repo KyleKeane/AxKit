@@ -138,11 +138,11 @@ part sent leaves the box unchecked, or cancels.
   whose announcements may carry the user's content (axPass, axClip, axChatLocal, the console windows) writes its commands
   and notices alone (RP-4.2).
 - **RP-4.2 Never the user's text.** The content of an edit field (the message to Claude, a document, a password), a
-  conversation line of axClaude, a clipboard entry of axClip, a field value of axPass or a message or reply of axChatLocal
+  conversation line of axChatCloud, a clipboard entry of axClip, a field value of axPass or a message or reply of axChatLocal
   is never in a report. The focus line names the control and its place only. axPass's, axClip's and axChatLocal's windows
   (the sensitive apps, `Dispatch.App.Holds` with its `Report` words, docs/axKit/mcp.md section 5, MC-4.6; whatever
   the window's door to axKit Tools) and the console windows,
-  axClaude and axTerminal, whose spoken replies and output are the user's conversation (the first real report,
+  axChatCloud and axTerminal, whose spoken replies and output are the user's conversation (the first real report,
   2026-11-08, carried a spoken reply of Claude's), put only their commands and notices in the ring, not their
   announcements (`AxKitForm.RecordsAnnouncements`). axChatLocal's report form says so as it opens, in its row's words:
   "Nothing of the conversation is in this report: axChatLocal adds its commands and the titles of its notices alone."
@@ -522,7 +522,7 @@ What happens to a report once it is in, its harm review and the maintainer's sig
 - The default kind: Feedback, as written, or Bug.
 - Whether the log lines (RP-3 item 6) go into the form by default, or only on a button "Add the log lines".
 - Whether the Reports list also appears in axTask's top level under a fixed "axKit" section, or through the menu only.
-- The menu's words: "Report a bug or an idea…" or "Feedback…" ("Report…" alone is too close to axClaude's feedback
+- The menu's words: "Report a bug or an idea…" or "Feedback…" ("Report…" alone is too close to axChatCloud's feedback
   drafts).
 - The names: the machine user `axkit-reporter` and the repository `AxKit-reports`, both to be made under the
   maintainer's account (RP-6.2, RP-D8), or the code repository's own issues after all, accepting that a leaked token

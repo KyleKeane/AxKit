@@ -119,7 +119,7 @@ points here. Each app's own commands are in its `CLAUDE.md`.
 
 ## Run
 
-- `run.ps1 [-App <verb>] [<path>]` builds `src/AxKit` and starts one app, axClaude on a folder by default (`-New`,
+- `run.ps1 [-App <verb>] [<path>]` builds `src/AxKit` and starts one app, axChatCloud on a folder by default (`-New`,
   `-NoBuild`, `-Test`). The verbs are the apps' commands (`apps.md`). It also keeps the three background apps
   running from the same build: axStart, axClip and axHelp are ended before the build, since they hold its folder, and
   each that is not running is started hidden afterwards, whether it ran before or not, so that the hotkeys work and
@@ -436,11 +436,11 @@ made up for the occasion.
   reads a recording with personal data replaced; never `--raw`). The `record-fixture` skill has the steps.
 - `tools/ClaudeProbe stream [--only <case>] [--shape <file>] [--keep <folder>]` (built into a scratch folder:
   `dotnet build tools\ClaudeProbe -c Release -o <folder>`, then `dotnet build-server shutdown`) measures Claude Code's
-  non-interactive stream (`docs/axClaude/stream-mode.md` rests on it): twenty-four cases played against the installed Claude Code, each a
+  non-interactive stream (`docs/axChatCloud/stream-mode.md` rests on it): twenty-four cases played against the installed Claude Code, each a
   process of its own with the smallest model, no session saved (the one case that takes a session up again saves it
   and deletes its file from Claude Code's store afterwards) and no MCP server but the probe's own stand-in
   permission tool (the same program, `permission-tool`); kinds, names and times are printed, never a text, a path or
   an id; exit code 1 when a case fails. `tools/upstream.ps1 -Verify claude` runs it as Claude Code's probe
-  (`"probes": ["stream"]` in `upstream.json`) and writes `docs/axClaude/stream-shape.json` again. `stream --record
+  (`"probes": ["stream"]` in `upstream.json`) and writes `docs/axChatCloud/stream-shape.json` again. `stream --record
   tests\fixtures\streams [--only <case>]` records the stream fixtures through its whitelist; its `README.md` has the
   rules, the `record-fixture` skill the steps. It is never shipped and never started by axKit.

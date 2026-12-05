@@ -23,7 +23,7 @@ public class TypedLineBreakTests
     [Fact]
     public void Enter_that_sends_submits_or_meets_a_read_only_field_is_none()
     {
-        // axClaude's Enter sends the message and empties the field.
+        // axChatCloud's Enter sends the message and empties the field.
         Assert.False(TypedLineBreak.Inserted("hello", 5, 0, "", 0));
         // Enter on an empty field that sends nothing, or a read-only field: nothing changed.
         Assert.False(TypedLineBreak.Inserted("", 0, 0, "", 0));

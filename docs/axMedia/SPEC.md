@@ -83,7 +83,7 @@ top of the window. It works entirely offline (bundle G6).
   Hand-overs that arrive while one is being applied wait in a queue and apply in the order they came (one queue
   drained in turn since 2026-10-23; a chain of tasks before).
 - AM-1.4 Ways out: Show current file in ▸ File Explorer (no key, Ctrl+W until 2026-11-26: the playing file, or the file under the selection,
-  selected in File Explorer; "File missing" when it is gone, bundle AX-9.10), axClaude and axTerminal (in its folder), axGIT (the repository that holds it) and axFile
+  selected in File Explorer; "File missing" when it is gone, bundle AX-9.10), axChatCloud and axTerminal (in its folder), axGIT (the repository that holds it) and axFile
   (the same file selected in its folder, a new axFile window; `docs/axFile/SPEC.md` AF-1.1), the bundle's one submenu
   (AX-9.10). The axKit menu (AX-9).
 
@@ -183,7 +183,7 @@ top of the window. It works entirely offline (bundle G6).
 - AM-5.1 Menus (AX-9.1, the bundle's eight since 2026-11-11): **Session (S):** New window Ctrl+N | Add files… Ctrl+O |
   Add folder… Ctrl+Shift+O (Open files and Open folder until 2026-11-25: they add to the queue, and Open folder is
   axFile's for a folder opened in its list, docs/axKit/command-exceptions.json) | Open recent ▸ | ─ | Clear queue | ─ | Show current file in ▸ (File Explorer |
-  axClaude | axTerminal | axGIT | axFile) | ─ | Exit Alt+F4. **Actions (A):** Play, pause or resume Ctrl+Enter | Forward 15
+  axChatCloud | axTerminal | axGIT | axFile) | ─ | Exit Alt+F4. **Actions (A):** Play, pause or resume Ctrl+Enter | Forward 15
   seconds Ctrl+Right | Back 15 seconds Ctrl+Left | ─ | Faster Ctrl+U | Slower Ctrl+Shift+U | Normal
   speed | ─ | What is playing F7. **Navigation (N):** Next file Ctrl+Shift+Right | Previous file Ctrl+Shift+Left |
   Go to time… F12. **Context (C)**, the file selected (AX-9.11; Shift+F10, the Applications key and a right click in

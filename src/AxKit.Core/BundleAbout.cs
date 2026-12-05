@@ -43,7 +43,7 @@ public static class BundleAbout
 
     public const string Attribution = """
         axKit is made by Dr. Kyle Keane, www.kylekeane.com.
-        Everything you type in axClaude goes to Claude Code and, through it, to Anthropic under Anthropic's own terms; the developer has no access to it. axKit is an independent project, not affiliated with or endorsed by Anthropic. Claude and Claude Code are products of Anthropic.
+        Everything you type in axChatCloud goes to Claude Code and, through it, to Anthropic under Anthropic's own terms; the developer has no access to it. axKit is an independent project, not affiliated with or endorsed by Anthropic. Claude and Claude Code are products of Anthropic.
         axKit is built with .NET and Windows Forms and uses no third-party packages; About, Third-party notices names what the program carries from others, and About, Privacy everything axKit contacts.
         """;
 

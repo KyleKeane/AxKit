@@ -415,15 +415,15 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// The window is put away: hidden by its own close and running on, to be shown again as it was (axClaude's window
-    /// that hides on closing, docs/axClaude/SPEC.md FR-9.6, 2026-11-15; false for every other window, a hotkey window
+    /// The window is put away: hidden by its own close and running on, to be shown again as it was (axChatCloud's window
+    /// that hides on closing, docs/axChatCloud/SPEC.md FR-9.6, 2026-11-15; false for every other window, a hotkey window
     /// included, which speaks while hidden: axHelp's "The screenshot could not be taken"). While it is, the window
     /// announces nothing (<see cref="Announce"/>, <see cref="AnnounceBefore"/>: dropped, not kept for later) and the
     /// AI tools do not see it (<see cref="McpChannel"/> answers that it is hidden, so <c>axkit_windows</c> leaves it out).
     /// </summary>
     protected internal virtual bool PutAway => false;
 
-    /// <summary>An announcement dropped because the window is put away: the window keeps what the user must still hear when it is brought up (axClaude: that Claude stopped); nothing by default.</summary>
+    /// <summary>An announcement dropped because the window is put away: the window keeps what the user must still hear when it is brought up (axChatCloud: that Claude stopped); nothing by default.</summary>
     protected virtual void SaidWhilePutAway(string text)
     {
     }
@@ -477,7 +477,7 @@ public abstract partial class AxKitForm
     private readonly System.Windows.Forms.Timer _activationSay = new() { Interval = 100 };
 
     // Lengthened on 2026-11-25 (from 500, 400 and 2000): NVDA read the newly active window later than that in the day's
-    // pass and cut off what the window said as it opened (axMedia 03b, axClaude 50).
+    // pass and cut off what the window said as it opened (axMedia 03b, axChatCloud 50).
     private const int ActivationMs = 1000;
     private const int FocusStillMs = 700;
     private const int ActivationMostMs = 3000;

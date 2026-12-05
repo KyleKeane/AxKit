@@ -52,7 +52,7 @@ public partial class PrivacyTests
         Assert.Equal(@"C:\Tools\claude.exe --continue", Redaction.WithoutIds(@"C:\Tools\claude.exe --continue"));
     }
 
-    /// <summary>The lines of the log that say a program was started name its command line with the ids masked: the console window's, and axClaude's for Claude Code's stream.</summary>
+    /// <summary>The lines of the log that say a program was started name its command line with the ids masked: the console window's, and axChatCloud's for Claude Code's stream.</summary>
     [Fact]
     public void A_program_started_is_logged_with_its_command_line_masked()
     {

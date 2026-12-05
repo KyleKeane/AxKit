@@ -22,7 +22,7 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// The field a template goes into, in a window that has one to write in and no text of its own (the conversation
-    /// windows' input field: axClaude's message, axTerminal's command, axCalc's expression): the bar's Actions menu
+    /// windows' input field: axChatCloud's message, axTerminal's command, axCalc's expression): the bar's Actions menu
     /// then holds Insert template (<see cref="PlaceMenuBar"/>). Null, the default, for none; the editor shell makes
     /// its own menu.
     /// </summary>

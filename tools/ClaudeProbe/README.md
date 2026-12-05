@@ -1,6 +1,6 @@
 # ClaudeProbe: Claude Code's non-interactive stream, measured
 
-A measuring tool for axClaude (`docs/axClaude/stream-mode.md`). It plays a fixed set of cases against the installed Claude Code over its non-interactive stream, the way axClaude starts it, and says in kinds, names and times what came back; with `--record` it writes a set of recordings as the stream fixtures of `tests/fixtures/streams`, through a whitelist.
+A measuring tool for axChatCloud (`docs/axChatCloud/stream-mode.md`). It plays a fixed set of cases against the installed Claude Code over its non-interactive stream, the way axChatCloud starts it, and says in kinds, names and times what came back; with `--record` it writes a set of recordings as the stream fixtures of `tests/fixtures/streams`, through a whitelist.
 
 It was the scratch probe of 2026-11-15; its usage text still calls it `probe`. The program is `ClaudeProbe.exe`. Its first measurement, Claude Code's screen in a pseudo console with hooks and the session file on one clock, and the timeline fixtures made from it, went with the screen on 2026-12-04; git keeps them.
 
@@ -39,7 +39,7 @@ The commands:
 ## 3. The stream probe
 
 `probe stream` is a measurement of Claude Code's non-interactive stream, with no pseudo console
-(`StreamProbe.cs`; what the window rests on of its findings is `docs/axClaude/stream-mode.md`, each "measured"). It plays a fixed set of cases, each a process started
+(`StreamProbe.cs`; what the window rests on of its findings is `docs/axChatCloud/stream-mode.md`, each "measured"). It plays a fixed set of cases, each a process started
 with `ClaudeCodeStream.Options`: messages are written on standard input, every line of standard output is read
 through `ClaudeCodeStream.Read`, and what a case expects is held to the lines.
 
@@ -49,13 +49,13 @@ through `ClaudeCodeStream.Read`, and what a case expects is held to the lines.
   Claude Code, answering as the case says), works in a folder of its own under the temporary folder and deletes it.
 - It uses the smallest model, so its cost is a few short turns.
 - `--shape <file>` writes the keys of every kind of line seen. The repository's copy is
-  `docs/axClaude/stream-shape.json`, written by `tools\upstream.ps1 -Verify claude`.
+  `docs/axChatCloud/stream-shape.json`, written by `tools\upstream.ps1 -Verify claude`.
 - A new case is a `Case` in `StreamProbe.cs`: its options, its steps, what must hold, and what is only reported. What
   the model may or may not do (follow an instruction, hand work to a subagent) is reported, not required. A case's
   `Files` (2026-11-25) are written into its own folder before its process starts, each by its path under the folder
   and its text: a custom command (`.claude/commands/<name>.md`, the recording `custom-command`) or a folder's
   settings; the folder is deleted with the run.
-- Two cases measure the commands of Claude Code's screen alone (2026-11-26, docs/axClaude/stream-mode.md SM-5.8):
+- Two cases measure the commands of Claude Code's screen alone (2026-11-26, docs/axChatCloud/stream-mode.md SM-5.8):
   `command-lists` says, for each command of Claude Code's own screens and of the terminal alone (SM-6.1, SM-6.2), whether the first request's answer and the
   start line list it (only names the probe gives are asked about: the lists hold the user's own commands);
   `screen-commands` writes those the lists did not name, one after another, and says how each came back, Claude Code's
@@ -79,7 +79,7 @@ through `ClaudeCodeStream.Read`, and what a case expects is held to the lines.
   Claude Code is given the relay's own configuration and the pipe's name and secret in its environment, as a window
   will give them, and starts this program with the verb `ask`, which runs the same code as `AxKit.exe ask`; the probe
   plays the window's end of the pipe on a thread of its own and answers as the case says, or nobody does.
-- Five cases of 2026-11-26 (docs/axClaude/stream-mode.md SM-4.11, SM-7.7): `tool-output` says in numbers what two
+- Five cases of 2026-11-26 (docs/axChatCloud/stream-mode.md SM-4.11, SM-7.7): `tool-output` says in numbers what two
   commands' results hold; `plan-manual`, `plan-edits`, `plan-auto` and `plan-keep` set the mode to plan, ask for a plan
   shown with the plan tool, and say which tools the permission tool was asked about, the keys of the plan's input, the
   modes the stream named after it and which files were made. The stand-in permission tool answers a plan as the case
@@ -87,8 +87,8 @@ through `ClaudeCodeStream.Read`, and what a case expects is held to the lines.
   with `KeepPlanning` and approves the next), and every other tool of such a case yes.
 - `--record <folder>` (2026-11-17) plays another set of cases, the recordings (`Recordings` in `StreamProbe.cs`), and
   writes each as a stream fixture, `<case>.jsonl`: every line Claude Code wrote and what the host wrote between them,
-  on one clock (docs/axClaude/stream-mode.md SM-10.1; `tests/fixtures/streams/README.md` says what a file holds and
-  what the recordings showed). They are played with what axClaude's window will start Claude Code with: the stream's
+  on one clock (docs/axChatCloud/stream-mode.md SM-10.1; `tests/fixtures/streams/README.md` says what a file holds and
+  what the recordings showed). They are played with what axChatCloud's window will start Claude Code with: the stream's
   own options, each message sent back when it is taken, and the permission tool for every question. The maker,
   `StreamFixtureMaker.cs`, is the whitelist: a line is reduced to the fields
   named for its kind, ids become numbers, the case's folder becomes `C:\work`, a tool's result is kept only when it

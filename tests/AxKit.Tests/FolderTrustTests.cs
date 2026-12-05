@@ -3,7 +3,7 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The trust of a folder for Claude Code over its stream, remembered per folder (docs/axClaude/stream-mode.md SM-7.1;
+/// The trust of a folder for Claude Code over its stream, remembered per folder (docs/axChatCloud/stream-mode.md SM-7.1;
 /// the maintainer's decision CC-D5): an agreement in the bundle's consent file (bundle AX-11.5a, <see cref="FolderTrust"/>),
 /// read fresh by every reader.
 /// </summary>
@@ -12,7 +12,7 @@ public sealed class FolderTrustTests
     [Fact]
     public void A_folder_trusted_is_found_by_a_second_reader_at_once_and_a_forgotten_one_is_not()
     {
-        using var temp = new TempFolder("axclaude-trust");
+        using var temp = new TempFolder("axchatcloud-trust");
         var consent = Path.Combine(temp.Path, "consent.json");
         Assert.False(FolderTrust.IsTrusted(consent, @"C:\work"));
 
@@ -27,8 +27,8 @@ public sealed class FolderTrustTests
         Assert.True(FolderTrust.Forget(consent, @"C:\WORK"));
         Assert.False(FolderTrust.IsTrusted(consent, @"C:\work"));
         Assert.True(FolderTrust.IsTrusted(consent, @"C:\other"));
-        Assert.True(Consent.Given(consent, "axClaude", "Claude Code"));
-        Assert.Equal("axClaude, Claude Code in the folder C:\\other, 2 December 2026, axKit 6.0.0", Consent.Line(Consent.Read(consent).First(item => item.Target.EndsWith("other", StringComparison.Ordinal))));
+        Assert.True(Consent.Given(consent, Consent.ChatCloudApp, "Claude Code"));
+        Assert.Equal("axChatCloud, Claude Code in the folder C:\\other, 2 December 2026, axKit 6.0.0", Consent.Line(Consent.Read(consent).First(item => item.Target.EndsWith("other", StringComparison.Ordinal))));
     }
 
     /// <summary>
@@ -68,7 +68,7 @@ public sealed class FolderTrustTests
     [Fact]
     public void A_trust_or_a_forget_the_file_does_not_take_answers_false_and_leaves_the_file()
     {
-        using var temp = new TempFolder("axclaude-trust");
+        using var temp = new TempFolder("axchatcloud-trust");
         var consent = Path.Combine(temp.Path, "consent.json");
         Assert.True(FolderTrust.Trust(consent, @"C:\work", "6.0.0", new DateTime(2026, 12, 2)));
         File.SetAttributes(consent, FileAttributes.ReadOnly);

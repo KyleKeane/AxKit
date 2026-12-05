@@ -42,7 +42,7 @@ public class GitExcludeTests
     [Fact]
     public void Update_writes_into_the_repository_and_leaves_a_plain_folder_alone()
     {
-        using var temp = new TempFolder("axclaude-exclude");
+        using var temp = new TempFolder("axchatcloud-exclude");
         var root = temp.Path;
         Assert.Null(GitExclude.Update(root, on: true));
         Directory.CreateDirectory(Path.Combine(root, ".git"));
@@ -57,7 +57,7 @@ public class GitExcludeTests
     [Fact]
     public void A_linked_worktree_writes_into_the_common_directory()
     {
-        using var temp = new TempFolder("axclaude-exclude");
+        using var temp = new TempFolder("axchatcloud-exclude");
         var root = temp.Path;
         // What git worktree add leaves behind: a .git file in the worktree, and a commondir file in its gitdir.
         var repoGit = Path.Combine(root, "repo", ".git");
@@ -75,8 +75,9 @@ public class GitExcludeTests
 
     /// <summary>
     /// The default name of Export conversation (MainForm.Export.cs) and of an older console recording, matched as git
-    /// matches them where it ignores case (<c>core.ignorecase</c>, Windows' default): the patterns are written
-    /// <c>axClaude-</c> and the names <c>axclaude-</c>.
+    /// matches them where it ignores case (<c>core.ignorecase</c>, Windows' default): the old patterns are written
+    /// <c>axClaude-</c> and the names of before <c>axclaude-</c>. The export's name since the rename to axChatCloud
+    /// (<c>axchatcloud-</c>) matches in its own case too.
     /// </summary>
     [Fact]
     public void A_file_the_app_offers_to_save_matches_a_pattern()
@@ -85,18 +86,27 @@ public class GitExcludeTests
         {
             Assert.Contains(GitExclude.Patterns, pattern => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, name, ignoreCase: true));
         }
+
+        Assert.Contains(GitExclude.Patterns, pattern => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, "axchatcloud-myproject-20261205-1300.txt", ignoreCase: false));
     }
 
     /// <summary>
     /// D34: a recording of Claude Code's stream under the name the window offers (ConsoleForm's Record raw stream with
-    /// axClaude's name and extension, MainForm.Stream.cs) and its index match a pattern also where git tells capitals
-    /// apart.
+    /// the app's name and extension, MainForm.Stream.cs) and its index match a pattern also where git tells capitals
+    /// apart: the name of before, axclaude-, and the name since the rename, axchatcloud-.
     /// </summary>
     [Fact]
     public void A_recording_of_the_stream_and_its_index_match_a_pattern_in_their_own_case()
     {
-        var recording = AxKit.Core.Pty.StreamRecorder.OfferedName("axClaude", AxChatCloud.Core.Streaming.ClaudeCodeStream.RecordingExtension, new DateTime(2026, 12, 4, 13, 0, 0));
-        Assert.Equal("axclaude-20261204-1300.jsonl", recording);
+        var before = AxKit.Core.Pty.StreamRecorder.OfferedName("axClaude", AxChatCloud.Core.Streaming.ClaudeCodeStream.RecordingExtension, new DateTime(2026, 12, 4, 13, 0, 0));
+        Assert.Equal("axclaude-20261204-1300.jsonl", before);
+        var recording = AxKit.Core.Pty.StreamRecorder.OfferedName(AxKit.Core.Dispatch.Of(AxKit.Core.Dispatch.AxChatCloud).Name, AxChatCloud.Core.Streaming.ClaudeCodeStream.RecordingExtension, new DateTime(2026, 12, 5, 13, 0, 0));
+        Assert.Equal("axchatcloud-20261205-1300.jsonl", recording);
+        foreach (var name in new[] { before, before + AxKit.Core.Pty.StreamRecorder.IndexEnd, recording, recording + AxKit.Core.Pty.StreamRecorder.IndexEnd })
+        {
+            Assert.Contains(GitExclude.Patterns, pattern => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, name, ignoreCase: false));
+        }
+
         foreach (var name in new[] { recording, recording + AxKit.Core.Pty.StreamRecorder.IndexEnd })
         {
             Assert.Contains(GitExclude.Patterns, pattern => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, name, ignoreCase: false));

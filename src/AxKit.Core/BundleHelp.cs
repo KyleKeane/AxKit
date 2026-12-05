@@ -99,7 +99,7 @@ public static class BundleHelp
     /// <param name="app">The app's name, as in "Alt+F4: close axCalc".</param>
     /// <param name="lines">The app's lines of the section, without their indent.</param>
     /// <param name="altF4">What Alt+F4 does, when it is more than "close" and the app's name.</param>
-    /// <param name="heading">The section's heading: axClaude and axTerminal call theirs "Anywhere".</param>
+    /// <param name="heading">The section's heading: axChatCloud and axTerminal call theirs "Anywhere".</param>
     /// <param name="navigateMenu">Whether the first line says that the Navigation menu's Next and Previous keys work in the text too (the editors with that menu).</param>
     public static string Section(string app, string[] lines, string? altF4 = null, string heading = InEveryWindow, bool navigateMenu = false)
     {

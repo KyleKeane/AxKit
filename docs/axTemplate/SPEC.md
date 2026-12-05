@@ -99,7 +99,7 @@ answer to a key.
 - TP-2.2 **A template's fields**: `Title`, its name and its file's name; `Text` (a long text), what is put in;
   then one check for each place it also shows inside axKit (TP-5), one for each app
   whose window has a field or a text that Insert template puts a template into (TP-5.2), by the app's name (his
-  answers: "A check per app", "Every app with a field"): axDown, axJSON, axCalc, axTerminal and axClaude, in the
+  answers: "A check per app", "Every app with a field"): axDown, axJSON, axCalc, axTerminal and axChatCloud, in the
   bundle's order (`TemplateStore.AppsWithField`). Built first with axTask, axPass and axMCP too; their fields are
   the fields of notices, which the palette does not reach, so their checks would have shown a template nowhere. The launcher lists every template whatever its checks. A value in a template's file that no field
   names is kept as it is, and the pane says so in a line after the fields.
@@ -205,7 +205,7 @@ answer to a key.
   - Anything else keeps the template as it is: a text of several lines, and a control that says nothing of itself
     (a browser's field, which takes the breaks out of a field of one line by itself).
   - Inside axKit (TP-5) the field says it itself: Insert template into a field of one line puts it in on one line
-    and says "Thanks inserted on one line". axKit's own fields where Enter sends (axTerminal's command, axClaude's
+    and says "Thanks inserted on one line". axKit's own fields where Enter sends (axTerminal's command, axChatCloud's
     message) take several lines: nothing runs until the user presses Enter.
   - Tested in `PasteTargetTests`; the launcher's question in a console is checked by ear.
 
@@ -220,7 +220,7 @@ answer to a key.
   is not there at that moment (a question of the program stands in its place) says "No field to put a template
   into now" (`AxKitForm.Templates.cs`, `TemplateField`).
 - TP-5.2 **Which apps** (his answer: "Every app with a field"): the editors, axDown and axJSON, in their text;
-  axClaude in its message field and axTerminal in its command field; axCalc in its expression field (the
+  axChatCloud in its message field and axTerminal in its command field; axCalc in its expression field (the
   conversation windows' field at the bottom); and the forms of axTask, axPass and axMCP, where text is written
   (TP-5.5). Each has its check in a template's form (`TemplateStore.AppsWithField`). The fields of other notices
   are reached by the launcher, Ctrl+Shift+Semicolon, which puts a template into whatever field had the focus,
@@ -243,7 +243,7 @@ answer to a key.
   (`AxKit.Forms/NativeMenu`, the first item selected, as axFile's shell menu does) and switched on again, to be heard in
   the next pass; switched off again if that pass hears nothing. The checks for axTask, axPass and axMCP are kept for it.
 - TP-5.3 The editors keep their own templates (AD-13.3: axDown's Link, Table and Code block) before the user's.
-- TP-5.4 A template is put into a field and never sent: in axTerminal's command field and axClaude's message
+- TP-5.4 A template is put into a field and never sent: in axTerminal's command field and axChatCloud's message
   field the user reads it and presses Enter, as for any text put there.
 
 ### TP-6 axAutomate
@@ -423,7 +423,7 @@ nothing else was copied since, and the caret moved back to `{caret}` by Left key
 (the paste, the caret, the clipboard, the selection) is `tests/nvda-scripts/axTemplate-put-in.txt`. Step 4: the
 editors' Insert template (axDown, axJSON; docs/axDown/SPEC.md AD-13.4) lists the templates checked for the app or
 for every axKit app, in place of the plain files they read before, and Options, General, Templates in axTemplate
-opens the browser. Step 5: the conversation windows (axClaude, axTerminal, axCalc) have Actions, Insert template
+opens the browser. Step 5: the conversation windows (axChatCloud, axTerminal, axCalc) have Actions, Insert template
 for their field, the code moved from the editor shell to the window base (`AxKitForm.Templates.cs`); axCalc's
 script `05-templates.txt` checks it. Step 6: axAutomate's step `template <name> [| <selection> [| <clipboard>]]`
 (`AxAutomate.Core/TemplateStep`), which the same script uses. The marks and their code are `AxKit.Core/TextTemplate`, shared with the editors.

@@ -5,7 +5,7 @@ namespace AxKit.Forms;
 
 public abstract partial class ConsoleForm
 {
-    // ---- the program in its pseudo console (axClaude FR-1, §7.3; axTerminal AT-1) ----
+    // ---- the program in its pseudo console (axChatCloud FR-1, §7.3; axTerminal AT-1) ----
 
     /// <summary>A frame ends after this long without output, besides at the cursor shown again.</summary>
     private readonly System.Windows.Forms.Timer _quiet = new() { Interval = 100 };
@@ -25,8 +25,8 @@ public abstract partial class ConsoleForm
 
     /// <summary>
     /// The program runs: its process was started and has not ended or been stopped. Virtual for a window that can
-    /// also run its program another way than in this pseudo console (axClaude's stream source,
-    /// docs/axClaude/stream-mode.md SM-3.5): whatever the window base asks about the program, it asks here.
+    /// also run its program another way than in this pseudo console (axChatCloud's stream source,
+    /// docs/axChatCloud/stream-mode.md SM-3.5): whatever the window base asks about the program, it asks here.
     /// </summary>
     protected virtual bool ProcessRunning => _host is not null;
 
@@ -55,7 +55,7 @@ public abstract partial class ConsoleForm
         try
         {
             // Outside call, program, Shells: starts the window's program in a pseudo console: the chosen shell for
-            // axTerminal (axClaude ran Claude Code here until 2026-12-04; it runs it over its stream).
+            // axTerminal (axChatCloud ran Claude Code here until 2026-12-04; it runs it over its stream).
             host = PtyHost.Start(options, OnData, OnExited);
         }
         catch (Exception ex)
@@ -159,7 +159,7 @@ public abstract partial class ConsoleForm
     /// Stops the program and everything that was waiting on it: the timers, the write pump and its queue, the
     /// control area (nothing waits on an answer any more), the status bar and the music. The program gets two
     /// seconds to end on its console closing, unless <paramref name="terminateAtOnce"/>: a restart or a close the
-    /// user confirmed while it was busy ends it now (axClaude FR-1.7, axTerminal AT-1.6). A window with timers of its
+    /// user confirmed while it was busy ends it now (axChatCloud FR-1.7, axTerminal AT-1.6). A window with timers of its
     /// own stops them first and calls here.
     /// </summary>
     protected virtual void StopProcess(bool terminateAtOnce = false)
@@ -184,8 +184,8 @@ public abstract partial class ConsoleForm
 
     /// <summary>
     /// Runs the action on the UI thread; false when the window is gone. For what a background thread hands the
-    /// window: the pseudo console's chunks here, and a window's own second way to run its program (axClaude's stream
-    /// source, docs/axClaude/stream-mode.md SM-4.1).
+    /// window: the pseudo console's chunks here, and a window's own second way to run its program (axChatCloud's stream
+    /// source, docs/axChatCloud/stream-mode.md SM-4.1).
     /// </summary>
     protected bool Post(Action action)
     {
@@ -206,7 +206,7 @@ public abstract partial class ConsoleForm
         }
     }
 
-    // ---- the writes (axClaude §7.3, axTerminal AT-3.1): one paced queue, one pump ----
+    // ---- the writes (axChatCloud §7.3, axTerminal AT-3.1): one paced queue, one pump ----
 
     /// <summary>Text straight to the program, now, past the queue (the stop key, a reply the program asked for).</summary>
     protected void Write(string text) => _host?.Write(text);

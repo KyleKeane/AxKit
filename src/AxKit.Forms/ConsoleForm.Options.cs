@@ -4,7 +4,7 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The Options submenus every console window has (docs/axKit/framework.md step 11, second part, 2026-11-22; from
-/// axClaude's and axTerminal's menus, which each built the same items over the same settings under their own
+/// axChatCloud's and axTerminal's menus, which each built the same items over the same settings under their own
 /// words): Sounds, and what happens when the program is done. The settings are the console's
 /// (<see cref="ConsoleSettings"/>); the words that name the program are the app's.
 /// </summary>

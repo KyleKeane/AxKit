@@ -7,7 +7,7 @@ namespace AxKit.Forms;
 
 public abstract partial class ConsoleForm
 {
-    // ---- export, recording (axClaude FR-3.8, FR-13.3; axTerminal AT-4.7, AT-8.2); find is the conversation window's (ConversationForm) ----
+    // ---- export, recording (axChatCloud FR-3.8, FR-13.3; axTerminal AT-4.7, AT-8.2); find is the conversation window's (ConversationForm) ----
 
     private StreamRecorder? _recorder;
 
@@ -64,7 +64,7 @@ public abstract partial class ConsoleForm
             FileName = StreamRecorder.OfferedName(AppName, extension, DateTime.Now),
             AddExtension = true,
             DefaultExt = extension,
-            // A recording holds everything on screen, account details and paths included: outside the project (axClaude
+            // A recording holds everything on screen, account details and paths included: outside the project (axChatCloud
             // D34), and in the local profile rather than Documents, which OneDrive often syncs (security audit S-24).
             InitialDirectory = RecordingsFolder(),
         };
@@ -76,7 +76,7 @@ public abstract partial class ConsoleForm
 
     /// <summary>
     /// The save dialog's title, filter and extension for a recording: the console's bytes as a <c>.vt</c> file. A window
-    /// that is fed otherwise names its own (axClaude over Claude Code's stream: its lines, a <c>.jsonl</c> file).
+    /// that is fed otherwise names its own (axChatCloud over Claude Code's stream: its lines, a <c>.jsonl</c> file).
     /// </summary>
     protected virtual (string Title, string Filter, string Extension) RecordingFile =>
         ("Record the raw console stream", "Console recording (*.vt)|*.vt|All files (*.*)|*.*", "vt");
@@ -116,7 +116,7 @@ public abstract partial class ConsoleForm
         return folder;
     }
 
-    /// <summary>Records the raw stream to <paramref name="path"/> from now (the menu, or axClaude's --record).</summary>
+    /// <summary>Records the raw stream to <paramref name="path"/> from now (the menu, or axChatCloud's --record).</summary>
     protected void StartRecording(string path)
     {
         try

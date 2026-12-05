@@ -45,7 +45,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
    1.mp3, 1 of 24". Up: one short low note, nothing moves. Down twice, Enter: the file opens in the program Windows has
    for `.mp3`, axMedia when the user has made it so, with the folder's other chapters after it. Backspace: "Music, 8
    items, Dune, folder".
-2. In axClaude on a project, Alt+S, I, F: axFile opens on the project folder. Down to `docs`, Enter: "docs, 5 items,
+2. In axChatCloud on a project, Alt+S, I, F: axFile opens on the project folder. Down to `docs`, Enter: "docs, 5 items,
    plan.md"; Shift+Enter on `plan.md`: axPreview shows it to read. Backspace:
    "myproject, 12 items, docs, folder".
 3. Ctrl+Shift+N, type `notes`, Enter: "Created notes", the folder selected. F2 on it, type `Notes`, Enter: "Renamed to
@@ -69,7 +69,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
 
 - AF-1.1 `AxKit.exe file [<folder or file>]` (a file opens its folder with the file selected); the console command
   `axFile`; the Start menu entry "axKit axFile"; axFile under "Open with axKit" on folders and on files in File
-  Explorer (AX-2.3). A folder or file given alone to `AxKit.exe` still means axClaude or an editor (AX-1.2); axFile is
+  Explorer (AX-2.3). A folder or file given alone to `AxKit.exe` still means axChatCloud or an editor (AX-1.2); axFile is
   always named by its verb. Without a path: the last folder opened, or the user's profile folder. A last folder that
   is not on a drive of this computer is not looked at during the start (bundle AX-9.5a): the profile folder opens
   and the window says "<path> is on the network and was not opened at start; Open recent opens it." A path given is
@@ -80,11 +80,11 @@ folder of the file or project in hand, and sends back. It works entirely offline
   current directory cannot be renamed or moved while that process runs (Windows' "being used by another process"),
   so a file manager holds none, and the apps it starts inherit none (found 2026-10-22: a folder renamed once could
   not be renamed again while a program had it as its current directory; AF-4.5).
-- AF-1.3 **To and from the other windows.** axClaude's Session → Show current folder in ▸ **axFile**, the editors'
+- AF-1.3 **To and from the other windows.** axChatCloud's Session → Show current folder in ▸ **axFile**, the editors'
   File → Show current file in ▸ **axFile** (the file's folder, the file selected), axGIT's Repository → Show current
   repository in ▸ **axFile**, axTerminal's Session → Show current folder in ▸ **axFile** and axMedia's Queue → Show
   current file in ▸ **axFile** each start a new axFile window (`WindowMenu.Start`, found again in the axKit menu, AX-9.3).
-  From axFile, Session → Show current folder in ▸ **File Explorer** (no key; Ctrl+W until 2026-11-26), **axClaude**, **axTerminal**, **axGIT** (bundle AX-9.10;
+  From axFile, Session → Show current folder in ▸ **File Explorer** (no key; Ctrl+W until 2026-11-26), **axChatCloud**, **axTerminal**, **axGIT** (bundle AX-9.10;
   "Folder missing" when the folder shown is gone);
   Context → **Show in File Explorer** (no key; Ctrl+Shift+W until 2026-11-26) opens File Explorer with the selected entry selected ("Folder
   missing" or "File missing" when the entry is gone); Context → **Preview** (Shift+Enter) and the axMedia items
@@ -114,7 +114,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
   "Reading…" in its place (the navigator's state for work off the UI thread, framework FW-4.7 point 1, 2026-11-23),
   and after it, while entries are selected, how many, as in every navigator ("Copied 3 items, 2 selected"; "2 selected"
   alone before the first operation; AX-8.16, since 2026-11-22); the right label: the folder's
-  full path. No AccessibleName, no Spring (axClaude §6.2).
+  full path. No AccessibleName, no Spring (axChatCloud §6.2).
 - AF-2.4 **Information** (F8, the bundle's read with details; Ctrl+I until 2026-11-26; Context → Information): the selected entry on demand, "report.pdf, 1.2 MB, modified
   2026-10-18 14:02" or "docs, folder, modified 2026-10-18 14:02"; the items themselves stay names (AF-D7).
 
@@ -327,7 +327,7 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   when it is one line, a notice otherwise (axGIT AG-7), and the operation's line reads "Failed: <reason>". Two of
   Windows' messages are said with what they mean here, since both come from something outside axFile: "In use by
   another program: a terminal or an app runs in it, or the file is open" (a folder that is a process's current
-  directory, axTerminal or axClaude opened on it, a program started from Open with ▸ in it, or a file a program holds;
+  directory, axTerminal or axChatCloud opened on it, a program started from Open with ▸ in it, or a file a program holds;
   verified 2026-10-22, when a folder renamed once could not be renamed again for this reason), and "Access denied: a
   file inside is open in another program, or Windows protects the place". **Every operation runs on a thread of its
   own** (a task for the reads, the rename and the new folder; a single-threaded-apartment thread per shell operation
@@ -384,7 +384,7 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   (AX-9.2), a new window of that app on the entry by what it opens (`Dispatch.PathFor`): axDown, axJSON,
   axPreview and axPass on the file ("Not a file" on a folder), axMedia on the file with its folder's media files after
   it, or on a folder's (axMedia hands them to its open window itself), axGIT on the repository that holds the entry,
-  axFile on the folder (or the file in its folder), axClaude, axTerminal and axTask on the folder, or on the entry's
+  axFile on the folder (or the file in its folder), axChatCloud, axTerminal and axTask on the folder, or on the entry's
   folder for a file.
 - AF-4.10 (Ctrl+I inside the open context menu) went with the context menu on 2026-10-23 (AF-D13): the bar's Item
   menu is a standard drop-down and does not take it; F8 in the list says the entry.
@@ -490,7 +490,7 @@ and the started process finds its open window and hands the paths over with the 
 ### AF-6 Menus, keys, texts
 
 - AF-6.1 Menus (AX-9.1, the bundle's eight since 2026-11-11): **Session (S):** New window Ctrl+N | Open folder…
-  Ctrl+O | Open recent folder ▸ | ─ | Refresh F5 | ─ | Show current folder in ▸ (File Explorer | axClaude |
+  Ctrl+O | Open recent folder ▸ | ─ | Refresh F5 | ─ | Show current folder in ▸ (File Explorer | axChatCloud |
   axTerminal | axGIT) | ─ | Exit Alt+F4. **Actions (A):** Undo Ctrl+Z (AF-4.14) | Recent operations… (AF-9.3) | ─ | New folder… Ctrl+Shift+N |
   New text file Ctrl+T | New Markdown file | New JSON file | Paste Ctrl+V | ─ | Select all Ctrl+A | Deselect all Ctrl+Shift+A. **Navigation (N):**
   Favorites ▸ (1. name (path) … or No favorites yet | ─ | Add or remove this folder Ctrl+D) | Drives ▸ (1. Local Disk

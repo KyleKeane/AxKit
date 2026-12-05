@@ -7,9 +7,9 @@
 .DESCRIPTION
   The Store allows eight <Application> entries per package and no hidden one (its validation of 2026-11-09: "more than
   the limit of 8", and AppListEntry="none" needs a waiver), so the entries are the apps marked storeEntry in the
-  listing (Dispatch.Apps), eight at most. The axClaude entry (project AxChatCloud) comes first, has the id AxKit and no
-  parameters, so that it starts axClaude as AxKit.exe does with nothing (AX-1.3) and carries what the whole bundle
-  needs: every app's console command (axKit.exe, axClaude.exe, axDown.exe ..., and each former name's that keeps one, formerCommands;
+  listing (Dispatch.Apps), eight at most. The axChatCloud entry (project AxChatCloud) comes first, has the id AxKit and no
+  parameters, so that it starts axChatCloud as AxKit.exe does with nothing (AX-1.3) and carries what the whole bundle
+  needs: every app's console command (axKit.exe, axChatCloud.exe, axDown.exe ..., and each former name's that keeps one, formerCommands;
   the program tells the app by the command's own name, Dispatch.VerbOfProgramName) and the file types of the apps that have no entry (the program tells the app by the
   file's kind, AX-1.2). Every other entry runs AxKit.exe with its verb as parameters (uap10:Parameters, which Windows
   passes), with its own name, images and file types; an app that starts at sign-in carries its startup task with

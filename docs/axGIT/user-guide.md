@@ -10,10 +10,10 @@ axGIT is part of axKit. Installing axKit (see the axKit guide: Help, About, axKi
 
 ## Start
 
-- From axClaude: Session, Show current folder in, axGIT (Alt+S, I, G). axGIT opens on the repository that holds the project folder.
+- From axChatCloud: Session, Show current folder in, axGIT (Alt+S, I, G). axGIT opens on the repository that holds the project folder.
 - From axDown or axJSON: Session, Show current file in, axGIT (Alt+S, I, G). axGIT opens on the repository that holds the file.
 - From the Start menu, `axKit axGIT`, or the console: `axgit C:\my\project`. Without a folder, axGIT opens the last repository you had, or asks for one with Session, Open repository (Ctrl+O).
-- To go back: Alt+W, O lists the open axKit windows, most recent first, so Alt+W, O, 1 is the window you came from. From axGIT, Session, Show current repository in, axClaude opens a new axClaude on the repository, axTerminal a shell there, axFile the folder's files, and File Explorer shows the folder.
+- To go back: Alt+W, O lists the open axKit windows, most recent first, so Alt+W, O, 1 is the window you came from. From axGIT, Session, Show current repository in, axChatCloud opens a new axChatCloud on the repository, axTerminal a shell there, axFile the folder's files, and File Explorer shows the folder.
 
 The window is named after the repository's folder, then axGIT, then the folder's full path: "myproject, axGIT, C:\src\myproject".
 
@@ -64,14 +64,14 @@ Before the first time one of them reaches a server, axGIT asks you about that se
 
 A fetch brings the remote's branches and nothing else, and a pull the branch yours follows; a branch that follows none is not pulled ("Pull not started"). A push sends the branch you are on to the branch of the same name, and nothing else. A branch that follows a branch of another name is not pushed ("Push not started: this branch follows a branch of another name"); push it in a terminal. axGIT pushes only to a server: a remote that is a folder on your computer, a share, or the repository itself is another repository, whose own programs a push would run there, so the push does not start ("Push not started: this remote is a folder; push to it in a terminal"). A fetch and a pull come from a server alone too: Git reads a folder's repository with its own transport, and what it reads there can lie on another computer, so a fetch or a pull from a folder or a share does not start ("Fetch not started: axGIT fetches only from a server: fetch from a folder in axTerminal"). A branch that follows another branch of the same repository is pulled as before. No fetch, pull or push follows a redirect to another server, also where your own settings for that address say to, and no fetch reaches a bundle server your settings name.
 
-axGIT does not merge, rebase or resolve conflicts. For those, use the terminal or ask Claude in axClaude; axGIT shows you the result.
+axGIT does not merge, rebase or resolve conflicts. For those, use the terminal or ask Claude in axChatCloud; axGIT shows you the result.
 
 ## Menus
 
 Each menu with its commands and their keys, as the window lists them:
 
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
-- **Session**: Exit (Alt+F4); Open in axTerminal (Ctrl+T); Open repository (Ctrl+O); Refresh (F5); Repository hooks (Ctrl+K); Save repository hooks as text; Show current repository in (axClaude, access layer for Claude Code, axFile, axTerminal, access layer for your shell, File Explorer).
+- **Session**: Exit (Alt+F4); Open in axTerminal (Ctrl+T); Open repository (Ctrl+O); Refresh (F5); Repository hooks (Ctrl+K); Save repository hooks as text; Show current repository in (axChatCloud, access layer for Claude Code, axFile, axTerminal, access layer for your shell, File Explorer).
 - **Actions**: Commit (Ctrl+Enter); Deselect all (Ctrl+Shift+A); Fetch (Ctrl+R); New branch (Ctrl+N); Pull (Ctrl+L); Push (Ctrl+P); Select all files (Ctrl+A); Stage (Ctrl+Shift+S); Stage all; Unstage (Ctrl+Shift+U); Unstage all.
 - **Navigation**: Branches (Alt+3); Changes (Alt+1); Log (Alt+2); Up to the repository (Left).
 - **Context**: Discard changes (Delete); Open file in editor (Ctrl+E); Select or deselect (Space); Select to here (Shift+Space); Show diff (Enter); Stage (Ctrl+Shift+S); Unstage (Ctrl+Shift+U).

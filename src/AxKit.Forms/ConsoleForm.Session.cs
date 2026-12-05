@@ -9,7 +9,7 @@ namespace AxKit.Forms;
 public sealed record ConsoleQuestion(string Title, string Text, string Keep);
 
 /// <summary>
-/// The console window's session (docs/axKit/framework.md step 11, third part, 2026-11-22; from axClaude's
+/// The console window's session (docs/axKit/framework.md step 11, third part, 2026-11-22; from axChatCloud's
 /// <c>MainForm</c> and axTerminal's <c>TerminalForm</c>, which each went through the same steps with their own
 /// words): the question before closing, the restart with its question, and the switch to another folder. When a
 /// question is asked and what it says are the app's, since only the app knows what its program is in the middle
@@ -17,7 +17,7 @@ public sealed record ConsoleQuestion(string Title, string Text, string Keep);
 /// </summary>
 public abstract partial class ConsoleForm
 {
-    // ---- closing (axClaude FR-1.7, axTerminal AT-1.7) ----
+    // ---- closing (axChatCloud FR-1.7, axTerminal AT-1.7) ----
 
     /// <summary>
     /// The question before the window closes with the program in the middle of something, or null to close now.
@@ -42,7 +42,7 @@ public abstract partial class ConsoleForm
         return true;
     }
 
-    // ---- the restart (axClaude FR-1.8, axTerminal AT-1.6) ----
+    // ---- the restart (axChatCloud FR-1.8, axTerminal AT-1.6) ----
 
     /// <summary>The question before a restart ends what the program is doing, or null to restart at once (the program has ended, or nothing runs in it).</summary>
     protected abstract ConsoleQuestion? RestartQuestion();
@@ -68,7 +68,7 @@ public abstract partial class ConsoleForm
         RestartNow();
     }
 
-    // ---- the folder (axClaude FR-8, axTerminal AT-1.5) ----
+    // ---- the folder (axChatCloud FR-8, axTerminal AT-1.5) ----
 
     /// <summary>What the folder picker says it is for: "Choose the project folder for Claude".</summary>
     protected abstract string FolderPickerText { get; }
@@ -84,7 +84,7 @@ public abstract partial class ConsoleForm
     protected abstract void StartInFolder(string folder);
 
     /// <summary>
-    /// Open recent folder, and the app's own ways to another folder (axClaude FR-8.1 and FR-8.3, axTerminal AT-1.5):
+    /// Open recent folder, and the app's own ways to another folder (axChatCloud FR-8.1 and FR-8.3, axTerminal AT-1.5):
     /// the program again in that folder, after "Folder name"; a folder that is gone says so and nothing changes.
     /// </summary>
     protected void SwitchFolder(string folder)

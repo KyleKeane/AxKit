@@ -6,7 +6,7 @@ namespace AxChatCloud.Tests;
 /// source, the last resort. Each test says the rule and where it is written; a change that moves the lines changes
 /// the test with it. They run nothing of the window, so they show that a line stands where it should and never that
 /// the window behaves; the behaviour is tested where it can be, the pure rules in <c>StreamModelTests</c> and the
-/// bundle's <c>ControlAreaHoldTests</c>, the window on the stand-in by tests/scripts/axClaude/62.
+/// bundle's <c>ControlAreaHoldTests</c>, the window on the stand-in by tests/scripts/axChatCloud/62.
 /// Until 2026-12-04 these four stood in <c>WindowLastResortTests</c> with the screen's checks, and went with them.
 /// </summary>
 public sealed class QuestionGuardTests
@@ -29,7 +29,7 @@ public sealed class QuestionGuardTests
 
     /// <summary>
     /// No question reaches the control area without the answer hold, and every answer is bound to what it was shown for
-    /// (docs/axKit/SPEC.md AX-6.4; docs/axClaude/stream-mode.md SM-7.4; SPEC.md D33). The window has one method that
+    /// (docs/axKit/SPEC.md AX-6.4; docs/axChatCloud/stream-mode.md SM-7.4; SPEC.md D33). The window has one method that
     /// puts a list there and one that puts a field (<c>AreaList</c>, <c>AreaField</c>), which pass <c>hold: true</c>
     /// and wrap Enter and Escape in the caller's check; so what is held here is that no other line of the window calls
     /// the area's own methods. The list's count of checks is 2 since 2026-12-04: its third, a key of the list's own,
@@ -55,7 +55,7 @@ public sealed class QuestionGuardTests
 
     /// <summary>
     /// The message field's Enter asks first whether what Claude Code waits on has been put to the user: nothing typed
-    /// goes while Claude Code waits on a question not yet shown (docs/axClaude/stream-mode.md SM-7.4; SPEC.md D33,
+    /// goes while Claude Code waits on a question not yet shown (docs/axChatCloud/stream-mode.md SM-7.4; SPEC.md D33,
     /// "No key goes to a question but through its list").
     /// </summary>
     [Fact]

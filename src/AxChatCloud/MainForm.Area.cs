@@ -81,7 +81,7 @@ internal sealed partial class MainForm
 
     /// <summary>
     /// What the control area shows is over, whatever waits next: the next thing waited on is shown and said afresh
-    /// even when it reads the same. For an answer that went back (docs/axClaude/stream-mode.md SM-7.4): a question
+    /// even when it reads the same. For an answer that went back (docs/axChatCloud/stream-mode.md SM-7.4): a question
     /// ends with the answer.
     /// </summary>
     private void MarkWaitOver()
@@ -425,7 +425,7 @@ internal sealed partial class MainForm
     private void AnswerQuestion(IReadOnlyList<QuestionOption> chosen)
     {
         // The answer of a tool call's question that only explains opens its text; the question stays and nothing is
-        // sent (docs/axClaude/stream-mode.md SM-7.4).
+        // sent (docs/axChatCloud/stream-mode.md SM-7.4).
         if (chosen.Count == 1 && StreamExplained(chosen[0].Key))
         {
             return;
@@ -479,7 +479,7 @@ internal sealed partial class MainForm
 
     /// <summary>
     /// Escape from the control area: no to what Claude Code asks, or the way back from the user's own words to the
-    /// question's list (docs/axClaude/stream-mode.md SM-5.3, SM-7.5). What Claude shows next is the user's doing, and
+    /// question's list (docs/axChatCloud/stream-mode.md SM-5.3, SM-7.5). What Claude shows next is the user's doing, and
     /// the area holds its keys until then.
     /// </summary>
     private void SendEscape()
@@ -497,7 +497,7 @@ internal sealed partial class MainForm
     }
 
     /// <summary>
-    /// An answer goes back through the relay (docs/axClaude/stream-mode.md SM-5.2): nothing is typed. The control area
+    /// An answer goes back through the relay (docs/axChatCloud/stream-mode.md SM-5.2): nothing is typed. The control area
     /// holds its keys meanwhile, so that a second Enter does not send it again. <paramref name="sound"/> false for a
     /// choice that is not the answer yet (Other, whose words follow): the sound of sending plays once for one answer.
     /// </summary>

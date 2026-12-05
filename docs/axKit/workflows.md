@@ -92,67 +92,9 @@ Steps and keys: `docs/axKit/workflows/axCalc.md` (in Claude's working folder: `w
     - Put a template in around the selected text
     - Type a template into the field with a workflow step
 
-## axChatLocal
+## axChatCloud
 
-Steps and keys: `docs/axKit/workflows/axChatLocal.md` (in Claude's working folder: `workflows-axChatLocal.md`).
-
-1. **Connect to a model on a local server**
-    - Connect to a server that is already running
-    - Hear the model and the tokens
-    - Connect again from the menu
-2. **Ask the model and hear its reply**
-    - Send a message and hear the reply
-    - Go to the reply with its letter
-    - Quote a line of the reply into the message
-    - Hear how many tokens the reply took
-    - Start a new conversation
-3. **Stop a reply while it is written**
-    - Stop the reply
-    - Send the next message after a stop
-4. **Hear why the server did not answer**
-    - Hear that the key was not accepted
-    - Hear a request the server refused
-    - Hear that the model is still loading
-5. **Start llama.cpp's server from axChatLocal and stop it**
-    - Start llama.cpp's server from the menu
-    - Start the server
-    - Hear where the server listens and whether a firewall rule holds it
-    - Stop the server
-    - Start it again with the chat model loaded at its start
-    - Start the server at the next start after its question
-6. **List the server's models and load one**
-    - List the models and load one
-    - Unload a model
-7. **Open a saved connection by its title**
-    - Open a saved connection by its title
-    - Connect to another saved connection from the menu
-    - Connect to a saved connection from the command palette
-    - Save a system prompt on a saved connection
-    - Fill a new connection from a saved one
-    - Replace a saved connection by a new one of its title
-    - Open the connection used last at the next start
-    - Delete a saved connection
-8. **Choose the model of the conversation**
-    - Choose another model
-    - Ask the model chosen
-9. **Keep a conversation and open it again**
-    - Turn on Keep conversations
-    - Send a message whose conversation is kept
-    - Start a new conversation while the one before is kept
-    - Open the kept conversation
-    - Go on in the kept conversation
-    - Open a kept conversation on another connection
-    - Go on with it on the connection in use
-    - Remove a kept conversation
-10. **Send a conversation too long for the model without its oldest exchanges**
-    - Send it again without the oldest exchange
-    - Decline, and the message is back in the field
-11. **Start llama.cpp's server from a new connection**
-    - Start llama.cpp's server from a new connection
-
-## axClaude
-
-Steps and keys: `docs/axKit/workflows/axClaude.md` (in Claude's working folder: `workflows-axClaude.md`).
+Steps and keys: `docs/axKit/workflows/axChatCloud.md` (in Claude's working folder: `workflows-axChatCloud.md`).
 
 1. **Follow a turn of Claude Code's stream**
     - Send a message and hear the reply and Done
@@ -243,6 +185,64 @@ Steps and keys: `docs/axKit/workflows/axClaude.md` (in Claude's working folder: 
     - Bring up the hidden conversation
     - Hide the conversation again
     - End Claude and close the window for good
+
+## axChatLocal
+
+Steps and keys: `docs/axKit/workflows/axChatLocal.md` (in Claude's working folder: `workflows-axChatLocal.md`).
+
+1. **Connect to a model on a local server**
+    - Connect to a server that is already running
+    - Hear the model and the tokens
+    - Connect again from the menu
+2. **Ask the model and hear its reply**
+    - Send a message and hear the reply
+    - Go to the reply with its letter
+    - Quote a line of the reply into the message
+    - Hear how many tokens the reply took
+    - Start a new conversation
+3. **Stop a reply while it is written**
+    - Stop the reply
+    - Send the next message after a stop
+4. **Hear why the server did not answer**
+    - Hear that the key was not accepted
+    - Hear a request the server refused
+    - Hear that the model is still loading
+5. **Start llama.cpp's server from axChatLocal and stop it**
+    - Start llama.cpp's server from the menu
+    - Start the server
+    - Hear where the server listens and whether a firewall rule holds it
+    - Stop the server
+    - Start it again with the chat model loaded at its start
+    - Start the server at the next start after its question
+6. **List the server's models and load one**
+    - List the models and load one
+    - Unload a model
+7. **Open a saved connection by its title**
+    - Open a saved connection by its title
+    - Connect to another saved connection from the menu
+    - Connect to a saved connection from the command palette
+    - Save a system prompt on a saved connection
+    - Fill a new connection from a saved one
+    - Replace a saved connection by a new one of its title
+    - Open the connection used last at the next start
+    - Delete a saved connection
+8. **Choose the model of the conversation**
+    - Choose another model
+    - Ask the model chosen
+9. **Keep a conversation and open it again**
+    - Turn on Keep conversations
+    - Send a message whose conversation is kept
+    - Start a new conversation while the one before is kept
+    - Open the kept conversation
+    - Go on in the kept conversation
+    - Open a kept conversation on another connection
+    - Go on with it on the connection in use
+    - Remove a kept conversation
+10. **Send a conversation too long for the model without its oldest exchanges**
+    - Send it again without the oldest exchange
+    - Decline, and the message is back in the field
+11. **Start llama.cpp's server from a new connection**
+    - Start llama.cpp's server from a new connection
 
 ## axClip
 

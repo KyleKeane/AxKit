@@ -113,7 +113,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Heard: sound `Heading`.
   - Said: The heading itself, read after the sound.
   - In: Texts with Markdown headings (axDown, axPreview), the text of every notice, and the section rows of the item windows (axTask, axPass, axMCP, axAutomate).
-  - Note: Not in the conversations of axClaude and axTerminal, and not in axJSON.
+  - Note: Not in the conversations of axChatCloud and axTerminal, and not in axJSON.
 - `taken`: In a text's navigation mode, a letter was taken as a command that has somewhere to go.
   - Started by: `key`.
   - Heard: sound `NavKey`.
@@ -144,12 +144,12 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Said: None for a key in navigation mode, and none for a key a question or a notice held back, so that NVDA's reading of the question is not cut off. From a menu, the palette or an AI tool the reason: 'Navigation mode: press Ctrl+Space to edit'. 'Not a task', 'Select an item first', 'Type the field's title'.
   - In: Every window.
   - Note: Some refusals have words and no sound: 'Read only: there is no edit mode here', axPass's 'Locked: Enter unlocks', axAutomate's 'This version views and runs the workflows'. A held key sounds at each press; the repeats of a key held down sound nothing and answer nothing. Whether the sound of a held key stays is the maintainer's to hear (2026-11-27).
-- `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in axClaude, a slash command Claude Code has only in its interactive mode, typed as a message over the stream.
+- `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in axChatCloud, a slash command Claude Code has only in its interactive mode, typed as a message over the stream.
   - Started by: `typing`, `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
   - Said: The command, the item or the key and 'is not yet supported in axKit': '/hooks is not yet supported in axKit'.
-  - In: axClaude.
-  - Note: 2026-11-26 (docs/axClaude/stream-mode.md SM-5.7, SM-5.8). Raised as 'said' until then. It has no sound until the maintainer has chosen one by ear (docs/axKit/earcons.md, class 2).
+  - In: axChatCloud.
+  - Note: 2026-11-26 (docs/axChatCloud/stream-mode.md SM-5.7, SM-5.8). Raised as 'said' until then. It has no sound until the maintainer has chosen one by ear (docs/axKit/earcons.md, class 2).
 - `said`: A command that only tells you something said it: the status, the line number, the current folder.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
@@ -160,7 +160,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Started by: `typing`, `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
   - Said: The whole question and the answer you are on. Typing never jumps to an answer in that list, not even its number, y or n.
-  - In: axClaude.
+  - In: axChatCloud.
   - Note: The maintainer's word, 2026-11-26: 'every key reads the question and it should also emit a distinct earcon'. The kind exists for that earcon; it has no sound until he has chosen one by ear (docs/axKit/earcons.md, class 4).
 - `changed`: A setting or a state of the window changed.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
@@ -176,9 +176,9 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
 - `sent`: Your message, command or answer went out to the program underneath.
   - Started by: `key`, `menu`.
   - Heard: sound `Sent`.
-  - Said: 'Sent', 'Queued', 'Sent, not recorded', 'Sent: 1, Green'. In axClaude the word is a setting; in axTerminal it is always said.
-  - In: axClaude and axTerminal.
-  - Note: In axClaude the sound plays a second time, with no words, when axClaude itself confirms the review after your last answer.
+  - Said: 'Sent', 'Queued', 'Sent, not recorded', 'Sent: 1, Green'. In axChatCloud the word is a setting; in axTerminal it is always said.
+  - In: axChatCloud and axTerminal.
+  - Note: In axChatCloud the sound plays a second time, with no words, when axChatCloud itself confirms the review after your last answer.
 - `recalled`: An earlier command came back into the field from the history.
   - Started by: `key`.
   - Heard: sound `Recall`.
@@ -199,7 +199,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `FormOpen`.
   - Said: After NVDA has read the first control: the title and the one word, 'Move 2 items, form'. The explanation is not said: F7 reads it. Two forms say their text after the word, since it is what will happen and not how a form is used: the report, and an action of an axTask list.
-  - In: Every window with a form: the report (F4), axTask's item form, Move to section, Move to a list and an action's form, axMCP's Add server, axTerminal's Add a shell, the item windows' New field, axClaude's New session.
+  - In: Every window with a form: the report (F4), axTask's item form, Move to section, Move to a list and an action's form, axMCP's Add server, axTerminal's Add a shell, the item windows' New field, axChatCloud's New session.
 - `list-entered`: The focus entered a list from outside it: one opened, Tab or F6 came to it, a notice closed over it, the window started on it (SPEC AX-7.11). Moving inside it is silent.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `ListOpen`.
@@ -221,7 +221,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Heard: no sound.
   - Said: 'Unlocking x', 'Calling x', 'Searching every list', then after a second 'x, please wait'. Pressed again: 'Working'.
   - In: axFile, axGIT, axPass, axMCP, axTask, axAutomate, AI help, the updater.
-  - Note: No sound for a start or an end outside axClaude; the end is the event job-finished.
+  - Note: No sound for a start or an end outside axChatCloud; the end is the event job-finished.
 - `failed`: The command could not do it.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `Notice`.
@@ -242,22 +242,22 @@ Something came in that you did not ask for at that moment: a line from the progr
   - Started by: `program`.
   - Heard: sound `Click`.
   - Said: None with the sound; the line may be spoken after it (reply-spoken).
-  - In: axClaude and axTerminal.
+  - In: axChatCloud and axTerminal.
 - `tool-call`: Claude called a tool.
   - Started by: `program`.
   - Heard: sound `Tool`.
   - Said: The tool call's row, when Speak tool calls is on.
-  - In: axClaude.
+  - In: axChatCloud.
 - `reply-spoken`: Lines of a reply or of a command's output became final and are spoken.
   - Started by: `program`.
   - Heard: no sound.
   - Said: The lines, joined into one announcement that does not interrupt.
-  - In: axClaude (Speak replies) and axTerminal (Speak output).
+  - In: axChatCloud (Speak replies) and axTerminal (Speak output).
 - `program-said`: The program announced something of its own: Claude's bracketed rows such as accept edits on, its detailed view on or off, the conversation cleared; a full-screen program's selected entry or button in focus, when it moved.
   - Started by: `program`.
   - Heard: no sound.
   - Said: The row, or 'Conversation cleared', 'Claude's detailed view is on'; in axTerminal's screen view the marked entry, 'New File, Ctrl+N'.
-  - In: axClaude, axTerminal.
+  - In: axChatCloud, axTerminal.
 - `status-changed`: The status bar or the title followed the program: working, waiting for your answer, 2 messages waiting, the mode line, the shell's folder.
   - Started by: `program`, `timer`.
   - Heard: no sound.
@@ -277,7 +277,7 @@ Something came in that you did not ask for at that moment: a line from the progr
   - Started by: `other-window`.
   - Heard: no sound.
   - Said: 'Playing song.mp3', 'Text added to your message from another window, not sent', or NVDA reads the file that opened.
-  - In: axPreview, axMedia, axClaude, the hotkey apps.
+  - In: axPreview, axMedia, axChatCloud, the hotkey apps.
 
 ### Where the program stands
 
@@ -287,30 +287,30 @@ The steps of a turn with the program underneath: it is ready, it began to answer
   - Started by: `program`.
   - Heard: sound `Ready`.
   - Said: 'Ready'.
-  - In: axClaude and axTerminal.
+  - In: axChatCloud and axTerminal.
 - `responding`: Claude began its reply.
   - Started by: `program`.
   - Heard: sound `Responding`.
   - Said: 'Responding'.
-  - In: axClaude.
+  - In: axChatCloud.
   - Note: axTerminal has no such moment.
 - `working`: The program is working: Claude on a turn, a command running in the shell.
   - Started by: `program`.
   - Heard: sound `Music`.
   - Said: None; the status bar says working.
-  - In: axClaude and axTerminal.
+  - In: axChatCloud and axTerminal.
 - `turn-self-started`: The program began a turn by itself: work in the background ended and Claude Code took it up, with no message of yours.
   - Started by: `program`.
   - Heard: no sound.
   - Said: 'Claude goes on by itself'.
-  - In: axClaude.
+  - In: axChatCloud.
   - Note: Words only, by a switch of Options, Announcements; the working music has started just before them.
 - `turn-done`: The turn is over: Claude finished, a shell command finished, a program that an action of an axTask list ran ended without an error, the last file of axMedia's queue ended.
   - Started by: `program`.
   - Heard: sound `Done`.
   - Said: 'Done'; in axTerminal also 'Failed' or 'Failed, exit code 2'; in axMedia 'End of queue'; in axTask the action's name and 'done'.
-  - In: axClaude, axTerminal, axMedia, axTask.
-  - Note: A shell command that failed plays the same sound as one that worked. axMedia's sound has no switch. The call in MainForm.PutAway.cs, for a turn ending while axClaude is put away, is switched off in code.
+  - In: axChatCloud, axTerminal, axMedia, axTask.
+  - Note: A shell command that failed plays the same sound as one that worked. axMedia's sound has no switch. The call in MainForm.PutAway.cs, for a turn ending while axChatCloud is put away, is switched off in code.
 - `next-track`: The next file of the queue started playing.
   - Started by: `program`.
   - Heard: no sound.
@@ -320,7 +320,7 @@ The steps of a turn with the program underneath: it is ready, it began to answer
   - Started by: `program`.
   - Heard: no sound.
   - Said: 'Claude stopped', 'The shell ended', 'server stopped (exit code 1)'.
-  - In: axClaude, axTerminal, axMCP.
+  - In: axChatCloud, axTerminal, axMCP.
   - Note: No sound today, although it ends everything the turn sounds announce.
 
 ### Something asks you
@@ -331,13 +331,13 @@ Something wants an answer or your attention, and you did not start it at that mo
   - Started by: `program`.
   - Heard: sound `Notice` or `Question`.
   - Said: The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'.
-  - In: axClaude and axTerminal.
-  - Note: Two sounds for one thing. Notice (the trill) when axClaude shows the question as a list in the window. Question (two notes) when it cannot be shown as a list, and for axTerminal's guess that a program asks.
+  - In: axChatCloud and axTerminal.
+  - Note: Two sounds for one thing. Notice (the trill) when axChatCloud shows the question as a list in the window. Question (two notes) when it cannot be shown as a list, and for axTerminal's guess that a program asks.
 - `question-closed`: The program took its question back by itself.
   - Started by: `program`.
   - Heard: no sound.
   - Said: 'Question closed'.
-  - In: axClaude.
+  - In: axChatCloud.
 - `ai-asks-to-run`: An AI tool asks to run a command of this window that acts outside the window.
   - Started by: `ai-tool`.
   - Heard: sound `Offer`.
@@ -349,7 +349,7 @@ Something wants an answer or your attention, and you did not start it at that mo
   - Heard: sound `Notice`.
   - Said: The notice's own text. Enter, Escape and the other keys that answer it are held for a second after it shows, and again for a second after you come back to it, so that a key already on its way answers nothing.
   - In: Every window.
-  - Note: The sound can be switched off only in axClaude and axTerminal (with their chimes). In those two windows the settings notes are a line of the conversation and make no sound.
+  - Note: The sound can be switched off only in axChatCloud and axTerminal (with their chimes). In those two windows the settings notes are a line of the conversation and make no sound.
 - `late-notice`: A notice that comes some time after your command, when its work is finished: 'Claude says', 'x is installed', 'Result of x', 'Report not sent', the unlock question after axPass locked itself.
   - Started by: `job`, `ai-help`, `timer`, `system`.
   - Heard: no sound.
@@ -360,7 +360,7 @@ Something wants an answer or your attention, and you did not start it at that mo
   - Started by: `program`.
   - Heard: sound `Alert`.
   - Said: Those of the event behind it; the taskbar button flashes.
-  - In: axClaude and axTerminal.
+  - In: axChatCloud and axTerminal.
   - Note: Off at first. When on, it takes the place of the done and question sounds, and plays even with the chimes off.
 
 ### Work that goes on behind
@@ -371,23 +371,23 @@ Work that runs while you do something else, and what is done on your behalf with
   - Started by: `program`.
   - Heard: sound `BackgroundStart`.
   - Said: 'Agent started: the description', when Say background work is on.
-  - In: axClaude.
+  - In: axChatCloud.
 - `background-running`: Work is still running in the background.
   - Started by: `timer`.
   - Heard: sound `BackgroundChord`.
   - Said: None; the status bar counts what runs.
-  - In: axClaude.
+  - In: axChatCloud.
 - `background-finished`: Work in the background finished.
   - Started by: `program`.
   - Heard: sound `BackgroundFinish`.
   - Said: 'The description finished', when Say background work is on.
-  - In: axClaude.
+  - In: axChatCloud.
 - `job-finished`: Work of axKit's own that you started a while ago ended: a copy, a push, an install, a report sent, a server started, a workflow run, a picture's text read.
   - Started by: `job`, `program`.
   - Heard: no sound.
   - Said: The result: 'Pasted 3 items', 'Pushed', 'Git is installed', 'Sent, report 12', 'Text read: 40'. A failure is 'Failed: the reason' or an error notice.
   - In: axFile, axGIT, axPass, axMCP, axAutomate, axPreview, the updater, the report sender.
-  - Note: No sound for the end of any work outside axClaude.
+  - Note: No sound for the end of any work outside axChatCloud.
 - `ai-ran`: An AI tool ran a command of this window or added a task.
   - Started by: `ai-tool`.
   - Heard: sound `Notice`.
@@ -415,16 +415,16 @@ A window opening, coming back, or changing how its keys work.
   - Said: NVDA reads the title and the focus; what the window had to say before it was in front follows as one sentence.
   - In: Every window.
   - Note: No sound today. docs/axKit/earcons.md proposes a short sound of each app's own, and one for the start of axKit.
-- `brought-up`: A hotkey brought axClaude's window back while the message field still held unsent text.
+- `brought-up`: A hotkey brought axChatCloud's window back while the message field still held unsent text.
   - Started by: `hotkey`, `other-window`.
   - Heard: sound `Recall`.
   - Said: 'Unsent message in the field'.
-  - In: axClaude.
+  - In: axChatCloud.
   - Note: The recall sound has a second meaning here; its first is a command come back from the history.
 - `start-note`: The window had something to tell at its start: a remembered folder on the network was not opened, no project folder is chosen.
   - Started by: `job`.
   - Heard: no sound.
-  - Said: The note, said when the window comes to the front, or a line of the conversation in axClaude and axTerminal.
+  - Said: The note, said when the window comes to the front, or a line of the conversation in axChatCloud and axTerminal.
   - In: Every window.
 
 ## 4. The sounds
@@ -435,12 +435,12 @@ Tiny and struck, over within a few hundredths of a second, never a held note. Ti
 
 - `Click`: A typewriter strike: a burst of noise over a 1500 Hz tone, 10 ms.
   - Chosen: The sound of 1.3.0, which the maintainer likes; softer ones tried in 2.4.0 went unheard under speech.
-  - Switch: Options, Sounds, Ticks for new lines, in axClaude and axTerminal.
+  - Switch: Options, Sounds, Ticks for new lines, in axChatCloud and axTerminal.
   - The sound of: `line`.
   - Played from 2 files: AxChatCloud/MainForm.Model.cs, AxTerminal/TerminalForm.Model.cs.
 - `Tool`: A tiny mouth pop, 30 ms, a round tone falling from 700 towards 300 Hz.
   - Chosen: By ear, 2026-11-15, the first of three pops.
-  - Switch: Options, Sounds, Ticks for new lines and tool calls, in axClaude.
+  - Switch: Options, Sounds, Ticks for new lines and tool calls, in axChatCloud.
   - The sound of: `tool-call`.
   - Played from 1 file: AxChatCloud/MainForm.Model.cs.
 
@@ -510,22 +510,22 @@ One to three smooth notes at an even pace. Rising opens, falling closes.
 
 - `Ready`: One high note, C6.
   - Chosen: From the first versions. Not chosen from candidates.
-  - Switch: Options, Sounds, Chimes, in axClaude and axTerminal.
+  - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal.
   - The sound of: `ready`.
   - Played from 3 files: AxChatCloud/MainForm.Model.cs, AxChatLocal/ChatForm.cs, AxTerminal/TerminalForm.Model.cs.
 - `Sent`: One low note, A4.
   - Chosen: From the first versions. Not chosen from candidates.
-  - Switch: Options, Sounds, Chimes, in axClaude and axTerminal.
+  - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal.
   - The sound of: `sent`.
   - Played from 4 files: AxChatCloud/MainForm.Area.cs, AxChatCloud/MainForm.Input.cs, AxChatLocal/ChatForm.cs, AxTerminal/TerminalForm.Input.cs.
 - `Responding`: C5, E5, up to a held G5.
   - Chosen: From the first versions. Not chosen from candidates.
-  - Switch: Options, Sounds, Chimes, in axClaude.
+  - Switch: Options, Sounds, Chimes, in axChatCloud.
   - The sound of: `responding`.
   - Played from 2 files: AxChatCloud/MainForm.cs, AxChatLocal/ChatForm.cs.
 - `Done`: G5, E5, down to a held C5.
   - Chosen: From the first versions. Not chosen from candidates.
-  - Switch: Options, Sounds, Chimes, in axClaude and axTerminal. No switch in axMedia.
+  - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in axMedia.
   - The sound of: `turn-done`.
   - Played from 5 files: AxChatCloud/MainForm.PutAway.cs, AxChatLocal/ChatForm.cs, AxKit.Forms/ConsoleForm.Signals.cs, AxMedia/MediaForm.Player.cs, AxTask/TaskForm.Actions.cs.
 
@@ -535,12 +535,12 @@ Short figures on one or two notes. docs/axKit/earcons.md proposes to make these 
 
 - `Question`: The same note twice, E5.
   - Chosen: From the first versions. Not chosen from candidates.
-  - Switch: Options, Sounds, Chimes, in axClaude and axTerminal.
+  - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal.
   - The sound of: `program-asks`.
   - Played from 1 file: AxKit.Forms/ConsoleForm.Signals.cs.
 - `Notice`: A quick trill, C6 and E6 twice.
   - Chosen: Not chosen from candidates. The earcons proposal retires it for the knocks.
-  - Switch: Options, Sounds, Chimes, in axClaude and axTerminal. No switch in the other windows.
+  - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows.
   - The sound of: `failed`, `program-asks`, `notice-by-itself`, `ai-ran`.
   - Played from 6 files: AxChatCloud/MainForm.Area.cs, AxChatLocal/ChatForm.cs, AxChatLocal/ChatForm.Server.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxTask/TaskForm.Actions.cs.
 
@@ -550,7 +550,7 @@ An alarm and not a chime, the loudest class, and the only one that glides. Decid
 
 - `Offer`: Five swoops falling from 2400 to 900 Hz, 400 ms in all.
   - Chosen: By ear, 2026-11-13, played one by one.
-  - Switch: Options, Sounds, Chimes, in axClaude and axTerminal. No switch in the other windows; the words are said either way.
+  - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows; the words are said either way.
   - The sound of: `ai-asks-to-run`.
   - Played from 2 files: AxChatCloud/MainForm.Mcp.cs, AxKit.Forms/AxKitForm.Mcp.cs.
 
@@ -570,22 +570,22 @@ Not a signal of a moment: sound that tells you something is still going on, soft
 
 - `Music`: Four slow soft chords with a faint ping in each, 14 seconds, looping without a seam.
   - Chosen: Made to the maintainer's description, 2026-11-15: gentler, like the lift of a building of the future.
-  - Switch: Options, Sounds, Background music, or Ctrl+M, in axClaude and axTerminal. Off at first.
+  - Switch: Options, Sounds, Background music, or Ctrl+M, in axChatCloud and axTerminal. Off at first.
   - The sound of: `working`.
   - Played from 2 files: AxChatLocal/ChatForm.cs, AxKit.Forms/ConsoleForm.Signals.cs.
 - `BackgroundStart`: Three quick bell notes rising, with a sparkle.
   - Chosen: By ear, 2026-11-15: what arrives rises.
-  - Switch: Options, Background work, Play a sound when background work starts and ends, in axClaude.
+  - Switch: Options, Background work, Play a sound when background work starts and ends, in axChatCloud.
   - The sound of: `background-started`.
   - Played from 1 file: AxChatCloud/MainForm.Background.cs.
 - `BackgroundFinish`: Three quick bell notes falling, with a sparkle.
   - Chosen: By ear, 2026-11-15: what leaves falls.
-  - Switch: Options, Background work, Play a sound when background work starts and ends, in axClaude.
+  - Switch: Options, Background work, Play a sound when background work starts and ends, in axChatCloud.
   - The sound of: `background-finished`.
   - Played from 1 file: AxChatCloud/MainForm.Background.cs.
 - `BackgroundChord`: A slow soft chord with a long tail, one of four at random, with a tone more for each thing running.
   - Chosen: By ear, 2026-11-15.
-  - Switch: Options, Background work, Play a sound while background work runs, in axClaude; the pause between chords is chosen there too.
+  - Switch: Options, Background work, Play a sound while background work runs, in axChatCloud; the pause between chords is chosen there too.
   - The sound of: `background-running`.
   - Played from 1 file: AxChatCloud/MainForm.Background.cs.
 
@@ -672,7 +672,7 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - `landed`: no sound.
   - `said`: no sound.
   - `done`: no sound.
-  - Note: Escape in axClaude's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program.
+  - Note: Escape in axChatCloud's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program.
 - `delete`, Delete, Ctrl+Delete and Ctrl+Shift+Delete: remove.
   - `asked`: no sound.
   - `done`: no sound.
@@ -716,7 +716,7 @@ Every kind of event that has words or a change on the screen and no sound of its
 - What came of your own command:
   - `typed`: You typed a character into a field.
   - `landed`: The key or command moved you, and there is something there.
-  - `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in axClaude, a slash command Claude Code has only in its interactive mode, typed as a message over the stream.
+  - `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in axChatCloud, a slash command Claude Code has only in its interactive mode, typed as a message over the stream.
   - `said`: A command that only tells you something said it: the status, the line number, the current folder.
   - `question-read-again`: The question the program asks was read again: you typed a character in its list of answers (any but Space, which ticks an answer), or pressed the key that reads it again.
   - `changed`: A setting or a state of the window changed.

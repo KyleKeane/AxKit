@@ -45,7 +45,7 @@ internal sealed partial class MainForm
 
     /// <summary>
     /// The program that keeps this window asked it to end and it stayed (the user kept it): from now a close closes,
-    /// as in any axClaude window, since nothing may be left to bring a hidden window back. A "show" or a "message"
+    /// as in any axChatCloud window, since nothing may be left to bring a hidden window back. A "show" or a "message"
     /// says the keeper is there again.
     /// </summary>
     private bool _keeperLeft;
@@ -244,7 +244,7 @@ internal sealed partial class MainForm
     /// (Claude idle, no work in the background, nothing typed, no AI tool's request waiting, no notice) closes at once.
     /// Any other is brought up and asks: FR-1.7's question while Claude works, waits for an answer or runs something
     /// in the background; a question of its own for a message typed and not sent or a command an AI tool asked to run, not answered.
-    /// Kept, the window stays on view and closes from then on as any axClaude window does.
+    /// Kept, the window stays on view and closes from then on as any axChatCloud window does.
     /// </summary>
     private void EndRequested()
     {

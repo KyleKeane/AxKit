@@ -488,7 +488,7 @@ internal sealed class AutomationChannel : IMessageFilter
     /// <summary>The NVDA tier (docs/axKit/automation.md, tier 3): the window to the front, so that NVDA follows it and the keyboard reaches it; only on the user's desktop, at the user's word.</summary>
     private object Activate()
     {
-        // A window put away stays put away: only its own program's hand-over brings it up (axClaude FR-9.6).
+        // A window put away stays put away: only its own program's hand-over brings it up (axChatCloud FR-9.6).
         if (_form.PutAway)
         {
             return new { ok = false };

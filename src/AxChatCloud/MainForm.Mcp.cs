@@ -6,7 +6,7 @@ using AxKit.Forms;
 namespace AxChatCloud;
 
 /// <summary>
-/// axClaude's part of the AI tools (docs/axKit/mcp.md MC-7.3): an AI tool's request to run a command of this window
+/// axChatCloud's part of the AI tools (docs/axKit/mcp.md MC-7.3): an AI tool's request to run a command of this window
 /// waits until the window shows nothing else; then it is a question in the control area, as Claude's own questions
 /// are, so that the conversation stays there to read.
 /// </summary>

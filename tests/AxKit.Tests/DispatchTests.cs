@@ -100,7 +100,7 @@ public sealed class DispatchTests
         Assert.Equal(Dispatch.AxDown, launch.App);
         Assert.Equal(["notes.md"], launch.Arguments);
 
-        // axGIT is always named by its verb: a folder alone still means axClaude (docs/axGIT/SPEC.md AG-1.1).
+        // axGIT is always named by its verb: a folder alone still means axChatCloud (docs/axGIT/SPEC.md AG-1.1).
         launch = Dispatch.Decide(["git", Folder]);
         Assert.Equal(Dispatch.AxGit, launch.App);
         Assert.Equal([Folder], launch.Arguments);
@@ -224,7 +224,7 @@ public sealed class DispatchTests
     }
 
     /// <summary>
-    /// AX-1.4, AX-1.1a: the listing names the present verbs alone; each app's former names apart from its present one
+    /// AX-1.4, AX-1.1a: the listing names the present verbs alone; each app's former names
     /// (formerNames, the Start menu entries the installer removes) and of those the ones whose row keeps a command
     /// (formerCommands, the installer's commands and the package's aliases): axDescribe's Start entry goes, and no
     /// command of it comes back.
@@ -242,16 +242,17 @@ public sealed class DispatchTests
         Assert.Empty(NamesIn(down, "formerNames"));
         Assert.Empty(NamesIn(down, "formerCommands"));
 
-        // A former name that is still the app's present name (axClaude's, until its shown name changes) is no second command.
+        // No former name is the app's present name, so no command is written twice.
         foreach (var app in Dispatch.Apps)
         {
             Assert.DoesNotContain(Dispatch.FormerNamesOf(app), name => string.Equals(name, app.Name, StringComparison.OrdinalIgnoreCase));
             Assert.All(Dispatch.FormerCommandsOf(app), name => Assert.Contains(name, Dispatch.FormerNamesOf(app)));
         }
 
-        // Both states until the shown name changes (step 3 pins the second): nothing while the app is still called axClaude.
+        // axChatCloud, called axClaude until 2026-12-05: the old name's Start entry goes and its command stays.
         var chatCloud = Dispatch.Of(Dispatch.AxChatCloud);
-        string[] expected = chatCloud.Name == "axClaude" ? [] : ["axClaude"];
+        Assert.Equal("axChatCloud", chatCloud.Name);
+        string[] expected = ["axClaude"];
         var entry = listing.Single(node => (string)node!["verb"]! == Dispatch.AxChatCloud)!;
         Assert.Equal(expected, Dispatch.FormerNamesOf(chatCloud));
         Assert.Equal(expected, Dispatch.FormerCommandsOf(chatCloud));
@@ -267,6 +268,10 @@ public sealed class DispatchTests
         Assert.Contains("AxKit claude [<folder>] ...  the same: the verb before, which still works", Dispatch.Usage);
         Assert.Contains("the same as AxKit chatcloud <folder>", Dispatch.Usage);
         Assert.Contains("Usage: AxKit [chatcloud|", Dispatch.Usage);
+        // The installed console command follows the name; the one before still works (the second look at the rename, for step 3, point 6).
+        Assert.Contains("The installed console commands axkit, axChatCloud, ", Dispatch.Usage);
+        Assert.Contains("axclaude, the command before axChatCloud, still stands for AxKit chatcloud.", Dispatch.Usage);
+        Assert.DoesNotContain("axClaude", Dispatch.Usage);
     }
 
     [Fact]
@@ -365,7 +370,7 @@ public sealed class DispatchTests
         Assert.Equal(Dispatch.AxJSON, Dispatch.Decide(["json", "x.json"]).App);
         Assert.Equal(["x.json"], Dispatch.Decide(["JSON", "x.json"]).Arguments);
         Assert.Contains("AxKit json", Dispatch.Usage);
-        Assert.Equal(["axStart", "axFile", "axClip", "axTemplate", "axDown", "axJSON", "axPreview", "axMedia", "axTask", "axCalc", "axProcess", "axAutomate", "axTerminal", "axGIT", "axPass", "axClaude", "axChatLocal", "axHelp", "axMCP"], Dispatch.Apps.Select(a => a.Name));
+        Assert.Equal(["axStart", "axFile", "axClip", "axTemplate", "axDown", "axJSON", "axPreview", "axMedia", "axTask", "axCalc", "axProcess", "axAutomate", "axTerminal", "axGIT", "axPass", "axChatCloud", "axChatLocal", "axHelp", "axMCP"], Dispatch.Apps.Select(a => a.Name));
     }
 
     [Fact]
@@ -464,9 +469,9 @@ public sealed class DispatchTests
         }
 
         Assert.Equal(
-            ["axTerminal", "axGIT", "axPass", "axClaude", "axChatLocal", "axHelp", "axMCP"],
+            ["axTerminal", "axGIT", "axPass", "axChatCloud", "axChatLocal", "axHelp", "axMCP"],
             Dispatch.Apps.Where(app => app.IsAccessLayer).Select(app => app.Name));
-        Assert.Equal(["axClaude", "axChatLocal"], Dispatch.Apps.Where(app => app.Group == AppGroup.Ai).Select(app => app.Name));
+        Assert.Equal(["axChatCloud", "axChatLocal"], Dispatch.Apps.Where(app => app.Group == AppGroup.Ai).Select(app => app.Name));
         Assert.Equal(AppGroup.Utilities, Enum.GetValues<AppGroup>().Max());
     }
 
@@ -488,7 +493,7 @@ public sealed class DispatchTests
     [Fact]
     public void Show_in_offers_the_folder_apps()
     {
-        Assert.Equal(["axFile", "axTerminal", "axGIT", "axClaude"], Dispatch.Apps.Where(app => app.ShowIn).Select(app => app.Name));
+        Assert.Equal(["axFile", "axTerminal", "axGIT", "axChatCloud"], Dispatch.Apps.Where(app => app.ShowIn).Select(app => app.Name));
         Assert.All(Dispatch.Apps.Where(app => app.ShowIn), app => Assert.NotEqual(Opens.Files, app.Opens));
     }
 }

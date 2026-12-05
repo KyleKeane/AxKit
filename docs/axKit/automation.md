@@ -9,7 +9,7 @@ Three tiers, each usable alone.
 
 ## 1. Claude sessions without windows: `tools/ClaudeProbe stream`
 
-Claude Code's non-interactive stream, which axClaude reads, is measured without windows by `tools/ClaudeProbe stream`
+Claude Code's non-interactive stream, which axChatCloud reads, is measured without windows by `tools/ClaudeProbe stream`
 (`commands.md`; its `README.md`): a set of cases played against the installed Claude Code, each a process of its own.
 The model is chosen on Claude's command line (`--model haiku`), never with `/model`, which saves the choice as the
 user's default for every session.
@@ -192,7 +192,7 @@ including while the user works, because nothing takes the foreground.
   - `said`: what the window announced since the last `said`, each notification with its kind (interrupting or not),
     in order; the announcements are recorded where they are raised (`AxKitForm.Announce`).
   - `state`: the title, the status bar's texts, whether a notice shows and its title, the control area's name, and
-    `visible`, false for a window hidden by its own close (axClaude FR-9.6), which `activate` leaves hidden; and
+    `visible`, false for a window hidden by its own close (axChatCloud FR-9.6), which `activate` leaves hidden; and
     (2026-11-26, `workflow-graph.md` WG-1.2, WG-1.3) `place`, the id of the place the focus is in (`axCalc.field`,
     from the window's places table; the place it was last in while something is over it), and `over`, what stands
     over it: `none`, `menu`, `dialog` (a Windows dialog), `palette`, `form`, `error`, `question` and `notice` (a
@@ -408,7 +408,7 @@ every file. That a kept trace is what a window says today is the window runs' ch
 
 The NVDA test plans of axDown, axJSON, axPreview, axFile, axGIT, axTerminal, axMedia and axProcess (2026-10-24; the services only read, never started or stopped, since a run with administrator rights would do it for real) are scripts in
 `tests/scripts/<app>`, one per section of the plan. Every app of the bundle has its folder there now
-(`docs/axKit/apps.md` gives each one's count), axClaude among them, whose scripts with a live Claude Code run on
+(`docs/axKit/apps.md` gives each one's count), axChatCloud among them, whose scripts with a live Claude Code run on
 Haiku. Every step a script cannot drive is a `#` line naming the plan step and why. What stays manual, for now:
 
 - The menu bar and context menus opened with Alt, F10 or Shift+F10: menu mode needs the foreground; `menu` runs the
@@ -430,7 +430,7 @@ Claude's first seconds. They also found plan steps the apps had outgrown, correc
 
 ### The stand-in of Claude Code
 
-For axClaude's scripts: a mode of the runner itself, `tools/AxAutomate/StreamStandIn.cs`, whose header is its manual,
+For axChatCloud's scripts: a mode of the runner itself, `tools/AxAutomate/StreamStandIn.cs`, whose header is its manual,
 which plays a recording of Claude Code's stream to the window (below, "The stand-in of the stream"). It needs no
 Claude Code, no network and no model.
 
@@ -443,19 +443,19 @@ Claude Code, no network and no model.
   `# Needs:` line names nothing live (`ScriptReader.IsLive`; `PlayOptions.Live`, `Run.RealClaude`) puts its own folder
   into `AXKIT_NO_REAL_CLAUDE` for every process it starts: its windows, the cmd.exe of a `run` step, the AI tools'
   broker. Unlike the run's secret the variable stays in the environment, so whatever those start inherits it. While
-  it is set, Claude Code's one launcher (`ClaudeCodeProgram.LineFor`, which axClaude's session and version, the
+  it is set, Claude Code's one launcher (`ClaudeCodeProgram.LineFor`, which axChatCloud's session and version, the
   stream, AI help and the AI tools' registration all go through) starts no program outside that folder: the window
   says "Claude Code was not started: this window is part of a test run that is not live, which starts only the
   stand-in of Claude Code in the run's folder, never the real program.", the log holds it as an error, and the run
   fails at the step during which it came (`Run.ClaudeRefused` reads what each log gained after every step; no
-  `allow` excuses it). A bare `start` or `launch`, `AxKit.exe` with no arguments, is axClaude over the real program:
+  `allow` excuses it). A bare `start` or `launch`, `AxKit.exe` with no arguments, is axChatCloud over the real program:
   stopped by the same guard. A guard the runner inherited is never lifted or moved, so a live workflow played in a
   run's axAutomate window stays under it. axAutomate's window plays a workflow live only when its `# Needs:` line
-  says so. Beside the guard, `StandInStartTests` reads every script that is not live: a start of axClaude without
+  says so. Beside the guard, `StandInStartTests` reads every script that is not live: a start of axChatCloud without
   `--claude`, and a `run` step that names Claude Code or axKit as a program (the words split as cmd.exe runs them,
   quoted commands, carets, a path's file name without its extension, npm's package, and the text of a file the
   script wrote), fail the build before a run.
-- **The stand-in of the stream** (`docs/axClaude/stream-mode.md` SM-10.2; `tools/AxAutomate/StreamStandIn.cs`,
+- **The stand-in of the stream** (`docs/axChatCloud/stream-mode.md` SM-10.2; `tools/AxAutomate/StreamStandIn.cs`,
   whose header is its manual): the stand-in is a process of lines, as Claude Code is with its stream options. A
   script's `claude.cmd` is `@"%AXKIT_STANDIN%" standin --stream <case> %*`. With `--session <record>` after the case, the stand-in first writes
   `tests/fixtures/records/<record>.jsonl` as its conversation's session file where Claude Code keeps it, under a
@@ -476,7 +476,7 @@ Claude Code, no network and no model.
   Code's line sends the message back, and the name the window gave a request where the recording answers it. A
   request the recording does not have, the first request of every start among them, is answered as Claude Code
   answers it; the first request's answer lists some of the slash commands Claude Code 2.1.332 listed (since
-  2026-11-26, docs/axClaude/stream-mode.md SM-5.8), `/help` not among them. Where the recording's Claude Code asked its permission tool, the stand-in starts the one server of
+  2026-11-26, docs/axChatCloud/stream-mode.md SM-5.8), `/help` not among them. Where the recording's Claude Code asked its permission tool, the stand-in starts the one server of
   the `--mcp-config` file the window named, which is `AxKit.exe ask` of the run's own build, and asks it, as Claude
   Code does; so the question reaches the window's own pipe, and the script answers it in the control area. The
   lines that follow in the recording are those of the recorded answer, so a script answers as the recording did
@@ -485,7 +485,7 @@ Claude Code, no network and no model.
   what the window answered (`run findstr /c:"the window's answer was allow" <folder>\stream-standin.log`). Every
   such script first answers the folder's question (`expect said Start Claude Code in this folder?`, `wait 1500`,
   `keys tab`, `keys enter`), and waits 1500 ms before it answers a question the user did not cause, as a notice's
-  keys are held that long. `tests/scripts/axClaude/37` to `43` are the scripts. Since 2026-11-27 the same second
+  keys are held that long. `tests/scripts/axChatCloud/37` to `43` are the scripts. Since 2026-11-27 the same second
   runs each time the focus reaches such a question or notice (bundle AX-6.4, rule 4): a script waits a second
   before a key that answers after the focus came to a question's list from the conversation, after a notice over
   it closed, and in the message field after a question closed and gave the focus back.
@@ -536,7 +536,7 @@ the launcher must leave out (`tools/AxAutomate/LlamaStandInRun.cs`).
 An app's core set is the few goals that must work every day, each held by a `# Goal:` of a window script that ends at
 rest: the program ready, the focus in the field where the user types, and a message that goes and is answered. The
 file is `docs/axKit/core-set.json`: for each app that has a set, each goal's words, its script, the title of the goal
-that holds it, and whether the script is live (needs the real program). Only apps that have a set are named; axClaude
+that holds it, and whether the script is live (needs the real program). Only apps that have a set are named; axChatCloud
 has one, over the stream: its goals over the stand-in, and the same goals against Claude Code itself in one live
 script. `CoreSetTests` fails when a goal or a script the file names is missing, or a script's `# Needs:` line says
 otherwise than its `live`. `tools\upstream.ps1 -Verify` runs an app's core set, after the program's unit tests, in
@@ -652,7 +652,7 @@ foreground reached between scripts); and the navigation keys go with the extende
 without it Home, End, the arrows and the page keys are the numeric keypad's, which NVDA keeps for its review cursor.
 A `start`, `use` or `adopt` brings its window to the front and waits until NVDA has finished reading it: NVDA reads a
 window that comes up whole, and ignores what a window behind another program's announces, so a script's second
-window must be `use`d before its steps. `-Skip axClaude` leaves out the slowest app, whose replies need the network.
+window must be `use`d before its steps. `-Skip axChatCloud` leaves out the slowest app, whose replies need the network.
 
 What a step that the window passed and NVDA failed ("|| NVDA did not speak it") has meant so far, in this order of
 likelihood: two notifications raised back to back, of which NVDA drops the second (axTerminal's "Done" after the
@@ -761,7 +761,7 @@ in daily work. The upstream watch lets the assistant notice first. It has no sid
   versions.
 - **Where `-Verify` writes** (2026-11-27): with changes not committed in the working tree the checks run in a clean
   copy of the last commit, removed afterwards; the record and the probe's shape file,
-  `docs/axClaude/stream-shape.json`, are written into this checkout, never into the copy, where the shape file went
+  `docs/axChatCloud/stream-shape.json`, are written into this checkout, never into the copy, where the shape file went
   with the copy until then.
 
 Windows' own programs change with Windows' monthly updates, so Command Prompt and Windows PowerShell are "changed"

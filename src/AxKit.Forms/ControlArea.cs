@@ -15,14 +15,14 @@ namespace AxKit.Forms;
 /// for the keys that answer, whoever shows the control:
 /// 1. One hold for each control, new with the control. For a moment after a control appears (a second) its
 ///    answering keys do nothing: they were meant for the message field or for the question before. After its own
-///    answer goes, the window lengthens that same control's hold (<see cref="Hold"/>; three seconds in axClaude), so
+///    answer goes, the window lengthens that same control's hold (<see cref="Hold"/>; three seconds in axChatCloud), so
 ///    that a second Enter does not send the answer twice. The control shown next starts with a hold of its own and
 ///    inherits nothing: what protects it is its own moment, and what was left of the answer's seconds only kept the
 ///    user waiting at a list they had already heard. A hold is never shortened and nothing ends one early. Every
 ///    control holds so, whatever came before it; the one exception is a control the user opened with a command of
 ///    their own a moment ago (Go to line, the recent commands), whose caller says <c>hold: false</c> in those words,
 ///    and <c>ControlAreaHoldTests</c> lists the callers that may. A window that shows a question for a program
-///    (axClaude) never passes anything but <c>hold: true</c>: that the user answered a moment ago does not make the
+///    (axChatCloud) never passes anything but <c>hold: true</c>: that the user answered a moment ago does not make the
 ///    next question heard.
 /// 2. The hold counts again from when the focus arrives (<see cref="FocusArrived"/>). A control shown with
 ///    <c>hold: true</c> starts its moment when it is shown and again each time it gets the focus, whoever moved it:
@@ -109,7 +109,7 @@ public sealed class ControlArea : Panel
     /// ago (the class's summary): the list then ignores the answering keys for a moment after it is shown and after
     /// the focus comes to it. A plain letter goes to <paramref name="letter"/> first, when given: true takes the key
     /// (a screen's own key such as d to discard, from anywhere in the list), false leaves it to the list's jump to the
-    /// item that starts with it. With <paramref name="typed"/> (axClaude's question, D33, 2026-11-26) every typed
+    /// item that starts with it. With <paramref name="typed"/> (axChatCloud's question, D33, 2026-11-26) every typed
     /// character but Space (a letter, a digit, a punctuation mark) calls it in place of the list's jump: nothing
     /// jumps to an item by typing then, not even an answer's own key (a number, <c>y</c>, <c>n</c>; the maintainer's
     /// word of 2026-11-26, "every key reads the question"), and the digits of <see cref="ListKeys"/> are off; Page Up,
@@ -532,7 +532,7 @@ public sealed class ControlArea : Panel
     {
         // Enter and Escape reach the control's KeyDown rather than the window's default and cancel buttons. Only the
         // plain keys (KeyData, not KeyCode): with a modifier they belong to the window, which skips ProcessCmdKey for
-        // an input key (a window's key with Escape or Enter in it, such as axClaude's Ctrl+Shift+Enter, must stay a command from anywhere).
+        // an input key (a window's key with Escape or Enter in it, such as axChatCloud's Ctrl+Shift+Enter, must stay a command from anywhere).
         control.PreviewKeyDown += (_, e) => e.IsInputKey |= e.KeyData is Keys.Enter or Keys.Escape;
         control.GotFocus += (_, _) => FocusArrived(control);
         var old = Current;
@@ -550,7 +550,7 @@ public sealed class ControlArea : Panel
     /// the way. The control gets a hold of its own: with <paramref name="hold"/> its answering keys do nothing for
     /// the hold's moment from now, and again from when the focus comes to it (<see cref="FocusArrived"/>); without,
     /// it starts with none and the focus starts none. (Until 2026-11-27 the area had one hold, which a control shown
-    /// without one cleared; axClaude showed the question after an answer so, and a doubled Enter answered it unheard:
+    /// without one cleared; axChatCloud showed the question after an answer so, and a doubled Enter answered it unheard:
     /// the class's summary.)
     /// </summary>
     private void Finish(Control control, Control? old, bool focus, bool hold)

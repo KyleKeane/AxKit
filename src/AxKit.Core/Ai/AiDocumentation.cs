@@ -93,7 +93,7 @@ public static class AiDocumentation
         instructions for Claude belong in CLAUDE.md, in the folder above.
 
         The folder documentation in this working folder holds axKit's own guides. index.md there lists them: axKit.md
-        is the guide of axKit as a whole, and each app has one file under its name (axFile.md, axClaude.md).
+        is the guide of axKit as a whole, and each app has one file under its name (axFile.md, axChatCloud.md).
 
         For a question about axKit or one of its apps (what an app does, a key, a menu, a setting, how to do
         something in a window), read documentation/index.md and the guide that fits with your Read tool before you

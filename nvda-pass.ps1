@@ -26,7 +26,7 @@
   .\nvda-pass.ps1                 # every app's scripts and the NVDA-only scripts
   .\nvda-pass.ps1 axCalc          # tests\scripts\axCalc, and the NVDA-only scripts whose names start with axcalc
   .\nvda-pass.ps1 -NoBuild axDown # the last build again
-  .\nvda-pass.ps1 -Skip axClaude  # every app but axClaude
+  .\nvda-pass.ps1 -Skip axChatCloud  # every app but axChatCloud
   .\nvda-pass.ps1 -Only '*-stream-*', 'axMedia\03-playing.txt'   # only these scripts, heard again after a repair
   .\nvda-pass.ps1 axCalc -Inventory off                          # without the comparison with the command inventory
 #>
@@ -35,7 +35,7 @@ param(
     # One app, by its folder name under tests\scripts (axCalc, axDown, ...); empty for all.
     [Parameter(Position = 0)]
     [string]$App = '',
-    # Apps left out of a run of all, by folder name (axClaude: slow, and its replies need the network).
+    # Apps left out of a run of all, by folder name (axChatCloud: slow, and its replies need the network).
     [string[]]$Skip = @(),
     # Reuse the last build in %TEMP%\axkit-nvda.
     [switch]$NoBuild,
@@ -154,7 +154,7 @@ Get-ChildItem (Join-Path $root 'tests\nvda-scripts') -Filter *.txt |
 
 # -Only: of what was gathered, the scripts that match no pattern are taken away again. A script is a file the runner
 # would play and enter in the record: a .txt file with its "# Workflow:" line, or a workflow file. The other files of
-# a folder stay (message.txt beside axClaude's scripts is what one of them sends), for the scripts that read them.
+# a folder stay (message.txt beside axChatCloud's scripts is what one of them sends), for the scripts that read them.
 if ($Only.Count -gt 0) {
     $kept = 0
     foreach ($file in @(Get-ChildItem $scripts -Recurse -File)) {

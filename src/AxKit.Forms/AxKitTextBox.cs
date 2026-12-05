@@ -6,7 +6,7 @@ namespace AxKit.Forms;
 /// <summary>
 /// The edit control of every app (docs/axKit/SPEC.md AX-8.9, 2026-11-09): a <see cref="TextBox"/> with what every
 /// field of the bundle had been given one by one, so that a new field gets it by being made and nothing else.
-/// No length cap (the control's own 32 767 characters cut a long paste short, axClaude FR-2.1); and in a multi-line
+/// No length cap (the control's own 32 767 characters cut a long paste short, axChatCloud FR-2.1); and in a multi-line
 /// control the bundle's page, line, paragraph and new line keys (<see cref="EditKeys"/>, AX-8.2, AX-8.19), after the
 /// window's own handlers, so that a window's key on the same stroke comes first (axTerminal's Ctrl+Up is its history)
 /// and the shared keys act where nothing else did. Word wrap stays the control's (on); the editors alone take it from
@@ -140,7 +140,7 @@ public class AxKitTextBox : TextBox
         if (_beforeEnter is not null && e.SuppressKeyPress)
         {
             // The window's own handler put the line break in itself (the report's Shift+Enter) or used Enter for
-            // something else (axClaude's send): no character follows, so the check is now.
+            // something else (axChatCloud's send): no character follows, so the check is now.
             SayIfLineBreakTyped();
         }
 

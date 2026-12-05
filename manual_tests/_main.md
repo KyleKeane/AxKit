@@ -19,7 +19,7 @@ Git ignores everything the script makes, so a test pass never changes the reposi
 - `axJSON`: a valid file, a broken file, a one-line file to format, a formatted file.
 - `axGIT`: a scratch repository with history, a second branch, changes of every kind and its own local remote; a folder that is not a repository.
 - `axTerminal`: a start folder with a subfolder and small scripts: a question, many lines, a long run, a failure.
-- `axClaude`: a folder Claude has never seen, an empty folder, a project folder.
+- `axChatCloud`: a folder Claude has never seen, an empty folder, a project folder.
 - `axTask`: a folder of lists, as `prepare.ps1 axtask` makes it again.
 - `axPass`: a KeePass database made with KeePassXC's own tool (KeePassXC must be installed).
 
@@ -29,4 +29,4 @@ The sound files are made with Windows' own speech voice. Each one says what it i
 
 ## Order
 
-The apps are independent. A full pass before a release: axFile, then axMedia and axPreview (axFile hands over to both), then axDown, axJSON, axGIT, axTerminal, axClaude, axTask and axPass.
+The apps are independent. A full pass before a release: axFile, then axMedia and axPreview (axFile hands over to both), then axDown, axJSON, axGIT, axTerminal, axChatCloud, axTask and axPass.

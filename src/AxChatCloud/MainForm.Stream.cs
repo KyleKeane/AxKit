@@ -15,7 +15,7 @@ namespace AxChatCloud;
 
 internal sealed partial class MainForm
 {
-    // ---- the stream source (docs/axClaude/stream-mode.md SM-4, SM-9) ----
+    // ---- the stream source (docs/axChatCloud/stream-mode.md SM-4, SM-9) ----
     //
     // The window runs Claude Code as one process over pipes, its one source since 2026-12-04 (SM-9.1): no pseudo
     // console, no screen, no frames. Each line Claude Code writes is read down in Claude Code's one place for the
@@ -119,7 +119,7 @@ internal sealed partial class MainForm
     private static readonly TimeSpan SignInLimit = TimeSpan.FromMinutes(5);
 
     /// <summary>What the question to sign in says after the reminder of bundle AX-11.6.</summary>
-    private const string SignInWords = "Sign in to Claude Code runs Claude Code's own sign-in, which opens your browser. axClaude waits until it ends, at most five minutes; Escape stops waiting. If the browser shows a code to paste, sign in from a terminal instead, with the command claude auth login.";
+    private const string SignInWords = "Sign in to Claude Code runs Claude Code's own sign-in, which opens your browser. axChatCloud waits until it ends, at most five minutes; Escape stops waiting. If the browser shows a code to paste, sign in from a terminal instead, with the command claude auth login.";
 
     /// <summary>Whether Claude Code's sign-in has been checked after an error or an end in this run: once is enough.</summary>
     private bool _streamSignInOffered;
@@ -212,7 +212,7 @@ internal sealed partial class MainForm
         var stop = new CancellationTokenSource();
         _signingIn = stop;
         var waiting = new Notice("Signing in to Claude Code",
-            "Finish signing in in your browser. axClaude waits until Claude Code's sign-in ends, at most five minutes. Escape stops waiting.",
+            "Finish signing in in your browser. axChatCloud waits until Claude Code's sign-in ends, at most five minutes. Escape stops waiting.",
             [new OverlayChoice("&Stop waiting", stop.Cancel, IsDefault: true, IsCancel: true)]);
         ShowNotice(waiting);
         Log.Info("Stream: Claude Code's sign-in started");
@@ -688,7 +688,7 @@ internal sealed partial class MainForm
     }
 
     /// <summary>The name of the next request written to Claude Code, which its answer carries.</summary>
-    private string NextStreamRequest() => "axclaude-" + (++_streamRequest).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    private string NextStreamRequest() => "axchatcloud-" + (++_streamRequest).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     // ---- what the window sends over the stream (SM-5): one method for each of the window's ways to write ----
 
@@ -970,7 +970,7 @@ internal sealed partial class MainForm
     /// </summary>
     private void AskStreamTrust(string folder) =>
         ShowNotice(Notice.Ask("Start Claude Code in this folder?",
-            "Claude Code's own window asks before it works in a folder it has not seen. Over its stream it does not ask, so axClaude asks for it. "
+            "Claude Code's own window asks before it works in a folder it has not seen. Over its stream it does not ask, so axChatCloud asks for it. "
             + "A folder's own settings can name programs that Claude Code then runs by itself. "
             + $"Start Claude Code in {PathName.Of(folder)} only if you trust what is in that folder. Your yes is remembered for this folder; Session, Forget this folder's trust, takes it back.\n{folder}",
             "&Start Claude Code", () =>
@@ -1103,7 +1103,7 @@ internal sealed partial class MainForm
             // refused this tool call").
             Log.Info("Stream: a question of Claude Code's could not be read and was answered no");
             request.Answer(ClaudeCodeStream.DenyAnswer(AskRelay.NotReadWords));
-            _model.AddSystemLine("Claude Code asked for something axClaude could not read, so it was not allowed. You were not asked.");
+            _model.AddSystemLine("Claude Code asked for something axChatCloud could not read, so it was not allowed. You were not asked.");
             return;
         }
 
@@ -1388,7 +1388,7 @@ internal sealed class AskRequest(AskChannel source, byte[] question)
 }
 
 /// <summary>
-/// The window's end of the questions' pipe (docs/axClaude/stream-mode.md SM-7.3): one named pipe for one start of
+/// The window's end of the questions' pipe (docs/axChatCloud/stream-mode.md SM-7.3): one named pipe for one start of
 /// Claude Code over its stream, <c>AxKit-ask-&lt;user SID&gt;-&lt;random&gt;</c>, for the current user alone and
 /// never over the network. A connection is one question of <c>AxKit.exe ask</c>, which Claude Code started as its
 /// permission tool: the question's frame in (<see cref="HookFrame"/>; what is no frame is dropped), and the answer's
@@ -1520,7 +1520,7 @@ internal sealed class AskChannel
     /// One connection: the question's frame read within its time, the question posted to the window, and the answer
     /// written when it comes. The pipe's name is in the environment of everything Claude Code starts, so a command it
     /// runs can connect and put a question of its own to the user, as it could always start the relay itself with
-    /// that environment (docs/axClaude/stream-mode.md SM-7.3): the question is the user's to answer, and until
+    /// that environment (docs/axChatCloud/stream-mode.md SM-7.3): the question is the user's to answer, and until
     /// 2026-12-02 the other end had to be this same program file, which proved nothing more.
     /// </summary>
     private void Take(NamedPipeServerStream pipe)

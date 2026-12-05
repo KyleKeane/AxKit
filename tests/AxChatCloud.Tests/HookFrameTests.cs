@@ -4,7 +4,7 @@ using AxChatCloud.Core.Streaming;
 
 namespace AxChatCloud.Tests;
 
-/// <summary>The frame of one message on a pipe of axKit's own and the variable that names the pipe (docs/axClaude/stream-mode.md SM-7.3).</summary>
+/// <summary>The frame of one message on a pipe of axKit's own and the variable that names the pipe (docs/axChatCloud/stream-mode.md SM-7.3).</summary>
 public class HookFrameTests
 {
     private const string Sid = "S-1-5-21-1111111111-2222222222-3333333333-1001";

@@ -3,7 +3,7 @@ using AxChatCloud.Core.Record;
 namespace AxChatCloud.Core.Streaming;
 
 /// <summary>
-/// Which conversation a start of Claude Code takes up, and where its older part is read from (docs/axClaude/stream-mode.md
+/// Which conversation a start of Claude Code takes up, and where its older part is read from (docs/axChatCloud/stream-mode.md
 /// SM-8.1 to SM-8.3; stage 6). Measured with Claude Code 2.1.332 (section 13): a session is one file whichever source
 /// wrote it, and either source takes the other's up by its id (<c>--resume</c>) and appends to that same file; the
 /// stream writes nothing of the older conversation when it takes one up, where the screen draws it again; the

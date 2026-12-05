@@ -14,7 +14,7 @@ letter), and a `long.md` with headings and lines longer than the window.
 2. Right-click `plain.txt` in File Explorer: the "Open with axKit" submenu lists axDown, and not axJSON; Enter on
    axDown opens the file. "Open with"
    lists axDown for `.md`, `.markdown` and `.txt`.
-3. In a console: `axdown plain.txt` opens it; `axkit plain.txt` opens it in axDown, `axkit <folder>` opens axClaude;
+3. In a console: `axdown plain.txt` opens it; `axkit plain.txt` opens it in axDown, `axkit <folder>` opens axChatCloud;
    `axdown missing.md` opens an empty document named `missing.md`.
 4. Two files from Explorer give two windows; Alt+Tab names both.
 
@@ -61,7 +61,7 @@ letter), and a `long.md` with headings and lines longer than the window.
    cancels and the text is still there; Enter saves and the document is empty, "Untitled".
 5. Ctrl+S on Untitled opens the Windows Save dialog; cancelling returns to the editor with the focus where it was.
 6. Ctrl+Shift+S saves under a new name; the title, the editor's name and the status bar show the new name.
-7. With `plain.txt` open and unchanged, go to another window and append a line to the file there (in axClaude: "add
+7. With `plain.txt` open and unchanged, go to another window and append a line to the file there (in axChatCloud: "add
    a line to plain.txt"; or in a console: `echo more>> plain.txt`), then Alt+Tab back: "Reloaded, plain.txt changed
    on disk", the caret on the line it was on, and Ctrl+End reads the new line. Now type a character, go away, change
    the file again, come back: "plain.txt changed on disk; Save will ask", your character still there; Alt+Tab away

@@ -81,7 +81,7 @@ public sealed partial class GitForm : ItemForm
         Git(Add(repository, new Command("Sa&ve repository hooks as text", Keys.None, () => Do(SaveHooksAsync)) { Mark = CommandMark.Act })); // Writes a file: asked first for the AI tools (mcp.md MC-7).
         Add(repository, new Command("Open in ax&Terminal...", AxGitKeys.OpenInTerminal, OpenHookInTerminal) { Mark = CommandMark.Act });
         repository.DropDownItems.Add(new ToolStripSeparator());
-        // Show current repository in ▸ File Explorer, axClaude, axTerminal, axFile: the way back to where the user came
+        // Show current repository in ▸ File Explorer, axChatCloud, axTerminal, axFile: the way back to where the user came
         // from (AG-1.4). The base makes the submenu around its first item, so File Explorer is a key of the list and that item.
         var explorer = new Command("File &Explorer", Keys.None, ShowInExplorer) { Mark = CommandMark.Open };
         repository.DropDownItems.Add(CreateShowInMenu("Show current repository &in", Add(explorer), RepositoryOrSay, FolderMissing));
@@ -638,7 +638,7 @@ public sealed partial class GitForm : ItemForm
         OpenInExplorer(_root);
     }
 
-    /// <summary>Repository → Show current repository in → axClaude, axTerminal, axFile (AG-1.4): a new window of that app on the repository's folder.</summary>
+    /// <summary>Repository → Show current repository in → axChatCloud, axTerminal, axFile (AG-1.4): a new window of that app on the repository's folder.</summary>
     private string? RepositoryOrSay()
     {
         if (_root is null)

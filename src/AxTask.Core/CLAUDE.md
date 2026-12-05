@@ -97,7 +97,7 @@ The window is `src/AxTask`, with its own `CLAUDE.md`.
   actions became `ListActions`): what the actions share with the action keys they grew from: `ApplySet` (fields set
   through `AxKit.Core/ItemChange`, a missing one added with the value's type, a value its field does not take
   refusing the whole set; forms-framework.md AF-15) and `SpokenSet` ("Kind: Bug, Done: done"); `OpenRefusal`, which keeps an
-  `open` of axClaude or axTerminal off a folder that is not on a drive of this computer (S-5's rule, 2026-11-09). The mark of a Ctrl+digit key accepted before 2026-11-21 went with the settings' seal on
+  `open` of axChatCloud or axTerminal off a folder that is not on a drive of this computer (S-5's rule, 2026-11-09). The mark of a Ctrl+digit key accepted before 2026-11-21 went with the settings' seal on
   2026-12-02: such a key asks once more. The acceptances
   of a whole action are agreements in the consent file (`ListActions.Accepted`, `ListActions.Accept`, AF-7.2,
   bundle AX-11.5a). Tested in `ActionKeysTests`. The GitHub lists that came with the action keys (RP-7) were removed on

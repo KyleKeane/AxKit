@@ -3,7 +3,7 @@ using AxChatCloud.Core.Streaming;
 namespace AxChatCloud.Tests;
 
 /// <summary>
-/// What a tool printed, as a conversation shows it under the call (docs/axClaude/stream-mode.md SM-4.11): the screen's
+/// What a tool printed, as a conversation shows it under the call (docs/axChatCloud/stream-mode.md SM-4.11): the screen's
 /// preview, measured with Claude Code 2.1.332 (three lines, then "… +9 lines" for a command of twelve), and the whole
 /// output kept.
 /// </summary>

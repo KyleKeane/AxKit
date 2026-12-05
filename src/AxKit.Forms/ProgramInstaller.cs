@@ -145,7 +145,7 @@ internal sealed class ProgramInstaller
     /// The installer run to its end off the UI thread: its exit code (null past the timeout) and the last line it
     /// printed. <paramref name="started"/> gets the task of the process's end, which outlives the timeout. The output is
     /// read under the same deadline, and for a few seconds past the end at most: a helper the installer left running can
-    /// hold the pipes open long after it, as axClaude's ask of Claude Code's version found.
+    /// hold the pipes open long after it, as axChatCloud's ask of Claude Code's version found.
     /// </summary>
     private static async Task<(int? ExitCode, string LastLine)> RunInstallerAsync(ProcessStartInfo info, Action<Task> started)
     {

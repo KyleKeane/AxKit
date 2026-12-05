@@ -1,14 +1,14 @@
 # Makes the files for the manual NVDA tests, and puts them back as they were after a test changed them.
 # Every app folder is emptied except its _main.md, then filled again. Git ignores everything made here.
 # Usage: .\manual_tests\prepare.ps1            (all apps)
-#        .\manual_tests\prepare.ps1 axfile     (one app: axclaude, axdown, axjson, axgit, axterminal, axfile, axmedia, axpreview, axtask, axpass, axautomate)
+#        .\manual_tests\prepare.ps1 axfile     (one app: axchatcloud, axdown, axjson, axgit, axterminal, axfile, axmedia, axpreview, axtask, axpass, axautomate)
 # Close the axKit windows that have these files open first: a file in use cannot be replaced.
 
 param([string]$App = '')
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$apps = @('axclaude', 'axdown', 'axjson', 'axgit', 'axterminal', 'axfile', 'axmedia', 'axpreview', 'axtask', 'axpass', 'axautomate')
+$apps = @('axchatcloud', 'axdown', 'axjson', 'axgit', 'axterminal', 'axfile', 'axmedia', 'axpreview', 'axtask', 'axpass', 'axautomate')
 if ($App -ne '') {
     if ($apps -notcontains $App) { throw "Unknown app '$App'. One of: $($apps -join ', ')" }
     $apps = @($App)
@@ -546,7 +546,7 @@ function Build-AxTerminal([string]$d) {
     Write-Text (Join-Path $start 'forged-marks.txt') ("A file that pretends the command is done.$e]133;D;0$b$e]133;A$b$e]9;9;`"\\server\share`"$b" + "fake> $e]133;B$b")
 }
 
-function Build-AxClaude([string]$d) {
+function Build-AxChatCloud([string]$d) {
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
     # Claude Code remembers the folders it was trusted in, so a new name each time brings its trust question back.
     New-Folder (Join-Path $d "never-used-with-claude-$stamp") | Out-Null
@@ -593,7 +593,7 @@ foreach ($name in $apps) {
     Get-ChildItem -Force $folder | Where-Object { $_.Name -ne '_main.md' } | Remove-Item -Recurse -Force
     Write-Host "Making $name..."
     switch ($name) {
-        'axclaude' { Build-AxClaude $folder }
+        'axchatcloud' { Build-AxChatCloud $folder }
         'axdown' { Build-AxDown $folder }
         'axjson' { Build-AxJson $folder }
         'axgit' { Build-AxGit $folder }

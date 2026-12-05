@@ -14,11 +14,11 @@ public enum HookFrameFault
 
 /// <summary>
 /// One message on a pipe of axKit's own between a window and a relay it started (the questions of a Claude Code run
-/// over its stream, <c>AskRelay</c>; docs/axClaude/stream-mode.md SM-7.3): the body's length and the body, in one
+/// over its stream, <c>AskRelay</c>; docs/axChatCloud/stream-mode.md SM-7.3): the body's length and the body, in one
 /// connection that carries nothing else. Neutral: it knows nothing of the program whose messages it carries, so that a
 /// second agent program would use it unchanged. Other Windows accounts are kept out by the pipe's access list and its
 /// owner (<c>AxKit.Core.UserPipe</c>), and a program of this account is not defended against (bundle AX-11.13). Named
-/// for Claude Code's hooks, its first use, which went with axClaude's screen on 2026-12-04.
+/// for Claude Code's hooks, its first use, which went with axChatCloud's screen on 2026-12-04.
 /// </summary>
 public static class HookFrame
 {

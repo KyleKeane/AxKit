@@ -10,9 +10,9 @@ public static class HelpText
 {
     /// <summary>The F1 text (SPEC.md §6.3): a first line naming the text's own keys, then one Markdown heading per group, so that the heading letters walk it (bundle AX-7.2). The first line and the bundle's section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context, and the conversation's letters, which no command carries.</summary>
     public static readonly string Shortcuts = BundleHelp.Section(
-        "axClaude",
+        "axChatCloud",
         [
-            "axClaude talks to Claude Code over its stream. Typing /login asks to sign in to Claude Code, which opens your browser.",
+            "axChatCloud talks to Claude Code over its stream. Typing /login asks to sign in to Claude Code, which opens your browser.",
             "Alt+1 and Alt+2, the message field and the conversation, say where you are, also when you are there already.",
             $"Tab, Shift+Tab or F6 moves between the message field, or Claude's question in its place, and the conversation.",
             $"{BundleKeys.Text(AxChatCloudKeys.Interrupt)} interrupts the turn. While a question waits, it answers no to the question.",
@@ -23,7 +23,7 @@ public static class HelpText
             $"What runs in the background says how many things run and of which kinds, and each agent's type and what it does. The status bar ({BundleKeys.Text(BundleKeys.SayStatus)}) says the number. Three quick notes going up say that background work started, the same three going down that it ended, and while it runs a slow soft chord with a long fading tail comes again and again with a short pause between, a different chord each time, fuller with each thing running (Options, Background work).",
             "Claude's question again reads the question at any time, all its lines and the answer you are on, without moving you.",
         ],
-        altF4: "close axClaude (asks first while Claude is working); in axHelp's conversation it hides the window and Claude runs on, and Session, End Claude and close this window ends it",
+        altF4: "close axChatCloud (asks first while Claude is working); in axHelp's conversation it hides the window and Claude runs on, and Session, End Claude and close this window ends it",
         heading: "Anywhere") + $"""
         ## Message field
           Enter sends the message; in an empty field it sends nothing and says "Nothing to send".
@@ -65,30 +65,30 @@ public static class HelpText
         ## Claude Code itself
           Type /help in the message field and press Enter for these keyboard shortcuts.
           The Help menu opens the Claude Code documentation in your browser.
-        """ + BundleHelp.NoticesSection("axClaude", "the conversation");
+        """ + BundleHelp.NoticesSection("axChatCloud", "the conversation");
 
-    /// <summary>docs/axClaude/user-guide.md, embedded in the executable at build time.</summary>
-    public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axClaude/user-guide.md");
+    /// <summary>docs/axChatCloud/user-guide.md, embedded in the executable at build time.</summary>
+    public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axChatCloud/user-guide.md");
 
     /// <summary>FR-1.9: where the app looked, the install command, and the ways back.</summary>
     public static string ClaudeNotFound(IReadOnlyList<string> candidates)
     {
         var lines = new List<string>
         {
-            "Claude Code was not found, so axClaude cannot start it.",
+            "Claude Code was not found, so axChatCloud cannot start it.",
             string.Empty,
-            "axClaude looked here:",
+            "axChatCloud looked here:",
         };
         lines.AddRange(candidates.Select(c => "  " + c));
         lines.AddRange(
         [
             string.Empty,
-            "Install Claude Code now runs Claude Code's own installer, for your account only; axClaude then starts it, and Claude Code asks you to log in. Or install it by hand: open Windows PowerShell and run this command (the Copy install command button copies it):",
+            "Install Claude Code now runs Claude Code's own installer, for your account only; axChatCloud then starts it, and Claude Code asks you to log in. Or install it by hand: open Windows PowerShell and run this command (the Copy install command button copies it):",
             "  " + ClaudeLauncher.InstallCommand,
             string.Empty,
             "Then run claude once in PowerShell to log in. Come back here, close this notice and press Ctrl+Shift+R.",
             string.Empty,
-            "If Claude Code is installed somewhere else, use Locate claude.exe. axClaude remembers the path.",
+            "If Claude Code is installed somewhere else, use Locate claude.exe. axChatCloud remembers the path.",
             string.Empty,
             "Install page: " + ClaudeLauncher.InstallUrl,
         ]);

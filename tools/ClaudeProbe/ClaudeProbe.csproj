@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- A measuring tool of the repository, never shipped and never started by axKit (docs/axClaude/stream-mode.md):
+  <!-- A measuring tool of the repository, never shipped and never started by axKit (docs/axChatCloud/stream-mode.md):
        Claude Code's non-interactive stream played through a set of cases, and the whitelist that makes a recording of
        it a stream fixture. README.md says how to run it. Its measurement of the screen, the hooks and the session file
        went with the screen on 2026-12-04. -->

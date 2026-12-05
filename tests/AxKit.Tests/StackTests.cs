@@ -147,8 +147,8 @@ public sealed partial class StackTests
         Assert.True(problems.Count == 0, string.Join("\n", problems.Distinct(StringComparer.Ordinal)));
     }
 
-    /// <summary>The repository's files as git tracks them; without git, the files on disk outside what git ignores.</summary>
-    private static List<string> TrackedFiles(string root)
+    /// <summary>The repository's files as git tracks them; without git, the files on disk outside what git ignores. Also <see cref="FormerNameTests"/>'s.</summary>
+    internal static List<string> TrackedFiles(string root)
     {
         try
         {

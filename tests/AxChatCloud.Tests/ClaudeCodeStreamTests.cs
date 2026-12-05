@@ -118,7 +118,7 @@ public class ClaudeCodeStreamTests
     [Fact]
     public void A_window_starts_the_stream_with_its_options_the_relay_and_then_the_users_own_arguments()
     {
-        // docs/axClaude/stream-mode.md SM-4.2: the stream's options, each message sent back, the relay's file and
+        // docs/axChatCloud/stream-mode.md SM-4.2: the stream's options, each message sent back, the relay's file and
         // its tool; the user's own arguments last, as they were given.
         var arguments = ClaudeCodeStream.StartArguments(@"C:\data\claude-ask.json", "mcp__axask__approve", null, ["--continue"]);
         Assert.Equal(
@@ -221,7 +221,7 @@ public class ClaudeCodeStreamTests
     [Fact]
     public void A_windows_start_asks_no_less_than_the_users_own_Claude_Code()
     {
-        // SM-7.2: axClaude names no permission mode and nothing that lets a tool run unasked; and the session is the
+        // SM-7.2: axChatCloud names no permission mode and nothing that lets a tool run unasked; and the session is the
         // user's conversation, kept in Claude Code's store.
         var arguments = ClaudeCodeStream.StartArguments("f.json", "tool", "haiku", []);
         Assert.DoesNotContain("--permission-mode", arguments);

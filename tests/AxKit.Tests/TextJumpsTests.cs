@@ -55,7 +55,7 @@ public sealed class TextJumpsTests
         Assert.Equal(2, spoken.Count);
     }
 
-    /// <summary>The heading letters every notice's text takes (AX-7.2): h, Shift+H, 1 to 6, the same values as axClaude's transcript keys.</summary>
+    /// <summary>The heading letters every notice's text takes (AX-7.2): h, Shift+H, 1 to 6, the same values as axChatCloud's transcript keys.</summary>
     [Fact]
     public void The_heading_letters_work_in_a_notice_text()
     {
@@ -71,7 +71,7 @@ public sealed class TextJumpsTests
 
     /// <summary>Every F1 text is written under Markdown headings, one per group of keys, so that the letters walk it (AX-7.2).</summary>
     [Theory]
-    [InlineData("axClaude")]
+    [InlineData("axChatCloud")]
     [InlineData("axDown")]
     [InlineData("axJSON")]
     [InlineData("axGIT")]
@@ -84,7 +84,7 @@ public sealed class TextJumpsTests
     {
         var text = app switch
         {
-            "axClaude" => AxChatCloud.HelpText.Shortcuts,
+            "axChatCloud" => AxChatCloud.HelpText.Shortcuts,
             "axDown" => AxDown.HelpText.Shortcuts,
             "axJSON" => AxJSON.HelpText.Shortcuts,
             "axGIT" => AxGit.HelpText.Shortcuts,

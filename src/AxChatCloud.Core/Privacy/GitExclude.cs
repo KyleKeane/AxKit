@@ -3,7 +3,7 @@ using AxKit.Core;
 namespace AxChatCloud.Core.Privacy;
 
 /// <summary>
-/// Keeps axClaude's own files (raw recordings, exported conversations; all named <c>axclaude-…</c>) out of the git
+/// Keeps axChatCloud's own files (raw recordings, exported conversations; all named <c>axchatcloud-…</c>, <c>axclaude-…</c> before the rename) out of the git
 /// repository of the project folder Claude runs in (D34). The patterns go into the repository's local exclude file,
 /// <c>.git\info\exclude</c>, which git reads like a <c>.gitignore</c> but never commits, so the project's own files are
 /// not touched. A marked block holds them; off removes the block, to commit such a file on purpose.

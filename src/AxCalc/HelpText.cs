@@ -10,7 +10,7 @@ public static class HelpText
     /// <summary>The F1 text (SPEC.md AC-7.3): a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2): the bundle-wide keys, axCalc's own, what an expression takes. The first line and the bundle's section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context.</summary>
     public static readonly string Shortcuts = BundleHelp.Section("axCalc", []) + $"""
         ## axCalc
-          The window has the history, a text with one line for each answer, the newest last, and the expression field under it. The history reads as the conversation in axClaude and the terminal in axTerminal.
+          The window has the history, a text with one line for each answer, the newest last, and the expression field under it. The history reads as the conversation in axChatCloud and the terminal in axTerminal.
           In the expression field, Enter says the answer; the line joins the history and the field empties. {BundleKeys.Text(AxCalcKeys.ClearField)} empties the field; Escape there has nothing to go back to and plays the edge sound.
           In the history
             Up and Down read one line at a time. a and Shift+A go to the next or the previous answer, s and Shift+S to the next or the previous line of axCalc's own, and l says the line number.

@@ -205,7 +205,7 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
-        // The stand-in of Claude Code's stream (StreamStandIn.cs, docs/axClaude/stream-mode.md SM-10.2): a script's
+        // The stand-in of Claude Code's stream (StreamStandIn.cs, docs/axChatCloud/stream-mode.md SM-10.2): a script's
         // claude.cmd calls this program through AXKIT_STANDIN, which every window, cmd.exe and stand-in of the run inherits.
         if (args.Length > 0 && args[0] == StreamStandIn.Verb)
         {

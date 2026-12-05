@@ -9,15 +9,15 @@ namespace AxHelp;
 /// <summary>
 /// axHelp's window (SPEC.md HE-2, HE-3; 5.7.0, the user's ask of 2026-11-10: "just like axClaude ... a seamless
 /// conversation", with axDescribe merged in): a background process on <see cref="HotkeyForm"/> with two hotkeys. The
-/// conversation's hotkey brings up the conversation, an axClaude window on Claude's working folder titled "axHelp",
+/// conversation's hotkey brings up the conversation, an axChatCloud window on Claude's working folder titled "axHelp",
 /// started when none is open (<see cref="OpenConversation"/>); the screenshot's hotkey takes a picture of the window in
 /// front into that folder and puts its path into the conversation's message field. The window itself, shown by a start
-/// without the hotkey, is one text that says this, with the menus. Nothing of the conversation is here: it is axClaude's
+/// without the hotkey, is one text that says this, with the menus. Nothing of the conversation is here: it is axChatCloud's
 /// and Claude Code's.
 /// </summary>
 public sealed class HelpForm : HotkeyForm
 {
-    /// <summary>The conversation window's title, axClaude's <c>--title</c> (the user's ask: "just say axHelp").</summary>
+    /// <summary>The conversation window's title, axChatCloud's <c>--title</c> (the user's ask: "just say axHelp").</summary>
     public const string ConversationTitle = "axHelp";
 
     private readonly HelpSettings _settings;
@@ -77,8 +77,8 @@ public sealed class HelpForm : HotkeyForm
 
     /// <summary>
     /// The conversation's window started on Claude's working folder (HE-2.1), its process kept in place of the one
-    /// before. The folder is trusted for Claude Code first (axClaude's stream asks before it works in a folder not
-    /// trusted, docs/axClaude/stream-mode.md SM-7.1, which a hidden window would wait on unseen): it is axHelp's own,
+    /// before. The folder is trusted for Claude Code first (axChatCloud's stream asks before it works in a folder not
+    /// trusted, docs/axChatCloud/stream-mode.md SM-7.1, which a hidden window would wait on unseen): it is axHelp's own,
     /// and its files that Claude Code would obey were checked just before (HE-2.9).
     /// </summary>
     private void StartConversation(string folder, string? message, bool hidden = false)
@@ -223,7 +223,7 @@ public sealed class HelpForm : HotkeyForm
     /// axHelp ends (Quit axHelp, an update's close; never a hide): the conversation is asked to end with it, hidden
     /// or on view (HE-1.3), since with axHelp gone nothing would bring a hidden one back and its Claude Code would run
     /// on unseen. Asked, not made to: a conversation with something to lose (Claude at work, a message typed, a
-    /// question waiting) comes up and asks its own question (axClaude FR-9.6), and axHelp ends all the same, since
+    /// question waiting) comes up and asks its own question (axChatCloud FR-9.6), and axHelp ends all the same, since
     /// its own process holds nothing. A process started a moment ago whose window does not exist yet is ended itself.
     /// Not at Windows' own end, which closes the conversation's window itself.
     /// </summary>
@@ -259,7 +259,7 @@ public sealed class HelpForm : HotkeyForm
 
     /// <summary>
     /// The conversation started hidden as axHelp starts hidden (HE-2.7), so that Claude Code is loaded at the first
-    /// press: only with the setting on, axClaude's agreement for Claude Code already given (read from the bundle's
+    /// press: only with the setting on, axChatCloud's agreement for Claude Code already given (read from the bundle's
     /// consent file, nothing shown) and Claude Code installed; and never a second conversation.
     /// </summary>
     private void StartConversationHidden()
@@ -325,8 +325,8 @@ public sealed class HelpForm : HotkeyForm
 
     /// <summary>
     /// The conversation brought up (HE-2.1): the open one to the front, with <paramref name="message"/> put into its
-    /// message field (axClaude's "message" hand-over); or a new axClaude window on Claude's working folder with
-    /// <c>--title axHelp</c> and <c>--message</c>, which continues the folder's last conversation (axClaude FR-9.1).
+    /// message field (axChatCloud's "message" hand-over); or a new axChatCloud window on Claude's working folder with
+    /// <c>--title axHelp</c> and <c>--message</c>, which continues the folder's last conversation (axChatCloud FR-9.1).
     /// This window hides first, so that the conversation comes up in front. Before a start, the files in the folder
     /// that Claude Code would obey and the user has not accepted are asked about (HE-2.9, <see cref="AskAboutFiles"/>);
     /// <paramref name="yes"/> is the user's Start anyway just given: after one the consent file took, the check decides
@@ -349,7 +349,7 @@ public sealed class HelpForm : HotkeyForm
         var step = Conversation.Next(open != 0, ConversationProcessRuns, _yesBeingWritten);
         if (step == ConversationStep.HandOver)
         {
-            // The window brings itself up, hidden or behind others, and puts the focus in its message field (axClaude
+            // The window brings itself up, hidden or behind others, and puts the focus in its message field (axChatCloud
             // FR-9.6): "show", or the "message" with its text. The hand-over passes on this process's right to the front.
             Log.Info("The conversation brought up");
             var handed = message is null

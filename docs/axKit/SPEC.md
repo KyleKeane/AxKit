@@ -11,7 +11,7 @@ decisions `B-n`, so that they never clash with an app's `FR-n.m` and `D-n`.
 axKit is one installed Windows program, `AxKit.exe`, that holds several accessible apps for a blind developer who uses
 the NVDA screen reader. Each app is a separate window that starts on its own, has its own Start menu entry, its place in
 File Explorer's Open with axKit submenu and its own console command, and all of them share one installer, one updater, one
-version number and one release workflow. The first apps were **axClaude**, the front end for the Claude Code CLI, and
+version number and one release workflow. The first apps were **axChatCloud** (axClaude until 2026-12-05), the front end for the Claude Code CLI, and
 **axDown**, a barebones editor for Markdown and text files; **axJSON**, **axGIT**, **axTerminal**, **axFile**,
 **axMedia**, **axPreview**, **axStart**, **axProcess**, **axTask**, **axPass**, **axCalc**, **axClip** and the others of section 3 followed, **axChatLocal**, a conversation with a language model on a local server, the latest (section 3). Later apps are planned (a password manager, a vault
 manager: `docs/axKit/plan.md`) and follow the same pattern without changes to the bundle.
@@ -20,16 +20,16 @@ manager: `docs/axKit/plan.md`) and follow the same pattern without changes to th
 
 - **G1 One download, one install, one update.** The bundle is a single self-contained executable with the .NET
   runtime inside it, so the zip stays one file of about 70 MB whatever the number of apps.
-- **G2 Apps that start apart.** Windows+`axc` and Windows+`axd` each find one app; a folder opens in axClaude, a file
+- **G2 Apps that start apart.** Windows+`axc` and Windows+`axd` each find one app; a folder opens in axChatCloud, a file
   in axDown; each app has its own command word. Nothing about the bundle is in the user's way.
 - **G3 Modular code and documents.** A change to one app needs only that app's folders, spec and notes in context.
   This is what makes the repository workable for smaller AI models and cheap to extend.
-- **G4 Plain code.** Zero third-party runtime dependencies, as axClaude always had, and no coding paradigm that a
+- **G4 Plain code.** Zero third-party runtime dependencies, as axChatCloud always had, and no coding paradigm that a
   smaller model would struggle to edit: plain classes, static methods, one obvious way to do each thing.
-- **G5 Nothing breaks.** axClaude behaves as released; every commit builds and passes the tests, and a change to a window is checked with NVDA before it is released.
+- **G5 Nothing breaks.** axChatCloud behaves as released; every commit builds and passes the tests, and a change to a window is checked with NVDA before it is released.
 - **G6 Local first.** Every standalone app has its full utility with the network off. An access layer has the utility
-  of its program: axGIT's and axPass's work on the disk, axTerminal's is the commands typed, and axClaude's needs
-  Claude Code's service, so axClaude is the one app that needs the network. axKit's own code makes network requests in
+  of its program: axGIT's and axPass's work on the disk, axTerminal's is the commands typed, and axChatCloud's needs
+  Claude Code's service, so axChatCloud is the one app that needs the network. axKit's own code makes network requests in
   two places, both over HTTPS to GitHub: the updater (AX-3), the update check, a setting that can be off, and the
   download the user chooses; and the report sender (AX-12, docs/axKit/reports.md), only when the user sends a report
   (F4), the report saved on the computer first and encrypted there for the maintainer's key before it goes (AX-12.3a) (axTask's GitHub lists, a third place from 2026-11-07, were removed
@@ -50,11 +50,12 @@ allow it, see B-9).
 
 ## 3. The apps
 
-The apps are named ax and a word, the ax in lower case and the word as it is written: axClaude, axDown, axJSON, axGIT, axTerminal, axFile, axMedia, axPreview, axStart, axProcess, axTask, axPass, axCalc, axClip (2026-10-23, the user's rule; until then AxClaude and the like). A screen reader then says the name as ax and a word it knows, and an acronym keeps its capitals. Nothing depends on the case: the Start menu, the command palette, axStart and the console commands (xclaude) find a name typed in any case, and the code that tells the apps apart by name (a window's title, the Recently closed list, the hand-over) ignores case, so an entry saved under the old spelling still opens. The code keeps the C# spelling of its projects, folders and classes (`src/AxClaude`, `AxClaudeApp`), which no screen reader speaks; `Dispatch.App` holds both, `Name` and `Project`.
+The apps are named ax and a word, the ax in lower case and the word as it is written: axChatCloud, axDown, axJSON, axGIT, axTerminal, axFile, axMedia, axPreview, axStart, axProcess, axTask, axPass, axCalc, axClip (2026-10-23, the user's rule; until then AxClaude and the like). A screen reader then says the name as ax and a word it knows, and an acronym keeps its capitals. Nothing depends on the case: the Start menu, the command palette, axStart and the console commands (`axchatcloud`) find a name typed in any case, and the code that tells the apps apart by name (a window's title, the Recently closed list, the hand-over) ignores case, so an entry saved under the old spelling still opens. The code keeps the C# spelling of its projects, folders and classes (`src/AxChatCloud`, `AxChatCloudApp`), which no screen reader speaks; `Dispatch.App` holds both, `Name` and `Project`.
 
-- **axClaude** (built): `AxKit.exe chatcloud [<folder>] [options]` (`AxKit.exe claude`, the verb before, still
-  works, AX-1.1a), Start entry `axKit axClaude`, Open with axKit on folders, command `axClaude`. Specification
-  `docs/axClaude/SPEC.md`.
+- **axChatCloud** (built; axClaude until 2026-12-05): `AxKit.exe chatcloud [<folder>] [options]` (`AxKit.exe claude`,
+  the verb before, still works, AX-1.1a), Start entry `axKit axChatCloud`, Open with axKit on folders, command
+  `axChatCloud` (`axClaude`, the command before, still works). Specification
+  `docs/axChatCloud/SPEC.md`.
 - **axDown**: `AxKit.exe down [<file>]`, Start entry `axKit axDown`,
   Open with axKit on files and Open with for `.md`, `.markdown`, `.txt`, command `axDown`. Specification
   `docs/axDown/SPEC.md`, guide `docs/axDown/user-guide.md`, test plan `docs/axDown/nvda-test-plan.md`.
@@ -66,7 +67,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   windows' "Show current … in ▸" submenus on the repository of the folder or file in hand. Specification
   `docs/axGIT/SPEC.md`, guide `docs/axGIT/user-guide.md`, test plan `docs/axGIT/nvda-test-plan.md`.
 - **axTerminal** (first draft, 2026-10-18): `AxKit.exe terminal [<folder>]`, Start entry `axKit axTerminal`, Open with
-  axKit on folders, command `axTerminal`. A shell (PowerShell, or cmd) in axClaude's window: the output as a
+  axKit on folders, command `axTerminal`. A shell (PowerShell, or cmd) in axChatCloud's window: the output as a
   transcript with exchange blocks, the shell's integration marks for Done and Failed. Specification
   `docs/axTerminal/SPEC.md`, guide `docs/axTerminal/user-guide.md`, test plan `docs/axTerminal/nvda-test-plan.md`.
 - **axFile** (first draft, 2026-10-19): `AxKit.exe file [<folder or file>]`, Start entry `axKit axFile`, Open with axKit
@@ -115,7 +116,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   Enter pastes into the program that was in front. Specification `docs/axClip/SPEC.md`, guide
   `docs/axClip/user-guide.md`, test plan `docs/axClip/nvda-test-plan.md`.
 - **axMCP** (asked and built 2026-11-09; an access layer, AX-11, for MCP servers): `AxKit.exe mcpclient [<folder>]`, Start entry `axKit axMCP`, command `axMCP`: the MCP servers Claude Code knows on this computer and the user's own, in the item apps' window (`item-apps.md`); a server started by hand as a child process on its standard input and output shows its tools, resources and prompts, a tool's arguments are the detail pane's fields, Ctrl+Enter calls it and the result is a notice text; remote servers are listed and not started (its MP-D2). Specification `docs/axMCP/SPEC.md`, guide `docs/axMCP/user-guide.md`, test plan `docs/axMCP/nvda-test-plan.md`.
-- **axHelp** (asked 2026-10-23 as AxAsk, built 2026-11-09; rebuilt in 5.7.0 as two hotkeys into one conversation in axClaude, with axDescribe, asked as AxSee, merged in; an access layer, AX-11, for Claude Code): `AxKit.exe help [--hidden | <picture>]` (`describe`, the former verb, the same), Start entry `axKit axHelp`, command `axHelp`: a background process whose hotkey, Ctrl+Shift+Slash (the question mark's key, AX-8.11), brings up the conversation, an axClaude window on Claude's working folder titled axHelp, on a model of axHelp's own, and whose second hotkey, Ctrl+Shift+Period, puts a picture of the window in front into it (`docs/axHelp/SPEC.md`).
+- **axHelp** (asked 2026-10-23 as AxAsk, built 2026-11-09; rebuilt in 5.7.0 as two hotkeys into one conversation in axChatCloud, with axDescribe, asked as AxSee, merged in; an access layer, AX-11, for Claude Code): `AxKit.exe help [--hidden | <picture>]` (`describe`, the former verb, the same), Start entry `axKit axHelp`, command `axHelp`: a background process whose hotkey, Ctrl+Shift+Slash (the question mark's key, AX-8.11), brings up the conversation, an axChatCloud window on Claude's working folder titled axHelp, on a model of axHelp's own, and whose second hotkey, Ctrl+Shift+Period, puts a picture of the window in front into it (`docs/axHelp/SPEC.md`).
 
 - **axAutomate** (asked 2026-11-10, built 2026-11-11 as a viewer first): `AxKit.exe automate [<folder>]`, Start entry `axKit axAutomate`, command `axAutomate`: the workflows that drive axKit's windows, the automated checks of every app first, read step by step in the item apps' window (`docs/axAutomate/SPEC.md`).
 - **axTemplate** (asked 2026-11-23, its browser and its launcher built the same day): `AxKit.exe template [--launcher | --hidden]`, Start entry `axKit axTemplate`, command `axTemplate`: the user's templates, each an item of the item format in one folder, with a browser on the item apps' window and a launcher behind a hotkey (Ctrl+Shift+Semicolon unless the user chose another), a background process as axClip's, that puts a template into the program in front (`docs/axTemplate/SPEC.md`). The one app with two windows, each of a bundle type (TP-D8).
@@ -124,29 +125,32 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 
 ### AX-1 Launch and dispatch
 
-- AX-1.1 The first argument may be a verb naming an app: `chatcloud`, `down`, `json`, `git`, `terminal`, `file`, `media`, `preview`, `start`, `process`, `task`, `pass`, `calc`, `clip`, `mcpclient`, `help`, `automate`, `template`, `chatlocal` (the one list is `Dispatch.Apps`), or a verb an app had before (AX-1.1a): `claude` starts the window of Claude Code as `chatcloud` does, `describe` starts axHelp since 5.7.0. The rest of the arguments go to that app
+- AX-1.1 The first argument may be a verb naming an app: `chatcloud`, `down`, `json`, `git`, `terminal`, `file`, `media`, `preview`, `start`, `process`, `task`, `pass`, `calc`, `clip`, `mcpclient`, `help`, `automate`, `template`, `chatlocal` (the one list is `Dispatch.Apps`), or a verb an app had before (AX-1.1a): `claude` starts axChatCloud as `chatcloud` does, `describe` starts axHelp since 5.7.0. The rest of the arguments go to that app
   unchanged, so `AxKit.exe chatcloud C:\src --record x.vt` and `AxKit.exe claude C:\src --record x.vt` are what `AxClaude.exe C:\src --record x.vt` was.
 - AX-1.1a **The names an app had before** (2026-12-05, the rename of axClaude to axChatCloud). One table,
   `Dispatch.Former`, holds each verb and name an app had before and the app it now is: `describe` and axDescribe are
-  axHelp, `claude` and axClaude are the window of Claude Code. Everything in the program that finds an app by a word
+  axHelp, `claude` and axClaude are axChatCloud. Everything in the program that finds an app by a word
   goes through `Dispatch.OfVerb` and `Dispatch.ByName`, which read the table after the apps: a start (`Decide`, an
   open action of axTask, the window scripts' `start`), a key the user gave an app (`app-keys.json`), the recently
   closed list, a template's apps. So a start, a shortcut or a file written under the name before keeps working; the
   developer's `run.ps1 -App` takes the present verbs alone. A former name keeps its console command only where its
   row says so (`FormerApp.KeepsCommand`): axClaude's does, since the release before installed it; axDescribe's does
   not, given up in 5.7.0. `AxKit.exe apps` gives each app's former names that keep a command (`formerCommands`), from
-  which `install.ps1` writes a command file for each beside the app's own (`axClaude.cmd`) and the Store's package
-  keeps an alias for each (`axClaude.exe`), and all its former names (`formerNames`), whose Start entries
-  `install.ps1` removes (`axKit axDescribe` too). While the window of Claude Code is still called axClaude, its former
-  name is its present one and gives neither (`Dispatch.FormerNamesOf`). A restart writes the present verb. Tested in
-  `DispatchTests` and `InstallScriptTests`.
-- AX-1.2 Without a verb, a first argument that is an existing folder goes to axClaude and an existing file to axDown,
+  which `install.ps1` writes a command file for each beside the app's own (`axClaude.cmd` beside `axChatCloud.cmd`)
+  and the Store's package keeps an alias for each (`axClaude.exe`), and all its former names (`formerNames`), whose
+  Start entries `install.ps1` removes (`axKit axClaude` and `axKit axDescribe`). A restart writes the present verb.
+  The other places that hold an app's name follow the table too: a window found by its title (`AxKitWindows`, the AI
+  tools' broker) under either name, the settings files read for the bundle's settings (`BundleSettings.AppFileNames`,
+  AX-3.1) under either name, and an agreement kept under the name before (AX-11.5) said under the present one in
+  Help, About, Licence. Tested in `DispatchTests`, `InstallScriptTests`, `AxKitWindowsTests`, `BundleSettingsTests`
+  and `ConsentTests`.
+- AX-1.2 Without a verb, a first argument that is an existing folder goes to axChatCloud and an existing file to axDown,
   or to axJSON when its extension is `.json`, to axPass when it is `.kdbx`, or to axMedia when it is a sound or video
   file (`MediaFiles.IsMedia`),
   with the remaining arguments. A path that does not exist is reported with the usage text (a message box, since no
   window exists yet, as `--help` does today).
-- AX-1.3 Without any argument, `AxKit.exe` starts axClaude on the current folder, which is what `axClaude` does today
-  (B-8). axClaude keeps its own rule for a current folder that is the program's own folder.
+- AX-1.3 Without any argument, `AxKit.exe` starts axChatCloud on the current folder, which is what `axChatCloud` does
+  (B-8). axChatCloud keeps its own rule for a current folder that is the program's own folder.
 - AX-1.4 `--help` and `--version` answer for the bundle and list the verbs; `AxKit.exe claude --help` is the app's own
   usage text. Two verbs are not apps: `mcp`, the AI tools' broker an MCP client starts, with no window
   (`docs/axKit/mcp.md` MC-1.1); and `apps`, with no window either, which writes `Dispatch.Apps` as JSON to standard
@@ -155,7 +159,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   installation keeps that listing as `apps.json`, which an uninstall reads when the program cannot be run.
 - AX-1.5 The dispatch is pure code in `AxKit.Core` (`Dispatch`): arguments in, app name and arguments out. It is unit
   tested and has no knowledge of the apps beyond their names.
-- AX-1.6 Each process sets a Windows application id before its window opens (`AxKit.AxClaude`, `AxKit.AxDown`, `AxKit.AxJSON`, `AxKit.AxGit`, `AxKit.AxTerminal`, `AxKit.AxFile`, `AxKit.AxMedia`, `AxKit.AxPreview`, `AxKit.AxStart`, `AxKit.AxProcess`, `AxKit.AxTask`, `AxKit.AxPass`, `AxKit.AxCalc`, `AxKit.AxClip`, `AxKit.AxMCP`, `AxKit.AxHelp`, `AxKit.AxAutomate`, `AxKit.AxTemplate`, `AxKit.AxChatLocal`), so the
+- AX-1.6 Each process sets a Windows application id before its window opens (`AxKit.AxChatCloud`, `AxKit.AxDown`, `AxKit.AxJSON`, `AxKit.AxGit`, `AxKit.AxTerminal`, `AxKit.AxFile`, `AxKit.AxMedia`, `AxKit.AxPreview`, `AxKit.AxStart`, `AxKit.AxProcess`, `AxKit.AxTask`, `AxKit.AxPass`, `AxKit.AxCalc`, `AxKit.AxClip`, `AxKit.AxMCP`, `AxKit.AxHelp`, `AxKit.AxAutomate`, `AxKit.AxTemplate`, `AxKit.AxChatLocal`), so the
   taskbar shows the apps apart and Win+number keys reach the right one.
 - AX-1.7 An app is a class library with one entry point, `static void Run(string[] args)` on a class named
   `<App>App`, plus a `Usage` text. `AxKit`'s `Program` only dispatches; the entry point is one call into
@@ -195,7 +199,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 - AX-2.1 `install.ps1` installs for the current user into `%LOCALAPPDATA%\Programs\AxKit` with no administrator
   rights, from the extracted zip or from `publish\win-x64`; `install.cmd` runs it with the execution policy bypassed
   and, downloaded alone, fetches the latest release first. `-Uninstall` removes everything of axKit and keeps the
-  settings and the logs. This is axClaude's installer today (`docs/axClaude/SPEC.md` FR-8.7, D18) with the names changed.
+  settings and the logs. This is axClaude 1.x's installer (`docs/axChatCloud/SPEC.md` FR-8.7, D18) with the names changed.
 - AX-2.2 Start menu: one shortcut per app, named `axKit <App>`, each starting `AxKit.exe <verb>` with the app's icon.
   Windows search matches the start of each word, so `axc`, `axd` and `axj` find them and `axkit` lists them (checked).
 - AX-2.3 File Explorer: one submenu, **Open with axKit**, in the right-click menu of folders, of a folder's background
@@ -210,7 +214,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 
   | App | Folders, and a folder's background | Files | Program for (Open with, Default apps) |
   | --- | --- | --- | --- |
-  | axClaude | yes | | |
+  | axChatCloud | yes | | |
   | axDown | | every file | `.md`, `.markdown`, `.txt` (`AxKit.AxDown`) |
   | axJSON | | `.json` | `.json` (`AxKit.AxJSON`) |
   | axGIT | yes | | |
@@ -238,7 +242,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 
   On Windows 11 the submenu is in the full menu (Shift+F10, or Show more options), as every program's own entries
   are. Up to 2.13.0 each app had an entry of its own (`Open in axClaude` and the like); the installer removes them.
-- AX-2.4 Console commands: `axKit.cmd` and one `<app>.cmd` per app (`axClaude.cmd`, `axDown.cmd`, `axJSON.cmd`,
+- AX-2.4 Console commands: `axKit.cmd` and one `<app>.cmd` per app (`axChatCloud.cmd`, with `axClaude.cmd` for the command before, AX-1.1a, `axDown.cmd`, `axJSON.cmd`,
   `axGIT.cmd`, `axTerminal.cmd`, `axFile.cmd`, `axMedia.cmd`, `axPreview.cmd`, `axStart.cmd`, `axProcess.cmd`, `axTask.cmd`, `axPass.cmd`, `axCalc.cmd`, `axClip.cmd`) in `%USERPROFILE%\.local\bin`, one line each, passing their arguments to `AxKit.exe`
   and `AxKit.exe <verb>`. They work from cmd and from PowerShell.
 - AX-2.5 Settings, Apps lists one entry, `axKit`, with the version, the publisher and an Uninstall that runs
@@ -255,7 +259,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   notice shows these release notes and its download fails with "no Windows zip attached"; the way over is
   `install.cmd` from the release page, with the Axit windows closed.
 - AX-2.7 The hand-over parameters stay: `install.ps1 -WaitForProcess <pid> -Start <folder> [-ContinueConversation]
-  -LogFile <file>` installs after that process ends and starts axClaude on the folder, as the 1.7.0 updater expects.
+  -LogFile <file>` installs after that process ends and starts axChatCloud on the folder, as the 1.7.0 updater expects.
   `-StartFile <file>` starts axDown on the file the same way; nothing is renamed. Copies up to 2.2.0 update
   this way; from 2.3.0 the apps use AX-2.8.
 - AX-2.8 In place: `install.ps1 -InPlace -LogFile <file>` installs while the app keeps running. The new files are
@@ -266,7 +270,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   when it starts. The shortcuts, menus, shims and the Apps entry are written again, so the version shown in Settings,
   Apps is the new one. The app, not the installer, starts the new version afterwards (AX-3.2).
 - AX-2.9 **The programs an app needs and Windows lacks** (the user's ask, 2026-10-24): Git (axGIT, and Git Bash in
-  axTerminal), KeePassXC (axPass), Claude Code (axClaude) and PowerShell 7 (axTerminal). axKit's installer installs
+  axTerminal), KeePassXC (axPass), Claude Code (axChatCloud) and PowerShell 7 (axTerminal). axKit's installer installs
   none of them, so that it stays a per-user install without an administrator prompt and installs nothing nobody asked
   for. Each app checks for its program and, when it is missing, its notice says so and offers **Install it now**
   (`AxKit.Core.ProgramInstall`, `AxKitForm.InstallProgram`): the maker's own package through winget by its exact id
@@ -274,7 +278,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   user only), never a copy of axKit's; every question answered, silent, no window. The notice says beforehand whether
   Windows will ask for an administrator's yes. When it ends the PATH is read again from Windows and the app checks
   for the program itself: found, "Git is installed" and the app goes on (axGIT opens the repository, axPass asks for
-  the master password, axClaude starts Claude, axTerminal switches to the shell); not found, a notice with the
+  the master password, axChatCloud starts Claude, axTerminal switches to the shell); not found, a notice with the
   installer's exit code and last line, Try again and the download page. Without winget (an older Windows 10) the
   download page opens instead. Only on the user's command, never on a timer or at start (B-15); each install is
   logged. Removing such a program is Settings, Apps, as for any program. A shell that is not installed is not offered
@@ -304,11 +308,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 ### AX-3 Updates
 
 - AX-3.1 One version for the bundle, `<Version>` in `src/AxKit/AxKit.csproj`. A newer GitHub release is offered as
-  axClaude does (`docs/axClaude/SPEC.md` FR-1.10, D25): asked once at startup when the setting is on, a notice with
+  axChatCloud does (`docs/axChatCloud/SPEC.md` FR-1.10, D25): asked once at startup when the setting is on, a notice with
   the release notes. The setting is the bundle's, one switch for every app (the maintainer's answer of 2026-11-24,
   "One switch for all"): Options, Check for updates at start (the axKit menu's until 2026-11-26), on by default, in `%APPDATA%\AxKit\bundle.json`
   (`AxKit.Core/BundleSettings`); until then each app had its own in Options, General, and the first time the bundle's
-  file is not there the switch starts off if any app had turned its own off (the file's second switch, Keep a log of
+  file is not there the switch starts off if any app had turned its own off, in its file under its present name or a name it had
+  before (`BundleSettings.AppFileNames`, AX-1.1a) (the file's second switch, Keep a log of
   events, is AX-9.1's). A file that is there and does not read whole (held by another program, damaged, one value
   not understood) gives no check at start for that run (`BundleSettings.Load`, 2026-11-27): the default is on, and a
   network contact the user turned off never comes back through a damaged file (AX-11.11); the menu item then shows
@@ -329,7 +334,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   downloaded version's `install.ps1 -InPlace` runs while the app keeps running (AX-2.8; "Downloaded. Installing";
   the installer's lines move the bar to 100; Cancel no longer applies and says so), then the window closes
   ("Installed. Restarting" or "Installed. Closing") and, after I accept all terms, install and restart, starts the installed program file
-  itself with what it had open (axClaude: the folder, and `-- --continue` when a message was sent; axDown: the file,
+  itself with what it had open (axChatCloud: the folder, and `-- --continue` when a message was sent; axDown: the file,
   or nothing). A failed installer leaves the running version in place and shows its output in a notice. A download
   counts as complete when it holds `install.ps1` and a program file. Cancel counts until the download is unpacked, a
   download that is not a zip is a failed update like any other, and an installed program file that cannot be
@@ -338,8 +343,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   any other, a notice and the running version kept (2026-10-23: both escaped as a crash notice over the progress).
   The window's close for an installed update is a real close in every window, the one that otherwise hides on
   closing included (axStart, `ClosingForUpdate`). Each app's close
-  question after I accept all terms, install and restart (axClaude's Keep working, axTerminal's Keep running, axDown's Cancel in the save question) keeps the window
-  on the old program file and says "Update installed. It starts with the next axClaude" (or axTerminal, axDown).
+  question after I accept all terms, install and restart (axChatCloud's Keep working, axTerminal's Keep running, axDown's Cancel in the save question) keeps the window
+  on the old program file and says "Update installed. It starts with the next axChatCloud" (or axTerminal, axDown).
 - AX-3.6 **A failed update's notice** (2026-10-24, the user's ask after 3.7.1's update failed on one machine with
   "the list of apps could not be read" and nothing more): what failed, then the details to send (the versions,
   Windows' version, and the installer's output or the error with its kind), with **Copy details** (D; the details on
@@ -398,7 +403,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 - AX-4.2 `publish.ps1` publishes `src/AxKit` self-contained, single file, into `publish\win-x64` with `install.cmd`,
   `install.ps1`, `LICENSE`, `NOTICE.md`, `PRIVACY.md`, `THIRD-PARTY-NOTICES.md` and `docs/axKit/README.md` as `README.md`,
   and zips it.
-- AX-4.3 One `CHANGELOG.md`; every bullet starts with the app it concerns (`axClaude:`, `axDown:`, `axKit:` for the
+- AX-4.3 One `CHANGELOG.md`; every bullet starts with the app it concerns (`axChatCloud:`, `axDown:`, `axKit:` for the
   bundle itself, `For developers:` for the repository, the scripts and the tests); every released section's heading
   carries its date.
 - AX-4.4 `build.yml` runs the tests of the whole solution in Release on every push to any branch and on every pull
@@ -420,7 +425,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 
 ### AX-5 Settings, logs and paths
 
-- AX-5.1 Each app has its own settings file, `%APPDATA%\AxKit\<app>.json` (`axDown.json`; the window of Claude Code's is `axChatCloud.json`, AX-5.2a), and its own
+- AX-5.1 Each app has its own settings file, `%APPDATA%\AxKit\<app>.json` (`axDown.json`; axChatCloud's is `axChatCloud.json`, AX-5.2a), and its own
   log, `%LOCALAPPDATA%\AxKit\logs\<app>.log`, each line with the time, the level and the process id in brackets, so
   that two windows of one app writing one log can be told apart (2026-10-23). The updater's log is `%LOCALAPPDATA%\AxKit\logs\update.log`. The bundle
   has one file of its own, `%APPDATA%\AxKit\recently-closed.json`, the Recently closed list of the Window menu (AX-9.4).
@@ -433,14 +438,14 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   program file keep `AxKit`, the repository's spelling.
   The files axKit writes for Claude Code to read at its start are in `%TEMP%\AxKit` (`AppPaths.ClaudeCodeFilesFolder`),
   which the Store's copy and Claude Code see alike (AX-13.5), and never roam: `claude-mcp.json`, the AI tools for every
-  axClaude window's Claude Code (docs/axKit/mcp.md MC-6.9), `claude-ask.json`, which names `AxKit.exe ask`
-  as the program Claude Code asks its questions of when axClaude runs it over its stream
-  (docs/axClaude/stream-mode.md SM-7.3; it holds nothing of a window's pipe), and `claude-no-hooks.json`, AI help's
+  axChatCloud window's Claude Code (docs/axKit/mcp.md MC-6.9), `claude-ask.json`, which names `AxKit.exe ask`
+  as the program Claude Code asks its questions of when axChatCloud runs it over its stream
+  (docs/axChatCloud/stream-mode.md SM-7.3; it holds nothing of a window's pipe), and `claude-no-hooks.json`, AI help's
   settings (docs/axKit/ai-help.md AH-2.6); each is written before a start when it is missing or holds another text.
 - AX-5.2 (Withdrawn on 2026-11-26.) Until then axClaude copied axClaude 1.x's `%APPDATA%\AxClaude\settings.json` to
   `axClaude.json` on its first start under axKit; no install of 1.x is left to take over.
-- AX-5.2a **The settings of axClaude become axChatCloud's** (2026-12-05, the rename of AX-1.1a). The window of Claude
-  Code keeps its settings in `axChatCloud.json`. At its start, when that file is absent and `axClaude.json` is there,
+- AX-5.2a **The settings of axClaude become axChatCloud's** (2026-12-05, the rename of AX-1.1a). axChatCloud
+  keeps its settings in `axChatCloud.json`. At its start, when that file is absent and `axClaude.json` is there,
   the old file is copied to the new name once (`SettingsFile.TakeOver`, called by `AppSettings.LoadTakingOver`): under
   the new file's mutex, the one a change takes (AX-5.7), after the settings door, as for every write of settings
   (docs/axKit/mcp.md MC-7), and through `SafeFile`, so the file is written whole or not at all; where SafeFile falls
@@ -494,9 +499,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   file put back from a backup, a profile copied from another computer. axKit does not seal its own files or prove
   itself to itself: a file changed by another program is a file changed by code running as the user, which axKit does
   not defend against, and a seal refused the user's own edit and backup as well. It holds for every file of
-  `%APPDATA%\AxKit`: the apps' settings (axTerminal's shells, axClaude's `claudePath`, axMCP's servers, axFile's
+  `%APPDATA%\AxKit`: the apps' settings (axTerminal's shells, axChatCloud's `claudePath`, axMCP's servers, axFile's
   programs), AI help's settings, the AI tools' setting (docs/axKit/mcp.md MC-6.1), the agreements in `consent.json`
-  (AX-11.5; since 2026-12-02 also every yes given to a thing inside an app, AX-11.5a: axClaude's trusted folders,
+  (AX-11.5; since 2026-12-02 also every yes given to a thing inside an app, AX-11.5a: axChatCloud's trusted folders,
   axGIT's answers to its question, axTask's acceptances of a list's actions and the files accepted in Claude's working
   folder) and the list of the reports the form wrote.
   - **Starting a program a settings file names still asks the first time**, where an agreement is asked today,
@@ -521,7 +526,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   each save wrote the whole of one window's memory over the file. Nothing is asked and nothing is said.
   - A change sets only the settings it is about. A list is set whole from a copy of the window's own list, so the
     other window's addition to that same list is lost when this window changes the list; lists are not merged. A
-    few changes are kept by name in the file's own list instead (axClaude's kept sessions, axStart's start counts,
+    few changes are kept by name in the file's own list instead (axChatCloud's kept sessions, axStart's start counts,
     axTerminal's removal of a shell; the yeses of AX-11.5a are agreements in `consent.json`, one each),
     so that another window's entries stay. A window does not take the other's change into its own memory, so it
     shows it only after its next start.
@@ -547,7 +552,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   as they were at every change, so a setting a newer version added survives an older copy's change. It helps from this
   version on: a copy older than this one still drops them. The two lists are read again as they are written, and
   only their entries replaced. A setting an app itself retired is not such a member: the app takes it out as it
-  reads (axClaude's `backgroundPulseSeconds`), so it goes with the next change. AI help's settings, the AI tools'
+  reads (axChatCloud's `backgroundPulseSeconds`), so it goes with the next change. AI help's settings, the AI tools'
   settings and the reports' settings are not on that base and keep only what they know.
 - AX-5.9 **A settings file that cannot be written is said** (2026-11-16, `repairs.md` R-63). When a change cannot be
   written (a read-only file, a full disk, a folder that refuses, a file another program holds or that does not read,
@@ -603,13 +608,13 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 
 ### AX-6 Shared pieces
 
-- AX-6.1 `AxKit.Core` (pure, unit tested): `Dispatch` (with `Apps`, the name and verb of each app), `BundleInfo`, `AppPaths`, `Theme` (the theme file, `docs/axKit/theme.md`), `Ai` (AI help: the settings, the request to Claude Code in print mode, the answer, the prompts; `docs/axKit/ai-help.md`), `SettingsFile`, `WindowSettings` (what every window's settings hold, AX-6.5), `ConsoleSettings` (what the two console windows' settings hold besides: the console size, the recent folders, the sounds and signals, the transcript options; axClaude's and axTerminal's classes derive from it under the JSON names they had), `TextMatch` (a typed text against a name, AX-10.3) and `Accents` (the European letters taken apart and stripped without the globalization data: the executable runs with invariant globalization, where `string.Normalize` does nothing, and the test projects run the same way so that such a dependence fails in a test and not in the program; 2026-10-23),
+- AX-6.1 `AxKit.Core` (pure, unit tested): `Dispatch` (with `Apps`, the name and verb of each app), `BundleInfo`, `AppPaths`, `Theme` (the theme file, `docs/axKit/theme.md`), `Ai` (AI help: the settings, the request to Claude Code in print mode, the answer, the prompts; `docs/axKit/ai-help.md`), `SettingsFile`, `WindowSettings` (what every window's settings hold, AX-6.5), `ConsoleSettings` (what the two console windows' settings hold besides: the console size, the recent folders, the sounds and signals, the transcript options; axChatCloud's and axTerminal's classes derive from it under the JSON names they had), `TextMatch` (a typed text against a name, AX-10.3) and `Accents` (the European letters taken apart and stripped without the globalization data: the executable runs with invariant globalization, where `string.Normalize` does nothing, and the test projects run the same way so that such a dependence fails in a test and not in the program; 2026-10-23),
   `Log` (per-app file name), `Updates/` (`UpdateCheck`, the release check, and `Updater`, the download and the
   hand-over to `install.ps1`; neither needs a window), `Audio/WaveTone` (the sounds as WAV bytes), `TextUnits` (the
   logical line and the paragraph of a text, for the line, paragraph and new line keys, AX-8.19) and `NoWrapView` (the
   view of a text without word wrap, one character at a time, AX-8.9), `WindowPlacement`, `EmbeddedText` (the embedded guides),
   `NaturalOrder` and `MediaFiles` (File Explorer's order of names, and the sound and video kinds with the time and
-  speed rules; from axFile on their second use, axMedia), `Palette` (the command palette's lines and search, AX-10), `MenuText` (a menu item's or a button's text as spoken: no mnemonic marker, no trailing dots; the palette, the notices' key line and the menu choices that announce themselves), `MarkdownOutline` (the headings, links, lists, block quotes and tables of a Markdown text, with next and previous from a caret position; axDown SPEC §9, shared since its second use), `AxKitWindows` (the window lists of the Window menu from the windows the system names, AX-9), `RecentlyClosed` (the bundle's list of closed files and folders, AX-9.4), `RecentPaths` (what every settings class does to its recent list: the newest first, once, ten at most, cleaned after loading; AX-9.5), `PathName` (the name of a path for a title or a label: the last part, or a drive's root itself), `BundleAbout` (the About sections and the embedded axKit guide, AX-9.9), and the console-to-transcript pieces that came from axClaude on their second use, axTerminal (2026-10-18, docs/axTerminal/SPEC.md §5): `Pty/` (`PtyHost`, the ConPTY host, and `StreamRecorder`), `Vt/` (`VtParser`, `Screen`, `Wcwidth`) and `Transcript/` (`Line` and `LineKind`, `LineStore`, the base of each app's model: the lines the screen writes to, the decoder, the parser and the screen itself, the bookmarks and the cap, since 2026-10-23, `TranscriptMirror` and `Utterance`), tested in `tests/AxClaude.Tests` against its recordings.
+  speed rules; from axFile on their second use, axMedia), `Palette` (the command palette's lines and search, AX-10), `MenuText` (a menu item's or a button's text as spoken: no mnemonic marker, no trailing dots; the palette, the notices' key line and the menu choices that announce themselves), `MarkdownOutline` (the headings, links, lists, block quotes and tables of a Markdown text, with next and previous from a caret position; axDown SPEC §9, shared since its second use), `AxKitWindows` (the window lists of the Window menu from the windows the system names, AX-9), `RecentlyClosed` (the bundle's list of closed files and folders, AX-9.4), `RecentPaths` (what every settings class does to its recent list: the newest first, once, ten at most, cleaned after loading; AX-9.5), `PathName` (the name of a path for a title or a label: the last part, or a drive's root itself), `BundleAbout` (the About sections and the embedded axKit guide, AX-9.9), and the console-to-transcript pieces that came from axChatCloud on their second use, axTerminal (2026-10-18, docs/axTerminal/SPEC.md §5): `Pty/` (`PtyHost`, the ConPTY host, and `StreamRecorder`), `Vt/` (`VtParser`, `Screen`, `Wcwidth`) and `Transcript/` (`Line` and `LineKind`, `LineStore`, the base of each app's model: the lines the screen writes to, the decoder, the parser and the screen itself, the bookmarks and the cap, since 2026-10-23, `TranscriptMirror` and `Utterance`), tested in `tests/AxChatCloud.Tests` against its recordings.
 - AX-6.2 `AxKit.Forms` (WinForms, checked with NVDA; the pure parts, `AppMessage`'s text form, `BundleKeys.Text` and
   `TextJump`, have unit tests in `tests/AxKit.Tests`): `OverlayPanel` (the notices in the
   window, with the `Notice` record callers pass), `ControlArea` and `ListKeys` (a question's answers as a list or a
@@ -619,7 +624,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   wrap, AX-8.9), `EditKeys` (the KeyDown handler that gives an edit control all of them), `Announcer` (the UI Automation notification, AX-7.1), `TextJump` (a window's key pairs for the kinds of element in a text and the jump itself on an edit control, used by every notice text and by axDown's editor, AX-7.2), `StatusLayout`, the font
   handling (text size and the font picker), `BundleKeys` (AX-8), `CommandPalette` (the menu bar read into the
   palette's entries, AX-10), `WindowAccessibleObject` (the window's client area as its UI Automation rectangle, so
-  that NVDA+End finds the status bar), `WindowMenu` (the Window menu every window has, AX-9.1), `RecentMenu` (the "Open recent …" submenus, AX-9.5), `AppMessage` (the hand-over from a starting process to the open window of an app that keeps one window, one `WM_COPYDATA` message with a verb and paths, found through the Window menu's window list; axMedia and axPreview, docs/axMedia/SPEC.md AM-1.3, 2026-10-22; `SendTo` a window the caller found, axStart's hidden one, docs/axStart/SPEC.md AS-1.2), `TranscriptView` with `TranscriptKeys` and `QuickKey` (the read-only transcript of a console with its single-key navigation, the keys handed in by the window from its table; from axClaude on its second use, axTerminal, docs/axTerminal/SPEC.md §5),
+  that NVDA+End finds the status bar), `WindowMenu` (the Window menu every window has, AX-9.1), `RecentMenu` (the "Open recent …" submenus, AX-9.5), `AppMessage` (the hand-over from a starting process to the open window of an app that keeps one window, one `WM_COPYDATA` message with a verb and paths, found through the Window menu's window list; axMedia and axPreview, docs/axMedia/SPEC.md AM-1.3, 2026-10-22; `SendTo` a window the caller found, axStart's hidden one, docs/axStart/SPEC.md AS-1.2), `TranscriptView` with `TranscriptKeys` and `QuickKey` (the read-only transcript of a console with its single-key navigation, the keys handed in by the window from its table; from axChatCloud on its second use, axTerminal, docs/axTerminal/SPEC.md §5),
   and the text editor shell: `TextEditorForm` (the window every text editor app is: the file, the menus, find, go to
   line, the status bar, the notices, the fonts, the update flow; axDown's `EditorForm` until axJSON, the second
   editor), `EditorApp` (what differs between the editor apps, as data: name, verb, settings file, file types, F1 text,
@@ -627,7 +632,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   `Refuse` make the shell a viewer, axPreview, docs/axPreview/SPEC.md AP-D4, 2026-10-22: no commands in Actions, no Save and
   no history, Reload and Edit in the editor in the Session menu, `l` for the line, the hand-over of a file received),
   `EditorKeys` (the shell's keys, the same in every editor window, and `Viewer`, the read-only set) and `EditorHost`
-  (the entry point every editor app's `Run` is one call into); `AppHost` (every app's entry point, AX-1.7); `AxKitForm`, the window base (AX-6.5); and `ConsoleForm` (2026-10-23), the window of a console app on it, which axClaude's and axTerminal's windows derive from: the transcript view, the field, the control area, the status bar pair, the pty bridge, the paced writes with one pump, the recording, the export, find, the signals and the music, with the hooks for what is the program's (docs/axTerminal/SPEC.md AT-2).
+  (the entry point every editor app's `Run` is one call into); `AppHost` (every app's entry point, AX-1.7); `AxKitForm`, the window base (AX-6.5); and `ConsoleForm` (2026-10-23), the window of a console app on it, which axChatCloud's and axTerminal's windows derive from: the transcript view, the field, the control area, the status bar pair, the pty bridge, the paced writes with one pump, the recording, the export, find, the signals and the music, with the hooks for what is the program's (docs/axTerminal/SPEC.md AT-2).
 - AX-6.3 A piece moves into a shared project only when a second app needs it, in a commit of its own, with the
   accessibility review; it moves unchanged where possible (B-3).
 - AX-6.4 The notices and the question area are the bundle's one way of asking the user something, so that every
@@ -654,7 +659,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        first of two files approved the second before NVDA had said more than "Question".)
     2. *One hold for each control of the question area, never shortened.* A control's hold is its own, new with the
        control: a second from when it appears, and, for the control that was answered, as long as the window says
-       after the answer went (three seconds in axClaude, so that a second Enter does not send it twice). There is
+       after the answer went (three seconds in axChatCloud, so that a second Enter does not send it twice). There is
        no call that ends a hold early. The control shown next has a hold of its own and takes over nothing of the
        one before: its own second is what protects it. (For an hour on 2026-11-27 the next control inherited what
        was left of the answer's three seconds; every list that followed the user's own key, each step of a screen
@@ -695,14 +700,14 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        axProcess's End process, axMCP's Remove, Restart now, each confirmed by a doubled Enter; the report form an
        AI tool drafted, which Ctrl+Enter sent; the notices of a job, of the update's closing question, of AI help's
        answer and of the installer. Until the third review of that day it was a switch, and three places worked it
-       out: axClaude's information screen from whether the user had acted in the last three seconds, the update
+       out: axChatCloud's information screen from whether the user had acted in the last three seconds, the update
        notice from whether the user had asked for the check, axGIT's missing git from whether it was the first time.)
        The text an AI tool's run carries is typed into the field the run opened and its button run without the
        hold (`OverlayPanel.Fill`, as `ControlArea.Fill`): no key of the user's, which is what the hold is for.
     4. *The hold counts again from when the focus arrives.* The moment is there so that the question is heard before
        a key answers it, and NVDA says a question when the focus reaches it, not when it is drawn. What arrived by
        itself therefore starts its second when it is shown and again each time the focus comes to it, whoever moved
-       the focus: the window's own timer (axClaude puts the focus on a question a second after showing it when the
+       the focus: the window's own timer (axChatCloud puts the focus on a question a second after showing it when the
        user was in the conversation, which was the very moment the hold ended: an Enter typed in the conversation
        then approved a file unheard, found by the third review of 2026-11-27), a notice that closes and hands the focus to the
        question under it, the window becoming the active one again, a menu that closes, and the user's
@@ -740,7 +745,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
       next question on the answer its list starts on. In a list of the question area that is Enter, Escape, Space
       and every letter and digit, a screen's own letter among them (d to discard sent its key again and again); in
       a field there Enter and Escape; in a notice every key named above. In the field of a conversation window a
-      repeat of Enter or Ctrl+Enter never sends, in axClaude, axTerminal and axCalc alike, so that an Enter held a
+      repeat of Enter or Ctrl+Enter never sends, in axChatCloud, axTerminal and axCalc alike, so that an Enter held a
       moment too long does not answer what the program asks next. The arrows repeat, and so does everything typed
       into a field.
     - **A held key is heard.** A fresh press of an answering key that a hold takes raises the kind of event
@@ -849,7 +854,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   Ctrl+Comma the same, a second key on trial (AX-10; F1 the keyboard shortcuts and Ctrl+Shift+P the palette until
   2026-11-26); Tab,
   Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6 move between the window's controls (and between a notice's text, field
-  and buttons); Ctrl+F find, F3 and Shift+F3 next and previous, in a notice's text as well (AX-7.2); Ctrl+S save (what the window holds: the editors' file; axClaude and axTerminal, which have no
+  and buttons); Ctrl+F find, F3 and Shift+F3 next and previous, in a notice's text as well (AX-7.2); Ctrl+S save (what the window holds: the editors' file; axChatCloud and axTerminal, which have no
   document of their own, export their transcript to a text file with it, from the bottom of their first menu, so that
   Save and Save as keep their place in the editors' and the first menus share one order; a window with nothing to
   save says "Nothing to save here", axGIT adding the keys that do something, through the base's `SaveCommand`); Ctrl+Plus and Ctrl+Minus text size; Enter and Escape on a notice; Page Up and Page Down one screen in an
@@ -861,10 +866,10 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   Down the start and the end of the paragraph, Alt+Enter a new line after the paragraph and Alt+Shift+Enter one at
   the end of the field (AX-8.19, 2026-11-30; Ctrl+Up and Ctrl+Down went by paragraph and Ctrl+Shift with them grew
   the selection to there until then); F4 a report to axKit's maintainer (docs/axKit/reports.md RP-2.1, 2026-11-07); F9 the status bar said by axKit itself, in a notice too (`BundleKeys.SayStatus`, AX-7.10, 2026-11-15; F8 until 2026-11-26); F7 read in full what you are on, in a notice its text (`BundleKeys.ReadInFull`, AX-8.18 rule 5, 2026-11-26); Ctrl+Space edit mode or navigation mode in an editable text of several lines (`BundleKeys.ToggleMode`, AX-8.13, 2026-11-15); Ctrl+Enter the main action of where the focus is (`BundleKeys.MainAction`, AX-8.10 rule 3, 2026-11-14); Shift+F1 a question to Claude about this window, Windows' own key for help about the thing in front (`docs/axKit/ai-help.md` AH-6, 2026-11-09), and Ctrl+Slash a further key of the same command (`BundleKeys.AskClaudeAlso`, AX-8.15, 2026-11-16); Ctrl+Period the context menu where the focus is, as Shift+F10 and the Applications key open it (`BundleKeys.ContextMenu`, AX-8.15, 2026-11-16); Alt+F4 exit; Alt and F10 the menu. Everything else is window-specific.
-- AX-8.3 Window-specific keys are defined once per window, in one table (`AxClaudeKeys`, `AxDownKeys`, `AxJSONKeys`, `AxGitKeys`, `AxTerminalKeys`, `AxFileKeys`, `AxMediaKeys`, `AxPreviewKeys`, `AxStartKeys`, `AxProcessKeys`, `AxTaskKeys`, `AxPassKeys`, `AxCalcKeys`, `AxClipKeys`), as constants
+- AX-8.3 Window-specific keys are defined once per window, in one table (`AxChatCloudKeys`, `AxDownKeys`, `AxJSONKeys`, `AxGitKeys`, `AxTerminalKeys`, `AxFileKeys`, `AxMediaKeys`, `AxPreviewKeys`, `AxStartKeys`, `AxProcessKeys`, `AxTaskKeys`, `AxPassKeys`, `AxCalcKeys`, `AxClipKeys`), as constants
   with names that say what the key does. Changing a key is a change to that one line: the menu item and the key
   handler read the table, and the F1 text's list of every key is made from the window's commands (AX-7.2a). Single-letter quick keys
-  (axClaude's `h`, `i`, `o`) are in the table too. The text editor shell's keys (`AxKit.Forms/EditorKeys`: Ctrl+N new,
+  (axChatCloud's `h`, `i`, `o`) are in the table too. The text editor shell's keys (`AxKit.Forms/EditorKeys`: Ctrl+N new,
   Ctrl+O open, Ctrl+Shift+S save as, F12 go to line, F11 word wrap; Ctrl+Shift+N new window and Ctrl+W show in File
   Explorer until 2026-11-26, which keep their menu items without a key) are
   defined once for every editor window, and each editor app's table includes them, so that one table per window
@@ -894,7 +899,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   on Up and Down, the maintainer's report). Both are built into one control, `AxKit.Forms/AxKitList`, the list of every app (`AxKit.Core/TypeAhead` the
   search, tested): a window makes an `AxKitList` and has them, and gives it the names to search only when its items
   are not all names (`Names`). `ListTests` fails on a plain `ListBox` in an app; its one named exception is a
-  question's answers (axClaude D33), where, on a question of Claude's, every character typed but Space reads the question again and none jumps to an answer (2026-11-26). The lists under a field that keeps the
+  question's answers (axChatCloud D33), where, on a question of Claude's, every character typed but Space reads the question again and none jumps to an answer (2026-11-26). The lists under a field that keeps the
   caret (axStart's and axClip's matches and the palette's, never focused) are the same control in its mode for
   that since 2026-11-22 (`AxKitList.Field`, docs/axKit/framework.md FW-4.12): the field's keys move the selection,
   with the edge earcon at an end, and nothing typed reaches the list.
@@ -1045,7 +1050,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   | App | Until 2026-11-14 | Now |
   | --- | --- | --- |
   | Every window, while a notice shows | nothing of axKit's; a line break in a notice's text box of several lines | the notice's default button from any of its controls: a form's Send, a long text's Save, a plain notice's Close, as Enter there |
-  | axClaude | in the message field, a line break (the edit control's own) | in the message field, sends the message, as Enter; elsewhere the edge sound |
+  | axChatCloud | in the message field, a line break (the edit control's own) | in the message field, sends the message, as Enter; elsewhere the edge sound |
   | axTerminal | in the command field, send without recording (AT-3.4) | in the command field, sends the command, as Enter; elsewhere the edge sound. Send without recording has no key: Actions menu and the palette |
   | axGIT | commit what is staged (AG-3.5) | the same |
   | axMCP | call the tool or fetch the prompt selected (MP-3.4) | the same |
@@ -1090,7 +1095,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   holds an app's old default is taken over to the new one as it is read (`HotkeySettings.RetiredDefaults`, and
   `HelpSettings.RetiredScreenshotHotkeys` for the screenshot).
 - AX-8.12 **The key test: whether a key reaches the window, and what it does there** (2026-11-15, the user's
-  decision, after a function key that never reached axClaude: the keyboard had made it another key). Every window
+  decision, after a function key that never reached axChatCloud: the keyboard had made it another key). Every window
   has **Help, Diagnostics, Test a key**, in the menu and the command palette, with no key of its own; it is not
   offered while a notice shows, as no menu command is. It is built once, in the window base
   (`AxKitForm.KeyTest.cs`), and its words are pure code (`AxKit.Core/KeyTest`, `KeyTestSession`, tested in
@@ -1156,7 +1161,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     takes every keyboard message (key down and up, system key down and up, the character messages) addressed to the
     window or a control in it. The automation channel's `keys` and `type` arrive the same way, so the window
     scripts play it (`15-key-test` of axDown, `09-key-test` of axFile and axTask, `04-key-test` of axStart,
-    `23-key-test` of axClaude); a modifier alone needs the real keyboard and is in the unit tests and the NVDA plans.
+    `23-key-test` of axChatCloud); a modifier alone needs the real keyboard and is in the unit tests and the NVDA plans.
   - **The AI tools** (docs/axKit/mcp.md MC-7.3): a window in its key test is read as ever, and nothing is run in
     it: `axkit_window_run` and a typed data tool that changes are refused with "The window is in its key test: the
     user is trying keys, and nothing is carried out meanwhile. Commands run once the user has ended it."
@@ -1182,7 +1187,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     keys value, TK-7a.1; the custom arguments of the console windows' New session). A field of one line has no modes,
     nor does a text that cannot be edited; a new field of several lines anywhere has them by being made. **A message
     field has no navigation mode and always types** (`AxKitTextBox.IsMessageField`, set by the conversation window for
-    its field: axClaude, axChatLocal and axCalc; axTerminal's command field keeps the modes): the mode key there plays
+    its field: axChatCloud, axChatLocal and axCalc; axTerminal's command field keeps the modes): the mode key there plays
     the edge sound, as anywhere without modes.
   - **The key, in an editable text of several lines**, toggles between **edit mode**, as every text has always been
     (keys type; axDown's and axJSON's Ctrl+letter jumps move), and **navigation mode**, and says the new mode as one
@@ -1193,11 +1198,11 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     the question the item left open: nothing is lost by it, and the user never finds a window that will not type).
     The mode belongs to the text: a field hidden by the control area or a notice keeps its mode until it is shown
     again.
-  - **In a text that cannot be edited at all** (axClaude's conversation, axTerminal's terminal, axPreview's text,
+  - **In a text that cannot be edited at all** (axChatCloud's conversation, axTerminal's terminal, axPreview's text,
     axGIT's details, axHelp's text, a notice's text), the key changes nothing and says "Read only: there is no edit mode here".
   - **Anywhere else** (a list, a button, a field of one line, a window whose focus is in no text) it plays the edge
-    sound and does nothing more. No window gives Ctrl+Space a meaning of its own: axClaude's and axTerminal's
-    background music, on Ctrl+Space until then, moved to Ctrl+M the same day (`AxClaudeKeys.ToggleMusic`,
+    sound and does nothing more. No window gives Ctrl+Space a meaning of its own: axChatCloud's and axTerminal's
+    background music, on Ctrl+Space until then, moved to Ctrl+M the same day (`AxChatCloudKeys.ToggleMusic`,
     `AxTerminalKeys.ToggleMusic`); a command of the window, so it is taken before the field, where Ctrl+M would be a
     line break. In menu mode the key is the menu's.
   - **In navigation mode**, every key down goes to the text before anything else (the text box's own shortcuts, a
@@ -1216,7 +1221,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        letter whose command finds nothing of its kind gives a low buzz instead of the tick (`Sounds.Nothing`: 150 Hz
        with its third and fifth harmonics, 110 ms, 0.3, faded over 6 ms at each end), and "No next heading" is said
        as before. All three sounds of this rule were chosen by the maintainer by ear on 2026-11-16 (the first click,
-       2200 Hz with noise, was too like axClaude's line tick; docs/axKit/earcons.md keeps the candidates heard). The
+       2200 Hz with noise, was too like axChatCloud's line tick; docs/axKit/earcons.md keeps the candidates heard). The
        window finds out whether there is somewhere to go before it plays either
        (`TextJump.Jump`'s `before`), so a key never gives both. Where the letter lands on a heading, the heading
        sound (AX-7.9) follows and takes the tick's place on the device. Never in edit mode, never for a key with
@@ -1256,7 +1261,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     guides.
 - AX-8.14 **Alt and a number: the window's places and views** (the maintainer's decision of 2026-11-16, from the key
   groups, `docs/axKit/key-groups.md`: Ctrl and a number is a heading of that level, so a place is not on it). Alt+1,
-  Alt+2 and Alt+3 go to the first, second and third place or view of a window: axClaude's message field,
+  Alt+2 and Alt+3 go to the first, second and third place or view of a window: axChatCloud's message field,
   conversation and latest response; axTerminal's command field, terminal and latest output; axGIT's Changes, Log
   and Branches; axProcess's Processes, Services and Startup. The Alt key is the command's key: the menus, the F1
   texts and the guides show it, and a sentence that names the key names it ("Changes view first: Alt+1", made from
@@ -1378,7 +1383,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
      moves only in navigation mode (the maintainer's decision of 2026-11-26).
   3. Ctrl with a number: the window's own numbered action (a heading level in the editors, an action key in
      axTask). Ctrl+Shift with the same number: its reverse. Nothing on numbers works outside the window. A place is
-     Alt with a number, never Ctrl (rule 4): the Ctrl+1 to 3 kept beside Alt+1 to 3 in axClaude, axTerminal, axGIT
+     Alt with a number, never Ctrl (rule 4): the Ctrl+1 to 3 kept beside Alt+1 to 3 in axChatCloud, axTerminal, axGIT
      and axProcess went on 2026-11-26, and axTask's All tasks moved from Ctrl+0 to Alt+0.
   4. Alt with a letter: a menu. Alt with a number: a place of the window (AX-8.14). Alt with an arrow: acts on what
      you are on, moving it (an item of every list, a line of a text in axDown, 2026-11-30) or its choices
@@ -1393,7 +1398,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
      in one (AX-10; Ctrl+Comma the same, a second key on trial; Ctrl+Shift+P until then); **F7** reads in full what you are on, a bundle key (`BundleKeys.ReadInFull`: in a
      notice or a form its text, AX-7.11; in a window its own reading, which it registers as a command on the key,
      the edge sound where it has none; Ctrl+Q until then); **F8** reads with details, a key of each window
-     (Information in axFile, axStart and axMedia, the favorite's folder, axCalc's other bases, axClaude's background
+     (Information in axFile, axStart and axMedia, the favorite's folder, axCalc's other bases, axChatCloud's background
      work, axTerminal's current folder, axAutomate's last report); **F9** says the status, a bundle key (AX-7.10;
      F8 until then); **F11** shows the text another way (the editors' word wrap, Ctrl+Shift+W until then);
      **F12** goes to: the go-to field (Go to line in the editors, Go to folder in axFile, Go to time in axMedia;
@@ -1439,8 +1444,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   written once there and every window's F1 text starts with it.
 
   The moves of 2026-11-26 that brought the tables to the rules, besides the function keys above: Bookmark this
-  line Ctrl+K (axCalc, axClaude, axTerminal; Ctrl+Shift+K); Interrupt Ctrl+I (axClaude from Shift+Escape, axTerminal
-  from Ctrl+Shift+C; axClaude's raw Ctrl+C stays in the palette without a key); axClaude's Next permission mode
+  line Ctrl+K (axCalc, axChatCloud, axTerminal; Ctrl+Shift+K); Interrupt Ctrl+I (axChatCloud from Shift+Escape, axTerminal
+  from Ctrl+Shift+C; axChatCloud's raw Ctrl+C stays in the palette without a key); axChatCloud's Next permission mode
   Ctrl+P (Ctrl+Shift+M) and Send queued messages now Ctrl+Shift+Enter (Ctrl+Shift+S); axGIT's Fetch Ctrl+R, Pull
   Ctrl+L and Push Ctrl+P (Ctrl+Shift+F, L, H); axTask's Hide done tasks Ctrl+H (Ctrl+Shift+D); axFile's Add to
   axMedia's queue Ctrl+Q (Ctrl+Shift+Q) and New text file Ctrl+T (Ctrl+Shift+T), its Alt+Up and Alt+D taken away
@@ -1451,7 +1456,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   an exception, each with its reason, is `key-families.json`.
 
   The consolidations of the same day (the maintainer: "i agree with all of your recommendations, please implement
-  them"): **Ctrl+N** makes a new one of what the window holds, a document in the editors, a session in axClaude and
+  them"): **Ctrl+N** makes a new one of what the window holds, a document in the editors, a session in axChatCloud and
   axTerminal, a window in axFile, axMedia and axPreview (the editors' Ctrl+Shift+N New window gave way; Session,
   New window stays there without a key, and axKit, Apps opens a new window of any app); **Ctrl+Shift+Delete** clears
   a history, axCalc's and axClip's as before and axTerminal's transcript (Ctrl+L until then); **Ctrl+W** opens File
@@ -1626,7 +1631,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   - **Options**: what changes how things are shown or behave, a setting: the app's own items or submenus first, then
     Text, General and Developer (what View menus held until 2026-11-11 came here or to Navigation).
   Within a menu, items stand in groups parted by separators. No item is deeper than the bar's menu, a submenu and
-  an item (axKit, Access layers, axClaude is the deepest; `AxKit.Forms/MenuShape`, a deeper one logged as an error as
+  an item (axKit, Access layers, axChatCloud is the deepest; `AxKit.Forms/MenuShape`, a deeper one logged as an error as
   the bar is placed, `MenuTests`; 2026-11-11, when axTask's Remove a project folder, axFile's Remove a program and
   axTerminal's Remove a shell came up a level). A submenu holds one kind where it can, commands or check items
   (toggles and choices); the mixes kept are Options' Text (the app's display toggles beside the text size), axKit's
@@ -1659,7 +1664,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   1 is always the window the user was in before this one. (Open windows by type ▸, one submenu per app with that
   app's windows and this one checked, stood here until 5.6.0, AX-9.1.)
 - AX-9.4 **Recently closed ▸** (R): the last ten files and folders a window of any app held when it closed or replaced
-  them (axDown's file, axClaude's project folder), the newest first, each app and path once, those that still exist
+  them (axDown's file, axChatCloud's project folder), the newest first, each app and path once, those that still exist
   (checked as the menu opens for a path on a drive of this computer only, since a share or a mapped network drive
   can take the network's timeout to answer, which no menu may wait for; a path elsewhere is listed as it is and
   found missing when chosen; `AxKit.Core/LocalPaths`, tested, 2026-10-23; the apps' recent lists follow the same
@@ -1682,7 +1687,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   the same rule as a window's (AX-9.6, since 2026-11-26): the file's or folder's name, the app, the full path
   (`RecentlyClosed.Title`; until then the name, the full path in parentheses, " - " and the app's title), and axStart
   lists what was closed in the same words (AS-2.5). The apps' own recent lists have the shape of before,
-  "1. myproject (C:\src\myproject)" (axClaude FR-8.5, axDown AD-4.1). Enter brings a window to the
+  "1. myproject (C:\src\myproject)" (axChatCloud FR-8.5, axDown AD-4.1). Enter brings a window to the
   front, restored when it was minimized. A list with nothing in it holds one item that says so and does nothing, enabled
   ("No other open windows", "No open axDown windows", "Nothing recently closed"; the apps' own lists likewise, "No
   recent folders", "No recent files"): WinForms skips disabled items when the keyboard moves through a menu, so a
@@ -1690,7 +1695,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 - AX-9.5a **A remembered path that is not on this computer is not looked at during a start** (2026-11-16,
   `repairs.md` R-64; `LocalPaths.AtStart`, tested in `LocalPathsTests`). A window that starts without a path opens
   what it remembered: axFile its last folder, axGIT its last repository (the newest of the recent ones that is
-  there), axTerminal and axClaude their last folder, axPass its last database, axTask the list of the last run,
+  there), axTerminal and axChatCloud their last folder, axPass its last database, axTask the list of the last run,
   axAutomate its folder. Asking whether such a path exists can take the network's time limit when it is on a share
   or a mapped network drive that is away, and that wait was on the window's thread before the window showed, in
   silence. So the path is asked about only when it is on a drive of this computer (`LocalPaths.IsLocal`, which
@@ -1704,7 +1709,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     window's thread; axPass takes a database that is not on this computer as given, and KeePassXC's tool says so
     when it is not there. Left as they were, each a wait before the window when the path is on a share that is away:
     the folder or file given to axTask and axAutomate, which read their folder on the window's thread in any case,
-    the folder given to axClaude and axTerminal, and `AxKit.exe <path>` without a verb, which must know whether the
+    the folder given to axChatCloud and axTerminal, and `AxKit.exe <path>` without a verb, which must know whether the
     path is a folder or a file to choose the app (AX-1.2).
   - `LocalPathsTests` reads the sources and fails on a line that asks `Directory.Exists` or `File.Exists` of a path
     the settings remember (`settings.Last…`, `settings.Recent…`, `settings.Folder`) outside `LocalPaths` and
@@ -1718,7 +1723,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   `AxKitForm.SetTitle` with an `Opened`): what the window holds open first (a folder's or a file's name, a list's,
   a database's or a repository's), then the app's name alone (the access layers too, without "access layer for",
   AX-11.2), then the full path, a comma and a space between the parts so that NVDA reads three parts with a pause:
-  "notes.md, axDown, C:\work\notes.md", "myproject, axClaude, C:\src\myproject", "music, axFile, C:\work\music",
+  "notes.md, axDown, C:\work\notes.md", "myproject, axChatCloud, C:\src\myproject", "music, axFile, C:\work\music",
   "Home, axTask, C:\lists\Home". A window with nothing open has the app's name alone
   ("axGIT" with no repository, "axFile" before its first folder, "axCalc", "axMedia" while nothing plays); an
   editor's untitled text is a thing open, "Untitled, axDown"; a thing with no path has no third part ("This PC, axFile", "This computer,
@@ -1726,7 +1731,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   axFile"). The editors' star of unsaved changes stays where it stood: before the full path, "notes.md, axDown,
   *C:\work\notes.md", and before the name of an untitled text, "*Untitled, axDown". axTerminal adds its shell as a
   fourth part ("work, axTerminal, C:\work, PowerShell"); axHelp's conversation keeps its own title, "axHelp"
-  (axClaude FR-9.2), and the hotkey windows (axStart, axClip, axHelp's hotkeys) theirs, the name alone, by which a
+  (axChatCloud FR-9.2), and the hotkey windows (axStart, axClip, axHelp's hotkeys) theirs, the name alone, by which a
   second start finds them. The app is read off a title (`AxKitWindows.AppOf`) as its first part after the first that
   is an app's name, so that a name with a comma ("Smith, John.docx") still finds its app; a title of one part is the
   app. From 2026-11-24 to 2026-11-26 a title was the app's title first ("axFile folder C:\work\music", the
@@ -1739,7 +1744,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   told apart by their names, not by headers, which would be one more stop on every pass through the menu.
 - AX-9.8 **Close all windows** (C) posts the close command Alt+F4 sends (`WM_SYSCOMMAND` `SC_CLOSE`) to every other
   open axKit window and then to this one; each window closes as it does on Alt+F4 and asks there what it would ask
-  then (axDown's Save changes?, axClaude's Close axClaude? while Claude works), so nothing is lost without a question.
+  then (axDown's Save changes?, axChatCloud's Close axChatCloud? while Claude works), so nothing is lost without a question.
 - AX-9.9 **Check for updates (axKit n)…** (U) and **Update to axKit n…** (T, while a newer release is known) are the
   window's own update items (AX-3.1), at the end of Help with About. **About ▸** (A) is the bundle's About in sections,
   the same in every window (`AxKit.Core/BundleAbout`), each shown as a notice of the window: **Version** (V; the
@@ -1755,15 +1760,15 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   the zip's guide, embedded by `AxKit.Core`: install, start, update, remove; its headings take the window's heading
   keys, AX-7.2), and **axKit on GitHub** (H; the repository page, `UpdateCheck.RepositoryPage`, in the browser).
 - AX-9.10 **Show current folder in ▸** (2026-10-24, one builder, `AxKitForm.CreateShowInMenu`): the window's File
-  Explorer item (no key; Ctrl+W until 2026-11-26, the consolidations of that day), then the apps that work in a folder (`App.ShowIn`: axFile, then the access layers axClaude, axTerminal, axGIT, in
-  that order) but the window's own, each a new window on the file or folder in hand: axClaude and axTerminal on a
+  Explorer item (no key; Ctrl+W until 2026-11-26, the consolidations of that day), then the apps that work in a folder (`App.ShowIn`: axFile, then the access layers axChatCloud, axTerminal, axGIT, in
+  that order) but the window's own, each a new window on the file or folder in hand: axChatCloud and axTerminal on a
   file's folder, axGIT on the repository that holds it, axFile on the folder or with the file selected
-  (`Dispatch.PathFor`). The windows that hold a folder or a file have it: axClaude and axTerminal ("Show current folder
+  (`Dispatch.PathFor`). The windows that hold a folder or a file have it: axChatCloud and axTerminal ("Show current folder
   in"), axGIT ("Show current repository in"), axFile ("Show current folder in"), the editors and axPreview ("Show
   current file in") and axMedia ("Show current file in"). With nothing in hand the window says why ("No project
   folder", "No repository", "No file yet", the empty queue). A path that is gone says "Folder missing" or "File
   missing", by what the window holds, and starts nothing, File Explorer included (`SaidMissing`, `OpenInExplorer`;
-  one wording in every window since 2026-11-09, axClaude's and axTerminal's before, while the others started the app
+  one wording in every window since 2026-11-09, axChatCloud's and axTerminal's before, while the others started the app
   on the gone path or File Explorer on its parent).
 - AX-9.11 **Context follows the focus** (2026-11-11, B-19; `AxKit.Forms/ContextBarMenu`): the bar's Context menu holds
   what acts on the thing the focus is on, and only that: in the item apps the list's, the item's or the field's
@@ -1880,9 +1885,9 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
 
 - AX-11.1 **Two kinds of app.** A **standalone app** needs only Windows and works with the network off. An **access
   layer** shows what another program does and passes the user's commands to it; that program does the work, under
-  its maker's terms (axClaude for Claude Code and through it Anthropic's service, axGIT for Git and the servers of a
+  its maker's terms (axChatCloud for Claude Code and through it Anthropic's service, axGIT for Git and the servers of a
   repository's remotes, axTerminal for the user's shells, axPass for KeePassXC, axMCP for MCP servers, axHelp for
-  Claude Code through axClaude). Which app is which is written once, in `Dispatch.Apps`: `App.AccessLayerFor`, the
+  Claude Code through axChatCloud). Which app is which is written once, in `Dispatch.Apps`: `App.AccessLayerFor`, the
   program's name ("Claude Code", "Git", "your shell", "KeePassXC"), empty for a standalone app; `docs/axKit/apps.md`
   lists the two kinds apart, written from it, and no other list of them is kept by hand. A new app that starts or
   talks to a program axKit does not include is an access layer.
@@ -1904,13 +1909,13 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   - Where they meet: a standalone app never needs an access layer to do its work; an access layer may hand its
     results to a standalone app (axGIT's file to axDown) as the user's own opening would.
 - AX-11.2 **The keyword.** An access layer's name is never shown alone: wherever the user meets it, it reads
-  "<name>, access layer for <program>" ("axClaude, access layer for Claude Code"), from one place,
+  "<name>, access layer for <program>" ("axChatCloud, access layer for Claude Code"), from one place,
   `App.Title` (the name alone for a standalone app; the phrase "access layer" is one constant). That is: the axKit menu's Apps and Access layers,
   the Window menu's app submenus and Show current folder in list, axFile's Open with axKit apps and access layers, the command palette,
   About, Version, the Start menu entry's name and description, File Explorer's Open with axKit submenu, Windows' Open
   with list, the installer's lines, the first line of each access layer's user guide and F1 text, both READMEs and
-  `NOTICE.md`. The console commands (`axClaude`) and the verbs stay single words. A window's title is the one
-  exception (the maintainer's word of 2026-11-26, AX-9.6): it names the app by its name alone, "myproject, axClaude,
+  `NOTICE.md`. The console commands (`axChatCloud`) and the verbs stay single words. A window's title is the one
+  exception (the maintainer's word of 2026-11-26, AX-9.6): it names the app by its name alone, "myproject, axChatCloud,
   C:\src\myproject", and so do the lists made of titles, the Window menu's Open windows and Recently closed and
   axStart's recently closed matches; until then the title carried the keyword.
 - AX-11.3 **Grouped apart.** Every list of apps shows the standalone apps first, in their groups (AX-9.2), then the
@@ -1922,7 +1927,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
 - AX-11.4 **The consent notice.** Before an access layer connects to a program or service for the first time, it shows
   a notice in its own window (AX-7.2; the window's input waits behind it), titled "Before <app> connects to
   <program>". A plain reminder, not a contract (2026-10-31, the user's ask: personal tools, not a product): "A reminder:
-  axClaude is only an access layer. It shows what Claude Code does and passes your commands to it; Claude Code is not
+  axChatCloud is only an access layer. It shows what Claude Code does and passes your commands to it; Claude Code is not
   part of axKit", what the other program does, that its terms are between the user and its maker with their address in
   the text, and that axKit is a set of personal tools shared as they are. Below the text, one check box, unchecked:
   "I understand that <app> is only an access layer, and that following the terms of <program> is up to me". Two
@@ -1934,7 +1939,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
 - AX-11.5 **When it is asked.** Once per access layer and program, the first time it connects, kept with its date and
   axKit's version in `%APPDATA%\AxKit\consent.json` (`AxKit.Core/Consent`, unit tested); never again for the same pair,
   updates included (AX-11.7 covers those). The pairs:
-  - axClaude, Claude Code: before it first starts Claude Code. The agreement is kept under the app key "axClaude"
+  - axChatCloud, Claude Code: before it first starts Claude Code. The agreement is kept under the app key "axClaude"
     byte for byte whatever the window is called (`Consent.ChatCloudApp`, given by `Dispatch.App.ConsentApp`; since
     the rename of AX-1.1a), so that an agreement given before is still the agreement; the window's consent, the trust
     of a folder (AX-11.5a) and axHelp, which starts the window's conversation, read it under that key. AI help keeps
@@ -1960,7 +1965,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
     decision: the two switches are the permission). The notice of Turn on says what the first switch allows and
     that what an AI tool does with what it reads is under its maker's terms. Until then the pairing notice of each
     tool carried the check box; an agreement it left in consent.json means nothing now. About, Licence lists it
-    (AX-11.8); it goes only when the file is edited or deleted, since the one take-back inside a window is axClaude's,
+    (AX-11.8); it goes only when the file is edited or deleted, since the one take-back inside a window is axChatCloud's,
     for its folder's trust (AX-11.5a).
   - Every window, axKit menu, AI tools, Add axKit to Claude Code (MC-6.8): it runs Claude Code's program (`claude mcp
     add`), so the agreement for Claude Code comes first, under the window's own app (2026-11-02).
@@ -1976,7 +1981,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
 - AX-11.5a **A yes to a thing inside an app** (2026-12-02, the second step of keeping every yes in one file). A yes the
   user gives to a thing one app asks about is an agreement in the same `consent.json`, through `Consent`, beside the
   agreements of AX-11.5, never a member or a file of the app's own. The kinds, each with its one target:
-  - axClaude: "Claude Code in the folder <full path>", the stream's trust question (docs/axClaude/stream-mode.md
+  - axChatCloud: "Claude Code in the folder <full path>", the stream's trust question (docs/axChatCloud/stream-mode.md
     SM-7.1; `FolderTrust`).
   - axGIT: "Git in the repository <root>", the answer to the question before git runs there, with the `.git`'s
     identity as its mark (docs/axGIT/SPEC.md AG-1.6; `GitTrust.Trusts`, `GitTrust.Keep`); none is kept for an identity
@@ -1998,11 +2003,11 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   The record gained one member for it, `mark` (written only when there is one): an agreement with a mark counts only
   for the same mark, so a changed file, another `.git` at the path or a changed action is asked about again, and a
   new yes for the same target replaces the old one. Every decision reads the file fresh at the moment it decides,
-  and the window keeps no copy (axClaude and axGIT off the window's thread, axClaude also after the choice of a
-  conversation to resume; axTask and AI help on it, as every agreement of AX-11.5 is read, a small local file); a take-back (axClaude's Forget
+  and the window keeps no copy (axChatCloud and axGIT off the window's thread, axChatCloud also after the choice of a
+  conversation to resume; axTask and AI help on it, as every agreement of AX-11.5 is read, a small local file); a take-back (axChatCloud's Forget
   this folder's trust) is `Consent.Withdraw`. A yes the file did not take is said ("Your yes could not be remembered:
   the consent file could not be written. It counts this once, and you are asked again next time.", `Consent.NotKept`;
-  axClaude a system line, axGIT and axTask a notice, AI help only its log, as before, since its window is hidden then)
+  axChatCloud a system line, axGIT and axTask a notice, AI help only its log, as before, since its window is hidden then)
   and counts for the one start or run it was given for; a take-back the file did not take is said as not done. The
   file keeps its newest 1000 agreements with a mark, the oldest with a mark going first (`Consent.MaxItems`); an
   agreement without one (an access layer's first connection, an update's terms, the reports, a folder for Claude
@@ -2013,17 +2018,17 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   open (`Notice.NotForAiTools`) the state and a run's answer give its title alone, the text answer gives nothing, and
   what the window says then is not kept for `axkit_window_said` (docs/axKit/mcp.md MC-6.5). A question to Claude about
   the window (AH-6.2) and a report (RP-4.2) never held it: they carry a notice's title alone.
-  An older settings file's member (axClaude's `trustedFolders`, axGIT's `trusted` and `trustedRepositories`, axTask's
+  An older settings file's member (axChatCloud's `trustedFolders`, axGIT's `trusted` and `trustedRepositories`, axTask's
   `acceptedActionKeys`) and the list of `ai-folder-files.json` written before 2026-12-02 are passed over: they count
   for nothing, and no yes is carried over (each is asked once more); the file of that name holds AI help's snapshot
   since the closing look at 7ac85f6b, which decides nothing, and an old list in it is believed by no notice, since no
   agreement's mark is made of it. Left where they are, as the user's own lists or
   settings and not a yes to a question: axFile's Open with programs, AI help's folders in `ai-help.json` and the AI
   tools' two switches in `mcp.json`.
-- AX-11.6 **Reminders at sign-in.** One line says whose account it is, without a check box: axClaude, on sending
+- AX-11.6 **Reminders at sign-in.** One line says whose account it is, without a check box: axChatCloud, on sending
   `/login`: "You are signing in to Anthropic through Claude Code; the account and its terms are between you and
   Anthropic", spoken after "Sent" and kept as a system line; over Claude Code's stream the same words begin the
-  question to sign in, before anything is run (docs/axClaude/stream-mode.md SM-6.2). axGIT, the first time a window reaches each server
+  question to sign in, before anything is run (docs/axChatCloud/stream-mode.md SM-6.2). axGIT, the first time a window reaches each server
   after its consent (git's credential helper may then ask for a sign-in in its own window, which axKit cannot see
   coming): "Connecting to github.com; if Git asks you to sign in, the account is between you and github.com".
 - AX-11.7 **Updates.** The update notice (AX-3.1) says first: "A reminder: installing means you accept axKit
@@ -2033,10 +2038,10 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   release's notes carry the same sentence with the links to that tag's `LICENSE` and `NOTICE.md` (`release.yml`,
   before the code signing policy line), so the update notice shows them too.
 - AX-11.8 **About.** About, Version lists the apps in the two kinds ("Standalone apps, which need only Windows: axFile,
-  … Access layers, which only show and pass on the work of a program you install, under its maker's terms: axClaude
+  … Access layers, which only show and pass on the work of a program you install, under its maker's terms: axChatCloud
   for Claude Code, …"). About, Licence (AX-9.9) is `NOTICE.md` followed by "What you have agreed to on this computer",
-  one line each ("axClaude, Claude Code, 29 October 2026, axKit 4.0.0"; "Update to axKit 4.0.0, 29 October 2026";
-  and the yeses of AX-11.5a, such as "axClaude, Claude Code in the folder C:\Projects\notes, 2 December 2026, axKit
+  one line each ("axChatCloud, Claude Code, 29 October 2026, axKit 4.0.0"; "Update to axKit 4.0.0, 29 October 2026";
+  and the yeses of AX-11.5a, such as "axChatCloud, Claude Code in the folder C:\Projects\notes, 2 December 2026, axKit
   5.10.0", "axGIT, Git in the repository C:\Projects\notes, …", "axTask, an action of a list, 1a2b3c4d, …" and "AI
   help, the files of Claude's working folder, C:\Projects\Claude, …"),
   "Nothing yet." when empty, and what deleting the file forgets, in one sentence: "Deleting consent.json in <the
@@ -2044,7 +2049,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working
   folder, so that each is asked again." No menu of its own (2026-10-31: a Consents submenu with Withdraw was built on
   2026-10-29 and folded in here, to keep the controls few); About lists, the one take-back inside a window is
-  axClaude's Forget this folder's trust, and every other agreement goes by the file. About, Licence is never offered
+  axChatCloud's Forget this folder's trust, and every other agreement goes by the file. About, Licence is never offered
   to the AI tools, nor its text given to them (AX-11.5a).
 - AX-11.10 **The framing** (2026-10-31, the user's decision): axKit is presented as the tools its maker uses every day
   as a blind scientist, shared in case they help others, and never as a product or a service: no customers, no
@@ -2098,15 +2103,15 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   installers' (AX-2.9: winget from its own source, Anthropic's installer script). `PRIVACY.md`, `README.md`,
   `docs/axKit/README.md` and `SECURITY.md` say this in these terms, and a change here changes them in the same commit;
   `docs/axKit/outside-calls.md` lists every such call in the code, written from the sources (B-17).
-  axClaude runs Claude Code as one process over pipes, with no window of its own (docs/axClaude/stream-mode.md),
+  axChatCloud runs Claude Code as one process over pipes, with no window of its own (docs/axChatCloud/stream-mode.md),
   with the user's environment but for the variables whose names begin with CLAUDE, of which `CLAUDE_CONFIG_DIR`
-  alone is kept. Beside it axClaude runs `claude auth status` before each start and `claude auth login` at the
+  alone is kept. Beside it axChatCloud runs `claude auth status` before each start and `claude auth login` at the
   user's choice, in the user's home folder, and reads their exit code alone; Claude Code may contact Anthropic in
   both. That Claude Code starts `AxKit.exe ask` as its permission tool, named for that one start with
   `--mcp-config` and axKit's own file and never in a settings file of the user's or a project's: it passes each
   question of Claude Code's (a tool call that needs the user's word, a question of Claude's own) to the window over
   a named pipe of the window's own, for this Windows account alone, and passes the user's answer back; where the
-  window cannot be asked its answer is no. axClaude reads the session files Claude Code keeps, in memory only, to
+  window cannot be asked its answer is no. axChatCloud reads the session files Claude Code keeps, in memory only, to
   show a conversation's earlier messages and to list a folder's conversations, and at every start it looks at the
   names and dates of the folder's session files to find the newest (SM-8). A program start and a pipe on the
   computer, no network contact of axKit's own; axKit listens on no port, also not on this computer
@@ -2127,7 +2132,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   an AI tool's run of a window's command (MC-7.3: asked through a list that starts on Explain, named "Asked by
   Claude, an AI: read the explanation before you allow it", its explanation starting with "Read this first", which says that axKit has checked none of the request and that an AI can ask axKit to run a command because its own permission or safety checks refused it, and showing the text the command is run with whole, MC-7.9, since 2026-11-27); AI help's answers ("Claude says" ends with who wrote it and that it can be wrong; `docs/axKit/ai-help.md`
   AH-3.1); the notice of Turn on AI tools, which says that any program of this Windows account can then read axKit's windows, an AI tool among them, that the switch is the permission, and that what an AI tool does with what it reads is under its maker's terms (MC-6.1, MC-6.4; until 2026-12-02 the pairing of each AI tool, with AX-11.4's reminder and check box); a tool call Claude asks leave for in an
-  axClaude window fed by Claude Code's stream (`docs/axClaude/stream-mode.md` SM-7.4, SM-7.6, 2026-11-17: the question
+  axChatCloud window fed by Claude Code's stream (`docs/axChatCloud/stream-mode.md` SM-7.4, SM-7.6, 2026-11-17: the question
   names who asks and for what, "Asked by Claude, an AI: read the explanation before you allow it" is its text, heard
   every time; the list starts on No; and its explanation, everything Claude asks to do, begins with
   `AiCaution.ToolCall`: who asks, that it can be wrong, that axKit checked none of it, to read all of it and not to
@@ -2144,8 +2149,8 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   begins with `AiCaution.OpenAsked`, then what opening does and where; on a path, with `AiCaution.OpenPathAsked`
   before it, "Claude, an AI model, asks to open C:\work\notes.md in axDown."; No is first, the default and Escape,
   and only the user's Open opens); an AI tool's run of a command marked open, or of any command with a path for its
-  text (MC-7.0, 2026-12-03: asked as an act is, the question naming the text and the app it opens in); an AI tool's run of a command that sends something on (MC-7.3a, round 2 of the lock-down of 2026-12-03: the question names what it sends, the field's text with its count of lines, the key, the arguments, or for axClip's Paste the window that takes it and the clip, "It sends: ..." in the list's name and the explanation; every question about a tool's own run is the user's alone, with what it sends or without, no tool reads its words, and the recent actions keep it without what it sends; a command whose question cannot show what goes is never for the tools; and nothing at all is sent while the program in the window waits on its own question, axClaude's as it reads it, axTerminal's by the heuristic of its "Asks:"); Claude's plan for approval in an axClaude window fed
-  by Claude Code's stream (`docs/axClaude/stream-mode.md` SM-7.7, 2026-11-26: the question's text begins with
+  text (MC-7.0, 2026-12-03: asked as an act is, the question naming the text and the app it opens in); an AI tool's run of a command that sends something on (MC-7.3a, round 2 of the lock-down of 2026-12-03: the question names what it sends, the field's text with its count of lines, the key, the arguments, or for axClip's Paste the window that takes it and the clip, "It sends: ..." in the list's name and the explanation; every question about a tool's own run is the user's alone, with what it sends or without, no tool reads its words, and the recent actions keep it without what it sends; a command whose question cannot show what goes is never for the tools; and nothing at all is sent while the program in the window waits on its own question, axChatCloud's as it reads it, axTerminal's by the heuristic of its "Asks:"); Claude's plan for approval in an axChatCloud window fed
+  by Claude Code's stream (`docs/axChatCloud/stream-mode.md` SM-7.7, 2026-11-26: the question's text begins with
   `AiCaution.PlanAsked`, who wrote the plan and that approving lets Claude carry it out, heard every time, then the
   plan; the list starts on "No, keep planning"; "Read the whole plan" opens it with `AiCaution.Plan` first: who wrote
   it, that it can be wrong, that axKit checked none of it, what manual approval and auto mode let happen, and that
@@ -2156,7 +2161,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   the second look of 2026-11-30, so that a saved conversation always carries it): who writes the replies,
   that they can be wrong, that axKit checked none of them, that axChatLocal runs nothing a reply holds, and that acting on
   one is the user's own choice; a tool call a model asks for is shown as a line and never carried out (CH-D6). No AI tool offers the user a command to run
-  (`docs/axKit/mcp.md` MC-9). axClaude's conversation itself is Claude
+  (`docs/axKit/mcp.md` MC-9). axChatCloud's conversation itself is Claude
   Code's own output, shown as it comes, under the access layer's consent (AX-11.4). These are reminders in plain
   words, as the consent notices are (AX-11.10), not legal advice. A new feature of this kind brings its caution in
   the same commit, in these terms, and a line here.
@@ -2185,7 +2190,7 @@ The design is `docs/axKit/reports.md` (RP-n, 2026-11-07); this section fixes wha
   run, the kind of control in focus and its place and the log's errors of the last day masked: by itself
   the window adds nothing that can name the user's files, folders, lists or items (`ReportPrivacy`, reports.md
   RP-4.2a); the check box, not checked, adds the window's title, the names, what the window said (`RecentActions`;
-  never in axClaude, axTerminal, axPass, axClip and axChatLocal) and the log's last lines, redacted (`Redaction`). The report's
+  never in axChatCloud, axTerminal, axPass, axClip and axChatLocal) and the log's last lines, redacted (`Redaction`). The report's
   title is the first line of the words. Send, or Ctrl+Enter in any control, sends; Escape cancels the form and keeps
   nothing (RP-D13). Your reports opens the
   Reports list in axTask.
@@ -2235,11 +2240,11 @@ The design is `docs/axKit/reports.md` (RP-n, 2026-11-07); this section fixes wha
 - AX-13.2 **The entries.** The Store allows eight `<Application>` entries per package and no hidden one (its package
   validation of 2026-11-09: "declares 17 apps, which is more than the limit of 8", and `AppListEntry="none"` needs a
   waiver the account has not), so the package has eight entries, the apps marked `StoreEntry` in `Dispatch.Apps`
-  (axClaude, axDown, axFile, axTerminal, axTask, axStart, axClip, axHelp; axHelp in axGIT's place since 2026-11-11,
+  (axChatCloud, axDown, axFile, axTerminal, axTask, axStart, axClip, axHelp; axHelp in axGIT's place since 2026-11-11,
   the package of 5.2.1 still carrying axGIT; the maintainer's choice, changed there and
   nowhere else; `DispatchTests` keeps the count), all running `AxKit.exe`, named as AX-2.2's Start menu entries
-  (`axKit axClaude, access layer for Claude Code`), each with its own images, so that Windows search finds them as
-  before. The axClaude entry comes first, has the id `AxKit` and no parameters, so that it starts axClaude as
+  (`axKit axChatCloud, access layer for Claude Code`), each with its own images, so that Windows search finds them as
+  before. The axChatCloud entry comes first, has the id `AxKit` and no parameters, so that it starts axChatCloud as
   `AxKit.exe` does with nothing (AX-1.3), and carries what the whole bundle needs: every app's console command,
   `axKit.exe` and `<name>.exe` for every app (`axDown.exe`, `axCalc.exe`), on the PATH through the user's
   WindowsApps folder in place of AX-2.4's `.cmd` shims, and the file types of the apps without an entry. Windows gives
@@ -2326,10 +2331,10 @@ The design is `docs/axKit/reports.md` (RP-n, 2026-11-07); this section fixes wha
   The files that name this program for Claude Code (AX-5.1) are written in the temporary folder, not under AppData,
   where a new file is private to the package and Claude Code, running outside it, would not find it at the path it is
   given (measured, docs/axKit/store-distribution.md 3.4). So the Store's copy starts Claude Code over its stream as
-  every copy does, with the relay and the AI tools (docs/axClaude/stream-mode.md SM-9.6).
+  every copy does, with the relay and the AI tools (docs/axChatCloud/stream-mode.md SM-9.6).
 - AX-13.6 **The listing and the release.** The listing (name axKit, category Developer tools, free, every market,
   discoverable; its texts in `docs/axKit/store-listing.md`) begins with the programs the access layers need (Store
-  policy 10.2.4), discloses that axClaude shows the output of a live generative AI (11.16; the F4 report is the means
+  policy 10.2.4), discloses that axChatCloud shows the output of a live generative AI (11.16; the F4 report is the means
   to report content, AX-12) and links `PRIVACY.md` (10.5.1). The release workflow builds the package beside the zip and
   attaches it to the draft release (`ReleaseWorkflowTests` keeps it). The first publication goes through Partner
   Center's website by hand, as Microsoft requires (`docs/axKit/store-setup.md` section 3), and so does every later
@@ -2346,13 +2351,13 @@ The design is `docs/axKit/reports.md` (RP-n, 2026-11-07); this section fixes wha
 
 ### AX-7 Accessibility rules every app follows
 
-These are the rules of `docs/axClaude/SPEC.md` that are not about Claude; app specifications refer to them by number.
+These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app specifications refer to them by number.
 
 - AX-7.1 Every control has an `AccessibleName`; every action works from the keyboard; menu items have mnemonics and
   shortcuts. Native Win32 controls (EDIT, menus, status bar, `ListBox`) are used because NVDA reads them reliably;
   no WPF, no web view, no owner-drawn controls.
 - AX-7.1a **The title names what is open, then the app, then the path** (the maintainer's word of 2026-11-26): every
-  window's title is "<what is open>, <app>, <full path>", "myproject, axClaude, C:\src\myproject", "notes.md, axDown,
+  window's title is "<what is open>, <app>, <full path>", "myproject, axChatCloud, C:\src\myproject", "notes.md, axDown,
   C:\work\notes.md", and the app's name alone with nothing open; NVDA reads it as the focus lands on the window, the
   place first. One rule in the window base for every app (`AxKitForm.SetTitle`); the details are AX-9.6.
 - AX-7.2 No second window of the app's own: questions, errors and help texts are notices drawn inside the window
@@ -2365,10 +2370,10 @@ These are the rules of `docs/axClaude/SPEC.md` that are not about Claude; app sp
   editors said "Reloaded" in the middle of Save as, and axFile read its folder again), and which puts the focus back
   on the control that had it when the dialog closes, OK or cancel alike, one rule for every window (2026-11-09; before,
   each caller did its own, the editor's Open only after OK and its Save as only after cancel, some windows never). A
-  dialog opened from a notice's button leaves the focus to the notice (axClaude's Locate claude.exe, the New session
+  dialog opened from a notice's button leaves the focus to the notice (axChatCloud's Locate claude.exe, the New session
   notice's Choose folder).
   A notice's text takes the heading letters in every window (`TextJump.HeadingLetters`, the default of
-  `OverlayPanel.Jumps`; the letters of axClaude's transcript): h and Shift+H the next and the previous heading, 1 to 6
+  `OverlayPanel.Jumps`; the letters of axChatCloud's transcript): h and Shift+H the next and the previous heading, 1 to 6
   and Shift with them a heading of that level, by the text's Markdown headings; an editor's notices take the editor's
   own Ctrl+letter pairs as well (every kind of axDown's section 9, JSON's kinds in axJSON), so that its convention
   holds in its notices too. The jump is `TextJump`, the code the editors use on their own text; the result is
@@ -2435,7 +2440,7 @@ These are the rules of `docs/axClaude/SPEC.md` that are not about Claude; app sp
   (`docs/axKit/theme.md`); without the file, or with `system` everywhere in it, nothing in this rule changes.
 - AX-7.8 A line break typed is said (2026-11-11; the reports repository's issue 1, the user: spoken everywhere, B-18).
   NVDA says nothing for Enter, so in every field where a key puts a line break into the text, the editors of axDown
-  and axJSON, an item app's long text, axClaude's message and axTerminal's command with Shift+Enter, the report's
+  and axJSON, an item app's long text, axChatCloud's message and axTerminal's command with Shift+Enter, the report's
   words, the New session notice's arguments, any field of several lines, the window says "new line" through its one
   announcement (`AxKitForm.Announce`, not interrupting, so that NVDA's echo of the word just typed comes first). It is
   said only when a line break went in: the field (`AxKitTextBox`) keeps its text and selection as Enter goes down and
@@ -2462,7 +2467,7 @@ These are the rules of `docs/axClaude/SPEC.md` that are not about Claude; app sp
 - AX-7.10 **Say the status: F9 in every window** (2026-11-15; the key is the user's choice; F8 until 2026-11-26, AX-8.18 rule 5). Every window's status
   bar is two labels of a native status strip (`StatusLayout.Pair`), which NVDA reads with NVDA+End. NVDA finds a
   status bar by a lookup on the screen, at the bottom-left of the foreground window (the reason for
-  `WindowAccessibleObject`), and that lookup can miss: the user heard "blank" in axClaude while the status bar held
+  `WindowAccessibleObject`), and that lookup can miss: the user heard "blank" in axChatCloud while the status bar held
   its full text, exposed to UI Automation, at 150 percent scaling in a maximized window, and a restart of NVDA did not
   help; the cause was not found. So the status has a command of axKit's own that does not depend on it: **F9**
   (`BundleKeys.SayStatus`), and Window, Say the status, say the status bar's texts as one interrupting announcement
@@ -2474,7 +2479,7 @@ These are the rules of `docs/axClaude/SPEC.md` that are not about Claude; app sp
   The caret and the focus stay. It works from a text field and from a list, and **while a notice shows** too, said
   on the notice: the status is still true behind it, the command only informs, and so it stands with the text size
   keys, the bundle keys that work in a notice, where F1, F4, the palette and Shift+F1, which each open a notice, wait
-  (AX-7.2). An open menu keeps the key. A window put away says nothing (axClaude FR-9.6). In every F1 text
+  (AX-7.2). An open menu keeps the key. A window put away says nothing (axChatCloud FR-9.6). In every F1 text
   (`BundleHelp.StatusLine`), the command palette and the menu, marked read for the AI tools.
 - AX-7.11 **What the focus enters says its kind: a sound, one word for a form, and the explanation on demand**
   (2026-11-22, the maintainer: "are we able to announce the type of interface a user is in? so that when they are
@@ -2553,7 +2558,7 @@ These are the rules of `docs/axClaude/SPEC.md` that are not about Claude; app sp
   sound plays, and the log says why. Which kind of event plays which sound is unchanged (rule 13, `EventPresenter`); only the sound's
   samples are the user's. The background chords, made by count, have no file. Tested in `CustomSoundsTests`.
 - AX-7.14 **The last word after a burst of arrows is the row the list rests on** (the maintainer's report of
-  2026-11-30, before 6.0.0: arrowing quickly through a question's answers in axClaude he sometimes heard the answer
+  2026-11-30, before 6.0.0: arrowing quickly through a question's answers in axChatCloud he sometimes heard the answer
   before the one he landed on; K3). The investigation found no cause in axKit's code: every move raised its events in
   key order, ending on the last row, and NVDA likely races with a busy window. So the rule is held in one piece,
   `AxKit.Forms/RestingRow`: once every key of a burst has been handled, at the first idle moment of the window's
@@ -2577,8 +2582,8 @@ src/AxKit/            executable (net10.0-windows): Program (crash handling, ver
 src/AxKit.Core/       class library (net10.0), no WinForms, unit tested
 src/AxKit.Forms/      class library (net10.0-windows), WinForms pieces the apps use, among them the text editor shell
                      (TextEditorForm, EditorApp, EditorKeys, EditorHost)
-src/AxClaude/        class library (net10.0-windows): AxClaudeApp, MainForm, ... (axClaude's window)
-src/AxClaude.Core/   class library (net10.0): Streaming (StreamModel, StreamHost, AskRelay), Transcript (the texts and the questions), Record (the session file's reader), Pty/ClaudeLauncher, Privacy/GitExclude, AppSettings, StartupOptions (axClaude's pure code)
+src/AxChatCloud/     class library (net10.0-windows): AxChatCloudApp, MainForm, ... (axChatCloud's window)
+src/AxChatCloud.Core/ class library (net10.0): Streaming (StreamModel, StreamHost, AskRelay), Transcript (the texts and the questions), Record (the session file's reader), Pty/ClaudeLauncher, Privacy/GitExclude, AppSettings, StartupOptions (axChatCloud's pure code)
 src/AxDown/          class library (net10.0-windows): AxDownApp (its EditorApp), AxDownKeys, HelpText; the window is
                      the shell's, and its pure code (TextDocument, EditorSettings, MarkdownOutline) is AxKit.Core's
 src/AxJSON/          class library (net10.0-windows): AxJSONApp (its EditorApp), AxJSONKeys, HelpText (axJSON's app side)
@@ -2608,7 +2613,7 @@ src/AxCalc/          class library (net10.0-windows): AxCalcApp, CalcForm, AxCal
 src/AxCalc.Core/     class library (net10.0): Calculator, NumberText, CalcEntry, CalcSettings (axCalc's pure code)
 src/AxClip/          class library (net10.0-windows): AxClipApp, ClipForm, AxClipKeys, HelpText (axClip's window, on HotkeyForm)
 src/AxClip.Core/     class library (net10.0): ClipHistory, ClipEntry, ClipPolicy, ClipSettings (axClip's pure code)
-tests/AxKit.Tests, tests/AxClaude.Tests, tests/AxJSON.Tests, tests/AxGit.Tests, tests/AxTerminal.Tests, tests/AxFile.Tests, tests/AxMedia.Tests, tests/AxPreview.Tests, tests/AxStart.Tests, tests/AxProcess.Tests, tests/AxTask.Tests, tests/AxPass.Tests, tests/AxCalc.Tests, tests/AxClip.Tests, tests/AxMCP.Tests, tests/AxHelp.Tests, tests/AxAutomate.Tests
+tests/AxKit.Tests, tests/AxChatCloud.Tests, tests/AxJSON.Tests, tests/AxGit.Tests, tests/AxTerminal.Tests, tests/AxFile.Tests, tests/AxMedia.Tests, tests/AxPreview.Tests, tests/AxStart.Tests, tests/AxProcess.Tests, tests/AxTask.Tests, tests/AxPass.Tests, tests/AxCalc.Tests, tests/AxClip.Tests, tests/AxMCP.Tests, tests/AxHelp.Tests, tests/AxAutomate.Tests
 ```
 
 References point one way: `AxKit` references every app; an app's window project references its own `.Core`,
@@ -2632,7 +2637,7 @@ docs/axKit/              SPEC.md (this), README.md (the zip's guide: install, th
                         and longevity.md (the practices for the years ahead); a finished review, inventory or
                         report is deleted and stays in the git history
 docs/<app>/             SPEC.md, user-guide.md (embedded by the app's project), nvda-test-plan.md, for each app of section 3;
-                        docs/axClaude also stream-mode.md, docs/axDown also tutorial.md
+                        docs/axChatCloud also stream-mode.md, docs/axDown also tutorial.md
 ```
 
 ### 5.3 Modularity rules
@@ -2645,8 +2650,8 @@ docs/<app>/             SPEC.md, user-guide.md (embedded by the app's project), 
   Code reads a nested `CLAUDE.md` when it works on files in that folder. The root `CLAUDE.md` is the map and the
   bundle rules, about 60 lines.
 - M5 One spec per app, complete on its own; the bundle spec covers only what crosses apps and the accessibility
-  rules (AX-7), which app specs cite by number. In axClaude's code and documents, "SPEC.md" means
-  `docs/axClaude/SPEC.md`.
+  rules (AX-7), which app specs cite by number. In axChatCloud's code and documents, "SPEC.md" means
+  `docs/axChatCloud/SPEC.md`.
 - M6 One version, one changelog with app prefixes, one release.
 - M7 An app's texts belong to the app: its user guide is embedded by its own project, its F1 text lives in its
   `HelpText`, its usage text in its `StartupOptions`.
@@ -2664,8 +2669,8 @@ dialogs) is .NET's, shipped inside the executable, and every project is marked a
 
 - **ConPTY**, `kernel32` (`src/AxKit.Core/Pty/PtyHost.cs`): `CreatePseudoConsole`, `ClosePseudoConsole`,
   `CreatePipe`, `CreateProcess` with a thread attribute list, `GetStdHandle`, `SetStdHandle`, `WaitForSingleObject`,
-  `GetExitCodeProcess`, `TerminateProcess`, `CloseHandle`. The console axClaude and axTerminal run their programs
-  in. Windows 10 1809 and later: the one API without a fallback, hence the Windows requirement (axClaude's FR-13.1
+  `GetExitCodeProcess`, `TerminateProcess`, `CloseHandle`. The console axChatCloud and axTerminal run their programs
+  in. Windows 10 1809 and later: the one API without a fallback, hence the Windows requirement (axChatCloud's FR-13.1
   names it when it is missing).
 - **`GetACP`**, `kernel32` (`src/AxKit.Core/TextDocument.cs`): the system code page, for a text file that is neither
   UTF-8 nor UTF-16 (axDown's AD-3.1). Stable; `Encoding.Default` is no replacement, being UTF-8 on .NET.
@@ -2744,7 +2749,7 @@ dialogs) is .NET's, shipped inside the executable, and every project is marked a
 - **B-7 The GitHub repository is renamed with the 2.0.0 release**, to `Axit` then and to `AxKit` with 5.0.0 (B-16).
   GitHub redirects the old web and API addresses, so installed 1.7.0 copies still find the releases;
   `UpdateCheck.Repository`, the installer and the guides then name the new address.
-- **B-8 `axkit` without an argument starts axClaude on the current folder.** That is what `axClaude` does today, and a
+- **B-8 `axkit` without an argument starts axChatCloud on the current folder.** That is what `axChatCloud` does, and a
   console inside a project is where the command is typed. The usage text is one `--help` away.
 - **B-9 No silent default program.** Windows protects the user's choice of default program; an installer cannot set
   it without a prompt. axDown is registered as a program for its file types and offered in the right-click menu; the
@@ -2779,8 +2784,8 @@ dialogs) is .NET's, shipped inside the executable, and every project is marked a
 - **B-16 The bundle is axKit (2026-11-05, 5.0.0).** Axit, its name from 2.0.0 to 4.0.0, is a commercial product's name
   elsewhere, so the bundle took a new one before applying for code signing (the code signing record of 2026-11, in the git history): ax, the
   prefix every app carries, and kit, the kit of them; checked free of software products, packages, GitHub names and
-  trademarks. Written axKit where it is shown, spoken or written, as the apps are (axClaude), and AxKit in code,
-  files, paths, namespaces, registry names and the program file (`AxKit.exe`), as the apps' code is (AxClaude): the
+  trademarks. Written axKit where it is shown, spoken or written, as the apps are (axChatCloud), and AxKit in code,
+  files, paths, namespaces, registry names and the program file (`AxKit.exe`), as the apps' code is (AxChatCloud): the
   console command `axkit`, the settings folders `%APPDATA%\AxKit` and `%LOCALAPPDATA%\AxKit`, the Explorer submenu
   `Open with axKit`, the MCP server `axkit` with the tools `axkit_…`, the repository `KyleKeane/AxKit` (the old address
   redirects). The rename was one pass over every file, path and name, and the version a major one, 5.0.0: the program

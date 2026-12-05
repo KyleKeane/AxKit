@@ -156,7 +156,7 @@ public sealed class AiFolderCheckTests : IDisposable
     [Fact]
     public void One_yes_is_one_agreement_for_the_folder_and_a_changed_added_or_removed_file_asks_again()
     {
-        Consent.Record(_accepted, "axClaude", "Claude Code", "6.0.0", new DateTime(2026, 12, 1));
+        Consent.Record(_accepted, Consent.ChatCloudApp, "Claude Code", "6.0.0", new DateTime(2026, 12, 1));
         for (var i = 0; i < 1200; i++)
         {
             Put(Path.Combine(".claude", "commands", $"c{i:D4}.md"), "command " + i);

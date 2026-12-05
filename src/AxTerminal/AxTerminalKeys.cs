@@ -20,9 +20,9 @@ public static class AxTerminalKeys
     public const Keys LatestOutput = ConsoleKeys.Latest;
     /// <summary>Escape to the shell (AT-3.5); Ctrl+Escape is Windows' own.</summary>
     public const Keys SendEscape = Keys.Shift | Keys.Escape;
-    /// <summary>Ctrl+C to the shell, the interrupt (AT-3.5); plain Ctrl+C copies. I for interrupt, the same key as axClaude's (AX-8.18 rule 2; Ctrl+Shift+C until 2026-11-26).</summary>
+    /// <summary>Ctrl+C to the shell, the interrupt (AT-3.5); plain Ctrl+C copies. I for interrupt, the same key as axChatCloud's (AX-8.18 rule 2; Ctrl+Shift+C until 2026-11-26).</summary>
     public const Keys Interrupt = Keys.Control | Keys.I;
-    /// <summary>Ctrl+Alt with a quick key letter, from anywhere: every line of that kind from the caret's line to the end, spoken once (axClaude D36).</summary>
+    /// <summary>Ctrl+Alt with a quick key letter, from anywhere: every line of that kind from the caret's line to the end, spoken once (axChatCloud D36).</summary>
     public const Keys ReadToEnd = Keys.Control | Keys.Alt;
     /// <summary>Bookmark the line you are on, from anywhere (AX-8.18 rule 2; Ctrl+Shift+K until 2026-11-26).</summary>
     public const Keys BookmarkLine = Keys.Control | Keys.K;
@@ -59,7 +59,7 @@ public static class AxTerminalKeys
     /// <summary>In the terminal with a selection: copies it and says so; the control's own copy otherwise.</summary>
     public const Keys CopySelection = Keys.Control | Keys.C;
 
-    // The terminal's quick keys (axClaude FR-5): a letter alone, Shift with it for the previous one.
+    // The terminal's quick keys (axChatCloud FR-5): a letter alone, Shift with it for the previous one.
     public const Keys Heading = Keys.H;
     public const Keys Input = Keys.I;
     public const Keys Output = Keys.O;
@@ -132,7 +132,7 @@ public static class AxTerminalKeys
             new(Heading, "heading", l => l.HeadingLevel > 0),
             new(Input, "input", l => l.Kind == LineKind.InputMarker),
             OutputKey,
-            // A paragraph is a line with text after a blank line, or the first line (axClaude FR-5's rule without Claude's kinds).
+            // A paragraph is a line with text after a blank line, or the first line (axChatCloud FR-5's rule without Claude's kinds).
             new(Paragraph, "paragraph", l => l.Text.Length > 0, Previous: (_, p) => p.Text.Length == 0, ReadsWhole: true),
             new(SystemLine, "system line", l => l.Kind == LineKind.System),
             BookmarkKey,

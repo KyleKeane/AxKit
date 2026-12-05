@@ -8,7 +8,7 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - The root `CLAUDE.md`: the rules of the bundle, the constraints and the environment's gotchas.
 - `apps.md` (generated): the apps, each with its command, its code, its tests, its documents and its checks.
 - `commands.md`: every command and script, and which check holds which rule (its section Test).
-- An app's own `docs/<app>/SPEC.md`, `user-guide.md` and `nvda-test-plan.md`, and the `CLAUDE.md` notes beside its code. The shared window code's notes are an index, `src/AxKit.Forms/CLAUDE.md`, over one file per kind of window in `src/AxKit.Forms/notes`, which that index lists: read the file of the kind you change. The pure shared code's notes are `src/AxKit.Core/CLAUDE.md`, over `src/AxKit.Core/notes`, the same way. The notes of axClaude's window, `src/AxClaude/CLAUDE.md`, likewise point to two files in `src/AxClaude/notes`: a window that hides on closing (`put-away.md`), and the question flow and the message path (`message-path.md`). The notes of its pure code, `src/AxClaude.Core/CLAUDE.md`, point to `src/AxClaude.Core/notes/stream.md` for the stream.
+- An app's own `docs/<app>/SPEC.md`, `user-guide.md` and `nvda-test-plan.md`, and the `CLAUDE.md` notes beside its code. The shared window code's notes are an index, `src/AxKit.Forms/CLAUDE.md`, over one file per kind of window in `src/AxKit.Forms/notes`, which that index lists: read the file of the kind you change. The pure shared code's notes are `src/AxKit.Core/CLAUDE.md`, over `src/AxKit.Core/notes`, the same way. The notes of axChatCloud's window, `src/AxChatCloud/CLAUDE.md`, likewise point to two files in `src/AxChatCloud/notes`: a window that hides on closing (`put-away.md`), and the question flow and the message path (`message-path.md`). The notes of its pure code, `src/AxChatCloud.Core/CLAUDE.md`, point to `src/AxChatCloud.Core/notes/stream.md` for the stream.
 
 ## Specifications
 
@@ -28,14 +28,14 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - `access-layers.md`: the programs under the access layers (Claude Code, Git, KeePassXC's tool, the shells, MCP
   servers), where each one's texts, options and protocol are written, what is read from it and how, what guards it,
   and what is still outside that one place (root `CLAUDE.md`, rule 12).
-- `docs/axClaude/stream-mode.md` (SM-n.m): how axClaude's window runs Claude Code, over its non-interactive stream,
+- `docs/axChatCloud/stream-mode.md` (SM-n.m): how axChatCloud's window runs Claude Code, over its non-interactive stream,
   the one source: the model (`StreamModel`), the stream's host and relay, what the window sends, what the stream does
   not have and what its documentation does not promise (SM-6.7), the folder's trust and the questions, sessions, the
   checks with what the maintainer's use should try (SM-10.5), the path it was built in, what is the maintainer's to
   decide, what each stage came to, and the session file's reader, "the record" (section 14; code:
-  `src/AxClaude.Core/Record`; its fixtures `tests/fixtures/records`). The measurements are `tools/ClaudeProbe stream` (its README, section 9);
+  `src/AxChatCloud.Core/Record`; its fixtures `tests/fixtures/records`). The measurements are `tools/ClaudeProbe stream` (its README, section 9);
   `stream-shape.json` beside the spec (written by the probe, never by hand) holds the keys of every kind of line seen,
-  without a value. The code that knows the stream's words is `src/AxClaude.Core/Streaming/ClaudeCodeStream.cs`.
+  without a value. The code that knows the stream's words is `src/AxChatCloud.Core/Streaming/ClaudeCodeStream.cs`.
 - `docs/axChatLocal/spin-out.md` (a proposal for the maintainer and the sitting with Fable, 2026-11-26): whether axChatLocal
   should be spun out of axClaude's stream mode, what the screen and the stream share, the two shapes axChatLocal could
   take, the order of moving the shared pieces, the risks and the questions for the sitting.
@@ -206,4 +206,4 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   starts (rule 8).
 - `.github/`: the workflows, the issue forms and the pull request checklist.
 - `.claude/skills/accessibility-review` (run on any change to a window before committing) and
-  `.claude/skills/record-fixture` (axClaude's recordings).
+  `.claude/skills/record-fixture` (axChatCloud's recordings).

@@ -2,7 +2,7 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The keys every console window has in common (docs/axKit/framework.md step 11; bundle SPEC AX-8): the field's two
-/// keys and the places. A console app's own table names them for its window (axClaude's "Go to the conversation",
+/// keys and the places. A console app's own table names them for its window (axChatCloud's "Go to the conversation",
 /// axTerminal's "Go to the terminal") with these values, so that a key is changed here and nowhere else.
 /// </summary>
 public static class ConsoleKeys

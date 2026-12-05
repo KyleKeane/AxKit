@@ -274,7 +274,7 @@ public sealed class RouterTests
             foreach (Match literal in Regex.Matches(code, "\"([^\"]*)\""))
             {
                 var path = literal.Groups[1].Value;
-                // A member of a JSON reply read by its name (axClaude's stream has a "models" member) is no path.
+                // A member of a JSON reply read by its name (axChatCloud's stream has a "models" member) is no path.
                 if (!Regex.IsMatch(path, "(^|/|})models(/|\\?|$)") || code[..literal.Index].EndsWith("Property(", StringComparison.Ordinal))
                 {
                     continue;

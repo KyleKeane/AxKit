@@ -109,7 +109,7 @@ public sealed class ToolDoorTests
         Assert.Equal(ToolDoor.QuestionRefusal, InRun(ToolRunState.Allowed, ToolDoor.QuestionCheck));
         Assert.Equal("Not done: what a program asks the user is answered by the user, never through axKit Tools.", ToolDoor.QuestionRefusal);
 
-        // axClaude's stream: the answer and the one caller of the request's Answer for it ask the door first; the
+        // axChatCloud's stream: the answer and the one caller of the request's Answer for it ask the door first; the
         // interrupt's no on a waiting question too.
         var stream = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxChatCloud", "MainForm.Stream.cs")).ReplaceLineEndings("\n");
         foreach (var declaration in new[] { "private void StreamAnswer(string given)\n    {\n", "private void StreamAnswered(StreamAsking asking, string? answer)\n    {\n" })
@@ -530,7 +530,7 @@ public sealed class ToolDoorTests
         ("src/AxKit.Core/ClaudeCodeProgram.cs", "WriteNoHooksSettings", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds (ProcessRun, PtyHost)"),
         ("src/AxKit.Core/Mcp/McpClaudeCode.cs", "WriteConfig", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds"),
         ("src/AxChatCloud.Core/Streaming/AskRelay.cs", "WriteConfig", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds"),
-        ("src/AxChatCloud.Core/Privacy/GitExclude.cs", "Update", "axClaude's own patterns in the project's .git/info/exclude, written as a session starts, which the program door holds"),
+        ("src/AxChatCloud.Core/Privacy/GitExclude.cs", "Update", "axChatCloud's own patterns in the project's .git/info/exclude, written as a session starts, which the program door holds"),
         ("src/AxKit.Core/Ai/AiDocumentation.cs", "Write", "AI help's guides in Claude's working folder, written right before a question, whose program the program door holds"),
         ("src/AxKit.Core/Ai/AiFolderCheck.cs", "MovedAside", "AI help's snapshot of the working folder's files, written after the user's own yes"),
         ("src/AxKit.Core/Ai/AiSettings.cs", "EnsureWorkingFolder", "Claude's working folder made right before a question, whose program the program door holds"),

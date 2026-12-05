@@ -241,7 +241,7 @@ public class BackgroundWorkTests
     [InlineData("{ \"backgroundChordPauseSeconds\": 7 }", 2)]
     public void A_settings_file_that_holds_a_pause_keeps_a_valid_one(string json, int pause)
     {
-        var path = Path.Combine(Path.GetTempPath(), "axclaude-tests", Guid.NewGuid().ToString("N"), "settings.json");
+        var path = Path.Combine(Path.GetTempPath(), "axchatcloud-tests", Guid.NewGuid().ToString("N"), "settings.json");
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -263,7 +263,7 @@ public class BackgroundWorkTests
     [Fact]
     public void A_settings_file_of_the_breath_is_read_without_error_and_gets_a_pause_of_two_seconds()
     {
-        var path = Path.Combine(Path.GetTempPath(), "axclaude-tests", Guid.NewGuid().ToString("N"), "settings.json");
+        var path = Path.Combine(Path.GetTempPath(), "axchatcloud-tests", Guid.NewGuid().ToString("N"), "settings.json");
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -289,7 +289,7 @@ public class BackgroundWorkTests
     [Fact]
     public void A_settings_file_from_before_the_background_sounds_has_both_on()
     {
-        var path = Path.Combine(Path.GetTempPath(), "axclaude-tests", Guid.NewGuid().ToString("N"), "settings.json");
+        var path = Path.Combine(Path.GetTempPath(), "axchatcloud-tests", Guid.NewGuid().ToString("N"), "settings.json");
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);

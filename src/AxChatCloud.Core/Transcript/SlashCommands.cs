@@ -1,8 +1,8 @@
 namespace AxChatCloud.Core.Transcript;
 
 /// <summary>
-/// The command of axClaude's window that a command of Claude Code's screen alone runs when it is typed bare over the
-/// stream (docs/axClaude/SPEC.md FR-16.7); every other such command is not yet supported in axKit.
+/// The command of axChatCloud's window that a command of Claude Code's screen alone runs when it is typed bare over the
+/// stream (docs/axChatCloud/SPEC.md FR-16.7); every other such command is not yet supported in axKit.
 /// </summary>
 public enum StreamWay
 {

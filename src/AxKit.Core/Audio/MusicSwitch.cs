@@ -1,11 +1,11 @@
 namespace AxKit.Core.Audio;
 
 /// <summary>
-/// The one decision of the working music of a console window (axClaude FR-7.9, axTerminal AT-5.5): it plays exactly
+/// The one decision of the working music of a console window (axChatCloud FR-7.9, axTerminal AT-5.5): it plays exactly
 /// while the user's option is on, the program runs and the program works. The window asks <see cref="Follow"/> at
 /// every change of any of the three (each change of the conversation, the option's switch, the program's start and
 /// end), whichever source feeds it, and starts or stops the music only when the answer is a change. Pure, so that the
-/// switch is tested without a window (<c>MusicSwitchTests</c>, and over the stream's model in axClaude's tests).
+/// switch is tested without a window (<c>MusicSwitchTests</c>, and over the stream's model in axChatCloud's tests).
 /// </summary>
 public sealed class MusicSwitch
 {

@@ -35,7 +35,7 @@ public sealed class PrivateWindowsTests
         [Dispatch.AxTerminal] = "a shell's output, which it records no announcement of (ConsoleForm)",
         [Dispatch.AxGit] = "a repository's state",
         [Dispatch.AxChatCloud] = "Claude Code's conversation, which Claude Code sends to Anthropic itself; its console records no announcement",
-        [Dispatch.AxHelp] = "a conversation with Claude in axClaude's window",
+        [Dispatch.AxHelp] = "a conversation with Claude in axChatCloud's window",
         [Dispatch.AxMCP] = "the MCP servers the user added",
     };
 

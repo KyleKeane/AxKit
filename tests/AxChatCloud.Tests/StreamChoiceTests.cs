@@ -3,7 +3,7 @@ using AxChatCloud.Core.Streaming;
 namespace AxChatCloud.Tests;
 
 /// <summary>
-/// Choose the model and Choose the effort over the stream (docs/axClaude/stream-mode.md SM-5.5): the window's own
+/// Choose the model and Choose the effort over the stream (docs/axChatCloud/stream-mode.md SM-5.5): the window's own
 /// lists, made from what the answer to the first request listed (the fixture choices), and the slash command each
 /// choice is sent with, which the stream takes mid-run (the same fixture).
 /// </summary>

@@ -68,7 +68,7 @@ The volume is Windows' own: your keyboard's volume keys work from anywhere. A vi
 Each menu with its commands and their keys, as the window lists them:
 
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
-- **Session**: Add files (Ctrl+O); Add folder (Ctrl+Shift+O); Clear queue; Exit (Alt+F4); New window (Ctrl+N); Show current file in (axClaude, access layer for Claude Code, axFile, axGIT, access layer for Git, axTerminal, access layer for your shell, File Explorer).
+- **Session**: Add files (Ctrl+O); Add folder (Ctrl+Shift+O); Clear queue; Exit (Alt+F4); New window (Ctrl+N); Show current file in (axChatCloud, access layer for Claude Code, axFile, axGIT, access layer for Git, axTerminal, access layer for your shell, File Explorer).
 - **Actions**: Back 15 seconds (Ctrl+Left); Deselect all (Ctrl+Shift+A); Faster (Ctrl+U); Forward 15 seconds (Ctrl+Right); Normal speed; Play, pause or resume (Ctrl+Enter); Select all (Ctrl+A); Slower (Ctrl+Shift+U); What is playing (F7).
 - **Navigation**: Go to time (F12); Next file (Ctrl+Shift+Right); Previous file (Ctrl+Shift+Left).
 - **Context**: Queue is empty.

@@ -71,7 +71,7 @@ It is not a framework. An event is a record, the door is a method call on the UI
   (`docs/axChatLocal/spin-out.md` section 8).
 - EV-4.3 **Two adapters for one program are allowed.** Two ways of reading one program raise the same kinds, and the
   window does not know which one feeds it. Claude Code has one: its non-interactive stream
-  (`docs/axClaude/stream-mode.md`).
+  (`docs/axChatCloud/stream-mode.md`).
 - EV-4.4 **What an adapter must work out stays inside it.** When a turn is open, when Done is due and which reply
   lines stand are the adapter's own logic; over Claude Code's stream a turn's end is one line.
 - EV-4.5 **An adapter is tested from recordings of its program**, with no window: a recording in, the events out,
@@ -116,12 +116,12 @@ Each line is a test over the sources, of the kind the repository has (`LayoutTes
    already. Here the ten inconsistencies noted on the earcon item are met one by one and settled by ear, and the
    kinds with no sound stay silent until one is chosen. Checked by every window's scripts and an NVDA pass. No
    outside program is touched.
-3. **axClaude's adapter** (built): Claude Code's stream, over `ClaudeCodeStream`, filling `StreamModel`
-   (`docs/axClaude/stream-mode.md`); it is the window's only source.
+3. **axChatCloud's adapter** (built): Claude Code's stream, over `ClaudeCodeStream`, filling `StreamModel`
+   (`docs/axChatCloud/stream-mode.md`); it is the window's only source.
 4. **The other access layers**, one at a time, when each is next worked on: the shell (axTerminal), Git, MCP
    servers, KeePassXC's tool.
 
-Steps 2 and 3 do not depend on each other and are the next work on sounds and on axClaude in any case.
+Steps 2 and 3 do not depend on each other and are the next work on sounds and on axChatCloud in any case.
 
 ## 8. What this is not, and what it costs
 
@@ -137,7 +137,7 @@ Steps 2 and 3 do not depend on each other and are the next work on sounds and on
 
 1. Whether this is the direction. If so, steps 2 and 3 are planned from here. **Decided on 2026-11-17: yes**, by
    the maintainer through the question tool, in the order of section 7: the sounds through the door first, then
-   axClaude's adapter over Claude Code's stream (`docs/axClaude/stream-mode.md`).
+   axChatCloud's adapter over Claude Code's stream (`docs/axChatCloud/stream-mode.md`).
 2. The kinds' names, heard: `families.md` reads them in one sitting. A name he would not say is changed before it is
    code.
 3. The ten sound choices on the earcon item, met in step 2: for each, one sound, two kinds, or as it is.

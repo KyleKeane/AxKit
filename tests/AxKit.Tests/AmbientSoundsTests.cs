@@ -3,7 +3,7 @@ using AxKit.Core.Audio;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The sounds of background work and the working music (axClaude FR-7.10, FR-7.9): what can be said of a sound
+/// The sounds of background work and the working music (axChatCloud FR-7.10, FR-7.9): what can be said of a sound
 /// without hearing it. With AXKIT_RENDER_SOUNDS set to a folder, the last test also writes the sounds there as WAV
 /// files, for the ear; it plays nothing.
 /// </summary>

@@ -7,10 +7,10 @@ namespace AxChatLocal.Core;
 /// <summary>
 /// axChatLocal's conversation as the bundle's conversation window shows it (SPEC.md CH-4.2; docs/axChatLocal/spin-out.md
 /// section 8: the protocol fills a model, the window reads the model): a line store without a console, as axCalc's.
-/// Each message is an exchange block as axClaude's (the input marker, the message under <c>you:</c>, a blank line,
+/// Each message is an exchange block as axChatCloud's (the input marker, the message under <c>you:</c>, a blank line,
 /// the output marker, a blank line; both markers level 1 headings), the reply under the label <c>ai:</c> (CH-4.3,
 /// AX-11.12: whose words they are), its Markdown made plain (<see cref="MarkdownPlain"/>) and a heading of it a
-/// heading one level deeper than its marks, as axClaude's stream gives them; the thinking, where a model gives it,
+/// heading one level deeper than its marks, as axChatCloud's stream gives them; the thinking, where a model gives it,
 /// under <c>thinking:</c>, hidden until <see cref="ShowThinking"/>. The reply grows in place as its events come
 /// (<see cref="Take"/>): its last line may still be partial, and the caret is the view's to keep (AX-7, rule 1). Its
 /// end gets a line when the end is not the model's own (CH-4.5, CH-4.6): "stopped", "Cut off at the length limit",
@@ -268,7 +268,7 @@ public sealed class ChatTranscript : LineStore
     /// <summary>
     /// A block of lines brought to the texts given: each line's text and heading level set in place, new lines put
     /// after the block's last (or at the end), lines past the texts taken away. The first line carries the label;
-    /// a heading's marks give its level and leave its text, as axClaude's stream model does.
+    /// a heading's marks give its level and leave its text, as axChatCloud's stream model does.
     /// </summary>
     private void Sync(List<Line> block, IReadOnlyList<string> texts, LineKind firstKind, string label, bool hidden)
     {

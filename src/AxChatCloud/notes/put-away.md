@@ -1,10 +1,10 @@
-# axClaude's window: a window that hides on closing
+# axChatCloud's window: a window that hides on closing
 
 Notes of `MainForm.PutAway.cs`. The index and the rest of the window's notes are `src/AxChatCloud/CLAUDE.md`.
 
 ## A window that hides on closing (SPEC.md FR-9.6, 2026-11-15)
 
-`MainForm.PutAway.cs`, for axHelp's conversation; axClaude knows only the options `--hide-on-close` and `--hidden` and the hand-overs "show", "message" and "end".
+`MainForm.PutAway.cs`, for axHelp's conversation; axChatCloud knows only the options `--hide-on-close` and `--hidden` and the hand-overs "show", "message" and "end".
 
 - `OnFormClosing` there runs before the console window's: with `--hide-on-close` a user's close calls `PutAwayNow` (hide, `EventDoor.Muted`, reply speech dropped, the foreground given back through `ForegroundReturn`) and returns without the base, so the closing question never shows for a hide. A real close is `_ending` (`EndForGood`, the "end" hand-over), `CloseWasConfirmed` (Close anyway), an update's or Windows' own.
 - `BringUp` is the one way back: `Show()` of the same form, `WindowMenu.Activate`, the focus to `BottomControl` unless a notice shows. Never rebuild or resync anything there: the conversation view went on taking Claude's lines while hidden.

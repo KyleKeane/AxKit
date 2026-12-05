@@ -360,7 +360,7 @@ languages or the computer is larger. Not measured here: speed and memory at run 
   read session tabs, live progress, or slash-command menu focus" (open, 2026-11-14); #43771 "Add proper navigation
   commands and cursor for screen-readers" (open, 2026-08-21); #39368 "add screen-reader-friendly TUI mode" (open,
   2026-07-28); several web and desktop UI issues open and closed (#57491, #57464, #57493, #65587; fixed: #33137,
-  #41408, #54652). Under axKit it would need an access layer of its own (rule 12), like axClaude's.
+  #41408, #54652). Under axKit it would need an access layer of its own (rule 12), like axChatCloud's.
 - **Verdict**: opencode is a second agent (rule 12's "second program of the same kind"), worth an access layer
   later for coding with a local model, not the RAG system for records.
 

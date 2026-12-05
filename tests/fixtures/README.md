@@ -4,7 +4,7 @@ What the tests read as recorded or written input. Each folder below has its own 
 
 | Folder | Holds |
 | :-- | :-- |
-| `streams` | Claude Code's non-interactive stream, recorded by `tools/ClaudeProbe` through its whitelist: what axClaude's stream model is fed (`StreamModelTests`, `StreamReplay`); its README says what a file holds. |
+| `streams` | Claude Code's non-interactive stream, recorded by `tools/ClaudeProbe` through its whitelist: what axChatCloud's stream model is fed (`StreamModelTests`, `StreamReplay`); its README says what a file holds. |
 | `records` | Lines in the shape of Claude Code's session file, written by hand but for one recorded file (its README). |
 | `chat` | What a chat server answered, byte for byte, for axChatLocal (its README). |
 | `git` | git's own lists that axGIT's tables are checked against (`GitTrustTests`: `help-config.txt`, `githooks.txt`, with the command that renews it). |

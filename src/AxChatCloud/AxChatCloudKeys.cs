@@ -4,7 +4,7 @@ using AxKit.Forms;
 namespace AxChatCloud;
 
 /// <summary>
-/// axClaude's window-specific keys (SPEC.md §6.3; bundle AX-8). A key is changed here and nowhere else: the window's
+/// axChatCloud's window-specific keys (SPEC.md §6.3; bundle AX-8). A key is changed here and nowhere else: the window's
 /// commands with their menu items and the conversation's quick keys read this table, and the F1 text in <c>HelpText</c>
 /// names the same keys. The bundle-wide keys (F1, the controls, find, save, text size, the page and paragraph keys) are
 /// <c>AxKit.Forms.BundleKeys</c>; the collision test in <c>tests/AxKit.Tests</c> fails when a key here equals one of those

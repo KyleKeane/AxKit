@@ -303,7 +303,7 @@ where a step is a command the tools may run (WF-9), and the existing scripts mov
   first step (`-- Setup` before the setup when the script has sections), and after the last step one line of counts
   and one line per section. A script with no goal or check line prints as it does today. The run's last lines add
   the counts over all scripts.
-- WF-3.11 **Marking the existing scripts** goes app by app, the most used first (axClaude, axDown, axFile, axTask,
+- WF-3.11 **Marking the existing scripts** goes app by app, the most used first (axChatCloud, axDown, axFile, axTask,
   axStart, axClip, axHelp, axTerminal), from the step comments the scripts carry: a goal line is put above the
   comment that opens a user's task, a check line above the comment that opens steps that only test; the comment
   stays. Only comment lines are added; no step changes and no step moves. Where a user's steps resume after a
@@ -468,7 +468,7 @@ where a step is a command the tools may run (WF-9), and the existing scripts mov
   - `start`: "Open <the app's name> with <what>." for a start whose first word is a verb of `Dispatch.Apps`
     ("Open axDown with the file find.md."), "Open <the app's name>." without arguments, "Open <what>." for a start
     by a file alone. What only serves the check is not in the sentence (the maintainer's decision of 2026-11-25):
-    in a start of axClaude or axHelp everything after a bare `--` (Claude Code's own options, by which a check picks
+    in a start of axChatCloud or axHelp everything after a bare `--` (Claude Code's own options, by which a check picks
     its model and its permission mode) but `--continue`, `--record` with its file, `--model` with its value, and
     `--claude` with its program (the check's stand-in for Claude Code, or one that is not there). A path in the
     run's folder is named by what it is, "the folder notes" or "the file find.md" (a name with an extension is a
@@ -601,7 +601,7 @@ where a step is a command the tools may run (WF-9), and the existing scripts mov
   to `index.md` and to the rules, which name the new files. An existing CLAUDE.md is the user's and is never
   touched (HE-2.8).
 - WF-8.6 **The cautions are unchanged** (bundle AX-11.12, root rule 11, AH-7.6): an answer of Shift+F1 ends with
-  `AiCaution.Written`; the conversation is axClaude's with its own. The pages themselves are axKit's own text,
+  `AiCaution.Written`; the conversation is axChatCloud's with its own. The pages themselves are axKit's own text,
   generated from the scripts, and carry no caution; what Claude says from them is AI text and is heard where it
   always is.
 - WF-8.7 **Local first** (AH-7.5): plain files read by Claude Code's own Read and Grep; no index, no service, no

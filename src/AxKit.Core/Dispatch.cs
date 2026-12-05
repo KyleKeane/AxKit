@@ -8,7 +8,7 @@ namespace AxKit.Core;
 public sealed record Launch(string App, string[] Arguments, string? Error = null);
 
 /// <summary>
-/// An app of the bundle: <paramref name="Name"/> is its name as shown and spoken ("axClaude", "axGIT", lower-case "ax"
+/// An app of the bundle: <paramref name="Name"/> is its name as shown and spoken ("axChatCloud", "axGIT", lower-case "ax"
 /// so that a screen reader says it as a word; 2026-10-23), which stands in every title of its windows ("notes.md, axDown, C:\work\notes.md")
 /// and names its Start menu entry; <paramref name="Verb"/> starts it (AX-1.1); <paramref name="Project"/> is the name
 /// of its code (the folder src/AxChatCloud, the class AxChatCloudApp, the icon AxChatCloud.ico), which keeps the C# spelling.
@@ -110,7 +110,7 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     public string ConsentApp => ConsentName ?? Name;
 
     /// <summary>
-    /// The app's name wherever the user meets it (AX-11.2): the name alone for a standalone app, "axClaude, access layer
+    /// The app's name wherever the user meets it (AX-11.2): the name alone for a standalone app, "axChatCloud, access layer
     /// for Claude Code" for an access layer. Window titles, menus, About and the installer's entries use this, never
     /// <see cref="Name"/> alone.
     /// </summary>
@@ -155,7 +155,7 @@ public enum AppGroup
     /// <summary>The access layers over a program axKit does not include (AX-11.1): the shells, Git, KeePassXC (Ctrl+Shift+F1 to F4).</summary>
     Programs,
 
-    /// <summary>The AI access layers (AX-11.1): axClaude, and the other agents to come (Ctrl+Shift+F5 to F8; the maintainer, 2026-11-23: "make the ai function keys be there own group").</summary>
+    /// <summary>The AI access layers (AX-11.1): axChatCloud, axChatLocal, and the other agents to come (Ctrl+Shift+F5 to F8; the maintainer, 2026-11-23: "make the ai function keys be there own group").</summary>
     Ai,
 
     /// <summary>The access layers that are utilities: axHelp, axMCP (Ctrl+Shift+F9 to F12; the maintainer, 2026-11-23: "axhelp and axMCP are probably more in the utilities").</summary>
@@ -238,7 +238,7 @@ public static class Dispatch
         _ => "utilities",
     };
 
-    /// <summary>The keyword of every access layer's title (AX-11.2): "axClaude, access layer for Claude Code".</summary>
+    /// <summary>The keyword of every access layer's title (AX-11.2): "axChatCloud, access layer for Claude Code".</summary>
     public const string AccessLayer = "access layer";
 
     /// <summary>
@@ -319,9 +319,9 @@ public static class Dispatch
             Types = [".kdbx"], OpenWith = [".kdbx"], TypeName = "KeePass database (axPass)",
             Holds = "This window holds passwords.",
         },
-        new("axClaude", AxChatCloud, "AxChatCloud", AppGroup.Ai, Opens.Folders, ShowIn: true)
+        new("axChatCloud", AxChatCloud, "AxChatCloud", AppGroup.Ai, Opens.Folders, ShowIn: true)
         {
-            AccessLayerFor = "Claude Code", Description = "axClaude, access layer for Claude Code: its conversation as plain text", Icon = new("Ax", 31, 78, 121), StoreEntry = true,
+            AccessLayerFor = "Claude Code", Description = "axChatCloud, access layer for Claude Code: its conversation as plain text", Icon = new("Ax", 31, 78, 121), StoreEntry = true,
             ConsentName = Consent.ChatCloudApp,
         },
         new("axChatLocal", AxChatLocal, "AxChatLocal", AppGroup.Ai, Opens.Nothing)
@@ -389,8 +389,8 @@ public static class Dispatch
         ?? Former.Where(former => string.Equals(former.Verb, verb, StringComparison.OrdinalIgnoreCase)).Select(former => Of(former.Now)).FirstOrDefault();
 
     /// <summary>
-    /// The names an app had before its present one (<see cref="Former"/>, AX-1.1a), in the table's order, without one
-    /// that is its present name in any case: the Start menu entries the installer removes, a template's check.
+    /// The names an app had before its present one (<see cref="Former"/>, AX-1.1a), in the table's order: the Start
+    /// menu entries the installer removes, a template's check.
     /// </summary>
     public static IReadOnlyList<string> FormerNamesOf(App app) => [.. FormersOf(app).Select(former => former.Name)];
 
@@ -400,9 +400,8 @@ public static class Dispatch
     /// </summary>
     public static IReadOnlyList<string> FormerCommandsOf(App app) => [.. FormersOf(app).Where(former => former.KeepsCommand).Select(former => former.Name)];
 
-    /// <summary>The rows of <see cref="Former"/> of the app, in the table's order, without one under its present name in any case.</summary>
-    private static IEnumerable<FormerApp> FormersOf(App app) =>
-        Former.Where(former => former.Now == app.Verb && !string.Equals(former.Name, app.Name, StringComparison.OrdinalIgnoreCase));
+    /// <summary>The rows of <see cref="Former"/> of the app, in the table's order.</summary>
+    private static IEnumerable<FormerApp> FormersOf(App app) => Former.Where(former => former.Now == app.Verb);
 
     /// <summary>The names of the sensitive apps (<see cref="App.Sensitive"/>) for a sentence: "axPass, axClip and axChatLocal" with <paramref name="last"/> "and", in the list's order.</summary>
     public static string SensitiveNames(string last)
@@ -436,7 +435,7 @@ public static class Dispatch
     public const string Usage = """
         Usage: AxKit [chatcloud|down|json|git|terminal|file|media|preview|start|process|task|pass|calc|clip|mcpclient|help|automate|template|chatlocal] [arguments]
 
-          AxKit chatcloud [<folder>] ...  axClaude, the front end for Claude Code (AxKit chatcloud --help lists its options)
+          AxKit chatcloud [<folder>] ...  axChatCloud, the front end for Claude Code (AxKit chatcloud --help lists its options)
           AxKit claude [<folder>] ...  the same: the verb before, which still works
           AxKit down [<file>]          axDown, the text editor
           AxKit json [<file>]          axJSON, the JSON editor
@@ -458,12 +457,12 @@ public static class Dispatch
           axKit chatlocal             axChatLocal, a conversation with a language model on this computer or your local network, heard as it is written
           AxKit <folder>               the same as AxKit chatcloud <folder>
           AxKit <file>                 the same as AxKit down <file>, AxKit json <file> for a .json file, AxKit pass <file> for a .kdbx file, or AxKit media <file> for a sound or video file
-          AxKit                        axClaude on the current folder
+          AxKit                        axChatCloud on the current folder
           AxKit mcp                    the AI tools' server, for an MCP client to start (axKit menu, AI tools)
           AxKit apps                   the apps as JSON on standard output, for the installer and other scripts
           --help, --version           this text, or the version
 
-        The installed console commands axkit, axclaude, axdown, axjson, axgit, axterminal, axfile, axmedia, axpreview, axstart, axprocess, axtask, axpass, axcalc, axclip, axmcp, axhelp, axAutomate, axTemplate and axChatLocal stand for AxKit, AxKit chatcloud, AxKit down, AxKit json, AxKit git, AxKit terminal, AxKit file, AxKit media, AxKit preview, AxKit start, AxKit process, AxKit task, AxKit pass, AxKit calc, AxKit clip, AxKit mcpclient, AxKit help, AxKit automate, AxKit template and AxKit chatlocal.
+        The installed console commands axkit, axChatCloud, axdown, axjson, axgit, axterminal, axfile, axmedia, axpreview, axstart, axprocess, axtask, axpass, axcalc, axclip, axmcp, axhelp, axAutomate, axTemplate and axChatLocal stand for AxKit, AxKit chatcloud, AxKit down, AxKit json, AxKit git, AxKit terminal, AxKit file, AxKit media, AxKit preview, AxKit start, AxKit process, AxKit task, AxKit pass, AxKit calc, AxKit clip, AxKit mcpclient, AxKit help, AxKit automate, AxKit template and AxKit chatlocal; axclaude, the command before axChatCloud, still stands for AxKit chatcloud.
         """;
 
     /// <summary>Whether an argument asks for the usage text: the forms Windows and Unix programs take (the apps' hosts read it too).</summary>

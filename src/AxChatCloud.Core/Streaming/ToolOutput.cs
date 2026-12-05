@@ -1,7 +1,7 @@
 namespace AxChatCloud.Core.Streaming;
 
 /// <summary>
-/// What a tool printed, as a conversation shows it under the tool's call (docs/axClaude/stream-mode.md SM-4.11): the
+/// What a tool printed, as a conversation shows it under the tool's call (docs/axChatCloud/stream-mode.md SM-4.11): the
 /// first lines, and how many more there are, as Claude Code's screen shows a call's preview rows. Measured with Claude
 /// Code 2.1.332 on 2026-11-26: a command that printed twelve lines shows three, then "… +9 lines (ctrl+o to
 /// expand)"; here the count stays and the hint goes, since the window does not send Ctrl+O. The stream gives the whole

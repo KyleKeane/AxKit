@@ -1,24 +1,24 @@
 # axTerminal — Specification
 
-axTerminal is an app of the axKit bundle (`docs/axKit/SPEC.md`): a terminal for a shell, shown the way axClaude shows
+axTerminal is an app of the axKit bundle (`docs/axKit/SPEC.md`): a terminal for a shell, shown the way axChatCloud shows
 Claude Code, for a blind developer who uses the NVDA screen reader. Specified and built 2026-10-18, released in
 3.0.0, and the whole test plan passed under NVDA on 2026-10-22 (the record: `docs/axKit/nvda-test-record.md`; what
 each release brought is section 8). The document is kept in step with the code (a behaviour change updates it in
 the same commit). Requirements are numbered `AT-n.m` and decisions `AT-Dn`; the bundle's rules, AX-7
-(accessibility), AX-8 (keys) and AX-9 (the Window, axKit and Help menus), and axClaude's requirements (`docs/axClaude/SPEC.md`, cited as
-"axClaude FR-n.m" and "axClaude Dn") are cited by number and not repeated. In axTerminal's code and documents,
+(accessibility), AX-8 (keys) and AX-9 (the Window, axKit and Help menus), and axChatCloud's requirements (`docs/axChatCloud/SPEC.md`, cited as
+"axChatCloud FR-n.m" and "axChatCloud Dn") are cited by number and not repeated. In axTerminal's code and documents,
 "SPEC.md" means this file.
 
 ## 1. Summary
 
 An **access layer** for the user's shells (bundle AX-11, 2026-10-29): titled "axTerminal, access layer for your shell"; before each shell's first start (Windows PowerShell, Command Prompt, Git Bash, PowerShell 7, a custom shell), the consent notice for that shell (AX-11.4; Not now leaves "Not connected to <shell>. Press Ctrl+N to start a shell.").
 
-axClaude turned Claude Code's console into a window a screen reader reads well: what the console prints becomes a
+axChatCloud turned Claude Code's console into a window a screen reader reads well: what the console prints becomes a
 line-by-line transcript in a read-only text view, the user types in a plain field at the bottom, each exchange gets
 its markers, and the end of a turn is spoken. axTerminal is the same window around a shell. The shell (PowerShell by
 default) runs in a Windows pseudo console (ConPTY); every row it prints is a line of the transcript; a command typed in
 the field goes to the shell on Enter and gets an exchange block, `# Input n` with the command and `# Output n` before
-what it printed, so that `i`, `o`, Alt+3 and the heading keys work as they do in axClaude; the shell's prompt rows
+what it printed, so that `i`, `o`, Alt+3 and the heading keys work as they do in axChatCloud; the shell's prompt rows
 stay out of the transcript and show in the status bar; and the shell's integration marks tell the window when a
 command is done and with what exit code, which is spoken with the chimes the user knows.
 
@@ -28,24 +28,24 @@ gets its page shown in place of the transcript while it holds the screen, and no
 
 ## 2. Goals and non-goals
 
-- **G1 axClaude's window, learnt once.** The same field, view, quick keys, markers, chimes, ticks and speech options;
-  a user of axClaude knows axTerminal on opening it.
+- **G1 axChatCloud's window, learnt once.** The same field, view, quick keys, markers, chimes, ticks and speech options;
+  a user of axChatCloud knows axTerminal on opening it.
 - **G2 A command and its output as one block.** Every command is found again with `i`, its output with `o` and Alt+3,
   read down with the arrows, exported as Markdown.
 - **G3 Prompts answered in place.** A program that asks (`y/n`, a passphrase, a choice) shows its question as lines;
   the field answers it; the window says that something asks.
 - **G4 Shared, not copied.** The ConPTY host, the parser, the screen model, the transcript mirror and the view move
-  from axClaude into the shared projects on this, their second use (bundle AX-6.3, B-3); axTerminal adds the shell's
+  from axChatCloud into the shared projects on this, their second use (bundle AX-6.3, B-3); axTerminal adds the shell's
   own model and nothing twice.
 - **Non-goals.** Colours, mouse reporting, tabs and panes; the shell's own line editing, history recall and Tab
-  completion inside the field (AT-D5, §7); running Claude Code (axClaude's job, over Claude Code's stream);
+  completion inside the field (AT-D5, §7); running Claude Code (axChatCloud's job, over Claude Code's stream);
   elevation (start an elevated terminal from Windows). A program that redraws the whole screen (edit, vim, nano,
   less, htop, a TUI over ssh) is shown as its page by the screen view (AT-9, built 2026-11-25), which reads it and
   sends it keys; it is not a terminal emulator with colours, a mouse or a scroll back of the program's screen.
 
 ## 3. Scenarios
 
-1. In axClaude on a project, Alt+S, I, T: axTerminal opens on the project folder with the field focused; the status
+1. In axChatCloud on a project, Alt+S, I, T: axTerminal opens on the project folder with the field focused; the status
    bar reads `PS C:\src\myproject>`. Type `dotnet test`, Enter: "Sent", a tick per frame of output, then the done
    chime and "Done". Alt+3 lands on `# Output 1`; Down reads the output line by line.
 2. A command fails: the chime and "Failed, exit code 1". Alt+3, then Ctrl+End and Up for the last lines.
@@ -64,7 +64,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
 
 - AT-1.1 `AxKit.exe terminal [<folder>]`; the console command `axTerminal`; the Start menu entry "axKit axTerminal";
   axTerminal under "Open with axKit" on folders in File Explorer (AX-2.3). A folder given alone to `AxKit.exe` still
-  means axClaude (AX-1.2); axTerminal is always named by its verb. Without a folder: the process's current folder
+  means axChatCloud (AX-1.2); axTerminal is always named by its verb. Without a folder: the process's current folder
   (the Start menu entry starts it in the user's profile folder, as the shells do). The window itself takes the last
   folder of the settings first when it is there; one that is not on a drive of this computer is not looked at
   during the start (bundle AX-9.5a): the shell starts in the current folder, and a system line says "<path> is on
@@ -107,7 +107,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   command), `A` and the directory as a Windows path, and appends `B` to `PS1` once the profile has set it, so the
   user's prompt text stays (a profile that sets `PROMPT_COMMAND` itself replaces it, and the shell then runs
   without marks, as a custom one). The parser reports the marks as events (an
-  addition in the shared parser; axClaude, whose Claude emits 133 marks too, goes on ignoring them). A custom shell
+  addition in the shared parser; axChatCloud, whose Claude emits 133 marks too, goes on ignoring them). A custom shell
   gets no snippet and no marks unless its own prompt emits them; a shell started inside the shell (`pwsh` typed) has
   none until it exits. With a screen reader running, PowerShell turns PSReadLine off at startup and prints a warning
   line saying so, the first line of the transcript: the input is then the console host's own, with `>> ` continuation
@@ -159,7 +159,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   an item's values. axTask's `terminal` actions are what hands a command over. Tested in `HandedCommandTests`,
   `CommandLineTextTests`, `tests/scripts/axTerminal/13-handed-command.txt` and, for what NVDA speaks,
   `tests/nvda-scripts/axTerminal-handed-command.txt`.
-- AT-1.6 Session → **New session…** (Ctrl+N), the shape and the name of axClaude's New session (axClaude FR-8.6,
+- AT-1.6 Session → **New session…** (Ctrl+N), the shape and the name of axChatCloud's New session (axChatCloud FR-8.6,
   D30): the notice "New session" with `Folder: C:\path` as its first line, "Choose the shell and the folder. Starting
   ends the current shell and starts a new session in the folder." and the key line, preceded by "<the command> is
   still running. A new session ends it." while one runs; the **Choose folder…** button (the folder picker); the group
@@ -177,7 +177,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   one again in its current directory, keeping the transcript, after the notice "Restart the shell?" while a command
   runs ("Enter: Restart now. Escape: Keep it running."); a shell that ended restarts at once. "Restarting" is
   announced. A command still running when a restart, a new session or a switch goes ahead is terminated at once
-  with its shell, since the notice said so; an idle shell gets the two seconds of its console closing (axClaude
+  with its shell, since the notice said so; an idle shell gets the two seconds of its console closing (axChatCloud
   FR-1.7; 2026-10-23).
 - AT-1.6a **The user's own shells** (2026-11-11; the shape of axFile's own programs, AF-4.11, docs/axKit/plan.md): a
   list in the settings (`userShells`, each `{"name", "commandLine"}`, in the order added; as the file is read the name
@@ -216,25 +216,25 @@ gets its page shown in place of the transcript while it holds the screen, and no
   the first start of one.
 - AT-1.7 **The shell ends** (`exit` typed, a crash): the system line `The shell ended with code 0`, the announcement
   "The shell ended", the status `Shell ended`; Enter in the field then keeps its text and announces "The shell ended.
-  Ctrl+Shift+R starts it again" (axClaude FR-2.1). Closing the window ends the shell and whatever runs in it; while a
+  Ctrl+Shift+R starts it again" (axChatCloud FR-2.1). Closing the window ends the shell and whatever runs in it; while a
   command runs the notice "A command is still running" asks first, with **Close anyway** (Enter) and **Keep running**
-  (Escape), as axClaude asks for Claude (axClaude FR-1.7); Close anyway terminates the command at once. After Update
+  (Escape), as axChatCloud asks for Claude (axChatCloud FR-1.7); Close anyway terminates the command at once. After Update
   and restart (bundle AX-3.5) the notice adds that the updated axTerminal starts again, and Keep running keeps the
-  window on the old program file and says "Update installed. It starts with the next axTerminal", as axClaude's Keep
+  window on the old program file and says "Update installed. It starts with the next axTerminal", as axChatCloud's Keep
   working does (until 2026-11-09 it dropped the restart without a word).
-- AT-1.8 The console is 240 columns by 50 rows (`ptyColumns`, `ptyRows`; axClaude D9), so that programs wrap little;
+- AT-1.8 The console is 240 columns by 50 rows (`ptyColumns`, `ptyRows`; axChatCloud D9), so that programs wrap little;
   the window never resizes it.
 
 ### AT-2 The window
 
 - AT-2.1 From the top: the menu bar; the transcript, a read-only word-wrapped text named "Terminal", the same view as
-  axClaude's conversation (`TranscriptView`, axClaude FR-3.1); the command field "Command", three rows of its font high
+  axChatCloud's conversation (`TranscriptView`, axChatCloud FR-3.1); the command field "Command", three rows of its font high
   and never more than a third of the window, framed, with a tinted background of its own and under a header band that
-  shows its name on screen, in the place of axClaude's message field (axClaude §6.1); the status bar. A notice takes the place of the view and the field (AX-6.4); the
+  shows its name on screen, in the place of axChatCloud's message field (axChatCloud §6.1); the status bar. A notice takes the place of the view and the field (AX-6.4); the
   recent commands list (AT-3.6) takes the field's place while it shows.
 - AT-2.2 Focus: Tab, Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6 toggle between the view and the bottom control
   (bundle AX-8.2); Alt+1 the field, Alt+2 the view, Alt+3 the view at the latest output marker, from anywhere (Ctrl+1, Ctrl+2 and Ctrl+3, the keys until 2026-11-16, stayed as further keys until 2026-11-26, bundle AX-8.14), each
-  naming the control when it has the focus already (axClaude FR-6.5, D26); while a full-screen program's screen view
+  naming the control when it has the focus already (axChatCloud FR-6.5, D26); while a full-screen program's screen view
   shows, they say why they wait instead (AT-9.10). The focus starts in the field and stays
   there after sending.
 - AT-2.3 The title is `<directory's name>, axTerminal, <current directory's full path>, <the shell's name>`
@@ -243,7 +243,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   before), the directory being the shell's (9;9) and the start
   folder before the first mark. The status bar's left label: `Idle`, `Running: dotnet test`, `Shell ended`,
   `Starting`; the right label: the shell's last prompt, the row's text between the `A` and `B` marks
-  (`PS C:\src\myproject>`), or the full directory before the first prompt. No AccessibleName, no Spring (axClaude
+  (`PS C:\src\myproject>`), or the full directory before the first prompt. No AccessibleName, no Spring (axChatCloud
   §6.2). F7 (Ctrl+Q until 2026-11-26), from anywhere, says both with the time since the command started: "Running: dotnet test, 40 seconds,
   PS C:\src\myproject>" or "Idle, Windows PowerShell, PS C:\src\myproject>" (AT-D8), the shell named while idle.
 
@@ -254,21 +254,21 @@ gets its page shown in place of the transcript while it holds the screen, and no
   (bundle AX-6.4, the conversation window's field, 2026-11-27); and for a second after the window itself has put the
   focus back into the field from a question that arrived by itself (an AI tool's request), Enter sends nothing and
   is heard as a refusal. After the recent commands list, which the user opened, Enter runs at once. Each line goes as one write, a single `\r` as a separate write
-  after it, paced as axClaude's writes are (axClaude FR-2.2, FR-2.5), 60 ms after each line and 120 ms after each
+  after it, paced as axChatCloud's writes are (axChatCloud FR-2.2, FR-2.5), 60 ms after each line and 120 ms after each
   `\r`, so that the shell reads a multi-line command line by line as it would from the keyboard, PowerShell's `>>` continuation taking
   the rest; for PowerShell a command of several lines gets one more Enter at the end, since with a screen reader
   running PowerShell turns PSReadLine off and its console host ends a block only on an empty line (with PSReadLine on
-  the extra Enter is an empty prompt, which announces nothing). **Shift+Enter** is a new line in the field (axClaude
+  the extra Enter is an empty prompt, which announces nothing). **Shift+Enter** is a new line in the field (axChatCloud
   D11). An empty field sends a bare `\r` (a new prompt, or the default of a program's question). "Sent" is announced
   with the sent note (AT-5.1).
-- AT-3.2 **The exchange block** (axClaude FR-4.1): `# Input n`, then `## Folder` with the directory the command runs
+- AT-3.2 **The exchange block** (axChatCloud FR-4.1): `# Input n`, then `## Folder` with the directory the command runs
   in on the line under it (the shell's current directory at the moment of sending: the 9;9 mark's, or the start
   folder while a shell gives no marks; left out when neither is known; AT-D9), then `## Command` with the command's
   lines as sent under it, a blank line, `# Output n`, a blank line, inserted at the end of the transcript above the
   trailing prompt row at the moment of sending; the `##` lines are level 2 headings, so `h` and `2` find them, and
-  a jump speaks a heading without its marker, "Input 1 heading level 1" (axClaude §6.4); *n* counts since the window started or the transcript was cleared; both markers are level 1 headings;
-  Options → Text → Time stamps adds the time to both (axClaude FR-4.6), and Options → Text → Markers in the text (axClaude FR-4.6a) shows or hides the `#` markers of every heading line in the view, the lines, the keys and the export unchanged. The shell's echo of the command, the prompt
-  row holding the command after its prompt, stays hidden: the block stands for it (axClaude D22), and so do the rows
+  a jump speaks a heading without its marker, "Input 1 heading level 1" (axChatCloud §6.4); *n* counts since the window started or the transcript was cleared; both markers are level 1 headings;
+  Options → Text → Time stamps adds the time to both (axChatCloud FR-4.6), and Options → Text → Markers in the text (axChatCloud FR-4.6a) shows or hides the `#` markers of every heading line in the view, the lines, the keys and the export unchanged. The shell's echo of the command, the prompt
+  row holding the command after its prompt, stays hidden: the block stands for it (axChatCloud D22), and so do the rows
   a command longer than the console is wide wraps onto (the rows directly under the prompt row that hold the
   command's own text at that place; they were spoken after "Sent" and stood in the Output block until 2026-11-14;
   a wrapped continuation row of a multi-line command is not covered), and the
@@ -277,7 +277,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   nothing (the host's empty continuation after the last line), directly under the prompt rows while the command runs;
   an output line that merely starts with the continuation prompt (`echo '>> x'`) is none of the command's lines and
   stays (AT-4.2). Every Enter is an exchange, also one that answers a running program (AT-D3).
-- AT-3.3 **No send lock** (axClaude D12): while a command runs, the text goes at once as input to the running program
+- AT-3.3 **No send lock** (axChatCloud D12): while a command runs, the text goes at once as input to the running program
   (an answer, or what the shell reads next), with its block; the status keeps the running command's name.
 - AT-3.4 **Send without recording** (Actions → Send without recording, and the command palette; no key since
   2026-11-14, when Ctrl+Enter became the bundle's main action, AX-8.10 rule 3, and in the command field sends the
@@ -287,10 +287,10 @@ gets its page shown in place of the transcript while it holds the screen, and no
   command itself stood there). For passphrases and tokens that a program asks for (AT-D3).
 - AT-3.5 **Keys to the shell.** Ctrl+I (Ctrl+Shift+C until 2026-11-26) sends Ctrl+C, the interrupt ("Interrupt sent"; Shell → Interrupt);
   Shift+Escape sends Escape ("Escape sent"); Shell → Send key ▸ Up, Down, Ctrl+D, from the menu only. Plain Escape in
-  the field sends nothing and announces "Shift+Escape sends Escape, Ctrl+I interrupts" (axClaude D20). Nothing
+  the field sends nothing and announces "Shift+Escape sends Escape, Ctrl+I interrupts" (axChatCloud D20). Nothing
   else typed reaches the shell before Enter.
 - AT-3.6 **Recent commands** (Alt+Down, Ctrl+R until 2026-11-26; Shell → Recent commands…): the window's last fifty commands, the newest first,
-  as a list in the field's place (`ControlArea`, axClaude D33, named "Recent commands"); Enter puts the chosen one in
+  as a list in the field's place (`ControlArea`, axChatCloud D33, named "Recent commands"); Enter puts the chosen one in
   the field and focuses it, Escape brings the field back; "No recent commands" when there are none. Ctrl+Up and Ctrl+Down
   in the field go through the same list (AT-3.9). The list is the window's own and is not persisted (§7).
 - AT-3.7 **Enter on a line of the view** copies the line's text into the field, after a new line when the field is
@@ -314,7 +314,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
 - AT-4.1 Every row the shell prints is a line, trimmed on the right, committed once it scrolls off the screen and
   rewritable until then; the classification is the shell's own (AT-4.2) and nothing of
   Claude's: no labels, no headings but the markers, no chrome patterns. A row that fills all 240 columns and is
-  followed by a row with text is a hard wrap and is joined to it in the view (`joinWrappedLines`, axClaude FR-3.2a).
+  followed by a row with text is a hard wrap and is joined to it in the view (`joinWrappedLines`, axChatCloud FR-3.2a).
   Every row with text is transcript, the rows below the cursor included (PSReadLine, which draws its completion
   menu there, is off while a screen reader runs).
 - AT-4.2 **Prompt rows are hidden.** The row that holds an `A` mark is the prompt row: hidden while the shell is idle,
@@ -335,61 +335,61 @@ gets its page shown in place of the transcript while it holds the screen, and no
   staying; the count of the blocks starts again; "Cleared". The lines off the screen go; the lines still on the
   screen are hidden until the shell writes over their rows, since the shell goes on drawing on that screen. The
   shell's own `cls` or `clear` clears only its screen: the window lets the rows go first (the lines keep their text,
-  the way axClaude keeps a repainted conversation, and the rows start blank), so what was read stays and what the
+  the way axChatCloud keeps a repainted conversation, and the rows start blank), so what was read stays and what the
   shell prints next goes on at the end; a program that homes the cursor to redraw the screen, or resets the terminal
   (`ESC c`), is treated the same, and prints its redraws as new lines (the alternate screen is a non-goal).
-- AT-4.5 Bookmarks (`m`, `k`, Ctrl+K; axClaude FR-3.9), `l` (the line number), Backspace (back from a jump,
-  axClaude FR-3.12), the reading breaks of a line being written (axClaude FR-3.10), the selection that holds output
-  back (axClaude D29), Ctrl+C "Copied", Ctrl+A, find with Ctrl+F, F3 and Shift+F3: all the view's, unchanged.
-- AT-4.6 The transcript is capped at 20 000 lines (`maxTranscriptLines`), trimmed from the top (axClaude FR-3.6).
-- AT-4.7 **Export transcript…** (Ctrl+S, the bottom of the Session menu before Exit; axClaude FR-3.8): the file
+- AT-4.5 Bookmarks (`m`, `k`, Ctrl+K; axChatCloud FR-3.9), `l` (the line number), Backspace (back from a jump,
+  axChatCloud FR-3.12), the reading breaks of a line being written (axChatCloud FR-3.10), the selection that holds output
+  back (axChatCloud D29), Ctrl+C "Copied", Ctrl+A, find with Ctrl+F, F3 and Shift+F3: all the view's, unchanged.
+- AT-4.6 The transcript is capped at 20 000 lines (`maxTranscriptLines`), trimmed from the top (axChatCloud FR-3.6).
+- AT-4.7 **Export transcript…** (Ctrl+S, the bottom of the Session menu before Exit; axChatCloud FR-3.8): the file
   picker, the default name `axterminal-<yyyy-MM-dd-HHmm>.md` in the shell's current directory (the Documents folder
-  when it is gone), the visible lines as text, "Exported". No git exclude of its own: axClaude's (D34) is about the
-  files axClaude writes into the project it runs in; an exported transcript is the user's file where they put it.
+  when it is gone), the visible lines as text, "Exported". No git exclude of its own: axChatCloud's (D34) is about the
+  files axChatCloud writes into the project it runs in; an exported transcript is the user's file where they put it.
 
 ### AT-5 Announcements and signals
 
 - AT-5.1 **Done and Failed.** When the `A` mark follows a command: "Done" with the done chime when the last `D` mark
   carried `0` or no code (Command Prompt), "Failed, exit code 1" with the same chime when it carried another
   (PowerShell gives `-1` for an error of its own: "Failed"). Nothing for a bare Enter on an empty field: the shell
-  gives a `D` without a code and no command was sent. "Sent" has the sent note; the chimes are axClaude's
-  (`soundOnBell`, axClaude FR-7.3), the ready ping with "Ready" when the first prompt appears after a start. The word
+  gives a `D` without a code and no command was sent. "Sent" has the sent note; the chimes are axChatCloud's
+  (`soundOnBell`, axChatCloud FR-7.3), the ready ping with "Ready" when the first prompt appears after a start. The word
   waits for the frame that ends the command, or the banner, and is said with that frame's speech as one notification
   ("Done. hello"; "… All rights reserved.. Ready"), since NVDA drops the second of two raised back to back; alone after
-  half a second when no frame comes (the NVDA pass of 2026-11-01 heard "Done" and Command Prompt's "Ready" go unspoken). **The word of a command's end stands before its output** (the maintainer's decision of 2026-11-22, for axClaude, its FR-7.2a, and here alike: "a setting that speaks done before the result or does not speak done at all", with no threshold of time, which would leave the user guessing why the window behaves differently from one command to the next). Until then the last line stood first ("hello. Done"), and after a long output the word was heard only when NVDA had read all of it. So that the word stands before the whole result of a quick command, and not in the middle of it, the output's speech is held for 300 ms from its first line (AT-5.3): a command that ends within that time says "Done" and then everything it printed; one that runs on says its output in pieces a third of a second apart, and at its end "Done" with what is left. "Ready" stays after the banner it ends. **The word has a switch of its own** (`announceDone`, default on; Options → When a command is done → Announce "Done"; axClaude has its own, `announceBell`): off, a command that ends well says its output alone. The chime and the attention signals are not the word's and stay; "Failed" with its code is always said, before the output.
-- AT-5.2 **Tick** (`clickOnNewLine`, axClaude FR-7.8): one tick for a frame that adds a visible line; no tool tick,
+  half a second when no frame comes (the NVDA pass of 2026-11-01 heard "Done" and Command Prompt's "Ready" go unspoken). **The word of a command's end stands before its output** (the maintainer's decision of 2026-11-22, for axChatCloud, its FR-7.2a, and here alike: "a setting that speaks done before the result or does not speak done at all", with no threshold of time, which would leave the user guessing why the window behaves differently from one command to the next). Until then the last line stood first ("hello. Done"), and after a long output the word was heard only when NVDA had read all of it. So that the word stands before the whole result of a quick command, and not in the middle of it, the output's speech is held for 300 ms from its first line (AT-5.3): a command that ends within that time says "Done" and then everything it printed; one that runs on says its output in pieces a third of a second apart, and at its end "Done" with what is left. "Ready" stays after the banner it ends. **The word has a switch of its own** (`announceDone`, default on; Options → When a command is done → Announce "Done"; axChatCloud has its own, `announceBell`): off, a command that ends well says its output alone. The chime and the attention signals are not the word's and stay; "Failed" with its code is always said, before the output.
+- AT-5.2 **Tick** (`clickOnNewLine`, axChatCloud FR-7.8): one tick for a frame that adds a visible line; no tool tick,
   since nothing here is a tool call.
 - AT-5.3 **Speak output** (`outputSpeech`: `none` or `all` (default); Options → Speech → Speak output: none | all
-  lines, checked like a radio group): the lines that became final, held for 300 ms from the first and then one notification (AT-5.1 says why; axClaude FR-7.4,
+  lines, checked like a radio group): the lines that became final, held for 300 ms from the first and then one notification (AT-5.1 says why; axChatCloud FR-7.4,
   D32), the markers and the hidden rows left out. All lines by default since 2026-10-23, decided at the NVDA pass: "axTerminal
-  should speak the output of any command" (axClaude's default stays none, D10, since Claude's replies have Speak replies).
+  should speak the output of any command" (axChatCloud's default stays none, D10, since Claude's replies have Speak replies).
 - AT-5.4 **A program asks** (`announceQuestions`, default on; Options → Speech → Say when a program asks): while a
   command runs, when output has stopped for two seconds and the cursor row has text that ends in `:`, `?`, `]` or
   `)`, with or without a trailing space, "Asks: <the row's text>" is announced once for that text, with the question
-  chime, the analog of "Claude asks" (axClaude FR-7.2) without Claude's bell. A heuristic, kept until a better signal
+  chime, the analog of "Claude asks" (axChatCloud FR-7.2) without Claude's bell. A heuristic, kept until a better signal
   exists; off, the tick and the status are what tell. The same heuristic holds axKit Tools back (bundle `mcp.md`
   MC-7.3a, "A program's question is the user's"; the closing look at d24044ba, L3): while a command runs and the
   cursor row ends so, at once and whatever this setting, no tool's run sends anything into the shell, an empty line
   or a key included, and the tool reads that the program waits on the user's answer (`TerminalForm.ProgramAsks`).
   As a heuristic it can miss a prompt that ends otherwise, and hold the tools back for a row that only looks like a
   question; a shell without marks never says that a command runs, and so never holds them.
-- AT-5.5 axClaude's attention options, unchanged in meaning: the taskbar flash when the window is not active
+- AT-5.5 axChatCloud's attention options, unchanged in meaning: the taskbar flash when the window is not active
   (`flashTaskbar`), the louder background alert (`backgroundAlert`) and the working music while a command runs, with
-  Ctrl+M (Ctrl+Space until 2026-11-15, now the bundle's mode key, AX-8.13; `workingMusic`, axClaude FR-7.9), all
+  Ctrl+M (Ctrl+Space until 2026-11-15, now the bundle's mode key, AX-8.13; `workingMusic`, axChatCloud FR-7.9), all
   through the shared `Sounds`.
 - AT-5.6 Nothing speaks on an arrow key; a jump announces its line; Alt+1 and Alt+2 name the control they land on
-  (AX-7.3, axClaude D26).
+  (AX-7.3, axChatCloud D26).
 
 ### AT-6 Menus, keys, texts
 
 - AT-6.1 Menus, in the standard order of a first menu (AX-6): **Session (S):** New session… Ctrl+N | Open recent
   folder ▸ (ten, "1. name (path)", AX-9.5) | Open recent folder in new window ▸ (the same list, a new axTerminal window on the one chosen, this one left as it is) | Switch shell ▸ (PowerShell 7 | Windows PowerShell | Command Prompt |
   Git Bash | the user's shells, "1. name (command line)", the shells alone, AT-1.6a) | Custom shell… | Add a shell… | Remove a shell ▸ | Install PowerShell 7… | Install Git, for Git Bash… (the installers when the shell is missing; under Switch shell until 2026-11-11, a menu three deep, AX-9.1) | ─ | Restart shell Ctrl+Shift+R | Clear transcript Ctrl+Shift+Delete | ─ | Say current folder F8 |
-  Show current folder in ▸ (File Explorer | axClaude | axGIT | axFile), on the shell's current directory | ─ |
+  Show current folder in ▸ (File Explorer | axChatCloud | axGIT | axFile), on the shell's current directory | ─ |
   Export transcript… Ctrl+S | Exit Alt+F4. **Actions (A)** ("Operations" in 5.7.0; the bundle's eight since 2026-11-11, AX-9.1):
   Interrupt Ctrl+I | Send Escape Shift+Escape | Send key ▸ (Up | Down | Ctrl+D (end of input)) | ─ | Recent
   commands… Alt+Down | Send without recording (no key) | ─ | What is running F7.
-  **Navigation (N):** axClaude's Navigation menu with the kinds the terminal has: Command field Alt+1 | Terminal
+  **Navigation (N):** axChatCloud's Navigation menu with the kinds the terminal has: Command field Alt+1 | Terminal
   Alt+2 | Latest output Alt+3 | ─ | Find… Ctrl+F | Find next F3 | Find previous Shift+F3 | ─ | Next bookmark |
   Previous bookmark (the other quick keys are the terminal's letters, named in the F1 text). **Context (C)** (AX-9.11): Copy
   this line into the command field (Enter in the terminal) | Bookmark this line Ctrl+K | Copy the selection; Shift+F10,
@@ -401,16 +401,16 @@ gets its page shown in place of the transcript while it holds the screen, and no
   **Window (W)** (before Options), **axKit (K)**
   (AX-9.1). **Help (H):** Command palette… F1 | Keyboard shortcuts | User guide | ─ | Shell resources ▸ (PowerShell documentation |
   Windows Terminal shell integration | Bash manual). Every item has a mnemonic (AX-7.4).
-  The first menu is Session, as in axClaude, since what it holds is the shell in its folder, the thing the window
+  The first menu is Session, as in axChatCloud, since what it holds is the shell in its folder, the thing the window
   is about; Shell takes E, S being Session's.
 - AT-6.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma (the command palette with the keys, AX-10; Ctrl+Shift+P until
   2026-11-26), the control keys, Ctrl+F, F3,
   Shift+F3, Ctrl+S, Ctrl+Plus, Ctrl+Minus, Page Up, Page Down, Ctrl+Up and Ctrl+Down, with Shift too, Ctrl+Page Up, Ctrl+Page Down, Alt+Enter, Alt+Shift+Enter (AX-8.19), Ctrl+Space (edit mode or navigation mode in the command field, and in the terminal "Read only: there is no edit mode here", AX-8.13; in navigation mode Ctrl+Up and Ctrl+Down go by line in the field, not through the history, and Enter sends nothing; in a full-screen program's screen view, keys to the program or reading the screen, AT-9.3), Alt+F4. Window-specific (`AxTerminalKeys`): Ctrl+N, Ctrl+Shift+R,
   Ctrl+Shift+Delete (Ctrl+L and Ctrl+W until 2026-11-26), Alt+1, Alt+2, Alt+3, Ctrl+I, Shift+Escape, Alt+Down, F8, Ctrl+M, Ctrl+K, with the bundle's F7 as What is running; in
   the field Enter, Shift+Enter, Escape (Ctrl+Enter there is the bundle's main action, AX-8.10: it sends as Enter does); in the view the quick keys `i`, `o`, `h`, `1` to `6`, `p`, `s`,
-  `k` with Shift, `m`, `l`, Enter, Escape, Backspace, and Ctrl+Alt with `i`, `o`, `h`, `p`, `s`, `k`. axClaude's `c`,
+  `k` with Shift, `m`, `l`, Enter, Escape, Backspace, and Ctrl+Alt with `i`, `o`, `h`, `p`, `s`, `k`. axChatCloud's `c`,
   `t`, `d`, `e`, `q` and `r` have no kind here and do nothing. The collision test covers the table and lists the keys
-  axClaude uses otherwise (Ctrl+N).
+  axChatCloud uses otherwise (Ctrl+N).
 - AT-6.3 The F1 text (`HelpText.Shortcuts`) names them all; `docs/axTerminal/user-guide.md` is embedded (Help → User
   guide); About is the bundle's (AX-9.9).
 
@@ -424,14 +424,14 @@ sent", "Line copied", "No recent commands", "Shift+Escape sends Escape, Ctrl+I i
 the other jump results with the kind's name, "Command", "Terminal" and the other names when the control already has
 the focus, "Running: …", "Idle, …", "Shell ended" and "No marks from this shell" on F7, the folder's full path on F8, "Up sent", "Down sent"
 and "Ctrl+D sent" (the Send key menu), "Folder <name>" (a recent folder), "Folder missing", "Speak output: none" and
-"Speak output: all lines" (the choice made), "Background music on" and "off" (axClaude FR-7.9), "Text size n",
+"Speak output: all lines" (the choice made), "Background music on" and "off" (axChatCloud FR-7.9), "Text size n",
 "Windows text size", "Copied diagnostics", "Recording started" and "Recording stopped" (the system lines name the
 file). The speech of output (AT-5.3) and the texts of the notices are the rest.
 
 ### AT-8 Settings, log, status
 
 - AT-8.1 `%APPDATA%\AxKit\axTerminal.json` (AX-5.3; `TerminalSettings` on the bundle's `ConsoleSettings`, the console
-  fields shared with axClaude under the same names, on `WindowSettings`): `shell` (`pwsh`,
+  fields shared with axChatCloud under the same names, on `WindowSettings`): `shell` (`pwsh`,
   `powershell`, `cmd`, `bash`, `custom`), `customShell`, `userShells` (the user's own shells, `name` and
   `commandLine` each, trimmed, a blank one dropped and a repeated name kept once, AT-1.6a), `userShellName` (the one
   in use, with `shell` `custom`; dropped when no shell of that name is listed), `lastFolder`, `recentFolders` (ten), `ptyColumns` 240, `ptyRows` 50,
@@ -446,7 +446,7 @@ file). The speech of output (AT-5.3) and the texts of the notices are the rest.
 - AT-8.2 The log is `%LOCALAPPDATA%\AxKit\logs\axTerminal.log`: the shell's start with its command line and folder,
   its exit code, restarts, errors; never a command or a line of output (a command can hold a secret). Options →
   Developer → Record raw stream writes the console stream to a `.vt` file in the PtyCapture format for a fixture
-  (axClaude FR-13), read back only through the redacting dump (bundle rule 6).
+  (axChatCloud FR-13), read back only through the redacting dump (bundle rule 6).
 
 ### AT-9 The screen view of a full-screen program (designed and built 2026-11-25: the core AT-9.8, the window AT-9.9)
 
@@ -510,7 +510,7 @@ read as `edit` still waiting for the colours' answers (to measure first, AT-9.7)
   answers written 600 ms after its start, its File menu opened 2 ms after Alt+F at one second, AT-9.10); `edit`'s menus, a dialog (Save as, Find) and its status line, opened with the keys
   and read off the screen model; `less` or `more` over a long file; a program that leaves the alternate screen by
   ending with Ctrl+C. Each becomes a fixture under `tests/fixtures` and a window script; the build follows them.
-- AT-9.8 **The core as built** (2026-11-25), in `AxKit.Core/Vt`, shared with axClaude. With `KeepsAlternateApart` on, which axTerminal's model turns on for every screen it makes, since its window shows the page (off by default, so that axClaude's conversation keeps what a full-screen program draws), `Screen` keeps the alternate buffer
+- AT-9.8 **The core as built** (2026-11-25), in `AxKit.Core/Vt`, shared with axChatCloud. With `KeepsAlternateApart` on, which axTerminal's model turns on for every screen it makes, since its window shows the page (off by default, so that axChatCloud's conversation keeps what a full-screen program draws), `Screen` keeps the alternate buffer
   apart: `?1049h` saves the cursor and clears it, `?1047h` and `?47h` switch only, `l` switches back (1049 restoring
   the cursor, 1047 clearing the alternate buffer), a reset leaves it; `Alternate` says which is in use and
   `AlternateChangedSinceFrameEnd` that it changed. While it lasts, the main buffer's rows, their lines and the
@@ -584,7 +584,7 @@ read as `edit` still waiting for the colours' answers (to measure first, AT-9.7)
     sees no process of the program's own, so the mark is its end; the shell's own end closes the view as before.
   - **The colour questions answered.** While a program holds the alternate screen, its colour questions are answered
     at once in the console layer, `AxKit.Core/Vt/QueryAnswers` raised by `Screen` (on in axTerminal's model alone,
-    `AnswersQueries`; axClaude's Claude Code is told nothing new), and the window writes each answer to the shell's
+    `AnswersQueries`; axChatCloud's Claude Code is told nothing new), and the window writes each answer to the shell's
     input as it is: OSC 4 with a colour's number and `?` (the palette; edit asks the sixteen), OSC 10 `?` (the text)
     and OSC 11 `?` (the background), in xterm's form `ESC ] 4 ; n ; rgb:rrrr/gggg/bbbb BEL`, the colours of a plain
     black background and light text: Windows' console palette (Campbell) with its black plain black, the text light
@@ -611,9 +611,9 @@ src/AxKit.Core/Pty, Vt, Transcript  from AxClaude.Core, moved on this second use
                           keeps that part by deriving from it. Since 2026-10-23 LineStore also holds what both models
                           had copied: the UTF-8 decoder and Feed, the parser and the screen (NewScreen, to which each
                           model attaches its own handlers), EndFrame, the bookmarks, the cap and the Changed and Bell
-                          events. Tested where they were (axClaude's fixtures, the shell fixtures).
-src/AxKit.Forms/TranscriptView  from axClaude, its quick-key table given by the window as data (the QuickKey records with
-                          the window's keys) instead of read from AxClaudeKeys; axClaude hands it its own table.
+                          events. Tested where they were (axChatCloud's fixtures, the shell fixtures).
+src/AxKit.Forms/TranscriptView  from axChatCloud, its quick-key table given by the window as data (the QuickKey records with
+                          the window's keys) instead of read from AxClaudeKeys; axChatCloud hands it its own table.
 src/AxTerminal.Core/      class library (net10.0): ShellLauncher (find the shells, the command line with the prompt
                           snippet or the PROMPT variable, the environment), TerminalModel (on LineStore: frames to lines,
                           the prompt rows from the marks, the running state and the exit code, the exchange blocks, system
@@ -622,7 +622,7 @@ src/AxTerminal.Core/      class library (net10.0): ShellLauncher (find the shell
                           ScreenKeys and ScreenView with ScreenMarks (the screen view's keys, text and words, AT-9.9);
                           references AxKit.Core
 src/AxTerminal/           class library (net10.0-windows): AxTerminalApp (Run, Usage), TerminalForm (the window, on
-                          AxKit.Forms/ConsoleForm since 2026-10-23, the console window shared with axClaude, which owns
+                          AxKit.Forms/ConsoleForm since 2026-10-23, the console window shared with axChatCloud, which owns
                           the view, the field, the control area, the status bar, the pty bridge, the writes, the
                           recording, the export, find, the signals and the music; in partial files by section: the
                           hooks and the key switch, the menus and the status, the field and the sending, the process,
@@ -638,21 +638,21 @@ tests/AxTerminal.Tests/   fixtures recorded with tools/PtyCapture of powershell,
 docs/axTerminal/          this spec, user-guide.md (embedded), nvda-test-plan.md
 ```
 
-The data flow and the threading are axClaude's (axClaude §7.2, §7.3): the reader thread posts bursts to the UI
+The data flow and the threading are axChatCloud's (axChatCloud §7.2, §7.3): the reader thread posts bursts to the UI
 thread, which owns the parser, the screen and the model; a frame ends at `ESC[?25h` or after 100 ms of quiet; the view
 applies the mirror's edits and maps the caret; writes go through the paced queue. The order of the work, one commit
-each (bundle AX-6.3): the `LineStore` seam in `Screen` and `SessionModel` with axClaude's tests green; the move of the
+each (bundle AX-6.3): the `LineStore` seam in `Screen` and `SessionModel` with axChatCloud's tests green; the move of the
 Core pieces; the parser's two events; `TranscriptView` to `AxKit.Forms` with its table as data; `AxTerminal.Core` with
-its fixtures; the window; the wiring, the installer and the documents (`adding-an-app.md`); axClaude's spec §7.1 and
+its fixtures; the window; the wiring, the installer and the documents (`adding-an-app.md`); axChatCloud's spec §7.1 and
 its notes record what moved.
 
 ## 6. Design decisions
 
-- **AT-D1 axClaude's window, not a terminal emulator.** A screen reader already has a terminal with a screen, Windows
+- **AT-D1 axChatCloud's window, not a terminal emulator.** A screen reader already has a terminal with a screen, Windows
   Terminal with NVDA's console support, and it reads badly: output scrolls under the cursor, nothing marks where a
-  command's output begins, and a blind user reads the screen's rows rather than the program's lines. axClaude's shape,
+  command's output begins, and a blind user reads the screen's rows rather than the program's lines. axChatCloud's shape,
   a transcript of lines with markers around each exchange and a field of the app's own, is what the user asked for
-  ("just like axClaude"), and the pieces exist.
+  ("just like axClaude", axChatCloud's name until 2026-12-05), and the pieces exist.
 - **AT-D2 The shell's integration marks tell the state; no prompt regexes.** What a prompt looks like is the user's
   business, and guessing it from text is where terminal wrappers rot. The marks are a documented convention the shells
   already support through their prompt; the app injects its wrapper for the session without touching the user's
@@ -664,12 +664,12 @@ its notes record what moved.
   every window (bundle AX-8.10 rule 3), so the command is in the Actions menu and the palette with no key, and
   Ctrl+Enter in the field sends as Enter does. A separate "input to a running command" kind was considered and dropped: a second block
   shape to learn for the rare case.
-- **AT-D4 Enter on a line copies the bare line.** axClaude's quote markers exist so that Claude can tell the quoted
+- **AT-D4 Enter on a line copies the bare line.** axChatCloud's quote markers exist so that Claude can tell the quoted
   line from the comment; a shell wants the command itself, to run or edit it.
-- **AT-D5 No history on the arrows.** The bundle's rule (axClaude D13: text appearing in a field on an arrow key
+- **AT-D5 No history on the arrows.** The bundle's rule (axChatCloud D13: text appearing in a field on an arrow key
   confuses the reading) holds; the Recent commands list (Alt+Down) and `i` in the view are the history, on demand.
 - **AT-D6 Shared by moving, one piece per commit.** The ConPTY host, the parser, the screen and the mirror are
-  axClaude's best-tested code, and the second use is the moment the bundle's rule names (B-3). The one seam,
+  axChatCloud's best-tested code, and the second use is the moment the bundle's rule names (B-3). The one seam,
   `LineStore`, is the smallest cut that frees `Screen` from `SessionModel`; the terminal's own model is written
   against recorded shell sessions rather than carved out of Claude's, so that neither app's behaviour depends on the
   other's.
@@ -677,7 +677,7 @@ its notes record what moved.
   of lines of the transcript to find, export and read again; `GIT_PAGER=cat` and
   `GH_PAGER=cat` are the settings those two programs document for switching theirs off, and the user's profile can set
   them otherwise. Other pagers are left alone (`q` and Enter leave them).
-- **AT-D8 F7 says what the window is doing** (Ctrl+Q until 2026-11-26). On demand, from anywhere, like axClaude's F7 for a question:
+- **AT-D8 F7 says what the window is doing** (Ctrl+Q until 2026-11-26). On demand, from anywhere, like axChatCloud's F7 for a question:
   the state, the command, how long, the prompt.
 - **AT-D10 The prompt rows are kept by line, not by row number** (2026-10-23). The marks arrive mid-frame while rows
   are still being written, and the screen scrolls between an `A` and its `B` and between a send and the output: a row
@@ -699,7 +699,7 @@ its notes record what moved.
   the prompt row after the `B` mark and put into the field, a cheap round trip once the marks are there; not in
   version one.
 - Running a program instead of a shell (`axterminal -- npm start`), a window per long-running process.
-- Whether Speak output should default to all lines in a terminal (axClaude's default is none).
+- Whether Speak output should default to all lines in a terminal (axChatCloud's default is none).
 - The "a program asks" heuristic (AT-5.4): whether two seconds and the four end characters are right, after the NVDA
   pass.
 - A history that persists across windows (`CommandHistory` to the settings file; AT-3.4 keeps the secrets out of it).
@@ -717,7 +717,7 @@ its notes record what moved.
 - Planned 2026-10-18 at the user's ask, with axFile (`docs/axFile/SPEC.md`), AxKeePassium (axPass since 2026-10-23) and AxCryptomator
   (`docs/axKit/plan.md`).
 - Built the same day as a first draft, in the order of §5: the `LineStore` seam and the moves into the shared
-  projects (axClaude's tests unchanged), the marks as events, the view with its keys as data, `AxTerminal.Core` with
+  projects (axChatCloud's tests unchanged), the marks as events, the view with its keys as data, `AxTerminal.Core` with
   the recorded sessions (Windows PowerShell 5.1 and cmd, then Git Bash in 3.0.0, `tests/fixtures/shell-*`), the window, the wiring. AT-1
   to AT-8 as described above, the git exclude left out (AT-4.7). Not yet heard under NVDA:
   `docs/axTerminal/nvda-test-plan.md` is to run before a release names it more than a first draft.

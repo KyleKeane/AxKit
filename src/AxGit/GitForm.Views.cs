@@ -95,7 +95,7 @@ public sealed partial class GitForm
     /// <summary>
     /// Into a list: Right or Enter on its row at the repository's level, or Alt+1, 2 and 3 from anywhere. Read on
     /// the first visit or when stale, then shown on the row it was left on, and its name said with that row
-    /// (axClaude D26). The level changes only once the read is in, so that the rows shown are always the level's.
+    /// (axChatCloud D26). The level changes only once the read is in, so that the rows shown are always the level's.
     /// </summary>
     private async Task ShowListAsync(View view)
     {

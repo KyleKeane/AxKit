@@ -373,7 +373,7 @@ public class CommandPayloadTests
         ("src/AxGit/GitForm.cs", "Pus&h"), // R, the same
         ("src/AxGit/GitForm.cs", "Disca&rd changes..."), // R, the selected file, asked again by its own question
         ("src/AxGit/GitForm.cs", "&Switch to branch"), // R, the selected branch
-        ("src/AxHelp/HelpForm.cs", "&Open the conversation"), // P, Claude Code in an axClaude window
+        ("src/AxHelp/HelpForm.cs", "&Open the conversation"), // P, Claude Code in an axChatCloud window
         ("src/AxHelp/HelpForm.cs", "Put a picture &file into the conversation..."), // P, the Windows picker
         ("src/AxHelp/HelpForm.cs", "&Keep the conversation ready in the background"), // T
         ("src/AxKit.Forms/AxKitForm.Ai.cs", "menu.DropDownItems.Add(Item(AskAboutThisWindowLabel, AskAboutThisWindow, BundleKeys.AskClaude, CommandMark.Act));"), // AI help's field, which the user types and sends

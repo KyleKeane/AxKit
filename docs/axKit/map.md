@@ -6,7 +6,7 @@ Each window has a few places where the focus can be; a waypoint is a place you a
 reached in one action, and every key that does something there, with the command it runs, where you land and what
 you hear. Moving inside a place (the arrows, Home, End, the lines of a text) is not on the map.
 
-The map covers 9 of 19 apps: axAutomate, axCalc, axClaude, axDown, axHelp, axJSON, axMCP, axPreview, axTask.
+The map covers 9 of 19 apps: axAutomate, axCalc, axChatCloud, axDown, axHelp, axJSON, axMCP, axPreview, axTask.
 Not on it yet: axChatLocal, axClip, axFile, axGIT, axMedia, axPass, axProcess, axStart, axTemplate, axTerminal.
 
 ## From anywhere
@@ -20,7 +20,7 @@ Each app's own key opens its window on its first waypoint. It is free: no count 
 - **Ctrl+F7**: Open axPreview, on the text.
 - **Ctrl+F9**: Open axTask, on the list.
 - **Ctrl+Shift+F10**: Open axMCP, on the list.
-- **Ctrl+Shift+F5**: Open axClaude, on the field.
+- **Ctrl+Shift+F5**: Open axChatCloud, on the field.
 - **Ctrl+Shift+F9**: Open axHelp, on the help text.
 
 ## axAutomate
@@ -157,7 +157,7 @@ What can be done here:
 - **Ctrl+Minus**, Smaller text: stays here; says "Text size 8".
 - **Ctrl+Plus**, Larger text: stays here; says "Text size 9".
 - **Ctrl+Shift+Tab**: to the conversation.
-- **Ctrl+Space**: stays here; says "Navigation mode".
+- **Ctrl+Space**: stays here.
 - **Ctrl+Tab**: to the conversation.
 - **Enter**, Answer: stays here; says "Type an expression".
 - **Escape**, Back: in the field, nothing to go back to: stays here.
@@ -208,7 +208,7 @@ What can be done here:
 - The command palette over the conversation: Escape to the conversation.
 - A question over the conversation: Escape to the conversation.
 
-## axClaude
+## axChatCloud
 
 On the conversation window. It opens on the field.
 

@@ -1,5 +1,7 @@
 # axChat from axClaude's stream: a reflection and a brief
 
+axClaude is axChatCloud since 2026-12-05 (bundle AX-1.1a); the names and paths below are those of this document's date.
+
 A proposal for the maintainer and for the design sitting with Fable, written 2026-11-26 after the stream's
 must-build list was finished; it decides nothing and nothing of it is built. It answers the maintainer's question of that day: once axClaude's stream mode is complete,
 spin it out as the foundation of axChat, leave axClaude a smaller app for Claude Code's screen, and make axChat the

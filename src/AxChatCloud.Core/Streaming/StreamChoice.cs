@@ -5,7 +5,7 @@ using AxKit.Core;
 namespace AxChatCloud.Core.Streaming;
 
 /// <summary>
-/// Choose the model and Choose the effort over the stream (docs/axClaude/stream-mode.md SM-5.5): Claude Code's own
+/// Choose the model and Choose the effort over the stream (docs/axChatCloud/stream-mode.md SM-5.5): Claude Code's own
 /// pickers are screens the stream does not have, so the window asks with a list of its own, made from what the answer
 /// to the first request listed (<see cref="StreamModel.Models"/>), and sends the choice as the slash command with its
 /// value, which the stream runs as a message and answers with one line of print (measured: the fixture choices,

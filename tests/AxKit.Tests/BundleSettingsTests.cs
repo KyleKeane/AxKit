@@ -15,6 +15,27 @@ public sealed class BundleSettingsTests
         Assert.True(BundleSettings.FromApps(["not json", "[1, 2]"]));
     }
 
+    /// <summary>
+    /// The second look at the rename to axChatCloud, S3-1 (rule 8): every released user's update check is still in an
+    /// app's own file, and one who refused it in axClaude has it in axClaude.json, while axChatCloud.json is there only
+    /// once that window has started. So the files read are every app's under its name and under every name it had.
+    /// </summary>
+    [Fact]
+    public void The_apps_files_of_before_include_the_former_names()
+    {
+        var names = BundleSettings.AppFileNames().ToList();
+        Assert.Contains("axChatCloud", names);
+        Assert.Contains("axClaude", names);
+        Assert.Contains("axDescribe", names);
+        foreach (var app in Dispatch.Apps)
+        {
+            Assert.Contains(app.Name, names);
+            Assert.All(Dispatch.FormerNamesOf(app), former => Assert.Contains(former, names));
+        }
+
+        Assert.Equal(names.Count, names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+    }
+
     [Fact]
     public void The_file_once_written_is_what_counts()
     {

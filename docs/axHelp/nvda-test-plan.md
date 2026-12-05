@@ -1,7 +1,7 @@
 # axHelp NVDA test plan
 
 The manual checks of axHelp (`docs/axHelp/SPEC.md`, HE-n.m), run with NVDA before a release. Before starting: Claude
-Code installed and logged in, axClaude's agreement given, `scripts to run-individual-apps\run-axHelp.ps1` (or quit a running axHelp first, axHelp,
+Code installed and logged in, axChatCloud's agreement given, `scripts to run-individual-apps\run-axHelp.ps1` (or quit a running axHelp first, axHelp,
 Quit axHelp). The automated part is `tests/scripts/axHelp`, which `nvda-pass.ps1 axHelp` runs; the steps marked "(real)"
 need a real reply and a real screen and are the user's by ear.
 
@@ -14,10 +14,10 @@ need a real reply and a real screen and are the user's by ear.
 
 ## 2. The conversation (HE-2.1, HE-2.3, HE-2.4)
 
-1. In Notepad, press Ctrl+Shift+Slash: "axHelp window", then "Message to Claude, edit". The first time, axClaude's reminder
+1. In Notepad, press Ctrl+Shift+Slash: "axHelp window", then "Message to Claude, edit". The first time, axChatCloud's reminder
    and Claude Code's trust question come first; answer them. `Documents\axKit\Claude` now has CLAUDE.md and
    `.claude\agents\agent.md`.
-2. Type "what is the capital of France", Enter: the reply, spoken by axClaude's Speak replies setting (real). Alt+3:
+2. Type "what is the capital of France", Enter: the reply, spoken by axChatCloud's Speak replies setting (real). Alt+3:
    the reply. The status bar names the folder.
 3. Alt+Tab to Notepad, Ctrl+Shift+Slash: the same window, the reply still there; no second window starts (Window menu,
    Open windows lists one "axHelp").
@@ -75,7 +75,7 @@ need a real reply and a real screen and are the user's by ear.
 
 ## 6. The conversation hides and comes back (HE-1.3, HE-2.1, HE-2.7, 2026-11-15)
 
-The automated part is `tests/scripts/axHelp/02-hide-and-show.txt` and `tests/scripts/axClaude/90-stream-hidden-window.txt`;
+The automated part is `tests/scripts/axHelp/02-hide-and-show.txt` and `tests/scripts/axChatCloud/90-stream-hidden-window.txt`;
 what the foreground and NVDA do on the real desktop is by ear.
 
 1. With the conversation open and a few words typed in its message field, Alt+F4: no question, nothing said, the
@@ -91,7 +91,7 @@ what the foreground and NVDA do on the real desktop is by ear.
 6. In the conversation, Session, End Claude and close this window: the window closes (Task Manager: its `AxKit.exe
    claude` and Claude Code are gone). Ctrl+Shift+Slash starts it afresh, the conversation continued.
 7. With the conversation hidden, axHelp's window, Session, Quit axHelp: both processes end.
-8. Ready before the first press (real, after `run.ps1` or a sign-in, axClaude's agreement given). As installed, the
+8. Ready before the first press (real, after `run.ps1` or a sign-in, axChatCloud's agreement given). As installed, the
    setting is off: after a start in the background Task Manager shows no `AxKit.exe chatcloud` until the hotkey is
    pressed. Options, Keep the conversation ready in the background: checked, "On: from axHelp's next start in the
    background ...". Quit axHelp and start it hidden again: without pressing anything, Task Manager shows `AxKit.exe

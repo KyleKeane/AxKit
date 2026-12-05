@@ -198,7 +198,7 @@ its own short motif.
 
 | Family | Apps | Quality, proposed |
 |---|---|---|
-| Conversations | axClaude, axHelp | pure, as today, so that nothing learned changes |
+| Conversations | axChatCloud, axHelp | pure, as today, so that nothing learned changes |
 | Shells and programs | axTerminal, axGIT, axProcess, axMCP, axAutomate | struck wood |
 | Texts | axDown, axJSON, axPreview | hollow |
 | Things in lists | axFile, axTask, axPass, axCalc | plucked |
@@ -240,7 +240,7 @@ volume at each level, and "as above" where nothing is set.
 What is fixed and has no switch: the words. Every earcon is followed by speech that says the same thing, so a user
 with every sound off loses nothing but the early cue. The code class's words are said with or without its sound.
 
-The settings that exist today (Options, Sounds in axClaude and axTerminal: chimes, ticks, working music, the sound on
+The settings that exist today (Options, Sounds in axChatCloud and axTerminal: chimes, ticks, working music, the sound on
 headings) become entries of this one file, read by every app, and keep their menu items.
 
 ### Cautions
@@ -259,7 +259,7 @@ headings) become entries of this one file, read by every app, and keep their men
 - `Sounds.Notice`, the trill, is retired; `Sounds.Question` becomes two knocks of the scale.
 - `OverlayPanel` and `ControlArea` play the count of what they show (a text to read, a list of choices, one field, a
   form of so many fields) instead of one sound for every notice; the count is known where the notice is made.
-- The specifications that name sounds change with it: `docs/axKit/SPEC.md` AX-7 and AX-11.12, `docs/axClaude/SPEC.md`
+- The specifications that name sounds change with it: `docs/axKit/SPEC.md` AX-7 and AX-11.12, `docs/axChatCloud/SPEC.md`
   FR-7.3 and FR-2.12, `docs/axKit/mcp.md` MC-7.3 and MC-9, and every user guide's list of sounds.
 - An NVDA pass cannot hear sound; the automated scripts check that the right sound was asked for by its name, and the
   user's ear checks how it sounds.

@@ -29,12 +29,12 @@ public enum LineKind
     /// <summary>
     /// A row of the record of an answered question (<c>●  User answered Claude's questions:</c>, then
     /// <c>· Which colour? → Green</c> for each question), written by the stream's model after the answer in Claude
-    /// Code's words: not Claude's reply, so shown and never spoken as one (axClaude FR-7.4b).
+    /// Code's words: not Claude's reply, so shown and never spoken as one (axChatCloud FR-7.4b).
     /// </summary>
     AnswerRecord,
 
     /// <summary>
-    /// The first row of what a slash command printed over Claude Code's stream (<c>/goal</c>, <c>/context</c>; axClaude
+    /// The first row of what a slash command printed over Claude Code's stream (<c>/goal</c>, <c>/context</c>; axChatCloud
     /// FR-16.7): Claude Code's words, not Claude's reply, shown as printed and spoken as a reply's rows are, the rows
     /// under it plain. Given by the stream's model, never by text.
     /// </summary>
@@ -66,7 +66,7 @@ public sealed class Line
 
     /// <summary>
     /// The text without its Markdown heading marker (<c>## Folder</c> as <c>Folder</c>), for a view whose markers are
-    /// hidden (axClaude FR-4.6a): the text itself for a line that is no heading, and the same object while the text
+    /// hidden (axChatCloud FR-4.6a): the text itself for a line that is no heading, and the same object while the text
     /// and the level are unchanged, so that a mirror can tell a changed line by reference.
     /// </summary>
     public string BareText

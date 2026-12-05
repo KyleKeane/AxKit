@@ -24,8 +24,8 @@ public static class AiCaution
     public static string Asked(string who) => $"Asked by {who}, an AI: read the explanation before you allow it";
 
     /// <summary>
-    /// The first section of the explanation of a tool call an AI asks leave for (axClaude over Claude Code's stream,
-    /// docs/axClaude/stream-mode.md SM-7.6): the request and everything said about it are the AI's own, nothing of
+    /// The first section of the explanation of a tool call an AI asks leave for (axChatCloud over Claude Code's stream,
+    /// docs/axChatCloud/stream-mode.md SM-7.6): the request and everything said about it are the AI's own, nothing of
     /// it is checked, and allowing it is the user's own act.
     /// </summary>
     public static string ToolCall(string who) =>
@@ -34,8 +34,8 @@ public static class AiCaution
         + "Allowing it is your own act, as if you had done it yourself: what it does to your files, your accounts and your computer is yours to answer for, not axKit's and not its maker's.";
 
     /// <summary>
-    /// In the name of the question about a plan an AI asks the user to approve (axClaude over Claude Code's stream,
-    /// docs/axClaude/stream-mode.md SM-7.7), heard every time the question is read: who wrote it, and that approving it
+    /// In the name of the question about a plan an AI asks the user to approve (axChatCloud over Claude Code's stream,
+    /// docs/axChatCloud/stream-mode.md SM-7.7), heard every time the question is read: who wrote it, and that approving it
     /// lets the AI carry it out.
     /// </summary>
     public static string PlanAsked(string who) => $"Written by {who}, an AI: read the whole plan before you approve it. Approving lets {who} carry it out";

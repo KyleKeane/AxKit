@@ -8,7 +8,7 @@ axCalc is part of axKit. Installing axKit (see the axKit guide: Help, About, axK
 
 ## Start
 
-The window is called "axCalc", and the focus starts in the field named Expression. Above it is the history, a text you read line by line, as the conversation in axClaude and the terminal in axTerminal; Tab, Shift+Tab, Ctrl+Tab or F6 move between the two.
+The window is called "axCalc", and the focus starts in the field named Expression. Above it is the history, a text you read line by line, as the conversation in axChatCloud and the terminal in axTerminal; Tab, Shift+Tab, Ctrl+Tab or F6 move between the two.
 
 ## Answers
 
@@ -41,7 +41,7 @@ The newest line is at the bottom, so Up from the end reads back from the latest.
 - **F8** says the line's answer in other bases.
 - **Escape** goes back to the field.
 - **Ctrl+F** finds text in the history from the line you are on, F3 the next match and Shift+F3 the one before.
-- The letters are the ones of axClaude's conversation: **a** goes to the next answer and Shift+A to the one before; **l** says the line's number; **m** drops a bookmark on the line, and **k** and Shift+K go from bookmark to bookmark (Ctrl+K drops one from the field too); Backspace goes back to the line you were on before a jump.
+- The letters are the ones of axChatCloud's conversation: **a** goes to the next answer and Shift+A to the one before; **l** says the line's number; **m** drops a bookmark on the line, and **k** and Shift+K go from bookmark to bookmark (Ctrl+K drops one from the field too); Backspace goes back to the line you were on before a jump.
 - Shift with the arrows selects text, and Ctrl+C copies the selection.
 - One line cannot be removed alone any more: the history is a text. Clear history empties it.
 

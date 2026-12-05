@@ -69,7 +69,15 @@ public sealed class BundleSettings
     /// <summary>One change of the bundle's file (<see cref="Change(string, Func{IEnumerable{string}}, Action{BundleSettings})"/>).</summary>
     public static bool Change(Action<BundleSettings> change) => Change(DefaultPath, AppFiles, change);
 
-    private static IEnumerable<string?> AppFiles() => Dispatch.Apps.Select(app => AppPaths.SettingsFile(app.Name)).Select(ReadOrNull);
+    private static IEnumerable<string?> AppFiles() => AppFileNames().Select(AppPaths.SettingsFile).Select(ReadOrNull);
+
+    /// <summary>
+    /// The names of the apps' own files of before (<see cref="AppPaths.SettingsFile"/>): every app's name and every name
+    /// it had before (<see cref="Dispatch.FormerNamesOf"/>, AX-1.1a), so that a check refused in axClaude.json stays
+    /// refused after the rename to axChatCloud, before axChatCloud.json is there (rule 8; the second look at the rename,
+    /// S3-1).
+    /// </summary>
+    public static IEnumerable<string> AppFileNames() => Dispatch.Apps.SelectMany(app => Dispatch.FormerNamesOf(app).Prepend(app.Name));
 
     /// <summary>
     /// The switch as the apps' own files of before give it, each file's text or null for none: on unless one of them

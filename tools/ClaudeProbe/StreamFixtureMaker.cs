@@ -6,7 +6,7 @@ namespace Probe;
 
 /// <summary>
 /// One recorded case of Claude Code's non-interactive stream made into a stream fixture
-/// (docs/axClaude/stream-mode.md SM-10.1): <c>tests/fixtures/streams/&lt;case&gt;.jsonl</c>, every line Claude Code
+/// (docs/axChatCloud/stream-mode.md SM-10.1): <c>tests/fixtures/streams/&lt;case&gt;.jsonl</c>, every line Claude Code
 /// wrote and what the host wrote between them, on one clock, for the tests that replay the stream's model. As
 /// <see cref="FixtureMaker"/> is for a timeline, this is the whitelist that makes a fixture safe to commit, and
 /// nothing of a case reaches the repository but through here:
@@ -139,7 +139,7 @@ internal static class StreamFixtureMaker
     /// permission tool's log of the case, whose fourth and fifth fields are the time and the question. True when
     /// the file was written; false, and nothing left, when the check refused it.
     /// </summary>
-    /// <param name="keepsOutput">What a tool gave back is kept also for a call that went well (a case whose commands print only what it chose, docs/axClaude/stream-mode.md SM-4.11); else only for one that failed.</param>
+    /// <param name="keepsOutput">What a tool gave back is kept also for a call that went well (a case whose commands print only what it chose, docs/axChatCloud/stream-mode.md SM-4.11); else only for one that failed.</param>
     public static bool Write(string fixtures, string name, string version, IReadOnlyList<(long Ms, string Kind, string Text)> records,
         string toolLog, long startedUtcTicks, string folder, string permission, int exitCode, SortedSet<string> dropped, bool keepsOutput = false)
     {
@@ -565,7 +565,7 @@ internal static class StreamFixtureMaker
             : string.Empty;
     }
 
-    /// <summary>What the host wrote, in axClaude's words: a message with its text, an interrupt, a mode, or standard input closed.</summary>
+    /// <summary>What the host wrote, in axChatCloud's words: a message with its text, an interrupt, a mode, or standard input closed.</summary>
     private static JsonObject Written(JsonObject? line, Cleaner cleaner)
     {
         var entry = new JsonObject();

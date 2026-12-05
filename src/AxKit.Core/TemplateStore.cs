@@ -207,7 +207,7 @@ public static class TemplateStore
     /// form of any app here has that menu. A new one is added here; the folder's configuration gains its check the
     /// next time axTemplate reads it (<see cref="ConfigurationToWrite"/>). Other notices' fields are reached by the launcher.
     /// </summary>
-    public static readonly IReadOnlyList<string> AppsWithField = ["axDown", "axJSON", "axTask", "axCalc", "axTerminal", "axPass", "axClaude", "axMCP"];
+    public static readonly IReadOnlyList<string> AppsWithField = ["axDown", "axJSON", "axTask", "axCalc", "axTerminal", "axPass", "axChatCloud", "axMCP"];
 
     /// <summary>
     /// The folder made ready and read (TP-2.1, TP-2.5): made when it is not there, its configuration written when

@@ -25,7 +25,7 @@ expect said Red, orange, and yellow are the primary colours of the rainbow. Done
 expect state Ready
 
 # Check: The reply stands under the label ai: after the message under you:
-# CH-4.2, CH-4.3: the exchange block as axClaude's; the reply labelled as the model's (AX-11.12).
+# CH-4.2, CH-4.3: the exchange block as axChatCloud's; the reply labelled as the model's (AX-11.12).
 keys alt+2
 expect text # Input 1
 expect text you: Name three colours of the rainbow in one short sentence.
@@ -33,7 +33,7 @@ expect text # Output 1 Reply from the model
 expect text ai: Red, orange, and yellow are the primary colours of the rainbow.
 
 # Goal: Go to the reply with its letter
-# c goes to the next reply's first line, as in axClaude.
+# c goes to the next reply's first line, as in axChatCloud.
 keys ctrl+home
 keys c
 expect said ai: Red, orange

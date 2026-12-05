@@ -55,7 +55,7 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
 
     /// <summary>
     /// A notice that arrived by itself and brings no chime of its own: the window sounds its own rule for it
-    /// (axClaude's information screens), it follows the user's own command and was heard before (the notice shown
+    /// (axChatCloud's information screens), it follows the user's own command and was heard before (the notice shown
     /// again after a find in its text), or it is the second of its kind (axGIT's missing git). The chime alone:
     /// whether the notice holds its keys is <see cref="OpenedByUser"/>'s to say, and nothing here changes it.
     /// </summary>
@@ -137,7 +137,7 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// one it replaced (<see cref="Replacing"/>). The fifth review of 2026-11-27 (L7): until then the question was gone
     /// without an answer and without a word. A notice that only informs or shows progress (a Close or a Cancel and
     /// nothing else) is the flow's own, which replaces it with its result. Until 2026-12-04 a notice whose cancel sent
-    /// a key to the program the window ran (axClaude's information screens, the seventh review of that day, L4) was
+    /// a key to the program the window ran (axChatCloud's information screens, the seventh review of that day, L4) was
     /// never cancelled this way; it went with Claude Code's screen.
     /// </summary>
     public static bool ReplacesUnanswered(Notice? shown, bool byItself) =>
@@ -193,7 +193,7 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
 
     /// <summary>
     /// A plain letter typed in the text, after the text's jump keys have had it: true when the window acted on it
-    /// (axClaude's side answer: c copies, f forks, as the screen's hint row names them; 2026-10-25). While the
+    /// (axChatCloud's side answer: c copies, f forks, as the screen's hint row names them; 2026-10-25). While the
     /// answering keys are held a letter is not asked about and is heard as held back; a repeat of a letter is never
     /// asked about.
     /// </summary>
@@ -471,7 +471,7 @@ public sealed class OverlayPanel : Panel
 
     /// <summary>
     /// The notice's text replaced while it shows, its buttons, the focus and, as far as the new text reaches, the
-    /// caret kept: axClaude's information screen as Claude redraws it (docs/axClaude/SPEC.md FR-2.11). <see cref="Shown"/>
+    /// caret kept: axChatCloud's information screen as Claude redraws it (docs/axChatCloud/SPEC.md FR-2.11). <see cref="Shown"/>
     /// then holds the new text.
     /// </summary>
     public void SetBody(string text)

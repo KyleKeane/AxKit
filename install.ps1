@@ -7,9 +7,9 @@
   axKit is one program with several apps inside (docs/axKit/SPEC.md AX-2). It copies axKit to
   %LOCALAPPDATA%\Programs\AxKit and creates the ways to start each app, all from the list of apps that AxKit.exe apps
   prints (Dispatch.Apps; $apps below):
-    - a Start menu entry per app, "axKit axClaude", "axKit axDown" and so on (type axKit in the Start menu to list them),
+    - a Start menu entry per app, "axKit axChatCloud", "axKit axDown" and so on (type axKit in the Start menu to list them),
     - one submenu in File Explorer's right-click menu, "Open with axKit", on folders (and on a folder's background) and
-      on files, listing the apps that open what was right-clicked: axClaude, axGIT, axTerminal and axFile on folders,
+      on files, listing the apps that open what was right-clicked: axChatCloud, axGIT, axTerminal and axFile on folders,
       axDown, axFile and axPreview on every file, axJSON on .json files, axMedia on sound and video files; and axDown
       under Windows' own "Open with" for .md, .markdown and .txt, axJSON for .json, axMedia for the sound and video
       kinds, axPreview for .txt, .md, .markdown, .log and .json, so that the user can make an app the default program
@@ -19,12 +19,12 @@
       under the user's Run key that each writes itself): the copies that run from the installed folder are stopped
       before an install or a removal, and started again, hidden, after an install; a copy that runs from another
       folder (a build from the source) is left alone and named,
-    - a console command for every app of that list, by the app's name (axClaude, axDown, axFile and so on; the list
+    - a console command for every app of that list, by the app's name (axChatCloud, axDown, axFile and so on; the list
       is the program's, never written here by hand), and axKit, each in the app's own case since 5.6.0, so that a
       screen reader says the name as it is (axKit alone takes a folder or a file and picks the app: a folder
-      opens axClaude, a file axDown, a .json file axJSON, a sound or video file axMedia), and one for each name an
+      opens axChatCloud, a file axDown, a .json file axJSON, a sound or video file axMedia), and one for each name an
       app had before whose command the release before still installed (the list's formerCommands, Dispatch.Former,
-      AX-1.1a: axClaude's, once the window of Claude Code is called axChatCloud); the Start menu entry under every name an app had before is removed (the
+      AX-1.1a: axClaude's, the name of axChatCloud until 2026-12-05); the Start menu entry under every name an app had before is removed (the
       list's formerNames, axDescribe's too): one-line shims in
       %USERPROFILE%\.local\bin, put on the user's PATH when it is not there yet (Claude Code's installer uses the same
       folder; a removal leaves the PATH, since the folder may hold other programs' commands).
@@ -181,7 +181,7 @@ $listingJson = Get-AppListing
 $apps = @()
 foreach ($entry in ($listingJson | ConvertFrom-Json)) {
     $iconFile = "$($entry.project).ico"
-    # Title is the name as the user meets it, "axClaude, access layer for Claude Code" (AX-11.2); AccessLayer puts the app
+    # Title is the name as the user meets it, "axChatCloud, access layer for Claude Code" (AX-11.2); AccessLayer puts the app
     # after the standalone apps in File Explorer's submenu (AX-11.3).
     $app = @{ Name = $entry.name; Project = $entry.project; Title = $(if ($entry.title) { $entry.title } else { $entry.name }); AccessLayer = [bool]$entry.accessLayer
         Verb = $entry.verb; Description = $entry.description; Opens = @($entry.explorer)
@@ -497,7 +497,7 @@ if (-not $NoStartMenu) {
         # The entries of the names the app had before go (AX-1.1a): the Start menu lists the app once, by its present name.
         foreach ($former in $app.FormerStarts) { Remove-Item -LiteralPath $former -ErrorAction SilentlyContinue }
         # Removed first: a file written over one of the same name keeps the old one's capitals, and the shortcut's
-        # name is what the Start menu shows and NVDA reads ("axKit axClaude", once "axKit AxClaude").
+        # name is what the Start menu shows and NVDA reads ("axKit axChatCloud", once "axKit AxClaude").
         Remove-Item -LiteralPath $app.Start -ErrorAction SilentlyContinue
         $link = $shell.CreateShortcut($app.Start)
         $link.TargetPath = $exe
@@ -527,7 +527,7 @@ if (-not $NoContextMenu) {
         Set-ItemProperty -LiteralPath $menu.Key -Name 'MUIVerb' -Value 'Open with axKit'
         Set-ItemProperty -LiteralPath $menu.Key -Name 'Icon' -Value "`"$exe`",0"
         Set-ItemProperty -LiteralPath $menu.Key -Name 'SubCommands' -Value ''
-        # File Explorer orders the entries by their keys' names: "1 axFile" for a standalone app, "2 axClaude" for an
+        # File Explorer orders the entries by their keys' names: "1 axFile" for a standalone app, "2 axChatCloud" for an
         # access layer, so the access layers come last, after a separator (AX-11.3; ECF_SEPARATORBEFORE, 0x20).
         $here = @($apps | Where-Object { $_.Opens -contains $menu.Opens })
         $firstLayer = @($here | Where-Object { $_.AccessLayer } | Sort-Object { $_.Name }) | Select-Object -First 1

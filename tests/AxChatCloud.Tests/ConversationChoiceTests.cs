@@ -4,7 +4,7 @@ using AxChatCloud.Core.Streaming;
 namespace AxChatCloud.Tests;
 
 /// <summary>
-/// The choice of an earlier conversation over the stream (docs/axClaude/stream-mode.md SM-8.5): the
+/// The choice of an earlier conversation over the stream (docs/axChatCloud/stream-mode.md SM-8.5): the
 /// folder's session files, newest first, each named by when it was last written and the first words of its
 /// first message, from the hand-written session files of tests/fixtures/records; a bare --resume asks for it, and the
 /// choice becomes --resume with the conversation's id.
@@ -82,7 +82,7 @@ public class ConversationChoiceTests
     [Fact]
     public void The_folders_conversations_are_listed_newest_first_and_the_choice_gives_the_id()
     {
-        var root = Path.Combine(Path.GetTempPath(), "axclaude-tests", Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), "axchatcloud-tests", Guid.NewGuid().ToString("N"));
         var first = Path.Combine(root, "projects-a", "C--work");
         var second = Path.Combine(root, "projects-b", "C--work");
         try

@@ -12,7 +12,7 @@ namespace AxKit.Tests;
 /// own, and on the sources: an Enter within the moment after a new question is shown does nothing, whatever came
 /// before; a repeat of a key held down never answers; a press the hold took is heard; and no caller can say otherwise.
 ///
-/// The review of 2026-11-27 found the hold given up by its caller: axClaude passed "the user did not cause this",
+/// The review of 2026-11-27 found the hold given up by its caller: axChatCloud passed "the user did not cause this",
 /// which was false for the question that follows the user's own answer, and the area then cleared the three seconds
 /// that ran. Enter on "1. Yes" for the first of two files, pressed twice, approved the second before NVDA had said
 /// more than "Question". Every question of axKit is to start on its confirming answer (the maintainer's decision of
@@ -91,7 +91,7 @@ public sealed partial class ControlAreaHoldTests
         _now += 5_000;
         Press(area, Keys.Enter);
         Assert.Equal(1, first);
-        // The window holds the keys of the list just answered while the answer is on its way (axClaude: three seconds).
+        // The window holds the keys of the list just answered while the answer is on its way (axChatCloud: three seconds).
         area.Hold(3_000);
         _now += 500;
         Press(area, Keys.Enter);
@@ -416,7 +416,7 @@ public sealed partial class ControlAreaHoldTests
 
     /// <summary>
     /// Read off the sources, as <see cref="ListTests"/> reads them: every call that puts a control into a question
-    /// area names its hold in the call, <c>hold: true</c> or <c>hold: false</c>, never a value worked out (axClaude's
+    /// area names its hold in the call, <c>hold: true</c> or <c>hold: false</c>, never a value worked out (axChatCloud's
     /// was "the user did not act lately"), and <c>hold: false</c> stands only where the table above allows it.
     /// </summary>
     [Fact]
@@ -495,9 +495,9 @@ public sealed partial class ControlAreaHoldTests
     }
 
     /// <summary>
-    /// The field of a conversation window (axClaude's message field, axTerminal's command field), read off the source,
+    /// The field of a conversation window (axChatCloud's message field, axTerminal's command field), read off the source,
     /// since the window has no life in a test; the hold itself is played on the stand-in by
-    /// tests/scripts/axClaude/66-question-while-reading.txt, and a repeat is a key no script can press. A repeat of
+    /// tests/scripts/axChatCloud/66-question-while-reading.txt, and a repeat is a key no script can press. A repeat of
     /// Enter or Ctrl+Enter is taken before any command or handler; the field's hold is asked where the key is read
     /// and where the field sends; and the hold starts in the one place the window gives the field the focus back
     /// from a control that arrived by itself, never after one the user opened.

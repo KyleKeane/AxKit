@@ -5,7 +5,7 @@ using AxKit.Core;
 namespace AxChatCloud.Tests;
 
 /// <summary>
-/// The host of a program of lines (docs/axClaude/stream-mode.md SM-4.1) against programs every Windows has: what it
+/// The host of a program of lines (docs/axChatCloud/stream-mode.md SM-4.1) against programs every Windows has: what it
 /// reads, what it writes, the end it reports, what it keeps of the errors. Claude Code itself is the probe's and the
 /// live scripts' to start; here the pipes and the threads are what is tested.
 /// </summary>

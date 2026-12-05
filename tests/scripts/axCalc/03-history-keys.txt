@@ -2,7 +2,7 @@
 # axCalc, docs/axCalc/nvda-test-plan.md, what 01-basics and 02-answers-variables-history leave of sections 3, 4 and 6:
 # 3.1 and 4.2 (the bases of the last answer and of the line you are on), 4.1 (Up and Down read one line), 4.5 (F3 and
 # Shift+F3 the next and the one before, "Not found"), 4.7 (the question's text with the number of entries), AC-5.7
-# (the history's letters, as in axClaude's conversation: a for the next answer), 6.1 (the text size) and 6.4 (the
+# (the history's letters, as in axChatCloud's conversation: a for the next answer), 6.1 (the text size) and 6.4 (the
 # palette). SPEC AC-4.1, AC-5. The history is a text since 2026-11-22 (docs/axKit/framework.md step 9; a list until
 # then, where Delete removed an entry and a typed character found one). Not run: 3.3 and 4.2's Ctrl+Shift+C (the
 # user's clipboard), 4.6 (the Windows save dialog).

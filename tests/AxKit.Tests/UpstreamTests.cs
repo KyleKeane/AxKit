@@ -27,7 +27,7 @@ public sealed class UpstreamTests
     {
         var ids = Programs().Select(entry => entry.GetProperty("id").GetString()).ToList();
 
-        // axClaude and AI help, axGIT, axPass, axTerminal's shells (the root CLAUDE.md, rule 12). A new access layer's
+        // axChatCloud and AI help, axGIT, axPass, axTerminal's shells (the root CLAUDE.md, rule 12). A new access layer's
         // program joins the record and this list.
         foreach (var id in new[] { "claude", "git", "keepassxc", "powershell", "pwsh", "cmd", "bash" })
         {

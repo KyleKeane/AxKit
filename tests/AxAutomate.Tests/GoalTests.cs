@@ -505,7 +505,7 @@ public sealed class GoalTests
     /// <summary>
     /// A live script (docs/axKit/automation.md): its needs line names Claude Code signed in, the network or GitHub.
     /// A run of a folder leaves such a script out unless --live says it is meant (2026-11-22: a folder's run, meant
-    /// as a check of the windows, started the real Claude Code for every live script of axClaude).
+    /// as a check of the windows, started the real Claude Code for every live script of axChatCloud).
     /// </summary>
     [Theory]
     [InlineData("Claude Code signed in, and the network.", true)]

@@ -8,7 +8,7 @@ public class StreamRecorderTests
     [Fact]
     public void Each_write_goes_to_the_vt_file_and_is_listed_in_the_index_with_its_offset_length_and_time()
     {
-        using var temp = new TempFolder("axclaude-recorder");
+        using var temp = new TempFolder("axchatcloud-recorder");
         var path = Path.Combine(temp.Path, "probe.vt");
         using (var recorder = new StreamRecorder(path))
         {

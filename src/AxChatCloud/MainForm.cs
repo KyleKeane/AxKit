@@ -9,7 +9,7 @@ using AxKit.Forms;
 namespace AxChatCloud;
 
 /// <summary>
-/// axClaude's window (SPEC.md §6): the bundle's console window (<see cref="ConsoleForm"/>: the conversation, the
+/// axChatCloud's window (SPEC.md §6): the bundle's console window (<see cref="ConsoleForm"/>: the conversation, the
 /// message field, the control area, the status bar, the recording, the export, find, the signals and the music)
 /// around Claude Code over its stream. What is Claude's stays here: the menus, the attention and the question flow in
 /// the control area (D33), the project folder, New session, the restart with --continue. One class in partial files,
@@ -24,7 +24,7 @@ internal sealed partial class MainForm : ConsoleForm
     private StartupOptions _options;
     private readonly AppSettings _settings;
 
-    /// <summary>What the window reads of Claude Code (docs/axClaude/stream-mode.md SM-3.1): the conversation's lines and the facts, by one class.</summary>
+    /// <summary>What the window reads of Claude Code (docs/axChatCloud/stream-mode.md SM-3.1): the conversation's lines and the facts, by one class.</summary>
     private readonly StreamModel _model;
 
     /// <summary>The settle after which what Claude waits on is acted on (FR-7.2, D33): started by the bell and by a change of what waits; <see cref="OnFrameSettled"/> on its tick.</summary>
@@ -85,7 +85,7 @@ internal sealed partial class MainForm : ConsoleForm
 
     /// <summary>The model is made first so that the base and this class both hold it: the base as a LineStore, this class as Claude's.</summary>
     private MainForm(StartupOptions options, AppSettings settings, string? settingsError, StreamModel model)
-        : base("axClaude", settings, AppSettings.DefaultPath, settingsError, model, AxChatCloudKeys.Transcript, "Conversation", "Message to Claude")
+        : base("axChatCloud", settings, AppSettings.DefaultPath, settingsError, model, AxChatCloudKeys.Transcript, "Conversation", "Message to Claude")
     {
         _options = options;
         _claudeArgs = options.ClaudeArgs is { } given ? [.. given] : null;
@@ -243,7 +243,7 @@ internal sealed partial class MainForm : ConsoleForm
     };
 
     /// <summary>
-    /// The Close axClaude? notice (FR-1.7): closing now would cut Claude off in the middle of a turn, or stop the work it
+    /// The Close axChatCloud? notice (FR-1.7): closing now would cut Claude off in the middle of a turn, or stop the work it
     /// runs in the background after the turn, so the question comes first, inside the window (D23). It says what Claude
     /// is doing and what closing does to it; none while Claude neither works nor has work in the background. Enter
     /// closes, Escape keeps the window: the buttons are the console window's (Close anyway, Keep working).
@@ -280,10 +280,10 @@ internal sealed partial class MainForm : ConsoleForm
         var stops = ClaudeBusy ? "Claude stops in the middle of its work" : "the background work stops";
         var consequence = !RestartPending
             ? $"If you close now, {stops}."
-            : $"If you close now, {stops} and the updated axClaude starts again.";
-        return new ConsoleQuestion("Close axClaude?",
+            : $"If you close now, {stops} and the updated axChatCloud starts again.";
+        return new ConsoleQuestion("Close axChatCloud?",
             $"{state}. {consequence}\n" +
-            "What is done so far is saved. Start axClaude again to carry on.",
+            "What is done so far is saved. Start axChatCloud again to carry on.",
             "&Keep working");
     }
 
@@ -307,7 +307,7 @@ internal sealed partial class MainForm : ConsoleForm
     protected override IReadOnlyList<string> RestartArguments() => _options.RestartArguments(_folder, _messageSent);
 
     protected override string UpdateRestartText =>
-        "closes axClaude, installs it and starts it again on the same folder; the conversation is picked up again if one is open";
+        "closes axChatCloud, installs it and starts it again on the same folder; the conversation is picked up again if one is open";
 
     /// <summary>FR-13.3: the program, Claude, the folder and the state, after the base's version line and before its paths.</summary>
     protected override IEnumerable<string> DiagnosticsLines =>

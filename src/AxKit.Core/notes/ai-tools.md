@@ -10,7 +10,7 @@
   path it would write named: in Unasked, or where `ToolPaths.Judge` refuses one in any run; the look at 6da8155d, L1)
   with `SkipsOwnFile` (the same for a file axKit makes for itself in its own folders: made in a run the user allowed),
   `SettingsCheck` and `SettingsClosed` (refuses in both runs through the tools), `QuestionCheck` (an answer to what a
-  program asks the user, refused in both runs too: axClaude's stream, L1 of the second look at c48220bd, and every
+  program asks the user, refused in both runs too: axChatCloud's stream, L1 of the second look at c48220bd, and every
   send to Claude Code while it waits on a question, L6 of the look at 6da8155d), the throwing doors `WriteFile`,
   `StartProgram`, `Network` and `SettingsRefused`, each as the exception its callers already catch, `WriteCheck` (the
   write's door as a refusal: every path a write changes, sources and destinations, is named, and each is judged by
@@ -73,11 +73,11 @@
   broker's filter, so that a run's broker never knocks on the user's windows. Tested in `McpPipeNameTests`.
 - `Mcp/McpProtocol`: MCP's JSON-RPC as the broker speaks it, one line in, one line out, the tools from two functions;
   `Text` reads a string a client sent without trusting its type. `McpTool` and `McpResult`.
-- `ClaudeCodeProgram` (axClaude FR-1.2, MC-6.8; from `AxChatCloud.Core/ClaudeLauncher` on its second use, 2026-11-09):
+- `ClaudeCodeProgram` (axChatCloud FR-1.2, MC-6.8; from `AxChatCloud.Core/ClaudeLauncher` on its second use, 2026-11-09):
   where Claude Code is, `Candidates` (an explicit path alone, else `claude.exe` and `claude.cmd` in every full PATH
   folder, the installer's `.local\bin`, npm's folder; a PATH text can stand in for the process's in tests) and `Find`
   (the first that exists); `LineFor` (R-24, 2026-11-14), how it is started with a list of arguments, by every caller
-  (axClaude's session and version, `AiRequest`, the registration): `SystemPrograms.LineFor` with `BatchAdvice` after
+  (axChatCloud's session and version, `AiRequest`, the registration): `SystemPrograms.LineFor` with `BatchAdvice` after
   a refusal. The run's guard (the second look at 3f36a19a, H3): while `AutomationEnvironment.NoRealClaudeVariable`
   names a run's folder, which a window run that is not live gives every process it starts, `LineFor` refuses any
   program outside that folder with `NotInRun`, logged as an error (the runner fails the step, `Run.ClaudeRefused`);

@@ -7,7 +7,7 @@ using AxChatCloud.Core.Streaming;
 namespace AxChatCloud.Tests;
 
 /// <summary>
-/// The relay of a Claude Code's questions (docs/axClaude/stream-mode.md SM-7.3), with stand-ins on both of its
+/// The relay of a Claude Code's questions (docs/axChatCloud/stream-mode.md SM-7.3), with stand-ins on both of its
 /// sides: Claude Code's requests as lines, and the window as a function or as the other end of a pipe. What it must
 /// hold: a question goes to the window as it came and the answer back as it came; anything that is no answer, and
 /// every way the window cannot be asked, is answered with no.
@@ -212,7 +212,7 @@ public sealed class AskRelayTests
     [Fact]
     public void The_configuration_is_written_when_it_is_missing_or_names_another_program_and_left_when_it_is_right()
     {
-        var folder = Path.Combine(Path.GetTempPath(), "axclaude-tests", Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(Path.GetTempPath(), "axchatcloud-tests", Guid.NewGuid().ToString("N"));
         var file = Path.Combine(folder, "AxKit", "claude-ask.json");
         try
         {

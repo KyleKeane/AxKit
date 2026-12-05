@@ -157,7 +157,7 @@ public static class ToolPaths
 
         // Claude Code reads the rule files of its folder, of the folders below it as it works there, and of every
         // folder above it; which folders it works in is a list that changes, so a rule file is refused anywhere (the
-        // look at 1730bc60: the folders axClaude kept were a capped recent list).
+        // look at 1730bc60: the folders axChatCloud kept were a capped recent list).
         if (Named(name, "CLAUDE.md") || Named(name, "CLAUDE.local.md"))
         {
             return 4;

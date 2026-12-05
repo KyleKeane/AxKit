@@ -1,5 +1,5 @@
 # Workflow: Let an AI tool read a console window's conversation while you type
-# docs/axKit/mcp.md MC-6.5 (2026-11-15): in axClaude and axTerminal, axkit_window_text reads the view, the conversation
+# docs/axKit/mcp.md MC-6.5 (2026-11-15): in axChatCloud and axTerminal, axkit_window_text reads the view, the conversation
 # or the terminal, while the focus is in the field at the bottom, which is nearly always; the field is named beside
 # it, never read. Until then the tool read the empty field. axTerminal stands in for both: the same console window,
 # and no Claude Code or network needed.

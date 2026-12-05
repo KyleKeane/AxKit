@@ -1,0 +1,100 @@
+# Workflow: Change Claude Code's mode and use the window's commands over the stream
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, docs/axChatCloud/stream-mode.md SM-5 (2026-11-17): what the window sends over Claude Code's stream. The
+# stand-in plays the recording of a mode change and a turn in the new mode (tests/fixtures/streams/mode.jsonl): the
+# window's mode key writes the request for the next mode, Claude Code answers with it, and the window says the mode in
+# the screen's words. A restart ends the process by the end of its input and starts a new one, and drops an AI tool's
+# request to run a command that was left unanswered (docs/axKit/mcp.md MC-7.3, the review of 2026-11-27; until
+# 2026-12-04 in script 63, over the screen).
+file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream mode %*
+start claude {temp}\st --claude {temp}\claude.cmd
+# The folder's question comes first (stream-mode.md SM-7.1): Enter is no, so the yes is its own button.
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+
+# Goal: Go to Claude Code's next permission mode
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+expect state Claude: ready | manual mode on
+do Next permission mode
+expect said accept edits on
+expect state Claude: ready | accept edits on
+
+# Goal: Send a message in the new mode
+type Write the file
+keys enter
+expect said Sent
+expect said Done. claude: written
+do Conversation
+expect text tool: Write (C:\work\probe-mode.txt)
+expect text claude: written
+
+# Check: Choose the model says when Claude Code has listed none
+# Choose the model is a list of the window's own over the stream, made from the first request's answer, which in
+# this recording lists no models (50-stream-choices.txt has one that does).
+menu Choose the model
+expect said Claude Code has not listed them. Type /model and a value as a message
+
+# Check: Nothing is interrupted or sent when there is nothing
+do Interrupt
+expect said Nothing to interrupt
+do Message field
+keys enter
+expect said Nothing to send
+
+# Goal: Restart Claude Code
+do Force Claude to restart
+expect state Force Claude to restart?
+keys enter
+expect said Restarting
+expect said Ready
+do Conversation
+expect text System: Restarting Claude
+
+# Check: A request left unanswered goes when Claude is restarted, and the next one is asked
+# axChatCloud's read and control on, as in mcp\05-run-asks-in-a-list. An AI tool's request to run a command that acts
+# (Next permission mode) is asked in the control area; Claude restarted under it, the request is dropped, said in the
+# conversation, and the next request is asked.
+do Message field
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axChatCloud?"
+# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
+keys enter
+expect said axChatCloud, axKit Tools: read
+try said Not in a test run
+menu axKit Tools can control this app
+expect said axChatCloud, axKit Tools: read and control
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axChatCloud"
+# Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Next permission mode"}
+expect mcp The window asks the user whether to run Next permission mode
+expect focus 1. Explain this command
+keys ctrl+shift+r
+expect state "notice":"Force Claude to restart?"
+keys enter
+expect said Restarting
+expect said Ready
+do Conversation
+expect text A command an AI tool asked to run was not answered when Claude stopped, and is dropped. Nothing of it ran.
+do Message field
+expect focus "name":"Message to Claude"
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Next permission mode"}
+expect mcp The window asks the user whether to run Next permission mode
+expect focus Command offer: it acts outside this window. axAutomate asks to run this window's command Next permission mode
+expect focus 1. Explain this command
+# Escape is No: nothing runs.
+wait 1500
+keys escape
+expect said Next permission mode not run
+expect focus "name":"Message to Claude"

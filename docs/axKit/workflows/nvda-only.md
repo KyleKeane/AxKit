@@ -22,7 +22,7 @@ Starts with: Open axCalc.
 
 ## Read a long reply with Say all while Claude writes
 
-Starts with: Open axClaude with the folder read.
+Starts with: Open axChatCloud with the folder read.
 
 You hear: Start Claude Code in this folder?
 1. Press Tab.
@@ -41,7 +41,7 @@ You hear: Start Claude Code in this folder?
 
 ## Hear the stream's new answers and refusals
 
-Starts with: Open axClaude with the folder st.
+Starts with: Open axChatCloud with the folder st.
 
 You hear: Start Claude Code in this folder?
 1. Press Tab.

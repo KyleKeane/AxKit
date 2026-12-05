@@ -1,13 +1,13 @@
 # Stream fixtures
 
-Each `*.jsonl` file here is one recorded case of Claude Code's non-interactive stream (`claude -p --input-format stream-json --output-format stream-json --verbose`), for the tests that replay the stream's model (docs/axClaude/stream-mode.md SM-10.1). They are written by the probe and never by hand:
+Each `*.jsonl` file here is one recorded case of Claude Code's non-interactive stream (`claude -p --input-format stream-json --output-format stream-json --verbose`), for the tests that replay the stream's model (docs/axChatCloud/stream-mode.md SM-10.1). They are written by the probe and never by hand:
 
 ```
 dotnet build tools\ClaudeProbe -c Release -o <scratch>\claude-probe
 <scratch>\claude-probe\ClaudeProbe.exe stream --record tests\fixtures\streams [--only <case>]
 ```
 
-Every case is played against the installed Claude Code with the smallest model, with what axClaude's window will start it with: the stream's own options, each message sent back when it is taken (`--replay-user-messages`), and a permission tool for every question, which a stand-in answers as the case says. No session is saved.
+Every case is played against the installed Claude Code with the smallest model, with what axChatCloud's window will start it with: the stream's own options, each message sent back when it is taken (`--replay-user-messages`), and a permission tool for every question, which a stand-in answers as the case says. No session is saved.
 
 ## What a file holds
 
@@ -28,7 +28,7 @@ The maker is the whitelist that makes a fixture safe to commit. A field it does 
 
 ## The cases
 
-The window scripts use the same files: the stand-in of the stream (`tools/AxAutomate/StreamStandIn.cs`, `AxAutomate standin --stream <case>`) plays a recording to an axClaude window, so a change to a file here changes what every stand-in script of `tests/scripts/axClaude` meets (each names its case after `--stream`).
+The window scripts use the same files: the stand-in of the stream (`tools/AxAutomate/StreamStandIn.cs`, `AxAutomate standin --stream <case>`) plays a recording to an axChatCloud window, so a change to a file here changes what every stand-in script of `tests/scripts/axChatCloud` meets (each names its case after `--stream`).
 
 | File | Shows |
 | :-- | :-- |

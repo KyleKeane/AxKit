@@ -29,6 +29,16 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 - **Use variables, earlier answers and the history in axCalc: Clear the history**, 4 actions (`tests/scripts/axCalc/02-answers-variables-history.txt`): Ctrl+Shift+Delete (Clear history); Escape (Back: in the field, nothing to go back to); Ctrl+Shift+Delete (Clear history); Enter.
 - **Use variables, earlier answers and the history in axCalc: Stop keeping the history between runs**, 4 actions (`tests/scripts/axCalc/02-answers-variables-history.txt`): Tab; Type "1+1" and Enter; Keep history between runs (F1, its name and Enter: 2).
 
+## axChatCloud
+
+### At four actions, over the ideal three
+
+- **Follow a turn of Claude Code's stream: Start a new session and send a message**, 4 actions (`tests/scripts/axChatCloud/37-stream-turn.txt`): Message field (Alt+1); New session (Ctrl+N); Enter; Type "Say ok" and Enter.
+- **Answer Claude's own questions over Claude Code's stream: Choose Other and type your own answer**, 4 actions (`tests/scripts/axChatCloud/42-stream-questions.txt`): End, Enter; Escape; End, Enter; Type "teal" and Enter.
+- **Answer Claude's own questions over Claude Code's stream: Tick several answers of the second question**, 4 actions (`tests/scripts/axChatCloud/42-stream-questions.txt`): Space; Down, Down (one move); Space; Enter.
+- **Choose the model and the effort over Claude Code's stream: Choose the effort**, 4 actions (`tests/scripts/axChatCloud/50-stream-choices.txt`): Message field (Alt+1); Choose the effort (F1, its name and Enter: 2); Enter.
+- **Read what a tool printed, over Claude Code's stream: Quote a line of the reply in your next message**, 4 actions (`tests/scripts/axChatCloud/57-stream-tool-output.txt`): Conversation (Alt+2); Ctrl+Home; C; Enter.
+
 ## axChatLocal
 
 ### At four actions, over the ideal three
@@ -41,16 +51,6 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 - **Choose the model of the conversation: Choose another model**, 4 actions (`tests/scripts/axChatLocal/08-choose-model.txt`): Choose the model... (F1, its name and Enter: 2); Up, Enter; F8 (Say the details).
 - **Keep a conversation and open it again: Remove a kept conversation**, 4 actions (`tests/scripts/axChatLocal/10-kept-conversations.txt`): Open a conversation... (F1, its name and Enter: 2); Delete; Alt+R.
 - **Start llama.cpp's server from a new connection: Start llama.cpp's server from a new connection**, 4 actions (`tests/scripts/axChatLocal/12-llama-connection.txt`): Enter; Alt+L; Enter; Enter.
-
-## axClaude
-
-### At four actions, over the ideal three
-
-- **Follow a turn of Claude Code's stream: Start a new session and send a message**, 4 actions (`tests/scripts/axClaude/37-stream-turn.txt`): Message field (Alt+1); New session (Ctrl+N); Enter; Type "Say ok" and Enter.
-- **Answer Claude's own questions over Claude Code's stream: Choose Other and type your own answer**, 4 actions (`tests/scripts/axClaude/42-stream-questions.txt`): End, Enter; Escape; End, Enter; Type "teal" and Enter.
-- **Answer Claude's own questions over Claude Code's stream: Tick several answers of the second question**, 4 actions (`tests/scripts/axClaude/42-stream-questions.txt`): Space; Down, Down (one move); Space; Enter.
-- **Choose the model and the effort over Claude Code's stream: Choose the effort**, 4 actions (`tests/scripts/axClaude/50-stream-choices.txt`): Message field (Alt+1); Choose the effort (F1, its name and Enter: 2); Enter.
-- **Read what a tool printed, over Claude Code's stream: Quote a line of the reply in your next message**, 4 actions (`tests/scripts/axClaude/57-stream-tool-output.txt`): Conversation (Alt+2); Ctrl+Home; C; Enter.
 
 ## axDown
 

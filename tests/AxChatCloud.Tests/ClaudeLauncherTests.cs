@@ -8,7 +8,7 @@ public class ClaudeLauncherTests
     /// <summary>A fake claude.cmd with the body given, in a folder of its own that goes with the test.</summary>
     private sealed class FakeClaude : IDisposable
     {
-        private readonly TempFolder _dir = new("axclaude-tests");
+        private readonly TempFolder _dir = new("axchatcloud-tests");
 
         public FakeClaude(string body)
         {
@@ -42,8 +42,8 @@ public class ClaudeLauncherTests
     [Fact]
     public void The_child_environment_carries_the_questions_pipe_when_given_and_never_an_inherited_one()
     {
-        // docs/axClaude/stream-mode.md SM-7.3: the relay Claude Code starts finds the window's pipe in the environment
-        // the window gave. A window started from inside another axClaude's session inherits that window's variable,
+        // docs/axChatCloud/stream-mode.md SM-7.3: the relay Claude Code starts finds the window's pipe in the environment
+        // the window gave. A window started from inside another axChatCloud's session inherits that window's variable,
         // and its Claude Code's questions must never go there.
         var variable = AxChatCloud.Core.Streaming.AskRelay.Variable;
         var before = Environment.GetEnvironmentVariable(variable);
@@ -58,7 +58,7 @@ public class ClaudeLauncherTests
             Assert.Equal(mine, env[variable]);
             Assert.Single(env.Keys, key => key.Equals(variable, StringComparison.OrdinalIgnoreCase));
 
-            // SPEC.md FR-1.3 (the second look at step 5, F4): no variable of axClaude's own but the pipe. The names are
+            // SPEC.md FR-1.3 (the second look at step 5, F4): no variable of axChatCloud's own but the pipe. The names are
             // this process's, less the CLAUDE ones but the config folder and less an inherited pipe, plus the pipe given.
             var expected = Environment.GetEnvironmentVariables().Keys.Cast<string>()
                 .Where(key => !(key.StartsWith("CLAUDE", StringComparison.OrdinalIgnoreCase) && !key.Equals(AxChatCloud.Core.ClaudeCodeSettings.ConfigDirVariable, StringComparison.OrdinalIgnoreCase)))
@@ -240,7 +240,7 @@ public class ClaudeLauncherTests
     {
         // Asked of the version until 2026-12-04, when the version's question went with the screen; the sign-in's runs
         // take the same refusal (BuildCommandLine).
-        using var temp = new TempFolder("axclaude-tests");
+        using var temp = new TempFolder("axchatcloud-tests");
         var claude = temp.File(@"R&D\claude.cmd", "@exit /b 0\r\n");
         Assert.Null(await ClaudeLauncher.SignedInAsync(claude, TimeSpan.FromSeconds(10)));
         Assert.False(await ClaudeLauncher.SignInAsync(claude, TimeSpan.FromSeconds(10), CancellationToken.None));

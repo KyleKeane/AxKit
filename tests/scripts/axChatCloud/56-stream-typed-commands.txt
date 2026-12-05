@@ -1,0 +1,111 @@
+# Workflow: Type a slash command or a ! line over Claude Code's stream
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, docs/axChatCloud/stream-mode.md SM-5.8 and SM-5.9 (2026-11-26): the first request's answer lists the commands
+# the run takes. A command of Claude Code's screen alone that is not on the list is never sent: one the
+# window has a command of its own for runs that command, and every other says "/hooks is not yet supported in axKit",
+# its text kept in the field. A name the run does not know as a command,
+# and a ! line, which the screen runs in its shell, are held as a message is held during a question: the window says
+# that they would go to Claude as a message, and Enter again sends them so. The stand-in answers the first request with
+# some of the commands Claude Code 2.1.332 listed, /help, /hooks and /tasks not among them, and plays a turn
+# (tests/fixtures/streams/turn.jsonl), whose message is the one the window sends.
+file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+
+# Check: A command of the screen alone is said and never sent
+# /hooks has no command of the window's: one sentence, and the text stays in the field.
+type /hooks
+keys enter
+expect said ! /hooks is not yet supported in axKit
+# Still in the field: Enter again says the same, and nothing is sent.
+keys enter
+expect said ! /hooks is not yet supported in axKit
+expect state Claude: ready
+expect focus "value":"/hooks"
+keys ctrl+a delete
+
+# Check: A command of the screen alone that the window has runs the window's command
+# /tasks is the window's What runs in the background, F8: it is said, and the field is emptied.
+type /tasks
+keys enter
+expect said ! Nothing runs in the background
+expect state Claude: ready
+expect focus {"name":"Message to Claude","role":"Text","value":""}
+
+# Check: A typed /help opens the keyboard shortcuts
+type /help
+keys enter
+expect state "notice":"Keyboard shortcuts"
+# The notice holds its keys for a second (bundle AX-6.4).
+wait 1200
+keys escape
+expect state "notice":null
+expect focus {"name":"Message to Claude","role":"Text","value":""}
+# The notice held its keys, so the field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+
+# Check: A ! line is held, with what it would do
+type !dir
+keys enter
+expect said Not sent: over the stream a ! line is no shell command. It would go to Claude as a message. Enter again sends it so
+expect state Claude: ready
+keys ctrl+a delete
+
+# Goal: Send a name that is no command as a message
+type /probe-no-such-command
+keys enter
+expect said Not sent: Claude Code takes no command /probe-no-such-command. It would go to Claude as a message. Enter again sends it so
+keys enter
+expect said Sent
+expect said Done. claude: ok
+do Conversation
+expect text # Input 1
+expect text /probe-no-such-command
+expect text claude: ok
+refuse text you: /help
+
+# Check: A typed /login asks to sign in to Claude Code
+# SM-6.2: the question says the reminder of bundle AX-11.6 first; Not now leaves Claude Code as it is.
+do Message field
+type /login
+keys enter
+expect state "notice":"Sign in to Claude Code"
+expect state You are signing in to Anthropic through Claude Code
+# The notice holds its keys for a second (bundle AX-6.4).
+wait 1200
+keys escape
+expect state "notice":null
+expect state Claude: ready
+expect focus {"name":"Message to Claude","role":"Text","value":""}
+
+# Check: Claude Code not signed in is asked to sign in, and starts once it is
+# SM-6.2: before the stream starts, axChatCloud asks Claude Code whether it is signed in (claude auth status). A second
+# window runs a stand-in that says it is not until its auth login has run (--signed-out); Sign in runs claude auth
+# login, asks again, says Signed in, and the start goes on.
+close
+wait 2000
+mkdir so
+file signin.cmd @"%AXKIT_STANDIN%" standin --stream turn --signed-out %*
+start claude {temp}\so --claude {temp}\signin.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect state "notice":"Claude Code is not signed in"
+expect state You are signing in to Anthropic through Claude Code
+# A notice that comes by itself holds its keys for a moment (bundle AX-6.4).
+wait 1500
+keys enter
+expect said Signed in
+expect said Ready
+expect state Claude: ready
+expect focus Message to Claude

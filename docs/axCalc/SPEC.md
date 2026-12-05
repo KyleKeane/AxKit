@@ -11,7 +11,7 @@ documents, "SPEC.md" means this file.
 Windows' Calculator is a grid of buttons with a display that a screen reader reads one way and a keyboard user drives
 another. A developer wants something simpler: type `1920*1080*4`, press Enter, hear the answer, and keep a history to
 read back and copy from. axCalc is one window with an expression field at the bottom and the history above it, a text
-of the lines `1920*1080*4 = 8294400`, read as the conversation in axClaude and the terminal in axTerminal are
+of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud and the terminal in axTerminal are
 (AC-2.1; a list until 2026-11-22). Enter answers; the answer is spoken once; nothing else is.
 
 ## 2. Goals and non-goals
@@ -128,7 +128,7 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axClaude and t
   says "Saved <file name>".
 - AC-5.6 Ctrl+F finds text in the history from the line you are on (the conversation window's find), F3 and Shift+F3
   the next and the previous, round the ends; "Not found" otherwise.
-- AC-5.7 The history's keys are a conversation window's, the same letters as in axClaude's conversation and
+- AC-5.7 The history's keys are a conversation window's, the same letters as in axChatCloud's conversation and
   axTerminal's terminal (`AxCalcKeys.Transcript`): **a** and Shift+A the next and the previous answer, **s** and
   Shift+S a line of the app's own, **m** a bookmark on the line and **k** and Shift+K from bookmark to bookmark
   (Ctrl+K bookmarks from the field too), **l** the line's number ("Line 2 of 4"), Backspace back to the line
@@ -208,7 +208,7 @@ fonts, the window's place, find and the update flow.
   type the same thing and a long Tab order. The list box is the control NVDA reads best (axGIT AG-D3).
   **Changed on 2026-11-22**: a field and a text. The bundle is consolidated onto a few window types
   (`docs/axKit/framework.md`), and a field with what was answered above it is the conversation window, the one
-  axClaude and axTerminal have, so that one set of habits serves all three. What it costs: an entry is no longer
+  axChatCloud and axTerminal have, so that one set of habits serves all three. What it costs: an entry is no longer
   removed alone, a typed character no longer finds an entry (Ctrl+F does), and the history's name no longer counts.
 - **AC-D2 The answer once, the history newest last.** Enter speaks the answer and nothing else; the history grows at
   the bottom, like a terminal's transcript, so that Up from the end reads the latest first.

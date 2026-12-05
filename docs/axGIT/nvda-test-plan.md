@@ -19,10 +19,10 @@ Run with NVDA before a release, on a repository with a remote (the axKit reposit
 
 ## 2. From and to the other windows (AG-1.4)
 
-1. In axClaude on the repository, Alt+S, I: "Show current folder in submenu", Down: "File Explorer" (no key since 2026-11-26), Down: "axTerminal", Down: "axGIT"; Enter: a new axGIT window on the repository, focused.
-2. Alt+W, O: the open windows, the axClaude window first; Enter goes back to it. Alt+W, O again, the axGIT window first now.
+1. In axChatCloud on the repository, Alt+S, I: "Show current folder in submenu", Down: "File Explorer" (no key since 2026-11-26), Down: "axTerminal", Down: "axGIT"; Enter: a new axGIT window on the repository, focused.
+2. Alt+W, O: the open windows, the axChatCloud window first; Enter goes back to it. Alt+W, O again, the axGIT window first now.
 3. In axDown on a file of the repository, Alt+S, I, G: axGIT on the repository that holds the file.
-4. In axGIT, Alt+S, I: "File Explorer" and "axClaude"; Enter on axClaude: a new axClaude on the repository.
+4. In axGIT, Alt+S, I: "File Explorer" and "axChatCloud"; Enter on axChatCloud: a new axChatCloud on the repository.
 5. In the Changes list on a `.md` file, Ctrl+E: axDown opens it; on a `.json` file, axJSON.
 
 ## 3. Changes (AG-3)

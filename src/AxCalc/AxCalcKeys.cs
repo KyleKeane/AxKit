@@ -8,7 +8,7 @@ namespace AxCalc;
 /// items, the commands of <c>CalcForm</c> and the F1 text read this table. The bundle-wide keys
 /// (F1, the palette, the control keys, find, Ctrl+S, text size) are <c>AxKit.Forms.BundleKeys</c>. The window is a
 /// conversation window since 2026-11-22 (docs/axKit/framework.md step 9): the history is its text, read with the
-/// letters every conversation window has, the same as in axClaude and axTerminal (<see cref="Transcript"/>). Enter
+/// letters every conversation window has, the same as in axChatCloud and axTerminal (<see cref="Transcript"/>). Enter
 /// means what the place with the focus needs: the field answers, the history takes a line's
 /// expression into the field; Escape goes back to the field, and Ctrl+Delete clears the field. Delete no longer removes one line of the history: the
 /// history is a text, and Clear history empties it.
@@ -33,7 +33,7 @@ public static class AxCalcKeys
     public const Keys LastAnswer = BundleKeys.ReadInFull;
     public const Keys ClearHistory = Keys.Control | Keys.Shift | Keys.Delete;
 
-    // ---- the history's letters, a conversation window's (the same keys as axTerminal's and axClaude's views) ----
+    // ---- the history's letters, a conversation window's (the same keys as axTerminal's and axChatCloud's views) ----
 
     /// <summary>a and Shift+A: the next and the previous answer.</summary>
     public const Keys Answer = Keys.A;

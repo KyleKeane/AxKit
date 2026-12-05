@@ -7,8 +7,8 @@ every window" or under a heading that names the windows without it; under an app
 
 ## In every window
 
+- axChatCloud, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F5. Mark: act. Never run by AI tools.
 - axChatLocal, access layer for language model servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F6. Mark: act. Never run by AI tools.
-- axClaude, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F5. Mark: act. Never run by AI tools.
 - axGIT, access layer for Git. Menu: axKit, Access layers. Key: Ctrl+Shift+F2. Mark: act. Never run by AI tools.
 - axHelp, access layer for Claude Code. Menu: axKit, Access layers. Key: Ctrl+Shift+F9. Mark: act. Never run by AI tools.
 - axMCP, access layer for MCP servers. Menu: axKit, Access layers. Key: Ctrl+Shift+F10. Mark: act. Never run by AI tools.
@@ -162,47 +162,7 @@ every window" or under a heading that names the windows without it; under an app
 - Clear the field. Menu: none, a key alone. Key: Ctrl+Delete. Mark: change. Never run by AI tools.
 - Switch between the view and the field. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
 
-## axChatLocal
-
-- Say the details. Menu: Actions. Key: F8. Mark: read.
-- Send the message. Menu: Actions. Key: Ctrl+Enter. Mark: act.
-- Stop the reply. Menu: Actions. Key: Ctrl+I. Mark: change.
-- This app is sensitive: its door to axKit Tools is in the Session menu. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run by AI tools.
-- Bookmark this line. Menu: Context. Key: Ctrl+K, or M in the conversation. Mark: change.
-- Copy the selection. Menu: Context. Key: Ctrl+C in the conversation. Mark: act.
-- Quote this line into the message. Menu: Context. Key: Enter in the conversation. Mark: act.
-- llama.cpp's server. Menu: Help, Chat resources. Key: none. Mark: act.
-- Conversation. Menu: Navigation. Key: Alt+2. Mark: open.
-- Find. Menu: Navigation. Key: Ctrl+F. Mark: read.
-- Find next. Menu: Navigation. Key: F3. Mark: read.
-- Find previous. Menu: Navigation. Key: Shift+F3. Mark: read.
-- Latest response. Menu: Navigation. Key: Alt+3. Mark: open.
-- Message field. Menu: Navigation. Key: Alt+1. Mark: open.
-- Next bookmark. Menu: Navigation. Key: K in the conversation. Mark: open.
-- Previous bookmark. Menu: Navigation. Key: Shift+K in the conversation. Mark: open.
-- Keep conversations. Menu: Options. Key: none. Mark: change. Never run by AI tools.
-- Keep conversations for. Menu: Options. Key: none. Mark: change. Never run by AI tools.
-- Show the model's thinking. Menu: Options. Key: none. Mark: change. Never run by AI tools.
-- Speak replies. Menu: Options. Key: none. Mark: change. Never run by AI tools.
-- A new connection. Menu: Session. Key: none. Mark: open.
-- Block the server's traffic. Menu: Session. Key: none. Mark: open.
-- Change a saved connection. Menu: Session. Key: none. Mark: open.
-- Choose the model. Menu: Session. Key: none. Mark: open.
-- Forget the kept key. Menu: Session. Key: none. Mark: change. Never run by AI tools.
-- Models. Menu: Session. Key: none. Mark: open.
-- New conversation. Menu: Session. Key: Ctrl+N. Mark: change.
-- Open a conversation. Menu: Session. Key: none. Mark: open.
-- Open this window to axKit Tools. Menu: Session. Key: none. Mark: act. Never run by AI tools.
-- Safety. Menu: Session. Key: F7. Mark: read.
-- Save conversation as text. Menu: Session. Key: Ctrl+S. Mark: act.
-- Start the server. Menu: Session. Key: none. Mark: act.
-- Stop the server. Menu: Session. Key: none. Mark: act. Never run by AI tools.
-- Remove the kept conversation: Delete in Open a conversation's list. Menu: none, a key alone. Key: Delete. Mark: act. Never run by AI tools.
-- Send: Enter in the message field. Menu: none, a key alone. Key: Enter. Mark: act. Never run by AI tools.
-- Switch between the view and the field. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
-- The guard: Escape sends nothing. Menu: none, a key alone. Key: Escape. Mark: read. Never run by AI tools.
-
-## axClaude
+## axChatCloud
 
 - Choose the effort. Menu: Actions. Key: none. Mark: act.
 - Choose the model. Menu: Actions. Key: none. Mark: act.
@@ -270,6 +230,46 @@ every window" or under a heading that names the windows without it; under an app
 - Background music on or off. Menu: none, a key alone. Key: Ctrl+M. Mark: change. Never run by AI tools.
 - Send the message. Menu: none, a key alone. Key: Ctrl+Enter. Mark: act. Never run by AI tools.
 - Switch between the view and the field. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
+
+## axChatLocal
+
+- Say the details. Menu: Actions. Key: F8. Mark: read.
+- Send the message. Menu: Actions. Key: Ctrl+Enter. Mark: act.
+- Stop the reply. Menu: Actions. Key: Ctrl+I. Mark: change.
+- This app is sensitive: its door to axKit Tools is in the Session menu. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run by AI tools.
+- Bookmark this line. Menu: Context. Key: Ctrl+K, or M in the conversation. Mark: change.
+- Copy the selection. Menu: Context. Key: Ctrl+C in the conversation. Mark: act.
+- Quote this line into the message. Menu: Context. Key: Enter in the conversation. Mark: act.
+- llama.cpp's server. Menu: Help, Chat resources. Key: none. Mark: act.
+- Conversation. Menu: Navigation. Key: Alt+2. Mark: open.
+- Find. Menu: Navigation. Key: Ctrl+F. Mark: read.
+- Find next. Menu: Navigation. Key: F3. Mark: read.
+- Find previous. Menu: Navigation. Key: Shift+F3. Mark: read.
+- Latest response. Menu: Navigation. Key: Alt+3. Mark: open.
+- Message field. Menu: Navigation. Key: Alt+1. Mark: open.
+- Next bookmark. Menu: Navigation. Key: K in the conversation. Mark: open.
+- Previous bookmark. Menu: Navigation. Key: Shift+K in the conversation. Mark: open.
+- Keep conversations. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Keep conversations for. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Show the model's thinking. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- Speak replies. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- A new connection. Menu: Session. Key: none. Mark: open.
+- Block the server's traffic. Menu: Session. Key: none. Mark: open.
+- Change a saved connection. Menu: Session. Key: none. Mark: open.
+- Choose the model. Menu: Session. Key: none. Mark: open.
+- Forget the kept key. Menu: Session. Key: none. Mark: change. Never run by AI tools.
+- Models. Menu: Session. Key: none. Mark: open.
+- New conversation. Menu: Session. Key: Ctrl+N. Mark: change.
+- Open a conversation. Menu: Session. Key: none. Mark: open.
+- Open this window to axKit Tools. Menu: Session. Key: none. Mark: act. Never run by AI tools.
+- Safety. Menu: Session. Key: F7. Mark: read.
+- Save conversation as text. Menu: Session. Key: Ctrl+S. Mark: act.
+- Start the server. Menu: Session. Key: none. Mark: act.
+- Stop the server. Menu: Session. Key: none. Mark: act. Never run by AI tools.
+- Remove the kept conversation: Delete in Open a conversation's list. Menu: none, a key alone. Key: Delete. Mark: act. Never run by AI tools.
+- Send: Enter in the message field. Menu: none, a key alone. Key: Enter. Mark: act. Never run by AI tools.
+- Switch between the view and the field. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
+- The guard: Escape sends nothing. Menu: none, a key alone. Key: Escape. Mark: read. Never run by AI tools.
 
 ## axClip
 
@@ -371,7 +371,7 @@ every window" or under a heading that names the windows without it; under an app
 - Open. Menu: Session. Key: Ctrl+O. Mark: open.
 - Save. Menu: Session. Key: Ctrl+S. Also: Ctrl+Enter. Mark: act.
 - Save as. Menu: Session. Key: Ctrl+Shift+S. Mark: act.
-- axClaude, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
+- axChatCloud, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current file in. Key: none. Mark: open.
 - axGIT, access layer for Git. Menu: Session, Show current file in. Key: none. Mark: act.
 - axTerminal, access layer for your shell. Menu: Session, Show current file in. Key: none. Mark: act.
@@ -405,7 +405,7 @@ every window" or under a heading that names the windows without it; under an app
 - Rename. Menu: Context. Key: F2. Mark: act.
 - Show in File Explorer. Menu: Context. Key: none. Mark: open.
 - Windows menu. Menu: Context. Key: none. Mark: act.
-- axClaude, access layer for Claude Code. Menu: Context, Open with axKit access layers. Key: none. Mark: act.
+- axChatCloud, access layer for Claude Code. Menu: Context, Open with axKit access layers. Key: none. Mark: act.
 - axGIT, access layer for Git. Menu: Context, Open with axKit access layers. Key: none. Mark: act.
 - axMCP, access layer for MCP servers. Menu: Context, Open with axKit access layers. Key: none. Mark: act.
 - axPass, access layer for KeePassXC. Menu: Context, Open with axKit access layers. Key: none. Mark: act. Never run by AI tools.
@@ -441,7 +441,7 @@ every window" or under a heading that names the windows without it; under an app
 - New window. Menu: Session. Key: Ctrl+N. Mark: open.
 - Open folder. Menu: Session. Key: Ctrl+O. Mark: open.
 - Refresh. Menu: Session. Key: F5. Mark: read.
-- axClaude, access layer for Claude Code. Menu: Session, Show current folder in. Key: none. Mark: act.
+- axChatCloud, access layer for Claude Code. Menu: Session, Show current folder in. Key: none. Mark: act.
 - axGIT, access layer for Git. Menu: Session, Show current folder in. Key: none. Mark: act.
 - axTerminal, access layer for your shell. Menu: Session, Show current folder in. Key: none. Mark: act.
 - File Explorer. Menu: Session, Show current folder in. Key: none. Mark: open.
@@ -510,7 +510,7 @@ every window" or under a heading that names the windows without it; under an app
 - Refresh. Menu: Session. Key: F5. Mark: read.
 - Repository hooks. Menu: Session. Key: Ctrl+K. Mark: read.
 - Save repository hooks as text. Menu: Session. Key: none. Mark: act.
-- axClaude, access layer for Claude Code. Menu: Session, Show current repository in. Key: none. Mark: act.
+- axChatCloud, access layer for Claude Code. Menu: Session, Show current repository in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current repository in. Key: none. Mark: open.
 - axTerminal, access layer for your shell. Menu: Session, Show current repository in. Key: none. Mark: act.
 - File Explorer. Menu: Session, Show current repository in. Key: none. Mark: open.
@@ -620,7 +620,7 @@ every window" or under a heading that names the windows without it; under an app
 - Open. Menu: Session. Key: Ctrl+O. Mark: open.
 - Save. Menu: Session. Key: Ctrl+S. Also: Ctrl+Enter. Mark: act.
 - Save as. Menu: Session. Key: Ctrl+Shift+S. Mark: act.
-- axClaude, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
+- axChatCloud, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current file in. Key: none. Mark: open.
 - axGIT, access layer for Git. Menu: Session, Show current file in. Key: none. Mark: act.
 - axTerminal, access layer for your shell. Menu: Session, Show current file in. Key: none. Mark: act.
@@ -708,7 +708,7 @@ every window" or under a heading that names the windows without it; under an app
 - Add folder. Menu: Session. Key: Ctrl+Shift+O. Mark: open.
 - Clear queue. Menu: Session. Key: none. Mark: change.
 - New window. Menu: Session. Key: Ctrl+N. Mark: open.
-- axClaude, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
+- axChatCloud, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current file in. Key: none. Mark: open.
 - axGIT, access layer for Git. Menu: Session, Show current file in. Key: none. Mark: act.
 - axTerminal, access layer for your shell. Menu: Session, Show current file in. Key: none. Mark: act.
@@ -863,7 +863,7 @@ every window" or under a heading that names the windows without it; under an app
 - Open. Menu: Session. Key: Ctrl+O. Mark: open.
 - Read the clipboard's picture. Menu: Session. Key: Ctrl+Shift+V. Mark: act.
 - Reload. Menu: Session. Key: F5. Mark: change.
-- axClaude, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
+- axChatCloud, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current file in. Key: none. Mark: open.
 - axGIT, access layer for Git. Menu: Session, Show current file in. Key: none. Mark: act.
 - axTerminal, access layer for your shell. Menu: Session, Show current file in. Key: none. Mark: act.
@@ -1096,7 +1096,7 @@ every window" or under a heading that names the windows without it; under an app
 - Open the browser. Menu: Session. Key: Ctrl+B. Mark: open.
 - Quit axTemplate. Menu: Session. Key: none. Mark: act.
 - Refresh. Menu: Session. Key: F5. Mark: read.
-- axClaude, access layer for Claude Code. Menu: Session, Show the templates' folder in. Key: none. Mark: act.
+- axChatCloud, access layer for Claude Code. Menu: Session, Show the templates' folder in. Key: none. Mark: act.
 - axFile. Menu: Session, Show the templates' folder in. Key: none. Mark: open.
 - axGIT, access layer for Git. Menu: Session, Show the templates' folder in. Key: none. Mark: act.
 - axTerminal, access layer for your shell. Menu: Session, Show the templates' folder in. Key: none. Mark: act.
@@ -1187,7 +1187,7 @@ every window" or under a heading that names the windows without it; under an app
 - New session. Menu: Session. Key: Ctrl+N. Mark: act.
 - Restart shell. Menu: Session. Key: Ctrl+Shift+R. Mark: act.
 - Say current folder. Menu: Session. Key: F8. Mark: read.
-- axClaude, access layer for Claude Code. Menu: Session, Show current folder in. Key: none. Mark: act.
+- axChatCloud, access layer for Claude Code. Menu: Session, Show current folder in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current folder in. Key: none. Mark: open.
 - axGIT, access layer for Git. Menu: Session, Show current folder in. Key: none. Mark: act.
 - File Explorer. Menu: Session, Show current folder in. Key: none. Mark: open.

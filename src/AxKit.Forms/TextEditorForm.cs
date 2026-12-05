@@ -123,7 +123,7 @@ public sealed partial class TextEditorForm : AxKitForm
         // ---- menus and keys (AD-4, AD-5): one command list (docs/axKit/app-kit.md AK-2), each key from the tables ----
         // File is the thing worked on, in the standard order of a File menu (AD-4.1, bundle AX-6): New, Open and the
         // recent files, then Save and Save as where every Windows program has them, then the extras, then Exit.
-        // axClaude's Session menu has the same order with the Save slot empty and its export before Exit.
+        // axChatCloud's Session menu has the same order with the Save slot empty and its export before Exit.
         // In the viewer (AP-3.2) the commands that write are not made at all, so that their keys do nothing there.
         var file = new ToolStripMenuItem("&Session");
         if (_app.ReadOnly)
@@ -161,7 +161,7 @@ public sealed partial class TextEditorForm : AxKitForm
         }
 
         // Show current file in ▸ File Explorer and the other apps' windows on the file or its folder (AD-4.1).
-        // axClaude and axTerminal on the file's folder, axGIT on the repository that holds it, axFile with the file selected.
+        // axChatCloud and axTerminal on the file's folder, axGIT on the repository that holds it, axFile with the file selected.
         // No key since 2026-11-26: Ctrl+W opens File Explorer in no window (the consolidations of that day).
         var explorer = new Command("File &Explorer", Keys.None, ShowInExplorer) { Mark = CommandMark.Open };
         file.DropDownItems.Add(CreateShowInMenu("Show current file &in", Add(explorer), FileOrSay, FileMissing));
@@ -288,7 +288,7 @@ public sealed partial class TextEditorForm : AxKitForm
             }
         }
 
-        // Options, as axClaude's (AD-4.3): every setting in the submenu for what it is about, none outside one.
+        // Options, as axChatCloud's (AD-4.3): every setting in the submenu for what it is about, none outside one.
         // The item goes into the Text submenu the base makes, so it is made from the command here and its key added.
         var options = new ToolStripMenuItem();
         var wordWrap = new Command("&Word wrap", EditorKeys.WordWrap, ToggleWordWrap) { Mark = CommandMark.Change };
@@ -301,7 +301,7 @@ public sealed partial class TextEditorForm : AxKitForm
             : CreateGeneralMenu(CommandPalette.Marked(new ToolStripMenuItem("&Templates in axTemplate", null, (_, _) => OpenTemplates()), CommandMark.Open)));
         options.DropDownItems.Add(CreateDeveloperMenu());
 
-        // As axClaude's Claude Code resources: where the file format is explained, in the browser (AD-4.4).
+        // As axChatCloud's Claude Code resources: where the file format is explained, in the browser (AD-4.4).
         var help = CreateHelpMenu(_app.UserGuide, _app.ResourcesLabel, _app.Resources);
 
         // The bundle's menus (AX-9.1), Window, axKit and Help, end the bar in every window.

@@ -1,0 +1,117 @@
+# Workflow: A conversation window that starts hidden and hides on closing, over Claude Code's stream
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, docs/axChatCloud/nvda-test-plan.md section 20 (SPEC.md FR-9.6): --hide-on-close with --hidden, as axHelp
+# starts its conversation ahead (docs/axHelp/SPEC.md HE-2.7). The window starts hidden, says and plays nothing while
+# hidden, keeps the folder's question unspoken until it is shown; Alt+F4 hides it again; what happens while it is
+# hidden (a turn's end, Claude stopping) is said when it is brought up; its own command ends it; never brought up, it
+# ends at once at axHelp's Quit. What brings it up is the "show" hand-over, which axHelp's Open the conversation sends
+# to the window titled axHelp: axHelp's window is the second one here. Until 2026-12-04 scripts 20 and 21 played this
+# over the screen with the live model. The stand-in plays recordings of Claude Code's stream: a turn
+# (tests/fixtures/streams/turn.jsonl), and a failure that ends Claude Code right after a message (failure.jsonl).
+# The window place saved maximized, as a user's is: a hidden start must not lose it.
+file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"window":{"x":40,"y":40,"width":900,"height":600,"maximized":true}}
+file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F9", "screenshotHotkey": "Ctrl+Alt+Shift+F11", "model": "haiku"}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+run mkdir "home\Documents\axKit\Claude"
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
+file failure.cmd @"%AXKIT_STANDIN%" standin --stream failure %*
+
+# Check: A hidden start shows no window and says nothing
+# The hidden start: no window on view, and the folder's question waits unspoken: no announcement, no sound, no move
+# of the focus.
+start claude "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\claude.cmd
+expect state "visible":false
+wait 4000
+refuse said Start Claude Code in this folder?
+refuse said Ready
+expect state "visible":false
+
+# Goal: Bring up the hidden conversation
+# Brought up: the window on view, and the question that waited is asked now.
+start help
+menu Open the conversation
+use 1
+expect state "visible":true
+expect focus Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+expect focus "name":"Message to Claude"
+
+# Goal: Hide the conversation again
+# Alt+F4 hides it, without a question and without a word; brought up again it is the same window, ready.
+said
+close
+expect state "visible":false
+expect quiet 2000
+use 2
+menu Open the conversation
+use 1
+expect state "visible":true
+expect state Claude: ready
+expect focus "name":"Message to Claude"
+refuse said Ready
+
+# Check: The turn's end waits unheard while the window is hidden, and is said when it comes up
+# The message goes and the window is hidden in the same step, before the turn's end.
+said
+wait 1100
+type Say ok
+keys enter alt+f4
+expect state "visible":false
+wait 3000
+expect state Claude: ready
+refuse said Done
+use 2
+menu Open the conversation
+use 1
+expect state "visible":true
+expect said Done
+expect focus "name":"Message to Claude"
+
+# Goal: End Claude and close the window for good
+# Session, End Claude and close this window ends it for good.
+menu End Claude and close this window
+expect closed
+
+# Check: Claude stopping while hidden is said when the window comes up
+# A second hidden start, over the recording of a failure: brought up and past the first seconds, a message ends
+# Claude Code (code 1) while the window is hidden; said when it is brought up.
+start claude "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\failure.cmd
+expect state "visible":false
+use 2
+menu Open the conversation
+use 3
+expect state "visible":true
+# The folder was trusted by the first window, so Claude Code was ready while hidden, and nothing of it is said now.
+expect state Claude: ready
+expect focus "name":"Message to Claude"
+wait 5500
+said
+type Say ok
+keys enter alt+f4
+expect state "visible":false
+wait 3000
+expect state Claude: stopped
+refuse said Claude stopped
+use 2
+menu Open the conversation
+use 3
+expect state "visible":true
+expect said Claude stopped. Ctrl+Shift+R starts it again
+menu End Claude and close this window
+expect closed
+
+# Check: A hidden window never brought up ends at once and keeps its saved place
+# A hidden start that is never brought up: axHelp's Quit asks it to end, and with nothing to lose it ends at once,
+# unseen. It was never where the user put a window, so the saved place stays as it was: still maximized.
+start claude "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\claude.cmd
+expect state "visible":false
+wait 3000
+use 2
+menu Quit axHelp
+expect closed
+use 4
+expect closed
+run findstr /r "maximized.:.true" home\AxKit\axChatCloud.json

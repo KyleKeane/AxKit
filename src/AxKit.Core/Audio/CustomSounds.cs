@@ -14,8 +14,8 @@ public static class CustomSounds
     /// <summary>The names a file may have, without ".wav", each a sound of the bundle; the sound names file lists them with what each is.</summary>
     public static readonly IReadOnlyList<(string Name, string What)> Names =
     [
-        ("click", "a line arrived in axClaude's or axTerminal's conversation"),
-        ("tool", "a tool call arrived in axClaude"),
+        ("click", "a line arrived in axChatCloud's or axTerminal's conversation"),
+        ("tool", "a tool call arrived in axChatCloud"),
         ("ready", "Claude is ready"),
         ("sent", "your message went out"),
         ("responding", "a reply starts"),

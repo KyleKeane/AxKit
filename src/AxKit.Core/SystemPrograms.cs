@@ -148,7 +148,7 @@ public static class SystemPrograms
     }
 
     /// <summary>
-    /// The argument as the child's CommandLineToArgvW reads it back (from axClaude's ClaudeLauncher on its second
+    /// The argument as the child's CommandLineToArgvW reads it back (from axChatCloud's ClaudeLauncher on its second
     /// use, 2026-11-14): quoted when it is empty or has a space, a tab or a quote; inside, backslashes are literal
     /// except in front of a quote, the closing one included, where the run is doubled, and a quote gets one more
     /// backslash. An argument ending in a backslash used to swallow the closing quote and every argument after it.

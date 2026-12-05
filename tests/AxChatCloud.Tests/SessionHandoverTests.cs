@@ -6,7 +6,7 @@ using AxKit.Core.Transcript;
 namespace AxChatCloud.Tests;
 
 /// <summary>
-/// Stage 6 of docs/axClaude/stream-mode.md (SM-8.1 to SM-8.3): which conversation a start takes up and the older
+/// Stage 6 of docs/axChatCloud/stream-mode.md (SM-8.1 to SM-8.3): which conversation a start takes up and the older
 /// conversation the window shows from the session's file. The session files are the hand-written ones of
 /// tests/fixtures/records, read through Claude Code's own reader. The screen's half (the session kept for a folder so
 /// that the screen found a conversation the stream began) went with the screen on 2026-12-04.
@@ -85,7 +85,7 @@ public class SessionHandoverTests
     [Fact]
     public void The_newest_is_the_session_file_written_last_directly_in_a_project_folder()
     {
-        var root = Path.Combine(Path.GetTempPath(), "axclaude-tests", Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), "axchatcloud-tests", Guid.NewGuid().ToString("N"));
         var first = Path.Combine(root, "projects-a", "C--work");
         var second = Path.Combine(root, "projects-b", "C--work");
         try
@@ -124,7 +124,7 @@ public class SessionHandoverTests
     [Fact]
     public void A_file_that_is_not_there_is_not_read()
     {
-        Assert.Null(SessionHandover.Read(Path.Combine(Path.GetTempPath(), "axclaude-tests", Guid.NewGuid().ToString("N") + ".jsonl")));
+        Assert.Null(SessionHandover.Read(Path.Combine(Path.GetTempPath(), "axchatcloud-tests", Guid.NewGuid().ToString("N") + ".jsonl")));
         Assert.NotNull(SessionHandover.Read(Record("stream-session.jsonl")));
     }
 

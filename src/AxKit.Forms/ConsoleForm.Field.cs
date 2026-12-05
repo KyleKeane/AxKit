@@ -4,7 +4,7 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The console window's field and a line taken into it (docs/axKit/framework.md step 11, first part, 2026-11-22;
-/// from axClaude's <c>MainForm</c> and axTerminal's <c>TerminalForm</c>, which each had the same handler, the same
+/// from axChatCloud's <c>MainForm</c> and axTerminal's <c>TerminalForm</c>, which each had the same handler, the same
 /// command and the same steps under other names). Enter in the field sends, Escape there is a guard that only
 /// speaks, Ctrl+Enter sends as Enter does, and Enter on a line of the view takes the line into the field. What is
 /// sent, what the guard says and what a taken line looks like in the field are the app's.
@@ -28,7 +28,7 @@ public abstract partial class ConsoleForm
     protected virtual bool OnFieldKey(Keys key) => false;
 
     /// <summary>
-    /// The field's text with a line of the view taken into it, and what is said: the app's shape of it (axClaude
+    /// The field's text with a line of the view taken into it, and what is said: the app's shape of it (axChatCloud
     /// quotes the line between its markers after a blank line and says its number; axTerminal puts the line on a
     /// line of its own, to run or edit). <paramref name="existing"/> is the field's text without its last line ends.
     /// </summary>
@@ -41,7 +41,7 @@ public abstract partial class ConsoleForm
     private (string Field, string Said) Taken(int number, int count, string line) => WithLine(Input.Text.TrimEnd('\r', '\n'), number, count, line);
 
     /// <summary>
-    /// Why a line cannot be taken into the field while something stands in the field's place, said instead (axClaude:
+    /// Why a line cannot be taken into the field while something stands in the field's place, said instead (axChatCloud:
     /// Claude's question, behind which the line would land unseen); null, the default, when what stands there is
     /// closed for the line (axTerminal).
     /// </summary>

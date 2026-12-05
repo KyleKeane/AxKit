@@ -13,7 +13,7 @@ code like the specs; it came out of the review of 2026-10-23, which is in the gi
 - **One self-contained executable.** The .NET runtime ships inside `AxKit.exe`; an installed copy keeps working whatever
   happens to the .NET installed on the machine, and every released zip stays downloadable from GitHub while the
   repository exists.
-- **Local first (G6, B-15).** Every app but axClaude keeps its full use with the network off; the update check is the
+- **Local first (G6, B-15).** Every app but axChatCloud keeps its full use with the network off; the update check is the
   only call a window makes on its own, and it is a setting. A world without the GitHub API is a world without
   updates, not without axKit.
 - **Specifications as the source of truth,** one per app, with every behaviour change in the same commit, numbered
@@ -110,7 +110,7 @@ In the order of what they do for the decades goal. What needed no account and no
     since axClaude is the one app coupled to a service that changes. Cost: one process call; a fixture an hour. Done
     2026-10-23: `ClaudeLauncher.VersionAsync`, the log line `Claude Code version:` and the diagnostics line; the rule
     for the fixture is in the `record-fixture` skill. Since 2026-12-04 the version is the one Claude Code's stream
-    names (axClaude SPEC FR-13.2), and `claude --version` is not run.
+    names (axChatCloud SPEC FR-13.2), and `claude --version` is not run.
 11. **The cheap text rules enforced in `release.ps1`**: every bullet of the version's changelog section starts with an
     allowed prefix, the section is not empty (`tools/release-notes.ps1` run before the tag), and `main` is pushed
     before the tag so that a CI failure leaves no dangling tag. Cost: twenty lines. Done 2026-10-23 (`release.ps1`:
@@ -139,8 +139,8 @@ the flags stay in `publish.ps1`, the one way to build a release).
 | The GitHub API changes or rate-limits the installer | any day, for a classroom today | The redirect-based installer (3.4); the apps' check fails into a notice and nothing else. |
 | The repository moves or its owner's account ends | years | The organization with a second owner (3.2); the redirect; the settings key. |
 | Windows removes an API | years; MFPlay is the one with a notice | The API table with its fallbacks (3.6); every API is behind one file. |
-| NVDA changes how it reads a control | each NVDA release | The yearly pass (3.14) with the environment recorded; the gotchas in `src/AxClaude/CLAUDE.md` say what is relied on. |
-| Claude Code changes its non-interactive stream | any release of Claude Code | The stream recordings, the probe and the recorded version (3.10); axClaude is a thin layer and the stream's words are one class (`ClaudeCodeStream`). |
+| NVDA changes how it reads a control | each NVDA release | The yearly pass (3.14) with the environment recorded; the gotchas in `src/AxChatCloud/CLAUDE.md` say what is relied on. |
+| Claude Code changes its non-interactive stream | any release of Claude Code | The stream recordings, the probe and the recorded version (3.10); axChatCloud is a thin layer and the stream's words are one class (`ClaudeCodeStream`). |
 | Windows PowerShell 5.1, which the local scripts are written for, is retired | not announced; it is a Windows component | The scripts run under pwsh 7 in CI already; a pwsh-only Windows is a known edit to `Updater` (`powershell.exe`) and `prepare.ps1` (`System.Speech`). |
 | The one maintainer is away | any time | Everything a stranger needs is written down: `README.md` (build, test, release), `CONTRIBUTING.md`, the specs, the notes, this page; the NVDA pass is the one thing a stranger cannot do alone, and the record says what "passed" meant. |
 | The documents rot | every week of fast work | The tests that read the files (`InventoryTests`, `KeyTests`, `MenuTests`, `PrivacyTests`); the status in two places only; the review of 2026-10-23 as the baseline. |

@@ -6,14 +6,14 @@ namespace AxKit.Forms;
 
 public abstract partial class ConsoleForm
 {
-    // ---- the attention signals and the music (axClaude FR-7.3, FR-7.9; axTerminal AT-5.1, AT-5.5) ----
+    // ---- the attention signals and the music (axChatCloud FR-7.3, FR-7.9; axTerminal AT-5.1, AT-5.5) ----
 
     /// <summary>The working music's one decision: whether it plays, and when it starts or stops.</summary>
     private readonly MusicSwitch _music = new();
 
     /// <summary>
     /// The chime (two equal notes for a question, three falling notes when the program is done) and the taskbar
-    /// flash that go with an attention announcement; without <paramref name="chime"/> only the flash (axClaude's
+    /// flash that go with an attention announcement; without <paramref name="chime"/> only the flash (axChatCloud's
     /// control area plays the notice chime for what it shows). While the window is in the background the alert,
     /// when it is on, plays in place of any chime: it is the one sound meant to carry into another window.
     /// </summary>
@@ -46,7 +46,7 @@ public abstract partial class ConsoleForm
     /// The working music plays exactly while <see cref="Working"/> says so: it starts with the first busy frame and
     /// stops with the frame in which the program is done, asks, or was stopped, and at once when the option is
     /// turned off. The one place the music starts and stops (<see cref="MusicSwitch"/>), for every source of the
-    /// window: a pseudo console or axClaude's stream alike, since <see cref="ProcessRunning"/> and
+    /// window: a pseudo console or axChatCloud's stream alike, since <see cref="ProcessRunning"/> and
     /// <see cref="Working"/> are the window's own answers for its source.
     /// </summary>
     protected void UpdateMusic()
@@ -74,6 +74,6 @@ public abstract partial class ConsoleForm
         Announce(!ConsoleSettings.WorkingMusic ? "Background music off" : _music.On || LoopRuns ? "Background music on" : "Background music on, nothing is running", true);
     }
 
-    /// <summary>A looping sound of the window's own besides the working music has something to play (axClaude: work in the background).</summary>
+    /// <summary>A looping sound of the window's own besides the working music has something to play (axChatCloud: work in the background).</summary>
     protected virtual bool LoopRuns => false;
 }

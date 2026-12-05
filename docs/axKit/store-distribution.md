@@ -106,11 +106,11 @@ is written by a script from `apps.json`, the list of apps `publish.ps1` already 
 
 The first design gave every app its own `<Application>` and three hidden ones; the Store's package validation refused
 it: at most eight entries per package, and a hidden entry (`AppListEntry="none"`) is a "headless app" that needs a
-waiver. So the package has eight entries, the apps marked `StoreEntry` in `Dispatch.Apps` (axClaude, axDown, axFile,
+waiver. So the package has eight entries, the apps marked `StoreEntry` in `Dispatch.Apps` (axChatCloud, axDown, axFile,
 axTerminal, axGIT, axTask, axStart, axClip in 5.2.1; axHelp in axGIT's place from the next package, the user's choice
 of 2026-11-11, AX-13.2), each running `AxKit.exe`, named as today's Start menu entries (AX-2.2),
-with its own icon as PNG assets (44 and 150, and the 50 by 50 store logo) made by `tools/make-icon.ps1`. The axClaude
-entry is first, with the id `AxKit` and no parameters: it starts axClaude as a bare `AxKit.exe` does, and it carries
+with its own icon as PNG assets (44 and 150, and the 50 by 50 store logo) made by `tools/make-icon.ps1`. The axChatCloud
+entry is first, with the id `AxKit` and no parameters: it starts axChatCloud as a bare `AxKit.exe` does, and it carries
 every app's console command and the file types of the six apps without an entry; the other seven carry their verb as
 parameters. The six (axJSON, axMedia, axPreview, axProcess, axPass, axCalc) are reached by their command, by a file of
 their kind, by the axKit menu's Apps and Access layers and from axFile. SPEC AX-13.2 has the whole.
@@ -160,7 +160,7 @@ the package; its writes under HKCU are copied to a private hive; its package fol
   `Process.Start` and through the shell each ran with no package identity, and their writes under `%LOCALAPPDATA%`
   and `%APPDATA%` landed in the user's folders, not in the package's. That is Windows' default for the children of a
   packaged desktop app (the `PROC_THREAD_ATTRIBUTE_DESKTOP_APP_POLICY` attribute exists to change it, and is not
-  needed). So the shells of axTerminal, Claude Code in axClaude, git, KeePassXC's tool, winget and the installers, the
+  needed). So the shells of axTerminal, Claude Code in axChatCloud, git, KeePassXC's tool, winget and the installers, the
   programs the user starts from axStart and axFile, and the browser all keep their own files where they always were.
   A child that runs a program file of the package keeps the identity (measured the same way), which is what New
   window and the AI tools' window start rely on.
@@ -172,9 +172,9 @@ the package; its writes under HKCU are copied to a private hive; its package fol
   package's console command ran with the package's identity, had the environment the child gave it, and connected to a
   named pipe the probe served. So the files Claude Code reads at its start (the relay's, the AI tools', the hooks',
   AI help's settings) are written in `AxKit` in the temporary folder in every copy (`AppPaths.ClaudeCodeFilesFolder`),
-  and they name the console command; a window script of axClaude over the stream, run against the registered package
+  and they name the console command; a window script of axChatCloud over the stream, run against the registered package
   by its console command, asked and answered a tool call through the relay and listed its window through the AI
-  tools' server (docs/axClaude/stream-mode.md SM-9.6).
+  tools' server (docs/axChatCloud/stream-mode.md SM-9.6).
 - `Environment.ProcessPath` lies under `C:\Program Files\WindowsApps\<package>\` and changes with every update, so
   whatever records the exe's path for later use records the alias `%LOCALAPPDATA%\Microsoft\WindowsApps\axKit.exe`
   in the Store build (`PackageIdentity.ProgramPath`): the MCP command line written into Claude Code's settings
@@ -196,15 +196,15 @@ Name axKit; category Developer tools; price Free; every market; visibility "Make
 discoverable in the Microsoft Store", which the winget path needs. The description begins with the dependencies
 (policy 10.2.4: a dependency on software that is not integrated is disclosed at the beginning of the description;
 10.2.3 forbids offering to install software that does not enhance the product, and Git, Claude Code, KeePassXC and
-PowerShell 7 are what axGIT, axClaude, axPass and axTerminal exist for, each offered from its maker only when it is
+PowerShell 7 are what axGIT, axChatCloud, axPass and axTerminal exist for, each offered from its maker only when it is
 missing, AX-2.9), then `README.md`'s first paragraph, then one line per app under features, then a sentence that
-axClaude shows the output of Claude Code, a live generative AI (policy 11.16 asks for the disclosure in the listing, a
+axChatCloud shows the output of Claude Code, a live generative AI (policy 11.16 asks for the disclosure in the listing, a
 note in the submission and a means to report content: the F4 report, AX-12). Privacy policy: `PRIVACY.md` on GitHub,
 required for every desktop app (10.5.1). Website www.kylekeane.com; support contact the reports repository's issues
 page. Screenshots: PNG, 1366 by 768 or larger, up to ten, one per app's window, made by `tools/AxAutomate` on its own
 desktop (a screenshot step to add), captions under 200 characters. Store logo 300 by 300 (one page calls it
 mandatory, another strongly recommended: provided). Age ratings: the IARC questionnaire answered truthfully; axTerminal
-and axClaude reach the internet without a filter, so a rating above 3+ is likely and does not matter for a developer
+and axChatCloud reach the internet without a filter, so a rating above 3+ is likely and does not matter for a developer
 tool. Additional licence terms: AGPL-3.0-only with its link. The texts live in `docs/axKit/store-listing.md`, the
 source of truth the listing is pasted from.
 
@@ -250,7 +250,7 @@ the Store copy's Check for updates, About and Start with Windows; `build.yml` bu
 `release.yml` attaches it to the draft release); phase 5 is `store-listing.md`, its logo
 `publish\msix\StoreLogo-300.png` and six screenshots in `publish\store` (`tools/store-screenshots.ps1`, retaken from a
 demo folder under the Public profile after the first set showed the maintainer's folder path; axTerminal's and
-axGIT's come with `-WithAccessLayers` once he has connected them here, axClaude's by hand); phase 6
+axGIT's come with `-WithAccessLayers` once he has connected them here, axChatCloud's by hand); phase 6
 waits for the maintainer (his steps are `store-setup.md` section 3); phase 7 was built on 2026-11-09 (a workflow on
 a published release behind a repository variable, a script against the submission API and a script for the
 maintainer's copy of the credentials), never switched on, and removed on 2026-11-13 (phase 7 below). The
@@ -414,7 +414,7 @@ reach the apps (item 7 and item 3 done; 3.4 says so).
    notes.md`.
 6. File type verbs with `%1` appear in the classic menu (Shift+F10, Show more options) and in Windows 11's menu.
 7. Children break away: in axTerminal's PowerShell a file written under `$env:LOCALAPPDATA` appears in the real
-   folder and the history is the user's own; Claude Code in axClaude sees its own settings; git and KeePassXC's tool
+   folder and the history is the user's own; Claude Code in axChatCloud sees its own settings; git and KeePassXC's tool
    work in axGIT and axPass; Install it now's winget works.
 8. Settings across the development copy and the Store copy behave as 3.4 says.
 9. The CLI's GitHub action exists and is pinned by commit; otherwise the runner installs the CLI by winget.

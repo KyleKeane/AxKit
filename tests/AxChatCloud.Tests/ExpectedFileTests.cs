@@ -10,7 +10,7 @@ public sealed class ExpectedFileTests
     [Fact]
     public void A_file_with_the_same_text_keeps_its_bytes_whatever_its_line_ends()
     {
-        using var temp = new TempFolder("axclaude-expected");
+        using var temp = new TempFolder("axchatcloud-expected");
         var path = temp.File("a.expected.txt", "one\r\ntwo\r\n"u8.ToArray());
 
         Assert.False(Fixtures.WriteExpected(path, "one\ntwo\n"));
@@ -20,7 +20,7 @@ public sealed class ExpectedFileTests
     [Fact]
     public void A_file_whose_text_differs_and_a_file_that_is_missing_are_written()
     {
-        using var temp = new TempFolder("axclaude-expected");
+        using var temp = new TempFolder("axchatcloud-expected");
         var path = temp.File("a.expected.txt", "one\r\ntwo\r\n"u8.ToArray());
 
         Assert.True(Fixtures.WriteExpected(path, "one\nthree\n"));

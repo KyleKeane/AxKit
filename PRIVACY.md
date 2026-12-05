@@ -58,7 +58,7 @@ when you send a report; axChatLocal's last below:
   app and version with Windows' build and NVDA's version, the commands you last ran in the window, each by its name and key and never with what you typed (a recent file or a window chosen from a list is written by its menu and its number, "Open recent file, entry 2"), the kind of control the focus was in and its
   place (never its name, an item's name or its text), the log's errors of the last day with every path and every quoted text masked, and a title.
   Nothing of this names your files, folders, lists or items. Only if you check the box "Add detail that may name your files" does the report also
-  carry the window's title, the focused control's and item's names, what the window announced and the notices it showed (never in axClaude,
+  carry the window's title, the focused control's and item's names, what the window announced and the notices it showed (never in axChatCloud,
   axTerminal, axPass, axClip and axChatLocal, which record no announcements), and the log's last lines as they are;
   paths of your account read `<user>` before you see them. It is posted with the maintainer's reporter token, never with an account of yours, and
   carries a random id of this install (`%APPDATA%\AxKit\reports.json`; delete the file for a new one), which names
@@ -152,30 +152,30 @@ itself on GitHub.
 
 ## What axKit does on the network only when you ask
 
-The access layers (axClaude, axGIT, axTerminal, axPass, axMCP) are the other way axKit meets the network. An access layer
+The access layers (axChatCloud, axGIT, axTerminal, axPass, axMCP) are the other way axKit meets the network. An access layer
 starts a program you installed as a child process of its window and talks to it through a pseudo console or pipes on
 your computer, never over the network; that program uses the network as it would without axKit, under its maker's
 terms, and axKit neither sees nor changes that traffic: it reads what the program prints and passes on what you type.
 
 - **Help pages.** Each app's Help menu has links to documentation (Microsoft, GitHub, CommonMark, JSON, git, KeePassXC,
   Claude Code). Choosing one opens it in your browser; axKit itself fetches nothing.
-- **axClaude, access layer for Claude Code** runs Claude Code, Anthropic's program, which you install yourself, over
-  its stream (`docs/axClaude/stream-mode.md`): Claude Code as one process without a console, which takes your messages
+- **axChatCloud, access layer for Claude Code** runs Claude Code, Anthropic's program, which you install yourself, over
+  its stream (`docs/axChatCloud/stream-mode.md`): Claude Code as one process without a console, which takes your messages
   and writes what happens, line by line, over pipes on your computer. Claude Code talks to Anthropic's service with
   your account, and does whatever else it does from a terminal, its own update check included; axKit adds no network
-  contact and listens on no port. What you type in axClaude goes to Claude Code and, through it, to Anthropic under
+  contact and listens on no port. What you type in axChatCloud goes to Claude Code and, through it, to Anthropic under
   Anthropic's own terms and privacy policy (<https://www.anthropic.com/legal/privacy>). axKit does not read, keep or
   send your conversation anywhere else; it shows what Claude Code writes, and records it to a file only when you turn
   recording on (Options, Developer).
-  Before each start, axClaude runs Claude Code's own command `claude auth status`, a process without a window in
+  Before each start, axChatCloud runs Claude Code's own command `claude auth status`, a process without a window in
   your home folder, and reads only its exit code, to know whether Claude Code is signed in. When you choose Sign in
   to Claude Code, it runs `claude auth login`, which opens your browser. Nothing either prints is shown, logged or
   kept; Claude Code may contact Anthropic in both.
-  axClaude starts Claude Code without the environment variables of yours whose names begin with CLAUDE, except
-  `CLAUDE_CONFIG_DIR`: a choice you made for Claude Code through such a variable does not hold in axClaude; one in
+  axChatCloud starts Claude Code without the environment variables of yours whose names begin with CLAUDE, except
+  `CLAUDE_CONFIG_DIR`: a choice you made for Claude Code through such a variable does not hold in axChatCloud; one in
   Claude Code's own settings file does. Variables of other names, those beginning with ANTHROPIC among them, reach
   it unchanged.
-  axClaude also reads the session files Claude Code keeps for your conversations (in Claude Code's `projects`
+  axChatCloud also reads the session files Claude Code keeps for your conversations (in Claude Code's `projects`
   folder, in your profile unless you moved Claude Code's folder), in memory only: a conversation's file when Claude
   Code starts on a conversation the window does not show yet, to show its earlier messages, and the folder's files
   when you choose a conversation to resume, to list them. At every start it also looks at the names and dates of
@@ -183,11 +183,11 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   This sends nothing anywhere either, and nothing of those files enters a log, a report or the diagnostics.
   Run over its stream, Claude Code
   does not draw its own questions, so it starts `AxKit.exe ask`, a process without a window, and asks it before a
-  tool call that needs your word and for Claude's own questions: that process passes each question to the axClaude
+  tool call that needs your word and for Claude's own questions: that process passes each question to the axChatCloud
   window, over a pipe on your computer that only your Windows account may open, and passes your answer back. Where
   the window cannot be asked, its answer is no. It is named for that one start of Claude Code with a file of
   axKit's own, never in a settings file of yours or of a project. Nothing of a question or an answer enters a log,
-  a report or the diagnostics. Before Claude Code is started this way in a folder, axClaude asks whether you trust
+  a report or the diagnostics. Before Claude Code is started this way in a folder, axChatCloud asks whether you trust
   the folder, since Claude Code itself does not ask then.
 - **axGIT, access layer for Git** runs git, your own installed program, one process per command, with its prompts
   turned off (`GIT_TERMINAL_PROMPT=0`). Every repository is asked about once: until you answer, axGIT runs no git
@@ -234,8 +234,8 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   servers a folder's `.mcp.json` names left out and with its hooks turned off for that run (`--strict-mcp-config`, and
   `--settings` on axKit's file `%TEMP%\AxKit\claude-no-hooks.json`, which holds that one switch and nothing of
   yours), so that no file in the working folder starts a program or reaches a server when you ask.
-- **axHelp, access layer for Claude Code** is a conversation in axClaude (above) on Claude's working folder,
-  `Documents\axKit\Claude`, started with a model of axHelp's own; what goes to Anthropic is what axClaude sends.
+- **axHelp, access layer for Claude Code** is a conversation in axChatCloud (above) on Claude's working folder,
+  `Documents\axKit\Claude`, started with a model of axHelp's own; what goes to Anthropic is what axChatCloud sends.
   Closing that conversation hides it, and Claude Code keeps running until you end it there (Session, End Claude and
   close this window) or quit axHelp. Claude Code starts for it at your first press of the key, never before you act, unless
   you turn on Options, Keep the conversation ready in the background, in axHelp's window, which is off at first. With
@@ -243,7 +243,7 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   that it is ready at your first key: the one case in which axKit starts Claude Code without your key press. Claude
   Code may contact Anthropic as it starts (its sign-in and its own update check; none of your words or files, which
   go only with a message you send). Even with the setting on it happens only after you have agreed to Claude Code in
-  axClaude's reminder. Its
+  axChatCloud's reminder. Its
   screenshot key takes a picture of the window in front into that folder's `screenshots` folder (the twenty newest are
   kept) and puts its path on the clipboard and into the conversation's message field; Claude Code reads the picture
   only when you send the message. A picture file of yours (Ctrl+D, or `axHelp <picture>`) is passed by its path and
@@ -280,7 +280,7 @@ them; a window of theirs is read only after you open it to axKit Tools in that w
 axKit Tools), until you close it there or the window closes or hides, no tool opens one, and no AI tool drafts a
 report in one. This happens through named pipes
 for your Windows account alone, never over the network, and no other Windows account can open them or stand in for them; what the tool then does with what it read is under its own
-terms (Claude Code: Anthropic's). While any app's read is on, every axClaude window, axHelp's conversation among them, starts Claude Code with them loaded: a file on your computer, `claude-mcp.json` in `%TEMP%\AxKit`, names this axKit as the program Claude Code starts for them, unless you added axKit to Claude Code yourself, which axClaude learns by reading Claude Code's own `.claude.json` on your computer, and then nothing more is loaded; while every app is closed, nothing is loaded. This adds no network contact of axKit's: the tools are local pipes, and what Claude reads through them becomes part of the conversation, which goes to Anthropic as every conversation with Claude Code does. An app's control, off unless you turn it on (turning it on turns read on too),
+terms (Claude Code: Anthropic's). While any app's read is on, every axChatCloud window, axHelp's conversation among them, starts Claude Code with them loaded: a file on your computer, `claude-mcp.json` in `%TEMP%\AxKit`, names this axKit as the program Claude Code starts for them, unless you added axKit to Claude Code yourself, which axChatCloud learns by reading Claude Code's own `.claude.json` on your computer, and then nothing more is loaded; while every app is closed, nothing is loaded. This adds no network contact of axKit's: the tools are local pipes, and what Claude reads through them becomes part of the conversation, which goes to Anthropic as every conversation with Claude Code does. An app's control, off unless you turn it on (turning it on turns read on too),
 lets such a program run that app's windows' own menu commands by name through the same pipes (never the command
 palette, the axKit menu or the Window menu, which are yours alone);
 each is said in the window as it runs, one that acts outside the window asks you first, and none answers a question the
@@ -297,7 +297,7 @@ stays refused in axChatLocal, and a password field is never read.
   5.9.0 to 5.10.0 for a seal on the settings. This version neither reads nor writes them; you can delete them, and
   the `.changed` copies of settings files those versions left beside the settings.
 - **Your yeses inside the apps**: `%APPDATA%\AxKit\consent.json`, beside your agreements to programs and updates: the
-  folders you let axClaude start Claude Code in, the repositories you let axGIT run git in (with an identity of the
+  folders you let axChatCloud start Claude Code in, the repositories you let axGIT run git in (with an identity of the
   repository's `.git`), the actions of an axTask list you accepted (a hash alone, nothing of the list) and the files
   you accepted in Claude's working folder (the folder's path and one hash over its files, never a file's text). Help,
   About, Licence lists them all. Earlier versions kept these in the apps' settings files; this version neither reads
@@ -320,8 +320,8 @@ stays refused in axChatLocal, and a password field is never read.
   app running in the background too, reads the switch again before it writes, so turning it off in one window stops
   them all. Turning it off leaves what was written until you delete the file. It rolls over at 1 MB into `events.old.log`, which replaces the one
   before. It stays on your computer; nothing sends it anywhere, and a report does not carry it.
-- **The questions' file**: `%TEMP%\AxKit\claude-ask.json`, which axClaude writes before it starts Claude Code
-  over its stream (axClaude, above). It names this axKit as the program Claude Code asks its questions of and holds
+- **The questions' file**: `%TEMP%\AxKit\claude-ask.json`, which axChatCloud writes before it starts Claude Code
+  over its stream (axChatCloud, above). It names this axKit as the program Claude Code asks its questions of and holds
   nothing of yours but that program's path; nothing of the window's pipe is in it.
 - **A file of earlier versions**: `%TEMP%\AxKit\claude-hooks.json`, written while Events from Claude Code's hooks was
   on. This version neither reads nor writes it; it holds nothing of yours but this program's path, and you can delete
@@ -348,8 +348,8 @@ axMCP, the programs of Open with and of axStart, the programs that the actions o
 about before its first run, and the installers of Install it now), and itself. It never runs anything with administrator rights; an installer you choose in Install it now
 may ask Windows for them, and Windows asks you.
 
-Claude Code starts axKit in two cases, both at axClaude's request. The first: `AxKit.exe ask`, a process without a
-window that lives as long as that Claude Code does (axClaude, above), passes each of its questions to the axClaude
+Claude Code starts axKit in two cases, both at axChatCloud's request. The first: `AxKit.exe ask`, a process without a
+window that lives as long as that Claude Code does (axChatCloud, above), passes each of its questions to the axChatCloud
 window over the pipe named above, and prints your answer for Claude Code to read. It starts nothing itself and
 decides nothing: without an answer of yours, its answer is no. The second, only while an app's read of axKit Tools
 is on and you have not added axKit to Claude Code yourself: `AxKit.exe mcp`, the server of the AI tools (axKit

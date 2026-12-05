@@ -1,18 +1,18 @@
 namespace AxChatCloud.Core;
 
 /// <summary>
-/// A setting of Claude Code's that axClaude offers (SPEC.md FR-14): its id; its menu text, mnemonic marked; the slash
+/// A setting of Claude Code's that axChatCloud offers (SPEC.md FR-14): its id; its menu text, mnemonic marked; the slash
 /// command that reaches it, which the window asks a value for in its own list (stream-mode.md SM-5.5); and Claude
 /// Code's default in words.
 /// </summary>
 public sealed record ClaudeCodeSetting(string Id, string Name, string Target, string Default);
 
 /// <summary>
-/// The one place of Claude Code's settings in axClaude (root CLAUDE.md rule 12, beside <c>ClaudeCodeTexts</c>;
+/// The one place of Claude Code's settings in axChatCloud (root CLAUDE.md rule 12, beside <c>ClaudeCodeTexts</c>;
 /// SPEC.md FR-14): the table of the settings the menus offer, and where Claude Code's user settings file is. Checked
 /// against Claude Code's documentation (code.claude.com/docs/en/settings, env-vars, commands) and the installed Claude
 /// Code of <see cref="CheckedWith"/>; checked again when <c>tools/upstream.ps1</c> reports a new version.
-/// Never offered: anything that turns off how axClaude reads Claude Code, vim mode, and the modes that skip
+/// Never offered: anything that turns off how axChatCloud reads Claude Code, vim mode, and the modes that skip
 /// permission checks.
 /// </summary>
 public static class ClaudeCodeSettings
@@ -38,7 +38,7 @@ public static class ClaudeCodeSettings
 
     /// <summary>
     /// Claude Code's user settings file for a Claude Code started with <paramref name="childEnvironment"/> (the
-    /// environment axClaude gives it): <c>settings.json</c> in its <see cref="ConfigDirVariable"/> folder when that is
+    /// environment axChatCloud gives it): <c>settings.json</c> in its <see cref="ConfigDirVariable"/> folder when that is
     /// set to a full path, else in <c>.claude</c> under <paramref name="home"/> (settings: "On Windows, ~/.claude means
     /// %USERPROFILE%\.claude"). Never a project's files.
     /// </summary>

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Releases a new version of axKit, the bundle axClaude is one app of: sets the version, commits, tags and pushes. GitHub Actions then builds, tests,
+  Releases a new version of axKit, the bundle axChatCloud is one app of: sets the version, commits, tags and pushes. GitHub Actions then builds, tests,
   publishes the zip and creates the GitHub release that installed copies update themselves from.
 
 .DESCRIPTION

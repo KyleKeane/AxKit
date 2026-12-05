@@ -99,7 +99,7 @@ public class StartupOptionsTests
         var options = StartupOptions.Parse([Folder]);
         Assert.Equal(Path.GetFullPath(Folder), options.Folder);
         Assert.Equal(options.Folder, StartupOptions.Parse(["--project", Folder]).Folder);
-        var missing = Path.Combine(Folder, "axclaude-" + Guid.NewGuid().ToString("N"));
+        var missing = Path.Combine(Folder, "axchatcloud-" + Guid.NewGuid().ToString("N"));
         Assert.Contains("does not exist", Assert.Throws<ArgumentException>(() => StartupOptions.Parse([missing])).Message);
         Assert.Contains("Only one folder", Assert.Throws<ArgumentException>(() => StartupOptions.Parse([Folder, Folder])).Message);
     }
@@ -163,5 +163,6 @@ public class StartupOptionsTests
         Assert.Equal(present.Arguments, older.Arguments);
         Assert.Contains("Usage: axKit chatcloud [<folder>]", StartupOptions.Usage, StringComparison.Ordinal);
         Assert.Contains("axKit claude ...  the same: the verb before, which still works", StartupOptions.Usage, StringComparison.Ordinal);
+        Assert.Contains("axChatCloud ...  the same, as the installed console command (axclaude, the command before, still works)", StartupOptions.Usage, StringComparison.Ordinal);
     }
 }

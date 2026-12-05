@@ -5,7 +5,7 @@ using AxChatCloud.Core.Transcript;
 namespace AxChatCloud.Tests;
 
 /// <summary>
-/// The stream fixtures (tests/fixtures/streams, docs/axClaude/stream-mode.md SM-10.1) replayed through the code a
+/// The stream fixtures (tests/fixtures/streams, docs/axChatCloud/stream-mode.md SM-10.1) replayed through the code a
 /// window over the stream will use: each line Claude Code wrote goes through <see cref="ClaudeCodeStream.Read"/>
 /// into a <see cref="StreamModel"/>, each message the host wrote is sent to the model first, as the window sends
 /// it, and each question to the permission tool is passed on as the relay will pass it. What comes out is a text:

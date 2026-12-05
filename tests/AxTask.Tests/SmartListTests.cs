@@ -102,7 +102,7 @@ public sealed class SmartListTests : IDisposable
     [Fact]
     public void Smart_lists_are_grouped_by_a_shared_first_word()
     {
-        foreach (var name in new[] { "App axDown", "App axClaude", "Tag ai", "tag bug", "Soon", "Appendix" })
+        foreach (var name in new[] { "App axDown", "App axChatCloud", "Tag ai", "tag bug", "Soon", "Appendix" })
         {
             File.WriteAllText(Path.Combine(_top.Path, name + ItemFolder.FilterExtension), SmartList.NewFileText());
         }
@@ -110,7 +110,7 @@ public sealed class SmartListTests : IDisposable
         var (loose, groups) = SmartList.Grouped(SmartList.InFolder(_top.Path));
         Assert.Equal(["Appendix", "Soon"], loose.Select(list => list.Name));
         Assert.Equal(["App", "Tag"], groups.Select(group => group.Word));
-        Assert.Equal(["App axClaude", "App axDown"], groups[0].Lists.Select(list => list.Name));
+        Assert.Equal(["App axChatCloud", "App axDown"], groups[0].Lists.Select(list => list.Name));
         Assert.Equal(["Tag ai", "tag bug"], groups[1].Lists.Select(list => list.Name));
     }
 

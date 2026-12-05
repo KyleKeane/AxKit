@@ -326,7 +326,7 @@ public abstract partial class AxKitForm
         }
 
         // A field in a window's control area (Go to line), only one that came with this click: a field already there
-        // asks the user something (axClaude's question), which an AI tool never answers.
+        // asks the user something (axChatCloud's question), which an AI tool never answers.
         foreach (var area in ControlAreas())
         {
             var was = before.FirstOrDefault(seen => seen.Area == area).Shown;
@@ -415,7 +415,7 @@ public abstract partial class AxKitForm
     /// <summary>
     /// Whether the program under this window waits on a question of its own (MC-7.3a; the lock-down, round 2, point 1):
     /// to the gate it is the window asking, as a notice is, so that no tool's run sends anything, an empty line
-    /// included, while the program waits on the user's answer. False by default; axClaude says when Claude Code asks.
+    /// included, while the program waits on the user's answer. False by default; axChatCloud says when Claude Code asks.
     /// </summary>
     protected virtual bool ProgramAsks => false;
 
@@ -1006,7 +1006,7 @@ public abstract partial class AxKitForm
     /// <summary>
     /// The control <paramref name="area"/> shows now is the question of something an AI asked for, waiting for the
     /// user's answer: <see cref="ShowOfferedRequestIn"/> says so for its list, and a window that shows such a question
-    /// by its own code says so here (axClaude's line of offers, which asks an AI's request in its control area;
+    /// by its own code says so here (axChatCloud's line of offers, which asks an AI's request in its control area;
     /// 2026-11-27: until then that window's questions did not count for the gate). It counts until
     /// the area shows another control or none.
     /// </summary>
@@ -1231,7 +1231,7 @@ public abstract partial class AxKitForm
     /// <c>axkit_open</c> of an app that needs no question (docs/axKit/mcp.md MC-6.5), on the window's thread: the
     /// arguments checked again here, and the app started as the Window menu starts one, by this window's process and
     /// not by the broker, whose process is a child of the AI tool and ends with it where that tool's processes are
-    /// ended together (Claude Code over axClaude's stream). An app that is asked first is never started here: that is
+    /// ended together (Claude Code over axChatCloud's stream). An app that is asked first is never started here: that is
     /// <see cref="McpAskToOpen"/>'s alone. Nothing of the window changes, so the gate is not asked, as it was not
     /// while the broker started the app; the door is, first, on the window's thread, as every request asks it (the
     /// closing look at 54fc94be, L3).

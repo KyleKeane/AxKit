@@ -140,7 +140,7 @@ function Write-Png([string]$out, [int]$size, [string]$text, [int[]]$rgb) {
 if ($Png) {
     # The package's images, as tools/make-manifest.ps1 names them: per app Assets\<Project>\Square44x44Logo.png and
     # Square150x150Logo.png at those sizes, and the package's own Assets\StoreLogo.png, 50 pixels, the bundle's icon
-    # (axClaude's letters). Plain names at the 100 % sizes, which need no resource index; Windows scales them.
+    # (axChatCloud's letters). Plain names at the 100 % sizes, which need no resource index; Windows scales them.
     . (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) 'apps.ps1')
     $apps = @(Get-AxKitApps (Join-Path $iconFolder '..\..'))
     $folder = [System.IO.Path]::GetFullPath($Png)

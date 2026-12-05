@@ -13,7 +13,7 @@ namespace AxTerminal;
 /// </summary>
 internal sealed partial class TerminalForm : ConsoleForm
 {
-    /// <summary>Spoken for plain Escape in the command field (AT-3.5; axClaude D20).</summary>
+    /// <summary>Spoken for plain Escape in the command field (AT-3.5; axChatCloud D20).</summary>
     protected override string EscapeGuardText => $"{BundleKeys.Text(AxTerminalKeys.SendEscape)} sends Escape, {BundleKeys.Text(AxTerminalKeys.Interrupt)} interrupts";
 
     /// <summary>How long output must have stopped before a cursor row that ends like a question is announced (AT-5.4).</summary>
@@ -215,7 +215,7 @@ internal sealed partial class TerminalForm : ConsoleForm
 
     /// <summary>
     /// AT-1.7: closing now ends the command in the middle of its work: the question first, inside the window (AX-7.2).
-    /// After Update and restart, Keep running keeps the installed update for the next start and says so, as axClaude's
+    /// After Update and restart, Keep running keeps the installed update for the next start and says so, as axChatCloud's
     /// Keep working does (bundle AX-3.5; until 2026-11-09 the restart was dropped without a word).
     /// </summary>
     protected override ConsoleQuestion? ClosingQuestion()

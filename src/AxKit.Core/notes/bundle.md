@@ -21,7 +21,7 @@
 - `BundleInfo`: the version, read from the executable.
 - `AppPaths` (AX-5.1): settings, logs, updates and the recently closed list under the `AxKit` folders; `ChatKeysFolder` (2026-11-30, docs/axChatLocal/SPEC.md CH-7.3), axChatLocal's keys under the local folder, one DPAPI file a server address; `UserFolder` (AX-5.11), what the user writes, in Documents, with `TemplatesRoot`, `TasksFolder` and `ChatConversationsFolder` (axChatLocal's kept conversations, CH-5.3, encrypted files written only while their option is on) in it, and `TakeOverUserFolders`, the first start's move of the earlier folders into it (guarded by `IsTaskFolder` and `NamesFolder`); `ConsentFile`;
   `SettingsFolder`; `ClaudeCodeFilesFolder` (AX-5.1, AX-13.5), the one folder of the files Claude Code reads at its
-  start (`McpClaudeConfigFile`, `ClaudeAskFile`, `ClaudeNoHooksFile`; the file of axClaude's hooks went with its screen on 2026-12-04): `AxKit` in the temporary
+  start (`McpClaudeConfigFile`, `ClaudeAskFile`, `ClaudeNoHooksFile`; the file of axChatCloud's hooks went with its screen on 2026-12-04): `AxKit` in the temporary
   folder, a test run's home in a run, since a new folder the Store's package makes under AppData is private to it and
   Claude Code runs outside it (docs/axKit/store-distribution.md 3.4);
   `TakeOverOldFolders` (AX-5.4, 2026-11-05), the Axit folders of up to 4.0.0 moved into them on the first start
@@ -72,9 +72,9 @@
   the command line, so that one line's agreement is not another's. `ConsentTarget.Name`
   (R-61) is what the notice's sentences call the program: `Program` itself unless the target is longer than a name
   (axMCP's `ServerConsent`, whose target holds the whole of what would run).
-- `FolderTrust` (docs/axClaude/stream-mode.md SM-7.1, CC-D5; from `AxChatCloud.Core/Streaming` on its second use, axHelp):
+- `FolderTrust` (docs/axChatCloud/stream-mode.md SM-7.1, CC-D5; from `AxChatCloud.Core/Streaming` on its second use, axHelp):
   the trust of a folder Claude Code works in over its stream, one agreement in the consent file under the app's
-  consent key, "axClaude" byte for byte after the rename (`App`, from `Dispatch.App.ConsentApp`; `Target`): `IsTrusted`, `Trust` and `Forget`, each on the file as it is now. axClaude's window asks before
+  consent key, "axClaude" byte for byte after the rename (`App`, from `Dispatch.App.ConsentApp`; `Target`): `IsTrusted`, `Trust` and `Forget`, each on the file as it is now. axChatCloud's window asks before
   the stream starts in a folder not trusted; axHelp trusts its own working folder before it starts its conversation
   there (docs/axHelp/SPEC.md HE-2.1). Tested in `FolderTrustTests`.
 - `Theme` with `ThemeColor` (docs/axKit/theme.md, 2026-11-09): the theme file `%APPDATA%\AxKit\theme.json`, one for the
@@ -134,9 +134,9 @@
   members this version does not know (AX-5.8, R-67); the consent list and the recently closed list have the same.
   `ChangeIfRead` is `Change` unless the window's own load could not read the file (AX-5.3). `Retire` takes a member
   an earlier version of the app wrote out of those members, so that it is passed over and never written back: the
-  seal, and since 2026-12-02 the yeses that moved into the consent file (axClaude's `trustedFolders`, axGIT's
+  seal, and since 2026-12-02 the yeses that moved into the consent file (axChatCloud's `trustedFolders`, axGIT's
   `trusted` and `trustedRepositories`, axTask's `acceptedActionKeys`).
-- `ConsoleSettings` (AX-6.5, 2026-10-23): on `WindowSettings`, the base of axClaude's and axTerminal's classes: the
+- `ConsoleSettings` (AX-6.5, 2026-10-23): on `WindowSettings`, the base of axChatCloud's and axTerminal's classes: the
   console size, the recent folders (`RememberRecentFolder`), the sounds and the signals, the transcript options, with
   `SanitizeConsole`; the JSON names are the ones the two files had.
 - `HotkeySettings` (2026-11-09): on `WindowSettings`, the base of axStart's and axClip's classes: the hotkey as text
@@ -150,14 +150,14 @@
   key's public half and the check of a zip's signature before anything is installed (AX-3.4, S-27).
 - `Events/EventKind`, `EventSound`, `EventPresenter` (docs/axKit/events.md EV-3, EV-5.2, 2026-11-17): the kinds of event of axKit as one closed list, 52 values in the order and the six classes of docs/axKit/families.json, where each is described for people; the sounds by name; and the one table that gives a kind its sound or none (`SoundsOf`, `Allows`; made once, so that asking allocates nothing), with a kind's id as the file writes it (`Id`, `Of`). Three kinds still have two sounds, and a place that raises one names which it plays; `EventKindTests` pins exactly those and holds the kinds, the sounds and the table to the file both ways. A kind is added in the enumeration and in the file together, at its place in the file's order; a sound is given to a kind here and in the file, only by the maintainer's ear. The door that plays them is `AxKit.Forms/EventDoor`.
 - `Events/EventLogger` (docs/axKit/events.md section 9 point 5, 10; 2026-11-25): the log of events on the user's computer, a line of a local time and a kind's id for each event at the door (`Line`), never a word. Off by default; `Note` does nothing while `On` is false. The switch is `BundleSettings.KeepEventLog` (axKit menu, Keep a log of events), read by `FollowSettings` as a window is made and at each activation, only when `bundle.json`'s time changed. The file is `AppPaths.EventLogFile` (`%LOCALAPPDATA%\AxKit\logs\events.log`); past `RollOverBytes` (1 MB) it becomes `events.old.log`, as the diagnostic logs roll. Lines wait in memory and a thread of the pool writes them (`Flush`), one writer at a time, so the UI thread never waits on the disk; several processes append to the one file, and a line lost to a collision is let go. Since 2026-11-27 `Flush` follows the settings first (`SettingsPath`, the bundle's file, or a test's own) and drops what waits when the switch is off, so that a window that is open and not activated stops writing when the log is turned off in another. Tested in `EventLoggerTests`.
-- `Audio/WaveTone`: every sound's WAV bytes, made in code; `Audio/OpeningSounds` (AX-7.11, 2026-11-22): the four sounds of what opens, `Form`, `List`, `Field`, `Text`, each one call of `WaveTone.Pings` beginning with the same mark, as the maintainer chose them by ear, tested in `OpeningSoundsTests`; `Audio/AmbientSounds`: axClaude's music and the sounds of background work (the start, the finish, the recurring chords, `BackgroundChord`, made off the UI thread since each takes some tens of milliseconds), each one method; `WaveTone.Pop` is the tool call's pop; `Audio/MusicSwitch`: the working music's one decision (plays while the option is on and the program runs and works; a start or a stop only on a change), asked by the console window's `UpdateMusic`, tested in `MusicSwitchTests` and over the stream's model in axClaude's `StreamModelTests`.
+- `Audio/WaveTone`: every sound's WAV bytes, made in code; `Audio/OpeningSounds` (AX-7.11, 2026-11-22): the four sounds of what opens, `Form`, `List`, `Field`, `Text`, each one call of `WaveTone.Pings` beginning with the same mark, as the maintainer chose them by ear, tested in `OpeningSoundsTests`; `Audio/AmbientSounds`: axChatCloud's music and the sounds of background work (the start, the finish, the recurring chords, `BackgroundChord`, made off the UI thread since each takes some tens of milliseconds), each one method; `WaveTone.Pop` is the tool call's pop; `Audio/MusicSwitch`: the working music's one decision (plays while the option is on and the program runs and works; a start or a stop only on a change), asked by the console window's `UpdateMusic`, tested in `MusicSwitchTests` and over the stream's model in axChatCloud's `StreamModelTests`.
 - `BundleAbout` (AX-9.9): the About sections of the bundle, each a notice's title and text: Version (with the window's
   latest-release state), Licence, Attribution, and the axKit guide, `docs/axKit/README.md` embedded by
   `AxKit.Core.csproj` as `AxKitGuide.md`, read through `EmbeddedText`, which every app's `HelpText.UserGuide` uses for
   its own guide.
 - `BundleHelp` (docs/axKit/app-kit.md AK-2.3, AX-7.2; 2026-10-24): the start and the end of every F1 text, written once (`NoticesSection`, the Notices section every text ends with, the same words in every window since 2026-11-09, with the app's name and what its notices cover): `Section`
   takes the app's name and its own lines of the section (what Tab moves between, what Ctrl+F finds, what Ctrl+S does;
-  all the window keys in axClaude and axTerminal, whose heading is "Anywhere") and returns the first line naming the
+  all the window keys in axChatCloud and axTerminal, whose heading is "Anywhere") and returns the first line naming the
   text's keys and the section with F1, the palette, `ReportLine`, `MainActionLine`, the app's lines, the text size, the menu with Alt+F4 (`altF4` when
   it does more than close the app) and `BundleMenusLine`; each `HelpText.Shortcuts` adds its own sections after it.
 - `RecentActions` with `RecentActionKind` (docs/axKit/reports.md RP-4.1, 2026-11-07): the last twenty actions of one

@@ -1,12 +1,12 @@
 # Workflow: Ask Claude for help from anywhere, with a picture of the screen
 # Needs: Claude Code signed in, the network and a live model (Haiku): a step that waits for Claude's words can fail when the model words it differently.
 # axHelp: its window, the conversation brought up from it, and a picture handed into the conversation's message field
-# (docs/axHelp/nvda-test-plan.md sections 1 to 3; SPEC.md HE-1 to HE-3). The conversation is a real axClaude window on
+# (docs/axHelp/nvda-test-plan.md sections 1 to 3; SPEC.md HE-1 to HE-3). The conversation is a real axChatCloud window on
 # the run's own working folder (AI help's, under the run's home), titled axHelp, with Claude Code on Haiku, axHelp's
-# fast model; axClaude's agreement is recorded already, as the other access layers' scripts do. The hotkeys are keys
+# fast model; axChatCloud's agreement is recorded already, as the other access layers' scripts do. The hotkeys are keys
 # nobody uses: the scripts reach the conversation through Enter in axHelp's window and through a start with a picture.
 file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F9", "screenshotHotkey": "Ctrl+Alt+Shift+F11", "model": "haiku"}
-file home\AxKit\axClaude.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
+file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 file blocks.b64 iVBORw0KGgoAAAANSUhEUgAAADAAAAAgCAYAAABU1PscAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAADvSURBVFhH7Y8xCsRAEMP2/5++62WDESnCQgRqDBqY87ucw+E2vgfeJh4455kTBlaei6E0xgkDK8/FUBrjhIGV52IojXHCwMpzMZTGOGFg5bkYSmOcMLDyXAylMU4YWHkuhtIYJwysPBdDaYwTBlaei6E0xgkDK8/FUBrjhIGV52IojXHCwMpzMZTGOGFg5bkYSmOcMLDyXAylMU4YWHkuhtIYJwysPBdDaYwTBlaei6E0xgkDK8/FUBrjhIGV52IojXHCwMpzMZTGOGFg5bkYSmOcMLDyXAylMU4YWHkuhtIYJwysPMfhNr4H3ub6B/6n0O8Aed7pxwAAAABJRU5ErkJggg==
 run certutil -f -decode blocks.b64 blocks.png
@@ -19,7 +19,7 @@ expect state "title":"axHelp hotkeys"
 
 # Goal: Turn on the AI tools
 # HE-2.8: axHelp's read of axKit Tools turned on, as the user does it (asked once; a test run never touches Claude
-# Code's settings), so that the conversation below gets the tools by itself: while any app's read is on, axClaude
+# Code's settings), so that the conversation below gets the tools by itself: while any app's read is on, axChatCloud
 # writes the file that names this AxKit.exe and starts Claude Code with --mcp-config. Every door closed, as in
 # 02-hide-and-show.txt, no file is written and nothing is added.
 menu axKit Tools can read this app
@@ -31,7 +31,7 @@ expect said axHelp, axKit Tools: read
 try said Not in a test run
 
 # Goal: Open a conversation with Claude
-# 2.1 Enter: the conversation, a new axClaude window titled axHelp, the focus in its message field once Claude is ready.
+# 2.1 Enter: the conversation, a new axChatCloud window titled axHelp, the focus in its message field once Claude is ready.
 keys enter
 adopt
 try said trust

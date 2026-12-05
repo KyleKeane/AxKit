@@ -120,7 +120,7 @@ After the kit:
   Built 2026-11-13: the palette reads every menu, the recent lists included; `axkit_window_commands` and
   `axkit_window_run` read the same entries (`AxKitForm.ToolEntries`); exception 3 is `CommandPalette.NeverForAiTools`
   on the menus it covers; marks are given where items are made (`CommandPalette.Marked`: a command's through `Add`,
-  `Toggle` and `ChoiceItems` change, the recent lists and the Window menu open, axClaude and axTerminal act). Since
+  `Toggle` and `ChoiceItems` change, the recent lists and the Window menu open, axChatCloud and axTerminal act). Since
   2026-11-13 every menu item states its mark (`docs/axKit/repairs.json` R-11, R-37): the last 160 were judged one by
   one, act wherever an item reaches outside its window (a file deleted or written elsewhere, a program started, the
   clipboard, the network, keys sent to Claude Code or a shell, another account's settings) and wherever there was
@@ -162,7 +162,7 @@ After the kit:
 
 1. The records, the builders and the tests, unused.
 2. axCalc on them (the smallest), then axProcess, then axGIT moving the views flow into `ListWindow`, then axMedia.
-3. axTask and axPass through `ItemForm`, axStart and axClip through `HotkeyForm`, axTerminal and axClaude, the editors.
+3. axTask and axPass through `ItemForm`, axStart and axClip through `HotkeyForm`, axTerminal and axChatCloud, the editors.
 4. axFile last (the most states).
 5. In parallel, the registration places of AK-4, then `tools/new-app.ps1` (done 2026-10-24, AK-4.3).
 

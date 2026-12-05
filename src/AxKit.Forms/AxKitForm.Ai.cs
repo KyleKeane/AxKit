@@ -9,7 +9,7 @@ namespace AxKit.Forms;
 /// Shift+F1, a question about this window with what the window knows about itself; and the members a window asks
 /// Claude through. The work behind them (the switch, the question run as Claude Code in print mode, the answer with
 /// its follow-up, the folders) is <see cref="AiHelpFlow"/>'s. axHelp uses only the working folder from here (its
-/// conversation is axClaude); no window has AI code of its own beyond what it gathers.
+/// conversation is axChatCloud); no window has AI code of its own beyond what it gathers.
 /// </summary>
 public abstract partial class AxKitForm
 {

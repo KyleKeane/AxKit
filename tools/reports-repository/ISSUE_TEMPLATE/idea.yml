@@ -7,7 +7,7 @@ body:
     attributes:
       label: App
       options:
-        - axClaude
+        - axChatCloud
         - axDown
         - axJSON
         - axGIT

@@ -289,7 +289,7 @@ process.
   bundle states exhaustively (B-17, `PRIVACY.md`) and which brings OAuth sign-in with it; the first version is useful
   without it (every local server, axKit's own among them) and says plainly why a remote one is not started.
 - **MP-D3 Claude Code's files are read, never written.** Adding a server to Claude Code is `claude mcp add` in
-  axTerminal or axClaude; axMCP changing another program's configuration would be a second place for it.
+  axTerminal or axChatCloud; axMCP changing another program's configuration would be a second place for it.
 - **MP-D4 Structured arguments as JSON text.** An `object` or `array` argument is one long text holding JSON: one
   way, read back exactly, axJSON a key away for a large one; a form built from nested schemas was judged complexity
   without a user asking for it.

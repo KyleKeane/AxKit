@@ -8,10 +8,10 @@ using static AxKit.Forms.User32;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The read-only transcript view (axClaude's conversation, axTerminal's terminal). Mirrors the visible transcript
+/// The read-only transcript view (axChatCloud's conversation, axTerminal's terminal). Mirrors the visible transcript
 /// lines into a native multi-line edit control with minimal edits, keeps the user's caret on the content it was on,
 /// and adds NVDA-style single-key navigation with the keys the window hands in (<see cref="TranscriptKeys"/>). It
-/// came from axClaude on its second use (docs/axTerminal/SPEC.md §5); the requirement numbers below are axClaude's.
+/// came from axChatCloud on its second use (docs/axTerminal/SPEC.md §5); the requirement numbers below are axChatCloud's.
 /// </summary>
 public sealed class TranscriptView : AxKitTextBox
 {
@@ -32,7 +32,7 @@ public sealed class TranscriptView : AxKitTextBox
     /// How long output is held back after the caret was moved by something other than a key or the view itself: NVDA's
     /// continuous reading (Say all) moves the caret from sentence to sentence as it reads, a second or more apart, and
     /// output applied between two of its moves changed the text under the range it was reading and cut the reading off
-    /// (docs/axKit/development-environment.md section 5; axClaude FR-3.3, 2026-11-09). Output waits while the reading
+    /// (docs/axKit/development-environment.md section 5; axChatCloud FR-3.3, 2026-11-09). Output waits while the reading
     /// goes on and comes this long after it stops; a key press ends the wait as it always did.
     /// </summary>
     private const int ReaderHoldMs = 4000;
@@ -62,7 +62,7 @@ public sealed class TranscriptView : AxKitTextBox
     private int _faults;
 
     /// <param name="keys">The window's keys for the view, from its key table.</param>
-    /// <param name="accessibleName">What NVDA calls the view: "Conversation" in axClaude, "Terminal" in axTerminal.</param>
+    /// <param name="accessibleName">What NVDA calls the view: "Conversation" in axChatCloud, "Terminal" in axTerminal.</param>
     public TranscriptView(TranscriptKeys keys, string accessibleName)
     {
         _keys = keys;
@@ -104,7 +104,7 @@ public sealed class TranscriptView : AxKitTextBox
     [System.ComponentModel.DefaultValue(false)]
     public bool KeepCaret { get; set; }
 
-    /// <summary>The # markers of the heading lines in the text (axClaude FR-4.6a); the window re-syncs after a change.</summary>
+    /// <summary>The # markers of the heading lines in the text (axChatCloud FR-4.6a); the window re-syncs after a change.</summary>
     [System.ComponentModel.DefaultValue(true)]
     public bool ShowMarkers { get => _mirror.ShowMarkers; set => _mirror.ShowMarkers = value; }
 

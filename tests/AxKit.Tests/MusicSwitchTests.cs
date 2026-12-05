@@ -3,7 +3,7 @@ using AxKit.Core.Audio;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The working music's one decision (<see cref="MusicSwitch"/>; axClaude FR-7.9, axTerminal AT-5.5): it plays while
+/// The working music's one decision (<see cref="MusicSwitch"/>; axChatCloud FR-7.9, axTerminal AT-5.5): it plays while
 /// the option is on, the program runs and works, and each change is one start or one stop.
 /// </summary>
 public sealed class MusicSwitchTests

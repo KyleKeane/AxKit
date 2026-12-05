@@ -32,17 +32,16 @@ captures/
 !tests/fixtures/*.vt
 !tests/fixtures/*.vt.chunks.txt
 
-## AxClaude's own saved files and logs
+## axChatCloud's own saved files and logs (axClaude's, the name it had until 2026-12-05)
 axClaude-*.txt
-# A recording of Claude Code's stream and its index, in the case axClaude names them (docs/axClaude/SPEC.md D34).
+# A recording of Claude Code's stream and its index, in the case axClaude named them (docs/axChatCloud/SPEC.md D34).
 axclaude-*.jsonl
 axclaude-*.jsonl.chunks.txt
 # The same under the app's name since the rename to axChatCloud (2026-12-05); the old patterns stay for what was saved before.
 axchatcloud-*.txt
 axchatcloud-*.jsonl
 axchatcloud-*.jsonl.chunks.txt
-# The NVDA-only scripts of axClaude are named after the app too (tests/nvda-scripts/<app>-<what>.txt, docs/axKit/automation.md).
-!tests/nvda-scripts/axClaude-*.txt
+# The NVDA-only scripts of axChatCloud are named after the app too (tests/nvda-scripts/<app>-<what>.txt, docs/axKit/automation.md).
 !tests/nvda-scripts/axChatCloud-*.txt
 *.log
 

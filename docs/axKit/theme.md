@@ -38,7 +38,7 @@ contrast. The blind user keeps Windows' colours and loses nothing.
 
 - A helper finds the white message field hard to tell from the conversation. In any window: Options, Theme, Edit theme
   file. axJSON opens `theme.json` with every class listed and `system` everywhere. They set `"field.background":
-  "#FFF4C2"`, save, and switch back to axClaude: the field is yellow. Every other window takes it the next time it is
+  "#FFF4C2"`, save, and switch back to axChatCloud: the field is yellow. Every other window takes it the next time it is
   activated or opened.
 - A user with low vision sets `text.background` to `#000000` and `text.foreground` to `#FFFF00` for every editor,
   transcript and notice text, and leaves the rest to Windows.
@@ -106,7 +106,7 @@ What each class paints, in every window, by the control's kind, so that a new ap
 | --- | --- |
 | `window` | the form and every panel behind the controls, and the labels on them (the band over a question's list, the control area's labels) |
 | `text` | every edit control the user reads or writes in: the editors (axDown, axJSON, axPreview), a notice's text, the fields inside notices, axCalc's field, axStart's and axClip's search field |
-| `transcript` | the console views of axClaude and axTerminal (`TranscriptView`), apart from the editors so that a conversation and a document can differ |
+| `transcript` | the console views of axChatCloud and axTerminal (`TranscriptView`), apart from the editors so that a conversation and a document can differ |
 | `list` | every `AxKitList` and the lists in the control area (a question's answers), the item panes, axFile's folder list; the selected row stays Windows' highlight in this version (TH-D5) |
 | `field` | the console windows' message or command field, tinted since 5.2.2 (today's tints become this class's defaults when the theme says `system`, so that nothing changes) |
 | `band` | the header band over that field with its name |

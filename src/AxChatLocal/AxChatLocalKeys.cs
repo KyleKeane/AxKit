@@ -7,9 +7,9 @@ namespace AxChatLocal;
 /// axChatLocal's window-specific keys (SPEC.md CH-8.2; bundle AX-8). A key is changed here and nowhere else: the window's
 /// commands with their menu items and the F1 text read this table. The bundle-wide keys (F1, the palette, the control
 /// keys, find, Ctrl+S, text size) are <c>AxKit.Forms.BundleKeys</c>. The window is the bundle's conversation window,
-/// so its keys are axClaude's wherever they do the same thing (CH-8.2): Enter sends and Escape is the guard in the
+/// so its keys are axChatCloud's wherever they do the same thing (CH-8.2): Enter sends and Escape is the guard in the
 /// field, the places on Alt+1, 2 and 3, Ctrl+I stops the reply as it interrupts Claude, F8 says the details, and the
-/// conversation's letters are axClaude's.
+/// conversation's letters are axChatCloud's.
 /// </summary>
 public static class AxChatLocalKeys
 {
@@ -17,13 +17,13 @@ public static class AxChatLocalKeys
     public const Keys GoToField = ConsoleKeys.GoToField;
     public const Keys GoToConversation = ConsoleKeys.GoToView;
 
-    /// <summary>The newest output marker, from anywhere (axClaude's Latest response).</summary>
+    /// <summary>The newest output marker, from anywhere (axChatCloud's Latest response).</summary>
     public const Keys LatestResponse = ConsoleKeys.Latest;
 
-    /// <summary>Stop the reply (CH-4.5): axClaude's interrupt key, I for interrupt (AX-8.18 rule 2).</summary>
+    /// <summary>Stop the reply (CH-4.5): axChatCloud's interrupt key, I for interrupt (AX-8.18 rule 2).</summary>
     public const Keys Stop = Keys.Control | Keys.I;
 
-    /// <summary>A new conversation on the same connection (CH-4.8), as axClaude's new session.</summary>
+    /// <summary>A new conversation on the same connection (CH-4.8), as axChatCloud's new session.</summary>
     public const Keys NewConversation = Keys.Control | Keys.N;
 
     /// <summary>The model, the tokens and the reply's time, said on demand (CH-4.7): F8, read with details (AX-8.18 rule 5).</summary>
@@ -49,13 +49,13 @@ public static class AxChatLocalKeys
     /// <summary>In the conversation with a selection: copies it and says so; the control's own copy otherwise.</summary>
     public const Keys CopySelection = Keys.Control | Keys.C;
 
-    // The conversation's quick keys: a letter alone, Shift with it for the previous one; axClaude's letters.
+    // The conversation's quick keys: a letter alone, Shift with it for the previous one; axChatCloud's letters.
     public const Keys Heading = Keys.H;
     public const Keys Input = Keys.I;
     public const Keys Response = Keys.O;
     public const Keys ResponseAlso = Keys.R;
 
-    /// <summary>c and Shift+C: the first line of each reply, "ai: …" (axClaude's c for Claude's replies).</summary>
+    /// <summary>c and Shift+C: the first line of each reply, "ai: …" (axChatCloud's c for Claude's replies).</summary>
     public const Keys Reply = Keys.C;
     public const Keys ToolLine = Keys.T;
     public const Keys Paragraph = Keys.P;

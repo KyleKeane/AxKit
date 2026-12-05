@@ -188,7 +188,9 @@ public static class McpBroker
         }
 
         var app = Dispatch.Of(verb);
-        if (Windows().FirstOrDefault(window => string.Equals(window.App, app.Name, StringComparison.OrdinalIgnoreCase)) is not { } target)
+        // By ByName, not the name's letters: a window of the version before the rename to axChatCloud, still open
+        // during the update, says the name it had (AX-1.1a).
+        if (Windows().FirstOrDefault(window => Dispatch.ByName(window.App) == app) is not { } target)
         {
             return new McpResult($"No {app.Name} window is open, and the tool works through one: axkit_open with the app {app.Verb} opens it on the user's own lists; then call {tool} again.", true);
         }
@@ -339,9 +341,9 @@ public static class McpBroker
     /// <summary>
     /// MC-6.5: an app on a path or none, as its own process; the arguments as a list, never through a shell. An app that
     /// starts a program, and axTask on a folder, are asked of the user first (MC-6.5a): in the window that started
-    /// this session's Claude Code (axClaude, axHelp), or the newest axKit window; that window opens the app on a yes.
+    /// this session's Claude Code (axChatCloud, axHelp), or the newest axKit window; that window opens the app on a yes.
     /// Every other app is started by that same window too, where one is open (since 2026-11-27): the broker is a
-    /// child of the AI tool, and what it starts belongs to that tool's processes. Over axClaude's stream Claude Code
+    /// child of the AI tool, and what it starts belongs to that tool's processes. Over axChatCloud's stream Claude Code
     /// and everything under it are ended together when Claude Code is restarted or its window closes
     /// (<c>AxKit.Core.ChildJob</c>, which lets nothing leave), and an axDown opened here went with them, its unsaved
     /// text lost. A window's process is the user's own. With no window open, or one that says it did not start the

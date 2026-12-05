@@ -42,7 +42,7 @@ public static class ClaudeLauncher
     public static string AuthFolder => AutomationEnvironment.Home ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     /// <summary>
-    /// Whether Claude Code is signed in (docs/axClaude/stream-mode.md SM-6.2): true for <c>claude auth status</c>'s exit
+    /// Whether Claude Code is signed in (docs/axChatCloud/stream-mode.md SM-6.2): true for <c>claude auth status</c>'s exit
     /// code 0, false for 1, null when it could not be asked (not started, refused, ended at <paramref name="timeout"/>,
     /// another code). Run in <see cref="AuthFolder"/>, never a project's folder, with the stream's environment. What it
     /// prints names the account: it is never shown, logged or kept, only the exit code is read.
@@ -106,8 +106,8 @@ public static class ClaudeLauncher
     /// <summary>
     /// The current environment without any CLAUDE* variable but <see cref="ClaudeCodeSettings.ConfigDirVariable"/>
     /// (so a nested session is not detected). The pipe of Claude Code's questions over its stream
-    /// (<see cref="Streaming.AskRelay.Variable"/>, docs/axClaude/stream-mode.md SM-7.3): a value this process inherited
-    /// is always taken out, so that a window started from inside another axClaude's session never asks that window, and
+    /// (<see cref="Streaming.AskRelay.Variable"/>, docs/axChatCloud/stream-mode.md SM-7.3): a value this process inherited
+    /// is always taken out, so that a window started from inside another axChatCloud's session never asks that window, and
     /// <paramref name="askPipe"/> is put in when given.
     /// </summary>
     public static Dictionary<string, string> BuildEnvironment(string? askPipe = null)

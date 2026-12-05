@@ -25,4 +25,4 @@ Section 1, step 5: start axGIT on it; the "Not a git repository" notice.
 
 ## Not in a folder
 
-Section 2, from the other windows: open axClaude, axDown or axFile on the scratch repository, then their Show current folder in, axGIT.
+Section 2, from the other windows: open axChatCloud, axDown or axFile on the scratch repository, then their Show current folder in, axGIT.

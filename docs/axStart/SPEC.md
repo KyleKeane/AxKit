@@ -31,7 +31,7 @@ taskbar. It works entirely offline (bundle G6).
 
 ## 3. Scenarios
 
-1. In axClaude, Ctrl+Shift+Space: "axStart window, Search programs, edit, blank". `calc`: NVDA echoes the letters, and
+1. In axChatCloud, Ctrl+Shift+Space: "axStart window, Search programs, edit, blank". `calc`: NVDA echoes the letters, and
    after the typing pauses, "Calculator, 1 of 2". Enter: Calculator starts and is in front; axStart is gone.
 2. Ctrl+Shift+Space, `note`: "Notepad, 1 of 3". Down: "Notepad++, 2 of 3". Down: "OneNote, 3 of 3". Down: the edge
    earcon (AX-7, `Sounds.Edge`), then "OneNote, 3 of 3" again. Backspace twice: "Notepad, 1 of 9" after the pause, the selection back on the first.
@@ -253,7 +253,7 @@ axStart before it changes anything, starts it hidden afterwards, and its removal
 
 - `tests/AxStart.Tests`: the matching and its order over a fixed list of names (starts, word starts, words in any
   order, accents, the start counts, an empty text), the hotkey text both ways and the refused keys, the settings.
-- `docs/axStart/nvda-test-plan.md`: the hotkey from axClaude, File Explorer and the desktop; typing, Up and Down with
+- `docs/axStart/nvda-test-plan.md`: the hotkey from axChatCloud, File Explorer and the desktop; typing, Up and Down with
   the caret kept, Backspace, the edge; Enter on a desktop program and a Store app; Ctrl+Shift+Enter; Escape with text and
   the focus given back; Alt+Tab away; Hotkey… with a free key and a taken one; a program installed while axStart
   runs; Start with Windows across a sign-out; the update in place.

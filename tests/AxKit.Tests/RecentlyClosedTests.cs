@@ -12,11 +12,11 @@ public sealed class RecentlyClosedTests
     {
         IReadOnlyList<ClosedItem> items = [];
         items = RecentlyClosed.Add(items, new("axDown", @"C:\work\a.md"));
-        items = RecentlyClosed.Add(items, new("axClaude", @"C:\work"));
+        items = RecentlyClosed.Add(items, new("axChatCloud", @"C:\work"));
         items = RecentlyClosed.Add(items, new("axDown", @"c:\WORK\A.MD"));
         Assert.Equal([@"c:\WORK\A.MD", @"C:\work"], items.Select(i => i.Path));
 
-        // The same path under another app is another item: a folder axClaude held is not axDown's file.
+        // The same path under another app is another item: a folder axChatCloud held is not axDown's file.
         items = RecentlyClosed.Add(items, new("axDown", @"C:\work"));
         Assert.Equal(3, items.Count);
     }
@@ -59,8 +59,10 @@ public sealed class RecentlyClosedTests
 
     [Theory]
     [InlineData("axDown", @"C:\work\notes.md", @"notes.md, axDown, C:\work\notes.md")]
-    [InlineData("axClaude", @"C:\work\myproject\", @"myproject, axClaude, C:\work\myproject\")]
-    [InlineData("axClaude", @"C:\", @"C:\, axClaude")]
+    [InlineData("axChatCloud", @"C:\work\myproject\", @"myproject, axChatCloud, C:\work\myproject\")]
+    [InlineData("axChatCloud", @"C:\", @"C:\, axChatCloud")]
+    // An entry written before the rename to axChatCloud is said under the app's present name (AX-1.1a).
+    [InlineData("axClaude", @"C:\work\myproject\", @"myproject, axChatCloud, C:\work\myproject\")]
     public void The_title_is_the_name_the_app_and_the_full_path(string app, string path, string title) =>
         Assert.Equal(title, RecentlyClosed.Title(new(app, path)));
 
@@ -83,10 +85,10 @@ public sealed class RecentlyClosedTests
         try
         {
             Assert.Empty(RecentlyClosed.Read(file));
-            Assert.True(RecentlyClosed.Remember(file, "axClaude", @"C:\work"));
+            Assert.True(RecentlyClosed.Remember(file, "axChatCloud", @"C:\work"));
             Assert.True(RecentlyClosed.Remember(file, "axDown", @"C:\work\a.md"));
             var read = RecentlyClosed.Read(file);
-            Assert.Equal(["axDown", "axClaude"], read.Select(i => i.App));
+            Assert.Equal(["axDown", "axChatCloud"], read.Select(i => i.App));
             Assert.Equal(@"C:\work", read[1].Path);
         }
         finally

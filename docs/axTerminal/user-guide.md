@@ -2,7 +2,7 @@
 
 **axTerminal, access layer for your shell.** axTerminal only shows what your shell prints and passes your commands to it; the shell, and every command you type, does the work, with your rights. Before axTerminal first starts each shell (PowerShell, Command Prompt, Git Bash, PowerShell 7, those that come with Windows included) it shows a short reminder with a check box: you confirm that axTerminal is only an access layer and that following the shell's terms is up to you. Help, About, Licence has these reminders and what you agreed to.
 
-axTerminal is a terminal for a blind developer who uses a screen reader: a shell (PowerShell by default) runs in a hidden console, and everything it prints comes into a plain text window, one line at a time, the way axClaude shows Claude Code. You type a command in a field at the bottom, press Enter, and the command and what it printed stand in the text under their own Input and Output lines, so that the keys you know from axClaude find them again. When a command is done you hear it, and whether it failed. It is one of the apps of axKit and shares its installation, updates and the Window, axKit and Help menus with them.
+axTerminal is a terminal for a blind developer who uses a screen reader: a shell (PowerShell by default) runs in a hidden console, and everything it prints comes into a plain text window, one line at a time, the way axChatCloud shows Claude Code. You type a command in a field at the bottom, press Enter, and the command and what it printed stand in the text under their own Input and Output lines, so that the keys you know from axChatCloud find them again. When a command is done you hear it, and whether it failed. It is one of the apps of axKit and shares its installation, updates and the Window, axKit and Help menus with them.
 
 ## What you need
 
@@ -19,7 +19,7 @@ axKit's installer installs axTerminal with the other apps: see the axKit guide (
 - Start menu: `axKit axTerminal`. Press the Windows key and type `axt`.
 - Console: `axTerminal`, or `axterminal C:\src\myproject` to start the shell in that folder.
 - File Explorer: right-click a folder, open `Open with axKit` and choose axTerminal.
-- From axClaude: Session, Show current folder in, axTerminal. From axDown or axJSON: Session, Show current file in, axTerminal (the file's folder). From axGIT: Session, Show current repository in, axTerminal. From axFile: Session, Show current folder in, axTerminal. Each opens a new axTerminal window.
+- From axChatCloud: Session, Show current folder in, axTerminal. From axDown or axJSON: Session, Show current file in, axTerminal (the file's folder). From axGIT: Session, Show current repository in, axTerminal. From axFile: Session, Show current folder in, axTerminal. Each opens a new axTerminal window.
 
 The window opens with the command field focused. When the shell's first prompt appears you hear "Ready" with a short ping. The status bar shows the state on the left (Idle, or Running with the command) and the shell's prompt on the right, which is where you are. The title is the name of the current folder, then axTerminal, the folder's full path and the shell: "work, axTerminal, C:\work, PowerShell". F8 says the current folder, the full path.
 
@@ -99,7 +99,7 @@ Clear transcript (Ctrl+Shift+Delete, the key that clears a history in every axKi
 Each menu with its commands and their keys, as the window lists them:
 
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
-- **Session**: Add a shell; Clear transcript (Ctrl+Shift+Delete); Custom shell; Exit (Alt+F4); Export transcript (Ctrl+S); New session (Ctrl+N); Restart shell (Ctrl+Shift+R); Say current folder (F8); Show current folder in (axClaude, access layer for Claude Code, axFile, axGIT, access layer for Git, File Explorer).
+- **Session**: Add a shell; Clear transcript (Ctrl+Shift+Delete); Custom shell; Exit (Alt+F4); Export transcript (Ctrl+S); New session (Ctrl+N); Restart shell (Ctrl+Shift+R); Say current folder (F8); Show current folder in (axChatCloud, access layer for Claude Code, axFile, axGIT, access layer for Git, File Explorer).
 - **Actions**: Interrupt (Ctrl+I); Recent commands (Alt+Down); Send Escape (Shift+Escape); Send without recording; What is running (F7); Send key (Ctrl+D (end of input), Down, Up).
 - **Navigation**: Command field (Alt+1); Find (Ctrl+F); Find next (F3); Find previous (Shift+F3); Latest output (Alt+3); Next bookmark (K in the terminal); Previous bookmark (Shift+K in the terminal); Terminal (Alt+2).
 - **Context**: Bookmark this line (Ctrl+K, or M in the terminal); Copy the selection (Ctrl+C in the terminal); Copy this line into the command field (Enter in the terminal).

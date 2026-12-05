@@ -12,7 +12,7 @@ your own backups.
 - You may use, study, change and share axKit under the GNU Affero General Public License, version 3 only
   (AGPL-3.0-only), in `LICENSE`. A changed version you share, or let people use over a network, offers its full
   source under the same licence, says it is changed, and has a name of its own.
-- Most of the tools need only Windows. Four are access layers: axClaude, axGIT, axTerminal and axPass only show and
+- Most of the tools need only Windows. Four are access layers: axChatCloud, axGIT, axTerminal and axPass only show and
   pass on the work of a program you install yourself, under that program's own terms. The reminders below say, tool
   by tool, what axKit does, what the other program does, and what is yours.
 - My copies are the ones on <https://github.com/KyleKeane/AxKit/releases>.
@@ -78,7 +78,7 @@ the author.
 ### e. No rights to the names and icons
 
 This licence grants no right under trademark law, or any other right, to use the name "axKit", the names of its apps
-(axClaude, axDown, axJSON, axGIT, axTerminal, axFile, axMedia, axPreview, axStart, axProcess, axTask, axPass, axCalc,
+(axChatCloud, axDown, axJSON, axGIT, axTerminal, axFile, axMedia, axPreview, axStart, axProcess, axTask, axPass, axCalc,
 axClip and the names of any later app), their icons, or any name or icon confusingly similar to them, other than to
 say truthfully where a modified version comes from. A modified version that is distributed, or offered to users over
 a network, must use a different name and different icons.
@@ -144,7 +144,7 @@ does the work, under its maker's terms, and reaches the network itself, as it wo
 your computer and talks to it there, never over the network. Each needs that program installed by you; axKit does not
 include it.
 
-- **axClaude, access layer for Claude Code** works through **Claude Code**, Anthropic's program, and through it **Anthropic's service**, under your
+- **axChatCloud, access layer for Claude Code** works through **Claude Code**, Anthropic's program, and through it **Anthropic's service**, under your
   own Anthropic account.
   - axKit: starts Claude Code in your folder, shows what it prints, and passes on what you type and answer. It keeps
     no copy of your conversation, except a recording you turn on yourself (Options, Developer).

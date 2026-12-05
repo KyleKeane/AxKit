@@ -22,7 +22,7 @@ public enum BackgroundSound
 }
 
 /// <summary>
-/// The rules of axClaude's signals for background work (SPEC.md FR-7.10, the user's decisions of 2026-11-15): the one
+/// The rules of axChatCloud's signals for background work (SPEC.md FR-7.10, the user's decisions of 2026-11-15): the one
 /// number from what the model shows, the words of the status bar, which sound a change gets, the lines spoken when the
 /// user asks for them, and the answer to "What runs in the background"; when the recurring chords play is
 /// <see cref="BackgroundChords"/>. Pure: the window only wires it to the model, the sounds and the settings. The texts

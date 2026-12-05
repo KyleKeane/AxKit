@@ -69,7 +69,7 @@ where they differ from this section, they hold (MC-6.7 and MC-7.7 name what was 
   - **change**: a command that changes the app's own state or a file the user opened in it (save, rename, stage, add to
     the queue, a field of an axTask item).
   - **act**: a command that acts outside the window: delete, move, run in axTerminal, send a message to Claude in
-    axClaude, push, start a program, install, update.
+    axChatCloud, push, start a program, install, update.
 - MC-3.2 **Tools are commands.** Every command of a window's command list (`app-kit.md`) is one tool, named
   `<app>.<command>` from its menu name ("axfile.delete", "axgit.commit"), with its scope from the command's own mark,
   its arguments typed (a path, a name, a text), its description from its help text. `tools/list` lists only the tools
@@ -258,7 +258,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   `...-run<mark>-<random>`, the mark twelve hex digits of the run's folder (`AppPaths.RunMark`, the same as its
   mutexes'), and a broker lists only the pipes of its own kind (`McpPipeName.SameKind`): the user's broker the user's
   windows, a run's broker that run's (2026-11-12: a run's broker had knocked on the user's own windows). A window's id is the pipe's random part either way. A window put away by
-  its own close and running on (axClaude's `--hide-on-close`, axHelp's conversation while hidden; `AxKitForm.PutAway`,
+  its own close and running on (axChatCloud's `--hide-on-close`, axHelp's conversation while hidden; `AxKitForm.PutAway`,
   2026-11-15) answers every request, the broker's `hello` included, with "This window is hidden", so `axkit_windows`
   leaves it out and nothing reads or runs anything in it until its user brings it back. So does every window that
   is not shown (2026-11-27; `McpChannel.HiddenWindow`, "This window is hidden until its user brings it up. Nothing
@@ -330,7 +330,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   status bar, the notice shown and its text, the focused control and its value, a secret field as "protected"),
   `axkit_window_list` (the focused list's items, or the window's first list), `axkit_window_text` (the window's
   main text, at most 1 MB: the focused text, or the window's first visible text of several lines when the focus is in
-  none; in a console window, axClaude's and axTerminal's, its view, the conversation or the terminal, wherever the
+  none; in a console window, axChatCloud's and axTerminal's, its view, the conversation or the terminal, wherever the
   focus is, with the text field the focus is in named beside it, its name and caret line and never its text; until
   2026-11-15 the focused field came first there too, so the tool read the empty message field and never the
   conversation; each kind of window says its main text, `AxKitForm.McpMainText`; a secret field "protected"), `axkit_window_commands` (the window's command list: label, key,
@@ -362,7 +362,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   starts it where there is one (2026-11-27; the window that started this session's Claude Code first, else the
   newest, as for the question of MC-6.5a: the broker's request `start`, `AxKitForm.McpStartApp`, which checks the
   arguments again and refuses an app that is asked first), so that the new window belongs to the user's desktop and
-  not to the AI tool's processes: the broker is a child of the AI tool, and over axClaude's stream everything under
+  not to the AI tool's processes: the broker is a child of the AI tool, and over axChatCloud's stream everything under
   Claude Code is ended together when Claude Code is restarted or its window closes (`ChildJob`, which lets nothing
   leave it), so that an axDown the broker had started went with them, its unsaved text lost. With no window open, or
   one that says it did not start the app and will not, the broker starts the app itself, through ShellExecute on the
@@ -376,19 +376,19 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   no answer came to a request that went, nobody starts it again, and the client is told "whether the app opened is
   not known: look at axkit_windows before you ask again". Until then both sides waited ten seconds and every answer
   that was no yes counted as a refusal, so a window that was busy for ten seconds and the broker each started the
-  app. What remains: with axClaude's window put away and no other axKit
+  app. What remains: with axChatCloud's window put away and no other axKit
   window open, an app opened over the stream is still one of Claude Code's processes and ends with it.
 - MC-6.5a **Asked first** (the maintainer's choice of 2026-11-24, "Yes, asked each time", after Claude, refused axTask
   on the management folder, wrote list files directly). An app that runs a program (`App.RunsAProgram` in
-  `Dispatch.Apps`: every access layer, since the lock-down of 2026-12-03, point 7; axClaude and axTerminal alone until
+  `Dispatch.Apps`: every access layer, since the lock-down of 2026-12-03, point 7; axChatCloud and axTerminal alone until
   then) on a folder or none, and any app on a path a tool gave (point 5; axTask on a folder alone until then)
   (`McpTools.AsksFirst`), are not started by the broker (axChatLocal was asked first from 2026-11-30, since it
   may start llama.cpp's server on its kept connection; since 2026-12-03 it is a sensitive app, never opened by a tool,
   and `RunsAProgram` still marks the items that open it act). It sends the checked arguments to the window whose
-  process started this session's Claude Code (axClaude, axHelp; found among the processes above the broker), or else the newest
+  process started this session's Claude Code (axChatCloud, axHelp; found among the processes above the broker), or else the newest
   axKit window, and that window checks them again and asks (`AxKitForm.McpAskToOpen`): the notice "Open axTask?" whose
   text starts with the AI caution (`AiCaution.OpenAsked`), then "Claude asks to open axTask on <folder>. This makes it
-  the folder axTask works in: ..." (`McpTools.OpenMeans`; for axClaude, Claude Code starting there, for axTerminal a
+  the folder axTask works in: ..." (`McpTools.OpenMeans`; for axChatCloud, Claude Code starting there, for axTerminal a
   shell; the folder with its hidden and reordering characters made visible, `McpTools.OpenWhere`, 2026-11-27), the
   buttons No, first, the default and Escape, and Open, which starts the app as the Window menu does. No
   says "axTask not opened". The client's answer is at once: "The user is asked in this <app> window whether to open
@@ -421,8 +421,8 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   own log says each time it gives a start up (the request never taken up by its thread; taken up and not ended in
   time), and the broker counts a request as sent to a window only once its line has gone to the pipe. A client
   that asks again at once after "not known" can still start the app a second time: the priorities list has it.
-- MC-6.8 **Added to Claude Code**: Claude Code found where axClaude finds it (`AxKit.Core/ClaudeCodeProgram`, one
-  search for both since 2026-11-09, axClaude FR-1.2: `claude.exe` or `claude.cmd` in every PATH folder, then its
+- MC-6.8 **Added to Claude Code**: Claude Code found where axChatCloud finds it (`AxKit.Core/ClaudeCodeProgram`, one
+  search for both since 2026-11-09, axChatCloud FR-1.2: `claude.exe` or `claude.cmd` in every PATH folder, then its
   installer's `%USERPROFILE%\.local\bin\claude.exe`, then npm's `%APPDATA%\npm\claude.cmd`; a `.cmd` runs through
   cmd.exe by FR-1.2's rule, every argument quoted, and a path holding a percent sign, an exclamation mark or a double
   quote is refused with the sentence that names it, shown as Claude Code's error line is); run without a window, off the window's
@@ -431,12 +431,12 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   The result is said: "axKit is added to Claude Code: a new Claude session can use it", or Claude Code's own error
   line. Never in a test run, which must not touch the user's Claude Code settings. The entry this writes is the
   top-level `mcpServers` of Claude Code's own file of the user's (`.claude.json` in the profile, or in
-  `CLAUDE_CONFIG_DIR`); since 2026-11-26 every axClaude window reads that file at each start of Claude Code, read
+  `CLAUDE_CONFIG_DIR`); since 2026-11-26 every axChatCloud window reads that file at each start of Claude Code, read
   only, to know whether the entry is there (`McpClaudeCode.UserFile`, `NamesServer`; MC-6.9), and logs only that it
   was found.
 - MC-6.9 **Given to every conversation by itself** (2026-11-15 for axHelp's conversation, `docs/axHelp/SPEC.md`
-  HE-2.8, HE-D10, then by the option `--ai-tools`; every axClaude window since 2026-11-26, the option accepted and
-  changing nothing). Every axClaude window (axClaude FR-9.7) gives its Claude Code this very
+  HE-2.8, HE-D10, then by the option `--ai-tools`; every axChatCloud window since 2026-11-26, the option accepted and
+  changing nothing). Every axChatCloud window (axChatCloud FR-9.7) gives its Claude Code this very
   `AxKit.exe` as the server `axkit` at every start, **only while any standard app's read of axKit Tools is on**
   (`McpAccess.AnyRead`; until 2026-12-03 while Let AI tools read and open axKit was on), and not
   when the user's own Claude Code configuration names `axkit` already (MC-6.8: that entry gives the same tools, and
@@ -519,10 +519,10 @@ when he works himself: every door below passes his own work unchanged, and the t
   - *A program's question is the user's*: an answer to what a program under an access layer asks the user (Claude
     Code's permission request, a plan, a question of Claude's own, and the no of an interrupt on one) is refused in
     every run through the tools, allowed or not: "Not done: what a program asks the user is answered by the user,
-    never through axKit Tools." (`ToolDoor.QuestionCheck`, at the head of axClaude's `StreamAnswer` and
+    never through axKit Tools." (`ToolDoor.QuestionCheck`, at the head of axChatCloud's `StreamAnswer` and
     `StreamAnswered`; the second look at c48220bd, L1; and, while Claude Code waits on a question, at the head of
     `SendAnswer`, `SendEscape`, `Interrupt` and `SendInput`; the look at 6da8155d, L6.) Since
-    round 2 the program's question counts for the gate as the window asking (`AxKitForm.ProgramAsks`, axClaude's:
+    round 2 the program's question counts for the gate as the window asking (`AxKitForm.ProgramAsks`, axChatCloud's:
     a question the model read; axTerminal's: while a command runs, its
     cursor row ends like a question, by the heuristic of AT-5.4's "Asks:", a colon, a question mark, a closing bracket
     or parenthesis, whatever the setting that says it and without its two quiet seconds; a heuristic: a prompt that
@@ -583,7 +583,7 @@ when he works himself: every door below passes his own work unchanged, and the t
     destination, before anything is written. It is asked by every open of a run through the tools, allowed or not (`ToolDoor.PathCheck`,
     at the shared places: an app started on a path, `WindowMenu.StartKept` through `ToolDoor.AppStart`, which covers
     axFile's Preview, Open with axKit apps, Play folder and a new window; a folder shown or read in axFile, which
-    covers Enter, Right, Go to folder, Open recent folder, the Favorites and Up; axTerminal's and axClaude's Open
+    covers Enter, Right, Go to folder, Open recent folder, the Favorites and Up; axTerminal's and axChatCloud's Open
     recent folder, as its "in new window" route; Enter on a file and Open with,
     Properties and the Windows menu; a navigator entering a list on the disk; an editor's or the viewer's file read;
     a folder shown in File Explorer; an address that is not a web page), by every write (above), and by the gate,
@@ -650,7 +650,7 @@ when he works himself: every door below passes his own work unchanged, and the t
   any switch of axKit Tools.
 - MC-7.3 **What it never does**: it never answers a question for the user. While the window shows a notice (a
   question, an error, the palette) or a Windows dialog, every run is refused ("The window shows the user a
-  notice, <title>: commands run once the user has answered it, and AI tools never answer it"), and so while the list of an act command's question (below) waits for the user's answer, over the window or in its place at the bottom, which the gate takes for a notice (`AxKitForm.McpGateState`, 2026-11-27: until then further runs went on in the window under the question; "The window asks the user about a command an AI tool asked to run: commands run once the user has answered it, and AI tools never answer it", `McpRun.RequestWaits`; axClaude's own line of offers, which shows such a request in its control area by its own code, reports its list the same way, `AxKitForm.OfferedRequestShownIn`, since the review of that day), and while the window's key test runs (bundle AX-8.12, 2026-11-15: the user is trying keys and nothing is carried out, "The window is in its key test: ... Commands run once the user has ended it"; Test a key itself is act, so it is asked of the user); a command that asks
+  notice, <title>: commands run once the user has answered it, and AI tools never answer it"), and so while the list of an act command's question (below) waits for the user's answer, over the window or in its place at the bottom, which the gate takes for a notice (`AxKitForm.McpGateState`, 2026-11-27: until then further runs went on in the window under the question; "The window asks the user about a command an AI tool asked to run: commands run once the user has answered it, and AI tools never answer it", `McpRun.RequestWaits`; axChatCloud's own line of offers, which shows such a request in its control area by its own code, reports its list the same way, `AxKitForm.OfferedRequestShownIn`, since the review of that day), and while the window's key test runs (bundle AX-8.12, 2026-11-15: the user is trying keys and nothing is carried out, "The window is in its key test: ... Commands run once the user has ended it"; Test a key itself is act, so it is asked of the user); a command that asks
   (delete, discard, close with changes, New folder's name) shows its question as for the user and the answer says the
   window asks it. A command marked **act** (app-kit's mark, MC-3.1: it deletes, moves, sends, starts or ends
   something outside the window) is asked of the user first, in the window (the user's decision of 2026-11-13). It is a
@@ -667,8 +667,8 @@ when he works himself: every door below passes his own work unchanged, and the t
   allow it with care and only knowing what the command will do, that allowing it is the user's own act, and that
   axKit does not know why it is asked; where the question is a notice, the notice's text holds `AiCaution.Request`
   too. Where the list shows: a window with a section worth keeping in view shows it at the
-  bottom, the section still there to read (axClaude and axTerminal in the message field's place, with the
-  conversation above; the editors under the text; in axClaude it joins the window's line of offers, without
+  bottom, the section still there to read (axChatCloud and axTerminal in the message field's place, with the
+  conversation above; the editors under the text; in axChatCloud it joins the window's line of offers, without
   waiting for Claude's turn to end, since nothing is sent to Claude Code); every other window shows the same list over
   the whole window, its sections hidden as for a notice (`AxKitForm.ShowOfferedRequest`). Only when that place is
   taken (a Go to line field, a list of the window's own, three offers waiting) is it a notice, "Command offer: Claude
@@ -738,7 +738,7 @@ when he works himself: every door below passes his own work unchanged, and the t
   it." A read is answered as before, and a command that asks is asked in its window as before (the chime and the
   taskbar's flash). What it costs: an assistant that works from a plain terminal, or from any program that is not an
   axKit window, has every change refused while that program is in front, a typed tool's add, a field's focus and a
-  drafted report included; it works from axClaude, or while the user sits in any axKit window. The window in front
+  drafted report included; it works from axChatCloud, or while the user sits in any axKit window. The window in front
   is Windows' foreground window (`BundleWindows.InFront`); on a test run's hidden desktop, which has none of its own,
   the run's window highest in Z order stands for it, in a test run only (`tests/scripts/mcp/14-said-in-front.txt`).
 - MC-7.3a **The question shows what will happen** (the lock-down, round 2, point 1): a command that sends text or a
@@ -748,8 +748,8 @@ when he works himself: every door below passes his own work unchanged, and the t
   "1 line: git status", "2 lines, line 1: git status; line 2: exit", an empty line of several "line 2 empty", and a
   line's own "; line " written with its semicolon spelled out, so that it never reads as the break before the next
   line; "an empty line" when the field is empty (the closing look at d24044ba, L1). It is: the field's exact text for
-  axClaude's Send message, axTerminal's Send without recording and axChatLocal's Send the message; the key for
-  axTerminal's Interrupt, Send Escape and Send key items; for axClaude's Interrupt and Next permission mode the
+  axChatCloud's Send message, axTerminal's Send without recording and axChatLocal's Send the message; the key for
+  axTerminal's Interrupt, Send Escape and Send key items; for axChatCloud's Interrupt and Next permission mode the
   request that goes over Claude Code's stream, the next mode named in Claude Code's words ("a request that moves
   Claude Code to its next permission mode, accept edits on"); the slash command of
   Choose the model and Choose the effort; the tool and every argument, as the JSON that goes, for axMCP's Call; for
@@ -797,7 +797,7 @@ when he works himself: every door below passes his own work unchanged, and the t
   a command that asks for one (Find, Find first, Go to line, a filter, a name). The command runs as before; the field
   it then opens, a notice's field or a field in the window's control area, gets the text and its main button or Enter
   is pressed, as the user would (`AxKitForm.FillForMcp`). Only a field the run's own click opened is filled: a field
-  that was already asking the user something (axClaude's question) never is, and a notice only when it is the very
+  that was already asking the user something (axChatCloud's question) never is, and a notice only when it is the very
   notice the click showed, recorded as it was shown, on the pass after the posted messages too (the sixth review of
   2026-11-27, L3, `Notice.ShownForRun`: until the fifth review any notice that stood on that pass was filled, and
   until the sixth one that was not shown before the click, which could be one that came by itself in between); a
@@ -811,7 +811,7 @@ when he works himself: every door below passes his own work unchanged, and the t
   each judged as MC-7.0 says, the text made the path the command opens (since the second look at c48220bd, M1, a
   name in Go to folder is the folder shown's) and refused where it opens, and the path, not the text, filled after the
   user's yes;
-  those that set a kept setting: axClaude's words that keep a reply line silent, the name of axFile's Add a program,
+  those that set a kept setting: axChatCloud's words that keep a reply line silent, the name of axFile's Add a program,
   and a hotkey's capture, which a typed text never sets. Not among them: AI help's question, in the axKit menu, which
   is withheld whole, and axMCP's address of a resource to read, asked by Enter, a key with no menu item);
   the palette, whose answer chose a second command, is withheld (MC-7.1). A hidden field (a password) is never filled. A list or a field that a command run for an AI tool put into a

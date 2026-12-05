@@ -19,7 +19,7 @@ public sealed class KeyTests
         {
             ["axDown"] = AxDown.AxDownKeys.All,
             ["axJSON"] = AxJSON.AxJSONKeys.All,
-            ["axClaude"] = AxChatCloud.AxChatCloudKeys.All,
+            ["axChatCloud"] = AxChatCloud.AxChatCloudKeys.All,
             ["axGIT"] = AxGit.AxGitKeys.All,
             ["axTerminal"] = AxTerminal.AxTerminalKeys.All,
             ["axFile"] = AxFile.AxFileKeys.All,
@@ -245,7 +245,7 @@ public sealed class KeyTests
     {
         ["axDown"] = AxDown.HelpText.Shortcuts,
         ["axJSON"] = AxJSON.HelpText.Shortcuts,
-        ["axClaude"] = AxChatCloud.HelpText.Shortcuts,
+        ["axChatCloud"] = AxChatCloud.HelpText.Shortcuts,
         ["axGIT"] = AxGit.HelpText.Shortcuts,
         ["axTerminal"] = AxTerminal.HelpText.Shortcuts,
         ["axFile"] = AxFile.HelpText.Shortcuts,
@@ -313,7 +313,7 @@ public sealed class KeyTests
             // The key moves of 2026-11-26 (AX-8.18): F8 read with details and F12 go to, each a window's own; Ctrl+Delete
             // clears the filter or axCalc's field; Ctrl+G, Ctrl+Shift+F, H, Q, T and W and Shift+Escape (only axTerminal's Send Escape now) left the list with them, and Ctrl+W with the consolidations of the same day.
             // The section keys moved from Ctrl+Up and Ctrl+Down to Ctrl+Shift+Up and Ctrl+Shift+Down on 2026-11-30 (AX-8.19), axMedia's named for its queue.
-            // Ctrl+Shift+Enter left the list on 2026-12-04 with axClaude's Send queued messages now, a key of the screen's.
+            // Ctrl+Shift+Enter left the list on 2026-12-04 with axChatCloud's Send queued messages now, a key of the screen's.
             "Alt+1", "Alt+2", "Alt+3", "Alt+Down", "Alt+Up", "Ctrl+Delete", "Ctrl+Shift+Down", "Ctrl+H", "F8", "F12", "Ctrl+J", "Ctrl+M", "Ctrl+Shift+N", "Ctrl+Shift+Up", "F2", "Left", "Right",
             // Tab and Shift+Tab left this list on 2026-11-22: they went round axProcess's three views until it became a navigator.
             "Apps", "Backspace", "Ctrl+1", "Ctrl+B", "Ctrl+2", "Ctrl+3", "Ctrl+4", "Ctrl+5", "Ctrl+6", "Ctrl+C", "Ctrl+D", "Ctrl+E", "Ctrl+I", "Ctrl+K", "Ctrl+L",
@@ -323,8 +323,8 @@ public sealed class KeyTests
             "Ctrl+N", "Ctrl+O", "Ctrl+P", "Ctrl+Q", "Ctrl+R", "Ctrl+Shift+C", "Ctrl+Shift+I",
             "Ctrl+Shift+K", "Ctrl+Shift+L", "Ctrl+Shift+R", "Ctrl+Shift+S", "Ctrl+T",
             "Ctrl+Z", "Delete", "Down", "Enter", "Escape", "F5", "O", "Shift+Enter", "Shift+F10", "Space", "Up",
-            // axChatLocal's conversation (2026-11-30): c goes to a reply's first line as axClaude's goes to Claude's. D left
-            // the list on 2026-12-04, when axClaude's d, a turn's summary on Claude Code's screen, went with the screen.
+            // axChatLocal's conversation (2026-11-30): c goes to a reply's first line as axChatCloud's goes to Claude's. D left
+            // the list on 2026-12-04, when axChatCloud's d, a turn's summary on Claude Code's screen, went with the screen.
             "C",
             // axDown's moves (batch K2, 2026-11-30, AX-8.18's Alt rule): Alt with Page Up and Down moves the line to its
             // section's edge as a list's moves an item to its section's (K3); axJSON's Alt+Right and Alt+Left, a value's

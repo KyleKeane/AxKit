@@ -115,7 +115,7 @@ public sealed class MenuTests
 
     /// <summary>
     /// A bar is never deeper than its menu, a submenu and an item (AX-9.1, 2026-11-11, the user's rule: Window, New
-    /// window, axClaude is the deepest). <c>MenuShape.TooDeep</c> names every item past that, and the window base logs
+    /// window, axChatCloud is the deepest). <c>MenuShape.TooDeep</c> names every item past that, and the window base logs
     /// them as it places a bar; here the rule itself, on a bar of each shape.
     /// </summary>
     [Fact]

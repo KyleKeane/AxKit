@@ -5,7 +5,7 @@ using AxKit.Core.Audio;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The app's sounds (axClaude FR-7.3, FR-7.8, FR-7.9), played through winmm wave-out devices that are opened at the
+/// The app's sounds (axChatCloud FR-7.3, FR-7.8, FR-7.9), played through winmm wave-out devices that are opened at the
 /// first sound and stay open for the life of the process (D31). Every sound is generated once, pinned and prepared
 /// for its device; playing it is a single <c>waveOutWrite</c>, which queues the buffer behind whatever is playing. A
 /// chime clears the queue first, so it is never delayed and a tick never cuts it short. A tick is dropped while its
@@ -239,7 +239,7 @@ internal static class Sounds
 
     // The three sounds of a plain key in a text's navigation mode (AX-8.13), all chosen by the maintainer by ear on
     // 2026-11-16 from a script that played candidates. A high glassy tick, a pure 3800 Hz of 6 ms: the key was taken
-    // as a command; over before NVDA speaks, and unlike axClaude's line tick, which the first click (2200 Hz with
+    // as a command; over before NVDA speaks, and unlike axChatCloud's line tick, which the first click (2200 Hz with
     // noise) resembled. A buzzy 150 Hz tone of 110 ms: the command ran and there was nothing of its kind to go to. A
     // wooden bonk of 70 ms, falling from 420 Hz: the key has no command at all ("more deadpan and bonk like" than the
     // blips heard first). The candidates heard and kept for later are in docs/axKit/earcons.md, "Candidates kept".
@@ -262,17 +262,17 @@ internal static class Sounds
     private static readonly Sound TextOpenTone = new(Own("text-open", OpeningSounds.Text()));
 
     // G5, C6 up to a held E6, and once more: longer and louder than the chimes, so that Claude finishing or asking is
-    // heard from another window, where the done chime was missed (axClaude FR-7.3).
+    // heard from another window, where the done chime was missed (axChatCloud FR-7.3).
     private static readonly Sound AlertChime = new(Own("alert", WaveTone.Notes(0.6, (783.99, 100), (1046.5, 100), (1318.5, 300), (0, 200), (783.99, 100), (1046.5, 100), (1318.5, 500))));
 
     // A pad of four slow chords with a soft high ping in each, 14 s that loop without a seam while Claude works
-    // (axClaude FR-7.9; AmbientSounds.WorkingMusic, the one place it is made; asked 2026-11-15: gentler, like the lift
+    // (axChatCloud FR-7.9; AmbientSounds.WorkingMusic, the one place it is made; asked 2026-11-15: gentler, like the lift
     // of a building of the future). On a device of its own. Before it: sixteen soft plucked notes, an arpeggio at
     // 500 ms a note (WaveTone.Plucks), and before that a version at half the chimes' peak with a music-box ring,
     // which was too much over NVDA's speech.
     private static readonly Sound WorkingMusic = new(Own("working-music", AmbientSounds.WorkingMusic()), loops: true);
 
-    // The sounds of work in the background (axClaude FR-7.10, asked 2026-11-15): a start and an end are events,
+    // The sounds of work in the background (axChatCloud FR-7.10, asked 2026-11-15): a start and an end are events,
     // punctuation, three quick bell notes with a sparkle; what arrives rises, what leaves falls (his rule). The
     // recurring sound is a slow soft chord with a long tail, one of the working music's four at random, with a tone
     // more for each thing running. All were chosen by the user by ear (2026-11-15); each is one method of AxKit.Core's
@@ -305,8 +305,8 @@ internal static class Sounds
     private static bool _musicWanted;
 
     /// <summary>
-    /// No sound at all while set: the process's one window is put away, hidden and running on (axClaude's window that
-    /// hides on closing, docs/axClaude/SPEC.md FR-9.6), and a hidden window makes no sound. A sound asked for meanwhile
+    /// No sound at all while set: the process's one window is put away, hidden and running on (axChatCloud's window that
+    /// hides on closing, docs/axChatCloud/SPEC.md FR-9.6), and a hidden window makes no sound. A sound asked for meanwhile
     /// is neither played nor recorded; the working music stops, and starts again when the mute ends while it is
     /// still wanted.
     /// </summary>
@@ -370,7 +370,7 @@ internal static class Sounds
     /// <summary>Three falling notes ending on a long one: the turn is done.</summary>
     public static void Done() => Play("Done", () => Chimes.Play(DoneChime, replace: true));
 
-    /// <summary>The Done chime through the mute: for a window put away whose one switch says a turn's end is still heard (axClaude FR-9.6, <c>DoneChimeWhilePutAway</c>, off).</summary>
+    /// <summary>The Done chime through the mute: for a window put away whose one switch says a turn's end is still heard (axChatCloud FR-9.6, <c>DoneChimeWhilePutAway</c>, off).</summary>
     public static void DoneWhileMuted()
     {
         Played?.Invoke("Done");
@@ -422,7 +422,7 @@ internal static class Sounds
     /// <summary>A longer, louder call, three rising notes to a held one and again: Claude is done or asks while the window is in the background.</summary>
     public static void Alert() => Play("Alert", () => Chimes.Play(AlertChime, replace: true));
 
-    /// <summary>Three quick bell notes up, with a sparkle: work started in the background (axClaude FR-7.10). Behind whatever plays, never cutting a chime.</summary>
+    /// <summary>Three quick bell notes up, with a sparkle: work started in the background (axChatCloud FR-7.10). Behind whatever plays, never cutting a chime.</summary>
     public static void BackgroundStart() => Play("BackgroundStart", () => Chimes.Play(BackgroundStartTone, replace: false));
 
     /// <summary>The same three notes down: work in the background ended.</summary>
@@ -432,7 +432,7 @@ internal static class Sounds
     /// One chord of the recurring sound while work runs in the background: <paramref name="chord"/> of
     /// <see cref="AmbientSounds.ChordNames"/>, with a tone more for each of <paramref name="things"/> running, five at
     /// most; nothing for none. On its own device, so it sounds with the chimes, the ticks and the music and delays
-    /// none of them; the caller (axClaude's <c>BackgroundChords</c>) starts one only after the last has ended. The
+    /// none of them; the caller (axChatCloud's <c>BackgroundChords</c>) starts one only after the last has ended. The
     /// first time a chord is asked for, it is made off the UI thread and played as soon as it is ready, a few tens
     /// of milliseconds later; from then on it is kept. Recorded as "BackgroundChord 2", by the number of things.
     /// </summary>
@@ -495,7 +495,7 @@ internal static class Sounds
         }
     }
 
-    /// <summary>Starts the soft pad loop that plays while Claude works (axClaude FR-7.9); nothing while it plays already.</summary>
+    /// <summary>Starts the soft pad loop that plays while Claude works (axChatCloud FR-7.9); nothing while it plays already.</summary>
     public static void StartMusic()
     {
         _musicWanted = true;

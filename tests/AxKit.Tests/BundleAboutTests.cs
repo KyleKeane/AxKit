@@ -41,8 +41,8 @@ public sealed class BundleAboutTests
             "Deleting consent.json in " + Path.GetDirectoryName(AppPaths.ConsentFile) + " forgets every agreement at once: each program's first connection, each update's terms, the reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working folder, so that each is asked again.\n",
             BundleAbout.LicenceWithAgreements([]));
         Assert.Contains("Nothing yet.", BundleAbout.LicenceWithAgreements([]));
-        var text = BundleAbout.LicenceWithAgreements([new ConsentRecord("axClaude", "Claude Code", "4.0.0", new DateTime(2026, 10, 31))]);
-        Assert.Contains("- axClaude, Claude Code, 31 October 2026, axKit 4.0.0", text);
+        var text = BundleAbout.LicenceWithAgreements([new ConsentRecord(Consent.ChatCloudApp, "Claude Code", "4.0.0", new DateTime(2026, 10, 31))]);
+        Assert.Contains("- axChatCloud, Claude Code, 31 October 2026, axKit 4.0.0", text);
     }
 
     /// <summary>

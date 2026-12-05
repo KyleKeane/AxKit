@@ -59,10 +59,10 @@ pieces below. Learn a piece once and it works the same wherever it appears.
 
 ### The conversation window
 
-- What: For something you talk to in turns: what was said above, and under it the field, or the choice that stands in its place. Over a program in a console (axClaude, axTerminal) the window is the console window, which adds the program to this shape.
+- What: For something you talk to in turns: what was said above, and under it the field, or the choice that stands in its place. Over a program in a console (axChatCloud, axTerminal) the window is the console window, which adds the program to this shape.
 - Made of: the text to read; the field; the choice in the field's place.
 - Moving: Tab and the other pane keys switch between the text and the field. Escape in the text goes to the field. Enter on a line of the text takes it into the field.
-- Apps on it: axCalc, axTerminal, axClaude, axChatLocal.
+- Apps on it: axCalc, axTerminal, axChatCloud, axChatLocal.
 - The code: `ConversationForm`, `src/AxKit.Forms/ConversationForm.cs`.
 - Over a program in a console: `ConsoleForm`, which derives from it.
 
@@ -111,7 +111,7 @@ pieces below. Learn a piece once and it works the same wherever it appears.
 | axTerminal | conversation | conversation |  |
 | axGIT | navigator | navigator | Three lists of the repository, read through git off the UI thread, with a text as second pane; it starts inside Changes. |
 | axPass | navigator | navigator |  |
-| axClaude | conversation | conversation |  |
+| axChatCloud | conversation | conversation |  |
 | axMCP | navigator | navigator |  |
 | axHelp | hotkey | hotkey | A text and no list. |
 | axChatLocal | conversation | conversation |  |

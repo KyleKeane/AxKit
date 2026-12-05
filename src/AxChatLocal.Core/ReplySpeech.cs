@@ -4,7 +4,7 @@ using AxKit.Core.Transcript;
 namespace AxChatLocal.Core;
 
 /// <summary>
-/// The reply spoken a sentence at a time as it arrives (SPEC.md CH-4.4): its plain lines joined as axClaude joins a
+/// The reply spoken a sentence at a time as it arrives (SPEC.md CH-4.4): its plain lines joined as axChatCloud joins a
 /// reply's lines (<see cref="Utterance"/>: a line that ends without a pause of its own gets a full stop), and of that
 /// text the part not yet said up to its last finished sentence: a full stop, a question or an exclamation mark or an
 /// ellipsis followed by a space, which the end of every finished line also gives. The last line, still being written,

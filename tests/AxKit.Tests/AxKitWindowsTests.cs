@@ -5,11 +5,14 @@ namespace AxKit.Tests;
 /// <summary>The window lists of the axKit menu (docs/axKit/SPEC.md AX-9): the app from a title, Open windows and each app's windows from the Z order, and the labels.</summary>
 public sealed class AxKitWindowsTests
 {
-    /// <summary>In Z order, the most recently used first; handle 3 is the bundle's own message box, no app's window.</summary>
+    /// <summary>
+    /// In Z order, the most recently used first; handle 3 is the bundle's own message box, no app's window. Handle 4 is a
+    /// window of the version before the rename to axChatCloud, still open during the update: its title says axClaude.
+    /// </summary>
     private static readonly IReadOnlyList<AxKitWindow> Windows =
     [
         new(1, "notes.md, axDown, *C:\\work\\notes.md"),
-        new(2, "my - project, axClaude, C:\\my - project"),
+        new(2, "my - project, axChatCloud, C:\\my - project"),
         new(3, "axKit"),
         new(4, "axClaude"),
         new(5, "Untitled, axDown"),
@@ -19,7 +22,9 @@ public sealed class AxKitWindowsTests
     [InlineData("notes.md, axDown, C:\\work\\notes.md", "axDown")]
     [InlineData("notes.md, axDown, *C:\\work\\notes.md", "axDown")]
     [InlineData("music, axFile, C:\\work\\music", "axFile")]
-    [InlineData("axClaude", "axClaude")]
+    [InlineData("axChatCloud", "axChatCloud")]
+    [InlineData("myproject, axChatCloud, C:\\src\\myproject", "axChatCloud")]
+    // An older window's title names the app by the name it had (AX-1.1a): still found as an app's.
     [InlineData("myproject, axClaude, C:\\src\\myproject", "axClaude")]
     [InlineData("Smith, John.docx, axDown, C:\\letters\\Smith, John.docx", "axDown")]
     [InlineData("axDown, axFile, C:\\src\\axDown", "axFile")]
@@ -37,7 +42,7 @@ public sealed class AxKitWindowsTests
     [InlineData("axDown", null, null, "axDown")]
     [InlineData("axDown", "Untitled", null, "Untitled, axDown")]
     [InlineData("axDown", "notes.md", "*C:\\work\\notes.md", "notes.md, axDown, *C:\\work\\notes.md")]
-    [InlineData("axClaude", "myproject", "C:\\src\\myproject", "myproject, axClaude, C:\\src\\myproject")]
+    [InlineData("axChatCloud", "myproject", "C:\\src\\myproject", "myproject, axChatCloud, C:\\src\\myproject")]
     [InlineData("axFile", "C:\\", "C:\\", "C:\\, axFile")]
     public void The_title_is_what_is_open_then_the_app_then_the_path(string app, string? name, string? path, string title) =>
         Assert.Equal(title, AxKitWindows.Title(app, name is null ? null : new Opened(name, path)));
@@ -56,10 +61,15 @@ public sealed class AxKitWindowsTests
         Assert.Equal([1, 2, 4, 5], AxKitWindows.Others(Windows, 0).Select(w => (int)w.Handle));
     }
 
+    /// <summary>
+    /// The app's windows include one of the version before its rename, whose title says the name it had (handle 4,
+    /// axClaude): the app is told by Dispatch.ByName, never by the letters of the name (the second look at the rename,
+    /// for step 3, point 8).
+    /// </summary>
     [Fact]
     public void An_apps_list_keeps_the_current_window()
     {
-        Assert.Equal("axClaude", Dispatch.Of(Dispatch.AxChatCloud).Name);
+        Assert.Equal("axChatCloud", Dispatch.Of(Dispatch.AxChatCloud).Name);
         Assert.Equal([2, 4], AxKitWindows.Of(Windows, Dispatch.Of(Dispatch.AxChatCloud)).Select(w => (int)w.Handle));
         Assert.Equal([1, 5], AxKitWindows.Of(Windows, Dispatch.Of(Dispatch.AxDown)).Select(w => (int)w.Handle));
     }
@@ -75,7 +85,7 @@ public sealed class AxKitWindowsTests
         Assert.Equal("36. Q && A", AxKitWindows.Label(35, "Q & A"));
         Assert.Equal("Session, Saved connections, entry 36", RecentActions.CommandText(AxKitWindows.Label(35, "Work model"), ["&Session", "Saved &connections"], null));
         Assert.Equal("&2. Q && A, axDown", AxKitWindows.Label(1, "Q & A, axDown"));
-        Assert.Equal("ax&Claude, access layer for Claude Code", AxKitWindows.AppLabel(Dispatch.Of(Dispatch.AxChatCloud)));
+        Assert.Equal("ax&ChatCloud, access layer for Claude Code", AxKitWindows.AppLabel(Dispatch.Of(Dispatch.AxChatCloud)));
         Assert.Equal("ax&Down", AxKitWindows.AppLabel(Dispatch.Of(Dispatch.AxDown)));
     }
 }

@@ -26,7 +26,7 @@
 #>
 [CmdletBinding()]
 param(
-    # One app's tests alone, by the folder name without ".Tests" (axFile, axKit, axClaude, ...).
+    # One app's tests alone, by the folder name without ".Tests" (axFile, axKit, axChatCloud, ...).
     [Parameter(Position = 0)]
     [string]$Only = ''
 )

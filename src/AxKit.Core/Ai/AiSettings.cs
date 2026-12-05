@@ -69,7 +69,7 @@ public sealed class AiSettings
         return settings;
     }
 
-    /// <summary>Claude Code's program file: the one named here, made absolute from the settings folder, or the one axClaude would find; null when there is none.</summary>
+    /// <summary>Claude Code's program file: the one named here, made absolute from the settings folder, or the one axChatCloud would find; null when there is none.</summary>
     public string? FindClaude() => ClaudeCodeProgram.Find(ResolvedClaudePath());
 
     /// <summary>The path to search first, or null for the usual search.</summary>

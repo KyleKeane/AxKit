@@ -11,7 +11,7 @@ public static class HelpText
     public static readonly string Shortcuts = BundleHelp.Section("axTask", []) + $"""
         ## The navigator, on the left
           Up, Down, Home and End move, and the edge sound plays at an end. Type the start of a name to jump to it; Shift with a letter goes backwards.
-          The top level is under headings of three levels. Level 1: Your lists, Projects, Smart lists, Date lists, Archived lists. Level 2: your own sections under Your lists, a project folder's projects under Projects, under Smart lists the first word your smart lists share (App for App axDown and App axClaude) and Tags. Level 3: under Tags, one heading per symbol, such as @ at sign.
+          The top level is under headings of three levels. Level 1: Your lists, Projects, Smart lists, Date lists, Archived lists. Level 2: your own sections under Your lists, a project folder's projects under Projects, under Smart lists the first word your smart lists share (App for App axDown and App axChatCloud) and Tags. Level 3: under Tags, one heading per symbol, such as @ at sign.
           Smart lists, Tags and Date lists gather your lists and every project's; each item says where it lives, and a change is made to its own file.
           The keys for the next and the previous section go to the heading before or after, of either level; the edge sound plays past the first or the last.
           At a top level, Ctrl with 1, 2 or 3 goes to the next heading of that level, and Ctrl with Shift to the one before. In a list these keys are action keys.

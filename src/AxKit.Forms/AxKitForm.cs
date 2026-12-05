@@ -87,7 +87,7 @@ public abstract partial class AxKitForm : Form
     /// <summary>The app's name, which stands in the title of its windows after what they hold and names them in the Window menu (AX-9.6).</summary>
     protected internal string AppName { get; }
 
-    /// <summary>The app's name as the user meets it (AX-11.2): "axClaude, access layer for Claude Code" for an access layer, the name alone otherwise; a window's title has the name alone (AX-9.6).</summary>
+    /// <summary>The app's name as the user meets it (AX-11.2): "axChatCloud, access layer for Claude Code" for an access layer, the name alone otherwise; a window's title has the name alone (AX-9.6).</summary>
     protected string AppTitle => Dispatch.ByName(AppName)?.Title ?? AppName;
 
     /// <summary>
@@ -146,14 +146,14 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// How the installed new version starts this window again after Update and restart (AX-3.2): the app's verb and
-    /// the path in hand when there is one, every window's case but axClaude's (<c>--continue</c> after a sent message).
+    /// the path in hand when there is one, every window's case but axChatCloud's (<c>--continue</c> after a sent message).
     /// </summary>
     protected virtual IReadOnlyList<string> RestartArguments() => PathInHand is { Length: > 0 } path ? [AppVerb, path] : [AppVerb];
 
     /// <summary>What Update and restart does to this window, in the update notice: "closes axDown (asking first…), installs it and starts it again on the same file".</summary>
     protected virtual string UpdateRestartText => $"closes {AppName}, installs it and starts it again";
 
-    /// <summary>A step of the update worth a line of the window's own (axClaude writes it into the conversation); nothing by default.</summary>
+    /// <summary>A step of the update worth a line of the window's own (axChatCloud writes it into the conversation); nothing by default.</summary>
     protected virtual void UpdateNoted(string message)
     {
     }
@@ -462,7 +462,7 @@ public abstract partial class AxKitForm : Form
         return menu;
     }
 
-    /// <summary>What a Show in command says of a folder that is gone (AX-9.10): one wording in every window since 2026-11-09, axClaude's before.</summary>
+    /// <summary>What a Show in command says of a folder that is gone (AX-9.10): one wording in every window since 2026-11-09, axChatCloud's before.</summary>
     protected const string FolderMissing = "Folder missing";
 
     /// <summary>What a Show in command says of a file that is gone (AX-9.10).</summary>
@@ -771,7 +771,7 @@ public abstract partial class AxKitForm : Form
         notice = NoticeOpen ? Overlay.Shown?.Title : null,
         noticeText = NoticeOpen ? Overlay.Shown?.Text : null,
         process = Environment.ProcessId,
-        // Whether the window is on view: false for a window put away by its close (axClaude FR-9.6).
+        // Whether the window is on view: false for a window put away by its close (axChatCloud FR-9.6).
         visible = Visible,
         // The view of a focused text without word wrap (AX-8.9): its first column and the whole characters between the
         // caret and its right edge, "view":{"first":1,"room":0}, the room -1 for a caret outside the view; null elsewhere.
@@ -1566,8 +1566,8 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// Whether the window's place and state are the user's to remember as it closes: true, but for a window whose
-    /// place the user never saw (axClaude's hidden start, shown at a size of its own until it is first brought up,
-    /// FR-9.6: saved, it wrote "not maximized" into the settings every axClaude window reads).
+    /// place the user never saw (axChatCloud's hidden start, shown at a size of its own until it is first brought up,
+    /// FR-9.6: saved, it wrote "not maximized" into the settings every axChatCloud window reads).
     /// </summary>
     protected virtual bool SavesWindowPlace => true;
 

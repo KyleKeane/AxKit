@@ -5,7 +5,7 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The one rule of the foreground for a window that hides and runs on (docs/axStart/SPEC.md AS-3.4; from
-/// <see cref="HotkeyForm"/> on its second use, axClaude's window that hides on closing, docs/axClaude/SPEC.md
+/// <see cref="HotkeyForm"/> on its second use, axChatCloud's window that hides on closing, docs/axChatCloud/SPEC.md
 /// FR-9.6, 2026-11-15): while the window is hidden, its process never keeps the foreground. Windows activates a
 /// hidden window of the process that hid one or that started hidden, and the user's typing then goes into a window
 /// nobody can see; whenever that happens, the window that was in front before gets the foreground back. The window

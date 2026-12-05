@@ -195,7 +195,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             case "use":
                 var number = Number(rest, line);
                 _current = number >= 1 && number <= _windows.Count ? _windows[number - 1] : throw new ArgumentException($"there is no window {number}; the run has {_windows.Count}");
-                // A window that has already ended (a hidden one that another window asked to end, axClaude's script 90)
+                // A window that has already ended (a hidden one that another window asked to end, axChatCloud's script 90)
                 // is made current without being brought to the front, whose pipe is gone, so that expect closed can
                 // follow; left so, the end still fails the run as one by itself (Finish).
                 if (!_current.EndedByItself)

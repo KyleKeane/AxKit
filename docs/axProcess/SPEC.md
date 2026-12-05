@@ -73,7 +73,7 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
   Right on a row of a list play the edge sound. The window starts inside Processes, so that the common use costs no
   key. Alt+1 Processes, Alt+2 Services and Alt+3 Startup go straight into a list from anywhere (Navigation; Ctrl+1,
   Ctrl+2 and Ctrl+3, the keys until 2026-11-16, stayed as further keys until 2026-11-26, bundle AX-8.14); the key says the list's name and the row you are on, "Startup, 9.
-  OneDrive, enabled, …", also when that list already shows (axClaude D26). Tab and Shift+Tab, which went round the
+  OneDrive, enabled, …", also when that list already shows (axChatCloud D26). Tab and Shift+Tab, which went round the
   three views until 2026-11-22 (the user's ask of 2026-10-24), are the bundle's focus keys and come back to the
   list, as in every navigator without a second pane. A list is read the first time it is gone into and on F5; each
   keeps the row it was left on by its key (the process ID, the service's name, the startup entry's name and place),

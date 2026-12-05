@@ -3,7 +3,7 @@ using AxChatCloud.Core.Transcript;
 
 namespace AxChatCloud.Tests;
 
-/// <summary>Claude Code's settings as axClaude offers them (SPEC.md FR-14): the table and the user settings file's path.</summary>
+/// <summary>Claude Code's settings as axChatCloud offers them (SPEC.md FR-14): the table and the user settings file's path.</summary>
 public class ClaudeCodeSettingsTests
 {
     [Fact]
@@ -25,7 +25,7 @@ public class ClaudeCodeSettingsTests
     public void Nothing_from_the_risks_is_offered()
     {
         // What turns screen reader mode off, changes how Claude Code draws, takes the keys of the input, or skips the
-        // permission checks (docs/axClaude/SPEC.md FR-14.4).
+        // permission checks (docs/axChatCloud/SPEC.md FR-14.4).
         string[] never =
         [
             "axScreenReader", "tui", "/tui", "viewMode", "/focus", "editorMode", "/vim", "statusLine", "/statusline",

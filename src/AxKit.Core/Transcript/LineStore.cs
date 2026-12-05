@@ -9,7 +9,7 @@ namespace AxKit.Core.Transcript;
 /// count, and what the screen does to the lines: a line for a row that gets its first text, a committed line when
 /// its row scrolls off the top or is let go, a removed line when its row is discarded, and the new text of a
 /// rewritten row at the end of a frame. The screen knows nothing beyond this. Each app's model derives from it and
-/// adds what its program's output means: axTerminal's <c>TerminalModel</c> (a shell's prompts and marks); axClaude's
+/// adds what its program's output means: axTerminal's <c>TerminalModel</c> (a shell's prompts and marks); axChatCloud's
 /// <c>StreamModel</c> keeps its lines here and draws no screen. It began as the seam that let the screen, the
 /// parser and the mirror move into the shared project (2026-10-18); the decoder, the parser, the screen, the
 /// bookmarks and the cap, which both models had copied, moved in on 2026-10-23. Single threaded.
@@ -40,13 +40,13 @@ public abstract class LineStore
 
     public IReadOnlyList<Line> Lines => _lines;
 
-    /// <summary>Above this many lines the oldest tenth of the transcript is dropped (axClaude FR-3.6, axTerminal AT-4.4).</summary>
+    /// <summary>Above this many lines the oldest tenth of the transcript is dropped (axChatCloud FR-3.6, axTerminal AT-4.4).</summary>
     public int MaxLines { get; set; } = 20000;
 
-    /// <summary>Show rows the program hard-wrapped at the console width as one line (axClaude FR-3.2a, axTerminal AT-4.1); each model has the rule.</summary>
+    /// <summary>Show rows the program hard-wrapped at the console width as one line (axChatCloud FR-3.2a, axTerminal AT-4.1); each model has the rule.</summary>
     public bool JoinWrappedLines { get; set; } = true;
 
-    /// <summary>The time of sending in the Input and Output markers (axClaude FR-4.6, axTerminal AT-3.2).</summary>
+    /// <summary>The time of sending in the Input and Output markers (axChatCloud FR-4.6, axTerminal AT-3.2).</summary>
     public bool TimeStamps { get; set; }
 
     /// <summary>The clock the time stamps use; tests replace it.</summary>
@@ -81,7 +81,7 @@ public abstract class LineStore
 
     /// <summary>
     /// Drops a bookmark line in front of the line (or of the first row of a joined group), or takes the bookmark away
-    /// when the line is one or has one in front of it (axClaude FR-3.9): an app line, <c>Bookmark 3</c>, read in place,
+    /// when the line is one or has one in front of it (axChatCloud FR-3.9): an app line, <c>Bookmark 3</c>, read in place,
     /// found with k and saved with the transcript. Null when the line is not in the transcript.
     /// </summary>
     public (Line Bookmark, bool Added)? ToggleBookmark(Line line)
@@ -138,8 +138,8 @@ public abstract class LineStore
     protected void RaiseChanged() => Changed?.Invoke();
 
     /// <summary>
-    /// Raises <see cref="Bell"/> for a model that has no screen to ring it: axClaude's model of Claude Code's stream
-    /// (docs/axClaude/stream-mode.md SM-4.6), where a turn's end is a line and the window's rule for a bell says Done.
+    /// Raises <see cref="Bell"/> for a model that has no screen to ring it: axChatCloud's model of Claude Code's stream
+    /// (docs/axChatCloud/stream-mode.md SM-4.6), where a turn's end is a line and the window's rule for a bell says Done.
     /// </summary>
     protected void RaiseBell() => Bell?.Invoke();
 

@@ -1,8 +1,8 @@
 # AxKit.Forms: gotchas of the Windows controls and NVDA
 
 What the windows of the bundle learned about Windows Forms, the Win32 controls under them and NVDA, which holds for every
-window and not for one app. They were written in axClaude's window notes, where they were found, and moved here word for
-word on 2026-11-25 (docs/axKit/repairs.json R-89); "the app" in them is axClaude, where each was met. Read this before
+window and not for one app. They were written in axChatCloud's window notes, where they were found, and moved here word for
+word on 2026-11-25 (docs/axKit/repairs.json R-89); "the app" in them is axChatCloud, where each was met. Read this before
 changing a control, a notice, a sound or an announcement of any window.
 
 - `FindForm` is not a usable class name in a `Form`: it hides `Control.FindForm()`.

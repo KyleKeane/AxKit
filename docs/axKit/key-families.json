@@ -6,7 +6,7 @@
     { "id": "every-window", "title": "The same in every axKit window", "learn": "These keys do the same kind of thing in every window of axKit, so they are learned once." },
     { "id": "window", "title": "Inside one app's window", "learn": "These keys belong to the window you are in. The pattern says what kind of thing the key does; what exactly it does depends on the app." }
   ],
-  "note": "The families of SPEC AX-8.18's rules. The first keys moved for them on 2026-11-16: the places and views of axClaude, axTerminal, axGIT and axProcess went to Alt+1, 2 and 3 (SPEC AX-8.14), and Ctrl+Slash and Ctrl+Period were added (AX-8.15). The maintainer settled every family on 2026-11-26 and the keys moved the same day (AX-8.18): a moved key is no misfit, and each misfit left is an exception kept on purpose, its reason in its kind. No test holds a key to its family. Each family is a pattern of keys and the one kind of thing such a key would do. A misfit is a command of docs/axKit/window-commands.json on a key of the pattern that does another kind of thing; 'does' is the command's label there, 'kind' is what kind of thing it is instead. 'windows' names the keys of a pattern that are Windows' own (Ctrl+C, Ctrl+S and the like), which stay as every Windows user knows them and are not counted as misfits. tools/key-map.ps1 checks that every key named here is of its family's pattern and that every command named here is in the inventory, and writes the families at the end of docs/axKit/key-map.md. 'learn' is the family as a user is told it, one or two sentences for the ear; the script writes docs/axKit/key-groups.md from it, the keys by group, which is the page a user learns the keys from. A family with 'source': 'system-wide' takes its keys from BundleKeys.SystemWide (the hotkeys, which are in no window's inventory).",
+  "note": "The families of SPEC AX-8.18's rules. The first keys moved for them on 2026-11-16: the places and views of axChatCloud, axTerminal, axGIT and axProcess went to Alt+1, 2 and 3 (SPEC AX-8.14), and Ctrl+Slash and Ctrl+Period were added (AX-8.15). The maintainer settled every family on 2026-11-26 and the keys moved the same day (AX-8.18): a moved key is no misfit, and each misfit left is an exception kept on purpose, its reason in its kind. No test holds a key to its family. Each family is a pattern of keys and the one kind of thing such a key would do. A misfit is a command of docs/axKit/window-commands.json on a key of the pattern that does another kind of thing; 'does' is the command's label there, 'kind' is what kind of thing it is instead. 'windows' names the keys of a pattern that are Windows' own (Ctrl+C, Ctrl+S and the like), which stay as every Windows user knows them and are not counted as misfits. tools/key-map.ps1 checks that every key named here is of its family's pattern and that every command named here is in the inventory, and writes the families at the end of docs/axKit/key-map.md. 'learn' is the family as a user is told it, one or two sentences for the ear; the script writes docs/axKit/key-groups.md from it, the keys by group, which is the page a user learns the keys from. A family with 'source': 'system-wide' takes its keys from BundleKeys.SystemWide (the hotkeys, which are in no window's inventory).",
   "families": [
     {
       "id": "system-wide",
@@ -45,7 +45,7 @@
       "pattern": "Ctrl+letter",
       "match": "^ctrl\\+[a-z]$",
       "does": "act on what is selected",
-      "learn": "Ctrl and a letter does something to what you are on, and the letter is the first letter of the command where it can be: Ctrl+I interrupts, Ctrl+K bookmarks the line, Ctrl+R runs or fetches. The keys every Windows program has (copy, paste, save, find) are the same here, and Ctrl+N makes a new one of what the window holds: a document in the editors, a session in axClaude and axTerminal, a window in axFile, axMedia and axPreview. In a text, Ctrl with NVDA's browse-mode letter jumps while you type: Ctrl+H the next heading, Ctrl+K a link.",
+      "learn": "Ctrl and a letter does something to what you are on, and the letter is the first letter of the command where it can be: Ctrl+I interrupts, Ctrl+K bookmarks the line, Ctrl+R runs or fetches. The keys every Windows program has (copy, paste, save, find) are the same here, and Ctrl+N makes a new one of what the window holds: a document in the editors, a session in axChatCloud and axTerminal, a window in axFile, axMedia and axPreview. In a text, Ctrl with NVDA's browse-mode letter jumps while you type: Ctrl+H the next heading, Ctrl+K a link.",
       "windows": ["ctrl+a", "ctrl+c", "ctrl+f", "ctrl+n", "ctrl+o", "ctrl+s", "ctrl+v", "ctrl+x", "ctrl+y", "ctrl+z"],
       "misfits": [
         { "chord": "ctrl+e", "apps": ["axJSON"], "does": "Error", "kind": "go to a place; rule 2's line for a text: a jump key that works while you type" },
@@ -57,7 +57,7 @@
         { "chord": "ctrl+k", "apps": ["axJSON"], "does": "Key", "kind": "go to a place; rule 2's line for a text: a jump key that works while you type" },
         { "chord": "ctrl+l", "apps": ["axDown", "axPreview"], "does": "List", "kind": "go to a place; rule 2's line for a text: NVDA's browse-mode letter, a jump while you type" },
         { "chord": "ctrl+l", "apps": ["axJSON"], "does": "Array", "kind": "go to a place; rule 2's line for a text: a jump key that works while you type" },
-        { "chord": "ctrl+m", "apps": ["axClaude", "axTerminal"], "does": "Background music on or off", "kind": "toggle or play; a switch of the window, taken as an act on it, M for music" },
+        { "chord": "ctrl+m", "apps": ["axChatCloud", "axTerminal"], "does": "Background music on or off", "kind": "toggle or play; a switch of the window, taken as an act on it, M for music" },
         { "chord": "ctrl+p", "apps": ["axClip"], "does": "Pause recording", "kind": "toggle or play; a switch of the window, taken as an act on it, P for pause" },
         { "chord": "ctrl+p", "apps": ["axDown", "axPreview"], "does": "Paragraph", "kind": "go to a place; rule 2's line for a text: NVDA's browse-mode letter, a jump while you type" },
         { "chord": "ctrl+q", "apps": ["axDown", "axPreview"], "does": "Block quote", "kind": "go to a place; rule 2's line for a text: NVDA's browse-mode letter, a jump while you type" },
@@ -90,7 +90,7 @@
       "pattern": "Alt+digit",
       "match": "^alt\\+[0-9]$",
       "does": "go to a place or view of the window",
-      "learn": "Alt and a number goes to one of the window's main places or views: the first, the second, the third, in axClaude, axTerminal, axGIT and axProcess; Alt+0 is All tasks in axTask. A place is never on Ctrl and a number.",
+      "learn": "Alt and a number goes to one of the window's main places or views: the first, the second, the third, in axChatCloud, axTerminal, axGIT and axProcess; Alt+0 is All tasks in axTask. A place is never on Ctrl and a number.",
       "windows": [],
       "misfits": []
     },
@@ -105,7 +105,7 @@
       "misfits": [
         { "chord": "ctrl+shift+n", "apps": ["axFile"], "does": "New folder", "kind": "makes a new thing; File Explorer's own key for it, and Ctrl+N there is New window" },
         { "chord": "ctrl+shift+r", "apps": ["axTerminal"], "does": "Restart shell", "kind": "acts on the program; as in a web browser, Ctrl+Shift+R is the heavier reload" },
-        { "chord": "ctrl+shift+r", "apps": ["axClaude"], "does": "Force Claude to restart", "kind": "acts on the program; as in a web browser, Ctrl+Shift+R is the heavier reload, the same key as axTerminal's" }
+        { "chord": "ctrl+shift+r", "apps": ["axChatCloud"], "does": "Force Claude to restart", "kind": "acts on the program; as in a web browser, Ctrl+Shift+R is the heavier reload, the same key as axTerminal's" }
       ]
     },
     {
@@ -138,7 +138,7 @@
       "windows": [],
       "misfits": [
         { "chord": "f2", "apps": ["axAutomate", "axFile", "axMCP", "axPass", "axTask", "axTemplate"], "does": "Rename", "kind": "act on what is selected; Windows' own key for it" },
-        { "chord": "f3", "apps": ["axAutomate", "axCalc", "axClaude", "axDown", "axFile", "axGIT", "axJSON", "axMCP", "axMedia", "axPass", "axPreview", "axProcess", "axTask", "axTemplate", "axTerminal"], "does": "Find next", "kind": "go to a place; a bundle key, Windows' own key for find next, as in Notepad" },
+        { "chord": "f3", "apps": ["axAutomate", "axCalc", "axChatCloud", "axDown", "axFile", "axGIT", "axJSON", "axMCP", "axMedia", "axPass", "axPreview", "axProcess", "axTask", "axTemplate", "axTerminal"], "does": "Find next", "kind": "go to a place; a bundle key, Windows' own key for find next, as in Notepad" },
         { "chord": "f3", "apps": ["axGIT"], "does": "Find next in the text", "kind": "go to a place; the same key, in the text pane" },
         { "chord": "f4", "apps": "all", "does": "Send a report", "kind": "open or confirm; a bundle key, which shows the report's form" },
         { "chord": "f5", "apps": ["axAutomate", "axFile", "axGIT", "axMCP", "axPass", "axProcess", "axTask", "axTemplate"], "does": "Refresh", "kind": "reads again; Windows' own key for it" },
@@ -147,7 +147,7 @@
         { "chord": "f6", "apps": ["axAutomate", "axMCP", "axPass", "axTask", "axTemplate"], "does": "Switch between the navigator and the detail pane", "kind": "move between panes; a bundle key, Windows' own key for the next pane" },
         { "chord": "f6", "apps": ["axPreview"], "does": "Between the text and the details", "kind": "move between panes; Windows' own key for the next pane" },
         { "chord": "f6", "apps": ["axDown", "axJSON"], "does": "Between the text and the field under it", "kind": "move between panes; Windows' own key for the next pane" },
-        { "chord": "f6", "apps": ["axCalc", "axClaude", "axTerminal"], "does": "Switch between the view and the field", "kind": "move between panes; Windows' own key for the next pane" },
+        { "chord": "f6", "apps": ["axCalc", "axChatCloud", "axTerminal"], "does": "Switch between the view and the field", "kind": "move between panes; Windows' own key for the next pane" },
         { "chord": "f6", "apps": ["axGIT"], "does": "Switch between the list and the text", "kind": "move between panes; Windows' own key for the next pane" },
         { "chord": "f6", "apps": ["axMedia", "axProcess"], "does": "Back to the list", "kind": "move between panes; Windows' own key for the next pane" },
         { "chord": "f6", "apps": ["axFile"], "does": "Switch between the list and the Favorites list", "kind": "move between panes; Windows' own key for the next pane" }
@@ -179,7 +179,7 @@
       "pattern": "Enter with Ctrl, Shift or Alt",
       "match": "^(ctrl\\+|shift\\+|alt\\+|ctrl\\+shift\\+|alt\\+shift\\+|shift\\+alt\\+)enter$",
       "does": "another form of open or confirm",
-      "learn": "Enter with a modifier is another way of opening or saying yes. Ctrl+Enter does the most frequent action where you are: it sends the message or the command, commits, saves a form or a text, marks a task done in axTask, pauses and resumes in axMedia, copies the password in axPass, ends a process in axProcess after its question, runs a workflow in axAutomate, opens the conversation in axHelp, or previews in axFile. Shift+Enter opens what you are on another way, such as a preview. In a text of several lines Alt+Enter adds a new line after the paragraph and puts the cursor on it, and Alt+Shift+Enter one at the end of the text (SPEC AX-8.19). In axFile's lists Alt+Enter shows the properties, and Ctrl+Shift+Enter starts a program as administrator, as everywhere in Windows; in axClaude it sends the queued messages now, another form of Ctrl+Enter.",
+      "learn": "Enter with a modifier is another way of opening or saying yes. Ctrl+Enter does the most frequent action where you are: it sends the message or the command, commits, saves a form or a text, marks a task done in axTask, pauses and resumes in axMedia, copies the password in axPass, ends a process in axProcess after its question, runs a workflow in axAutomate, opens the conversation in axHelp, or previews in axFile. Shift+Enter opens what you are on another way, such as a preview. In a text of several lines Alt+Enter adds a new line after the paragraph and puts the cursor on it, and Alt+Shift+Enter one at the end of the text (SPEC AX-8.19). In axFile's lists Alt+Enter shows the properties, and Ctrl+Shift+Enter starts a program as administrator, as everywhere in Windows; in axChatCloud it sends the queued messages now, another form of Ctrl+Enter.",
       "windows": ["alt+enter", "ctrl+shift+enter"],
       "misfits": []
     },

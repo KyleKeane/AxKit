@@ -76,7 +76,7 @@ public sealed class WorkflowGraphTests
     public void A_node_id_is_its_place_and_what_is_over_it()
     {
         Assert.Equal("axCalc.field|none", WorkflowGraph.NodeId("axCalc.field", "none", []));
-        Assert.Equal("axClaude.field|none|stream", WorkflowGraph.NodeId("axClaude.field", "none", ["stream"]));
+        Assert.Equal("axChatCloud.field|none|stream", WorkflowGraph.NodeId("axChatCloud.field", "none", ["stream"]));
         Assert.Equal("axCalc", WorkflowGraph.AppOf("axCalc: Expression (Text)"));
     }
 

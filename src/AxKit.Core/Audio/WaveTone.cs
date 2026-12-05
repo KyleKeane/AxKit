@@ -3,7 +3,7 @@ namespace AxKit.Core.Audio;
 /// <summary>
 /// The app's sounds as WAV data (16-bit mono PCM), generated in code so that no media file ships: the tick for a
 /// new line, the pop for a tool call, the chimes for a sent message and for Claude replying, finishing and asking, the music loop that
-/// plays while Claude works and the bells and chords of work in the background (axClaude FR-7.3, FR-7.8, FR-7.9, FR-7.10).
+/// plays while Claude works and the bells and chords of work in the background (axChatCloud FR-7.3, FR-7.8, FR-7.9, FR-7.10).
 /// </summary>
 public static class WaveTone
 {
@@ -116,7 +116,7 @@ public static class WaveTone
     /// <paramref name="fromHertz"/> towards <paramref name="toHertz"/> as to + (from - to) * exp(-t / drop), over in
     /// <paramref name="seconds"/>: it rises in a straight line over 1.5 ms, dies away as exp(-t / (seconds / 4)) and
     /// is brought to nothing in a straight line over its last 4 ms, so neither end clicks and nothing rings on. The
-    /// whole is scaled so that its loudest sample is <paramref name="peak"/>. The tool call's sound in axClaude
+    /// whole is scaled so that its loudest sample is <paramref name="peak"/>. The tool call's sound in axChatCloud
     /// (FR-7.8), chosen by the user by ear on 2026-11-15 from a script that played candidates ("something more like a
     /// tiny mouth pop so it is not elongated"; the first of three), and built here to give the same samples.
     /// </summary>
@@ -156,7 +156,7 @@ public static class WaveTone
     /// <paramref name="seconds"/> and is scaled so that its loudest sample is <paramref name="peak"/>. Chosen by
     /// the user by ear on 2026-11-15 from a script that played candidates, and built here to give the same samples
     /// (the places are rounded to whole samples as the script rounded them). The start and finish sounds of
-    /// axClaude's background work (FR-7.10).
+    /// axChatCloud's background work (FR-7.10).
     /// </summary>
     public static byte[] Pings(double peak, double seconds, params (double At, double Hertz, double Level, double Ring)[] pings)
     {
@@ -190,7 +190,7 @@ public static class WaveTone
     }
 
     /// <summary>
-    /// One soft synth chord with a long tail: the recurring sound of axClaude's background work (FR-7.10). Chosen
+    /// One soft synth chord with a long tail: the recurring sound of axChatCloud's background work (FR-7.10). Chosen
     /// by the user by ear on 2026-11-15 from a script that played it, and built here to give the same samples;
     /// change nothing of it without his ear. Each of <paramref name="tones"/> is a pad voice, two sines 0.3% apart
     /// at half level each with a little of the second, third and fourth harmonics; a tone further up the list is
@@ -294,7 +294,7 @@ public static class WaveTone
     /// a slow shimmer, and a trace of its second harmonic; higher voices are softer. A chord's Ping, when not 0, is
     /// one soft bell-like sine at that pitch as the chord is fullest: it rises over 40 ms and rings away over a few
     /// seconds, at <paramref name="pingLevel"/> of a voice. Everything that runs past the end wraps round to the
-    /// start, so the whole is exactly periodic and loops without a seam (axClaude's working music, FR-7.9). The
+    /// start, so the whole is exactly periodic and loops without a seam (axChatCloud's working music, FR-7.9). The
     /// whole is scaled so that its loudest sample is <paramref name="amplitude"/>.
     /// </summary>
     public static byte[] Pad(double amplitude, int millisecondsEach, double pingLevel, params (double[] Hertz, double Ping)[] chords)
@@ -363,7 +363,7 @@ public static class WaveTone
     /// is the same every time. The sound of a letter taken as a command in a text's navigation mode (docs/axKit/SPEC.md
     /// AX-8.13), "the high glassy tick": 3800 Hz without a glide, no noise, 6 ms, a peak of 0.3, 10 samples of attack,
     /// a decay of 700, chosen by the maintainer by ear on 2026-11-16 because the first click, 2200 Hz mixed half and
-    /// half with noise, sounded too much like axClaude's line tick. Three more ticks heard that day were liked and kept
+    /// half with noise, sounded too much like axChatCloud's line tick. Three more ticks heard that day were liked and kept
     /// for later (docs/axKit/earcons.md, "Candidates kept").
     /// </summary>
     public static byte[] Tick(double peak, double fromHertz, double toHertz, double seconds, int attackSamples, double decay, double noise)

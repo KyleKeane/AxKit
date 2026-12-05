@@ -51,7 +51,7 @@ public sealed class ActionKeysTests
     {
         // S-5's rule for the two apps that start a program where they open; the editors and viewers may open a share's file.
         Assert.StartsWith("Not started: axTerminal", ActionKeys.OpenRefusal(Dispatch.AxTerminal, @"\\server\share\lists\Home\Fix the tap.json"));
-        Assert.StartsWith("Not started: axClaude", ActionKeys.OpenRefusal(Dispatch.AxChatCloud, @"\\server\share\code"));
+        Assert.StartsWith("Not started: axChatCloud", ActionKeys.OpenRefusal(Dispatch.AxChatCloud, @"\\server\share\code"));
         Assert.Null(ActionKeys.OpenRefusal(Dispatch.AxJSON, @"\\server\share\lists\Home\Fix the tap.json"));
         Assert.Null(ActionKeys.OpenRefusal(Dispatch.AxTerminal, Path.GetTempPath()));
         Assert.Null(ActionKeys.OpenRefusal(Dispatch.AxChatCloud, Path.Combine(Path.GetTempPath(), "code")));

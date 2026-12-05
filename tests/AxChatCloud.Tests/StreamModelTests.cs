@@ -7,7 +7,7 @@ namespace AxChatCloud.Tests;
 
 /// <summary>
 /// The stream's model against the recordings of Claude Code's real stream (tests/fixtures/streams, whose page says
-/// what a file holds and what the recordings showed; docs/axClaude/stream-mode.md SM-4, SM-10.1). Each case replayed
+/// what a file holds and what the recordings showed; docs/axChatCloud/stream-mode.md SM-4, SM-10.1). Each case replayed
 /// must give its expected file, line for line: what the model was handed, what it raised, how its facts changed, and
 /// the conversation it holds. Set AXCHATCLOUD_UPDATE_EXPECTED=1 to write the files again after a deliberate change, and
 /// read the difference through. The tests under it say in words what the recordings showed that the model must

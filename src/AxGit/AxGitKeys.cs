@@ -19,7 +19,7 @@ public static class AxGitKeys
     public const Keys OpenRepository = Keys.Control | Keys.O;
     public const Keys Refresh = Keys.F5;
 
-    /// <summary>The three lists (AG-2.2), each a jump from anywhere in the window; the key names the list when it already shows (axClaude D26).</summary>
+    /// <summary>The three lists (AG-2.2), each a jump from anywhere in the window; the key names the list when it already shows (axChatCloud D26).</summary>
     public const Keys ViewChanges = Keys.Alt | Keys.D1;
 
     public const Keys ViewLog = Keys.Alt | Keys.D2;

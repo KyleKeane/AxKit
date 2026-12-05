@@ -31,7 +31,7 @@ public abstract class HotkeyForm : AxKitForm
 
     /// <summary>
     /// The window the foreground goes back to whenever this process holds it while the window is hidden (AS-3.4), and
-    /// the rule itself (<see cref="ForegroundReturn"/>, shared with axClaude's window that hides on closing since
+    /// the rule itself (<see cref="ForegroundReturn"/>, shared with axChatCloud's window that hides on closing since
     /// 2026-11-15); <see cref="ShowWindowInFront"/> sets it, and so does <see cref="HideIfAnotherProgramIsInFront"/>
     /// when the window stays up under another program while its door to axKit Tools is open (CP-D3).
     /// </summary>

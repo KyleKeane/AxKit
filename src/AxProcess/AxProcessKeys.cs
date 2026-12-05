@@ -15,7 +15,7 @@ namespace AxProcess;
 /// </summary>
 public static class AxProcessKeys
 {
-    /// <summary>The three lists (PR-2.2), each a jump from anywhere in the window; the key names the list when it already shows (axClaude D26).</summary>
+    /// <summary>The three lists (PR-2.2), each a jump from anywhere in the window; the key names the list when it already shows (axChatCloud D26).</summary>
     public const Keys ViewProcesses = Keys.Alt | Keys.D1;
 
     public const Keys ViewServices = Keys.Alt | Keys.D2;

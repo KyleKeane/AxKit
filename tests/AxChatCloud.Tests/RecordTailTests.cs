@@ -4,7 +4,7 @@ using AxChatCloud.Core.Record;
 namespace AxChatCloud.Tests;
 
 /// <summary>
-/// The reader of a session file, whole, in one look, <see cref="RecordTail"/> (docs/axClaude/stream-mode.md SM-14.3,
+/// The reader of a session file, whole, in one look, <see cref="RecordTail"/> (docs/axChatCloud/stream-mode.md SM-14.3,
 /// SM-14.6), over files a test writes with invented texts in the shapes of tests/fixtures/records, read through
 /// Claude Code's own line reader.
 /// </summary>
@@ -13,7 +13,7 @@ public sealed class RecordTailTests
     [Fact]
     public void Lines_are_returned_once_in_order_and_counted()
     {
-        using var temp = new TempFolder("axclaude-tail");
+        using var temp = new TempFolder("axchatcloud-tail");
         var path = temp.File("s.jsonl", Lines(Prompt("a1", "Name three colours."), Skipped(), Reply("a2", "Red, green and blue."), TurnEnd("a3"), Prompt("a1", "Name three colours.")));
 
         var read = RecordTail.ReadAll(path, ClaudeCodeTranscript.Parse);
@@ -27,7 +27,7 @@ public sealed class RecordTailTests
     [Fact]
     public void A_line_without_its_line_end_is_not_read()
     {
-        using var temp = new TempFolder("axclaude-tail");
+        using var temp = new TempFolder("axchatcloud-tail");
         var path = temp.File("s.jsonl", Lines(Prompt("a1", "One question.")) + Reply("a2", "Café au lait."));
 
         var read = RecordTail.ReadAll(path, ClaudeCodeTranscript.Parse);
@@ -38,7 +38,7 @@ public sealed class RecordTailTests
     [Fact]
     public void A_line_over_4_MB_is_passed_over_and_counted()
     {
-        using var temp = new TempFolder("axclaude-tail");
+        using var temp = new TempFolder("axchatcloud-tail");
         var path = temp.File("s.jsonl", Lines(
             Prompt("a1", "Write a long story."),
             Reply("a2", new string('x', RecordTail.MaxLineBytes)),
@@ -54,7 +54,7 @@ public sealed class RecordTailTests
     [Fact]
     public void A_line_cut_between_two_reads_comes_back_whole()
     {
-        using var temp = new TempFolder("axclaude-tail");
+        using var temp = new TempFolder("axchatcloud-tail");
 
         // The first line is padded so that the first read of 64 KB ends between the two bytes of the "é" of the
         // second; then short lines, each with an "é", past 128 KB, so that more lines cross a read wherever they fall.
@@ -83,7 +83,7 @@ public sealed class RecordTailTests
     [Fact]
     public void Three_lines_that_are_no_json_stop_the_reader()
     {
-        using var temp = new TempFolder("axclaude-tail");
+        using var temp = new TempFolder("axchatcloud-tail");
 
         // Two, a line read, two: never three in a row. Then a third in a row, and nothing after it is read.
         var path = temp.File("s.jsonl", Lines("not json at all", """{"type":"user",""", Prompt("a1", "Still here."), "plain words", "more plain words", "a third in a row", Prompt("a2", "Never read.")));
@@ -96,7 +96,7 @@ public sealed class RecordTailTests
     [Fact]
     public void More_than_ten_of_fifty_entries_without_their_fields_stop_the_reader()
     {
-        using var temp = new TempFolder("axclaude-tail");
+        using var temp = new TempFolder("axchatcloud-tail");
 
         // Ten without their fields, then fifty whole: the ten leave the last fifty, and ten more are still not too many.
         var path = temp.File("s.jsonl", Lines(
@@ -119,7 +119,7 @@ public sealed class RecordTailTests
     [Fact]
     public void The_file_is_read_while_another_handle_writes_it()
     {
-        using var temp = new TempFolder("axclaude-tail");
+        using var temp = new TempFolder("axchatcloud-tail");
         var path = Path.Combine(temp.Path, "s.jsonl");
 
         // The writer shares reading only, as a program that appends may.
@@ -132,7 +132,7 @@ public sealed class RecordTailTests
     [Fact]
     public void A_file_that_cannot_be_opened_gives_nothing()
     {
-        using var temp = new TempFolder("axclaude-tail");
+        using var temp = new TempFolder("axchatcloud-tail");
         var path = temp.File("s.jsonl", Lines(Prompt("a1", "Locked away.")));
         using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {

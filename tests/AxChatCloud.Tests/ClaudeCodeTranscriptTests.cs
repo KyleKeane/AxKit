@@ -6,7 +6,7 @@ namespace AxChatCloud.Tests;
 
 /// <summary>
 /// Claude Code's session file read through its one place, <see cref="ClaudeCodeTranscript"/>
-/// (docs/axClaude/stream-mode.md SM-14.1, SM-14.4, SM-14.5), over the lines written by hand in
+/// (docs/axChatCloud/stream-mode.md SM-14.1, SM-14.4, SM-14.5), over the lines written by hand in
 /// tests/fixtures/records, whose README says what each file shows. Every text in them is invented; the words
 /// MUST-NOT-BE-READ stand in every line of a kind that is skipped and in every field a kind read must not read.
 /// </summary>
@@ -356,8 +356,8 @@ public sealed class ClaudeCodeTranscriptTests
     [Fact]
     public void The_project_folder_name_replaces_every_other_character_by_a_hyphen()
     {
-        Assert.Equal("C--Temp-axclaude-fixture", ClaudeCodeTranscript.ProjectFolderName(@"C:\Temp\axclaude-fixture"));
-        Assert.Equal("C--Temp-axclaude-fixture", ClaudeCodeTranscript.ProjectFolderName(@"C:\Temp\axclaude-fixture\"));
+        Assert.Equal("C--Temp-axchatcloud-fixture", ClaudeCodeTranscript.ProjectFolderName(@"C:\Temp\axchatcloud-fixture"));
+        Assert.Equal("C--Temp-axchatcloud-fixture", ClaudeCodeTranscript.ProjectFolderName(@"C:\Temp\axchatcloud-fixture\"));
         Assert.Equal("D--Work-my-project--2-", ClaudeCodeTranscript.ProjectFolderName(@"D:\Work\my project (2)"));
         Assert.Equal("C--Temp-caf--x", ClaudeCodeTranscript.ProjectFolderName(@"C:\Temp\café.x"));
         Assert.Equal("C--", ClaudeCodeTranscript.ProjectFolderName(@"C:\"));
@@ -369,25 +369,25 @@ public sealed class ClaudeCodeTranscriptTests
         var projects = ClaudeCodeTranscript.ProjectsFolders(@"D:\Profiles\tester", NoEnvironment, null);
         const string Session = "11111111-2222-4333-8444-555555555555";
 
-        Assert.True(ClaudeCodeTranscript.IsSessionFile($@"D:\Profiles\tester\.claude\projects\C--Temp-axclaude-fixture\{Session}.jsonl", projects));
-        Assert.True(ClaudeCodeTranscript.IsSessionFile($@"d:\PROFILES\Tester\.Claude\Projects\C--Temp-axclaude-fixture\{Session}.JSONL", projects));
-        Assert.True(ClaudeCodeTranscript.IsSessionFile($"D:/Profiles/tester/.claude/projects/C--Temp-axclaude-fixture/{Session}.jsonl", projects));
+        Assert.True(ClaudeCodeTranscript.IsSessionFile($@"D:\Profiles\tester\.claude\projects\C--Temp-axchatcloud-fixture\{Session}.jsonl", projects));
+        Assert.True(ClaudeCodeTranscript.IsSessionFile($@"d:\PROFILES\Tester\.Claude\Projects\C--Temp-axchatcloud-fixture\{Session}.JSONL", projects));
+        Assert.True(ClaudeCodeTranscript.IsSessionFile($"D:/Profiles/tester/.claude/projects/C--Temp-axchatcloud-fixture/{Session}.jsonl", projects));
 
         string?[] refused =
         [
-            $@"D:\Profiles\tester\.claude\projects\C--Temp-axclaude-fixture\{Session}\subagents\agent-a0000000000000001.jsonl",
-            $@"D:\Profiles\tester\.claude\projects\C--Temp-axclaude-fixture\{Session}\tool-results\toolu_01.jsonl",
-            $@"D:\Profiles\tester\.claude\projects\C--Temp-axclaude-fixture\..\C--Temp-axclaude-fixture\{Session}.jsonl",
-            $@"D:\Profiles\tester\.claude\projects\..\..\.claude\projects\C--Temp-axclaude-fixture\{Session}.jsonl",
-            $@"D:\Profiles\tester\.claude\projects\C--Temp-axclaude-fixture\{Session}.json",
-            $@"D:\Profiles\tester\.claude\projects\C--Temp-axclaude-fixture\{Session}.jsonl.superseded-1763251200",
-            $@"D:\Profiles\tester\.claude\projects\C--Temp-axclaude-fixture\{Session}.orphaned-1763251200-x1.jsonl",
-            @"D:\Profiles\tester\.claude\projects\C--Temp-axclaude-fixture\.jsonl",
+            $@"D:\Profiles\tester\.claude\projects\C--Temp-axchatcloud-fixture\{Session}\subagents\agent-a0000000000000001.jsonl",
+            $@"D:\Profiles\tester\.claude\projects\C--Temp-axchatcloud-fixture\{Session}\tool-results\toolu_01.jsonl",
+            $@"D:\Profiles\tester\.claude\projects\C--Temp-axchatcloud-fixture\..\C--Temp-axchatcloud-fixture\{Session}.jsonl",
+            $@"D:\Profiles\tester\.claude\projects\..\..\.claude\projects\C--Temp-axchatcloud-fixture\{Session}.jsonl",
+            $@"D:\Profiles\tester\.claude\projects\C--Temp-axchatcloud-fixture\{Session}.json",
+            $@"D:\Profiles\tester\.claude\projects\C--Temp-axchatcloud-fixture\{Session}.jsonl.superseded-1763251200",
+            $@"D:\Profiles\tester\.claude\projects\C--Temp-axchatcloud-fixture\{Session}.orphaned-1763251200-x1.jsonl",
+            @"D:\Profiles\tester\.claude\projects\C--Temp-axchatcloud-fixture\.jsonl",
             $@"D:\Profiles\tester\.claude\projects\{Session}.jsonl",
-            $@"E:\Other\.claude\projects\C--Temp-axclaude-fixture\{Session}.jsonl",
-            $@"D:\Profiles\tester\.claude\other\C--Temp-axclaude-fixture\{Session}.jsonl",
-            $@".claude\projects\C--Temp-axclaude-fixture\{Session}.jsonl",
-            $@"D:Profiles\tester\.claude\projects\C--Temp-axclaude-fixture\{Session}.jsonl",
+            $@"E:\Other\.claude\projects\C--Temp-axchatcloud-fixture\{Session}.jsonl",
+            $@"D:\Profiles\tester\.claude\other\C--Temp-axchatcloud-fixture\{Session}.jsonl",
+            $@".claude\projects\C--Temp-axchatcloud-fixture\{Session}.jsonl",
+            $@"D:Profiles\tester\.claude\projects\C--Temp-axchatcloud-fixture\{Session}.jsonl",
             "",
             null,
         ];

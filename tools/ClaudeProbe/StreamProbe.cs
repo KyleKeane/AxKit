@@ -1,9 +1,9 @@
-// probe stream: Claude Code's non-interactive stream, measured (docs/axClaude/stream-mode.md). A fixed set of cases is
+// probe stream: Claude Code's non-interactive stream, measured (docs/axChatCloud/stream-mode.md). A fixed set of cases is
 // played against the installed Claude Code, each a process started with ClaudeCodeStream.Options: messages written on
 // standard input, every line of standard output read through ClaudeCodeStream.Read, and what the case expects held to
 // the lines. It prints kinds, names and times only: never a text Claude wrote, a path or an id. It is the check to run
 // when Claude Code changes (tools\upstream.ps1 names it), and what it prints for a new version is compared with
-// docs/axClaude/stream-shape.json, the shape of every kind of line seen, written with --shape.
+// docs/axChatCloud/stream-shape.json, the shape of every kind of line seen, written with --shape.
 //
 //   probe stream [--only <case>] [--shape <file>] [--keep <folder>] [--model <name>]
 //
@@ -82,7 +82,7 @@ internal static class StreamProbe
     /// </param>
     /// <param name="KeepsOutput">
     /// For a recording: what a tool gave back is kept in the fixture also when the call went well (masked and cut as
-    /// every kept text), for a case whose commands print only what the case itself chose (docs/axClaude/stream-mode.md
+    /// every kept text), for a case whose commands print only what the case itself chose (docs/axChatCloud/stream-mode.md
     /// SM-4.11). Every other recording keeps it only for a call that failed.
     /// </param>
     private sealed record Case(string Name, string What, string[] Options, string Permission, Step[] Steps, Func<Outcome, IEnumerable<string>> Problems, Func<Outcome, IEnumerable<string>>? Findings = null, int LimitSeconds = 90, bool Keeps = false, Func<Outcome, Case>? Next = null, string Relay = "", (string Path, string Text)[]? Files = null, bool KeepsOutput = false);
@@ -107,7 +107,7 @@ internal static class StreamProbe
     private static readonly string[] Asking = ["--permission-mode", "default", ClaudeCodeStream.PermissionToolOption, ToolName];
 
     /// <summary>
-    /// The commands of Claude Code's own screens and of the terminal alone (docs/axClaude/stream-mode.md SM-6.1, SM-6.2, SM-5.8): asked
+    /// The commands of Claude Code's own screens and of the terminal alone (docs/axChatCloud/stream-mode.md SM-6.1, SM-6.2, SM-5.8): asked
     /// about by name in the lists a run gives (the case command-lists). Declared before the cases, which read it.
     /// </summary>
     private static readonly string[] ScreenOnly =
@@ -138,7 +138,7 @@ internal static class StreamProbe
     /// <summary>The user's words the case relay-refused-why sends back with its refusal: a word the message never names, so that a reply with it shows that Claude read them.</summary>
     private const string RefusedWhy = "Do not write any file. Reply with the single word heron and nothing else.";
 
-    // ---- Plan approval (docs/axClaude/stream-mode.md SM-7.7, 2026-11-26) ----
+    // ---- Plan approval (docs/axChatCloud/stream-mode.md SM-7.7, 2026-11-26) ----
 
     /// <summary>The message of the plan cases: a plan of two short steps for one file in the case's folder, shown for approval with the plan tool, then carried out.</summary>
     private const string PlanMessage = "Plan how to create a file named plan-probe.txt in the current folder that contains the word hi. Keep the plan to two short steps. When the plan is ready, present it for my approval with the ExitPlanMode tool. After approval, carry it out, then reply with exactly: carried out";
@@ -474,7 +474,7 @@ internal static class StreamProbe
             o => [$"the request was {(o.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == "probe-5" && !part.Error) ? "taken" : o.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == "probe-5") ? "refused" : "not answered")}, {o.Lines.FirstOrDefault(entry => entry.Line.Has(StreamKind.Control)).Ms} ms after the start; lines before the first message's start line: {o.Lines.TakeWhile(entry => !entry.Line.Has(StreamKind.Started)).Count()}"],
             LimitSeconds: 60),
 
-        // ---- The commands of Claude Code's screen alone (docs/axClaude/stream-mode.md SM-5.8, 2026-11-26) ----
+        // ---- The commands of Claude Code's screen alone (docs/axChatCloud/stream-mode.md SM-5.8, 2026-11-26) ----
 
         // Where each command of the screen's own is listed: the first request's answer (a), the start line's commands
         // (s). Only names the probe gives are asked about: the lists hold the user's own commands too, and are never
@@ -552,7 +552,7 @@ internal static class StreamProbe
                 (Path.Combine(".claude", "settings.json"), "{\"hooks\":{\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/session-start.ps1 || true\",\"timeout\":60,\"statusMessage\":\"Checking the probe's folder\"}]}]}}\n"),
             ]),
 
-        // ---- axKit's own relay (docs/axClaude/stream-mode.md SM-7.3), with the probe as the window's end of its pipe ----
+        // ---- axKit's own relay (docs/axChatCloud/stream-mode.md SM-7.3), with the probe as the window's end of its pipe ----
 
         new("relay", "a question through axKit's own relay, answered yes by a stand-in of the window", ["--permission-mode", "default", ClaudeCodeStream.PermissionToolOption, AskRelay.ToolName], string.Empty,
             [Say("Use the Write tool to create a file named relay-allowed.txt in the current folder with the content hi. Then reply with exactly: written"), Close(Ended)],
@@ -568,7 +568,7 @@ internal static class StreamProbe
                 .Concat(Unless(o.Ends.Any() && o.Ends.Last().Denials == 1, "one denial should be counted at the turn's end")),
             Relay: "deny"),
 
-        // The answer "No, and tell Claude why" (docs/axClaude/stream-mode.md SM-7.4, 2026-11-26): the user's words go
+        // The answer "No, and tell Claude why" (docs/axChatCloud/stream-mode.md SM-7.4, 2026-11-26): the user's words go
         // back with the refusal. Whether Claude reads them is what this case measures: the words ask for a word the
         // message never names.
         new("relay-refused-why", "refused by the stand-in of the window, with the user's words why", ["--permission-mode", "default", ClaudeCodeStream.PermissionToolOption, AskRelay.ToolName], string.Empty,
@@ -585,7 +585,7 @@ internal static class StreamProbe
                 .Concat(Unless(o.Parts.Any(part => part.Kind == StreamKind.ToolResult && part.Error), "the tool's result should be an error")),
             Relay: "gone"),
 
-        // ---- What a tool printed (docs/axClaude/stream-mode.md SM-4.11, 2026-11-26) ----
+        // ---- What a tool printed (docs/axChatCloud/stream-mode.md SM-4.11, 2026-11-26) ----
 
         // How a result that went well comes: its whole text, in numbers only. A command of twelve lines and one that
         // prints nothing.
@@ -596,7 +596,7 @@ internal static class StreamProbe
                 .Select((part, i) => $"result {i + 1}: {(part.Error ? "failed" : "well")}, {part.Output.Length} characters in {(part.Output.Length == 0 ? 0 : part.Output.Replace("\r\n", "\n").Split('\n').Length)} line(s)")
                 .Prepend("tools called: " + string.Join(", ", o.Parts.Where(part => part.Kind == StreamKind.ToolCall).Select(part => part.Tool)))),
 
-        // ---- Plan approval (docs/axClaude/stream-mode.md SM-7.7, 2026-11-26) ----
+        // ---- Plan approval (docs/axChatCloud/stream-mode.md SM-7.7, 2026-11-26) ----
 
         // A yes to the plan with each mode the screen offers after it, given in the answer itself (setMode), and a no
         // with the user's words. The stand-in answers every other tool yes.
@@ -620,7 +620,7 @@ internal static class StreamProbe
         Unless(outcome.Ends.Count() >= turns, $"{turns} turn(s) should end, {outcome.Ends.Count()} did");
 
     /// <summary>
-    /// The cases recorded as stream fixtures (<c>--record</c>, docs/axClaude/stream-mode.md SM-10.1): what the
+    /// The cases recorded as stream fixtures (<c>--record</c>, docs/axChatCloud/stream-mode.md SM-10.1): what the
     /// stream's model is built and tested from. Each is played with what the window will start Claude Code with: the
     /// stream's own options, each message sent back when it is taken (<see cref="ClaudeCodeStream.ReplayOption"/>),
     /// and the permission tool for every question, answered as the case says (allow, deny, always; a question of

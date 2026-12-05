@@ -254,7 +254,7 @@ internal sealed class AiToolsSetup
         if (ClaudeCodeProgram.Find(null) is not { } claude)
         {
             _form.ShowNotice(Notice.Plain("Claude Code was not found",
-                "Claude Code is not installed here, or not where axKit looks (the PATH, your .local\\bin folder and npm's folder, where axClaude looks too). Add axKit to your AI tool with this command line:\n\n"
+                "Claude Code is not installed here, or not where axKit looks (the PATH, your .local\\bin folder and npm's folder, where axChatCloud looks too). Add axKit to your AI tool with this command line:\n\n"
                 + McpClaudeCode.AddCommandLine(PackageIdentity.ProgramPath!)));
             return;
         }

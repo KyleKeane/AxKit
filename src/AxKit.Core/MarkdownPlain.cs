@@ -3,15 +3,15 @@ using System.Text.RegularExpressions;
 namespace AxKit.Core;
 
 /// <summary>
-/// A model's Markdown made plain to read and to hear (axClaude's docs/axClaude/stream-mode.md SM-4.5; axChatLocal's
+/// A model's Markdown made plain to read and to hear (axChatCloud's docs/axChatCloud/stream-mode.md SM-4.5; axChatLocal's
 /// docs/axChatLocal/SPEC.md CH-4.2): bold, italics and code spans lose their marks; a fence line goes and the code under it
 /// stays as written; a table's header and rule go and each row is one line, "Lighthouse: Fastnet Rock. Location:
 /// Ireland."; a link whose text is its address is the address; a quote loses its mark; lists stay as written. A heading
 /// keeps its marks here, since the model makes it a heading by them and the view hides them when its option says so;
 /// only the marks inside its text go. The rules were read off Claude Code's interactive mode (a recording of a long
 /// reply, Claude Code 2.1.31x), so that a reply over Claude Code's stream sounds as Claude Code itself shows it; written
-/// as axClaude's <c>ClaudeCodeMarkdown</c> on 2026-11-25 and moved here unchanged on 2026-11-30, on
-/// its second use, axChatLocal's (root CLAUDE.md rule 4). axClaude keeps its own name for Claude Code's rendering, which
+/// as axChatCloud's <c>ClaudeCodeMarkdown</c> on 2026-11-25 and moved here unchanged on 2026-11-30, on
+/// its second use, axChatLocal's (root CLAUDE.md rule 4). axChatCloud keeps its own name for Claude Code's rendering, which
 /// calls this. Pure, tested in <c>MarkdownPlainTests</c> (AxKit.Tests) and, against the fixture, in
 /// <c>ClaudeCodeMarkdownTests</c> (AxChatCloud.Tests).
 /// </summary>

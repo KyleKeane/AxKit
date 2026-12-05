@@ -50,7 +50,7 @@ public static class BundleKeys
     /// <summary>
     /// Read in full what you are on (AX-8.18 rule 5, AX-7.11; the maintainer's decision of 2026-11-26): in a notice or
     /// a form its text, a form's explanation among them; in a window the window's own reading, which it registers as a
-    /// command on this key (an item's every field, axCalc's last answer, axClaude's question, axTerminal's state); the
+    /// command on this key (an item's every field, axCalc's last answer, axChatCloud's question, axTerminal's state); the
     /// edge sound where there is none. Ctrl+Q until then, which is free for acts now.
     /// </summary>
     public const Keys ReadInFull = Keys.F7;
@@ -78,7 +78,7 @@ public static class BundleKeys
     public const Keys FindNext = Keys.F3;
     public const Keys FindPrevious = Keys.Shift | Keys.F3;
 
-    /// <summary>What the window holds: axClaude's conversation as a text file, axDown's file.</summary>
+    /// <summary>What the window holds: axChatCloud's conversation as a text file, axDown's file.</summary>
     public const Keys Save = Keys.Control | Keys.S;
 
     public const Keys LargerText = Keys.Control | Keys.Oemplus;

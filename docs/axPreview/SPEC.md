@@ -132,7 +132,7 @@ it, so that every file shows something and the details say what it is.
 
 - AP-3.1 Menus (AX-9.1, the bundle's eight since 2026-11-11): **Session (S):** New window Ctrl+N | Open… Ctrl+O | Open
   recent ▸ | ─ | Reload F5 | Read the clipboard's picture Ctrl+Shift+V (AP-7.2 item 4) | ─ | Edit in axDown Ctrl+E (or
-  Edit in axJSON, by the file) | Show current file in ▸ (File Explorer | axClaude | axTerminal | axGIT | axFile,
+  Edit in axJSON, by the file) | Show current file in ▸ (File Explorer | axChatCloud | axTerminal | axGIT | axFile,
   bundle AX-9.10) | ─ | Exit Alt+F4. **Actions (A):** "No actions here yet", the viewer changing nothing. **Context (C)**,
   the selection (AX-9.11; Shift+F10, the Applications key and a right click in the text): Copy | Select all.
   **Navigation (N):** Find… Ctrl+F | Find next F3 | Find previous Shift+F3 | Go to line… F12 | ─ |

@@ -6,10 +6,10 @@ using AxChatCloud.Core.Hooks;
 namespace AxChatCloud.Core.Streaming;
 
 /// <summary>
-/// The verb <c>AxKit.exe ask</c> (docs/axClaude/stream-mode.md SM-7.3): the program a Claude Code run over its
+/// The verb <c>AxKit.exe ask</c> (docs/axChatCloud/stream-mode.md SM-7.3): the program a Claude Code run over its
 /// stream starts as its permission tool, and asks before a tool call that needs the user's word and for Claude's own
 /// questions. It is a server of one tool over its standard input and output (MCP's JSON-RPC, one object a line),
-/// and it holds no logic: each question goes, as it came, to the axClaude window that started this Claude Code, over
+/// and it holds no logic: each question goes, as it came, to the axChatCloud window that started this Claude Code, over
 /// the window's own pipe, named in the environment the window gave (<see cref="Variable"/>), and
 /// the window's answer goes back as it came. Where the window cannot be asked, or answers what is no answer, the
 /// answer is no (<see cref="NoWindowWords"/>): nothing runs without the user's word because a pipe broke.
@@ -116,7 +116,7 @@ public static class AskRelay
                         break;
 
                     case "tools/list":
-                        output.WriteLine($"{{\"jsonrpc\":\"2.0\",\"id\":{idText},\"result\":{{\"tools\":[{{\"name\":\"{Tool}\",\"description\":\"Asks the user of axClaude whether a tool call may run, and passes Claude's own questions on.\",\"inputSchema\":{ClaudeCodeStream.PermissionToolInputSchema}}}]}}}}");
+                        output.WriteLine($"{{\"jsonrpc\":\"2.0\",\"id\":{idText},\"result\":{{\"tools\":[{{\"name\":\"{Tool}\",\"description\":\"Asks the user of axChatCloud whether a tool call may run, and passes Claude's own questions on.\",\"inputSchema\":{ClaudeCodeStream.PermissionToolInputSchema}}}]}}}}");
                         break;
 
                     case "tools/call":
@@ -220,7 +220,7 @@ public static class AskRelay
     /// </summary>
     internal static Stream? Connect(string name, int timeoutMs)
     {
-        // Outside call, pipe, Claude Code questions: connects to the pipe of the axClaude window that started this
+        // Outside call, pipe, Claude Code questions: connects to the pipe of the axChatCloud window that started this
         // Claude Code, named in the environment it gave, writes the question and reads the user's answer; on this
         // computer, never over the network.
         return AxKit.Core.UserPipe.Connect(name, PipeDirection.InOut, timeoutMs);

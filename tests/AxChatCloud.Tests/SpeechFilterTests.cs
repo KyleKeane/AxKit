@@ -58,8 +58,8 @@ public class SpeechFilterTests
     [Fact]
     public void The_silent_words_survive_the_settings_file_tidied()
     {
-        using var temp = new TempFolder("axclaude-speechfilter");
-        var path = temp.File("axClaude.json", """{ "SilentWords": [" Tip ", "", "tip", "Cost:"], "DismissSurveys": true, "announceSelfStarted": false }""");
+        using var temp = new TempFolder("axchatcloud-speechfilter");
+        var path = temp.File("axChatCloud.json", """{ "SilentWords": [" Tip ", "", "tip", "Cost:"], "DismissSurveys": true, "announceSelfStarted": false }""");
         var settings = AppSettings.Load(path, out var error);
         Assert.Null(error);
         Assert.Equal(["Tip", "Cost:"], settings.SilentWords);

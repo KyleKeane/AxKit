@@ -46,7 +46,7 @@ public static class HelpText
 
         ## Information
           Information says the entry's size and date, and for a drive the free space.
-          Session, Show current folder in has axClaude, axTerminal and axGIT too.
+          Session, Show current folder in has axChatCloud, axTerminal and axGIT too.
           NVDA+End reads the status bar: the newest operation and how many entries are selected on the left, the folder's full path on the right.
           {K(BundleKeys.Save)} has nothing to save here, and axFile says so.
 

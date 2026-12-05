@@ -5,16 +5,16 @@ description: Record a new fixture and review it for personal data: a stream fixt
 
 # Record a fixture
 
-Two kinds of fixture are recorded: Claude Code's non-interactive stream, which axClaude reads, and a shell in a pseudo console, which axTerminal reads.
+Two kinds of fixture are recorded: Claude Code's non-interactive stream, which axChatCloud reads, and a shell in a pseudo console, which axTerminal reads.
 
 ## A stream fixture of Claude Code
 
-When to record one: a model bug that needs a reproduction, and a Claude Code release that changed what the stream writes (`tools\upstream.ps1 -Verify claude` says so through `docs/axClaude/stream-shape.json`). The recordings are the cases of `Recordings` in `tools/ClaudeProbe/StreamProbe.cs`; a new one is a `Case` there. `tools/ClaudeProbe/README.md` has the rules and `tests/fixtures/streams/README.md` what a file holds.
+When to record one: a model bug that needs a reproduction, and a Claude Code release that changed what the stream writes (`tools\upstream.ps1 -Verify claude` says so through `docs/axChatCloud/stream-shape.json`). The recordings are the cases of `Recordings` in `tools/ClaudeProbe/StreamProbe.cs`; a new one is a `Case` there. `tools/ClaudeProbe/README.md` has the rules and `tests/fixtures/streams/README.md` what a file holds.
 
 1. Build the tool into a scratch folder, then shut the build servers down: `dotnet build tools\ClaudeProbe -c Release -o <scratch>\claude-probe` and `dotnet build-server shutdown`. One live run at a time; the model is Haiku; the user's account pays.
 2. Record: `<scratch>\claude-probe\ClaudeProbe.exe stream --record tests\fixtures\streams --only <case>`. The maker (`StreamFixtureMaker.cs`) is the whitelist: a line keeps only the fields named for its kind, ids become numbers, the case's folder becomes `C:\work`, every kept string is masked, and a file that still holds an e-mail address, an account path or a name is refused and deleted. It prints counts, never a text of the run.
 3. Read the file through before it is committed, for anything personal the check cannot know (a name in a reply, a file's content). `PrivacyTests` fails when a committed file holds an e-mail address or an account path.
-4. Write its expected file with `AXCLAUDE_UPDATE_EXPECTED=1` and the stream's tests (`StreamModelTests`), and read the difference through the first time. Commit the recording and its expected file together.
+4. Write its expected file with `AXCHATCLOUD_UPDATE_EXPECTED=1` and the stream's tests (`StreamModelTests`), and read the difference through the first time. Commit the recording and its expected file together.
 
 ## A shell recording of axTerminal
 

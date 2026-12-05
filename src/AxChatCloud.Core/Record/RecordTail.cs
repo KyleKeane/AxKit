@@ -4,7 +4,7 @@ namespace AxChatCloud.Core.Record;
 /// A program's reader of one line of its record, without its line end (for Claude Code,
 /// <c>ClaudeCodeTranscript.Parse</c>, passed as a method group): the entry, or null for a line of a kind not read and
 /// for one that is no JSON object, and in <paramref name="what"/> which of those the line was, for the counters and
-/// the stop rules of <see cref="RecordTail"/> (docs/axClaude/stream-mode.md SM-14.6). <paramref name="offset"/>
+/// the stop rules of <see cref="RecordTail"/> (docs/axChatCloud/stream-mode.md SM-14.6). <paramref name="offset"/>
 /// is the line's place in the file, from which an entry without an id of its own gets one.
 /// </summary>
 public delegate RecordEntry? RecordLineParser(ReadOnlySpan<byte> line, long offset, out RecordLine what);
@@ -23,7 +23,7 @@ public sealed record RecordRead(IReadOnlyList<RecordEntry> Entries, int Read, in
 }
 
 /// <summary>
-/// The reader of one session file, whole, in one look (docs/axClaude/stream-mode.md SM-14.3 and SM-14.6), off the
+/// The reader of one session file, whole, in one look (docs/axChatCloud/stream-mode.md SM-14.3 and SM-14.6), off the
 /// window's thread. Neutral: the program's own line reader is handed in, and this class knows only bytes, lines and
 /// <see cref="RecordEntry"/>. The file is opened shared for reading, writing and deleting, so that the program's own
 /// handle is never in the way, read in bytes from its start, split at LF, and each line handed to the reader; the

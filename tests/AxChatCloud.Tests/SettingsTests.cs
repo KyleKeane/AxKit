@@ -9,7 +9,7 @@ public class SettingsTests
     [Fact]
     public void Settings_round_trip_through_the_file()
     {
-        var path = Path.Combine(Path.GetTempPath(), "axclaude-tests", Guid.NewGuid().ToString("N"), "settings.json");
+        var path = Path.Combine(Path.GetTempPath(), "axchatcloud-tests", Guid.NewGuid().ToString("N"), "settings.json");
         try
         {
             var settings = new AppSettings { FontFamily = "Consolas", FontSize = 14, ReplySpeech = ReplySpeechMode.FirstLines, SpeakToolCalls = true, PtyColumns = 200, MarkerTimeStamps = true, JoinWrappedLines = false, WorkingMusic = true, BackgroundAlert = true };
@@ -46,7 +46,7 @@ public class SettingsTests
     [Fact]
     public void Missing_or_broken_file_falls_back_to_defaults()
     {
-        var path = Path.Combine(Path.GetTempPath(), "axclaude-tests", Guid.NewGuid().ToString("N"), "settings.json");
+        var path = Path.Combine(Path.GetTempPath(), "axchatcloud-tests", Guid.NewGuid().ToString("N"), "settings.json");
         var missing = AppSettings.Load(path, out var error);
         Assert.Null(error);
         Assert.Equal(240, missing.PtyColumns);
@@ -92,7 +92,7 @@ public class SettingsTests
     [Fact]
     public void An_old_file_with_the_screens_settings_loads_and_is_written_back_without_them()
     {
-        using var temp = new TempFolder("axclaude-screen-settings");
+        using var temp = new TempFolder("axchatcloud-screen-settings");
         var path = temp.File("axClaude.json", """
             {
               "claudeSource": "screen", "claudeSourceChosen": true, "eventCore": "shadow", "claudeHooks": true,

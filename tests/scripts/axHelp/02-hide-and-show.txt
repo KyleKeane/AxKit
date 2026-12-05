@@ -1,12 +1,12 @@
 # Workflow: Close axHelp's conversation and bring the same one back
 # Needs: Claude Code signed in, the network and a live model (Haiku): a step that waits for Claude's words can fail when the model words it differently.
-# axHelp, docs/axHelp/nvda-test-plan.md section 6 (SPEC.md HE-1.3, HE-2.1; axClaude FR-9.6): closing the conversation
+# axHelp, docs/axHelp/nvda-test-plan.md section 6 (SPEC.md HE-1.3, HE-2.1; axChatCloud FR-9.6): closing the conversation
 # hides it with Claude Code running on, and bringing it up shows the same window at once, nothing started or read
 # again, the focus in the message field wherever it was. The hotkeys are keys nobody uses: the command Open the conversation of axHelp's
 # window is the conversation's hotkey in everything it does, and a start with a picture is
 # the hand-over the screenshot's hotkey makes.
 file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F9", "screenshotHotkey": "Ctrl+Alt+Shift+F11", "model": "haiku"}
-file home\AxKit\axClaude.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
+file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 file blocks.b64 iVBORw0KGgoAAAANSUhEUgAAADAAAAAgCAYAAABU1PscAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAADvSURBVFhH7Y8xCsRAEMP2/5++62WDESnCQgRqDBqY87ucw+E2vgfeJh4455kTBlaei6E0xgkDK8/FUBrjhIGV52IojXHCwMpzMZTGOGFg5bkYSmOcMLDyXAylMU4YWHkuhtIYJwysPBdDaYwTBlaei6E0xgkDK8/FUBrjhIGV52IojXHCwMpzMZTGOGFg5bkYSmOcMLDyXAylMU4YWHkuhtIYJwysPBdDaYwTBlaei6E0xgkDK8/FUBrjhIGV52IojXHCwMpzMZTGOGFg5bkYSmOcMLDyXAylMU4YWHkuhtIYJwysPMfhNr4H3ub6B/6n0O8Aed7pxwAAAABJRU5ErkJggg==
 run certutil -f -decode blocks.b64 blocks.png
@@ -71,8 +71,8 @@ expect focus Picture blocks.png:
 # Check: A conversation with words unsent asks before Quit ends it
 # 6.5 Hidden once more, the picture's line still typed and not sent. Quit axHelp asks the conversation to end, and
 # it does not go with words unsent: it comes up and asks, Keep it open the answer Enter gives. Kept, the words are
-# still there, and the window, its keeper gone, now closes on Alt+F4 as any axClaude window does.
-# (A hidden conversation with nothing to lose ends at once: tests\scripts\axClaude\90-stream-hidden-window.txt.)
+# still there, and the window, its keeper gone, now closes on Alt+F4 as any axChatCloud window does.
+# (A hidden conversation with nothing to lose ends at once: tests\scripts\axChatCloud\90-stream-hidden-window.txt.)
 close
 expect state "visible":false
 use 1

@@ -16,8 +16,8 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxFile", "FileForm.cs"), "&Delete", "deletes"),
         (Path.Combine("src", "AxFile", "FileForm.cs"), "&Paste", "copies or moves files"),
         (Path.Combine("src", "AxFile", "FileForm.cs"), "Windows men&u...", "the shell's menu runs anything"),
-        (Path.Combine("src", "AxHelp", "HelpForm.cs"), "&Open the conversation", "starts Claude Code in an axClaude window (Dispatch's RunsAProgram)"),
-        (Path.Combine("src", "AxHelp", "HelpForm.cs"), "Put a picture &file into the conversation...", "starts Claude Code in an axClaude window"),
+        (Path.Combine("src", "AxHelp", "HelpForm.cs"), "&Open the conversation", "starts Claude Code in an axChatCloud window (Dispatch's RunsAProgram)"),
+        (Path.Combine("src", "AxHelp", "HelpForm.cs"), "Put a picture &file into the conversation...", "starts Claude Code in an axChatCloud window"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.Viewer.cs"), "Read the clipboard's &picture", "brings in the clipboard, which the AI tools could not read (MC-7.6)"),
         (Path.Combine("src", "AxGit", "GitForm.cs"), "&Stage", "changes the repository"),
         (Path.Combine("src", "AxGit", "GitForm.cs"), "&Unstage", "changes the repository"),
@@ -101,7 +101,7 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxKit.Forms", "WindowMenu.cs"), "app.RunsAProgram ? CommandMark.Act", "a new window of an access layer starts its program"),
         (Path.Combine("src", "AxChatCloud", "MainForm.Ui.cs"), "}, CommandMark.Act))); // Writes into the project repository", "writes into the user's repository"),
         // The items given their marks on 2026-11-13 (R-11) whose act must never be lost.
-        // axClaude FR-14: Claude Code's own settings, sent as a command.
+        // axChatCloud FR-14: Claude Code's own settings, sent as a command.
         (Path.Combine("src", "AxChatCloud", "MainForm.ClaudeCodeSettings.cs"), "CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(setting.Target))); // Types a command into Claude Code", "types a slash command into Claude Code"),
         (Path.Combine("src", "AxChatCloud", "MainForm.Ui.cs"), "(_, _) => SendInput()) { ShortcutKeyDisplayString = \"Enter in the message field\" }, CommandMark.Act)", "sends the message field to Claude Code"),
         (Path.Combine("src", "AxTerminal", "TerminalForm.Ui.cs"), "(_, _) => SendKey(ShellTexts.EndOfInput, \"Ctrl+D sent\")), CommandMark.Act)", "types a key into the shell"),

@@ -1,5 +1,7 @@
 # Claude Code as a source of axChat, and the end of the screen source
 
+axClaude is axChatCloud since 2026-12-05 (bundle AX-1.1a); the names and paths below are those of this document's date.
+
 The design of road-to-6 stage A item 4 (`docs/axKit/road-to-6.md`), written on 2026-12-01 from a read-only inventory of
 the code at 56ee865d, before any build. It is checked against `spin-out.md` section 8, the contract already written for
 this move. Each step below is built as a batch with its second look (`docs/axKit/working-process.md`). Revised the same

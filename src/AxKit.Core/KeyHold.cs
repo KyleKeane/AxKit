@@ -16,14 +16,14 @@ namespace AxKit.Core;
 ///    acted lately may decide whether a chime plays, never whether the keys are held.
 /// 2. A hold that runs is never shortened. There is no way to end one early: <see cref="Start"/> only ever moves the
 ///    end later. In the question area each control has a hold of its own, new with the control: its moment from when
-///    it is shown, and, once its own answer has gone, as long as the window says (three seconds in axClaude, so that
+///    it is shown, and, once its own answer has gone, as long as the window says (three seconds in axChatCloud, so that
 ///    a second Enter does not send the answer twice). The control shown next inherits nothing of it: what protects a
 ///    control is its own moment, and what was left of the answer's seconds only kept the user waiting at a list they
 ///    had heard (tried for an hour on 2026-11-27, and taken out).
 /// 3. The hold counts again from when the focus arrives (R1, the third review of 2026-11-27). The moment is there so
 ///    that the user hears what is asked before a key answers it, and NVDA says a question when the focus reaches it,
 ///    not when it is drawn. So what arrived by itself starts its moment when it is shown and again each time the
-///    focus comes to it, whoever moved the focus: the window's own timer (axClaude puts the focus on a question a
+///    focus comes to it, whoever moved the focus: the window's own timer (axChatCloud puts the focus on a question a
 ///    second after it showed it from the conversation, which was the very moment the hold ended, and an Enter typed
 ///    in the conversation answered it unheard), a notice that closes and hands the focus back to the question under
 ///    it, the window becoming the active one again, a menu that closes, and the user's own focus key. The last is

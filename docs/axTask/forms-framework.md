@@ -266,7 +266,7 @@ Taken in writing this, his to change:
 ## 10. Build order
 
 Not before what is pending is stable (his word in message 7): the checks of the audit's repairs with a live Claude
-Code, the NVDA pass of the windows that changed, and the open items of axClaude. Then, in this order, each step
+Code, the NVDA pass of the windows that changed, and the open items of axChatCloud. Then, in this order, each step
 usable by itself:
 
 1. The flat item and the configuration that is its schema (sections 11 and 13): the one format the app reads; hide,

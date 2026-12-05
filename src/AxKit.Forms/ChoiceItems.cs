@@ -7,7 +7,7 @@ namespace AxKit.Forms;
 /// choices in menu order, each running <paramref name="chosen"/> with its value, and <see cref="Check"/> re-checking
 /// them when the value changes. The window keeps the click's work, the setting, the save and the words it announces
 /// (the menu closes on a choice, so the choice is said). From axFile's Sort by, axProcess's Sort processes by,
-/// axClaude's Speak replies, axTerminal's Speak output, axPass's Lock after and axCalc's Angles, 2026-11-09.
+/// axChatCloud's Speak replies, axTerminal's Speak output, axPass's Lock after and axCalc's Angles, 2026-11-09.
 /// </summary>
 public sealed class ChoiceItems<T>
     where T : notnull

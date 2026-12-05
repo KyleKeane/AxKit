@@ -34,7 +34,7 @@ public sealed class AppMessageTests
         Assert.True(AppMessage.TakesFocus(AppMessage.Play));
         Assert.True(AppMessage.TakesFocus(AppMessage.Open));
         Assert.False(AppMessage.TakesFocus(AppMessage.Add));
-        // A window that hides on closing (axClaude FR-9.6): "show" brings it to the front, and so may "end", which asks before anything is lost.
+        // A window that hides on closing (axChatCloud FR-9.6): "show" brings it to the front, and so may "end", which asks before anything is lost.
         Assert.True(AppMessage.TakesFocus(AppMessage.Show));
         Assert.True(AppMessage.TakesFocus(AppMessage.End));
         var show = AppMessage.Parse(AppMessage.Format(AppMessage.Show, []));

@@ -108,11 +108,11 @@ public sealed class ReferenceTests
 
     /// <summary>
     /// A command inventory: axDown's rows as sections 5.2 and 5.3 give them, with Larger text, whose menu spells its key
-    /// "Ctrl++"; axClaude's Send message, whose key the menu only shows as text; axFile's rows whose keys are plain keys.
+    /// "Ctrl++"; axChatCloud's Send message, whose key the menu only shows as text; axFile's rows whose keys are plain keys.
     /// </summary>
     private static readonly IReadOnlyList<InventoryApp> Inventory =
     [
-        new("axClaude",
+        new("axChatCloud",
         [
             Row("Send message", "Actions", keyText: "Enter in the message field", mark: "act"),
         ]),
@@ -470,7 +470,7 @@ public sealed class ReferenceTests
     public void A_do_step_without_a_chord_reads_as_a_menu_choice()
     {
         // The menu shows "Enter in the message field", which is no chord a script presses: the step chooses the item.
-        Assert.Equal(["1. Open axClaude.", "2. Choose Send message in the Actions menu."], Lines("start claude", "do Send message"));
+        Assert.Equal(["1. Open axChatCloud.", "2. Choose Send message in the Actions menu."], Lines("start claude", "do Send message"));
         Assert.Equal(["1. Open axFile.", "2. Choose Move to folder in the Context menu."], Lines("start file", "do Move to folder"));
     }
 
@@ -559,7 +559,7 @@ public sealed class ReferenceTests
         // An item without a key, and one whose key the menu only shows as text.
         Assert.Equal(["1. Open axFile.", "2. Choose Move to folder in the Context menu."], Lines("start file", "menu Move to folder, Context"));
         Assert.Equal(
-            ["1. Open axClaude.", "2. Choose Send message in the Actions menu (key: Enter in the message field)."],
+            ["1. Open axChatCloud.", "2. Choose Send message in the Actions menu (key: Enter in the message field)."],
             Lines("start claude", "menu Send message"));
     }
 
@@ -582,13 +582,13 @@ public sealed class ReferenceTests
     {
         Assert.Equal(
             [
-                // What follows " -- " in a start of axClaude is Claude Code's own options: the check's model.
-                "1. Open axClaude with the folder fresh.",
+                // What follows " -- " in a start of axChatCloud is Claude Code's own options: the check's model.
+                "1. Open axChatCloud with the folder fresh.",
                 // --record with its file, --model with its value, and --claude with its program, the check's stand-in
                 // or one that is not there.
-                "2. Open axClaude with the folder opts.",
-                "3. Open axClaude with the folder st.",
-                "4. Open axClaude with the folder gone.",
+                "2. Open axChatCloud with the folder opts.",
+                "3. Open axChatCloud with the folder st.",
+                "4. Open axChatCloud with the folder gone.",
                 // In another app's start a bare -- is no end of what the user gives.
                 "5. Open axDown with -- the file a.md.",
             ],
@@ -608,8 +608,8 @@ public sealed class ReferenceTests
             [
                 "1. Open axMedia with the folder ch, added to the list.",
                 "2. Open axPreview with the file plain.txt, in a new window.",
-                "3. Open axClaude with the folder proj, taking up the last conversation.",
-                "4. Open axClaude with the folder home, titled axHelp, hiding when it is closed, hidden.",
+                "3. Open axChatCloud with the folder proj, taking up the last conversation.",
+                "4. Open axChatCloud with the folder home, titled axHelp, hiding when it is closed, hidden.",
                 "5. Open axTemplate's launcher.",
                 "6. Open axTerminal with the folder work, handed the command Write-Output \"two words\".",
                 "7. Open axMedia again with the file b.wav, added to the list.",
@@ -1027,7 +1027,7 @@ public sealed class ReferenceTests
         // start; the window steps of the checks before the first goal are how the goals begin.
         var pages = Reference.Pages(
             [
-                new("tests/scripts/axClaude/20-hidden.txt",
+                new("tests/scripts/axChatCloud/20-hidden.txt",
                 [
                     "# Workflow: A window that starts hidden",
                     "file a.txt x",
@@ -1049,7 +1049,7 @@ public sealed class ReferenceTests
             ],
             Inventory);
 
-        var page = Page(pages, "docs/axKit/workflows/axClaude.md");
+        var page = Page(pages, "docs/axKit/workflows/axChatCloud.md");
         Assert.Contains(
             "Starts with: Open axDown with the file a.md. Open axFile with the test folder. Go back to the first window. Close the window.\n\n### Bring the window up\n\n1. Go to the axFile window.\n2. Press Enter.\n",
             page);
@@ -1073,7 +1073,7 @@ public sealed class ReferenceTests
         // The try's one word stays, since the step under it says "If that came"; the waits are left out.
         Assert.Equal(
             [
-                "1. Open axClaude with the folder fresh.",
+                "1. Open axChatCloud with the folder fresh.",
                 "    You may hear: trust.",
                 "2. If that came: Press Enter.",
                 "3. Type \"hello\".",
@@ -1208,7 +1208,7 @@ public sealed class ReferenceTests
                 does beyond reading (read, open, change, act). A command that all or nearly all windows have stands once, under "In
                 every window" or under a heading that names the windows without it; under an app's name are the commands of its own.
 
-                ## axClaude
+                ## axChatCloud
 
                 - Send message. Menu: Actions. Key: Enter in the message field. Mark: act.
 

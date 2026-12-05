@@ -67,7 +67,7 @@ tools mode).
   6. **An AI tool**, `axkit_window_run` (`mcp.md` MC-7): an AI client names a command of a window, while the user's two switches are on (no client is paired since 2026-12-02, MC-6.4).
 - CL-2.2 **Not built: speech.** No origin takes spoken or typed sentences. Section 8 (e) says where it would join.
 - CL-2.3 **AI tools that are not a window's command**, named here so that the table is not read as covering them;
-  each keeps its own rules in `mcp.md`: `axkit_open` (opens an app on a path; axClaude, axTerminal and axTask on a path
+  each keeps its own rules in `mcp.md`: `axkit_open` (opens an app on a path; axChatCloud, axTerminal and axTask on a path
   only after the user's yes in a window, MC-6.5, MC-6.5a, MC-D12), `axkit_task_add` (adds an item to a list of the open axTask window, behind Let
   AI tools run commands, said, never asked, MC-8.3) and `axkit_draft_report` (a report shown in a window's form for
   the user to send, MC-9.11). No tool offers the user a command to run (MC-9). The reading tools read and run nothing.
@@ -398,7 +398,7 @@ Each origin, by function and file, down to the code that runs the command.
   same day made two one by their marks (Select all in the editors, change as every list's; axFile's File Explorer,
   open as every window's), narrowed one by a name (axMedia's Open files and Open folder are Add files and Add folder:
   they add to the queue, so Open folder no longer differs by key), and kept seven, each with its reason: New window and Paste differ by key alone (Interrupt did too, until it became Ctrl+I in both windows on 2026-11-26, AX-8.18), which
-  waits on the families; Open, Open folder, Rename and Undo differ in what they reach (axFile's and axClaude's start a
+  waits on the families; Open, Open folder, Rename and Undo differ in what they reach (axFile's and axChatCloud's start a
   program or change the disk) or are two Windows standards under one word. **Not built: one chord, one family**
   (that a chord's command is of the kind its family says): it waits on the families being settled (CL-7.2).
 

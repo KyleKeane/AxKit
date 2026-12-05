@@ -15,7 +15,7 @@ namespace AxChatLocal;
 /// models within ten seconds (CH-2.2); a failure says the server's words on the connection's page again (CH-2.3). A message goes with the whole conversation (<see cref="Conversation"/>) through
 /// <see cref="ChatRun"/>, off the window's thread, through the one HTTP client (<see cref="AxKitHttp"/>) with the stop
 /// key's cancellation; its events come back to a queue and are taken on the window's thread in batches of
-/// <see cref="BatchMs"/> (root rule 3, as axClaude's frames), into the model (<see cref="ChatTranscript"/>), whose
+/// <see cref="BatchMs"/> (root rule 3, as axChatCloud's frames), into the model (<see cref="ChatTranscript"/>), whose
 /// lines the view shows; the reply is spoken a sentence at a time (<see cref="ReplySpeech"/>). The window reads the
 /// model and the events and nothing of the API, and raises what reaches the user at the door (root rule 13).
 /// </summary>
@@ -169,7 +169,7 @@ public sealed partial class ChatForm : ConversationForm
         // The bundle's menus (AX-9.1), Window, axKit and Help, end the bar in every window.
         PlaceMenuBar(MenuBar, session, actions, navigation, CreateTranscriptContext("&Quote this line into the message"), options, help);
 
-        // Send the message is Ctrl+Enter, the bundle's main action (AX-8.10 rule 3), as in axClaude, and Enter in the
+        // Send the message is Ctrl+Enter, the bundle's main action (AX-8.10 rule 3), as in axChatCloud, and Enter in the
         // field sends too, a key of its own (CommandMeaningsTests: one name, one chord across the apps); Escape in the field is the guard,
         // which only speaks (CH-4.5); in the conversation Escape goes back to the field and Enter quotes the line, the
         // conversation window's own.

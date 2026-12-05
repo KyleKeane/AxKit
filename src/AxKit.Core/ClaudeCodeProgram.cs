@@ -1,7 +1,7 @@
 namespace AxKit.Core;
 
 /// <summary>
-/// Where Claude Code's program is, for axClaude (docs/axClaude/SPEC.md FR-1.2) and for the AI tools registration
+/// Where Claude Code's program is, for axChatCloud (docs/axChatCloud/SPEC.md FR-1.2) and for the AI tools registration
 /// (docs/axKit/mcp.md MC-6.8), one search since 2026-11-09 (from <c>AxChatCloud.Core/ClaudeLauncher</c> on its second
 /// use; the registration had a shorter search of its own that missed an npm-only install). Pure but for the file
 /// lookups, and tested.
@@ -41,7 +41,7 @@ public static class ClaudeCodeProgram
     public const string BatchAdvice = "Rename the folder or change the argument, or install Claude Code with its own installer: its claude.exe is no batch program and takes any character.";
 
     /// <summary>
-    /// How Claude Code is started with these arguments, for every caller (axClaude's session and version, AI help,
+    /// How Claude Code is started with these arguments, for every caller (axChatCloud's session and version, AI help,
     /// the AI tools' registration; docs/axKit/repairs.json R-24): <see cref="SystemPrograms.LineFor"/>, so
     /// <c>claude.exe</c> as it is and npm's <c>claude.cmd</c> through cmd.exe with every argument quoted, or, when
     /// its path or an argument holds a character cmd.exe acts on inside quotes too, the refusal with

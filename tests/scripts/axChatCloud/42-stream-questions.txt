@@ -1,0 +1,91 @@
+# Workflow: Answer Claude's own questions over Claude Code's stream
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, docs/axChatCloud/stream-mode.md SM-7.5 (2026-11-17): Claude's own questions come through the relay as one call
+# and are asked one after another in the control area, each with its choices and Other for the user's own words; the
+# answers go back together after the last. The stand-in plays the recording of two questions, the second with several
+# answers (tests/fixtures/streams/two-questions.jsonl).
+file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream two-questions %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+
+# Goal: Answer the first question in your own words
+type Ask me two things
+keys enter
+expect said Sent
+# Said once, by the focus on the list the question names (SPEC.md FR-7.4b, 2026-11-26).
+expect said ! Question
+expect said → Question 1 of 2: What is your favourite colour?
+expect list 2. Green
+expect list 3. Blue
+expect list 4. Other
+# A question the user did not cause holds its answering keys for a moment.
+wait 1500
+# Check: Every key typed in the list reads the question again
+# Every key typed in the list reads the question again: a letter, a digit, an answer's own number, as F7 does, and
+# the focus stays; nothing jumps to an answer by typing (D33, the maintainer's word of 2026-11-26: "every key reads
+# the question").
+type x
+expect said ! Question 1 of 2: What is your favourite colour? 1. Red
+expect focus 1. Red
+type 3
+expect said ! Question 1 of 2: What is your favourite colour? 1. Red
+expect focus 1. Red
+# Check: F7 reads the question again
+# Navigation, Claude's question again, over the stream as with the screen.
+keys f7
+expect said ! Question 1 of 2: What is your favourite colour? 1. Red
+expect focus 1. Red
+# Goal: Choose Other and type your own answer
+keys end
+expect focus 4. Other
+keys enter
+expect said Sent: 4, Other. Your words next
+expect said You chose Other. Your answer
+# Escape goes back to the question's list, and nothing is refused. Every control of the area, a field or a list,
+# holds its answering keys for a second after it is shown, whatever came before (docs/axKit/SPEC.md AX-6.4).
+wait 1100
+keys escape
+expect said Question 1 of 2: What is your favourite colour?
+keys end
+wait 1100
+keys enter
+expect said You chose Other. Your answer
+type teal
+wait 1100
+keys enter
+expect said Sent: teal. Next question
+
+# Goal: Tick several answers of the second question
+expect said Question 2 of 2: Which fruits do you like?
+expect list Apple
+expect list Cherry
+wait 1100
+keys space
+keys down
+keys down
+keys space
+keys enter
+expect said Sent: 1, Apple, 3, Cherry
+expect said Done. claude: thanks
+expect state Claude: ready
+expect focus Message to Claude
+# Check: Claude Code gets the answers as one, and they are on record in the conversation
+# Claude Code got the answers as one: the stand-in's log holds that the window allowed the call.
+run findstr /c:"the window's answer was allow" st\stream-standin.log
+do Conversation
+expect text Question: What is your favourite colour?
+expect text Question: Which fruits do you like?
+# The answers are on record as Claude Code's screen prints them (stream-mode.md SM-7.5).
+expect text User answered Claude's questions:
+expect text · What is your favourite colour? → teal
+expect text · Which fruits do you like? → Apple, Cherry
+expect text claude: thanks

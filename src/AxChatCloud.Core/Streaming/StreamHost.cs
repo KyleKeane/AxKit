@@ -10,7 +10,7 @@ public sealed record StreamHostOptions(ProgramLine Line, string WorkingDirectory
 
 /// <summary>
 /// A program run as one process over three pipes, for Claude Code's non-interactive stream
-/// (docs/axClaude/stream-mode.md SM-4.1): no console window, every line of its output handed over as it is read,
+/// (docs/axChatCloud/stream-mode.md SM-4.1): no console window, every line of its output handed over as it is read,
 /// lines written to its input in the order they were given, its end reported once with the exit code. It knows no
 /// word of Claude Code's: what a line means is <see cref="ClaudeCodeStream"/>'s.
 ///
@@ -113,7 +113,7 @@ public sealed class StreamHost : IDisposable
         ToolDoor.StartProgram();
         // Outside call, program, Claude Code: starts the user's Claude Code without a window as one process that
         // takes messages on its standard input and writes what happens on its standard output, line by line (its
-        // non-interactive stream); Claude Code talks to Anthropic under the user's account. Every axClaude window
+        // non-interactive stream); Claude Code talks to Anthropic under the user's account. Every axChatCloud window
         // starts it.
         var process = Process.Start(start) ?? throw new InvalidOperationException("The program was not started.");
         // Into the job at once: what the program starts from here on is in it too. A child it started in its first
@@ -216,13 +216,13 @@ public sealed class StreamHost : IDisposable
     {
         // Unsafe: the stream's threads serve the user for the session's life, never as the run through axKit Tools that
         // may have started it (AxKit.Core/ToolScope; the lock-down of 2026-12-03).
-        _errors = new Thread(ReadErrors) { IsBackground = true, Name = "axClaude stream errors" };
+        _errors = new Thread(ReadErrors) { IsBackground = true, Name = "axChatCloud stream errors" };
         _errors.UnsafeStart();
-        new Thread(ReadOutput) { IsBackground = true, Name = "axClaude stream output" }.UnsafeStart();
-        new Thread(WriteInput) { IsBackground = true, Name = "axClaude stream input" }.UnsafeStart();
+        new Thread(ReadOutput) { IsBackground = true, Name = "axChatCloud stream output" }.UnsafeStart();
+        new Thread(WriteInput) { IsBackground = true, Name = "axChatCloud stream input" }.UnsafeStart();
         if (_job is not null)
         {
-            new Thread(WatchEnd) { IsBackground = true, Name = "axClaude stream end" }.UnsafeStart();
+            new Thread(WatchEnd) { IsBackground = true, Name = "axChatCloud stream end" }.UnsafeStart();
         }
     }
 

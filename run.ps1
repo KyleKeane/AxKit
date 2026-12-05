@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-  Builds axKit and starts one of its apps (the EXAMPLE lines below): axClaude on a project folder by default.
+  Builds axKit and starts one of its apps (the EXAMPLE lines below): axChatCloud on a project folder by default.
 
 .EXAMPLE
-  .\run.ps1                                  # axClaude on the current folder
-  .\run.ps1 C:\src\myproject                 # axClaude on that folder
+  .\run.ps1                                  # axChatCloud on the current folder
+  .\run.ps1 C:\src\myproject                 # axChatCloud on that folder
   .\run.ps1 C:\src\myproject -- --resume     # extra arguments go to claude (default: --continue)
   .\run.ps1 C:\src\myproject -New            # a new conversation (PowerShell swallows a bare --)
   .\run.ps1 -App down C:\notes\todo.md       # axDown on that file (scripts to run-individual-apps\run-axDown.ps1 says the same)
@@ -23,7 +23,7 @@
   .\run.ps1 -NoBuild                         # skip the build, just start
   .\run.ps1 -Test                            # run the unit tests instead (test.ps1: every test project, in Release)
 
-  The folder "scripts to run-individual-apps" holds one script per app (run-axClaude.ps1, run-axDown.ps1 and so on): each passes
+  The folder "scripts to run-individual-apps" holds one script per app (run-axChatCloud.ps1, run-axDown.ps1 and so on): each passes
   -App for you and takes the same other arguments.
   If PowerShell refuses to run scripts: powershell -ExecutionPolicy Bypass -File .\run.ps1
   Close a running axKit window first: the build writes into the folder it holds open. What runs in the background from
@@ -34,10 +34,10 @@
 [CmdletBinding()]
 param(
     # The app to start: the verb AxKit.exe takes (docs/axKit/SPEC.md AX-1), one of Dispatch.Apps' (src/AxKit.Core/Dispatch.cs,
-    # read by tools/apps.ps1, so that a new app needs no line here). axClaude unless said otherwise.
+    # read by tools/apps.ps1, so that a new app needs no line here). axChatCloud unless said otherwise.
     [string]$App = 'chatcloud',
 
-    # axClaude's project folder (default: the current folder), axDown's or axJSON's file (default: an empty document),
+    # axChatCloud's project folder (default: the current folder), axDown's or axJSON's file (default: an empty document),
     # a folder or file inside axGIT's repository (default: the last one opened), axTerminal's folder, axFile's folder
     # or file (default: the last folder opened), axMedia's file or folder (default: an empty queue), or axPreview's
     # file (default: an empty window), axTask's folder or axPass's database (default: the last one). axStart, axProcess, axCalc and axClip take none.
@@ -103,7 +103,7 @@ if (-not $NoBuild) {
         Wait-Process -Id $process.ProcessId -Timeout 10 -ErrorAction SilentlyContinue
     }
 
-    # axHelp's conversation hides when it is closed and runs on (axClaude FR-9.6, 2026-11-15): an axClaude process no
+    # axHelp's conversation hides when it is closed and runs on (axChatCloud FR-9.6, 2026-11-15): an axChatCloud process no
     # window shows, with Claude Code under it and, when the AI tools are on, their broker, another AxKit.exe of this
     # folder. Ending axHelp by force above leaves it running, unseen, and the build then fails on files in use (the
     # user had to restart the computer, 2026-11-15). So it is ended here with everything under it; Claude Code keeps
@@ -209,7 +209,7 @@ if ($App -ne $chatCloud) {
 
 if (-not $Path) { $Path = (Get-Location).Path }
 $Path = (Resolve-Path $Path).Path
-Write-Host "Starting axClaude on $Path"
+Write-Host "Starting axChatCloud on $Path"
 if ($New) {
     # A bare -- never reaches the app: PowerShell takes it as the end of the script's own parameters.
     & $exe $chatCloud $Path '--'

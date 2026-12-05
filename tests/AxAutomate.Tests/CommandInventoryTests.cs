@@ -479,9 +479,9 @@ public sealed class CommandInventoryTests
         var apps = Inventory(AxDown());
         Assert.True(CommandInventory.Holds(apps, "axDown"));
         Assert.True(CommandInventory.Holds(apps, "AXDOWN"));
-        Assert.False(CommandInventory.Holds(apps, "axClaude"));
-        Assert.Empty(CommandInventory.Of(apps, "axClaude"));
-        Assert.Empty(CommandInventory.Stale(apps, new WindowCommands("axClaude", null, [Row("Send message", "Actions", mark: "act")]), Temp, Profile));
+        Assert.False(CommandInventory.Holds(apps, "axChatCloud"));
+        Assert.Empty(CommandInventory.Of(apps, "axChatCloud"));
+        Assert.Empty(CommandInventory.Stale(apps, new WindowCommands("axChatCloud", null, [Row("Send message", "Actions", mark: "act")]), Temp, Profile));
         Assert.Empty(CommandInventory.Stale([], AxDown(), Temp, Profile));
 
         // A snapshot of which nothing is kept adds no app.
@@ -490,7 +490,7 @@ public sealed class CommandInventoryTests
         Assert.False(CommandInventory.Holds(none, "axHelp"));
 
         // An app given without rows is not written, and so not read back.
-        Assert.Equal(CommandInventory.Write([]), CommandInventory.Write([new InventoryApp("axClaude", [])]));
+        Assert.Equal(CommandInventory.Write([]), CommandInventory.Write([new InventoryApp("axChatCloud", [])]));
     }
 
     [Fact]

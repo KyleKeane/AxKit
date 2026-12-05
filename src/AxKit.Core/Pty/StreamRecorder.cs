@@ -32,8 +32,8 @@ public sealed class StreamRecorder : IDisposable
 
     /// <summary>
     /// The name a console window offers a recording under (Options → Developer → Record raw stream): the app's name
-    /// in lower case, the date and the minute, and the window's extension, as in <c>axclaude-20261204-1300.jsonl</c>;
-    /// axClaude's git exclude patterns match it (docs/axClaude/SPEC.md D34).
+    /// in lower case, the date and the minute, and the window's extension, as in <c>axchatcloud-20261204-1300.jsonl</c>;
+    /// axChatCloud's git exclude patterns match it (docs/axChatCloud/SPEC.md D34).
     /// </summary>
     public static string OfferedName(string appName, string extension, DateTime time) =>
         $"{appName.ToLowerInvariant()}-{time:yyyyMMdd-HHmm}.{extension}";

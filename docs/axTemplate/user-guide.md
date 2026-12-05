@@ -47,7 +47,7 @@ How the caret gets to its place: where the program shows its text to screen read
 
 - Title is the template's name.
 - Text is what is put in. In the form it is a box of several lines: there Enter is a new line.
-- Then come checks, one for each axKit app where the template also shows. Space checks or unchecks one right here. In the form they are one list: Down and Up move through the apps, Space checks or unchecks one, Ctrl+A checks them all, and the Check all and Uncheck all buttons just before the list check or uncheck them all. Enter on any field opens the form with the focus in that field. A template checked for an app is in that app's Actions, Insert template and in its command palette: axDown, axJSON, axCalc, axTerminal and axClaude. The checks for axTask, axPass and axMCP are for their forms, which are still being finished; there, and in any field, the launcher's hotkey puts a template in. The launcher lists every template whatever its checks.
+- Then come checks, one for each axKit app where the template also shows. Space checks or unchecks one right here. In the form they are one list: Down and Up move through the apps, Space checks or unchecks one, Ctrl+A checks them all, and the Check all and Uncheck all buttons just before the list check or uncheck them all. Enter on any field opens the form with the focus in that field. A template checked for an app is in that app's Actions, Insert template and in its command palette: axDown, axJSON, axCalc, axTerminal and axChatCloud. The checks for axTask, axPass and axMCP are for their forms, which are still being finished; there, and in any field, the launcher's hotkey puts a template in. The launcher lists every template whatever its checks.
 
 ### The marks in a text
 
@@ -68,7 +68,7 @@ Each template is one small JSON file in the folder `axKit\Templates` of your Doc
 Each menu with its commands and their keys, as the window lists them:
 
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
-- **Session**: Exit (Alt+F4); Hide (Escape); Open the browser (Ctrl+B); Quit axTemplate; Refresh (F5); Show the templates' folder in (axClaude, access layer for Claude Code, axFile, axGIT, access layer for Git, axTerminal, access layer for your shell, File Explorer).
+- **Session**: Exit (Alt+F4); Hide (Escape); Open the browser (Ctrl+B); Quit axTemplate; Refresh (F5); Show the templates' folder in (axChatCloud, access layer for Claude Code, axFile, axGIT, access layer for Git, axTerminal, access layer for your shell, File Explorer).
 - **Actions**: Deselect all (Ctrl+Shift+A); New template (Ctrl+N); No actions here yet; Select all (Ctrl+A); Undo (Ctrl+Z).
 - **Navigation**: Nothing to move to here yet.
 - **Context**: Copy without putting in (Shift+Enter); No templates yet: Ctrl+N makes one; Put in (Enter); Put in, with that program's selection (Ctrl+Enter); Read in full (F7).

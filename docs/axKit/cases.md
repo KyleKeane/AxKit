@@ -197,7 +197,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Proved by: `AxMCP.Tests/MCPTests.A_missing_settings_file_gives_the_defaults_and_a_read_one_is_cleaned`.
 - From: AX-5.6.
 
-**C-25, axClaude.**
+**C-25, axChatCloud.**
 
 - Does: The files are plain data: the place of Claude Code written into the settings file, and a trusted folder written into the consent file, by hand or by another program, are used as the files say; an older settings file's trusted folders trust nothing and are never written again.
 - Says: nothing: the program the file names is started as Claude Code, and a folder the consent file names is not asked about
@@ -323,7 +323,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 ### A remembered path: on the network and away
 
-**C-36, axFile, axGIT, axTerminal, axClaude, axPass, axTask and axAutomate.**
+**C-36, axFile, axGIT, axTerminal, axChatCloud, axPass, axTask and axAutomate.**
 
 - Does: A remembered path that is not on a drive of this computer is not looked at during a start: the window opens on its fallback and says the path was not opened.
 - Says: <path> is on the network and was not opened at start; Open recent opens it.
@@ -414,11 +414,11 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 ### An outside program: missing
 
-**C-47, axClaude.**
+**C-47, axChatCloud.**
 
 - Does: Without Claude Code the window shows a notice that lists the places tried and offers Install Claude Code now first; a restart without it shows the notice again.
 - Says: Claude Code was not found (the notice's title, then the places tried)
-- Proved by: `tests/scripts/axClaude/39-stream-ends.txt: Claude Code missing offers to install it, and Close leaves the window stopped`.
+- Proved by: `tests/scripts/axChatCloud/39-stream-ends.txt: Claude Code missing offers to install it, and Close leaves the window stopped`.
 - From: FR-1.9.
 
 **C-48, axGIT.**

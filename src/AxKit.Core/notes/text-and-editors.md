@@ -89,7 +89,7 @@
   lose their marks, never inside a code span; a fence line goes and its code stays; a table row is "Column: cell."; a
   link "text (address)" or the address alone; a quote loses its mark; a heading keeps its marks. Every pattern has a
   limit for one match, and a line it does not get through is left as it came: a new pattern gets the limit too.
-  axClaude's `ClaudeCodeMarkdown` calls it and is where a rule of Claude Code's own screen would differ. `MarkdownPlainTests`.
+  axChatCloud's `ClaudeCodeMarkdown` calls it and is where a rule of Claude Code's own screen would differ. `MarkdownPlainTests`.
 - `MarkdownEdit` with `MarkdownChange` (docs/axDown/SPEC.md AD-12, 2026-11-22): the format commands of a Markdown
   text, each a pure function from the text and the caret or the selection to one change (what replaces which
   characters, the caret after, the sentence, and whether nothing could change, for the edge sound), and each a

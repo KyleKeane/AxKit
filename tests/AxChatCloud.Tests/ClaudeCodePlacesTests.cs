@@ -4,10 +4,10 @@ namespace AxChatCloud.Tests;
 /// The field names of Claude Code's stream and its session file are written in two places, <c>ClaudeCodeStream</c>
 /// and <c>ClaudeCodeTranscript</c> (root CLAUDE.md rule 12): when Claude Code renames a field, those two files are
 /// adjusted and nothing else, and what the user hears stays as it was. Read off the sources: one of the words as a
-/// whole word inside a string literal of any other C# file of axClaude's two source folders fails here. Comments are
+/// whole word inside a string literal of any other C# file of axChatCloud's two source folders fails here. Comments are
 /// not looked at, since they name Claude Code's fields to explain the code, and an identifier is no string. The reading
 /// of the literals is the shared one (<see cref="SourceTexts"/>). The third place, the hooks' events, went with
-/// axClaude's screen on 2026-12-04, and with it the words only its events held.
+/// axChatCloud's screen on 2026-12-04, and with it the words only its events held.
 /// </summary>
 public sealed class ClaudeCodePlacesTests
 {

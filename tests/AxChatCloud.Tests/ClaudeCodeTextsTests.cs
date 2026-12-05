@@ -3,7 +3,7 @@ namespace AxChatCloud.Tests;
 /// <summary>
 /// Claude Code's own texts are written in one place, <c>ClaudeCodeTexts</c> (root CLAUDE.md rule 12, repair R-28):
 /// when Claude Code changes a word, that file is adjusted and nothing else. Read off the sources: one of the most
-/// characteristic texts inside a string literal of any other file of axClaude's two source folders fails here.
+/// characteristic texts inside a string literal of any other file of axChatCloud's two source folders fails here.
 /// Comments are not looked at, since they quote Claude's rows to explain the code: a line that starts with two
 /// slashes is skipped, and on any other line only what stands between double quotes counts, up to a comment that
 /// starts outside a string. A block comment or a raw string over several lines is not understood: each of its lines
@@ -70,13 +70,13 @@ public sealed class ClaudeCodeTextsTests
     }
 
     /// <summary>
-    /// axClaude sends Claude Code no key: an escape or another control character written in a string of axClaude's two
+    /// axChatCloud sends Claude Code no key: an escape or another control character written in a string of axChatCloud's two
     /// source folders fails here. Until 2026-12-04 the keys of Claude Code's screen had one table, ClaudeCodeKeys,
     /// the one file allowed (2026-11-15: Up and Down were literals in the window's menu); over the stream nothing is
     /// sent as a key, and the table went with the screen.
     /// </summary>
     [Fact]
-    public void No_key_sequence_is_written_in_axClaudes_sources()
+    public void No_key_sequence_is_written_in_axChatClouds_sources()
     {
         var root = RepositoryRoot();
         var control = new System.Text.RegularExpressions.Regex(@"\\x[01][0-9a-fA-F]|\\u00[01][0-9a-fA-F]|\\e");
@@ -104,7 +104,7 @@ public sealed class ClaudeCodeTextsTests
             }
         }
 
-        Assert.True(offenders.Count == 0, "A key sequence in axClaude's sources, which send Claude Code no key: " + string.Join("; ", offenders));
+        Assert.True(offenders.Count == 0, "A key sequence in axChatCloud's sources, which send Claude Code no key: " + string.Join("; ", offenders));
     }
 
     /// <summary>The list above is real:the table's file names every text watched, as a constant, inside a pattern or in an entry's comment.</summary>

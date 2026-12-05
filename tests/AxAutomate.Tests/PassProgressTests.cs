@@ -50,10 +50,10 @@ public sealed class PassProgressTests
     [Fact]
     public void The_time_left_is_what_the_coming_scripts_took_the_last_time()
     {
-        var remembered = PassProgress.Read("""{"axClaude\\01-start.txt":120,"axCalc\\01-basics.txt":15.5,"axDown\\01-start.txt":30}""");
+        var remembered = PassProgress.Read("""{"axChatCloud\\01-start.txt":120,"axCalc\\01-basics.txt":15.5,"axDown\\01-start.txt":30}""");
 
         // The one that starts now is among them; a name is found whatever its case.
-        Assert.Equal(135.5, PassProgress.SecondsLeft(["AXCLAUDE\\01-start.txt", "axCalc\\01-basics.txt"], remembered, 0, 0));
+        Assert.Equal(135.5, PassProgress.SecondsLeft(["AXCHATCLOUD\\01-start.txt", "axCalc\\01-basics.txt"], remembered, 0, 0));
         Assert.Equal(0, PassProgress.SecondsLeft([], remembered, 0, 0));
     }
 
@@ -79,17 +79,17 @@ public sealed class PassProgressTests
     [Fact]
     public void The_times_are_written_in_the_order_of_their_names_and_read_back()
     {
-        var times = new Dictionary<string, double> { ["zz-nvda\\b.txt"] = 12.34, ["axCalc\\01-basics.txt"] = 15, ["axClaude\\37-stream-turn.txt"] = 41.96 };
+        var times = new Dictionary<string, double> { ["zz-nvda\\b.txt"] = 12.34, ["axCalc\\01-basics.txt"] = 15, ["axChatCloud\\37-stream-turn.txt"] = 41.96 };
 
         var text = PassProgress.Write(times);
         var read = PassProgress.Read(text);
 
-        Assert.True(text.IndexOf("axCalc", StringComparison.Ordinal) < text.IndexOf("axClaude", StringComparison.Ordinal));
-        Assert.True(text.IndexOf("axClaude", StringComparison.Ordinal) < text.IndexOf("zz-nvda", StringComparison.Ordinal));
+        Assert.True(text.IndexOf("axCalc", StringComparison.Ordinal) < text.IndexOf("axChatCloud", StringComparison.Ordinal));
+        Assert.True(text.IndexOf("axChatCloud", StringComparison.Ordinal) < text.IndexOf("zz-nvda", StringComparison.Ordinal));
         Assert.Equal(3, read.Count);
         Assert.Equal(12.3, read["zz-nvda\\b.txt"]);
         Assert.Equal(15, read["axcalc\\01-BASICS.txt"]);
-        Assert.Equal(42, read["axClaude\\37-stream-turn.txt"]);
+        Assert.Equal(42, read["axChatCloud\\37-stream-turn.txt"]);
     }
 
     [Theory]

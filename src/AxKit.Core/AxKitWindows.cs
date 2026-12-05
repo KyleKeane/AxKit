@@ -29,7 +29,7 @@ public static class AxKitWindows
 
     /// <summary>
     /// A window's title (AX-9.6, the maintainer's word of 2026-11-26): what it holds open first, then the app's name
-    /// alone, then the full path, "notes.md, axDown, C:\work\notes.md", "myproject, axClaude, C:\src\myproject"; the
+    /// alone, then the full path, "notes.md, axDown, C:\work\notes.md", "myproject, axChatCloud, C:\src\myproject"; the
     /// app's name alone for a window with nothing open; the path left out when there is none or it is the name.
     /// </summary>
     public static string Title(string app, Opened? opened)
@@ -69,9 +69,13 @@ public static class AxKitWindows
     public static IReadOnlyList<AxKitWindow> Others(IReadOnlyList<AxKitWindow> windows, nint current) =>
         windows.Where(w => w.Handle != current && IsApp(w)).ToList();
 
-    /// <summary>The app's windows, the current one included, most recently used first.</summary>
+    /// <summary>
+    /// The app's windows, the current one included, most recently used first. The app is told by
+    /// <see cref="Dispatch.ByName"/>, so that a window of the version before a rename, still open during the update,
+    /// whose title says the name the app had (axClaude, AX-1.1a), is the app's window too.
+    /// </summary>
     public static IReadOnlyList<AxKitWindow> Of(IReadOnlyList<AxKitWindow> windows, App app) =>
-        windows.Where(w => string.Equals(w.App, app.Name, StringComparison.OrdinalIgnoreCase)).ToList();
+        windows.Where(w => Dispatch.ByName(w.App) == app).ToList();
 
     /// <summary>
     /// "&amp;1. notes.md, axDown, C:\work\notes.md": the item's number as its mnemonic, 1 to 9 and then a to z, a full stop, which the
@@ -87,9 +91,9 @@ public static class AxKitWindows
         return mnemonic == '\0' ? $"{index + 1}. {text}" : $"&{mnemonic}. {text}";
     }
 
-    /// <summary>"ax&amp;Claude, access layer for Claude Code": the app's title (AX-11.2) with the letter after ax as the mnemonic.</summary>
+    /// <summary>"ax&amp;ChatCloud, access layer for Claude Code": the app's title (AX-11.2) with the letter after ax as the mnemonic.</summary>
     public static string AppLabel(App app) =>
         app.Title.StartsWith("ax", StringComparison.OrdinalIgnoreCase) ? app.Title[..2] + "&" + app.Title[2..] : "&" + app.Title;
 
-    private static bool IsApp(AxKitWindow window) => Dispatch.Apps.Any(a => string.Equals(a.Name, window.App, StringComparison.OrdinalIgnoreCase));
+    private static bool IsApp(AxKitWindow window) => Dispatch.ByName(window.App) is not null;
 }

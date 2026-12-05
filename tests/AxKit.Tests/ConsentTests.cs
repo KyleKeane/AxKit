@@ -80,7 +80,7 @@ public sealed class ConsentTests
             var items = new System.Text.Json.Nodes.JsonArray();
             foreach (var target in unmarked)
             {
-                items.Add(new System.Text.Json.Nodes.JsonObject { ["app"] = "axClaude", ["target"] = target, ["version"] = "1", ["when"] = "2026-12-01T00:00:00" });
+                items.Add(new System.Text.Json.Nodes.JsonObject { ["app"] = Consent.ChatCloudApp, ["target"] = target, ["version"] = "1", ["when"] = "2026-12-01T00:00:00" });
             }
 
             for (var i = 0; i < Consent.MaxItems; i++)
@@ -96,7 +96,7 @@ public sealed class ConsentTests
         Assert.False(Consent.Given(file, "axTask", "an action of a list, 0", "M0"));
         Assert.True(Consent.Given(file, "axTask", "an action of a list, 1", "M1"));
         Assert.True(Consent.Given(file, "axTask", "the newest", "N"));
-        Assert.All(unmarked, target => Assert.True(Consent.Given(file, "axClaude", target)));
+        Assert.All(unmarked, target => Assert.True(Consent.Given(file, Consent.ChatCloudApp, target)));
 
         // One more without a mark pushes nothing out.
         Assert.True(Consent.Record(file, "axGIT", "Git", "1", new DateTime(2026, 12, 2)));
@@ -118,7 +118,7 @@ public sealed class ConsentTests
             var items = new System.Text.Json.Nodes.JsonArray();
             for (var i = 0; i < 50; i++)
             {
-                items.Add(new System.Text.Json.Nodes.JsonObject { ["app"] = "axClaude", ["target"] = "Claude Code in the folder C:\\w" + i, ["version"] = "1", ["when"] = i == 7 ? "a word" : "2026-12-02T00:00:00" });
+                items.Add(new System.Text.Json.Nodes.JsonObject { ["app"] = Consent.ChatCloudApp, ["target"] = "Claude Code in the folder C:\\w" + i, ["version"] = "1", ["when"] = i == 7 ? "a word" : "2026-12-02T00:00:00" });
             }
 
             items.Add(null);
@@ -126,12 +126,12 @@ public sealed class ConsentTests
             whole["items"] = items;
         });
         Assert.Equal(49, Consent.Read(file).Count);
-        Assert.False(Consent.Given(file, "axClaude", "Claude Code in the folder C:\\w7"));
-        Assert.True(Consent.Given(file, "axClaude", "Claude Code in the folder C:\\w8"));
+        Assert.False(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\w7"));
+        Assert.True(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\w8"));
 
         Assert.True(Consent.Record(file, "axGIT", "Git", "1", new DateTime(2026, 12, 2)));
         Assert.Equal(50, Consent.Read(file).Count);
-        Assert.True(Consent.Given(file, "axClaude", "Claude Code in the folder C:\\w49"));
+        Assert.True(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\w49"));
         Assert.True(Consent.Given(file, "axGIT", "Git"));
     }
 
@@ -161,7 +161,7 @@ public sealed class ConsentTests
         var file = TempFile();
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         File.WriteAllText(file, "{ not json");
-        Assert.False(Consent.Given(file, "axClaude", "Claude Code"));
+        Assert.False(Consent.Given(file, Consent.ChatCloudApp, "Claude Code"));
         Assert.Empty(Consent.Read(file));
         Directory.Delete(Path.GetDirectoryName(file)!, recursive: true);
     }
@@ -189,11 +189,32 @@ public sealed class ConsentTests
     public void Each_agreement_reads_as_one_line()
     {
         Assert.Equal(
-            "axClaude, Claude Code, 29 October 2026, axKit 4.0.0",
-            Consent.Line(new ConsentRecord("axClaude", "Claude Code", "4.0.0", new DateTime(2026, 10, 29))));
+            "axDown, Claude Code, 29 October 2026, axKit 4.0.0",
+            Consent.Line(new ConsentRecord("axDown", "Claude Code", "4.0.0", new DateTime(2026, 10, 29))));
+        Assert.Equal(
+            "AI help, the files of Claude's working folder, 29 October 2026, axKit 4.0.0",
+            Consent.Line(new ConsentRecord("AI help", "the files of Claude's working folder", "4.0.0", new DateTime(2026, 10, 29))));
         Assert.Equal(
             "Update to axKit 4.0.0, 29 October 2026",
             Consent.Line(new ConsentRecord(Consent.UpdateApp, "axKit 4.0.0", "3.7.6", new DateTime(2026, 10, 29))));
+    }
+
+    /// <summary>
+    /// The rename of axClaude to axChatCloud (2026-12-05; AX-11.5): Help, About, Licence says an agreement kept under
+    /// the old name, "axClaude", under the app's present name, while the key in the file keeps its bytes. Only the app
+    /// whose agreements are kept under that key is said so; an App no app keeps is said as stored.
+    /// </summary>
+    [Fact]
+    public void An_agreement_kept_under_the_former_name_is_said_under_the_present_one()
+    {
+        var chatCloud = Dispatch.Of(Dispatch.AxChatCloud);
+        Assert.Equal("axClaude", Consent.ChatCloudApp);
+        Assert.Equal(Consent.ChatCloudApp, chatCloud.ConsentApp);
+        Assert.Equal(
+            $"{chatCloud.Name}, Claude Code in the folder C:\\work, 2 December 2026, axKit 6.0.0",
+            Consent.Line(new ConsentRecord(Consent.ChatCloudApp, "Claude Code in the folder C:\\work", "6.0.0", new DateTime(2026, 12, 2))));
+        Assert.StartsWith("axChatCloud, Claude Code, ", Consent.Line(new ConsentRecord("axClaude", "Claude Code", "4.0.0", new DateTime(2026, 10, 29))), StringComparison.Ordinal);
+        Assert.StartsWith("Someone else, ", Consent.Line(new ConsentRecord("Someone else", "Claude Code", "4.0.0", new DateTime(2026, 10, 29))), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -224,8 +245,8 @@ public sealed class ConsentTests
         var closed = Path.Combine(temp.Path, "recently-closed.json");
         RecentlyClosed.Remember(closed, "axDown", @"C:\work\a.md");
         AxKit.TestShared.SettingsText.Change(closed, whole => whole["aNewerMember"] = 7);
-        RecentlyClosed.Remember(closed, "axClaude", @"C:\work");
+        RecentlyClosed.Remember(closed, "axChatCloud", @"C:\work");
         Assert.Contains("\"aNewerMember\": 7", File.ReadAllText(closed));
-        Assert.Equal(["axClaude", "axDown"], RecentlyClosed.Read(closed).Select(item => item.App));
+        Assert.Equal(["axChatCloud", "axDown"], RecentlyClosed.Read(closed).Select(item => item.App));
     }
 }

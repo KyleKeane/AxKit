@@ -1,7 +1,7 @@
 namespace AxKit.Core.Audio;
 
 /// <summary>
-/// The soft sounds of things that go on by themselves, as WAV data: axClaude's working music (FR-7.9) and the
+/// The soft sounds of things that go on by themselves, as WAV data: axChatCloud's working music (FR-7.9) and the
 /// sounds of work in the background (FR-7.10). One family: soft tones of the scale of C major and the music's own
 /// four chords, so that the background sounds are in tune over the music. Each sound is one method here, the one
 /// place to change it; <c>AxKit.Forms/Sounds</c> plays them, and the tests render them to files for the ear

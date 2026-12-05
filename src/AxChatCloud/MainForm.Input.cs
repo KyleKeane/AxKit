@@ -11,7 +11,7 @@ internal sealed partial class MainForm
     // The field's keys are the console window's (AxKit.Forms/ConsoleForm.Field.cs; framework step 11): Enter sends
     // and Shift+Enter is the field's own new line (FR-2.1); Escape is a guard that only speaks (FR-2.3, D20:
     // Escape is a reflex key for screen reader users, and Claude takes it as an interrupt); Ctrl+Enter sends as
-    // Enter does. Plain Up and Down only move the caret (D13). What is axClaude's own follows.
+    // Enter does. Plain Up and Down only move the caret (D13). What is axChatCloud's own follows.
 
     /// <summary>Enter and Ctrl+Enter in the message field: the message goes to Claude (FR-2.1).</summary>
     protected override void SendField() => SendInput();

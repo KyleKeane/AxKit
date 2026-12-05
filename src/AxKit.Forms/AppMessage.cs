@@ -34,10 +34,10 @@ public static class AppMessage
     /// <summary>axStart: the hidden window shown with the focus in its field (docs/axStart/SPEC.md AS-1.2); no paths.</summary>
     public const string Show = "show";
 
-    /// <summary>axClaude: the one line after the verb put into the message field, not sent, and the window in front (axHelp's conversation, docs/axHelp/SPEC.md HE-2).</summary>
+    /// <summary>axChatCloud: the one line after the verb put into the message field, not sent, and the window in front (axHelp's conversation, docs/axHelp/SPEC.md HE-2).</summary>
     public const string Message = "message";
 
-    /// <summary>axClaude's window that hides on closing: closed for good, Claude ended, without a question (axHelp's Quit ends its conversation, docs/axHelp/SPEC.md HE-1.3); no paths, and the window does not come to the front.</summary>
+    /// <summary>axChatCloud's window that hides on closing: closed for good, Claude ended, without a question (axHelp's Quit ends its conversation, docs/axHelp/SPEC.md HE-1.3); no paths, and the window does not come to the front.</summary>
     public const string End = "end";
 
     /// <summary>
@@ -55,7 +55,7 @@ public static class AppMessage
     /// <summary>Marks a message as the bundle's, so that another program's WM_COPYDATA is left alone: the letters AXKIT.</summary>
     private static readonly nint Signature = unchecked((nint)0x41584B4954L);
 
-    /// <summary>Whether a verb brings the window to the front (the window does it itself, once the paths are applied): everything but an add, which leaves the user where they are (AM-D3). An end does: a window with something to lose comes up to ask before it closes (axClaude FR-9.6).</summary>
+    /// <summary>Whether a verb brings the window to the front (the window does it itself, once the paths are applied): everything but an add, which leaves the user where they are (AM-D3). An end does: a window with something to lose comes up to ask before it closes (axChatCloud FR-9.6).</summary>
     public static bool TakesFocus(string verb) => !string.Equals(verb, Add, StringComparison.Ordinal) && !string.Equals(verb, Said, StringComparison.Ordinal);
 
     /// <summary>

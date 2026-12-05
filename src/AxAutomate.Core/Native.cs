@@ -282,7 +282,7 @@ internal static class Native
     /// <summary>
     /// Key presses as the channel's keys step spells them, "ctrl+shift+p escape down", each one pressed and released with
     /// its modifiers. <paramref name="inFront"/> is asked before each press: a key goes only to a window of the run, never
-    /// to the user's own (keys reached the user's axClaude window between scripts on 2026-10-31).
+    /// to the user's own (keys reached the user's axChatCloud window between scripts on 2026-10-31).
     /// </summary>
     public static void Keys(string presses, Func<bool> inFront)
     {

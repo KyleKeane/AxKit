@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace AxChatCloud.Core.Transcript;
 
 /// <summary>
-/// The one table of Claude Code's own texts that axClaude writes or compares as Claude Code's (root CLAUDE.md rule 12;
+/// The one table of Claude Code's own texts that axChatCloud writes or compares as Claude Code's (root CLAUDE.md rule 12;
 /// repair R-28): the labels of the conversation's lines, the words of a question's answers and of the record of an
 /// answered question, the row that asks for the user's own words, and the words Claude Code counts background work by.
 /// The lines are labelled as Claude Code's screen labels them, so that the conversation reads the same as it always
@@ -57,7 +57,7 @@ public static partial class ClaudeCodeTexts
 
     /// <summary>
     /// That row as Claude Code's screen writes it, for the stream's questions, where the model asks for the user's own
-    /// words itself (docs/axClaude/stream-mode.md SM-7.5): the window names the answer from it.
+    /// words itself (docs/axChatCloud/stream-mode.md SM-7.5): the window names the answer from it.
     /// </summary>
     public static string TextPromptFor(int option, string answer) =>
         $"{EnterTextFor} option {option.ToString(System.Globalization.CultureInfo.InvariantCulture)} ({answer}), or Escape for the list:";
@@ -82,7 +82,7 @@ public static partial class ClaudeCodeTexts
     /// </summary>
     public const string AnsweredRowStart = "· ";
 
-    /// <summary>The label of that record as Claude Code's screen prints it, a no-break space and a space after the bullet: what the stream's model writes in its place (docs/axClaude/stream-mode.md SM-7.5). The no-break space is written as its escape, so that no rewrite of the file can turn it into a plain one unseen (it did on 2026-12-04).</summary>
+    /// <summary>The label of that record as Claude Code's screen prints it, a no-break space and a space after the bullet: what the stream's model writes in its place (docs/axChatCloud/stream-mode.md SM-7.5). The no-break space is written as its escape, so that no rewrite of the file can turn it into a plain one unseen (it did on 2026-12-04).</summary>
     public const string AnsweredLabelText = "●\u00A0 User answered Claude's questions:";
 
     /// <summary>What stands between the question and the answer on a row of that record.</summary>

@@ -2,25 +2,25 @@
   "about": "The core set of each app that has one: the few goals that must work every day, each held by a goal of a window script that ends at rest (docs/axKit/automation.md, The core set). live: the script needs the real program. CoreSetTests holds the file to the scripts; tools/upstream.ps1 -Verify runs an app's core set in place of its folder of scripts.",
   "apps": [
     {
-      "app": "axClaude",
+      "app": "axChatCloud",
       "goals": [
-        { "words": "Start Claude Code over the stream and hear Ready", "script": "tests/scripts/axClaude/40-stream-permission.txt", "goal": "Say yes to Claude Code in this folder", "live": false },
-        { "words": "Send a message and hear the reply and Done", "script": "tests/scripts/axClaude/37-stream-turn.txt", "goal": "Send a message and hear the reply and Done", "live": false },
-        { "words": "Answer a permission question", "script": "tests/scripts/axClaude/40-stream-permission.txt", "goal": "Allow it once", "live": false },
-        { "words": "Answer a question of Claude's", "script": "tests/scripts/axClaude/42-stream-questions.txt", "goal": "Tick several answers of the second question", "live": false },
-        { "words": "Interrupt a reply", "script": "tests/scripts/axClaude/43-stream-interrupt.txt", "goal": "Interrupt the turn that runs", "live": false },
-        { "words": "Go on after the interrupt", "script": "tests/scripts/axClaude/43-stream-interrupt.txt", "goal": "Go on after the interrupt", "live": false },
-        { "words": "Clear the conversation and send a message (the script's check after it: Tab out and back, and type)", "script": "tests/scripts/axClaude/86-stream-clear-and-go-on.txt", "goal": "Clear the conversation and go on", "live": false },
-        { "words": "Compact the conversation and send a message", "script": "tests/scripts/axClaude/86-stream-clear-and-go-on.txt", "goal": "Compact the conversation and go on", "live": false },
-        { "words": "Run a command that only prints, then send a message", "script": "tests/scripts/axClaude/88-stream-background-and-commands.txt", "goal": "Run a command the stream lists that prints its words, and go on", "live": false },
-        { "words": "Start a new session", "script": "tests/scripts/axClaude/37-stream-turn.txt", "goal": "Start a new session and send a message", "live": false },
-        { "words": "Close the window and take the conversation up again", "script": "tests/scripts/axClaude/51-stream-older.txt", "goal": "Go on with the conversation", "live": false },
-        { "words": "Start Claude Code itself in a folder with a slow start hook", "script": "tests/scripts/axClaude/89-stream-live-core.txt", "goal": "Start Claude Code in a folder with a slow start hook and hear Ready", "live": true },
-        { "words": "Send a message to Claude Code itself", "script": "tests/scripts/axClaude/89-stream-live-core.txt", "goal": "Send a message and hear Done", "live": true },
-        { "words": "Answer Claude Code's own permission question", "script": "tests/scripts/axClaude/89-stream-live-core.txt", "goal": "Allow a command Claude asks to run, once", "live": true },
-        { "words": "Interrupt a reply of Claude Code's and go on", "script": "tests/scripts/axClaude/89-stream-live-core.txt", "goal": "Interrupt a reply and go on", "live": true },
-        { "words": "Clear Claude Code's conversation, Tab out and back, and go on", "script": "tests/scripts/axClaude/89-stream-live-core.txt", "goal": "Clear the conversation, Tab out and back, and go on", "live": true },
-        { "words": "Run a command of Claude Code's that only prints, and go on", "script": "tests/scripts/axClaude/89-stream-live-core.txt", "goal": "Run a command that only prints, and go on", "live": true }
+        { "words": "Start Claude Code over the stream and hear Ready", "script": "tests/scripts/axChatCloud/40-stream-permission.txt", "goal": "Say yes to Claude Code in this folder", "live": false },
+        { "words": "Send a message and hear the reply and Done", "script": "tests/scripts/axChatCloud/37-stream-turn.txt", "goal": "Send a message and hear the reply and Done", "live": false },
+        { "words": "Answer a permission question", "script": "tests/scripts/axChatCloud/40-stream-permission.txt", "goal": "Allow it once", "live": false },
+        { "words": "Answer a question of Claude's", "script": "tests/scripts/axChatCloud/42-stream-questions.txt", "goal": "Tick several answers of the second question", "live": false },
+        { "words": "Interrupt a reply", "script": "tests/scripts/axChatCloud/43-stream-interrupt.txt", "goal": "Interrupt the turn that runs", "live": false },
+        { "words": "Go on after the interrupt", "script": "tests/scripts/axChatCloud/43-stream-interrupt.txt", "goal": "Go on after the interrupt", "live": false },
+        { "words": "Clear the conversation and send a message (the script's check after it: Tab out and back, and type)", "script": "tests/scripts/axChatCloud/86-stream-clear-and-go-on.txt", "goal": "Clear the conversation and go on", "live": false },
+        { "words": "Compact the conversation and send a message", "script": "tests/scripts/axChatCloud/86-stream-clear-and-go-on.txt", "goal": "Compact the conversation and go on", "live": false },
+        { "words": "Run a command that only prints, then send a message", "script": "tests/scripts/axChatCloud/88-stream-background-and-commands.txt", "goal": "Run a command the stream lists that prints its words, and go on", "live": false },
+        { "words": "Start a new session", "script": "tests/scripts/axChatCloud/37-stream-turn.txt", "goal": "Start a new session and send a message", "live": false },
+        { "words": "Close the window and take the conversation up again", "script": "tests/scripts/axChatCloud/51-stream-older.txt", "goal": "Go on with the conversation", "live": false },
+        { "words": "Start Claude Code itself in a folder with a slow start hook", "script": "tests/scripts/axChatCloud/89-stream-live-core.txt", "goal": "Start Claude Code in a folder with a slow start hook and hear Ready", "live": true },
+        { "words": "Send a message to Claude Code itself", "script": "tests/scripts/axChatCloud/89-stream-live-core.txt", "goal": "Send a message and hear Done", "live": true },
+        { "words": "Answer Claude Code's own permission question", "script": "tests/scripts/axChatCloud/89-stream-live-core.txt", "goal": "Allow a command Claude asks to run, once", "live": true },
+        { "words": "Interrupt a reply of Claude Code's and go on", "script": "tests/scripts/axChatCloud/89-stream-live-core.txt", "goal": "Interrupt a reply and go on", "live": true },
+        { "words": "Clear Claude Code's conversation, Tab out and back, and go on", "script": "tests/scripts/axChatCloud/89-stream-live-core.txt", "goal": "Clear the conversation, Tab out and back, and go on", "live": true },
+        { "words": "Run a command of Claude Code's that only prints, and go on", "script": "tests/scripts/axChatCloud/89-stream-live-core.txt", "goal": "Run a command that only prints, and go on", "live": true }
       ]
     }
   ]

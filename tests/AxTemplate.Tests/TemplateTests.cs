@@ -45,9 +45,9 @@ public sealed class TemplateTests : IDisposable
         // The user's own field, added in axJSON, stays; the new app's check comes after everything there.
         var own = ListConfig.Parse(first);
         var withOwn = own.WithItemFields([.. own.ItemFields, new ItemField("Notes", FieldTypes.Text, FieldTypes.Empty(FieldTypes.Text), [])]).ToText();
-        var grown = TemplateStore.ConfigurationToWrite(withOwn, ["axDown", "axClaude"]);
+        var grown = TemplateStore.ConfigurationToWrite(withOwn, ["axDown", "axChatCloud"]);
         Assert.NotNull(grown);
-        Assert.Equal(["Text", "axDown", "Notes", "axClaude"], ListConfig.Parse(grown).ItemFields.Select(field => field.Title));
+        Assert.Equal(["Text", "axDown", "Notes", "axChatCloud"], ListConfig.Parse(grown).ItemFields.Select(field => field.Title));
 
 
         // The retired check for every app (2026-11-23, Check all in the form) is taken out of a configuration that has it.
@@ -92,6 +92,19 @@ public sealed class TemplateTests : IDisposable
         Assert.True(T("x", "", "axClaude").ShowsInApp(Dispatch.Of(Dispatch.AxChatCloud).Name));
         Assert.False(T("x", "", "axClaude").ShowsInApp("axTerminal"));
         Assert.False(T("x", "", "axDown").ShowsInApp(Dispatch.Of(Dispatch.AxChatCloud).Name));
+        Assert.True(T("x", "", "axChatCloud").ShowsInApp("axChatCloud"));
+    }
+
+    /// <summary>
+    /// The rename to axChatCloud (2026-12-05; the second look at step 2, for step 3, point 3): the window compares its
+    /// name with <see cref="TemplateStore.AppsWithField"/> (AxKitForm.Templates.cs), so the list holds the app's present
+    /// name, never a former one; every name in it is an app's present name.
+    /// </summary>
+    [Fact]
+    public void The_apps_with_a_field_are_named_as_they_are_now()
+    {
+        Assert.Contains(Dispatch.Of(Dispatch.AxChatCloud).Name, TemplateStore.AppsWithField);
+        Assert.All(TemplateStore.AppsWithField, name => Assert.Contains(Dispatch.Apps, app => app.Name == name));
     }
 
     [Fact]

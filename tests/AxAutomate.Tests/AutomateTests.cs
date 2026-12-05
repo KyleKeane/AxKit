@@ -172,9 +172,9 @@ public sealed class AutomateTests : IDisposable
     [Fact]
     public void A_header_line_starting_Workflow_names_the_workflow_and_is_not_among_what_it_covers()
     {
-        var workflow = ScriptReader.Parse(["# Workflow: Answer one of Claude's questions", "# axClaude: the control area.", "start claude"], "12-questions", @"C:\12-questions.txt");
+        var workflow = ScriptReader.Parse(["# Workflow: Answer one of Claude's questions", "# axChatCloud: the control area.", "start claude"], "12-questions", @"C:\12-questions.txt");
         Assert.Equal("Answer one of Claude's questions", workflow.Title);
-        Assert.Equal("axClaude: the control area.", workflow.Covers);
+        Assert.Equal("axChatCloud: the control area.", workflow.Covers);
         Assert.Null(ScriptReader.LabelOf("Workflow:"));
         Assert.Equal("x", ScriptReader.LabelOf("workflow: x"));
     }

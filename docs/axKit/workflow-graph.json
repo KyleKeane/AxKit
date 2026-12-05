@@ -4,7 +4,7 @@
   "apps": [
     {"app": "axAutomate", "type": "navigator", "start": "axAutomate.list|none"},
     {"app": "axCalc", "type": "conversation", "start": "axCalc.field|none"},
-    {"app": "axClaude", "type": "conversation", "start": "axClaude.field|none"},
+    {"app": "axChatCloud", "type": "conversation", "start": "axChatCloud.field|none"},
     {"app": "axDown", "type": "editor", "start": "axDown.text|none"},
     {"app": "axHelp", "type": "hotkey", "start": "axHelp.text|none"},
     {"app": "axJSON", "type": "editor", "start": "axJSON.text|none"},
@@ -23,7 +23,7 @@
        {"action": "ctrl+f7", "command": "Open axPreview", "to": "axPreview.text|none", "kind": "", "said": "", "free": true},
        {"action": "ctrl+f9", "command": "Open axTask", "to": "axTask.list|none", "kind": "", "said": "", "free": true},
        {"action": "ctrl+shift+f10", "command": "Open axMCP", "to": "axMCP.list|none", "kind": "", "said": "", "free": true},
-       {"action": "ctrl+shift+f5", "command": "Open axClaude", "to": "axClaude.field|none", "kind": "", "said": "", "free": true},
+       {"action": "ctrl+shift+f5", "command": "Open axChatCloud", "to": "axChatCloud.field|none", "kind": "", "said": "", "free": true},
        {"action": "ctrl+shift+f9", "command": "Open axHelp", "to": "axHelp.text|none", "kind": "", "said": "", "free": true}
      ]},
     {"id": "axAutomate.fields|dialog", "app": "axAutomate", "place": "axAutomate.fields", "over": "dialog", "modes": [], "waypoint": false, "words": "the fields of the row",
@@ -165,7 +165,7 @@
        {"action": "ctrl+minus", "command": "Smaller text", "to": "axCalc.field|none", "kind": "said", "said": "Text size 8"},
        {"action": "ctrl+plus", "command": "Larger text", "to": "axCalc.field|none", "kind": "said", "said": "Text size 9"},
        {"action": "ctrl+shift+tab", "to": "axCalc.text|none", "kind": "text-entered", "said": ""},
-       {"action": "ctrl+space", "to": "axCalc.field|none", "kind": "said", "said": "Navigation mode"},
+       {"action": "ctrl+space", "to": "axCalc.field|none", "kind": "no-command", "said": ""},
        {"action": "ctrl+tab", "to": "axCalc.text|none", "kind": "text-entered", "said": ""},
        {"action": "enter", "command": "Answer", "to": "axCalc.field|none", "kind": "said", "said": "Type an expression"},
        {"action": "escape", "command": "Back: in the field, nothing to go back to", "to": "axCalc.field|none", "kind": "edge", "said": ""},
@@ -223,91 +223,91 @@
      "edges": [
        {"action": "escape", "to": "axCalc.text|none", "kind": "text-entered", "said": ""}
      ]},
-    {"id": "axClaude.field|dialog", "app": "axClaude", "place": "axClaude.field", "over": "dialog", "modes": [], "waypoint": false, "words": "the field",
+    {"id": "axChatCloud.field|dialog", "app": "axChatCloud", "place": "axChatCloud.field", "over": "dialog", "modes": [], "waypoint": false, "words": "the field",
      "edges": [
-       {"action": "escape", "to": "axClaude.field|none", "kind": "", "said": ""}
+       {"action": "escape", "to": "axChatCloud.field|none", "kind": "", "said": ""}
      ]},
-    {"id": "axClaude.field|form", "app": "axClaude", "place": "axClaude.field", "over": "form", "modes": [], "waypoint": false, "words": "the field",
+    {"id": "axChatCloud.field|form", "app": "axChatCloud", "place": "axChatCloud.field", "over": "form", "modes": [], "waypoint": false, "words": "the field",
      "edges": [
-       {"action": "escape", "to": "axClaude.field|none", "kind": "said", "said": "Cancelled"}
+       {"action": "escape", "to": "axChatCloud.field|none", "kind": "said", "said": "Cancelled"}
      ]},
-    {"id": "axClaude.field|none", "app": "axClaude", "place": "axClaude.field", "over": "none", "modes": [], "waypoint": true, "words": "the field",
+    {"id": "axChatCloud.field|none", "app": "axChatCloud", "place": "axChatCloud.field", "over": "none", "modes": [], "waypoint": true, "words": "the field",
      "edges": [
-       {"action": "alt+1", "command": "Message field", "to": "axClaude.field|none", "kind": "said", "said": "Ready. Message to Claude"},
-       {"action": "alt+2", "command": "Conversation", "to": "axClaude.text|none", "kind": "text-entered", "said": ""},
-       {"action": "alt+3", "command": "Latest response", "to": "axClaude.text|none", "kind": "nothing-found", "said": "No response yet"},
-       {"action": "ctrl+comma", "to": "axClaude.field|palette", "kind": "field-entered", "said": ""},
-       {"action": "ctrl+f", "command": "Find", "to": "axClaude.field|question", "kind": "field-entered", "said": ""},
-       {"action": "ctrl+k", "command": "Bookmark this line", "to": "axClaude.text|none", "kind": "said", "said": "Bookmark 1 added"},
-       {"action": "ctrl+m", "command": "Background music on or off", "to": "axClaude.field|none", "kind": "said", "said": "Background music on, nothing is running"},
-       {"action": "ctrl+minus", "command": "Smaller text", "to": "axClaude.field|none", "kind": "said", "said": "Text size 8"},
-       {"action": "ctrl+plus", "command": "Larger text", "to": "axClaude.field|none", "kind": "said", "said": "Text size 9"},
-       {"action": "ctrl+s", "to": "axClaude.field|dialog", "kind": "", "said": ""},
-       {"action": "ctrl+shift+tab", "to": "axClaude.text|none", "kind": "text-entered", "said": ""},
-       {"action": "ctrl+space", "to": "axClaude.field|none", "kind": "said", "said": "Navigation mode"},
-       {"action": "ctrl+tab", "to": "axClaude.text|none", "kind": "text-entered", "said": ""},
-       {"action": "escape", "to": "axClaude.field|none", "kind": "said", "said": "Ready. Ctrl+I interrupts"},
-       {"action": "f1", "command": "Command palette", "to": "axClaude.field|palette", "kind": "field-entered", "said": ""},
-       {"action": "f3", "command": "Find next", "to": "axClaude.field|question", "kind": "field-entered", "said": ""},
-       {"action": "f4", "command": "Send a report", "to": "axClaude.field|form", "kind": "form-entered", "said": "Report to axKit, form. A report goes to axKit's maintainer. It is encrypted on your computer and stored in a private repository on GitHub; only the maintainer can read it. Nothing in it names you unle..."},
-       {"action": "f6", "to": "axClaude.text|none", "kind": "text-entered", "said": ""},
-       {"action": "f7", "command": "Claude's question again", "to": "axClaude.field|none", "kind": "said", "said": "Claude is not asking anything"},
-       {"action": "f8", "command": "What runs in the background", "to": "axClaude.field|none", "kind": "said", "said": "Nothing runs in the background"},
-       {"action": "f9", "command": "Say the status", "to": "axClaude.field|none", "kind": "said", "said": "Claude: ready | auto mode on. {temp}\\kt"},
-       {"action": "shift+f3", "command": "Find previous", "to": "axClaude.field|question", "kind": "field-entered", "said": ""},
-       {"action": "shift+tab", "to": "axClaude.text|none", "kind": "text-entered", "said": ""},
-       {"action": "tab", "command": "Switch between the view and the field", "to": "axClaude.text|none", "kind": "text-entered", "said": ""}
+       {"action": "alt+1", "command": "Message field", "to": "axChatCloud.field|none", "kind": "said", "said": "Ready. Message to Claude"},
+       {"action": "alt+2", "command": "Conversation", "to": "axChatCloud.text|none", "kind": "text-entered", "said": ""},
+       {"action": "alt+3", "command": "Latest response", "to": "axChatCloud.text|none", "kind": "nothing-found", "said": "No response yet"},
+       {"action": "ctrl+comma", "to": "axChatCloud.field|palette", "kind": "field-entered", "said": ""},
+       {"action": "ctrl+f", "command": "Find", "to": "axChatCloud.field|question", "kind": "field-entered", "said": ""},
+       {"action": "ctrl+k", "command": "Bookmark this line", "to": "axChatCloud.text|none", "kind": "said", "said": "Bookmark 1 added"},
+       {"action": "ctrl+m", "command": "Background music on or off", "to": "axChatCloud.field|none", "kind": "said", "said": "Background music on, nothing is running"},
+       {"action": "ctrl+minus", "command": "Smaller text", "to": "axChatCloud.field|none", "kind": "said", "said": "Text size 8"},
+       {"action": "ctrl+plus", "command": "Larger text", "to": "axChatCloud.field|none", "kind": "said", "said": "Text size 9"},
+       {"action": "ctrl+s", "to": "axChatCloud.field|dialog", "kind": "", "said": ""},
+       {"action": "ctrl+shift+tab", "to": "axChatCloud.text|none", "kind": "text-entered", "said": ""},
+       {"action": "ctrl+space", "to": "axChatCloud.field|none", "kind": "said", "said": "Navigation mode"},
+       {"action": "ctrl+tab", "to": "axChatCloud.text|none", "kind": "text-entered", "said": ""},
+       {"action": "escape", "to": "axChatCloud.field|none", "kind": "said", "said": "Ready. Ctrl+I interrupts"},
+       {"action": "f1", "command": "Command palette", "to": "axChatCloud.field|palette", "kind": "field-entered", "said": ""},
+       {"action": "f3", "command": "Find next", "to": "axChatCloud.field|question", "kind": "field-entered", "said": ""},
+       {"action": "f4", "command": "Send a report", "to": "axChatCloud.field|form", "kind": "form-entered", "said": "Report to axKit, form. A report goes to axKit's maintainer. It is encrypted on your computer and stored in a private repository on GitHub; only the maintainer can read it. Nothing in it names you unle..."},
+       {"action": "f6", "to": "axChatCloud.text|none", "kind": "text-entered", "said": ""},
+       {"action": "f7", "command": "Claude's question again", "to": "axChatCloud.field|none", "kind": "said", "said": "Claude is not asking anything"},
+       {"action": "f8", "command": "What runs in the background", "to": "axChatCloud.field|none", "kind": "said", "said": "Nothing runs in the background"},
+       {"action": "f9", "command": "Say the status", "to": "axChatCloud.field|none", "kind": "said", "said": "Claude: ready | auto mode on. {temp}\\kt"},
+       {"action": "shift+f3", "command": "Find previous", "to": "axChatCloud.field|question", "kind": "field-entered", "said": ""},
+       {"action": "shift+tab", "to": "axChatCloud.text|none", "kind": "text-entered", "said": ""},
+       {"action": "tab", "command": "Switch between the view and the field", "to": "axChatCloud.text|none", "kind": "text-entered", "said": ""}
      ]},
-    {"id": "axClaude.field|palette", "app": "axClaude", "place": "axClaude.field", "over": "palette", "modes": [], "waypoint": false, "words": "the field",
+    {"id": "axChatCloud.field|palette", "app": "axChatCloud", "place": "axChatCloud.field", "over": "palette", "modes": [], "waypoint": false, "words": "the field",
      "edges": [
-       {"action": "escape", "to": "axClaude.field|none", "kind": "field-entered", "said": ""}
+       {"action": "escape", "to": "axChatCloud.field|none", "kind": "field-entered", "said": ""}
      ]},
-    {"id": "axClaude.field|question", "app": "axClaude", "place": "axClaude.field", "over": "question", "modes": [], "waypoint": false, "words": "the field",
+    {"id": "axChatCloud.field|question", "app": "axChatCloud", "place": "axChatCloud.field", "over": "question", "modes": [], "waypoint": false, "words": "the field",
      "edges": [
-       {"action": "escape", "to": "axClaude.field|none", "kind": "field-entered", "said": ""}
+       {"action": "escape", "to": "axChatCloud.field|none", "kind": "field-entered", "said": ""}
      ]},
-    {"id": "axClaude.text|dialog", "app": "axClaude", "place": "axClaude.text", "over": "dialog", "modes": [], "waypoint": false, "words": "the conversation",
+    {"id": "axChatCloud.text|dialog", "app": "axChatCloud", "place": "axChatCloud.text", "over": "dialog", "modes": [], "waypoint": false, "words": "the conversation",
      "edges": [
-       {"action": "escape", "to": "axClaude.text|none", "kind": "", "said": ""}
+       {"action": "escape", "to": "axChatCloud.text|none", "kind": "", "said": ""}
      ]},
-    {"id": "axClaude.text|form", "app": "axClaude", "place": "axClaude.text", "over": "form", "modes": [], "waypoint": false, "words": "the conversation",
+    {"id": "axChatCloud.text|form", "app": "axChatCloud", "place": "axChatCloud.text", "over": "form", "modes": [], "waypoint": false, "words": "the conversation",
      "edges": [
-       {"action": "escape", "to": "axClaude.text|none", "kind": "said", "said": "Cancelled"}
+       {"action": "escape", "to": "axChatCloud.text|none", "kind": "said", "said": "Cancelled"}
      ]},
-    {"id": "axClaude.text|none", "app": "axClaude", "place": "axClaude.text", "over": "none", "modes": [], "waypoint": false, "words": "the conversation",
+    {"id": "axChatCloud.text|none", "app": "axChatCloud", "place": "axChatCloud.text", "over": "none", "modes": [], "waypoint": false, "words": "the conversation",
      "edges": [
-       {"action": "alt+1", "command": "Message field", "to": "axClaude.field|none", "kind": "field-entered", "said": ""},
-       {"action": "alt+2", "command": "Conversation", "to": "axClaude.text|none", "kind": "said", "said": "Conversation"},
-       {"action": "alt+3", "command": "Latest response", "to": "axClaude.text|none", "kind": "nothing-found", "said": "No response yet"},
-       {"action": "ctrl+comma", "to": "axClaude.text|palette", "kind": "field-entered", "said": ""},
-       {"action": "ctrl+f", "command": "Find", "to": "axClaude.text|question", "kind": "field-entered", "said": ""},
-       {"action": "ctrl+k", "command": "Bookmark this line", "to": "axClaude.text|none", "kind": "said", "said": "Bookmark 1 added"},
-       {"action": "ctrl+m", "command": "Background music on or off", "to": "axClaude.text|none", "kind": "said", "said": "Background music off"},
-       {"action": "ctrl+minus", "command": "Smaller text", "to": "axClaude.text|none", "kind": "said", "said": "Text size 8"},
-       {"action": "ctrl+plus", "command": "Larger text", "to": "axClaude.text|none", "kind": "said", "said": "Text size 9"},
-       {"action": "ctrl+s", "to": "axClaude.text|dialog", "kind": "", "said": ""},
-       {"action": "ctrl+shift+tab", "to": "axClaude.field|none", "kind": "field-entered", "said": ""},
-       {"action": "ctrl+space", "to": "axClaude.text|none", "kind": "said", "said": "Read only: there is no edit mode here"},
-       {"action": "ctrl+tab", "to": "axClaude.field|none", "kind": "field-entered", "said": ""},
-       {"action": "escape", "to": "axClaude.field|none", "kind": "field-entered", "said": ""},
-       {"action": "f1", "command": "Command palette", "to": "axClaude.text|palette", "kind": "field-entered", "said": ""},
-       {"action": "f3", "command": "Find next", "to": "axClaude.text|question", "kind": "field-entered", "said": ""},
-       {"action": "f4", "command": "Send a report", "to": "axClaude.text|form", "kind": "form-entered", "said": "Report to axKit, form. A report goes to axKit's maintainer. It is encrypted on your computer and stored in a private repository on GitHub; only the maintainer can read it. Nothing in it names you unle..."},
-       {"action": "f6", "to": "axClaude.field|none", "kind": "field-entered", "said": ""},
-       {"action": "f7", "command": "Claude's question again", "to": "axClaude.text|none", "kind": "said", "said": "Claude is not asking anything"},
-       {"action": "f8", "command": "What runs in the background", "to": "axClaude.text|none", "kind": "said", "said": "Nothing runs in the background"},
-       {"action": "f9", "command": "Say the status", "to": "axClaude.text|none", "kind": "said", "said": "Claude: ready | auto mode on. {temp}\\kt"},
-       {"action": "shift+f3", "command": "Find previous", "to": "axClaude.text|question", "kind": "field-entered", "said": ""},
-       {"action": "shift+tab", "to": "axClaude.field|none", "kind": "field-entered", "said": ""},
-       {"action": "tab", "command": "Switch between the view and the field", "to": "axClaude.field|none", "kind": "field-entered", "said": ""}
+       {"action": "alt+1", "command": "Message field", "to": "axChatCloud.field|none", "kind": "field-entered", "said": ""},
+       {"action": "alt+2", "command": "Conversation", "to": "axChatCloud.text|none", "kind": "said", "said": "Conversation"},
+       {"action": "alt+3", "command": "Latest response", "to": "axChatCloud.text|none", "kind": "nothing-found", "said": "No response yet"},
+       {"action": "ctrl+comma", "to": "axChatCloud.text|palette", "kind": "field-entered", "said": ""},
+       {"action": "ctrl+f", "command": "Find", "to": "axChatCloud.text|question", "kind": "field-entered", "said": ""},
+       {"action": "ctrl+k", "command": "Bookmark this line", "to": "axChatCloud.text|none", "kind": "said", "said": "Bookmark 1 added"},
+       {"action": "ctrl+m", "command": "Background music on or off", "to": "axChatCloud.text|none", "kind": "said", "said": "Background music off"},
+       {"action": "ctrl+minus", "command": "Smaller text", "to": "axChatCloud.text|none", "kind": "said", "said": "Text size 8"},
+       {"action": "ctrl+plus", "command": "Larger text", "to": "axChatCloud.text|none", "kind": "said", "said": "Text size 9"},
+       {"action": "ctrl+s", "to": "axChatCloud.text|dialog", "kind": "", "said": ""},
+       {"action": "ctrl+shift+tab", "to": "axChatCloud.field|none", "kind": "field-entered", "said": ""},
+       {"action": "ctrl+space", "to": "axChatCloud.text|none", "kind": "said", "said": "Read only: there is no edit mode here"},
+       {"action": "ctrl+tab", "to": "axChatCloud.field|none", "kind": "field-entered", "said": ""},
+       {"action": "escape", "to": "axChatCloud.field|none", "kind": "field-entered", "said": ""},
+       {"action": "f1", "command": "Command palette", "to": "axChatCloud.text|palette", "kind": "field-entered", "said": ""},
+       {"action": "f3", "command": "Find next", "to": "axChatCloud.text|question", "kind": "field-entered", "said": ""},
+       {"action": "f4", "command": "Send a report", "to": "axChatCloud.text|form", "kind": "form-entered", "said": "Report to axKit, form. A report goes to axKit's maintainer. It is encrypted on your computer and stored in a private repository on GitHub; only the maintainer can read it. Nothing in it names you unle..."},
+       {"action": "f6", "to": "axChatCloud.field|none", "kind": "field-entered", "said": ""},
+       {"action": "f7", "command": "Claude's question again", "to": "axChatCloud.text|none", "kind": "said", "said": "Claude is not asking anything"},
+       {"action": "f8", "command": "What runs in the background", "to": "axChatCloud.text|none", "kind": "said", "said": "Nothing runs in the background"},
+       {"action": "f9", "command": "Say the status", "to": "axChatCloud.text|none", "kind": "said", "said": "Claude: ready | auto mode on. {temp}\\kt"},
+       {"action": "shift+f3", "command": "Find previous", "to": "axChatCloud.text|question", "kind": "field-entered", "said": ""},
+       {"action": "shift+tab", "to": "axChatCloud.field|none", "kind": "field-entered", "said": ""},
+       {"action": "tab", "command": "Switch between the view and the field", "to": "axChatCloud.field|none", "kind": "field-entered", "said": ""}
      ]},
-    {"id": "axClaude.text|palette", "app": "axClaude", "place": "axClaude.text", "over": "palette", "modes": [], "waypoint": false, "words": "the conversation",
+    {"id": "axChatCloud.text|palette", "app": "axChatCloud", "place": "axChatCloud.text", "over": "palette", "modes": [], "waypoint": false, "words": "the conversation",
      "edges": [
-       {"action": "escape", "to": "axClaude.text|none", "kind": "text-entered", "said": ""}
+       {"action": "escape", "to": "axChatCloud.text|none", "kind": "text-entered", "said": ""}
      ]},
-    {"id": "axClaude.text|question", "app": "axClaude", "place": "axClaude.text", "over": "question", "modes": [], "waypoint": false, "words": "the conversation",
+    {"id": "axChatCloud.text|question", "app": "axChatCloud", "place": "axChatCloud.text", "over": "question", "modes": [], "waypoint": false, "words": "the conversation",
      "edges": [
-       {"action": "escape", "to": "axClaude.text|none", "kind": "text-entered", "said": ""}
+       {"action": "escape", "to": "axChatCloud.text|none", "kind": "text-entered", "said": ""}
      ]},
     {"id": "axDown.text|choice", "app": "axDown", "place": "axDown.text", "over": "choice", "modes": [], "waypoint": false, "words": "the text",
      "edges": [

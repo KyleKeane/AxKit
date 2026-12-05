@@ -2,7 +2,7 @@
 
 axChatLocal is an app of the axKit bundle (`docs/axKit/SPEC.md`): a conversation with a language model over the chat API
 of a server on this computer or the local network, such as llama.cpp's, and of no other (CH-7.2), shown and heard the
-way axClaude shows Claude Code, for a blind developer who uses the NVDA screen reader. Asked by the maintainer on 2026-11-25 as a high
+way axChatCloud shows Claude Code, for a blind developer who uses the NVDA screen reader. Asked by the maintainer on 2026-11-25 as a high
 priority, its name and its shape (a chat app, not a general REST tool) his decision the same day; specified the same
 day; its first stage built 2026-11-30 (section 8). Requirements are numbered `CH-n.m` and decisions `CH-Dn`; the bundle's
 rules, AX-7 (accessibility), AX-8 (keys), AX-9 (the menus), AX-11.11 (the network) and AX-11.12 (what an AI wrote),
@@ -16,7 +16,7 @@ user's message in a field, the model's reply arriving into the conversation as i
 a time, Escape-like keys to stop it, the conversation kept on the user's computer. Every kind of API is a named
 dialect: axKit knows a few protocols (the OpenAI-compatible chat API, which llama.cpp's server, LM Studio, vLLM,
 Ollama, OpenRouter and Groq all speak; Anthropic's Messages API; Ollama's own chat API) and ships presets over them,
-and the user can name presets of their own. The window is the bundle's conversation window, the one axClaude and
+and the user can name presets of their own. The window is the bundle's conversation window, the one axChatCloud and
 axCalc stand on, so what the user hears and presses is what they know.
 
 ## 2. Goals and non-goals
@@ -24,7 +24,7 @@ axCalc stand on, so what the user hears and presses is what they know.
 Goals:
 
 - G1 A conversation with any language model that a chat API serves, a local one first (llama.cpp's server on this
-  computer or the local network), with the same reading, keys and sounds as axClaude's conversation.
+  computer or the local network), with the same reading, keys and sounds as axChatCloud's conversation.
 - G2 Few steps to connect: a saved connection from the Session menu at once; a new one by its kind and its page, an
   address, a key when needed, Connect (CH-2).
 - G3 The reply heard as it is written: streamed, a sentence at a time, stoppable at once (CH-4).
@@ -248,30 +248,30 @@ Non-goals:
 
 ### CH-4 The conversation
 
-- CH-4.1 The message field as axClaude's: Enter sends, Shift+Enter a new line; the field empties when the message is
+- CH-4.1 The message field as axChatCloud's: Enter sends, Shift+Enter a new line; the field empties when the message is
   sent; Ctrl+Up and Ctrl+Down bring back the messages sent before (not built in stage 2: they are the bundle's
-  line keys in a field of several lines (bundle AX-8.19; the paragraph keys until 2026-11-30), as in axClaude, where the messages sent come back from menu items; to
+  line keys in a field of several lines (bundle AX-8.19; the paragraph keys until 2026-11-30), as in axChatCloud, where the messages sent come back from menu items; to
   settle with stage 3). Ctrl+Enter sends as Enter does (AX-8.10 rule 3). A message is refused, and said why, while
   a reply is still coming or before a connection.
-- CH-4.2 The conversation's lines as axClaude's, with the same jump keys: the user's message under `you:`, the
+- CH-4.2 The conversation's lines as axChatCloud's, with the same jump keys: the user's message under `you:`, the
   model's reply under the label of CH-4.3, the exchange markers between turns, a heading of the reply a heading
-  (FR-3 of axClaude, its Markdown made plain by the same rules as `ClaudeCodeMarkdown`'s, which move to the shared
+  (FR-3 of axChatCloud, its Markdown made plain by the same rules as `ClaudeCodeMarkdown`'s, which move to the shared
   pieces on this second use, root rule 4). Built: the rules are `AxKit.Core/MarkdownPlain` since 2026-11-30, moved
   unchanged; a heading of the reply is a heading one level deeper than its marks, the markers the only level 1; Enter
   on a line of the conversation quotes it into the message field as `> ` and the line.
 - CH-4.3 The reply's label says whose words they are (AX-11.12): `ai:` (section 7: the word is the maintainer's to
   hear). The thinking, where a model gives it, is under `thinking:`, hidden until Options, Show the model's thinking.
 - CH-4.4 Arriving: the reply's sound as its first words arrive; the text goes into the conversation as it comes, a
-  line at a time, never moving the caret (AX-7, rule 1); it is spoken a sentence at a time, joined as axClaude joins
+  line at a time, never moving the caret (AX-7, rule 1); it is spoken a sentence at a time, joined as axChatCloud joins
   a reply's lines (`Arrivals` and `Utterance`), and not at all while the user reads elsewhere and has turned
   Options, Speak replies off. Done when it ends, after its last words. Built: the events are taken in batches of
   100 ms on the window's thread; a sentence is said once its end has come (a full stop, a question or exclamation
   mark, an ellipsis, followed by a space, or the end of a line), and the rest at the reply's end; a line that ends
   with a pause of its own (a heading with a colon) joins the next, as `Utterance` joins. The working music plays
   from the message's going until the first words. Options, Speak replies (on at first) turns the speech off.
-- CH-4.5 Stopping: Ctrl+I, axClaude's interrupt key since 2026-11-26 (AX-8.18 rule 2; Shift+Escape until then),
+- CH-4.5 Stopping: Ctrl+I, axChatCloud's interrupt key since 2026-11-26 (AX-8.18 rule 2; Shift+Escape until then),
   cancels the request at once; what came stays, followed by the line "stopped"; "Stopped" is said, and nothing more of
-  the reply. Escape in the field is the guard axClaude has (it only speaks). A reply stopped before its first words
+  the reply. Escape in the field is the guard axChatCloud has (it only speaks). A reply stopped before its first words
   takes the message back out of the conversation and into the empty field.
 - CH-4.6 The end said when it is not the model's own: "Cut off at the length limit", "The model refused", "Failed:
   <the server's words>". A limit of requests (429) says how long the server asks to wait, and nothing is sent
@@ -284,7 +284,7 @@ Non-goals:
   guard, and the window's own when a request ends without an end); a reply whose finish came is finished when the
   connection drops before `[DONE]` (M3).
 - CH-4.7 On demand, never spoken by itself: the model, the tokens of the last reply and of the conversation (the
-  status key, F8 as in axClaude), how long the reply took.
+  status key, F8 as in axChatCloud), how long the reply took.
 - CH-4.8 A new conversation (Ctrl+N in Session) starts empty on the same connection; Save conversation as text
   writes the conversation as the view shows it. Ctrl+N asks first while the conversation is kept nowhere, and not
   while it is kept (CH-5.3).
@@ -483,7 +483,7 @@ Non-goals:
   server program and the model folder are fields of a llama.cpp connection's page, with their pickers there, and no
   command of their own.
 - CH-8.2 Every key in `AxChatLocalKeys`, one table (AX-8); the conversation's keys are the conversation window's own and
-  the same as axClaude's wherever they do the same thing.
+  the same as axChatCloud's wherever they do the same thing.
 - CH-8.3 Settings in `%APPDATA%\AxKit\axChatLocal.json`: the saved connections (`connections`, CH-2.4: by title, with
   the kind, the kind of server, the address, the server program and the model folder, the model and the sealed system
   prompt), the connection used last (`lastConnection`), how many models the router keeps loaded (`modelsMax`, CH-10),
@@ -664,13 +664,16 @@ Non-goals:
 
 ### CH-11 The Claude Code connection (written 2026-12-01, not built)
 
+The rename overtook this plan: axClaude was renamed axChatCloud on 2026-12-05 (bundle AX-1.1a) and stays an app of its
+own on Claude Code's stream. What follows is the plan as it was written that day.
+
 Written before any build, as `spin-out.md` section 5 asks: S-0 of `claude-code-source.md` section 4. In 6.0.0 Claude
 Code becomes a source of axChatLocal over its stream, and axClaude retires (CC-D3); Claude Code's screen source is deleted
 (CC-D1). Two words: a **Claude Code connection** runs Claude Code as a child program over pipes, as an access layer
 does (root rule 8); a **local connection** is every connection of CH-2 to CH-10, a chat API at an address, whatever
 the address (the word of `claude-code-source.md`). Where this section and CH-1 to CH-10 differ, this section holds for
 a Claude Code connection, and CH-1 to CH-10 stay the local connection's. axClaude's requirements are cited by number:
-`FR-n.m` of `docs/axClaude/SPEC.md`, `SM-n.m` of `docs/axClaude/stream-mode.md`. A requirement taken holds in axChatLocal as
+`FR-n.m` of `docs/axChatCloud/SPEC.md`, `SM-n.m` of `docs/axChatCloud/stream-mode.md`. A requirement taken holds in axChatLocal as
 written there, read with axChatLocal for axClaude, the window for `MainForm`, and the stream as the one source. The
 decisions cited, CC-Dn and CC-2.n, are `claude-code-source.md`'s; M1 to M3, S-A0 to S-A2, S-B, G0 and G1 are its
 batches and gates.
@@ -991,11 +994,11 @@ hands its `ChatEvent`s to a model of the shared kind, and the window reads the m
   connection of CH-2.1, one table), `AddressRule` (CH-7.2).
 - `src/AxChatLocal` (the window): `ChatForm` on `ConversationForm`, the Session commands of the saved connections and
   the connections' pages, the request run off the UI
-  thread through `AxKitHttp` with its cancellation, the events posted to the window and batched as axClaude's
+  thread through `AxKitHttp` with its cancellation, the events posted to the window and batched as axChatCloud's
   frames are (AX-7, rule 3).
 - Shared pieces that move on this second use, one per commit (root rule 4): the Markdown made plain
-  (`ClaudeCodeMarkdown`'s rules, to `AxKit.Core` as a neutral piece, axClaude's keeping its name for Claude Code's
-  quirks if any) and whatever of axClaude's reply speech the window needs.
+  (`ClaudeCodeMarkdown`'s rules, to `AxKit.Core` as a neutral piece, axChatCloud's keeping its name for Claude Code's
+  quirks if any) and whatever of axChatCloud's reply speech the window needs.
 - `tests/AxChatLocal.Tests`, `tests/fixtures/chat`, `tests/scripts/axChatLocal`, `docs/axChatLocal` (this file, `user-guide.md`,
   `nvda-test-plan.md`), as `docs/axKit/adding-an-app.md` lists.
 
@@ -1026,7 +1029,7 @@ four requests), and `Connections` (the saved connections, with `ConnectionKinds`
   shape, so a protocol is a plain class tested from recordings, and everything that differs between servers of one
   protocol (address, headers, fixed members, model) is data the user can write.
 - **CH-D4 The conversation window** (docs/axKit/framework.md: new work on a window type, never a window of its own),
-  so that the reading, the jump keys and the sounds are axClaude's.
+  so that the reading, the jump keys and the sounds are axChatCloud's.
 - **CH-D5 A third network contact of axKit's own**, made only to the address the user chose, after Go; the rule-8
   documents change with the first build that makes one (CH-7.1).
 - **CH-D6 No tool use in the first version.** A model's tool call asks to act on the user's computer or elsewhere;
@@ -1044,7 +1047,7 @@ four requests), and `Connections` (the saved connections, with `ConnectionKinds`
    choice in AI help's settings once axChatLocal works, Claude Code the default.
 4. Pictures and files sent to a model that takes them; a model's tools (CH-D6), each a design of its own.
 5. Whether a reply is spoken a sentence at a time (proposed) or as each line ends, by ear.
-6. The sounds: a reply arriving and Done as axClaude's, or sounds of their own, by the maintainer's ear (rule 13).
+6. The sounds: a reply arriving and Done as axChatCloud's, or sounds of their own, by the maintainer's ear (rule 13).
 
 ## 8. Status
 

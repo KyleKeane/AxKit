@@ -1,7 +1,7 @@
 namespace AxChatCloud.Core.Record;
 
 /// <summary>
-/// What an entry of an agent program's record is, reduced to what axClaude uses (docs/axClaude/stream-mode.md
+/// What an entry of an agent program's record is, reduced to what axChatCloud uses (docs/axChatCloud/stream-mode.md
 /// SM-14.8). Neutral: a program's own reader (for Claude Code, <c>ClaudeCodeTranscript</c>) maps its
 /// file to these kinds, and everything after it reads only them.
 /// </summary>
@@ -88,7 +88,7 @@ public enum RecordLine
 }
 
 /// <summary>
-/// One entry of the session file, reduced to what axClaude uses (SM-14.4, SM-14.8). Text is held in memory only: it is
+/// One entry of the session file, reduced to what axChatCloud uses (SM-14.4, SM-14.8). Text is held in memory only: it is
 /// never written to a log, a report, the diagnostics or a file, but for Export conversation, which the user asks for
 /// (FR-3.8, SM-14.7).
 /// <see cref="Id"/> is the entry's uuid, or a local id made from the line's offset when it has none (SM-14.5).

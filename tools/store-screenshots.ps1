@@ -10,7 +10,7 @@
   Starts the Release program of the package folder (publish\msix\package\AxKit.exe, built by publish.ps1 -Msix) once per
   shot, unpackaged, waits for the window, puts it at the top left at 1920 by 1200 and captures that rectangle in real
   pixels (the process is made DPI aware first), closes the window and goes on. The Store wants PNG of 1366 by 768 or
-  larger. axClaude is left out, since it would start a Claude Code session on the maintainer's account; axMedia too,
+  larger. axChatCloud is left out, since it would start a Claude Code session on the maintainer's account; axMedia too,
   since it plays; axGIT and axTerminal only with -WithAccessLayers, once the user has connected them on this computer,
   since until then they show their consent reminder. The captions are in store-listing.md.
 

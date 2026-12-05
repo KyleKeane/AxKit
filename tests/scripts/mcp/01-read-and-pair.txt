@@ -127,7 +127,7 @@ expect mcp , axDown,
 mcp call axkit_open {"app":"pass"}
 expect mcp error: axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools.
 mcp call axkit_open {"app":"claude"}
-expect mcp error: axKit Tools are closed for axClaude: axKit menu, axKit Tools, axKit Tools can read this app.
+expect mcp error: axKit Tools are closed for axChatCloud: axKit menu, axKit Tools, axKit Tools can read this app.
 
 # Goal: Let axKit Tools read every app
 # MC-6.1: Read on for all apps asks once, as for one app, and names the sensitive apps it leaves alone.
@@ -142,19 +142,19 @@ mcp call axkit_windows
 refuse mcp axPass
 
 # Check: Opening a program's app is asked of the user first, and No opens nothing
-# MC-6.5a: axClaude starts a program, so the axKit window asks "Open axClaude?" with the AI caution, No the default;
+# MC-6.5a: axChatCloud starts a program (asked for here by its verb before, `claude`, AX-1.1a), so the axKit window asks "Open axChatCloud?" with the AI caution, No the default;
 # the client hears that the user is asked. Escape is No: nothing starts.
 # A request that acts is refused while the user works in the window in front (a key within the last 3 seconds, MC-7.8):
 # with NVDA listening the runner's own Enter above is such a key.
 wait 3500
 mcp call axkit_open {"app":"claude"}
-expect mcp The user is asked in this axDown window whether to open axClaude
-expect state "notice":"Open axClaude?"
+expect mcp The user is asked in this axDown window whether to open axChatCloud
+expect state "notice":"Open axChatCloud?"
 expect state an AI model, asks for this
 # A notice that comes by itself holds Escape for its first second, as it holds Enter (bundle AX-6.4, 2026-11-27).
 wait 1500
 keys escape
-expect said ! axClaude not opened
+expect said ! axChatCloud not opened
 
 # Check: A missing window and a partial path are refused
 # The refusals: a window that is not there, a path that is not a full one.

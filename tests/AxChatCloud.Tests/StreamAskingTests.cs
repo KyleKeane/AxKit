@@ -7,7 +7,7 @@ using AxKit.Core;
 namespace AxChatCloud.Tests;
 
 /// <summary>
-/// A question of Claude Code's permission tool as the window asks it (docs/axClaude/stream-mode.md SM-7.4 to SM-7.6),
+/// A question of Claude Code's permission tool as the window asks it (docs/axChatCloud/stream-mode.md SM-7.4 to SM-7.6),
 /// from the questions the recordings of the real stream hold (tests/fixtures/streams): what the user is shown, with no
 /// first and the caution in the question, and what goes back through the relay for each answer.
 /// </summary>

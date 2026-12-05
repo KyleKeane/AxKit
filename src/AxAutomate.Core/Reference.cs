@@ -640,7 +640,7 @@ public static class Reference
 
     /// <summary>
     /// A start's arguments as a person gives them (WF-7.3, the maintainer's decision of 2026-11-25). What only serves
-    /// the check is left out: in a start of axClaude or axHelp everything after a bare <c>--</c> (Claude Code's own
+    /// the check is left out: in a start of axChatCloud or axHelp everything after a bare <c>--</c> (Claude Code's own
     /// options, by which a check picks its model) but <c>--continue</c>, <c>--record</c> with its file,
     /// <c>--model</c> with its value, and <c>--claude</c> with its program (the check's stand-in for Claude Code, or
     /// one that is not there). A path in the run's folder is named by what it is, "the folder notes" or "the file
@@ -657,7 +657,7 @@ public static class Reference
         for (var i = 0; i < words.Count; i++)
         {
             var word = words[i];
-            if (word == "--" && (app is "axClaude" or "axHelp"))
+            if (word == "--" && (app is "axChatCloud" or "axHelp"))
             {
                 if (words.Skip(i + 1).Contains("--continue"))
                 {

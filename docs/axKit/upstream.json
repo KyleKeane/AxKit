@@ -9,7 +9,7 @@
       "verified": "2.1.332 (Claude Code)",
       "date": "2026-11-25",
       "tests": ["AxChatCloud", "AxHelp"],
-      "scripts": ["axClaude", "axHelp", "axDown/11-ask-claude.txt"],
+      "scripts": ["axChatCloud", "axHelp", "axDown/11-ask-claude.txt"],
       "probes": ["stream"],
       "needs": "Claude Code signed in, the network and a live model",
       "signedIn": ["auth", "status"],

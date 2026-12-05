@@ -175,7 +175,7 @@ public sealed class OverlayPanelHoldTests : IDisposable
         Assert.Equal(1, _heard);
     }
 
-    /// <summary>A letter the notice gives a meaning (axClaude's side answer: c copies) is heard and not asked about while the hold runs, and never asked about as a repeat.</summary>
+    /// <summary>A letter the notice gives a meaning (axChatCloud's side answer: c copies) is heard and not asked about while the hold runs, and never asked about as a repeat.</summary>
     [Fact]
     public void A_letter_of_the_notices_own_waits_for_the_hold_and_never_repeats()
     {

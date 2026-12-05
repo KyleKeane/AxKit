@@ -33,7 +33,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
-        // The permission tool of a Claude Code that axClaude runs over its stream (docs/axClaude/stream-mode.md
+        // The permission tool of a Claude Code that axChatCloud runs over its stream (docs/axChatCloud/stream-mode.md
         // SM-7.3): no app and no window, decided before anything else runs, so that the process loads nothing of the
         // windows. It passes each question to the window that started that Claude Code and the answer back, until
         // Claude Code ends it. Everything else is Start's.

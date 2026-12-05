@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace AxChatCloud.Core.Streaming;
 
-/// <summary>What one thing in a line of the stream is, in axClaude's own words.</summary>
+/// <summary>What one thing in a line of the stream is, in axChatCloud's own words.</summary>
 public enum StreamKind
 {
     /// <summary>A line or a block of a kind not known here: passed over, never an error.</summary>
@@ -78,7 +78,7 @@ public sealed record StreamPart(StreamKind Kind, string Text, string Tool, bool 
 
     /// <summary>
     /// What a <see cref="StreamKind.ToolResult"/> gave back, whole, as the model was given it: what a command printed,
-    /// a file's lines, a tool's words (docs/axClaude/stream-mode.md SM-4.11). Empty when it gave back nothing, and for
+    /// a file's lines, a tool's words (docs/axChatCloud/stream-mode.md SM-4.11). Empty when it gave back nothing, and for
     /// the words a refusal or an interrupt gives the model alone, which the user is not told again.
     /// </summary>
     public string Output { get; init; } = string.Empty;
@@ -98,7 +98,7 @@ public sealed record StreamTask(string Id, string Kind, string Description, stri
 }
 
 /// <summary>
-/// One line of the stream read down to what axClaude needs. <see cref="FromWorker"/>: the line belongs to work Claude
+/// One line of the stream read down to what axChatCloud needs. <see cref="FromWorker"/>: the line belongs to work Claude
 /// handed to a subagent. For an <see cref="StreamKind.Ended"/> line: <see cref="Failed"/>, <see cref="Terminal"/>
 /// (Claude Code's word for how the turn ended), <see cref="Denials"/> (tool calls refused in the turn) and
 /// <see cref="Queued"/> (messages still waiting); these two are read by <c>tools/ClaudeProbe</c> alone, the model
@@ -198,7 +198,7 @@ public sealed record StreamAsk(string Tool, string Call, string About, JsonEleme
 /// Code is one process that takes a JSON line for each message and writes a JSON line for each thing that happens:
 /// no screen, no rows to tell apart, no frames. Measured against Claude Code 2.1.326 on 2026-11-17 with
 /// <c>tools/ClaudeProbe stream</c>, which plays a set of cases and is the check to run when Claude Code changes;
-/// what the window rests on of it, and what the documentation does not promise, is <c>docs/axClaude/stream-mode.md</c>
+/// what the window rests on of it, and what the documentation does not promise, is <c>docs/axChatCloud/stream-mode.md</c>
 /// (SM-6.7). The reader is tolerant:
 /// a line that is no JSON object, a type or a block not known, a field missing all give <see cref="StreamLine.Nothing"/>
 /// or an <see cref="StreamKind.Unknown"/> part, never an exception. A window made for the stream starts and reads Claude Code through it (src/AxChatCloud/MainForm.Stream.cs).
@@ -235,7 +235,7 @@ public static class ClaudeCodeStream
     /// <summary>The short form of <see cref="ResumeOption"/>.</summary>
     public const string ResumeShortOption = "-r";
 
-    /// <summary>The option that takes up the folder's last session: in the stream the newest of any source's, in the interactive program the newest it began itself (measured 2026-11-25, docs/axClaude/stream-mode.md section 13).</summary>
+    /// <summary>The option that takes up the folder's last session: in the stream the newest of any source's, in the interactive program the newest it began itself (measured 2026-11-25, docs/axChatCloud/stream-mode.md section 13).</summary>
     public const string ContinueOption = "--continue";
 
     /// <summary>The short form of <see cref="ContinueOption"/>.</summary>
@@ -245,7 +245,7 @@ public static class ClaudeCodeStream
     public const string ModelOption = "--model";
 
     /// <summary>
-    /// The arguments a window starts Claude Code's stream with (docs/axClaude/stream-mode.md SM-4.2): the stream's
+    /// The arguments a window starts Claude Code's stream with (docs/axChatCloud/stream-mode.md SM-4.2): the stream's
     /// options, each message sent back when it is taken, the file that names the relay as an MCP server and the
     /// relay's tool as the one Claude Code asks before a call that needs the user's word and for its own questions
     /// (SM-7.3); then the window's own model, unless the user's arguments name one, and the user's arguments last, as
@@ -280,7 +280,7 @@ public static class ClaudeCodeStream
     /// <summary>
     /// The tool Claude calls in plan mode to leave it with a plan for the user's approval: its input holds the plan
     /// (<see cref="PlanMember"/>), and Claude Code asks its permission tool before the call, as the screen asks
-    /// "Ready to code?" (docs/axClaude/stream-mode.md SM-7.7).
+    /// "Ready to code?" (docs/axChatCloud/stream-mode.md SM-7.7).
     /// </summary>
     public const string PlanTool = "ExitPlanMode";
 
@@ -443,7 +443,7 @@ public static class ClaudeCodeStream
     public const int AskDepth = 1024;
 
     /// <summary>
-    /// What Claude Code asked its permission tool, read down (docs/axClaude/stream-mode.md SM-7.3; measured: the
+    /// What Claude Code asked its permission tool, read down (docs/axChatCloud/stream-mode.md SM-7.3; measured: the
     /// question brings the tool's name, its input and the call's id): for a window to ask the user. Null for what
     /// is no such question: no JSON object, or no tool named. The input is kept as it came, since an answer that
     /// allows the call hands it back.
@@ -905,7 +905,7 @@ public static class ClaudeCodeStream
     /// <summary>
     /// Whether an error's words ask the user to sign in: they name Claude Code's sign-in command, as its errors for a
     /// lapsed or missing sign-in do ("Please run /login"; not recorded over the stream, since signing out would be
-    /// needed to record it: the words are the screen's, docs/axClaude/stream-mode.md SM-6.2).
+    /// needed to record it: the words are the screen's, docs/axChatCloud/stream-mode.md SM-6.2).
     /// </summary>
     public static bool AsksToSignIn(string error) =>
         error.Contains(Transcript.ClaudeCodeTexts.CommandStart + Transcript.ClaudeCodeTexts.LoginCommandName, StringComparison.Ordinal);
@@ -914,7 +914,7 @@ public static class ClaudeCodeStream
     public const string RefusedWords = "The user refused this tool call.";
 
     /// <summary>
-    /// What Claude is told when the user refuses a call and says why (docs/axClaude/stream-mode.md SM-7.4, the answer
+    /// What Claude is told when the user refuses a call and says why (docs/axChatCloud/stream-mode.md SM-7.4, the answer
     /// "No, and tell Claude why"): <see cref="RefusedWords"/>, then the user's own words, which come back to Claude as
     /// the refused call's result (measured 2026-11-26 by the probe's case relay-refused-why: Claude reads them).
     /// </summary>
@@ -969,11 +969,11 @@ public static class ClaudeCodeStream
     /// <summary>The permission modes every Claude Code has, in the order the interactive program's Shift+Tab goes through them.</summary>
     private static readonly string[] ModesOfEveryRun = ["default", "acceptEdits", PlanMode];
 
-    /// <summary>Claude Code's name of plan mode, which a typed /plan sets over the stream (axClaude FR-16.7).</summary>
+    /// <summary>Claude Code's name of plan mode, which a typed /plan sets over the stream (axChatCloud FR-16.7).</summary>
     public const string PlanMode = "plan";
 
     /// <summary>
-    /// The mode after <paramref name="current"/> for a window's mode key (docs/axClaude/stream-mode.md SM-5.4), each
+    /// The mode after <paramref name="current"/> for a window's mode key (docs/axChatCloud/stream-mode.md SM-5.4), each
     /// by Claude Code's own name: the three modes every run has, in the interactive program's order, then each other
     /// mode this run has itself been in (<paramref name="seen"/>, in the order it was): the user's own settings or
     /// arguments put the run there, so the key may come back to it. A mode the run was never in is never asked for,

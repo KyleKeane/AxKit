@@ -18,7 +18,7 @@ public sealed class AppLaunchKeysTests
                 "axDown Ctrl+F5", "axJSON Ctrl+F6", "axPreview Ctrl+F7", "axMedia Ctrl+F8",
                 "axTask Ctrl+F9", "axCalc Ctrl+F10", "axProcess Ctrl+F11", "axAutomate Ctrl+F12",
                 "axTerminal Ctrl+Shift+F1", "axGIT Ctrl+Shift+F2", "axPass Ctrl+Shift+F3",
-                "axClaude Ctrl+Shift+F5", "axChatLocal Ctrl+Shift+F6",
+                "axChatCloud Ctrl+Shift+F5", "axChatLocal Ctrl+Shift+F6",
                 "axHelp Ctrl+Shift+F9", "axMCP Ctrl+Shift+F10",
             ],
             AppLaunchKeys.Default.Select(key => $"{key.App.Name} {key.Text}"));

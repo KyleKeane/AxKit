@@ -10,7 +10,7 @@ namespace AxKit.Forms;
 /// the Context menu on a line, the notice hooks and the font. It holds the shape alone and knows no program: what
 /// the text is and what the field's Enter does are the app's. Split out of <see cref="ConsoleForm"/> on 2026-11-22
 /// (framework step 9), unchanged, so that a window without a program in a pseudo console can have the shape:
-/// <see cref="ConsoleForm"/> derives from it and adds the program (axClaude, axTerminal), and axCalc derives from
+/// <see cref="ConsoleForm"/> derives from it and adds the program (axChatCloud, axTerminal), and axCalc derives from
 /// it directly, its text the answers given. The app's model is the bundle's <see cref="LineStore"/>, which a
 /// window without a console fills with lines of its own.
 /// </summary>
@@ -82,7 +82,7 @@ public abstract class ConversationForm : AxKitForm
             }
         };
 
-        // What the program waits on, or a list of the window's own, takes the field's place (axClaude D33), one control at a time.
+        // What the program waits on, or a list of the window's own, takes the field's place (axChatCloud D33), one control at a time.
         Area.TabIndex = 0;
         SizeChanged += (_, _) => FitBottom();
 
@@ -150,7 +150,7 @@ public abstract class ConversationForm : AxKitForm
     /// <summary>The status bar's two labels for the moment, through <see cref="SetStatus"/>.</summary>
     protected abstract void UpdateStatus();
 
-    /// <summary>The window's own keys that are no command (axClaude's Ctrl+O guard), after read to the end and before the command list.</summary>
+    /// <summary>The window's own keys that are no command (axChatCloud's Ctrl+O guard), after read to the end and before the command list.</summary>
     protected virtual bool ProcessConsoleKey(Keys keyData) => false;
 
     /// <summary>After the view took the changed lines and the status bar followed, before the window's own pass: the console window's music.</summary>
@@ -272,7 +272,7 @@ public abstract class ConversationForm : AxKitForm
     /// <summary>Everything is announced on the view, the control NVDA reads the window by.</summary>
     protected override Control AnnounceSource => Transcript;
 
-    /// <summary>A reader keeps their line while the notice hides the view (axClaude FR-3.3): the notice opened from the view.</summary>
+    /// <summary>A reader keeps their line while the notice hides the view (axChatCloud FR-3.3): the notice opened from the view.</summary>
     protected override void OnNoticeOpened(Control? focusBefore) => Transcript.KeepCaret = ReferenceEquals(focusBefore, Transcript);
 
     /// <summary>Cleared after the notice's action, so that a system line the action adds does not move a reader's caret.</summary>
@@ -302,7 +302,7 @@ public abstract class ConversationForm : AxKitForm
         Area.FitHeight();
     }
 
-    /// <summary>The update's steps as system lines in the transcript (axClaude FR-1.10).</summary>
+    /// <summary>The update's steps as system lines in the transcript (axChatCloud FR-1.10).</summary>
     protected override void UpdateNoted(string message) => Model.AddSystemLine(message);
 
     /// <summary>A settings file that could not be read is a system line, not a notice over the start of the program.</summary>
@@ -315,7 +315,7 @@ public abstract class ConversationForm : AxKitForm
     /// <summary>A settings file that could not be written is a system line too (AX-5.9).</summary>
     protected override void SettingsNotSaved(string sentence) => Model.AddSystemLine(sentence);
 
-    /// <summary>An error the user must see: logged, a system line in the transcript, the status, and the notice (axClaude FR-13.1).</summary>
+    /// <summary>An error the user must see: logged, a system line in the transcript, the status, and the notice (axChatCloud FR-13.1).</summary>
     protected sealed override void Fail(string message)
     {
         Log.Error(message);
@@ -324,14 +324,14 @@ public abstract class ConversationForm : AxKitForm
         ShowError("Error", message);
     }
 
-    /// <summary>The focus starts in the field (axClaude FR-6.1, axTerminal AT-2.2); a notice shown by what follows takes it from here and gives it back.</summary>
+    /// <summary>The focus starts in the field (axChatCloud FR-6.1, axTerminal AT-2.2); a notice shown by what follows takes it from here and gives it back.</summary>
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
         Input.Focus();
     }
 
-    // ---- keys and focus (axClaude FR-6, axTerminal AT-2.2) ----
+    // ---- keys and focus (axChatCloud FR-6, axTerminal AT-2.2) ----
 
     /// <summary>
     /// The keys that are no command: read to the end, a pattern of a modifier pair with any quick key letter, then the
@@ -340,7 +340,7 @@ public abstract class ConversationForm : AxKitForm
     /// </summary>
     protected sealed override bool ProcessWindowKey(Keys keyData)
     {
-        // Ctrl+Alt with a quick key letter reads that kind of line to the end, from anywhere (axClaude FR-5, D36).
+        // Ctrl+Alt with a quick key letter reads that kind of line to the end, from anywhere (axChatCloud FR-5, D36).
         if ((keyData & Keys.Modifiers) == _keys.ReadToEnd && Transcript.ReadToEnd(keyData & Keys.KeyCode))
         {
             return true;
@@ -404,7 +404,7 @@ public abstract class ConversationForm : AxKitForm
     }
 
     /// <summary>
-    /// Alt+1, Alt+2 and the Navigate menu (axClaude FR-6.5, D26): the control takes the focus, and NVDA announces the
+    /// Alt+1, Alt+2 and the Navigate menu (axChatCloud FR-6.5, D26): the control takes the focus, and NVDA announces the
     /// change. When it has the focus already, its name is spoken instead, so the key also answers "where am I".
     /// </summary>
     protected void GoTo(Control control)
@@ -445,7 +445,7 @@ public abstract class ConversationForm : AxKitForm
         Area.Clear();
     }
 
-    /// <summary>m, the window's own key for it (<see cref="TranscriptKeys.BookmarkLine"/>, Ctrl+K in axClaude) or Navigate → Bookmark this line (axClaude FR-3.9): the model adds or removes the bookmark line and the result is spoken.</summary>
+    /// <summary>m, the window's own key for it (<see cref="TranscriptKeys.BookmarkLine"/>, Ctrl+K in axChatCloud) or Navigate → Bookmark this line (axChatCloud FR-3.9): the model adds or removes the bookmark line and the result is spoken.</summary>
     private void ToggleBookmark(Line line)
     {
         if (Model.ToggleBookmark(line) is not ({ } bookmark, var added))
@@ -468,7 +468,7 @@ public abstract class ConversationForm : AxKitForm
         OnTranscriptChanged();
     }
 
-    /// <summary>The two status labels, fitted into the strip when either changed (axClaude §6.2).</summary>
+    /// <summary>The two status labels, fitted into the strip when either changed (axChatCloud §6.2).</summary>
     protected void SetStatus(string state, string place)
     {
         if (Input.NavigationMode)
@@ -487,7 +487,7 @@ public abstract class ConversationForm : AxKitForm
         StatusLayout.Fit(StatusBar, StateLabel, PlaceLabel);
     }
 
-    // ---- find (axClaude FR-3.7, axTerminal AT-4.5) ----
+    // ---- find (axChatCloud FR-3.7, axTerminal AT-4.5) ----
 
     /// <summary>Ctrl+F: the bundle's Find notice over the view's search. Find next closes it and searches from the caret; an empty field keeps it open. axTerminal searches its screen view instead while one shows (its SPEC.md AT-9.10).</summary>
     protected virtual void FindDialog() => ShowFind(text => Transcript.Find(text, backward: false));
@@ -506,7 +506,7 @@ public abstract class ConversationForm : AxKitForm
 
     // ---- the menu items every conversation window has, for the window to place ----
 
-    /// <summary>Find…, Find next and Find previous as commands of the Navigate menu (axClaude FR-3.7).</summary>
+    /// <summary>Find…, Find next and Find previous as commands of the Navigate menu (axChatCloud FR-3.7).</summary>
     protected void AddFindItems(ToolStripMenuItem menu)
     {
         Add(menu, new Command("&Find...", BundleKeys.Find, FindDialog) { Mark = CommandMark.Read });
@@ -514,7 +514,7 @@ public abstract class ConversationForm : AxKitForm
         Add(menu, new Command("Find &previous", BundleKeys.FindPrevious, () => FindNext(backward: true)) { Mark = CommandMark.Read });
     }
 
-    /// <summary>Next bookmark and Previous bookmark for the Navigation menu (axClaude FR-3.9), with the view's letters named; Bookmark this line is Context's (<see cref="CreateTranscriptContext"/>).</summary>
+    /// <summary>Next bookmark and Previous bookmark for the Navigation menu (axChatCloud FR-3.9), with the view's letters named; Bookmark this line is Context's (<see cref="CreateTranscriptContext"/>).</summary>
     protected void AddBookmarkItems(ToolStripMenuItem menu)
     {
         var view = _transcriptName.ToLowerInvariant();
@@ -532,7 +532,7 @@ public abstract class ConversationForm : AxKitForm
 
     /// <summary>
     /// The bar's Context menu of a conversation window (AX-9.11, 2026-11-11): what acts on the line the transcript's
-    /// caret is on and the selection: the line handed to the window (<paramref name="chooseText"/>: axClaude's quote
+    /// caret is on and the selection: the line handed to the window (<paramref name="chooseText"/>: axChatCloud's quote
     /// into the message, axTerminal's copy into the field), Bookmark this line (a command with its key), Copy the
     /// selection. Shift+F10, the Applications key and a right click in the transcript and the field open it
     /// (<see cref="AxKitForm.ContextFromControl"/>).

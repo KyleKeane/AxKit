@@ -133,7 +133,7 @@ public static class McpAccess
     /// <summary>A standard app's door, read from the file now; closed for a sensitive app (its window keeps its own).</summary>
     public static ToolsAccess Of(string appVerb) => AccessIn(Load(), appVerb);
 
-    /// <summary>Whether any standard app's read is on in the file: axClaude then gives Claude Code the tools (MC-6.9).</summary>
+    /// <summary>Whether any standard app's read is on in the file: axChatCloud then gives Claude Code the tools (MC-6.9).</summary>
     public static bool AnyReadIn(McpSettings settings) => StandardApps.Any(app => AccessIn(settings, app.Verb) != ToolsAccess.None);
 
     /// <summary>Whether any standard app's read is on, read from the file now.</summary>

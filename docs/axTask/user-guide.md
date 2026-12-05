@@ -19,7 +19,7 @@ Two panes side by side, and a status bar.
   - **Your lists**, with a heading of level 2 for each of your own sections;
   - **Projects**, when you have project folders, with a heading of level 2 for each project folder;
   - **Smart lists**: All tasks and your saved filters, those that share a first word under a heading of level 2 of
-    it (App for App axDown and App axClaude), then **Tags** when your tasks hold any, with a heading of level 3 for
+    it (App for App axDown and App axChatCloud), then **Tags** when your tasks hold any, with a heading of level 3 for
     each symbol;
   - **Date lists**: Overdue, Due today, Due in the next 7 days and No due date;
   - **Archived lists**, when you have archived anything.
@@ -330,7 +330,7 @@ A condition is one of: a field `is` a value; a date field `before` or `after` a 
 (the day itself included); a field `empty` or not; the item in a `list` or the lists inside it; a text field `has` a
 word. `match` is `all` or `any`.
 
-Smart lists whose names start with the same word, such as "App axDown" and "App axClaude", are grouped under a
+Smart lists whose names start with the same word, such as "App axDown" and "App axChatCloud", are grouped under a
 heading of that word, "App"; the file names stay as they are.
 
 Under Smart lists, the heading **Tags** holds a list for each tag written in the title or a text field of a task not

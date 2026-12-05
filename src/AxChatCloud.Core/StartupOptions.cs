@@ -2,7 +2,7 @@ namespace AxChatCloud.Core;
 
 /// <summary>
 /// Command line: <c>axKit chatcloud [&lt;folder&gt;] [--project &lt;folder&gt;] [--claude &lt;path&gt;]
-/// [--record &lt;file.jsonl&gt;] [--message, --title, --model, --hide-on-close, --hidden, --ai-tools] [-- claude arguments]</c> (the console command <c>axclaude</c> stands for <c>axKit chatcloud</c>;
+/// [--record &lt;file.jsonl&gt;] [--message, --title, --model, --hide-on-close, --hidden, --ai-tools] [-- claude arguments]</c> (the console command <c>axChatCloud</c>, and <c>axclaude</c> before it, stands for <c>axKit chatcloud</c>;
 /// the verb before, <c>claude</c>, and a folder alone also reach here, docs/axKit/SPEC.md AX-1, AX-1.1a). Values not given fall back to the settings file.
 /// <see cref="ClaudeArgs"/> is null when no <c>--</c> was given (the window then uses <c>--continue</c>, FR-9.1) and
 /// empty after a bare <c>--</c>. The options of Claude Code's screen, <c>--source</c>, <c>--cols</c> and
@@ -71,7 +71,7 @@ public sealed record StartupOptions(
     public const string Usage = """
         Usage: axKit chatcloud [<folder>] [--project <folder>] [--claude <path>] [--record <file.jsonl>] [--message <text>] [--title <text>] [--model <name>] [--hide-on-close [--hidden]] [--ai-tools] [-- claude arguments]
                axKit claude ...  the same: the verb before, which still works
-               axclaude ...  the same, as the installed console command
+               axChatCloud ...  the same, as the installed console command (axclaude, the command before, still works)
 
           <folder>            the project folder (default: the current folder, or the last one used)
           --claude <path>     claude.exe or claude.cmd to run (default: found on PATH or in the usual install folders)
@@ -199,7 +199,7 @@ public sealed record StartupOptions(
     private static string TrimSeparator(string path) => path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
     /// <summary>
-    /// A folder that is never a project, whatever started the app there (docs/axClaude/SPEC.md FR-8.1): the app's own
+    /// A folder that is never a project, whatever started the app there (docs/axChatCloud/SPEC.md FR-8.1): the app's own
     /// folder (Explorer and the zip's shortcuts start it there) and Windows' own, the Windows folder and System32 (a
     /// Start menu entry of the Store's package starts it there). Neither is taken from the current directory nor
     /// kept as the last project folder.

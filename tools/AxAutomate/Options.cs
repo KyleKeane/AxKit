@@ -26,7 +26,7 @@ internal sealed record RunOptions(string Target, string? Exe, bool Build, string
     /// names Claude Code signed in, the network or GitHub (<c>ScriptReader.IsLive</c>), which start the real Claude
     /// Code on the user's account or ask a server. Without it a folder's run leaves them out and says how many
     /// (2026-11-22: a run of a whole folder, meant as a check of the windows, started Claude Code for every live script
-    /// of axClaude), and a live script named by its own file is not started (2026-11-30: an agent named two by their
+    /// of axChatCloud), and a live script named by its own file is not started (2026-11-30: an agent named two by their
     /// files, and they started Claude Code).
     /// </summary>
     public const string LiveOption = "--live";

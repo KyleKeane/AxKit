@@ -56,7 +56,7 @@ file, file filter, F1 text, guide, the `TextJump` pairs of its outline, its reso
 handed to `AxKit.Forms/EditorHost.Run`, as `AxDownApp` and `AxJSONApp` do; the window is `AxKit.Forms/TextEditorForm`.
 Its own code is the outline and the commands (pure, in its Core, tested), its key table (the shell's keys through
 `EditorKeys.All` plus its letters) and its texts. An app around a program in a pseudo console derives its window from
-`AxKit.Forms/ConsoleForm`, as axClaude and axTerminal do: its settings class from `AxKit.Core/ConsoleSettings`, its model
+`AxKit.Forms/ConsoleForm`, as axChatCloud and axTerminal do: its settings class from `AxKit.Core/ConsoleSettings`, its model
 from `AxKit.Core/Transcript/LineStore`, and the window fills in the console hooks (`Working`, `OnTranscriptChanged`,
 `UpdateStatus`, `OnProcessExited`, `ProcessConsoleKey`; for the field `SendField`, `SendFieldName`, `EscapeGuardText` and `WithLine`; for the session `ClosingQuestion`, `RestartQuestion`, `RestartNow`, `FolderPickerText`, `SetFolder` and `StartInFolder`) besides
 the base's. The rest of this section is for a window of a new kind.

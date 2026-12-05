@@ -1,4 +1,4 @@
-// The stand-in of Claude Code's stream for window scripts (docs/axClaude/stream-mode.md SM-10.2; docs/axKit/automation.md
+// The stand-in of Claude Code's stream for window scripts (docs/axChatCloud/stream-mode.md SM-10.2; docs/axKit/automation.md
 // section 2, "The stand-in of Claude Code"). A mode of this runner, since the runner's own program is the one thing every
 // run has: Program.Main puts its path into AXKIT_STANDIN before the first script, and the windows of the run inherit it.
 // It is a process of lines, as Claude Code is with -p --input-format stream-json --output-format stream-json. (Its first
@@ -16,13 +16,13 @@
 //
 // Usage:
 //   AxAutomate standin --stream <case | file.jsonl> [--session <record>] [--signed-out] <Claude Code's arguments>
-//       auth status and auth login as Claude Code's arguments are its sign-in (docs/axClaude/stream-mode.md SM-6.2):
+//       auth status and auth login as Claude Code's arguments are its sign-in (docs/axChatCloud/stream-mode.md SM-6.2):
 //       status ends with 0, signed in; with --signed-out it ends with 1 until auth login has run in the working
 //       folder, which leaves the file stand-in-signed-in there. Nothing is played and nothing printed.
 //       --session writes tests/fixtures/records/<record>.jsonl as the session file of the stand-in's conversation,
 //       where Claude Code keeps it, before the play: under CLAUDE_CONFIG_DIR, which must lie in the run's folder
 //       (the script's claude.cmd sets it), so that a window started there after it takes that conversation up
-//       (docs/axClaude/stream-mode.md SM-8.2; script 51). Several records separated by commas are several earlier
+//       (docs/axChatCloud/stream-mode.md SM-8.2; script 51). Several records separated by commas are several earlier
 //       conversations, the last named the newest (SM-8.5; script 58).
 //       <case> is a file's name without its ending under tests/fixtures/streams of the run's repository: the one the
 //       runner works in, which it hands to everything it starts in AXKIT_STANDIN_REPOSITORY (--repository, or the
@@ -180,13 +180,13 @@ internal static class StreamStandIn
     }
 
     /// <summary>
-    /// The session file Claude Code keeps of a conversation, as the stand-in's own (docs/axClaude/stream-mode.md
+    /// The session file Claude Code keeps of a conversation, as the stand-in's own (docs/axChatCloud/stream-mode.md
     /// SM-8.2): a hand-written file of tests/fixtures/records copied as it is to
     /// <c>&lt;CLAUDE_CONFIG_DIR&gt;\projects\&lt;the working folder's project folder&gt;\&lt;StandInSession&gt;.jsonl</c>, where
     /// Claude Code would have written it, so that a window started in the same folder after it takes that
     /// conversation up. Only into a configuration folder inside the run's own folder (the one the working folder is
     /// in): a script's claude.cmd names it, and the user's own is never written. The project folder's name is Claude
-    /// Code's rule, which axClaude keeps in <c>ClaudeCodeTranscript.ProjectFolderName</c>: every character that is not
+    /// Code's rule, which axChatCloud keeps in <c>ClaudeCodeTranscript.ProjectFolderName</c>: every character that is not
     /// an ASCII letter or digit a hyphen.
     /// </summary>
     private static void WriteSession(string named)
@@ -207,7 +207,7 @@ internal static class StreamStandIn
 
         var folder = Path.Combine(Path.GetFullPath(config), "projects", project.ToString());
         Directory.CreateDirectory(folder);
-        // Several records, separated by commas (docs/axClaude/stream-mode.md SM-8.5; script 58), are several earlier
+        // Several records, separated by commas (docs/axChatCloud/stream-mode.md SM-8.5; script 58), are several earlier
         // conversations of the folder: each its own session, the first named the stand-in's own and the oldest, each
         // next a minute newer, so that a window lists them newest first.
         var records = named.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -221,7 +221,7 @@ internal static class StreamStandIn
     }
 
     /// <summary>
-    /// Claude Code's sign-in, as its subcommands answer (docs/axClaude/stream-mode.md SM-6.2): <c>auth status</c> ends
+    /// Claude Code's sign-in, as its subcommands answer (docs/axChatCloud/stream-mode.md SM-6.2): <c>auth status</c> ends
     /// with 0, signed in, unless the script's claude.cmd named <see cref="SignedOutOption"/> and no <c>auth login</c>
     /// has run in this working folder, then with 1; <c>auth login</c> marks the folder signed in after a moment and ends
     /// with 0. Nothing is printed: the window reads the exit code alone.
@@ -506,7 +506,7 @@ internal static class StreamStandIn
     /// <summary>
     /// The slash commands the stand-in's own answer to the first request lists: some of those Claude Code 2.1.332
     /// listed (the probe's case command-lists, 2026-11-26), none of a user's own. A command of Claude Code's screen
-    /// alone (/help) is not among them, as it was not there (docs/axClaude/stream-mode.md SM-5.8).
+    /// alone (/help) is not among them, as it was not there (docs/axChatCloud/stream-mode.md SM-5.8).
     /// </summary>
     private static readonly string[] Commands = ["compact", "clear", "model", "effort", "context", "config", "usage", "goal", "mcp", "agents", "advisor"];
 

@@ -109,7 +109,7 @@ public sealed class McpTests
         // A file given to an app that opens folders only: its folder (Dispatch.PathFor).
         Assert.Equal(["mcpclient", Path.GetDirectoryName(file)!], Arguments("mcpclient", file));
         Assert.Equal(["task"], Arguments("task", null));
-        // MC-6.5a: axTask on a folder, axClaude and axTerminal are checked the same way, and asked of the user first.
+        // MC-6.5a: axTask on a folder, axChatCloud and axTerminal are checked the same way, and asked of the user first.
         Assert.Equal(["task", folder], Arguments("task", folder));
         Assert.Equal([Dispatch.AxChatCloud, folder], Arguments(Dispatch.AxChatCloud, folder));
         // AX-1.1a: the verb axChatCloud had before still opens it, under its present verb.
@@ -571,7 +571,7 @@ public sealed class McpTests
 
     /// <summary>
     /// axkit_open hands the start of an app to an open axKit window before the broker starts it itself (MC-6.5,
-    /// 2026-11-27): the broker is a child of the AI tool, and over axClaude's stream everything under Claude Code is
+    /// 2026-11-27): the broker is a child of the AI tool, and over axChatCloud's stream everything under Claude Code is
     /// ended together, so that an axDown the broker had started went with a restart of Claude, its unsaved text lost.
     /// The window starts only what needs no question: an app that is asked first is refused there. Read in the
     /// source, since nothing but a run under Claude Code's own process tree shows it.

@@ -5,7 +5,7 @@ namespace AxAutomate.Tests;
 /// <summary>
 /// No window script that is not live starts the real Claude Code (the second look at 07535342, Part 3; the item
 /// "AxAutomate: a window script that starts the real Claude Code is marked live or uses the stand-in"): every start of
-/// axClaude in a script whose <c># Needs:</c> line names none of <see cref="ScriptReader.LiveNeeds"/> gives the window
+/// axChatCloud in a script whose <c># Needs:</c> line names none of <see cref="ScriptReader.LiveNeeds"/> gives the window
 /// <c>--claude</c>, the stand-in (tools/AxAutomate/StreamStandIn.cs) or a path where nothing is. Until 2026-12-01
 /// tests/scripts/axGIT/02-other-windows.txt, a script any folder's run plays, started the real program on the user's
 /// account. axHelp's window is not read here: it starts Claude Code only when its conversation is opened, which its
@@ -36,8 +36,8 @@ public sealed class StandInStartTests
             }
         }
 
-        Assert.True(starts > 0, "No script that is not live starts axClaude: the check reads nothing.");
-        Assert.True(real.Count == 0, "These starts of axClaude in scripts that are not live would start the real Claude Code; give the window --claude {temp}\\claude.cmd, the stand-in, or mark the script live in its # Needs: line: " + string.Join(", ", real));
+        Assert.True(starts > 0, "No script that is not live starts axChatCloud: the check reads nothing.");
+        Assert.True(real.Count == 0, "These starts of axChatCloud in scripts that are not live would start the real Claude Code; give the window --claude {temp}\\claude.cmd, the stand-in, or mark the script live in its # Needs: line: " + string.Join(", ", real));
     }
 
     [Theory]
@@ -53,7 +53,7 @@ public sealed class StandInStartTests
     // Every iffound in front taken away.
     [InlineData("iffound iffound start claude {temp}\\a", false)]
     [InlineData("iffound iffound start claude {temp}\\a --claude {temp}\\claude.cmd", true)]
-    // No verb: a folder, an option such as --project, or the bare -- is axClaude, as Dispatch decides.
+    // No verb: a folder, an option such as --project, or the bare -- is axChatCloud, as Dispatch decides.
     [InlineData("start {temp}\\a", false)]
     [InlineData("start {temp}\\a --claude {temp}\\claude.cmd", true)]
     [InlineData("start --project {temp}\\a", false)]
@@ -71,9 +71,9 @@ public sealed class StandInStartTests
         Assert.Equal(standIn, HasStandIn(start));
     }
 
-    /// <summary>A path the script made with a <c>file</c> step is a file's editor, not axClaude; any other path is taken for a folder, so that the check fails closed.</summary>
+    /// <summary>A path the script made with a <c>file</c> step is a file's editor, not axChatCloud; any other path is taken for a folder, so that the check fails closed.</summary>
     [Fact]
-    public void A_start_of_a_file_the_script_made_is_no_start_of_axClaude()
+    public void A_start_of_a_file_the_script_made_is_no_start_of_axChatCloud()
     {
         string[] lines = ["file notes.md # Notes", "start {temp}\\notes.md", "start {temp}\\folder"];
         var starts = ScriptStarts.Of("x.txt", lines).ToList();
@@ -135,9 +135,9 @@ public sealed class StandInStartTests
     [InlineData("run AxKit.exe claude {temp}\\a", true)]
     [InlineData("run\\u0020claude", true)]
     [InlineData("run findstr theme home\\.claude\\settings.json", false)]
-    [InlineData("run findstr /r \"maximized.:.true\" home\\AxKit\\axClaude.json", false)]
+    [InlineData("run findstr /r \"maximized.:.true\" home\\AxKit\\axChatCloud.json", false)]
     [InlineData("run mkdir \"home\\Documents\\axKit\\Claude\"", false)]
-    [InlineData("run findstr /c:\"for Claude Code's version, which has not answered\" home\\AxKit\\logs\\axClaude.log", false)]
+    [InlineData("run findstr /c:\"for Claude Code's version, which has not answered\" home\\AxKit\\logs\\axChatCloud.log", false)]
     [InlineData("run cmd /c if exist \"home\\AxKit\\reports\\The list.json\" (exit 0) else (exit 1)", false)]
     [InlineData("run for /r home\\.claude\\projects %f in (*.jsonl) do @(echo not json>>\"%f\")", false)]
     [InlineData("start claude {temp}\\a", false)]
@@ -174,13 +174,13 @@ public sealed class StandInStartTests
         Assert.Equal([4, 7], ScriptStarts.RefusedRuns(lines));
     }
 
-    /// <summary>The second look at 3f36a19a, H3: a bare start or launch is AxKit.exe with no arguments, axClaude over the real program.</summary>
+    /// <summary>The second look at 3f36a19a, H3: a bare start or launch is AxKit.exe with no arguments, axChatCloud over the real program.</summary>
     [Theory]
     [InlineData("start")]
     [InlineData("start ")]
     [InlineData("launch")]
     [InlineData("iffound launch")]
-    public void A_bare_start_is_a_start_of_axClaude_without_the_stand_in(string line)
+    public void A_bare_start_is_a_start_of_axChatCloud_without_the_stand_in(string line)
     {
         var start = ScriptStarts.Read(line)!;
         Assert.True(StartsClaude(start));

@@ -4,27 +4,27 @@
 # What the runner can check is that each way in and out is in its menu. Running one starts a new axKit process that
 # the runner did not start and so can neither drive nor close (it would stay behind on the test desktop), so these
 # steps are manual:
-# 2.1 Enter on axClaude's Session, Show current folder in, axGIT: a new axGIT window on the repository, focused.
+# 2.1 Enter on axChatCloud's Session, Show current folder in, axGIT: a new axGIT window on the repository, focused.
 # 2.2 Alt+W, O, the open windows, most recent first, and Enter back to one: the list fills itself as the menu opens,
 #     and switching windows needs the foreground.
 # 2.3 Enter on axDown's File, Show current file in, axGIT.
-# 2.4 Enter on axGIT's Repository, Show current repository in, axClaude.
+# 2.4 Enter on axGIT's Repository, Show current repository in, axChatCloud.
 # 2.5 Ctrl+E on a .md file (axDown opens it) and on a .json file (axJSON).
 # The update check off in the run's own settings (AXKIT_HOME): a network call, and its failure is a logged ERROR.
 # The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"},{"app":"axGIT","target":"Git","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"},{"app":"axPass","target":"KeePassXC","version":"0","when":"2026-10-31T00:00:00"}]}
-file home\AxKit\axClaude.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
+file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
 run git init -q -b main repo
 file repo\notes.md # Notes
 run git -C repo add .
 run git -C repo -c user.name=Test -c user.email=none commit -q -m first
-# The stand-in of Claude Code's stream (tools/AxAutomate/StreamStandIn.cs, a recorded turn): axClaude's window below
+# The stand-in of Claude Code's stream (tools/AxAutomate/StreamStandIn.cs, a recorded turn): axChatCloud's window below
 # runs it in place of the real program, which this script must never start (it is no live script; the second look at
 # 07535342, Part 3).
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
 
 # Check: Show current repository in lists its four places
-# 2.4 axGIT's Repository, Show current repository in: File Explorer (no key; Ctrl+W until 2026-11-26), axClaude, axTerminal, axFile.
+# 2.4 axGIT's Repository, Show current repository in: File Explorer (no key; Ctrl+W until 2026-11-26), axChatCloud, axTerminal, axFile.
 start git {temp}\repo
 # AG-1.6 (the prune of 2026-11-30): every repository is asked about once before git runs in it; Alt+T trusts it.
 expect state "notice":"Run git in this repository?"
@@ -33,7 +33,7 @@ keys alt+t
 expect said ! Trusted
 expect focus Changes, no changes
 expect commands "File Explorer, Session, Show current repository in"
-expect commands "axClaude, access layer for Claude Code, Session, Show current repository in"
+expect commands "axChatCloud, access layer for Claude Code, Session, Show current repository in"
 expect commands "axTerminal, access layer for your shell, Session, Show current repository in"
 expect commands "axFile, Session, Show current repository in"
 # Check: Open file in editor with no file selected says so
@@ -51,11 +51,11 @@ expect focus notes.md
 expect commands "axGIT, access layer for Git, Session, Show current file in"
 close
 
-# Check: axClaude's Show current folder in lists axGIT
-# 2.1 axClaude on the repository: Session, Show current folder in, axGIT (the stand-in for Claude Code; the menu is
+# Check: axChatCloud's Show current folder in lists axGIT
+# 2.1 axChatCloud on the repository: Session, Show current folder in, axGIT (the stand-in for Claude Code; the menu is
 # there from the start).
 start claude {temp}\repo --claude {temp}\claude.cmd -- --model haiku --effort low
-# The folder's question comes first (docs/axClaude/stream-mode.md SM-7.1): Enter is no, so the yes is its own button.
+# The folder's question comes first (docs/axChatCloud/stream-mode.md SM-7.1): Enter is no, so the yes is its own button.
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab

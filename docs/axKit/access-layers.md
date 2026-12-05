@@ -16,22 +16,22 @@ What every layer shares:
   `Outside call` comment, and `outside-calls.md` lists them all.
 - Each program has a source-reading test that fails when one of its most characteristic words is written in a string
   outside its place. The tests read string literals only, so comments may quote a program freely. The reader is
-  `tests/Shared/SourceTexts.cs`; axClaude's test has its own copy of the same reader.
+  `tests/Shared/SourceTexts.cs`; axChatCloud's test has its own copy of the same reader.
 - No table is an abstraction over programs. A second program of the same kind gets a table of its own of the same
   shape.
 
-## axClaude: Claude Code
+## axChatCloud: Claude Code
 
 - The program: Claude Code, the `claude` command, run over its non-interactive stream: its standard input and output
-  on pipes, one JSON object a line (`docs/axClaude/stream-mode.md`).
-- Its places: `src/AxClaude.Core/Streaming/ClaudeCodeStream.cs`, the stream: the options that start it, the lines a
+  on pipes, one JSON object a line (`docs/axChatCloud/stream-mode.md`).
+- Its places: `src/AxChatCloud.Core/Streaming/ClaudeCodeStream.cs`, the stream: the options that start it, the lines a
   host writes, each line of its output read down, and what its permission tool is called with.
-  `src/AxClaude.Core/Transcript/ClaudeCodeTexts.cs` holds Claude Code's own words that the conversation writes or
+  `src/AxChatCloud.Core/Transcript/ClaudeCodeTexts.cs` holds Claude Code's own words that the conversation writes or
   compares: the labels of its lines, the words of a question's answers, the row that asks for the user's own words.
-  `SlashCommands.All` is the table of the slash command names. `src/AxClaude.Core/ClaudeCodeSettings.cs` is the table
-  of Claude Code's settings the menus offer (docs/axClaude/SPEC.md FR-14), with the Claude Code version it was checked
-  against. `src/AxClaude.Core/Pty/ClaudeLauncher.cs` builds the command line and the environment, and
-  `src/AxKit.Core/ClaudeCodeProgram.cs` finds the program. `src/AxClaude.Core/Record/ClaudeCodeTranscript.cs` is the
+  `SlashCommands.All` is the table of the slash command names. `src/AxChatCloud.Core/ClaudeCodeSettings.cs` is the table
+  of Claude Code's settings the menus offer (docs/axChatCloud/SPEC.md FR-14), with the Claude Code version it was checked
+  against. `src/AxChatCloud.Core/Pty/ClaudeLauncher.cs` builds the command line and the environment, and
+  `src/AxKit.Core/ClaudeCodeProgram.cs` finds the program. `src/AxChatCloud.Core/Record/ClaudeCodeTranscript.cs` is the
   session file Claude Code keeps for a conversation (`stream-mode.md` section 14).
 - What is read and how: the stream's lines, each read down by `ClaudeCodeStream` to records of axKit's own, from
   which `StreamModel` builds the conversation and the facts (working or not, what is asked, what waits, the work in
@@ -45,7 +45,7 @@ What every layer shares:
   the entries under `tests/fixtures/records`; `ClaudeCodeStreamTests`, `ClaudeCodeTranscriptTests`,
   `ClaudeCodeTextsTests`, which fails on a watched text outside its table, and `ClaudeCodePlacesTests`, which fails
   when a field name of the stream or the session file stands in a string outside its place; the check scripts in
-  `tests/scripts/axClaude` on the stand-in (`AxAutomate standin --stream`). The check for a new Claude Code is the
+  `tests/scripts/axChatCloud` on the stand-in (`AxAutomate standin --stream`). The check for a new Claude Code is the
   probe (`tools/ClaudeProbe stream`, run by `tools\upstream.ps1 -Verify claude`), and a behaviour the model must
   follow is recorded first (`--record`).
 - Still outside the tables: the session presets of the window, which name command line options. They are few and sit

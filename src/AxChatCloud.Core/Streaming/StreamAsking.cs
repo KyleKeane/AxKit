@@ -7,11 +7,11 @@ namespace AxChatCloud.Core.Streaming;
 
 /// <summary>
 /// One question Claude Code asked through its permission tool, as a window asks the user
-/// (docs/axClaude/stream-mode.md SM-7.4 to SM-7.6), and the answer that goes back through the relay. Two kinds. A tool
+/// (docs/axChatCloud/stream-mode.md SM-7.4 to SM-7.6), and the answer that goes back through the relay. Two kinds. A tool
 /// call that needs the user's word is one question with No where the list starts, then Yes once, Yes for the rest of
 /// the session, and an answer that only explains: it opens everything Claude asks to do and answers nothing. A
 /// question of Claude's own is its questions one after another, each with its choices and Other for the user's own
-/// words, answered as a whole after the last. The words to the user are axClaude's own and the caution's are
+/// words, answered as a whole after the last. The words to the user are axChatCloud's own and the caution's are
 /// <see cref="AiCaution"/>'s (bundle rule 11); what Claude Code is told is <see cref="ClaudeCodeStream"/>'s. Pure:
 /// the window shows <see cref="Current"/>, or asks for the words of <see cref="WordsPrompt"/>, and hands back what
 /// the user chose.

@@ -1,4 +1,4 @@
-// ClaudeProbe: a measuring tool for axClaude (Claude Code's non-interactive stream; docs/axClaude/stream-mode.md),
+// ClaudeProbe: a measuring tool for axChatCloud (Claude Code's non-interactive stream; docs/axChatCloud/stream-mode.md),
 // never shipped and never started by axKit. It was the scratch probe of 2026-11-15; its commands still call it "probe".
 // Its measurement of Claude Code's screen, its hooks and its session file on one clock (run, timeline, shape, settings,
 // keys, fixture, relay) went with the screen on 2026-12-04.
@@ -6,7 +6,7 @@
 //   probe stream [--only <case>] [--shape <file>] [--keep <folder>] [--model <name>]
 //   probe stream --record <fixtures folder> [--only <case>] [--model <name>]
 //                                      Claude Code's non-interactive stream measured, or recorded as fixtures: a set of cases played against the
-//                                      installed Claude Code, kinds and times only (StreamProbe.cs, docs/axClaude/stream-mode.md)
+//                                      installed Claude Code, kinds and times only (StreamProbe.cs, docs/axChatCloud/stream-mode.md)
 //   probe permission-tool              (what Claude Code starts for "probe stream") the stand-in permission tool
 //   probe ask                          (what Claude Code starts in the stream probe's cases of the relay) axKit's own relay
 //
