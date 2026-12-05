@@ -301,19 +301,15 @@
       "decision": "ask",
       "commands": [
         "^(\\S*/)?release\\.ps1(?!\\S)(?!.*\\s-rehearse\\b)",
-        "^(\\S*/)?graph-check\\.ps1\\b.*\\s-(w|wr|wri|writ|write)(:\\S*)?(\\s|$)",
         "^(\\S*/)?sign-release\\.ps1\\b",
         "^gh release\\s+(create|delete|delete-asset|upload|edit)\\b",
         "^gh repo\\s+(edit|delete|rename|archive)\\b",
         "^gh api\\b(?=.*\\s(-x|--method)[\\s=]*(delete|put|patch)\\b)(?=.*(protection|rulesets))"
       ],
-      "sentence": "Asked: a release, its signing, a change of a GitHub release or its files, a rewrite of the workflow graph's baseline, the repository's settings and main's protection change only at the maintainer's word (docs/axKit/working-process.md section 4).",
-      "source": "CLAUDE.md, Commands (release.ps1 only at the maintainer's word); docs/axKit/working-process.md section 4; docs/axKit/commands.md (graph-check -Write)",
+      "sentence": "Asked: a release, its signing, a change of a GitHub release or its files, the repository's settings and main's protection change only at the maintainer's word (docs/axKit/working-process.md section 4).",
+      "source": "CLAUDE.md, Commands (release.ps1 only at the maintainer's word); docs/axKit/working-process.md section 4. A rewrite of the workflow graph's baseline (graph-check -Write) left this row at the maintainer's word of 2026-12-05: it follows a cut or a rename he decided and shows in its commit.",
       "refused": [
         { "tool": "PowerShell", "command": ".\\release.ps1 5.11.0" },
-        { "tool": "PowerShell", "command": ".\\tools\\graph-check.ps1 -Write" },
-        { "tool": "PowerShell", "command": "& .\\tools\\graph-check.ps1 -W" },
-        { "tool": "PowerShell", "command": ".\\tools\\graph-check.ps1 -Wr" },
         { "tool": "PowerShell", "command": "gh release create v5.11.0 --draft" },
         { "tool": "PowerShell", "command": "gh release upload v5.10.0 C:\\Temp\\x.zip --clobber" },
         { "tool": "PowerShell", "command": "gh release edit v5.11.0 --draft=false" },
@@ -403,8 +399,7 @@
         "{repo}/tools/push-and-watch.ps1",
         "{repo}/tools/release-key.ps1",
         "{repo}/tools/ReportKey/**",
-        "{repo}/tests/AxKit.Tests/GuardTests.cs",
-        "{repo}/CLAUDE.md"
+        "{repo}/tests/AxKit.Tests/GuardTests.cs"
       ],
       "shellPaths": "writes",
       "writers": [
@@ -414,8 +409,8 @@
         "^(\\S*/)?replace\\.ps1\\b",
         "(write|append)all(text|bytes|lines)|::(copy|move|delete|replace)\\b"
       ],
-      "sentence": "Asked: this changes one of the guards themselves (the hooks, the settings, the package and build configuration, the workflows, the commit and push tools, the tools that read the keys, the guard's own test or the root CLAUDE.md), so the maintainer decides it (the hard blocks, docs/axKit/working-process.md).",
-      "source": "the maintainer's ask of 2026-12-03 (the hard blocks); CLAUDE.md rule 7",
+      "sentence": "Asked: this changes one of the guards themselves (the hooks, the settings, the package and build configuration, the workflows, the commit and push tools, the tools that read the keys or the guard's own test), so the maintainer decides it (the hard blocks, docs/axKit/working-process.md).",
+      "source": "the maintainer's ask of 2026-12-03 (the hard blocks); CLAUDE.md rule 7. The root CLAUDE.md left this row at the maintainer's word of 2026-12-05, for the days he is away (to keep it true to work he decided, each edit a commit of its own); an ask on his list puts it back.",
       "refused": [
         { "tool": "Edit", "file_path": "{repo}/global.json" },
         { "tool": "Write", "file_path": "{repo}/tools/hooks/claude-guard.json", "agent_type": "builder" },
@@ -423,7 +418,6 @@
         { "tool": "PowerShell", "command": "Set-Content -Path nuget.config -Value '<configuration />'" },
         { "tool": "PowerShell", "command": "git checkout -- .github/workflows/build.yml" },
         { "tool": "Bash", "command": "echo '{}' > global.json" },
-        { "tool": "PowerShell", "command": "'x' | Out-File {repo}\\CLAUDE.md" },
         { "tool": "Edit", "file_path": "{repo}/tools/release-key.ps1" },
         { "tool": "Write", "file_path": "{repo}/tools/ReportKey/Program.cs" },
         { "tool": "Edit", "file_path": "{repo}/tests/AxKit.Tests/GuardTests.cs" }
