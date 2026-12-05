@@ -185,6 +185,8 @@ Steps and keys: `docs/axKit/workflows/axChatCloud.md` (in Claude's working folde
     - Bring up the hidden conversation
     - Hide the conversation again
     - End Claude and close the window for good
+27. **Hear a message taken while Claude works, over Claude Code's stream**
+    - Send a message while Claude works and hear it taken
 
 ## axChatLocal
 

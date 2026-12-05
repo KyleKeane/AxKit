@@ -60,7 +60,11 @@ section 10).
 - SM-4.4 **The conversation's lines**: `you:` for a message, `claude:` for a reply, `tool:` for a tool call, the Input
   and Output markers around an exchange, headings as headings, so that every quick key lands where SPEC.md says. A
   message's block is placed when the stream sends the message back, which is when Claude takes it up: a message sent
-  while Claude works stays out of the conversation until then (SPEC.md D16).
+  while Claude works stays out of the conversation until then (SPEC.md D16). A thinking block that has text becomes
+  `thinking:` and its text, made plain as a reply's (SM-4.5), the rest of its lines plain under it (`LineKind.Thinking`
+  for the labelled line): no reply, no paragraph, spoken as a reply's lines are (SPEC.md FR-7.4). Most thinking blocks
+  have no text (an empty field with a signature): they add no line and only start the response. A subagent's
+  thinking stays out, as its text does.
 - SM-4.5 **A reply's text.** The stream gives a reply as Markdown source, where Claude Code's own screen shows rows it
   has already made plain. One function makes the source read as those rows do. Headings are
   taken from the source, where they are certain. Built 2026-11-25: `Streaming/ClaudeCodeMarkdown`, its rules read off
@@ -115,7 +119,11 @@ section 10).
 Each thing the window sends goes through one method, which writes a line of the stream.
 
 - SM-5.1 **A message** (`QueueWrites`, the one door of every message): one line, `ClaudeCodeStream.UserLine`. "Sent"
-  is said when it is written; "Queued" while a turn runs.
+  is said when it is written; "Queued" while a turn runs. A queued message is taken up when its line comes back,
+  inside the running turn after a tool's result (the fixture `mid-turn`) or at the start of the next turn (the fixture
+  `while-writing`): its block goes in, "Message taken" is said (`StreamModel.MessageTaken`, the switch of "Sent"), and
+  the response to it counts as not started, so its first reply, thinking or tool line says "Responding" again
+  (`StreamModel.ResponseStarted`, SPEC.md FR-7.7).
 - SM-5.2 **An answer** (`SendAnswer`): the relay's answer for the question that waits (SM-7.4).
 - SM-5.3 **Escape and Interrupt** (`SendEscape`, `Interrupt`): on a waiting question, the relay's No; in a running
   turn, `ClaudeCodeStream.InterruptLine`; with nothing running, nothing is sent (measured: harmless either way).
@@ -362,7 +370,8 @@ window says so where the user would look for it.
   system line that says so. The lines are:
   `# Input n from previous session`, the `you:` line, `# Output n from previous session Reply from Claude` before the
   first reply line, the replies and the tool lines (the tool's name alone: the reader never reads a call's input),
-  numbered apart from the live exchanges, and nothing of them spoken. Only into a view that holds no conversation
+  numbered apart from the live exchanges, and nothing of them spoken. No `thinking:` line: the reader reads nothing of
+  a thinking block (SM-14.4), so a thinking line the live window showed is not shown again after a restart. Only into a view that holds no conversation
   yet, so that a restart in the window never shows it twice.
 - SM-8.3 Retired: the hand-over of a conversation between two sources, and the session kept for a folder in the
   settings. A conversation is taken up as SM-8.1 and SM-8.5 say, by the folder's newest session or the one chosen.
@@ -442,8 +451,8 @@ window says so where the user would look for it.
   - An agent and a shell in the background: the sounds and F8.
   - Close the window and open the folder again: the older part shown (SM-8.2).
   - The trust question: asked once for a folder, its yes remembered since 2026-12-01 (SM-7.1; section 12, point 2).
-  - Are Claude's thinking lines or the turn's summary line ("for 5s, done 2:48 PM", the d key) missed? The stream
-    shows neither: the thinking only starts Responding, and the end line holds the turn's duration.
+  - Is the turn's summary line ("for 5s, done 2:48 PM", the d key) missed? The stream does not show it: the end line
+    holds the turn's duration. A thinking block with text is shown and spoken as a `thinking:` line (SM-4.4).
   - "Done" right after the reply, never early: the gain the stream was built for.
   - The window in the background at a turn's end: the louder alert.
 

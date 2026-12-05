@@ -653,3 +653,17 @@ Starts with: Open axChatCloud with the folder home\Documents\axKit\Claude, title
 ### End Claude and close the window for good
 
 1. Choose the menu item End Claude and close this window.
+
+## Hear a message taken while Claude works, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Send a message while Claude works and hear it taken
+
+1. Type "Second".
+2. Press Enter.
+    You hear: Queued.
+    You hear: Message taken.
+    You hear: Responding.
+    You hear: claude: second answer.
+3. Press Alt+2 (Conversation; Navigation menu).

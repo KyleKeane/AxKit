@@ -173,6 +173,7 @@ the must-build list, `stream-mode.md` section 13, steps 14 to 16 the second):
 2. The caret never moves on its own; NVDA never starts speaking incoming lines; Down Arrow continues from where you were.
 3. After "Done", Alt+3: "# Output 2 Reply from Claude", focus in the conversation. Alt+1, then Alt+3 again: the same line. Down Arrow: the blank line, then the first reply line.
 4. Ask for one long paragraph ("Write one paragraph of 300 words with no line breaks") and Alt+2 at once. Press Down until you reach the line Claude is still writing, then keep pressing Down every second or two while it grows. Each press reads only text you have not heard yet, starting with a whole word; when nothing new has arrived, NVDA re-reads the last row. `l` on any of those pieces: the same line number. After "Done", press Up to the paragraph's first row, then Down through it: it reads in screen rows, and once you have moved to another line and back, Enter copies it as one line and Ctrl+S saves it as one line.
+4a. A thinking line (SPEC.md FR-7.4, stream-mode.md SM-4.4). When Claude Code gives a thinking block with text (it does now and then, most often for a short answer), the conversation holds a line "thinking: …" before the reply, and with Speak replies on it is heard with the word "thinking" first; with Speak replies: none, nothing. `c` passes over it, and `p` does not stop on its first line.
 5. Selection: on a reply line, Shift+Down twice: "selected" and the text of each row. Ctrl+C: "Copied"; Alt+1 and Ctrl+V in the message field: the two rows. Alt+2, Escape: "Selection cleared", and Down reads the row after the one the selection started on; Escape again: the message field. Ask for a long answer, Alt+2 at once and select a row with Shift+Down while Claude writes: the selected text stays as it is (Shift+Down again extends it by the next row, never by changed text) until a plain arrow key, after which `l` shows that the conversation has grown. Ctrl+Shift+End, then Down: "unselected" and the last row; the conversation is usable as before.
 
 ## 4. Headings and quick keys
@@ -208,7 +209,7 @@ the must-build list, `stream-mode.md` section 13, steps 14 to 16 the second):
 ## 6. Sending while Claude works
 
 1. Ask Claude to run `sleep 20` with the Bash tool and then reply OK DONE. While the status says "working", type a second message and Enter: "Queued". NVDA+End: "1 message waiting". Ctrl+Tab, Shift+I: only "# Input 1" exists; the second message is not in the conversation yet. Ctrl+Tab back: the field is empty, and Up puts nothing into it.
-2. Wait for "Done". In the conversation, Shift+I: "# Input 2". Down Arrow: the second message, a blank line, "# Output 2 Reply from Claude", a blank line, then the part of the reply that answers it. Shift+I again: "# Input 1". No line starts with "you:".
+2. When the sleep has ended and Claude takes the second message up: "Message taken", then "Responding" with its rising chime, before the one "Done" of the turn (SPEC.md FR-7.7). Wait for "Done". In the conversation, Shift+I: "# Input 2". Down Arrow: the second message, a blank line, "# Output 2 Reply from Claude", a blank line, then the part of the reply that answers it. Shift+I again: "# Input 1". No line starts with "you:".
 3. Retired with Claude Code's screen (2026-12-04): Send queued messages now.
 
 ## 7. Project folder

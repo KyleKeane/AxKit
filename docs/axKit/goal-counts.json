@@ -129,6 +129,7 @@
     {"workflow": "A conversation window that starts hidden and hides on closing, over Claude Code's stream", "goal": "Bring up the hidden conversation", "script": "tests/scripts/axChatCloud/90-stream-hidden-window.txt", "actions": 3},
     {"workflow": "A conversation window that starts hidden and hides on closing, over Claude Code's stream", "goal": "Hide the conversation again", "script": "tests/scripts/axChatCloud/90-stream-hidden-window.txt", "actions": 2},
     {"workflow": "A conversation window that starts hidden and hides on closing, over Claude Code's stream", "goal": "End Claude and close the window for good", "script": "tests/scripts/axChatCloud/90-stream-hidden-window.txt", "actions": 2},
+    {"workflow": "Hear a message taken while Claude works, over Claude Code's stream", "goal": "Send a message while Claude works and hear it taken", "script": "tests/scripts/axChatCloud/92-stream-message-taken.txt", "actions": 1},
     {"workflow": "Connect to a model on a local server", "goal": "Connect to a server that is already running", "script": "tests/scripts/axChatLocal/01-connect.txt", "actions": 1},
     {"workflow": "Connect to a model on a local server", "goal": "Hear the model and the tokens", "script": "tests/scripts/axChatLocal/01-connect.txt", "actions": 1},
     {"workflow": "Connect to a model on a local server", "goal": "Connect again from the menu", "script": "tests/scripts/axChatLocal/01-connect.txt", "actions": 2},

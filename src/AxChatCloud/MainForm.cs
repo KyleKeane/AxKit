@@ -109,6 +109,14 @@ internal sealed partial class MainForm : ConsoleForm
                 EventDoor.Raise(EventKind.Responding);
             }
         };
+        _model.MessageTaken += () =>
+        {
+            // FR-7.7: a message that waited goes into the conversation; the switch of "Sent" and "Queued" holds the words.
+            if (_settings.AnnounceSent)
+            {
+                Announce("Message taken", false);
+            }
+        };
         _model.Announcement += text =>
         {
             if (_settings.AnnounceClaudeNotices)

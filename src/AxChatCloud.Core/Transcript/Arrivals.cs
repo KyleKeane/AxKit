@@ -8,10 +8,10 @@ public enum ReplySpeechMode
 {
     None,
 
-    /// <summary>The <c>claude:</c> row of each message, where Claude says what it is doing or what it found, and an <c>error:</c> row.</summary>
+    /// <summary>The <c>claude:</c> row of each message, where Claude says what it is doing or what it found, an <c>error:</c> row and a <c>thinking:</c> row.</summary>
     FirstLines,
 
-    /// <summary>The <c>claude:</c> or <c>error:</c> row and its unlabelled continuation rows; tool output and thinking never.</summary>
+    /// <summary>The <c>claude:</c>, <c>error:</c> or <c>thinking:</c> row and its unlabelled continuation rows; tool output never.</summary>
     All,
 }
 
@@ -29,7 +29,7 @@ public readonly record struct Arrival(bool NewLine, bool ToolCall, string? Speec
 /// lines after the newest output marker that became final since the last pass, as one utterance: a line is final when
 /// it is committed, followed by another visible line, or Claude is idle. An <c>error:</c> row is a reply line too: when
 /// the login has lapsed it is Claude's whole answer, and a turn that said only Sent, Responding and Done left the user
-/// without a word of why. Claude writes a whole message at once, so one change often finishes many lines; one
+/// without a word of why. So is a <c>thinking:</c> row, the text of a thinking block, spoken with its label first. Claude writes a whole message at once, so one change often finishes many lines; one
 /// notification per line was a burst that NVDA cut short after the first few, and one utterance per change also reads
 /// as prose (D32). A line counts as spoken by identity and text. The <c>tool:</c> row of each tool call joins the
 /// utterance when asked for, whatever the reply mode; it is final at once. The same rows, new or rewritten, are
@@ -123,8 +123,9 @@ public sealed class Arrivals
                 continue;
             }
 
-            // An error: row opens a reply like a claude: row: it is Claude's whole answer when the login has lapsed.
-            if (line.Kind is LineKind.ClaudeReply or LineKind.Error or LineKind.CommandOutput)
+            // An error: row opens a reply like a claude: row: it is Claude's whole answer when the login has lapsed. A
+            // thinking: row opens one too, spoken with its label first, so that it is heard for what it is.
+            if (line.Kind is LineKind.ClaudeReply or LineKind.Error or LineKind.CommandOutput or LineKind.Thinking)
             {
                 inReply = true;
             }
@@ -134,7 +135,7 @@ public sealed class Arrivals
             }
 
             var wanted = inReply
-                ? mode == ReplySpeechMode.All || (mode == ReplySpeechMode.FirstLines && line.Kind is (LineKind.ClaudeReply or LineKind.Error or LineKind.CommandOutput))
+                ? mode == ReplySpeechMode.All || (mode == ReplySpeechMode.FirstLines && line.Kind is (LineKind.ClaudeReply or LineKind.Error or LineKind.CommandOutput or LineKind.Thinking))
                 : toolCalls && IsToolCall(line);
             if (wanted && line.Text.Length > 0)
             {

@@ -15,7 +15,7 @@ public enum StreamKind
     /// <summary>Text Claude wrote: a whole message, or one part of it between two tool calls.</summary>
     Text,
 
-    /// <summary>Claude's thinking; its text is not read.</summary>
+    /// <summary>Claude's thinking, with its text; most thinking blocks have none (an empty field with a signature).</summary>
     Thinking,
 
     /// <summary>Claude calls a tool.</summary>
@@ -706,7 +706,7 @@ public static class ClaudeCodeStream
             {
                 "text" when assistant => new(StreamKind.Text, Text(block, "text"), string.Empty, failure),
                 "text" => new(StreamKind.Note, UserText, string.Empty, false),
-                "thinking" => new(StreamKind.Thinking, string.Empty, string.Empty, false),
+                "thinking" => new(StreamKind.Thinking, Text(block, "thinking"), string.Empty, false),
                 "tool_use" => new(StreamKind.ToolCall, string.Empty, Text(block, "name"), false) { Call = Text(block, "id"), About = block.TryGetProperty("input", out var input) ? Subject(input) : string.Empty },
                 "tool_result" => Result(block),
                 var other => new(StreamKind.Unknown, other, string.Empty, false),

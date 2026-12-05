@@ -33,6 +33,7 @@ internal static class StreamReplay
         var log = new List<string>();
         replayed.Bell += () => log.Add("    the bell");
         replayed.ResponseStarted += () => log.Add("    the response started");
+        replayed.MessageTaken += () => log.Add("    a message taken");
         replayed.Announcement += text => log.Add("    announced: " + text);
         replayed.TurnSelfStarted += () => log.Add("    a turn Claude Code started by itself");
         var facts = Facts(replayed);
@@ -124,6 +125,7 @@ internal static class StreamReplay
             StreamKind.Command => "Command: " + Short(part.Text),
             StreamKind.Text => (part.Error ? "Text, an error: " : "Text: ") + Short(part.Text),
             StreamKind.Message => "Message: " + Short(part.Text),
+            StreamKind.Thinking when part.Text.Length > 0 => "Thinking: " + Short(part.Text),
             StreamKind.CommandOutput => "CommandOutput: " + Short(part.Text),
             _ => part.Kind.ToString(),
         });

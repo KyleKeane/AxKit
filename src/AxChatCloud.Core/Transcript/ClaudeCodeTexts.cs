@@ -30,6 +30,9 @@ public static partial class ClaudeCodeTexts
 
     public const string ErrorLabel = "error:";
 
+    /// <summary>The first line of a thinking block that has text: what Claude thought, shown and spoken as its own and never as a reply.</summary>
+    public const string ThinkingLabel = "thinking:";
+
     // ---- What a typed text starts with ----
 
     /// <summary>The mark of a line for Claude Code's shell, <c>!ls</c>.</summary>

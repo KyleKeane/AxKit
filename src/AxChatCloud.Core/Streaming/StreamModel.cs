@@ -67,7 +67,7 @@ public sealed class StreamModel : LineStore
     /// <summary>A message, or a command that runs the model, has come back in the turn that runs: from there on its texts are Claude's replies.</summary>
     private bool _taken;
 
-    /// <summary><see cref="ResponseStarted"/> was raised for the turn that runs.</summary>
+    /// <summary><see cref="ResponseStarted"/> was raised for the response that runs: the turn's, or the message's taken up last in it.</summary>
     private bool _responded;
 
     /// <summary>
@@ -357,8 +357,11 @@ public sealed class StreamModel : LineStore
         _lines.AddRange([Final(LineKind.UserMessage, string.Empty), marker, Final(LineKind.UserMessage, string.Empty)]);
     }
 
-    /// <summary>Claude began its reply to the message sent last.</summary>
+    /// <summary>Claude began its reply: at a turn's first reply, thinking, tool or error line, and again at the first after a message taken up in the turn (<see cref="MessageTaken"/>).</summary>
     public event Action? ResponseStarted;
+
+    /// <summary>A message sent while Claude worked was taken up: its block went into the conversation as its line came back, inside a running turn or at the start of the next (SPEC.md FR-7.7). Not raised for a message placed when it was sent.</summary>
+    public event Action? MessageTaken;
 
     /// <summary>Claude Code said something of its own, with its words: a change of mode, the conversation emptied or compacted, an interrupt.</summary>
     public event Action<string>? Announcement;
@@ -441,6 +444,14 @@ public sealed class StreamModel : LineStore
 
                 case StreamKind.Thinking when !line.FromWorker:
                     Respond();
+                    if (part.Text.Trim().Length > 0)
+                    {
+                        // A thinking block with text is shown under its label, made plain as a reply is; most blocks
+                        // have no text and add no line.
+                        Add(LineKind.Thinking, ClaudeCodeTexts.ThinkingLabel, ClaudeCodeMarkdown.Plain(part.Text.Trim().Replace("\r\n", "\n").Split('\n')));
+                        changed = true;
+                    }
+
                     break;
 
                 case StreamKind.ToolCall when !line.FromWorker:
@@ -735,6 +746,14 @@ public sealed class StreamModel : LineStore
         var placed = !sent.Placed;
         Place(sent);
         Count();
+        if (placed)
+        {
+            // Its block goes in now, inside the running turn or at the start of the next: the response to it has not
+            // started, so its first reply, thinking or tool line raises ResponseStarted again (SPEC.md FR-7.7).
+            _responded = false;
+            MessageTaken?.Invoke();
+        }
+
         return placed;
     }
 
@@ -1012,7 +1031,7 @@ public sealed class StreamModel : LineStore
         return true;
     }
 
-    /// <summary>Raised once for a turn, when its first reply, thinking or tool line comes.</summary>
+    /// <summary>Raised once for a response, when its first reply, thinking or tool line comes: a turn's, and each message's taken up in it.</summary>
     private void Respond()
     {
         if (_responded)

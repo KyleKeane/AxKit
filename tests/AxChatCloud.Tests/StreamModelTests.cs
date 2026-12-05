@@ -125,6 +125,60 @@ public sealed class StreamModelTests
     }
 
     [Theory]
+    [InlineData("mid-turn")]
+    [InlineData("while-writing")]
+    public void A_message_that_waited_is_taken_once_and_the_response_to_it_starts_again(string name)
+    {
+        // A message sent while Claude works is placed when its line comes back, inside the running turn (mid-turn) or
+        // at the start of the next (while-writing): the window says it was taken, and Responding again when the
+        // response to it starts (SPEC.md FR-7.7).
+        var log = StreamReplay.Run(name, out _);
+
+        Assert.Equal(1, log.Count(entry => entry == "    a message taken"));
+        Assert.Equal(2, log.Count(entry => entry == "    the response started"));
+        var taken = log.IndexOf("    a message taken");
+        Assert.Equal("< Message: Reply with exactly: second" + (name == "mid-turn" ? " answer" : string.Empty), log[taken - 1]);
+        Assert.True(log.LastIndexOf("    the response started") > taken);
+    }
+
+    [Fact]
+    public void A_message_placed_when_it_was_sent_raises_nothing_when_it_comes_back()
+    {
+        var log = StreamReplay.Run("turn", out _);
+
+        Assert.DoesNotContain("    a message taken", log);
+        Assert.Equal(1, log.Count(entry => entry == "    the response started"));
+    }
+
+    [Fact]
+    public void A_thinking_block_with_text_is_shown_under_its_label_and_one_without_adds_nothing()
+    {
+        // Claude Code gives some answers as a thinking block with text: shown as the thinking: row and plain rows under
+        // it, never a reply. Most thinking blocks have an empty text with a signature: they add no line, and the
+        // response starts with them as before. A subagent's thinking stays out, as its text does.
+        var model = new StreamModel();
+        var started = 0;
+        model.ResponseStarted += () => started++;
+        model.Send("hello");
+        model.Take(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","permissionMode":"default","session_id":"s"}"""));
+        model.Take(ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"message":{"content":"hello"}}"""));
+        var before = model.Lines.Count;
+
+        model.Take(ClaudeCodeStream.Read("""{"type":"assistant","message":{"content":[{"type":"thinking","thinking":"","signature":"c2ln"}]}}"""));
+        Assert.Equal(before, model.Lines.Count);
+        Assert.Equal(1, started);
+
+        model.Take(ClaudeCodeStream.Read("""{"type":"assistant","parent_tool_use_id":"call-9","message":{"content":[{"type":"thinking","thinking":"A worker thinks.","signature":"c2ln"}]}}"""));
+        Assert.Equal(before, model.Lines.Count);
+
+        model.Take(ClaudeCodeStream.Read("""{"type":"assistant","message":{"content":[{"type":"thinking","thinking":"The answer is **four**.\nI say so plainly.","signature":"c2ln"}]}}"""));
+        Assert.Equal(["thinking: The answer is four.", "I say so plainly."], model.Lines.Skip(before).Select(line => line.Text));
+        Assert.Equal([LineKind.Thinking, LineKind.Plain], model.Lines.Skip(before).Select(line => line.Kind));
+        Assert.All(model.Lines.Skip(before), line => Assert.True(line.Committed));
+        Assert.Equal(1, started);
+    }
+
+    [Theory]
     [InlineData("worker")]
     [InlineData("background")]
     public void A_turn_Claude_Code_starts_by_itself_is_told_once(string name)

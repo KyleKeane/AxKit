@@ -14,6 +14,7 @@
     the bell
 < Started, mode default
 < Message: Reply with exactly: second
+    a message taken
     now: working, mode manual mode on, 0 waiting
 < Text: second
     the response started

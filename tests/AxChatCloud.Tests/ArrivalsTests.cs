@@ -43,6 +43,18 @@ public class ArrivalsTests
     }
 
     [Fact]
+    public void A_thinking_row_is_spoken_with_its_label_where_a_reply_is_and_never_with_none()
+    {
+        // A thinking block with text is spoken wherever a reply is, its label first, so that it is known for what it is:
+        // in first lines its labelled row, in all lines its rows, then the reply after it.
+        List<Line> lines = [Marker(1), new(2, LineKind.Thinking, "thinking: The user wants the answer.") { Committed = true }, Row(3, "Short is best."), Reply(4, "claude: Four.")];
+
+        Assert.Equal("thinking: The user wants the answer. Short is best. claude: Four.", new Arrivals().Update(lines, working: false, ReplySpeechMode.All, toolCalls: false).Speech);
+        Assert.Equal("thinking: The user wants the answer. claude: Four.", new Arrivals().Update(lines, working: false, ReplySpeechMode.FirstLines, toolCalls: false).Speech);
+        Assert.Null(new Arrivals().Update(lines, working: false, ReplySpeechMode.None, toolCalls: false).Speech);
+    }
+
+    [Fact]
     public void The_lines_behind_the_speech_come_with_it_and_a_commands_print_loses_its_backticks()
     {
         var arrivals = new Arrivals();

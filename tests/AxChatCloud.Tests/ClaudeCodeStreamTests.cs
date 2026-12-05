@@ -24,9 +24,9 @@ public class ClaudeCodeStreamTests
     public void A_message_gives_its_blocks_in_order()
     {
         var line = ClaudeCodeStream.Read("""{"type":"assistant","message":{"role":"assistant","content":[{"type":"thinking","thinking":"hm"},{"type":"text","text":"I will look."},{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"dir"}}]},"parent_tool_use_id":null}""");
-        // A call carries its id, which pairs it with its result, and what it is about: here the command.
+        // A thinking block carries its text. A call carries its id, which pairs it with its result, and what it is about: here the command.
         Assert.Equal(
-            [new StreamPart(StreamKind.Thinking, "", "", false), new StreamPart(StreamKind.Text, "I will look.", "", false), new StreamPart(StreamKind.ToolCall, "", "Bash", false) { Call = "t1", About = "dir" }],
+            [new StreamPart(StreamKind.Thinking, "hm", "", false), new StreamPart(StreamKind.Text, "I will look.", "", false), new StreamPart(StreamKind.ToolCall, "", "Bash", false) { Call = "t1", About = "dir" }],
             line.Parts);
         Assert.False(line.FromWorker);
         Assert.True(line.Has(StreamKind.ToolCall));
