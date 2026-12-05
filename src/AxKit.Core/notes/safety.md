@@ -22,8 +22,9 @@
   character with no exception (N2: a command is run, not read) and every space that is not the plain one;
   `VisibleLine` keeps such spaces (its summary says why). Each rule has its rows in `DisplayTextTests`. `VisibleLine` keeps a tab, for a question's name and answers: `AxKit.Forms/ControlArea` applies
   it to every question it shows. A new place that puts a program's or an AI's
-  text in front of the user to decide on goes through here. `HidesInCommand` says whether `VisibleCommand` would write
-  anything out: an offered command that held such a character was refused (2026-11-28 until the offered command was retired on 2026-12-04; nothing in src asks it since). `HoldsHidden` says whether `WithoutHidden` would take anything out but a line end or a tab: the one test of "holds a hidden character" for axClaude's prompt row check and second Enter (the eighth review of 2026-11-28, M1).
+  text in front of the user to decide on goes through here. `Hides` says whether `Visible` would write anything out
+  (HidesInCommand, the same for `VisibleCommand`, refused an offered command that held such a character from
+  2026-11-28; it went on 2026-12-04, after the offered command). `HoldsHidden` says whether `WithoutHidden` would take anything out but a line end or a tab: the one test of "holds a hidden character" for axClaude's prompt row check and second Enter (the eighth review of 2026-11-28, M1).
 - `UserSecret` (S-21): text kept for this Windows account alone (DPAPI, `CryptProtectData` without a user interface),
   as base64; `Unprotect` gives null for another account, another computer or no such data. `Protect` and `Unprotect`
   take a `purpose` (axChatLocal's blobs), given to Windows as the protection's extra entropy, so that a blob of one purpose

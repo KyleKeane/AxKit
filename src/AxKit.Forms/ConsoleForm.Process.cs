@@ -33,9 +33,6 @@ public abstract partial class ConsoleForm
     /// <summary>When output last arrived from the program (Environment.TickCount64), for a window's quiet heuristics (axTerminal AT-5.4).</summary>
     protected long LastOutputTick { get; private set; }
 
-    /// <summary>A write is on its way or queued: the program has not seen everything typed yet.</summary>
-    protected bool WritesPending => _writing || _writes.Count > 0;
-
     /// <summary>
     /// Starts the program in a pseudo console. Chunks that arrive while the UI thread is busy are handed over
     /// together: one post per burst, not one per chunk, so a large output does not queue up hundreds of window
@@ -153,41 +150,9 @@ public abstract partial class ConsoleForm
     {
         _quiet.Stop();
         Model.EndFrame();
-        ProgramEnded = true;
-        try
-        {
-            StopProcess();
-        }
-        finally
-        {
-            ProgramEnded = false;
-        }
-
+        StopProcess();
         Log.Info($"{AppName}'s program exited with code {_exitCode}");
         OnProcessExited(_exitCode);
-    }
-
-    /// <summary>
-    /// True while <see cref="StopProcess"/> runs because the program ended by itself, its last output in and its
-    /// final frame ended (axClaude: a message in flight is then decided from that frame, D33, the tenth review of
-    /// 2026-11-29, M2); false for every stop the window makes.
-    /// </summary>
-    protected bool ProgramEnded { get; private set; }
-
-    /// <summary>
-    /// A frame is ended once the output has been quiet for the quiet timer's tenth of a second, counted from now, as
-    /// after output (axClaude: after an interrupt, so that output the program writes then without the cursor's
-    /// brackets makes a frame, by which a message in flight is decided, D33, the tenth review of 2026-11-29, M1; since
-    /// the eleventh review of 2026-11-30 a frame with no output after the interrupt decides nothing). Output meanwhile
-    /// counts it again.
-    /// </summary>
-    protected void EndFrameWhenQuiet()
-    {
-        if (_host is not null)
-        {
-            _quiet.Stop();
-            _quiet.Start();
-        }
     }
 
     /// <summary>
@@ -260,31 +225,13 @@ public abstract partial class ConsoleForm
     /// <summary>
     /// A write for the queue, with the pause that follows it before the next; <see cref="StartWrites"/> sends them.
     /// <paramref name="still"/> is asked right before this write goes to the program, which can be seconds after it
-    /// was queued, and answers one of three (<see cref="WriteCheck"/>). Over when what the write was for is over
-    /// (axClaude: a question was drawn under a message's Enter; the question an answer was typed for was replaced):
-    /// the write is dropped with everything queued behind it, the one who asked says so, and
-    /// <see cref="WritesDropped"/> is told. Not yet when it may still go (axClaude: a message's Enter while Claude
-    /// Code's prompt row does not show the message yet): it stays first, everything behind it waits in order, and it
-    /// is asked again <see cref="NotYetMs"/> later; the check itself says when waiting is over. Until the third review
-    /// of 2026-11-27 a write was judged when it was queued and never again; until the fifth review of that day the
-    /// check was a yes or no, and a "not yet" dropped what stood behind it. Required, null written out for a write
-    /// that needs no check (<see cref="Write"/>). What the queue does with each answer is <see cref="WriteQueue.Next"/>'s
-    /// (the sixth review of that day, L7). A write with an empty text is never written: it is a point where the queue
-    /// waits on its check (axClaude: until Claude Code has taken a message).
+    /// was queued (<see cref="WriteCheck"/>: it goes, or this write alone is skipped). Required, null written out for
+    /// a write that needs no check (<see cref="Write"/>; axTerminal's writes need none). What the queue does with each
+    /// answer is <see cref="WriteQueue.Next"/>'s (the sixth review of 2026-11-27, L7). A write with an empty text is
+    /// never written. The answers "not yet" and "over", and the window's hook for writes dropped, were axClaude's over
+    /// Claude Code's screen and went with it on 2026-12-04.
     /// </summary>
     protected void Enqueue(string text, int delayAfter, Func<WriteCheck>? still) => _writes.Add(text, delayAfter, still);
-
-    /// <summary>How long a write that was told "not yet" waits before it is asked again.</summary>
-    protected const int NotYetMs = WriteQueue.NotYetMs;
-
-    /// <summary>
-    /// The queue was dropped with writes still in it (a check said over, or <see cref="ClearWrites"/>): a window that
-    /// counts on writes it queued (axClaude: a message not yet sent) takes them back here. <paramref name="failed"/>
-    /// when a check threw (<see cref="WriteStepKind.Failed"/>). Nothing by default.
-    /// </summary>
-    protected virtual void WritesDropped(bool failed)
-    {
-    }
 
     /// <summary>Starts the write pump when it is idle; a pump already running takes what was queued after it.</summary>
     protected void StartWrites()
@@ -295,14 +242,8 @@ public abstract partial class ConsoleForm
         }
     }
 
-    /// <summary>What is still queued goes (an interrupt: an answer typed out a key at a time must not land after it), and the window is told (<see cref="WritesDropped"/>).</summary>
-    protected void ClearWrites()
-    {
-        if (_writes.Clear())
-        {
-            WritesDropped(failed: false);
-        }
-    }
+    /// <summary>What is still queued goes (an interrupt: a line typed out must not land after it).</summary>
+    protected void ClearWrites() => _writes.Clear();
 
     /// <summary>One turn of the pump: what the queue says (<see cref="WriteQueue.Next"/>), done.</summary>
     private void PumpWrites()
@@ -313,24 +254,18 @@ public abstract partial class ConsoleForm
             case WriteStepKind.Idle:
                 _writing = false;
                 return;
-            case WriteStepKind.Dropped:
-                // What a write was for is over: it and what waited behind it went unwritten.
-                _writing = false;
-                WritesDropped(failed: false);
-                return;
             case WriteStepKind.Failed:
-                // A check threw (L2): the pump is free again, and the window is told; the log names the exception's
-                // type alone, never a text that was queued.
+                // A check threw (L2): the pump is free again; the log names the exception's type alone, never a text
+                // that was queued.
                 _writing = false;
                 Log.Error($"{AppName}: a check of the write queue failed ({step.Text}); what was queued was dropped");
-                WritesDropped(failed: true);
                 return;
             case WriteStepKind.Write:
                 _host?.Write(step.Text);
                 break;
         }
 
-        // A write's pause, or a write told "not yet" asked again: nothing behind it goes before it.
+        // A write's pause: nothing behind it goes before it.
         _writing = true;
         _pump.Interval = step.WaitMs;
         _pump.Start();
