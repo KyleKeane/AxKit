@@ -1,7 +1,7 @@
 # AxKit.Core notes: The console and the transcript
 
-From AxClaude.Core on their second use, axTerminal (2026-10-18; docs/axTerminal/SPEC.md §5, AT-D6); the gotchas are in
-`src/AxClaude.Core/CLAUDE.md`.
+From AxChatCloud.Core on their second use, axTerminal (2026-10-18; docs/axTerminal/SPEC.md §5, AT-D6); the gotchas are in
+`src/AxChatCloud.Core/CLAUDE.md`.
 
 - `Pty/PtyHost`: ConPTY through P/Invoke, the one implementation; `tools/PtyCapture` records through it.
   `Pty/StreamRecorder`: the raw stream to a `.vt` file plus chunk index. `Pty/WriteQueue`: a console window's paced

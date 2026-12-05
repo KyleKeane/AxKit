@@ -84,7 +84,7 @@
   heading's refusal names the remedy, number signs, and `HeadingName` says "an empty heading" for one with no words
   (K3g, L5, L7). `Refusal` takes the move's own reading of the text before. A new kind of move passes its result
   through it. `MarkdownMoveCheckTests`.
-- `MarkdownPlain` (from AxClaude.Core's `ClaudeCodeMarkdown`, moved unchanged on 2026-11-30 for axChatLocal, its second
+- `MarkdownPlain` (from AxChatCloud.Core's `ClaudeCodeMarkdown`, moved unchanged on 2026-11-30 for axChatLocal, its second
   use; docs/axChatLocal/SPEC.md CH-4.2): a model's Markdown made plain to read and to hear: bold, italics and code spans
   lose their marks, never inside a code span; a fence line goes and its code stays; a table row is "Column: cell."; a
   link "text (address)" or the address alone; a quote loses its mark; a heading keeps its marks. Every pattern has a

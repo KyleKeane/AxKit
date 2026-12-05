@@ -65,8 +65,8 @@ public sealed class TextJumpsTests
         Assert.True(TextJump.Handle(box, TextJump.HeadingLetters, Keys.Shift | Keys.H, announce));
         Assert.Equal("One, heading level 1", spoken[^1]);
         Assert.False(TextJump.Handle(box, TextJump.HeadingLetters, Keys.K, announce));
-        Assert.Equal(AxClaude.AxClaudeKeys.Heading, TextJump.HeadingLetters[0].Next);
-        Assert.Equal(AxClaude.AxClaudeKeys.HeadingLevel6, TextJump.HeadingLetters[6].Next);
+        Assert.Equal(AxChatCloud.AxChatCloudKeys.Heading, TextJump.HeadingLetters[0].Next);
+        Assert.Equal(AxChatCloud.AxChatCloudKeys.HeadingLevel6, TextJump.HeadingLetters[6].Next);
     }
 
     /// <summary>Every F1 text is written under Markdown headings, one per group of keys, so that the letters walk it (AX-7.2).</summary>
@@ -84,7 +84,7 @@ public sealed class TextJumpsTests
     {
         var text = app switch
         {
-            "axClaude" => AxClaude.HelpText.Shortcuts,
+            "axClaude" => AxChatCloud.HelpText.Shortcuts,
             "axDown" => AxDown.HelpText.Shortcuts,
             "axJSON" => AxJSON.HelpText.Shortcuts,
             "axGIT" => AxGit.HelpText.Shortcuts,

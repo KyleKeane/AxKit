@@ -192,7 +192,7 @@ $kindNames = [ordered]@{ network = 'Network'; program = 'Programs'; pipe = 'Pipe
 
 # The app a source folder belongs to, for the calls' lines.
 $apps = @{
-    AxClaude = 'axClaude'; AxDown = 'axDown'; AxJSON = 'axJSON'; AxGit = 'axGIT'; AxTerminal = 'axTerminal'; AxFile = 'axFile'
+    AxChatCloud = 'axClaude'; AxDown = 'axDown'; AxJSON = 'axJSON'; AxGit = 'axGIT'; AxTerminal = 'axTerminal'; AxFile = 'axFile'
     AxMedia = 'axMedia'; AxPreview = 'axPreview'; AxStart = 'axStart'; AxProcess = 'axProcess'; AxTask = 'axTask'
     AxPass = 'axPass'; AxCalc = 'axCalc'; AxClip = 'axClip'; AxAutomate = 'axAutomate'; AxMCP = 'axMCP'; AxHelp = 'axHelp'
     AxChatLocal = 'axChatLocal'

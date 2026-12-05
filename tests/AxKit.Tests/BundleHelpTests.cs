@@ -79,7 +79,7 @@ public sealed class BundleHelpTests
     {
         string[] texts =
         [
-            AxCalc.HelpText.Shortcuts, AxClaude.HelpText.Shortcuts, AxClip.HelpText.Shortcuts, AxDown.HelpText.Shortcuts,
+            AxCalc.HelpText.Shortcuts, AxChatCloud.HelpText.Shortcuts, AxClip.HelpText.Shortcuts, AxDown.HelpText.Shortcuts,
             AxFile.HelpText.Shortcuts, AxGit.HelpText.Shortcuts, AxJSON.HelpText.Shortcuts, AxMedia.HelpText.Shortcuts,
             AxPass.HelpText.Shortcuts, AxPreview.HelpText.Shortcuts, AxProcess.HelpText.Shortcuts, AxStart.HelpText.Shortcuts,
             AxTask.HelpText.Shortcuts, AxTerminal.HelpText.Shortcuts,

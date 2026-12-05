@@ -1,6 +1,6 @@
 # Session file lines, written by hand
 
-The files here are lines in the shape of Claude Code's session file (`<configuration folder>\projects\<project>\<session id>.jsonl`), written by hand for `tests/AxClaude.Tests/ClaudeCodeTranscriptTests.cs`. Nothing in them comes from a recorded session but the one file the table names as recorded: every text, id and time is invented, and the shapes follow what was measured with Claude Code 2.1.325 (`docs/axClaude/stream-mode.md` SM-14.4).
+The files here are lines in the shape of Claude Code's session file (`<configuration folder>\projects\<project>\<session id>.jsonl`), written by hand for `tests/AxChatCloud.Tests/ClaudeCodeTranscriptTests.cs`. Nothing in them comes from a recorded session but the one file the table names as recorded: every text, id and time is invented, and the shapes follow what was measured with Claude Code 2.1.325 (`docs/axClaude/stream-mode.md` SM-14.4).
 
 Every line of a kind the reader skips, and every field that a kind it reads must not read (a tool's input, a tool result's text, `cwd`, the account's ids, the copies of what was sent to the model), holds the words `MUST-NOT-BE-READ`. `ClaudeCodeTranscriptTests` parses every line of every file and fails when one of the entries it returns holds those words.
 

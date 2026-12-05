@@ -120,7 +120,7 @@ public static class McpTools
     public static string OpenMeans(string verb) => verb switch
     {
         Dispatch.AxTask => "makes it the folder axTask works in: axTask shows its lists from now on, and the AI tools can read them and add to them.",
-        Dispatch.AxClaude => "starts Claude Code there, which can read and change the files of that folder as you allow it.",
+        Dispatch.AxChatCloud => "starts Claude Code there, which can read and change the files of that folder as you allow it.",
         Dispatch.AxTerminal => "starts a shell there, which runs whatever is typed into it.",
         _ => "opens the app.",
     };

@@ -22,8 +22,8 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
-using AxClaude.Core.Record;
-using AxClaude.Core.Streaming;
+using AxChatCloud.Core.Record;
+using AxChatCloud.Core.Streaming;
 using AxKit.Core;
 
 namespace Probe;
@@ -498,8 +498,8 @@ internal static class StreamProbe
                         + string.Join(", ", ScreenOnly.Select(name => $"{name} {(answer.Contains(name) ? "a" : string.Empty)}{(start.Contains(name) ? "s" : string.Empty)}{(answer.Contains(name) || start.Contains(name) ? string.Empty : "-")}")),
                     // Claude Code's own table of its commands (SlashCommands), by name: which the start line lists. Names
                     // of that table only, never the user's own.
-                    "Claude Code's own commands the start line lists: " + string.Join(", ", AxClaude.Core.Transcript.SlashCommands.All.Select(command => command.Name).Where(name => start.Contains(name))),
-                    "Claude Code's own commands it does not list: " + string.Join(", ", AxClaude.Core.Transcript.SlashCommands.All.Select(command => command.Name).Where(name => !start.Contains(name))),
+                    "Claude Code's own commands the start line lists: " + string.Join(", ", AxChatCloud.Core.Transcript.SlashCommands.All.Select(command => command.Name).Where(name => start.Contains(name))),
+                    "Claude Code's own commands it does not list: " + string.Join(", ", AxChatCloud.Core.Transcript.SlashCommands.All.Select(command => command.Name).Where(name => !start.Contains(name))),
                 ];
             },
             LimitSeconds: 60),
@@ -1253,7 +1253,7 @@ internal static class StreamProbe
                 {
                     using var server = new System.IO.Pipes.NamedPipeServerStream(pipeName, System.IO.Pipes.PipeDirection.InOut, 1, System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.CurrentUserOnly);
                     server.WaitForConnection();
-                    if (AxClaude.Core.Hooks.HookFrame.Read(server, out _) is not { } question)
+                    if (AxChatCloud.Core.Hooks.HookFrame.Read(server, out _) is not { } question)
                     {
                         continue;
                     }
@@ -1269,7 +1269,7 @@ internal static class StreamProbe
                         : answerWith == "deny" || !root.TryGetProperty("input", out var input)
                         ? ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.RefusedWords)
                         : ClaudeCodeStream.AllowAnswer(input);
-                    AxClaude.Core.Hooks.HookFrame.Write(server, Encoding.UTF8.GetBytes(answer));
+                    AxChatCloud.Core.Hooks.HookFrame.Write(server, Encoding.UTF8.GetBytes(answer));
                     server.WaitForPipeDrain();
                 }
             }

@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Generates the icons in src\AxKit: one per app of Dispatch.Apps (src\AxKit.Core\Dispatch.cs), <Project>.ico with the
-  letters and the colour of the app's Icon there (AxClaude.ico, the letters Ax on dark blue, is also the icon of
+  letters and the colour of the app's Icon there (AxChatCloud.ico, the letters Ax on dark blue, is also the icon of
   AxKit.exe), rounded squares at the usual Windows sizes.
 
 .DESCRIPTION

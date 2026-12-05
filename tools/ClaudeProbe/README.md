@@ -10,7 +10,7 @@ It is a measuring tool of the repository: never shipped, never part of `AxKit.ex
 
 ## 1. Rules for whoever runs it
 
-1. Build it into a scratch folder, never into a folder of the repository: `dotnet build tools\ClaudeProbe -c Release -o <scratch folder>`, then `dotnet build-server shutdown`. The build compiles `AxKit.Core` and `AxClaude.Core` too; it never touches `src\AxKit\bin`, which a running axKit holds.
+1. Build it into a scratch folder, never into a folder of the repository: `dotnet build tools\ClaudeProbe -c Release -o <scratch folder>`, then `dotnet build-server shutdown`. The build compiles `AxKit.Core` and `AxChatCloud.Core` too; it never touches `src\AxKit\bin`, which a running axKit holds.
 2. One run at a time, the model `haiku` (the default), short prompts: the user's account pays.
 3. It works in a folder of its own under the temporary folder and deletes it; never in a folder of the user's.
 4. What you read from a run is what it prints, which goes through its redaction: the profile folder becomes `%USERPROFILE%`, e-mail addresses `<email>` and the account name `<name>`. `--keep <folder>` copies the raw lines for the developer's eyes; they hold what Claude wrote and the session's ids, and are never committed.

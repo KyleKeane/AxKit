@@ -86,7 +86,7 @@ internal sealed partial class TerminalForm
 
     /// <summary>
     /// The word that waits and the output still held, as one announcement: NVDA drops the second of two
-    /// notifications raised back to back (src/AxClaude/CLAUDE.md), so "Done" and a command's last line, and "Ready"
+    /// notifications raised back to back (src/AxChatCloud/CLAUDE.md), so "Done" and a command's last line, and "Ready"
     /// after a shell's banner, were never both spoken while each was its own (heard by the NVDA pass, 2026-11-01).
     /// The word of a command's end stands first, "Done. hello" (the maintainer's decision of 2026-11-22, for axClaude
     /// and here alike: Done is said before the result, or not at all, with no threshold of time; until then "hello.

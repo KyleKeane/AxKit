@@ -19,7 +19,7 @@
     <!-- ClaudeCodeProgram, Redaction. -->
     <ProjectReference Include="..\..\src\AxKit.Core\AxKit.Core.csproj" />
     <!-- ClaudeCodeStream, AskRelay. -->
-    <ProjectReference Include="..\..\src\AxClaude.Core\AxClaude.Core.csproj" />
+    <ProjectReference Include="..\..\src\AxChatCloud.Core\AxChatCloud.Core.csproj" />
   </ItemGroup>
 
 </Project>

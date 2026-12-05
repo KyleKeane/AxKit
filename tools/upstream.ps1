@@ -75,7 +75,7 @@ function Join-Arguments($words) {
 function Invoke-Quietly([string]$path, $words, [int]$seconds) {
     $info = New-Object System.Diagnostics.ProcessStartInfo
     if ($path.EndsWith('.cmd', [StringComparison]::OrdinalIgnoreCase)) {
-        # A script (npm's claude.cmd) runs through Windows' own cmd, as AxClaude.Core's ClaudeLauncher starts it.
+        # A script (npm's claude.cmd) runs through Windows' own cmd, as AxChatCloud.Core's ClaudeLauncher starts it.
         $info.FileName = Join-Path $env:SystemRoot 'System32\cmd.exe'
         $info.Arguments = '/d /s /c ""' + $path + '" ' + (Join-Arguments $words) + '"'
     } else {

@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <!-- ClaudeLauncher and Redaction; the host itself is AxKit.Core's. -->
-    <ProjectReference Include="..\..\src\AxClaude.Core\AxClaude.Core.csproj" />
+    <ProjectReference Include="..\..\src\AxChatCloud.Core\AxChatCloud.Core.csproj" />
     <!-- ShellLauncher, for recording a shell the way axTerminal starts it (the shell option). -->
     <ProjectReference Include="..\..\src\AxTerminal.Core\AxTerminal.Core.csproj" />
   </ItemGroup>

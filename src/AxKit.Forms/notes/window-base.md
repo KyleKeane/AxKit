@@ -4,7 +4,7 @@ Part of the notes of `src/AxKit.Forms` (the index is `src/AxKit.Forms/CLAUDE.md`
 
 - `AxKitForm` (AX-6.5): the window base every app's window derives from, one class in partial files, one per section.
   - `AxKitForm.cs`:
-    - the hooks a window fills in (listed under "what the window fills in"; `CalcForm` is the smallest example, `TextEditorForm` the editors', `AxClaude.MainForm` the richest);
+    - the hooks a window fills in (listed under "what the window fills in"; `CalcForm` is the smallest example, `TextEditorForm` the editors', `AxChatCloud.MainForm` the richest);
     - the menus every window has (`CreateWindowMenu`, `CreateClaudeMenu`, `CreateTextMenu`, `CreateGeneralMenu`, `CreateDeveloperMenu`, `CreateHelpMenu`, `CreateExitItem`, `Item`, `Toggle`);
     - `SetTitle` (AX-7.1a, AX-9.6, the maintainer's word of 2026-11-26): every window's one title rule, an `Opened` (what is open: its name, and its full path) given to `AxKitWindows.Title`, "notes.md, axDown, C:\work\notes.md", null for the app's name alone; `AppName` is the name in it, never `AppTitle` with its keyword; the item window passes its level's `Opened` from `ReadLevel`, the editors the file with the unsaved star before the path; axTerminal adds its shell, axHelp's conversation and the hotkey windows keep a title of their own;
     - `OnShown` (the settings-not-read report, then the update check);

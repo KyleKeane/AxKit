@@ -6,7 +6,7 @@ namespace AxKit.Tests;
 /// <summary>
 /// Personal data never enters the repository (the root CLAUDE.md, rule 6): <c>AxKit.Core/Redaction</c> takes it out of
 /// what a tool prints, and no file a commit can carry holds an e-mail address, a path into a Windows account, a
-/// GitHub token or a private key. In this project since 2026-11-16 (in tests/AxClaude.Tests before), so that
+/// GitHub token or a private key. In this project since 2026-11-16 (in tests/AxChatCloud.Tests before), so that
 /// <c>.\test.ps1 axKit</c>, the bundle's own checks, runs it.
 /// </summary>
 public partial class PrivacyTests
@@ -57,7 +57,7 @@ public partial class PrivacyTests
     public void A_program_started_is_logged_with_its_command_line_masked()
     {
         var root = SourceTexts.RepositoryRoot();
-        foreach (var file in new[] { @"src\AxKit.Forms\ConsoleForm.Process.cs", @"src\AxClaude\MainForm.Stream.cs" })
+        foreach (var file in new[] { @"src\AxKit.Forms\ConsoleForm.Process.cs", @"src\AxChatCloud\MainForm.Stream.cs" })
         {
             var started = File.ReadLines(Path.Combine(root, file)).Where(line => line.Contains("Log.Info($\"Started ", StringComparison.Ordinal)).ToList();
             Assert.Single(started);

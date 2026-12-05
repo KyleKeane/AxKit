@@ -19,7 +19,7 @@ public sealed class KeyTests
         {
             ["axDown"] = AxDown.AxDownKeys.All,
             ["axJSON"] = AxJSON.AxJSONKeys.All,
-            ["axClaude"] = AxClaude.AxClaudeKeys.All,
+            ["axClaude"] = AxChatCloud.AxChatCloudKeys.All,
             ["axGIT"] = AxGit.AxGitKeys.All,
             ["axTerminal"] = AxTerminal.AxTerminalKeys.All,
             ["axFile"] = AxFile.AxFileKeys.All,
@@ -245,7 +245,7 @@ public sealed class KeyTests
     {
         ["axDown"] = AxDown.HelpText.Shortcuts,
         ["axJSON"] = AxJSON.HelpText.Shortcuts,
-        ["axClaude"] = AxClaude.HelpText.Shortcuts,
+        ["axClaude"] = AxChatCloud.HelpText.Shortcuts,
         ["axGIT"] = AxGit.HelpText.Shortcuts,
         ["axTerminal"] = AxTerminal.HelpText.Shortcuts,
         ["axFile"] = AxFile.HelpText.Shortcuts,

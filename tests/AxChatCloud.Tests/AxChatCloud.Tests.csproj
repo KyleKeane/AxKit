@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AxChatCloud.Core\AxChatCloud.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -73,7 +73,7 @@
   broker's filter, so that a run's broker never knocks on the user's windows. Tested in `McpPipeNameTests`.
 - `Mcp/McpProtocol`: MCP's JSON-RPC as the broker speaks it, one line in, one line out, the tools from two functions;
   `Text` reads a string a client sent without trusting its type. `McpTool` and `McpResult`.
-- `ClaudeCodeProgram` (axClaude FR-1.2, MC-6.8; from `AxClaude.Core/ClaudeLauncher` on its second use, 2026-11-09):
+- `ClaudeCodeProgram` (axClaude FR-1.2, MC-6.8; from `AxChatCloud.Core/ClaudeLauncher` on its second use, 2026-11-09):
   where Claude Code is, `Candidates` (an explicit path alone, else `claude.exe` and `claude.cmd` in every full PATH
   folder, the installer's `.local\bin`, npm's folder; a PATH text can stand in for the process's in tests) and `Find`
   (the first that exists); `LineFor` (R-24, 2026-11-14), how it is started with a list of arguments, by every caller

@@ -77,9 +77,9 @@ Calls (7):
 
 Calls (5):
 
-- **axClaude**, `src/AxClaude.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.AuthAsync`, by `ProcessRun.RunAsync`: runs the user's Claude Code with auth status, to know whether it is signed in, or with auth login, the sign-in the user chose, which opens the browser; only the exit code is used.
+- **axClaude**, `src/AxChatCloud.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.AuthAsync`, by `ProcessRun.RunAsync`: runs the user's Claude Code with auth status, to know whether it is signed in, or with auth login, the sign-in the user chose, which opens the browser; only the exit code is used.
   Code: `var result = await ProcessRun.RunAsync(start, [], timeout, stop, process => job?.Add(process)).ConfigureAwait(false);`
-- **axClaude**, `src/AxClaude.Core/Streaming/StreamHost.cs`, in `StreamHost.Start`, by `Process.Start`: starts the user's Claude Code without a window as one process that takes messages on its standard input and writes what happens on its standard output, line by line (its non-interactive stream); Claude Code talks to Anthropic under the user's account. Every axClaude window starts it.
+- **axClaude**, `src/AxChatCloud.Core/Streaming/StreamHost.cs`, in `StreamHost.Start`, by `Process.Start`: starts the user's Claude Code without a window as one process that takes messages on its standard input and writes what happens on its standard output, line by line (its non-interactive stream); Claude Code talks to Anthropic under the user's account. Every axClaude window starts it.
   Code: `var process = Process.Start(start) ?? throw new InvalidOperationException("The program was not started.");`
 - **shared by every app**, `src/AxKit.Core/Ai/AiRequest.cs`, in `AiRequest.AskAsync`, by `ProcessRun.RunAsync`: claude -p in its working folder with the folders the user allowed, with read-only tools, without the folder's servers and hooks, the prompt on its standard input (docs/axKit/ai-help.md AH-2.1); Claude Code talks to Anthropic under the user's account.
   Code: `var result = await ProcessRun.RunAsync(start, [prompt], Timeout, cancellation).ConfigureAwait(false);`
@@ -312,11 +312,11 @@ Calls (4):
 
 Calls (4):
 
-- **axClaude**, `src/AxClaude.Core/Streaming/AskRelay.cs`, in `AskRelay.Run`, by `Console.OpenStandardInput`: the standard input of "AxKit.exe ask", on which the Claude Code that started it as its permission tool writes each question (MCP's JSON-RPC); the answers go to its standard output.
+- **axClaude**, `src/AxChatCloud.Core/Streaming/AskRelay.cs`, in `AskRelay.Run`, by `Console.OpenStandardInput`: the standard input of "AxKit.exe ask", on which the Claude Code that started it as its permission tool writes each question (MCP's JSON-RPC); the answers go to its standard output.
   Code: `using var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));`
-- **axClaude**, `src/AxClaude.Core/Streaming/AskRelay.cs`, in `AskRelay.Connect`, by `UserPipe.Connect`: connects to the pipe of the axClaude window that started this Claude Code, named in the environment it gave, writes the question and reads the user's answer; on this computer, never over the network.
+- **axClaude**, `src/AxChatCloud.Core/Streaming/AskRelay.cs`, in `AskRelay.Connect`, by `UserPipe.Connect`: connects to the pipe of the axClaude window that started this Claude Code, named in the environment it gave, writes the question and reads the user's answer; on this computer, never over the network.
   Code: `return AxKit.Core.UserPipe.Connect(name, PipeDirection.InOut, timeoutMs);`
-- **axClaude**, `src/AxClaude/MainForm.Stream.cs`, in `AskChannel.Open`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where "AxKit.exe ask", started by Claude Code as its permission tool, writes a question and reads the user's answer.
+- **axClaude**, `src/AxChatCloud/MainForm.Stream.cs`, in `AskChannel.Open`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where "AxKit.exe ask", started by Claude Code as its permission tool, writes a question and reads the user's answer.
   Code: `return NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, BufferBytes, BufferBytes, UserPipe.Security());`
 - **shared by every app**, `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, by `new NamedPipeClientStream`: the one place a pipe of axKit's own is connected to, on this computer and never over the network; which pipe and why is said at each call of Connect, in its own comment. Identification: the server may learn who connected, and may not act as them.
   Code: `var pipe = new NamedPipeClientStream(".", name, direction, PipeOptions.None, TokenImpersonationLevel.Identification);`
@@ -404,8 +404,8 @@ Used in 21 places:
 
 - `src/AxAutomate.Core/Broker.cs`, in `Broker.Start`, for axKit.
 - `src/AxAutomate.Core/Run.cs`, in `Run.RunCommand`, for Workflow commands.
+- `src/AxChatCloud.Core/Streaming/StreamHost.cs`, in `StreamHost.Start`, for Claude Code.
 - `src/AxChatLocal.Core/ServerProcess.cs`, in `ServerProcess.Start`, for llama-server.
-- `src/AxClaude.Core/Streaming/StreamHost.cs`, in `StreamHost.Start`, for Claude Code.
 - `src/AxFile/FileForm.Operations.cs`, in `FileForm.ShowFolderInExplorer`, for Windows.
 - `src/AxFile/FileForm.Operations.cs`, in `FileForm.OpenWithWindows`, for Windows.
 - `src/AxFile/FileForm.Programs.cs`, in `FileForm.RunProgram`, for User programs.
@@ -447,7 +447,7 @@ Defined in this repository, `src/AxKit.Core/ProcessRun.cs` (`public static async
 
 Used in 5 places:
 
-- `src/AxClaude.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.AuthAsync`, for Claude Code.
+- `src/AxChatCloud.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.AuthAsync`, for Claude Code.
 - `src/AxGit.Core/GitRunner.cs`, in `GitRunner.RunAsync`, for Git.
 - `src/AxKit.Core/Ai/AiRequest.cs`, in `AiRequest.AskAsync`, for Claude Code.
 - `src/AxPreview.Core/PictureText.cs`, in `PictureText.RecognizeAsync`, for Windows.
@@ -518,7 +518,7 @@ Defined in this repository, `src/AxKit.Core/UserPipe.cs` (`public static NamedPi
 Used in 3 places:
 
 - `src/AxAutomate.Core/Window.cs`, in `Window.Window`, for Test automation.
-- `src/AxClaude.Core/Streaming/AskRelay.cs`, in `AskRelay.Connect`, for Claude Code questions.
+- `src/AxChatCloud.Core/Streaming/AskRelay.cs`, in `AskRelay.Connect`, for Claude Code questions.
 - `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Exchange`, for AI tools.
 
 ### NamedPipeServerStreamAcl.Create, pipe
@@ -527,7 +527,7 @@ Defined in .NET, System.IO.Pipes: opens a named pipe on this computer with an ac
 
 Used in 3 places:
 
-- `src/AxClaude/MainForm.Stream.cs`, in `AskChannel.Open`, for Claude Code questions.
+- `src/AxChatCloud/MainForm.Stream.cs`, in `AskChannel.Open`, for Claude Code questions.
 - `src/AxKit.Forms/AutomationChannel.cs`, in `AutomationChannel.Serve`, for Test automation.
 - `src/AxKit.Forms/McpChannel.cs`, in `McpChannel.Serve`, for AI tools.
 
@@ -537,7 +537,7 @@ Defined in .NET, System: the standard input, which the process that started this
 
 Used in 2 places:
 
-- `src/AxClaude.Core/Streaming/AskRelay.cs`, in `AskRelay.Run`, for Claude Code questions.
+- `src/AxChatCloud.Core/Streaming/AskRelay.cs`, in `AskRelay.Run`, for Claude Code questions.
 - `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Run`, for AI tools.
 
 Watched for and not used today: HttpClient.GetStreamAsync (network); HttpClient.GetByteArrayAsync (network); HttpClient.PostAsync (network); WebRequest.Create (network); new WebClient (network); new TcpClient (network); new TcpListener (network); new UdpClient (network); new HttpListener (network).

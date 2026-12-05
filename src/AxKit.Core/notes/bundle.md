@@ -72,7 +72,7 @@
   the command line, so that one line's agreement is not another's. `ConsentTarget.Name`
   (R-61) is what the notice's sentences call the program: `Program` itself unless the target is longer than a name
   (axMCP's `ServerConsent`, whose target holds the whole of what would run).
-- `FolderTrust` (docs/axClaude/stream-mode.md SM-7.1, CC-D5; from `AxClaude.Core/Streaming` on its second use, axHelp):
+- `FolderTrust` (docs/axClaude/stream-mode.md SM-7.1, CC-D5; from `AxChatCloud.Core/Streaming` on its second use, axHelp):
   the trust of a folder Claude Code works in over its stream, one agreement in the consent file under axClaude's name
   (`App`, `Target`): `IsTrusted`, `Trust` and `Forget`, each on the file as it is now. axClaude's window asks before
   the stream starts in a folder not trusted; axHelp trusts its own working folder before it starts its conversation

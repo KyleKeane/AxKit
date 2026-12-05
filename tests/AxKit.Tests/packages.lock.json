@@ -115,6 +115,12 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
+      "axchatcloud.core": {
+        "type": "Project",
+        "dependencies": {
+          "AxKit.Core": "[1.0.0, )"
+        }
+      },
       "axchatlocal": {
         "type": "Project",
         "dependencies": {
@@ -129,18 +135,12 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axclaude": {
+      "axClaude": {
         "type": "Project",
         "dependencies": {
-          "AxClaude.Core": "[1.0.0, )",
+          "AxChatCloud.Core": "[1.0.0, )",
           "AxKit.Core": "[1.0.0, )",
           "AxKit.Forms": "[1.0.0, )"
-        }
-      },
-      "axclaude.core": {
-        "type": "Project",
-        "dependencies": {
-          "AxKit.Core": "[1.0.0, )"
         }
       },
       "axclip": {

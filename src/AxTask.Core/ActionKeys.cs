@@ -37,7 +37,7 @@ public static class ActionKeys
     /// user's own key may, on this computer (the user's decision of 2026-11-09). Asking the drive's kind touches no network.
     /// </summary>
     public static string? OpenRefusal(string verb, string path) =>
-        verb is Dispatch.AxClaude or Dispatch.AxTerminal && !LocalPaths.IsLocal(path)
+        verb is Dispatch.AxChatCloud or Dispatch.AxTerminal && !LocalPaths.IsLocal(path)
             ? $"Not started: {Dispatch.Of(verb).Name} would run in a folder that is not on a drive of this computer"
             : null;
 }

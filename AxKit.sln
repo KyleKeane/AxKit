@@ -5,13 +5,13 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxClaude.Core", "src\AxClaude.Core\AxClaude.Core.csproj", "{8B3C1E22-4BF8-43A5-B47A-EC2BA967FDC0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxChatCloud.Core", "src\AxChatCloud.Core\AxChatCloud.Core.csproj", "{8B3C1E22-4BF8-43A5-B47A-EC2BA967FDC0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxClaude", "src\AxClaude\AxClaude.csproj", "{542A659B-F228-4D3A-9727-74B018AE3B5F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxChatCloud", "src\AxChatCloud\AxChatCloud.csproj", "{542A659B-F228-4D3A-9727-74B018AE3B5F}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxClaude.Tests", "tests\AxClaude.Tests\AxClaude.Tests.csproj", "{EE0521F6-B5FF-44AB-9395-9A16EC47D293}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AxChatCloud.Tests", "tests\AxChatCloud.Tests\AxChatCloud.Tests.csproj", "{EE0521F6-B5FF-44AB-9395-9A16EC47D293}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{07C2787E-EAC7-C090-1BA3-A61EC2A24D84}"
 EndProject

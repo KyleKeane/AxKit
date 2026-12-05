@@ -111,7 +111,7 @@ public sealed class ToolDoorTests
 
         // axClaude's stream: the answer and the one caller of the request's Answer for it ask the door first; the
         // interrupt's no on a waiting question too.
-        var stream = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude", "MainForm.Stream.cs")).ReplaceLineEndings("\n");
+        var stream = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxChatCloud", "MainForm.Stream.cs")).ReplaceLineEndings("\n");
         foreach (var declaration in new[] { "private void StreamAnswer(string given)\n    {\n", "private void StreamAnswered(StreamAsking asking, string? answer)\n    {\n" })
         {
             var start = stream.IndexOf(declaration, StringComparison.Ordinal);
@@ -135,7 +135,7 @@ public sealed class ToolDoorTests
             ("MainForm.Input.cs", "private void Interrupt()\n    {\n"),
         })
         {
-            var text = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude", file)).ReplaceLineEndings("\n");
+            var text = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxChatCloud", file)).ReplaceLineEndings("\n");
             var start = text.IndexOf(declaration, StringComparison.Ordinal);
             Assert.True(start >= 0, declaration);
             var body = text[(start + declaration.Length)..];
@@ -144,11 +144,11 @@ public sealed class ToolDoorTests
 
         // The lock-down, round 2, point 1: a typed line, an empty one included, goes in no run through the tools while
         // Claude Code waits on a question; the gate counts the same question as the window asking.
-        var input = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude", "MainForm.Input.cs")).ReplaceLineEndings("\n");
+        var input = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxChatCloud", "MainForm.Input.cs")).ReplaceLineEndings("\n");
         const string send = "private void SendInput()\n    {\n";
         var sendBody = input[(input.IndexOf(send, StringComparison.Ordinal) + send.Length)..];
         Assert.StartsWith("if (ProgramAsks && ToolDoor.QuestionCheck() is not null)", Regex.Replace(sendBody, @"^(\s*//[^\n]*\n)*\s*", string.Empty), StringComparison.Ordinal);
-        var mcp = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClaude", "MainForm.Mcp.cs"));
+        var mcp = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxChatCloud", "MainForm.Mcp.cs"));
         Assert.Contains("protected override bool ProgramAsks => _model.PromptPending;", mcp, StringComparison.Ordinal);
         var gate = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
         Assert.Contains("NoticeOpen = NoticeOpen || OfferedRequestShown || ProgramAsks,", gate, StringComparison.Ordinal);
@@ -517,8 +517,8 @@ public sealed class ToolDoorTests
         ("src/AxKit.Forms/McpBroker.cs", "Run", "a pipe, not a file"),
         ("src/AxKit.Forms/McpBroker.cs", "Exchange", "a pipe, not a file"),
         ("src/AxKit.Forms/McpChannel.cs", "Answer", "a pipe, not a file"),
-        ("src/AxClaude.Core/Streaming/AskRelay.cs", "Run", "a pipe, not a file"),
-        ("src/AxClaude.Core/Streaming/StreamHost.cs", "WriteInput", "a program's standard input, not a file; the send door is in StreamHost.Write"),
+        ("src/AxChatCloud.Core/Streaming/AskRelay.cs", "Run", "a pipe, not a file"),
+        ("src/AxChatCloud.Core/Streaming/StreamHost.cs", "WriteInput", "a program's standard input, not a file; the send door is in StreamHost.Write"),
         ("src/AxAutomate.Core/Window.cs", "Window", "a pipe, not a file"),
         ("src/AxAutomate/AutomateForm.Run.cs", "RunJobs", "a workflow run's own folder under the temporary path; the run is started by an act command, which asks"),
         ("src/AxAutomate.Core/FailedLogs.cs", "Keep", "a workflow run's own logs under the temporary path"),
@@ -529,8 +529,8 @@ public sealed class ToolDoorTests
         ("src/AxGit.Core/GitTrust.cs", "ReleaseHooksFolder", "axGIT's own empty folder of hooks under the temporary path, removed after a git run"),
         ("src/AxKit.Core/ClaudeCodeProgram.cs", "WriteNoHooksSettings", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds (ProcessRun, PtyHost)"),
         ("src/AxKit.Core/Mcp/McpClaudeCode.cs", "WriteConfig", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds"),
-        ("src/AxClaude.Core/Streaming/AskRelay.cs", "WriteConfig", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds"),
-        ("src/AxClaude.Core/Privacy/GitExclude.cs", "Update", "axClaude's own patterns in the project's .git/info/exclude, written as a session starts, which the program door holds"),
+        ("src/AxChatCloud.Core/Streaming/AskRelay.cs", "WriteConfig", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds"),
+        ("src/AxChatCloud.Core/Privacy/GitExclude.cs", "Update", "axClaude's own patterns in the project's .git/info/exclude, written as a session starts, which the program door holds"),
         ("src/AxKit.Core/Ai/AiDocumentation.cs", "Write", "AI help's guides in Claude's working folder, written right before a question, whose program the program door holds"),
         ("src/AxKit.Core/Ai/AiFolderCheck.cs", "MovedAside", "AI help's snapshot of the working folder's files, written after the user's own yes"),
         ("src/AxKit.Core/Ai/AiSettings.cs", "EnsureWorkingFolder", "Claude's working folder made right before a question, whose program the program door holds"),
@@ -616,8 +616,8 @@ public sealed class ToolDoorTests
         // Outside a run and in a run the user allowed, every app starts, with a path or not; in a run he was not asked
         // about only what axkit_open starts without a question (that reads the doors' file, so it is held from the
         // sources below, not here).
-        Assert.Null(ToolDoor.AppStart(Dispatch.AxClaude, [@"C:\work"]));
-        Assert.Null(InRun(ToolRunState.Allowed, () => ToolDoor.AppStart(Dispatch.AxClaude, [@"C:\work"])));
+        Assert.Null(ToolDoor.AppStart(Dispatch.AxChatCloud, [@"C:\work"]));
+        Assert.Null(InRun(ToolRunState.Allowed, () => ToolDoor.AppStart(Dispatch.AxChatCloud, [@"C:\work"])));
         Assert.Null(InRun(ToolRunState.Allowed, () => ToolDoor.AppStart(Dispatch.AxDown, [@"C:\work\notes.md"])));
     }
 
@@ -654,7 +654,7 @@ public sealed class ToolDoorTests
         ("src/AxAutomate.Core/Broker.cs", "Start", "AxKit.exe mcp for a workflow run, with the run's own folder"),
         ("src/AxAutomate.Core/Run.cs", "RunCommand", "a workflow's own command line, in the run's own folder, after the act command Run"),
         ("src/AxChatLocal.Core/ServerProcess.cs", "Start", "the server program the user chose in his own picker, with axKit's own options"),
-        ("src/AxClaude.Core/Streaming/StreamHost.cs", "Start", "Claude Code, the user's program, in the window's project folder"),
+        ("src/AxChatCloud.Core/Streaming/StreamHost.cs", "Start", "Claude Code, the user's program, in the window's project folder"),
         ("src/AxFile/FileForm.Operations.cs", "ShowFolderInExplorer", "File Explorer on This PC, no path"),
         ("src/AxFile/Shell.cs", "Properties", "the shell's Properties sheet; its two callers, ShowProperties and ShowDriveProperties, ask ToolDoor.PathCheck with the path first"),
         ("src/AxKit.Core/SignInStart.cs", "OpenWindowsStartupSettings", "Windows' Settings page by its ms-settings: address, no path"),

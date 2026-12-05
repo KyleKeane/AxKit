@@ -91,7 +91,7 @@ public sealed class HelpForm : HotkeyForm
         }
 
         _conversation?.Dispose();
-        _conversation = WindowMenu.StartKept(Dispatch.AxClaude, HelpSettings.ConversationArguments(folder, _settings.Model, message, hidden));
+        _conversation = WindowMenu.StartKept(Dispatch.AxChatCloud, HelpSettings.ConversationArguments(folder, _settings.Model, message, hidden));
     }
 
     /// <param name="picture">A picture file the start named (HE-3.3): put into the conversation once the window is made.</param>
@@ -261,7 +261,7 @@ public sealed class HelpForm : HotkeyForm
     /// </summary>
     private void StartConversationHidden()
     {
-        var agreed = Consent.Given(AppPaths.ConsentFile, Dispatch.Of(Dispatch.AxClaude).Name, ConsentTarget.ClaudeCode.Program);
+        var agreed = Consent.Given(AppPaths.ConsentFile, Dispatch.Of(Dispatch.AxChatCloud).Name, ConsentTarget.ClaudeCode.Program);
         var installed = ClaudeCodeProgram.Find(null) is not null;
         if (!HelpSettings.StartsConversationHidden(_startedHidden, _settings.KeepConversationReady, agreed, installed)
             || Conversation.Next(FindConversation() != 0, ConversationProcessRuns, _yesBeingWritten) != ConversationStep.Start)

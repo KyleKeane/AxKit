@@ -8,10 +8,10 @@ public sealed class DispatchTests
     private static readonly string Folder = Path.GetTempPath();
 
     [Fact]
-    public void NoArgumentsStartAxClaude()
+    public void NoArgumentsStartAxChatCloud()
     {
         var launch = Dispatch.Decide([]);
-        Assert.Equal(Dispatch.AxClaude, launch.App);
+        Assert.Equal(Dispatch.AxChatCloud, launch.App);
         Assert.Empty(launch.Arguments);
         Assert.Null(launch.Error);
     }
@@ -56,11 +56,11 @@ public sealed class DispatchTests
     }
 
     [Fact]
-    public void TheStoreHasAtMostEightEntriesAndAxClaudeIsOne()
+    public void TheStoreHasAtMostEightEntriesAndAxChatCloudIsOne()
     {
         var entries = Dispatch.Apps.Where(app => app.StoreEntry).ToList();
         Assert.InRange(entries.Count, 1, 8);
-        Assert.Contains(entries, app => app.Verb == Dispatch.AxClaude);
+        Assert.Contains(entries, app => app.Verb == Dispatch.AxChatCloud);
         // A startup task hangs on an entry (AX-13.2): an app that starts at sign-in without one has no sign-in start in
         // the Store's copy and is started from another window there (AX-13.4). Since 2026-11-11 axHelp has axGIT's
         // entry (the user's choice) and every such app has one; a new app without one is added here on purpose.
@@ -93,7 +93,7 @@ public sealed class DispatchTests
     public void VerbNamesTheAppAndPassesTheRestOn()
     {
         var launch = Dispatch.Decide(["claude", Folder, "--record", "x.vt"]);
-        Assert.Equal(Dispatch.AxClaude, launch.App);
+        Assert.Equal(Dispatch.AxChatCloud, launch.App);
         Assert.Equal([Folder, "--record", "x.vt"], launch.Arguments);
 
         launch = Dispatch.Decide(["down", "notes.md"]);
@@ -104,7 +104,7 @@ public sealed class DispatchTests
         launch = Dispatch.Decide(["git", Folder]);
         Assert.Equal(Dispatch.AxGit, launch.App);
         Assert.Equal([Folder], launch.Arguments);
-        Assert.Equal(Dispatch.AxClaude, Dispatch.Decide([Folder]).App);
+        Assert.Equal(Dispatch.AxChatCloud, Dispatch.Decide([Folder]).App);
         Assert.Contains(Dispatch.Apps, app => app.Verb == Dispatch.AxGit && app.Name == "axGIT");
         launch = Dispatch.Decide(["terminal", Folder]);
         Assert.Equal(Dispatch.AxTerminal, launch.App);
@@ -158,7 +158,7 @@ public sealed class DispatchTests
     public void VerbIgnoresCase()
     {
         Assert.Equal(Dispatch.AxDown, Dispatch.Decide(["Down"]).App);
-        Assert.Equal(Dispatch.AxClaude, Dispatch.Decide(["CLAUDE"]).App);
+        Assert.Equal(Dispatch.AxChatCloud, Dispatch.Decide(["CLAUDE"]).App);
     }
 
     [Fact]
@@ -177,22 +177,22 @@ public sealed class DispatchTests
     }
 
     [Fact]
-    public void OptionsWithoutAVerbMeanAxClaude()
+    public void OptionsWithoutAVerbMeanAxChatCloud()
     {
         var launch = Dispatch.Decide(["--project", Folder]);
-        Assert.Equal(Dispatch.AxClaude, launch.App);
+        Assert.Equal(Dispatch.AxChatCloud, launch.App);
         Assert.Equal(["--project", Folder], launch.Arguments);
 
         launch = Dispatch.Decide(["--"]);
-        Assert.Equal(Dispatch.AxClaude, launch.App);
+        Assert.Equal(Dispatch.AxChatCloud, launch.App);
         Assert.Equal(["--"], launch.Arguments);
     }
 
     [Fact]
-    public void FolderGoesToAxClaudeWithEveryArgument()
+    public void FolderGoesToAxChatCloudWithEveryArgument()
     {
         var launch = Dispatch.Decide([Folder, "--", "--resume"]);
-        Assert.Equal(Dispatch.AxClaude, launch.App);
+        Assert.Equal(Dispatch.AxChatCloud, launch.App);
         Assert.Equal([Folder, "--", "--resume"], launch.Arguments);
     }
 
@@ -369,7 +369,7 @@ public sealed class DispatchTests
         var file = Path.Combine("C:\\work", "notes.md");
         Assert.Equal(file, Dispatch.PathFor(Dispatch.Of(Dispatch.AxDown), file, isFolder: false));
         Assert.Null(Dispatch.PathFor(Dispatch.Of(Dispatch.AxDown), "C:\\work", isFolder: true));
-        Assert.Equal("C:\\work", Dispatch.PathFor(Dispatch.Of(Dispatch.AxClaude), file, isFolder: false));
+        Assert.Equal("C:\\work", Dispatch.PathFor(Dispatch.Of(Dispatch.AxChatCloud), file, isFolder: false));
         Assert.Equal("C:\\work", Dispatch.PathFor(Dispatch.Of(Dispatch.AxTerminal), "C:\\work", isFolder: true));
         Assert.Equal(file, Dispatch.PathFor(Dispatch.Of(Dispatch.AxFile), file, isFolder: false));
         Assert.Equal(file, Dispatch.PathFor(Dispatch.Of(Dispatch.AxGit), file, isFolder: false));

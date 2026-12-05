@@ -277,9 +277,9 @@ public class CommandPayloadTests
     /// </summary>
     private static readonly (string File, string Label)[] MustCarry =
     [
-        ("src/AxClaude/MainForm.Ui.cs", "Send &message"),
-        ("src/AxClaude/MainForm.Ui.cs", "&Interrupt"),
-        ("src/AxClaude/MainForm.ClaudeCodeSettings.cs", "setting.Target"),
+        ("src/AxChatCloud/MainForm.Ui.cs", "Send &message"),
+        ("src/AxChatCloud/MainForm.Ui.cs", "&Interrupt"),
+        ("src/AxChatCloud/MainForm.ClaudeCodeSettings.cs", "setting.Target"),
         ("src/AxTerminal/TerminalForm.Ui.cs", "&Interrupt"),
         ("src/AxTerminal/TerminalForm.Ui.cs", "Send &Escape"),
         ("src/AxTerminal/TerminalForm.Ui.cs", "Send &without recording"),
@@ -324,13 +324,13 @@ public class CommandPayloadTests
         ("src/AxChatLocal/ChatForm.Connections.cs", "&No saved connections"), // P, a saved connection by its title, which connects or starts the user's chosen program
         ("src/AxChatLocal/ChatForm.cs", "&Save conversation as text..."), // FW, the Windows picker
         ("src/AxChatLocal/ChatForm.cs", "S&tart the server"), // P, the user's chosen program
-        ("src/AxClaude/MainForm.Ui.cs", "&New session..."), // P, a form the user fills
-        ("src/AxClaude/MainForm.Ui.cs", "&Open folder..."), // P, the Windows picker
-        ("src/AxClaude/MainForm.Ui.cs", "Open folder in new &window..."), // P, the Windows picker
-        ("src/AxClaude/MainForm.Ui.cs", "&Export conversation..."), // FW, the Windows picker
-        ("src/AxClaude/MainForm.Ui.cs", "En&d Claude and close this window"), // ends Claude Code
-        ("src/AxClaude/MainForm.Ui.cs", "Force Claude to res&tart"), // P, the same command line
-        ("src/AxClaude/MainForm.Ui.cs", "&Keep recordings and exported conversations out of git"), // FW, the git exclude, Options: withheld whole
+        ("src/AxChatCloud/MainForm.Ui.cs", "&New session..."), // P, a form the user fills
+        ("src/AxChatCloud/MainForm.Ui.cs", "&Open folder..."), // P, the Windows picker
+        ("src/AxChatCloud/MainForm.Ui.cs", "Open folder in new &window..."), // P, the Windows picker
+        ("src/AxChatCloud/MainForm.Ui.cs", "&Export conversation..."), // FW, the Windows picker
+        ("src/AxChatCloud/MainForm.Ui.cs", "En&d Claude and close this window"), // ends Claude Code
+        ("src/AxChatCloud/MainForm.Ui.cs", "Force Claude to res&tart"), // P, the same command line
+        ("src/AxChatCloud/MainForm.Ui.cs", "&Keep recordings and exported conversations out of git"), // FW, the git exclude, Options: withheld whole
         ("src/AxClip/ClipForm.cs", "&Copy without pasting"), // S, the selected clip onto the clipboard
         ("src/AxFile/FileForm.Browse.cs", "&Eject this drive"), // R, the drive named
         ("src/AxFile/FileForm.Browse.cs", "Drive p&roperties"), // P, Windows' own dialog, which the user answers
@@ -555,8 +555,8 @@ public class CommandPayloadTests
         Assert.Contains("var toolName = McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName);", mcp, StringComparison.Ordinal);
         Assert.Contains("NotForAiTools = true,\n            ToolName = toolName,", mcp, StringComparison.Ordinal);
         Assert.Contains("public Notice ExplainNotice() => (Notice.Plain(ExplainTitle, ExplainText) with { NotForAiTools = NotForAiTools }).ByUser();", mcp, StringComparison.Ordinal);
-        Assert.DoesNotContain("Notice.Plain(request.ExplainTitle, request.ExplainText)", Source("src/AxClaude/MainForm.Mcp.cs"), StringComparison.Ordinal);
-        Assert.Contains("OfferedRequestShownIn(Area, request);", Source("src/AxClaude/MainForm.Mcp.cs"), StringComparison.Ordinal);
+        Assert.DoesNotContain("Notice.Plain(request.ExplainTitle, request.ExplainText)", Source("src/AxChatCloud/MainForm.Mcp.cs"), StringComparison.Ordinal);
+        Assert.Contains("OfferedRequestShownIn(Area, request);", Source("src/AxChatCloud/MainForm.Mcp.cs"), StringComparison.Ordinal);
     }
 
     // ---- one rule of what a tool may read (sources) ----

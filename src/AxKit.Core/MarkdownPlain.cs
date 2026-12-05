@@ -13,7 +13,7 @@ namespace AxKit.Core;
 /// as axClaude's <c>ClaudeCodeMarkdown</c> on 2026-11-25 and moved here unchanged on 2026-11-30, on
 /// its second use, axChatLocal's (root CLAUDE.md rule 4). axClaude keeps its own name for Claude Code's rendering, which
 /// calls this. Pure, tested in <c>MarkdownPlainTests</c> (AxKit.Tests) and, against the fixture, in
-/// <c>ClaudeCodeMarkdownTests</c> (AxClaude.Tests).
+/// <c>ClaudeCodeMarkdownTests</c> (AxChatCloud.Tests).
 /// </summary>
 public static partial class MarkdownPlain
 {

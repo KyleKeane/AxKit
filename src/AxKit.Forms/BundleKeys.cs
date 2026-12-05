@@ -4,7 +4,7 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The keys that mean the same in every window of axKit (docs/axKit/SPEC.md AX-8.2). Every window reads them from
-/// here, so a change is one line; a window's own keys live in its own table (<c>AxDownKeys</c>, <c>AxClaudeKeys</c>),
+/// here, so a change is one line; a window's own keys live in its own table (<c>AxDownKeys</c>, <c>AxChatCloudKeys</c>),
 /// and the collision test in <c>tests/AxKit.Tests</c> fails when a window key equals one of these. Tab and Shift+Tab,
 /// Alt+F4, Alt and F10 are Windows' own and need no constant.
 /// </summary>

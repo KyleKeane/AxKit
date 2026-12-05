@@ -21,7 +21,7 @@ public sealed class CoreSetTests
     }
 
     [Fact]
-    public void AxClaude_has_its_core_set()
+    public void AxChatCloud_has_its_core_set()
     {
         Assert.Contains(Goals(), goal => goal.App == "axClaude");
     }

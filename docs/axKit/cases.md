@@ -201,7 +201,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 - Does: The files are plain data: the place of Claude Code written into the settings file, and a trusted folder written into the consent file, by hand or by another program, are used as the files say; an older settings file's trusted folders trust nothing and are never written again.
 - Says: nothing: the program the file names is started as Claude Code, and a folder the consent file names is not asked about
-- Proved by: `AxClaude.Tests/FolderTrustTests.An_old_settings_files_trusted_folders_trust_nothing_and_are_never_written_again`.
+- Proved by: `AxChatCloud.Tests/FolderTrustTests.An_old_settings_files_trusted_folders_trust_nothing_and_are_never_written_again`.
 - From: AX-11.5a.
 
 **C-26, every app.**

@@ -13,7 +13,7 @@ namespace AxKit.Core;
 public static class FolderTrust
 {
     /// <summary>The app the agreements are kept under: axClaude's own name, also for axHelp's conversation, which is an axClaude window.</summary>
-    public static string App => Dispatch.Of(Dispatch.AxClaude).Name;
+    public static string App => Dispatch.Of(Dispatch.AxChatCloud).Name;
 
     /// <summary>What the yes is for, in the words About, Licence lists it with: one folder whatever a separator at its end.</summary>
     public static string Target(string folder) => "Claude Code in the folder " + folder.TrimEnd('\\', '/');

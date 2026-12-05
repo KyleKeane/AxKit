@@ -59,8 +59,8 @@ public sealed class AxKitWindowsTests
     [Fact]
     public void An_apps_list_keeps_the_current_window()
     {
-        Assert.Equal("axClaude", Dispatch.Of(Dispatch.AxClaude).Name);
-        Assert.Equal([2, 4], AxKitWindows.Of(Windows, Dispatch.Of(Dispatch.AxClaude)).Select(w => (int)w.Handle));
+        Assert.Equal("axClaude", Dispatch.Of(Dispatch.AxChatCloud).Name);
+        Assert.Equal([2, 4], AxKitWindows.Of(Windows, Dispatch.Of(Dispatch.AxChatCloud)).Select(w => (int)w.Handle));
         Assert.Equal([1, 5], AxKitWindows.Of(Windows, Dispatch.Of(Dispatch.AxDown)).Select(w => (int)w.Handle));
     }
 
@@ -75,7 +75,7 @@ public sealed class AxKitWindowsTests
         Assert.Equal("36. Q && A", AxKitWindows.Label(35, "Q & A"));
         Assert.Equal("Session, Saved connections, entry 36", RecentActions.CommandText(AxKitWindows.Label(35, "Work model"), ["&Session", "Saved &connections"], null));
         Assert.Equal("&2. Q && A, axDown", AxKitWindows.Label(1, "Q & A, axDown"));
-        Assert.Equal("ax&Claude, access layer for Claude Code", AxKitWindows.AppLabel(Dispatch.Of(Dispatch.AxClaude)));
+        Assert.Equal("ax&Claude, access layer for Claude Code", AxKitWindows.AppLabel(Dispatch.Of(Dispatch.AxChatCloud)));
         Assert.Equal("ax&Down", AxKitWindows.AppLabel(Dispatch.Of(Dispatch.AxDown)));
     }
 }

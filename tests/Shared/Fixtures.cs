@@ -34,7 +34,7 @@ internal static class Fixtures
     /// <summary>
     /// The chunk index of a recording (<c>&lt;fixture&gt;.chunks.txt</c>, as StreamRecorder and PtyCapture write it): the
     /// offset, length and elapsed milliseconds of each read; the header row, with or without a byte order mark, skipped.
-    /// Written in AxClaude.Tests and AxTerminal.Tests alike until 2026-11-24 (docs/axKit/repairs.json R-96).
+    /// Written in AxChatCloud.Tests and AxTerminal.Tests alike until 2026-11-24 (docs/axKit/repairs.json R-96).
     /// </summary>
     public static List<(int Offset, int Length, int Ms)> Chunks(string fixture) =>
         File.ReadAllLines(Path.Combine(Folder(), fixture + ".chunks.txt"))

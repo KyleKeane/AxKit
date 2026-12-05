@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using AxCalc;
-using AxClaude;
-using AxClaude.Core.Streaming;
+using AxChatCloud;
+using AxChatCloud.Core.Streaming;
 using AxClip;
 using AxDown;
 using AxFile;
@@ -99,7 +99,7 @@ internal static class Program
             }
 
             StartBackgroundApps(launch.App, launch.Arguments);
-            // AX-1.6: the taskbar's id is the app's project name, AxKit.AxClaude and so on.
+            // AX-1.6: the taskbar's id is the app's project name, AxKit.AxChatCloud and so on.
             SetAppId("AxKit." + Dispatch.Of(launch.App).Project);
             run(launch.Arguments);
         }
@@ -129,7 +129,7 @@ internal static class Program
     /// </summary>
     private static readonly Dictionary<string, Action<string[]>> Runs = new()
     {
-        [Dispatch.AxClaude] = AxClaudeApp.Run,
+        [Dispatch.AxChatCloud] = AxChatCloudApp.Run,
         [Dispatch.AxDown] = AxDownApp.Run,
         [Dispatch.AxJSON] = AxJSONApp.Run,
         [Dispatch.AxGit] = AxGitApp.Run,

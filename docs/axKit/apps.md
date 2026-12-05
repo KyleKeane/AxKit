@@ -191,8 +191,8 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Access layer for: Claude Code, which must be installed; the app reaches the network only through it.
 - axKit Tools: a standard app, its two switches (read, control) in the axKit menu of its windows.
 - key Ctrl+Shift+F5 in every axKit window; command `axkit claude`; opens a folder; has a Start menu entry in the Store's copy.
-- Code: `src/AxClaude` (the window), `src/AxClaude.Core` (pure code); notes in each folder's `CLAUDE.md`.
-- Tests: `tests/AxClaude.Tests`.
+- Code: `src/AxChatCloud` (the window), `src/AxChatCloud.Core` (pure code); notes in each folder's `CLAUDE.md`.
+- Tests: `tests/AxChatCloud.Tests`.
 - Documents: `docs/axClaude/` (`nvda-test-plan.md`, `SPEC.md`, `stream-mode.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axClaude/`, 28 scripts (their workflows are in `docs/axKit/workflows/axClaude.md`).
 - Run from the sources: `scripts to run-individual-apps/run-axClaude.ps1`, or `run.ps1 -App claude`.

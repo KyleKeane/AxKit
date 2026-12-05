@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace AxKit.Core;
 
-/// <summary>What a command line starts: an app's verb (<see cref="Dispatch.AxClaude"/> and the rest, or
+/// <summary>What a command line starts: an app's verb (<see cref="Dispatch.AxChatCloud"/> and the rest, or
 /// <see cref="Dispatch.Bundle"/>), the arguments that app gets, and an error text when the command line names a path
 /// that does not exist.</summary>
 public sealed record Launch(string App, string[] Arguments, string? Error = null);
@@ -11,7 +11,7 @@ public sealed record Launch(string App, string[] Arguments, string? Error = null
 /// An app of the bundle: <paramref name="Name"/> is its name as shown and spoken ("axClaude", "axGIT", lower-case "ax"
 /// so that a screen reader says it as a word; 2026-10-23), which stands in every title of its windows ("notes.md, axDown, C:\work\notes.md")
 /// and names its Start menu entry; <paramref name="Verb"/> starts it (AX-1.1); <paramref name="Project"/> is the name
-/// of its code (the folder src/AxClaude, the class AxClaudeApp, the icon AxClaude.ico), which keeps the C# spelling.
+/// of its code (the folder src/AxChatCloud, the class AxChatCloudApp, the icon AxChatCloud.ico), which keeps the C# spelling.
 /// <paramref name="Group"/> is its place among the apps (AX-9.2: the Window menu's lists keep the groups together with a
 /// separator between them); <paramref name="Opens"/> what it opens from a path; <paramref name="ShowIn"/> whether every
 /// window's Show current folder in submenu offers it (AX-9.10). Every list of apps in the windows reads these, so a new
@@ -147,14 +147,14 @@ public enum Opens
 
 /// <summary>
 /// Decides which app <c>AxKit.exe</c> starts (docs/axKit/SPEC.md AX-1). The first argument may be a verb naming one of
-/// <see cref="Apps"/>; without one, a folder goes to AxClaude and a file to AxDown, AxJSON or AxMedia by its kind; an
-/// option (<c>--project</c>, a bare <c>--</c>) or no argument at all means AxClaude (B-8). <c>--help</c> and
+/// <see cref="Apps"/>; without one, a folder goes to AxChatCloud and a file to AxDown, AxJSON or AxMedia by its kind; an
+/// option (<c>--project</c>, a bare <c>--</c>) or no argument at all means AxChatCloud (B-8). <c>--help</c> and
 /// <c>--version</c> alone are answered by the bundle itself. Pure code: it only looks at the arguments and asks the
 /// file system whether a path is a folder or a file.
 /// </summary>
 public static class Dispatch
 {
-    public const string AxClaude = "claude";
+    public const string AxChatCloud = "claude";
     public const string AxDown = "down";
     public const string AxJSON = "json";
     public const string AxGit = "git";
@@ -277,7 +277,7 @@ public static class Dispatch
             Types = [".kdbx"], OpenWith = [".kdbx"], TypeName = "KeePass database (axPass)",
             Holds = "This window holds passwords.",
         },
-        new("axClaude", AxClaude, "AxClaude", AppGroup.Ai, Opens.Folders, ShowIn: true)
+        new("axClaude", AxChatCloud, "AxChatCloud", AppGroup.Ai, Opens.Folders, ShowIn: true)
         {
             AccessLayerFor = "Claude Code", Description = "axClaude, access layer for Claude Code: its conversation as plain text", Icon = new("Ax", 31, 78, 121), StoreEntry = true,
         },
@@ -449,7 +449,7 @@ public static class Dispatch
     {
         if (args.Length == 0)
         {
-            return new Launch(AxClaude, args);
+            return new Launch(AxChatCloud, args);
         }
 
         var first = args[0];
@@ -480,13 +480,13 @@ public static class Dispatch
 
         if (first.StartsWith("--", StringComparison.Ordinal))
         {
-            // An AxClaude option such as --project, or the bare -- that starts a new conversation.
-            return new Launch(AxClaude, args);
+            // An AxChatCloud option such as --project, or the bare -- that starts a new conversation.
+            return new Launch(AxChatCloud, args);
         }
 
         if (Directory.Exists(first))
         {
-            return new Launch(AxClaude, args);
+            return new Launch(AxChatCloud, args);
         }
 
         if (File.Exists(first))
