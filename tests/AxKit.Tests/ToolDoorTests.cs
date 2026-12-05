@@ -529,7 +529,6 @@ public sealed class ToolDoorTests
         ("src/AxGit.Core/GitTrust.cs", "ReleaseHooksFolder", "axGIT's own empty folder of hooks under the temporary path, removed after a git run"),
         ("src/AxKit.Core/ClaudeCodeProgram.cs", "WriteNoHooksSettings", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds (ProcessRun, PtyHost)"),
         ("src/AxKit.Core/Mcp/McpClaudeCode.cs", "WriteConfig", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds"),
-        ("src/AxClaude.Core/Hooks/ClaudeCodeHooks.cs", "WriteSettings", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds"),
         ("src/AxClaude.Core/Streaming/AskRelay.cs", "WriteConfig", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds"),
         ("src/AxClaude.Core/Privacy/GitExclude.cs", "Update", "axClaude's own patterns in the project's .git/info/exclude, written as a session starts, which the program door holds"),
         ("src/AxKit.Core/Ai/AiDocumentation.cs", "Write", "AI help's guides in Claude's working folder, written right before a question, whose program the program door holds"),

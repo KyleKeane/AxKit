@@ -1,7 +1,6 @@
 using System.Runtime.InteropServices;
 using AxCalc;
 using AxClaude;
-using AxClaude.Core.Hooks;
 using AxClaude.Core.Streaming;
 using AxClip;
 using AxDown;
@@ -34,18 +33,10 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
-        // The hook a Claude Code session of axClaude's starts for an event (docs/axClaude/events-and-grounding.md
-        // EG-2.6): no app and no window, decided before anything else runs, so that the process loads nothing of the
-        // windows and ends within the time Claude Code gives a hook. Everything else is Start's.
-        if (args.Length > 0 && args[0] == HookRelay.Verb)
-        {
-            HookRelay.Run();
-            return;
-        }
-
         // The permission tool of a Claude Code that axClaude runs over its stream (docs/axClaude/stream-mode.md
-        // SM-7.3): no app and no window either, and decided here for the same reason. It passes each question to
-        // the window that started that Claude Code and the answer back, until Claude Code ends it.
+        // SM-7.3): no app and no window, decided before anything else runs, so that the process loads nothing of the
+        // windows. It passes each question to the window that started that Claude Code and the answer back, until
+        // Claude Code ends it. Everything else is Start's.
         if (args.Length > 0 && args[0] == AskRelay.Verb)
         {
             AskRelay.Run();
@@ -55,7 +46,7 @@ internal static class Program
         Start(args);
     }
 
-    /// <summary>Every start but the hook's: the Open with links, a test run's variables, then the app the command line means.</summary>
+    /// <summary>Every start but the permission tool's: the Open with links, a test run's variables, then the app the command line means.</summary>
     private static void Start(string[] args)
     {
         if (StartedAsOpenWithLink(args))

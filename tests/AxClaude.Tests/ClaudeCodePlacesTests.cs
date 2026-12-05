@@ -1,31 +1,23 @@
-using AxClaude.Core.Hooks;
-
 namespace AxClaude.Tests;
 
 /// <summary>
-/// Claude Code's event names and the field names of its events and its session file are written in two places,
-/// <c>ClaudeCodeHooks</c> and <c>ClaudeCodeTranscript</c> (root CLAUDE.md rule 12;
-/// docs/axClaude/events-and-grounding.md EG-11.7, section 7.3): when Claude Code renames an event or a field, those
-/// two files are adjusted and nothing else, and what the user hears stays as it was. Read off the sources: one of the
-/// words as a whole word inside a string literal of any other C# file of axClaude's two source folders fails here.
-/// Comments are not looked at, since they name Claude Code's fields to explain the code, and an identifier is no
-/// string: <c>HookKind.SessionStarted</c> holds an event's name and is the neutral record's own word. The reading of
-/// the literals is the shared one (<see cref="SourceTexts"/>).
+/// The field names of Claude Code's stream and its session file are written in two places, <c>ClaudeCodeStream</c>
+/// and <c>ClaudeCodeTranscript</c> (root CLAUDE.md rule 12): when Claude Code renames a field, those two files are
+/// adjusted and nothing else, and what the user hears stays as it was. Read off the sources: one of the words as a
+/// whole word inside a string literal of any other C# file of axClaude's two source folders fails here. Comments are
+/// not looked at, since they name Claude Code's fields to explain the code, and an identifier is no string. The reading
+/// of the literals is the shared one (<see cref="SourceTexts"/>). The third place, the hooks' events, went with
+/// axClaude's screen on 2026-12-04, and with it the words only its events held.
 /// </summary>
 public sealed class ClaudeCodePlacesTests
 {
-    private const string HooksPlace = "ClaudeCodeHooks";
     private const string RecordPlace = "ClaudeCodeTranscript";
 
-    /// <summary>The third place since 2026-11-17: the non-interactive stream, whose lines hold some of the same words (a tool's call and result, the session's id).</summary>
+    /// <summary>The non-interactive stream, whose lines hold some of the same words (a tool's call and result, the session's id).</summary>
     private const string StreamPlace = "ClaudeCodeStream";
 
-    /// <summary>The fields of an event that only Claude Code names so.</summary>
-    private static readonly string[] EventFields =
-    [
-        "hook_event_name", "session_id", "prompt_id", "transcript_path", "last_assistant_message", "background_tasks",
-        "agent_id", "agent_type", "tool_name", "notification_type",
-    ];
+    /// <summary>The fields of the stream that only Claude Code names so.</summary>
+    private static readonly string[] StreamFields = ["session_id", "tool_name"];
 
     /// <summary>The types, fields and values of the session file that only Claude Code names so.</summary>
     private static readonly string[] RecordWords =
@@ -34,16 +26,10 @@ public sealed class ClaudeCodePlacesTests
         "queueTranscriptOnly", "durationMs", "tool_use_id", "tool_use", "tool_result", "turn_duration", "compact_boundary",
     ];
 
-    /// <summary>
-    /// The events' names, from the table itself: those made of two words (<c>SessionStart</c>, <c>SubagentStop</c>).
-    /// <c>Stop</c> and <c>Notification</c> are words of plain English that a window's own text may hold.
-    /// </summary>
-    private static IEnumerable<string> EventNames() => ClaudeCodeHooks.Events.Select(spec => spec.Name).Where(name => name.Skip(1).Any(char.IsUpper));
-
     [Fact]
-    public void Claude_Codes_event_and_record_words_stand_in_their_two_places_alone()
+    public void Claude_Codes_stream_and_record_words_stand_in_their_two_places_alone()
     {
-        var words = EventNames().Concat(EventFields).Concat(RecordWords).ToList();
+        var words = StreamFields.Concat(RecordWords).ToList();
         var offenders = new List<string>();
         var inPlace = new HashSet<string>(StringComparer.Ordinal);
         foreach (var folder in new[] { "src/AxClaude.Core", "src/AxClaude" })
@@ -52,7 +38,7 @@ public sealed class ClaudeCodePlacesTests
             {
                 // The two places, and files beside them of the same name should either ever be split.
                 var file = Path.GetFileName(literal.File);
-                var place = file.StartsWith(HooksPlace, StringComparison.Ordinal) || file.StartsWith(RecordPlace, StringComparison.Ordinal) || file.StartsWith(StreamPlace, StringComparison.Ordinal);
+                var place = file.StartsWith(RecordPlace, StringComparison.Ordinal) || file.StartsWith(StreamPlace, StringComparison.Ordinal);
                 foreach (var word in words)
                 {
                     if (!HoldsWord(literal.Text, word))
@@ -72,11 +58,9 @@ public sealed class ClaudeCodePlacesTests
             }
         }
 
-        Assert.True(offenders.Count == 0, "A word of Claude Code's events, session file or stream outside ClaudeCodeHooks, ClaudeCodeTranscript and ClaudeCodeStream, where it belongs (rule 12): " + string.Join("; ", offenders));
+        Assert.True(offenders.Count == 0, "A word of Claude Code's session file or stream outside ClaudeCodeTranscript and ClaudeCodeStream, where it belongs (rule 12): " + string.Join("; ", offenders));
 
-        // The list is no stale one: each word watched is written in one of the two places, and the table has the
-        // six names of two words among its eight.
-        Assert.Equal(6, EventNames().Count());
+        // The list is no stale one: each word watched is written in one of the two places.
         Assert.DoesNotContain(words, word => !inPlace.Contains(word));
     }
 

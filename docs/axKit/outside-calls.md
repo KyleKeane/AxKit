@@ -6,7 +6,7 @@ Everything axKit reaches outside its own process: the network requests its own c
 
 The three kinds: **network**, a request over the network from axKit's own code; **program**, another program started on this computer, Windows' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axClaude, axGIT, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.
 
-Today: 12 network requests, 38 program starts and 11 pipes, in 43 files, under the 18 headings below.
+Today: 12 network requests, 37 program starts and 9 pipes, in 42 files, under the 17 headings below.
 
 ## What axKit reaches
 
@@ -70,18 +70,16 @@ Calls (7):
 #### Claude Code
 
 - **What**: Claude Code, Anthropic's command-line program, which the user installs: `claude.exe` of its native installer (`%USERPROFILE%\.local\bin`) or npm's `claude.cmd`, found on the PATH or in those folders, or where the user pointed axClaude.
-- **How**: for a session, `claude -p --input-format stream-json --output-format stream-json --verbose` over pipes (StreamHost): what it prints is read and the user's messages or keys are written to it. For its version and for `claude mcp add` and `claude mcp remove`, a process without a window whose output is read. For its sign-in (docs/axClaude/stream-mode.md SM-6.2), `claude auth status` before a start of the stream and after an error that names `/login` or an early end, and `claude auth login`, which opens the browser, when the user chooses Sign in: a process without a window whose exit code alone is used; nothing it prints (it names the account) is shown, logged or kept. For AI help (`docs/axKit/ai-help.md`), `claude -p --output-format json --allowedTools Read,Glob,Grep --strict-mcp-config --settings <a file of axKit's that turns the hooks off>` once per question, the prompt on its standard input, the folders the user allowed as `--add-dir`, a follow-up with `--resume`; read-only tools, so it changes no file and runs no command, and it loads no server and runs no hook of its working folder.
+- **How**: for a session, `claude -p --input-format stream-json --output-format stream-json --verbose` over pipes (StreamHost): what it prints is read and the user's messages and the window's requests are written to it. For `claude mcp add` and `claude mcp remove`, a process without a window whose output is read. For its sign-in (docs/axClaude/stream-mode.md SM-6.2), `claude auth status` before a start of the stream and after an error that names `/login` or an early end, and `claude auth login`, which opens the browser, when the user chooses Sign in: a process without a window whose exit code alone is used; nothing it prints (it names the account) is shown, logged or kept. For AI help (`docs/axKit/ai-help.md`), `claude -p --output-format json --allowedTools Read,Glob,Grep --strict-mcp-config --settings <a file of axKit's that turns the hooks off>` once per question, the prompt on its standard input, the folders the user allowed as `--add-dir`, a follow-up with `--resume`; read-only tools, so it changes no file and runs no command, and it loads no server and runs no hook of its working folder.
 - **What it reaches**: Anthropic's service with the user's account, and whatever else Claude Code does from a terminal, its own update check included, under Anthropic's terms; axKit neither sees nor changes that traffic.
 - **Documentation**: https://code.claude.com/docs/en/cli-reference and https://code.claude.com/docs/en/setup; Anthropic's privacy policy, https://www.anthropic.com/legal/privacy.
 - **Apps**: axClaude, access layer for Claude Code; Add axKit to Claude Code (axKit menu, AI tools) in every window; AI help in every window (Shift+F1, the axKit menu, Claude); axHelp, access layer for Claude Code, through axClaude: at the user's key, and, only when the user turned on Keep the conversation ready in the background (off at first) and has agreed to Claude Code, hidden as axHelp starts in the background at sign-in (docs/axHelp/SPEC.md HE-2.7).
 
-Calls (6):
+Calls (5):
 
-- **axClaude**, `src/AxClaude.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.VersionAsync`, by `ProcessRun.RunAsync`: runs the user's Claude Code once with --version, without a window, so that axClaude knows which Claude Code it found and that it runs.
-  Code: `var result = await ProcessRun.RunAsync(start, [], timeout).ConfigureAwait(false);`
 - **axClaude**, `src/AxClaude.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.AuthAsync`, by `ProcessRun.RunAsync`: runs the user's Claude Code with auth status, to know whether it is signed in, or with auth login, the sign-in the user chose, which opens the browser; only the exit code is used.
   Code: `var result = await ProcessRun.RunAsync(start, [], timeout, stop, process => job?.Add(process)).ConfigureAwait(false);`
-- **axClaude**, `src/AxClaude.Core/Streaming/StreamHost.cs`, in `StreamHost.Start`, by `Process.Start`: starts the user's Claude Code without a window as one process that takes messages on its standard input and writes what happens on its standard output, line by line (its non-interactive stream); Claude Code talks to Anthropic under the user's account. Only a window made for the stream starts it (the setting claudeSource, which is the stream at first, the screen the way back).
+- **axClaude**, `src/AxClaude.Core/Streaming/StreamHost.cs`, in `StreamHost.Start`, by `Process.Start`: starts the user's Claude Code without a window as one process that takes messages on its standard input and writes what happens on its standard output, line by line (its non-interactive stream); Claude Code talks to Anthropic under the user's account. Every axClaude window starts it.
   Code: `var process = Process.Start(start) ?? throw new InvalidOperationException("The program was not started.");`
 - **shared by every app**, `src/AxKit.Core/Ai/AiRequest.cs`, in `AiRequest.AskAsync`, by `ProcessRun.RunAsync`: claude -p in its working folder with the folders the user allowed, with read-only tools, without the folder's servers and hooks, the prompt on its standard input (docs/axKit/ai-help.md AH-2.1); Claude Code talks to Anthropic under the user's account.
   Code: `var result = await ProcessRun.RunAsync(start, [prompt], Timeout, cancellation).ConfigureAwait(false);`
@@ -304,26 +302,9 @@ Calls (4):
 - **shared by every app**, `src/AxKit.Forms/McpChannel.cs`, in `McpChannel.Serve`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where the MCP server asks the window what it shows while its app's door of axKit Tools is open.
   Code: `pipe ??= NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, UserPipe.Security());`
 
-#### Claude Code events
-
-- **What**: the events of an axClaude session that Claude Code's hooks report, eight kinds (a session started, a turn stopped or failed, a helper agent started or stopped, a permission asked, a notification, the session ended; docs/axClaude/events-and-grounding.md EG-2.1): for each, Claude Code starts `AxKit.exe hook` at axClaude's request, and that process tells the axClaude window that started this Claude Code that the event happened.
-- **How**: the hooks are registered for each start of Claude Code with `--settings` and axKit's own file `claude-hooks.json` (`%TEMP%\AxKit`), never in a settings file of the user's or a project's. Claude Code writes the event as JSON to the standard input of `AxKit.exe hook`, which connects to the window's named pipe (`AxKit-hook-<user>-<random>`, named in the variable `AXKIT_HOOK_PIPE` of the environment the window gave Claude Code, new for each start), only when this Windows account owns that pipe, writes the length and the event, and ends, printing nothing and always with exit code 0. The pipe is the window's own, which only this Windows account may open and the network may not; a connection that sends no event of that form is dropped. Nothing an event carries is run, sent to Claude Code, shown or written to a file (EG-2.9).
-- **What it reaches**: nothing on the network: a program start that Claude Code makes and a pipe on this computer. axKit listens on no port, not even on this computer (docs/axKit/mcp.md section 1).
-- **Documentation**: https://code.claude.com/docs/en/hooks; docs/axClaude/events-and-grounding.md EG-2, EG-10.
-- **Apps**: axClaude, access layer for Claude Code.
-
-Calls (3):
-
-- **axClaude**, `src/AxClaude.Core/Hooks/HookRelay.cs`, in `HookRelay.Run`, by `Console.OpenStandardInput`: the standard input of "AxKit.exe hook", on which Claude Code writes the event it started the hook for.
-  Code: `using var input = Console.OpenStandardInput();`
-- **axClaude**, `src/AxClaude.Core/Hooks/HookRelay.cs`, in `HookRelay.Connect`, by `UserPipe.Connect`: connects to the pipe of the axClaude window that started this Claude Code, named in the environment it gave, and writes the event; on this computer, never over the network.
-  Code: `return AxKit.Core.UserPipe.Connect(name, PipeDirection.Out, timeoutMs);`
-- **shared by every app**, `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, by `new NamedPipeClientStream`: the one place a pipe of axKit's own is connected to, on this computer and never over the network; which pipe and why is said at each call of Connect, in its own comment. Identification: the server may learn who connected, and may not act as them.
-  Code: `var pipe = new NamedPipeClientStream(".", name, direction, PipeOptions.None, TokenImpersonationLevel.Identification);`
-
 #### Claude Code questions
 
-- **What**: the questions of a Claude Code that axClaude runs over its non-interactive stream: whether a tool call may run, and Claude's own questions to the user. Claude Code starts `AxKit.exe ask` as its permission tool, and that process passes each question to the axClaude window that started this Claude Code and the user's answer back. Only a window whose source is the stream starts Claude Code this way (Options, Developer, the stream as the window's source, off unless the user turns it on, and not in the copy from the Microsoft Store; docs/axClaude/stream-mode.md).
+- **What**: the questions of a Claude Code that axClaude runs over its non-interactive stream: whether a tool call may run, and Claude's own questions to the user. Claude Code starts `AxKit.exe ask` as its permission tool, and that process passes each question to the axClaude window that started this Claude Code and the user's answer back. Every axClaude window starts Claude Code this way, in every copy of axKit (docs/axClaude/stream-mode.md).
 - **How**: Claude Code is given the tool with `--permission-prompt-tool` and a configuration that names `AxKit.exe ask` as its one server; it writes each question as MCP's JSON-RPC, one line per message, to that process's standard input and reads the answer from its standard output. The process connects to the window's named pipe (`AxKit-ask-<user>-<random>`, named in the variable `AXKIT_ASK_PIPE` of the environment the window gives Claude Code, never in a file), only when this Windows account owns that pipe, writes the length and the question, and reads the answer the same way. A name that is no pipe of the questions is never connected to. Where the window cannot be asked, or what comes back is no answer, the process answers no. The pipe is the window's own, which only this Windows account may open and the network may not; any program of this account can put a question to it, and the user answers in the window, where No is where the list starts.
 - **What it reaches**: nothing on the network: a program start that Claude Code makes and a pipe on this computer.
 - **Documentation**: https://code.claude.com/docs/en/cli-reference (the option that names the tool); docs/axClaude/stream-mode.md SM-7.
@@ -464,9 +445,8 @@ Used in 1 place:
 
 Defined in this repository, `src/AxKit.Core/ProcessRun.cs` (`public static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, TimeSpan timeout, CancellationToken cancellation = default, Action<Process>? started = null)`).
 
-Used in 6 places:
+Used in 5 places:
 
-- `src/AxClaude.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.VersionAsync`, for Claude Code.
 - `src/AxClaude.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.AuthAsync`, for Claude Code.
 - `src/AxGit.Core/GitRunner.cs`, in `GitRunner.RunAsync`, for Git.
 - `src/AxKit.Core/Ai/AiRequest.cs`, in `AiRequest.AskAsync`, for Claude Code.
@@ -529,16 +509,15 @@ Defined in .NET, System.IO.Pipes: connects to a named pipe on this computer.
 
 Used in 1 place:
 
-- `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, for AI tools and Claude Code events and Claude Code questions and Test automation.
+- `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, for AI tools and Claude Code questions and Test automation.
 
 ### UserPipe.Connect, pipe
 
 Defined in this repository, `src/AxKit.Core/UserPipe.cs` (`public static NamedPipeClientStream? Connect(string name, PipeDirection direction, int timeoutMs, SecurityIdentifier owner)`).
 
-Used in 4 places:
+Used in 3 places:
 
 - `src/AxAutomate.Core/Window.cs`, in `Window.Window`, for Test automation.
-- `src/AxClaude.Core/Hooks/HookRelay.cs`, in `HookRelay.Connect`, for Claude Code events.
 - `src/AxClaude.Core/Streaming/AskRelay.cs`, in `AskRelay.Connect`, for Claude Code questions.
 - `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Exchange`, for AI tools.
 
@@ -556,9 +535,8 @@ Used in 3 places:
 
 Defined in .NET, System: the standard input, which the process that started this one writes to.
 
-Used in 3 places:
+Used in 2 places:
 
-- `src/AxClaude.Core/Hooks/HookRelay.cs`, in `HookRelay.Run`, for Claude Code events.
 - `src/AxClaude.Core/Streaming/AskRelay.cs`, in `AskRelay.Run`, for Claude Code questions.
 - `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Run`, for AI tools.
 

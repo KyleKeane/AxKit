@@ -35,7 +35,7 @@ public sealed class AppPathsTests
     public void The_files_Claude_Code_reads_are_in_one_folder_of_the_temporary_path()
     {
         Assert.Equal(Path.Combine(Path.GetTempPath(), "AxKit"), AppPaths.ClaudeCodeFilesFolder);
-        foreach (var file in new[] { AppPaths.ClaudeAskFile, AppPaths.McpClaudeConfigFile, AppPaths.ClaudeHooksFile, AppPaths.ClaudeNoHooksFile })
+        foreach (var file in new[] { AppPaths.ClaudeAskFile, AppPaths.McpClaudeConfigFile, AppPaths.ClaudeNoHooksFile })
         {
             Assert.Equal(AppPaths.ClaudeCodeFilesFolder, Path.GetDirectoryName(file));
             Assert.False(file.StartsWith(AppPaths.LocalFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase), file);

@@ -550,7 +550,7 @@ internal sealed partial class MainForm
         }
 
         // SM-7.3: the pipe on which the relay passes Claude Code's questions to this window, new for each start; its
-        // name and secret reach the relay through Claude Code's environment and are written nowhere. Without it
+        // name reaches the relay through Claude Code's environment and is written nowhere. Without it
         // nothing could be asked, and nothing runs without the user's word (SM-7.2): no start.
         if (AskChannel.Start(this, StreamAsked, StreamQuestionsLost) is not { } questions)
         {
@@ -1457,7 +1457,7 @@ internal sealed class AskChannel
     }
 
     /// <summary>
-    /// The pipe's thread. One instance of the pipe serves every connection in turn, as the hooks' pipe does, so that
+    /// The pipe's thread. One instance of the pipe serves every connection in turn, so that
     /// the name is never free for another program to take while Claude Code runs; a connection that fails gives the
     /// instance up, and the pipe is opened again after a pause. Every wait and read is under the token
     /// <see cref="Stop"/> cancels.

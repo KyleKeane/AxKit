@@ -83,7 +83,7 @@ public sealed record StartupOptions(
           --hidden            with --hide-on-close and a folder: start hidden, Claude loaded, until it is brought up
           --ai-tools          accepted and changes nothing: every window gives Claude axKit's AI tools while
                               the user has them on (until 2026-11-26, only a window started with it)
-          --no-ax             start Claude without --ax-screen-reader (testing only)
+          --no-ax             accepted and changes nothing: Claude Code runs over its stream, never in screen reader mode
           -- ...              everything after -- goes to claude, for example -- --resume <id> or -- --permission-mode plan
                               (default: --continue, the last conversation in the folder; a bare -- starts a new one)
           --help, --version   this text, or the version

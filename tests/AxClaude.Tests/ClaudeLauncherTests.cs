@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using AxClaude.Core.Hooks;
 using AxClaude.Core.Pty;
 
 namespace AxClaude.Tests;
@@ -41,36 +40,11 @@ public class ClaudeLauncherTests
     }
 
     [Fact]
-    public void The_child_environment_carries_the_hook_pipe_when_given_and_never_an_inherited_one()
-    {
-        // docs/axClaude/events-and-grounding.md EG-2.8: a window started from inside another axClaude's session
-        // inherits that window's variable, and its Claude Code must never report there.
-        var before = Environment.GetEnvironmentVariable(HookFrame.Variable);
-        try
-        {
-            Environment.SetEnvironmentVariable(HookFrame.Variable, "AxKit-hook-outer;" + new string('0', 64));
-            Assert.False(ClaudeLauncher.BuildEnvironment().ContainsKey(HookFrame.Variable));
-            Assert.False(ClaudeLauncher.BuildEnvironment(string.Empty).ContainsKey(HookFrame.Variable));
-
-            var mine = HookFrame.NewPipeName("S-1-5-21-1");
-            var env = ClaudeLauncher.BuildEnvironment(mine);
-            Assert.Equal(mine, env[HookFrame.Variable]);
-            Assert.Single(env.Keys, key => key.Equals(HookFrame.Variable, StringComparison.OrdinalIgnoreCase));
-            // The rest is as without it.
-            Assert.Equal("xterm-256color", env["TERM"]);
-        }
-        finally
-        {
-            Environment.SetEnvironmentVariable(HookFrame.Variable, before);
-        }
-    }
-
-    [Fact]
     public void The_child_environment_carries_the_questions_pipe_when_given_and_never_an_inherited_one()
     {
         // docs/axClaude/stream-mode.md SM-7.3: the relay Claude Code starts finds the window's pipe in the environment
         // the window gave. A window started from inside another axClaude's session inherits that window's variable,
-        // and its Claude Code's questions must never go there; a window the screen feeds gives none at all.
+        // and its Claude Code's questions must never go there.
         var variable = AxClaude.Core.Streaming.AskRelay.Variable;
         var before = Environment.GetEnvironmentVariable(variable);
         try
@@ -78,43 +52,18 @@ public class ClaudeLauncherTests
             Environment.SetEnvironmentVariable(variable, "AxKit-ask-outer;" + new string('0', 64));
             Assert.False(ClaudeLauncher.BuildEnvironment().ContainsKey(variable));
             Assert.False(ClaudeLauncher.BuildEnvironment(askPipe: string.Empty).ContainsKey(variable));
-            Assert.False(ClaudeLauncher.BuildEnvironment("AxKit-hook-x;" + new string('1', 64)).ContainsKey(variable));
 
             var mine = AxClaude.Core.Streaming.AskRelay.NewPipeName("S-1-5-21-1");
             var env = ClaudeLauncher.BuildEnvironment(askPipe: mine);
             Assert.Equal(mine, env[variable]);
             Assert.Single(env.Keys, key => key.Equals(variable, StringComparison.OrdinalIgnoreCase));
-            // The hooks' pipe is not given with it: a start over the stream passes no hooks.
-            Assert.False(env.ContainsKey(HookFrame.Variable));
+            // The rest is as without it.
+            Assert.Equal("xterm-256color", env["TERM"]);
         }
         finally
         {
             Environment.SetEnvironmentVariable(variable, before);
         }
-    }
-
-    [Fact]
-    public async Task The_version_is_the_first_line_claude_prints_for_version()
-    {
-        // %~1: the argument without the quotes every argument of a batch program travels in.
-        using var claude = new FakeClaude("echo 2.0.30 %~1\r\necho a second line");
-        Assert.Equal("2.0.30 --version", await ClaudeLauncher.VersionAsync(claude.Command, TimeSpan.FromSeconds(30)));
-    }
-
-    [Fact]
-    public async Task A_claude_that_does_not_answer_in_time_gives_no_version_and_is_ended()
-    {
-        using var claude = new FakeClaude("ping -n 30 127.0.0.1 >nul\r\necho 9.9.9");
-        var watch = Stopwatch.StartNew();
-        Assert.Null(await ClaudeLauncher.VersionAsync(claude.Command, TimeSpan.FromSeconds(1)));
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"took {watch.Elapsed}");
-    }
-
-    [Fact]
-    public async Task A_claude_that_cannot_start_gives_no_version()
-    {
-        var nowhere = Path.Combine(Path.GetTempPath(), "axclaude-nowhere-" + TempFolder.Run + Guid.NewGuid().ToString("N"), "claude.exe");
-        Assert.Null(await ClaudeLauncher.VersionAsync(nowhere, TimeSpan.FromSeconds(5)));
     }
 
     /// <summary>SM-6.2: auth status's exit code alone says whether Claude Code is signed in; any other end is not known.</summary>
@@ -281,10 +230,13 @@ public class ClaudeLauncherTests
     }
 
     [Fact]
-    public async Task A_claude_cmd_in_a_folder_cmd_would_act_on_is_not_asked_its_version()
+    public async Task A_claude_cmd_in_a_folder_cmd_would_act_on_is_not_run()
     {
+        // Asked of the version until 2026-12-04, when the version's question went with the screen; the sign-in's runs
+        // take the same refusal (BuildCommandLine).
         using var temp = new TempFolder("axclaude-tests");
-        var claude = temp.File(@"R&D\claude.cmd", "@echo 9.9.9\r\n");
-        Assert.Null(await ClaudeLauncher.VersionAsync(claude, TimeSpan.FromSeconds(10)));
+        var claude = temp.File(@"R&D\claude.cmd", "@exit /b 0\r\n");
+        Assert.Null(await ClaudeLauncher.SignedInAsync(claude, TimeSpan.FromSeconds(10)));
+        Assert.False(await ClaudeLauncher.SignInAsync(claude, TimeSpan.FromSeconds(10), CancellationToken.None));
     }
 }

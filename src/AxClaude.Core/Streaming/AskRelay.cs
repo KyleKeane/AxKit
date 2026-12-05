@@ -30,7 +30,7 @@ public static class AskRelay
     /// <summary>The tool as Claude Code names it, for <see cref="ClaudeCodeStream.PermissionToolOption"/>.</summary>
     public const string ToolName = "mcp__" + Server + "__" + Tool;
 
-    /// <summary>The environment variable that carries the name of the window's pipe, as the hooks' variable does for their pipe.</summary>
+    /// <summary>The environment variable that carries the name of the window's pipe; the pipe's name is written to no file.</summary>
     public const string Variable = "AXKIT_ASK_PIPE";
 
     /// <summary>Every pipe of the questions starts so; a name that does not is never connected to.</summary>
@@ -257,7 +257,7 @@ public static class AskRelay
 
     /// <summary>
     /// Writes the configuration for <paramref name="program"/> when the file is missing or holds another text
-    /// (another build, a copy that moved), as the hooks' file is written; true when it was written. Written whole or
+    /// (another build, a copy that moved), as the AI tools' file is written; true when it was written. Written whole or
     /// not at all, so that a Claude Code starting in another window never reads half a file. Throws as
     /// <see cref="File.WriteAllText(string, string)"/> does: the caller then does not start Claude Code over its
     /// stream, since without the relay nothing could be asked (SM-7.2).

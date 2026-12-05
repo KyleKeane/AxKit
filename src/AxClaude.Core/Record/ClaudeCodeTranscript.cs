@@ -2,14 +2,13 @@ using System.Buffers.Text;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 
 namespace AxClaude.Core.Record;
 
 /// <summary>
 /// The one place of Claude Code's session file in axClaude (root CLAUDE.md rule 12; docs/axClaude/events-and-grounding.md,
 /// "EG" below, EG-3 and 7.3): where Claude Code keeps the files (EG-3.1), what a line of one is read as (EG-3.4,
-/// EG-3.5), and the rules of Claude Code's screen that change a reply's letters (EG-3.7). Every name of a type and of a
+/// EG-3.5); read when a stream's run starts with a conversation the view does not hold (stream-mode.md SM-8). Every name of a type and of a
 /// field of the file is a constant of this file and stands in no other file of axClaude's (EG-11.7); what it returns
 /// is the neutral <see cref="RecordEntry"/>. Claude Code's documentation calls the format internal ("changes between
 /// versions"), so when a release moves a field this file is adjusted and nothing that reads the entries. Measured with
@@ -134,7 +133,8 @@ public static partial class ClaudeCodeTranscript
     /// ASCII letter or digit replaced by a hyphen (Claude Code's documentation, sessions, "Where transcripts are
     /// stored"; measured: <c>C:\Temp\axclaude-fixture</c> gives <c>C--Temp-axclaude-fixture</c>). One hyphen for each
     /// UTF-16 character, as Claude Code's own replacement counts them. A name over 200 characters Claude Code cuts and
-    /// ends with a hash axKit cannot make; for such a folder only the hook's path finds the session (EG-3.2).
+    /// ends with a hash axKit cannot make; for such a folder axKit finds no session file, so a start that continues
+    /// the last conversation begins a new one and no earlier conversation is shown or listed.
     /// </summary>
     public static string ProjectFolderName(string workingFolder)
     {
@@ -894,129 +894,4 @@ public static partial class ClaudeCodeTranscript
 
         return true;
     }
-
-    // ---- The screen key (EG-3.7) ----
-
-    /// <summary>
-    /// The letters of a reply's Markdown source as Claude Code's screen in screen reader mode shows them, for the
-    /// comparison with the rows (EG-3.7; measured, EG 4.3): the rules that change letters are applied, then
-    /// <see cref="RecordText.Letters"/>. A code fence's lines are dropped with the language named on them, and the
-    /// lines between them kept as written; a table's header and separator lines are dropped and each body row becomes
-    /// its header and cell pairs in order (<c>Header: cell. Header: cell.</c> on the screen); a link whose text is its
-    /// target counts once (<c>[t](u)</c> is drawn <c>t (u)</c>, and only <c>u</c> when both are equal). Everything else
-    /// needs no rule: headings' and quotes' marks, emphasis, backticks and list marks are no letters, and a row wrapped
-    /// at the console width keeps its letters in order. Where the screen's rule is not known, more letters are kept
-    /// rather than fewer, since the gate looks for a row's letters in the key and passes over letters the screen left out.
-    /// </summary>
-    public static string ScreenKey(string source)
-    {
-        var text = new StringBuilder(source.Length);
-        var lines = source.Split('\n');
-        var fence = "";
-        for (var i = 0; i < lines.Length; i++)
-        {
-            var line = lines[i];
-            var run = FenceRun(line.Trim());
-            if (fence.Length > 0)
-            {
-                if (run.Length >= fence.Length && run[0] == fence[0] && line.Trim().Length == run.Length)
-                {
-                    fence = "";
-                }
-                else
-                {
-                    text.Append(line).Append('\n');
-                }
-
-                continue;
-            }
-
-            if (run.Length > 0)
-            {
-                fence = run;
-                continue;
-            }
-
-            if (i + 1 < lines.Length && line.Contains('|') && IsTableSeparator(lines[i + 1]))
-            {
-                i = AppendTable(text, lines, i);
-                continue;
-            }
-
-            text.Append(SameTargetLink().Replace(line, "$1")).Append('\n');
-        }
-
-        return RecordText.Letters(text.ToString());
-    }
-
-    /// <summary>The run of three or more backticks or tildes a fence line starts with, or an empty string.</summary>
-    private static string FenceRun(string trimmed)
-    {
-        if (trimmed.Length < 3 || (trimmed[0] != '`' && trimmed[0] != '~'))
-        {
-            return "";
-        }
-
-        var length = 0;
-        while (length < trimmed.Length && trimmed[length] == trimmed[0])
-        {
-            length++;
-        }
-
-        return length >= 3 ? trimmed[..length] : "";
-    }
-
-    /// <summary>A table's separator line, <c>| --- | :-: |</c>: pipes, hyphens, colons and spaces, with a pipe and a hyphen.</summary>
-    private static bool IsTableSeparator(string line)
-    {
-        var trimmed = line.Trim();
-        return trimmed.Contains('|') && trimmed.Contains('-') && trimmed.All(c => c is '|' or '-' or ':' or ' ' or '\t');
-    }
-
-    /// <summary>A table's body rows as header and cell pairs, from the header line at <paramref name="header"/>; returns the index of its last row.</summary>
-    private static int AppendTable(StringBuilder text, string[] lines, int header)
-    {
-        var headers = Cells(lines[header]);
-        var row = header + 2;
-        for (; row < lines.Length && lines[row].Contains('|'); row++)
-        {
-            var cells = Cells(lines[row]);
-            for (var k = 0; k < Math.Max(headers.Length, cells.Length); k++)
-            {
-                if (k < headers.Length)
-                {
-                    text.Append(headers[k]).Append(' ');
-                }
-
-                if (k < cells.Length)
-                {
-                    text.Append(cells[k]).Append(' ');
-                }
-            }
-
-            text.Append('\n');
-        }
-
-        return row - 1;
-    }
-
-    private static string[] Cells(string line)
-    {
-        var cells = SameTargetLink().Replace(line.Trim(), "$1");
-        if (cells.StartsWith('|'))
-        {
-            cells = cells[1..];
-        }
-
-        if (cells.EndsWith('|'))
-        {
-            cells = cells[..^1];
-        }
-
-        return cells.Split('|');
-    }
-
-    /// <summary>A Markdown link whose text is its target, <c>[https://example.com](https://example.com)</c>.</summary>
-    [GeneratedRegex(@"\[([^\]\r\n]+)\]\(\1\)")]
-    private static partial Regex SameTargetLink();
 }

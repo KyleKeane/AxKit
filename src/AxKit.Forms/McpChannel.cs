@@ -119,8 +119,8 @@ internal sealed class McpChannel
     private const int ReadLimitMs = 2000;
 
     /// <summary>
-    /// The pipe's thread. One instance of the pipe serves every connection in turn for the window's life, as the hooks'
-    /// and the questions' pipes do (the second look at 1d49fd6f, H1), so that the name is never free between two
+    /// The pipe's thread. One instance of the pipe serves every connection in turn for the window's life, as the
+    /// questions' pipe does (the second look at 1d49fd6f, H1), so that the name is never free between two
     /// requests for another program to take; a connection that fails gives the instance up, and the pipe is made
     /// again after a pause.
     /// </summary>

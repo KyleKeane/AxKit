@@ -231,14 +231,6 @@ public static class AppPaths
         Path.Combine(ClaudeCodeFilesFolder, "claude-mcp.json");
 
     /// <summary>
-    /// The hooks axClaude registers for each start of Claude Code with <c>--settings</c>
-    /// (docs/axClaude/events-and-grounding.md EG-2.2, section 6.1): one command hook for each event, this program file
-    /// with the verb <c>hook</c>; in <see cref="ClaudeCodeFilesFolder"/>.
-    /// </summary>
-    public static string ClaudeHooksFile { get; } =
-        Path.Combine(ClaudeCodeFilesFolder, "claude-hooks.json");
-
-    /// <summary>
     /// This program file as the one MCP server Claude Code asks its questions of when axClaude runs it over its
     /// stream (docs/axClaude/stream-mode.md SM-7.3): the program file with the verb <c>ask</c>, for Claude Code's
     /// <c>--mcp-config</c>; in <see cref="ClaudeCodeFilesFolder"/>. It holds nothing of a window's pipe, whose name

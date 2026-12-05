@@ -1,9 +1,10 @@
 using System.Text;
 using AxClaude.Core.Hooks;
+using AxClaude.Core.Streaming;
 
 namespace AxClaude.Tests;
 
-/// <summary>The frame of one event on the window's pipe and the variable that names the pipe (docs/axClaude/events-and-grounding.md EG-2.7, EG-2.8, section 6.2).</summary>
+/// <summary>The frame of one message on a pipe of axKit's own and the variable that names the pipe (docs/axClaude/stream-mode.md SM-7.3).</summary>
 public class HookFrameTests
 {
     private const string Sid = "S-1-5-21-1111111111-2222222222-3333333333-1001";
@@ -75,35 +76,38 @@ public class HookFrameTests
         Assert.Equal(HookFrameFault.Broken, brokenFault);
     }
 
+    // The one kind of pipe that carries frames since the hooks went (2026-12-04): the questions of a Claude Code run over its stream.
+    private const string Prefix = AskRelay.PipePrefix;
+
     [Fact]
     public void The_variables_value_is_the_pipes_name()
     {
-        var name = HookFrame.NewPipeName(Sid);
-        Assert.True(HookFrame.TryParseVariable(name, out var pipeName));
+        var name = HookFrame.NewPipeName(Prefix, Sid);
+        Assert.True(HookFrame.TryParseVariable(name, Prefix, out var pipeName));
         Assert.Equal(name, pipeName);
     }
 
     [Fact]
     public void A_missing_or_malformed_variable_is_refused()
     {
-        var name = HookFrame.NewPipeName(Sid);
+        var name = HookFrame.NewPipeName(Prefix, Sid);
         string?[] values =
         [
             null,
             string.Empty,
-            HookFrame.PipePrefix,
+            Prefix,
             // The value of before 2026-12-02, the name and a secret after a semicolon.
             name + ";" + new string('a', 64),
             name + ";",
             "Other-pipe",
             "Other-" + name,
-            HookFrame.PipePrefix + @"..\x",
+            Prefix + @"..\x",
             @"\\.\pipe\" + name,
-            HookFrame.PipePrefix + "a b",
+            Prefix + "a b",
         ];
         foreach (var value in values)
         {
-            Assert.False(HookFrame.TryParseVariable(value, out var pipeName), $"took '{value}'");
+            Assert.False(HookFrame.TryParseVariable(value, Prefix, out var pipeName), $"took '{value}'");
             Assert.Equal(string.Empty, pipeName);
         }
     }
@@ -111,15 +115,15 @@ public class HookFrameTests
     [Fact]
     public void Pipe_names_differ_from_call_to_call()
     {
-        var names = Enumerable.Range(0, 20).Select(_ => HookFrame.NewPipeName(Sid)).ToList();
+        var names = Enumerable.Range(0, 20).Select(_ => HookFrame.NewPipeName(Prefix, Sid)).ToList();
         Assert.Equal(names.Count, names.Distinct().Count());
         foreach (var name in names)
         {
-            Assert.StartsWith("AxKit-hook-" + Sid + "-", name, StringComparison.Ordinal);
-            var random = name[("AxKit-hook-" + Sid + "-").Length..];
+            Assert.StartsWith(Prefix + Sid + "-", name, StringComparison.Ordinal);
+            var random = name[(Prefix + Sid + "-").Length..];
             Assert.Equal(16, random.Length);
             Assert.True(random.All(char.IsAsciiHexDigitLower), name);
-            Assert.True(HookFrame.TryParseVariable(name, out _));
+            Assert.True(HookFrame.TryParseVariable(name, Prefix, out _));
         }
     }
 }

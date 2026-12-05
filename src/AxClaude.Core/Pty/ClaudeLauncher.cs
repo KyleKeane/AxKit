@@ -2,7 +2,6 @@ using System.Collections;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
-using AxClaude.Core.Hooks;
 using AxKit.Core;
 
 namespace AxClaude.Core.Pty;
@@ -24,45 +23,6 @@ public static class ClaudeLauncher
     /// </summary>
     public static ProgramLine BuildCommandLine(string claudePath, IEnumerable<string> arguments) =>
         ClaudeCodeProgram.LineFor(claudePath, arguments);
-
-    /// <summary>
-    /// What <c>claude --version</c> prints, its first line (<c>2.0.30 (Claude Code)</c>), or null when Claude cannot
-    /// be started or has not answered within <paramref name="timeout"/>, in which case it is ended with whatever it
-    /// started. Asked once per run of the app, logged and named by Copy diagnostics (FR-13.2, FR-13.3), so that a
-    /// transcript bug can be matched to the Claude Code that drew the screens (docs/axKit/longevity.md 3.10). A
-    /// <c>.cmd</c> runs through cmd.exe, as the session does (<see cref="BuildCommandLine"/>), and one whose path
-    /// cmd.exe would act on is not run and gives null.
-    /// </summary>
-    public static async Task<string?> VersionAsync(string claudePath, TimeSpan timeout)
-    {
-        var line = BuildCommandLine(claudePath, ["--version"]);
-        if (line.Refusal is not null)
-        {
-            return null;
-        }
-
-        var start = new ProcessStartInfo { FileName = line.FileName, Arguments = line.Arguments };
-        try
-        {
-            // The bundle's run (AxKit.Core/ProcessRun, 2026-10-25): both pipes read to their end, so that a full one
-            // cannot hold Claude, and a program Claude started that keeps them open is covered by the timeout.
-            // Outside call, program, Claude Code: runs the user's Claude Code once with --version, without a window, so
-            // that axClaude knows which Claude Code it found and that it runs.
-            var result = await ProcessRun.RunAsync(start, [], timeout).ConfigureAwait(false);
-            // Ended at the limit before it had finished: what it printed until then is no version.
-            if (result.Stopped)
-            {
-                return null;
-            }
-
-            var first = result.Output.Split('\n')[0].Trim();
-            return first.Length > 0 ? first : null;
-        }
-        catch (Exception ex) when (ex is Win32Exception or IOException or InvalidOperationException)
-        {
-            return null;
-        }
-    }
 
     /// <summary>
     /// Claude Code's question whether it is signed in, <c>auth status</c>: it ends with 0 when Claude Code is signed in
@@ -145,15 +105,12 @@ public static class ClaudeLauncher
 
     /// <summary>
     /// The current environment without any CLAUDE* variable (so a nested session is not detected), plus the
-    /// variables that make screen reader mode immediate. The hooks' pipe (docs/axClaude/events-and-grounding.md EG-2.8):
-    /// a value of <see cref="HookFrame.Variable"/> this process inherited is always taken out, so that a window started
-    /// from inside another axClaude's session never reports to that window, and <paramref name="hookPipe"/>, the
-    /// variable's value for this start (the pipe's name, <see cref="HookFrame.NewPipeName(string)"/>), is put in when given; a hook's process
-    /// inherits it from Claude Code. The same for the pipe of Claude Code's questions when it runs over its stream
-    /// (<see cref="Streaming.AskRelay.Variable"/>, docs/axClaude/stream-mode.md SM-7.3): an inherited value is always
-    /// taken out, and <paramref name="askPipe"/> is put in when given.
+    /// variables that make screen reader mode immediate. The pipe of Claude Code's questions over its stream
+    /// (<see cref="Streaming.AskRelay.Variable"/>, docs/axClaude/stream-mode.md SM-7.3): a value this process inherited
+    /// is always taken out, so that a window started from inside another axClaude's session never asks that window, and
+    /// <paramref name="askPipe"/> is put in when given.
     /// </summary>
-    public static Dictionary<string, string> BuildEnvironment(string? hookPipe = null, string? askPipe = null)
+    public static Dictionary<string, string> BuildEnvironment(string? askPipe = null)
     {
         var env = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (DictionaryEntry entry in Environment.GetEnvironmentVariables())
@@ -171,12 +128,6 @@ public static class ClaudeLauncher
         env["CLAUDE_AX_STARTUP_QUIET_MS"] = "0";
         env["CLAUDE_AX_PREPARK_MS"] = "0";
         env["CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN"] = "1";
-        env.Remove(HookFrame.Variable);
-        if (!string.IsNullOrEmpty(hookPipe))
-        {
-            env[HookFrame.Variable] = hookPipe;
-        }
-
         env.Remove(Streaming.AskRelay.Variable);
         if (!string.IsNullOrEmpty(askPipe))
         {

@@ -159,29 +159,29 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
 
 - **Help pages.** Each app's Help menu has links to documentation (Microsoft, GitHub, CommonMark, JSON, git, KeePassXC,
   Claude Code). Choosing one opens it in your browser; axKit itself fetches nothing.
-- **axClaude, access layer for Claude Code** runs `claude --ax-screen-reader`, Anthropic's program, which you install
-  yourself, in a pseudo console. Claude Code talks to Anthropic's service with your account, and does whatever else it
-  does from a terminal, its own update check included. What you type in axClaude goes to Claude Code and, through it,
-  to Anthropic under Anthropic's own terms and privacy policy (<https://www.anthropic.com/legal/privacy>). axKit does
-  not read, keep or send your conversation anywhere else; it shows what Claude Code prints, and records it to a file
-  only when you turn recording on (Options, Developer).
-  While you have Options, Developer, Events from Claude Code's hooks turned on (it is off at first), axClaude also asks Claude Code to start `AxKit.exe hook` for eight kinds of events of it (the
-  session started or ended, a turn stopped or failed, an agent started or stopped, a permission was asked, a
-  notification): that process tells the axClaude window, over a pipe on your computer that only your Windows account
-  may open, that the event happened, and ends. The hooks are registered for that one start of Claude Code with a file
-  of axKit's own, never in a settings file of yours or of a project, and they only observe: none answers, allows or
-  changes anything Claude Code does. This sends nothing anywhere, axKit still listens on no port, and nothing an
-  event carries enters a log, a report or the diagnostics. Options, Developer, Events from Claude Code's hooks turns
-  it off (`docs/axClaude/events-and-grounding.md`).
-  axClaude also reads the session file Claude Code keeps for the conversation (in Claude Code's `projects` folder in
-  your profile), in memory only, to check and order what it shows. This sends nothing anywhere either, and nothing
-  of that file enters a log, a report or the diagnostics. Options, Developer, Ground the conversation in Claude
-  Code's session file turns it off.
-  axClaude runs Claude Code over its stream at first (the way back to its screen is Options, Feed axClaude from the
-  screen; the copy from the Microsoft Store and axHelp's conversation keep the screen for now;
-  `docs/axClaude/stream-mode.md`): Claude Code as one process without
-  a console, which takes your messages and writes what happens, line by line, over pipes on your computer. Claude
-  Code talks to Anthropic exactly as it does the other way; axKit adds no network contact. Run this way, Claude Code
+- **axClaude, access layer for Claude Code** runs Claude Code, Anthropic's program, which you install yourself, over
+  its stream (`docs/axClaude/stream-mode.md`): Claude Code as one process without a console, which takes your messages
+  and writes what happens, line by line, over pipes on your computer. Claude Code talks to Anthropic's service with
+  your account, and does whatever else it does from a terminal, its own update check included; axKit adds no network
+  contact and listens on no port. What you type in axClaude goes to Claude Code and, through it, to Anthropic under
+  Anthropic's own terms and privacy policy (<https://www.anthropic.com/legal/privacy>). axKit does not read, keep or
+  send your conversation anywhere else; it shows what Claude Code writes, and records it to a file only when you turn
+  recording on (Options, Developer).
+  Before each start, axClaude runs Claude Code's own command `claude auth status`, a process without a window in
+  your home folder, and reads only its exit code, to know whether Claude Code is signed in. When you choose Sign in
+  to Claude Code, it runs `claude auth login`, which opens your browser. Nothing either prints is shown, logged or
+  kept; Claude Code may contact Anthropic in both.
+  axClaude starts Claude Code without the environment variables of yours whose names begin with CLAUDE, except
+  `CLAUDE_CONFIG_DIR`: a choice you made for Claude Code through such a variable does not hold in axClaude; one in
+  Claude Code's own settings file does. Variables of other names, those beginning with ANTHROPIC among them, reach
+  it unchanged.
+  axClaude also reads the session files Claude Code keeps for your conversations (in Claude Code's `projects`
+  folder, in your profile unless you moved Claude Code's folder), in memory only: a conversation's file when Claude
+  Code starts on a conversation the window does not show yet, to show its earlier messages, and the folder's files
+  when you choose a conversation to resume, to list them. At every start it also looks at the names and dates of
+  that folder's session files, to find the newest, the one a start that continues the last conversation takes up.
+  This sends nothing anywhere either, and nothing of those files enters a log, a report or the diagnostics.
+  Run over its stream, Claude Code
   does not draw its own questions, so it starts `AxKit.exe ask`, a process without a window, and asks it before a
   tool call that needs your word and for Claude's own questions: that process passes each question to the axClaude
   window, over a pipe on your computer that only your Windows account may open, and passes your answer back. Where
@@ -320,12 +320,12 @@ stays refused in axChatLocal, and a password field is never read.
   app running in the background too, reads the switch again before it writes, so turning it off in one window stops
   them all. Turning it off leaves what was written until you delete the file. It rolls over at 1 MB into `events.old.log`, which replaces the one
   before. It stays on your computer; nothing sends it anywhere, and a report does not carry it.
-- **The hooks' file**: `%TEMP%\AxKit\claude-hooks.json`, which axClaude writes before it starts Claude Code.
-  It names this axKit as the program Claude Code starts for an event of that session (axClaude, above) and holds
-  nothing of yours but that program's path.
 - **The questions' file**: `%TEMP%\AxKit\claude-ask.json`, which axClaude writes before it starts Claude Code
   over its stream (axClaude, above). It names this axKit as the program Claude Code asks its questions of and holds
   nothing of yours but that program's path; nothing of the window's pipe is in it.
+- **A file of earlier versions**: `%TEMP%\AxKit\claude-hooks.json`, written while Events from Claude Code's hooks was
+  on. This version neither reads nor writes it; it holds nothing of yours but this program's path, and you can delete
+  it.
 - **axClip** keeps its history in memory only and writes no clipboard text to disk: the history ends when axClip
   ends. Keep history between runs, which up to 5.10.0 kept it in axClip's settings file encrypted for your Windows
   account, is removed (2026-12-03); a kept history found in that file is deleted at axClip's first start, with the
@@ -348,14 +348,12 @@ axMCP, the programs of Open with and of axStart, the programs that the actions o
 about before its first run, and the installers of Install it now), and itself. It never runs anything with administrator rights; an installer you choose in Install it now
 may ask Windows for them, and Windows asks you.
 
-One start of axKit is made by Claude Code, at axClaude's request: for an event of an axClaude session, Claude Code
-starts `AxKit.exe hook`, a process without a window that passes the event to the axClaude window over the pipe named
-above and ends, after two seconds at the latest. It starts nothing itself and prints nothing.
-
-A second start of axKit is made by Claude Code, at axClaude's request, when you have Claude Code run over its stream
-(axClaude, above): Claude Code starts `AxKit.exe ask`, a process without a window that lives as long as that Claude
-Code does, passes each of its questions to the axClaude window over the pipe named above, and prints your answer
-for Claude Code to read. It starts nothing itself and decides nothing: without an answer of yours, its answer is no.
+Claude Code starts axKit in two cases, both at axClaude's request. The first: `AxKit.exe ask`, a process without a
+window that lives as long as that Claude Code does (axClaude, above), passes each of its questions to the axClaude
+window over the pipe named above, and prints your answer for Claude Code to read. It starts nothing itself and
+decides nothing: without an answer of yours, its answer is no. The second, only while an app's read of axKit Tools
+is on and you have not added axKit to Claude Code yourself: `AxKit.exe mcp`, the server of the AI tools (axKit
+Tools, above).
 
 Windows PowerShell also runs axPreview's own small script when a picture opens there, which asks Windows' text reader
 (`Windows.Media.Ocr`, part of Windows) for the text in the picture: the reading happens on this computer and nothing

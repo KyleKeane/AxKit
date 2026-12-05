@@ -418,8 +418,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   program file keep `AxKit`, the repository's spelling.
   The files axKit writes for Claude Code to read at its start are in `%TEMP%\AxKit` (`AppPaths.ClaudeCodeFilesFolder`),
   which the Store's copy and Claude Code see alike (AX-13.5), and never roam: `claude-mcp.json`, the AI tools for every
-  axClaude window's Claude Code (docs/axKit/mcp.md MC-6.9), `claude-hooks.json`, the hooks axClaude registers for each
-  start of Claude Code (docs/axClaude/events-and-grounding.md EG-2.2), `claude-ask.json`, which names `AxKit.exe ask`
+  axClaude window's Claude Code (docs/axKit/mcp.md MC-6.9), `claude-ask.json`, which names `AxKit.exe ask`
   as the program Claude Code asks its questions of when axClaude runs it over its stream
   (docs/axClaude/stream-mode.md SM-7.3; it holds nothing of a window's pipe), and `claude-no-hooks.json`, AI help's
   settings (docs/axKit/ai-help.md AH-2.6); each is written before a start when it is missing or holds another text.
@@ -2032,7 +2031,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   `AiFolderCheckTests`); the servers' hosts (`GitRemoteTests`); every program Install it now offers has its
   consent target with an address (`ConsentTests`).
 - AX-11.11 **How an access layer meets the network (2026-11-05).** An access layer starts its program as a child
-  process of the window (Claude Code and the shells in a ConPTY pseudo console, git and `keepassxc-cli.exe` as
+  process of the window (the shells in a ConPTY pseudo console, Claude Code, git and `keepassxc-cli.exe` as
   processes with their standard streams on pipes) and talks to it over that pseudo console or those pipes, on the
   computer, never over the network. The program's network use is its own, as from a terminal: Claude Code talks to
   Anthropic's service and checks for its own updates; git runs in a repository only once the user has said it may,
@@ -2069,24 +2068,19 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   installers' (AX-2.9: winget from its own source, Anthropic's installer script). `PRIVACY.md`, `README.md`,
   `docs/axKit/README.md` and `SECURITY.md` say this in these terms, and a change here changes them in the same commit;
   `docs/axKit/outside-calls.md` lists every such call in the code, written from the sources (B-17).
-  Since 2026-11-15 axClaude can follow a session, while the user has its option Events from Claude Code's hooks turned on (off at first), through one more program start and one more pipe, both on the
-  computer and neither a network contact (docs/axClaude/events-and-grounding.md EG-2, EG-10): for eight kinds of
-  events of the session Claude Code starts `AxKit.exe hook`, at axClaude's request, registered for that one start
-  with `--settings` and axKit's own file and never in a settings file of the user's or a project's; that process
-  writes the event to a named pipe of the window's own, for this Windows account alone, with a secret new for each
-  start, and ends. A hook returns nothing and so decides nothing Claude Code does. axKit still listens on no port,
-  also not on this computer (docs/axKit/mcp.md section 1).
-  axClaude also reads the session file Claude Code keeps for the conversation, in memory only (EG-3, EG-10.3).
-  Since 2026-11-17 axClaude can also run Claude Code a second way, while the setting `claudeSource` is `stream` (the
-  default since the gate G0, 2026-12-01, the screen being the way back by the user's own choice and the Store copy's;
-  docs/axClaude/stream-mode.md SM-9): as one process over pipes in place of the pseudo console, with no window of its own, in which Claude Code talks to Anthropic exactly as it does in the pseudo
-  console. One more verb goes with it, `AxKit.exe ask`, which that Claude Code starts as its permission tool, named
-  for that one start with `--mcp-config` and axKit's own file and never in a settings file of the user's or a
-  project's: it passes each question of Claude Code's (a tool call that needs the user's word, a question of
-  Claude's own) to the window over a named pipe of the window's own, for this Windows account alone, with a secret
-  new for each start, and passes the user's answer back; where the window cannot be asked its answer is no. Again
-  a program start and a pipe on the computer, no network contact of axKit's own. The four documents named above
-  say it.
+  axClaude runs Claude Code as one process over pipes, with no window of its own (docs/axClaude/stream-mode.md),
+  with the user's environment but for the variables whose names begin with CLAUDE, of which `CLAUDE_CONFIG_DIR`
+  alone is kept. Beside it axClaude runs `claude auth status` before each start and `claude auth login` at the
+  user's choice, in the user's home folder, and reads their exit code alone; Claude Code may contact Anthropic in
+  both. That Claude Code starts `AxKit.exe ask` as its permission tool, named for that one start with
+  `--mcp-config` and axKit's own file and never in a settings file of the user's or a project's: it passes each
+  question of Claude Code's (a tool call that needs the user's word, a question of Claude's own) to the window over
+  a named pipe of the window's own, for this Windows account alone, and passes the user's answer back; where the
+  window cannot be asked its answer is no. axClaude reads the session files Claude Code keeps, in memory only, to
+  show a conversation's earlier messages and to list a folder's conversations, and at every start it looks at the
+  names and dates of the folder's session files to find the newest (SM-8). A program start and a pipe on the
+  computer, no network contact of axKit's own; axKit listens on no port, also not on this computer
+  (docs/axKit/mcp.md section 1). The four documents named above say it.
 
 - AX-11.12 **What an AI wrote or asks for says so (2026-11-13, the user's decision).** Wherever a window shows text an
   AI wrote for the user to act on, or lets something an AI asked for happen, it says in plain words who wrote it, that
@@ -2303,7 +2297,7 @@ The design is `docs/axKit/reports.md` (RP-n, 2026-11-07); this section fixes wha
   share only what existed before the Store copy's first start. The programs axKit starts run outside the package, as
   the children of a packaged desktop app do by default (measured 2026-11-08 with a probe started as a package entry:
   Windows reports no package for a child started by `CreateProcess`, by .NET's `Process.Start` or through the shell, and
-  their AppData writes land in the user's folders): Claude Code and the shells in the pseudo console, git, KeePassXC's
+  their AppData writes land in the user's folders): Claude Code, the shells in the pseudo console, git, KeePassXC's
   tool, winget and the installers, the programs the user starts from axStart and axFile, and the browser all behave as
   they do without axKit. A child that runs a program file of the package keeps the identity (Apps and Access layers, the AI tools'
   window). `PackageIdentity.ProgramPath` is the path recorded for later use in the Store's copy, the alias
