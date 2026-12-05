@@ -659,7 +659,12 @@ when he works himself: every door below passes his own work unchanged, and the t
   explanation before you allow it"), and three answers: **Explain this command**, where the list starts, which opens
   a text with one button ("Command offer: about this window command": the caution first, the command, what it would
   act on, what an act may do, what the answers do) and comes back to the list; **Yes, run it**; **No, do not run
-  it**, which is Escape too. Where the list shows: a window with a section worth keeping in view shows it at the
+  it**, which is Escape too. The caution's words are `AiCaution.RunAsked`, `AiCaution.Request` and
+  `AiCaution.RunWhy`, and no others: who asks, that the request can be wrong, that axKit has checked none of it,
+  that an AI can ask axKit to run a command because its own permission or safety checks refused the same thing, to
+  allow it with care and only knowing what the command will do, that allowing it is the user's own act, and that
+  axKit does not know why it is asked; where the question is a notice, the notice's text holds `AiCaution.Request`
+  too. Where the list shows: a window with a section worth keeping in view shows it at the
   bottom, the section still there to read (axClaude and axTerminal in the message field's place, with the
   conversation above; the editors under the text; in axClaude it joins the window's line of offers, without
   waiting for Claude's turn to end, since nothing is sent to Claude Code); every other window shows the same list over

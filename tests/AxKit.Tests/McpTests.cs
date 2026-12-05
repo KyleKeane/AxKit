@@ -1164,6 +1164,22 @@ public sealed class McpTests
         var text = McpRun.ExplainText("claude-code", "&Open", "File", "report.pdf");
         Assert.StartsWith("# Read this first\n\nClaude, an AI model, asks to run a command of this window", text, StringComparison.Ordinal);
         Assert.Contains(AiCaution.Request, text, StringComparison.Ordinal);
+        Assert.Contains(AiCaution.RunWhy("Claude") + "\n\n# How far it reaches", text, StringComparison.Ordinal);
+
+        // The parts of the caution (bundle AX-11.12; the maintainer's decision of 2026-12-05), held by their words so
+        // that an edit which drops one fails here: an AI asks, it can be wrong, nothing of it is checked, the AI's own
+        // checks may have refused the same, care, and that allowing is the user's own act.
+        foreach (var part in new[]
+        {
+            "comes from an AI tool", "It can be wrong", "axKit has checked none of it",
+            "its own permission or safety checks refused it", "allow it with care", "Allowing it is your own act",
+        })
+        {
+            Assert.Contains(part, AiCaution.Request, StringComparison.Ordinal);
+        }
+
+        // Where the question is a notice, its text is all the user reads before a Yes: the same caution is in it.
+        Assert.Contains(AiCaution.Request, McpRun.AskText("claude-code", "&Open", "File", "report.pdf"), StringComparison.Ordinal);
         Assert.Contains("# The command\n\nOpen, in the menu File.", text, StringComparison.Ordinal);
         Assert.Contains("# What it would act on\n\nreport.pdf", text, StringComparison.Ordinal);
         Assert.Contains("asks no more for a minute", text, StringComparison.Ordinal);

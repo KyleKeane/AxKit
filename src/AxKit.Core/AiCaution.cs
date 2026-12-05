@@ -110,6 +110,18 @@ public static class AiCaution
     /// <summary>The first sentence of the notice of an AI tool's run of a window command (MC-7.3): who asks, and what is asked; <see cref="Request"/> follows it.</summary>
     public static string RunAsked(string who) => $"{who}, an AI model, asks to run a command of this window, as if you had chosen it from the menu.";
 
-    /// <summary>In the question an AI tool's run of a window command asks.</summary>
-    public const string Request = "The request comes from an AI tool, which can be wrong: allow it only if you know what the command will do here.";
+    /// <summary>
+    /// In the question an AI tool's run of a window command asks, and first in its explanation (MC-7.3; the maintainer's
+    /// decision of 2026-12-05, in the terms of <see cref="Action"/>): the request can be wrong, nothing of it is
+    /// checked, the AI may ask because its own checks refused the same thing, to allow it with care, and that allowing
+    /// it is the user's own act.
+    /// </summary>
+    public const string Request =
+        "The request comes from an AI tool. It can be wrong, and axKit has checked none of it. "
+        + "An AI can ask axKit to run a command when it could not or should not do the same itself. That can be because its own permission or safety checks refused it, "
+        + "so allow it with care, and only if you know what the command will do here. "
+        + "Allowing it is your own act, as if you had chosen the command yourself.";
+
+    /// <summary>After <see cref="Request"/> in the explanation of an AI tool's run of a window command (MC-7.3): axKit does not know the reason for the request.</summary>
+    public static string RunWhy(string who) => $"axKit does not know why {who} asks: the conversation with it may say.";
 }
