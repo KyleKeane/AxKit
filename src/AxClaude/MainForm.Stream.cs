@@ -19,8 +19,7 @@ internal sealed partial class MainForm
     //
     // The window runs Claude Code as one process over pipes, its one source since 2026-12-04 (SM-9.1): no pseudo
     // console, no screen, no frames. Each line Claude Code writes is read down in Claude Code's one place for the
-    // stream (ClaudeCodeStream) and handed to the stream's model, which the window reads through _model. This file is
-    // the stream source's own: it alone asks _streamModel; the window's own code calls what is here.
+    // stream (ClaudeCodeStream) and handed to the stream's model, _model, which the rest of the window reads.
 
     /// <summary>What is said when a turn begins that the user did not send (SPEC.md FR-7.3b, section 6.4): Claude Code took up work that ended in the background.</summary>
     private const string SelfStartedWords = "Claude goes on by itself";
@@ -90,16 +89,11 @@ internal sealed partial class MainForm
     /// <summary>Claude runs over its stream (SM-3.5). Everything that asks whether Claude runs asks here.</summary>
     protected override bool ProcessRunning => _stream is not null;
 
-    /// <summary>Called once from the constructor: what the stream's model raises beyond the base class.</summary>
+    /// <summary>Called once from the constructor: what the stream's model raises for the stream's own code.</summary>
     private void WireStream()
     {
-        if (_streamModel is not { } model)
-        {
-            return;
-        }
-
         // FR-7.3b: a turn the user did not send: one short line by its switch, never interrupting, no sound.
-        model.TurnSelfStarted += () =>
+        _model.TurnSelfStarted += () =>
         {
             Log.Info("Stream: a turn Claude Code began by itself");
             if (_settings.AnnounceSelfStarted)
@@ -109,7 +103,7 @@ internal sealed partial class MainForm
         };
 
         // SM-6.2: Claude Code's error names its sign-in: whether it is signed in is asked.
-        model.SignInAsked += () => CheckSignIn(named: true, endCode: null);
+        _model.SignInAsked += () => CheckSignIn(named: true, endCode: null);
     }
 
     // ---- signing in to Claude Code (SM-6.2) ----
@@ -272,7 +266,7 @@ internal sealed partial class MainForm
         _unsavedYes = false;
         // One left by a start overtaken while it read the conversations is over with it.
         _unsavedYesWhileReading = false;
-        if (_streamModel is null || _folder is not { } folder)
+        if (_folder is not { } folder)
         {
             return;
         }
@@ -331,7 +325,8 @@ internal sealed partial class MainForm
     /// </summary>
     private void StartStreamTrusted(string claude, bool unsavedYes)
     {
-        if (_streamModel is not { } model || _folder is not { } folder || PackageIdentity.ProgramPath is not { } program)
+        var model = _model;
+        if (_folder is not { } folder || PackageIdentity.ProgramPath is not { } program)
         {
             return;
         }
@@ -506,7 +501,7 @@ internal sealed partial class MainForm
     {
         _resuming = null;
         MarkWaitOver();
-        _streamModel?.Answered();
+        _model.Answered();
     }
 
     /// <summary>
@@ -766,10 +761,7 @@ internal sealed partial class MainForm
     /// </summary>
     private bool StreamHolds(string text)
     {
-        if (_streamModel is not { } model)
-        {
-            return false;
-        }
+        var model = _model;
 
         switch (model.TypedTextOf(text))
         {
@@ -859,7 +851,8 @@ internal sealed partial class MainForm
     /// <summary>The request that sets <paramref name="mode"/>, or the next mode when null (a typed /plan names plan, FR-16.7); the mode in force already is said again.</summary>
     private void StreamSetMode(string? mode)
     {
-        if (_stream is not { } host || _streamModel is not { } model)
+        var model = _model;
+        if (_stream is not { } host)
         {
             Announce(ClaudeStopped, true);
             return;
@@ -945,7 +938,7 @@ internal sealed partial class MainForm
         _choosing = null;
         _askedRequest = null;
         _askedWaiting.Clear();
-        _streamModel?.Answered();
+        _model.Answered();
         // At once also when the window closes: the pool thread that would end a Claude Code that runs on dies with
         // this process, and Claude Code would go on without a window.
         if (terminateAtOnce || _windowCloses)
@@ -1081,7 +1074,8 @@ internal sealed partial class MainForm
     private void StreamAsked(AskRequest request)
     {
         // A pipe the window has stopped: its thread is ending, and the relay answers no.
-        if (!ReferenceEquals(request.Source, _askChannel) || _streamModel is not { } model)
+        var model = _model;
+        if (!ReferenceEquals(request.Source, _askChannel))
         {
             return;
         }
@@ -1133,8 +1127,8 @@ internal sealed partial class MainForm
             var answer = asking.Answer(given);
             if (answer is not null)
             {
-                // Claude's own questions answered as a whole: their record in the conversation, as the screen prints it.
-                _streamModel?.AddAnswerRecord(asking.AnswerRecord);
+                // Claude's own questions answered as a whole: their record in the conversation, as Claude Code's screen prints it.
+                _model.AddAnswerRecord(asking.AnswerRecord);
             }
 
             StreamAnswered(asking, answer);
@@ -1183,7 +1177,8 @@ internal sealed partial class MainForm
     /// </summary>
     private void StreamChoose(ClaudeCodeSetting setting)
     {
-        if (_streamModel is not { } model || _asking is not null)
+        var model = _model;
+        if (_asking is not null)
         {
             return;
         }
@@ -1207,7 +1202,7 @@ internal sealed partial class MainForm
     {
         _choosing = null;
         MarkWaitOver();
-        _streamModel?.Answered();
+        _model.Answered();
     }
 
     /// <summary>
@@ -1224,7 +1219,8 @@ internal sealed partial class MainForm
             return;
         }
 
-        if (_streamModel is not { } model || _askedRequest is not { } request)
+        var model = _model;
+        if (_askedRequest is not { } request)
         {
             return;
         }

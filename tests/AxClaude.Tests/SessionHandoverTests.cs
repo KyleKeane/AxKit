@@ -136,7 +136,7 @@ public class SessionHandoverTests
         model.Changed += () => changed++;
         var added = model.ShowOlder(SessionHandover.Read(Record("stream-session.jsonl"))!);
 
-        // As SessionModel.MarkReplayedExchanges marks the conversation the screen draws again (script 07's step 8).
+        // As the screen's model marked the conversation the screen drew again (script 07's step 8).
         Assert.Equal(
         [
             "# Input 1 from previous session",

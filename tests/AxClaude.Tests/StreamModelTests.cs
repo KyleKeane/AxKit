@@ -76,6 +76,17 @@ public sealed class StreamModelTests
         Assert.Equal(1, log.Count(entry => entry == "    the response started"));
     }
 
+    /// <summary>Moved from SessionModelTests (2026-12-04): the time in both markers when switched on, the markers level 1 headings and the message none.</summary>
+    [Fact]
+    public void Time_stamps_go_into_both_markers_when_switched_on()
+    {
+        var model = new StreamModel { TimeStamps = true, Clock = () => new DateTime(2026, 9, 19, 14, 5, 0) };
+        model.Send("hi");
+        Assert.Equal(["# Input 1 (14:05)", "hi", "", "# Output 1 Reply from Claude (14:05)", ""], model.Lines.Where(l => !l.Hidden).Select(l => l.Text));
+        Assert.All(model.Lines.Where(l => l.Kind is LineKind.InputMarker or LineKind.OutputMarker), l => Assert.Equal(1, l.HeadingLevel));
+        Assert.All(model.Lines.Where(l => l.Kind == LineKind.UserMessage), l => Assert.Equal(0, l.HeadingLevel));
+    }
+
     [Fact]
     public void A_message_written_while_a_reply_is_written_keeps_Claude_working_past_the_first_end()
     {
@@ -397,7 +408,7 @@ public sealed class StreamModelTests
         Assert.Equal(1, changes);
 
         // A new run asks again.
-        model.ResetScreen();
+        model.NewRun();
         Assert.False(model.Up);
 
         // A mode named is up by itself, and the limit then changes nothing.
@@ -586,13 +597,8 @@ public sealed class StreamModelTests
 
         // A new run forgets what waited.
         var last = model.Asked;
-        model.ResetScreen();
+        model.NewRun();
         Assert.False(model.StillAsks(last));
-
-        // A screen's model numbers nothing, and a control shown for it always answers: its keys are typed to the screen.
-        var screen = new SessionModel(80, 10);
-        Assert.Equal(0, screen.Asked);
-        Assert.True(screen.StillAsks(0));
     }
 
     [Fact]
@@ -666,7 +672,7 @@ public sealed class StreamModelTests
         Assert.Equal(["auto", "default"], model.ModesSeen);
 
         // A new run knows none of it.
-        model.ResetScreen();
+        model.NewRun();
         Assert.Equal(string.Empty, model.ModeName);
         Assert.Empty(model.ModesSeen);
     }
@@ -693,7 +699,7 @@ public sealed class StreamModelTests
         Assert.Equal(1, model.QueuedMessages);
         Assert.DoesNotContain(model.Lines, line => line.Text == "second, while Claude works");
 
-        model.ResetScreen();
+        model.NewRun();
 
         Assert.Contains(model.Lines, line => line.Text == "second, while Claude works");
         Assert.False(model.Working);
@@ -791,7 +797,7 @@ public sealed class StreamModelTests
 
         // A new run forgets words that were awaited.
         model.AskWords("Enter text for option 2 (Other), or Escape for the list:");
-        model.ResetScreen();
+        model.NewRun();
         Assert.False(model.AwaitsText);
         Assert.False(model.PromptPending);
     }
@@ -847,8 +853,40 @@ public sealed class StreamModelTests
         Assert.False(StreamModel.IsSignIn("login"));
 
         // A new run forgets them.
-        model.ResetScreen();
+        model.NewRun();
         Assert.Empty(model.Commands);
+    }
+
+    // The table of slash commands the typed text is read by (moved from QuestionTests, 2026-12-04).
+
+    [Fact]
+    public void Commands_are_found_by_name_with_or_without_arguments()
+    {
+        Assert.Equal("model", SlashCommands.Find("/model")?.Name);
+        Assert.Equal("model", SlashCommands.Find("  /Model sonnet")?.Name);
+        Assert.Null(SlashCommands.Find("model"));
+        Assert.Null(SlashCommands.Find("/no-such-command"));
+        Assert.Null(SlashCommands.Find("/"));
+    }
+
+    [Fact]
+    public void Every_command_name_and_alias_is_listed_once()
+    {
+        var names = SlashCommands.All.SelectMany(c => c.Aliases.Prepend(c.Name)).ToList();
+        Assert.Equal(names.Count, names.Distinct().Count());
+        Assert.All(names, name => Assert.Matches("^[a-z][a-z-]*$", name));
+        Assert.Equal("config", SlashCommands.Find("/settings")?.Name);
+    }
+
+    [Fact]
+    public void Every_way_of_the_window_over_the_stream_is_given_to_a_command()
+    {
+        // SPEC.md FR-16.7: a typed /tasks runs F8's words, /help the keyboard shortcuts; /hooks is not yet supported.
+        Assert.Equal(StreamWay.BackgroundWork, SlashCommands.Find("/tasks")?.Way);
+        Assert.Equal(StreamWay.Shortcuts, SlashCommands.Find("/help")?.Way);
+        Assert.Equal(StreamWay.None, SlashCommands.Find("/hooks")?.Way);
+        var given = SlashCommands.All.Select(c => c.Way).ToHashSet();
+        Assert.All(Enum.GetValues<StreamWay>(), way => Assert.Contains(way, given));
     }
 
     /// <summary>A name the run does not take, sent all the same, goes to Claude as a message (measured): it gets a message's block, and a command the run takes gets its echo.</summary>

@@ -317,56 +317,6 @@ public class TranscriptMirrorTests
         Assert.Equal(-1, new TranscriptMirror().Find("cat", 0, backward: false, out _, out _));
     }
 
-    [Theory]
-    [MemberData(nameof(FixtureTests.Fixtures), MemberType = typeof(FixtureTests))]
-    public void Edits_reproduce_the_visible_text_and_keep_the_caret_on_its_line_for_every_frame(string name)
-    {
-        var (columns, rows) = FixtureSize(name);
-        var model = new SessionModel(columns, rows);
-        var mirror = new TranscriptMirror();
-        var text = new StringBuilder();
-        var caret = 0;
-        var frames = 0;
-
-        model.Changed += () =>
-        {
-            frames++;
-            Line? before = null;
-            var column = 0;
-            if (mirror.LineCount > 0)
-            {
-                var index = mirror.LineIndexAt(caret);
-                before = mirror.LineAt(index);
-                column = caret - mirror.StartAt(index);
-            }
-
-            var update = mirror.Update(model.Lines);
-            Apply(text, update);
-            Assert.Equal(TranscriptMirror.Render(model.Lines), text.ToString());
-            Assert.Equal(mirror.Length, text.Length);
-
-            caret = update.MapPosition(caret);
-            if (before is not null && !before.Hidden && model.Lines.Contains(before))
-            {
-                var index = mirror.LineIndexAt(caret);
-                Assert.Same(before, mirror.LineAt(index));
-                Assert.Equal(Math.Min(column, before.Text.Length), caret - mirror.StartAt(index));
-            }
-
-            // Park the caret a few characters into the newest line, where the row Claude is printing is rewritten
-            // frame after frame, which is where a caret used to be thrown back to the start of the line.
-            if (mirror.LineCount > 0)
-            {
-                var last = mirror.LineCount - 1;
-                caret = mirror.StartAt(last) + Math.Min(3, mirror.TextAt(last).Length);
-            }
-        };
-
-        FeedInRandomChunks(model, Fixture(name), name.Length);
-        model.EndFrame();
-        Assert.True(frames > 1, $"Only {frames} frames");
-    }
-
     // ---- several changes in one update: what a view that held its output back applies at once (FR-3.3a) ----
     //
     // While the reader's caret is in the conversation the view waits (a key's hold, the reader's, a selection), and
@@ -424,53 +374,9 @@ public class TranscriptMirrorTests
         Assert.Equal(-1, new TranscriptMirror().FirstDifference(""));
     }
 
-    [Theory]
-    [MemberData(nameof(FixtureTests.Fixtures), MemberType = typeof(FixtureTests))]
-    public void A_view_that_held_its_output_back_still_gets_the_visible_text(string name)
-    {
-        // The recording in chunks, the frame ended after some of them as the quiet timer cuts a redraw, and the view
-        // taking the lines only at every second, third, seventh or fortieth change, as one that held its output back.
-        var (columns, rows) = FixtureSize(name);
-        var bytes = Fixture(name);
-        foreach (var every in new[] { 1, 2, 3, 7, 40 })
-        {
-            var model = new SessionModel(columns, rows);
-            var mirror = new TranscriptMirror();
-            var text = new StringBuilder();
-            var frames = 0;
-            model.Changed += () =>
-            {
-                if (++frames % every != 0)
-                {
-                    return;
-                }
-
-                Apply(text, mirror.Update(model.Lines));
-                Assert.True(TranscriptMirror.Render(model.Lines) == text.ToString(), $"Every {every} frames, at frame {frames}: the text differs from the visible lines");
-            };
-
-            var random = new Random(name.Length + every);
-            var offset = 0;
-            while (offset < bytes.Length)
-            {
-                var length = Math.Min(random.Next(1, 300), bytes.Length - offset);
-                model.Feed(bytes.AsSpan(offset, length));
-                offset += length;
-                if (random.Next(4) == 0)
-                {
-                    model.EndFrame();
-                }
-            }
-
-            model.EndFrame();
-            Apply(text, mirror.Update(model.Lines));
-            Assert.Equal(TranscriptMirror.Render(model.Lines), text.ToString());
-        }
-    }
-
     public static IEnumerable<object[]> StreamCases() => StreamModelTests.Cases();
 
-    /// <summary>The two tests above, fed by the stream's model with the recordings of Claude Code's stream: every change gives the visible text, and the caret stays on its line.</summary>
+    /// <summary>Fed by the stream's model with the recordings of Claude Code's stream: every change gives the visible text, and the caret stays on its line (the screen's recordings fed the same tests until 2026-12-04).</summary>
     [Theory]
     [MemberData(nameof(StreamCases))]
     public void Over_the_stream_edits_reproduce_the_visible_text_and_keep_the_caret_on_its_line(string name)

@@ -58,7 +58,7 @@ internal sealed partial class MainForm
         {
             if (_wait is { Shown: false })
             {
-                // Announced and gone: the same question asked again later is new. The control area's own wait is
+                // Recorded, never shown, and gone: the same question asked again later is new. The control area's own wait is
                 // left to the settle.
                 _wait = null;
             }
@@ -143,9 +143,9 @@ internal sealed partial class MainForm
     /// <summary>
     /// What waits has settled (the attention timer, 400 ms after the bell or the last change of what waits): what the
     /// model says Claude waits on is compared with the one record of what the window did about it, and exactly one
-    /// thing happens. Something new waits: it is shown in the control area, replacing what is there, or, when the
-    /// area cannot show it, "Claude asks" is announced. Nothing waits any more: the area closes and the message field
-    /// comes back, "Question closed" when Claude closed it by itself, and a bell that rang is "Done".
+    /// thing happens. Something new waits: it is shown in the control area, replacing what is there. Nothing waits
+    /// any more: the area closes and the message field comes back, "Question closed" when Claude closed it by itself,
+    /// and a bell that rang is "Done".
     /// </summary>
     private void OnFrameSettled()
     {
@@ -156,18 +156,7 @@ internal sealed partial class MainForm
             {
                 // An AI tool's request (MainForm.Mcp.cs) waits again while Claude's own question is answered.
                 OfferGivesWay();
-                if (!ShowWaiting())
-                {
-                    // Claude moved on from what the control area shows to something it cannot show (D33).
-                    if (_wait is { Shown: true })
-                    {
-                        CloseArea();
-                    }
-
-                    Handled(waiting);
-                    Announce("Claude asks", false);
-                    Signal(question: true);
-                }
+                ShowWaiting();
             }
         }
         else
@@ -214,9 +203,9 @@ internal sealed partial class MainForm
 
     /// <summary>
     /// Shows what Claude waits on in the control area (D33): a list of answers, or the field for the user's own words
-    /// after Other. True when it was shown; false when the area cannot show it.
+    /// after Other. Called only while <see cref="WaitSignature"/> names one of the two, so one is always shown.
     /// </summary>
-    private bool ShowWaiting()
+    private void ShowWaiting()
     {
         if (_model.PendingQuestion is { } question)
         {
@@ -230,12 +219,14 @@ internal sealed partial class MainForm
         }
         else
         {
-            return false;
+            // Not reached while WaitSignature is made of these two. Should the model ever wait on a third thing, the
+            // user would hear nothing of it: the log line fails every window script, so it shows itself.
+            Log.Error("Claude Code waits on something the window does not show");
+            return;
         }
 
         // The taskbar flash; ShowInArea plays the chime for what the area shows.
         Signal(question: true, chime: false);
-        return true;
     }
 
     /// <summary>What Claude waits on is handled: announced or shown once, and recorded. <see cref="ShowInArea"/> then says that the area shows it.</summary>
@@ -245,13 +236,13 @@ internal sealed partial class MainForm
         _model.MarkQuestion();
     }
 
-    /// <summary>The status bar (FR-10.2): Claude's state with what waits and runs, the mode and the session name on the left; the folder on the right.</summary>
+    /// <summary>The status bar (FR-10.2): Claude's state with what waits and runs and the mode on the left; the folder on the right.</summary>
     protected override void UpdateStatus()
     {
         // A start that waits on the choice of a conversation is a start, not a stop (stream-mode.md SM-8.5).
         var state = !ProcessRunning ? (StreamChoosesConversation ? "starting" : "stopped")
             : _model.PromptPending ? "waiting for your answer"
-            : ClaudeWorks ? ("working " + (_model.Spinner ?? string.Empty)).Trim()
+            : ClaudeWorks ? "working"
             : _model.Up ? "ready"
             : "starting";
         var parts = new List<string> { "Claude: " + state };
@@ -269,11 +260,6 @@ internal sealed partial class MainForm
         if (_model.Mode is { } mode)
         {
             parts.Add(mode);
-        }
-
-        if (_model.SessionName is { } name)
-        {
-            parts.Add(name);
         }
 
         SetStatus(string.Join(" | ", parts), _folder ?? "No project folder");

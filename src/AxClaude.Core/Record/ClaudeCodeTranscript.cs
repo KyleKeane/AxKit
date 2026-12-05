@@ -126,7 +126,7 @@ public static partial class ClaudeCodeTranscript
 
     private static readonly IReadOnlyDictionary<string, string> NoEnvironment = new Dictionary<string, string>();
 
-    // ---- Where the files are (EG-3.1) ----
+    // ---- Where the files are ----
 
     /// <summary>
     /// The name of a working folder's project folder: the folder's full path with every character that is not an
@@ -176,7 +176,7 @@ public static partial class ClaudeCodeTranscript
     /// in it, another extension, a file in a folder under the project folder (<c>subagents</c>, <c>tool-results</c>,
     /// <c>memory</c>), a file directly in the projects folder, another root, and a name with a dot before
     /// <c>.jsonl</c>, which is a copy Claude Code set aside (<c>&lt;session&gt;.orphaned-….jsonl</c>, documentation,
-    /// claude-directory) and never the session's own file. A path an event names is checked here before it is used (EG-2.9).
+    /// claude-directory) and never the session's own file. A path found outside this file (tools/ClaudeProbe's) is checked here before it is used.
     /// </summary>
     public static bool IsSessionFile(string? path, IReadOnlyList<string> projectsFolders)
     {

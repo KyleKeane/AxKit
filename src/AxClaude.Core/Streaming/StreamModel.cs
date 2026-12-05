@@ -25,16 +25,16 @@ public enum TypedText
 
 /// <summary>
 /// The conversation and the facts of a session as Claude Code's non-interactive stream gives them
-/// (docs/axClaude/stream-mode.md SM-4): the second model on <see cref="ClaudeModel"/>, beside the screen's
-/// <see cref="SessionModel"/>. It is handed each line of the stream read down (<see cref="Take"/>), each message the
-/// window sends (<see cref="Send"/>) and each question the relay passes on (<see cref="Ask"/>), and keeps the lines a
-/// window shows, by the same labels and markers the screen's model gives them, so that every key of the conversation
-/// lands where it lands today. No screen, no frames, no rows to tell apart: a line is final when it is added.
-/// What it does with each kind of line is settled by the recordings in tests/fixtures/streams, which
-/// <c>StreamModelTests</c> replay; their page says what the recordings showed. A window made for the stream feeds it
-/// Single threaded: call everything from one thread.
+/// (docs/axClaude/stream-mode.md SM-3, SM-4): what axClaude's window reads of Claude Code, its lines on the bundle's
+/// <see cref="LineStore"/> and the facts and events below. It is handed each line of the stream read down
+/// (<see cref="Take"/>), each message the window sends (<see cref="Send"/>) and each question the relay passes on
+/// (<see cref="Ask"/>), and keeps the lines a window shows, labelled as Claude Code's screen labels them
+/// (<c>you:</c>, <c>claude:</c>, <c>tool:</c>), so that every key of the conversation finds them. A line is final when
+/// it is added. What it does with each kind of line is settled by the recordings in tests/fixtures/streams, which
+/// <c>StreamModelTests</c> replay; their page says what the recordings showed. Single threaded: call everything from
+/// one thread.
 /// </summary>
-public sealed class StreamModel : ClaudeModel
+public sealed class StreamModel : LineStore
 {
     /// <summary>A message the window sent, with its block: placed at once when Claude was idle, else when its line comes back; gone from the list once it has come back.</summary>
     private sealed class Sent(string text, List<Line> block)
@@ -87,9 +87,19 @@ public sealed class StreamModel : ClaudeModel
     /// </summary>
     public void WorksIn(string? folder) => _folder = string.IsNullOrEmpty(folder) ? string.Empty : folder.TrimEnd('\\', '/') + "\\";
 
-    public override bool PromptPending { get; protected set; }
+    public StreamModel()
+        : base(0, 0)
+    {
+    }
 
-    public override Question? PendingQuestion { get; protected set; }
+    /// <summary>Claude waits for an answer of the user's: a question the relay passed on, or the user's own words after Other.</summary>
+    public bool PromptPending { get; private set; }
+
+    /// <summary>The question Claude waits on, with its answers; null while it waits on none, or on the user's own words.</summary>
+    public Question? PendingQuestion { get; private set; }
+
+    /// <summary>The row that asks for the user's own words, as Claude Code's screen writes it (<see cref="ClaudeCodeTexts.TextPromptFor"/>); null while none are awaited.</summary>
+    public string? TextPrompt { get; private set; }
 
     /// <summary>
     /// Claude works: from a message written while it was idle, or a start line, until an end line that leaves no
@@ -97,19 +107,19 @@ public sealed class StreamModel : ClaudeModel
     /// message written while a reply was being written starts a turn of its own after an end line that counts none
     /// (the fixture while-writing).
     /// </summary>
-    public override bool Working { get; protected set; }
+    public bool Working { get; private set; }
 
     /// <summary>The messages written while Claude worked whose block is not yet in the conversation.</summary>
-    public override int QueuedMessages { get; protected set; }
+    public int QueuedMessages { get; private set; }
 
-    public override string? Mode { get; protected set; }
+    /// <summary>The permission mode in force, in the words Claude Code's screen has for it; null until a line has named one.</summary>
+    public string? Mode { get; private set; }
 
-    public override string? Background { get; protected set; }
+    /// <summary>The background work in words, "1 shell" or "1 shell, 2 agents"; null when none runs.</summary>
+    public string? Background { get; private set; }
 
-    public override IReadOnlyList<BackgroundAgent> BackgroundAgents { get; protected set; } = [];
-
-    /// <summary>Dynamic workflows are not told apart in the stream's list of background work yet: none.</summary>
-    public override IReadOnlyList<BackgroundWorkflow> BackgroundWorkflows { get; protected set; } = [];
+    /// <summary>The agents that run in the background, each with its type and description; empty when none runs.</summary>
+    public IReadOnlyList<BackgroundAgent> BackgroundAgents { get; private set; } = [];
 
     /// <summary>The permission mode in force by Claude Code's own name (<see cref="Mode"/> has the screen's words for it); empty while not known. What the window's mode key counts on from (<see cref="ClaudeCodeStream.NextMode"/>).</summary>
     public string ModeName { get; private set; } = string.Empty;
@@ -190,12 +200,12 @@ public sealed class StreamModel : ClaudeModel
         return end < 0 ? trimmed : trimmed[..end];
     }
 
-    /// <summary>Whether a typed text is Claude Code's sign-in command, which over the stream opens the notice that offers the screen (SM-6.2; the second look at 07535342, L1).</summary>
+    /// <summary>Whether a typed text is Claude Code's sign-in command, which the window answers with its own question to sign in (SM-6.2; the second look at 07535342, L1).</summary>
     public static bool IsSignIn(string text) => SlashCommands.Find(text)?.Name == ClaudeCodeTexts.LoginCommandName;
 
     /// <summary>
     /// Claude Code's error asks the user to sign in (SM-6.2; an error text of the service's, or a failed turn's end, that
-    /// names its sign-in command): signing in is done with the screen. Raised once for a turn.
+    /// names its sign-in command): the window asks whether to sign in. Raised once for a turn.
     /// </summary>
     public event Action? SignInAsked;
 
@@ -205,8 +215,8 @@ public sealed class StreamModel : ClaudeModel
     /// <summary>The first request waited its limit unanswered while the process ran: Claude Code is up without a mode named.</summary>
     private bool _upUnnamed;
 
-    /// <summary>Up when a mode is named, or when the first request went unanswered for its limit (SM-4.10): a Claude Code that does not answer it is ready before its first turn.</summary>
-    public override bool Up => Mode is not null || _upUnnamed;
+    /// <summary>Claude Code is up and takes messages, what the window's Ready waits for: a mode is named, or the first request went unanswered for its limit (SM-4.10), since a Claude Code that does not answer it is ready before its first turn.</summary>
+    public bool Up => Mode is not null || _upUnnamed;
 
     /// <summary>
     /// The first request has waited its limit and no answer came, while the process runs: Claude Code is taken to be
@@ -246,8 +256,7 @@ public sealed class StreamModel : ClaudeModel
     /// <summary>
     /// The older conversation of a session taken up again (docs/axClaude/stream-mode.md SM-8.2): the stream writes
     /// nothing of it (measured), so the window reads the session's file and hands its entries here before the new
-    /// run's first line, and they become the lines the screen shows of a resumed conversation once Claude is ready
-    /// (SessionModel.MarkReplayedExchanges): each message the user wrote as its <c>you:</c> line under
+    /// run's first line, and they become these lines: each message the user wrote as its <c>you:</c> line under
     /// <c># Input n from previous session</c>, and before the first reply line after it a blank line,
     /// <c># Output n from previous session Reply from Claude</c> and a blank line, n counted from 1 apart from the
     /// live exchanges, which go on counting from 1; a reply's text as its <c>claude:</c> lines, made plain as a live
@@ -255,8 +264,7 @@ public sealed class StreamModel : ClaudeModel
     /// call's input), turned into <c>tool error:</c> when its result failed; an interrupt and a compaction as a line
     /// of the app's. Passed over: what Claude Code wrote in the user's place (commands, notes, a turn it began
     /// itself), a subagent's entries, thinking, the queue, a question of Claude's own. Every line is final and none
-    /// is a reply of this run: the window says nothing of them, as of the screen's redrawn conversation. Returns how
-    /// many lines were added.
+    /// is a reply of this run: the window says nothing of them. Returns how many lines were added.
     /// </summary>
     public int ShowOlder(IReadOnlyList<RecordEntry> entries)
     {
@@ -332,10 +340,10 @@ public sealed class StreamModel : ClaudeModel
     /// <summary>The view holds a conversation, older or of this window: a message, a command's echo or a reply. An older conversation is shown only into a view that holds none, so that a restart never shows it twice.</summary>
     public bool HoldsConversation => _lines.Any(line => line.Kind is LineKind.InputMarker or LineKind.UserEcho or LineKind.ClaudeReply);
 
-    /// <summary>The words of a marker of the older conversation, as the screen's model writes them for a replayed one.</summary>
+    /// <summary>The words of a marker of the older conversation.</summary>
     private const string PreviousSession = "from previous session";
 
-    /// <summary>The output marker of an older exchange, before its first reply line, with a blank line on each side, as the screen's model inserts it.</summary>
+    /// <summary>The output marker of an older exchange, before its first reply line, with a blank line on each side.</summary>
     private void OutputMarker(int exchange, ref bool due)
     {
         if (!due)
@@ -349,9 +357,11 @@ public sealed class StreamModel : ClaudeModel
         _lines.AddRange([Final(LineKind.UserMessage, string.Empty), marker, Final(LineKind.UserMessage, string.Empty)]);
     }
 
-    public override event Action? ResponseStarted;
+    /// <summary>Claude began its reply to the message sent last.</summary>
+    public event Action? ResponseStarted;
 
-    public override event Action<string>? Announcement;
+    /// <summary>Claude Code said something of its own, with its words: a change of mode, the conversation emptied or compacted, an interrupt.</summary>
+    public event Action<string>? Announcement;
 
     /// <summary>A turn began that no message of the window's started: Claude Code goes on by itself, after work in the background ended (SPEC.md FR-7.3b).</summary>
     public event Action? TurnSelfStarted;
@@ -363,7 +373,7 @@ public sealed class StreamModel : ClaudeModel
     /// <summary>Said, and written as a line of the app's, when a turn ends by the user's interrupt.</summary>
     public const string InterruptedWords = "Interrupted";
 
-    /// <summary>The words of the screen's model for a conversation emptied by /clear, so that both sources say the same.</summary>
+    /// <summary>Said, and written as a line of the app's, when Claude Code empties its conversation (/clear).</summary>
     public const string ClearedWords = "Conversation cleared";
     private const string ClearedLine = "Conversation cleared by /clear; the previous one stays on disk, and /resume brings it back";
 
@@ -490,13 +500,13 @@ public sealed class StreamModel : ClaudeModel
     }
 
     /// <summary>
-    /// Records that the user sent a message, as the screen's model does (SPEC.md FR-4.1, FR-4.7): while Claude is idle
+    /// Records that the user sent a message (SPEC.md FR-4.1, FR-4.7): while Claude is idle
     /// its exchange block goes into the conversation at once; while Claude works it is held and goes in when the
     /// message's line comes back, which is when Claude takes it up, so that the message and its reply arrive
     /// together. A slash command gets no block: its line is the echo Claude Code's screen prints, <c>you: /model</c>.
     /// False when no block applies (empty text, a slash command, an answer to a waiting question).
     /// </summary>
-    public override bool Send(string text, bool evenWhilePrompting = false)
+    public bool Send(string text, bool evenWhilePrompting = false)
     {
         var trimmed = text.Trim();
         if (trimmed.Length == 0)
@@ -533,8 +543,29 @@ public sealed class StreamModel : ClaudeModel
         return true;
     }
 
-    /// <summary>Claude waits for the user's own words, after Other was chosen on one of its questions (<see cref="AskWords"/>): the one thing of a screen's this model also has.</summary>
-    public override bool AwaitsText => TextPrompt is not null;
+    /// <summary>
+    /// The exchange block of a sent message (SPEC.md FR-4.1): the input marker, the message's lines, a blank line, the
+    /// output marker and a blank line, with the next number and, when asked for, the time. Both markers are level 1
+    /// headings, so that the heading keys stop at every exchange; Claude's own headings are level 2 and deeper.
+    /// </summary>
+    private List<Line> ExchangeBlock(string message)
+    {
+        ExchangeCount++;
+        var stamp = TimeStamps ? $" ({Clock():HH:mm})" : string.Empty;
+        var block = new List<Line> { NewLine(LineKind.InputMarker, $"# Input {ExchangeCount}{stamp}", 1) };
+        foreach (var messageLine in message.Replace("\r\n", "\n").Split('\n'))
+        {
+            block.Add(NewLine(LineKind.UserMessage, messageLine.TrimEnd()));
+        }
+
+        block.Add(NewLine(LineKind.UserMessage, string.Empty));
+        block.Add(NewLine(LineKind.OutputMarker, $"# Output {ExchangeCount} Reply from Claude{stamp}", 1));
+        block.Add(NewLine(LineKind.UserMessage, string.Empty));
+        return block;
+    }
+
+    /// <summary>Claude waits for the user's own words, after Other was chosen on one of its questions (<see cref="AskWords"/>).</summary>
+    public bool AwaitsText => TextPrompt is not null;
 
     /// <summary>
     /// The number of what waits now: the next number with every <see cref="Ask"/> and <see cref="AskWords"/>, so that
@@ -543,12 +574,12 @@ public sealed class StreamModel : ClaudeModel
     /// number still waits (<see cref="StillAsks"/>): the next request is here at once, while the control of the one
     /// before it stays in the window for a moment (the review of 2026-11-27).
     /// </summary>
-    public override int Asked => _asked;
+    public int Asked => _asked;
 
     private int _asked;
 
     /// <summary>Whether what was asked under this number still waits: nothing else was asked since, and it was not answered or taken back.</summary>
-    public override bool StillAsks(int asked) => PromptPending && asked == _asked;
+    public bool StillAsks(int asked) => PromptPending && asked == _asked;
 
     /// <summary>The relay passed on a question: Claude waits on it until <see cref="Answered"/>.</summary>
     public void Ask(Question question)
@@ -588,7 +619,7 @@ public sealed class StreamModel : ClaudeModel
         RaiseChanged();
     }
 
-    /// <summary>A line of the app's own, at the end of the conversation: a stream has no live rows to keep it above.</summary>
+    /// <summary>A line of the app's own, at the end of the conversation.</summary>
     public override void AddSystemLine(string text)
     {
         _lines.Add(Final(LineKind.System, "System: " + text));
@@ -596,7 +627,7 @@ public sealed class StreamModel : ClaudeModel
     }
 
     /// <summary>Records the question Claude waits on as the line <c>Question: title</c>, once, found again with q (SPEC.md D33).</summary>
-    public override void MarkQuestion()
+    public void MarkQuestion()
     {
         if (PendingQuestion is not { } question)
         {
@@ -624,7 +655,7 @@ public sealed class StreamModel : ClaudeModel
     }
 
     /// <summary>Empties the conversation for a new session: every line goes, the messages held with them, and the blocks and bookmarks count from 1 again.</summary>
-    public override void Clear()
+    public void Clear()
     {
         _lines.Clear();
         _sent.Clear();
@@ -638,7 +669,7 @@ public sealed class StreamModel : ClaudeModel
     /// goes into the conversation here, at the end of that run, so that what was sent is on record with no reply
     /// after it; what was known of the old run is forgotten.
     /// </summary>
-    public override void ResetScreen()
+    public void NewRun()
     {
         foreach (var sent in _sent)
         {
@@ -649,7 +680,7 @@ public sealed class StreamModel : ClaudeModel
         ForgetRun();
     }
 
-    /// <summary>A stream has no frames: nothing to complete but to say that the lines may have changed.</summary>
+    /// <summary>No frames: nothing to complete but to say that the lines may have changed.</summary>
     protected override void CompleteFrame() => RaiseChanged();
 
     private void ForgetRun()
@@ -860,8 +891,7 @@ public sealed class StreamModel : ClaudeModel
                 return true;
 
             case ClaudeCodeStream.ClearedNote:
-                // Claude Code emptied its conversation (/clear) and goes on: the window's is emptied with it, as the
-                // screen's model does, and says so with the same line and the same words.
+                // Claude Code emptied its conversation (/clear) and goes on: the window's is emptied with it, and says so.
                 _lines.Clear();
                 _sent.Clear();
                 _calls.Clear();
@@ -1040,11 +1070,10 @@ public sealed class StreamModel : ClaudeModel
         return clean ? text : string.Concat(text.Where(c => !char.IsControl(c) || c == '\t'));
     }
 
-    /// <summary>A line that is final as it is added: no row of a screen will rewrite it.</summary>
+    /// <summary>A line that is final as it is added.</summary>
     private Line Final(LineKind kind, string text)
     {
-        // What the screen's parser never let through, the stream brings as it is: a control character in a reply, a
-        // tool's subject or a failed result's first line. A text box ends its text at a character of code 0, and the
+        // The stream brings control characters as they are: in a reply, a tool's subject or a failed result's first line. A text box ends its text at a character of code 0, and the
         // view would then put its whole text in again at every update; they are dropped here, the one place a line
         // of the stream is made (the 2026-11-21 audit). A tab stays.
         var line = NewLine(kind, Printable(text));

@@ -4,8 +4,8 @@ using AxClaude.Core.Transcript;
 namespace AxClaude.Tests;
 
 /// <summary>
-/// The rules of the signals for work in the background (SPEC.md FR-7.10): the one number from the mode line's counts
-/// and the panel's agents, the status bar's words, the sound of a change, the lines said when asked for, and the
+/// The rules of the signals for work in the background (SPEC.md FR-7.10): the one number from the words of what runs
+/// and the agents named, the status bar's words, the sound of a change, the lines said when asked for, and the
 /// answer on demand.
 /// </summary>
 public class BackgroundWorkTests
@@ -16,66 +16,35 @@ public class BackgroundWorkTests
 
     [Theory]
     // Nothing anywhere.
-    [InlineData(null, 0, 0, 0, 0, 0, 0)]
-    // Shells are counted on the mode line alone.
-    [InlineData("1 shell", 0, 0, 1, 0, 0, 0)]
-    [InlineData("3 shells", 0, 0, 3, 0, 0, 0)]
-    // Agents shown by the panel, the mode line only saying that there is something to manage.
-    [InlineData("see /tasks", 2, 0, 0, 2, 0, 0)]
-    [InlineData(null, 2, 0, 0, 2, 0, 0)]
-    // The waiting row knows of more agents than the rows show, or of fewer: the larger number.
-    [InlineData("see /tasks", 1, 2, 0, 2, 0, 0)]
-    [InlineData("see /tasks", 2, 1, 0, 2, 0, 0)]
-    [InlineData(null, 0, 2, 0, 2, 0, 0)]
+    [InlineData(null, 0, 0, 0, 0, 0)]
+    // Shells are counted by the words alone.
+    [InlineData("1 shell", 0, 1, 0, 0, 0)]
+    [InlineData("3 shells", 0, 3, 0, 0, 0)]
+    // Agents named, the words only saying that there is something to manage.
+    [InlineData("see /tasks", 2, 0, 2, 0, 0)]
+    [InlineData(null, 2, 0, 2, 0, 0)]
     // A shell and agents: added.
-    [InlineData("1 shell", 2, 2, 1, 2, 0, 0)]
-    // The mode line counts the agents itself: the same agents as the panel's, never added to them.
-    [InlineData("1 shell, 2 agents", 2, 2, 1, 2, 0, 0)]
-    [InlineData("1 shell, 2 agents", 0, 0, 1, 2, 0, 0)]
-    [InlineData("1 shell, 2 agents", 3, 0, 1, 3, 0, 0)]
-    [InlineData("2 local agents", 1, 0, 0, 2, 0, 0)]
+    [InlineData("1 shell", 2, 1, 2, 0, 0)]
+    // The words count the agents themselves: the same agents as those named, never added to them.
+    [InlineData("1 shell, 2 agents", 2, 1, 2, 0, 0)]
+    [InlineData("1 shell, 2 agents", 0, 1, 2, 0, 0)]
+    [InlineData("1 shell, 2 agents", 3, 1, 3, 0, 0)]
+    [InlineData("2 local agents", 1, 0, 2, 0, 0)]
     // A kind under another word is its own.
-    [InlineData("1 shell, 1 monitor", 1, 0, 1, 1, 1, 0)]
+    [InlineData("1 shell, 1 monitor", 1, 1, 1, 1, 0)]
     // Background work shown and nothing counted: one thing, uncounted.
-    [InlineData("see /tasks", 0, 0, 0, 0, 0, 1)]
-    public void The_one_number_adds_shells_to_agents_and_never_counts_an_agent_twice(string? modeLine, int shown, int awaited, int shells, int agents, int other, int uncounted)
+    [InlineData("see /tasks", 0, 0, 0, 0, 1)]
+    public void The_one_number_adds_shells_to_agents_and_never_counts_an_agent_twice(string? counts, int shown, int shells, int agents, int other, int uncounted)
     {
-        var count = BackgroundWork.Count(modeLine, shown, awaited);
+        var count = BackgroundWork.Count(counts, shown);
         Assert.Equal(new BackgroundCount(shells, agents, other, uncounted), count);
         Assert.Equal(shells + agents + other + uncounted, count.Total);
-    }
-
-    [Theory]
-    // A workflow's live row: one workflow.
-    [InlineData(null, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0)]
-    // Its row and the waiting row count the same workflow: never added; the waiting row alone counts it too.
-    [InlineData(null, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0)]
-    [InlineData(null, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0)]
-    [InlineData(null, 0, 0, 1, 2, 0, 0, 0, 2, 0, 0)]
-    // A mode line that only says there is something to manage: the workflow is counted, nothing is uncounted.
-    [InlineData("see /tasks", 0, 0, 1, 1, 0, 0, 0, 1, 0, 0)]
-    // A workflow and an agent and a shell: each kind once.
-    [InlineData("1 shell", 1, 1, 1, 1, 0, 1, 1, 1, 0, 0)]
-    // A mode line that counts workflows itself (assumed, not seen): the same workflows as the row's.
-    [InlineData("1 workflow", 0, 0, 1, 0, 0, 0, 0, 1, 0, 0)]
-    // A progress row of a kind not known: one thing; with a kind the mode line counts under another word, the larger.
-    [InlineData(null, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0)]
-    [InlineData("1 monitor", 0, 0, 0, 0, 1, 0, 0, 0, 1, 0)]
-    [InlineData("2 monitors", 0, 0, 0, 0, 1, 0, 0, 0, 2, 0)]
-    [InlineData("see /tasks", 0, 0, 0, 0, 1, 0, 0, 0, 1, 0)]
-    [InlineData(null, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0)]
-    public void Workflows_and_rows_of_kinds_not_known_are_counted_once(string? modeLine, int agentsShown, int agentsAwaited, int workflowsShown,
-        int workflowsAwaited, int unknown, int shells, int agents, int workflows, int other, int uncounted)
-    {
-        var count = BackgroundWork.Count(modeLine, agentsShown, agentsAwaited, workflowsShown, workflowsAwaited, unknown);
-        Assert.Equal(new BackgroundCount(shells, agents, other, uncounted, workflows), count);
-        Assert.Equal(shells + agents + workflows + other + uncounted, count.Total);
     }
 
     [Fact]
     public void Nothing_running_is_the_same_object_so_a_frame_costs_nothing()
     {
-        Assert.Same(BackgroundCount.None, BackgroundWork.Count(null, 0, 0));
+        Assert.Same(BackgroundCount.None, BackgroundWork.Count(null, 0));
     }
 
     [Fact]
@@ -91,67 +60,7 @@ public class BackgroundWorkTests
         // Only when nothing can be counted.
         Assert.Equal("see /tasks in the background", BackgroundWork.Status(new BackgroundCount(0, 0, 0, 1)));
 
-        // Dynamic workflows, after the agents and before the other kinds.
-        Assert.Equal("1 workflow in the background", BackgroundWork.Status(new BackgroundCount(0, 0, Workflows: 1)));
-        Assert.Equal("2 workflows in the background", BackgroundWork.Status(new BackgroundCount(0, 0, Workflows: 2)));
-        Assert.Equal("2 in the background: 1 agent, 1 workflow", BackgroundWork.Status(new BackgroundCount(0, 1, Workflows: 1)));
-        Assert.Equal("4 in the background: 1 shell, 1 agent, 1 workflow, 1 other task", BackgroundWork.Status(new BackgroundCount(1, 1, 1, Workflows: 1)));
-        // A progress row of a kind not known, alone.
         Assert.Equal("1 other task in the background", BackgroundWork.Status(new BackgroundCount(0, 0, 1)));
-    }
-
-    private static readonly BackgroundWorkflow Design = new("axkit-design-map-and-verify", 88, 8, 9, "20m18s");
-    private static readonly BackgroundWorkflow Nightly = new("nightly", 5, 1, 20, "2m");
-
-    [Fact]
-    public void A_workflow_is_said_with_how_far_it_is_and_named_as_it_starts_and_ends()
-    {
-        var one = new BackgroundCount(0, 0, Workflows: 1);
-        Assert.Equal("1 workflow in the background. Workflow axkit-design-map-and-verify: 88 percent, 8 of 9 done, 20m18s",
-            BackgroundWork.Said(one, [], [Design]));
-        Assert.Equal("2 in the background: 1 agent, 1 workflow. general-purpose: Checking callers. Workflow axkit-design-map-and-verify: 88 percent, 8 of 9 done, 20m18s",
-            BackgroundWork.Said(new BackgroundCount(0, 1, Workflows: 1), [Callers], [Design]));
-        Assert.Equal("2 workflows in the background. Workflow axkit-design-map-and-verify: 88 percent, 8 of 9 done, 20m18s. 1 more workflow, not named",
-            BackgroundWork.Said(new BackgroundCount(0, 0, Workflows: 2), [], [Design]));
-        // The waiting row alone, the row gone: the number.
-        Assert.Equal("1 workflow in the background", BackgroundWork.Said(one, [], []));
-        // A progress row of a kind not known: counted, not named.
-        Assert.Equal("1 other task in the background", BackgroundWork.Said(new BackgroundCount(0, 0, 1), [], []));
-
-        // The words of a change, when asked for.
-        var started = new BackgroundWorkflowChanges([Design], []);
-        var finished = new BackgroundWorkflowChanges([], [Design]);
-        Assert.Equal(["Workflow axkit-design-map-and-verify started"], BackgroundWork.ChangeLines(BackgroundCount.None, one, BackgroundAgentChanges.None, started));
-        Assert.Equal(["Workflow axkit-design-map-and-verify finished"], BackgroundWork.ChangeLines(one, BackgroundCount.None, BackgroundAgentChanges.None, finished));
-        Assert.Equal(["general-purpose started: Checking callers", "Workflow axkit-design-map-and-verify started"],
-            BackgroundWork.ChangeLines(BackgroundCount.None, new BackgroundCount(0, 1, Workflows: 1), new BackgroundAgentChanges([Callers], []), started));
-        // A redraw at another percent is no change; a workflow counted and not named is counted.
-        Assert.Empty(BackgroundWork.ChangeLines(one, one, BackgroundAgentChanges.None, BackgroundWorkflowChanges.None));
-        Assert.Equal(["1 workflow started"], BackgroundWork.ChangeLines(BackgroundCount.None, one, BackgroundAgentChanges.None));
-        Assert.Equal(["1 other task started"], BackgroundWork.ChangeLines(BackgroundCount.None, new BackgroundCount(0, 0, 1), BackgroundAgentChanges.None));
-
-        // The sounds: a rise, a fall, and one workflow taking another's place.
-        Assert.Equal(BackgroundSound.Start, BackgroundWork.Sound(BackgroundCount.None, one, BackgroundAgentChanges.None, started));
-        Assert.Equal(BackgroundSound.Finish, BackgroundWork.Sound(one, BackgroundCount.None, BackgroundAgentChanges.None, finished));
-        Assert.Equal(BackgroundSound.None, BackgroundWork.Sound(one, one, BackgroundAgentChanges.None, BackgroundWorkflowChanges.None));
-        Assert.Equal(BackgroundSound.Start, BackgroundWork.Sound(one, one, BackgroundAgentChanges.None, new BackgroundWorkflowChanges([Nightly], [Design])));
-    }
-
-    /// <summary>The model's own texts feed the count: a workflow's row, an agent's row and a shell on the mode line, the rows as Claude Code draws them.</summary>
-    [Fact]
-    public void A_frame_with_a_workflow_an_agent_and_a_shell_counts_three()
-    {
-        var model = new SessionModel(160, 20);
-        const string esc = "\x1b";
-        TestHelpers.Feed(model, $"{esc}[?25l{esc}[2J{esc}[Hclaude: started\r\nWaiting for 1 background agent to finish\r\nauto mode on  ·  1 shell  ·  ↓ to manage\r\n"
-            + "  ◯  general-purpose Checking callers running\r\n   ◯  axkit-design-map-and-verify 88%  8/9 · 20m18s · ↓ 2.5m tokens · ⚠ Large workflow · /workflows to stop\r\n"
-            + $"${esc}[?25h");
-        var count = BackgroundWork.Count(model.Background, model.BackgroundAgents.Count, model.BackgroundAgentsAwaited,
-            model.BackgroundWorkflows.Count, model.BackgroundWorkflowsAwaited, model.BackgroundUnknown);
-        Assert.Equal(new BackgroundCount(1, 1, Workflows: 1), count);
-        Assert.Equal("3 in the background: 1 shell, 1 agent, 1 workflow", BackgroundWork.Status(count));
-        Assert.Equal("3 in the background: 1 shell, 1 agent, 1 workflow. general-purpose: Checking callers. Workflow axkit-design-map-and-verify: 88 percent, 8 of 9 done, 20m18s",
-            BackgroundWork.Said(count, model.BackgroundAgents, model.BackgroundWorkflows));
     }
 
     [Fact]
@@ -403,18 +312,5 @@ public class BackgroundWorkTests
         {
             Directory.Delete(Path.GetDirectoryName(path)!, true);
         }
-    }
-
-    /// <summary>The model's own texts feed the count: the mode line as Claude Code draws it, with a shell and the panel's rows.</summary>
-    [Fact]
-    public void A_frame_with_a_shell_on_the_mode_line_and_two_agents_in_the_panel_counts_three()
-    {
-        var model = new SessionModel(120, 20);
-        const string esc = "\x1b";
-        TestHelpers.Feed(model, $"{esc}[?25l{esc}[2J{esc}[Hclaude: started\r\nWaiting for 2 background agents to finish\r\nauto mode on  ·  1 shell  ·  ↓ to manage\r\n  ◯  general-purpose Checking callers running\r\n  ◯  Explore Reading the spec running\r\n${esc}[?25h");
-        var count = BackgroundWork.Count(model.Background, model.BackgroundAgents.Count, model.BackgroundAgentsAwaited);
-        Assert.Equal(new BackgroundCount(1, 2), count);
-        Assert.Equal("3 in the background: 1 shell, 2 agents", BackgroundWork.Status(count));
-        Assert.Equal("3 in the background: 1 shell, 2 agents. general-purpose: Checking callers. Explore: Reading the spec", BackgroundWork.Said(count, model.BackgroundAgents));
     }
 }

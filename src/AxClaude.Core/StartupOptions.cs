@@ -2,10 +2,11 @@ namespace AxClaude.Core;
 
 /// <summary>
 /// Command line: <c>axKit claude [&lt;folder&gt;] [--project &lt;folder&gt;] [--claude &lt;path&gt;] [--cols N] [--rows N] [--no-ax]
-/// [--record &lt;file.vt&gt;] [--message, --title, --model, --hide-on-close, --hidden, --ai-tools] [-- claude arguments]</c> (the console command <c>axclaude</c> stands for <c>axKit claude</c>;
+/// [--record &lt;file.jsonl&gt;] [--message, --title, --model, --hide-on-close, --hidden, --ai-tools] [-- claude arguments]</c> (the console command <c>axclaude</c> stands for <c>axKit claude</c>;
 /// a folder alone also reaches here, docs/axKit/SPEC.md AX-1). Values not given fall back to the settings file.
 /// <see cref="ClaudeArgs"/> is null when no <c>--</c> was given (the window then uses <c>--continue</c>, FR-9.1) and
-/// empty after a bare <c>--</c>.
+/// empty after a bare <c>--</c>. <see cref="NoAx"/>, <see cref="Columns"/> and <see cref="Rows"/> are the screen's,
+/// parsed and read by nothing since 2026-12-04: their options stay accepted, as <c>--source</c> is.
 /// </summary>
 public sealed record StartupOptions(
     string? Folder,
@@ -68,13 +69,13 @@ public sealed record StartupOptions(
     }
 
     public const string Usage = """
-        Usage: axKit claude [<folder>] [--project <folder>] [--claude <path>] [--cols N] [--rows N] [--no-ax] [--record <file.vt>] [--message <text>] [--title <text>] [--model <name>] [--hide-on-close [--hidden]] [--ai-tools] [-- claude arguments]
+        Usage: axKit claude [<folder>] [--project <folder>] [--claude <path>] [--cols N] [--rows N] [--no-ax] [--record <file.jsonl>] [--message <text>] [--title <text>] [--model <name>] [--hide-on-close [--hidden]] [--ai-tools] [-- claude arguments]
                axclaude ...  the same, as the installed console command
 
           <folder>            the project folder (default: the current folder, or the last one used)
           --claude <path>     claude.exe or claude.cmd to run (default: found on PATH or in the usual install folders)
-          --cols N, --rows N  size of the hidden console Claude writes to (default 240 by 50)
-          --record <file.vt>  record the raw console stream for a bug report
+          --cols N, --rows N  accepted and changes nothing: Claude Code runs over its stream, with no console
+          --record <file.jsonl>  record Claude Code's stream for a bug report: its lines as it wrote them, in that file
           --message <text>    put the text into the message field, not sent (axHelp's screenshot)
           --title <text>      the window's title in place of the folder's (axHelp's conversation, titled axHelp)
           --model <name>      Claude Code's model on every start of Claude in this window (axHelp's own model)

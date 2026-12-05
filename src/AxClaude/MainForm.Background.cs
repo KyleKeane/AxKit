@@ -11,8 +11,7 @@ internal sealed partial class MainForm
     //
     // The rules are AxClaude.Core's BackgroundWork; this file wires them to the model, the sounds and the settings.
     // What the model shows is compared with what was last signalled only after it has stood still for a moment
-    // (BackgroundSettleMs): Claude Code redraws its panel often, and a frame cut in the middle of a redraw can show
-    // the mode line without the rows. So a redraw is never a sound, and a start or an end is one sound.
+    // (BackgroundSettleMs), so that a start or an end is one sound however many lines tell of it.
 
     /// <summary>How long the background work must look the same before a change of it is signalled.</summary>
     private const int BackgroundSettleMs = 700;
@@ -28,18 +27,13 @@ internal sealed partial class MainForm
     /// <summary>When the chords play and which (FR-7.10): Core's schedule, with the shared random numbers.</summary>
     private readonly BackgroundChords _backgroundChords = new(AxKit.Core.Audio.AmbientSounds.ChordNames.Count, Random.Shared.Next);
 
-    /// <summary>What the model showed at the last frame, by which a frame that changes nothing costs a few comparisons.</summary>
+    /// <summary>What the model showed at the last change, by which a change that leaves the background work as it was costs a few comparisons.</summary>
     private string? _backgroundSeenText;
     private IReadOnlyList<BackgroundAgent> _backgroundSeenAgents = [];
-    private int _backgroundSeenAwaited;
-    private IReadOnlyList<BackgroundWorkflow> _backgroundSeenWorkflows = [];
-    private int _backgroundSeenWorkflowsAwaited;
-    private int _backgroundSeenUnknown;
 
     /// <summary>What was last signalled: the sounds and the words are for the change from this.</summary>
     private BackgroundCount _backgroundHeard = BackgroundCount.None;
     private IReadOnlyList<BackgroundAgent> _backgroundAgentsHeard = [];
-    private IReadOnlyList<BackgroundWorkflow> _backgroundWorkflowsHeard = [];
 
     private ChoiceItems<int>? _pauseItems;
 
@@ -54,29 +48,20 @@ internal sealed partial class MainForm
         _backgroundChordTimer.Tick += (_, _) => PlayBackgroundChord();
     }
 
-    /// <summary>The number now (FR-7.10): the agents and workflows shown or awaited, the rows of kinds not known and what the mode line counts; nothing while Claude is stopped.</summary>
+    /// <summary>The number now (FR-7.10): the agents named and what the words count; nothing while Claude is stopped.</summary>
     private BackgroundCount BackgroundNow =>
-        ProcessRunning
-            ? BackgroundWork.Count(_model.Background, _model.BackgroundAgents.Count, _model.BackgroundAgentsAwaited,
-                workflowsShown: _model.BackgroundWorkflows.Count, workflowsAwaited: _model.BackgroundWorkflowsAwaited, unknownShown: _model.BackgroundUnknown)
-            : BackgroundCount.None;
+        ProcessRunning ? BackgroundWork.Count(_model.Background, _model.BackgroundAgents.Count) : BackgroundCount.None;
 
-    /// <summary>Every frame: when what the model shows of the background work differs from the frame before, the settle starts again.</summary>
+    /// <summary>At every change of the model: when what it shows of the background work differs from the last, the settle starts again.</summary>
     private void WatchBackground()
     {
-        if (ReferenceEquals(_backgroundSeenAgents, _model.BackgroundAgents) && _backgroundSeenAwaited == _model.BackgroundAgentsAwaited
-            && ReferenceEquals(_backgroundSeenWorkflows, _model.BackgroundWorkflows) && _backgroundSeenWorkflowsAwaited == _model.BackgroundWorkflowsAwaited
-            && _backgroundSeenUnknown == _model.BackgroundUnknown && string.Equals(_backgroundSeenText, _model.Background, StringComparison.Ordinal))
+        if (ReferenceEquals(_backgroundSeenAgents, _model.BackgroundAgents) && string.Equals(_backgroundSeenText, _model.Background, StringComparison.Ordinal))
         {
             return;
         }
 
         _backgroundSeenText = _model.Background;
         _backgroundSeenAgents = _model.BackgroundAgents;
-        _backgroundSeenAwaited = _model.BackgroundAgentsAwaited;
-        _backgroundSeenWorkflows = _model.BackgroundWorkflows;
-        _backgroundSeenWorkflowsAwaited = _model.BackgroundWorkflowsAwaited;
-        _backgroundSeenUnknown = _model.BackgroundUnknown;
         _backgroundSettle.Stop();
         _backgroundSettle.Start();
     }
@@ -86,14 +71,11 @@ internal sealed partial class MainForm
     {
         var now = BackgroundNow;
         var agents = ProcessRunning ? _model.BackgroundAgents : [];
-        var workflows = ProcessRunning ? _model.BackgroundWorkflows : [];
         var changes = AgentPanel.Changes(_backgroundAgentsHeard, agents);
-        var workflowChanges = AgentPanel.WorkflowChanges(_backgroundWorkflowsHeard, workflows);
-        var sound = BackgroundWork.Sound(_backgroundHeard, now, changes, workflowChanges);
+        var sound = BackgroundWork.Sound(_backgroundHeard, now, changes);
         var before = _backgroundHeard;
         _backgroundHeard = now;
         _backgroundAgentsHeard = agents;
-        _backgroundWorkflowsHeard = workflows;
         if (sound != BackgroundSound.None)
         {
             if (_settings.SoundOnBackgroundWork)
@@ -108,7 +90,7 @@ internal sealed partial class MainForm
                 }
             }
 
-            if (_settings.SayBackgroundWork && BackgroundWork.ChangeLines(before, now, changes, workflowChanges) is { Count: > 0 } lines)
+            if (_settings.SayBackgroundWork && BackgroundWork.ChangeLines(before, now, changes) is { Count: > 0 } lines)
             {
                 // Never interrupting: behind a reply being read, joined to what the window says at the same moment (AX-7.3).
                 Announce(string.Join(". ", lines), false);
@@ -125,7 +107,6 @@ internal sealed partial class MainForm
         _backgroundChordTimer.Stop();
         _backgroundHeard = BackgroundCount.None;
         _backgroundAgentsHeard = [];
-        _backgroundWorkflowsHeard = [];
     }
 
     /// <summary>
@@ -171,14 +152,14 @@ internal sealed partial class MainForm
         }
     }
 
-    /// <summary>Actions, What runs in the background (<see cref="AxClaudeKeys.BackgroundWork"/>, F8): the number, each agent's type and description, each workflow's progress, on demand.</summary>
+    /// <summary>Actions, What runs in the background (<see cref="AxClaudeKeys.BackgroundWork"/>, F8): the number, each agent's type and description, on demand.</summary>
     private void SayBackgroundWork() => Announce(BackgroundWorkWords, true);
 
     /// <summary>The chords have something to play, for the words of the music key (Ctrl+M): work runs in the background and their own switch is on.</summary>
     protected override bool LoopRuns => _settings.BackgroundPulse && _backgroundHeard.Total > 0 && ProcessRunning;
 
     /// <summary>What F8 says, also what a typed /tasks keeps in the conversation over the stream.</summary>
-    private string BackgroundWorkWords => BackgroundWork.Said(BackgroundNow, ProcessRunning ? _model.BackgroundAgents : [], ProcessRunning ? _model.BackgroundWorkflows : []);
+    private string BackgroundWorkWords => BackgroundWork.Said(BackgroundNow, ProcessRunning ? _model.BackgroundAgents : []);
 
     /// <summary>
     /// Options, Background work (FR-7.10): the two sounds, the words, and the pause between the recurring chords.

@@ -19,7 +19,6 @@ public sealed partial class HandKeyTests
         ["src/AxAutomate/HelpText.cs"] = 1,
         ["src/AxCalc/HelpText.cs"] = 3,
         ["src/AxClaude.Core/StartupOptions.cs"] = 1,
-        ["src/AxClaude.Core/Transcript/SessionModel.cs"] = 1,
         ["src/AxClaude/HelpText.cs"] = 23,
         ["src/AxClaude/MainForm.NewSession.cs"] = 1,
         ["src/AxClaude/MainForm.PutAway.cs"] = 1,

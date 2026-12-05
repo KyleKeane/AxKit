@@ -57,8 +57,6 @@ public class ClaudeLauncherTests
             var env = ClaudeLauncher.BuildEnvironment(askPipe: mine);
             Assert.Equal(mine, env[variable]);
             Assert.Single(env.Keys, key => key.Equals(variable, StringComparison.OrdinalIgnoreCase));
-            // The rest is as without it.
-            Assert.Equal("xterm-256color", env["TERM"]);
         }
         finally
         {

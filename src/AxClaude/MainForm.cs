@@ -25,14 +25,7 @@ internal sealed partial class MainForm : ConsoleForm
     private readonly AppSettings _settings;
 
     /// <summary>What the window reads of Claude Code (docs/axClaude/stream-mode.md SM-3.1): the conversation's lines and the facts, by one class.</summary>
-    private readonly ClaudeModel _model;
-
-    /// <summary>
-    /// The same object as <see cref="_model"/>, as the stream's own model: for the stream source alone
-    /// (<c>MainForm.Stream.cs</c>), the lines it hands the model and what it asks of it beyond the base class. Never
-    /// asked by the window's own logic.
-    /// </summary>
-    private readonly StreamModel? _streamModel;
+    private readonly StreamModel _model;
 
     /// <summary>The settle after which what Claude waits on is acted on (FR-7.2, D33): started by the bell and by a change of what waits; <see cref="OnFrameSettled"/> on its tick.</summary>
     private readonly System.Windows.Forms.Timer _attention = new() { Interval = SettleMs };
@@ -57,7 +50,7 @@ internal sealed partial class MainForm : ConsoleForm
 
     private string? _folder;
 
-    /// <summary>The bell rang (FR-7.2): "Done" or "Claude asks" once the settle is over.</summary>
+    /// <summary>The bell rang (FR-7.2): "Done" once the settle is over, unless a question waits.</summary>
     private bool _bellPending;
 
     /// <summary>
@@ -90,15 +83,14 @@ internal sealed partial class MainForm : ConsoleForm
     {
     }
 
-    /// <summary>The model is made first so that the base and this class both hold it: the base as a LineStore, this class as Claude's, and the stream source's code as its own.</summary>
-    private MainForm(StartupOptions options, AppSettings settings, string? settingsError, ClaudeModel model)
+    /// <summary>The model is made first so that the base and this class both hold it: the base as a LineStore, this class as Claude's.</summary>
+    private MainForm(StartupOptions options, AppSettings settings, string? settingsError, StreamModel model)
         : base("axClaude", settings, AppSettings.DefaultPath, settingsError, model, AxClaudeKeys.Transcript, "Conversation", "Message to Claude")
     {
         _options = options;
         _claudeArgs = options.ClaudeArgs is { } given ? [.. given] : null;
         _settings = settings;
         _model = model;
-        _streamModel = model as StreamModel;
         // FR-8.1: a remembered folder that is never a project (Windows' own, from a start before 2026-11-09) is not taken.
         // Bundle AX-9.5a: the remembered folder is looked at only on a drive of this computer.
         string? notOpened = null;
@@ -317,14 +309,13 @@ internal sealed partial class MainForm : ConsoleForm
     protected override string UpdateRestartText =>
         "closes axClaude, installs it and starts it again on the same folder; the conversation is picked up again if one is open";
 
-    /// <summary>FR-13.3: the program, Claude, the folder, the console size and the state, after the base's version line and before its paths.</summary>
+    /// <summary>FR-13.3: the program, Claude, the folder and the state, after the base's version line and before its paths.</summary>
     protected override IEnumerable<string> DiagnosticsLines =>
     [
         $"Program: {Environment.ProcessPath ?? "(unknown)"} (process {Environment.ProcessId})",
         $"Claude: {ClaudeCodeProgram.Find(_options.ClaudePath ?? _settings.ClaudePath) ?? "(not found)"}",
         $"Claude Code version: {_claudeVersion ?? "(not asked)"}",
         $"Project folder: {_folder ?? "(none)"}",
-        $"Console size: {_model.Columns}x{_model.Rows}",
         $"Claude state: {StateLabel.Text}",
         // The stream's numbers (stream-mode.md SM-9.4): numbers and fixed words only.
         .. StreamDiagnostics(),

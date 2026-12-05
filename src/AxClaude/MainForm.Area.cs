@@ -12,8 +12,7 @@ internal sealed partial class MainForm
     //
     // The state is one record, _wait: what the window did about what Claude waits on. OnFrameSettled
     // (MainForm.Model.cs), 400 ms after what waits last changed, compares it with what the model says Claude waits
-    // on and does one thing: shows the wait in the area, replaces what the area shows, closes the area, or announces
-    // "Claude asks". One stamp, _userActedAt, says whether what Claude shows is the user's doing. The timings of the
+    // on and does one thing: shows the wait in the area, replaces what the area shows, or closes the area. One stamp, _userActedAt, says whether what Claude shows is the user's doing. The timings of the
     // flow are the constants here. (Sixteen fields and three timers until 2026-10-23.)
 
     /// <summary>What waits must settle for before it is acted on (FR-7.2): a question can be followed by another at once.</summary>
@@ -46,10 +45,10 @@ internal sealed partial class MainForm
 
     /// <summary>
     /// What the window did about what Claude waits on (D33): the signature of the question or the field for the
-    /// user's own words; whether the control area shows it (false: "Claude asks" was announced); the text the read
-    /// again key speaks while it is shown; and <see cref="Stale"/> once an answer went back, so that what is asked
-    /// next is shown and said afresh even when it reads the same. <see cref="Asked"/> is the model's number of what
-    /// waited when it was shown (<see cref="ClaudeModel.Asked"/>).
+    /// user's own words; whether the control area shows it (false until <see cref="ShowInArea"/> has); the text the
+    /// read again key speaks while it is shown; and <see cref="Stale"/> once an answer went back, so that what is
+    /// asked next is shown and said afresh even when it reads the same. <see cref="Asked"/> is the model's number of
+    /// what waited when it was shown (<see cref="StreamModel.Asked"/>).
     /// </summary>
     private sealed record Wait(string Signature, bool Shown, string? Text)
     {
@@ -100,7 +99,7 @@ internal sealed partial class MainForm
     private string NotSentWords() => !_model.PromptPending ? NoLongerAskedWords : QuestionOpensWords;
 
     /// <summary>
-    /// Whether what a control of the area was shown for still waits (<see cref="ClaudeModel.StillAsks"/>); when not,
+    /// Whether what a control of the area was shown for still waits (<see cref="StreamModel.StillAsks"/>); when not,
     /// nothing is sent and the window says so. Every list and field of the area asks this before it hands its answer
     /// on, with the number it was shown for, so that an answer never reaches another question than the one the user
     /// read (bundle rule 11; the review of 2026-11-27): the next request is the model's at once while the area shows
@@ -459,7 +458,7 @@ internal sealed partial class MainForm
     /// </summary>
     private void ShowOwnAnswer(string prompt)
     {
-        var chosen = LineClassifier.TextPromptAnswer(prompt) ?? "an answer that asks for your own words";
+        var chosen = ClaudeCodeTexts.TextPromptAnswer(prompt) ?? "an answer that asks for your own words";
         var asked = _askedQuestion is { } question ? QuestionName(question) : null;
         var name = (asked is null ? string.Empty : asked + Stop(asked)) + $"You chose {chosen}. Your answer";
         // The field answers what waits now and nothing that waits later (StillAsked).

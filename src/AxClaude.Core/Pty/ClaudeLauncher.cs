@@ -104,8 +104,8 @@ public static class ClaudeLauncher
     }
 
     /// <summary>
-    /// The current environment without any CLAUDE* variable (so a nested session is not detected), plus the
-    /// variables that make screen reader mode immediate. The pipe of Claude Code's questions over its stream
+    /// The current environment without any CLAUDE* variable but <see cref="ClaudeCodeSettings.ConfigDirVariable"/>
+    /// (so a nested session is not detected). The pipe of Claude Code's questions over its stream
     /// (<see cref="Streaming.AskRelay.Variable"/>, docs/axClaude/stream-mode.md SM-7.3): a value this process inherited
     /// is always taken out, so that a window started from inside another axClaude's session never asks that window, and
     /// <paramref name="askPipe"/> is put in when given.
@@ -124,10 +124,6 @@ public static class ClaudeLauncher
             env[key] = (string?)entry.Value ?? string.Empty;
         }
 
-        env["TERM"] = "xterm-256color";
-        env["CLAUDE_AX_STARTUP_QUIET_MS"] = "0";
-        env["CLAUDE_AX_PREPARK_MS"] = "0";
-        env["CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN"] = "1";
         env.Remove(Streaming.AskRelay.Variable);
         if (!string.IsNullOrEmpty(askPipe))
         {

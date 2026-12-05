@@ -5,12 +5,14 @@ namespace AxClaude.Tests;
 
 /// <summary>
 /// A reply's Markdown made to read as Claude Code's screen shows it (docs/axClaude/stream-mode.md SM-4.5): the source
-/// of the timeline fixture long-reply against the rows its recording shows for the same reply (read with
-/// PtyCapture's dump), headings compared by their text, since the stream's model keeps their marks for the view.
+/// of a recorded reply (tests/fixtures/records/long-reply-entries.jsonl, the session file's entries of the timeline
+/// fixture long-reply, kept when the timelines went on 2026-12-04) against the rows the screen showed for the same
+/// reply (read with PtyCapture's dump of that fixture's recording, written out below), headings compared by their
+/// text, since the stream's model keeps their marks for the view.
 /// </summary>
 public class ClaudeCodeMarkdownTests
 {
-    /// <summary>The screen's rows of the reply, as recorded in tests/fixtures/timelines/long-reply/pty.vt, blank rows left out.</summary>
+    /// <summary>The screen's rows of the reply, as the timeline fixture long-reply recorded them (its pty.vt, gone with the timelines), blank rows left out.</summary>
     private static readonly string[] Screen =
     [
         "Lighthouses at a Glance",
@@ -35,7 +37,7 @@ public class ClaudeCodeMarkdownTests
 
     private static string[] Source()
     {
-        var path = Path.Combine(Fixtures.Folder(), "timelines", "long-reply", "entries.jsonl");
+        var path = Path.Combine(Fixtures.Folder(), "records", "long-reply-entries.jsonl");
         foreach (var line in File.ReadLines(path))
         {
             using var document = JsonDocument.Parse(line);

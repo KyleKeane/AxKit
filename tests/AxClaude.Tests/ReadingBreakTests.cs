@@ -198,35 +198,6 @@ public class ReadingBreakTests
         Assert.Equal("claude: Hi there again", text.ToString());
     }
 
-    [Theory]
-    [MemberData(nameof(FixtureTests.Fixtures), MemberType = typeof(FixtureTests))]
-    public void Marking_every_frame_keeps_the_rendering_consistent_and_clearing_restores_the_plain_text(string name)
-    {
-        var (columns, rows) = FixtureSize(name);
-        var model = new SessionModel(columns, rows);
-        var mirror = new TranscriptMirror();
-        var text = new StringBuilder();
-
-        model.Changed += () =>
-        {
-            // A reader who is always on the newest line: every frame marks its end as heard.
-            mirror.BreakAtEnd(0);
-            Apply(text, mirror.Update(model.Lines));
-            Assert.Equal(mirror.Length, text.Length);
-            for (var i = 0; i < mirror.LineCount; i++)
-            {
-                var rendered = text.ToString(mirror.StartAt(i), mirror.RenderedColumn(i, mirror.TextAt(i).Length));
-                Assert.Equal(mirror.TextAt(i), rendered.Replace("\r\n", string.Empty));
-            }
-        };
-
-        FeedInRandomChunks(model, Fixture(name), name.Length);
-        model.EndFrame();
-        mirror.ClearBreaks();
-        Apply(text, mirror.Update(model.Lines));
-        Assert.Equal(TranscriptMirror.Render(model.Lines), text.ToString());
-    }
-
     public static IEnumerable<object[]> StreamCases() => StreamModelTests.Cases();
 
     /// <summary>The test above, fed by the stream's model with the recordings of Claude Code's stream.</summary>

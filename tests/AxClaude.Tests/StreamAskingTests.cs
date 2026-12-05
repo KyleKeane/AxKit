@@ -388,6 +388,12 @@ public sealed class StreamAskingTests
         Assert.Equal((2, 2), second.Step);
         Assert.True(second.AllowsSeveral);
         Assert.Null(asking.WordsPrompt);
+        // Typed answers (moved from QuestionTests, 2026-12-04): several keys only where several answers are allowed,
+        // separated by commas or spaces, each a key of the question.
+        Assert.True(second.Accepts("1,3"));
+        Assert.True(second.Accepts("1, 3"));
+        Assert.False(second.Accepts("1,9"));
+        Assert.False(first.Accepts("1,3"));
 
         var answer = Json(asking.Answer("1,3")!);
         Assert.Equal("allow", answer.GetProperty("behavior").GetString());
@@ -412,8 +418,7 @@ public sealed class StreamAskingTests
         Assert.Equal(
             [ClaudeCodeTexts.AnsweredLabelText, "· What is your favourite colour? → Green", "· Which fruits do you like? → Apple, Cherry"],
             asking.AnswerRecord);
-        // The screen's model knows the label and the rows by the same words.
-        Assert.Matches(ClaudeCodeTexts.AnsweredLabel(), asking.AnswerRecord[0]);
+        // The rows start with the table's words.
         Assert.All(asking.AnswerRecord.Skip(1), row => Assert.StartsWith(ClaudeCodeTexts.AnsweredRowStart, row));
 
         // The user's own words are the answer's.
@@ -448,7 +453,10 @@ public sealed class StreamAskingTests
         Assert.Null(asking.Answer("4"));
         // The row Claude Code's screen shows for it, so that the window names the answer as it does with the screen.
         Assert.Equal("Enter text for option 4 (Other), or Escape for the list:", asking.WordsPrompt);
-        Assert.Equal("Other", LineClassifier.TextPromptAnswer(asking.WordsPrompt!));
+        Assert.Equal("Other", ClaudeCodeTexts.TextPromptAnswer(asking.WordsPrompt!));
+        // Moved from QuestionTests (2026-12-04): any answer's name is read off the row, and a row that names none gives none.
+        Assert.Equal("No, keep planning", ClaudeCodeTexts.TextPromptAnswer(ClaudeCodeTexts.TextPromptFor(3, "No, keep planning")));
+        Assert.Null(ClaudeCodeTexts.TextPromptAnswer("Enter text for the name:"));
         Assert.Equal("What is your favourite colour?", asking.Current.Title);
 
         // No words are no answer; Escape goes back to the same question's list and refuses nothing.

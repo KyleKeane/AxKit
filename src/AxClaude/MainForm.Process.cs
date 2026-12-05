@@ -272,7 +272,7 @@ internal sealed partial class MainForm
         }
         else
         {
-            _model.ResetScreen();
+            _model.NewRun();
         }
 
         _model.AddSystemLine(systemLine);
