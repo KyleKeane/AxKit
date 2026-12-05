@@ -273,7 +273,7 @@ public sealed partial class SensitiveDoorTests
             Assert.True(member.TrimStart('\n', ' ', '{').StartsWith("if (ClosedRefusal() is { }", StringComparison.Ordinal), $"{signature} asks the door first, on the window's thread (ClosedRefusal)");
         }
 
-        // A run asks it as the gate's condition 7, with the gate's other conditions, before anything else but its text.
+        // A run asks it as the gate's condition 6, with the gate's other conditions, before anything else but its text.
         var command = Member(form, " McpRunCommand(");
         Assert.Contains("var state = McpGateState(allowed);", command, StringComparison.Ordinal);
         Assert.Contains("AppServesNoAiTool = ClosedRefusal() is not null,", Member(form, "private CommandState McpGateState("), StringComparison.Ordinal);

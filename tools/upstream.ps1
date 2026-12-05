@@ -15,8 +15,8 @@ Quick, no build: run it at the start of a session. Exit code 0 when none changed
 -Verify [<program>]: runs the checks of every changed program, or of the one named (by its id or its name), each
 check once, on the last commit (a clean copy of it in the temporary folder when the working tree has changes not
 committed, so that another session's work in progress is never taken for the program's change): the test projects through test.ps1, the scripts through tools\AxAutomate on its own desktop, with
---inventory off --traces off: the question is the outside program, not the windows' menus or the kept traces, so the
-runner's exit codes stay 0, 1 and 2 (docs/axKit/user-workflows.md WF-2.10, WF-5.8, WF-11.5). A folder of scripts
+--inventory off: the question is the outside program, not the windows' menus, so the runner's exit codes stay 0, 1
+and 2 (docs/axKit/user-workflows.md WF-2.10, WF-11.5). A folder of scripts
 named for an app that has a core set (docs\axKit\core-set.json) is checked by the core set's scripts alone. Where all of
 a program's checks pass, its new version and today's date are written into the file. Where one fails, the file keeps
 that program as it was, the failing script and step are printed, and the exit code is 1. Where the checks cannot run
@@ -249,7 +249,7 @@ function Invoke-Check([string]$kind, [string]$target) {
         $current = ''
         $steps = New-Object System.Collections.Generic.List[string]
         try {
-            & dotnet run --project (Join-Path $checkRoot 'tools\AxAutomate') -c Release -- (Join-Path $checkRoot (Join-Path 'tests\scripts' $target)) --build --inventory off --traces off --live | ForEach-Object {
+            & dotnet run --project (Join-Path $checkRoot 'tools\AxAutomate') -c Release -- (Join-Path $checkRoot (Join-Path 'tests\scripts' $target)) --build --inventory off --live | ForEach-Object {
                 Write-Host $_
                 if ($_ -match '^== (.+)$') { $current = $Matches[1] }
                 elseif ($_ -match '^FAIL') { $steps.Add("$(if ($current) { $current } else { $target }): $_") }

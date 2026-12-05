@@ -5,15 +5,12 @@
 //
 // Usage:
 //   AxAutomate <script or folder of scripts> [--exe <AxKit.exe> | --build] [--report <file.md>] [--keep] [--nvda]
-//              [--repository <folder>] [--inventory check|write|rewrite|off] [--traces check|write|off] [--record]
-//              [--convert] [--ai-tools] [--live]
+//              [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live]
 //   AxAutomate --reference [--check] [--repository <folder>]
 //   AxAutomate --bounds [--check | --write] [--repository <folder>]
 //   --build     builds src\AxKit in Release into the run's own folder first (the running app's bin is never touched)
 //   --exe        the AxKit.exe to drive; there is no default: a run names its program or builds it
-//   --report     writes every script's steps and its whole timeline, with times, to a Markdown file; with --traces
-//                check or write given by name, also every script's trace under its steps, section by section, the
-//                setup among them
+//   --report     writes every script's steps and its whole timeline, with times, to a Markdown file
 //   --nvda       the NVDA tier (tier 3): the windows open on the user's own desktop and come to the front, the keys go
 //                through SendInput as a keyboard's do, and NVDA's speech is read from its capture add-on
 //                (tools/nvda-capture). It takes over the machine: only at the user's word, with the user away.
@@ -22,9 +19,9 @@
 //   --keep       keeps %TEMP%\axkit-automate\<process id>, the run's folder ({temp} in a script), with its logs;
 //                without it the folder goes, but a failed script's logs are kept in %TEMP%\axkit-automate-failed
 //                (the newest ten runs; AxAutomate.Core FailedLogs), and the summary's last lines say where
-//   --repository the repository whose docs/axKit/window-commands.json and tests/traces the run reads and writes; by
-//                default the folder above this program that holds AxKit.sln, and none when no folder does (a runner
-//                built into %TEMP%): without one the command inventory and the traces are off
+//   --repository the repository whose docs/axKit/window-commands.json the run reads and writes; by default the
+//                folder above this program that holds AxKit.sln, and none when no folder does (a runner built into
+//                %TEMP%): without one the command inventory is off
 //   --inventory  the command inventory, docs/axKit/window-commands.json (docs/axKit/user-workflows.md WF-2), from the
 //                snapshots of the windows' commands that every "check commands" and "do" step takes:
 //                check    (the default) every snapshot held against the file; what a window lists that the file does
@@ -41,23 +38,6 @@
 //                crawled on the hidden desktop (every place, every command that acts there and is not marked act, the
 //                bundle's keys, each landing read from the channel); the crawled apps replace theirs in the file, the
 //                others are kept. Then tools\map.ps1 writes docs/axKit/map.md from it.
-//   --traces     the kept traces (docs/axKit/user-workflows.md WF-5, TraceRun): a trace is, for each section of a
-//                script, each input step as a line ("do Find = ctrl+f", "type apple") and under it what the windows
-//                said, without times, the run's folder written {temp}. A trace is kept in the repository only for a
-//                section marked "# Stable", in tests/traces/<folder>/<script>.trace.txt; a script is found there by
-//                its own path, or, played from elsewhere, by its label. The trace is collected only for a script with
-//                such a section, and for every script when --report and --traces check or write are both given by
-//                name: each window is then asked once more after each line for what it recorded. A run that names no
-//                --traces plays every script without such a section exactly as before.
-//                check    (the default) after a script whose steps passed, the trace of each "# Stable" section is
-//                         held against its kept section: one that differs, or has none, fails its section and so the
-//                         script ("FAIL after the steps: the trace of the stable goal ... differs at its line n: kept
-//                         ...; now ..."), and the sections' lines are said once more as they then stand; the run's
-//                         last lines count the stable sections equal, differing and without a kept trace
-//                write    after a script that passed, its file is written whole, or deleted when the script has no
-//                         "# Stable" section; read the file whole before it is committed (WF-5.6)
-//                off      nothing is collected, compared or written; always so with --nvda and without a repository
-//                         (check and write are refused with --nvda), and what tools\upstream.ps1 -Verify runs with
 //   --reference  plays nothing (no build, no desktop, no lock): writes the workflow pages for people
 //                (docs/axKit/user-workflows.md WF-7, ReferenceRun) from every script of tests\scripts and
 //                tests\nvda-scripts and the command inventory: docs/axKit/workflows.md, the index;
@@ -74,43 +54,9 @@
 //     --check    writes nothing: exit 0 when the page and the baseline are current and no goal grew, 1 naming each.
 //   --record    the workflow record (RecordRun, WF-6): after the last script every section the run played is entered
 //                into the repository's docs/axKit/workflow-record.json for the run's tier (desktop, nvda under
-//                --nvda, ai-tools under --ai-tools) with its result, the version, the commit and the date; one line
-//                says how many.
-//   --convert    the converter (ConvertRun, WF-10), on the hidden desktop alone: moves a script's command keys to do
-//                lines. Each script is played with the window asked for its commands before every press of a keys
-//                line that carries ctrl or alt or is a function key (alt+f4 aside); a press becomes "do <name>" only
-//                when exactly one row of the window's list at that moment has it as its key and would run by it now,
-//                and do would press that very key. Everything else stays keys: plain keys, a further key of a
-//                command, a key in a notice. A keys line of several presses becomes several lines in the same order,
-//                an iffound before it on each; comments, blank lines and line ends stay. A script that did not pass
-//                is left alone. A rewritten script is played once more as it then stands: when it does not pass, the
-//                file is put back byte for byte and named after the summary. The rows the new do lines ran are merged
-//                into the command inventory, written at the end when it changed. One line per script
-//                ("<script>: 3 presses converted", or why not), and a count after the summary. No traces (--traces
-//                check or write are refused with it); refused with --nvda, with --inventory write or rewrite and
-//                without a repository. Afterwards: the folder once more without the option and with --record, then
-//                tools\workflows.ps1.
-//   --ai-tools   the AI tools mode (AiToolsMode, WF-9), on the hidden desktop alone: the scripts' do steps run through
-//                the AI tools, with the runner as the MCP client it is in a script's own mcp steps. Only a script of
-//                one window (one start; no launch, adopt or use), of a standard app (never a sensitive one: axClip,
-//                axPass, axChatLocal), with a do step and no mcp step plays; a line says how many were passed over.
-//                Right before such a script's first input step after its start, the app's read and control of axKit
-//                Tools are turned on as a user turns them on, by the steps of tests\scripts\mcp\02-run-commands.txt:
-//                the menu item, the read notice answered, the control item; the report shows them once, each marked
-//                "AI tools:".
-//                Nothing is written into a settings file and no gate of docs/axKit/mcp.md is passed by. Then every do
-//                step whose command the tools may run without asking (a menu command that is for them and is not
-//                marked act, no notice showing) is run with axkit_window_run by its label and menus, and the step
-//                waits for the tool's answer ("-> AI tools: Find"); a refusal fails the step with the tool's words,
-//                but "The user is working in this window right now", after which the call is sent again 3.5 s later,
-//                three times at most. Every other step plays by the keyboard as written. A section's line of the
-//                report ends ", through the AI tools: 3 of 5 inputs"; with --record the sections with such a step are
-//                entered for the tier ai-tools and nothing for desktop. A step that fails only here is the tier's
-//                finding: no script and no window is changed for it. No traces (--traces check or write are refused
-//                with it); refused with --nvda and with --convert.
+//                --nvda) with its result, the version, the commit and the date; one line says how many.
 //   A folder runs every *.txt under it, one after another, each with fresh windows and a fresh {temp}. The exit code
-//   (WF-11.5) is 0 when every script passed and nothing is stale, 1 when a script failed (a "# Stable" section whose
-//   trace differs from the kept one, or has none, fails its script), 2 when the run could not
+//   (WF-11.5) is 0 when every script passed and nothing is stale, 1 when a script failed, 2 when the run could not
 //   start (the command line, the build, the program, another window run that did not end within the lock's hour), 3
 //   when every script passed and the command inventory is stale.
 //   One window run plays at a time on a computer (RunLock): the clipboard and the system hotkeys are shared, so a
@@ -311,7 +257,7 @@ internal static class Program
         // No run starts the real Claude Code or asks a server by itself: a live script plays only under --live
         // (RunOptions.LiveOption), also one named by its own file (2026-11-30: an agent named two live scripts by
         // their files, as checks of the window, and they started Claude Code on the user's account).
-        var (scripts, passedOver) = FolderChoice.Choose(FolderChoice.Scripts(target), options.Live, options.AiTools);
+        var (scripts, passedOver) = FolderChoice.Choose(FolderChoice.Scripts(target), options.Live);
         if (!Directory.Exists(target) && passedOver.FirstOrDefault(passed => passed.Why == FolderChoice.LiveWhy) is not null)
         {
             Console.Error.WriteLine($"Not started: {target} is a live script (its # Needs: line names Claude Code signed in, the network or GitHub), and it plays only with {RunOptions.LiveOption}.");
@@ -337,17 +283,8 @@ internal static class Program
         // crawled after its first script that lists its commands, and the file written at the end.
         GraphRun.Start(options.Inventory, options.Repository, root, exe);
 
-        // The traces (TraceRun, WF-5.4 to WF-5.8): off on the NVDA tier and without a repository (Options.cs).
-        TraceRun.Start(options.Traces, options.Repository, options.TraceReport);
-
         // The workflow record (RecordRun, WF-6): entered after the last script, under --record.
-        RecordRun.Start(options.Record, options.Repository, options.Nvda, options.AiTools, exe);
-
-        // The AI tools mode (WF-9.2): only the scripts it covers play (FolderChoice, each passed over named above); the
-        // keyboard run is where the others are checked.
-
-        // The converter (ConvertRun, WF-10): each script's command keys moved to do lines, proved by a second play.
-        ConvertRun.Start(options.Convert);
+        RecordRun.Start(options.Record, options.Repository, options.Nvda, exe);
 
         // A run that ended without its end (the runner killed, its console closed) left NVDA's capture on, and the add-on
         // then wrote everything NVDA spoke into a file (R-33): an earlier run's flag goes first, in every run.
@@ -423,11 +360,7 @@ internal static class Program
                 var took = Stopwatch.StartNew();
                 var temp = Path.Combine(root, Path.GetFileNameWithoutExtension(script) + "-" + scripts.IndexOf(script));
                 Directory.CreateDirectory(temp);
-                // WF-5.5, WF-5.8: a stable section's trace held against the kept one, or written, before anything
-                // reads the script's result.
-                var result = TraceRun.After(RunScript(script, exe, temp, ConvertRun.On, options.AiTools), Console.WriteLine);
-                // WF-10.3, WF-10.4: under --convert the script rewritten and played once more, in a folder of its own.
-                result = ConvertRun.After(script, name, result, () => RunScript(script, exe, Directory.CreateDirectory(temp + "-converted").FullName, false, false), Console.WriteLine);
+                var result = RunScript(script, exe, temp);
                 var (ok, log, goals) = (result.Ok, result.Log, result.Goals);
                 finishedSeconds += took.Elapsed.TotalSeconds;
                 if (ok)
@@ -442,7 +375,7 @@ internal static class Program
                 RecordRun.After(script, result);
                 goalResults.AddRange(goals);
                 anySections |= goals.Any(goal => goal.Goal.Named);
-                report.Append($"## {name}: {(ok ? "PASS" : "FAIL")}\n\n```\n{log}```\n\n{TraceRun.Report(result)}");
+                report.Append($"## {name}: {(ok ? "PASS" : "FAIL")}\n\n```\n{log}```\n\n");
                 if (!ok)
                 {
                     failed.Add(name);
@@ -521,12 +454,6 @@ internal static class Program
             summary += "\nGoals: " + GoalResults.Counts(goalResults);
         }
 
-        // WF-5.5: the stable sections of the run, counted, when it met one.
-        foreach (var line in TraceRun.End())
-        {
-            summary += "\n" + line;
-        }
-
         // WF-2.9, WF-2.10: the command inventory's lines after the summary, its file written under write or rewrite.
         var inventory = InventoryRun.End(Run.Stopped is not null);
         foreach (var line in inventory.Lines)
@@ -536,12 +463,6 @@ internal static class Program
 
         // WG-2: the workflow graph's lines, its file written under write or rewrite.
         foreach (var line in GraphRun.End(Run.Stopped is not null))
-        {
-            summary += "\n" + line;
-        }
-
-        // WF-10.4: how many presses the converter moved, and each script it put back.
-        foreach (var line in ConvertRun.End())
         {
             summary += "\n" + line;
         }
@@ -575,7 +496,7 @@ internal static class Program
         return Run.Stopped is not null ? CannotStart : failed.Count > 0 ? ScriptsFailed : inventory.Stale ? InventoryStale : 0;
     }
 
-    private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--traces check|write|off] [--record] [--convert] [--ai-tools] [--live], AxAutomate --reference [--check] [--repository <folder>], or AxAutomate --bounds [--check | --write] [--repository <folder>]. See docs/axKit/automation.md.";
+    private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live], AxAutomate --reference [--check] [--repository <folder>], or AxAutomate --bounds [--check | --write] [--repository <folder>]. See docs/axKit/automation.md.";
 
     /// <summary>
     /// The exit codes (docs/axKit/user-workflows.md WF-11.5): 0 every script passed and nothing is stale, 1 a script
@@ -593,14 +514,9 @@ internal static class Program
     /// One script or workflow with its own windows and folder, played by the engine (ScriptRunner); the console gets
     /// each step, the report the steps and the timeline. A script's sections, its goals and checks, are read with it
     /// (ScriptReader.Goals, docs/axKit/user-workflows.md WF-3) and their results come back; a workflow file has none.
-    /// The result also holds the listings of the windows' commands the run saw (WF-2.7), for the command inventory,
-    /// and, when TraceRun asks for it (a script with a stable section; a run with a report and --traces named), the
-    /// run's trace (WF-5.1). With <paramref name="convert"/> (ConvertRun, WF-10.1) a script is played as the converter
-    /// plays it, and the result holds the presses to write as do lines; a workflow file never is. With
-    /// <paramref name="aiTools"/> (WF-9) a script is played in the AI tools mode: the access turned on before its
-    /// first input step after its start, the do steps the tools may run through them.
+    /// The result also holds the listings of the windows' commands the run saw (WF-2.7), for the command inventory.
     /// </summary>
-    private static ScriptResult RunScript(string script, string exe, string temp, bool convert, bool aiTools)
+    private static ScriptResult RunScript(string script, string exe, string temp)
     {
         IReadOnlyList<ScriptLine> lines;
         IReadOnlyList<Goal> goals = [];
@@ -613,7 +529,6 @@ internal static class Program
             {
                 var text = "FAIL: the workflow cannot run: " + refusal;
                 Console.WriteLine(text);
-                TraceRun.Playing(script, null);
                 return new ScriptResult(false, text + "\n", null, [], false);
             }
 
@@ -637,7 +552,7 @@ internal static class Program
         {
             // Only a live script's run may start the real Claude Code (Run.RealClaude; the second look at 3f36a19a, H3).
             var live = workflow is not null && ScriptReader.IsLive(workflow.Needs);
-            return ScriptRunner.Play(lines, exe, temp, Console.WriteLine, options: new PlayOptions(goals, TraceRun.Playing(script, workflow), convert && workflow is not null, aiTools && workflow is not null, live));
+            return ScriptRunner.Play(lines, exe, temp, Console.WriteLine, options: new PlayOptions(goals, live));
         }
         finally
         {

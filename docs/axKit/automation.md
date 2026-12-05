@@ -31,8 +31,7 @@ The run names the program it drives: `--build` builds the sources as they are in
 src\AxKit\AxKit.csproj -c Release -o <folder>` and give `--exe <folder>\AxKit.exe`). There is no default: until
 2026-11-13 a run with neither drove whatever lay in `src\AxKit\bin\Release`, and a pass or a failure against a stale
 build read like a real one. The console and the report's first lines say the program's version and when it was
-built. Exit code 0 when every script passed and nothing is stale, 1 when one failed (also by a `# Stable` section
-whose trace differs from the kept one; below, "The traces"), 2 when the run could not start,
+built. Exit code 0 when every script passed and nothing is stale, 1 when one failed, 2 when the run could not start,
 3 when every script passed and the command inventory is stale (below, "The command inventory"). One window run
 plays at a time on a computer: a second run waits for the first, for an hour at most, and says once that it waits,
 since the clipboard and the system hotkeys are shared (`tools/AxAutomate/RunLock.cs`, `user-workflows.md` WF-D-29);
@@ -50,51 +49,12 @@ window is followed by its scripts before it is pushed, and a release by a full p
 
 **The workflow record.** A run given `--record` enters every goal and check it played into
 `docs/axKit/workflow-record.json` after its last script (user-workflows.md WF-6): for the run's tier (`desktop`,
-`nvda` under `--nvda`, `ai-tools` under `--ai-tools`) the last result with the version, the commit (a `+` after it when `src` or `tests` held a
+`nvda` under `--nvda`) the last result with the version, the commit (a `+` after it when `src` or `tests` held a
 change not committed) and the date, and the last pass. `nvda-pass.ps1` always records. On the desktop of their own,
 the run of an app's folder after a change to a window is given `--record`; a run of one script during work is not. A
 recorded run changes that one file and no page, and the file is committed with the change the run checked, or alone
 with the line `Item: none, the workflow record of the <tier> run of <date>`. An entry whose label or title no script
 has any more is dropped by the next recorded run. What a pass found stays in `docs/axKit/nvda-test-record.md`.
-
-**The converter.** A run given `--convert` moves a script's command keys to `do` lines (user-workflows.md WF-10), on
-the desktop of their own alone. Each script is played with the window asked for its commands before every press of a
-`keys` line that carries Ctrl or Alt or is a function key (Alt+F4 aside, which tells the run that the end is meant). A
-press becomes `do <name>` only when exactly one row of the window's list at that moment has it as its key and would run
-by it now, and `do` with that name would press that very key; the name is the command's canonical one. Everything else
-stays `keys`: plain letters, the arrows, Enter, Escape, Tab, a chord that is only a further key of its command, a chord
-pressed while a notice shows. A `keys` line of several presses is written as several lines in the same order, an
-`iffound` before it on each; comments, blank lines and line ends stay. A script that did not pass is left alone. A
-rewritten script is played once more as it then stands, and when it does not pass the file is put back byte for byte and
-named after the summary. The rows the `do` lines ran are merged into the command inventory, written at the run's end
-when it changed. Each script gets one line (`04-find.txt: 3 presses converted`, `no press to convert`, `left as it is:
-it did not pass`, `put back as it was: ...`), and the run's last lines count them. The mode compares and writes no
-trace, and is refused with `--nvda`, with `--inventory write` or `rewrite`, and without a repository. An app's folder
-is converted whole: `tests\scripts\<app> --build --convert`, then the same folder without the option and with
-`--record`, then `tools\workflows.ps1`, and the scripts, the inventory, the pages and the record go into one commit.
-
-**The AI tools mode.** A run given `--ai-tools` runs the scripts' `do` steps through the AI tools (user-workflows.md
-WF-9), on the desktop of their own alone, with the runner as the MCP client it is in a script's own `mcp` steps. It
-plays only a script of one window (one `start`; no `launch`, `adopt` or `use`), of a standard app (not
-axClip, axPass or axChatLocal, the sensitive apps), with a `do` step and no `mcp` step; one line at the start names each script passed over and why (`FolderChoice`),
-and the keyboard run is where those are checked. Right before such a script's first input step after its `start`, the
-app's door is opened as a user opens it, by eleven steps that are lines of `tests/scripts/mcp/02-run-commands.txt`
-(`AiToolsMode.Preamble`; a test holds them to that script): axKit Tools can read this app in the menu and its
-notice answered, the first call answered (no tool is asked about, mcp.md MC-6.4), axKit Tools can control this app.
-A sensitive app's door is never opened this way. The report shows them once,
-each marked `AI tools:`; what they made the window say is taken, and what the script's own expectations had yet to
-take stays. Nothing is written into a settings file and no gate of `mcp.md` is passed by: the run's broker reads the
-run's own home folder and key and lists only the run's own windows (MC-6.2). Then every `do` step whose command the
-tools may run without asking (a menu command that is for them and is not marked act, while no notice shows) is run
-with `axkit_window_run` by its label and menus, and the step waits for the tool's answer; its detail is
-`AI tools: <label>`. A refusal fails the step with the tool's words, but the one for a user at work ("The user is
-working in this window right now", which counts the whole session's last key press, the user's own in his own windows
-included): the call is sent again 3.5 seconds later, three times at most. Every other step plays by the keyboard as
-written. A section's line of the report ends `, through the AI tools: 3 of 5 inputs`; with `--record` only the
-sections with a step that went through the tools are entered, for the tier `ai-tools`, and nothing for `desktop`,
-since the windows are in another state. A step that fails only in this mode is the tier's finding: it is recorded and
-written as an item of the priorities list, and no script and no window is changed to make the mode pass. The mode
-compares and writes no trace, and is refused with `--nvda` and with `--convert`.
 
 The steps, the run on its own desktop and the report are the engine in `src/AxAutomate.Core` (`ScriptRunner`, `Run`,
 `Window`; moved there on 2026-11-11, docs/axAutomate/SPEC.md AU-5.1), which axAutomate's window plays workflows
@@ -197,7 +157,7 @@ including while the user works, because nothing takes the foreground.
     from the window's places table; the place it was last in while something is over it), and `over`, what stands
     over it: `none`, `menu`, `dialog` (a Windows dialog), `palette`, `form`, `error`, `question` and `notice` (a
     notice by its kind), or `choice` (the focus in the choice that stands in a place, `ControlArea`). Every focus move
-    of the timeline carries the same as `at`, `axCalc.field|none`, which a trace writes after the move.
+    of the timeline carries the same as `at`, `axCalc.field|none`.
   - `places`, `goto <place>`, `events`, `press <keys>` and `dismiss` (2026-11-26, for the workflow graph's crawl,
     `workflow-graph.md` WG-2.2): the window's places with their words, whether each is a waypoint and on view, the
     controls on view that take the focus and have no place, and the bundle's keys a crawl tries; the focus put on a
@@ -246,8 +206,7 @@ including while the user works, because nothing takes the foreground.
     rests on) and passes, within 5 s, when the word came after the last key and names that row whole: the row itself,
     or the row with a hotkey window's place after a comma, never a part of it (`AxAutomate.Core/LastWord`; the third
     look at K3, L3). It checks axKit's own resend, the word the window gave, not what NVDA heard: that hearing stays
-    owed (`docs/axKit/owed.md`). The resting row is kept off the timeline, so traces and the other expectations read
-    as before. With NVDA the capture add-on also logs every focus NVDA takes as a "focus" line, which the runner never
+    owed (`docs/axKit/owed.md`). The resting row is kept off the timeline, so the other expectations read as before. With NVDA the capture add-on also logs every focus NVDA takes as a "focus" line, which the runner never
     takes for speech (`Speech.Heard`).
   - `do <name>` (2026-11-15, `user-workflows.md` WF-4): runs a command of the current window by its name, the way a
     user runs it. The runner asks the window for its commands (`commands data`), finds the one command the name gives
@@ -278,8 +237,6 @@ including while the user works, because nothing takes the foreground.
   - What a run keeps of the windows' commands (WF-2.7): the current window's whole listing at every
     `check commands` step, and the one row its name came to at every `do` step (`ScriptResult.Commands`), held
     against the command inventory (below).
-  - `# Stable` (2026-11-15, WF-3.5): a comment line of that one word among the comment lines that begin with a goal
-    or check line marks a section whose trace is kept in the repository and must not change ("The traces", below).
 
 ### The command inventory (2026-11-15)
 
@@ -326,10 +283,12 @@ where an action landed on something over a place. Never pressed: a command marke
 own key, New window, the Context menu's keys (Windows' own popup menu holds the thread on the hidden desktop). A
 status bar that changed since the place was first reached (a mode left on, a line moved to) brings a fresh start
 before the next key. The crawled apps replace theirs in the file, the others are kept; `tools\map.ps1` then writes
-`docs/axKit/map.md`, and `tools\graph-check.ps1` the bounds over it (`docs/axKit/over-the-bounds.md`, WG-3.4). An
-app whose scripts may keep no trace (the windows that read the computer or the user's session,
-a script that needs an outside program) is never crawled, nor axFile and axTemplate, whose keys reach outside the
-window; the run says so once for each.
+`docs/axKit/map.md`, and `tools\graph-check.ps1` the bounds over it (`docs/axKit/over-the-bounds.md`, WG-3.4). By
+rule (`AxAutomate.Core/CrawlRule.MayCrawl`) a window that reads the computer or the user's session is never crawled:
+no script of `tests/scripts/axClip` (the test desktop shares the clipboard with the user's session), `axStart` (the
+programs installed), `axProcess` (the programs running), `axTerminal` and `axGIT` (a shell's and git's output) or
+`axMedia` (the sound devices), none of `tests/nvda-scripts`, and none with a `# Needs:` line; nor axFile and
+axTemplate, whose keys reach outside the window. The run says so once for each.
   A runner built outside the repository (`nvda-pass.ps1` builds it into `%TEMP%`) finds none and checks nothing.
 
 When a run says the inventory is stale: if you changed a menu, a key or a label, run the same scripts with
@@ -339,70 +298,6 @@ not, the window changed by itself, which is the finding. The cheap check, in `te
 holds no row the inventory never keeps and no account path, and every `do` step of every script names a command of
 it under the app of the window the step reaches (a step whose app has no rows yet is passed over). That the file is
 current is the window runs' check, not this one.
-
-### The traces (2026-11-15)
-
-A trace is what one section of one run came to, without times (`user-workflows.md` WF-5, format in section 5.4): each
-input step as a line (`do Find = ctrl+f` with the key the window gave, `type apple`, `keys enter`, the steps that
-open, choose and close windows) and, under it and indented by two spaces, everything the run's windows recorded up to
-the next input: announcements, sounds, focus moves, value changes, as the report's timeline writes them. The steps
-that prepare and the steps that only look are no lines; what they waited for is. Every line is written with the run's
-folder as `{temp}` and the profile folder as `{home}`, then redacted (`Traces.Clean`). The setup is a section of its
-own.
-
-A trace is kept in the repository only for a section marked `# Stable`, in
-`tests/traces/<folder>/<script>.trace.txt`, the folder and the name those of the script under `tests/scripts`; the
-file is written by the runner and never by hand. A kept trace must not change: there is no difference that is only a
-note. The engine collects a trace only where one is used: for a script with a `# Stable` section, and, in a run
-given both `--report` and `--traces check` or `write` by name, for every script, whose report then holds each
-section's trace under the script's steps. Collecting asks every window once more after each line for what it
-recorded and changes nothing else of a run; that one request more can still shift a script that races a timer of its
-window (axDown's script 04 does, at its `expect state` after Find: on 2026-11-15 it failed there in 4 of 10 traced
-plays and in 1 of 7 untraced ones, on a busy computer), which is why it is done only where asked for: a run that
-names no `--traces` plays every script without a `# Stable` section exactly as it did before there were traces.
-
-The option `--traces` of the runner:
-
-- `check`, the default on the hidden desktop when the runner finds the repository: after a script whose steps
-  passed, the trace of each `# Stable` section is held against its kept section, line by line. One that differs
-  fails its section, and so its script, after the steps: "FAIL after the steps: the trace of the stable goal Find a
-  word in the text differs at its line 2: kept ...; now ..." (the first line that differs; "check" for a check); one
-  with no kept section fails the same way: "FAIL after the steps: the stable goal ... has no kept trace: run with
-  --traces write". The sections' lines are then said once more as they stand, the failed one with "after the steps:
-  its trace differs from the kept one at line 2". The run's last lines count them: `Traces: 2 stable sections equal,
-  0 differ, 0 without a kept trace`. The exit code is 1, as for any failed script.
-- `write`: after a script that passed, its file is written whole, the header and the traces of its `# Stable`
-  sections in the script's order; a script with no `# Stable` section has no file, and one it had is deleted. A
-  deliberate change is reviewed as the file's difference in git.
-- `off`: nothing is collected, compared or written. Always so on the NVDA tier (`--nvda`; `check` and `write` are
-  refused there) and for a runner that finds no repository; `tools\upstream.ps1 -Verify` runs with it.
-
-The runner finds a script's kept file by the script's own path in the repository; a copy played from elsewhere is
-the repository's script of the same `# Workflow:` label, and a script with no such label keeps and compares nothing.
-
-What may be marked (WF-5.6): only a section in which the windows say axKit's own words and the script's own texts.
-By rule (`Traces.MayKeep`), never a script of `tests/scripts/axClip` (the test desktop shares the clipboard with the
-user's session), `axStart` (the programs installed), `axProcess` (the programs running), `axTerminal` and `axGIT` (a
-shell's and git's output) or `axMedia` (the sound devices), none of `tests/nvda-scripts`, and none with a `# Needs:`
-line. By reading: no section that shows axFile's drives or its Open with list, or anything else that is the
-computer's or the user's. A mark is earned (WF-5.7): add the `# Stable` line, run the script once with
-`--traces write`, read the kept file whole, then run it twice with the default; a section that differs in either
-loses the line again, and the next `--traces write` removes its kept section, since an announcement and a focus
-move can change places with a run's timing and such a section is not one to hold equal. Whoever marks a section
-says in the commit message that the kept section was read. Which goals are kept stable is the user's to name
-(WF-5.10). No section is marked yet, and `tests/traces` holds no file. The two goals of
-`tests/scripts/axDown/04-find-and-go-to-line.txt` were marked on 2026-11-15 to prove the mechanism, their file was
-written, and both lost the mark in the compare runs that followed, as WF-5.7 has it: a window puts a focus move and a
-value change on its timeline from a watch that looks every 50 ms, and the script presses Enter right after
-`type apple` and `type 5`, so the line `· apple` stood under `type apple` in one run, under `keys enter` in the next
-and nowhere in a third. A section to hold equal waits for what each input caused before the next input
-(`expect focus` with the value, `expect said`); a `type` step followed at once by the key that closes its field is
-the case to look for before a section is marked.
-
-The cheap check, in `test.ps1` and CI without a window (`RepositoryWorkflowTests`): every `# Stable` section has its
-kept section, every kept section and every file of `tests/traces` belongs to a `# Stable` section of a script that
-exists, and no script that may keep none holds a `# Stable` line; `PrivacyTests` reads the kept files as it reads
-every file. That a kept trace is what a window says today is the window runs' check.
 
 ### What the scripts cover, and what stays manual (2026-10-23)
 
@@ -735,8 +630,8 @@ in daily work. The upstream watch lets the assistant notice first. It has no sid
   verified one, "changed" where they differ; no build, a few seconds. Exit code 0 when none changed, 1 when one did.
 - **When one changed**: `.\tools\upstream.ps1 -Verify` before other work (or `-Verify <id>` for one program, changed
   or not). Each check of the changed programs runs once: the test projects through `test.ps1 <App>`, the scripts
-  through `tools\AxAutomate ... --build --inventory off --traces off` on the desktop of their own (the windows' menus
-  and the kept traces are not the question here, the outside program is: the runner's exit codes stay 0, 1 and 2). Where all pass, the new version and the date are
+  through `tools\AxAutomate ... --build --inventory off` on the desktop of their own (the windows' menus are not the
+  question here, the outside program is: the runner's exit codes stay 0, 1 and 2). Where all pass, the new version and the date are
   written into the record: commit it. Where one fails, the record keeps the program as it was, the last lines name the
   script and the failing step, and the exit code is 1: fix it in that program's one place (its launcher, its parser,
   its table of texts), with a new recording where the parser reads one (the `record-fixture` skill for Claude Code),

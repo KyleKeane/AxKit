@@ -458,16 +458,6 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
 - MC-6.7 **Not in this stage**: change and act tools and their confirmation (MC-3.3; since 2026-11-11 section 8), the "MCP clients…" list with
   scopes per app and folders (MC-2.3, MC-3.4), the reads counted in the status bar (MC-5.1), axPass's titles (MC-4.1).
 
-The test runner is a client like any other (2026-11-16, `docs/axKit/user-workflows.md` WF-9): a run of
-`tools/AxAutomate` given `--ai-tools` runs the `do` steps of the scripts through `axkit_window_run`, as the client it
-already is in the scripts of `tests/scripts/mcp`. It adds no tool and changes no gate, no rule and no word of this
-document. In each script it turns the window's app's read on in the window's menu, makes its first call and
-turns the app's control on, by the very steps of `tests/scripts/mcp/02-run-commands.txt`, and writes nothing
-into a settings file; it runs only commands the tools run without asking (never an act command, whose question only
-the user answers, MC-7.3), and each is said in the window as it runs (MC-7.5). Its broker is started with the run's
-home folder, so it reads the run's own `mcp.json` and lists only the run's own windows (MC-6.2): never
-the user's windows or setting. The mode is described in `docs/axKit/automation.md`.
-
 ## 8. Running a window's command (2026-11-11, the branch `push2/mcp-run`)
 
 The first part of the user's request of 2026-11-10, "everything in axkit should be very clearly operational via mcp
@@ -692,7 +682,7 @@ when he works himself: every door below passes his own work unchanged, and the t
 - MC-7.4 **A sensitive window only while its door is open** (axClip, axPass and axChatLocal, MC-4.6; until 2026-12-03
   never): while closed, their windows serve no pipe (MC-6.2), so they are not reachable at all; should a request reach
   one all the same, the window refuses with "axKit Tools are closed for axPass, a sensitive app: only the user opens
-  it, in its window: Session, Open this window to axKit Tools." (`McpRun.Closed`; the gate's condition 7,
+  it, in its window: Session, Open this window to axKit Tools." (`McpRun.Closed`; the gate's condition 6,
   command-language.md). Every request asks the door again on the window's thread, the reads included, at the top of
   `McpChannel.Execute` (the second look at 15d63a62, L3), so that a read waiting for the thread while the door closed
   is refused; since the closing look at 54fc94be (L2, L3) also an app asked for and an app started

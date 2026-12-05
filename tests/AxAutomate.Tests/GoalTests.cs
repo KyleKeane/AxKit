@@ -104,9 +104,9 @@ public sealed class GoalTests
         ];
         Assert.Equal(
             [
-                new Goal("Add two numbers", 3, 6, false, true, false),
-                new Goal("Clear the field", 7, 8, false, true, false),
-                new Goal("Read the last answer", 9, 11, false, true, false),
+                new Goal("Add two numbers", 3, 6, true, false),
+                new Goal("Clear the field", 7, 8, true, false),
+                new Goal("Read the last answer", 9, 11, true, false),
             ],
             ScriptReader.Goals(lines, "Add, clear and read"));
 
@@ -134,9 +134,9 @@ public sealed class GoalTests
     {
         string[] lines = ["# Workflow: Calculate", "# axCalc: the field.", "start calc", "type 1+1", "keys enter", ""];
         var workflow = ScriptReader.Parse(lines, "01-basics", @"C:\scripts\01-basics.txt");
-        Assert.Equal([new Goal("Calculate", 1, 6, false, false, false)], workflow.Goals);
+        Assert.Equal([new Goal("Calculate", 1, 6, false, false)], workflow.Goals);
         Assert.Equal(workflow.Goals[0], ScriptReader.GoalAt(workflow.Goals, 1));
-        Assert.Equal([new Goal("02-plain", 1, 1, false, false, false)], ScriptReader.Parse(["start calc"], "02-plain", @"C:\scripts\02-plain.txt").Goals);
+        Assert.Equal([new Goal("02-plain", 1, 1, false, false)], ScriptReader.Parse(["start calc"], "02-plain", @"C:\scripts\02-plain.txt").Goals);
     }
 
     [Fact]
@@ -150,7 +150,7 @@ public sealed class GoalTests
         Assert.Equal(["x"], ScriptReader.Goals(["# Workflow: W", "start calc", "# goal: x", "keys enter"], "W").Select(goal => goal.Title));
 
         var plain = ScriptReader.Goals(["# Workflow: W", "start calc", "# Goal:", "keys enter"], "W");
-        Assert.Equal([new Goal("W", 1, 4, false, false, false)], plain);
+        Assert.Equal([new Goal("W", 1, 4, false, false)], plain);
     }
 
     [Fact]
@@ -172,46 +172,15 @@ public sealed class GoalTests
         ];
         Assert.Equal(
             [
-                new Goal("Add two numbers", 3, 5, false, true, false),
-                new Goal("An empty field says empty", 6, 7, false, true, true),
-                new Goal("x", 8, 11, false, true, true),
+                new Goal("Add two numbers", 3, 5, true, false),
+                new Goal("An empty field says empty", 6, 7, true, true),
+                new Goal("x", 8, 11, true, true),
             ],
             ScriptReader.Goals(lines, "W"));
         Assert.Equal("x", ScriptReader.CheckOf("CHECK: x"));
         Assert.Null(ScriptReader.CheckOf("Check:"));
         Assert.Null(ScriptReader.CheckOf("check off (GitHub's limit)"));
         Assert.Null(ScriptReader.CheckOf("Checked, the box holds the fuller form"));
-    }
-
-    [Fact]
-    public void A_stable_line_among_the_goals_own_comments_marks_it()
-    {
-        string[] lines = ["# Workflow: W", "start calc", "# Goal: Add two numbers", "# The plan's 2.1.", "# Stable", "type 1+1", "# Check: Empty", "# stable", "keys escape"];
-        Assert.Equal([true, true], ScriptReader.Goals(lines, "W").Select(goal => goal.Stable));
-    }
-
-    [Fact]
-    public void A_stable_line_after_a_step_marks_nothing()
-    {
-        string[] afterStep = ["# Workflow: W", "start calc", "# Goal: Add two numbers", "type 1+1", "# Stable", "keys enter"];
-        Assert.False(ScriptReader.Goals(afterStep, "W")[0].Stable);
-        string[] afterBlank = ["# Workflow: W", "start calc", "# Goal: Add two numbers", "", "# Stable", "type 1+1"];
-        Assert.False(ScriptReader.Goals(afterBlank, "W")[0].Stable);
-        string[] wordInLine = ["# Workflow: W", "start calc", "# Goal: Add two numbers", "# Stable since 2026", "type 1+1"];
-        Assert.False(ScriptReader.Goals(wordInLine, "W")[0].Stable);
-    }
-
-    [Fact]
-    public void A_stable_line_in_the_header_marks_the_one_goal_and_is_not_among_what_it_covers()
-    {
-        var workflow = ScriptReader.Parse(["# Workflow: Calculate", "# Stable", "# axCalc: the field.", "start calc", "# Stable", "keys enter"], "01-basics", @"C:\scripts\01-basics.txt");
-        Assert.True(workflow.Goals[0].Stable);
-        Assert.False(workflow.Goals[0].Named);
-        Assert.Equal("axCalc: the field.", workflow.Covers);
-
-        var later = ScriptReader.Parse(["# Workflow: Calculate", "start calc", "# Stable", "keys enter"], "01-basics", @"C:\scripts\01-basics.txt");
-        Assert.False(later.Goals[0].Stable);
-        Assert.Equal("Stable", later.Steps[1].Note);
     }
 
     [Fact]
@@ -223,7 +192,7 @@ public sealed class GoalTests
         Assert.Equal("What it covers.", workflow.Covers);
         Assert.Equal("Goal: Add two numbers The plan's 2.1.", workflow.Steps[0].Note);
         Assert.Equal(3, workflow.Steps[0].Line);
-        Assert.Equal([new Goal("Add two numbers", 3, 6, false, true, false)], workflow.Goals);
+        Assert.Equal([new Goal("Add two numbers", 3, 6, true, false)], workflow.Goals);
 
         // The same script without the goal line: the comment after it is what the workflow covers, as before.
         var plain = ScriptReader.Parse(["# Workflow: Calculate", "# What it covers.", "# The plan's 2.1.", "start calc"], "01-basics", @"C:\scripts\01-basics.txt");
@@ -309,30 +278,6 @@ public sealed class GoalTests
     }
 
     [Fact]
-    public void A_trace_that_differs_fails_its_own_section_and_no_other()
-    {
-        // WF-3.9, WF-5.5: every step passed; the kept trace of one stable goal differs.
-        var passed = GoalResults.Of(MarkedGoals(), 0, int.MaxValue, []);
-        var title = passed[2].Goal.Title;
-        var results = GoalResults.WithFailed(passed, title, "after the steps: its trace differs from the kept one at line 3");
-        Assert.Equal(GoalResults.Failed, results[2].Outcome);
-        Assert.Equal(0, results[2].FailedLine);
-        Assert.Equal("after the steps: its trace differs from the kept one at line 3", results[2].Detail);
-        Assert.Equal(passed.Where((_, index) => index != 2), results.Where((_, index) => index != 2));
-        Assert.Equal($"{passed.Count - 1} passed, 1 failed", GoalResults.Counts(results));
-        Assert.Equal($"  FAILED   {title}, after the steps: its trace differs from the kept one at line 3", GoalResults.Lines(results, 0)[3]);
-
-        // The results given are not changed, and a title no section has changes nothing.
-        Assert.All(passed, result => Assert.Equal(GoalResults.Passed, result.Outcome));
-        Assert.Equal(passed, GoalResults.WithFailed(passed, "No such section", "after the steps: x"));
-
-        // Only a section that had passed: one that failed at its own line keeps that, one not run stays not run.
-        var stopped = GoalResults.Of(MarkedGoals(), 39, int.MaxValue, []);
-        Assert.Equal(stopped, GoalResults.WithFailed(stopped, stopped[2].Goal.Title, "after the steps: x"));
-        Assert.Equal(stopped, GoalResults.WithFailed(stopped, stopped[4].Goal.Title, "after the steps: x"));
-    }
-
-    [Fact]
     public void The_reports_lines_count_the_goals_and_name_each_with_its_result()
     {
         var goals = MarkedGoals();
@@ -354,28 +299,6 @@ public sealed class GoalTests
                 "  not run  check: The status bar holds the name, the line and column, the encoding and the line ending",
             ],
             GoalResults.Lines(GoalResults.Of(goals, 39, int.MaxValue, []), 0));
-    }
-
-    [Fact]
-    public void A_sections_line_says_how_many_inputs_went_through_the_tools()
-    {
-        // WF-9.5: in the AI tools mode a section's line ends with the count; a failed one after its line; a section
-        // none of whose inputs was played (not run, or it only looks) says nothing of them.
-        var results = GoalResults.Of(MarkedGoals(), 39, int.MaxValue, []).ToList();
-        results[0] = results[0] with { Inputs = 5, ToolInputs = 3 };
-        results[1] = results[1] with { Inputs = 3, ToolInputs = 1 };
-        results[2] = results[2] with { Inputs = 3, ToolInputs = 1 };
-        var lines = GoalResults.Lines(results, 0);
-        Assert.Equal("  passed   Find a word in the text, through the AI tools: 3 of 5 inputs", lines[1]);
-        Assert.Equal("  passed   check: A word that is not in the text is said as not found, through the AI tools: 1 of 3 inputs", lines[2]);
-        Assert.Equal("  FAILED   Go to a line by its number, at line 39, through the AI tools: 1 of 3 inputs", lines[3]);
-        Assert.Equal("  not run  check: A number past the end lands on the last line", lines[4]);
-
-        // Inputs played and none through the tools: said, as 0.
-        Assert.Equal("  passed   Find a word in the text, through the AI tools: 0 of 5 inputs", GoalResults.Lines([results[0] with { ToolInputs = 0 }], 0)[1]);
-
-        // Failing a section after the steps keeps its counts.
-        Assert.Equal(3, GoalResults.WithFailed(results, results[0].Goal.Title, "after the steps: x")[0].ToolInputs);
     }
 
     [Fact]

@@ -21,8 +21,8 @@ NVDA passes record when each edge was last heard. The graph then teaches: the pa
 shortest way from here to a goal.
 
 Much of this exists already: the command inventory (`window-commands.json`, every command with its key, menu and
-mark), the window channel (`commands data`, the focused control, the state), the traces (every input with what
-followed it, WF-5) and the workflow record (when each goal last passed, by tier, WF-6). The graph joins them.
+mark), the window channel (`commands data`, the focused control, the state) and the workflow record (when each
+goal last passed, by tier, WF-6). The graph joins them.
 
 ## 2. Words
 
@@ -71,9 +71,8 @@ Non-goals:
   the place. A control that takes the focus and has no place fails a test, as a key without a table does
   (`KeyTests`); the shared window types (`ConversationForm`, `ItemForm`, the text editor shell) name their own places
   once, so that an app on one of them gets them without a table.
-- WG-1.2 **The channel says the place.** `state` and every focus move of a trace carry the place's id beside the
-  focused control's name and role, so that a script, a trace and the AI tools all know where the focus is by the
-  same name.
+- WG-1.2 **The channel says the place.** `state` carries the place's id beside the focused control's name and role,
+  so that a script and the AI tools both know where the focus is by the same name.
   Built 2026-11-26: `AxKit.Forms/Place` (an id, the words, whether a waypoint) and one table per kind of window,
   `ConversationPlaces` (`text`, `field`), `EditorPlaces` (`text`, `details`), `ItemPlaces` (`list`, and the second
   pane by its kind: `fields`, `details`, `log`) and `HotkeyPlaces` (`field`); the kind's class gives each place its
@@ -88,14 +87,14 @@ Non-goals:
   `palette`, `form`, `error`, `question` (a notice with a field, a list or more than one button), `notice`, and
   `choice` (the focus inside a `ControlArea`, which stands in a place: axClaude's question, Go to line). While
   something is over the places, the place is the one the focus was last in. The channel's `state` carries `place` and
-  `over`, and every focus move of a trace ends in `  @ <place>|<over>` (`user-workflows.md` section 5.4).
+  `over`.
 
 ### WG-2 The graph file
 
 - WG-2.1 **`docs/axKit/workflow-graph.json`**, written by the inventory run (`--inventory write`), never by hand:
   the nodes by app, and from each node its edges, each with the chord or the choice, the command's label when there
-  is one, the landing node, the kind of event and the words heard there, with `{temp}` and `{home}` for paths as the
-  traces write them (WF-5.3).
+  is one, the landing node, the kind of event and the words heard there, with `{temp}` and `{home}` in place of paths
+  (`CrawlRule.Clean`).
 - WG-2.2 **Where the edges come from**, in this order: the inventory's commands, each tried at every node of its
   window where its `When` lets it act, on the hidden desktop, its landing read from the channel; the bundle keys,
   tried the same way at one node of each window type, since they are the same everywhere (AX-8); and the scripts'
@@ -179,7 +178,7 @@ Non-goals:
 ### WG-4 The scripts as walks
 
 - WG-4.1 **Each input step's landing is read** from the channel after it settles (the place, what is over it, the
-  modes) and written into the trace beside the input: the walk.
+  modes): the walk.
 - WG-4.2 **A step whose landing is no edge of the graph fails**, with the node it came from, the action and where it
   landed: either the window changed (the map changed, WG-5) or the graph lacks the edge (the crawl missed it, added
   at the next write).
@@ -201,9 +200,8 @@ Non-goals:
   an Item line). The line is written from the maintainer's own decision, named in the item.
 - WG-5.3 **What a change owes**: every changed edge is owed a hearing until an NVDA pass walks it (WG-4.3), and the
   guides and F1 texts that name it change in the same commit, as a key change does today.
-- WG-5.4 **Words that only move**: a changed word of an announcement is a change like any other. The traces' rule that
-  an announcement and a focus move may change places with timing (WF-5.7) holds here too: the edge holds the words,
-  not their order against a focus move.
+- WG-5.4 **Words that only move**: a changed word of an announcement is a change like any other. An announcement and
+  a focus move may change places with timing: the edge holds the words, not their order against a focus move.
 
 ### WG-6 Teaching
 
@@ -284,7 +282,7 @@ Steps 2 and 3 are a few days of work; steps 4 and 5 about as much again; step 6 
 ## 7. What stays as it is
 
 The keys' tables (rule 5), the events (rule 13), the scripts' language but for `at`, the workflow record's goals,
-the traces' rules (WF-5), the release's refusal while a window changed after its last pass. The graph adds a check;
+the release's refusal while a window changed after its last pass. The graph adds a check;
 it takes none away.
 
 ## 8. Risks
@@ -342,8 +340,8 @@ The assistant's, each for the maintainer to turn back:
 4. **What the crawl never presses**: besides `act`, an app's own key (`outside`'s edges, free), New window (a second
    process), and the Context menu's keys: Windows' own popup menu held axStart's thread for 30 seconds on the hidden
    desktop, where menu mode never comes (`automation.md`, "What stays manual"). Their edges are for the walks of step 4.
-5. **Which apps the crawl writes**: the graph is axKit's own words, as a kept trace is (`user-workflows.md` WF-5.6), so
-   an app whose scripts may keep no trace is never crawled (`Traces.MayKeep`: axClip, axStart, axProcess, axTerminal,
+5. **Which apps the crawl writes**: the graph is axKit's own words, committed with the repository, so an app
+   whose window reads the computer or the user's session is never crawled (`CrawlRule.MayCrawl`: axClip, axStart, axProcess, axTerminal,
    axGIT, axMedia, and the apps whose scripts need an outside program, axClaude, axHelp, axPass); nor axFile (Enter
    opens a file in the computer's own program, Left at the top lists the drives) or axTemplate (Enter types into the
    program in front). The first crawl of axStart put the count of the computer's programs into the words.

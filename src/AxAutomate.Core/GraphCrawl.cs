@@ -418,7 +418,7 @@ public static class GraphCrawl
     /// <summary>The words as the file writes them: the run's folder and the profile as <c>{temp}</c> and <c>{home}</c>, redacted, cut at <see cref="SaidLength"/>.</summary>
     private static string Clean(string said, string temp, string profile)
     {
-        var clean = Traces.Clean(said.ReplaceLineEndings(" "), temp, profile);
+        var clean = CrawlRule.Clean(said.ReplaceLineEndings(" "), temp, profile);
         return clean.Length <= SaidLength ? clean : clean[..SaidLength].TrimEnd() + "...";
     }
 }

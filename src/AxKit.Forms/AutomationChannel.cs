@@ -71,7 +71,7 @@ internal sealed class AutomationChannel : IMessageFilter
             NoteWord(text);
         };
         // AX-7.14: a list's resting row sent again after a burst, for `last` alone (never on the timeline, which the
-        // traces and the expectations read).
+        // expectations read).
         RestingRow.Rested += (_, row) => NoteWord(row);
         Sounds.Played += name => Record(new { kind = "sound", text = name, interrupt = false });
         // The kinds of event raised, apart from the timeline, which the scripts' expectations read: the crawl's `events`.
@@ -139,7 +139,7 @@ internal sealed class AutomationChannel : IMessageFilter
         {
             _focused = handle;
             _value = value;
-            // With the place it moved to and what is over it (docs/axKit/workflow-graph.md WG-1.2), which a trace writes.
+            // With the place it moved to and what is over it (docs/axKit/workflow-graph.md WG-1.2).
             Record(new { kind = "focus", text = $"{control?.AccessibleName} ({control?.AccessibilityObject.Role}): {value}", interrupt = false, at = $"{_form.PlaceNow()}|{_form.OverId()}" });
         }
         else if (value != _value)

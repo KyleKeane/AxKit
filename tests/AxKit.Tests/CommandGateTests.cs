@@ -184,22 +184,6 @@ public sealed partial class CommandGateTests
     public void Script_condition_5_only_in_a_test_run() =>
         Never(CommandRefusal.NotATestRun, CommandOrigin.Script, Calm with { NoTestRun = true });
 
-    [Fact]
-    public void Script_condition_6_in_the_AI_tools_mode_a_step_the_tools_may_run_unasked_is_the_AI_tool_s_and_an_act_stays_on_the_keyboard()
-    {
-        // The runner is then the paired client: the step is decided in the AI tool's row and is said.
-        foreach (var mark in new[] { CommandMark.Read, CommandMark.Change })
-        {
-            Assert.Equal(CommandVerdict.RunsAndIsSaid, Decide(CommandOrigin.AiTool, mark));
-        }
-
-        // Nothing answers the question for the user, so an act or an open is pressed: this row, which asks nothing.
-        Assert.Equal(CommandVerdict.AsksFirst, Decide(CommandOrigin.AiTool, CommandMark.Act));
-        Assert.Equal(CommandVerdict.AsksFirst, Decide(CommandOrigin.AiTool, CommandMark.Open));
-        Assert.Equal(CommandVerdict.Runs, Decide(CommandOrigin.Script, CommandMark.Act));
-        Assert.Equal(CommandVerdict.Runs, Decide(CommandOrigin.Script, CommandMark.Open));
-    }
-
     // ---- the channel's choose (the automated checks) ----
 
     [Fact]
@@ -267,7 +251,7 @@ public sealed partial class CommandGateTests
     }
 
     [Fact]
-    public void AiTool_condition_7_a_sensitive_window_whose_door_is_closed_answers_no_tool()
+    public void AiTool_condition_6_a_sensitive_window_whose_door_is_closed_answers_no_tool()
     {
         Never(CommandRefusal.AppNeverRun, CommandOrigin.AiTool, Calm with { AppServesNoAiTool = true });
         Assert.Equal(McpRun.Closed(Dispatch.AxPass), McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxPass, null));
@@ -277,7 +261,7 @@ public sealed partial class CommandGateTests
     }
 
     [Fact]
-    public void AiTool_condition_8_the_switches_that_decide_what_an_AI_may_do_are_never_for_AI_tools()
+    public void AiTool_condition_7_the_switches_that_decide_what_an_AI_may_do_are_never_for_AI_tools()
     {
         Never(CommandRefusal.Withheld, CommandOrigin.AiTool, Calm with { NeverForAiTools = true });
         // The user's own hands reach them as any item.
@@ -286,11 +270,11 @@ public sealed partial class CommandGateTests
     }
 
     [Fact]
-    public void AiTool_condition_9_a_key_with_no_menu_item_is_never_for_AI_tools() =>
+    public void AiTool_condition_8_a_key_with_no_menu_item_is_never_for_AI_tools() =>
         Never(CommandRefusal.NoMenuItem, CommandOrigin.AiTool, Calm with { KeyOnly = true });
 
     [Fact]
-    public void AiTool_condition_10_this_app_s_read_and_control_must_both_be_on()
+    public void AiTool_condition_9_this_app_s_read_and_control_must_both_be_on()
     {
         Never(CommandRefusal.AiToolsOff, CommandOrigin.AiTool, Calm with { AiToolsOff = true });
         Never(CommandRefusal.RunCommandsOff, CommandOrigin.AiTool, Calm with { RunCommandsOff = true });
@@ -300,18 +284,18 @@ public sealed partial class CommandGateTests
     }
 
     [Fact]
-    public void AiTool_condition_11_never_under_the_user_s_hands()
+    public void AiTool_condition_10_never_under_the_user_s_hands()
     {
         Never(CommandRefusal.UserBusy, CommandOrigin.AiTool, Calm with { UserBusy = true });
         Assert.Equal(McpRun.UserBusy, McpRun.Refusal(CommandRefusal.UserBusy, Dispatch.AxDown, null));
     }
 
     [Fact]
-    public void AiTool_condition_12_the_name_must_name_one_command_the_menus_offer_now() =>
+    public void AiTool_condition_11_the_name_must_name_one_command_the_menus_offer_now() =>
         Never(CommandRefusal.NotOffered, CommandOrigin.AiTool, Calm with { NotOffered = true });
 
     [Fact]
-    public void AiTool_condition_13_after_a_No_the_window_asks_no_more_for_a_minute()
+    public void AiTool_condition_12_after_a_No_the_window_asks_no_more_for_a_minute()
     {
         Assert.Equal(CommandVerdict.Never(CommandRefusal.DeniedLately), Decide(CommandOrigin.AiTool, CommandMark.Act, Calm with { DeniedLately = true }));
         Assert.Equal("The user denied running a command a moment ago; this window asks no more within a minute.",
@@ -325,7 +309,7 @@ public sealed partial class CommandGateTests
     }
 
     [Fact]
-    public void AiTool_condition_14_a_Yes_runs_only_what_was_asked()
+    public void AiTool_condition_13_a_Yes_runs_only_what_was_asked()
     {
         // The gate only asks: an act never runs on the gate's word, and what the window checks again at the user's
         // Yes is its own (AxKitForm.WhyNotRunForMcp, and the selection's identity, below).
@@ -334,7 +318,7 @@ public sealed partial class CommandGateTests
     }
 
     [Fact]
-    public void AiTool_condition_15_every_run_is_heard()
+    public void AiTool_condition_14_every_run_is_heard()
     {
         // No cell of the row is a plain run: what runs is said, and an act is asked first.
         foreach (var mark in Marks)
@@ -451,12 +435,12 @@ public sealed partial class CommandGateTests
         }
 
         // The cells as they stood when the gate was written; a change of the table changes this line and its tests.
-        Assert.Equal(6 * 4 + 3 + 2 + 3 + 5 + 3 + 11, cells.Count);
+        Assert.Equal(6 * 4 + 3 + 2 + 3 + 4 + 3 + 11, cells.Count);
     }
 
     /// <summary>
     /// The cells of section 3 by their ids: for each origin its four marks ("Key_read") and the conditions its
-    /// Conditions line names ("Key_condition_1"; "7 to 15" is every number between; texts in quotes and in brackets
+    /// Conditions line names ("Key_condition_1"; "6 to 14" is every number between; texts in quotes and in brackets
     /// are no part of the list). An origin this file does not know fails the reading, so a new origin cannot be
     /// written into the table without its tests.
     /// </summary>

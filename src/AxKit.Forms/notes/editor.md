@@ -23,7 +23,7 @@ Part of the notes of `src/AxKit.Forms` (the index is `src/AxKit.Forms/CLAUDE.md`
   - Find (AD-6.3): Ctrl+F is `ShowFindInEditor`, the base's Find notice whose Find next is `FindInEditor`, the same
     function as F3, so the status bar is scheduled after every match. Never hand the editor to the base's
     `ShowFind` for a text box: its search moves the caret and the status bar followed only by a key-up in the
-    editor, which an AI tool's run, the palette and the menu do not give (found by the AI tools mode, 2026-11-16).
+    editor, which an AI tool's run, the palette and the menu do not give (found 2026-11-16).
   - A menu command refused in navigation mode (`RefusedInNavigation`, the window base's) plays the edge sound its
     key plays and says why (AX-8.13); a new command that changes the text asks it first.
   - `OnActivated` waits while a dialog closes (`DialogShowing`); the caret arithmetic is `AxKit.Core.TextLines`.

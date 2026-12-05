@@ -402,7 +402,7 @@ public abstract partial class AxKitForm
     /// </summary>
     private CommandState McpGateState(bool allowed) => new()
     {
-        // Condition 7: a sensitive window whose door closed after the pipe took the request; a standard window's
+        // Condition 6: a sensitive window whose door closed after the pipe took the request; a standard window's
         // closed door is the pipe's own answer.
         AppServesNoAiTool = ClosedRefusal() is not null,
         RunCommandsOff = !allowed,

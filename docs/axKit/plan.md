@@ -97,9 +97,8 @@ first), or he named it for that release; everything else moves to the next one.
   through it, one step at a time, each step marked done as the user does it, the next one said only then. The
   third is this entry. What it would rest on, all of which exists or is being built: a goal's steps as data (the
   scripts' goal lines and `do` steps), the windows' own events to tell that a step happened (the automation
-  channel's trace lines, WF-5.1, show what a window said and where the focus went), and the workflow record's shape
-  for "done" per step. What it needs first: the foundations stable (the converter, the AI tools mode of the checks,
-  axChatCloud and axHelp in the command inventory), the goal titles heard and settled by the user, and a specification
+  channel's timeline shows what a window said and where the focus went), and the workflow record's shape
+  for "done" per step. What it needs first: the foundations stable (axChatCloud and axHelp in the command inventory), the goal titles heard and settled by the user, and a specification
   of its own with its cautions. Its heuristics for learners are the bundle's rules already: a key has one meaning in
   every window (rule 5, AX-8), every action says a short message, nothing happens that the user did not ask for.
 - **What is left of things that are built.** axChatCloud's open items are in `docs/axChatCloud/SPEC.md`, section 12, the

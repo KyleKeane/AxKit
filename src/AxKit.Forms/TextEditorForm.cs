@@ -796,7 +796,7 @@ public sealed partial class TextEditorForm : AxKitForm
     /// Ctrl+F: the Find notice, whose Find next is <see cref="FindInEditor"/>, so that the status bar follows the
     /// match whoever opened the notice. Until 2026-11-16 the notice searched by the base alone, and the line and
     /// column came right only by the key-up of the key that had opened or answered it: wrong after a Find an AI tool
-    /// ran (docs/axKit/user-workflows.md WF-9.6).
+    /// ran.
     /// </summary>
     private void ShowFindInEditor() => ShowFind(_ => FindInEditor(1));
 

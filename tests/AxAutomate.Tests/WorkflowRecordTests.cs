@@ -57,12 +57,27 @@ public sealed class WorkflowRecordTests
         Assert.Equal("f56b1ee", goal.Tiers[WorkflowRecord.Desktop].Last.Commit);
         Assert.Equal("failed", goal.Tiers[WorkflowRecord.Nvda].Last.Result);
         Assert.Null(goal.Tiers[WorkflowRecord.Nvda].Passed);
-        Assert.False(goal.Tiers.ContainsKey(WorkflowRecord.AiTools));
 
-        // The line writes the tiers in one order, whatever order they ran in, and a tier never run has no member.
+        // The line writes the tiers in one order, whatever order they ran in.
         var text = WorkflowRecord.Write(record);
         Assert.True(text.IndexOf("\"desktop\":", StringComparison.Ordinal) < text.IndexOf("\"nvda\":", StringComparison.Ordinal));
-        Assert.DoesNotContain("ai-tools", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_tier_no_run_enters_is_kept_as_the_file_holds_it()
+    {
+        // The record holds what earlier runs entered: a tier of another name is read, and written after the others in name order.
+        var text = "{\n  \"format\": \"axkit-workflow-record 1\",\n  \"goals\": [\n" +
+            "    {\"workflow\": \"W\", \"goal\": \"G\", \"script\": \"tests/scripts/w.txt\", \"tiers\": {" +
+            "\"desktop\": {\"last\": {\"result\": \"passed\", \"version\": \"1\", \"commit\": \"c\", \"date\": \"d\"}, \"passed\": {\"version\": \"1\", \"commit\": \"c\", \"date\": \"d\"}}, " +
+            "\"older\": {\"last\": {\"result\": \"failed\", \"version\": \"1\", \"commit\": \"c\", \"date\": \"d\"}, \"passed\": null}}}\n" +
+            "  ]\n}\n";
+        var read = Assert.Single(WorkflowRecord.Read(text));
+        Assert.Equal("failed", read.Tiers["older"].Last.Result);
+        Assert.Equal(text, WorkflowRecord.Write([read]));
+        var entered = WorkflowRecord.With([read], "W", "G", "tests/scripts/w.txt", WorkflowRecord.Nvda, Ran("passed"));
+        var written = WorkflowRecord.Write(entered);
+        Assert.True(written.IndexOf("\"nvda\":", StringComparison.Ordinal) < written.IndexOf("\"older\":", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -105,7 +120,7 @@ public sealed class WorkflowRecordTests
         Assert.Equal("passed", back[1].Tiers[WorkflowRecord.Desktop].Passed!.Result);
 
         // A label with quotes and an accented letter, and a title with a plus, are written plainly and read back as they were.
-        var odd = WorkflowRecord.With([], "Café \"quoted\"", "A + B", Script, WorkflowRecord.AiTools, Ran("passed", "f56b1ee+"));
+        var odd = WorkflowRecord.With([], "Café \"quoted\"", "A + B", Script, WorkflowRecord.Nvda, Ran("passed", "f56b1ee+"));
         var oddText = WorkflowRecord.Write(odd);
         Assert.Contains("\"workflow\": \"Café \\\"quoted\\\"\", \"goal\": \"A + B\"", oddText, StringComparison.Ordinal);
         Assert.Contains("\"commit\": \"f56b1ee+\"", oddText, StringComparison.Ordinal);

@@ -12,9 +12,9 @@ namespace AxAutomate;
 /// then the start, in a folder of its own) and crawled (<see cref="GraphCrawl"/>); at the run's end the crawled apps
 /// are merged into <c>docs/axKit/workflow-graph.json</c> (<see cref="WorkflowGraph.Merge"/>), the other apps kept, and
 /// the file written when it changed. A script run without a repository, or under <c>check</c> or <c>off</c>, crawls
-/// nothing. Never crawled, and said once: an app whose scripts may keep no trace (<see cref="Traces.MayKeep"/>: its
-/// window reads the computer or the user's session, or its script needs an outside program, so its words would be the
-/// computer's), and an app whose keys reach outside its window (<see cref="CrawlsNot"/>). <c>docs/axKit/map.md</c> is
+/// nothing. Never crawled, and said once: an app whose scripts may not be crawled (<see cref="CrawlRule.MayCrawl"/>:
+/// its window reads the computer or the user's session, or its script needs an outside program, so its words would be
+/// the computer's), and an app whose keys reach outside its window (<see cref="CrawlsNot"/>). <c>docs/axKit/map.md</c> is
 /// written from the file by <c>tools/map.ps1</c>.
 /// </summary>
 internal static class GraphRun
@@ -85,11 +85,11 @@ internal static class GraphRun
             return;
         }
 
-        // The graph holds axKit's own words, as a kept trace does (WG-2.1, WF-5.6): never the windows that read the
-        // computer or the user's session, nor a script that needs an outside program; nor the windows whose keys reach
-        // outside them (CrawlsNot).
+        // The graph holds axKit's own words (WG-2.1, CrawlRule): never the windows that read the computer or the
+        // user's session, nor a script that needs an outside program; nor the windows whose keys reach outside them
+        // (CrawlsNot).
         var relative = Path.GetRelativePath(_repository, script).Replace('\\', '/');
-        if (!Traces.MayKeep(relative, ScriptReader.NeedsOfFile(script)) || CrawlsNot.TryGetValue(found.App, out _))
+        if (!CrawlRule.MayCrawl(relative, ScriptReader.NeedsOfFile(script)) || CrawlsNot.TryGetValue(found.App, out _))
         {
             Passed.Add(found.App);
             var why = CrawlsNot.TryGetValue(found.App, out var reason) ? reason : "its window reads the computer, the user's session or an outside program, whose words the file never holds";

@@ -65,10 +65,6 @@ public static class ScriptReader
                     // AU-5.2a: the workflow's label, a task in the user's words, in place of the file's name.
                     title = label;
                 }
-                else if (i < headerLength && IsStable(text))
-                {
-                    // WF-3.5: the mark of a script without sections, which is not what the workflow covers.
-                }
                 else if (i < headerLength)
                 {
                     // The needs line stays among what the workflow covers, as the window shows it (WF-3.6).
@@ -116,8 +112,8 @@ public static class ScriptReader
 
     /// <summary>
     /// How many lines the header takes (WF-3.6): the comment lines before the first step, ended early by a blank line
-    /// once a line of what the workflow covers has come (the label and a <c># Stable</c> line are none), and by a goal
-    /// or check line, which is never part of it.
+    /// once a line of what the workflow covers has come (the label is none), and by a goal or check line, which is
+    /// never part of it.
     /// </summary>
     private static int HeaderLength(IReadOnlyList<string> lines)
     {
@@ -146,7 +142,7 @@ public static class ScriptReader
                 return i;
             }
 
-            covers |= LabelOf(text) is null && !IsStable(text);
+            covers |= LabelOf(text) is null;
         }
 
         return lines.Count;
@@ -166,9 +162,6 @@ public static class ScriptReader
 
     /// <summary>The start of a check line (WF-3.1a): <c># Check: A word that is not in the text is said as not found</c>.</summary>
     public const string CheckPrefix = "Check:";
-
-    /// <summary>The one word of a stable line (WF-3.5), in the comment lines that begin with a goal or check line, or in the header of a script with neither.</summary>
-    public const string StableWord = "Stable";
 
     /// <summary>The start of the header line that says what the script depends on outside axKit (WF-3.6): <c># Needs: Git installed.</c>.</summary>
     public const string NeedsPrefix = "Needs:";
@@ -212,17 +205,14 @@ public static class ScriptReader
         return string.Empty;
     }
 
-    private static bool IsStable(string comment) => string.Equals(comment, StableWord, StringComparison.OrdinalIgnoreCase);
-
     /// <summary>The text after the prefix (any case), trimmed, or null when the comment does not start with it or holds nothing after it.</summary>
     private static string? After(string comment, string prefix) =>
         comment.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && comment[prefix.Length..].Trim() is { Length: > 0 } rest ? rest : null;
 
     /// <summary>
-    /// A script's sections (WF-3.1 to WF-3.5), lines numbered from 1: each goal line and check line starts one, which
-    /// runs to the line before the next or to the script's end, and is stable when a <c># Stable</c> line stands in the
-    /// comment lines that begin with it. A script with neither line is one goal, not named, titled
-    /// <paramref name="title"/> (its label) and covering every line, stable when its header holds the stable line.
+    /// A script's sections (WF-3.1 to WF-3.4), lines numbered from 1: each goal line and check line starts one, which
+    /// runs to the line before the next or to the script's end. A script with neither line is one goal, not named,
+    /// titled <paramref name="title"/> (its label) and covering every line.
     /// </summary>
     public static IReadOnlyList<Goal> Goals(IReadOnlyList<string> lines, string title)
     {
@@ -248,9 +238,7 @@ public static class ScriptReader
 
         if (starts.Count == 0)
         {
-            var header = HeaderLength(lines);
-            var stable = lines.Take(header).Select(line => line.Trim()).Any(line => line.StartsWith('#') && IsStable(CommentText(line)));
-            return [new Goal(title, 1, lines.Count, stable, Named: false, Check: false)];
+            return [new Goal(title, 1, lines.Count, Named: false, Check: false)];
         }
 
         var goals = new List<Goal>();
@@ -258,30 +246,10 @@ public static class ScriptReader
         {
             var (first, name, isCheck) = starts[k];
             var last = k + 1 < starts.Count ? starts[k + 1].Line - 1 : lines.Count;
-            goals.Add(new Goal(name, first, last, StableAfter(lines, first), Named: true, isCheck));
+            goals.Add(new Goal(name, first, last, Named: true, isCheck));
         }
 
         return goals;
-    }
-
-    /// <summary>Whether a stable line stands in the run of comment lines after the section's own line (<paramref name="first"/>, from 1); a blank line or a step ends the run.</summary>
-    private static bool StableAfter(IReadOnlyList<string> lines, int first)
-    {
-        for (var i = first; i < lines.Count; i++)
-        {
-            var line = lines[i].Trim();
-            if (!line.StartsWith('#'))
-            {
-                return false;
-            }
-
-            if (IsStable(CommentText(line)))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>The section that holds the line (from 1), or null when the line is in the setup, before the first section.</summary>
@@ -294,7 +262,7 @@ public static class ScriptReader
     /// <summary>
     /// Whether a script's line is an input step: its step word, after any <c>iffound</c>, is one of
     /// <see cref="InputWords"/>, or the line is an <c>mcp call</c>. An expectation, a file, a wait, <c>mcp start</c>,
-    /// a comment or a blank line is none (WF-3.4, the traces of WF-5).
+    /// a comment or a blank line is none (WF-3.4).
     /// </summary>
     public static bool IsInput(string line)
     {

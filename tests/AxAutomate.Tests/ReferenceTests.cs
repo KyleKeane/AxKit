@@ -1168,7 +1168,7 @@ public sealed class ReferenceTests
         {
             Assert.DoesNotContain(page.Text.Split('\n'), line =>
                 line.TrimStart().StartsWith("Script:", StringComparison.Ordinal) || line.TrimStart().StartsWith("Needs:", StringComparison.Ordinal)
-                || line.TrimStart().StartsWith("Checked:", StringComparison.Ordinal) || line.TrimStart().StartsWith("Through the AI tools:", StringComparison.Ordinal));
+                || line.TrimStart().StartsWith("Checked:", StringComparison.Ordinal));
             // WF-7.5: no script path, nothing of the header (what the script covers, what it needs), no file the setup made.
             Assert.DoesNotContain("04-find-and-go-to-line", page.Text);
             Assert.DoesNotContain("01-start", page.Text);
@@ -1361,7 +1361,7 @@ public sealed class ReferenceTests
             // WF-7.5: nothing of the checks' bookkeeping, and no check.
             Assert.DoesNotContain(page.Text.Split('\n'), line =>
                 line.StartsWith("Script:", StringComparison.Ordinal) || line.StartsWith("Needs:", StringComparison.Ordinal)
-                || line.StartsWith("Checked:", StringComparison.Ordinal) || line.StartsWith("Through the AI tools:", StringComparison.Ordinal)
+                || line.StartsWith("Checked:", StringComparison.Ordinal)
                 || line.StartsWith("### Check:", StringComparison.Ordinal));
         }
 

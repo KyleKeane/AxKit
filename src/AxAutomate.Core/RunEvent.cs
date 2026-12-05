@@ -12,7 +12,7 @@ public sealed record Taken(List<Event> Events, bool Within);
 /// <summary>
 /// One event of a window's timeline: when, and what (an announcement, a sound, a focus move, a value change). A focus
 /// move carries <paramref name="At"/>, the place it moved to and what is over it, <c>axCalc.field|none</c>
-/// (docs/axKit/workflow-graph.md WG-1.2), from a window that says it; an expectation never reads it, a trace writes it.
+/// (docs/axKit/workflow-graph.md WG-1.2), from a window that says it; an expectation never reads it.
 /// </summary>
 public sealed record Event(long Ms, string Kind, string Text, bool Interrupt, string? At = null)
 {

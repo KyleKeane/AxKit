@@ -23,12 +23,13 @@ public sealed record RecordedGoal(string Workflow, string Goal, string Script, I
 public static class WorkflowRecord
 {
     public const string Format = "axkit-workflow-record 1";
-    public const string Desktop = "desktop", Nvda = "nvda", AiTools = "ai-tools";
+    public const string Desktop = "desktop", Nvda = "nvda";
 
     private const string PassedResult = "passed";
 
-    // The tiers in the order a line writes them.
-    private static readonly string[] TierOrder = [Desktop, Nvda, AiTools];
+    // The tiers a run enters, in the order a line writes them; a tier of another name that the file holds is read and
+    // written after them, in name order, as the earlier run entered it.
+    private static readonly string[] TierOrder = [Desktop, Nvda];
 
     private static readonly HashSet<string> Results = new(StringComparer.Ordinal) { PassedResult, "failed", "not run" };
 
@@ -71,7 +72,7 @@ public static class WorkflowRecord
             var tiers = new Dictionary<string, RecordedTier>(StringComparer.Ordinal);
             foreach (var (name, value) in tierNodes)
             {
-                if (!TierOrder.Contains(name) || value is not JsonObject tier)
+                if (name.Length == 0 || value is not JsonObject tier)
                 {
                     continue;
                 }
@@ -160,7 +161,8 @@ public static class WorkflowRecord
 
     private static string Line(RecordedGoal goal)
     {
-        var tiers = string.Join(", ", TierOrder.Where(goal.Tiers.ContainsKey).Select(name =>
+        var others = goal.Tiers.Keys.Where(name => !TierOrder.Contains(name)).Order(StringComparer.Ordinal);
+        var tiers = string.Join(", ", TierOrder.Where(goal.Tiers.ContainsKey).Concat(others).Select(name =>
         {
             var tier = goal.Tiers[name];
             var passed = tier.Passed is null ? "null" : Pass(tier.Passed);

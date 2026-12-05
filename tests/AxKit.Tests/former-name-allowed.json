@@ -21,7 +21,7 @@
     { "path": "docs/axKit/road-to-6.md", "reason": "The plan's finished stages and dated decisions, the rename's own among them.", "lines": 15 },
     { "path": "docs/axKit/SPEC.md", "reason": "AX-1.1a and AX-5.2a (the former names, the settings taken over), the consent key, the 1.x installer and bridge, dated history and a quotation.", "lines": 36 },
     { "path": "docs/axKit/ai-help.md", "reason": "The merge of 5.7.0 and the dated record of the conversation's move (sections 9 and 10).", "lines": 29 },
-    { "path": "docs/axKit", "reason": "Dated history, quotations, the names of deleted documents and of removed menu items, the rename's own notes.", "lines": 72 },
+    { "path": "docs/axKit", "reason": "Dated history, quotations, the names of deleted documents and of removed menu items, the rename's own notes.", "lines": 70 },
     { "path": "docs/axChatLocal", "reason": "Plans the rename overtook (SPEC.md CH-11, spin-out.md, claude-code-source.md), each kept as written with a line that says so.", "lines": 80 },
     { "path": "docs/axChatCloud", "reason": "The rename's own notes: the command, the settings file, the log and the saved files' names before; quotations; the title's history.", "lines": 14 },
     { "path": "docs", "reason": "Dated history, quotations, removed features, the merge of 5.7.0, the app's own words for a target that names no app.", "lines": 24 },

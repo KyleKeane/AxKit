@@ -142,16 +142,6 @@ public sealed class Run(string exe, string temp, bool hosted = false)
 
     private (bool Ok, string? Detail) StepOf(string line)
     {
-        if (AiTools && !Nvda && !_toolsAsked && _current is not null && ScriptReader.IsInput(line))
-        {
-            // WF-9.3: once per script, right before its first input step after its start.
-            _toolsAsked = true;
-            if (TurnOnTools() is { } problem)
-            {
-                return (false, problem);
-            }
-        }
-
         // What the window said until now came before this input step: a bare expect said after it never takes a part of
         // a line read then (Window.ReadEarlier; the item of 2026-12-01). An iffound's step is marked by its own Step.
         // Every window of the run (the second look at 3f36a19a, L5): a step on one may make another speak, and a later
@@ -286,21 +276,11 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 return (!burst.Contains("\"error\""), burst.Contains("\"error\"") ? burst : null);
             case "keys":
                 // One press at a time: each goes to the control that has the focus after the one before.
-                var presses = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                for (var place = 0; place < presses.Length; place++)
+                foreach (var press in rest.Split(' ', StringSplitOptions.RemoveEmptyEntries))
                 {
-                    var press = presses[place];
                     if (press.Equals("alt+f4", StringComparison.OrdinalIgnoreCase))
                     {
                         Current.Closing();
-                    }
-                    else if (Converting && !_doing && KeyChord.IsCommandChord(press)
-                        && Converter.NameFor(CommandListing.Read(Current.Send("commands data")), press) is { } command)
-                    {
-                        // WF-10.1: the window as it is right before the press says whether the press is one command
-                        // of its list; the press itself goes on as written. Alt+F4 stays a keys press: it tells the
-                        // run that the end is meant.
-                        _conversions.Add((place, command));
                     }
 
                     var pressed = Current.Send("keys " + press);
@@ -319,178 +299,6 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             default:
                 return (false, $"unknown step {verb}");
         }
-    }
-
-    /// <summary>
-    /// The AI tools mode (docs/axKit/user-workflows.md WF-9), on the hidden desktop alone, for a script of one window
-    /// (<see cref="AiToolsMode.Covers"/>): before the script's first input step after its <c>start</c> the access is
-    /// turned on as a user turns it on (<see cref="TurnOnTools"/>), and every <c>do</c> step whose command the tools
-    /// may run without asking (<see cref="AiToolsMode.MayRun"/>) is run with <c>axkit_window_run</c> in place of its
-    /// key press (<see cref="ThroughTools"/>). Every other step plays as written. The runner is the MCP client it is
-    /// in a script's own <c>mcp</c> steps (<see cref="Broker"/>): the run's broker, the run's home folder and key, the
-    /// run's windows; every gate of docs/axKit/mcp.md is passed as a user and an AI tool pass it.
-    /// </summary>
-    public bool AiTools { get; set; }
-
-    /// <summary>Whether the preamble has been played, or tried: once per script.</summary>
-    private bool _toolsAsked;
-
-    /// <summary>Whether the step just played made a call of <c>axkit_window_run</c> (<see cref="TakeThroughTools"/>).</summary>
-    private bool _throughTools;
-
-    private readonly List<string> _preambleLines = [];
-
-    /// <summary>The labels of the commands the mode ran through the tools in this script, for <c>expect quiet</c> (<see cref="AiToolsMode.IsOwnWords"/>).</summary>
-    private readonly HashSet<string> _ranThroughTools = new(StringComparer.Ordinal);
-
-    /// <summary>Whether the line just played went through the AI tools (WF-9.5: the count of a section's inputs that did), a step the tool refused included. Taken: false until the next such step.</summary>
-    public bool TakeThroughTools()
-    {
-        var through = _throughTools;
-        _throughTools = false;
-        return through;
-    }
-
-    /// <summary>The preamble's steps as the report shows them, once, before the line they were played for: each as a step's line reads, marked "AI tools:" in place of a line number. Taken.</summary>
-    public IReadOnlyList<string> TakePreambleLines()
-    {
-        string[] taken = [.. _preambleLines];
-        _preambleLines.Clear();
-        return taken;
-    }
-
-    /// <summary>
-    /// WF-9.3: the lines of <see cref="AiToolsMode.Preamble"/> played through <see cref="Step"/>, as the script
-    /// <c>tests/scripts/mcp/02-run-commands.txt</c> plays them: the app's read of axKit Tools on in the menu, the first
-    /// call answered, the app's control on. What the script's expectations had taken and had yet to take is
-    /// held before and put back after, with what the preamble made the window say taken (<see cref="Window.Hold"/>,
-    /// <see cref="Window.Resume"/>), and the result of the script's last <c>try</c> is as it was. Null when every
-    /// line passed; else why the step about to be played fails.
-    /// </summary>
-    private string? TurnOnTools()
-    {
-        var window = Current;
-        var held = window.Hold();
-        var found = _found;
-        try
-        {
-            foreach (var line in AiToolsMode.Preamble)
-            {
-                (bool Ok, string? Detail) played;
-                try
-                {
-                    played = Step(line);
-                }
-                catch (Exception ex) when (ex is IOException or InvalidOperationException or ArgumentException or TimeoutException or JsonException)
-                {
-                    played = (false, $"{ex.GetType().Name}: {ex.Message}");
-                }
-
-                _preambleLines.Add($"{(played.Ok ? "ok  " : "FAIL")} AI tools: {line}{(played.Detail is null ? string.Empty : "  -> " + played.Detail)}");
-                if (!played.Ok)
-                {
-                    return $"the AI tools could not be turned on: {line}: {played.Detail}";
-                }
-            }
-
-            return null;
-        }
-        finally
-        {
-            _found = found;
-            window.Resume(held);
-        }
-    }
-
-    /// <summary>
-    /// WF-9.4: a <c>do</c> step's command run with <c>axkit_window_run</c> by the row's label and menus, in the
-    /// script's one window: the line of <see cref="AiToolsMode.Call"/> is played as an <c>mcp call</c>, and the step
-    /// waits for the tool's answer, up to 60 s, in place of the key press. An answer that holds <c>"ran"</c> passes
-    /// the step, with the detail "AI tools: " and the label. A refusal ("error: ...") fails it with the tool's words,
-    /// but the refusal of docs/axKit/mcp.md MC-7.8 (the user at work, which counts the whole session's last key
-    /// press): the call is sent again after 3.5 s, three times at most. An answer that the run was accepted and not
-    /// taken up for the same reason (<see cref="AiToolsMode.IsBusyAtTakeUp"/>) is sent again once, after the same
-    /// wait, since nothing ran. Any other answer (the command did not run, the
-    /// window asks the user, the window closed) fails the step with that answer.
-    /// </summary>
-    private (bool, string?) ThroughTools(ListedCommand row)
-    {
-        _throughTools = true;
-        for (var again = 0; ; again++)
-        {
-            var sent = Step("mcp call " + AiToolsMode.Call(row));
-            if (!sent.Ok)
-            {
-                return sent;
-            }
-
-            string? answer = null;
-            var waited = Stopwatch.StartNew();
-            while (answer is null && waited.ElapsedMilliseconds < 60_000)
-            {
-                answer = _broker?.TakeFirst();
-                if (answer is null)
-                {
-                    Thread.Sleep(100);
-                }
-            }
-
-            if (answer is null)
-            {
-                return (false, $"the AI tools did not answer the run of {row.Label} within 60 s");
-            }
-
-            if (answer.StartsWith("error:", StringComparison.Ordinal))
-            {
-                if (AiToolsMode.IsBusyRefusal(answer) && again < AiToolsMode.BusyRetries)
-                {
-                    Thread.Sleep(AiToolsMode.BusyWaitMs);
-                    continue;
-                }
-
-                return (false, $"{AiToolsMode.Detail}{row.Label}: {answer}");
-            }
-
-            if (AiToolsMode.IsBusyAtTakeUp(answer) && again < AiToolsMode.TakeUpRetries)
-            {
-                // MC-7.8's second check: accepted, then not taken up for the user at work. Nothing ran: once more.
-                Thread.Sleep(AiToolsMode.BusyWaitMs);
-                continue;
-            }
-
-            if (answer.Contains("\"ran\"", StringComparison.Ordinal))
-            {
-                _ranThroughTools.Add(row.Label);
-                return (true, AiToolsMode.Detail + row.Label);
-            }
-
-            return (false, $"{AiToolsMode.Detail}{row.Label}: {(answer.Length > 400 ? answer[..400] + " …" : answer)}");
-        }
-    }
-
-    /// <summary>
-    /// The converter's run (docs/axKit/user-workflows.md WF-10.1), on the hidden desktop alone: before each press of a
-    /// <c>keys</c> step that <see cref="KeyChord.IsCommandChord"/> holds for, the window is asked for its commands as
-    /// data and <see cref="Converter.NameFor"/> for the command the press runs; a name is kept with the press's place
-    /// on its line (<see cref="TakeConversions"/>). Nothing else of the run changes: every press is pressed as written.
-    /// </summary>
-    public bool Converting { get; set; }
-
-    private readonly List<(int Press, string Name)> _conversions = [];
-
-    /// <summary>Whether the keys step being played is a <c>do</c> step's own press, which is a command's name already.</summary>
-    private bool _doing;
-
-    /// <summary>
-    /// The presses of the line just played that the converter would write as <c>do</c> lines (<see cref="Converting"/>):
-    /// each press's place among its line's presses, from 0, and the command's canonical name. Taken: the next call
-    /// gives only what came after this one.
-    /// </summary>
-    public IReadOnlyList<(int Press, string Name)> TakeConversions()
-    {
-        (int Press, string Name)[] taken = [.. _conversions];
-        _conversions.Clear();
-        return taken;
     }
 
     private readonly List<WindowCommands> _snapshots = [];
@@ -553,27 +361,10 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             _snapshots.Add(new WindowCommands(listing.App, listing.Notice, [row]));
         }
 
-        if (AiTools && !Nvda && _toolsAsked && listing is not null && decision.Row is { } forTools
-            && decision.Kind is DoKind.Press or DoKind.Choose && AiToolsMode.MayRun(listing, forTools))
-        {
-            // WF-9.4: a command the keyboard would run now and the tools may run without asking goes through the tools.
-            return ThroughTools(forTools);
-        }
-
         switch (decision.Kind)
         {
             case DoKind.Press:
-                _doing = true;
-                (bool Ok, string? Detail) pressed;
-                try
-                {
-                    pressed = Step("keys " + decision.Chord);
-                }
-                finally
-                {
-                    _doing = false;
-                }
-
+                var pressed = Step("keys " + decision.Chord);
                 return pressed.Ok ? (true, decision.Detail) : pressed;
             case DoKind.Choose:
                 var before = Nvda ? Speech.LogLength() : 0;
@@ -753,14 +544,11 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         if (what == "quiet")
         {
             Thread.Sleep(Number(text, "expect " + rest));
-            var all = window.Pending().Where(e => e.Kind == "say").ToList();
-            // WF-9.4: the words that say who ran a command the mode ran, said alone, are the mode's own.
-            var own = AiTools ? all.Where(e => AiToolsMode.IsOwnWords(e.Text, _ranThroughTools)).ToList() : [];
-            var said = all.Except(own).ToList();
+            var said = window.Pending().Where(e => e.Kind == "say").ToList();
             window.TakeAll();
             return said.Count > 0
                 ? (false, "said: " + string.Join(" | ", said.Select(e => e.Spoken)))
-                : (true, own.Count == 0 ? null : AiToolsMode.QuietDetail + string.Join(" | ", own.Select(e => e.Spoken)));
+                : (true, null);
         }
 
         var timeout = timeoutMs > 0 ? timeoutMs : what == "said" ? 60_000 : 10_000;
@@ -1114,49 +902,6 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         }
 
         return (false, "no new axKit window within 15 s");
-    }
-
-    /// <summary>How many events of each window the trace has taken (<see cref="TakeTraceEvents"/>), by the window's place in the run.</summary>
-    private readonly List<int> _traced = [];
-
-    /// <summary>
-    /// Every window's events since the last call, as lines of a trace (docs/axKit/user-workflows.md WF-5.1,
-    /// <see cref="Traces.EventLine"/>): for each window in the order the run got them, what its timeline holds after
-    /// the events already taken here. A window is numbered in its lines when the run has several at that moment. It
-    /// only reads: what an expectation has taken and has yet to take is not changed. A window that cannot answer
-    /// gives nothing here and fails nothing; the step that needs it says so. Only a run that is traced calls it
-    /// (<see cref="PlayOptions.Trace"/>).
-    /// </summary>
-    public IReadOnlyList<string> TakeTraceEvents()
-    {
-        var lines = new List<string>();
-        for (var i = 0; i < _windows.Count; i++)
-        {
-            if (_traced.Count <= i)
-            {
-                _traced.Add(0);
-            }
-
-            List<Event> all;
-            try
-            {
-                all = _windows[i].Everything();
-            }
-            catch (Exception)
-            {
-                // Whatever the window's answer lacked: the trace never ends a run or fails a step.
-                continue;
-            }
-
-            for (var j = _traced[i]; j < all.Count; j++)
-            {
-                lines.Add(Traces.EventLine(i + 1, _windows.Count, all[j]));
-            }
-
-            _traced[i] = all.Count;
-        }
-
-        return lines;
     }
 
     /// <summary>Every window's whole timeline, for the report.</summary>

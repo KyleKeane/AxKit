@@ -60,31 +60,31 @@ public enum CommandRefusal
     /// <summary>Condition 3: the command's key does not act where the focus is.</summary>
     KeyNotHere,
 
-    /// <summary>Condition 9, and CL-4.8 (5): a key with no menu item, which only the key reaches.</summary>
+    /// <summary>Condition 8, and CL-4.8 (5): a key with no menu item, which only the key reaches.</summary>
     NoMenuItem,
 
-    /// <summary>Conditions 4 and 12: the menus do not offer the item now.</summary>
+    /// <summary>Conditions 4 and 11: the menus do not offer the item now.</summary>
     NotOffered,
 
     /// <summary>Condition 5: no test run, so there is no automation channel.</summary>
     NotATestRun,
 
-    /// <summary>Condition 7: a sensitive app's door of axKit Tools is closed (axPass, axClip, axChatLocal until the user opens it in the window).</summary>
+    /// <summary>Condition 6: a sensitive app's door of axKit Tools is closed (axPass, axClip, axChatLocal until the user opens it in the window).</summary>
     AppNeverRun,
 
-    /// <summary>Condition 8: an item withheld from the AI tools.</summary>
+    /// <summary>Condition 7: an item withheld from the AI tools.</summary>
     Withheld,
 
-    /// <summary>Condition 10: the app's door is closed to reading (axKit Tools can read this app is off).</summary>
+    /// <summary>Condition 9: the app's door is closed to reading (axKit Tools can read this app is off).</summary>
     AiToolsOff,
 
-    /// <summary>Condition 10: the app's door is closed to control (axKit Tools can control this app is off).</summary>
+    /// <summary>Condition 9: the app's door is closed to control (axKit Tools can control this app is off).</summary>
     RunCommandsOff,
 
-    /// <summary>Condition 11: the window is in front and the user pressed a key or moved the mouse a moment ago.</summary>
+    /// <summary>Condition 10: the window is in front and the user pressed a key or moved the mouse a moment ago.</summary>
     UserBusy,
 
-    /// <summary>Condition 13: the user said No to a question of this window within the last minute.</summary>
+    /// <summary>Condition 12: the user said No to a question of this window within the last minute.</summary>
     DeniedLately,
 }
 
@@ -117,16 +117,16 @@ public sealed record CommandState
     /// <summary>Condition 5: the window was not started by the test runner, so it has no automation channel.</summary>
     public bool NoTestRun { get; init; }
 
-    /// <summary>Condition 7: the window is a sensitive app's and its door is closed.</summary>
+    /// <summary>Condition 6: the window is a sensitive app's and its door is closed.</summary>
     public bool AppServesNoAiTool { get; init; }
 
-    /// <summary>Condition 10: the app's door is closed to reading.</summary>
+    /// <summary>Condition 9: the app's door is closed to reading.</summary>
     public bool AiToolsOff { get; init; }
 
-    /// <summary>Condition 10: the app's door is closed to control.</summary>
+    /// <summary>Condition 9: the app's door is closed to control.</summary>
     public bool RunCommandsOff { get; init; }
 
-    /// <summary>Condition 11: the window is in front and the user's last key or mouse move is a moment ago.</summary>
+    /// <summary>Condition 10: the window is in front and the user's last key or mouse move is a moment ago.</summary>
     public bool UserBusy { get; init; }
 
     /// <summary>Condition 3: the command's key does not act where the focus is (<c>Command.When</c>).</summary>
@@ -135,16 +135,16 @@ public sealed record CommandState
     /// <summary>Condition 1's exception: a bundle key that is information alone (the text size keys, Say the status, the mode key), which works in a notice too.</summary>
     public bool InformationKey { get; init; }
 
-    /// <summary>Condition 9: the command is a key with no menu item.</summary>
+    /// <summary>Condition 8: the command is a key with no menu item.</summary>
     public bool KeyOnly { get; init; }
 
-    /// <summary>Condition 8: the item is never for AI tools (the switches that decide what an AI may do).</summary>
+    /// <summary>Condition 7: the item is never for AI tools (the switches that decide what an AI may do).</summary>
     public bool NeverForAiTools { get; init; }
 
-    /// <summary>Conditions 4 and 12: the menus do not offer the item now (disabled, gone, renamed).</summary>
+    /// <summary>Conditions 4 and 11: the menus do not offer the item now (disabled, gone, renamed).</summary>
     public bool NotOffered { get; init; }
 
-    /// <summary>Condition 13: the user said No to a question of this window within the last minute.</summary>
+    /// <summary>Condition 12: the user said No to a question of this window within the last minute.</summary>
     public bool DeniedLately { get; init; }
 }
 

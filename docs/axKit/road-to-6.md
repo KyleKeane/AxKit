@@ -289,7 +289,8 @@ A read-only architecture audit found seven such decisions. What is decided, and 
 6. **Claude Code's questions over its own stream** (after 6.0.0, after a recording proves it); the hooks' pipe goes
    with the screen source.
 7. **The window checks stay a runner, scripts and stand-ins** (the assistant's): nothing new is built on the layers
-   above them; which of the graph, the traces and the converter anyone uses is decided after 6.0.0.
+   above them; the traces and the converter went (the maintainer, 2026-12-04: "All may go"); whether anyone uses
+   the graph is decided after 6.0.0.
 
 8. **The apps' primary category** (the maintainer, 2026-12-02, late: "this is the primary category we should use to
    keep apps clearly delineated ... first and foremost clear what the apps do and what they allow other programs to

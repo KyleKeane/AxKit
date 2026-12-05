@@ -2,7 +2,7 @@
 # axkit_window_run (docs/axKit/mcp.md MC-7): a window's command run by its name for an AI tool, only while the
 # user lets axKit Tools control the app (axKit menu, axKit Tools, axKit Tools can control this app), said in the
 # window as it runs; a name that names two commands, a notice the user has in hand, and control off are refused. The
-# runner is the MCP client. The lines that turn read and control on are the AI tools mode's preamble (AiToolsMode).
+# runner is the MCP client.
 file notes.md # Notes\nFirst line of the notes.\n\n## Second heading\nMore.
 start down {temp}\notes.md
 expect focus notes.md

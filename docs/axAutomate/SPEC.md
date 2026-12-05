@@ -185,7 +185,7 @@ keys in place of its words on a line:
   of it). A comment line `# Goal: <title>` starts a goal, what a user gets done by the steps under it; `# Check:
   <title>` starts a check, steps that only test; either runs to the next such line or to the script's end, both in
   any case, and the lines before the first are the setup. A goal or check line ends the header and is never among
-  what the workflow covers; a `# Stable` line among a section's own comments marks it; the header's `# Needs:` line
+  what the workflow covers; the header's `# Needs:` line
   is read as `Needs` and stays among what the workflow covers. A script with neither line is one goal, titled by its
   label, so every script is valid as it is. A failing step still stops its script (AU-D2): the command line says
   each section as it begins and, after the last step, which passed, failed and were not run (`ScriptReader.Goals`,
